@@ -2,6 +2,36 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "c225dbdeece45a1c0e9248828569c9f2c21a798e",
+      "date": "2026-11-28T17:44:28-03:00",
+      "title": "Hoenn H08 integra a creche de Verdanturf e conecta Rusturf (#387)",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "811542084b8f8a7bb88a37dbb9f84f4213569ce5",
+      "date": "2026-11-28T17:31:04-03:00",
+      "title": "Documenta as duas barras de progresso de Kanto e Kalos [skip ci]",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "40b54b3da1d9a812104f366802029f712111a0e1",
+      "date": "2026-11-28T17:23:12-03:00",
+      "title": "Kalos KA02: comprova destinos no Decades base [skip ci]",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "2e62017d6f062d80531fe5640462fbd19ee92bfb",
+      "date": "2026-11-28T17:09:15-03:00",
+      "title": "Kalos KA02: documenta limites atuais de MapID [skip ci]",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "8e6bccfc74e66fa4b34fe53ff2d7e3d68bb45617",
+      "date": "2026-11-28T16:52:08-03:00",
+      "title": "Documenta registro central de MapIDs de todas as regiões [skip ci]",
+      "category": "Melhorias"
+    },
+    {
       "sha": "f954cec4047307e8e23933eec3f3249905435037",
       "date": "2026-11-28T16:45:34-03:00",
       "title": "Hoenn H07: conclui a Ciclovia e libera o ginásio de Mauville (#418)",
