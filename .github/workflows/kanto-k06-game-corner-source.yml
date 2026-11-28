@@ -40,6 +40,15 @@ jobs:
           git diff --check HEAD^1 HEAD
           actual="$(git diff --name-only HEAD^1 HEAD)"
           test "$actual" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-source.yml' 'docs/kanto/K06_GAME_CORNER_SOURCE.md')"
+      - name: Preservar os contratos verificados fora da pasta do checkout
+        working-directory: scope
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'corner-reviewed-contracts'
+          New-Item -ItemType Directory -Path (Join-Path $dest 'data/regions') | Out-Null
+          foreach ($file in @('sinnoh-shared-mapids.json','unova-a05-mapid-candidates.json','sinnoh-map-id-reservations.json')) {
+            Copy-Item -LiteralPath (Join-Path 'data/regions' $file) -Destination (Join-Path $dest 'data/regions')
+          }
+          "BLUE_QA_SCOPE=$dest" >> $env:GITHUB_ENV
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
@@ -59,7 +68,6 @@ jobs:
           python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
           if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
           "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
-          "BLUE_QA_SCOPE=$env:GITHUB_WORKSPACE/scope" >> $env:GITHUB_ENV
       - name: Compilar no Game.exe com perfil isolado
         run: |
           $ProgressPreference = 'SilentlyContinue'
