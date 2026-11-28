@@ -44,6 +44,7 @@ module GameData
     @registry = {
       HM05: :FLASH, TM70: :FLASH, HM01: nil, TM08: :BULKUP, TM47: :STEELWING,
       OLDROD: nil, LETTER: nil, SOOTHEBELL: nil, SOFTSAND: nil,
+      ENERGYPOWDER: nil, HEALPOWDER: nil, GREATBALL: nil, REPEL: nil, SODAPOP: nil,
     }
     def self.exists?(key); @registry.key?(key); end
     def self.get(key); ItemRec.new(@registry.fetch(key)); end
@@ -115,7 +116,14 @@ end
 $messages=[]
 $battles=[]
 $confirm = true
-def pbMessage(message,*_other);$messages << message;end
+def pbMessage(message, commands = nil, *_other)
+  $messages << message
+  $command if commands
+end
+def pbPokemonMart(items, greeting)
+  $mart_offerings ||= []
+  $mart_offerings << [items, greeting]
+end
 def pbConfirmMessage(message);$messages << message;$confirm;end
 def pbFadeOutIn;yield;end
 def setBattleRule(key);$battles << key;end
@@ -127,7 +135,7 @@ def check(cond,msg);raise "[HOENN_STAGE5] #{msg}" unless cond;end
 
 require File.expand_path(ARGV.fetch(0))
 BlueHoennPilot.define_singleton_method(:metadata) do
-  [[708,25,6], {105=>705,28=>728,32=>732,111=>711}]
+  [[708,25,6], {105=>705,28=>728,32=>732,33=>733,111=>711,112=>743}]
 end
 $PokemonGlobal=Hoenn5Global.new
 $PokemonGlobal.blue_regions={"current"=>"DECADES"}
@@ -285,6 +293,26 @@ check(!BlueHoennPilot.soft_sand,"Soft Sand repeated")
 check($bag.items[:SOOTHEBELL]==1 && $bag.items[:SOFTSAND]==1,
       "Gift counts incorrect")
 check(BlueHoennPilot.slateport_north_gate,"Route110 remained blocked after Stern")
+
+$game_map.map_id=732
+check(BlueHoennPilot.slateport_shop(:HERBS) && $mart_offerings.last.first==[:ENERGYPOWDER, :HEALPOWDER],
+      "Slateport did not offer only available herbs")
+check(BlueHoennPilot.slateport_shop(:SUPPLIES) && $mart_offerings.last.first==[:GREATBALL, :REPEL],
+      "Slateport supplies were not offered")
+check(!BlueHoennPilot.slateport_shop(:REFRESHMENTS) && !BlueHoennPilot.slateport_harbor,
+      "Slateport service worked on a different map")
+$game_map.map_id=743
+check(BlueHoennPilot.slateport_shop(:REFRESHMENTS) && $mart_offerings.last.first==[:SODAPOP],
+      "Beach House refreshments were not offered")
+$game_map.map_id=733
+snapshot=Marshal.dump(flags)
+$command=1
+check(BlueHoennPilot.slateport_harbor && $messages.last.include?("já recebeu a encomenda"),
+      "Harbor desk ignored the delivered parcel")
+$command=-1
+check(!BlueHoennPilot.slateport_harbor && Marshal.dump(flags)==snapshot,
+      "Harbor cancellation mutated progress")
+$game_map.map_id=current_map
 check(!BlueHoennPilot.sign_stage5(:UNKNOWN),"Unknown sign accepted")
 check(BlueHoennPilot.sign_stage5(:DEWFORD_GYM),"Dewford Gym sign missing")
 

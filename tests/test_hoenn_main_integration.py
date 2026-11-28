@@ -289,6 +289,36 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual({rel: hoenn.optional_bytes(self.game / rel) for rel in paths}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
+    def test_slateport_audit_rejects_a_misdirected_service(self):
+        mapping = {32: 732, 33: 733, 112: 743}
+        worlds = {key: hoenn.ruby("RPG::Map", events={}) for key in mapping}
+        for key, name, (x, y), handler, sprite in hoenn.SLATEPORT_ACTORS:
+            hoenn.append_event(worlds[key], name, x, y, hoenn.event_page(script=handler, sprite=sprite))
+
+        def read(relative):
+            mid = int(Path(relative).stem.removeprefix("Map"))
+            key = next(key for key, dest in mapping.items() if dest == mid)
+            return hoenn.serialize(worlds[key], hoenn.EVENT_CLASSES)
+
+        hoenn.verify_slateport_services(read, mapping)
+        desk = worlds[33].attrs["@events"][1].attrs["@pages"][0]
+        desk.attrs["@list"][0].attrs["@parameters"] = [b"BlueHoennPilot.slateport_shop(:HERBS)"]
+        with self.assertRaisesRegex(ValueError, "interação auditada"):
+            hoenn.verify_slateport_services(read, mapping)
+
+    def test_slateport_and_granite_migrate_as_one_recoverable_transaction(self):
+        self.install_proof_fixture()
+        sources = (*hoenn.SLATEPORT_SERVICE_SOURCES, hoenn.GRANITE_PASSAGE_SOURCE)
+        maps = {hoenn.map_path(self.maps[str(key)]) for key in sources}
+        previous = {rel: hoenn.optional_bytes(self.game / rel) for rel in hoenn.MIGRATION_FILES | maps}
+        changes = {**previous, **dict.fromkeys(maps, b"changed regional maps")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("verification failed")):
+            with self.assertRaisesRegex(ValueError, "verification failed"):
+                hoenn.commit_migration(self.game, previous, changes, granite_1f=True, slateport_services=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in previous}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
     def test_coast_transaction_removes_new_map_files_and_restores_previous_tables(self):
         self.install_proof_fixture()
         destinations = {key: 900 + i for i, key in enumerate(hoenn.COAST_ROUTES)}

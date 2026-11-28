@@ -1258,7 +1258,7 @@ module BlueHoennPilot
     BRAWLY_GYM: "Insígnia do Punho: permite usar Flash em Hoenn.",
     SLATEPORT_CITY: "Slateport: cidade portuária e centro de pesquisa marinha.",
     SLATEPORT_SHIPYARD: "Estaleiro Stern: converse com a equipe para localizar o capitão.",
-    SLATEPORT_HARBOR: "Porto de Slateport. Mais viagens estão em preparação.",
+    SLATEPORT_HARBOR: "Porto de Slateport. Consulte o balcão para informações do cais e da balsa.",
     POKEMON_FAN_CLUB: "Clube dos Fãs: troque histórias com treinadores.",
     SLATEPORT_MART: "Poké Mart de Slateport.",
     OCEANIC_MUSEUM: "Museu Oceânico: pesquisas sobre a vida marinha.",
@@ -1450,6 +1450,65 @@ module BlueHoennPilot
     return false unless state && $PokemonGlobal.blue_regions["hoenn_pilot"]["steven_letter_delivered"]
     return false unless pbConfirmMessage(_INTL("Mr. Briney: viajar de volta para Dewford?"))
     boat_to(28)
+  end
+
+  SLATEPORT_SHOPS = {
+    HERBS: [32, [:ENERGYPOWDER, :ENERGYROOT, :HEALPOWDER, :REVIVALHERB],
+            "Ervas de Slateport. Os remédios amargos podem afetar a amizade."],
+    SUPPLIES: [32, [:GREATBALL, :REPEL, :SUPERREPEL, :ESCAPEROPE],
+               "Suprimentos de viagem. Pode escolher o que precisa para a estrada."],
+    REFRESHMENTS: [112, [:FRESHWATER, :SODAPOP, :LEMONADE],
+                   "Casa da Praia. Temos bebidas frescas para a sua equipe."]
+  }.freeze
+
+  def self.slateport_service_here?(source)
+    state && $game_map && $game_map.map_id == metadata[1][source]
+  end
+
+  def self.slateport_shop(service)
+    offering = SLATEPORT_SHOPS[service]
+    return false unless offering && slateport_service_here?(offering[0])
+    _, items, greeting = offering
+    stock = items.select { |item| GameData::Item.exists?(item) }
+    if stock.empty?
+      pbMessage(_INTL("Hoje estamos sem mercadoria."))
+      return false
+    end
+    pbPokemonMart(stock, _INTL(greeting))
+    true
+  end
+
+  def self.slateport_harbor
+    return false unless slateport_service_here?(33)
+    flags = state
+    choices = [_INTL("Balsa para Dewford"), _INTL("Capitão Stern"), _INTL("Operações do porto"), _INTL("Sair")]
+    case pbMessage(_INTL("Balcão do porto. O que você gostaria de consultar?"), choices, -1)
+    when 0
+      if knuckle_badge? && flags["steven_letter_delivered"]
+        pbMessage(_INTL("Briney faz a travessia para Dewford. Procure a balsa na praia da Rota 109, ao sul da cidade."))
+      else
+        pbMessage(_INTL("Briney organiza a travessia na praia da Rota 109. Converse com ele sobre o embarque."))
+      end
+    when 1
+      if flags["stern_package_delivered"]
+        pbMessage(_INTL("O Museu Oceânico já recebeu a encomenda da Devon. A equipe de Stern trabalha entre o museu e o estaleiro."))
+      elsif flags["stern_delivery_ready"]
+        pbMessage(_INTL("O estaleiro encaminhou sua entrega ao Museu Oceânico. Stern está no andar de cima."))
+      else
+        pbMessage(_INTL("Para entregar uma encomenda a Stern, fale primeiro com a equipe do estaleiro."))
+      end
+    when 2
+      if flags["slateport_submarine_stolen"]
+        pbMessage(_INTL("A área técnica foi isolada após o roubo do submarino. A travessia de Briney sai da praia."))
+      elsif flags["groudon_awakened"] && flags["stern_package_delivered"]
+        pbMessage(_INTL("O Capitão Stern está investigando uma ocorrência no cais. Procure-o no Museu Oceânico."))
+      else
+        pbMessage(_INTL("Este cais atende embarcações de pesquisa e carga. A balsa de passageiros sai pela Rota 109."))
+      end
+    else
+      return false
+    end
+    true
   end
 
   def self.shipyard
