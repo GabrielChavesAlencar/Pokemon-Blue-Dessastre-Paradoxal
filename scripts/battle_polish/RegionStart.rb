@@ -23,7 +23,8 @@ module BlueRegionStart
   HOENN_CATALOGS = {
     1 => HOENN_LEGACY_SOURCES,
     2 => (HOENN_LEGACY_SOURCES + ["15"]).sort.freeze,
-    3 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110]).sort.freeze
+    3 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110]).sort.freeze,
+    4 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129]).sort.freeze
   }.freeze
 
   def self.read_hoenn_manifest

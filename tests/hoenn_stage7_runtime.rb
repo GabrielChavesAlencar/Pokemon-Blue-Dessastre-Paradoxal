@@ -66,6 +66,11 @@ class H7Temp
   attr_accessor :in_battle
   def initialize;@in_battle=false;end
 end
+class PBAnimation
+  def playTiming(_frame, _bg, _bg_color, _fo, _fo_color, old_bg, old_fo, _user)
+    [old_bg, old_fo]
+  end
+end
 module BlueRegionTravel
   @history=[]
   class << self
@@ -94,7 +99,7 @@ def check7(ok,reason);raise "[HOENN_STAGE7] #{reason}" unless ok;end
 
 require File.expand_path(ARGV.fetch(0))
 BlueHoennPilot.define_singleton_method(:metadata) do
-  [[708,25,6],{63=>763,121=>721,122=>722,179=>779,178=>778}]
+  [[708,25,6],{56=>756,63=>763,118=>718,121=>721,122=>722,179=>779,178=>778}]
 end
 $PokemonGlobal=H7Global.new
 $PokemonGlobal.blue_regions={"current"=>"DECADES"}
@@ -202,9 +207,40 @@ check7(BlueHoennPilot.heat_badge?,"Heat badge lost after reload")
 check7(!BlueHoennPilot.flannery,"Flannery repeated after reload")
 check7($bag.items[:METEORITE_RSE]==1 && $bag.items[:TM50]==1,
        "Reload duplicated quest items")
+check7(BlueHoennPilot.jagged_pass_open?, "Jagged Pass stayed locked after recovering the Meteorite")
+$game_map.map_id = 756
+check7(BlueHoennPilot.cozmo_lab && BlueHoennPilot.state["meteorite_returned"], "Cozmo did not record the return")
+check7(BlueHoennPilot.cozmo_lab && !$bag.has?(:METEORITE_RSE), "Repeated return changed the Meteorite")
+
+$game_map.map_id = 718
+$player.party = [Struct.new(:able?).new(true)]
+TrainerBattle.result = false
+check7(!BlueHoennPilot.winstrate_challenge && !BlueHoennPilot.state["winstrate_won"],
+       "Winstrate challenge advanced on a loss")
+TrainerBattle.result = true
+$bag.can_add = false
+before = TrainerBattle.history.size
+check7(!BlueHoennPilot.winstrate_challenge && BlueHoennPilot.state["winstrate_won"] &&
+       TrainerBattle.history.size == before + 4, "Full bag lost the four wins")
+$bag.can_add = true
+check7(BlueHoennPilot.winstrate_challenge && $bag.items[:MACHOBRACE] == 1 &&
+       TrainerBattle.history.size == before + 4, "Winstrate reward required duplicate battles")
+check7(!BlueHoennPilot.winstrate_challenge && $bag.items[:MACHOBRACE] == 1, "Duplicate Winstrate reward")
+
+layer = Struct.new(:bitmap, :ox, :oy, :opacity, :color)
+graphic = layer.new(true, 4, 5, 60, [1, 2, 3, 4])
+overlay = layer.new(nil, 1, 2, 30, [5, 6, 7, 8])
+inactive = layer.new(nil)
+seed = [9, 10, 70, []]
+timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], seed, nil)
+check7(timing == [[0, 0, 30, [5, 6, 7, 8]], seed], "Animation must seed only the missing starting layer")
+timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], [], nil)
+check7(timing[1] == [4, 5, 60, [1, 2, 3, 4]], "Bitmap animation lost its original coordinates")
 $PokemonGlobal.blue_regions["current"]="JOHTO"
 before=Marshal.dump($PokemonGlobal.blue_regions)
 check7(!BlueHoennPilot.meteor_falls_ambush,"Story leaked into Johto")
 check7(!BlueHoennPilot.flannery,"Flannery leaked into Johto")
 check7(Marshal.dump($PokemonGlobal.blue_regions)==before,"Johto save mutated")
+timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], [], nil)
+check7(timing == [[], []], "Hoenn animation fallback leaked into Johto")
 puts "HOENN_STAGE7_RUNTIME_OK"

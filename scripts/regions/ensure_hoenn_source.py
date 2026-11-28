@@ -210,7 +210,7 @@ class PinnedDownloader:
         files = [
             "Data/MapInfos.rxdata", "Data/Tilesets.rxdata", "Data/Map015.rxdata",
             "PBS/map_connections.txt", "PBS/encounters.txt",
-            "Data/Map107.rxdata", "Data/Map109.rxdata", "Data/Map110.rxdata",
+            "Data/Map107.rxdata", "Data/Map109.rxdata", "Data/Map110.rxdata", "Data/Map129.rxdata",
             *(f"Data/Map{mid:03}.rxdata" for mid in SOURCE_MAPS),
         ]
         for index, rel in enumerate(files, 1):
@@ -227,7 +227,7 @@ class PinnedDownloader:
         tiles = loads(tiles_raw)
         if not isinstance(tiles, list):
             raise ValueError("Tilesets Hoenn não puderam ser decodificados.")
-        used = set()
+        used = {loads((self.stage / "Data/Map129.rxdata").read_bytes()).attrs["@tileset_id"]}
         obstacle_art = set()
         for mid in SOURCE_MAPS:
             world = loads((self.stage / f"Data/Map{mid:03}.rxdata").read_bytes())
