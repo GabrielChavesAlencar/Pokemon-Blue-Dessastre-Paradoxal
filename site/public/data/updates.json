@@ -2,6 +2,18 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "2299b47c5b28459b3b793eda9e29fc727915f7da",
+      "date": "2026-11-28T15:29:42-03:00",
+      "title": "Hoenn H06: conclui os serviços de Slateport e valida o percurso Windows (#417)",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "a7e2258f759a4b6582a189d33e7502c0ed3170dd",
+      "date": "2026-11-28T15:06:01-03:00",
+      "title": "Kalos: preparar desenho do corredor inicial sem MapIDs [skip ci]",
+      "category": "Melhorias"
+    },
+    {
       "sha": "53a36748115105ca0ff3156f13edbf93b668e0e4",
       "date": "2026-11-28T15:04:19-03:00",
       "title": "Kanto K06: publicar somente a receita verificada de Celadon",
