@@ -44,12 +44,18 @@ class Hoenn4Bag
   end
 end
 class Hoenn4Event
-  attr_reader :refresh_count
-  def initialize; @refresh_count = 0; end
+  attr_reader :refresh_count, :name, :erased
+  def initialize(name = "")
+    @name = name
+    @refresh_count = 0
+    @erased = false
+  end
   def refresh; @refresh_count += 1; end
+  def erase; @erased = true; end
 end
 class Hoenn4Map
-  attr_reader :map_id, :events
+  attr_accessor :map_id
+  attr_reader :events
   def initialize
     @map_id = 783
     @events = {11 => Hoenn4Event.new}
@@ -118,6 +124,7 @@ def setBattleRule(name);$battles << name;end
 def assert(cond, msg);raise "[HOENN_STAGE4] #{msg}" unless cond;end
 
 require File.expand_path(ARGV.fetch(0))
+def BlueHoennPilot.metadata; [nil, {157 => 782}]; end
 $PokemonGlobal = Hoenn4Global.new
 $PokemonGlobal.blue_regions = {"current" => "DECADES"}
 $player = Hoenn4Player.new
@@ -211,6 +218,11 @@ assert(flags["devon_theft_seen"], "Theft fallback did not persist")
 assert(!BlueHoennPilot.rustboro_theft, "Devon theft duplicated")
 assert(BlueHoennPilot.briney_route116, "Briney didn't know about Peecko")
 assert(!BlueHoennPilot.rusturf_goods_reward, "Devon goods available before fight")
+$game_map.map_id = 782
+peecko_event = Hoenn4Event.new("HN4_NPC_157_20_9")
+aqua_event = Hoenn4Event.new("HN4_AquaRusturf")
+$game_map.events[20] = peecko_event
+$game_map.events[21] = aqua_event
 TrainerBattle.result = false
 assert(!BlueHoennPilot.rusturf_aqua, "Aqua defeat counted as victory")
 assert(!flags["rusturf_aqua_defeated"], "Aqua defeat flag on loss")
@@ -220,11 +232,13 @@ assert(!BlueHoennPilot.rusturf_aqua, "Full bag should postpone goods")
 assert(flags["rusturf_aqua_defeated"], "Win not saved before reward")
 assert(flags["peecko_rescued"], "Peecko not rescued on win")
 assert(!flags["devon_goods_recovered"], "Full bag granted Devon Goods")
+assert(peecko_event.erased && !aqua_event.erased, "The recruiter must keep the pending Devon Goods")
 assert(TrainerBattle.history.count([:BLUE_HOENN_AQUA, "Recruta", 405]) == 2,
        "Aqua trainer replayed after victory")
 $bag.can_add = true
 assert(BlueHoennPilot.rusturf_aqua, "Deferred Devon Goods unavailable")
 assert($bag.items[:DEVONGOODS] == 1, "Devon Goods missing")
+assert(aqua_event.erased, "The defeated recruiter still obstructs the passage")
 assert(!BlueHoennPilot.rusturf_aqua.nil?, "Aqua postgame interaction failed")
 assert($bag.items[:DEVONGOODS] == 1, "Devon Goods duplicated")
 assert(BlueHoennPilot.peeko, "Rescued Peeko can't be spoken to")
@@ -235,6 +249,8 @@ assert(flags["devon_goods_delivered"], "Devon delivery not saved")
 assert($bag.items[:DEVONGOODS] == 0, "Devon Goods not removed after delivery")
 assert(BlueHoennPilot.devon_employee, "Devon second dialog missing")
 assert($bag.items[:DEVONGOODS] == 0, "Devon removed Goods twice")
+assert(!BlueHoennPilot.rusturf_aqua, "The delivered package reopened the rescue")
+$game_map.map_id = 783
 
 $bag.can_add = false
 assert(!BlueHoennPilot.mr_stone, "Letter delivered with full bag")
