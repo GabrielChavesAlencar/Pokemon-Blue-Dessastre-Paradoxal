@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "a33ad5278f08cd742c7ccbf8d017dee07f708672",
+      "date": "2026-11-28T20:53:11-03:00",
+      "title": "Hoenn H09 integra Fallarbor, Mt. Chimney e a Rota 115 (#432)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "c225dbdeece45a1c0e9248828569c9f2c21a798e",
       "date": "2026-11-28T17:44:28-03:00",
       "title": "Hoenn H08 integra a creche de Verdanturf e conecta Rusturf (#387)",
