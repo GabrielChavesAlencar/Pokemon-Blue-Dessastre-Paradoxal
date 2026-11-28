@@ -1,0 +1,85 @@
+name: "Android K06: publicar receita qualificada de Celadon"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-k06-celadon-publish.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+concurrency:
+  group: android-k06-celadon-source-release
+  cancel-in-progress: false
+jobs:
+  publish-recipe:
+    if: github.ref == 'refs/heads/main' && github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PRODUCT: 'bbf07e1796072a8a8a9c533d24eae49b5be47e87'
+      RECIPE: 'b764582c6771af42dd8c5130c7d095d3c20a1e2f'
+      RECIPE_TREE: 'cfe20fe3a71df985b7cba6ca2ff2b0ab2379c2a7'
+      VERIFIED_RUN: '46172518423'
+      VERIFIED_JOB: '141063882539'
+      RECIPE_PR: '411'
+      WINDOWS_TAG: 'battle-hub-1649-bbf07e1'
+      WINDOWS_DIGEST: 'sha256:6e17faf87d347c10ded62877faef24a1484eebcbbb30edd2da26d179c48ea430'
+      ANDROID_TAG: 'android-source-k06-celadon-bbf07e1'
+    steps:
+      - name: Conferir Windows e a execução exata da receita Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ANDROID_TAG" = "android-source-k06-celadon-${PRODUCT:0:7}"
+          windows=$(gh api "repos/$GH_REPO/releases/tags/$WINDOWS_TAG" --jq '[.target_commitish,.draft,([.assets[] | select(.name=="Blue-Story.exe" and .state=="uploaded")][0] | .size),([.assets[] | select(.name=="Blue-Story.exe" and .state=="uploaded")][0] | .digest)] | @tsv')
+          test "$windows" = "$(printf '%s\tfalse\t37376\t%s' "$PRODUCT" "$WINDOWS_DIGEST")"
+          pr=$(gh api "repos/$GH_REPO/pulls/$RECIPE_PR" --jq '[.head.sha,.base.ref] | @tsv')
+          test "$pr" = "$(printf '%s\tmain' "$RECIPE")"
+          commit=$(gh api "repos/$GH_REPO/git/commits/$RECIPE" --jq '[.tree.sha,(.parents | length),.parents[0].sha] | @tsv')
+          test "$commit" = "$(printf '%s\t1\t%s' "$RECIPE_TREE" "$PRODUCT")"
+          run=$(gh api "repos/$GH_REPO/actions/runs/$VERIFIED_RUN" --jq '[.head_sha,.conclusion,(.path | split("@")[0]),.event] | @tsv')
+          test "$run" = "$(printf '%s\tsuccess\t.github/workflows/android-k06-services-release.yml\tpull_request' "$RECIPE")"
+          job=$(gh api "repos/$GH_REPO/actions/jobs/$VERIFIED_JOB" --jq '[.run_id,.name,.conclusion] | @tsv')
+          test "$job" = "$(printf '%s\tproduction-source-proof\tsuccess' "$VERIFIED_RUN")"
+          gh api --allow-escape-sequences "repos/$GH_REPO/actions/jobs/$VERIFIED_JOB/logs" > "$RUNNER_TEMP/celadon-proof.log"
+          grep -Eq 'Z KANTO_K06_CELADON_ANDROID_PRODUCTION_WAIT_OK[[:space:]]*$' "$RUNNER_TEMP/celadon-proof.log"
+          grep -Eq "Z KANTO_K06_CELADON_ANDROID_PRODUCTION_RECIPE_OK:$PRODUCT:$RECIPE[[:space:]]*$" "$RUNNER_TEMP/celadon-proof.log"
+      - name: Publicar atualização pela fonte, sem anexar o jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/celadon-release.md"
+          printf '%s\n\n' 'K06: loja de departamentos, escadas, elevador, terraço e quatro interiores de Celadon. Saffron, Game Corner e Rocket não fazem parte do lote.' > "$notes"
+          printf -- '- Revisão funcional: %s ([Windows](https://github.com/%s/releases/tag/%s)).\n' "$PRODUCT" "$GH_REPO" "$WINDOWS_TAG" >> "$notes"
+          printf -- '- Receita exata: %s. Nenhum RAR, APK, ZIP do jogo ou save foi anexado.\n' "$RECIPE" >> "$notes"
+          printf -- '- [Prova automatizada](https://github.com/%s/actions/runs/%s). Teste em aparelho Android ainda pendente.\n\n' "$GH_REPO" "$VERIFIED_RUN" >> "$notes"
+          printf '%s\n' 'No Termux, sem reinstalar nem trocar de canal:' '```sh' >> "$notes"
+          printf '%s\n' 'mkdir -p "$HOME/.cache/pokemon-blue-android"' >> "$notes"
+          printf 'git clone --depth 40 --branch %s https://github.com/%s.git "$HOME/.cache/pokemon-blue-android/k06-services"\n' "$ANDROID_TAG" "$GH_REPO" >> "$notes"
+          printf '%s\n\n' 'git -C "$HOME/.cache/pokemon-blue-android/k06-services" rev-parse HEAD' '```' >> "$notes"
+          printf 'Confirme o SHA da receita e siga os [passos do atualizador](https://github.com/%s/blob/%s/docs/ANDROID_K06_CELADON_PELA_FONTE.md). A instalação deve estar na passagem K06. O atualizador usa a fonte original e preserva os saves.\n' "$GH_REPO" "$RECIPE" >> "$notes"
+          if ! gh release view "$ANDROID_TAG" --repo "$GH_REPO" --json tagName >/dev/null; then
+            gh release create "$ANDROID_TAG" --repo "$GH_REPO" --target "$RECIPE" --title 'Android K06: loja e interiores de Celadon pela fonte original' --notes-file "$notes" --prerelease --latest=false
+          fi
+          target=$(gh api "repos/$GH_REPO/git/ref/tags/$ANDROID_TAG" --jq '[.object.type,.object.sha] | @tsv')
+          test "$target" = "$(printf 'commit\t%s' "$RECIPE")"
+          release=$(gh release view "$ANDROID_TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets --jq '[.isDraft,.isPrerelease,(.assets | length)] | @tsv')
+          test "$release" = "$(printf 'false\ttrue\t0')"
+          echo "ANDROID_K06_CELADON_RECIPE_RELEASE_OK"
+      - name: Distinguir atualização Kanto do ZIP Decades nas notas Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/$GH_REPO/releases/tag/$ANDROID_TAG"
+          notes="$RUNNER_TEMP/celadon-windows-notes.md"
+          gh release view "$WINDOWS_TAG" --repo "$GH_REPO" --json body --jq .body > "$notes"
+          if ! grep -Fq "$url" "$notes"; then
+            printf '\n\n**Android multirregional com Kanto:** use a [atualização de Celadon pela fonte original](%s), sem reinstalar. O ZIP experimental Decades desta página é de outro canal.\n' "$url" >> "$notes"
+            gh release edit "$WINDOWS_TAG" --repo "$GH_REPO" --notes-file "$notes"
+          fi
+          gh release view "$WINDOWS_TAG" --repo "$GH_REPO" --json body --jq .body > "$notes"
+          grep -Fq "$url" "$notes"
+          echo "WINDOWS_K06_CELADON_ANDROID_CHANNEL_LINK_OK"
