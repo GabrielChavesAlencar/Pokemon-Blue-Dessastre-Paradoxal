@@ -2178,6 +2178,21 @@ module BlueHoennPilot
     state && heat_badge? && $bag&.has?(:HOENN_GOGGLES)
   end
 
+  def self.route111_desert_tile?(x, y)
+    if !@route111_desert_map.equal?($game_map)
+      @route111_desert_map = $game_map
+      @route111_dunes = {}
+    end
+    unless @route111_dunes.key?(y)
+      # Tag 11 marks the dune edges on the pinned map. Include the floor
+      # between the edges so old saves on clear tiles can walk out.
+      dunes = (0...$game_map.width).select { |column| $game_map.terrain_tag(column,y).id == :UnderwaterGrass }
+      @route111_dunes[y] = dunes.first..dunes.last unless dunes.empty?
+      @route111_dunes[y] ||= false
+    end
+    @route111_dunes[y] && @route111_dunes[y].cover?(x)
+  end
+
   def self.route111_desert_sign
     return false unless state
     if route111_desert_open?
@@ -2208,18 +2223,15 @@ module BlueHoennPilot
 
   module Route111DesertMovement
     DELTAS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
-    # This source tileset uses tag 11 on the Route 111 dune borders.
-    DESERT_EDGE = :UnderwaterGrass
 
     def passable?(x, y, direction, *args)
       delta = DELTAS[direction]
-      if delta && BlueHoennPilot.state && BlueHoennPilot.qa6_at_map?(117)
+      if delta && BlueHoennPilot.state && BlueHoennPilot.qa6_at_map?(117) &&
+         !BlueHoennPilot.route111_desert_open? &&
+         $game_map.events.values.any? { |event| event.name == "HN9_DesertSign" }
         tx, ty = x + delta[0], y + delta[1]
         if $game_map.valid?(x,y) && $game_map.valid?(tx,ty) &&
-           $game_map.terrain_tag(tx,ty).id == DESERT_EDGE &&
-           $game_map.terrain_tag(x,y).id != DESERT_EDGE &&
-           $game_map.events.values.any? { |event| event.name == "HN9_DesertSign" } &&
-           !BlueHoennPilot.route111_desert_open?
+           BlueHoennPilot.route111_desert_tile?(tx,ty) && !BlueHoennPilot.route111_desert_tile?(x,y)
           return false
         end
       end

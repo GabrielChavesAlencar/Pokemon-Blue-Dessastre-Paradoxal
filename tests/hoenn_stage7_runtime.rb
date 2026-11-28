@@ -236,6 +236,17 @@ check7(!BlueHoennPilot.glass_workshop && $player.soot == 15, "Full bag consumed 
 $bag.can_add = true
 check7(BlueHoennPilot.glass_workshop && $bag.items[:BLUEFLUTE] == 1 && $player.soot == 3, "Workshop debited the wrong soot balance")
 
+desert_map = Struct.new(:width) do
+  def terrain_tag(x, y)
+    Struct.new(:id).new(y == 1 && [2, 5].include?(x) ? :UnderwaterGrass : :None)
+  end
+end
+original_map = $game_map
+$game_map = desert_map.new(8)
+check7(BlueHoennPilot.route111_desert_tile?(3, 1), "The clear floor between dune edges must remain inside the desert")
+check7(!BlueHoennPilot.route111_desert_tile?(1, 1) && !BlueHoennPilot.route111_desert_tile?(3, 0), "Desert gate covered the public trail")
+$game_map = original_map
+
 layer = Struct.new(:bitmap, :ox, :oy, :opacity, :color)
 graphic = layer.new(true, 4, 5, 60, [1, 2, 3, 4])
 overlay = layer.new(nil, 1, 2, 30, [5, 6, 7, 8])
