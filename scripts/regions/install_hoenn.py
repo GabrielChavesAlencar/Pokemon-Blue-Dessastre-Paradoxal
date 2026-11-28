@@ -25,6 +25,10 @@ from hoenn_catalog import (
     marker_bytes, validate_manifest, verify_markers,
 )
 from hoenn_h05_coast import COAST_BORDERS, ROUTES as COAST_ROUTES, coast_overlay, coast_paths, verify_coast
+from hoenn_h09 import (
+    FALLARBOR_FIELD, ITEMS as FALLARBOR_ITEMS, ROUTE115, ROUTE115_INSTALLED_ART, fallarbor_overlay,
+    installed_paths as fallarbor_paths, route115_paths, verify_fallarbor,
+)
 from hoenn_qa_phase1 import check_source, check_tree
 from hoenn_stage6 import BIKE_ITEMS, BIKE_PBS
 from pilot_hoenn import (
@@ -236,6 +240,13 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         if type(data[VERDANTURF_FIELD]) is not int or data[VERDANTURF_FIELD] != 1:
             raise ValueError("Revisão desconhecida de Verdanturf e Rusturf.")
         verify_verdanturf(read, maps)
+    if FALLARBOR_FIELD in data or ROUTE115 in maps:
+        if type(data.get(FALLARBOR_FIELD)) is not int or data[FALLARBOR_FIELD] != 1 or ROUTE115 not in maps:
+            raise ValueError("Revisão desconhecida de Fallarbor e Mt. Chimney.")
+        verify_fallarbor(read, maps)
+        for rel in (FALLARBOR_ITEMS, ROUTE115_INSTALLED_ART, MAP_METADATA):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo de Fallarbor modificado ou não auditado: {rel}.")
     if COAST_SOURCES <= maps.keys():
         verify_coast(lambda rel: safe_file(game, rel).read_bytes(), maps)
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
@@ -821,7 +832,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 11):
+    if version not in range(2, 12):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -863,15 +874,28 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
                 len(bike_hashes) != 2 or bike_hashes[0] is not None):
             raise ValueError("O backup das bicicletas de Hoenn não corresponde ao lote inicial.")
         extras.update((MAP_METADATA, BIKE_PBS))
-    if version == 9 or (version == 10 and transaction.get("cycling_practice") is True):
+    if version == 9 or (version >= 10 and transaction.get("cycling_practice") is True):
         if CYCLING_COURSE_FIELD in previous_manifest:
             raise ValueError("O backup da Ciclovia contém o treino já migrado.")
         extras.add(map_path(previous[CYCLING_COURSE_MAP]))
-    if version == 10:
+    if version == 10 or (version == 11 and transaction.get("verdanturf") is True):
         if VERDANTURF_FIELD in previous_manifest:
             raise ValueError("O backup de Verdanturf já contém a creche e Rusturf.")
         extras.update(map_path(previous[key]) for key in VERDANTURF_MAPS)
         extras.add(VERDANTURF_TRAINER_PBS)
+    if version == 11:
+        route_id = transaction.get("route115")
+        coastal = transaction.get("coast_maps", {})
+        if (FALLARBOR_FIELD in previous_manifest or ROUTE115 in previous or
+                type(route_id) is not int or route_id not in MAP_RANGE or route_id in previous.values() or
+                route_id == houses_id or not isinstance(coastal, dict) or route_id in coastal.values()):
+            raise ValueError("MapID da Rota 115 inválido na recuperação.")
+        expected_new = (map_path(route_id), FALLARBOR_ITEMS)
+        if any(not isinstance(row := transaction["files"].get(rel), list) or len(row) != 2 or row[0] is not None
+               for rel in expected_new):
+            raise ValueError("A migração de Fallarbor não pode substituir um mapa ou PBS alheio.")
+        extras.update(fallarbor_paths(previous))
+        extras.update(route115_paths({ROUTE115: route_id}))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -928,7 +952,7 @@ def commit_migration(
     rustboro_layout: bool = False, dewford_layout: bool = False,
     coast_maps: dict[int, int] | None = None, granite_1f: bool = False,
     slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
-    verdanturf: bool = False,
+    verdanturf: bool = False, route115: int | None = None,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -965,6 +989,11 @@ def commit_migration(
         transaction.update(schema=10, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
                            granite_1f=granite_1f, slateport_services=slateport_services,
                            hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice)
+    if route115 is not None:
+        transaction.update(schema=11, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f, slateport_services=slateport_services,
+                           hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice,
+                           verdanturf=verdanturf, route115=route115)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -996,7 +1025,7 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     approved = approved_source_ids(CATALOG_REVISION)
     pending = approved - set(mapping)
     coast_additions = pending & COAST_SOURCES
-    if (pending - ({OLDALE_HOUSES} | COAST_SOURCES) or set(mapping) - approved or
+    if (pending - ({OLDALE_HOUSES, ROUTE115} | COAST_SOURCES) or set(mapping) - approved or
             (coast_additions and coast_additions != COAST_SOURCES)):
         raise ValueError("O lote aditivo de mapas de Hoenn não está implementado.")
     ownership = allocate_hoenn_map_ids(game, sorted(approved), previous=mapping)
@@ -1017,10 +1046,11 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_bikes = CATALOG_REVISION >= 2 and HOENN_BIKES_FIELD not in proof
     needs_course = CATALOG_REVISION >= 2 and CYCLING_COURSE_FIELD not in proof
     needs_verdanturf = CATALOG_REVISION >= 2 and VERDANTURF_FIELD not in proof
+    needs_fallarbor = ROUTE115 in pending
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
             not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
-                     needs_bikes, needs_course, needs_verdanturf))):
+                     needs_bikes, needs_course, needs_verdanturf, needs_fallarbor))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1137,6 +1167,23 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         changed_maps.update(verdanturf_overlay(read_verdanturf, ownership))
         proof[VERDANTURF_FIELD] = 1
 
+    if needs_fallarbor:
+        for rel in fallarbor_paths(ownership) | route115_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if any(previous[rel] is not None for rel in (map_path(ownership[ROUTE115]), FALLARBOR_ITEMS)):
+            raise ValueError("Rota 115 ou PBS de Fallarbor já ocupado durante a migração.")
+
+        def read_fallarbor(rel):
+            return changed_maps[rel] if rel in changed_maps else previous[rel]
+
+        changes_fallarbor = fallarbor_overlay(read_fallarbor, ownership, coast_reader())
+        for rel, raw in changes_fallarbor.items():
+            if rel.startswith("Graphics/") and previous[rel] not in (None, raw):
+                raise ValueError(f"Autotile de outra instalação ocupa o destino: {rel}.")
+        changed_maps.update(changes_fallarbor)
+        proof[FALLARBOR_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1160,7 +1207,8 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       coast_maps={key: ownership[key] for key in coast_additions},
                                       granite_1f=needs_granite, slateport_services=needs_slateport,
                                       hoenn_bikes=needs_bikes, cycling_practice=needs_course,
-                                      verdanturf=needs_verdanturf)
+                                      verdanturf=needs_verdanturf,
+                                      route115=ownership[ROUTE115] if needs_fallarbor else None)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1224,6 +1272,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(verdanturf_overlay(files.__getitem__, mapping))
     if COAST_SOURCES <= pending:
         files.update(coast_overlay(files.__getitem__, mapping, coast_reader(source)))
+    if ROUTE115 in pending:
+        files.update(fallarbor_overlay(files.__getitem__, mapping, coast_reader(source)))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
     generated = {rel for rel in files if re.fullmatch(r"Data/Map\d{3}\.rxdata", rel)}
     if generated != expected_map_files:
@@ -1255,6 +1305,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[HOENN_BIKES_FIELD] = 1
         proof[CYCLING_COURSE_FIELD] = 1
         proof[VERDANTURF_FIELD] = 1
+    if ROUTE115 in pending:
+        proof[FALLARBOR_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof

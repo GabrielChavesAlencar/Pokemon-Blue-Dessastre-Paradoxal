@@ -252,9 +252,13 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Em Rusturf, a saída leste funciona antes de remover as rochas. A travessia em Windows confirmou a remoção dos dois obstáculos com Rock Smash, o reencontro do casal, a entrega única de HM04 Strength e ida e volta entre Verdanturf e Rustboro. A continuação desde o save da entrada leste percorreu 300 passos, confirmou a entrada e saída da Battle Tent e de cinco interiores e reabriu o save com Strength. A migração preservou os 203 MapIDs. Recibo `HOENN_H08_RUSTURF_STRENGTH_WINDOWS_OK`.
 
 ### H09 — Fallarbor, Meteor Falls e Mt. Chimney
-- R111/112/113/114, Fiery Path, cinzas/Soot Sack, casa Winstrate, oficina, NPCs, Fossil Maniac e Lanette. Auditar R115 norte (ausente no catálogo), acessos e Meteor Falls interiores; adicionar rota segura sem sobrescrever IDs. Deserto bloqueado antes de Go-Goggles.
+- R111/112/113/114, Fiery Path, cinzas/Soot Sack, casa Winstrate, oficina, NPCs, Fossil Maniac e Lanette. Auditar R115 norte, acessos e Meteor Falls interiores; adicionar rota segura sem sobrescrever IDs. Deserto bloqueado antes de Go-Goggles.
 - Magma/Aqua em Meteor Falls, Cozmo, teleférico e estados, batalha de Maxie e Tabitha, Meteorite, máquina e retorno; abrir Jagged Pass somente após progressão. Testar bloqueios, derrota e subida/descida.
 - Gate HOENN_H09_METEORITE_CABLE_CAR_OK.
+- A revisão 4 do catálogo acrescenta a Rota 115 da fonte fixada (MapKey 129) com duas portas nativas entre o setor norte e Meteor Falls. A migração preserva os 203 MapIDs anteriores. A ligação costeira com Rustboro e os andares profundos continuam nos lotes de Surf e pós-Liga.
+- A oficina entrega o Soot Sack, contabiliza a relva percorrida na Rota 113 e troca cinzas por flautas. Os Winstrate têm quatro batalhas no motor e um Macho Brace com entrega única. A casa de descanso recupera a equipe e Lanette abre o PC nativo.
+- A investigação de Cozmo parte de um evento alcançável pela entrada de Meteor Falls. A máquina entrega o meteorito como item de missão, que pode ser devolvido em Fallarbor. O teleférico conserva o retorno, e Jagged Pass libera as entradas após a recuperação. A passagem da Rota 111 exige os Go-Goggles concedidos em Lavaridge após a Insígnia do Calor.
+- O ensaio Windows saiu do save isolado de Rusturf, confirmou a travessia de Fiery Path, as quatro vitórias Winstrate, o gasto de 12 cinzas na oficina, o atendimento em Fallarbor, Dig, o menu de Lanette e as duas portas da Rota 115. A operação da oficina usa o saldo e a coleta nativos. Recibo `HOENN_H09_FALLARBOR_ROUTE115_WINDOWS_OK`.
 
 ### H10 — Lavaridge, Flannery, Norman
 - Jagged Pass, Lavaridge, loja de ervas, interiores, ovo/presentes, puzzle de vapor e andares; Flannery HEAT/TM e Go-Goggles; liberar deserto e Strength. Auditoria Mirage Tower e fósseis H18.

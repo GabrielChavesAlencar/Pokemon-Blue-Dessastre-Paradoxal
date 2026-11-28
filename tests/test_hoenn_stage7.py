@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts/regions"))
-from build_johto_events import ruby
+from build_johto_events import command, event_page, ruby
+from hoenn_h09 import DOORS, gate_page, trainer_overlay
 from hoenn_stage7 import (
     SOURCE_MAPS_STAGE7, OFFSET_BORDERS_STAGE7, WARP_PAIRS_STAGE7,
     CABLE_POINTS_STAGE7, LAND_ENCOUNTERS_STAGE7, CAVE_ENCOUNTERS_STAGE7,
@@ -21,7 +22,7 @@ from hoenn_stage7 import (
     NPCS_STAGE7, FUTURE_GATES_STAGE7, PICKUPS_STAGE7,
     GYM_STEAM_PAIRS_STAGE7,
 )
-from pilot_hoenn import SOURCE_MAPS, WARP_PAIRS, add_stage7_events
+from pilot_hoenn import SOURCE_MAPS, WARP_PAIRS, add_stage7_events, append_event
 
 
 class HoennStage7Tests(unittest.TestCase):
@@ -121,6 +122,30 @@ class HoennStage7Tests(unittest.TestCase):
             "RPG::Event",id=1,name=b"CONFLICT",x=14,y=7,pages=[])
         with self.assertRaisesRegex(ValueError,"sobrepõem"):
             add_stage7_events(self.maps,self.game)
+
+    def test_jagged_gate_preserves_door_effects_inside_condition(self):
+        mapping = {key: 700 + index for index, key in enumerate(self.maps)}
+        for key, name, at, dest in DOORS:
+            with self.subTest(name=name):
+                warp = event_page(warp=(mapping[dest[0]], *dest[1:]), touch=True)
+                transfer, ending = warp.attrs["@list"]
+                effects = [command(250), command(223), command(106), transfer, command(223)]
+                warp.attrs["@list"] = [*effects, ending]
+                append_event(self.maps[key], name, *at, warp)
+                gate_page(self.maps[key], name, at, mapping, dest, apply=True)
+                gate_page(self.maps[key], name, at, mapping, dest)
+                self.assertEqual(warp.attrs["@list"][1:6], effects)
+                self.assertTrue(all(cmd.attrs["@indent"] == 1 for cmd in effects))
+                transfer.attrs["@indent"] = 0
+                with self.assertRaisesRegex(ValueError, "Controle de Jagged Pass"):
+                    gate_page(self.maps[key], name, at, mapping, dest)
+
+    def test_winstrate_cannot_install_over_a_conflicting_trainer(self):
+        original = b"[YOUNGSTER,Outro,118]\r\nLoseText = Boa!\r\nPokemon = TAILLOW,18\r\n"
+        installed = trainer_overlay(original, apply=True)
+        self.assertEqual(trainer_overlay(installed), installed)
+        with self.assertRaisesRegex(ValueError, "Winstrate já cadastrado"):
+            trainer_overlay(installed, apply=True)
 
 
 if __name__=="__main__":

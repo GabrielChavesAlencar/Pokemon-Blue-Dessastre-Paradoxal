@@ -2067,17 +2067,193 @@ module BlueHoennPilot
     flags=state
     return false unless flags
     unless flags["stern_package_delivered"] && dynamo_badge?
-      pbMessage(_INTL("Um pesquisador estuda meteoritos. Continue sua jornada por Mauville."))
+      pbMessage(_INTL("Cozmo: se vai seguir pelo vulcão, passe primeiro no ginásio de Mauville."))
+      return false
+    end
+    if flags["meteorite_recovered"]
+      pbMessage(_INTL("Cozmo: podemos cuidar do meteorito no meu laboratório, em Fallarbor."))
       return false
     end
     if flags["meteorite_stolen"]
       pbMessage(_INTL("Professor Cozmo: a Equipe Magma levou o meteorito para Mt. Chimney!"))
       return false
     end
+    if qa6_at_map?(191) && $game_map.events.values.any? { |e| e.name == "HN9_MeteorMagma" }
+      pbMessage(_INTL("Magma: já temos a amostra. Avisem o pessoal da estação!"))
+      pbMessage(_INTL("Aqua: deixem o professor em paz! Sigam a Equipe Magma pelo outro corredor."))
+    end
     flags["meteorite_stolen"]=true
-    pbMessage(_INTL("Professor Cozmo: os membros da Equipe Magma roubaram um meteorito!"))
-    pbMessage(_INTL("Eles seguiram para Mt. Chimney. Volte à estação do teleférico na Rota 112!"))
+    refresh_meteor_falls
+    pbMessage(_INTL("Cozmo: levaram meu meteorito. A estação da Rota 112 é o caminho mais rápido até o cume."))
     true
+  end
+
+  def self.refresh_meteor_falls
+    return unless state&.fetch("meteorite_stolen", false) && qa6_at_map?(191)
+    $game_map.events.each_value do |event|
+      event.erase if ["HN9_MeteorMagma", "HN9_MeteorAqua"].include?(event.name)
+    end
+  end
+
+  def self.cozmo_lab
+    flags = state
+    return false unless flags && qa6_at_map?(56)
+    if flags["meteorite_returned"]
+      pbMessage(_INTL("Cozmo: a amostra está guardada. Obrigado por trazê-la de volta."))
+      return true
+    end
+    unless flags["meteorite_recovered"]
+      pbMessage(_INTL("A equipe do laboratório aguarda o Professor Cozmo. Ele foi estudar Meteor Falls."))
+      return false
+    end
+    if !flags["meteorite_virtual"] && (!$bag || !$bag.remove(:METEORITE_RSE, 1))
+      pbMessage(_INTL("Cozmo: traga a amostra retirada da máquina de Mt. Chimney."))
+      return false
+    end
+    flags.delete("meteorite_virtual")
+    flags["meteorite_returned"] = true
+    pbMessage(_INTL("Cozmo: esta amostra volta aos estudos. Vou guardar os dados fora do alcance das duas equipes."))
+    true
+  end
+
+  def self.jagged_pass_open?
+    flags = state
+    flags && flags["maxie_defeated"] && flags["meteorite_recovered"]
+  end
+
+  def self.jagged_pass_closed
+    pbMessage(_INTL("A trilha está interditada. Recupere o meteorito em Mt. Chimney antes de passar."))
+  end
+
+  WINSTRATE_TRAINERS = [
+    [:YOUNGSTER, "Ivo"], [:LASS, "Helena"], [:HIKER, "Bento"], [:LASS, "Cora"]
+  ].freeze
+
+  def self.winstrate_challenge
+    flags = state
+    return false unless flags && qa6_at_map?(118) && $player&.party&.any?(&:able?)
+    if flags["winstrate_prize"]
+      pbMessage(_INTL("Os Winstrate: sua vitória já está registrada no nosso mural."))
+      return false
+    end
+    unless flags["winstrate_won"]
+      return false unless pbConfirmMessage(_INTL("Enfrentar quatro treinadores seguidos sem pausa para curar?"))
+      WINSTRATE_TRAINERS.each do |type, name|
+        setBattleRule("canLose")
+        unless TrainerBattle.start(type, name, 118)
+          $player.heal_party
+          pbMessage(_INTL("Os Winstrate: sua equipe se recuperou. Volte quando quiser tentar a sequência inteira."))
+          return false
+        end
+      end
+      flags["winstrate_won"] = true
+    end
+    unless $bag&.add(:MACHOBRACE, 1)
+      pbMessage(_INTL("Os Winstrate: abra espaço na Bolsa e volte para buscar o prêmio."))
+      return false
+    end
+    flags["winstrate_prize"] = true
+    pbMessage(_INTL("Os Winstrate: quatro vitórias! Sua equipe ganhou um Macho Brace."))
+    true
+  end
+
+  def self.route111_rest
+    return false unless state && qa6_at_map?(120) && $player
+    $player.heal_party
+    pbMessage(_INTL("Descanse um pouco. Seus Pokémon estão recuperados."))
+    true
+  end
+
+  def self.lanette_pc
+    return false unless state && qa6_at_map?(128)
+    return false unless pbConfirmMessage(_INTL("Lanette: quer usar o sistema de armazenamento de Pokémon?"))
+    pbPokeCenterPC
+    true
+  end
+
+  # Prices use a small, fixed ash unit so a collection circuit fits a visit.
+  ASH_RECIPES = [[:BLUEFLUTE, 12], [:YELLOWFLUTE, 16], [:REDFLUTE, 20]].freeze
+
+  def self.route111_desert_open?
+    state && heat_badge? && $bag&.has?(:HOENN_GOGGLES)
+  end
+
+  def self.route111_desert_tile?(x, y)
+    if !@route111_desert_map.equal?($game_map)
+      @route111_desert_map = $game_map
+      @route111_dunes = {}
+    end
+    unless @route111_dunes.key?(y)
+      # Tag 11 marks the dune edges on the pinned map. Include the floor
+      # between the edges so old saves on clear tiles can walk out.
+      dunes = (0...$game_map.width).select { |column| $game_map.terrain_tag(column,y).id == :UnderwaterGrass }
+      @route111_dunes[y] = dunes.first..dunes.last unless dunes.empty?
+      @route111_dunes[y] ||= false
+    end
+    @route111_dunes[y] && @route111_dunes[y].cover?(x)
+  end
+
+  def self.route111_desert_sign
+    return false unless state
+    if route111_desert_open?
+      pbMessage(_INTL("Com os óculos, a trilha do deserto é segura."))
+    else
+      pbMessage(_INTL("Sem óculos, a areia cobre a trilha. Para Fallarbor, use Fiery Path na Rota 112."))
+    end
+    true
+  end
+
+  def self.lavaridge_goggles
+    return false unless state && qa6_at_map?(58)
+    unless heat_badge?
+      pbMessage(_INTL("Guia: posso emprestar óculos de proteção a quem concluir o desafio do ginásio."))
+      return false
+    end
+    if $bag&.has?(:HOENN_GOGGLES)
+      pbMessage(_INTL("Guia: seus Go-Goggles protegem os olhos na Rota 111."))
+      return true
+    end
+    unless $bag&.add(:HOENN_GOGGLES, 1)
+      pbMessage(_INTL("Guia: abra espaço na Bolsa para levar os Go-Goggles."))
+      return false
+    end
+    pbMessage(_INTL("Guia: receba os Go-Goggles. Agora pode cruzar o deserto da Rota 111."))
+    true
+  end
+
+  module Route111DesertMovement
+    DELTAS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
+
+    def passable?(x, y, direction, *args)
+      delta = DELTAS[direction]
+      if delta && BlueHoennPilot.state && BlueHoennPilot.qa6_at_map?(117) &&
+         !BlueHoennPilot.route111_desert_open? &&
+         $game_map.events.values.any? { |event| event.name == "HN9_DesertSign" }
+        tx, ty = x + delta[0], y + delta[1]
+        if $game_map.valid?(x,y) && $game_map.valid?(tx,ty) &&
+           BlueHoennPilot.route111_desert_tile?(tx,ty) && !BlueHoennPilot.route111_desert_tile?(x,y)
+          return false
+        end
+      end
+      super
+    end
+  end
+
+  # A fast animation can reach an interpolation frame before Essentials has
+  # sampled the transition's starting frame.
+  module BattleAnimationTiming
+    def playTiming(frame, background, background_color, foreground, foreground_color,
+                   old_background = [], old_foreground = [], user = nil)
+      if BlueHoennPilot.state
+        [[background, background_color, old_background], [foreground, foreground_color, old_foreground]].each do |graphic, color, values|
+          next unless values.empty?
+          data = graphic.bitmap ? [graphic.ox, graphic.oy, graphic] : [0, 0, color]
+          values.replace([data[0], data[1], data[2].opacity, data[2].color.clone])
+        end
+      end
+      super(frame, background, background_color, foreground, foreground_color,
+            old_background, old_foreground, user)
+    end
   end
 
   def self.magma_blocker(event_id)
@@ -2285,8 +2461,34 @@ module BlueHoennPilot
   end
 
   def self.glass_workshop
-    return false unless state
-    pbMessage(_INTL("Artesão: consigo fabricar objetos com cinzas vulcânicas. A coleta de cinzas será integrada em outra etapa."))
+    flags = state
+    return false unless flags && qa6_at_map?(124) && $bag && $player
+    $player.soot = 0 if $player.soot.nil?
+    unless flags["route113_soot_sack"] && $bag.has?(:SOOTSACK)
+      unless $bag.has?(:SOOTSACK) || $bag.add(:SOOTSACK, 1)
+        pbMessage(_INTL("Artesão: abra espaço na Bolsa para o Soot Sack."))
+        return false
+      end
+      flags["route113_soot_sack"] = true
+      pbMessage(_INTL("Artesão: caminhe pela relva da Rota 113 com o Soot Sack. Posso transformar as cinzas em flautas."))
+      return true
+    end
+    amount = $player.soot
+    choices = ASH_RECIPES.map { |item, price| _INTL("{1} ({2})", GameData::Item.get(item).name, price) }
+    choice = pbMessage(_INTL("Cinzas na bolsa: {1}. Qual flauta quer fabricar?", amount),
+                       choices + [_INTL("Sair")], choices.length + 1)
+    return false unless (0...ASH_RECIPES.length).cover?(choice)
+    item, price = ASH_RECIPES.fetch(choice)
+    if amount < price
+      pbMessage(_INTL("Artesão: ainda não há cinzas suficientes."))
+      return false
+    end
+    unless $bag.add(item, 1)
+      pbMessage(_INTL("Artesão: abra espaço na Bolsa para guardar a flauta."))
+      return false
+    end
+    $player.soot = amount - price
+    pbMessage(_INTL("Artesão: sua {1} está pronta.", GameData::Item.get(item).name))
     true
   end
 
@@ -4275,6 +4477,8 @@ module BlueHoennPilot
   end)
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_rusturf,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_rusturf_events })
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_meteor_falls,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_meteor_falls })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mauville_gym_entrance,
                     proc { |_scene, _changed| BlueHoennPilot.clear_mauville_gym_door })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_dewford_light,
@@ -4307,7 +4511,11 @@ if defined?(DayCare::EggGenerator) && DayCare::EggGenerator.respond_to?(:generat
   DayCare::EggGenerator.singleton_class.prepend(BlueHoennPilot::DayCareEggCompatibility)
 end
 
-Game_Player.prepend(BlueHoennPilot::BikeMovement) if defined?(Game_Player)
+if defined?(Game_Player)
+  Game_Player.prepend(BlueHoennPilot::Route111DesertMovement)
+  Game_Player.prepend(BlueHoennPilot::BikeMovement)
+end
+PBAnimation.prepend(BlueHoennPilot::BattleAnimationTiming) if defined?(PBAnimation)
 GameData::Item.singleton_class.prepend(BlueHoennPilot::BikeIcons) if defined?(Game_Player)
 if defined?(Game_Map)
   Game_Map.prepend(BlueHoennPilot::CyclingRoadPassability)

@@ -1,7 +1,7 @@
 # Stage 07 isolated Ruby scenario tests. Never runs Game.exe or writes saves.
 class H7Global;attr_accessor :blue_regions;end
 class H7Player
-  attr_accessor :party
+  attr_accessor :party, :soot
   attr_reader :heals
   def initialize;@party=[:TREECKO];@heals=0;end
   def heal_party;@heals+=1;end
@@ -16,10 +16,10 @@ class H7Bag
 end
 module GameData
   module Item
-    ItemRec=Struct.new(:move)
-    @ids={METEORITE_RSE:nil,TM50: :OVERHEAT}
+    ItemRec=Struct.new(:move, :name)
+    @ids={METEORITE_RSE:nil,TM50: :OVERHEAT,BLUEFLUTE:nil,YELLOWFLUTE:nil,REDFLUTE:nil}
     def self.exists?(key);@ids.key?(key);end
-    def self.get(key);ItemRec.new(@ids.fetch(key));end
+    def self.get(key);ItemRec.new(@ids.fetch(key), key.to_s);end
   end
 end
 module BlueRegions
@@ -66,6 +66,11 @@ class H7Temp
   attr_accessor :in_battle
   def initialize;@in_battle=false;end
 end
+class PBAnimation
+  def playTiming(_frame, _bg, _bg_color, _fo, _fo_color, old_bg, old_fo, _user)
+    [old_bg, old_fo]
+  end
+end
 module BlueRegionTravel
   @history=[]
   class << self
@@ -94,7 +99,7 @@ def check7(ok,reason);raise "[HOENN_STAGE7] #{reason}" unless ok;end
 
 require File.expand_path(ARGV.fetch(0))
 BlueHoennPilot.define_singleton_method(:metadata) do
-  [[708,25,6],{63=>763,121=>721,122=>722,179=>779,178=>778}]
+  [[708,25,6],{56=>756,63=>763,118=>718,121=>721,122=>722,124=>724,179=>779,178=>778}]
 end
 $PokemonGlobal=H7Global.new
 $PokemonGlobal.blue_regions={"current"=>"DECADES"}
@@ -202,9 +207,60 @@ check7(BlueHoennPilot.heat_badge?,"Heat badge lost after reload")
 check7(!BlueHoennPilot.flannery,"Flannery repeated after reload")
 check7($bag.items[:METEORITE_RSE]==1 && $bag.items[:TM50]==1,
        "Reload duplicated quest items")
+check7(BlueHoennPilot.jagged_pass_open?, "Jagged Pass stayed locked after recovering the Meteorite")
+$game_map.map_id = 756
+check7(BlueHoennPilot.cozmo_lab && BlueHoennPilot.state["meteorite_returned"], "Cozmo did not record the return")
+check7(BlueHoennPilot.cozmo_lab && !$bag.has?(:METEORITE_RSE), "Repeated return changed the Meteorite")
+
+$game_map.map_id = 718
+$player.party = [Struct.new(:able?).new(true)]
+TrainerBattle.result = false
+check7(!BlueHoennPilot.winstrate_challenge && !BlueHoennPilot.state["winstrate_won"],
+       "Winstrate challenge advanced on a loss")
+TrainerBattle.result = true
+$bag.can_add = false
+before = TrainerBattle.history.size
+check7(!BlueHoennPilot.winstrate_challenge && BlueHoennPilot.state["winstrate_won"] &&
+       TrainerBattle.history.size == before + 4, "Full bag lost the four wins")
+$bag.can_add = true
+check7(BlueHoennPilot.winstrate_challenge && $bag.items[:MACHOBRACE] == 1 &&
+       TrainerBattle.history.size == before + 4, "Winstrate reward required duplicate battles")
+check7(!BlueHoennPilot.winstrate_challenge && $bag.items[:MACHOBRACE] == 1, "Duplicate Winstrate reward")
+
+$game_map.map_id = 724
+check7(BlueHoennPilot.glass_workshop && $bag.has?(:SOOTSACK) && $player.soot == 0, "Soot Sack or legacy soot balance missing")
+check7(!BlueHoennPilot.glass_workshop && !$bag.has?(:BLUEFLUTE), "Workshop ignored insufficient soot")
+$player.soot = 15
+$bag.can_add = false
+check7(!BlueHoennPilot.glass_workshop && $player.soot == 15, "Full bag consumed the native soot balance")
+$bag.can_add = true
+check7(BlueHoennPilot.glass_workshop && $bag.items[:BLUEFLUTE] == 1 && $player.soot == 3, "Workshop debited the wrong soot balance")
+
+desert_map = Struct.new(:width) do
+  def terrain_tag(x, y)
+    Struct.new(:id).new(y == 1 && [2, 5].include?(x) ? :UnderwaterGrass : :None)
+  end
+end
+original_map = $game_map
+$game_map = desert_map.new(8)
+check7(BlueHoennPilot.route111_desert_tile?(3, 1), "The clear floor between dune edges must remain inside the desert")
+check7(!BlueHoennPilot.route111_desert_tile?(1, 1) && !BlueHoennPilot.route111_desert_tile?(3, 0), "Desert gate covered the public trail")
+$game_map = original_map
+
+layer = Struct.new(:bitmap, :ox, :oy, :opacity, :color)
+graphic = layer.new(true, 4, 5, 60, [1, 2, 3, 4])
+overlay = layer.new(nil, 1, 2, 30, [5, 6, 7, 8])
+inactive = layer.new(nil)
+seed = [9, 10, 70, []]
+timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], seed, nil)
+check7(timing == [[0, 0, 30, [5, 6, 7, 8]], seed], "Animation must seed only the missing starting layer")
+timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], [], nil)
+check7(timing[1] == [4, 5, 60, [1, 2, 3, 4]], "Bitmap animation lost its original coordinates")
 $PokemonGlobal.blue_regions["current"]="JOHTO"
 before=Marshal.dump($PokemonGlobal.blue_regions)
 check7(!BlueHoennPilot.meteor_falls_ambush,"Story leaked into Johto")
 check7(!BlueHoennPilot.flannery,"Flannery leaked into Johto")
 check7(Marshal.dump($PokemonGlobal.blue_regions)==before,"Johto save mutated")
+timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], [], nil)
+check7(timing == [[], []], "Hoenn animation fallback leaked into Johto")
 puts "HOENN_STAGE7_RUNTIME_OK"
