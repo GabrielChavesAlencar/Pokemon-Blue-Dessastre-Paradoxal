@@ -17,13 +17,15 @@ jobs:
     timeout-minutes: 35
     defaults:
       run:
-        working-directory: product
         shell: pwsh
     env:
       PYTHONUTF8: '1'
       GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
       ALSOFT_DRIVERS: 'null'
-      PRODUCT: b8d13e50bb2ae66e784d6ac39a771617d8f07d56
+      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
       AUDIT_REF: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -41,8 +43,7 @@ jobs:
           test "$actual" = "$(printf '%s\n' '.github/workflows/kalos-ka02-current-official.yml' 'docs/kalos/KA02_RECIBO_ATUAL.md')"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: b8d13e50bb2ae66e784d6ac39a771617d8f07d56
-          path: product
+          ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -57,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PRODUCT"
-          test "$(git -C ../audit rev-parse HEAD)" = "$AUDIT_REF"
+          test "$(git -C audit rev-parse HEAD)" = "$AUDIT_REF"
           python -m unittest discover -s tests -p 'test_android_world_sources.py'
       - name: Preparar o jogo localmente com as fontes originais
         run: |
@@ -98,12 +99,16 @@ jobs:
           profile.mkdir()
           env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
           proof = stage / "Data/blue-android-compiled.txt"
-          with (profile / "engine.txt").open("wb") as log:
-              try:
-                  subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
-                                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
-              except subprocess.TimeoutExpired:
-                  print("Tempo limite do Game.exe excedido.", flush=True)
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
           if not proof.is_file():
               raise SystemExit("Game.exe não produziu o recibo de compilação.")
           '@ | python -
@@ -155,7 +160,7 @@ jobs:
           physical={int(m["id"]) for m in snapshot["maps"]}
           assert len(physical)==len(snapshot["maps"])>0
           declared=set(snapshot["map_ids_occupied_or_declared"])-set(snapshot["orphan_map_file_ids"])
-          sys.path.insert(0,str((Path.cwd().parent/"audit").resolve(strict=True)))
+          sys.path.insert(0,str((Path.cwd()/"audit").resolve(strict=True)))
           from qa.kalos_mapids.ka02_candidates import (
               connection_ids, inspect_common_events, inspect_compiled_script_index,
               inspect_map_scripts, parse_map, protected, static_controls,
@@ -206,7 +211,8 @@ jobs:
               "pbs_connections_seen":pbs_lines,"typed_dynamic_transfers":typed_dynamic,
               "script_heuristics":dict(counts),"sanitized_dynamic_locators":locations,
               "known_region_ids_count":{k:len(v) for k,v in owners["by_region"].items()},
-              "protected_range_count":len(fences),"physical_android":False,
+              "protected_range_count":len(fences),"unproven_active_owner_regions":owners["not_observed"],
+              "physical_android":False,
               "plugins_semantically_audited":False,"allocation_allowed":False,"mapids_allocated":0,
           }
           target=Path(os.environ["RUNNER_TEMP"])/"kalos-current-metadata.json"
