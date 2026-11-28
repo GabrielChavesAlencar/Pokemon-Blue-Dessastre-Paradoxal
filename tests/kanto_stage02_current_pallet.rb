@@ -16,6 +16,37 @@ module KantoWalkingCurrent
     [event_id,C.north_transfer!(event,to)]
   end
 
+  def self.crossing(from,to,pair)
+    _row,direction,_candidates = C.opening_seams(from,to)
+    N.move_over_seam!(from,pair[0],direction,to,pair[1])
+  end
+
+  def self.viridian_roundtrip(pallet,anchor)
+    route,viridian = [9,10].map { |source| BlueKantoPilot.kanto_map_id(source) }
+    require!(route && viridian && [pallet,route,viridian].uniq.size==3, "Route 1/Viridian not installed")
+    # This corridor check starts after the starter; do not claim acceptance
+    # of the Oak/Rival story sequence from this synthetic checkpoint.
+    BlueKantoPilot.progress["pilot_starter"] = "BULBASAUR"
+    require!(BlueKantoPilot.starter == :BULBASAUR, "controlled starter state not recorded")
+    first = C.opening_crossings(pallet,C.opening_component(pallet,anchor),route)
+    pair = nil
+    first.each do |ab|
+      bc = C.opening_crossings(route,C.opening_component(route,ab[1]),viridian).first
+      if bc
+        pair = [ab,bc]
+        break
+      end
+    end
+    ab,bc = require!(pair,"Pallet cannot reach Viridian through Route 1")
+    puts "KANTO_STAGE02_ROUTE1_OUTBOUND"
+    crossing(pallet,route,ab)
+    crossing(route,viridian,bc)
+    puts "KANTO_STAGE02_ROUTE1_RETURN"
+    crossing(viridian,route,bc.reverse)
+    crossing(route,pallet,ab.reverse)
+    ab[0]
+  end
+
   def self.run
     puts "KANTO_STAGE02_INIT"
     SaveData.initialize_bootup_values
@@ -66,6 +97,7 @@ module KantoWalkingCurrent
       N.door!(interior,pallet,leave,landing,returning)
       pallet_entry = returning
     end
+    pallet_entry = viridian_roundtrip(pallet,pallet_entry)
     puts "KANTO_STAGE02_SAVE_REOPEN"
     slot = "Kanto Stage 02 Current CI"
     path = SaveData.get_full_path(slot)
@@ -77,6 +109,6 @@ module KantoWalkingCurrent
     ensure
       File.delete(path) if File.file?(path)
     end
-    File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_PALLET_DOORS_SAVE_OK\n")
+    File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_PALLET_VIRIDIAN_ROUNDTRIP_SAVE_OK\n")
   end
 end
