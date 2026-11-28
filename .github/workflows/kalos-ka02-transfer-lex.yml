@@ -87,12 +87,15 @@ jobs:
           assert len(census["maps"])==len(occupied)==592
           assert not census["missing_map_file_ids"] and not census["orphan_map_file_ids"]
           typed,script_refs,counter,locators=set(),set(),Counter(),[]
+          map_variable_or_invalid=0
           for row in census["maps"]:
               path=root/"Data"/row["source_filename"]
               assert path.parent==root/"Data"
               content=_bounded_file(path)
               assert hashlib.sha256(content).hexdigest()==row["sha256"]
-              typed.update(parse_map(content,row["id"])["static_destinations"])
+              parsed=parse_map(content,row["id"])
+              typed.update(parsed["static_destinations"])
+              map_variable_or_invalid+=parsed["dynamic_transfer_commands"]
               inspect_map_scripts(content,row["id"],counter,script_refs,locators)
           inspect_common_events(_bounded_file(root/"Data/CommonEvents.rxdata"),counter,script_refs,locators)
           inspect_compiled_script_index(_bounded_file(root/"Data/Scripts.rxdata"),counter,script_refs,locators)
@@ -106,7 +109,13 @@ jobs:
                           yield int(row[index])
           pbs.update(values("metadata.txt","home",0))
           pbs.update(values("map_metadata.txt","divemap",0))
-          pbs.update(values("town_map.txt","point",4))
+          fly=set(values("town_map.txt","point",4))
+          assert fly and fly<=occupied, "Published Fly metadata has a map outside the verified installed index"
+          pbs.update(fly)
+          common_variable_or_invalid=counter["common_event_dynamic"]
+          print(f"KALOS_KA02_COMMAND201_DOMAIN:maps={len(occupied)},map_variable_or_invalid={map_variable_or_invalid},common_variable_or_invalid={common_variable_or_invalid}")
+          print(f"KALOS_KA02_PBS_FLY_DOMAIN:distinct={len(fly)},missing_from_index={len(fly-occupied)}")
+          assert map_variable_or_invalid==common_variable_or_invalid==0, "Exact staged command 201 has an unbounded or malformed event target"
           # Keep Kanto's adjacent in-flight probes out without treating them as occupied.
           exclude=occupied|typed|script_refs|pbs|{3,*range(276,282),*range(442,1000)}
           before_phone=set(range(1,442))-exclude
