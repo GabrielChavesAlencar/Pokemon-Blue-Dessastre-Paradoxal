@@ -206,7 +206,7 @@ jobs:
           @'
           import hashlib, os, subprocess, sys, zlib
           from pathlib import Path
-          from scripts.android.source_update import compiler_config
+          from scripts.android.source_update import compiler_config, write_compiler_ini
           from scripts.android.world_source_update import current_install
 
           work=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
@@ -229,6 +229,8 @@ jobs:
           sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
           from qa_k04_migration import save_namespace_valid
           assert save_namespace_valid(game,"Kanto K06 Erika Isolated CI")
+          write_compiler_ini(game)
+          assert "Scripts=Data\\Scripts.rxdata" in (game/"Game.ini").read_text("ascii")
           sys.path.insert(0,str(Path.cwd()/"scripts/official_rules"))
           from prepare_restore import Marshal,RubyString,dump
           p=game/"Data/Scripts.rxdata"
@@ -239,6 +241,7 @@ jobs:
           needle="    Game.set_up_system"
           assert src.count(needle)==1
           hook="""    begin
+                File.write("Data/blue-k06-erika-native-entered.txt", "native-main")
                 load "Data/erika-helpers.rb"
                 load "Data/erika-travel.rb"
                 load "Data/erika-services.rb"
@@ -262,15 +265,25 @@ jobs:
           proof=game/"Data/blue-k06-erika-native-proof.txt"
           err=game/"Data/blue-k06-erika-native-error.txt"
           assert not proof.exists() and not err.exists()
-          with (profile/"native.log").open("wb") as out:
-              try:
-                  process=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
-                      stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=190)
-              except subprocess.TimeoutExpired:
-                  raise SystemExit("Kanto Erika test did not finish")
+          entered=game/"Data/blue-k06-erika-native-entered.txt"
+          for attempt in (1,2):
+              log=profile/f"native-{attempt}.log"
+              with log.open("wb") as out:
+                  try:
+                      process=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
+                          stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=190)
+                      code=process.returncode
+                  except subprocess.TimeoutExpired:
+                      code="timeout"
+              text=log.read_text("utf8",errors="replace").casefold()
+              categories=[k for k in ("opengl","sdl","rgss","script","marshal","syntax","stack level","plugin","cannot","not found") if k in text]
+              print(f"Kanto Erika engine attempt {attempt}: exit={code}; entered={entered.is_file()}; categories={categories}",flush=True)
+              if entered.is_file() or err.is_file() or proof.is_file():
+                  break
           if err.is_file():
-              print(err.read_text("utf8",errors="replace").splitlines()[0],flush=True)
-          if process.returncode!=0 or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_K06_ERIKA_CONTROLLED_GAME_EXE_OK":
+              detail=err.read_text("utf8",errors="replace").splitlines()[0]
+              print(detail if "Erika QA:" in detail else "Native Ruby test raised an unexpected exception",flush=True)
+          if code!=0 or err.exists() or not entered.is_file() or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_K06_ERIKA_CONTROLLED_GAME_EXE_OK":
               raise SystemExit("Kanto Erika native marker was not produced")
           print("KANTO_K06_ERIKA_CONTROLLED_GAME_EXE_OK")
           '@ | python -
@@ -280,6 +293,9 @@ jobs:
       GALLIUM_DRIVER: llvmpipe
       ALSOFT_DRIVERS: 'null'
       PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
     defaults:
       run:
         working-directory: product
