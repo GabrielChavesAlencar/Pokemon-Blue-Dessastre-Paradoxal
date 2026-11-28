@@ -19,7 +19,9 @@ jobs:
         run: |
           set -euo pipefail
           git diff --check HEAD^1 HEAD
-          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-guard.yml' 'scripts/regions/KantoK06GameCorner.rb' 'tests/kanto_k06_game_corner_guard.rb')"
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-guard.yml' 'scripts/regions/KantoK06GameCorner.rb' 'scripts/regions/k06_game_corner_event_overlay.py' 'tests/kanto_k06_game_corner_guard.rb' 'tests/test_k06_game_corner_event_overlay.py')"
           ruby -c scripts/regions/KantoK06GameCorner.rb
           ruby tests/kanto_k06_game_corner_guard.rb
+          python3 -m unittest discover -s tests -p test_k06_game_corner_event_overlay.py
+          echo KANTO_K06_GAME_CORNER_EVENT_PAGES_OK_NOT_INTEGRATED
           echo 'KANTO_K06_GAME_CORNER_GUARD_FIXTURE_OK_NOT_INTEGRATED'
