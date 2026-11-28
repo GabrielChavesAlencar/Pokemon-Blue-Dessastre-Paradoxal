@@ -23,3 +23,43 @@ jobs:
           ruby -c qa/kalos_mapids_transfer_lex.rb
           ruby tests/kalos_ka02_transfer_lex.rb
           ruby qa/kalos_mapids_transfer_lex.rb
+  staged-plugin-lexical-scope:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
+      PYTHONUTF8: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: audit
+          persist-credentials: false
+      - name: Isolar a ferramenta autoral
+        run: |
+          $audit = Join-Path $env:RUNNER_TEMP 'kalos-transfer-lex.rb'
+          Copy-Item -LiteralPath 'audit/qa/kalos_mapids_transfer_lex.rb' -Destination $audit
+          "KALOS_LEX=$audit" >> $env:GITHUB_ENV
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar uma montagem oficial descartável
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:PRODUCT) { throw 'Wrong product revision' }
+          $target = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $target $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $target)) { throw 'Official fixture preparation failed' }
+      - name: Classificar tokens dos plugins sem executar código do jogo
+        run: |
+          ruby $env:KALOS_LEX --ci-plugins
+          if ($LASTEXITCODE -ne 0) { throw 'Plugin lexical scope incomplete; do not allocate' }

@@ -35,10 +35,21 @@ module KalosTransferLex
 end
 
 if $PROGRAM_NAME == __FILE__
-  root = File.realpath(Dir.pwd)
-  paths = %w[scripts/battle_polish scripts/regions].flat_map do |path|
-    Dir.glob(File.join(root, path, "**/*.rb"))
-  end.sort
+  if ARGV.empty?
+    root = File.realpath(Dir.pwd)
+    paths = %w[scripts/battle_polish scripts/regions].flat_map do |path|
+      Dir.glob(File.join(root, path, "**/*.rb"))
+    end.sort
+    scope = "FIRST_PARTY"
+  else
+    abort "No staged runtime audit outside CI" unless ENV["GITHUB_ACTIONS"] == "true" && ARGV == ["--ci-plugins"]
+    temp = File.realpath(ENV.fetch("RUNNER_TEMP"))
+    root = File.realpath(File.join(temp, "BlueFontes-Compilar-Fontes", "game"))
+    abort "Untrusted fixture root" unless File.dirname(File.dirname(root)) == temp &&
+                                         !File.exist?(File.join(temp, "BlueFontes"))
+    paths = Dir.glob(File.join(root, "Plugins", "**/*.rb")).sort
+    scope = "STAGED_PLUGIN"
+  end
   abort "Unexpected source corpus" unless (1..2500).cover?(paths.length)
   combined = KalosTransferLex::DEFAULT.to_h { |key| [key, 0] }
   paths.each do |path|
@@ -46,6 +57,6 @@ if $PROGRAM_NAME == __FILE__
     source = File.binread(path).force_encoding("UTF-8").scrub
     KalosTransferLex.summary(source).each { |key, value| combined[key] += value }
   end
-  puts "KALOS_KA02_FIRST_PARTY_TRANSFER_SCOPE:" + JSON.generate(combined.merge(files: paths.length))
+  puts "KALOS_KA02_#{scope}_TRANSFER_SCOPE:" + JSON.generate(combined.merge(files: paths.length))
   puts "KALOS_KA02_LEXICAL_ONLY_NO_ALLOCATION"
 end
