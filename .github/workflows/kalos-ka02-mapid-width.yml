@@ -1,0 +1,78 @@
+name: "Kalos KA02: verificar limites de MapID sem alocar"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kalos-ka02-mapid-width.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Conferir que o PR não altera instaladores nem mapas
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-mapid-width.yml' 'docs/MAPIDS_REGISTRO_CENTRAL.md')"
+      - name: Comparar 999 e 1000 sem fontes nem execução do jogo
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, tempfile
+          from pathlib import Path
+          from scripts.android.source_update import K05_COMPILED, K05_RUNTIME, local_delta
+          from scripts.regions.audit_sinnoh_g03_regional_mapids import strict_ids
+          from scripts.regions.install_johto import RELEASE_PROOFS, verify_pilot_package
+
+          for mid in (999,1000):
+              with tempfile.TemporaryDirectory() as temp:
+                  root=Path(temp).resolve()
+                  receipts=root/"data/regions"
+                  receipts.mkdir(parents=True)
+                  sha="a"*64
+                  (receipts/"johto-source.json").write_text(json.dumps({"source":{"archive_sha256":sha}}))
+                  data=root/"pilot/Data"
+                  data.mkdir(parents=True)
+                  synthetic={}
+                  for name in ("MapInfos.rxdata","Tilesets.rxdata","Map700.rxdata",f"Map{mid}.rxdata"):
+                      raw=f"synthetic-only:{name}".encode()
+                      (data/name).write_bytes(raw)
+                      synthetic[f"Data/{name}"]=hashlib.sha256(raw).hexdigest()
+                  (data/"blue-johto-start.txt").write_text("BLUE_JOHTO_START_V1,JOHTO,700,4,6\n")
+                  (data/"blue-johto-install.json").write_text(json.dumps({
+                      "schema":1,"region":"JOHTO","status":"VERIFIED_PLAYABLE",
+                      "source_archive_sha256":sha,"checks":dict.fromkeys(RELEASE_PROOFS,True),
+                      "start":[700,4,6,2],"travel_point":[mid,10,11,2],"npc_point":[mid,11,11,4],
+                      "file_hashes":synthetic,
+                  }))
+                  issues=verify_pilot_package(root,data.parent)
+                  if mid==999:
+                      assert not issues,issues
+                  else:
+                      assert any("caminho de hash inválido" in issue for issue in issues),issues
+                  try:
+                      parsed=strict_ids([mid],"synthetic-only")
+                  except ValueError as exc:
+                      assert mid==1000 and "fora de 1..999" in str(exc)
+                  else:
+                      assert mid==999 and parsed=={999}
+                  stage=root/"staging"
+                  stage.mkdir()
+                  for name in K05_COMPILED | K05_RUNTIME:
+                      path=stage/name
+                      path.parent.mkdir(parents=True,exist_ok=True)
+                      path.write_bytes(b"synthetic only")
+                  try:
+                      local_delta(root,stage,{"files":{f"Data/Map{mid}.rxdata":{}}},
+                                  {"maps":{},"installed_sha256":{}})
+                  except ValueError as exc:
+                      assert mid==999 and "mapa fora de Kanto" in str(exc)
+                  else:
+                      assert mid==1000
+          print("KALOS_KA02_MAPID_WIDTH_TOOLING_OBSERVED_NO_ALLOCATION")
+          PY
