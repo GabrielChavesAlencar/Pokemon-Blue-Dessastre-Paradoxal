@@ -1,0 +1,52 @@
+name: "Kanto K06: auditar entrada do Game Corner e Rocket"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kanto-k06-game-corner-source.yml'
+      - 'docs/kanto/K06_GAME_CORNER_SOURCE.md'
+permissions:
+  contents: read
+concurrency:
+  group: kanto-k06-game-corner-source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-witness:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir escopo e portas do corredor
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-source.yml' 'docs/kanto/K06_GAME_CORNER_SOURCE.md')"
+          python scripts/regions/ensure_source.py
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()/"scripts/regions"))
+          from audit import KANTO, json_file
+          from audit_k06_rocket import summarize
+          from ensure_source import RELATIVE_SOURCE
+          d=summarize(Path.cwd()/RELATIVE_SOURCE,json_file(KANTO))
+          rows={x["source"]:x for x in d["maps"]}
+          assert all(not rows[i]["currently_active"] for i in (129,131))
+          assert {i:rows[i]["events"] for i in (129,131)}=={129:56,131:29}
+          near={(x["source"],x["event"],x["destination"]) for x in d["warps"] if 129 in (x["source"],x["destination"])}
+          assert near=={(114,12,129),(114,13,129),(129,20,114),(129,31,114),(129,52,131),(131,6,129)}
+          pins=[x for x in d["progression"] if x["source"]==129 and x["event"] in (52,54)]
+          assert len(pins)==4
+          assert any(x["event"]==52 and x["page"]==2 and x["conditions"] and any(c["op"]==201 for c in x["effects"]) for x in pins)
+          assert any(x["event"]==54 and x["page"]==1 and "TrainerBattle.start" in x["calls"] for x in pins)
+          assert d["published"] is False and d["native_gameplay"] is False
+          print("KANTO_K06_GAME_CORNER_SOURCE_GATE_OK:6 caminhos e 2 pontos-chave")
+          print("KANTO_K06_GAME_CORNER_NATIVE_AND_RELEASE_PENDING")
+          PY
