@@ -1103,7 +1103,7 @@ module BlueHoennPilot
 
   def self.rusturf_aqua
     flags = state
-    return false unless flags
+    return false unless flags && !flags["devon_goods_delivered"]
     # Recover from a missed city touch trigger instead of trapping a save:
     # the Insígnia da Pedra is still mandatory, and the report is unique.
     rustboro_theft if stone_badge? && !flags["devon_theft_seen"]
@@ -1111,19 +1111,20 @@ module BlueHoennPilot
       pbMessage(_INTL("O túnel está silencioso. Investigue Rustboro após conquistar a Insígnia da Pedra."))
       return false
     end
-    if flags["rusturf_aqua_defeated"]
-      return rusturf_goods_reward
+    unless flags["rusturf_aqua_defeated"]
+      pbMessage(_INTL("Recruta Aqua: Não vou devolver os produtos da Devon sem uma batalha!"))
+      setBattleRule("canLose")
+      unless TrainerBattle.start(:BLUE_HOENN_AQUA, "Recruta", 405)
+        $player.heal_party if $player && $player.respond_to?(:heal_party)
+        return false
+      end
+      flags["rusturf_aqua_defeated"] = true
+      flags["peecko_rescued"] = true
+      pbMessage(_INTL("Peecko está livre e pode voltar com Mr. Briney!"))
     end
-    pbMessage(_INTL("Recruta Aqua: Não vou devolver os produtos da Devon sem uma batalha!"))
-    setBattleRule("canLose")
-    unless TrainerBattle.start(:BLUE_HOENN_AQUA, "Recruta", 405)
-      $player.heal_party if $player && $player.respond_to?(:heal_party)
-      return false
-    end
-    flags["rusturf_aqua_defeated"] = true
-    flags["peecko_rescued"] = true
-    pbMessage(_INTL("O recruta fugiu! Peecko está livre e pode voltar com Mr. Briney."))
-    rusturf_goods_reward
+    recovered = rusturf_goods_reward
+    refresh_rusturf_events
+    recovered
   end
 
   def self.devon_route116
@@ -1218,8 +1219,8 @@ module BlueHoennPilot
   def self.tunnelers
     flags = state
     return false unless flags
-    unless flags["rusturf_aqua_defeated"] && dynamo_badge?
-      pbMessage(_INTL("Escavador: primeiro ajude em Rusturf Tunnel e conquiste a Insígnia do Dínamo."))
+    unless dynamo_badge? && rusturf_shortcut_open?
+      pbMessage(_INTL("Escavador: depois de ganhar a Insígnia do Dínamo, abra a passagem com Rock Smash."))
       return false
     end
     return field_hm_reward(:STRENGTH, [:HM04, :HMSTRENGTH],
@@ -1238,17 +1239,53 @@ module BlueHoennPilot
     false
   end
 
+  RUSTURF_ROCK_EVENTS = %w[HN4_RusturfRock_1 HN4_RusturfRock_2].freeze
+
+  def self.refresh_rusturf_events
+    flags = state
+    return unless flags && $game_map && $game_map.map_id == metadata[1][157]
+    events = $game_map.events.values.to_h { |event| [event.name, event] }
+    delivered = flags["devon_goods_delivered"]
+    events["HN4_NPC_157_20_9"]&.erase if delivered || flags["peecko_rescued"]
+    events["HN4_AquaRusturf"]&.erase if delivered || flags["devon_goods_recovered"]
+    return unless flags["rusturf_shortcut_open"] && $game_self_switches
+    RUSTURF_ROCK_EVENTS.each do |name|
+      rock = events[name]
+      next unless rock
+      key = [$game_map.map_id, rock.id, "A"]
+      next if $game_self_switches[key]
+      $game_self_switches[key] = true
+      rock.refresh
+    end
+    partner = events["HN8_RusturfWest"]
+    partner.moveto(32, 9) if partner && [partner.x, partner.y] == [27, 9]
+  end
+
+  def self.rusturf_couple
+    flags = state
+    return false unless flags && $game_map && $game_map.map_id == metadata[1][157]
+    unless rusturf_shortcut_open?
+      pbMessage(_INTL("As pedras fecharam a passagem. Rock Smash pode remover o bloqueio."))
+      return false
+    end
+    pbMessage(_INTL("A passagem está livre! Agora podemos voltar juntos para Verdanturf."))
+    tunnelers
+  end
+
   def self.rusturf_rock(event_id)
     flags = state
     return false unless flags && $game_map && $game_map.map_id == metadata[1][157]
     event = $game_map.events[event_id]
-    return false unless event && %w[HN4_RusturfRock_1 HN4_RusturfRock_2].include?(event.name)
+    return false unless event && RUSTURF_ROCK_EVENTS.include?(event.name)
     unless flags["rock_smash_given"]
       pbMessage(_INTL("Procure o morador de Mauville que ensina Rock Smash."))
       return false
     end
     return false unless rock_smash_obstacle(event_id)
     flags["rusturf_shortcut_open"] = true
+    refresh_rusturf_events
+    pbMessage(_INTL("A passagem se abriu. O casal pode se reunir no túnel."))
+    true
   end
 
 
@@ -2397,10 +2434,165 @@ module BlueHoennPilot
     true
   end
 
-  def self.daycare_info
-    return false unless state
-    pbMessage(_INTL("Day Care de Hoenn: o serviço de criação e ovos ainda está em integração neste piloto."))
+  DAYCARE_SOURCE_MAP = 133
+  DAYCARE_COMPATIBILITY = [
+    ["They are not compatible.", "Os dois Pokémon não são compatíveis."],
+    ["They do not get along well.", "Os dois Pokémon não se dão muito bem."],
+    ["They get along.", "Os dois Pokémon se dão bem."],
+    ["They get along very well.", "Os dois Pokémon se dão muito bem."]
+  ].freeze
+
+  def self.daycare_active?
+    return false unless defined?(BlueHoennDayCareMetadata) &&
+                        $PokemonGlobal.is_a?(BlueHoennDayCareMetadata) && $player && $game_map
+    region = $PokemonGlobal.blue_regions
+    return false unless region.is_a?(Hash) && region["current"] == "HOENN"
+    destination = metadata[1][DAYCARE_SOURCE_MAP]
+    destination && $game_map.map_id == destination
+  end
+
+  def self.daycare_deposit(index)
+    return false unless daycare_active? && index.is_a?(Integer)
+    party = $player.party
+    return false unless index >= 0 && index < party.length
+    care = $PokemonGlobal.day_care
+    return false if care.count >= care.slots.length
+    pokemon = party[index]
+    return false if pokemon.egg? || pokemon.cannot_store
+    return false unless party.each_with_index.any? { |p, i| i != index && !p.egg? && !p.fainted? }
+    DayCare.deposit(index)
     true
+  end
+
+  def self.daycare_withdraw(index)
+    return false unless daycare_active? && index.is_a?(Integer) && index >= 0
+    care = $PokemonGlobal.day_care
+    slot = care.slots[index]
+    return false unless slot && slot.filled? && !$player.party_full? && !care.egg_generated
+    cost = slot.cost
+    return false unless cost.is_a?(Integer) && cost >= 0 && $player.money >= cost
+    DayCare.withdraw(index)
+    $player.money -= cost
+    true
+  end
+
+  # Hidden Power can call the Gen 9 egg constructor with only one argument.
+  # Keep its native inheritance and pass the parent that the engine selected.
+  module DayCareEggCompatibility
+    def generate(mother, father)
+      return super unless BlueHoennPilot.daycare_active?
+      begin
+        super
+      ensure
+        @blue_hoenn_egg_parent = nil
+      end
+    end
+
+    def determine_egg_species(parent_species, mother, father)
+      if BlueHoennPilot.daycare_active?
+        @blue_hoenn_egg_parent = mother.species == parent_species ? mother : father
+      end
+      super
+    end
+
+    def generate_basic_egg(species, *parents)
+      if parents.empty? && @blue_hoenn_egg_parent && BlueHoennPilot.daycare_active?
+        return super(species, @blue_hoenn_egg_parent)
+      end
+      super
+    end
+  end
+
+  def self.daycare_collect_egg
+    return false unless daycare_active? && !$player.party_full?
+    care = $PokemonGlobal.day_care
+    return false unless care.count == 2 && care.egg_generated
+    DayCare.collect_egg
+    true
+  end
+
+  def self.daycare_deposit_menu(care)
+    if care.count >= care.slots.length
+      pbMessage(localized("Both spots are occupied.", "As duas vagas da creche estão ocupadas."))
+      return false
+    end
+    labels = $player.party.map { |p| localized("{1} Lv.{2}", "{1} Nv.{2}", p.name, p.level) }
+    choice = pbMessage(localized("Which Pokémon should stay here?", "Qual Pokémon vai ficar aqui?"),
+                       labels + [localized("Cancel", "Cancelar")], labels.length + 1)
+    return false unless choice.is_a?(Integer) && choice >= 0 && choice < labels.length
+    if daycare_deposit(choice)
+      pbMessage(localized("I'll take care of your Pokémon.", "Vou cuidar bem do seu Pokémon."))
+      return true
+    end
+    pbMessage(localized("Leave at least one Pokémon able to battle. Eggs cannot stay here.",
+                        "Mantenha um Pokémon capaz de batalhar na equipe. A creche não recebe ovos."))
+    false
+  end
+
+  def self.daycare_withdraw_menu(care)
+    if care.egg_generated
+      pbMessage(localized("Please collect your egg first.", "Receba seu ovo antes de retirar um Pokémon."))
+      return false
+    end
+    slots = care.slots.each_index.select { |index| care.slots[index].filled? }
+    if slots.empty?
+      pbMessage(localized("No Pokémon are here yet.", "Você ainda não deixou Pokémon na creche."))
+      return false
+    end
+    labels = slots.map { |index| care.slots[index].pokemon.name }
+    choice = pbMessage(localized("Which Pokémon should go with you?", "Qual Pokémon você quer retirar?"),
+                       labels + [localized("Cancel", "Cancelar")], labels.length + 1)
+    return false unless choice.is_a?(Integer) && choice >= 0 && choice < slots.length
+    index = slots[choice]
+    slot = care.slots[index]
+    return false unless pbConfirmMessage(localized(
+      "{1} gained {2} level(s). Pick it up for $ {3}?",
+      "{1} ganhou {2} nível(is). Quer retirá-lo por $ {3}?",
+      slot.pokemon.name, slot.level_gain, slot.cost))
+    if daycare_withdraw(index)
+      pbMessage(localized("Take good care of your Pokémon.", "Cuide bem do seu Pokémon."))
+      return true
+    end
+    pbMessage(localized("You need room in your party and enough money.",
+                        "Você precisa de espaço na equipe e dinheiro suficiente."))
+    false
+  end
+
+  def self.daycare_info
+    return false unless daycare_active?
+    care = $PokemonGlobal.day_care
+    commands = [
+      localized("Leave a Pokémon", "Depositar Pokémon"),
+      localized("Pick up a Pokémon", "Retirar Pokémon"),
+      localized("Check compatibility", "Ver compatibilidade"),
+      localized("Collect the egg", "Receber ovo"),
+      localized("Leave", "Voltar")
+    ]
+    case pbMessage(localized("How can I help?", "Como posso ajudar?"), commands, commands.length)
+    when 0
+      daycare_deposit_menu(care)
+    when 1
+      daycare_withdraw_menu(care)
+    when 2
+      messages = care.count == 2 ? DAYCARE_COMPATIBILITY.fetch(care.get_compatibility) :
+        ["Leave two Pokémon to check compatibility.", "Deixe dois Pokémon para conferir a compatibilidade."]
+      pbMessage(localized(*messages))
+      true
+    when 3
+      if daycare_collect_egg
+        pbMessage(localized("You received the egg.", "Você recebeu o ovo."))
+        return true
+      end
+      if care.egg_generated
+        pbMessage(localized("Make room in your party to collect the egg.",
+                            "Abra espaço na equipe para receber o ovo."))
+      else
+        pbMessage(localized("There is no egg waiting for you.", "Ainda não há um ovo para receber."))
+      end
+      false
+    else
+      false
+    end
   end
 
   def self.weather_aqua(version)
@@ -4081,6 +4273,8 @@ module BlueHoennPilot
     route = $map_factory.maps.find { |map| map.map_id == route_id }
     BlueHoennPilot.hide_starter_balls(route)
   end)
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_rusturf,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_rusturf_events })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mauville_gym_entrance,
                     proc { |_scene, _changed| BlueHoennPilot.clear_mauville_gym_door })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_dewford_light,
@@ -4088,6 +4282,29 @@ module BlueHoennPilot
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|
     Object.prepend(Music) unless Object.ancestors.include?(Music)
   end)
+end
+
+# Essentials walks and breeds the currently selected Day Care. Keep the
+# ordinary and other regions' instances untouched in the same save.
+if defined?(PokemonGlobalMetadata) && defined?(DayCare)
+  module BlueHoennDayCareMetadata
+    def day_care
+      region = respond_to?(:blue_regions) ? blue_regions : nil
+      return super unless region.is_a?(Hash) && region["current"] == "HOENN"
+      @blue_hoenn_day_care ||= begin
+        care = DayCare.new
+        care.gain_exp = true
+        care.share_egg_moves = false
+        care
+      end
+    end
+  end
+  PokemonGlobalMetadata.prepend(BlueHoennDayCareMetadata)
+end
+
+if defined?(DayCare::EggGenerator) && DayCare::EggGenerator.respond_to?(:generate_basic_egg) &&
+   DayCare::EggGenerator.method(:generate_basic_egg).arity == 2
+  DayCare::EggGenerator.singleton_class.prepend(BlueHoennPilot::DayCareEggCompatibility)
 end
 
 Game_Player.prepend(BlueHoennPilot::BikeMovement) if defined?(Game_Player)

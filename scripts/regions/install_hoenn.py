@@ -72,6 +72,20 @@ RUSTBORO_STAIRS = (((4, 19), (4, 3)), ((5, 58), (27, 58)), ((25, 58), (47, 58)))
 RUSTURF_ROCKS = ((29, 9), (29, 10))
 RUSTURF_GATE_CHECK = b"BlueHoennPilot.rusturf_shortcut_open?"
 RUSTURF_GATE_DENIED = b"BlueHoennPilot.rusturf_east_gate"
+VERDANTURF_FIELD = "verdanturf_services"
+VERDANTURF_MAPS = (48, 132, 133, 157)
+VERDANTURF_TRAINER_PBS = "PBS/trainers_hoenn_pilot.txt"
+ROUTE117_TRAINERS = (
+    ((21, 10), "LASS", "Nara", "trainer_LASS", (("ODDISH", 17), ("ROSELIA", 18))),
+    ((46, 8), "YOUNGSTER", "Breno", "trainer_YOUNGSTER", (("POOCHYENA", 17), ("ELECTRIKE", 18))),
+)
+VERDANTURF_EVENTS = (
+    (133, "HN8_DaycareCounter", (4, 6), "BlueHoennPilot.daycare_info", ""),
+    (157, "HN8_RusturfWest", (27, 9), "BlueHoennPilot.rusturf_couple", "NPC_DPP_PokeMart_Man"),
+    (157, "HN8_RusturfEast", (31, 9), "BlueHoennPilot.rusturf_couple", "trainer_LASS"),
+    *((132, f"HN8_Route117_{name}", point, f'BlueHoennPilot.battle_stage3(:{kind}, "{name}", 132)', sprite)
+      for point, kind, name, sprite, _team in ROUTE117_TRAINERS),
+)
 DEWFORD_LAYOUT = 1
 DEWFORD_LAYOUT_FIELD = "dewford_layout"
 DEWFORD_DARK_SOURCES = (31, 160, 161)
@@ -190,10 +204,11 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
             raise ValueError("MapInfos não contém todos os MapIDs aprovados de Hoenn.")
     if OLDALE_HOUSES in maps:
         verify_oldale_doors(lambda rel: safe_file(game, rel).read_bytes(), maps)
+    read = lambda rel: safe_file(game, rel).read_bytes()
     if RUSTBORO_LAYOUT_FIELD in data:
         if type(data[RUSTBORO_LAYOUT_FIELD]) is not int or data[RUSTBORO_LAYOUT_FIELD] != RUSTBORO_LAYOUT:
             raise ValueError("Revisão desconhecida das conexões de Rustboro.")
-        verify_rustboro_layout(load_rustboro_maps(lambda rel: safe_file(game, rel).read_bytes(), maps), maps)
+        verify_rustboro_layout(load_rustboro_maps(read, maps), maps, rusturf_locked=VERDANTURF_FIELD not in data)
     if DEWFORD_LAYOUT_FIELD in data:
         if type(data[DEWFORD_LAYOUT_FIELD]) is not int or data[DEWFORD_LAYOUT_FIELD] != DEWFORD_LAYOUT:
             raise ValueError("Revisão desconhecida do conteúdo de Dewford.")
@@ -217,6 +232,10 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         if type(data[CYCLING_COURSE_FIELD]) is not int or data[CYCLING_COURSE_FIELD] != 1:
             raise ValueError("Revisão desconhecida do treino de bicicleta de Hoenn.")
         cycling_course(safe_file(game, map_path(maps[CYCLING_COURSE_MAP])).read_bytes())
+    if VERDANTURF_FIELD in data:
+        if type(data[VERDANTURF_FIELD]) is not int or data[VERDANTURF_FIELD] != 1:
+            raise ValueError("Revisão desconhecida de Verdanturf e Rusturf.")
+        verify_verdanturf(read, maps)
     if COAST_SOURCES <= maps.keys():
         verify_coast(lambda rel: safe_file(game, rel).read_bytes(), maps)
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
@@ -413,9 +432,9 @@ def rusturf_doors(mapping):
     yield 157, "HN_DOOR_98_B", (34, 21), (mapping[48], 8, 2)
 
 
-def verify_rustboro_layout(worlds, mapping) -> None:
+def verify_rustboro_layout(worlds, mapping, *, rusturf_locked: bool = True) -> None:
     transfers = [(24, name, at, dest, False) for name, at, dest in rustboro_stairs(mapping[24])]
-    transfers.extend((key, name, at, dest, True) for key, name, at, dest in rusturf_doors(mapping))
+    transfers.extend((key, name, at, dest, rusturf_locked) for key, name, at, dest in rusturf_doors(mapping))
     for key, name, at, dest, gated in transfers:
         pages = rustboro_event(worlds[key], name, at)["@pages"]
         if len(pages) != 1 or pages[0].attrs["@trigger"] != 1:
@@ -488,6 +507,78 @@ def rustboro_overlay(game: Path, read, mapping) -> dict[str, bytes]:
 
     verify_rustboro_layout(worlds, mapping)
     return {map_path(mapping[key]): serialize(world, EVENT_CLASSES) for key, world in worlds.items()}
+
+
+def route117_trainer_pbs(raw: bytes, *, apply: bool = False) -> bytes:
+    sections = []
+    text = raw.replace(b"\r\n", b"\n")
+    for _point, kind, name, _sprite, team in ROUTE117_TRAINERS:
+        header = f"[{kind},{name},132]".encode("ascii")
+        body = b"LoseText = Foi uma boa batalha!\n" + b"".join(
+            f"Pokemon = {species},{level}\n".encode("ascii") for species, level in team
+        )
+        matches = re.findall(rb"(?m)^" + re.escape(header) + rb"\n", text)
+        expected = header + b"\n" + body
+        if not matches and apply:
+            sections.append(expected)
+        elif len(matches) != 1 or expected not in text:
+            raise ValueError(f"Equipe da Rota 117 fora do contrato: {name}")
+    return raw if not sections else raw.rstrip(b"\r\n") + b"\n" + b"".join(sections)
+
+
+def verify_verdanturf(read, mapping) -> None:
+    route117_trainer_pbs(read(VERDANTURF_TRAINER_PBS))
+    worlds = {key: loads(read(map_path(mapping[key]))) for key in (132, 133, 157)}
+    for key, name, point, script, sprite in VERDANTURF_EVENTS:
+        pages = rustboro_event(worlds[key], name, point)["@pages"]
+        if len(pages) != 1:
+            raise ValueError(f"Evento de Verdanturf com páginas inesperadas: {name}")
+        attrs = pages[0].attrs
+        commands = attrs["@list"]
+        if (attrs["@trigger"] != 0 or attrs["@through"] != (not sprite) or
+                attrs["@graphic"].attrs["@character_name"] != sprite.encode("utf-8") or
+                len(commands) != 2 or commands[0].attrs["@code"] != 355 or
+                commands[0].attrs["@parameters"] != [script.encode("ascii")]):
+            raise ValueError(f"Interação de Verdanturf ou Rusturf fora do contrato: {name}")
+
+
+def verdanturf_overlay(read, mapping) -> dict[str, bytes]:
+    worlds = {key: loads(read(map_path(mapping[key]))) for key in VERDANTURF_MAPS}
+    for key, name, point, dest in rusturf_doors(mapping):
+        pages = rustboro_event(worlds[key], name, point)["@pages"]
+        if len(pages) != 1:
+            raise ValueError(f"Porta de Verdanturf com páginas inesperadas: {name}")
+        attrs = pages[0].attrs
+        original = attrs["@list"]
+        if (attrs["@trigger"] != 1 or len(original) < 6 or
+                original[0].attrs["@code"] != 111 or original[0].attrs["@parameters"] != [12, RUSTURF_GATE_CHECK] or
+                [cmd.attrs["@code"] for cmd in original[-4:]] != [411, 355, 412, 0] or
+                [cmd.attrs["@parameters"][:4] for cmd in original if cmd.attrs["@code"] == 201] != [[0, *dest]]):
+            raise ValueError(f"Transferência original de Rusturf não auditada: {name}")
+        exit_path = original[1:-4]
+        for cmd in exit_path:
+            cmd.attrs["@indent"] -= 1
+        attrs["@list"] = [*exit_path, command(0)]
+
+    tiles = loads(read("Data/Tilesets.rxdata"))
+    def empty_floor(world, x, y):
+        return open_tile(world, tiles[world.attrs["@tileset_id"]], x, y) and not any(
+            (event.attrs["@x"], event.attrs["@y"]) == (x, y) for event in world.attrs["@events"].values()
+        )
+
+    if not empty_floor(worlds[157], 32, 9):
+        raise ValueError("O casal não tem piso seguro para se reunir em Rusturf.")
+    for key, name, (x, y), script, sprite in VERDANTURF_EVENTS:
+        if not empty_floor(worlds[key], x, y):
+            raise ValueError(f"Interação sem piso livre em Verdanturf ou Rusturf: {name}")
+        page = event_page(script=script, sprite=sprite)
+        page.attrs["@through"] = not sprite
+        append_event(worlds[key], name, x, y, page)
+
+    output = {map_path(mapping[key]): serialize(world, EVENT_CLASSES) for key, world in worlds.items()}
+    output[VERDANTURF_TRAINER_PBS] = route117_trainer_pbs(read(VERDANTURF_TRAINER_PBS), apply=True)
+    verify_verdanturf(output.__getitem__, mapping)
+    return output
 
 
 def cycling_metadata(raw: bytes, mapping: dict[int, int], *, apply: bool = False) -> bytes:
@@ -730,7 +821,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 10):
+    if version not in range(2, 11):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -766,16 +857,21 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
         if SLATEPORT_SERVICES_FIELD in previous_manifest:
             raise ValueError("O backup de Slateport contém os serviços já migrados.")
         extras.update(map_path(previous[key]) for key in SLATEPORT_SERVICE_SOURCES)
-    if version == 8 or (version == 9 and transaction.get("hoenn_bikes") is True):
+    if version == 8 or (version >= 9 and transaction.get("hoenn_bikes") is True):
         bike_hashes = transaction["files"].get(BIKE_PBS)
         if (HOENN_BIKES_FIELD in previous_manifest or not isinstance(bike_hashes, list) or
                 len(bike_hashes) != 2 or bike_hashes[0] is not None):
             raise ValueError("O backup das bicicletas de Hoenn não corresponde ao lote inicial.")
         extras.update((MAP_METADATA, BIKE_PBS))
-    if version == 9:
+    if version == 9 or (version == 10 and transaction.get("cycling_practice") is True):
         if CYCLING_COURSE_FIELD in previous_manifest:
             raise ValueError("O backup da Ciclovia contém o treino já migrado.")
         extras.add(map_path(previous[CYCLING_COURSE_MAP]))
+    if version == 10:
+        if VERDANTURF_FIELD in previous_manifest:
+            raise ValueError("O backup de Verdanturf já contém a creche e Rusturf.")
+        extras.update(map_path(previous[key]) for key in VERDANTURF_MAPS)
+        extras.add(VERDANTURF_TRAINER_PBS)
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -832,6 +928,7 @@ def commit_migration(
     rustboro_layout: bool = False, dewford_layout: bool = False,
     coast_maps: dict[int, int] | None = None, granite_1f: bool = False,
     slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
+    verdanturf: bool = False,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -864,6 +961,10 @@ def commit_migration(
     if cycling_practice:
         transaction.update(schema=9, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
                            granite_1f=granite_1f, slateport_services=slateport_services, hoenn_bikes=hoenn_bikes)
+    if verdanturf:
+        transaction.update(schema=10, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f, slateport_services=slateport_services,
+                           hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -915,9 +1016,11 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_slateport = CATALOG_REVISION >= 2 and SLATEPORT_SERVICES_FIELD not in proof
     needs_bikes = CATALOG_REVISION >= 2 and HOENN_BIKES_FIELD not in proof
     needs_course = CATALOG_REVISION >= 2 and CYCLING_COURSE_FIELD not in proof
+    needs_verdanturf = CATALOG_REVISION >= 2 and VERDANTURF_FIELD not in proof
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
-            not (needs_rustboro or needs_dewford or needs_granite or needs_slateport or needs_bikes or needs_course)):
+            not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
+                     needs_bikes, needs_course, needs_verdanturf))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1020,6 +1123,20 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         changed_maps[rel] = cycling_course(previous[rel], apply=True)
         proof[CYCLING_COURSE_FIELD] = 1
 
+    if needs_verdanturf:
+        affected = (VERDANTURF_TRAINER_PBS, *(map_path(ownership[key]) for key in VERDANTURF_MAPS))
+        for rel in affected:
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_verdanturf(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(verdanturf_overlay(read_verdanturf, ownership))
+        proof[VERDANTURF_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1042,7 +1159,8 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       rustboro_layout=needs_rustboro, dewford_layout=needs_dewford,
                                       coast_maps={key: ownership[key] for key in coast_additions},
                                       granite_1f=needs_granite, slateport_services=needs_slateport,
-                                      hoenn_bikes=needs_bikes, cycling_practice=needs_course)
+                                      hoenn_bikes=needs_bikes, cycling_practice=needs_course,
+                                      verdanturf=needs_verdanturf)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1103,6 +1221,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(slateport_overlay(game, files.__getitem__, mapping))
         road_file = map_path(mapping[CYCLING_COURSE_MAP])
         files[road_file] = cycling_course(files[road_file], apply=True)
+        files.update(verdanturf_overlay(files.__getitem__, mapping))
     if COAST_SOURCES <= pending:
         files.update(coast_overlay(files.__getitem__, mapping, coast_reader(source)))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
@@ -1135,6 +1254,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[SLATEPORT_SERVICES_FIELD] = 1
         proof[HOENN_BIKES_FIELD] = 1
         proof[CYCLING_COURSE_FIELD] = 1
+        proof[VERDANTURF_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof
