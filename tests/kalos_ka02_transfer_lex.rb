@@ -2,6 +2,20 @@ require_relative "../qa/kalos_mapids_transfer_lex"
 require "minitest/autorun"
 
 class KalosTransferLexTest < Minitest::Test
+  def test_reports_only_narrow_producer_roles
+    code = <<~'SOURCE'
+      $game_temp.player_new_map_id = $game_temp.fly_destination[0] # RPG menu result
+      $game_temp.player_new_map_id = @parameters[1]
+      $game_temp.player_new_map_id = $game_variables[@parameters[1]]
+      $game_temp.player_new_map_id = point[0] + 9
+      reserve_transfer(user_choice, 1, 2)
+    SOURCE
+    roles = []
+    summary = KalosTransferLex.summary(code, dynamic: roles)
+    assert_equal 5, summary[:computed]
+    assert_equal %w[FLY_SELECTION DIRECT_EVENT_PARAMETER VARIABLE_EVENT_PARAMETER UNCLASSIFIED COMPUTED_CALL], roles
+  end
+
   def test_distinguishes_syntax_from_text_and_unresolved_from_literals
     code = <<~'SOURCE'
       # reserve_transfer(280, 5, 5)

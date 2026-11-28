@@ -6,7 +6,23 @@ module KalosTransferLex
   CALLS = %w[pbTransferPlayer pbWarpToMap pbSetPlayerPosition reserve_transfer setPlayerLocation].freeze
   DEFAULT = [:numeric_positive, :zero_sentinel, :computed, :computed_calls, :computed_assignments, :selector, :definitions].freeze
   IGNORE = [:on_sp, :on_ignored_nl, :on_comment, :on_embdoc, :on_embdoc_beg, :on_embdoc_end].freeze
-  def self.summary(source, targets: nil)
+  RHS_ROLES = {
+    "$game_temp.fly_destination[0]" => "FLY_SELECTION",
+    "@parameters[1]" => "DIRECT_EVENT_PARAMETER",
+    "$game_variables[@parameters[1]]" => "VARIABLE_EVENT_PARAMETER",
+    "point[0]" => "SELECTED_POINT",
+    "0" => "ZERO_SENTINEL"
+  }.freeze
+
+  def self.rhs_role(suffix)
+    return "UNCLASSIFIED" unless suffix
+    # Accept only entire, simple published forms. Do not emit source or expressions.
+    key = suffix.sub(/\r?\n\z/, "").sub(/[ \t]+#.*\z/, "").strip
+    return "UNCLASSIFIED" unless key.match?(/\A[\w.$@\[\] \t]+\z/)
+    RHS_ROLES.fetch(key.delete(" \t"), "UNCLASSIFIED")
+  end
+
+  def self.summary(source, targets: nil, dynamic: nil)
     counts = DEFAULT.to_h { |key| [key, 0] }
     lines = source.lines
     tokens = Ripper.lex(source).filter_map do |pos, role, text, state|
@@ -42,6 +58,7 @@ module KalosTransferLex
       else
         counts[:computed] += 1
         counts[assign ? :computed_assignments : :computed_calls] += 1
+        dynamic << (assign ? rhs_role(suffix) : "COMPUTED_CALL") if dynamic
       end
     end
     counts
@@ -68,12 +85,16 @@ if $PROGRAM_NAME == __FILE__
   combined = KalosTransferLex::DEFAULT.to_h { |key| [key, 0] }
   files_with_computed = 0
   verified_phone = 0
+  computed_roles = Hash.new(0)
   paths.each do |path|
     abort "Invalid source file" unless File.realpath(path) == path && File.size(path) <= 1024 * 1024
     source = File.binread(path).force_encoding("UTF-8").scrub
     wanted = scope == "STAGED_PLUGIN" && File.basename(path) == "[007] Fast Travel Phone Key Item.rb"
     phone_targets = wanted ? [] : nil
-    summary = KalosTransferLex.summary(source, targets: phone_targets)
+    dynamic = []
+    summary = KalosTransferLex.summary(source, targets: phone_targets, dynamic: dynamic)
+    abort "Incomplete computed inventory" unless dynamic.length == summary[:computed]
+    dynamic.each { |role| computed_roles[role] += 1 }
     if wanted
       require "digest"
       raw = File.binread(path)
@@ -94,5 +115,6 @@ if $PROGRAM_NAME == __FILE__
     puts "KALOS_KA02_EXACT_STAGED_PHONE_FIXED_TARGETS_OBSERVED"
   end
   puts "KALOS_KA02_#{scope}_TRANSFER_SCOPE:" + JSON.generate(combined.merge(files: paths.length, files_with_computed: files_with_computed))
+  puts "KALOS_KA02_#{scope}_COMPUTED_ROLES:" + JSON.generate(computed_roles.sort.to_h)
   puts "KALOS_KA02_LEXICAL_ONLY_NO_ALLOCATION"
 end
