@@ -342,6 +342,34 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual({rel: hoenn.optional_bytes(self.game / rel) for rel in files}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
+    def test_cycling_course_preserves_the_platform_and_recovers_with_the_bikes(self):
+        self.install_proof_fixture()
+        width, height = 44, 100
+        count = width * height * 3
+        x, y = hoenn.CYCLING_HURDLE
+        cells = bytearray(struct.pack("<5I", 3, width, height, 3, count) + b"\0" * (count * 2))
+        for column in range(x - 1, x + 3):
+            index = 20 + 2 * (column + width * (y + 2 * height))
+            struct.pack_into("<H", cells, index, 2106)
+        fixture = hoenn.ruby("RPG::Map", width=width, height=height, events={},
+                             data=hoenn.RubyData("Table", bytes(cells)))
+        original = hoenn.serialize(fixture, hoenn.EVENT_CLASSES)
+        patched = hoenn.cycling_course(original, apply=True)
+        self.assertEqual(hoenn.loads(patched).attrs["@data"].data, bytes(cells))
+        self.assertEqual(hoenn.cycling_course(patched, apply=True), patched)
+
+        name = hoenn.map_path(self.maps[str(hoenn.CYCLING_COURSE_MAP)])
+        (self.game / name).write_bytes(original)
+        paths = hoenn.MIGRATION_FILES | {name, hoenn.MAP_METADATA, hoenn.BIKE_PBS}
+        previous = {rel: hoenn.optional_bytes(self.game / rel) for rel in paths}
+        changes = {**previous, name: patched, hoenn.MAP_METADATA: b"cycling metadata", hoenn.BIKE_PBS: hoenn.BIKE_ITEMS}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("verification failed")):
+            with self.assertRaisesRegex(ValueError, "verification failed"):
+                hoenn.commit_migration(self.game, previous, changes, hoenn_bikes=True, cycling_practice=True)
+        self.assertEqual({rel: hoenn.optional_bytes(self.game / rel) for rel in paths}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
     def test_coast_transaction_removes_new_map_files_and_restores_previous_tables(self):
         self.install_proof_fixture()
         destinations = {key: 900 + i for i, key in enumerate(hoenn.COAST_ROUTES)}

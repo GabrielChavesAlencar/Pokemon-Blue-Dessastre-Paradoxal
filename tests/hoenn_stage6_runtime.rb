@@ -177,6 +177,21 @@ verify(!BlueHoennPilot.wally_mauville,"Wally battled twice")
 verify(BlueHoennPilot.wally_uncle_mauville,"Wally uncle dialogue missing")
 verify(TrainerBattle.calls.count([:BLUE_HOENN_WALLY,"Wally",641])==2,"Wally replayed")
 
+verify(!BlueHoennPilot.wattson,"Wattson bypassed the electrical circuit")
+$game_map.map_id=747
+blue=[21,22,23,24];pink=[25,26,27]
+verify(BlueHoennPilot.wattson_switch(blue,pink),"Switch did not toggle")
+verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]},
+       "Blue gates not open after switch")
+verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]==false},
+       "Pink gates not closed after switch")
+verify(BlueHoennPilot.wattson_switch(blue,pink),"Second switch did not toggle")
+verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]==false},
+       "Blue gates not closed on second toggle")
+verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]},
+       "Pink gates did not open on second toggle")
+verify(BlueHoennPilot.wattson_switch(blue,pink),"Could not reopen the blue circuit")
+
 # Wattson awards a regional milestone ONLY after a battle win.
 TrainerBattle.result=false
 verify(!BlueHoennPilot.wattson,"Wattson loss counted as win")
@@ -235,18 +250,6 @@ verify([$game_map.map_id,$game_player.x,$game_player.y]==current,
        "Failed transfer corrupted player position")
 BlueRegionTravel.failure=false
 
-$game_map.map_id=747
-blue=[21,22,23,24];pink=[25,26,27]
-verify(BlueHoennPilot.wattson_switch(blue,pink),"Switch did not toggle")
-verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]},
-       "Blue gates not open after switch")
-verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]==false},
-       "Pink gates not closed after switch")
-verify(BlueHoennPilot.wattson_switch(blue,pink),"Second switch did not toggle")
-verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]==false},
-       "Blue gates not closed on second toggle")
-verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]},
-       "Pink gates did not open on second toggle")
 verify(!BlueHoennPilot.sign_stage6(:UNKNOWN),"Unknown sign was accepted")
 verify(BlueHoennPilot.sign_stage6(:MAUVILLE_GYM),"Gym sign missing")
 
