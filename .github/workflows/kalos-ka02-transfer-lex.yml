@@ -50,6 +50,11 @@ jobs:
         with:
           ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+          path: inert-audit
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -63,3 +68,65 @@ jobs:
         run: |
           ruby $env:KALOS_LEX --ci-plugins
           if ($LASTEXITCODE -ne 0) { throw 'Plugin lexical scope incomplete; do not allocate' }
+      - name: Medir capacidade preliminar sem escolher IDs
+        run: |
+          @'
+          import csv,hashlib,json,os,sys
+          from collections import Counter
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from audit_unova_a04_mapids import scan_dir,_bounded_file
+          from audit_unova_a06_references import parse_map
+          sys.path.insert(0,str((Path.cwd()/"inert-audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import connection_ids,inspect_common_events,inspect_compiled_script_index,inspect_map_scripts
+          root=(Path(os.environ["RUNNER_TEMP"])/"BlueFontes-Compilar-Fontes/game").resolve(strict=True)
+          census=scan_dir(root,"KALOS_KA02_PRELIMINARY_WINDOWS_STAGE",base=True)
+          occupied=set(census["map_ids_occupied_or_declared"])
+          assert len(census["maps"])==len(occupied)==592
+          assert not census["missing_map_file_ids"] and not census["orphan_map_file_ids"]
+          typed,script_refs,counter,locators=set(),set(),Counter(),[]
+          for row in census["maps"]:
+              path=root/"Data"/row["source_filename"]
+              assert path.parent==root/"Data"
+              content=_bounded_file(path)
+              assert hashlib.sha256(content).hexdigest()==row["sha256"]
+              typed.update(parse_map(content,row["id"])["static_destinations"])
+              inspect_map_scripts(content,row["id"],counter,script_refs,locators)
+          inspect_common_events(_bounded_file(root/"Data/CommonEvents.rxdata"),counter,script_refs,locators)
+          inspect_compiled_script_index(_bounded_file(root/"Data/Scripts.rxdata"),counter,script_refs,locators)
+          pbs,_=connection_ids(_bounded_file(root/"PBS/map_connections.txt"))
+          def values(path,key,index):
+              for line in _bounded_file(root/"PBS"/path).decode("utf-8-sig").splitlines():
+                  label,sep,value=line.partition("=")
+                  if sep and label.strip().casefold()==key:
+                      row=next(csv.reader([value],skipinitialspace=True,strict=True))
+                      if len(row)>index and row[index].strip():
+                          yield int(row[index])
+          pbs.update(values("metadata.txt","home",0))
+          pbs.update(values("map_metadata.txt","divemap",0))
+          pbs.update(values("town_map.txt","point",4))
+          # Keep Kanto's adjacent in-flight probes out without treating them as occupied.
+          exclude=occupied|typed|script_refs|pbs|{3,*range(276,282),*range(442,1000)}
+          remaining=set(range(1,442))-exclude
+          print(f"KALOS_KA02_PRELIMINARY_SHORTLIST_CAPACITY:{len(remaining)}")
+          print(f"KALOS_KA02_PILOT_CAPACITY_THRESHOLD_MET:{str(len(remaining)>=11).lower()}")
+          print("KALOS_KA02_NOT_VACANT_UNTIL_DUAL_CHANNEL_AND_RUNTIME_PROOF")
+          receipt={
+              "mode":"PRELIMINARY_WINDOWS_SOURCE_ONLY_NO_ALLOCATION",
+              "product_revision":os.environ["PRODUCT"],
+              "native_runtime_verified":False,"android_predecessor_verified":False,
+              "dynamic_references_resolved":False,"allocation_allowed":False,
+              "unallocated_probe_candidates":sorted(remaining),
+          }
+          (Path(os.environ["RUNNER_TEMP"])/"kalos-ka02-preliminary.json").write_text(
+              json.dumps(receipt,sort_keys=True),encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Análise preliminar incompleta; não reservar.' }
+
+      - name: Guardar apenas o recibo preliminar
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalos-ka02-preliminary-no-allocation
+          path: ${{ runner.temp }}/kalos-ka02-preliminary.json
+          if-no-files-found: error
+          retention-days: 3

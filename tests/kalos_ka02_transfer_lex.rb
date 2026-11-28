@@ -20,6 +20,6 @@ class KalosTransferLexTest < Minitest::Test
       @player_new_map_id = 2 + get_offset
     SOURCE
     count = KalosTransferLex.summary(code)
-    assert_equal({numeric_positive: 1, zero_sentinel: 1, computed: 2, selector: 1, definitions: 2}, count)
+    assert_equal({numeric_positive: 1, zero_sentinel: 1, computed: 2, computed_calls: 0, computed_assignments: 2, selector: 1, definitions: 2}, count)
   end
 end

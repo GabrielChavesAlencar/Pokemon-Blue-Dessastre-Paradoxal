@@ -4,7 +4,7 @@ require "json"
 
 module KalosTransferLex
   CALLS = %w[pbTransferPlayer pbWarpToMap pbSetPlayerPosition reserve_transfer setPlayerLocation].freeze
-  DEFAULT = [:numeric_positive, :zero_sentinel, :computed, :selector, :definitions].freeze
+  DEFAULT = [:numeric_positive, :zero_sentinel, :computed, :computed_calls, :computed_assignments, :selector, :definitions].freeze
   IGNORE = [:on_sp, :on_ignored_nl, :on_comment, :on_embdoc, :on_embdoc_beg, :on_embdoc_end].freeze
   def self.summary(source)
     counts = DEFAULT.to_h { |key| [key, 0] }
@@ -28,6 +28,7 @@ module KalosTransferLex
         counts[first[2].to_i.zero? ? :zero_sentinel : :numeric_positive] += 1
       else
         counts[:computed] += 1
+        counts[assign ? :computed_assignments : :computed_calls] += 1
       end
     end
     counts
@@ -52,11 +53,14 @@ if $PROGRAM_NAME == __FILE__
   end
   abort "Unexpected source corpus" unless (1..2500).cover?(paths.length)
   combined = KalosTransferLex::DEFAULT.to_h { |key| [key, 0] }
+  files_with_computed = 0
   paths.each do |path|
     abort "Invalid source file" unless File.realpath(path) == path && File.size(path) <= 1024 * 1024
     source = File.binread(path).force_encoding("UTF-8").scrub
-    KalosTransferLex.summary(source).each { |key, value| combined[key] += value }
+    summary = KalosTransferLex.summary(source)
+    files_with_computed += 1 if summary[:computed].positive?
+    summary.each { |key, value| combined[key] += value }
   end
-  puts "KALOS_KA02_#{scope}_TRANSFER_SCOPE:" + JSON.generate(combined.merge(files: paths.length))
+  puts "KALOS_KA02_#{scope}_TRANSFER_SCOPE:" + JSON.generate(combined.merge(files: paths.length, files_with_computed: files_with_computed))
   puts "KALOS_KA02_LEXICAL_ONLY_NO_ALLOCATION"
 end
