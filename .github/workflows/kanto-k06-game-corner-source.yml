@@ -1,52 +1,191 @@
-name: "Kanto K06: auditar entrada do Game Corner e Rocket"
-on:
+name: 'Kanto K06: conferir candidatos do Game Corner'
+'on':
   pull_request:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - '.github/workflows/kanto-k06-game-corner-source.yml'
-      - 'docs/kanto/K06_GAME_CORNER_SOURCE.md'
+      - .github/workflows/kanto-k06-game-corner-source.yml
+      - docs/kanto/K06_GAME_CORNER_SOURCE.md
 permissions:
   contents: read
 concurrency:
   group: kanto-k06-game-corner-source-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  source-witness:
-    runs-on: windows-2022
-    timeout-minutes: 10
+  game-corner-current-readonly:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Conferir que este PR só adiciona auditoria
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          test "$actual" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-source.yml' 'docs/kanto/K06_GAME_CORNER_SOURCE.md')"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Conferir escopo e portas do corredor
+      - name: Validar revisão funcional e compilador
         shell: bash
         run: |
           set -euo pipefail
-          git diff --check HEAD^1 HEAD
-          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-source.yml' 'docs/kanto/K06_GAME_CORNER_SOURCE.md')"
-          python scripts/regions/ensure_source.py
-          python - <<'PY'
-          import sys
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+          "BLUE_QA_SCOPE=$env:GITHUB_WORKSPACE/scope" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CORNER_PUBLIC_BASE_COMPILED_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+      - name: Conferir candidatos no índice, disco, PBS e contratos
+        run: |
+          @'
+          import hashlib, json, os, re, sys
           from pathlib import Path
           sys.path.insert(0, str(Path.cwd()/"scripts/regions"))
-          from audit import KANTO, json_file
-          from audit_k06_rocket import summarize
-          from ensure_source import RELATIVE_SOURCE
-          d=summarize(Path.cwd()/RELATIVE_SOURCE,json_file(KANTO))
-          rows={x["source"]:x for x in d["maps"]}
-          assert all(not rows[i]["currently_active"] for i in (129,131))
-          assert {i:rows[i]["events"] for i in (129,131)}=={129:56,131:29}
-          near={(x["source"],x["event"],x["destination"]) for x in d["warps"] if 129 in (x["source"],x["destination"])}
-          assert near=={(114,12,129),(114,13,129),(129,20,114),(129,31,114),(129,52,131),(131,6,129)}
-          pins=[x for x in d["progression"] if x["source"]==129 and x["event"] in (52,54)]
-          assert len(pins)==4
-          assert any(x["event"]==52 and x["page"]==2 and x["conditions"] and any(c["op"]==201 for c in x["effects"]) for x in pins)
-          assert any(x["event"]==54 and x["page"]==1 and "TrainerBattle.start" in x["calls"] for x in pins)
-          assert d["published"] is False and d["native_gameplay"] is False
-          print("KANTO_K06_GAME_CORNER_SOURCE_GATE_OK:6 caminhos e 2 pontos-chave")
-          print("KANTO_K06_GAME_CORNER_NATIVE_AND_RELEASE_PENDING")
-          PY
+          from audit_unova_a04_mapids import _bounded_file, scan_dir
+          from audit_unova_a06_references import parse_map
+          from scripts.android.world_source_update import current_install
+
+          root=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          scope=Path(os.environ["BLUE_QA_SCOPE"]).resolve(strict=True)
+          current=current_install(root)
+          assert current["revision"]==os.environ["PRODUCT"]
+          probe={280,281}
+          snapshot=scan_dir(root,"KANTO_K06_CORNER_PRECHECK",base=True)
+          maps=snapshot["maps"]
+          occupied=set(snapshot["map_ids_occupied_or_declared"])
+          assert len(maps)==len(occupied)==592 and snapshot["mapinfos_present"]
+          assert not snapshot["missing_map_file_ids"] and not snapshot["orphan_map_file_ids"]
+          assert set(range(276,280))<=occupied and set(range(609,622))<=occupied
+          assert all(f"Data/Map{i:03d}.rxdata" in current["files"] for i in (276,277,278,279))
+          static=set()
+          unresolved=0
+          for row in maps:
+              mid=row["id"]
+              name=row["source_filename"]
+              assert Path(name).name==name and name.casefold()==f"map{mid:03d}.rxdata"
+              raw=_bounded_file(root/"Data"/name)
+              assert hashlib.sha256(raw).hexdigest()==row["sha256"]
+              result=parse_map(raw,mid)
+              static.update(result["static_destinations"])
+              unresolved+=result["dynamic_transfer_commands"]
+          pbs=set()
+          for row in _bounded_file(root/"PBS/map_connections.txt").decode("utf-8-sig").splitlines():
+              row=row.partition("#")[0].strip()
+              if row:
+                  fields=[f.strip() for f in row.split(",")]
+                  assert len(fields)==6 and all(re.fullmatch(r"[1-9][0-9]{0,4}",fields[i]) for i in (0,3))
+                  pbs.update((int(fields[0]),int(fields[3])))
+          def read(name):
+              return json.loads((scope/"data/regions"/name).read_text("utf-8"))
+          sinnoh=set(read("sinnoh-shared-mapids.json").values())
+          assert len(sinnoh)==144
+          unova=read("unova-a05-mapid-candidates.json")
+          bands=[unova["sinnoh_administrative_hold"],unova["unova_preferred_candidate"]]
+          claims=read("sinnoh-map-id-reservations.json")["documented_shared_reservations"]
+          assert {"JOHTO","HOENN"}<={band["owner"] for band in claims}
+          protected=sinnoh|{i for band in bands+claims for i in range(band["start"],band["end"]+1)}
+          intersections={"indice_ou_disco":sorted(probe&occupied),"transferencias_tipadas":sorted(probe&static),
+                         "conexoes_pbs":sorted(probe&pbs),"contratos":sorted(probe&protected)}
+          intersections["inventario_atualizador"]=[i for i in sorted(probe) if f"Data/Map{i:03d}.rxdata" in current["files"]]
+          if any(intersections.values()):
+              raise SystemExit("KANTO_K06_CORNER_CANDIDATES_BLOCKED:"+json.dumps(intersections))
+          print("KANTO_K06_CORNER_CURRENT_PRECHECK_OK:592 mapas, candidatos sem choque nestas verificacoes")
+          print(f"KANTO_K06_CORNER_UNRESOLVED_TYPED_TRANSFERS:{unresolved}")
+          print("KANTO_K06_CORNER_PENDING_ANDROID_PREDECESSOR_DYNAMIC_REVIEW_AND_ALLOCATION")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Verificação de candidatos incompleta ou bloqueada; não alocar.' }
