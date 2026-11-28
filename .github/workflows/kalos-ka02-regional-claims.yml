@@ -1,0 +1,55 @@
+name: "Kalos KA02: conferir contratos entre regiões"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kalos-ka02-regional-claims.yml'
+      - 'docs/kalos/KA02_CONTRATOS_REGIONAIS.md'
+permissions:
+  contents: read
+concurrency:
+  group: kalos-ka02-claims-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  published-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Conferir escopo e faixas na revisão principal
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-regional-claims.yml' 'docs/kalos/KA02_CONTRATOS_REGIONAIS.md')"
+          PYTHONPATH=scripts/regions:. python - <<'PY'
+          import json
+          from pathlib import Path
+          from build_k05_city import CITY_SLOTS
+          from build_k05_tower import SLOTS
+          from johto_main_preview import STAGED_IDS, PREVIEW_IDS
+          from qa.kalos.ka00_baseline import static_controls
+          kanto=set(CITY_SLOTS.values())|set(SLOTS.values())
+          overlap=kanto & STAGED_IDS & PREVIEW_IDS
+          assert sorted(kanto)==sorted(overlap)==list(range(609,622))
+          assert set(range(682,700)).issubset(PREVIEW_IDS)
+          assert not set(range(700,1000)) & PREVIEW_IDS
+          proof=static_controls()
+          sections=proof["protected"]
+          guarded=set()
+          for value in sections.values():
+              guarded.update(value if isinstance(value,list) else range(value["start"],value["end"]+1))
+          assert kanto<=guarded and set(range(442,1000))<=guarded and set(range(276,280))<=guarded
+          priors=Path("data/regions")
+          johto=json.loads((priors/"johto-stage12-package-contract.json").read_text(encoding="utf8"))
+          sinnoh=json.loads((priors/"sinnoh-b04-v2-validated.json").read_text(encoding="utf8"))
+          assert johto["status"]=="PRIVATE_INTEGRATION_AUDIT_COMPLETE_NOT_INSTALLABLE"
+          assert sinnoh["reference_b01_physical_count"]==648 and not sinnoh["future_region_reservations_verified"]
+          installer=Path("scripts/regions/johto_main_preview.py").read_text(encoding="utf8")
+          assert "if conflicts:" in installer and "MapIDs já usados por outra região" in installer
+          print("KALOS_KA02_DECLARED_KANTO_JOHTO_COLLISION_BLOCKED:609-621")
+          print("KALOS_KA02_REGIONAL_SCOPE_REVIEW_OK:NO_ALLOCATION")
+          PY
