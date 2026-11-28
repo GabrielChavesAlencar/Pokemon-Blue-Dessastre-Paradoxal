@@ -21,6 +21,24 @@ module KantoWalkingCurrent
     N.move_over_seam!(from,pair[0],direction,to,pair[1])
   end
 
+  def self.route2_checkpoint(viridian,anchor)
+    route2 = BlueKantoPilot.kanto_map_id(18)
+    require!(route2 && route2!=viridian, "Route 2 not installed")
+    progress = BlueKantoPilot.progress
+    require!(!BlueKantoPilot.forest_unlocked?, "fresh control unexpectedly has Route 2 unlocked")
+    C.route2_gate_proof(viridian,anchor,"current_before_parcel",false)
+    # These synthetic checkpoints test movement gating, not the parcel quest.
+    progress["pilot_oak_parcel_received"] = true
+    C.route2_gate_proof(viridian,anchor,"current_parcel_received",false)
+    progress["pilot_oak_parcel_delivered"] = true
+    C.route2_gate_proof(viridian,anchor,"current_parcel_delivered",true)
+    pair = C.opening_crossings(viridian,C.opening_component(viridian,anchor),route2).first
+    require!(pair,"Route 2 seam inaccessible after controlled delivery")
+    crossing(viridian,route2,pair)
+    crossing(route2,viridian,pair.reverse)
+    puts "KANTO_STAGE02_CURRENT_ROUTE2_GATE_PROOF_OK"
+  end
+
   def self.viridian_roundtrip(pallet,anchor)
     route,viridian = [9,10].map { |source| BlueKantoPilot.kanto_map_id(source) }
     require!(route && viridian && [pallet,route,viridian].uniq.size==3, "Route 1/Viridian not installed")
@@ -41,6 +59,7 @@ module KantoWalkingCurrent
     puts "KANTO_STAGE02_ROUTE1_OUTBOUND"
     crossing(pallet,route,ab)
     crossing(route,viridian,bc)
+    route2_checkpoint(viridian,bc[1])
     puts "KANTO_STAGE02_ROUTE1_RETURN"
     crossing(viridian,route,bc.reverse)
     crossing(route,pallet,ab.reverse)
@@ -109,6 +128,6 @@ module KantoWalkingCurrent
     ensure
       File.delete(path) if File.file?(path)
     end
-    File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_PALLET_VIRIDIAN_ROUNDTRIP_SAVE_OK\n")
+    File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK\n")
   end
 end

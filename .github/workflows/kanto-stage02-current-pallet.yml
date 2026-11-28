@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: testar Pallet e Rota 1 na edição publicada'
+name: 'Kanto etapa 02: testar Pallet até a Rota 2 na edição publicada'
 'on':
   pull_request:
     branches:
@@ -234,8 +234,8 @@ jobs:
               frames = re.findall(r"(erika-native-test|erika-helpers|erika-travel|erika-services|corner-walk-helpers)\.rb:([0-9]{1,5})", diagnostics)
               print(detail if "Kanto stage 02 QA:" in detail else
                     f"Native Ruby test failed: kind={known[0] if known else 'other'}; QA frames={frames[:6]}",flush=True)
-          if code!=0 or err.exists() or not entered.is_file() or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_STAGE02_CURRENT_PALLET_VIRIDIAN_ROUNDTRIP_SAVE_OK":
+          if code!=0 or err.exists() or not entered.is_file() or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK":
               raise SystemExit("Kanto Pallet native marker was not produced")
-          print("KANTO_STAGE02_CURRENT_PALLET_VIRIDIAN_ROUNDTRIP_SAVE_OK")
+          print("KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
