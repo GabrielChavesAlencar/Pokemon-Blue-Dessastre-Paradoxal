@@ -8,7 +8,15 @@ module KalosTransferLex
   IGNORE = [:on_sp, :on_ignored_nl, :on_comment, :on_embdoc, :on_embdoc_beg, :on_embdoc_end].freeze
   def self.summary(source)
     counts = DEFAULT.to_h { |key| [key, 0] }
-    tokens = Ripper.lex(source).reject { |_, name, _, _| IGNORE.include?(name) }
+    tokens = Ripper.lex(source).filter_map do |pos, role, text, state|
+      # A Ruby comment token can consume the real statement terminator.
+      # Preserve that boundary so comments cannot turn a numeric ID into an expression.
+      if role == :on_comment && text.end_with?("\n")
+        [pos, :on_nl, "\n", state]
+      elsif !IGNORE.include?(role)
+        [pos, role, text, state]
+      end
+    end
     tokens.each_with_index do |((line, _), role, name, _), at|
       assign = [:on_ivar, :on_ident].include?(role) && name.delete_prefix("@") == "player_new_map_id" &&
                tokens[at + 1]&.[](2) == "="
@@ -54,12 +62,26 @@ if $PROGRAM_NAME == __FILE__
   abort "Unexpected source corpus" unless (1..2500).cover?(paths.length)
   combined = KalosTransferLex::DEFAULT.to_h { |key| [key, 0] }
   files_with_computed = 0
+  verified_phone = 0
   paths.each do |path|
     abort "Invalid source file" unless File.realpath(path) == path && File.size(path) <= 1024 * 1024
     source = File.binread(path).force_encoding("UTF-8").scrub
     summary = KalosTransferLex.summary(source)
+    if scope == "STAGED_PLUGIN" && File.basename(path) == "[007] Fast Travel Phone Key Item.rb"
+      require "digest"
+      raw = File.binread(path)
+      abort "Fast travel phone does not match reviewed upstream file" unless
+        Digest::SHA256.hexdigest(raw)=="8214e0a87c8eab299bbc0263a6e461dd1370be4c4084eeb025fb46fb70023618"
+      abort "Fast travel phone literals classified incorrectly" unless
+        summary[:numeric_positive]==141 && summary[:computed]==0
+      verified_phone += 1
+    end
     files_with_computed += 1 if summary[:computed].positive?
     summary.each { |key, value| combined[key] += value }
+  end
+  if scope == "STAGED_PLUGIN"
+    abort "Expected one exact Fast Travel Phone source" unless verified_phone==1
+    puts "KALOS_KA02_EXACT_PHONE_FIXED_141_KNOWN_115_DISTINCT"
   end
   puts "KALOS_KA02_#{scope}_TRANSFER_SCOPE:" + JSON.generate(combined.merge(files: paths.length, files_with_computed: files_with_computed))
   puts "KALOS_KA02_LEXICAL_ONLY_NO_ALLOCATION"
