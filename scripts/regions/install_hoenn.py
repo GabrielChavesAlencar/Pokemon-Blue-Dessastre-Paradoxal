@@ -26,6 +26,7 @@ from hoenn_catalog import (
 )
 from hoenn_h05_coast import COAST_BORDERS, ROUTES as COAST_ROUTES, coast_overlay, coast_paths, verify_coast
 from hoenn_qa_phase1 import check_source, check_tree
+from hoenn_stage6 import BIKE_ITEMS, BIKE_PBS
 from pilot_hoenn import (
     EVENT_CLASSES, START, UPSTREAM, SOURCE_MAPS, Source, allocate_hoenn_map_ids,
     append_event, build_overlay, command, event_page, hoenn_maps_in_use, open_tile,
@@ -46,6 +47,13 @@ PLUGIN_CACHE = "Data/PluginScripts.rxdata"
 COMPACT = "Data/blue-hoenn-pilot.txt"
 MAP_INFOS = "Data/MapInfos.rxdata"
 MAP_METADATA = "PBS/map_metadata_hoenn_pilot.txt"
+HOENN_BIKES_FIELD = "hoenn_bikes"
+CYCLING_COURSE_FIELD = "cycling_course"
+CYCLING_COURSE_MAP = 114
+CYCLING_HURDLE = (10, 55)
+CYCLING_HURDLE_NAME = "HN7_CyclingCourseHurdle"
+CYCLING_HURDLE_SCRIPT = "BlueHoennPilot.cycling_course_bump"
+CYCLING_HURDLE_SPRITE = "Object rock"
 OLDALE = 12
 OLDALE_HOUSES = 15
 HOUSES_SOURCE = "Data/Map015.rxdata"
@@ -198,6 +206,17 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         if type(data[SLATEPORT_SERVICES_FIELD]) is not int or data[SLATEPORT_SERVICES_FIELD] != 1:
             raise ValueError("Revisão desconhecida dos serviços de Slateport.")
         verify_slateport_services(lambda rel: safe_file(game, rel).read_bytes(), maps)
+    if HOENN_BIKES_FIELD in data:
+        if type(data[HOENN_BIKES_FIELD]) is not int or data[HOENN_BIKES_FIELD] != 1:
+            raise ValueError("Revisão desconhecida das bicicletas de Hoenn.")
+        bikes = safe_file(game, BIKE_PBS).read_bytes()
+        if bikes != BIKE_ITEMS or sha(bikes) != entries.get(BIKE_PBS):
+            raise ValueError("O PBS das bicicletas de Hoenn não está auditado.")
+        cycling_metadata(safe_file(game, MAP_METADATA).read_bytes(), maps)
+    if CYCLING_COURSE_FIELD in data:
+        if type(data[CYCLING_COURSE_FIELD]) is not int or data[CYCLING_COURSE_FIELD] != 1:
+            raise ValueError("Revisão desconhecida do treino de bicicleta de Hoenn.")
+        cycling_course(safe_file(game, map_path(maps[CYCLING_COURSE_MAP])).read_bytes())
     if COAST_SOURCES <= maps.keys():
         verify_coast(lambda rel: safe_file(game, rel).read_bytes(), maps)
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
@@ -471,6 +490,58 @@ def rustboro_overlay(game: Path, read, mapping) -> dict[str, bytes]:
     return {map_path(mapping[key]): serialize(world, EVENT_CLASSES) for key, world in worlds.items()}
 
 
+def cycling_metadata(raw: bytes, mapping: dict[int, int], *, apply: bool = False) -> bytes:
+    mid = mapping[114]
+    sections = list(re.finditer(
+        rb"(?m)^\[0*" + str(mid).encode("ascii") + rb"\][ \t]*(\r?\n)([^\[]*)",
+        raw,
+    ))
+    if len(sections) != 1:
+        raise ValueError("Seção de ambiente da Cycling Road ausente ou duplicada.")
+    section = sections[0]
+    entries = re.findall(rb"(?m)^[ \t]*BicycleAlways[ \t]*=([^\r\n]*)", section[2])
+    if len(entries) == 1 and entries[0].split(b"#", 1)[0].strip() == b"true":
+        return raw
+    if entries or not apply:
+        raise ValueError("Configuração de bicicleta obrigatória da Cycling Road inválida.")
+    index = section.start(2)
+    return raw[:index] + b"BicycleAlways = true" + section[1] + raw[index:]
+
+
+def cycling_course(raw: bytes, *, apply: bool = False) -> bytes:
+    road = loads(raw)
+    width, height = road.attrs["@width"], road.attrs["@height"]
+    # The course uses the existing paved platform. Protect the landing
+    # tiles and the fallback position from placing the rider over water.
+    cells = road.attrs["@data"].data
+    x, y = CYCLING_HURDLE
+    if width <= x + 2 or height <= y:
+        raise ValueError("Plataforma de treino de bicicleta ausente.")
+    for column in range(x - 1, x + 3):
+        index = 20 + 2 * (column + width * (y + 2 * height))
+        if struct.unpack_from("<H", cells, index)[0] != 2106:
+            raise ValueError("Piso da plataforma de bicicleta fora do trecho auditado.")
+    events = road.attrs["@events"]
+    near = [event for event in events.values()
+            if event.attrs["@y"] == y and x - 1 <= event.attrs["@x"] <= x + 2]
+    if not near and apply:
+        page = event_page(script=CYCLING_HURDLE_SCRIPT, sprite=CYCLING_HURDLE_SPRITE, touch=True)
+        page.attrs["@through"] = False
+        append_event(road, CYCLING_HURDLE_NAME, x, y, page)
+        return serialize(road, EVENT_CLASSES)
+    if len(near) == 1 and near[0].attrs["@x"] == x and near[0].attrs["@name"] == CYCLING_HURDLE_NAME.encode():
+        pages = near[0].attrs["@pages"]
+        if len(pages) == 1:
+            attrs = pages[0].attrs
+            commands = attrs["@list"]
+            if (attrs["@trigger"] == 1 and attrs["@through"] is False and
+                    attrs["@graphic"].attrs["@character_name"] == CYCLING_HURDLE_SPRITE.encode() and
+                    len(commands) == 2 and commands[0].attrs["@code"] == 355 and
+                    commands[0].attrs["@parameters"] == [CYCLING_HURDLE_SCRIPT.encode()]):
+                return raw
+    raise ValueError("Obstáculo do treino de bicicleta ausente ou fora da posição auditada.")
+
+
 def dewford_metadata(raw: bytes, mapping: dict[int, int], *, apply: bool = False) -> bytes:
     targets = {mapping[key] for key in DEWFORD_DARK_SOURCES}
     headers = list(re.finditer(rb"(?m)^\[([0-9]+)\][ \t]*(\r?\n)", raw))
@@ -659,7 +730,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in (2, 3, 4, 5, 6, 7):
+    if version not in range(2, 10):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -687,14 +758,24 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             raise ValueError("O backup de Dewford contém uma revisão já migrada.")
         extras.add(MAP_METADATA)
         extras.update(map_path(previous[key]) for key in DEWFORD_EVENT_SOURCES)
-    if version == 6 or (version == 7 and transaction.get("granite_1f") is True):
+    if version == 6 or (version >= 7 and transaction.get("granite_1f") is True):
         if GRANITE_PASSAGE_FIELD in previous_manifest:
             raise ValueError("O backup de Granite Cave contém a passagem já migrada.")
         extras.add(map_path(previous[GRANITE_PASSAGE_SOURCE]))
-    if version == 7:
+    if version == 7 or (version >= 8 and transaction.get("slateport_services") is True):
         if SLATEPORT_SERVICES_FIELD in previous_manifest:
             raise ValueError("O backup de Slateport contém os serviços já migrados.")
         extras.update(map_path(previous[key]) for key in SLATEPORT_SERVICE_SOURCES)
+    if version == 8 or (version == 9 and transaction.get("hoenn_bikes") is True):
+        bike_hashes = transaction["files"].get(BIKE_PBS)
+        if (HOENN_BIKES_FIELD in previous_manifest or not isinstance(bike_hashes, list) or
+                len(bike_hashes) != 2 or bike_hashes[0] is not None):
+            raise ValueError("O backup das bicicletas de Hoenn não corresponde ao lote inicial.")
+        extras.update((MAP_METADATA, BIKE_PBS))
+    if version == 9:
+        if CYCLING_COURSE_FIELD in previous_manifest:
+            raise ValueError("O backup da Ciclovia contém o treino já migrado.")
+        extras.add(map_path(previous[CYCLING_COURSE_MAP]))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -750,7 +831,7 @@ def commit_migration(
     game: Path, previous: dict, changes: dict, *, oldale_houses: int | None = None,
     rustboro_layout: bool = False, dewford_layout: bool = False,
     coast_maps: dict[int, int] | None = None, granite_1f: bool = False,
-    slateport_services: bool = False,
+    slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -777,6 +858,12 @@ def commit_migration(
     if slateport_services:
         transaction.update(schema=7, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
                            granite_1f=granite_1f)
+    if hoenn_bikes:
+        transaction.update(schema=8, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f, slateport_services=slateport_services)
+    if cycling_practice:
+        transaction.update(schema=9, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f, slateport_services=slateport_services, hoenn_bikes=hoenn_bikes)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -826,9 +913,11 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_dewford = CATALOG_REVISION >= 2 and DEWFORD_LAYOUT_FIELD not in proof
     needs_granite = CATALOG_REVISION >= 2 and GRANITE_PASSAGE_FIELD not in proof
     needs_slateport = CATALOG_REVISION >= 2 and SLATEPORT_SERVICES_FIELD not in proof
+    needs_bikes = CATALOG_REVISION >= 2 and HOENN_BIKES_FIELD not in proof
+    needs_course = CATALOG_REVISION >= 2 and CYCLING_COURSE_FIELD not in proof
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
-            not (needs_rustboro or needs_dewford or needs_granite or needs_slateport)):
+            not (needs_rustboro or needs_dewford or needs_granite or needs_slateport or needs_bikes or needs_course)):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -914,6 +1003,23 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         maps.update({key: loads(changed_maps[map_path(ownership[key])]) for key in coast_additions})
         inspect_connections(patched.decode("utf-8-sig"), ownership, maps, extra_borders=COAST_BORDERS)
 
+    if needs_bikes:
+        previous[BIKE_PBS] = optional_bytes(safe_file(game, BIKE_PBS))
+        if previous[BIKE_PBS] is not None:
+            raise ValueError("O instalador encontrou um PBS de bicicletas sem manifesto.")
+        if MAP_METADATA not in previous:
+            previous[MAP_METADATA] = safe_file(game, MAP_METADATA).read_bytes()
+        raw_metadata = changed_maps.get(MAP_METADATA, previous[MAP_METADATA])
+        changed_maps[MAP_METADATA] = cycling_metadata(raw_metadata, ownership, apply=True)
+        changed_maps[BIKE_PBS] = BIKE_ITEMS
+        proof[HOENN_BIKES_FIELD] = 1
+
+    if needs_course:
+        rel = map_path(ownership[CYCLING_COURSE_MAP])
+        previous[rel] = safe_file(game, rel).read_bytes()
+        changed_maps[rel] = cycling_course(previous[rel], apply=True)
+        proof[CYCLING_COURSE_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -935,7 +1041,8 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     result, backup = commit_migration(game, previous, changes, oldale_houses=houses_id,
                                       rustboro_layout=needs_rustboro, dewford_layout=needs_dewford,
                                       coast_maps={key: ownership[key] for key in coast_additions},
-                                      granite_1f=needs_granite, slateport_services=needs_slateport)
+                                      granite_1f=needs_granite, slateport_services=needs_slateport,
+                                      hoenn_bikes=needs_bikes, cycling_practice=needs_course)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -994,6 +1101,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         granite_file = map_path(mapping[GRANITE_PASSAGE_SOURCE])
         files[granite_file] = granite_passage(files[granite_file], apply=True)
         files.update(slateport_overlay(game, files.__getitem__, mapping))
+        road_file = map_path(mapping[CYCLING_COURSE_MAP])
+        files[road_file] = cycling_course(files[road_file], apply=True)
     if COAST_SOURCES <= pending:
         files.update(coast_overlay(files.__getitem__, mapping, coast_reader(source)))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
@@ -1024,6 +1133,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[DEWFORD_LAYOUT_FIELD] = DEWFORD_LAYOUT
         proof[GRANITE_PASSAGE_FIELD] = 1
         proof[SLATEPORT_SERVICES_FIELD] = 1
+        proof[HOENN_BIKES_FIELD] = 1
+        proof[CYCLING_COURSE_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof

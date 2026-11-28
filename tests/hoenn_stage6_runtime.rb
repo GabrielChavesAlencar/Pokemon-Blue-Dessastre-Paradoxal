@@ -14,8 +14,9 @@ class Hoenn6Player
 end
 class Hoenn6Bag
   attr_accessor :can_add
-  attr_reader :items
+  attr_reader :items, :registered_items
   def initialize
+    @registered_items = []
     @can_add = true
     @items = Hash.new(0)
   end
@@ -176,6 +177,21 @@ verify(!BlueHoennPilot.wally_mauville,"Wally battled twice")
 verify(BlueHoennPilot.wally_uncle_mauville,"Wally uncle dialogue missing")
 verify(TrainerBattle.calls.count([:BLUE_HOENN_WALLY,"Wally",641])==2,"Wally replayed")
 
+verify(!BlueHoennPilot.wattson,"Wattson bypassed the electrical circuit")
+$game_map.map_id=747
+blue=[21,22,23,24];pink=[25,26,27]
+verify(BlueHoennPilot.wattson_switch(blue,pink),"Switch did not toggle")
+verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]},
+       "Blue gates not open after switch")
+verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]==false},
+       "Pink gates not closed after switch")
+verify(BlueHoennPilot.wattson_switch(blue,pink),"Second switch did not toggle")
+verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]==false},
+       "Blue gates not closed on second toggle")
+verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]},
+       "Pink gates did not open on second toggle")
+verify(BlueHoennPilot.wattson_switch(blue,pink),"Could not reopen the blue circuit")
+
 # Wattson awards a regional milestone ONLY after a battle win.
 TrainerBattle.result=false
 verify(!BlueHoennPilot.wattson,"Wattson loss counted as win")
@@ -206,21 +222,26 @@ $bag.can_add=true
 verify(BlueHoennPilot.rydel_bikes,"Mach Bike not awarded")
 verify($bag.items[:MACHBIKE]==1,"Wrong Mach Bike count")
 verify(!BlueHoennPilot.rydel_bikes,"Duplicate Mach Bike")
+$bag.registered_items << :MACHBIKE
 $choice=1
 verify(BlueHoennPilot.rydel_bikes,"Acro Bike exchange failed")
 verify($bag.items[:ACROBIKE]==1 && $bag.items[:MACHBIKE]==0,
        "Bike exchange lost/duplicated items")
 verify(BlueHoennPilot.has_hoenn_bike?,"No bicycle after exchange")
+verify($bag.registered_items==[:ACROBIKE],"Bike exchange lost the shortcut")
 
 # Item-gated cycling road allows entry and safe exit even if bike disappears.
 verify(!BlueHoennPilot.cycling_gate(999,0,0),"Cycling gate accepted unknown map")
+verify(!BlueHoennPilot.cycling_gate(114,18,16),"Cycling gate accepted a foreign origin")
+$game_map.map_id=715
 verify(BlueHoennPilot.cycling_gate(114,18,16),"Cycling road denied a bike")
-verify($game_map.map_id==714,"Cycling gate arrived in wrong map")
+verify([$game_map.map_id, $game_player.x, $game_player.y]==[714,18,17],
+       "Cycling gate arrived on its return trigger")
 verify(flags["cycling_road_visited"],"Cycling visit not saved")
 $bag.remove(:ACROBIKE,1)
-verify(!BlueHoennPilot.cycling_gate(114,19,88),"Bike road bypassed item check")
 verify(BlueHoennPilot.cycling_gate(115,14,7),"Cycling road exit blocked without bike")
 verify($game_map.map_id==715,"Wrong cycling gate return")
+verify(!BlueHoennPilot.cycling_gate(114,19,88),"Bike road bypassed item check")
 BlueRegionTravel.failure=true
 current=[$game_map.map_id,$game_player.x,$game_player.y]
 $bag.add(:MACHBIKE,1)
@@ -229,18 +250,6 @@ verify([$game_map.map_id,$game_player.x,$game_player.y]==current,
        "Failed transfer corrupted player position")
 BlueRegionTravel.failure=false
 
-$game_map.map_id=747
-blue=[21,22,23,24];pink=[25,26,27]
-verify(BlueHoennPilot.wattson_switch(blue,pink),"Switch did not toggle")
-verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]},
-       "Blue gates not open after switch")
-verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]==false},
-       "Pink gates not closed after switch")
-verify(BlueHoennPilot.wattson_switch(blue,pink),"Second switch did not toggle")
-verify(blue.all?{|id|$game_self_switches[[747,id,"A"]]==false},
-       "Blue gates not closed on second toggle")
-verify(pink.all?{|id|$game_self_switches[[747,id,"A"]]},
-       "Pink gates did not open on second toggle")
 verify(!BlueHoennPilot.sign_stage6(:UNKNOWN),"Unknown sign was accepted")
 verify(BlueHoennPilot.sign_stage6(:MAUVILLE_GYM),"Gym sign missing")
 

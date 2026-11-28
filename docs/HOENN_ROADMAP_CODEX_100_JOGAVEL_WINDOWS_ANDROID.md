@@ -239,6 +239,10 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - R110, Cycling Road e portarias, rival_110 variantes, Itemfinder, acesso normal e de bicicleta. Rydel: Mach/Acro, troca sem duplicar itens, controles no Android, queda/obstáculos. Wally no ginásio, batalha/retry, tio.
 - Wattson: interruptores, barreiras, treinadores, DYNAMO/TM, Rock Smash recebido do NPC, uso nativo. Game Corner e serviços passam por H19 se ausentes; New Mauville H18/H19.
 - Gate HOENN_H07_WATTSON_ROCK_SMASH_BIKES_OK.
+- No Windows, o percurso de Rydel e da Ciclovia partiu do save de Mauville e percorreu 695 passos. Confirmou bloqueio sem bicicleta, troca sem duplicação, preservação do atalho, passagem pela pista nos dois sentidos, duas batalhas na travessia e reabertura do save. A Mach Bike aumenta a velocidade e a Acro Bike salta parada na pista com o botão de correr. Recibos `HOENN_H07_RYDEL_CYCLING_ROAD_WINDOWS_OK` e `HOENN_H07_ACRO_CANCEL_CONTROL_WINDOWS_OK`.
+- O treino opcional da Ciclovia foi validado em 186 passos no Windows. O obstáculo devolve o jogador ao início do trecho após a queda. A Acro Bike salta por cima dele, e o resultado permanece no save. Recibo `HOENN_H07_CYCLING_COURSE_WINDOWS_OK`.
+- O Game.exe reabriu um save anterior à correção e liberou a porta depois da vitória contra Wally. O percurso do ginásio confirmou o circuito, três treinadores, a vitória contra Wattson, a Insígnia do Dínamo e a TM de Shock Wave sem duplicação. Rock Smash foi recebido em Mauville, ensinado a um Zigzagoon inserido apenas no save de teste e usado em uma prova de campo iniciada junto às rochas de Rusturf. Recibo `HOENN_H07_WALLY_WATTSON_ROCK_SMASH_WINDOWS_OK`.
+- A matriz Windows completa e a validação em aparelho Android seguem pendentes.
 
 ### H08 — R117, Verdanturf, creche e Rusturf
 - R117 treinadores, itens, conexão; substituir daycare_info por serviço real usando API existente de daycare/ovos, depósito/retirada de dois Pokémon, taxa, experiência, compatibilidade, ovo único, party cheia/sem dinheiro, cancelamento e persistência. Reusar padrão da creche Kanto validado, com escopo regional conforme regra global.

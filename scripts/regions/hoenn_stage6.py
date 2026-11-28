@@ -42,6 +42,27 @@ WARP_PAIRS_STAGE6 = (
     ((113, 16, 88), (113, 16, 89), (115, 3, 22), (115, 3, 21)),
 )
 
+BIKE_PBS = "PBS/items_hoenn_bikes.txt"
+BIKE_ITEMS = """\
+# Bicicletas regionais de Hoenn
+[MACHBIKE]
+Name = Mach Bike
+NamePlural = Mach Bikes
+Pocket = 8
+Price = 0
+FieldUse = Direct
+Flags = KeyItem
+Description = Bicicleta de Rydel que permite pedalar em alta velocidade.
+[ACROBIKE]
+Name = Acro Bike
+NamePlural = Acro Bikes
+Pocket = 8
+Price = 0
+FieldUse = Direct
+Flags = KeyItem
+Description = Bicicleta de Rydel feita para saltos e manobras.
+""".encode("utf-8")
+
 # (source MapID, event x,y, landing x,y, destination MapID, destination x,y)
 # Optional cycling route is never an unconditional warp.
 CYCLE_TRANSFERS_STAGE6 = (

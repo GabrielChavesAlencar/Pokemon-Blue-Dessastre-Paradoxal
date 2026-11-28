@@ -2,6 +2,12 @@
 
 module BlueHoennPilot
   STARTERS = [:TREECKO, :TORCHIC, :MUDKIP].freeze
+  BIKES = [:MACHBIKE, :ACROBIKE].freeze
+  CYCLING_HURDLE_NAME = "HN7_CyclingCourseHurdle".freeze
+  CYCLING_GATES = {
+    [114, 18, 16] => [18, 17], [114, 19, 88] => [19, 89],
+    [115, 14, 7] => [14, 7], [115, 14, 21] => [14, 21]
+  }.freeze
   WILD_THEME = "BLUE_HOENN_Wild".freeze
   VICTORY_THEME = "BLUE_HOENN_WildVictory".freeze
   MARKER = "Data/blue-hoenn-pilot.txt".freeze
@@ -1721,7 +1727,16 @@ module BlueHoennPilot
     end
     flags["wally_mauville_done"] = true
     pbMessage(_INTL("Wally: você venceu! Vou continuar meu treinamento com meu tio."))
+    clear_mauville_gym_door
     true
+  end
+
+  def self.clear_mauville_gym_door
+    return unless state&.fetch("wally_mauville_done", false) &&
+                  $game_map && $game_map.map_id == metadata[1][41]
+    wally = $game_map.events.values.find { |event| event.name == "HN6_Wally_Mauville" }
+    return unless wally && [wally.x, wally.y] == [8, 6]
+    wally.moveto(7, 7)
   end
 
   def self.wally_uncle_mauville
@@ -1750,6 +1765,10 @@ module BlueHoennPilot
       pbMessage(_INTL("Wattson: conclua Slateport, a Rota 110 e a batalha de Wally antes do desafio."))
       return false
     end
+    unless flags["wattson_switch_blue_open"]
+      pbMessage(_INTL("Wattson: use um interruptor para desativar as barreiras azuis."))
+      return false
+    end
     pbMessage(_INTL("Wattson: hahaha! Mostre a energia dos seus Pokémon!"))
     setBattleRule("canLose")
     unless TrainerBattle.start(:BLUE_HOENN_WATTSON, "Wattson", 647)
@@ -1766,6 +1785,13 @@ module BlueHoennPilot
     true
   end
 
+  def self.rock_smash_user
+    $player&.party&.find do |pkmn|
+      pkmn.respond_to?(:hasMove?) && pkmn.hasMove?(:ROCKSMASH) &&
+        (!pkmn.respond_to?(:able?) || pkmn.able?)
+    end
+  end
+
   def self.rock_smash_teacher
     flags = state
     return false unless flags
@@ -1777,20 +1803,19 @@ module BlueHoennPilot
   def self.rydel_bikes
     flags = state
     return false unless flags && $bag
-    candidates = [:MACHBIKE, :ACROBIKE]
-    unless candidates.all? { |item| GameData::Item.exists?(item) }
+    unless BIKES.all? { |item| GameData::Item.exists?(item) }
       pbMessage(_INTL("Rydel: faltam os itens Mach Bike ou Acro Bike nesta instalação."))
       return false
     end
     choice = pbMessage(_INTL("Rydel: qual bicicleta deseja usar?"),
                        [_INTL("Mach Bike"), _INTL("Acro Bike"), _INTL("Cancelar")], -1)
     return false unless [0, 1].include?(choice)
-    wanted = candidates[choice]
+    wanted = BIKES[choice]
     if $bag.has?(wanted)
       pbMessage(_INTL("Rydel: você já possui essa bicicleta."))
       return false
     end
-    old = candidates.find { |item| item != wanted && $bag.has?(item) }
+    old = BIKES.find { |item| item != wanted && $bag.has?(item) }
     unless $bag.add(wanted, 1)
       pbMessage(_INTL("Rydel: abra espaço na Bolsa antes de receber a bicicleta."))
       return false
@@ -1800,23 +1825,105 @@ module BlueHoennPilot
       pbMessage(_INTL("Rydel: não foi possível trocar. Sua bicicleta anterior foi mantida."))
       return false
     end
+    if old && $bag.registered_items.include?(old)
+      $bag.registered_items.map! { |item| item == old ? wanted : item }.uniq!
+    end
     flags["bike_chosen"] = wanted.to_s
     pbMessage(_INTL("Rydel: você recebeu a {1}! Pode trocar comigo sempre que quiser.",
                      wanted == :MACHBIKE ? "Mach Bike" : "Acro Bike"))
+    advice = wanted == :MACHBIKE ? "A Mach Bike é mais rápida." :
+      "Na Cycling Road, pressione o botão de correr com a Acro Bike parada. De frente para o obstáculo de treino, você salta por cima dele."
+    pbMessage(_INTL(advice))
     true
   end
 
+  def self.hoenn_bike
+    return unless $PokemonGlobal&.blue_regions&.fetch("current", nil) == "HOENN" && $bag
+    BIKES.find { |item| GameData::Item.exists?(item) && $bag.has?(item) }
+  end
+
   def self.has_hoenn_bike?
-    flags = state
-    flags && $bag && ([:MACHBIKE, :ACROBIKE].any? { |item|
-      GameData::Item.exists?(item) && $bag.has?(item) })
+    !hoenn_bike.nil?
+  end
+
+  # The imported deck artwork has wall collision even on its paved tiles.
+  # Keep railings and supports on their original collision rules.
+  CYCLING_DECK_TILES = [
+    2074, 2075, 2076, 2077, 2082, 2083, 2084, 2085,
+    2097, 2098, 2099, 2100, 2105, 2106, 2107, 2108
+  ].freeze
+
+  module CyclingRoadPassability
+    def playerPassable?(x, y, direction, player)
+      if @tileset_name == "BLUE_HOENN_RSE_Outside" && $PokemonGlobal.bicycle &&
+         @map_id == BlueHoennPilot.metadata[1][114]
+        top_tile = [2, 1, 0].lazy.map { |layer| data[x, y, layer] }.find { |tile| tile && tile > 0 }
+        return true if BlueHoennPilot::CYCLING_DECK_TILES.include?(top_tile)
+      end
+      super
+    end
+  end
+
+  module BikeMovement
+    def set_movement_type(type)
+      super
+      if [:cycling, :cycling_fast].include?(type) && !@move_route_forcing &&
+         BlueHoennPilot.hoenn_bike == :MACHBIKE
+        self.move_speed = 6
+      end
+    end
+
+    def update_command_new
+      if $PokemonGlobal.bicycle && Input.trigger?(Input::BACK) && Input.dir4 == 0 &&
+         !moving? && !jumping? && !@move_route_forcing && !$PokemonGlobal.forced_movement? &&
+         !pbMapInterpreterRunning? && !$game_temp.message_window_showing &&
+         !$game_temp.in_mini_update && !$game_temp.in_menu && !$game_temp.in_battle &&
+         BlueHoennPilot.hoenn_bike == :ACROBIKE && $game_map.map_id == BlueHoennPilot.metadata[1][114]
+        cycling_road_hop
+        return
+      end
+      super
+    end
+
+    def cycling_road_hop
+      hurdle = pbFacingEvent
+      dx = direction == 6 ? 2 : (direction == 4 ? -2 : 0)
+      if dx != 0 && hurdle&.name == BlueHoennPilot::CYCLING_HURDLE_NAME &&
+         passable?(x + dx, y, 0)
+        before = x
+        jump(dx, 0)
+        if x != before
+          pbSEPlay("Player jump")
+          BlueHoennPilot.state["cycling_course_cleared"] = true
+          return
+        end
+      end
+      jump(0, 0)
+    end
+  end
+
+  def self.cycling_course_bump
+    return false unless state && $game_map.map_id == metadata[1][114] && $PokemonGlobal.bicycle
+    pbSEPlay("Player fall")
+    pbFadeOutIn { $game_player.moveto(12, 55) }
+    pbMessage(_INTL("Você perdeu o equilíbrio e voltou ao início do treino. Use a Acro Bike para saltar o obstáculo."))
+    true
+  end
+
+  module BikeIcons
+    def icon_filename(item)
+      filename = super
+      return filename unless filename == "Graphics/Items/000" &&
+                             BlueHoennPilot::BIKES.include?(try_get(item)&.id)
+      super(:BICYCLE)
+    end
   end
 
   def self.cycling_gate(dest_source, x, y)
     flags = state
     return false unless flags
-    allowed = [[114, 18, 16], [114, 19, 88], [115, 14, 7], [115, 14, 21]]
-    return false unless allowed.include?([dest_source, x, y])
+    landing = CYCLING_GATES[[dest_source, x, y]]
+    return false unless landing
     # Players may ALWAYS leave the cycling route, even if they discarded
     # their bicycle during a legacy save migration.
     unless dest_source == 115 || has_hoenn_bike?
@@ -1831,10 +1938,11 @@ module BlueHoennPilot
     end
     _, maps = metadata
     dest_id = maps[dest_source]
-    return false unless dest_id && !$game_temp.in_battle
+    origin_id = maps[dest_source == 114 ? 115 : 114]
+    return false unless dest_id && $game_map.map_id == origin_id && !$game_temp.in_battle
     before = [$game_map.map_id, $game_player.x, $game_player.y, $game_player.direction]
     begin
-      pbFadeOutIn { BlueRegionTravel.move_to([dest_id, x, y, 2]) }
+      pbFadeOutIn { BlueRegionTravel.move_to([dest_id, *landing, 2]) }
       flags["cycling_road_visited"] = true if dest_source == 114
       true
     rescue StandardError => error
@@ -3021,9 +3129,10 @@ module BlueHoennPilot
       return false
     end
     party=$player && $player.respond_to?(:party) ? $player.party : nil
-    unless party && party.any?{|pkmn|
+    knows_move = move == :ROCKSMASH ? rock_smash_user : party&.any? { |pkmn|
       pkmn.respond_to?(:hasMove?) && pkmn.hasMove?(move)
     }
+    unless knows_move
       pbMessage(_INTL("Um Pokémon da sua equipe precisa conhecer {1}.",move)) if show_message
       return false
     end
@@ -3075,6 +3184,8 @@ module BlueHoennPilot
     end
     return false unless field_move_ready?(:ROCKSMASH,true)
     return false unless pbConfirmMessage(_INTL("Usar Rock Smash para quebrar a pedra?"))
+    pbHiddenMoveAnimation(rock_smash_user) if defined?(pbHiddenMoveAnimation)
+    $stats.rock_smash_count += 1 if $stats
     flags[key]=true
     $game_self_switches[[$game_map.map_id,event_id,"A"]]=true
     event.refresh
@@ -3970,6 +4081,8 @@ module BlueHoennPilot
     route = $map_factory.maps.find { |map| map.map_id == route_id }
     BlueHoennPilot.hide_starter_balls(route)
   end)
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mauville_gym_entrance,
+                    proc { |_scene, _changed| BlueHoennPilot.clear_mauville_gym_door })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_dewford_light,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_dewford_light })
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|
@@ -3977,7 +4090,12 @@ module BlueHoennPilot
   end)
 end
 
-Game_Map.prepend(BlueHoennPilot::ConnectedMapDisplay) if defined?(Game_Map)
+Game_Player.prepend(BlueHoennPilot::BikeMovement) if defined?(Game_Player)
+GameData::Item.singleton_class.prepend(BlueHoennPilot::BikeIcons) if defined?(Game_Player)
+if defined?(Game_Map)
+  Game_Map.prepend(BlueHoennPilot::CyclingRoadPassability)
+  Game_Map.prepend(BlueHoennPilot::ConnectedMapDisplay)
+end
 Game.singleton_class.prepend(BlueHoennPilot::LoadCurrentMaps) if defined?(Game)
 
 if defined?(Spriteset_Global)
