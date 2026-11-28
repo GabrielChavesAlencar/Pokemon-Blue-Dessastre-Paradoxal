@@ -2174,25 +2174,6 @@ module BlueHoennPilot
   # Prices use a small, fixed ash unit so a collection circuit fits a visit.
   ASH_RECIPES = [[:BLUEFLUTE, 12], [:YELLOWFLUTE, 16], [:REDFLUTE, 20]].freeze
 
-  def self.collect_route113_ash
-    flags = state
-    return unless flags && flags["route113_soot_sack"] && $bag&.has?(:SOOTSACK) && qa6_at_map?(123)
-    x, y = $game_player.x, $game_player.y
-    return unless $game_map.terrain_tag(x, y).id == :Grass
-    tiles = flags["route113_ash_tiles"] ||= {}
-    tile = y * $game_map.width + x
-    return if tiles[tile]
-    tiles[tile] = true
-    flags["route113_ash"] = flags.fetch("route113_ash", 0) + 1
-  end
-
-  def self.reset_route113_ash(old_id)
-    flags = state
-    return unless flags && old_id.is_a?(Integer) && old_id.positive? &&
-                  qa6_at_map?(123) && old_id != $game_map.map_id
-    flags.delete("route113_ash_tiles")
-  end
-
   def self.route111_desert_open?
     state && heat_badge? && $bag&.has?(:HOENN_GOGGLES)
   end
@@ -2469,7 +2450,8 @@ module BlueHoennPilot
 
   def self.glass_workshop
     flags = state
-    return false unless flags && qa6_at_map?(124) && $bag
+    return false unless flags && qa6_at_map?(124) && $bag && $player
+    $player.soot = 0 if $player.soot.nil?
     unless flags["route113_soot_sack"] && $bag.has?(:SOOTSACK)
       unless $bag.has?(:SOOTSACK) || $bag.add(:SOOTSACK, 1)
         pbMessage(_INTL("Artesão: abra espaço na Bolsa para o Soot Sack."))
@@ -2479,7 +2461,7 @@ module BlueHoennPilot
       pbMessage(_INTL("Artesão: caminhe pela relva da Rota 113 com o Soot Sack. Posso transformar as cinzas em flautas."))
       return true
     end
-    amount = flags.fetch("route113_ash", 0)
+    amount = $player.soot
     choices = ASH_RECIPES.map { |item, price| _INTL("{1} ({2})", GameData::Item.get(item).name, price) }
     choice = pbMessage(_INTL("Cinzas na bolsa: {1}. Qual flauta quer fabricar?", amount),
                        choices + [_INTL("Sair")], choices.length + 1)
@@ -2493,7 +2475,7 @@ module BlueHoennPilot
       pbMessage(_INTL("Artesão: abra espaço na Bolsa para guardar a flauta."))
       return false
     end
-    flags["route113_ash"] = amount - price
+    $player.soot = amount - price
     pbMessage(_INTL("Artesão: sua {1} está pronta.", GameData::Item.get(item).name))
     true
   end
@@ -4485,10 +4467,6 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.refresh_rusturf_events })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_meteor_falls,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_meteor_falls })
-  EventHandlers.add(:on_enter_map, :blue_hoenn_route113_replenish,
-                    proc { |old_id| BlueHoennPilot.reset_route113_ash(old_id) })
-  EventHandlers.add(:on_player_step_taken, :blue_hoenn_route113_ash,
-                    proc { BlueHoennPilot.collect_route113_ash })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mauville_gym_entrance,
                     proc { |_scene, _changed| BlueHoennPilot.clear_mauville_gym_door })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_dewford_light,

@@ -1,7 +1,7 @@
 # Stage 07 isolated Ruby scenario tests. Never runs Game.exe or writes saves.
 class H7Global;attr_accessor :blue_regions;end
 class H7Player
-  attr_accessor :party
+  attr_accessor :party, :soot
   attr_reader :heals
   def initialize;@party=[:TREECKO];@heals=0;end
   def heal_party;@heals+=1;end
@@ -16,10 +16,10 @@ class H7Bag
 end
 module GameData
   module Item
-    ItemRec=Struct.new(:move)
-    @ids={METEORITE_RSE:nil,TM50: :OVERHEAT}
+    ItemRec=Struct.new(:move, :name)
+    @ids={METEORITE_RSE:nil,TM50: :OVERHEAT,BLUEFLUTE:nil,YELLOWFLUTE:nil,REDFLUTE:nil}
     def self.exists?(key);@ids.key?(key);end
-    def self.get(key);ItemRec.new(@ids.fetch(key));end
+    def self.get(key);ItemRec.new(@ids.fetch(key), key.to_s);end
   end
 end
 module BlueRegions
@@ -99,7 +99,7 @@ def check7(ok,reason);raise "[HOENN_STAGE7] #{reason}" unless ok;end
 
 require File.expand_path(ARGV.fetch(0))
 BlueHoennPilot.define_singleton_method(:metadata) do
-  [[708,25,6],{56=>756,63=>763,118=>718,121=>721,122=>722,179=>779,178=>778}]
+  [[708,25,6],{56=>756,63=>763,118=>718,121=>721,122=>722,124=>724,179=>779,178=>778}]
 end
 $PokemonGlobal=H7Global.new
 $PokemonGlobal.blue_regions={"current"=>"DECADES"}
@@ -226,6 +226,15 @@ $bag.can_add = true
 check7(BlueHoennPilot.winstrate_challenge && $bag.items[:MACHOBRACE] == 1 &&
        TrainerBattle.history.size == before + 4, "Winstrate reward required duplicate battles")
 check7(!BlueHoennPilot.winstrate_challenge && $bag.items[:MACHOBRACE] == 1, "Duplicate Winstrate reward")
+
+$game_map.map_id = 724
+check7(BlueHoennPilot.glass_workshop && $bag.has?(:SOOTSACK) && $player.soot == 0, "Soot Sack or legacy soot balance missing")
+check7(!BlueHoennPilot.glass_workshop && !$bag.has?(:BLUEFLUTE), "Workshop ignored insufficient soot")
+$player.soot = 15
+$bag.can_add = false
+check7(!BlueHoennPilot.glass_workshop && $player.soot == 15, "Full bag consumed the native soot balance")
+$bag.can_add = true
+check7(BlueHoennPilot.glass_workshop && $bag.items[:BLUEFLUTE] == 1 && $player.soot == 3, "Workshop debited the wrong soot balance")
 
 layer = Struct.new(:bitmap, :ox, :oy, :opacity, :color)
 graphic = layer.new(true, 4, 5, 60, [1, 2, 3, 4])
