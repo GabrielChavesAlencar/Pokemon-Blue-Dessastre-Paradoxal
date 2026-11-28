@@ -83,6 +83,14 @@ GRANITE_ITEMS = (
 DEWFORD_EVENT_SOURCES = (28, 30, 160, 161)
 GRANITE_PASSAGE_FIELD = "granite_passage"
 GRANITE_PASSAGE_SOURCE = 159
+SLATEPORT_SERVICES_FIELD = "slateport_services"
+SLATEPORT_ACTORS = (
+    (32, "HN6_MarketHerbs", (7, 40), "BlueHoennPilot.slateport_shop(:HERBS)", "trainer_LASS"),
+    (32, "HN6_MarketSupplies", (11, 45), "BlueHoennPilot.slateport_shop(:SUPPLIES)", "NPC_DPP_PokeMart_Man"),
+    (33, "HN6_HarborDesk", (13, 13), "BlueHoennPilot.slateport_harbor", "trainer_FISHERMAN"),
+    (112, "HN6_BeachRefreshments", (8, 5), "BlueHoennPilot.slateport_shop(:REFRESHMENTS)", "NPC_DPP_PokeMart_Man"),
+)
+SLATEPORT_SERVICE_SOURCES = (32, 33, 112)
 COAST_SOURCES = frozenset(COAST_ROUTES)
 PLUGIN = "Plugins/ZZZZZ Blue Hoenn Pilot/HoennPilot.rb"
 REQUIRED = (
@@ -186,6 +194,10 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         if type(data[GRANITE_PASSAGE_FIELD]) is not int or data[GRANITE_PASSAGE_FIELD] != 1:
             raise ValueError("Revisão desconhecida da passagem de Granite Cave.")
         granite_passage(safe_file(game, map_path(maps[GRANITE_PASSAGE_SOURCE])).read_bytes())
+    if SLATEPORT_SERVICES_FIELD in data:
+        if type(data[SLATEPORT_SERVICES_FIELD]) is not int or data[SLATEPORT_SERVICES_FIELD] != 1:
+            raise ValueError("Revisão desconhecida dos serviços de Slateport.")
+        verify_slateport_services(lambda rel: safe_file(game, rel).read_bytes(), maps)
     if COAST_SOURCES <= maps.keys():
         verify_coast(lambda rel: safe_file(game, rel).read_bytes(), maps)
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
@@ -585,6 +597,46 @@ def dewford_overlay(game: Path, read, mapping: dict[int, int]) -> dict[str, byte
     return changes
 
 
+def slateport_maps(read, mapping: dict[int, int]) -> dict:
+    return {key: loads(read(map_path(mapping[key]))) for key in SLATEPORT_SERVICE_SOURCES}
+
+
+def verify_slateport_services(read, mapping: dict[int, int]) -> None:
+    worlds = slateport_maps(read, mapping)
+    for key, name, (x, y), handler, sprite in SLATEPORT_ACTORS:
+        events = worlds[key].attrs["@events"].values()
+        matches = [event.attrs for event in events if event.attrs["@name"] == name.encode("ascii")]
+        if len(matches) != 1 or (matches[0]["@x"], matches[0]["@y"]) != (x, y):
+            raise ValueError(f"Atendimento de Slateport ausente ou deslocado: {name}.")
+        pages = matches[0]["@pages"]
+        if (len(pages) != 1 or pages[0].attrs["@trigger"] != 0 or
+                pages[0].attrs["@graphic"].attrs["@character_name"] != sprite.encode("ascii") or
+                not any(cmd.attrs["@code"] == 355 and cmd.attrs["@parameters"] == [handler.encode("ascii")]
+                        for cmd in pages[0].attrs["@list"])):
+            raise ValueError(f"Atendimento de Slateport sem interação auditada: {name}.")
+
+
+def slateport_overlay(game: Path, read, mapping: dict[int, int]) -> dict[str, bytes]:
+    worlds = slateport_maps(read, mapping)
+    tiles = loads(read("Data/Tilesets.rxdata"))
+    for sprite in {row[-1] for row in SLATEPORT_ACTORS}:
+        art = safe_file(game, f"Graphics/Characters/{sprite}.png")
+        if not art.is_file() or not art.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Gráfico local de Slateport ausente: {sprite}.")
+    for key, name, (x, y), handler, sprite in SLATEPORT_ACTORS:
+        world = worlds[key]
+        tileset = tiles[world.attrs["@tileset_id"]]
+        occupied = {(event.attrs["@x"], event.attrs["@y"]) for event in world.attrs["@events"].values()}
+        if not open_tile(world, tileset, x, y) or not any(
+                (px, py) not in occupied and open_tile(world, tileset, px, py)
+                for px, py in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
+            raise ValueError(f"Atendimento de Slateport sem piso acessível: {name}.")
+        append_event(world, name, x, y, event_page(script=handler, sprite=sprite))
+    changes = {map_path(mapping[key]): serialize(world, EVENT_CLASSES) for key, world in worlds.items()}
+    verify_slateport_services(changes.__getitem__, mapping)
+    return changes
+
+
 def coast_reader(source: Source | None = None):
     from ensure_hoenn_source import INSTALL_TREE, STAGE, PinnedDownloader
 
@@ -607,7 +659,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in (2, 3, 4, 5, 6):
+    if version not in (2, 3, 4, 5, 6, 7):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -635,11 +687,15 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             raise ValueError("O backup de Dewford contém uma revisão já migrada.")
         extras.add(MAP_METADATA)
         extras.update(map_path(previous[key]) for key in DEWFORD_EVENT_SOURCES)
-    if version == 6:
+    if version == 6 or (version == 7 and transaction.get("granite_1f") is True):
         if GRANITE_PASSAGE_FIELD in previous_manifest:
             raise ValueError("O backup de Granite Cave contém a passagem já migrada.")
         extras.add(map_path(previous[GRANITE_PASSAGE_SOURCE]))
-    if version == 5 or (version == 6 and "coast_maps" in transaction):
+    if version == 7:
+        if SLATEPORT_SERVICES_FIELD in previous_manifest:
+            raise ValueError("O backup de Slateport contém os serviços já migrados.")
+        extras.update(map_path(previous[key]) for key in SLATEPORT_SERVICE_SOURCES)
+    if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
                 COAST_SOURCES & previous.keys() or
@@ -694,6 +750,7 @@ def commit_migration(
     game: Path, previous: dict, changes: dict, *, oldale_houses: int | None = None,
     rustboro_layout: bool = False, dewford_layout: bool = False,
     coast_maps: dict[int, int] | None = None, granite_1f: bool = False,
+    slateport_services: bool = False,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -717,6 +774,9 @@ def commit_migration(
                            coast_maps={str(key): dest for key, dest in coast_maps.items()})
     if granite_1f:
         transaction.update(schema=6, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout)
+    if slateport_services:
+        transaction.update(schema=7, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -765,9 +825,10 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_rustboro = CATALOG_REVISION >= 2 and RUSTBORO_LAYOUT_FIELD not in proof
     needs_dewford = CATALOG_REVISION >= 2 and DEWFORD_LAYOUT_FIELD not in proof
     needs_granite = CATALOG_REVISION >= 2 and GRANITE_PASSAGE_FIELD not in proof
+    needs_slateport = CATALOG_REVISION >= 2 and SLATEPORT_SERVICES_FIELD not in proof
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
-            not (needs_rustboro or needs_dewford or needs_granite)):
+            not (needs_rustboro or needs_dewford or needs_granite or needs_slateport)):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -822,6 +883,17 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         changed_maps[rel] = granite_passage(previous[rel], apply=True)
         proof[GRANITE_PASSAGE_FIELD] = 1
 
+    if needs_slateport:
+        for key in SLATEPORT_SERVICE_SOURCES:
+            rel = map_path(ownership[key])
+            previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_slateport(rel):
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(slateport_overlay(game, read_slateport, ownership))
+        proof[SLATEPORT_SERVICES_FIELD] = 1
+
     if coast_additions:
         for rel in coast_paths(ownership):
             if rel not in previous:
@@ -863,7 +935,7 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     result, backup = commit_migration(game, previous, changes, oldale_houses=houses_id,
                                       rustboro_layout=needs_rustboro, dewford_layout=needs_dewford,
                                       coast_maps={key: ownership[key] for key in coast_additions},
-                                      granite_1f=needs_granite)
+                                      granite_1f=needs_granite, slateport_services=needs_slateport)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -921,6 +993,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(dewford_overlay(game, files.__getitem__, mapping))
         granite_file = map_path(mapping[GRANITE_PASSAGE_SOURCE])
         files[granite_file] = granite_passage(files[granite_file], apply=True)
+        files.update(slateport_overlay(game, files.__getitem__, mapping))
     if COAST_SOURCES <= pending:
         files.update(coast_overlay(files.__getitem__, mapping, coast_reader(source)))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
@@ -950,6 +1023,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[RUSTBORO_LAYOUT_FIELD] = RUSTBORO_LAYOUT
         proof[DEWFORD_LAYOUT_FIELD] = DEWFORD_LAYOUT
         proof[GRANITE_PASSAGE_FIELD] = 1
+        proof[SLATEPORT_SERVICES_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof

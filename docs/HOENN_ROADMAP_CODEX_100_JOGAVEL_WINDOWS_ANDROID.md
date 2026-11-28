@@ -231,7 +231,9 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Gate HOENN_H06_STERN_MUSEUM_ACCESS_OK.
 - O segundo recruta Aqua só batalha depois da primeira vitória. Toda a borda norte de Slateport fica fechada até Stern registrar a entrega. O retorno à Rota 109 continua disponível.
 - O ensaio Windows partiu do save do H05 na Rota 109. Em 556 passos foram verificadas as portas da praia e da cidade, a taxa única de ₽50, as duas vitórias Aqua, a entrega a Stern e a travessia de ida e volta na Rota 110. O save reabriu na rota com a entrega registrada. Recibo Windows `HOENN_H06_STERN_MUSEUM_ACCESS_OK`.
-- Restam os serviços do mercado e do porto. As regras da Battle Tent seguem no H19.
+- O mercado de Slateport tem bancas de ervas e de suprimentos de viagem. A Casa da Praia vende bebidas para a equipe. As três lojas usam o estoque, os preços e a compra nativa de Blue.
+- O balcão do porto informa onde embarcar com Briney e orienta a entrega a Stern conforme o progresso. As regras da Battle Tent seguem no H19 e o S.S. Tidal pós-Liga segue no H18.
+- O percurso completo do H06 no Windows partiu do save de H05 e levou 636 passos. Confirmou quatro compras com débito e quantidade corretos, portas e saídas, consultas no porto antes e depois da entrega, duas vitórias Aqua, taxa única do museu e travessia da Rota 110 nos dois sentidos. O save reabriu na rota com as compras e a entrega registradas. A migração preservou os 203 MapIDs e os saves da cópia de teste. Recibo Windows `HOENN_H06_STERN_MARKET_HARBOR_WINDOWS_OK`.
 
 ### H07 — Mauville, rival e Wattson
 - R110, Cycling Road e portarias, rival_110 variantes, Itemfinder, acesso normal e de bicicleta. Rydel: Mach/Acro, troca sem duplicar itens, controles no Android, queda/obstáculos. Wally no ginásio, batalha/retry, tio.
