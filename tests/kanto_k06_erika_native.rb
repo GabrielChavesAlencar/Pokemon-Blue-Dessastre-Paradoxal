@@ -51,6 +51,11 @@ module KantoK06ErikaNative
     check(city && gym && city!=gym,"published City/Gym registry missing")
     N.door!(city,gym,3,[11,36],[6,18])
     check($game_map.map_id==gym,"City door did not reach the gym")
+    check(BlueKantoPilot.starter.nil?,"new fixture unexpectedly started with a registered starter")
+    # Persist the earlier choice in the synthetic save, as K03-E native QA does.
+    BlueKantoPilot.progress["pilot_starter"]="BULBASAUR"
+    check(BlueKantoPilot.starter==:BULBASAUR,"fixture failed to register an earlier starter choice")
+    check(GameData::Trainer.exists?(:BLUE_KANTO_LEADER_ERIKA,"Erika",0),"Erika's compiled battle is missing")
     calls=0
     TrainerBattle.define_singleton_method(:start) do |type,name,version=0|
       GameData::Trainer.get(type,name,version)
@@ -59,10 +64,11 @@ module KantoK06ErikaNative
       calls==2
     end
     battle = -> { BlueKantoPilot.battle(:BLUE_KANTO_LEADER_ERIKA,"Erika","KANTO_124_001") }
-    battle.call
-    check(calls==1 && !badges.call.include?("RAINBOW"),"loss unexpectedly granted Rainbow")
-    battle.call
-    check(calls==2 && badges.call.count("RAINBOW")==1,"win did not grant exactly one Rainbow")
+    lost=battle.call
+    check(calls==1 && lost==false,"first battle did not reach the controlled native loss")
+    check(!badges.call.include?("RAINBOW"),"loss unexpectedly granted Rainbow")
+    check(battle.call==true && calls==2,"retry did not reach the controlled native victory")
+    check(badges.call.count("RAINBOW")==1,"win did not grant exactly one Rainbow")
     battle.call
     check(calls==2 && badges.call.count("RAINBOW")==1,"repeat triggered another battle/reward")
     N.door!(gym,city,5,[6,18],[11,36])
