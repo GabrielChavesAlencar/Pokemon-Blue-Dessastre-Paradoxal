@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "as_of": "2026-11-28",
+  "metric": "integral_roadmap_acceptance",
+  "formula": "accepted_milestones / total_milestones * 100",
+  "regions": {
+    "KANTO": {
+      "official_tracker": "docs/KANTO_ETAPAS.md",
+      "total_milestones": 16,
+      "integrally_accepted": ["01"],
+      "playable_verified_percent": 6.25,
+      "remaining_percent": 93.75,
+      "acceptance_evidence": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/43126592145",
+      "current_delivery": "K06_GAME_CORNER",
+      "current_delivery_status": "IN_PROGRESS",
+      "historical_technical_cores": {"completed": 16, "total": 16},
+      "map_coverage": {
+        "observed": 182,
+        "known_target": 207,
+        "percent": 87.92,
+        "revision": "2299b47c5b28459b3b793eda9e29fc727915f7da"
+      },
+      "physical_android_qa": "PENDING"
+    },
+    "KALOS": {
+      "official_tracker": "docs/KALOS_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md",
+      "total_milestones": 32,
+      "integrally_accepted": [],
+      "playable_verified_percent": 0,
+      "remaining_percent": 100,
+      "technical_completed": [
+        {"phase": "KA00", "pull_request": 406},
+        {"phase": "KA01", "pull_request": 408}
+      ],
+      "technical_phase_percent": 6.25,
+      "current_delivery": "KA02_MAPIDS",
+      "current_delivery_status": "IN_PROGRESS",
+      "map_coverage": {"observed": 0, "known_target": null, "percent": null},
+      "physical_android_qa": "NOT_APPLICABLE_YET"
+    }
+  }
+}
