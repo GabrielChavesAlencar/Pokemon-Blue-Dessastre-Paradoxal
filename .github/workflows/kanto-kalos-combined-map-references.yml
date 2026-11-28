@@ -22,7 +22,7 @@ jobs:
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
-      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
+      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -39,7 +39,7 @@ jobs:
           test "$actual" = '.github/workflows/kanto-kalos-combined-map-references.yml'
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
+          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -93,6 +93,36 @@ jobs:
           print("KANTO_K06_CORNER_SCRIPT_HEURISTIC_ONLY_NO_ALLOCATION")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'A leitura de referências de Kanto falhou ou encontrou conflito.' }
+      - name: Kalos — classificar referências encontradas nos plugins do produto
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
+        run: |
+          @'
+          from collections import Counter
+          from pathlib import Path
+          import os,sys
+          root=Path(os.environ["BLUE_QA_ROOT"]+"-Compilar-Fontes/game").resolve(strict=True)
+          sys.path.insert(0,str((Path.cwd()/"inert-audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import remember_script
+          from scripts.regions.audit_unova_a04_mapids import scan_dir
+          s=scan_dir(root,"KALOS_STAGED_PLUGIN_READONLY",base=True)
+          occupied=set(s["map_ids_occupied_or_declared"])
+          assert not s["missing_map_file_ids"] and not s["orphan_map_file_ids"]
+          plugins=(root/"Plugins").resolve(strict=True)
+          assert plugins.parent==root
+          paths=sorted(plugins.rglob("*.rb"))
+          assert 0<len(paths)<2500
+          counts,targets,locations=Counter(),set(),[]
+          for ordinal,file in enumerate(paths,1):
+              assert not file.is_symlink() and file.resolve()==file and file.stat().st_size<=1024*1024
+              with file.open("rb") as stream:
+                  data=stream.read(1024*1024+1)
+              assert len(data)<=1024*1024
+              remember_script(data.decode("utf-8","replace"),counts,targets,locations,
+                              {"origin":"staged_plugin","entry_ordinal_1_based":ordinal})
+          print(f"KALOS_KA02_H08_PLUGIN_SCOPE:files={len(paths)},literal={len(targets)},unresolved={counts['script_transfer_unresolved']},unindexed={len(targets-occupied)}")
+          print("KALOS_KA02_H08_PLUGIN_HEURISTIC_ONLY_NO_ALLOCATION")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'A revisão isolada dos plugins de Kalos está incompleta.' }
       - name: Kalos — cruzar casa, mergulho e voo com o índice combinado
         if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
         run: |
