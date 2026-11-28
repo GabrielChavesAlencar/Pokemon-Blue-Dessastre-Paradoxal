@@ -19,9 +19,54 @@ jobs:
         run: |
           set -euo pipefail
           git diff --check HEAD^1 HEAD
-          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-guard.yml' 'scripts/regions/KantoK06GameCorner.rb' 'scripts/regions/k06_game_corner_event_overlay.py' 'tests/kanto_k06_game_corner_guard.rb' 'tests/test_k06_game_corner_event_overlay.py')"
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-guard.yml' 'scripts/regions/KantoK06GameCorner.rb' 'scripts/regions/k06_game_corner_event_overlay.py' 'scripts/regions/stage_k06_game_corner_fixture.py' 'tests/kanto_k06_game_corner_guard.rb' 'tests/test_k06_game_corner_event_overlay.py')"
           ruby -c scripts/regions/KantoK06GameCorner.rb
           ruby tests/kanto_k06_game_corner_guard.rb
           python3 -m unittest discover -s tests -p test_k06_game_corner_event_overlay.py
           echo KANTO_K06_GAME_CORNER_EVENT_PAGES_OK_NOT_INTEGRATED
           echo 'KANTO_K06_GAME_CORNER_GUARD_FIXTURE_OK_NOT_INTEGRATED'
+  disposable-corner-assembly:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
+      PYTHONUTF8: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: author
+          persist-credentials: false
+      - name: Isolar os três arquivos autorais
+        run: |
+          $scope = Join-Path $env:GITHUB_WORKSPACE 'author'
+          git -C $scope diff --check HEAD^1 HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid test scope' }
+          $code = Join-Path $env:RUNNER_TEMP 'k06-corner-author'
+          New-Item -ItemType Directory -Path $code | Out-Null
+          foreach ($file in @('stage_k06_game_corner_fixture.py','k06_game_corner_event_overlay.py','KantoK06GameCorner.rb')) {
+            Copy-Item -LiteralPath (Join-Path $scope "scripts/regions/$file") -Destination $code
+          }
+          "CORNER_CODE=$code" >> $env:GITHUB_ENV
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar baseline oficial e aplicar eventos em cópia descartável
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:PRODUCT) { throw 'Wrong fixture revision' }
+          $target = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $target $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $target)) { throw 'Official fixture preparation failed' }
+          $env:PYTHONPATH="$env:GITHUB_WORKSPACE;$env:GITHUB_WORKSPACE/scripts/regions"
+          python (Join-Path $env:CORNER_CODE 'stage_k06_game_corner_fixture.py')
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated Game Corner assembly failed' }
