@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "53a36748115105ca0ff3156f13edbf93b668e0e4",
+      "date": "2026-11-28T15:04:19-03:00",
+      "title": "Kanto K06: publicar somente a receita verificada de Celadon",
+      "category": "Melhorias"
+    },
+    {
       "sha": "b8d13e50bb2ae66e784d6ac39a771617d8f07d56",
       "date": "2026-11-28T14:59:31-03:00",
       "title": "Hoenn H05/H06: conclui Granite Cave e avança a missão de Slateport (#412)",
