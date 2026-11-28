@@ -9,17 +9,44 @@ module KantoK06CornerNative
     value
   end
 
-  def self.open_poster(map, entry, anchor)
+  def self.start_poster(map, anchor)
     comp = C.opening_component(map,anchor)
     event = $game_map.events.fetch(52)
-    witness = check(C.opening_action_witness(comp,event), "poster not reachable")
-    $game_player.moveto(*witness.fetch("standing"))
-    $game_player.direction = witness.fetch("direction")
     $game_map.events.each_value { |e| e.clear_starting }
-    $game_player.check_event_trigger_there([0])
-    check(event.starting, "poster action did not start")
-    C.cerulean_native_started_transfer!(event,entry,witness.fetch("standing"),
-                                         witness.fetch("direction"),true)
+    if event.over_trigger?
+      standing = [event.x,event.y]
+      check(comp.key?(standing), "poster trigger tile not reachable")
+      $game_player.moveto(*standing)
+      dir = $game_player.direction
+      $game_player.check_event_trigger_here([0])
+    else
+      witness = check(C.opening_action_witness(comp,event), "poster frontage not reachable")
+      standing,dir = witness.values_at("standing","direction")
+      $game_player.moveto(*standing)
+      $game_player.direction = dir
+      $game_player.check_event_trigger_there([0])
+    end
+    check(event.starting, "native poster action did not start")
+    [event,standing,dir]
+  end
+
+  def self.closed_poster(map, anchor)
+    event, = start_poster(map,anchor)
+    ip = pbMapInterpreter
+    ip.setup_starting_event
+    check(ip.running? && ip.instance_variable_get(:@event_id)==event.id, "incorrect poster interpreter")
+    deadline = System.uptime + 5
+    while ip.running? && System.uptime < deadline && !$game_temp.player_transferring
+      ip.update
+      Graphics.update
+    end
+    check(!ip.running? && !$game_temp.player_transferring && $game_map.map_id==map,
+          "closed poster unexpectedly transferred")
+  end
+
+  def self.open_poster(map, entry, anchor)
+    event,standing,dir = start_poster(map,anchor)
+    C.cerulean_native_started_transfer!(event,entry,standing,dir,true)
   end
 
   def self.run
@@ -52,11 +79,11 @@ module KantoK06CornerNative
       calls+=1
       calls==2
     end
-    N.service!(corner,[9,13],52)
+    closed_poster(corner,[9,13])
     check($game_map.map_id==corner && !$game_temp.player_transferring,"poster opened before battle")
     N.service!(corner,[9,13],54)
     check(calls==1 && !BlueKantoGameCorner.guard_won?, "loss unlocked guard")
-    N.service!(corner,[9,13],52)
+    closed_poster(corner,[9,13])
     check($game_map.map_id==corner && !$game_temp.player_transferring,"poster opened after loss")
     N.service!(corner,[9,13],54)
     check(calls==2 && BlueKantoGameCorner.guard_won?, "retry did not record win")
