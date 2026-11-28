@@ -141,7 +141,7 @@ jobs:
       - name: Inventariar só metadados da instalação oficial
         run: |
           @'
-          import hashlib, json, os, sys
+          import hashlib, json, os, sys, urllib.request
           from collections import Counter
           from pathlib import Path
           from scripts.android.package import verify_regions
@@ -163,7 +163,7 @@ jobs:
           sys.path.insert(0,str((Path.cwd()/"audit").resolve(strict=True)))
           from qa.kalos_mapids.ka02_candidates import (
               connection_ids, inspect_common_events, inspect_compiled_script_index,
-              inspect_map_scripts, parse_map, protected, static_controls,
+              inspect_map_scripts, loads, parse_map, protected, static_controls,
           )
           from qa.kalos.ka00_baseline import read_markers, ownership
 
@@ -183,6 +183,7 @@ jobs:
               raise ValueError("Missing required Kanto or Hoenn indexed ownership")
           static,script_ids,counts,locations=set(),set(),Counter(),[]
           typed_dynamic=0
+          missing_3_in_map_transfers=[]
           for item in snapshot["maps"]:
               mid=item["id"]
               name=item["source_filename"]
@@ -190,10 +191,34 @@ jobs:
               raw=read(root/"Data"/name,item["sha256"])
               parsed=parse_map(raw,mid)
               static.update(parsed["static_destinations"])
+              if 3 in parsed["static_destinations"]:
+                  missing_3_in_map_transfers.append(mid)
               typed_dynamic+=parsed["dynamic_transfer_commands"]
               inspect_map_scripts(raw,mid,counts,script_ids,locations)
           inspect_common_events(read(root/"Data/CommonEvents.rxdata"),counts,script_ids,locations)
-          inspect_compiled_script_index(read(root/"Data/Scripts.rxdata"),counts,script_ids,locations)
+          actual_scripts=read(root/"Data/Scripts.rxdata")
+          inspect_compiled_script_index(actual_scripts,counts,script_ids,locations)
+          baseline_url=("https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/"
+                        "ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata")
+          with urllib.request.urlopen(baseline_url,timeout=20) as f:
+              baseline_scripts=f.read(1081747)
+          if (len(baseline_scripts)!=1081746 or
+              hashlib.sha256(baseline_scripts).hexdigest()!="45a274306e513d760670d6b01803d9b12d797ce97efb388bbde6f73c18a52bda"):
+              raise ValueError("Pinned official Decades Scripts blob mismatch")
+          base_locs=[]
+          inspect_compiled_script_index(baseline_scripts,Counter(),set(),base_locs)
+          def loc(x):
+              return tuple(x.get(k) for k in ("entry_ordinal_1_based","script_line_1_based","mode","category"))
+          base_loc_keys={loc(x) for x in base_locs}
+          base_entries=loads(baseline_scripts)
+          installed_entries=loads(actual_scripts)
+          def same_base_chunk(locator):
+              i=locator.get("entry_ordinal_1_based")
+              if (loc(locator) not in base_loc_keys or type(i) is not int or
+                  not 1<=i<=min(len(base_entries),len(installed_entries))):
+                  return False
+              return base_entries[i-1][2]==installed_entries[i-1][2]
+          match_count=sum(same_base_chunk(x) for x in locations)
           pbs_path=root/"PBS/map_connections.txt"
           pbs,pbs_lines=connection_ids(read(pbs_path)) if pbs_path.exists() else (set(),0)
           fences=protected(static_controls())
@@ -209,6 +234,11 @@ jobs:
               "files_absent_from_index_ids":snapshot["orphan_map_file_ids"],
               "unresolved_static_or_connection_ids":sorted((static|script_ids|pbs)-physical),
               "pbs_connections_seen":pbs_lines,"typed_dynamic_transfers":typed_dynamic,
+              "legacy_dynamic_locator_entry_byte_matches":match_count,
+              "missing_id3_reference_classes":{
+                  "map_transfer_source_ids":missing_3_in_map_transfers,
+                  "in_inert_ruby_literals":3 in script_ids,"in_pbs_connections":3 in pbs,
+              },
               "script_heuristics":dict(counts),"sanitized_dynamic_locators":locations,
               "known_region_ids_count":{k:len(v) for k,v in owners["by_region"].items()},
               "protected_range_count":len(fences),"unproven_active_owner_regions":owners["not_observed"],
@@ -219,6 +249,7 @@ jobs:
           with target.open("x",encoding="utf8") as f:
               json.dump(proof,f,ensure_ascii=False)
           print(f"KALOS_KA02_OFFICIAL_CURRENT_OBSERVED_OK:{len(physical)} maps")
+          print(f"KALOS_KA02_BASE_CHUNK_MATCH_COUNT:{match_count} of {len(locations)}")
           print("KALOS_KA02_DYNAMIC_AND_NATIVE_ALLOCATION_REVIEW_PENDING")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'O censo atual não conferiu.' }
