@@ -7,15 +7,13 @@ module KantoWalkingCurrent
     value
   end
 
-  def self.leg(from,to)
+  def self.leg(from,to,event_id)
     $map_factory.setup(from)
-    matches = $game_map.events.values.filter_map do |event|
-      next if event.trigger != 1
-      transfer = event.list.find { |op| op.code==201 && op.parameters[0]==0 && op.parameters[1]==to }
-      [event.id,transfer.parameters[2,2]] if transfer
-    end
-    require!(matches.size==1,"expected one Player Touch leg #{from}->#{to}")
-    matches.first
+    event = $game_map.events[event_id]
+    # Other scripted encounters (Oak's two north gates) can legitimately
+    # land inside the same lab; bind the actual architectural door.
+    require!(event&.trigger == 1,"expected published Player Touch event #{from}/#{event_id}")
+    [event_id,C.north_transfer!(event,to)]
   end
 
   def self.run
@@ -58,12 +56,12 @@ module KantoWalkingCurrent
     N.door!(home,home,3,downstairs,upstairs)
     N.door!(home,home,4,upstairs,downstairs)
     puts "KANTO_STAGE02_HOME_EXIT"
-    home_out, pallet_entry = leg(home,pallet)
+    home_out, pallet_entry = leg(home,pallet,1)
     N.door!(home,pallet,home_out,downstairs,pallet_entry)
-    [home,rival,lab].each do |interior|
+    [[home,1],[rival,2],[lab,3]].each do |interior,door|
       puts "KANTO_STAGE02_DOOR_PAIR_#{interior}"
-      enter,landing = leg(pallet,interior)
-      leave,returning = leg(interior,pallet)
+      enter,landing = leg(pallet,interior,door)
+      leave,returning = leg(interior,pallet,1)
       N.door!(pallet,interior,enter,pallet_entry,landing)
       N.door!(interior,pallet,leave,landing,returning)
       pallet_entry = returning
