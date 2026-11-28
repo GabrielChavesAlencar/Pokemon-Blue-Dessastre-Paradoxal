@@ -21,6 +21,22 @@ module KantoWalkingCurrent
     N.move_over_seam!(from,pair[0],direction,to,pair[1])
   end
 
+  def self.forest_roundtrip(route2,anchor)
+    gate,forest = [19,24].map { |source| BlueKantoPilot.kanto_map_id(source) }
+    require!(gate && forest && [route2,gate,forest].uniq.size==3,"forest maps not installed")
+    _,in_gate = leg(route2,gate,3)
+    _,in_forest = leg(gate,forest,3)
+    _,back_in_gate = leg(forest,gate,3)
+    _,back_on_route = leg(gate,route2,1)
+    N.door!(route2,gate,3,anchor,in_gate)
+    N.door!(gate,forest,3,in_gate,in_forest)
+    N.door!(forest,gate,3,in_forest,back_in_gate)
+    N.door!(gate,route2,1,back_in_gate,back_on_route)
+    require!($game_map.map_id==route2 && [$game_player.x,$game_player.y]==back_on_route,
+             "forest south gate did not return to Route 2")
+    File.write("Data/blue-kanto-stage02-forest-proof.txt","KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK")
+  end
+
   def self.route2_checkpoint(viridian,anchor)
     route2 = BlueKantoPilot.kanto_map_id(18)
     require!(route2 && route2!=viridian, "Route 2 not installed")
@@ -35,6 +51,7 @@ module KantoWalkingCurrent
     pair = C.opening_crossings(viridian,C.opening_component(viridian,anchor),route2).first
     require!(pair,"Route 2 seam inaccessible after controlled delivery")
     crossing(viridian,route2,pair)
+    forest_roundtrip(route2,pair[1])
     crossing(route2,viridian,pair.reverse)
     puts "KANTO_STAGE02_CURRENT_ROUTE2_GATE_PROOF_OK"
   end

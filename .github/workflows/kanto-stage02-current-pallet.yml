@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: testar Pallet até a Rota 2 na edição publicada'
+name: 'Kanto etapa 02: testar Pallet até Viridian Forest na edição publicada'
 'on':
   pull_request:
     branches:
@@ -236,6 +236,9 @@ jobs:
                     f"Native Ruby test failed: kind={known[0] if known else 'other'}; QA frames={frames[:6]}",flush=True)
           if code!=0 or err.exists() or not entered.is_file() or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK":
               raise SystemExit("Kanto Pallet native marker was not produced")
+          forest=game/"Data/blue-kanto-stage02-forest-proof.txt"
+          assert forest.read_text("ascii")=="KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK"
+          print("KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK")
           print("KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
