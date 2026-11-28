@@ -122,6 +122,75 @@ jobs:
           blob=_bounded_file(root/"Data/Scripts.rxdata")
           inspect_compiled_script_index(blob,counter,script_refs,locators)
           blocks=loads(blob)
+          import re,zlib
+          from server.ruby_marshal import RubyObject
+          mention=re.compile(rb"\bpbSetJudgingPoint\b")
+          fixed_call=re.compile(rb"[.]pbSetJudgingPoint[ \t]*\([ \t]*([0-9]+)[ \t]*,")
+          def summary(sources):
+              tally=Counter()
+              targets=set()
+              for source in sources:
+                  for line in source.splitlines():
+                      occurrences=len(mention.findall(line))
+                      if not occurrences:
+                          continue
+                      if re.match(rb"^[ \t]*def[ \t]+(?:self[.])?pbSetJudgingPoint\b",line) and occurrences==1:
+                          tally["declaration"]+=1
+                      elif re.match(rb"^[ \t]*#",line):
+                          tally["comment"]+=occurrences
+                      else:
+                          proven=fixed_call.findall(line)
+                          tally["fixed_shape"]+=len(proven)
+                          tally["unclassified"]+=occurrences-len(proven)
+                          targets.update(map(int,proven))
+              return tally,targets
+          def commands(rows):
+              for row in rows:
+                  code=row.attrs.get("@code")
+                  data=row.attrs.get("@parameters",[])
+                  if code in (355,655,111,122,209):
+                      def payload(node,depth=0):
+                          if depth>8:
+                              raise ValueError("Nested script fragment exceeds audit limit")
+                          if isinstance(node,bytes):
+                              yield node
+                          if isinstance(node,list):
+                              for child in node:
+                                  yield from payload(child,depth+1)
+                          if isinstance(node,RubyObject):
+                              for child in node.attrs.values():
+                                  yield from payload(child,depth+1)
+                      yield from payload(data)
+          event_totals=Counter()
+          event_targets=set()
+          for row in census["maps"]:
+              content=_bounded_file(root/"Data"/row["source_filename"])
+              assert hashlib.sha256(content).hexdigest()==row["sha256"]
+              event_data=loads(content).attrs["@events"]
+              count,targets=summary(piece for e in event_data.values() for page in e.attrs["@pages"] for piece in commands(page.attrs["@list"]))
+              event_totals.update(count)
+              event_targets.update(targets)
+          common=loads(_bounded_file(root/"Data/CommonEvents.rxdata"))
+          if isinstance(common,dict):
+              common=common.values()
+          count,targets=summary(piece for row in common if row is not None for piece in commands(row.attrs["@list"]))
+          event_totals.update(count)
+          event_targets.update(targets)
+          compiled_totals,compiled_targets=summary(zlib.decompress(row[2]) for row in blocks)
+          plugin_root=(root/"Plugins").resolve(strict=True)
+          assert plugin_root.parent==root
+          plugin_paths=list(plugin_root.rglob("*.rb"))
+          assert 1<=len(plugin_paths)<=2500
+          for path in plugin_paths:
+              assert path.resolve(strict=True)==path and path.stat().st_size<=1024*1024
+          plugin_totals,plugin_targets=summary(path.read_bytes() for path in plugin_paths)
+          candidates=event_targets|compiled_targets|plugin_targets
+          print("KALOS_KA02_BUG_CONTEST_SETTER_SCOPE:"+json.dumps({
+              "map_and_common":event_totals,"compiled":compiled_totals,"plugins":plugin_totals,
+              "fixed_shape_target_count":len(candidates),
+              "fixed_shape_outside_occupied":len(candidates-occupied),
+              "dynamic_dispatch_and_save_not_excluded":True
+          },sort_keys=True))
           observed={}
           for row in locators:
               if row.get("origin")!="compiled_script":
