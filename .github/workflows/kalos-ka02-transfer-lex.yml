@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/kalos-ka02-transfer-lex.yml'
+      - 'qa/kalos_mapids_transfer_lex.rb'
+      - 'tests/kalos_ka02_transfer_lex.rb'
 permissions:
   contents: read
 jobs:
