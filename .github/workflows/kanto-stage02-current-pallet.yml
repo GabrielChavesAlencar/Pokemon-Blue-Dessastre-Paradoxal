@@ -227,7 +227,12 @@ jobs:
                   break
           if err.is_file():
               detail=err.read_text("utf8",errors="replace").splitlines()[0]
-              print(detail if "Kanto stage 02 QA:" in detail else "Native Ruby test raised an unexpected exception",flush=True)
+              import re
+              diagnostics = err.read_text("utf8",errors="replace")[:16384]
+              known = re.findall(r"\((NoMethodError|NameError|ArgumentError|TypeError|RuntimeError|LoadError|SyntaxError|IndexError|KeyError|IOError|Errno::ENOENT)\)", diagnostics)
+              frames = re.findall(r"(erika-native-test|erika-helpers|erika-travel|erika-services|corner-walk-helpers)\.rb:([0-9]{1,5})", diagnostics)
+              print(detail if "Kanto stage 02 QA:" in detail else
+                    f"Native Ruby test failed: kind={known[0] if known else 'other'}; QA frames={frames[:6]}",flush=True)
           if code!=0 or err.exists() or not entered.is_file() or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_STAGE02_CURRENT_PALLET_DOORS_SAVE_OK":
               raise SystemExit("Kanto Pallet native marker was not produced")
           print("KANTO_STAGE02_CURRENT_PALLET_DOORS_SAVE_OK")

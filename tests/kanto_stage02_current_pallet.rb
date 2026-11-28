@@ -19,10 +19,12 @@ module KantoWalkingCurrent
   end
 
   def self.run
+    puts "KANTO_STAGE02_INIT"
     SaveData.initialize_bootup_values
     spawn = BlueRegionStart.kanto_spawn
     require!(BlueRegionStart.kanto_compact_maps(spawn)&.size == 182,"published Kanto map registry not ready")
     require!(BlueRegionStart.request_initial("KANTO"),"cannot select published Kanto")
+    puts "KANTO_STAGE02_NEW_GAME"
     Game.start_new
     require!(BlueKantoPilot.kanto_current?,"native start did not enter Kanto")
     $game_system.encounter_disabled = true
@@ -33,17 +35,21 @@ module KantoWalkingCurrent
     require!([pallet,lab,home,rival].all?,"Pallet map identities absent")
     require!($game_map.map_id==home,"ordinary regional new game did not land in player home")
     start = [$game_player.x,$game_player.y]
+    puts "KANTO_STAGE02_CONTROLLED_STEP"
     row = KantoWalkCheck.walk_one([home,*start,2],"Pallet home current build",true)
     require!(row[4]=="native_step_verified","no current physical step")
+    puts "KANTO_STAGE02_HOME_EXIT"
     home_out, pallet_entry = leg(home,pallet)
     N.door!(home,pallet,home_out,start,pallet_entry)
     [home,rival,lab].each do |interior|
+      puts "KANTO_STAGE02_DOOR_PAIR_#{interior}"
       enter,landing = leg(pallet,interior)
       leave,returning = leg(interior,pallet)
       N.door!(pallet,interior,enter,pallet_entry,landing)
       N.door!(interior,pallet,leave,landing,returning)
       pallet_entry = returning
     end
+    puts "KANTO_STAGE02_SAVE_REOPEN"
     slot = "Kanto Stage 02 Current CI"
     path = SaveData.get_full_path(slot)
     require!(!File.exist?(path),"not a fresh isolated slot")
