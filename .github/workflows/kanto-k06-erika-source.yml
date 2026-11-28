@@ -1,10 +1,11 @@
-name: "Kanto K06: auditar Erika e Cut"
-on:
+name: 'Kanto K06: auditar Erika e Cut'
+'on':
   pull_request:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - '.github/workflows/kanto-k06-erika-source.yml'
-      - 'docs/kanto/K06_ERIKA_CUT_SOURCE.md'
+      - .github/workflows/kanto-k06-erika-source.yml
+      - docs/kanto/K06_ERIKA_CUT_SOURCE.md
 permissions:
   contents: read
 concurrency:
@@ -12,16 +13,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   source-witness:
-    runs-on: windows-2022
-    timeout-minutes: 10
+    runs-on: windows-latest
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 2
+          path: scope
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Conferir escopo e o contrato K06 (sem alterar o jogo)
         shell: bash
         run: |
@@ -35,11 +34,21 @@ jobs:
               "docs/kanto/K06_ERIKA_CUT_SOURCE.md",
           }, changed
           PY
-          python -m unittest discover -s tests -p 'test_kanto_k06_approach.py'
+        working-directory: scope
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Conferir fonte oficial, ida e volta e perfis de batalha
         shell: bash
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          python -m unittest discover -s tests -p 'test_kanto_k06_approach.py'
           python scripts/regions/ensure_source.py
           python - <<'PY'
           import sys
@@ -60,3 +69,137 @@ jobs:
           print("KANTO_K06_ERIKA_READ_ONLY_SOURCE_OK:15 eventos, 2 conexões, 8 perfis")
           print("KANTO_K06_ERIKA_NATIVE_AND_RELEASE_PENDING")
           PY
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          with (profile / "engine.txt").open("wb") as log:
+              try:
+                  subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+              except subprocess.TimeoutExpired:
+                  print("Tempo limite do Game.exe excedido.", flush=True)
+          if not proof.is_file():
+              for file in (profile / "engine.txt", stage / "Data/blue-android-stage.txt",
+                           stage / "Data/blue-android-error.txt", stage / "errorlog.txt"):
+                  if file.is_file():
+                      print(file.read_text("utf8", errors="replace")[-5000:])
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+      - name: Observar portas, Erika e pontos de Cut na instalação compilada
+        run: |
+          @'
+          import hashlib, json, os, sys
+          from pathlib import Path
+          from scripts.android.world_source_update import current_install
+          from scripts.android.package import verify_regions
+
+          root=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          manifest=current_install(root)
+          assert manifest["revision"]==os.environ["PRODUCT"], "Wrong installed revision"
+          kanto,hoenn=verify_regions(root,allow_celadon=True)
+          assert kanto["maps"]==182
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from audit_cerulean_interiors import inspect_events, transfers
+          mapping=json.loads((root/"Data/blue-kanto-install.json").read_text("utf-8-sig"))["maps"]
+          c,g=(mapping[str(n)] for n in (114,124))
+          assert c!=g and all(isinstance(i,int) for i in (c,g)), "Integrated City/Gym map identities absent"
+          for mid in (c,g):
+              rel=f"Data/Map{mid:03}.rxdata"
+              actual=hashlib.sha256((root/rel).read_bytes()).hexdigest()
+              expected=manifest["files"].get(rel,manifest.get("immutable",{}).get(rel))
+              if isinstance(expected,dict): expected=expected.get("sha256")
+              assert actual==expected, "Managed City/Gym identity differs from installed manifest"
+          maps=inspect_events(root,[c,g])
+          def by_event(mid,eid):
+              return next((e for e in maps[str(mid)]["events"] if e["id"]==eid),None)
+          city,gym,erika=by_event(c,3),by_event(g,5),by_event(g,1)
+          def target(ev,mid):
+              return bool(ev and any(w["destination"]==mid for w in transfers(ev)))
+          def erika_hook(ev):
+              return bool(ev and any(
+                  p["code"] in (355,655) and "BlueKantoPilot.battle" in str(p["parameters"]) and "Erika" in str(p["parameters"])
+                  for page in ev["pages"] for p in page["commands"]
+              ))
+          def cut_anchor(mid):
+              return any("cut" in e["name"].casefold() and "tree" in e["name"].casefold() for e in maps[str(mid)]["events"])
+          report={"product_revision":os.environ["PRODUCT"],"city_to_gym_door":target(city,g),
+                  "gym_to_city_door":target(gym,c),"erika_battle_hook":erika_hook(erika),
+                  "city_cut_tree_anchor":cut_anchor(c),"gym_cut_tree_anchor":cut_anchor(g),
+                  "kanto_map_count":kanto["maps"],"hoenn_map_count":hoenn["maps"],
+                  "battle_and_cut_playthrough_tested":False,"physical_android_tested":False,
+                  "publish_allowed":False}
+          print("KANTO_K06_ERIKA_INTEGRATED_OBSERVATION:"+json.dumps(report,sort_keys=True))
+          print("KANTO_K06_ERIKA_PLAYTHROUGH_AND_RELEASE_NOT_CLAIMED")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível confirmar a estrutura instalada.' }
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
+    defaults:
+      run:
+        working-directory: product
+        shell: pwsh
