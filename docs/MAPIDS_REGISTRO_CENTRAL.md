@@ -41,8 +41,16 @@ O [censo da instalação oficial](https://github.com/GabrielChavesAlencar/Pokemo
 
 ## Como manter este registro
 
-1. Leia este documento antes de propor, reservar, importar, renumerar, eliminar ou reutilizar qualquer MapID. Compare índice `Data/MapInfos.rxdata`, mapas físicos, manifestos por região, conexões PBS, transferências e saves. Verifique também instalações/receitas publicadas, PRs ativos e faixas administrativas.
-2. Diferencie **observado**, **proposto**, **reservado**, **em conflito** e **publicado** no registro, sem dupla contagem. Anote revisão funcional, plataforma/canal, evidência, alterações esperadas e PR responsável. Se a cobertura for parcial, escreva o que falta. Não copie dados do jogo, saves, RARs ou trechos de scripts para o registro.
-3. Atualize este documento no mesmo PR de qualquer mudança de MapID ou faixa, inclusive remoções. Para um experimento descartável, anote que não cria reserva. Não iniciar integração se houver sobreposição, destino não resolvido relevante ou um save sem caminho de migração. Veja a proposta e os testes de cada região nos links abaixo.
+1. **Antes de criar ou importar um mapa**, confira a versão do registro na `main` e os PRs ativos. Verifique se o ID está livre no índice `Data/MapInfos.rxdata`, nos mapas físicos e nos manifestos dos canais de destino. Confira também reservas, conexões PBS, transferências e saves. Um número ausente nesta página não está automaticamente livre.
+2. **Enquanto o mapa estiver em preparação**, indique no PR o ID, a região, o nome do mapa e o canal de destino. Diferencie **proposto**, **reservado**, **em conflito**, **ocupado** e **publicado**. Uma reserva não conta como mapa em uso. Experimentos descartáveis não criam reservas.
+3. **Quando o mapa for criado ou importado**, marque o ID como **ocupado** neste documento no mesmo PR do mapa. Registre uma entrada por ID com região, nome/símbolo, canal, revisão ou PR e evidência de que o mapa está no índice e em disco. Ajuste a contagem da região se o mapa for novo no recorte contado; uma renumeração ou o mesmo mapa em dois canais não soma outro mapa. A contagem do censo histórico acima permanece vinculada à sua revisão. Marque **publicado** só depois de comprovar a entrega no canal indicado.
+4. **Antes do merge**, releia a `main` e confira se algum PR paralelo reservou ou ocupou o mesmo ID. Não integre sem a atualização do registro ou com colisão, destino relevante não resolvido ou save sem migração. Remoções e renumerações também exigem atualização no mesmo PR. Não copie arquivos, saves, RARs ou trechos de scripts para cá.
+
+### Ocupações após o censo
+
+Registre aqui os novos mapas validados e vincule os manifestos como evidência. Não duplique os 592 mapas do censo nem transforme o planejamento em ocupação.
+
+| MapID | Região | Mapa | Canal | Status | PR/revisão e evidência |
+| --- | --- | --- | --- | --- | --- |
 
 **Evidências:** [KA00](kalos/KA00_BASELINE_EXECUCAO.md) · [KA02 histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/410) · [KA02 atual](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/416) · [Sinnoh/Unova histórico](MAPIDS_DECADES_SINNOH_UNOVA_2026-11-17.md) · [Contrato Johto](../data/regions/johto-stage12-package-contract.json) · [Roadmap Kanto e Sevii](KANTO_ROADMAP_PUBLICACAO_WINDOWS_ANDROID.md).
