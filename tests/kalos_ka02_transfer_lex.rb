@@ -1,0 +1,25 @@
+require_relative "../qa/kalos/transfer_lex"
+require "minitest/autorun"
+
+class KalosTransferLexTest < Minitest::Test
+  def test_distinguishes_syntax_from_text_and_unresolved_from_literals
+    code = <<~'SOURCE'
+      # reserve_transfer(280, 5, 5)
+      "pbTransferPlayer(281, 5, 5)"
+      note = <<~EOF
+        player_new_map_id = 12
+      EOF
+      def self.pbWarpToMap(region)
+      end
+      def reserve_transfer(id, x, y)
+      end
+      pbWarpToMap(region)
+      reserve_transfer(17, 5, 5)
+      $game_temp.player_new_map_id = point[0]
+      @player_new_map_id = 0
+      @player_new_map_id = 2 + get_offset
+    SOURCE
+    count = KalosTransferLex.summary(code)
+    assert_equal({numeric_positive: 1, zero_sentinel: 1, computed: 2, selector: 1, definitions: 2}, count)
+  end
+end
