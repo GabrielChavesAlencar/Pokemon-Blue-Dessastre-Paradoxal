@@ -1,0 +1,62 @@
+name: "Kanto K06: auditar Erika e Cut"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kanto-k06-erika-source.yml'
+      - 'docs/kanto/K06_ERIKA_CUT_SOURCE.md'
+permissions:
+  contents: read
+concurrency:
+  group: kanto-k06-erika-source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-witness:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir escopo e o contrato K06 (sem alterar o jogo)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          python - <<'PY'
+          import subprocess
+          changed=set(subprocess.check_output(["git","diff","--name-only","HEAD^1","HEAD"], text=True).splitlines())
+          assert changed == {
+              ".github/workflows/kanto-k06-erika-source.yml",
+              "docs/kanto/K06_ERIKA_CUT_SOURCE.md",
+          }, changed
+          PY
+          python -m unittest discover -s tests -p 'test_kanto_k06_approach.py'
+      - name: Conferir fonte oficial, ida e volta e perfis de batalha
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/regions/ensure_source.py
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()/"scripts/regions"))
+          from audit import KANTO, json_file
+          from audit_k06_rocket import summarize
+          from ensure_source import RELATIVE_SOURCE
+          result=summarize(Path.cwd()/RELATIVE_SOURCE,json_file(KANTO))
+          assert result["native_gameplay"] is False and result["published"] is False
+          gym=next(x for x in result["maps"] if x["source"]==124)
+          assert gym["events"]==15
+          edges={(w["source"],w["event"],w["destination"]) for w in result["warps"] if 124 in (w["source"],w["destination"])}
+          assert {(114,3,124),(124,5,114)} <= edges
+          profiles={k:v["matching_rows"] for a in result["actors"] if a["source"]==124 for k,v in a["profiles"].items()}
+          assert len(profiles)==8 and all(n==1 for n in profiles.values())
+          assert any(k.endswith(",Erika") for k in profiles)
+          print("KANTO_K06_ERIKA_READ_ONLY_SOURCE_OK:15 eventos, 2 conexões, 8 perfis")
+          print("KANTO_K06_ERIKA_NATIVE_AND_RELEASE_PENDING")
+          PY
