@@ -136,7 +136,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
           python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
-      - name: Sintaxe do teste de Erika
+      - name: Sintaxe do teste de Pallet
         shell: bash
         run: |
           ruby -c "$KANTO_WALK_QA"
@@ -232,16 +232,4 @@ jobs:
               raise SystemExit("Kanto Pallet native marker was not produced")
           print("KANTO_STAGE02_CURRENT_PALLET_DOORS_SAVE_OK")
           '@ | python -
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Erika e Cut.' }
-    env:
-      PYTHONUTF8: '1'
-      GALLIUM_DRIVER: llvmpipe
-      ALSOFT_DRIVERS: 'null'
-      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
-      GIT_CONFIG_COUNT: '1'
-      GIT_CONFIG_KEY_0: core.longpaths
-      GIT_CONFIG_VALUE_0: 'true'
-    defaults:
-      run:
-        working-directory: product
-        shell: pwsh
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
