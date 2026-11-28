@@ -1,0 +1,25 @@
+name: "Kanto K06: testar vigia do Game Corner sem novo MapID"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kanto-k06-game-corner-guard.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-guard-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verificar escopo e contrato autoral isolado
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-guard.yml' 'scripts/regions/KantoK06GameCorner.rb' 'tests/kanto_k06_game_corner_guard.rb')"
+          ruby -c scripts/regions/KantoK06GameCorner.rb
+          ruby tests/kanto_k06_game_corner_guard.rb
+          echo 'KANTO_K06_GAME_CORNER_GUARD_FIXTURE_OK_NOT_INTEGRATED'
