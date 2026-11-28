@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "b8d13e50bb2ae66e784d6ac39a771617d8f07d56",
+      "date": "2026-11-28T14:59:31-03:00",
+      "title": "Hoenn H05/H06: conclui Granite Cave e avança a missão de Slateport (#412)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "bbf07e1796072a8a8a9c533d24eae49b5be47e87",
       "date": "2026-11-28T14:48:18-03:00",
       "title": "Kanto K06: loja de departamentos e interiores de Celadon",
