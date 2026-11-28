@@ -98,7 +98,41 @@ jobs:
               map_variable_or_invalid+=parsed["dynamic_transfer_commands"]
               inspect_map_scripts(content,row["id"],counter,script_refs,locators)
           inspect_common_events(_bounded_file(root/"Data/CommonEvents.rxdata"),counter,script_refs,locators)
-          inspect_compiled_script_index(_bounded_file(root/"Data/Scripts.rxdata"),counter,script_refs,locators)
+          # Reviewed identities from the pinned Decades base. Matching a
+          # role is source provenance, not proof of its destination domain.
+          reviewed={
+              (35,730): ("c4b5867542ff75c66a29841a82be65ec92e0ab1717acee94b6f3931575e54ac6","COMMAND201_DIRECT"),
+              (35,734): ("c4b5867542ff75c66a29841a82be65ec92e0ab1717acee94b6f3931575e54ac6","COMMAND201_VARIABLE"),
+              (54,74): ("f54ce5ad441956ed8d28b031a8bffa59ae4e6aec5b735bdd4971a70f2bb3f8b5","ZERO_SENTINEL"),
+              (245,260): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","ESCAPE_POINT"),
+              (245,292): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","DIVE_METADATA"),
+              (245,329): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","DIVE_METADATA"),
+              (245,409): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","DIVE_METADATA"),
+              (245,487): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","FLY_SELECTION"),
+              (245,881): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","HEALING_POINT"),
+              (254,98): ("810146a86ba767d99218fa5ce510f17161afe524253d2bc285386a1336758bcd","SAVED_POKECENTER"),
+              (254,126): ("810146a86ba767d99218fa5ce510f17161afe524253d2bc285386a1336758bcd","HOME_POINT"),
+              (265,225): ("f622f30a378d7c5e424500adf4a998933bdeefccc2fe8e07a401bb014ca82c03","ESCAPE_POINT"),
+              (339,32): ("a093731c85649bd2782a6ca1f2800da9db9fe678f539d3f1618eba395d719dd7","ACTIVITY_RETURN"),
+              (340,156): ("e2ccebaa969dae50eb3da98bda9aadbf55885d4e934d175cc3fb45688081808b","BUG_CONTEST_JUDGING"),
+              (343,234): ("5320d15fd0f5b57b00a4e83a14687fea799a39f823f868a4eb021c4de7410e93","ACTIVITY_RETURN"),
+              (387,23): ("bfe45cfad0c2a5b82aab3040e7f3ccffb27005b65e64df58da9c6b854a779535","DEBUG_MAP_SELECTOR"),
+          }
+          from qa.kalos_mapids.ka02_candidates import loads
+          blob=_bounded_file(root/"Data/Scripts.rxdata")
+          inspect_compiled_script_index(blob,counter,script_refs,locators)
+          blocks=loads(blob)
+          observed={}
+          for row in locators:
+              if row.get("origin")!="compiled_script":
+                  continue
+              key=(row["entry_ordinal_1_based"],row["script_line_1_based"])
+              assert key not in observed, "Ambiguous legacy locator"
+              observed[key]=hashlib.sha256(blocks[key[0]-1][2]).hexdigest()
+          roles=Counter(reviewed[k][1] for k,v in observed.items() if k in reviewed and reviewed[k][0]==v)
+          print(f"KALOS_KA02_LEGACY_ROLE_PROVENANCE:observed={len(observed)},matched={sum(roles.values())},reviewed={len(reviewed)}")
+          print("KALOS_KA02_LEGACY_ROLE_COUNTS:"+json.dumps(roles,sort_keys=True))
+          assert sum(roles.values())==len(observed)==len(reviewed), "Legacy role provenance differs; review this exact edition"
           pbs,_=connection_ids(_bounded_file(root/"PBS/map_connections.txt"))
           def values(path,key,index):
               for line in _bounded_file(root/"PBS"/path).decode("utf-8-sig").splitlines():
