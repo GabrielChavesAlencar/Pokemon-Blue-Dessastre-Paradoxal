@@ -24,8 +24,28 @@ module KantoK06ErikaNative
     check(badges.call.include?("CASCADE"),"fixture failed to establish the earlier story state")
     check(BlueRegionalPolicy.field_result(:CUT)==:hm,"Cut allowed without owning its HM")
     hm = [:HM01,:HMCUT].find { |id| GameData::Item.exists?(id) }
-    check(hm && $bag.add(hm),"existing Cut HM unavailable")
-    check(BlueRegionalPolicy.field_result(:CUT)==:allowed,"Cut denied with Kanto Cascade, HM and compatible party")
+    check(hm && $bag.add(hm,1),"existing Cut HM unavailable")
+    check($bag.has?(hm) && BlueRegionalPolicy.hm_owned?(:CUT),
+          "given Cut HM not recognized by the runtime")
+    supported = [:BULBASAUR,:CHARMANDER,:ODDISH,:BELLSPROUT,:PARAS,:RATTATA]
+    roster = supported.select { |species| GameData::Species.exists?(species) }.
+      map { |species| Pokemon.new(species,20) }
+    observed = roster.map { |mon| [mon.species,mon.respond_to?(:compatible_with_move?) &&
+                            mon.compatible_with_move?(:CUT)] }
+    puts "K06 Erika Cut: hm=#{hm} owned=#{BlueRegionalPolicy.hm_owned?(:CUT)} " +
+         "initial=#{BlueRegionalPolicy.field_result(:CUT)} compiled=#{observed.inspect}"
+    competent = roster.find { |mon| mon.respond_to?(:compatible_with_move?) && mon.compatible_with_move?(:CUT) }
+    check(competent,"compiled roster has no compatible Cut candidate")
+    if GameData::Species.exists?(:MAGIKARP)
+      other = Pokemon.new(:MAGIKARP,20)
+      check(!other.compatible_with_move?(:CUT),"known ineligible negative fixture became compatible")
+      $player.party.replace([other])
+      check(BlueRegionalPolicy.field_result(:CUT)==:pokemon,"ineligible party incorrectly unlocked Cut")
+    end
+    $player.party.replace([competent])
+    check(BlueRegionalPolicy.eligible_pokemon?(competent,:CUT),"chosen party member is not eligible")
+    actual=BlueRegionalPolicy.field_result(:CUT)
+    check(actual==:allowed,"Cut failed with Cascade, recognized HM, verified party: #{actual}")
     check(!badges.call.include?("RAINBOW"),"Cut improperly tied to or granted Rainbow")
     city,gym=[114,124].map { |source| BlueKantoPilot.kanto_map_id(source) }
     check(city && gym && city!=gym,"published City/Gym registry missing")

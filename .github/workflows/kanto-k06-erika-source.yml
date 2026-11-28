@@ -275,7 +275,11 @@ jobs:
                       code=process.returncode
                   except subprocess.TimeoutExpired:
                       code="timeout"
-              text=log.read_text("utf8",errors="replace").casefold()
+              decoded=log.read_text("utf8",errors="replace")
+              for line in decoded.splitlines():
+                  if line.startswith("K06 Erika Cut: "):
+                      print(line[:360],flush=True)
+              text=decoded.casefold()
               categories=[k for k in ("opengl","sdl","rgss","script","marshal","syntax","stack level","plugin","cannot","not found") if k in text]
               print(f"Kanto Erika engine attempt {attempt}: exit={code}; entered={entered.is_file()}; categories={categories}",flush=True)
               if entered.is_file() or err.is_file() or proof.is_file():
