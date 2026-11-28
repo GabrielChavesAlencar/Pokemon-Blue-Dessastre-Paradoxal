@@ -14,8 +14,9 @@ class Hoenn6Player
 end
 class Hoenn6Bag
   attr_accessor :can_add
-  attr_reader :items
+  attr_reader :items, :registered_items
   def initialize
+    @registered_items = []
     @can_add = true
     @items = Hash.new(0)
   end
@@ -206,21 +207,26 @@ $bag.can_add=true
 verify(BlueHoennPilot.rydel_bikes,"Mach Bike not awarded")
 verify($bag.items[:MACHBIKE]==1,"Wrong Mach Bike count")
 verify(!BlueHoennPilot.rydel_bikes,"Duplicate Mach Bike")
+$bag.registered_items << :MACHBIKE
 $choice=1
 verify(BlueHoennPilot.rydel_bikes,"Acro Bike exchange failed")
 verify($bag.items[:ACROBIKE]==1 && $bag.items[:MACHBIKE]==0,
        "Bike exchange lost/duplicated items")
 verify(BlueHoennPilot.has_hoenn_bike?,"No bicycle after exchange")
+verify($bag.registered_items==[:ACROBIKE],"Bike exchange lost the shortcut")
 
 # Item-gated cycling road allows entry and safe exit even if bike disappears.
 verify(!BlueHoennPilot.cycling_gate(999,0,0),"Cycling gate accepted unknown map")
+verify(!BlueHoennPilot.cycling_gate(114,18,16),"Cycling gate accepted a foreign origin")
+$game_map.map_id=715
 verify(BlueHoennPilot.cycling_gate(114,18,16),"Cycling road denied a bike")
-verify($game_map.map_id==714,"Cycling gate arrived in wrong map")
+verify([$game_map.map_id, $game_player.x, $game_player.y]==[714,18,17],
+       "Cycling gate arrived on its return trigger")
 verify(flags["cycling_road_visited"],"Cycling visit not saved")
 $bag.remove(:ACROBIKE,1)
-verify(!BlueHoennPilot.cycling_gate(114,19,88),"Bike road bypassed item check")
 verify(BlueHoennPilot.cycling_gate(115,14,7),"Cycling road exit blocked without bike")
 verify($game_map.map_id==715,"Wrong cycling gate return")
+verify(!BlueHoennPilot.cycling_gate(114,19,88),"Bike road bypassed item check")
 BlueRegionTravel.failure=true
 current=[$game_map.map_id,$game_player.x,$game_player.y]
 $bag.add(:MACHBIKE,1)

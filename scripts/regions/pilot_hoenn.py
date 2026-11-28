@@ -46,7 +46,7 @@ from hoenn_stage5 import (
 )
 from hoenn_stage6 import (
     SOURCE_MAPS_STAGE6, OFFSET_BORDERS_STAGE6, WARP_PAIRS_STAGE6,
-    CYCLE_TRANSFERS_STAGE6, LAND_ENCOUNTERS_STAGE6, TRAINERS_STAGE6,
+    BIKE_ITEMS, BIKE_PBS, CYCLE_TRANSFERS_STAGE6, LAND_ENCOUNTERS_STAGE6, TRAINERS_STAGE6,
     WATTSON_PBS, WATTSON_TEAM, WALLY_PBS, WALLY_TEAM, RIVAL_110_TEAMS,
     RIVAL_110_EVENT, RIVAL_110_TRIGGERS, WALLY_EVENT,
     WALLY_UNCLE_EVENT, WATTSON_EVENT, RYDEL_EVENT, GYM_GATES_STAGE6,
@@ -2234,8 +2234,11 @@ def build_overlay(game, source):
     encounter_bytes, encounters_audit = assemble_encounters(
         reference_profiles, ids, LAND_ENCOUNTERS, CAVE_ENCOUNTERS)
     overlay["PBS/encounters_hoenn_pilot.txt"] = encounter_bytes
+    overlay[BIKE_PBS] = BIKE_ITEMS
     overlay["PBS/map_metadata_hoenn_pilot.txt"] = "".join(
-        f"[{ids[mid]}]\nName = {localized_map_name(name)}\n" + ("Outdoor = true\nSnapEdges = true\n" if mid in OUTDOORS else "")
+        f"[{ids[mid]}]\nName = {localized_map_name(name)}\n"
+        + ("Outdoor = true\nSnapEdges = true\n" if mid in OUTDOORS else "")
+        + ("BicycleAlways = true\n" if mid == 114 else "")
         for mid, name in SOURCE_MAPS.items()
     ).encode("utf-8")
     overlay["Data/blue-hoenn-compile-request.txt"] = (UPSTREAM + "\n").encode("ascii")

@@ -319,6 +319,29 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in previous}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
+    def test_bike_migration_restores_the_previous_metadata_on_failure(self):
+        self.install_proof_fixture()
+        mid = self.maps["114"]
+        metadata = self.game / hoenn.MAP_METADATA
+        previous_metadata = f"[{mid}]\r\nOutdoor = true\r\n[999]\r\nName = Outras rotas\r\n".encode("utf8")
+        metadata.write_bytes(previous_metadata)
+        mapping = {114: mid}
+        patched = hoenn.cycling_metadata(previous_metadata, mapping, apply=True)
+        self.assertEqual(patched, previous_metadata.replace(b"Outdoor", b"BicycleAlways = true\r\nOutdoor"))
+        self.assertEqual(hoenn.cycling_metadata(patched, mapping, apply=True), patched)
+        with self.assertRaisesRegex(ValueError, "ausente ou duplicada"):
+            hoenn.cycling_metadata(patched * 2, mapping)
+
+        files = hoenn.MIGRATION_FILES | {hoenn.MAP_METADATA, hoenn.BIKE_PBS}
+        previous = {rel: hoenn.optional_bytes(self.game / rel) for rel in files}
+        changes = {**previous, hoenn.MAP_METADATA: patched, hoenn.BIKE_PBS: hoenn.BIKE_ITEMS}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("verification failed")):
+            with self.assertRaisesRegex(ValueError, "verification failed"):
+                hoenn.commit_migration(self.game, previous, changes, hoenn_bikes=True)
+        self.assertEqual({rel: hoenn.optional_bytes(self.game / rel) for rel in files}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
     def test_coast_transaction_removes_new_map_files_and_restores_previous_tables(self):
         self.install_proof_fixture()
         destinations = {key: 900 + i for i, key in enumerate(hoenn.COAST_ROUTES)}
