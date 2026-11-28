@@ -1,4 +1,4 @@
-require_relative "../qa/kalos/transfer_lex"
+require_relative "../qa/kalos_mapids_transfer_lex"
 require "minitest/autorun"
 
 class KalosTransferLexTest < Minitest::Test

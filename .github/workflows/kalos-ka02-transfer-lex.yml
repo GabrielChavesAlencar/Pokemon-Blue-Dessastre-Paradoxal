@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff --check HEAD^1 HEAD
-          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-transfer-lex.yml' 'qa/kalos/transfer_lex.rb' 'tests/kalos_ka02_transfer_lex.rb')"
-          ruby -c qa/kalos/transfer_lex.rb
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-transfer-lex.yml' 'qa/kalos_mapids_transfer_lex.rb' 'tests/kalos_ka02_transfer_lex.rb')"
+          ruby -c qa/kalos_mapids_transfer_lex.rb
           ruby tests/kalos_ka02_transfer_lex.rb
-          ruby qa/kalos/transfer_lex.rb
+          ruby qa/kalos_mapids_transfer_lex.rb
