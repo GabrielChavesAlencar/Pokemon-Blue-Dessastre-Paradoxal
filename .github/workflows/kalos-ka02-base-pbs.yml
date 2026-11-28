@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff --check HEAD^1 HEAD
-          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-base-pbs.yml' 'docs/kalos/KA02_CONTRATOS_REGIONAIS.md')"
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-base-pbs.yml' 'docs/kalos/KA02_EVIDENCIA_PBS_BASE.md')"
           python3 - <<'PY'
           import csv, hashlib
           from urllib.request import urlopen
