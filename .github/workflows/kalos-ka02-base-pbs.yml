@@ -1,0 +1,58 @@
+name: "Kalos KA02: conferir destinos na base Decades"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kalos-ka02-base-pbs.yml'
+permissions:
+  contents: read
+jobs:
+  read-only-base-pbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validar escopo e proveniência sem baixar o jogo
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-base-pbs.yml' 'docs/kalos/KA02_EVIDENCIA_PBS_BASE.md')"
+          python3 - <<'PY'
+          import csv, hashlib
+          from urllib.request import urlopen
+          from server.ruby_marshal import loads
+          ref="ff6091b23603b3298ad72a7584b02a51e1d01c0e"
+          checks={
+              "Data/MapInfos.rxdata":(10343,"cfc4878d93b9ad81d3c4ba574de51d433a09757e36685e1c26cf125439380343"),
+              "PBS/map_metadata.txt":(27316,"8d7c1eb5fbe6e97f71f3c729b9ff2751943d9591ebd8e777463237b7611e82c1"),
+              "PBS/metadata.txt":(4747,"43baee1b9937fe8bdcf1cf4aa0a187a82fd43e0ac65a9ec1c47c682513829f99"),
+              "PBS/town_map.txt":(23483,"32fd56ecac6a1d29d9d11b0cf70cac78abfc12f31addb0db17e3374cf634868d"),
+          }
+          files={}
+          for path,(size,digest) in checks.items():
+              with urlopen(f"https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/{ref}/{path}",timeout=20) as f:
+                  data=f.read(size+1)
+              assert len(data)==size and hashlib.sha256(data).hexdigest()==digest,path
+              files[path]=data
+          def rows(path,key):
+              for line in files[path].decode("utf-8-sig").splitlines():
+                  k,sep,v=line.partition("=")
+                  if sep and k.strip().casefold()==key:
+                      yield next(csv.reader([v],skipinitialspace=True,strict=True))
+          index=set(loads(files["Data/MapInfos.rxdata"]))
+          assert len(index)==207 and all(type(mid) is int and mid>0 for mid in index)
+          home=list(rows("PBS/metadata.txt","home"))
+          assert len(home)==1 and len(home[0])==4 and int(home[0][0]) in index
+          assert not list(rows("PBS/map_metadata.txt","divemap"))
+          points=list(rows("PBS/town_map.txt","point"))
+          usable=[point for point in points if len(point)>4 and point[4].strip()]
+          assert len(points)==233 and len(usable)==101
+          assert all(len(p)>6 and all(field.strip().isdigit() for field in p[4:7]) for p in usable)
+          fly={int(p[4]) for p in usable}
+          assert len(fly)==46 and fly<=index
+          print("KALOS_KA02_PINNED_BASE_PBS_OK:207 indexed, 1 home, 0 dive, 46 distinct fly")
+          print("KALOS_KA02_COMBINED_RUNTIME_PENDING_NO_ALLOCATION")
+          PY
