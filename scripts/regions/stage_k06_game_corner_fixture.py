@@ -109,7 +109,7 @@ def stage():
     hoenn_before = digest(hoenn)
     city = load(files[city_id])
     warps = [w for w in report["warps"] if (w["source"], w["event"]) in ROUTES]
-    expected_team = {"TEAMROCKET_M,Grunt,7": {"matching_rows": 1, "teams": [[["RATICATE", "20"], ["ZUBAT", "20"]]]}}
+    expected_team = {"TEAMROCKET_M,Grunt,7": {"matching_rows": 1, "teams": [[("RATICATE", "20"), ("ZUBAT", "20")]]}}
     actors = [r for r in report["actors"] if r["source"] == CORNER and r["event"] == GUARD and r["page"] == 1]
     if len(actors) != 1 or actors[0]["profiles"] != expected_team:
         raise ValueError("Game Corner guard team source drift")
