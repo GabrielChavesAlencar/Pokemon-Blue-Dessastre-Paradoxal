@@ -6,6 +6,7 @@ name: 'Kanto K06: auditar Erika e Cut'
     paths:
       - .github/workflows/kanto-k06-erika-source.yml
       - docs/kanto/K06_ERIKA_CUT_SOURCE.md
+      - tests/kanto_k06_erika_native.rb
 permissions:
   contents: read
 concurrency:
@@ -14,13 +15,13 @@ concurrency:
 jobs:
   source-witness:
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 2
+          fetch-depth: '2'
           path: scope
-          persist-credentials: false
+          persist-credentials: 'false'
       - name: Conferir escopo e o contrato K06 (sem alterar o jogo)
         shell: bash
         run: |
@@ -32,6 +33,7 @@ jobs:
           assert changed == {
               ".github/workflows/kanto-k06-erika-source.yml",
               "docs/kanto/K06_ERIKA_CUT_SOURCE.md",
+              "tests/kanto_k06_erika_native.rb",
           }, changed
           PY
         working-directory: scope
@@ -39,7 +41,7 @@ jobs:
         with:
           ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
           path: product
-          persist-credentials: false
+          persist-credentials: 'false'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -194,6 +196,85 @@ jobs:
           print("KANTO_K06_ERIKA_PLAYTHROUGH_AND_RELEASE_NOT_CLAIMED")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível confirmar a estrutura instalada.' }
+      - name: Sintaxe do teste de Erika
+        shell: bash
+        run: |
+          ruby -c ../scope/tests/kanto_k06_erika_native.rb
+      - name: Executar batalha controlada, Cut e reabertura no Game.exe
+        run: |
+          $env:K06_QA_FILE = Join-Path (Split-Path $pwd.Path -Parent) 'scope/tests/kanto_k06_erika_native.rb'
+          @'
+          import hashlib, os, subprocess, sys, zlib
+          from pathlib import Path
+          from scripts.android.source_update import compiler_config
+          from scripts.android.world_source_update import current_install
+
+          work=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+          game=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert os.environ.get("GITHUB_ACTIONS")=="true" and game.parent==work and game.name=="BlueFontes"
+          assert current_install(game)["revision"]==os.environ["PRODUCT"]
+          assert not (game/"Kanto pilot.json").exists()
+          profile=work/"k06-erika-isolated-profile"
+          profile.mkdir()
+          helpers={
+              "KantoNativeCheck.rb":"erika-helpers.rb",
+              "KantoK03ENativeCheck.rb":"erika-travel.rb",
+              "KantoK05CityNativeCheck.rb":"erika-services.rb",
+          }
+          for src,dest in helpers.items():
+              (game/"Data"/dest).write_bytes((Path.cwd()/"scripts/regions"/src).read_bytes())
+          (game/"Data/erika-native-test.rb").write_bytes(Path(os.environ["K06_QA_FILE"]).read_bytes())
+          conf=game/"mkxp.json"
+          conf.write_text(compiler_config(conf.read_text(encoding="utf-8-sig"),"Kanto K06 Erika Isolated CI"),encoding="utf-8")
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from qa_k04_migration import save_namespace_valid
+          assert save_namespace_valid(game,"Kanto K06 Erika Isolated CI")
+          sys.path.insert(0,str(Path.cwd()/"scripts/official_rules"))
+          from prepare_restore import Marshal,RubyString,dump
+          p=game/"Data/Scripts.rxdata"
+          before=p.read_bytes()
+          rows=Marshal(before).read()
+          main=next(x for x in rows if x[1]==b"Main")
+          src=zlib.decompress(main[2]).decode("utf8")
+          needle="    Game.set_up_system"
+          assert src.count(needle)==1
+          hook="""    begin
+                load "Data/erika-helpers.rb"
+                load "Data/erika-travel.rb"
+                load "Data/erika-services.rb"
+                load "Data/erika-native-test.rb"
+                KantoK06ErikaNative.run
+              rescue Exception => exception
+                File.write("Data/blue-k06-erika-native-error.txt", exception.full_message)
+                exit! 1
+              end
+              exit
+          """
+          main[2]=RubyString(zlib.compress(src.replace(needle,hook+needle).encode("utf8")))
+          p.write_bytes(b"\x04\x08"+dump(rows))
+          mesa=work/"world-source-mesa"
+          from shutil import copyfile
+          for item in mesa.rglob("*.dll"):
+              if item.parent.name.lower()=="x64" and not (game/item.name).exists():
+                  copyfile(item,game/item.name)
+          assert (game/"Game.exe").is_file()
+          env={**os.environ,"APPDATA":str(profile),"LOCALAPPDATA":str(profile)}
+          proof=game/"Data/blue-k06-erika-native-proof.txt"
+          err=game/"Data/blue-k06-erika-native-error.txt"
+          assert not proof.exists() and not err.exists()
+          with (profile/"native.log").open("wb") as out:
+              try:
+                  process=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
+                      stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=190)
+              except subprocess.TimeoutExpired:
+                  raise SystemExit("Kanto Erika test did not finish")
+          if err.is_file():
+              print(err.read_text("utf8",errors="replace").splitlines()[0],flush=True)
+          if process.returncode!=0 or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_K06_ERIKA_CONTROLLED_GAME_EXE_OK":
+              raise SystemExit("Kanto Erika native marker was not produced")
+          print("KANTO_K06_ERIKA_CONTROLLED_GAME_EXE_OK")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Erika e Cut.' }
     env:
       PYTHONUTF8: '1'
       GALLIUM_DRIVER: llvmpipe
