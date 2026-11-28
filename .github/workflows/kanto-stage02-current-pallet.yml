@@ -182,6 +182,7 @@ jobs:
           assert src.count(needle)==1
           hook="""    begin
                 File.write("Data/blue-kanto-stage02-entered.txt", "native-main")
+                STDOUT.sync = true
                 load "Data/erika-helpers.rb"
                 load "Data/erika-travel.rb"
                 load "Data/erika-services.rb"

@@ -38,9 +38,28 @@ module KantoWalkingCurrent
     puts "KANTO_STAGE02_CONTROLLED_STEP"
     row = KantoWalkCheck.walk_one([home,*start,2],"Pallet home current build",true)
     require!(row[4]=="native_step_verified","no current physical step")
+    # The regional start is on the second floor of the donor house. Both
+    # floors share one map ID but are disconnected without a real stair event.
+    # Bind the exact two reciprocal source events in the published fixture.
+    require!(start == [25,7], "published upstairs Pallet spawn changed")
+    $map_factory.setup(home)
+    stair_down = $game_map.events[4]
+    stair_up = $game_map.events[3]
+    require!(stair_down&.trigger == 1 && stair_up&.trigger == 1,
+             "published home has no reciprocal Player Touch stairs")
+    downstairs = C.north_transfer!(stair_down,home)
+    upstairs = C.north_transfer!(stair_up,home)
+    require!(downstairs==[9,2] && upstairs==[29,2],
+             "published house stair coordinates changed")
+    puts "KANTO_STAGE02_UPSTAIRS_TO_GROUND_FLOOR"
+    N.door!(home,home,4,start,downstairs)
+    require!($game_map.map_id==home && [$game_player.x,$game_player.y]==downstairs,
+             "stairs did not land on the ground floor")
+    N.door!(home,home,3,downstairs,upstairs)
+    N.door!(home,home,4,upstairs,downstairs)
     puts "KANTO_STAGE02_HOME_EXIT"
     home_out, pallet_entry = leg(home,pallet)
-    N.door!(home,pallet,home_out,start,pallet_entry)
+    N.door!(home,pallet,home_out,downstairs,pallet_entry)
     [home,rival,lab].each do |interior|
       puts "KANTO_STAGE02_DOOR_PAIR_#{interior}"
       enter,landing = leg(pallet,interior)
