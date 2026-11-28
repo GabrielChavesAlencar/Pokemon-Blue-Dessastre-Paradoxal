@@ -120,6 +120,8 @@ q4assert($bag.items[:HM07]==old_count+1,"Waterfall item duplicated")
 q4assert(BlueHoennPilot.state["hm_waterfall_received"],"Waterfall flag missing")
 
 flags=BlueHoennPilot.state
+q4assert(!BlueHoennPilot.tunnelers,"Strength obtained before reopening Rusturf")
+flags["rusturf_shortcut_open"]=true
 q4assert(BlueHoennPilot.tunnelers,"Strength obtained after story conditions")
 q4assert(!BlueHoennPilot.tunnelers,"Strength reward repeated")
 q4assert(flags["hm_strength_received"],"Strength flag missing")

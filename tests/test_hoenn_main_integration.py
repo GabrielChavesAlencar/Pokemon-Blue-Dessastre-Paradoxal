@@ -370,6 +370,19 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual({rel: hoenn.optional_bytes(self.game / rel) for rel in paths}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
+    def test_verdanturf_migration_restores_maps_and_trainers_on_failure(self):
+        self.install_proof_fixture()
+        affected = {hoenn.VERDANTURF_TRAINER_PBS, *(hoenn.map_path(self.maps[str(key)]) for key in hoenn.VERDANTURF_MAPS)}
+        paths = hoenn.MIGRATION_FILES | affected
+        previous = {rel: hoenn.optional_bytes(self.game / rel) for rel in paths}
+        changes = {**previous, **dict.fromkeys(affected, b"H08 content")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("verification failed")):
+            with self.assertRaisesRegex(ValueError, "verification failed"):
+                hoenn.commit_migration(self.game, previous, changes, verdanturf=True)
+        self.assertEqual({rel: hoenn.optional_bytes(self.game / rel) for rel in paths}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
     def test_coast_transaction_removes_new_map_files_and_restores_previous_tables(self):
         self.install_proof_fixture()
         destinations = {key: 900 + i for i, key in enumerate(hoenn.COAST_ROUTES)}

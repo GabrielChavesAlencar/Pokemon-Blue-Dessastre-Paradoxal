@@ -1103,7 +1103,7 @@ module BlueHoennPilot
 
   def self.rusturf_aqua
     flags = state
-    return false unless flags
+    return false unless flags && !flags["devon_goods_delivered"]
     # Recover from a missed city touch trigger instead of trapping a save:
     # the Insígnia da Pedra is still mandatory, and the report is unique.
     rustboro_theft if stone_badge? && !flags["devon_theft_seen"]
@@ -1111,19 +1111,20 @@ module BlueHoennPilot
       pbMessage(_INTL("O túnel está silencioso. Investigue Rustboro após conquistar a Insígnia da Pedra."))
       return false
     end
-    if flags["rusturf_aqua_defeated"]
-      return rusturf_goods_reward
+    unless flags["rusturf_aqua_defeated"]
+      pbMessage(_INTL("Recruta Aqua: Não vou devolver os produtos da Devon sem uma batalha!"))
+      setBattleRule("canLose")
+      unless TrainerBattle.start(:BLUE_HOENN_AQUA, "Recruta", 405)
+        $player.heal_party if $player && $player.respond_to?(:heal_party)
+        return false
+      end
+      flags["rusturf_aqua_defeated"] = true
+      flags["peecko_rescued"] = true
+      pbMessage(_INTL("Peecko está livre e pode voltar com Mr. Briney!"))
     end
-    pbMessage(_INTL("Recruta Aqua: Não vou devolver os produtos da Devon sem uma batalha!"))
-    setBattleRule("canLose")
-    unless TrainerBattle.start(:BLUE_HOENN_AQUA, "Recruta", 405)
-      $player.heal_party if $player && $player.respond_to?(:heal_party)
-      return false
-    end
-    flags["rusturf_aqua_defeated"] = true
-    flags["peecko_rescued"] = true
-    pbMessage(_INTL("O recruta fugiu! Peecko está livre e pode voltar com Mr. Briney."))
-    rusturf_goods_reward
+    recovered = rusturf_goods_reward
+    refresh_rusturf_events
+    recovered
   end
 
   def self.devon_route116
@@ -1218,8 +1219,8 @@ module BlueHoennPilot
   def self.tunnelers
     flags = state
     return false unless flags
-    unless flags["rusturf_aqua_defeated"] && dynamo_badge?
-      pbMessage(_INTL("Escavador: primeiro ajude em Rusturf Tunnel e conquiste a Insígnia do Dínamo."))
+    unless dynamo_badge? && rusturf_shortcut_open?
+      pbMessage(_INTL("Escavador: depois de ganhar a Insígnia do Dínamo, abra a passagem com Rock Smash."))
       return false
     end
     return field_hm_reward(:STRENGTH, [:HM04, :HMSTRENGTH],
@@ -1238,17 +1239,53 @@ module BlueHoennPilot
     false
   end
 
+  RUSTURF_ROCK_EVENTS = %w[HN4_RusturfRock_1 HN4_RusturfRock_2].freeze
+
+  def self.refresh_rusturf_events
+    flags = state
+    return unless flags && $game_map && $game_map.map_id == metadata[1][157]
+    events = $game_map.events.values.to_h { |event| [event.name, event] }
+    delivered = flags["devon_goods_delivered"]
+    events["HN4_NPC_157_20_9"]&.erase if delivered || flags["peecko_rescued"]
+    events["HN4_AquaRusturf"]&.erase if delivered || flags["devon_goods_recovered"]
+    return unless flags["rusturf_shortcut_open"] && $game_self_switches
+    RUSTURF_ROCK_EVENTS.each do |name|
+      rock = events[name]
+      next unless rock
+      key = [$game_map.map_id, rock.id, "A"]
+      next if $game_self_switches[key]
+      $game_self_switches[key] = true
+      rock.refresh
+    end
+    partner = events["HN8_RusturfWest"]
+    partner.moveto(32, 9) if partner && [partner.x, partner.y] == [27, 9]
+  end
+
+  def self.rusturf_couple
+    flags = state
+    return false unless flags && $game_map && $game_map.map_id == metadata[1][157]
+    unless rusturf_shortcut_open?
+      pbMessage(_INTL("As pedras fecharam a passagem. Rock Smash pode remover o bloqueio."))
+      return false
+    end
+    pbMessage(_INTL("A passagem está livre! Agora podemos voltar juntos para Verdanturf."))
+    tunnelers
+  end
+
   def self.rusturf_rock(event_id)
     flags = state
     return false unless flags && $game_map && $game_map.map_id == metadata[1][157]
     event = $game_map.events[event_id]
-    return false unless event && %w[HN4_RusturfRock_1 HN4_RusturfRock_2].include?(event.name)
+    return false unless event && RUSTURF_ROCK_EVENTS.include?(event.name)
     unless flags["rock_smash_given"]
       pbMessage(_INTL("Procure o morador de Mauville que ensina Rock Smash."))
       return false
     end
     return false unless rock_smash_obstacle(event_id)
     flags["rusturf_shortcut_open"] = true
+    refresh_rusturf_events
+    pbMessage(_INTL("A passagem se abriu. O casal pode se reunir no túnel."))
+    true
   end
 
 
@@ -2437,6 +2474,33 @@ module BlueHoennPilot
     DayCare.withdraw(index)
     $player.money -= cost
     true
+  end
+
+  # Hidden Power can call the Gen 9 egg constructor with only one argument.
+  # Keep its native inheritance and pass the parent that the engine selected.
+  module DayCareEggCompatibility
+    def generate(mother, father)
+      return super unless BlueHoennPilot.daycare_active?
+      begin
+        super
+      ensure
+        @blue_hoenn_egg_parent = nil
+      end
+    end
+
+    def determine_egg_species(parent_species, mother, father)
+      if BlueHoennPilot.daycare_active?
+        @blue_hoenn_egg_parent = mother.species == parent_species ? mother : father
+      end
+      super
+    end
+
+    def generate_basic_egg(species, *parents)
+      if parents.empty? && @blue_hoenn_egg_parent && BlueHoennPilot.daycare_active?
+        return super(species, @blue_hoenn_egg_parent)
+      end
+      super
+    end
   end
 
   def self.daycare_collect_egg
@@ -4209,6 +4273,8 @@ module BlueHoennPilot
     route = $map_factory.maps.find { |map| map.map_id == route_id }
     BlueHoennPilot.hide_starter_balls(route)
   end)
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_rusturf,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_rusturf_events })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mauville_gym_entrance,
                     proc { |_scene, _changed| BlueHoennPilot.clear_mauville_gym_door })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_dewford_light,
@@ -4234,6 +4300,11 @@ if defined?(PokemonGlobalMetadata) && defined?(DayCare)
     end
   end
   PokemonGlobalMetadata.prepend(BlueHoennDayCareMetadata)
+end
+
+if defined?(DayCare::EggGenerator) && DayCare::EggGenerator.respond_to?(:generate_basic_egg) &&
+   DayCare::EggGenerator.method(:generate_basic_egg).arity == 2
+  DayCare::EggGenerator.singleton_class.prepend(BlueHoennPilot::DayCareEggCompatibility)
 end
 
 Game_Player.prepend(BlueHoennPilot::BikeMovement) if defined?(Game_Player)

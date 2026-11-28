@@ -1,5 +1,24 @@
 # Native Day Care API fixture. No Game.exe, assets or personal saves.
 class DayCare
+  # Reproduce a one-argument caller with the Gen 9 constructor's signature.
+  module EggGenerator
+    module_function
+
+    def generate(mother, father)
+      species = determine_egg_species(father.species, mother, father)
+      generate_basic_egg(species)
+    end
+
+    def determine_egg_species(parent_species, _mother, _father)
+      parent_species
+    end
+
+    def generate_basic_egg(species, parent)
+      raise "Wrong species parent" unless parent.species == species
+      PokemonFixture.new("egg", 1, true, false, false)
+    end
+  end
+
   Slot = Struct.new(:pokemon, :level_gain, :cost) do
     def filled?; !pokemon.nil?; end
   end
@@ -31,7 +50,7 @@ class DayCare
 
   def self.collect_egg
     care = $PokemonGlobal.day_care
-    $player.party << PokemonFixture.new("egg", 1, true, false, false)
+    $player.party << EggGenerator.generate(*care.slots.map(&:pokemon))
     care.egg_generated = false
   end
 end
@@ -50,6 +69,7 @@ end
 PokemonGlobalMetadata.prepend(KantoDayCareFixture)
 
 PokemonFixture = Struct.new(:name, :level, :egg, :cannot_store, :fainted) do
+  def species; name.to_sym; end
   def egg?; egg; end
   def fainted?; fainted; end
 end
