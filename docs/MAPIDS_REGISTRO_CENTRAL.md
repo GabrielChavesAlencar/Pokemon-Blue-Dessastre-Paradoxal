@@ -1,0 +1,57 @@
+# Registro central de IDs de mapa
+
+**Revisão de 28/11/2026.** Este é o ponto de entrada único para decisões sobre MapIDs no Dessastre Paradoxal. Os manifestos de instalação, relatórios de CI e auditorias antigas são evidências vinculadas aqui, não cadastros paralelos. Antes de usar um número, confira a revisão funcional mais recente, os manifestos das instalações de destino e PRs simultâneos. Em divergência, bloqueie a alocação e registre a evidência em vez de escolher uma versão por data ou por número.
+
+## Contagem por região
+
+O [censo da instalação oficial](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46178720402) fixado em `2299b47c5b28459b3b793eda9e29fc727915f7da` encontrou **592 mapas físicos e indexados**, sem órfãos. Os números abaixo não são somáveis entre colunas. Um traço em uso significa **não comprovado nessa instalação**, não significa inexistência em outro canal, prévia ou save.
+
+| Região | Em uso no exemplar oficial | Mapeamento, faixa ou status fora do exemplar | Casas/interiores dispensáveis com contagem verificada |
+| --- | ---: | --- | --- |
+| Decades (base) | 207 | Exemplar limpo KA00 e parcela sem marcadores de Kanto/Hoenn no censo. | Não auditada |
+| Kanto | 182 | Inclui Celadon 276–279 e Lavender/Torre 609–621. Preserve IDs já publicados. A meta de 207 mapas na fonte de Kanto não é a contagem publicada. | Não auditada |
+| Hoenn | 203 | Instalador compartilhado protege 700–999. A receita Android histórica de Celadon preservou 199 do seu antecessor; não somar ou misturar os dois canais. | Não auditada |
+| Johto | — | Prévia prevê 100 IDs (600–699), 82 no pacote de entrada (600–681), ainda sem titularidade física confirmada neste exemplar. | Não auditada |
+| Sinnoh | — | 144 destinos no mapa compartilhado (452–595); faixa administrativa de 76 (442–517). As faixas se sobrepõem e não dão 220. | Não auditada |
+| Unova | 0 alocados | Proposta histórica de 82 (518–599), não uma reserva válida. Sobrepõe Sinnoh. | Não auditada |
+| Kalos | 0 alocados | Desenho simbólico; KA02 sem aprovação para ocupar IDs. | Não auditada |
+| Alola | 0 alocados | Planejamento. | Não auditada |
+| Galar | 0 alocados | Planejamento. | Não auditada |
+| Paldea | 0 alocados | Planejamento. | Não auditada |
+| Hisui | 0 alocados | Planejado no catálogo; sem faixa verificada. | Não auditada |
+| Ilhas Sevii | 0 alocados | Conteúdo opcional separado de Kanto; fora da meta atual de 207. Sem faixa ou total aprovado. | Não auditada |
+
+**Não auditada** significa que ainda não existe um inventário confirmado de casas removíveis naquela região. Não significa que o total é zero. Não contabilizar casas, cidades, eventos, entradas ausentes ou mapas sem nome como vagas.
+
+## Conflitos e proteções
+
+| Caso | Evidência e decisão |
+| --- | --- |
+| Kanto × Johto | **13 IDs**, 609–621. Kanto já os usa. O pacote de Johto `STAGED_IDS` e a prévia `PREVIEW_IDS` incluem a mesma faixa, e o instalador recusa qualquer ID já indexado ou físico; não é prova de que os dois mapas coexistam na mesma instalação. Não renumerar automaticamente. [Contratos K06/KA02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/419). |
+| Sinnoh × proposta de Unova | **78 IDs**, 518–595, aparecem tanto no [mapeamento compartilhado Sinnoh](../data/regions/sinnoh-shared-mapids.json) quanto na [proposta histórica de Unova](../data/regions/unova-a05-mapid-candidates.json). 596–599 não foram liberados só por estarem fora dessa interseção. A evidência de Sinnoh de 648 mapas em 17/11 não comprova disponibilidade hoje. |
+| Destino legado ID 3 | O exemplar atual vê transferências tipadas do Map001 para o ID 3, ausente tanto no índice como em disco. No Decades original, ocorrem nos eventos 1 e 2, página 1. Não corrigir por adivinhação nem reutilizar o ID sem prova de intenção e do runtime. |
+| Referências dinâmicas | 16 posições no exemplar coincidem byte a byte com entradas do Decades original. Isso comprova origem, não os destinos possíveis nem ausência de conflito. Plugins, composições Johto/Sinnoh e JoiPlay físico não foram provados nesse censo. |
+| Quatro dígitos | 999 é o teto operacional do editor padrão do RPG Maker XP. ID 1000+ só deve virar opção após teste em cópia isolada do projeto, com editor, índice, carregamento, ida/volta, save/reabertura, atualizador e regressão nas duas plataformas. Hoje não há faixa 1000+ aprovada. |
+
+## Casas e interiores
+
+- **Regra obrigatória para todas as regiões, antes de criar ou importar um mapa e antes de propor ou reservar seu ID:** não criar nem reservar ID para casa de NPC que não tenha função no jogo. Casa sem papel na história, no progresso ou em evento relevante, e que não ofereça item, serviço, encontro ou transporte, fica só como fachada, sem interior acessível e sem MapID próprio. Isso também vale para casas que existam no jogo de referência. Diálogo apenas decorativo não justifica um interior; diálogo útil que não dependa dele pode ser colocado na rua ou em mapa existente.
+- Se o interior for necessário, informe no PR qual função justifica o mapa. Na dúvida, mantenha-o como candidato sem ID até confirmar a função. Quando unir ambientes em um mapa necessário, preserve as portas de volta e as transições corretas.
+- Em conteúdo publicado, confirmar referências de entrada e saída, eventos e scripts (inclusive dinâmicos), itens e serviços, NPCs/flags e onde saves antigos podem reabrir. Não excluir, renumerar ou reciclar um ID publicado por economia, salvo plano de migração aprovado, com teste e rollback.
+- O censo de casas deve contar **interiores físicos**, um por ID de destino, não fachadas ou portas. Marcar cada um como necessário, fachada possível, fusão possível ou incerto. Só contar uma economia confirmada depois de passar pelos checks acima.
+
+## Como manter este registro
+
+1. **Antes de criar ou importar um mapa ou reservar seu ID**, aplique primeiro a regra de casas e interiores acima. Se o mapa for necessário, confira a versão do registro na `main` e os PRs ativos. Verifique se o ID está livre no índice `Data/MapInfos.rxdata`, nos mapas físicos e nos manifestos dos canais de destino. Confira também reservas, conexões PBS, transferências e saves. Um número ausente nesta página não está automaticamente livre.
+2. **Enquanto o mapa estiver em preparação**, indique no PR o ID, a região, o nome do mapa e o canal de destino. Diferencie **proposto**, **reservado**, **em conflito**, **ocupado** e **publicado**. Uma reserva não conta como mapa em uso. Experimentos descartáveis não criam reservas.
+3. **Quando o mapa for criado ou importado**, marque o ID como **ocupado** neste documento no mesmo PR do mapa. Registre uma entrada por ID com região, nome/símbolo, canal, revisão ou PR e evidência de que o mapa está no índice e em disco. Ajuste a contagem da região se o mapa for novo no recorte contado; uma renumeração ou o mesmo mapa em dois canais não soma outro mapa. A contagem do censo histórico acima permanece vinculada à sua revisão. Marque **publicado** só depois de comprovar a entrega no canal indicado.
+4. **Antes do merge**, releia a `main` e confira se algum PR paralelo reservou ou ocupou o mesmo ID. Não integre sem a atualização do registro ou com colisão, destino relevante não resolvido ou save sem migração. Remoções e renumerações também exigem atualização no mesmo PR. Não copie arquivos, saves, RARs ou trechos de scripts para cá.
+
+### Ocupações após o censo
+
+Registre aqui os novos mapas validados e vincule os manifestos como evidência. Não duplique os 592 mapas do censo nem transforme o planejamento em ocupação.
+
+| MapID | Região | Mapa | Canal | Status | PR/revisão e evidência |
+| --- | --- | --- | --- | --- | --- |
+
+**Evidências:** [KA00](kalos/KA00_BASELINE_EXECUCAO.md) · [KA02 histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/410) · [KA02 atual](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/416) · [Sinnoh/Unova histórico](MAPIDS_DECADES_SINNOH_UNOVA_2026-11-17.md) · [Contrato Johto](../data/regions/johto-stage12-package-contract.json) · [Roadmap Kanto e Sevii](KANTO_ROADMAP_PUBLICACAO_WINDOWS_ANDROID.md).
