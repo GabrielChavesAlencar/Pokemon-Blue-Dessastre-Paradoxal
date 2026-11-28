@@ -107,7 +107,14 @@ jobs:
           pbs.update(values("town_map.txt","point",4))
           # Keep Kanto's adjacent in-flight probes out without treating them as occupied.
           exclude=occupied|typed|script_refs|pbs|{3,*range(276,282),*range(442,1000)}
-          remaining=set(range(1,442))-exclude
+          before_phone=set(range(1,442))-exclude
+          data=Path(os.environ["RUNNER_TEMP"])/"kalos-stage-phone-targets.json"
+          phone=json.loads(data.read_text("utf8"))
+          fixed=set(phone["ids"])
+          assert phone["scope"]=="ACTUAL_STAGED_PHONE_LITERALS_ONLY" and len(fixed)==len(phone["ids"])
+          assert fixed and all(type(i) is int and 1<=i<=99999 for i in fixed)
+          remaining=before_phone-fixed
+          print(f"KALOS_KA02_PHONE_TARGETS_CHECKED:assignments={phone['entries']},distinct={len(fixed)},overlaps_preliminary={len(fixed&before_phone)},byte_equal_upstream={phone['digest_matches_upstream']}")
           print(f"KALOS_KA02_PRELIMINARY_SHORTLIST_CAPACITY:{len(remaining)}")
           print(f"KALOS_KA02_PILOT_CAPACITY_THRESHOLD_MET:{str(len(remaining)>=11).lower()}")
           print("KALOS_KA02_NOT_VACANT_UNTIL_DUAL_CHANNEL_AND_RUNTIME_PROOF")

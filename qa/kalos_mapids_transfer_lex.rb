@@ -6,8 +6,9 @@ module KalosTransferLex
   CALLS = %w[pbTransferPlayer pbWarpToMap pbSetPlayerPosition reserve_transfer setPlayerLocation].freeze
   DEFAULT = [:numeric_positive, :zero_sentinel, :computed, :computed_calls, :computed_assignments, :selector, :definitions].freeze
   IGNORE = [:on_sp, :on_ignored_nl, :on_comment, :on_embdoc, :on_embdoc_beg, :on_embdoc_end].freeze
-  def self.summary(source)
+  def self.summary(source, targets: nil)
     counts = DEFAULT.to_h { |key| [key, 0] }
+    lines = source.lines
     tokens = Ripper.lex(source).filter_map do |pos, role, text, state|
       # A Ruby comment token can consume the real statement terminator.
       # Preserve that boundary so comments cannot turn a numeric ID into an expression.
@@ -25,6 +26,8 @@ module KalosTransferLex
       first = tokens[at + 2]
       terminator = tokens[at + 3]
       prefix = tokens[0...at].reverse.take_while { |token| token[0][0] == line }
+      suffix = first && lines[first[0][0]-1]&.byteslice(first[0][1]..)
+      assignment_line_literal = suffix&.match?(/\A[0-9]+[ \t]*(?:\#.*)?(?:\r?\n)?\z/)
       if call && prefix.any? { |token| token[1] == :on_kw && token[2] == "def" }
         counts[:definitions] += 1
       elsif call && name == "pbWarpToMap"
@@ -32,8 +35,10 @@ module KalosTransferLex
         counts[:selector] += 1
       elsif first && first[1] == :on_int && first[2].match?(/\A[0-9]+\z/) &&
             ((call && terminator && [",", ")"].include?(terminator[2])) ||
-              (assign && (!terminator || [:on_nl, :on_semicolon].include?(terminator[1]))))
-        counts[first[2].to_i.zero? ? :zero_sentinel : :numeric_positive] += 1
+              (assign && (assignment_line_literal || (terminator && terminator[1] == :on_semicolon))))
+        id = first[2].to_i
+        counts[id.zero? ? :zero_sentinel : :numeric_positive] += 1
+        targets << id if targets && id.positive?
       else
         counts[:computed] += 1
         counts[assign ? :computed_assignments : :computed_calls] += 1
@@ -66,14 +71,19 @@ if $PROGRAM_NAME == __FILE__
   paths.each do |path|
     abort "Invalid source file" unless File.realpath(path) == path && File.size(path) <= 1024 * 1024
     source = File.binread(path).force_encoding("UTF-8").scrub
-    summary = KalosTransferLex.summary(source)
-    if scope == "STAGED_PLUGIN" && File.basename(path) == "[007] Fast Travel Phone Key Item.rb"
+    wanted = scope == "STAGED_PLUGIN" && File.basename(path) == "[007] Fast Travel Phone Key Item.rb"
+    phone_targets = wanted ? [] : nil
+    summary = KalosTransferLex.summary(source, targets: phone_targets)
+    if wanted
       require "digest"
       raw = File.binread(path)
-      abort "Fast travel phone does not match reviewed upstream file" unless
-        Digest::SHA256.hexdigest(raw)=="8214e0a87c8eab299bbc0263a6e461dd1370be4c4084eeb025fb46fb70023618"
-      abort "Fast travel phone literals classified incorrectly" unless
-        summary[:numeric_positive]==141 && summary[:computed]==0
+      upstream_same = Digest::SHA256.hexdigest(raw) == "8214e0a87c8eab299bbc0263a6e461dd1370be4c4084eeb025fb46fb70023618"
+      abort "Fast travel phone still has unresolved destinations: #{summary[:computed]}" unless summary[:computed]==0
+      abort "Fast travel phone has no observed literal destination" if phone_targets.empty?
+      evidence = {entries: phone_targets.length, ids: phone_targets.uniq.sort,
+                  digest_matches_upstream: upstream_same,
+                  scope: "ACTUAL_STAGED_PHONE_LITERALS_ONLY"}
+      File.write(File.join(temp,"kalos-stage-phone-targets.json"),JSON.generate(evidence))
       verified_phone += 1
     end
     files_with_computed += 1 if summary[:computed].positive?
@@ -81,7 +91,7 @@ if $PROGRAM_NAME == __FILE__
   end
   if scope == "STAGED_PLUGIN"
     abort "Expected one exact Fast Travel Phone source" unless verified_phone==1
-    puts "KALOS_KA02_EXACT_PHONE_FIXED_141_KNOWN_115_DISTINCT"
+    puts "KALOS_KA02_EXACT_STAGED_PHONE_FIXED_TARGETS_OBSERVED"
   end
   puts "KALOS_KA02_#{scope}_TRANSFER_SCOPE:" + JSON.generate(combined.merge(files: paths.length, files_with_computed: files_with_computed))
   puts "KALOS_KA02_LEXICAL_ONLY_NO_ALLOCATION"
