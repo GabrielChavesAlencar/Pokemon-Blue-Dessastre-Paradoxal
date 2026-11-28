@@ -2,6 +2,24 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "f954cec4047307e8e23933eec3f3249905435037",
+      "date": "2026-11-28T16:45:34-03:00",
+      "title": "Hoenn H07: conclui a Ciclovia e libera o ginásio de Mauville (#418)",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "af04e5c1e1361111e943e11b0cd591f6eb29b73f",
+      "date": "2026-11-28T16:42:24-03:00",
+      "title": "Kalos KA02: documenta conflito de contratos Johto/Kanto [skip ci]",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "d9f0143fa84452f0cb63d991b844ec5a78973a6a",
+      "date": "2026-11-28T16:26:03-03:00",
+      "title": "Kanto: verifica Erika e Cut na instalação existente [skip ci]",
+      "category": "Melhorias"
+    },
+    {
       "sha": "2299b47c5b28459b3b793eda9e29fc727915f7da",
       "date": "2026-11-28T15:29:42-03:00",
       "title": "Hoenn H06: conclui os serviços de Slateport e valida o percurso Windows (#417)",
