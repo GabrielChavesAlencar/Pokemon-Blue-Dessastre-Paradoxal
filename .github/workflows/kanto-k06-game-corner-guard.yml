@@ -111,7 +111,7 @@ jobs:
               return nil unless maps.values.all?""")
           plugin.write_text(text,encoding="utf-8")
           config=game/"mkxp.json"
-          config.write_text(compiler_config(config.read_text("utf-8-sig"),"Kanto K06 Corner Isolated CI"),encoding="utf-8")
+          config.write_text(compiler_config((game.parent/"mkxp.json").read_text("utf-8-sig"),"Kanto K06 Corner Isolated CI"),encoding="utf-8")
           for dll in (work/"corner-mesa").rglob("*.dll"):
               if dll.parent.name.lower()=="x64" and not (game/dll.name).exists():
                   copyfile(dll,game/dll.name)
