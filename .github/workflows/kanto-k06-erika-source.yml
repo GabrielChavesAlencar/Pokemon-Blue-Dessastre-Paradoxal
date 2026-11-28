@@ -1,0 +1,306 @@
+name: 'Kanto K06: auditar Erika e Cut'
+'on':
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/kanto-k06-erika-source.yml
+      - docs/kanto/K06_ERIKA_CUT_SOURCE.md
+      - tests/kanto_k06_erika_native.rb
+permissions:
+  contents: read
+concurrency:
+  group: kanto-k06-erika-source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-witness:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: '2'
+          path: scope
+          persist-credentials: 'false'
+      - name: Conferir escopo e o contrato K06 (sem alterar o jogo)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          python - <<'PY'
+          import subprocess
+          changed=set(subprocess.check_output(["git","diff","--name-only","HEAD^1","HEAD"], text=True).splitlines())
+          assert changed == {
+              ".github/workflows/kanto-k06-erika-source.yml",
+              "docs/kanto/K06_ERIKA_CUT_SOURCE.md",
+              "tests/kanto_k06_erika_native.rb",
+          }, changed
+          PY
+        working-directory: scope
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
+          path: product
+          persist-credentials: 'false'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir fonte oficial, ida e volta e perfis de batalha
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          python -m unittest discover -s tests -p 'test_kanto_k06_approach.py'
+          python scripts/regions/ensure_source.py
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()/"scripts/regions"))
+          from audit import KANTO, json_file
+          from audit_k06_rocket import summarize
+          from ensure_source import RELATIVE_SOURCE
+          result=summarize(Path.cwd()/RELATIVE_SOURCE,json_file(KANTO))
+          assert result["native_gameplay"] is False and result["published"] is False
+          gym=next(x for x in result["maps"] if x["source"]==124)
+          assert gym["events"]==15
+          edges={(w["source"],w["event"],w["destination"]) for w in result["warps"] if 124 in (w["source"],w["destination"])}
+          assert {(114,3,124),(124,5,114)} <= edges
+          profiles={k:v["matching_rows"] for a in result["actors"] if a["source"]==124 for k,v in a["profiles"].items()}
+          assert len(profiles)==8 and all(n==1 for n in profiles.values())
+          assert any(k.endswith(",Erika") for k in profiles)
+          print("KANTO_K06_ERIKA_READ_ONLY_SOURCE_OK:15 eventos, 2 conexões, 8 perfis")
+          print("KANTO_K06_ERIKA_NATIVE_AND_RELEASE_PENDING")
+          PY
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          with (profile / "engine.txt").open("wb") as log:
+              try:
+                  subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+              except subprocess.TimeoutExpired:
+                  print("Tempo limite do Game.exe excedido.", flush=True)
+          if not proof.is_file():
+              for file in (profile / "engine.txt", stage / "Data/blue-android-stage.txt",
+                           stage / "Data/blue-android-error.txt", stage / "errorlog.txt"):
+                  if file.is_file():
+                      print(file.read_text("utf8", errors="replace")[-5000:])
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+      - name: Observar portas, Erika e pontos de Cut na instalação compilada
+        run: |
+          @'
+          import hashlib, json, os, sys
+          from pathlib import Path
+          from scripts.android.world_source_update import current_install
+          from scripts.android.package import verify_regions
+
+          root=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          manifest=current_install(root)
+          assert manifest["revision"]==os.environ["PRODUCT"], "Wrong installed revision"
+          kanto,hoenn=verify_regions(root,allow_celadon=True)
+          assert kanto["maps"]==182
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from audit_cerulean_interiors import inspect_events, transfers
+          mapping=json.loads((root/"Data/blue-kanto-install.json").read_text("utf-8-sig"))["maps"]
+          c,g=(mapping[str(n)] for n in (114,124))
+          assert c!=g and all(isinstance(i,int) for i in (c,g)), "Integrated City/Gym map identities absent"
+          for mid in (c,g):
+              rel=f"Data/Map{mid:03}.rxdata"
+              actual=hashlib.sha256((root/rel).read_bytes()).hexdigest()
+              expected=manifest["files"].get(rel,manifest.get("immutable",{}).get(rel))
+              if isinstance(expected,dict): expected=expected.get("sha256")
+              assert actual==expected, "Managed City/Gym identity differs from installed manifest"
+          maps=inspect_events(root,[c,g])
+          def by_event(mid,eid):
+              return next((e for e in maps[str(mid)]["events"] if e["id"]==eid),None)
+          city,gym,erika=by_event(c,3),by_event(g,5),by_event(g,1)
+          def target(ev,mid):
+              return bool(ev and any(w["destination"]==mid for w in transfers(ev)))
+          def erika_hook(ev):
+              return bool(ev and any(
+                  p["code"] in (355,655) and "BlueKantoPilot.battle" in str(p["parameters"]) and "Erika" in str(p["parameters"])
+                  for page in ev["pages"] for p in page["commands"]
+              ))
+          def cut_anchor(mid):
+              return any("cut" in e["name"].casefold() and "tree" in e["name"].casefold() for e in maps[str(mid)]["events"])
+          report={"product_revision":os.environ["PRODUCT"],"city_to_gym_door":target(city,g),
+                  "gym_to_city_door":target(gym,c),"erika_battle_hook":erika_hook(erika),
+                  "city_cut_tree_anchor":cut_anchor(c),"gym_cut_tree_anchor":cut_anchor(g),
+                  "kanto_map_count":kanto["maps"],"hoenn_map_count":hoenn["maps"],
+                  "battle_and_cut_playthrough_tested":False,"physical_android_tested":False,
+                  "publish_allowed":False}
+          print("KANTO_K06_ERIKA_INTEGRATED_OBSERVATION:"+json.dumps(report,sort_keys=True))
+          print("KANTO_K06_ERIKA_PLAYTHROUGH_AND_RELEASE_NOT_CLAIMED")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível confirmar a estrutura instalada.' }
+      - name: Sintaxe do teste de Erika
+        shell: bash
+        run: |
+          ruby -c ../scope/tests/kanto_k06_erika_native.rb
+      - name: Executar batalha controlada, Cut e reabertura no Game.exe
+        run: |
+          $env:K06_QA_FILE = Join-Path (Split-Path $pwd.Path -Parent) 'scope/tests/kanto_k06_erika_native.rb'
+          @'
+          import hashlib, os, subprocess, sys, zlib
+          from pathlib import Path
+          from scripts.android.source_update import compiler_config, write_compiler_ini
+          from scripts.android.world_source_update import current_install
+
+          work=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+          game=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert os.environ.get("GITHUB_ACTIONS")=="true" and game.parent==work and game.name=="BlueFontes"
+          assert current_install(game)["revision"]==os.environ["PRODUCT"]
+          assert not (game/"Kanto pilot.json").exists()
+          profile=work/"k06-erika-isolated-profile"
+          profile.mkdir()
+          helpers={
+              "KantoNativeCheck.rb":"erika-helpers.rb",
+              "KantoK03ENativeCheck.rb":"erika-travel.rb",
+              "KantoK05CityNativeCheck.rb":"erika-services.rb",
+          }
+          for src,dest in helpers.items():
+              (game/"Data"/dest).write_bytes((Path.cwd()/"scripts/regions"/src).read_bytes())
+          (game/"Data/erika-native-test.rb").write_bytes(Path(os.environ["K06_QA_FILE"]).read_bytes())
+          conf=game/"mkxp.json"
+          conf.write_text(compiler_config(conf.read_text(encoding="utf-8-sig"),"Kanto K06 Erika Isolated CI"),encoding="utf-8")
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from qa_k04_migration import save_namespace_valid
+          assert save_namespace_valid(game,"Kanto K06 Erika Isolated CI")
+          write_compiler_ini(game)
+          assert "Scripts=Data\\Scripts.rxdata" in (game/"Game.ini").read_text("ascii")
+          sys.path.insert(0,str(Path.cwd()/"scripts/official_rules"))
+          from prepare_restore import Marshal,RubyString,dump
+          p=game/"Data/Scripts.rxdata"
+          before=p.read_bytes()
+          rows=Marshal(before).read()
+          main=next(x for x in rows if x[1]==b"Main")
+          src=zlib.decompress(main[2]).decode("utf8")
+          needle="    Game.set_up_system"
+          assert src.count(needle)==1
+          hook="""    begin
+                File.write("Data/blue-k06-erika-native-entered.txt", "native-main")
+                load "Data/erika-helpers.rb"
+                load "Data/erika-travel.rb"
+                load "Data/erika-services.rb"
+                load "Data/erika-native-test.rb"
+                KantoK06ErikaNative.run
+              rescue Exception => exception
+                File.write("Data/blue-k06-erika-native-error.txt", exception.full_message)
+                exit! 1
+              end
+              exit
+          """
+          main[2]=RubyString(zlib.compress(src.replace(needle,hook+needle).encode("utf8")))
+          p.write_bytes(b"\x04\x08"+dump(rows))
+          mesa=work/"world-source-mesa"
+          from shutil import copyfile
+          for item in mesa.rglob("*.dll"):
+              if item.parent.name.lower()=="x64" and not (game/item.name).exists():
+                  copyfile(item,game/item.name)
+          assert (game/"Game.exe").is_file()
+          env={**os.environ,"APPDATA":str(profile),"LOCALAPPDATA":str(profile)}
+          proof=game/"Data/blue-k06-erika-native-proof.txt"
+          err=game/"Data/blue-k06-erika-native-error.txt"
+          assert not proof.exists() and not err.exists()
+          entered=game/"Data/blue-k06-erika-native-entered.txt"
+          for attempt in (1,2):
+              log=profile/f"native-{attempt}.log"
+              with log.open("wb") as out:
+                  try:
+                      process=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
+                          stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=190)
+                      code=process.returncode
+                  except subprocess.TimeoutExpired:
+                      code="timeout"
+              decoded=log.read_text("utf8",errors="replace")
+              for line in decoded.splitlines():
+                  if line.startswith("K06 Erika Cut: "):
+                      print(line[:360],flush=True)
+              text=decoded.casefold()
+              categories=[k for k in ("opengl","sdl","rgss","script","marshal","syntax","stack level","plugin","cannot","not found") if k in text]
+              print(f"Kanto Erika engine attempt {attempt}: exit={code}; entered={entered.is_file()}; categories={categories}",flush=True)
+              if entered.is_file() or err.is_file() or proof.is_file():
+                  break
+          if err.is_file():
+              detail=err.read_text("utf8",errors="replace").splitlines()[0]
+              print(detail if "Erika QA:" in detail else "Native Ruby test raised an unexpected exception",flush=True)
+          if code!=0 or err.exists() or not entered.is_file() or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_K06_ERIKA_CONTROLLED_GAME_EXE_OK":
+              raise SystemExit("Kanto Erika native marker was not produced")
+          print("KANTO_K06_ERIKA_CONTROLLED_GAME_EXE_OK")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Erika e Cut.' }
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+    defaults:
+      run:
+        working-directory: product
+        shell: pwsh
