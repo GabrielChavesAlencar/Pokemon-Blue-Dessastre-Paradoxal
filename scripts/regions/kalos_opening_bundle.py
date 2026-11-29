@@ -30,6 +30,7 @@ import kalos_cyllage_field as cyllage_field
 import kalos_coastal_dex as coastal
 import kalos_river_services as river
 import kalos_geosenge as geo
+import kalos_reflection as reflection
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -64,7 +65,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False):
+    geosenge = geosenge or reflection_mode
     field_mode = field_mode or geosenge
     cyllage_mode = cyllage_mode or field_mode
     glittering = glittering or cyllage_mode
@@ -98,6 +100,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(river.layouts(result))
     if geosenge:
         result.update(geo.layouts(result))
+    if reflection_mode:
+        result.update(reflection.layouts(result))
     return result
 
 
@@ -278,7 +282,8 @@ def grass_layout(area, spec, sheet):
 def build(base, target, registry=None, *, story=False, marker=None, battles=False,
           post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False,
           glittering=False, cyllage_mode=False, field_mode=False, coastal_dex=False, river_services=False,
-          geosenge=False):
+          geosenge=False, reflection_mode=False):
+    geosenge = geosenge or reflection_mode
     field_mode = field_mode or geosenge
     cyllage_mode = cyllage_mode or field_mode
     glittering = glittering or cyllage_mode
@@ -328,6 +333,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if geosenge:
         labels = labels | geo.LABELS
         expected_edges += geo.EDGES
+    if reflection_mode:
+        labels = labels | reflection.LABELS
+        expected_edges += reflection.EDGES
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
         raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
@@ -340,7 +348,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     roles = json.loads(read_inside(base, "Data/blue-kanto-install.json"))["maps"]
     tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
     layouts = opening_layouts(post_viola, camphrier, route_seven, connecting, ambrette, glittering,
-                              cyllage_mode, field_mode, river_services, geosenge)
+                              cyllage_mode, field_mode, river_services, geosenge, reflection_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -367,6 +375,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files[river.RUNTIME] = river.runtime_source()
     if geosenge and ids:
         files.update(geo.fragments(base, ids))
+    if reflection_mode and ids:
+        files.update(reflection.fragments(base, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -382,7 +392,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         authored, fights, extension_events = [], [], []
         west_events, bridge_events, connection_events = [], [], []
         ambrette_events, glittering_events, cyllage_events, field_events = [], [], [], []
-        coastal_events, river_events, geo_events = [], [], []
+        coastal_events, river_events, geo_events, reflection_events = [], [], [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -469,6 +479,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 river_events = river.bind_events(obj, source, walkable, ports, sprite)
             if geosenge:
                 geo_events = geo.bind(obj, source, walkable, ports, sprite)
+            if reflection_mode:
+                reflection_events = reflection.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -492,6 +504,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"coastal_dex_events": coastal_events} if coastal_dex else {}),
             **({"river_service_events": river_events} if river_services else {}),
             **({"geosenge_events": geo_events} if geosenge else {}),
+            **({"reflection_events": reflection_events} if reflection_mode else {}),
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
@@ -507,7 +520,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (cyllage.META_LABELS if cyllage_mode else {})
                           | (cyllage_field.META_LABELS if field_mode else {})
                           | (river.META_LABELS if river_services else {})
-                          | (geo.META_LABELS if geosenge else {}))
+                          | (geo.META_LABELS if geosenge else {})
+                          | (reflection.META_LABELS if reflection_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -515,7 +529,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (connection.PBS_NAMES if connecting else ())
                                            + (glitter.PBS_NAMES if glittering else ())
                                            + (cyllage.PBS_NAMES if cyllage_mode else ())
-                                           + (geo.PBS_NAMES if geosenge else ())),
+                                           + (geo.PBS_NAMES if geosenge else ())
+                                           + (reflection.PBS_NAMES if reflection_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -526,7 +541,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((cyllage_field.RUNTIME,) if field_mode else ())
                                               + (coastal.UNMOUNTED if coastal_dex else ())
                                               + ((river.RUNTIME,) if river_services else ())
-                                              + ((geo.RUNTIME,) if geosenge else ()))
+                                              + ((geo.RUNTIME,) if geosenge else ())
+                                              + ((reflection.RUNTIME,) if reflection_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -537,7 +553,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "runtime_auto_enabled": False,
         **({"coastal_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if coastal_dex else {}),
         **({"r07_services": "UNMOUNTED"} if river_services else {}),
-        **({"expansion": ("GEOSENGE" if geosenge else "CYLLAGE_FIELD" if field_mode
+        **({"expansion": ("REFLECTION" if reflection_mode else "GEOSENGE" if geosenge
+                           else "CYLLAGE_FIELD" if field_mode
                            else "CYLLAGE" if cyllage_mode
                            else "GLITTERING" if glittering
                            else "AMBRETTE" if ambrette else
@@ -589,6 +606,8 @@ def main(argv=None):
                         help="Include the independent Kalos Day Care and berry plots (implies --route-seven).")
     parser.add_argument("--geosenge", action="store_true",
                         help="Include Menhir/Geosenge/Route 11 (implies --cyllage-field).")
+    parser.add_argument("--reflection", action="store_true",
+                        help="Include the Reflection Cave traverse and Shalour (implies --geosenge).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -601,7 +620,7 @@ def main(argv=None):
               ambrette=args.ambrette, glittering=args.glittering,
               cyllage_mode=args.cyllage, field_mode=args.cyllage_field,
               coastal_dex=args.coastal_dex, river_services=args.r07_services,
-              geosenge=args.geosenge)
+              geosenge=args.geosenge, reflection_mode=args.reflection)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
