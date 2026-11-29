@@ -75,12 +75,20 @@ module BlueRegionalPolicy
     $player.party.find { |pkmn| eligible_pokemon?(pkmn, move) }
   end
 
+  def self.kalos_fly_context?(current = state)
+    current && current["current"] == "KALOS" && defined?(BlueKalosRoute13Fly) &&
+      BlueKalosRoute13Fly.policy_enabled?
+  end
+
   def self.field_result(move, selected = nil)
     current = state
     return :native unless current
     move_id = move.to_s.upcase.to_sym
     action = FIELD_MOVES[move_id]
     return :native unless action
+    if move_id == :FLY && kalos_fly_context?(current)
+      return BlueKalosRoute13Fly.field_result(selected)
+    end
     if current["current"] == "HOENN" && move_id == :FLASH && defined?(BlueHoennPilot)
       return BlueHoennPilot.flash_field_result(selected)
     end
@@ -211,6 +219,9 @@ module BlueRegionalPolicy
       BlueRegionalPolicy.with_field(move) { super }
     end
     def triggerUseMove(move, pkmn)
+      if move.to_s.upcase.to_sym == :FLY && BlueRegionalPolicy.kalos_fly_context?
+        return false unless BlueRegionalPolicy.kalos_fly_dispatch?(pkmn)
+      end
       return false unless BlueRegionalPolicy.field_allowed?(move, true, pkmn)
       BlueRegionalPolicy.with_field(move) { super }
     end
@@ -236,8 +247,20 @@ module BlueRegionalPolicy
     end
   end
 
+  def self.kalos_fly_dispatch?(pokemon)
+    ok = $game_temp && BlueKalosRoute13Fly.destination_allowed?($game_temp.fly_destination) &&
+         field_allowed?(:FLY, true, pokemon)
+    $game_temp.fly_destination = nil if !ok && $game_temp
+    !!ok
+  end
+
   module FieldInteractions
     def pbCanFly?(pokemon = nil, show_messages = false)
+      if BlueRegionalPolicy.kalos_fly_context?
+        return false unless BlueRegionalPolicy.field_allowed?(:FLY, show_messages, pokemon)
+        candidate = BlueKalosRoute13Fly.pokemon(pokemon)
+        return BlueRegionalPolicy.with_field(:FLY) { super(candidate, show_messages) }
+      end
       if BlueRegionalPolicy.state&.fetch("current") == "HOENN"
         return false unless BlueRegionalPolicy.field_allowed?(:FLY, show_messages, pokemon)
         return BlueRegionalPolicy.with_field(:FLY) { super }
@@ -246,6 +269,16 @@ module BlueRegionalPolicy
     end
 
     def pbFlyToNewLocation(pokemon = nil, move = :FLY)
+      if BlueRegionalPolicy.kalos_fly_context?
+        unless move.to_s.upcase.to_sym == :FLY && BlueRegionalPolicy.kalos_fly_dispatch?(pokemon) &&
+               pbCanFly?(pokemon, true)
+          $game_temp.fly_destination = nil if $game_temp
+          yield if block_given?
+          return false
+        end
+        candidate = BlueKalosRoute13Fly.pokemon(pokemon)
+        return super(candidate, move)
+      end
       if BlueRegionalPolicy.state&.fetch("current") == "HOENN"
         unless pbCanFly?(pokemon, true) && BlueHoennPilot.h11_fly_destinations.include?($game_temp.fly_destination)
           $game_temp.fly_destination = nil
@@ -263,6 +296,36 @@ module BlueRegionalPolicy
         return false unless BlueRegionalPolicy.field_allowed?(move)
         BlueRegionalPolicy.with_field(move) { super(*args, &block) }
       end
+    end
+  end
+
+  # Native map markers and both stock map entry points obey the same list.
+  # A named picker is offered after the map when this base has no Kalos
+  # graphical points; this never adds/replaces TownMap rows.
+  module KalosFlyMapScene
+    def pbGetHealingSpot(x, y)
+      point = super
+      return point unless BlueRegionalPolicy.kalos_fly_context?
+      BlueKalosRoute13Fly.destination_allowed?(point) ? point : nil
+    end
+  end
+
+  module KalosFlyMapScreen
+    def pbStartFlyScreen
+      return super unless BlueRegionalPolicy.kalos_fly_context?
+      BlueKalosRoute13Fly.choose_destination
+    end
+
+    def pbStartScreen
+      point = super
+      return point unless BlueRegionalPolicy.kalos_fly_context?
+      return nil if @scene.instance_variable_get(:@wallmap) != false
+      if point
+        return BlueKalosRoute13Fly.destination_allowed?(point) ? point : nil
+      end
+      return nil if BlueKalosRoute13Fly.destinations.empty? || !pbCanFly?
+      return nil unless pbConfirmMessage(_INTL("Abrir os pousos registrados de Kalos?"))
+      BlueKalosRoute13Fly.choose_destination
     end
   end
 
@@ -345,6 +408,8 @@ module BlueRegionalPolicy
     Object.prepend(BadgeRequirement)
     Object.prepend(FieldInteractions)
     Object.prepend(DirectFieldEffects)
+    PokemonRegionMap_Scene.prepend(KalosFlyMapScene) if defined?(PokemonRegionMap_Scene)
+    PokemonRegionMapScreen.prepend(KalosFlyMapScreen) if defined?(PokemonRegionMapScreen)
     Trainer.prepend(PartyHMSelection) if defined?(Trainer)
     Object.prepend(GiftGuard)
     PokemonStorage.prepend(StorageGuard)

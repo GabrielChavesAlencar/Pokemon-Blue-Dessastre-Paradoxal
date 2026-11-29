@@ -481,6 +481,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(coumarine_gym.fragments(base))
     if route13_fly_mode and ids:
         files[route13_fly.RUNTIME] = route13_fly.runtime_source()
+        files[route13_fly.BINDINGS] = route13_fly.binding_source(layouts, ids)
     if azure_bay_mode and ids:
         files.update(azure_bay.fragments(base, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
@@ -660,7 +661,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             if coumarine_gym_mode:
                 ramos_events = coumarine_gym.bind(obj, source, walkable, ports, sprite)
             if route13_fly_mode:
-                route13_events = route13_fly.bind(obj, source, walkable, ports, sprite, layouts, ids)
+                route13_events = route13_fly.bind(obj, source, walkable, ports, sprite, ids)
             if azure_bay_mode:
                 azure_events = azure_bay.bind(obj, source, walkable, ports, sprite)
             next_order += 1
@@ -758,7 +759,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((coumarine_coast.RUNTIME,) if coumarine_coast_mode else ())
                                               + ((coumarine_rail.RUNTIME,) if coumarine_rail_mode else ())
                                               + ((coumarine_gym.RUNTIME,) if coumarine_gym_mode else ())
-                                              + ((route13_fly.RUNTIME,) if route13_fly_mode else ())
+                                              + ((route13_fly.BINDINGS, route13_fly.RUNTIME) if route13_fly_mode else ())
                                               + ((azure_bay.RUNTIME,) if azure_bay_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()

@@ -1,8 +1,9 @@
-# Opt-in local outdoor terminals. Native Fly handles animation and transfer.
-# No changes to a shared town map, global hooks, existing destinations or saves.
+# Kalos-only Fly. Bindings and a separate policy marker are required to opt in.
 module BlueKalosRoute13Fly
   READY_FILE = "Data/blue-kalos-r13-fly-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_R13_FLY_V1_READY".freeze
+  POLICY_FILE = "Data/blue-kalos-fly-policy-ready.txt".freeze
+  POLICY_VALUE = "BLUE_KALOS_FLY_POLICY_V1_READY".freeze
   LANDING_KEYS = %w[SHALOUR COUMARINE_ALTA].freeze
   VISITS = "kalos_fly_center_visits".freeze
 
@@ -11,11 +12,28 @@ module BlueKalosRoute13Fly
     BlueKalosCoumarineGym.flags
   end
 
-  def self.ready?
-    File.file?(READY_FILE) && !File.symlink?(READY_FILE) &&
-      File.read(READY_FILE).strip == READY_VALUE
+  def self.marker?(path, expected)
+    File.file?(path) && !File.symlink?(path) && File.read(path).strip == expected
   rescue IOError, SystemCallError
     false
+  end
+
+  def self.ready?
+    marker?(READY_FILE, READY_VALUE)
+  end
+
+  def self.policy_enabled?
+    return false unless ready? && marker?(POLICY_FILE, POLICY_VALUE) &&
+                        defined?(BlueKalosFlyBindings::LANDINGS)
+    rows = BlueKalosFlyBindings::LANDINGS
+    return false unless rows.is_a?(Array)
+    valid = rows.all? do |entry|
+      entry.is_a?(Array) && entry.length == 5 && entry[1].is_a?(String) &&
+        entry[2].is_a?(Integer) && entry[2].between?(1, 999) &&
+        entry[3..4].all? { |value| value.is_a?(Integer) && value >= 0 }
+    end
+    valid && rows.map { |entry| entry[0] } == LANDING_KEYS &&
+      rows.map { |entry| entry[2] }.uniq.size == LANDING_KEYS.size
   end
 
   def self.route_open?
@@ -46,42 +64,68 @@ module BlueKalosRoute13Fly
     end
   end
 
-  def self.board(origin, destinations)
+  def self.pokemon(selected = nil)
+    return nil unless defined?($player) && $player
+    able = proc { |mon| mon && !mon.egg? && !mon.fainted? && mon.hasMove?(:FLY) }
+    if selected
+      return $player.party.any? { |mon| mon.equal?(selected) } && able.call(selected) ? selected : nil
+    end
+    $player.party.find(&able)
+  end
+
+  def self.field_result(selected = nil)
+    return :unavailable unless policy_enabled?
     local = flags
-    return false unless local && ready? && $game_map && $game_map.map_id == origin &&
-                        defined?(HiddenMoveHandlers) && defined?(BlueRegionalPolicy)
-    unless route_open? && fly_hm?(local)
-      pbMessage(_INTL("Fly exige a Insígnia Planta e a MO entregue por Sycamore em Coumarine."))
-      return false
-    end
-    return false unless $game_temp && $game_temp.fly_destination.nil? && defined?($player) && $player
-    pokemon = $player.party.find { |p| p && !p.egg? && !p.fainted? && p.hasMove?(:FLY) }
-    unless pokemon
-      pbMessage(_INTL("Um Pokémon apto da equipe precisa saber Fly."))
-      return false
-    end
-    return false unless BlueRegionalPolicy.field_result(:FLY, pokemon) == :allowed &&
-                        HiddenMoveHandlers.triggerCanUseMove(:FLY, pokemon, true)
-    visits = local[VISITS]
-    allowed = destinations.select do |key, _name, map_id, x, y|
-      LANDING_KEYS.include?(key) && visits.is_a?(Hash) && visits[key] == true &&
+    return :unavailable unless local
+    return :badge unless route_open?
+    return :hm unless fly_hm?(local)
+    return :pokemon unless pokemon(selected)
+    :allowed
+  end
+
+  def self.destinations
+    return [] unless policy_enabled? && $game_map
+    local = flags
+    visited = local && local[VISITS]
+    return [] unless visited.is_a?(Hash)
+    origin = $game_map.map_id
+    BlueKalosFlyBindings::LANDINGS.select do |key, _name, map_id, x, y|
+      LANDING_KEYS.include?(key) && visited[key] == true &&
         map_id.is_a?(Integer) && map_id != origin && x.is_a?(Integer) && y.is_a?(Integer) &&
         GameData::MapMetadata.try_get(map_id)&.outdoor_map
     end
-    if allowed.empty?
-      pbMessage(_INTL("Fale com a enfermeira de outro Centro Pokémon de Kalos para registrar um pouso."))
-      return false
-    end
+  end
+
+  def self.destination_allowed?(target)
+    target.is_a?(Array) && target.length == 3 && target.all? { |value| value.is_a?(Integer) } &&
+      destinations.any? { |entry| entry.drop(2) == target }
+  end
+
+  def self.choose_destination
+    return nil unless pbCanFly?
+    allowed = destinations
+    return nil if allowed.empty?
     index = pbMessage(_INTL("Para onde deseja voar?"), allowed.map { |entry| entry[1] } + [_INTL("Cancelar")], -1)
-    return false unless index.is_a?(Integer) && index.between?(0, allowed.length - 1)
-    return false unless flags.equal?(local) && $game_map.map_id == origin &&
-                        route_open? && fly_hm?(local) && $player.party.include?(pokemon) &&
-                        !pokemon.fainted? && pokemon.hasMove?(:FLY) && $game_temp.fly_destination.nil?
-    temp = $game_temp
+    return nil unless index.is_a?(Integer) && index.between?(0, allowed.length - 1)
     target = allowed[index].drop(2)
+    pbCanFly? && destination_allowed?(target) ? target : nil
+  end
+
+  # Old program-only event drafts may still pass an embedded list. Only the
+  # central approved binding is trusted once the new policy is mounted.
+  def self.board(origin, _old_destinations = nil)
+    return false unless flags && $game_map && $game_map.map_id == origin &&
+                        defined?(HiddenMoveHandlers) && defined?(BlueRegionalPolicy) &&
+                        BlueRegionalPolicy.kalos_fly_context?
+    flyer = pokemon
+    return false unless pbCanFly?(flyer, true)
+    return false unless $game_temp && $game_temp.fly_destination.nil?
+    target = choose_destination
+    return false unless target
+    temp = $game_temp
     temp.fly_destination = target
     begin
-      HiddenMoveHandlers.triggerUseMove(:FLY, pokemon)
+      HiddenMoveHandlers.triggerUseMove(:FLY, flyer)
       $game_map.map_id == target[0]
     ensure
       temp.fly_destination = nil if temp.fly_destination.equal?(target)

@@ -5,6 +5,7 @@ from build_johto_events import command, event_page, ruby
 from kalos_opening_terrain import OUTDOOR, Terrain
 
 RUNTIME = "KalosRoute13Fly.rb"
+BINDINGS = "KalosFlyBindings.rb"
 LABELS = {"R13_NORTE": "Rota 13 - Terras Aridas Norte"}
 META_LABELS = {"R13_NORTE": ("Rota 13 · Terras Áridas Norte", True)}
 EDGES = (("COUMARINE_ALTA", "R13_NORTE"),)
@@ -57,18 +58,20 @@ def gate(page):
     ]
 
 
-def board_script(area, layouts, ids):
-    entries = []
+def binding_source(layouts, ids):
+    landings = []
     for exterior, clinic, label in DESTINATIONS:
         port = layouts[exterior]["links"][clinic]
         x, y = port["standing"]
-        # All absolute MapIDs here come from the existing exact-base registry
-        # export; the native builder separately checks these dry anchors.
-        entries.append(f'["{exterior}","{label}",{ids[exterior]},{x},{y}]')
-    return f'BlueKalosRoute13Fly.board({ids[area]},[{",".join(entries)}])'
+        # Sourced only from the approved full map registry and dry native anchors.
+        landings.append(f'    ["{exterior}", "{label}", {ids[exterior]}, {x}, {y}].freeze')
+    rows = ",\n".join(landings)
+    return ("# Generated from the exact Kalos reservation and map landings.\n"
+            "module BlueKalosFlyBindings\n  LANDINGS = [\n" + rows +
+            "\n  ].freeze\nend\n").encode("ascii")
 
 
-def bind(obj, area, walkable, ports, marker, layouts, ids):
+def bind(obj, area, walkable, ports, marker, ids):
     events = obj.attrs["@events"]
     if area in VISIT_EVENTS:
         event_id, expected, key, old_handler = VISIT_EVENTS[area]
@@ -88,7 +91,7 @@ def bind(obj, area, walkable, ports, marker, layouts, ids):
         neighbours = {(x-1, y), (x+1, y), (x, y-1), (x, y+1)}
         if number in events or not neighbours & (walkable - points - taken):
             raise ValueError(f"Interação inacessível na Rota 13/Fly: {name}")
-        script = f"BlueKalosRoute13Fly.{action}" if action else board_script(area, layouts, ids)
+        script = f"BlueKalosRoute13Fly.{action}" if action else f"BlueKalosRoute13Fly.board({ids[area]})"
         events[number] = ruby("RPG::Event", id=number, x=x, y=y, name=name.encode("ascii"),
                               pages=[event_page(script=script, sprite=marker)])
         out.append({"event": number, "tile": (x, y), "name": name})
