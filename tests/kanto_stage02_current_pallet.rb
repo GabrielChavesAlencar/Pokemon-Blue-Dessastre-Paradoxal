@@ -83,6 +83,28 @@ module KantoWalkingCurrent
                moon["onward"].all? { |path| path.last["to_map"]==cerulean } &&
                moon["baseline_restored"],"Mt. Moon/Cerulean controlled verification incomplete")
       File.write("Data/blue-kanto-stage02-moon-proof.txt","KANTO_STAGE02_CURRENT_MOON_CERULEAN_CONTROLLED_OK")
+      # The graph alone does not execute this seam. Replay in a disposable
+      # engine save after the real fossil choice, and test each direction.
+      route4 = BlueKantoPilot.kanto_map_id(33)
+      path = moon.fetch("onward").first
+      edge = path.last
+      require!(edge.values_at("kind","from_map","to_map")==["native_seam",route4,cerulean],
+               "Moon proof did not end through the published Route 4 seam")
+      slot = SaveData.get_full_path("K02 A Native HELIXFOSSIL")
+      C.reload_native_slot(slot)
+      progress = BlueKantoPilot.progress
+      require!(progress["pilot_mt_moon_fossil"]=="HELIXFOSSIL","wrong isolated Moon checkpoint")
+      left,right = edge.values_at("from_xy","to_xy")
+      # Stay honest about scope: each native seam step starts at its edge
+      # anchor, not after a simulated continuous walk through every tile.
+      crossing(route4,cerulean,[left,right])
+      # Return may have a different legal edge tile, e.g. a one-way ledge.
+      comp = C.opening_component(cerulean,right)
+      back = require!(C.opening_crossings(cerulean,comp,route4).first,
+                      "current Cerulean landing cannot return to Route 4")
+      crossing(cerulean,route4,back)
+      File.write("Data/blue-kanto-stage02-cerulean-seam.txt","KANTO_STAGE02_CURRENT_ROUTE4_CERULEAN_NATIVE_RETURN_OK")
+
     ensure
       TrainerBattle.define_singleton_method(:start,original_battle_start)
     end
