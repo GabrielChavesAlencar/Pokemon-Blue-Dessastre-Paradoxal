@@ -60,11 +60,13 @@ module KantoWalkingCurrent
     # Two source entrance tiles target the same gate; this is the reciprocal
     # mate of its published exit coordinate [21,13].
     _,gate_again = leg(route2,gate,4)
-    N.door!(forest,gate,7,anchor,at_gate)
-    N.door!(gate,route2,3,at_gate,at_route)
+    # The geometric seam search loads other maps. Do it before the actual
+    # door closes so the replay starts at the live native landing.
     seam = C.opening_crossings(route2,C.opening_component(route2,at_route),pewter).first
     require!(seam,"north Route 2 cannot reach Pewter")
-    crossing(route2,pewter,seam)
+    N.door!(forest,gate,7,anchor,at_gate)
+    N.door!(gate,route2,3,at_gate,at_route)
+    walk_then_enter(route2,at_route,seam[0],pewter,seam[1],"NORTH_ROUTE2",4,130)
     battle_calls = []
     losses_remaining = {}
     original_battle_start = TrainerBattle.method(:start)
@@ -547,11 +549,11 @@ module KantoWalkingCurrent
     back.reverse
   end
 
-  def self.walk_route1_then_enter(route,from,edge,dest,landing)
+  def self.walk_then_enter(route,from,edge,dest,landing,label,min_steps,max_steps)
     require!($game_map.map_id==route && [$game_player.x,$game_player.y]==from,
-             "continuous Route 1 replay must start from the actual previous seam landing")
+             "continuous #{label} replay must start from the actual previous seam landing")
     steps = plan_route1_walk(from,edge)
-    require!(steps.size>=6 && steps.size<=120,"unexpected native Route 1 walk length")
+    require!(steps.size>=min_steps && steps.size<=max_steps,"unexpected native #{label} walk length")
     # The generic C.opening_seams helper loads maps to get dimensions.
     # Read the already selected PBS connection without changing live state.
     directions = {"South"=>2,"West"=>4,"East"=>6,"North"=>8}
@@ -561,8 +563,8 @@ module KantoWalkingCurrent
       next parts[1] if parts[0].to_i==route && parts[3].to_i==dest
       next parts[4] if parts[3].to_i==route && parts[0].to_i==dest
     end
-    require!(sides.size==1,"Route 1 seam side was not unique")
-    seam_dir = require!(directions[sides.first],"Route 1 seam side is invalid")
+    require!(sides.size==1,"#{label} seam side was not unique")
+    seam_dir = require!(directions[sides.first],"#{label} seam side is invalid")
     require!($game_map.map_id==route && [$game_player.x,$game_player.y]==from,
              "route planner changed the live departure point")
     previous = $scene
@@ -576,7 +578,7 @@ module KantoWalkingCurrent
       route_steps.each_with_index do |(direction,wanted),index|
         target_map = index==steps.size ? dest : route
         source = [$game_player.x,$game_player.y]
-        require!($game_player.passable?(*source,direction),"Route 1 input unexpectedly blocked")
+        require!($game_player.passable?(*source,direction),"#{label} input unexpectedly blocked")
         $game_player.move_generic(direction,true)
         deadline = System.uptime+4
         loop do
@@ -584,13 +586,13 @@ module KantoWalkingCurrent
           $game_player.update
           $game_map.update
           break if $game_map.map_id==target_map && !$game_player.moving? && !$game_player.jumping?
-          require!(System.uptime<deadline,"Route 1 movement stalled at input #{index} on map #{$game_map.map_id}")
+          require!(System.uptime<deadline,"#{label} movement stalled at input #{index} on map #{$game_map.map_id}")
         end
         require!($game_map.map_id==target_map && [$game_player.x,$game_player.y]==wanted,
-                 "Route 1 continuous replay moved to a different position")
+                 "#{label} continuous replay moved to a different position")
       end
-      File.write("Data/blue-kanto-stage02-route1-continuous.txt",
-                 "KANTO_STAGE02_CURRENT_ROUTE1_CONTINUOUS_OK:#{steps.size}")
+      File.write("Data/blue-kanto-stage02-#{label.downcase}-continuous.txt",
+                 "KANTO_STAGE02_CURRENT_#{label}_CONTINUOUS_OK:#{steps.size}")
     ensure
       scene.send(:disposeSpritesets) if live
       $scene = previous
@@ -616,7 +618,7 @@ module KantoWalkingCurrent
     ab,bc = require!(pair,"Pallet cannot reach Viridian through Route 1")
     puts "KANTO_STAGE02_ROUTE1_OUTBOUND"
     crossing(pallet,route,ab)
-    walk_route1_then_enter(route,ab[1],bc[0],viridian,bc[1])
+    walk_then_enter(route,ab[1],bc[0],viridian,bc[1],"ROUTE1",6,120)
     # Validate normal north gate before the parcel, then seed only the
     # already-tested story flag for Mart so the autorun cannot obscure doors.
     C.route2_gate_proof(viridian,bc[1],"current_age_before_parcel",false)
