@@ -7,9 +7,10 @@ module BlueJohtoCoastalReturn
   R40 = 641
   R41 = 643
   CITIES = [OLIVINE, CIANWOOD].freeze
+  WHIRL_ROOMS = [644, 645, 646, 647].freeze
   HM_ALIASES = [:HM02, :HMFLY].freeze
   SAVE_KEY = "johto_coast_return_v1".freeze
-  BAGS = ["arrived_olivine", "arrived_cianwood", "hm_ready", "physical_return", "fly_return"].freeze
+  BAGS = ["arrived_olivine", "arrived_cianwood", "arrived_route41", "hm_ready", "physical_return", "fly_return"].freeze
   STEPS = ["out40", "out41", "back41", "back40"].freeze
   PAIRS = [[R39, OLIVINE], [OLIVINE, R40], [R40, OLIVINE], [R40, R41],
            [R41, R40], [R41, CIANWOOD], [CIANWOOD, R41]].map(&:freeze).freeze
@@ -90,6 +91,30 @@ module BlueJohtoCoastalReturn
     true
   end
 
+  def self.configured?
+    !!@binding
+  end
+
+  def self.route41_native_arrival?
+    flags = receipt
+    !!(flags && flags["arrived_route41"])
+  end
+
+  def self.observe_whirl_transition(old_map, current)
+    return false unless WHIRL_ROOMS.include?(old_map) || WHIRL_ROOMS.include?(current)
+    # An inland warp, reload or unverified exit must not clear the journey.
+    true
+  end
+
+  def self.clear_whirl_checkpoint_after_safe_exit
+    return false unless defined?(BlueJohtoWhirlIslandGuard) &&
+                        BlueJohtoWhirlIslandGuard.verified_exit_in_progress?
+    flags = receipt
+    return false unless flags
+    flags.delete("step")
+    true
+  end
+
   def self.scope?
     !!(@binding && defined?(BlueJohtoPilot) && BlueJohtoPilot.regional_state)
   end
@@ -125,6 +150,9 @@ module BlueJohtoCoastalReturn
     return unless scope? && $game_map && old_map.is_a?(Integer) && old_map.positive?
     current = $game_map.map_id
     return if old_map == current
+    BlueJohtoWhirlIslandGuard.note_coastal_exit(old_map, current) if defined?(BlueJohtoWhirlIslandGuard)
+    return if defined?(BlueJohtoWhirlIslandGuard) && BlueJohtoWhirlIslandGuard.defer_coast_cleanup?(old_map)
+    return if observe_whirl_transition(old_map, current)
     flags = receipt
     return unless flags
     if !valid_seam?(old_map, current)
@@ -140,10 +168,14 @@ module BlueJohtoCoastalReturn
     when [OLIVINE, R40]
       flags["step"] = "out40" if flags["arrived_olivine"]
     when [R40, R41]
+      # This branch executes only after the exact native seam and Surf
+      # observation. Never infer it from old route41_visited or save data.
+      flags["arrived_route41"] = true
       flags["step"] = "out41" if before == "out40"
     when [R41, CIANWOOD]
       flags["arrived_cianwood"] = true if before == "out41"
     when [CIANWOOD, R41]
+      flags["arrived_route41"] = true
       if flags["arrived_cianwood"] && BlueJohtoCianwoodPharmacy.carries_prescription?
         flags["step"] = "back41"
       end
