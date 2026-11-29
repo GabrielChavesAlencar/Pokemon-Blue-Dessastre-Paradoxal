@@ -122,22 +122,26 @@ def conceal_kecleon(world, location, apply):
         graphic["@opacity"] = 0
 
 
-def fortree(world, apply):
+def fortree(world, mapping, apply):
     bridge_events(world, FORTREE_BRIDGES, apply)
     conceal_kecleon(world, "FORTREE", apply)
     event = named(world, "HN_DOOR_108_A")
     page = event["@pages"][0].attrs
     commands = page["@list"]
     condition = command(111, 12, b"BlueHoennPilot.fortree_gym_entry?")
+    target = (mapping[GYM], 17, 25)
+    original = event_page(warp=target, touch=True).attrs["@list"]
+    door = route115_door(target).attrs["@list"]
     if apply:
-        if sum(op.attrs["@code"] == 201 for op in commands) != 1 or commands[0].attrs["@code"] != 250:
+        if commands not in (original, door):
             raise ValueError("Entrada original do ginásio de Fortree divergente.")
-        body = commands[:-1]
-        for op in body:
-            op.attrs["@indent"] += 1
-        page["@list"] = [condition, *body, command(412), command(0)]
-    elif (commands[0] != condition or commands[-2:] != [command(412), command(0)] or
-          not any(op.attrs["@code"] == 201 and op.attrs["@indent"] == 1 for op in commands)):
+    body = door[:-1]
+    for op in body:
+        op.attrs["@indent"] = 1
+    guarded = [condition, *body, command(412), command(0)]
+    if apply:
+        page["@list"] = guarded
+    elif commands != guarded:
         raise ValueError("A porta de Fortree não verifica o bloqueio do Kecleon.")
 
 
@@ -182,7 +186,7 @@ def process(read, mapping, apply):
     maps = {key: loads(read(map_path(mapping, key))) for key in SOURCES}
     institute(maps[INSTITUTE], mapping, apply)
     route119(maps[ROUTE119], apply)
-    fortree(maps[FORTREE], apply)
+    fortree(maps[FORTREE], mapping, apply)
     gym(maps[GYM], apply)
     bridge_events(maps[ROUTE120], {2: ((7, 16), (7, 17), (28, 16), (28, 17),
                                       (22, 68), (22, 69), (33, 68), (33, 69)),
