@@ -1183,27 +1183,30 @@ module KantoWalkingCurrent
     cerulean=BlueKantoPilot.kanto_map_id(39)
     exit_room=BlueKantoPilot.kanto_map_id(34)
     require!(cerulean && exit_room,"cave exit or city map role is absent")
-    # Before replay, derive the onward path from original authored doors
-    # and PBS. This lookup does not mutate the later live route.
-    onward=C.moon_path(b1,[38,8],cerulean,[b1,moon,exit_room,route4,cerulean])
-    require!(onward && (2..8).cover?(onward.length) &&
-             onward.last["kind"]=="native_seam" && onward.last["from_map"]==route4,
-             "no cave exit and Route 4 seam to Cerulean")
+    # Do not let topology planning issue move_generic on the live
+    # player. Stop the helper at Route 4, before its ledge jump probes.
+    onward=C.moon_path(b1,[38,8],route4,[b1,moon,exit_room,route4])
+    require!(onward && (1..7).cover?(onward.length) && onward.last["to_map"]==route4,
+             "no cave exit to Route 4")
+    outside=onward.last["to_xy"]
+    _,dir,pairs=C.opening_seams(route4,cerulean)
+    $map_factory.setup(route4)
+    possible=pairs.filter_map do |edge,arrival|
+      path=plan_route1_walk(outside,edge,false,allow_native_ledges: true)
+      next unless path
+      $game_player.moveto(*edge)
+      facing=$map_factory.getFacingTile(dir,$game_player)
+      next unless facing==[cerulean,*arrival] && $game_player.passable?(*edge,dir)
+      [path.length,edge,arrival]
+    end
+    _,edge,arrival=require!(possible.min_by { |distance,x,y| [distance,x,y] },
+                            "no collision-valid Route 4 seam candidate")
+    onward << {"kind"=>"native_seam","from_map"=>route4,"from_xy"=>edge,
+               "to_map"=>cerulean,"to_xy"=>arrival}
     route_trace("MOON_OUTSIDE_PLAN_#{onward.length}")
-    # Geometry discovery may probe native Route 4 ledges. Begin the
-    # measured replay from a separate fresh, disposable game instance so
-    # none of the planning player's timers, sprite or event state leak in.
-    planner_player=$game_player
-    require!(BlueRegionStart.request_initial("KANTO"),"cannot start clean replay after geometry planning")
-    Game.start_new
-    require!(!$game_player.equal?(planner_player) && !$game_player.moving? && !$game_player.jumping?,
-             "geometry planner player leaked into clean replay")
-    $game_system.encounter_disabled=true
-    $player.party.replace([Pokemon.new(:BULBASAUR,20)])
-    fresh=BlueKantoPilot.progress
-    fresh["pilot_starter"]="BULBASAUR"
-    require!(BlueRegions.award(fresh,"KANTO","BOULDER"),"cannot seed new post-Brock replay")
-    route_trace("MOON_OUTSIDE_FRESH_REPLAY")
+    require!(!$game_player.jumping? && !$game_player.moving?,
+             "non-moving topology check left unexpected movement")
+    route_trace("MOON_OUTSIDE_NONMOVING_PLAN")
     crossing(pewter,route3,entry)
     route_trace("WEST_SEAM_CROSSED")
     require!(!$game_player.jumping? && !$game_player.moving?,"initial route crossing did not settle")
