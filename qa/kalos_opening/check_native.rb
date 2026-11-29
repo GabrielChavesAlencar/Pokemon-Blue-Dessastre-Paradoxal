@@ -73,9 +73,10 @@ module KalosDetachedMapsQA
     raise "Kalos fixture: invalid private namespace" unless File.basename(root)=="kalos-native-drafts"
     lines = File.readlines(File.join(root,"transfer-fixture.csv"),chomp:true)
     rows = lines.map { |line| line.split(",").map { |v| Integer(v,10) } }
-    expected = [[98001,98002],[98002,98001],[98002,98003],[98003,98002]]
-    raise "Kalos fixture: invalid links" unless rows.size==4 && rows.all? { |row| row.size==7 } &&
-      rows.map { |row| [row[0],row[4]] }.sort==expected
+    edges = (98001..98008).map { |id| [id,id+1] } + [[98009,98010],[98009,98011]]
+    expected=(edges+edges.map(&:reverse)).sort
+    require_qa(rows.size==20 && rows.all? { |row| row.size==7 } &&
+               rows.map { |row| [row[0],row[4]] }.sort==expected,"invalid corridor links")
     stage("BEFORE_BOOTUP")
     SaveData.initialize_bootup_values if initialize_boot
     stage("BOOTUP_READY")
@@ -138,12 +139,9 @@ module KalosDetachedMapsQA
         stage("REOPEN_FIXTURE_#{index}")
       end
     end
-    $map_factory.setup(98003)
-    raise "Kalos fixture: disabled route must not have an event" if
-      $game_map.events.values.any? { |event| [event.x,event.y]==[14,13] }
-    require_qa(reopened.keys.sort==[98001,98002,98003],"not all maps reopened")
-    File.write(File.join(root,"save-proof.txt"),"KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3")
-    File.write(File.join(root,"link-proof.txt"),"KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4")
+    require_qa(reopened.keys.sort==(98001..98011).to_a,"not all maps reopened")
+    File.write(File.join(root,"save-proof.txt"),"KALOS_KA02_ELEVEN_FIXTURE_SAVES_REOPEN_OK:11")
+    File.write(File.join(root,"link-proof.txt"),"KALOS_KA02_TWENTY_NATIVE_TRANSFERS_OK:20")
   end
 
 end

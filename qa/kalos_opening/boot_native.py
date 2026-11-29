@@ -75,8 +75,8 @@ def run(game, drafts):
         ("shadow-after.txt","KALOS_SHADOW_PRIOR_NATIVE_SAVES_OK:3"),
         ("native-detached-extension.txt","KALOS_KA02_ALL_ANONYMOUS_NATIVE_LOAD_OK:11"),
         ("native-proof.txt","KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3"),
-        ("link-proof.txt","KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4"),
-        ("save-proof.txt","KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3"),
+        ("link-proof.txt","KALOS_KA02_TWENTY_NATIVE_TRANSFERS_OK:20"),
+        ("save-proof.txt","KALOS_KA02_ELEVEN_FIXTURE_SAVES_REOPEN_OK:11"),
     ):
         receipt = drafts / file
         if not receipt.is_file() or receipt.read_text("ascii") != expected:
@@ -96,7 +96,7 @@ def boot(copy, drafts, work, mode, proof):
         with (home/f"engine-{i}.log").open("wb") as log:
             try:
                 result = subprocess.run([str(copy/"Game.exe"),"debug"],cwd=copy,env=env,
-                                        stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,timeout=75)
+                                        stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,timeout=(135 if mode=="after" else 90))
                 status = result.returncode
             except subprocess.TimeoutExpired:
                 status = "timeout"

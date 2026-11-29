@@ -98,17 +98,16 @@ def materialize(game, layouts, output, extra_folder):
         # Geometry and tileset index are native; all links remain symbolic until
         # integration can supply real MapIDs. No story or events are copied.
         maps[label] = serialize(draft)
-        if label in ROLES:
-            links[label] = {name: spot for name, spot in template["links"].items()
-                            if name in ROLES and spot.get("enabled", True)}
-    assert sum(map(len, links.values())) == 4
+        links[label] = {name: {"trigger":v["trigger"],"standing":v["standing"]}
+                        for name,v in template["links"].items()}
+    assert sum(map(len, links.values())) == 20
     assert all(src in links[dst] for src in links for dst in links[src])
-    assert not any(dst == "R01" for ports in links.values() for dst in ports)
+    # Receipts describe QA portals only. They do not enable any product
+    # event, put any new ID in a registry, or advertise a public start.
     receipt = {"namespace": "anonymous-regional-geometry-not-installable",
                "maps": {key: sha256(data).hexdigest() for key, data in maps.items()},
                "links": links, "spawn": {"area": "QUARTO", "tile": layouts["QUARTO"]["new_game_spawn"]},
-               "allocates_ids": False,
-               "disabled_exits": {"VANIVILLE": ["R01"]}}
+               "allocates_ids": False}
     output.mkdir()
     for key, raw in maps.items():
         (output / (key + ".rxdata")).write_bytes(raw)
@@ -122,7 +121,7 @@ def materialize(game, layouts, output, extra_folder):
         x,y=point
         rows.append(f"{label},{role},{len(template['local_tile_slots'][0])},{len(template['local_tile_slots'])},{x},{y},{template['local_tile_slots'][y][x][0]}")
     (output/"detached-geometry.csv").write_text("\n".join(rows)+"\n",encoding="ascii")
-    print("KALOS_KA02_ANONYMOUS_MAPS_SERIALIZED:11;allocated_map_ids=0;symbolic_links=4", flush=True)
+    print("KALOS_KA02_ANONYMOUS_MAPS_SERIALIZED:11;allocated_map_ids=0;symbolic_links=20", flush=True)
 
 
 if __name__ == "__main__":

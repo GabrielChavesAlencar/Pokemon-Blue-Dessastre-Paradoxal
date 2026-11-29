@@ -1,4 +1,4 @@
-name: 'Kalos KA02: abrir onze mapas e validar quatro passagens isoladas'
+name: 'Kalos KA02: abrir onze mapas e validar vinte passagens isoladas'
 'on':
   pull_request:
     branches:
@@ -161,7 +161,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
           python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 67 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
-      - name: Validar saves antes e depois de acrescentar três mapas na cópia descartável
+      - name: Validar saves antes e depois de acrescentar onze mapas na cópia descartável
         run: |
           $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
           $qa = Join-Path $env:RUNNER_TEMP 'kalos-opening'
