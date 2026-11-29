@@ -819,10 +819,51 @@ module KantoWalkingCurrent
     previous=$scene
     scene=Scene_Map.new
     live=false
+    trace=nil
+    probe=nil
     begin
       $scene=scene
       scene.send(:createSpritesets)
       live=true
+      if label!="MOON"
+        seen_commands=[]
+        trace=TracePoint.new(:call) do |tp|
+          next unless [:execute_command,:command_201,:command_355].include?(tp.method_id)
+          owner=tp.self
+          event_id=owner.instance_variable_get(:@event_id)
+          list=owner.instance_variable_get(:@list)
+          index=owner.instance_variable_get(:@index)
+          cmd=list.is_a?(Array) && index.is_a?(Integer) ? list[index] : nil
+          next unless event_id.is_a?(Integer) && event_id>=0 && cmd.respond_to?(:code)
+          tag="#{label}_E#{event_id}_I#{index}_CMD#{cmd.code}"
+          next if seen_commands.include?(tag) || seen_commands.length>=20
+          seen_commands << tag
+          route_trace(tag)
+          if cmd.code==355
+            source=cmd.parameters[0].to_s
+            names=source.scan(/\b(?:pb[A-Za-z0-9_]+|Blue[A-Za-z0-9_]+)(?:\.[a-zA-Z0-9_]+)?/).uniq.first(4)
+            names.each { |name| route_trace("#{label}_SCRIPT_#{name.upcase.tr('.', '_')[0,36]}") }
+          end
+        end
+        trace.enable
+        main=Thread.current
+        probe=Thread.new do
+          4.times do |i|
+            sleep 14
+            locations=Array(main.backtrace_locations)
+            labels=locations.first(8).map { |loc| loc.base_label.to_s.upcase.gsub(/[^A-Z0-9_]/,"_")[0,24] }
+            labels.uniq.each { |name| route_trace("#{label}_SAMPLE#{i}_#{name}") unless name.empty? }
+          end
+        end
+        # Give the real scene one frame on arrival, before walking across
+        # the floor. The frame lets an entry autorun run at its real anchor.
+        route_trace("#{label}_ENTRY_FRAME_BEGIN")
+        scene.update
+        trace.disable
+        route_trace("#{label}_ENTRY_FRAME_END")
+        require!($game_map.map_id==from && [$game_player.x,$game_player.y]==anchor,
+                 "#{label} floor entry event changed the anchor")
+      end
       path.each_with_index do |(direction,point),i|
         $game_player.move_generic(direction,true)
         until_frame=System.uptime+5
@@ -857,25 +898,8 @@ module KantoWalkingCurrent
       end
       until_gate=System.uptime+10
       gate_frames=0
-      seen_commands=[]
-      trace=TracePoint.new(:call) do |tp|
-        if tp.method_id==:execute_command || tp.method_id==:command_201
-          owner=tp.self
-          event_id=owner.instance_variable_get(:@event_id)
-          list=owner.instance_variable_get(:@list)
-          index=owner.instance_variable_get(:@index)
-          cmd=list.is_a?(Array) && index.is_a?(Integer) ? list[index] : nil
-          if event_id.is_a?(Integer) && event_id>=0 && cmd.respond_to?(:code)
-            line="#{label}_E#{event_id}_I#{index}_CMD#{cmd.code}"
-            if !seen_commands.include?(line) && seen_commands.length<24
-              seen_commands << line
-              route_trace(line)
-            end
-          end
-        end
-      end unless label=="MOON"
+      trace.enable if trace
       begin
-        trace.enable if trace
         loop do
           route_trace("#{label}_GRAPHICS_BEGIN") if gate_frames==0
           Graphics.update
@@ -887,12 +911,12 @@ module KantoWalkingCurrent
           break if $game_map.map_id==target && !$game_player.moving? && !$game_player.jumping?
           require!(System.uptime<until_gate,"#{label} did not transfer through the native scene")
         end
-      ensure
-        trace.disable if trace
       end
       route_trace("#{label}_DOOR_LANDED")
       require!([$game_player.x,$game_player.y]==landing,"#{label} landing mismatch")
     ensure
+      trace.disable if trace
+      probe.kill if probe&.alive?
       scene.send(:disposeSpritesets) if live
       $scene=previous
     end

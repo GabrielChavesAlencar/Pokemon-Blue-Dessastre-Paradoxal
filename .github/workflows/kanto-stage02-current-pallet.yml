@@ -248,6 +248,7 @@ jobs:
               import re
               stages=[s for s in route_trace.read_text("ascii").splitlines() if re.fullmatch(r"[A-Z0-9_]{1,60}",s)]
               print(f"Route 3 QA stages: start={stages[:12]} end={stages[-12:]}",flush=True)
+              print("Mount Moon floor stages:", [s for s in stages if s.startswith(("MOON_B1_", "MOON_B2_"))][-65:], flush=True)
           if err.is_file():
               import re
               trace=err.read_text("utf8",errors="replace")[:14000]
