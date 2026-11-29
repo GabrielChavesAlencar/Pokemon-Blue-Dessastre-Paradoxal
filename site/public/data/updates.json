@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "c66d50d17ca963912aeb80d477ff2964ce8ea72e",
+      "date": "2026-11-29T03:08:35-03:00",
+      "title": "Liga Slateport, esconderijo Aqua e Mossdeep no primeiro lote H13 (#445)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "662a5e3e04fedeec08c49ccc4101a45ffe772b6a",
       "date": "2026-11-29T02:32:26-03:00",
       "title": "Conclui Hoenn H12 com Rota 123, Mt. Pyre e esconderijo Magma (#444)",
