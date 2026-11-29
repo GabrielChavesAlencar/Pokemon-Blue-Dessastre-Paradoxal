@@ -598,13 +598,27 @@ module KantoWalkingCurrent
         next_xy = [$game_player.x,$game_player.y]
         require!(next_xy!=source || $game_map.map_id!=route || $game_player.jumping?,
                  "#{label} input #{index} did not start; source=#{source.inspect}, dir=#{direction}, wanted=#{wanted.inspect}, encounter_before=#{previous_encounter}, interpreter=#{pbMapInterpreterRunning?}")
-        deadline = System.uptime+4
+        live_field = label=="ROUTE3_EXTERIOR"
+        deadline = System.uptime+(live_field ? 8 : 4)
+        frames = 0
         loop do
           Graphics.update
-          $game_player.update
-          $game_map.update
+          if live_field
+            Input.update
+            scene.update
+            frames+=1
+            require!($scene.equal?(scene),"#{label} field scene switched at step #{index}")
+          else
+            $game_player.update
+            $game_map.update
+          end
           break if $game_map.map_id==target_map && !$game_player.moving? && !$game_player.jumping?
-          require!(System.uptime<deadline,"#{label} stalled at input #{index}; from=#{source.inspect}, dir=#{direction}, wanted=#{target_map}/#{wanted.inspect}, actual=#{$game_map.map_id}/#{[$game_player.x,$game_player.y].inspect}, moved_to=#{next_xy.inspect}, moving=#{$game_player.moving?}, jumping=#{$game_player.jumping?}")
+          next if System.uptime<deadline
+          # Report timers without altering engine state or completing a jump.
+          timers = [:@move_timer,:@jump_timer,:@jump_time,:@jump_fraction,:@delta_t].map do |key|
+            $game_player.instance_variable_get(key)
+          end
+          require!(false,"#{label} stalled at input #{index}; from=#{source.inspect}, dir=#{direction}, wanted=#{target_map}/#{wanted.inspect}, actual=#{$game_map.map_id}/#{[$game_player.x,$game_player.y].inspect}, frames=#{frames}, timers=#{timers.inspect}, interpreter=#{pbMapInterpreterRunning?}")
         end
         require!($game_map.map_id==target_map && [$game_player.x,$game_player.y]==wanted,
                  "#{label} continuous replay moved to a different position")
