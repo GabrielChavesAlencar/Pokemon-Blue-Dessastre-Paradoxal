@@ -123,6 +123,23 @@ module BlueRegionalPolicy
     @johto_coast_surf && $game_map && JOHTO_COASTAL_SURF_MAPS.include?($game_map.map_id)
   end
 
+  # Future isolated J14 composition opts in only with the same verified
+  # Theater used by the already staged Route 42 crossing. No caller today.
+  def self.register_johto_lake_surf(lake_map, theater_map)
+    return false unless lake_map == 653 && theater_map.is_a?(Integer) &&
+                        @johto_route42_surf == [648, theater_map]
+    return false unless defined?(BlueJohtoDanceTheater) && defined?(pbRgssExists?)
+    return false unless [lake_map, theater_map].all? { |id| pbRgssExists?(format("Data/Map%03d.rxdata", id)) }
+    proposed = [lake_map, theater_map].freeze
+    return false if @johto_lake_surf && @johto_lake_surf != proposed
+    @johto_lake_surf = proposed
+    true
+  end
+
+  def self.johto_lake_surf_scope?
+    @johto_lake_surf && $game_map && $game_map.map_id == @johto_lake_surf[0]
+  end
+
   # Scoped Johto Surf requires the local Theater claim, not an imported HM.
   # Both shoreline and party entrypoints use field_result; native dismount
   # stays unchanged, as do Johto maps outside the explicitly installed scope.
@@ -157,7 +174,7 @@ module BlueRegionalPolicy
       return BlueJohtoCoastalReturn.field_result(selected)
     end
     if current["current"] == "JOHTO" && move_id == :SURF &&
-       (johto_route42_surf_scope? || johto_coast_surf_scope?)
+       (johto_route42_surf_scope? || johto_coast_surf_scope? || johto_lake_surf_scope?)
       return johto_surf_result(current, selected)
     end
     if current["current"] == "HOENN" && move_id == :FLASH && defined?(BlueHoennPilot)
