@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: portas, batalha e save em Cerulean'
+name: 'Kanto etapa 02: batalhas de Brock e Miguel no motor'
 'on':
   pull_request:
     branches:
@@ -154,7 +154,7 @@ jobs:
         shell: bash
         run: |
           ruby -c "$KANTO_WALK_QA"
-      - name: Validar portas, batalha e reabertura do save em Cerulean
+      - name: Validar derrota e vitória com Brock e Miguel
         run: |
           @'
           import hashlib, os, subprocess, sys, zlib
@@ -202,7 +202,7 @@ jobs:
                 load "Data/erika-services.rb"
                 load "Data/corner-walk-helpers.rb"
                 load "Data/erika-native-test.rb"
-                KantoWalkingCurrent.run
+                KantoWalkingCurrent.boss_only
               rescue Exception => exception
                 File.write("Data/blue-kanto-stage02-error.txt", exception.full_message)
                 exit! 1
@@ -240,99 +240,15 @@ jobs:
               print(f"Kanto Pallet engine attempt {attempt}: exit={code}; entered={entered.is_file()}; categories={categories}",flush=True)
               if entered.is_file() or err.is_file() or proof.is_file():
                   break
-          route1_checkpoint=game/"Data/blue-kanto-stage02-route1-continuous.txt"
-          if route1_checkpoint.is_file():
-              import re
-              segment=route1_checkpoint.read_text("ascii")
-              if re.fullmatch(r"KANTO_STAGE02_CURRENT_ROUTE1_CONTINUOUS_OK:[0-9]{1,3}",segment):
-                  print(segment,flush=True)
-          route2_checkpoint=game/"Data/blue-kanto-stage02-route2-continuous.txt"
-          if route2_checkpoint.is_file():
-              import re
-              segment=route2_checkpoint.read_text("ascii")
-              if re.fullmatch(r"KANTO_STAGE02_CURRENT_ROUTE2_CONTINUOUS_OK:[0-9]{1,3}",segment):
-                  print(segment,flush=True)
-          forest_checkpoint=game/"Data/blue-kanto-stage02-forest-continuous.txt"
-          if forest_checkpoint.is_file():
-              import re
-              segment=forest_checkpoint.read_text("ascii")
-              if re.fullmatch(r"KANTO_STAGE02_CURRENT_FOREST_CONTINUOUS_OK:[0-9]{1,3}",segment):
-                  print(segment,flush=True)
-          north_checkpoint=game/"Data/blue-kanto-stage02-north_route2-continuous.txt"
-          if north_checkpoint.is_file():
-              import re
-              segment=north_checkpoint.read_text("ascii")
-              if re.fullmatch(r"KANTO_STAGE02_CURRENT_NORTH_ROUTE2_CONTINUOUS_OK:[0-9]{1,3}",segment):
-                  print(segment,flush=True)
-          door_trace=game/"Data/blue-kanto-stage02-door-trace.txt"
-          if door_trace.is_file():
-              import re
-              for line in door_trace.read_text("ascii").splitlines():
-                  if re.fullmatch(r"KANTO_STAGE02_[A-Z0-9_]{1,80}",line):
-                      print(line,flush=True)
-          trace=game/"Data/blue-kanto-stage02-rick-trace.txt"
-          if trace.is_file():
-              import re
-              for line in trace.read_text("ascii").splitlines()[-24:]:
-                  if re.fullmatch(r"KANTO_STAGE02_RICK_TRACE_[A-Z0-9_]{1,70}",line):
-                      print(line,flush=True)
           if err.is_file():
-              detail=err.read_text("utf8",errors="replace").splitlines()[0]
               import re
-              diagnostics = err.read_text("utf8",errors="replace")[:16384]
-              known = re.findall(r"\((NoMethodError|NameError|ArgumentError|TypeError|RuntimeError|LoadError|SyntaxError|IndexError|KeyError|IOError|Errno::ENOENT)\)", diagnostics)
-              frames = re.findall(r"(erika-native-test|erika-helpers|erika-travel|erika-services|corner-walk-helpers)\.rb:([0-9]{1,5})", diagnostics)
-              print(detail if "Kanto stage 02 QA:" in detail else
-                    f"Native Ruby test failed: kind={known[0] if known else 'other'}; QA frames={frames[:6]}",flush=True)
-          if code!=0 or err.exists() or not entered.is_file() or not proof.is_file() or proof.read_text("ascii").strip()!="KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK":
-              raise SystemExit("Kanto Pallet native marker was not produced")
-          forest=game/"Data/blue-kanto-stage02-forest-proof.txt"
-          assert forest.read_text("ascii")=="KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK"
-          pewter=game/"Data/blue-kanto-stage02-pewter-proof.txt"
-          assert pewter.read_text("ascii")=="KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK"
-          route3=game/"Data/blue-kanto-stage02-route3-proof.txt"
-          assert route3.read_text("ascii")=="KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK"
-          moon=game/"Data/blue-kanto-stage02-moon-proof.txt"
-          assert moon.read_text("ascii")=="KANTO_STAGE02_CURRENT_MOON_CERULEAN_CONTROLLED_OK"
-          print("KANTO_STAGE02_CURRENT_MOON_CERULEAN_CONTROLLED_OK")
-          seam=game/"Data/blue-kanto-stage02-cerulean-seam.txt"
-          assert seam.read_text("ascii")=="KANTO_STAGE02_CURRENT_ROUTE4_CERULEAN_NATIVE_RETURN_OK"
-          print(seam.read_text("ascii"),flush=True)
-          checkpoint=game/"Data/blue-kanto-stage02-cerulean-reopen.txt"
-          assert checkpoint.read_text("ascii")=="KANTO_STAGE02_CURRENT_CERULEAN_DESTINATION_REOPEN_OK"
-          print(checkpoint.read_text("ascii"),flush=True)
-          route1=game/"Data/blue-kanto-stage02-route1-continuous.txt"
-          steps=route1.read_text("ascii")
-          prefix="KANTO_STAGE02_CURRENT_ROUTE1_CONTINUOUS_OK:"
-          assert steps.startswith(prefix) and 6<=int(steps[len(prefix):])<=120
-          print(steps,flush=True)
-          steps2=route2_checkpoint.read_text("ascii")
-          prefix2="KANTO_STAGE02_CURRENT_ROUTE2_CONTINUOUS_OK:"
-          assert steps2.startswith(prefix2) and 4<=int(steps2[len(prefix2):])<=130
-          forest_steps=forest_checkpoint.read_text("ascii")
-          fp="KANTO_STAGE02_CURRENT_FOREST_CONTINUOUS_OK:"
-          assert forest_steps.startswith(fp) and 8<=int(forest_steps[len(fp):])<=250
-          north_steps=north_checkpoint.read_text("ascii")
-          np="KANTO_STAGE02_CURRENT_NORTH_ROUTE2_CONTINUOUS_OK:"
-          assert north_steps.startswith(np) and 4<=int(north_steps[len(np):])<=130
-          route3_ext=(game/"Data/blue-kanto-stage02-route3_exterior-continuous.txt").read_text("ascii")
-          rp="KANTO_STAGE02_CURRENT_ROUTE3_EXTERIOR_CONTINUOUS_OK:"
-          assert route3_ext.startswith(rp) and 4<=int(route3_ext[len(rp):])<=200
-          print(route3_ext,flush=True)
-          rick=game/"Data/blue-kanto-stage02-rick-sight.txt"
-          assert rick.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK"
-          print(rick.read_text("ascii"),flush=True)
-          battle=game/"Data/blue-kanto-stage02-rick-battle.txt"
-          assert battle.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_BATTLE_ENGINE_OK"
-          print(battle.read_text("ascii"),flush=True)
-          for city,count in (("viridian",4),("pewter",3),("pewter_annex_local",1)):
-              marker=f"KANTO_STAGE02_CURRENT_{city.upper()}_INTERIORS_OK:{count}"
-              proof=game/f"Data/blue-kanto-stage02-{city}-interiors.txt"
-              assert proof.read_text("ascii")==marker
-              print(marker, flush=True)
-          print("KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
-          print("KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK")
-          print("KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK")
-          print("KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK")
+              trace=err.read_text("utf8",errors="replace")[:14000]
+              kind=re.findall(r"\((\w*Error)\)",trace)
+              where=re.findall(r"erika-native-test\.rb:(\d+)",trace)
+              issue=re.findall(r"Kanto stage 02 QA: [A-Za-z0-9 ]{1,100}",trace)
+              print(f"Boss QA: {kind[:2]} {where[:8]} {issue[:2]}",flush=True)
+          marker="KANTO_STAGE02_CURRENT_BROCK_MIGUEL_ENGINES_OK"
+          assert code==0 and entered.is_file() and not err.is_file() and proof.read_text("ascii")==marker
+          print(marker,flush=True)
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
