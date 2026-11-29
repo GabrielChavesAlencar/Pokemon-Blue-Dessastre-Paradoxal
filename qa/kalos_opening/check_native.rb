@@ -97,31 +97,42 @@ module KalosDetachedMapsQA
       require_qa(direction,"touch point is not adjacent")
       $game_player.moveto(x,y)
       $game_map.events.each_value(&:clear_starting)
-      stage("MOVE_#{index}")
-      $game_player.move_generic(direction,true)
-      until_ticks = System.uptime+4
-      until event.starting || System.uptime>=until_ticks
-        break unless $game_player.moving? || $game_player.jumping?
-        Graphics.update
-        $game_player.update
+      # Outdoor tiles can request field sprites during native movement.
+      # Own an actual scene for the current map and dispose it before load.
+      scene = Scene_Map.new
+      previous_scene = $scene
+      begin
+        $scene = scene
+        scene.send(:createSpritesets)
+        stage("MOVE_#{index}")
+        $game_player.move_generic(direction,true)
+        until_ticks = System.uptime+4
+        until event.starting || System.uptime>=until_ticks
+          break unless $game_player.moving? || $game_player.jumping?
+          Graphics.update
+          $game_player.update
+        end
+        require_qa(event.starting,"native movement did not start touch event")
+        stage("TOUCH_#{index}")
+        interpreter = pbMapInterpreter
+        require_qa(!interpreter.running? && !$game_temp.player_transferring,"interpreter busy")
+        interpreter.setup_starting_event
+        require_qa(interpreter.running? && interpreter.instance_variable_get(:@event_id)==id,"wrong event selected")
+        until_ticks = System.uptime+4
+        loop do
+          interpreter.update
+          break if $game_temp.player_transferring || !interpreter.running? || System.uptime>=until_ticks
+          Graphics.update
+          $game_player.update
+          $game_map.update
+        end
+        actual = [$game_temp.player_new_map_id,$game_temp.player_new_x,$game_temp.player_new_y]
+        require_qa($game_temp.player_transferring && actual==[dest,dx,dy],"native command did not request correct landing")
+        stage("REQUEST_#{index}")
+      ensure
+        scene.send(:disposeSpritesets)
+        $scene = previous_scene
       end
-      require_qa(event.starting,"native movement did not start touch event")
-      stage("TOUCH_#{index}")
-      interpreter = pbMapInterpreter
-      require_qa(!interpreter.running? && !$game_temp.player_transferring,"interpreter busy")
-      interpreter.setup_starting_event
-      require_qa(interpreter.running? && interpreter.instance_variable_get(:@event_id)==id,"wrong event selected")
-      until_ticks = System.uptime+4
-      loop do
-        interpreter.update
-        break if $game_temp.player_transferring || !interpreter.running? || System.uptime>=until_ticks
-        Graphics.update
-        $game_player.update
-        $game_map.update
-      end
-      actual = [$game_temp.player_new_map_id,$game_temp.player_new_x,$game_temp.player_new_y]
-      require_qa($game_temp.player_transferring && actual==[dest,dx,dy],"native command did not request correct landing")
-      stage("REQUEST_#{index}")
       interpreter.command_end
       $game_temp.player_transferring=false
       if $game_temp.transition_processing

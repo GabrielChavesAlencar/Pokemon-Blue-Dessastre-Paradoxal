@@ -113,7 +113,8 @@ def boot(copy, drafts, work, mode, proof):
         kind = re.findall(r"\((\w*Error|Errno::\w+)\)",diagnostic)
         frames = re.findall(r"(?:kalos-anonymous-qa|KantoNativeCheck|KantoK03ENativeCheck)\.rb:(\d+)",diagnostic)
         issue = re.findall(r"invalid native Kalos draft [A-Z]+|Kalos fixture: [A-Za-z0-9 _]{1,120}",diagnostic)
-        raise RuntimeError(f"Native detached fixture failed: {kind[:2]}, QA lines={frames[:5]}, {issue[:2]}")
+        methods = re.findall(r"undefined method [`']?([A-Za-z_][A-Za-z0-9_?!]{0,60})", diagnostic)
+        raise RuntimeError(f"Native detached fixture failed: {kind[:2]}, methods={methods[:3]}, QA lines={frames[:5]}, {issue[:2]}")
     if status != 0 or not proof.is_file():
         raise RuntimeError(f"Kalos fixture did not finish: exit={status}; proof present={proof.is_file()}")
 
