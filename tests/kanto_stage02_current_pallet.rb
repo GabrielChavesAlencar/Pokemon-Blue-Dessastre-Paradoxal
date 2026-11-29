@@ -247,18 +247,23 @@ module KantoWalkingCurrent
     previous = $scene
     scene = Scene_Map.new
     original_visuals = BattleCreationHelperMethods.method(:create_battle_scene)
-    original_core = TrainerBattle.method(:start_core)
     original_logger = PBDebug.method(:logonerr)
     original_animation = Object.instance_method(:pbBattleAnimation)
     original_standby = Object.instance_method(:pbSceneStandby)
     observed = []
-    TrainerBattle.define_singleton_method(:start_core) do |*args|
-      KantoWalkingCurrent.rick_probe_marker("ENGINE_CORE_ENTRY")
-      result = original_core.call(*args)
-      KantoWalkingCurrent.rick_probe_marker("ENGINE_CORE_EXIT")
-      observed << [args,result]
-      result
+    # Several installed production modules already prepend start_core.
+    # Observe outside that chain; replacing the underlying method and
+    # calling a bound prior top method would re-enter it recursively.
+    observer = Module.new do
+      define_method(:start_core) do |*args|
+        KantoWalkingCurrent.rick_probe_marker("ENGINE_CORE_ENTRY")
+        result = super(*args)
+        KantoWalkingCurrent.rick_probe_marker("ENGINE_CORE_EXIT")
+        observed << [args,result]
+        result
+      end
     end
+    TrainerBattle.singleton_class.prepend(observer)
     BattleCreationHelperMethods.define_singleton_method(:create_battle_scene) { RickBattleVisuals.new }
     test_preparation = Module.new do
       def prepare_battle(battle)
@@ -325,7 +330,7 @@ module KantoWalkingCurrent
                "Rick automatically challenged again after the save reopen")
       File.write("Data/blue-kanto-stage02-rick-battle.txt","KANTO_STAGE02_CURRENT_RICK_BATTLE_ENGINE_OK")
     ensure
-      TrainerBattle.define_singleton_method(:start_core,original_core)
+      observer.send(:remove_method,:start_core)
       BattleCreationHelperMethods.define_singleton_method(:create_battle_scene,original_visuals)
       test_preparation.send(:remove_method,:prepare_battle)
       PBDebug.define_singleton_method(:logonerr,original_logger)
