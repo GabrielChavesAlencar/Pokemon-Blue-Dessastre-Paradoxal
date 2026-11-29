@@ -924,6 +924,7 @@ module KantoWalkingCurrent
     path,d,_=require!(approaches.min_by { |list,_,passable| [passable ? 0 : 1,list.length] },
                       "no walkable approach to #{label}")
     route_trace("#{label}_PATH_#{path.size}")
+    walked=0
     previous=$scene
     scene=Scene_Map.new
     live=false
@@ -972,51 +973,95 @@ module KantoWalkingCurrent
         require!($game_map.map_id==from && [$game_player.x,$game_player.y]==anchor,
                  "#{label} floor entry event changed the anchor")
       end
-      path.each_with_index do |(direction,point),i|
+      walk_path=lambda do |steps|
+        steps.each_with_index do |(direction,point),i|
+          $game_player.move_generic(direction,true)
+          until_frame=System.uptime+5
+          loop do
+            Graphics.update
+            Input.update
+            scene.miniupdate
+            break unless $game_player.moving? || $game_player.jumping?
+            require!(System.uptime<until_frame,"#{label} movement stalled at #{i}")
+          end
+          service_cave_sight_trainer(scene,label,trace) if @cave_outcomes && label!="MOON"
+          require!($game_map.map_id==from && [$game_player.x,$game_player.y]==point,
+                   "#{label} replay landed off-path at #{i}")
+        end
+        walked+=steps.length
+      end
+      settled_step=lambda do |direction|
+        route_trace("#{label}_DOOR_STEP")
         $game_player.move_generic(direction,true)
-        until_frame=System.uptime+5
-        loop do
-          Graphics.update
-          Input.update
-          scene.miniupdate
-          break unless $game_player.moving? || $game_player.jumping?
-          require!(System.uptime<until_frame,"#{label} movement stalled at #{i}")
+        route_trace("#{label}_MOVE_RETURNED")
+        if label!="MOON"
+          motion_deadline=System.uptime+5
+          while $game_player.moving? || $game_player.jumping?
+            Graphics.update
+            Input.update
+            scene.miniupdate
+            require!(System.uptime<motion_deadline,"#{label} stair step did not settle")
+          end
+          route_trace("#{label}_MOTION_SETTLED")
         end
-        service_cave_sight_trainer(scene,label,trace) if @cave_outcomes && label!="MOON"
-        require!($game_map.map_id==from && [$game_player.x,$game_player.y]==point,
-                 "#{label} replay landed off-path at #{i}")
       end
-      route_trace("#{label}_EVENT_#{door.id}_X#{door.x}_Y#{door.y}_D#{d}")
-      source=[$game_player.x,$game_player.y]
       if home_door
-        passable=$game_player.passable?(*source,d)
-        route_trace("#{label}_BEFORE_X#{source[0]}_Y#{source[1]}_P#{passable ? 1 : 0}_F#{$game_player.instance_variable_get(:@move_route_forcing) ? 1 : 0}_D#{door.direction}_T#{door.trigger}")
-        require!(!door.starting,"#{label} native touch was already queued before input")
-      end
-      route_trace("#{label}_DOOR_STEP")
-      $game_player.move_generic(d,true)
-      route_trace("#{label}_MOVE_RETURNED")
-      unless label=="MOON"
-        # First settle the native step the same way as other walk inputs.
-        # The full scene then processes the actual queued dungeon event.
-        # Do not call event.start, issue Transfer Player, or alter timings.
-        motion_deadline=System.uptime+5
-        while $game_player.moving? || $game_player.jumping?
-          Graphics.update
-          Input.update
-          scene.miniupdate
-          require!(System.uptime<motion_deadline,"#{label} stair step did not settle")
-        end
-        route_trace("#{label}_MOTION_SETTLED")
-        actual=[$game_player.x,$game_player.y]
-        if home_door
+        ordered=approaches.sort_by { |list,_,passable| [passable ? 0 : 1,list.length] }
+        route_trace("#{label}_APPROACHES_#{ordered.length}")
+        native_contact=lambda do |dir|
+          source=[$game_player.x,$game_player.y]
+          passable=$game_player.passable?(*source,dir)
+          route_trace("#{label}_BEFORE_X#{source[0]}_Y#{source[1]}_P#{passable ? 1 : 0}_F#{$game_player.instance_variable_get(:@move_route_forcing) ? 1 : 0}_A#{dir}")
+          require!(!door.starting,"#{label} native touch was already queued before input")
+          settled_step.call(dir)
+          actual=[$game_player.x,$game_player.y]
           route_trace("#{label}_AFTER_X#{actual[0]}_Y#{actual[1]}_Q#{door.starting ? 1 : 0}")
-          # On solid Player Touch events a blocked native input can start
-          # the event while the character remains at its adjacent approach.
-          require!($game_map.map_id==from && (actual==[door.x,door.y] || (actual==source && door.starting)),
-                   "#{label} neither reached the tile nor queued exact contact")
-        else
-          require!($game_map.map_id==from && actual==[door.x,door.y],
+          require!($game_map.map_id==from,"#{label} map changed before original transfer was witnessed")
+          actual==[door.x,door.y] || (actual==source && door.starting)
+        end
+        contact=ordered.each_with_index.any? do |(first_path,dir,_),i|
+          dx,dy=delta.fetch(dir)
+          point=[door.x-dx,door.y-dy]
+          steps=i==0 ? first_path : plan_route1_walk([$game_player.x,$game_player.y],point,false,allow_blank_through: allow_blank_through)
+          next false unless steps
+          walk_path.call(steps)
+          native_contact.call(dir)
+        end
+        # If the return stair faces the transfer's arrival tile, also try
+        # actual walking away and stepping back before judging the contact.
+        if !contact && path.empty?
+          dx,dy=delta.fetch(d)
+          point=[door.x-dx,door.y-dy]
+          here=[$game_player.x,$game_player.y]
+          detour=delta.values.filter_map do |ox,oy|
+            cell=[point[0]+ox,point[1]+oy]
+            next if cell==[door.x,door.y] || !$game_map.valid?(*cell)
+            next if $game_map.events.values.any? { |e| [e.x,e.y]==cell }
+            steps=plan_route1_walk(here,cell,false,allow_blank_through: allow_blank_through)
+            next unless steps && !steps.empty?
+            [steps,cell]
+          end.min_by { |steps,_| steps.length }
+          if detour
+            steps,cell=detour
+            back=plan_route1_walk(cell,point,false,allow_blank_through: allow_blank_through)
+            # Collision probes use their source coordinate; restore the live
+            # point before starting the measured voluntary walking.
+            $game_player.moveto(*here)
+            if back
+              route_trace("#{label}_WALK_AWAY_AND_RETURN")
+              walk_path.call(steps)
+              walk_path.call(back)
+              contact=native_contact.call(d)
+            end
+          end
+        end
+        require!(contact,"#{label} no original Player Touch after all reachable live approaches")
+      else
+        walk_path.call(path)
+        route_trace("#{label}_EVENT_#{door.id}_X#{door.x}_Y#{door.y}_D#{d}")
+        settled_step.call(d)
+        if label!="MOON"
+          require!($game_map.map_id==from && [$game_player.x,$game_player.y]==[door.x,door.y],
                    "#{label} stair tile was not reached by the native step")
         end
       end
@@ -1057,7 +1102,7 @@ module KantoWalkingCurrent
       scene.send(:disposeSpritesets) if live
       $scene=previous
     end
-    path.length
+    walked
   end
 
   def self.cave_stair(from,start,target,label)
