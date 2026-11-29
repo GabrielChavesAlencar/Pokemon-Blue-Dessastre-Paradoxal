@@ -18,8 +18,9 @@ META_LABELS = {
 }
 
 
-def metadata_fragment(base, ids, layouts):
-    if set(ids) != set(META_LABELS) or not set(ids) <= set(layouts):
+def metadata_fragment(base, ids, layouts, *, extra=None):
+    labels = META_LABELS | (extra or {})
+    if set(ids) != set(labels) or not set(ids) <= set(layouts):
         raise ValueError("Metadados requerem o mapa de reservas centrais completo.")
     existing = {int(key) for key in catalogue(base, "map_metadata") if key.isdecimal()}
     overlap = existing & set(ids.values())
@@ -27,7 +28,7 @@ def metadata_fragment(base, ids, layouts):
         raise ValueError(f"Map IDs já usados em metadados: {sorted(overlap)}")
     map_rows = []
     center_entrance = layouts["SANTALUNE"]["links"]["CENTRO"]["standing"]
-    for area, (title, outdoor) in META_LABELS.items():
+    for area, (title, outdoor) in labels.items():
         real_map = ids[area]
         map_rows.extend((
             f"[{real_map:03d}]",
@@ -42,7 +43,8 @@ def metadata_fragment(base, ids, layouts):
     return ("\n".join(map_rows) + "\n").encode("utf-8")
 
 
-def source_plan(base, ids, records, files, *, index, story, battles, reservations):
+def source_plan(base, ids, records, files, *, index, story, battles, reservations,
+                extra_pbs=(), extra_runtime=()):
     """Enumerate write ownership and bundle paths for shared-source installers.
 
     Pure planning, not a release gate: never create a loader marker, copy
@@ -67,6 +69,8 @@ def source_plan(base, ids, records, files, *, index, story, battles, reservation
                 "PBS/trainer_types_kalos_opening.txt",
             )
         })
+    proposed_files.update({name: name for name in extra_pbs})
+    source_only.extend(extra_runtime)
     if set(files) != set(proposed_files) | set(source_only):
         raise ValueError("Arquivos extras ou ausentes no plano de Kalos.")
     if reservations.get("base_mapinfos_sha256") != sha256(index).hexdigest():

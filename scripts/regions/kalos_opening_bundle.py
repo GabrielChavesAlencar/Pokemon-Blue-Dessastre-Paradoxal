@@ -19,6 +19,7 @@ from build_johto_events import EVENT_CLASSES, event_page, ruby
 from kalos_opening_terrain import opening_extension
 from kalos_opening_install_plan import metadata_fragment, source_plan
 from kalos_opening_battle_data import ENCOUNTERS, bind_battles, pbs_fragments
+import kalos_post_viola as post
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -53,17 +54,20 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts():
+def opening_layouts(post_viola=False):
     original = json.loads(LAYOUT.read_bytes())
     if set(original) != {"QUARTO", "TERREO", "VANIVILLE"}:
         raise ValueError("Os tres mapas de origem nao conferem.")
     for name, layout in original.items():
         layout["kanto_map_role"] = "5" if name == "VANIVILLE" else "7"
     original["VANIVILLE"]["links"]["R01"].pop("enabled", None)
-    return original | opening_extension()
+    result = original | opening_extension()
+    if post_viola:
+        result.update(post.layouts(result))
+    return result
 
 
-def reserved_ids(registry, index, indexed, files):
+def reserved_ids(registry, index, indexed, files, labels=LABELS):
     if registry is None:
         return {}
     if (registry.get("schema") != 1 or registry.get("region") != "KALOS"
@@ -71,9 +75,9 @@ def reserved_ids(registry, index, indexed, files):
             or registry.get("base_mapinfos_sha256") != digest(index)):
         raise ValueError("Exportacao de reservas ausente ou de outra base.")
     numbers = registry.get("map_ids")
-    if (not isinstance(numbers, dict) or set(numbers) != set(LABELS)
+    if (not isinstance(numbers, dict) or set(numbers) != set(labels)
             or any(type(n) is not int or not 1 <= n <= 999 for n in numbers.values())
-            or len(set(numbers.values())) != len(LABELS)):
+            or len(set(numbers.values())) != len(labels)):
         raise ValueError("Reserva precisa conter um ID distinto por mapa (1 a 999).")
     overlap = set(numbers.values()) & (set(indexed) | set(files))
     if overlap:
@@ -212,6 +216,7 @@ def grass_layout(area, spec, sheet):
         "R02": ((10, 17, 14, 18), (10, 11, 14, 12), (10, 5, 14, 6)),
         "FLORESTA": ((9, 22, 12, 25), (18, 5, 20, 8), (9, 9, 11, 10)),
         "R03": ((4, 6, 8, 9), (16, 7, 21, 10)),
+        "R04": ((5, 6, 7, 7), (23, 6, 25, 7), (4, 21, 9, 23), (21, 21, 26, 23)),
     }
     rows = [list(row) for row in spec["local_tile_slots"]]
     count = 0
@@ -229,7 +234,7 @@ def grass_layout(area, spec, sheet):
             {"tile": grass, "count": count})
 
 
-def build(base, target, registry=None, *, story=False, marker=None, battles=False):
+def build(base, target, registry=None, *, story=False, marker=None, battles=False, post_viola=False):
     base = base.resolve(strict=True)
     target = target.resolve()
     if target.exists() or target.is_relative_to(base) or base.is_relative_to(target):
@@ -242,29 +247,39 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         raise ValueError("MapInfos invalido.")
     names = {int(m[1]) for path in (base / "Data").iterdir()
              if (m := MAP_FILE.fullmatch(path.name))}
-    ids = reserved_ids(registry, index, indexed, names)
+    labels = LABELS | post.LABELS if post_viola else LABELS
+    expected_edges = EDGES + post.EDGES if post_viola else EDGES
+    ids = reserved_ids(registry, index, indexed, names, labels)
+    if post_viola and ids and not battles:
+        raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
     if battles and not story:
         raise ValueError("Batalhas aprovadas dependem dos eventos da história.")
     if story and not ids:
-        raise ValueError("Eventos da história exigem reservas centrais para os 11 mapas.")
+        raise ValueError("Eventos da história exigem as reservas centrais para todos os mapas do lote.")
     sprite = story_sprite(base, marker) if story else None
     roles = json.loads(read_inside(base, "Data/blue-kanto-install.json"))["maps"]
     tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
-    layouts = opening_layouts()
+    layouts = opening_layouts(post_viola)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
-    if set(layouts) != set(LABELS) or edges != set(EDGES) | {(b, a) for a, b in EDGES}:
+    if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
     files, records = pbs_fragments(base, ids) if battles else {}, {}
+    if post_viola and battles:
+        files.update(post.draft_pbs(base, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
-    for source in LABELS:
+    for source in labels:
         spec = layouts[source]
         sheet = read_sheet(base, roles, tilesets, spec)
         grass = None
-        if battles and source in ENCOUNTERS:
+        if battles and (source in ENCOUNTERS or (post_viola and source == "R04")):
             spec, sheet, grass = grass_layout(source, spec, sheet)
         obj, walkable = native_map(spec, sheet)
         ports = ports_for(source, layouts, walkable)
-        authored, fights = [], []
+        authored, fights, extension_events = [], [], []
+        if post_viola and source == "SANTALUNE":
+            for port in ports:
+                if port["target"] == "R04":
+                    port["requires_regional_badge"] = "KALOS:BUG"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -272,6 +287,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 page.attrs["@list"][0].attrs["@parameters"][4] = port["arrival_direction"]
                 if story and source == "AQUACORDE" and target_area == "R02":
                     route2_gate(page)
+                if post_viola and source == "SANTALUNE" and target_area == "R04":
+                    post.gate_r04(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -281,9 +298,11 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 authored = bind_story(obj, source, walkable, ports, sprite)
             if battles:
                 fights = bind_battles(obj, source, walkable, ports, sprite)
+            if post_viola:
+                extension_events = post.bind_events(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
-                "RPG::MapInfo", name=f"Kalos - {LABELS[source]}".encode("ascii"),
+                "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
                 parent_id=0, order=next_order, expanded=False, scroll_x=0, scroll_y=0,
             )
         filename = f"Map{ids[source]:03d}.rxdata" if ids else f"{source}.rxdata"
@@ -293,15 +312,18 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             "tileset_sha256": sheet[4], "landmarks": spec.get("landmarks", {}),
             "spawn": spec["new_game_spawn"], "story_events": authored,
             "battle_events": fights, "grass": grass,
+            **({"post_viola_events": extension_events} if post_viola else {}),
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
     if story:
         files["KalosOpeningStory.rb"] = Path(__file__).with_name("KalosOpeningStory.rb").read_bytes()
     if ids:
-        files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts)
+        files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=post.META_LABELS if post_viola else None)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
-                                battles=battles, reservations=registry)
+                                battles=battles, reservations=registry,
+                                extra_pbs=post.PBS_NAMES if post_viola else (),
+                                extra_runtime=(post.RUNTIME,) if post_viola else ())
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -310,6 +332,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
         "story_events_included": story, "battles_included": battles,
         "runtime_auto_enabled": False,
+        **({"expansion": "POST_VIOLA"} if post_viola else {}),
         "files": {name: digest(raw) for name, raw in files.items()},
     }
     files["kalos-opening.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
@@ -333,13 +356,16 @@ def main(argv=None):
     parser.add_argument("--story", action="store_true",
                         help="Include seven draft story events; do not load the runtime.")
     parser.add_argument("--battles", action="store_true", help="Stage first Kalos trainer and encounter PBS.")
+    parser.add_argument("--post-viola", action="store_true",
+                        help="Include R04, Lumiose south and Sycamore (draft, never enable).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
         parser.error("--story-marker requires --story")
     try:
         registry = json.loads(args.central_reservations.read_bytes()) if args.central_reservations else None
-        build(args.game, args.output, registry, story=args.story, marker=args.story_marker, battles=args.battles)
+        build(args.game, args.output, registry, story=args.story, marker=args.story_marker,
+              battles=args.battles, post_viola=args.post_viola)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
