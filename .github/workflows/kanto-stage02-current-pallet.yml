@@ -236,6 +236,12 @@ jobs:
               segment=route1_checkpoint.read_text("ascii")
               if re.fullmatch(r"KANTO_STAGE02_CURRENT_ROUTE1_CONTINUOUS_OK:[0-9]{1,3}",segment):
                   print(segment,flush=True)
+          route2_checkpoint=game/"Data/blue-kanto-stage02-route2-continuous.txt"
+          if route2_checkpoint.is_file():
+              import re
+              segment=route2_checkpoint.read_text("ascii")
+              if re.fullmatch(r"KANTO_STAGE02_CURRENT_ROUTE2_CONTINUOUS_OK:[0-9]{1,3}",segment):
+                  print(segment,flush=True)
           door_trace=game/"Data/blue-kanto-stage02-door-trace.txt"
           if door_trace.is_file():
               import re
@@ -278,6 +284,9 @@ jobs:
           prefix="KANTO_STAGE02_CURRENT_ROUTE1_CONTINUOUS_OK:"
           assert steps.startswith(prefix) and 6<=int(steps[len(prefix):])<=120
           print(steps,flush=True)
+          steps2=route2_checkpoint.read_text("ascii")
+          prefix2="KANTO_STAGE02_CURRENT_ROUTE2_CONTINUOUS_OK:"
+          assert steps2.startswith(prefix2) and 4<=int(steps2[len(prefix2):])<=130
           rick=game/"Data/blue-kanto-stage02-rick-sight.txt"
           assert rick.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK"
           print(rick.read_text("ascii"),flush=True)

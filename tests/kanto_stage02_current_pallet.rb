@@ -426,14 +426,57 @@ module KantoWalkingCurrent
     end
   end
 
+  def self.walk_route2_to_gate(route,anchor,door_id)
+    require!($game_map.map_id==route && [$game_player.x,$game_player.y]==anchor,
+             "Route 2 arrival lost before native replay")
+    ev = require!($game_map.events[door_id],"Route 2 gate contact absent")
+    approaches = [[0,1],[-1,0],[1,0],[0,-1]].filter_map do |dx,dy|
+      cell = [ev.x-dx,ev.y-dy]
+      next unless $game_map.valid?(*cell)
+      steps=plan_route1_walk(anchor,cell,false)
+      [steps,cell] if steps
+    end
+    steps,landing = require!(approaches.min_by { |path,_| path.size },"Route 2 northbound route not found")
+    require!(steps.size>=4 && steps.size<=130,"unexpected Route 2 replay length")
+    previous = $scene
+    scene = Scene_Map.new
+    live = false
+    begin
+      $scene = scene
+      scene.send(:createSpritesets)
+      live = true
+      steps.each_with_index do |(direction,wanted),index|
+        source = [$game_player.x,$game_player.y]
+        require!($game_player.passable?(*source,direction),"Route 2 input blocked at #{index}")
+        $game_player.move_generic(direction,true)
+        deadline = System.uptime+4
+        loop do
+          Graphics.update
+          $game_player.update
+          $game_map.update
+          break if $game_map.map_id==route && !$game_player.moving? && !$game_player.jumping?
+          require!(System.uptime<deadline,"Route 2 input stalled at #{index}")
+        end
+        require!([$game_player.x,$game_player.y]==wanted,"Route 2 input landed incorrectly at #{index}")
+      end
+      File.write("Data/blue-kanto-stage02-route2-continuous.txt",
+                 "KANTO_STAGE02_CURRENT_ROUTE2_CONTINUOUS_OK:#{steps.size}")
+      landing
+    ensure
+      scene.send(:disposeSpritesets) if live
+      $scene = previous
+    end
+  end
+
   def self.forest_roundtrip(route2,anchor)
     gate,forest = [19,24].map { |source| BlueKantoPilot.kanto_map_id(source) }
     require!(gate && forest && [route2,gate,forest].uniq.size==3,"forest maps not installed")
+    gate_approach = walk_route2_to_gate(route2,anchor,3)
     _,in_gate = leg(route2,gate,3)
     _,in_forest = leg(gate,forest,3)
     _,back_in_gate = leg(forest,gate,3)
     _,back_on_route = leg(gate,route2,1)
-    N.door!(route2,gate,3,anchor,in_gate)
+    N.door!(route2,gate,3,gate_approach,in_gate)
     N.door!(gate,forest,3,in_gate,in_forest)
     from_north = pewter_roundtrip(route2,forest,in_forest)
     N.door!(forest,gate,3,from_north,back_in_gate)
@@ -462,7 +505,7 @@ module KantoWalkingCurrent
     puts "KANTO_STAGE02_CURRENT_ROUTE2_GATE_PROOF_OK"
   end
 
-  def self.plan_route1_walk(from,to)
+  def self.plan_route1_walk(from,to,required=true)
     dirs = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
     blocked = $game_map.events.values.map { |event| [event.x,event.y] }
     came = {from=>nil}
@@ -489,7 +532,10 @@ module KantoWalkingCurrent
       $game_player.moveto(*from)
       $game_player.direction = facing
     end
-    require!(came.key?(to),"Route 1 has no ordinary walk avoiding ledges and NPC tiles")
+    unless came.key?(to)
+      require!(!required,"No ordinary walk avoiding ledges and NPC tiles")
+      return nil
+    end
     back = []
     cell = to
     while cell != from
