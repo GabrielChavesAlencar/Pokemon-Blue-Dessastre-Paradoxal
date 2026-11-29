@@ -1,4 +1,4 @@
-name: 'Kalos piloto: revisar referências de três IDs'
+name: 'Kalos piloto: reconferir três IDs após Hoenn'
 'on':
   pull_request:
     branches: [main]
@@ -59,6 +59,8 @@ jobs:
             revision="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
             [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
             echo "KALOS_PILOT_WINDOWS_INSTALLER_SOURCE:$revision"
+            git_merge_base_status="$(gh api "repos/$GITHUB_REPOSITORY/compare/3145586eeaa517a42de10f28071ce150a0659f41...${revision}" --jq .status)"
+            [[ "$git_merge_base_status" == identical || "$git_merge_base_status" == ahead ]]
           fi
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "PRODUCT=$revision" >> "$GITHUB_ENV"
@@ -239,6 +241,7 @@ jobs:
               "unresolved_count":counts["script_transfer_unresolved"],"legacy_byte_matches":len(same),
               "typed_dynamic":typed_dynamic,
               "site_categories":Counter((str(row.get("category")) for row in locators)),
+              "checked_probes":sorted(probes),
               "ids_reserved":0}),flush=True)
           assert len(same)==len(locators)==counts["script_transfer_unresolved"] and typed_dynamic==0, "Unresolved reference sites differ from the pinned base"
           receipt={"channel":os.environ["CHANNEL"],"revision":os.environ["PRODUCT"],"indexed_maps":len(index),
