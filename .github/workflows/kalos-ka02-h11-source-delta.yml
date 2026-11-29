@@ -76,6 +76,10 @@ jobs:
           test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
           tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-65-36c65cb --jq .target_commitish)"
           test "$tag" = "$PRODUCT"
+          git fetch --no-tags origin refs/tags/battle-hub-1659-36c65cb
+          test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
+          paired="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/battle-hub-1659-36c65cb" --jq .target_commitish)"
+          test "$paired" = "$PRODUCT"
       - name: Preparar o jogo localmente com as fontes originais
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
