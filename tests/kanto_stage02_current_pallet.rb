@@ -833,6 +833,61 @@ module KantoWalkingCurrent
     # Prove real frame advancement without injecting coordinates or clearing
     # movement/jump timers after the seam.
     walk_then_enter(route3,landing,exit_pair[0],route4,exit_pair[1],"ROUTE3_EXTERIOR",4,200)
+    route_trace("MOON_PLAN_BEGIN")
+    moon=BlueKantoPilot.kanto_map_id(36)
+    return_anchor=exit_pair[1]
+    door=require!($game_map.events[5],"Mount Moon west entrance event absent")
+    expected=Array(door.list).find { |op| op.code==201 && op.parameters[0]==0 && op.parameters[1]==moon }
+    require!(door.trigger==1 && expected &&
+             expected.parameters[2,2]==[24,41],"published Mount Moon entrance changed")
+    # Capture the map and facing from the live Route 3 seam. A BFS uses
+    # native collision; only the replay demonstrates moving to the entrance.
+    delta={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+    approaches=delta.filter_map do |d,(dx,dy)|
+      point=[door.x-dx,door.y-dy]
+      next unless $game_map.valid?(*point)
+      path=plan_route1_walk(return_anchor,point,false)
+      [path,d] if path
+    end
+    path,d=require!(approaches.min_by { |list,_| list.length },"no walkable approach to Mount Moon")
+    route_trace("MOON_PATH_#{path.size}")
+    previous=$scene
+    scene=Scene_Map.new
+    live=false
+    begin
+      $scene=scene
+      scene.send(:createSpritesets)
+      live=true
+      path.each_with_index do |(direction,point),i|
+        $game_player.move_generic(direction,true)
+        until_frame=System.uptime+5
+        loop do
+          Graphics.update
+          Input.update
+          scene.miniupdate
+          break unless $game_player.moving? || $game_player.jumping?
+          require!(System.uptime<until_frame,"Route 4 movement stalled at #{i}")
+        end
+        require!($game_map.map_id==route4 && [$game_player.x,$game_player.y]==point,
+                 "Route 4 replay landed off-path at #{i}")
+      end
+      route_trace("MOON_DOOR_STEP")
+      $game_player.move_generic(d,true)
+      until_gate=System.uptime+10
+      loop do
+        Graphics.update
+        Input.update
+        scene.update
+        break if $game_map.map_id==moon && !$game_player.moving? && !$game_player.jumping?
+        require!(System.uptime<until_gate,"Moon entrance did not transfer through the native scene")
+      end
+      route_trace("MOON_DOOR_LANDED")
+      require!([$game_player.x,$game_player.y]==[24,41],"Moon entrance landing mismatch")
+    ensure
+      scene.send(:disposeSpritesets) if live
+      $scene=previous
+    end
+    File.write("Data/blue-kanto-stage02-moon-entry.txt","KANTO_STAGE02_CURRENT_ROUTE4_MOON_NATIVE_OK:#{path.length}")
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
   end
 

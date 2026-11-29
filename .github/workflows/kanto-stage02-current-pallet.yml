@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: travessia isolada da Rota 3'
+name: 'Kanto etapa 02: travessia da Rota 3 e entrada no Mt. Moon'
 'on':
   pull_request:
     branches:
@@ -262,6 +262,10 @@ jobs:
           prefix="KANTO_STAGE02_CURRENT_ROUTE3_EXTERIOR_CONTINUOUS_OK:"
           assert segment.startswith(prefix) and 4<=int(segment[len(prefix):])<=200
           print(segment,flush=True)
+          cave=(game/"Data/blue-kanto-stage02-moon-entry.txt").read_text("ascii")
+          cp="KANTO_STAGE02_CURRENT_ROUTE4_MOON_NATIVE_OK:"
+          assert cave.startswith(cp) and 1<=int(cave[len(cp):])<=240
+          print(cave,flush=True)
           print(marker,flush=True)
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
