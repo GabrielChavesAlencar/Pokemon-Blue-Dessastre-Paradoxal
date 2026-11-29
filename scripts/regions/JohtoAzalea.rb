@@ -136,6 +136,39 @@ module BlueJohtoAzalea
     true
   end
 
+  def self.move_in_authored_well(source, target, x, y, direction)
+    return false unless progress && $game_map && $game_map.map_id == source
+    return false unless defined?(BlueRegionTravel) && BlueRegionTravel.respond_to?(:move_to)
+    return false unless [source, target, x, y, direction].all? { |n| n.is_a?(Integer) } &&
+                        source != target && (1..999).cover?(target) &&
+                        x >= 0 && y >= 0 && [2, 4, 6, 8].include?(direction)
+    pbFadeOutIn { BlueRegionTravel.move_to([target, x, y, direction]) }
+    $game_map && $game_map.map_id == target
+  end
+
+  def self.enter_authored_well(source, target, x, y, direction)
+    flags = progress
+    return false unless flags && $game_map && $game_map.map_id == source
+    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"]
+      pbMessage(_INTL("Fale com Kurt e conquiste a Insígnia Zephyr antes de entrar no poço."))
+      return false
+    end
+    return false unless move_in_authored_well(source, target, x, y, direction)
+    well_entrance unless flags["azalea_well_entered"] || flags["slowpoke_well_cleared"]
+    true
+  end
+
+  def self.descend_authored_well(source, target, x, y, direction)
+    flags = progress
+    return false unless flags && $game_map && $game_map.map_id == source
+    unless flags["slowpoke_well_cleared"] ||
+           (flags["azalea_well_entered"] && grunt_defeated?(0))
+      pbMessage(_INTL("Um Rocket está bloqueando o caminho para o fundo do poço."))
+      return false
+    end
+    move_in_authored_well(source, target, x, y, direction)
+  end
+
   def self.well_entrance
     flags = progress
     return false unless flags
