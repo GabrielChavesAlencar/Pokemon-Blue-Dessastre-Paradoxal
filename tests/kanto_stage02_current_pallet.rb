@@ -54,14 +54,7 @@ module KantoWalkingCurrent
       crossing(pewter,route3,east)
       crossing(route3,pewter,east.reverse)
       File.write("Data/blue-kanto-stage02-route3-proof.txt","KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
-      # Existing controlled evidence: live collision graph, story logic, and
-      # engine-generated saves. This does not simulate every walking input.
-      moon = C.moon_fossil_proof(report,losses_remaining)
-      cerulean = BlueKantoPilot.kanto_map_id(39)
-      require!(moon["status"]=="PASS" && moon["variants"].size==2 && moon["onward"].size==2 &&
-               moon["onward"].all? { |path| path.last["to_map"]==cerulean } &&
-               moon["baseline_restored"],"Mt. Moon/Cerulean controlled verification incomplete")
-      File.write("Data/blue-kanto-stage02-moon-proof.txt","KANTO_STAGE02_CURRENT_MOON_CERULEAN_CONTROLLED_OK")
+      @pewter_report = report
     ensure
       TrainerBattle.define_singleton_method(:start,original_battle_start)
     end
@@ -70,6 +63,29 @@ module KantoWalkingCurrent
     N.door!(gate,forest,1,gate_again,at_forest)
     File.write("Data/blue-kanto-stage02-pewter-proof.txt","KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK")
     at_forest
+  end
+
+  def self.moon_after_roundtrip
+    require!(@pewter_report,"no proven Route 3 start")
+    losses_remaining = {}
+    original_battle_start = TrainerBattle.method(:start)
+    begin
+      TrainerBattle.define_singleton_method(:start) do |_type,name,_version=0|
+        next true unless losses_remaining.fetch(name,0).positive?
+        losses_remaining[name] -= 1
+        false
+      end
+      # Existing controlled evidence: live collision graph, story logic, and
+      # engine-generated saves. This does not simulate every walking input.
+      moon = C.moon_fossil_proof(@pewter_report,losses_remaining)
+      cerulean = BlueKantoPilot.kanto_map_id(39)
+      require!(moon["status"]=="PASS" && moon["variants"].size==2 && moon["onward"].size==2 &&
+               moon["onward"].all? { |path| path.last["to_map"]==cerulean } &&
+               moon["baseline_restored"],"Mt. Moon/Cerulean controlled verification incomplete")
+      File.write("Data/blue-kanto-stage02-moon-proof.txt","KANTO_STAGE02_CURRENT_MOON_CERULEAN_CONTROLLED_OK")
+    ensure
+      TrainerBattle.define_singleton_method(:start,original_battle_start)
+    end
   end
 
   def self.forest_roundtrip(route2,anchor)
@@ -197,6 +213,10 @@ module KantoWalkingCurrent
     ensure
       File.delete(path) if File.file?(path)
     end
+    # Reloading fossil save branches resets engine player state. Keep this
+    # separate from all motion/door tests so it cannot invalidate their
+    # already observed continuous roundtrip or fabricate a new input.
+    moon_after_roundtrip
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK\n")
   end
 end
