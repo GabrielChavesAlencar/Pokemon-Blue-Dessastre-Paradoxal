@@ -802,6 +802,77 @@ module KantoWalkingCurrent
     File.open("Data/blue-kanto-route-trace.txt","a") { |f| f.puts(tag) }
   end
 
+  def self.walk_native_door(from,anchor,door,target,landing,label)
+    require!($game_map.map_id==from && [$game_player.x,$game_player.y]==anchor,
+             "#{label} starts at an unexpected landing")
+    # Capture the map and facing from the live Route 3 seam. A BFS uses
+    # native collision; only the replay demonstrates moving to the entrance.
+    delta={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+    approaches=delta.filter_map do |d,(dx,dy)|
+      point=[door.x-dx,door.y-dy]
+      next unless $game_map.valid?(*point)
+      path=plan_route1_walk(anchor,point,false)
+      [path,d] if path
+    end
+    path,d=require!(approaches.min_by { |list,_| list.length },"no walkable approach to #{label}")
+    route_trace("#{label}_PATH_#{path.size}")
+    previous=$scene
+    scene=Scene_Map.new
+    live=false
+    begin
+      $scene=scene
+      scene.send(:createSpritesets)
+      live=true
+      path.each_with_index do |(direction,point),i|
+        $game_player.move_generic(direction,true)
+        until_frame=System.uptime+5
+        loop do
+          Graphics.update
+          Input.update
+          scene.miniupdate
+          break unless $game_player.moving? || $game_player.jumping?
+          require!(System.uptime<until_frame,"#{label} movement stalled at #{i}")
+        end
+        require!($game_map.map_id==from && [$game_player.x,$game_player.y]==point,
+                 "#{label} replay landed off-path at #{i}")
+      end
+      route_trace("#{label}_DOOR_STEP")
+      $game_player.move_generic(d,true)
+      until_gate=System.uptime+10
+      loop do
+        Graphics.update
+        Input.update
+        scene.update
+        break if $game_map.map_id==target && !$game_player.moving? && !$game_player.jumping?
+        require!(System.uptime<until_gate,"#{label} did not transfer through the native scene")
+      end
+      route_trace("#{label}_DOOR_LANDED")
+      require!([$game_player.x,$game_player.y]==landing,"#{label} landing mismatch")
+    ensure
+      scene.send(:disposeSpritesets) if live
+      $scene=previous
+    end
+    path.length
+  end
+
+  def self.cave_stair(from,start,target,label)
+    exits=$game_map.events.values.filter_map do |ev|
+      next unless ev.trigger==1
+      tr=Array(ev.list).find { |op| op.code==201 && op.parameters[0]==0 && op.parameters[1]==target }
+      next unless tr
+      yx=tr.parameters[2,2]
+      steps=[[0,1],[-1,0],[1,0],[0,-1]].filter_map do |dx,dy|
+        point=[ev.x-dx,ev.y-dy]
+        next unless $game_map.valid?(*point)
+        plan_route1_walk(start,point,false)&.size
+      end
+      [steps.min,ev.id,ev,yx] unless steps.empty?
+    end
+    _,_,door,landing=require!(exits.min_by { |len,id,_,_| [len,id] },"no reachable stair for #{label}")
+    steps=walk_native_door(from,start,door,target,landing,label)
+    [steps,landing]
+  end
+
   def self.route_three_only
     route_trace("ENTER")
     STDOUT.sync=true
@@ -840,54 +911,13 @@ module KantoWalkingCurrent
     expected=Array(door.list).find { |op| op.code==201 && op.parameters[0]==0 && op.parameters[1]==moon }
     require!(door.trigger==1 && expected &&
              expected.parameters[2,2]==[24,41],"published Mount Moon entrance changed")
-    # Capture the map and facing from the live Route 3 seam. A BFS uses
-    # native collision; only the replay demonstrates moving to the entrance.
-    delta={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
-    approaches=delta.filter_map do |d,(dx,dy)|
-      point=[door.x-dx,door.y-dy]
-      next unless $game_map.valid?(*point)
-      path=plan_route1_walk(return_anchor,point,false)
-      [path,d] if path
-    end
-    path,d=require!(approaches.min_by { |list,_| list.length },"no walkable approach to Mount Moon")
-    route_trace("MOON_PATH_#{path.size}")
-    previous=$scene
-    scene=Scene_Map.new
-    live=false
-    begin
-      $scene=scene
-      scene.send(:createSpritesets)
-      live=true
-      path.each_with_index do |(direction,point),i|
-        $game_player.move_generic(direction,true)
-        until_frame=System.uptime+5
-        loop do
-          Graphics.update
-          Input.update
-          scene.miniupdate
-          break unless $game_player.moving? || $game_player.jumping?
-          require!(System.uptime<until_frame,"Route 4 movement stalled at #{i}")
-        end
-        require!($game_map.map_id==route4 && [$game_player.x,$game_player.y]==point,
-                 "Route 4 replay landed off-path at #{i}")
-      end
-      route_trace("MOON_DOOR_STEP")
-      $game_player.move_generic(d,true)
-      until_gate=System.uptime+10
-      loop do
-        Graphics.update
-        Input.update
-        scene.update
-        break if $game_map.map_id==moon && !$game_player.moving? && !$game_player.jumping?
-        require!(System.uptime<until_gate,"Moon entrance did not transfer through the native scene")
-      end
-      route_trace("MOON_DOOR_LANDED")
-      require!([$game_player.x,$game_player.y]==[24,41],"Moon entrance landing mismatch")
-    ensure
-      scene.send(:disposeSpritesets) if live
-      $scene=previous
-    end
-    File.write("Data/blue-kanto-stage02-moon-entry.txt","KANTO_STAGE02_CURRENT_ROUTE4_MOON_NATIVE_OK:#{path.length}")
+    path=walk_native_door(route4,return_anchor,door,moon,[24,41],"MOON")
+    File.write("Data/blue-kanto-stage02-moon-entry.txt","KANTO_STAGE02_CURRENT_ROUTE4_MOON_NATIVE_OK:#{path}")
+    b1,b2=[37,38].map { |role| BlueKantoPilot.kanto_map_id(role) }
+    require!([moon,b1,b2].all? && [moon,b1,b2].uniq.size==3,"cave floor IDs are not distinct")
+    first,arrive=cave_stair(moon,[24,41],b1,"MOON_B1")
+    second,_=cave_stair(b1,arrive,b2,"MOON_B2")
+    File.write("Data/blue-kanto-stage02-moon-floors.txt","KANTO_STAGE02_CURRENT_MOON_FLOORS_NATIVE_OK:#{first}+#{second}")
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
   end
 
