@@ -1,4 +1,4 @@
-name: 'Kalos KA02: abrir três mapas e validar quatro passagens isoladas'
+name: 'Kalos KA02: abrir onze mapas e validar quatro passagens isoladas'
 'on':
   pull_request:
     branches:
@@ -46,6 +46,20 @@ jobs:
           dest="$(cygpath "$RUNNER_TEMP")/kalos-opening"
           mkdir -p "$dest"
           cp docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json qa/kalos_opening/{check_opening_tiles.py,materialize.py,boot_native.py,check_native.rb,fixture_links.py} "$dest/"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 68757df54c34f2556745a2d0201c1f4ae23ec575
+          path: kalos-layouts
+          persist-credentials: false
+          sparse-checkout: docs/kalos
+      - name: Copiar somente as quatro grades fixadas
+        shell: bash
+        working-directory: kalos-layouts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 68757df54c34f2556745a2d0201c1f4ae23ec575
+          dest="$(cygpath "$RUNNER_TEMP")/kalos-opening"
+          cp docs/kalos/{KA02_CORREDOR_PROTOTIPO,KA02_ROTA1_AQUACORDE_TILES,KA02_ROTA2_FLORESTA_TILES,KA02_ROTA3_SANTALUNE_TILES}.json "$dest/"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 88839ad83f27ab4ead3e50588ddac74662c1a5dd
@@ -154,7 +168,7 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'kalos-native-drafts'
           ruby -c (Join-Path $qa 'check_native.rb')
           if ($LASTEXITCODE -ne 0) { throw 'Teste nativo com sintaxe inválida.' }
-          python (Join-Path $qa 'materialize.py') $env:BLUE_QA_ROOT (Join-Path $qa 'KA02_PRIMEIRO_TRECHO_TILES.json') $out
+          python (Join-Path $qa 'materialize.py') $env:BLUE_QA_ROOT (Join-Path $qa 'KA02_PRIMEIRO_TRECHO_TILES.json') $out $qa
           if ($LASTEXITCODE -ne 0) { throw 'Geometria não materializada.' }
           python (Join-Path $qa 'boot_native.py') $env:BLUE_QA_ROOT $out
           if ($LASTEXITCODE -ne 0) { throw 'As provas no motor não foram concluídas.' }

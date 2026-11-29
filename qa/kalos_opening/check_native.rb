@@ -22,6 +22,26 @@ module KalosDetachedMapsQA
       end
     end
     File.write(File.join(root,"native-proof.txt"),"KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3")
+    expected = {"R01"=>5,"AQUACORDE"=>5,"R02"=>9,"FLORESTA"=>24,"R03"=>9,
+                "SANTALUNE"=>5,"CENTRO"=>11,"GINASIO"=>28}
+    rows=File.readlines(File.join(root,"detached-geometry.csv"),chomp:true)
+    require_qa(rows.size==expected.size,"detached count differs")
+    rows.each do |line|
+      label,*args=line.split(",")
+      role,w,h,x,y,tile=args.map { |v| Integer(v,10) }
+      require_qa(expected.delete(label)==role,"wrong or duplicate detached role")
+      map_id=index.match(/"#{role}"\s*:\s*(\d+)/)[1].to_i
+      base=load_data(format("Data/Map%03d.rxdata",map_id))
+      other=Marshal.load(File.binread(File.join(root,"#{label}.rxdata")))
+      require_qa(other.is_a?(RPG::Map) && other.width==w && other.height==h &&
+                 other.data.xsize==w && other.data.ysize==h && other.data.zsize==3 &&
+                 other.tileset_id==base.tileset_id && other.events.empty? &&
+                 other.encounter_list.empty? && other.data[x,y,0]==tile,
+                 "detached layout differs in engine")
+    end
+    require_qa(expected.empty?,"missing detached role")
+    File.write(File.join(root,"native-detached-extension.txt"),"KALOS_KA02_ALL_ANONYMOUS_NATIVE_LOAD_OK:11")
+
   end
   def self.stage(name)
     File.open("Data/kalos-anonymous-stage.txt","a") { |f| f.puts(name) }

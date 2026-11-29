@@ -73,6 +73,7 @@ def run(game, drafts):
     assert all(sha256(p.read_bytes()).digest()==digest for p,digest in hashes.items())
     for file, expected in (
         ("shadow-after.txt","KALOS_SHADOW_PRIOR_NATIVE_SAVES_OK:3"),
+        ("native-detached-extension.txt","KALOS_KA02_ALL_ANONYMOUS_NATIVE_LOAD_OK:11"),
         ("native-proof.txt","KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3"),
         ("link-proof.txt","KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4"),
         ("save-proof.txt","KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3"),
