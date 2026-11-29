@@ -1,5 +1,5 @@
 # Stage09 Ruby scenario simulation. No Game.exe, donor ZIP or real saves.
-class H9Global;attr_accessor :blue_regions;end
+class H9Global;attr_accessor :blue_regions,:partner;end
 class H9Player
   attr_accessor :party,:gender
   attr_reader :heals
@@ -17,7 +17,7 @@ end
 module GameData
   module Item
     Row=Struct.new(:move)
-    @data={MAGMAEMBLEM:nil,TM04: :CALMMIND,HM08: :DIVE,SUPERROD:nil}
+    @data={MAGMAEMBLEM:nil,TM04: :CALMMIND,HM08: :WATERFALL,HM06: :DIVE,SUPERROD:nil}
     def self.exists?(id);@data.key?(id);end
     def self.get(id);Row.new(@data.fetch(id));end
   end
@@ -39,10 +39,15 @@ module BlueRegionStart;def self.select_and_prepare;false;end;end
 module EventHandlers;def self.add(*args);true;end;end
 module TrainerBattle
   @calls=[]
+  @partners=[]
   class << self
     attr_accessor :result
-    attr_reader :calls
-    def start(*args);@calls<<args;@result!=false;end
+    attr_reader :calls, :partners
+    def start(*args)
+      @calls << args
+      @partners << $PokemonGlobal.partner
+      @result != false
+    end
   end
 end
 class H9Map
@@ -90,6 +95,9 @@ def pbConfirmMessage(s);$messages<<s;$allow_confirm;end
 def pbFadeOutIn;yield;end
 def setBattleRule(s);$rules<<s;end
 def pbCanDoubleBattle?;$allow_double;end
+def pbRegisterPartner(type,name,version)
+  $PokemonGlobal.partner = [type,name,version]
+end
 def assert9(ok,msg);raise "[HOENN_STAGE9] #{msg}" unless ok;end
 
 require File.expand_path(ARGV.fetch(0))
@@ -276,6 +284,15 @@ assert9(factory.isPassableFromEdge?(80, 45), "Mossdeep stayed closed after the e
 assert9(!BlueHoennPilot.space_center_steven,"Space invasion skipped before Mind")
 
 $game_map.map_id=882
+$allow_double=true
+assert9(!BlueHoennPilot.mossdeep_gym_leaders,"Leaders started before the circuit")
+assert9(!BlueHoennPilot.mossdeep_switch(:B),"Switch B worked without power from A")
+assert9(!BlueHoennPilot.mossdeep_panel(:A,23,28),"Panel A worked without its switch")
+assert9(BlueHoennPilot.mossdeep_switch(:A),"Switch A failed")
+assert9(BlueHoennPilot.mossdeep_panel(:A,23,28),"Powered Panel A failed")
+assert9(!BlueHoennPilot.mossdeep_panel(:B,24,13),"Panel B worked without its switch")
+assert9(BlueHoennPilot.mossdeep_switch(:B),"Switch B failed")
+assert9(BlueHoennPilot.mossdeep_panel(:B,24,13),"Powered Panel B failed")
 $allow_double=false
 assert9(!BlueHoennPilot.tate_liza,"Twin leaders bypassed double battle requirement")
 $allow_double=true
@@ -294,18 +311,31 @@ assert9($bag.items[:TM04]==1,"Calm Mind TM missing")
 assert9(!BlueHoennPilot.tate_liza,"Calm Mind duplicate")
 assert9(TrainerBattle.calls.count([:BLUE_HOENN_TATE_LIZA,"Tate & Liza",982])==2,
        "Tate/Liza battle repeated after win")
+$game_map.map_id=881
+assert9(!BlueHoennPilot.space_access,"Space floor opened before the grunts")
 TrainerBattle.result=false
 assert9(!BlueHoennPilot.space_magma_grunt(991),"Space grunt loss counted as win")
 TrainerBattle.result=true
 for ver in [991,994]
   assert9(BlueHoennPilot.space_magma_grunt(ver),"Space grunt #{ver} failed")
 end
+assert9(BlueHoennPilot.space_access,"Space floor stayed closed after both grunts")
+prior=[:LASS,"Outro parceiro",3]
+$PokemonGlobal.partner=prior
+$allow_confirm=false
+assert9(!BlueHoennPilot.space_center_steven && $PokemonGlobal.partner.equal?(prior),
+       "Canceled Space battle changed partner or progressed")
+$allow_confirm=true
 TrainerBattle.result=false
 assert9(!BlueHoennPilot.space_center_steven,"Space battle loss counted as win")
 assert9(!flags["space_center_saved"],"Space was saved despite loss")
+assert9($PokemonGlobal.partner.equal?(prior),"Space loss forgot the previous partner")
 TrainerBattle.result=true
-# First Tabitha then Maxie: lose only to Maxie, keep Tabitha win.
-assert9(BlueHoennPilot.space_center_steven,"Space Magma boss sequence failed")
+assert9(BlueHoennPilot.space_center_steven,"Space Magma double battle failed")
+assert9(TrainerBattle.calls.last==[:BLUE_HOENN_TABITHA,"Tabitha",993,:BLUE_HOENN_MAXIE,"Maxie",992],
+       "Space bosses were not sent to one battle")
+assert9(TrainerBattle.partners.last==[:BLUE_HOENN_CHAMPION,"Steven",1301] &&
+        $PokemonGlobal.partner.equal?(prior),"Space battle did not use and restore its partner")
 assert9(flags["space_center_saved"],"Space mission flag missing")
 assert9(BlueHoennPilot.space_center_steven,"Steven post-battle talk missing")
 
@@ -314,7 +344,7 @@ assert9(!BlueHoennPilot.steven_house_stage9,"Dive granted with full bag")
 assert9(!flags["hm_dive_received"],"Dive flag set despite no gift")
 $bag.can_add=true
 assert9(BlueHoennPilot.steven_house_stage9,"Dive not delivered")
-assert9($bag.items[:HM08]==1,"HM Dive missing")
+assert9($bag.items[:HM06]==1 && $bag.items[:HM08]==0,"Wrong item for Dive")
 assert9(!BlueHoennPilot.steven_house_stage9,"Dive duplicated")
 assert9(BlueHoennPilot.super_rod_stage9,"Super Rod gift failed")
 assert9(!BlueHoennPilot.super_rod_stage9,"Super Rod duplicated")
@@ -323,7 +353,7 @@ $PokemonGlobal.blue_regions=Marshal.load(Marshal.dump($PokemonGlobal.blue_region
 assert9(BlueHoennPilot.mind_badge?,"Mind lost after save/reload")
 assert9(!BlueHoennPilot.tate_liza,"Tate/Liza repeated after reload")
 assert9(!BlueHoennPilot.submarine_escape,"Submarine repeated after reload")
-assert9($bag.items[:HM08]==1&&$bag.items[:TM04]==1,"Dive/TM duplicated")
+assert9($bag.items[:HM06]==1&&$bag.items[:TM04]==1,"Dive/TM duplicated")
 $PokemonGlobal.blue_regions["current"]="JOHTO"
 before=Marshal.dump($PokemonGlobal.blue_regions)
 assert9(!BlueHoennPilot.pyre_elder,"Pyre leaked to Johto")

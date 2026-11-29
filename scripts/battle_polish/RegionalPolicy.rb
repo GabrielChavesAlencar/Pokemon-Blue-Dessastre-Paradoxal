@@ -104,6 +104,9 @@ module BlueRegionalPolicy
       local_proof = current["current"] == "SINNOH"
       prerequisite = BlueRegions.field_access(current, current["current"], action, local_proof)
       return prerequisite unless [:tool, :allowed].include?(prerequisite)
+      if current["current"] == "HOENN" && move_id == :DIVE && defined?(BlueHoennPilot)
+        return :event unless BlueHoennPilot.state&.fetch("hm_dive_received", false)
+      end
       return hm_owned?(move_id) ? :allowed : :hm
     end
     prerequisite = BlueRegions.field_access(current, "KANTO", action, false)

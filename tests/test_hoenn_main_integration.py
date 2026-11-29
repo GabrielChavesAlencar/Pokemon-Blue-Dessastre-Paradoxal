@@ -514,6 +514,20 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
+    def test_mossdeep_migration_restores_the_aqua_maps_and_removes_new_pbs_on_error(self):
+        self.install_proof_fixture()
+        maps = {int(key): dest for key, dest in self.maps.items()}
+        affected = hoenn.aqua_paths(maps) | hoenn.mossdeep_paths(maps)
+        names = hoenn.MIGRATION_FILES | affected
+        previous = {name: hoenn.optional_bytes(self.game / name) for name in names}
+        changes = {**previous, **dict.fromkeys(affected, b"Updated Aqua and Mossdeep")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Mossdeep verification failed")):
+            with self.assertRaisesRegex(ValueError, "Mossdeep verification"):
+                hoenn.commit_migration(self.game, previous, changes, aqua_hideout=True, mossdeep=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
     def test_dewford_darkness_is_limited_to_audited_maps(self):
         mapping = {31: 731, 160: 745, 161: 746}
         before = b"[001]\r\nName = Decades\r\n[731]\r\nName = Brawly\r\n[745]\r\nDarkMap = false\r\n[746]\r\nName = Cave\r\n"
