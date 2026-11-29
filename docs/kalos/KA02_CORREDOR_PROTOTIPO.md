@@ -4,6 +4,7 @@
 
 - Cada linha é uma fileira de tiles conceituais. `#` é bloqueio, `.` é circulação e letras marcam conectores. Coordenadas locais `[x, y]` começam no canto superior esquerdo.
 - `trigger` é o ponto de saída da área atual. A chegada na outra área usa o `standing` do conector inverso, fora do gatilho. `optional_milestone` é um espaço para um marco futuro, não um evento implementado.
+- No quarto, `new_game_spawn` indica o início simbólico do jogo, distinto do ponto de chegada da escada. O teste exige um caminho do início até a escada.
 - Aquacorde reserva espaço para o encontro e a praça; a floresta separa a trilha principal das derivações. Centro e Ginásio têm entradas distintas em Santalune. Casas de NPC sem função ficam como fachadas, sem interiores. Não há saídas ativadas para R04 nem R22.
 - Para produzir os mapas, usar as [referências do atlas](../KALOS_KD05_ATLAS_VISUAL_E_TILES_KANTO.md), com o traçado de Kalos e os tiles já usados em Kanto. Estes grids não representam escala final, arte, colisão do motor ou eventos de roteiro.
 

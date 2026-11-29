@@ -36,7 +36,10 @@ class SymbolicCorridor(unittest.TestCase):
     def verify(self, layout):
         self.assertEqual(set(layout), set(CHAIN) | {"CENTRO"})
         for name, area in layout.items():
-            self.assertEqual(set(area), {"grid", "ports", "optional_milestone"})
+            fields = {"grid", "ports", "optional_milestone"}
+            if name == "QUARTO":
+                fields.add("new_game_spawn")
+            self.assertEqual(set(area), fields)
             grid = area["grid"]
             self.assertTrue(grid and grid[0])
             self.assertTrue(all(len(row) == len(grid[0]) for row in grid))
@@ -70,6 +73,11 @@ class SymbolicCorridor(unittest.TestCase):
                 self.assertIn(tuple(milestone), walkable)
                 self.assertNotIn(tuple(milestone), landings)
                 landings.add(tuple(milestone))
+            if name == "QUARTO":
+                spawn = tuple(area["new_game_spawn"])
+                self.assertIn(spawn, walkable)
+                self.assertNotIn(spawn, landings)
+                landings.add(spawn)
             for start in landings:
                 self.assertTrue(landings <= flood(start, walkable), name)
 
@@ -98,4 +106,15 @@ class SymbolicCorridor(unittest.TestCase):
             if row[xx] == ".":
                 area["grid"][yy] = row[:xx] + "#" + row[xx+1:]
         with self.assertRaises(AssertionError):
+            self.verify(changed)
+
+    def test_reject_spawn_isolated_from_stairs(self):
+        changed = copy.deepcopy(self.layout)
+        room = changed["QUARTO"]
+        x, y = room["new_game_spawn"]
+        for xx, yy in neighbors((x, y)):
+            row = room["grid"][yy]
+            self.assertNotIn(row[xx], "ABCDRS")
+            room["grid"][yy] = row[:xx] + "#" + row[xx+1:]
+        with self.assertRaisesRegex(AssertionError, "QUARTO"):
             self.verify(changed)
