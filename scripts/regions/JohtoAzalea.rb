@@ -261,7 +261,8 @@ module BlueJohtoAzalea
       pbMessage(_INTL("A equipe de Bugsy ainda nao esta instalada no piloto de Johto."))
       return false
     end
-    won = TrainerBattle.start(BUGSY_TYPE, "Bugsy", 0)
+    version = (defined?(BlueStory) && BlueStory.respond_to?(:stage) && BlueStory.stage == 3) ? 1 : 0
+    won = TrainerBattle.start(BUGSY_TYPE, "Bugsy", version)
     return false unless won == true
     unless defined?(BlueRegions) && BlueRegions.award(state, REGION, BADGE) == true
       pbMessage(_INTL("Nao foi possivel registrar a Hive Badge. Verifique o save regional."))
