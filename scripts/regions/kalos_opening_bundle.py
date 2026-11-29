@@ -43,6 +43,7 @@ import kalos_azure_bay as azure_bay
 import kalos_mountain_dex as mountain_dex
 import kalos_power_plant as power_plant
 import kalos_power_generator as power_generator
+import kalos_lumiose_north as lumiose_north
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -77,7 +78,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False):
+    power_generator_mode = power_generator_mode or lumiose_north_mode
     power_plant_mode = power_plant_mode or power_generator_mode
     mountain_dex_mode = mountain_dex_mode or power_plant_mode
     route13_fly_mode = route13_fly_mode or mountain_dex_mode
@@ -150,6 +152,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(power_plant.layouts(result))
     if power_generator_mode:
         result.update(power_generator.layouts(result))
+    if lumiose_north_mode:
+        result.update(lumiose_north.layouts(result))
     return result
 
 
@@ -344,7 +348,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False,
           coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False,
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
-          power_generator_mode=False):
+          power_generator_mode=False, lumiose_north_mode=False):
+    power_generator_mode = power_generator_mode or lumiose_north_mode
     power_plant_mode = power_plant_mode or power_generator_mode
     mountain_dex_mode = mountain_dex_mode or power_plant_mode
     route13_fly_mode = route13_fly_mode or mountain_dex_mode
@@ -447,6 +452,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if power_generator_mode:
         labels = labels | power_generator.LABELS
         expected_edges += power_generator.EDGES
+    if lumiose_north_mode:
+        labels = labels | lumiose_north.LABELS
+        expected_edges += lumiose_north.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
@@ -463,7 +471,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               cyllage_mode, field_mode, river_services, geosenge, reflection_mode,
                               shalour_gym_mode, shalour_tower_mode, route12_surf_mode, tower_mega_mode,
                               coumarine_coast_mode, coumarine_rail_mode, coumarine_gym_mode, route13_fly_mode,
-                              azure_bay_mode, mountain_dex_mode, power_plant_mode, power_generator_mode)
+                              azure_bay_mode, mountain_dex_mode, power_plant_mode, power_generator_mode,
+                              lumiose_north_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -517,6 +526,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(power_plant.fragments(base))
     if power_generator_mode and ids:
         files.update(power_generator.fragments(base))
+    if lumiose_north_mode and ids:
+        files.update(lumiose_north.fragments(layouts, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -545,7 +556,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         coastal_events, river_events, geo_events, reflection_events = [], [], [], []
         shalour_events, tower_events, route12_events, mega_events, coast_events = [], [], [], [], []
         rail_events, ramos_events, route13_events, azure_events = [], [], [], []
-        mountain_events, power_events, generator_events = [], [], []
+        mountain_events, power_events, generator_events, lumiose_events = [], [], [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -614,6 +625,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 requirement = power_generator.GATES.get((source, port["target"]))
                 if requirement:
                     port["requires_kalos_story"] = requirement[1]
+        if lumiose_north_mode:
+            for port in ports:
+                if (source, port["target"]) in lumiose_north.GATED:
+                    port["requires_kalos_story"] = "persistent restored power grid"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -665,6 +680,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                     power_condition = power_generator.GATES.get((source, target_area))
                     if power_condition:
                         power_generator.gate(page, power_condition[0])
+                if lumiose_north_mode and (source, target_area) in lumiose_north.GATED:
+                    lumiose_north.gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -722,6 +739,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 power_events = power_plant.bind(obj, source, walkable, ports, sprite)
             if power_generator_mode:
                 generator_events = power_generator.bind(obj, source, walkable, ports, sprite)
+            if lumiose_north_mode:
+                lumiose_events = lumiose_north.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -758,6 +777,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"mountain_dex_events": mountain_events} if mountain_dex_mode else {}),
             **({"power_plant_events": power_events} if power_plant_mode else {}),
             **({"power_generator_events": generator_events} if power_generator_mode else {}),
+            **({"lumiose_north_events": lumiose_events} if lumiose_north_mode else {}),
             **({"surf_water": water} if water else {}),
         }
     if ids:
@@ -787,7 +807,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (azure_bay.META_LABELS if azure_bay_mode else {})
                           | (mountain_dex.META_LABELS if mountain_dex_mode else {})
                           | (power_plant.META_LABELS if power_plant_mode else {})
-                          | (power_generator.META_LABELS if power_generator_mode else {}))
+                          | (power_generator.META_LABELS if power_generator_mode else {})
+                          | (lumiose_north.META_LABELS if lumiose_north_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -829,7 +850,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((azure_bay.RUNTIME,) if azure_bay_mode else ())
                                               + (mountain_dex.UNMOUNTED if mountain_dex_mode else ())
                                               + ((power_plant.RUNTIME,) if power_plant_mode else ())
-                                              + ((power_generator.RUNTIME,) if power_generator_mode else ()))
+                                              + ((power_generator.RUNTIME,) if power_generator_mode else ())
+                                              + (lumiose_north.UNMOUNTED if lumiose_north_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -842,7 +864,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"r07_services": "UNMOUNTED"} if river_services else {}),
         **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),
         **({"mountain_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if mountain_dex_mode else {}),
-        **({"expansion": ("POWER_GENERATOR" if power_generator_mode else "POWER_PLANT_ACCESS" if power_plant_mode
+        **({"expansion": ("LUMIOSE_NORTH" if lumiose_north_mode else "POWER_GENERATOR" if power_generator_mode
+                           else "POWER_PLANT_ACCESS" if power_plant_mode
                            else "ROUTE13_FLY" if route13_fly_mode
                            else "COUMARINE_GYM" if coumarine_gym_mode
                            else "COUMARINE_RAIL" if coumarine_rail_mode
@@ -931,6 +954,8 @@ def main(argv=None):
                         help="Include south Route 13 and initial Power Plant (implies --mountain-dex).")
     parser.add_argument("--power-generator", action="store_true",
                         help="Include the generator battles, command room and grid restoration (implies --power-plant).")
+    parser.add_argument("--lumiose-north", action="store_true",
+                        help="Include North Boulevard and power-gated local Lumiose cabs (implies --power-generator).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -949,7 +974,8 @@ def main(argv=None):
               coumarine_coast_mode=args.coumarine_coast, coumarine_rail_mode=args.coumarine_rail,
               coumarine_gym_mode=args.coumarine_gym, route13_fly_mode=args.route13_fly,
               azure_bay_mode=args.azure_bay, mountain_dex_mode=args.mountain_dex,
-              power_plant_mode=args.power_plant, power_generator_mode=args.power_generator)
+              power_plant_mode=args.power_plant, power_generator_mode=args.power_generator,
+              lumiose_north_mode=args.lumiose_north)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
