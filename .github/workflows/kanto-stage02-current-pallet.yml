@@ -270,8 +270,8 @@ jobs:
           battle=game/"Data/blue-kanto-stage02-rick-battle.txt"
           assert battle.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_BATTLE_ENGINE_OK"
           print(battle.read_text("ascii"),flush=True)
-          for city in ("viridian","pewter"):
-              marker=f"KANTO_STAGE02_CURRENT_{city.upper()}_INTERIORS_OK:4"
+          for city,count in (("viridian",4),("pewter",3),("pewter_annex_local",1)):
+              marker=f"KANTO_STAGE02_CURRENT_{city.upper()}_INTERIORS_OK:{count}"
               proof=game/f"Data/blue-kanto-stage02-{city}-interiors.txt"
               assert proof.read_text("ascii")==marker
               print(marker, flush=True)

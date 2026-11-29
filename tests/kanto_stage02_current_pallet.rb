@@ -83,7 +83,14 @@ module KantoWalkingCurrent
       east = require!(report["east_seams"].first,"Pewter has no usable Route 3 seam")
       crossing(pewter,route3,east)
       crossing(route3,pewter,east.reverse)
-      confirm_interiors(25,east[0],[[29,2,1],[30,3,1],[31,7,1],[29,1,2]],"PEWTER")
+      confirm_interiors(25,east[0],[[29,2,1],[30,3,1],[31,7,1]],"PEWTER")
+      # Distinguish a blocked exterior route from a failed transfer command.
+      # The return landing is a controlled local checkpoint from the paired
+      # source exit. It is NOT evidence of reaching the annex before Cut.
+      museum = BlueKantoPilot.kanto_map_id(29)
+      _,annex_anchor = leg(museum,pewter,2)
+      require!(annex_anchor == [29,9],"published annex exit anchor changed")
+      confirm_interiors(25,annex_anchor,[[29,1,2]],"PEWTER_ANNEX_LOCAL")
       File.write("Data/blue-kanto-stage02-route3-proof.txt","KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
       @pewter_report = report
     ensure
@@ -453,8 +460,17 @@ module KantoWalkingCurrent
     puts "KANTO_STAGE02_ROUTE1_OUTBOUND"
     crossing(pallet,route,ab)
     crossing(route,viridian,bc)
+    # Validate normal north gate before the parcel, then seed only the
+    # already-tested story flag for Mart so the autorun cannot obscure doors.
+    C.route2_gate_proof(viridian,bc[1],"current_age_before_parcel",false)
+    old_delivered = BlueKantoPilot.progress["pilot_oak_parcel_delivered"]
+    begin
+      BlueKantoPilot.progress["pilot_oak_parcel_delivered"] = true
+      confirm_interiors(10,bc[1],[[14,2,4],[15,3,3],[11,5,1],[12,4,1]],"VIRIDIAN")
+    ensure
+      BlueKantoPilot.progress["pilot_oak_parcel_delivered"] = old_delivered
+    end
     route2_checkpoint(viridian,bc[1])
-    confirm_interiors(10,bc[1],[[14,2,4],[15,3,3],[11,5,1],[12,4,1]],"VIRIDIAN")
     puts "KANTO_STAGE02_ROUTE1_RETURN"
     crossing(viridian,route,bc.reverse)
     crossing(route,pallet,ab.reverse)
