@@ -168,7 +168,7 @@ def process(read, mapping, apply):
                for event in destination.attrs["@events"].values()):
             raise ValueError(f"O retorno do mapa {source} coincide com um evento em {target}.")
     original_script(worlds[189], "HN9_SourceWarp_189_51_9",
-                    transfer_script(189, 184, (37, 8)), transfer_script(189, 186, (13, 26)), apply)
+                    transfer_script(189, 184, (37, 8)), transfer_script(189, 186, (13, 24)), apply)
     clear_path(worlds[182], ((25, 28),), 1177, apply)
     clear_path(worlds[182], ((x, 38) for x in range(18, 28)), 755, apply)
     clear_path(worlds[186], ((12, 15), (12, 16)), 1177, apply)
