@@ -103,12 +103,18 @@ module BlueJohtoPilot
       pbMessage(_INTL("Sr. Pokémon: Obrigado por levar o Ovo Misterioso ao professor."))
       return
     end
-    unless flags["mystery_egg"]
-      pbMessage(_INTL("Sr. Pokémon: Encontrei um Ovo Misterioso. Entregue-o ao Professor Elm."))
-      flags["mystery_egg"] = true
-      $player.has_pokedex = true
-      pbMessage(_INTL("Oak registrou sua Pokédex. Elm quer falar com você em New Bark."))
+    if flags["mystery_egg"]
+      pbMessage(_INTL("Sr. Pokémon: Elm está esperando pelo Ovo Misterioso em New Bark."))
+      return false
     end
+    pbMessage(_INTL("Sr. Pokémon: Encontrei um Ovo Misterioso. Entregue-o ao Professor Elm."))
+    flags["mystery_egg"] = true
+    unless $player.has_pokedex
+      $player.has_pokedex = true
+      pbMessage(_INTL("Oak registrou sua Pokédex."))
+    end
+    pbMessage(_INTL("O Pokégear toca. Elm: Volte ao laboratório assim que puder!"))
+    true
   end
 
   def self.fisherman
@@ -475,10 +481,14 @@ module BlueJohtoPilot
       pbMessage(_INTL("Rival: Na próxima vez estarei mais forte."))
       return false
     end
+    unless flags["mystery_egg"] || flags["mystery_egg_delivered"]
+      pbMessage(_INTL("Jovem: Ainda não é hora. Pode seguir para a Rota 30."))
+      return false
+    end
     # Never invoke a trainer ID until the isolated Johto pilot has compiled
     # and explicitly marked all three custom trainer PBS versions as ready.
-    unless File.file?(RIVAL_READY) &&
-           File.read(RIVAL_READY).strip == "BLUE_JOHTO_RIVAL_V1_READY" &&
+    unless File.file?(RIVAL_READY) && !File.symlink?(RIVAL_READY) &&
+           File.read(RIVAL_READY, 128).strip == "BLUE_JOHTO_RIVAL_V1_READY" &&
            defined?(TrainerBattle) && TrainerBattle.respond_to?(:start)
       pbMessage(_INTL("O encontro com o rival ainda está sendo preparado no piloto de Johto."))
       return false
@@ -487,11 +497,13 @@ module BlueJohtoPilot
     setBattleRule("canLose")
     victory = TrainerBattle.start(:BLUE_JOHTO_RIVAL, "Rival", rival_version)
     $player.heal_party if $player && $player.respond_to?(:heal_party)
-    flags["rival_fought"] = true
-    pbMessage(victory ?
-      _INTL("Rival: Essa vitória foi sua. Vou treinar mais!") :
-      _INTL("Rival: Dessa vez eu ganhei. Nos vemos na estrada!"))
-    true
+    if victory == true
+      flags["rival_fought"] = true
+      pbMessage(_INTL("Rival: Essa vitória foi sua. Vou treinar mais!"))
+      return true
+    end
+    pbMessage(_INTL("Rival: Dessa vez eu ganhei. Seus Pokémon já descansaram. Fale comigo para tentar de novo."))
+    false
   rescue IOError, SystemCallError
     pbMessage(_INTL("Não foi possível validar o treino do rival."))
     false
