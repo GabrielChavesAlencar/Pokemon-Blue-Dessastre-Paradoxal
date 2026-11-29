@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts/regions"))
 
 import johto_qa
+import johto_map_identity as map_identity
 import johto_hgss_assets as hgss
 import johto_map_patches as map_patches
 import johto_visual as visual
@@ -91,6 +92,7 @@ def preview_proof(game: Path) -> dict | None:
             or data.get("start") != list(START) or data.get("town") != list(TOWN)
             or data.get("npc") != list(NPC)):
         raise ValueError("Instalação experimental de Johto possui manifesto inválido")
+    resolved_ids = map_identity.receipt_identity(data, STAGED_IDS, PREVIEW_IDS)
     marker = game / READY
     expected = ("BLUE_JOHTO_PRIVATE_PREVIEW_V1,100," +
                 ",".join(map(str, (*START, *TOWN[:3], *NPC[:3]))))
@@ -99,7 +101,7 @@ def preview_proof(game: Path) -> dict | None:
     hashes = data.get("file_hashes")
     if not isinstance(hashes, dict) or not hashes:
         raise ValueError("Johto experimental não possui inventário de arquivos")
-    if not all(f"Data/Map{i:03}.rxdata" in hashes for i in PREVIEW_IDS):
+    if not all(f"Data/Map{i:03}.rxdata" in hashes for i in resolved_ids.values()):
         raise ValueError("Mapas de Johto não estão no inventário da instalação")
     for name, recorded in hashes.items():
         file = local_target(game, name)
@@ -214,6 +216,7 @@ def scoped_bedroom_proof(game: Path, *, accept_audited_live_maps: bool = False,
             or data.get("start") != list(START)
             or data.get("town") != list(TOWN) or data.get("npc") != list(NPC)):
         raise ValueError("Johto: manifesto incompatível para reparo isolado")
+    map_identity.receipt_identity(data, STAGED_IDS, PREVIEW_IDS)
     marker = local_target(game, READY)
     expected = "BLUE_JOHTO_PRIVATE_PREVIEW_V1,100," + ",".join(
         map(str, (*START, *TOWN[:3], *NPC[:3])))
@@ -569,6 +572,7 @@ def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str
     rows = stage.get("maps", [])
     if len(rows) != 82 or {r.get("destination_id") for r in rows} != STAGED_IDS:
         raise ValueError("Prévia Johto não contém exatamente os 82 mapas de origem")
+    identity = map_identity.make_preview_identity(rows, STAGED_IDS, PREVIEW_IDS)
     current_tiles = loads(johto_qa.regular(local_target(game, "Data/Tilesets.rxdata")).read_bytes())
     stage_infos = loads(files.pop("Data/MapInfos.rxdata"))
     stage_tiles = loads(files.pop("Data/Tilesets.rxdata"))
@@ -710,6 +714,7 @@ def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str
         "source_release_approved": False, "native_gameplay_verified": False,
         "android_verified": False, "fully_playable": False,
         "map_ids": sorted(PREVIEW_IDS), "start": list(START),
+        "map_identity": identity,
         "town": list(TOWN), "npc": list(NPC),
         "tilesets_added": tile_count, "pbs_compilation_pending": True,
         "bedroom_layout": visual.HGSS_BEDROOM_LAYOUT,
