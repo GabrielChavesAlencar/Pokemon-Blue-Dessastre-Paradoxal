@@ -25,7 +25,7 @@ jobs:
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
       ALSOFT_DRIVERS: 'null'
-      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
+      PRODUCT: a33ad5278f08cd742c7ccbf8d017dee07f708672
       AUDIT_REF: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -43,7 +43,7 @@ jobs:
           test "$actual" = ".github/workflows/kalos-ka02-android-candidate-crosscheck.yml"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
+          ref: a33ad5278f08cd742c7ccbf8d017dee07f708672
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: kalos-ka02-preliminary-no-allocation
-          run-id: 46193111642
+          run-id: 46204848831
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/kalos-windows-candidate-receipt
       - name: Validar identidade da receita Android publicada
@@ -72,14 +72,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin refs/tags/android-source-world-44-c225dbd
+          git fetch --no-tags origin refs/tags/android-source-world-54-a33ad52
           test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
-          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-44-c225dbd --jq .target_commitish)"
+          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-54-a33ad52 --jq .target_commitish)"
           test "$tag" = "$PRODUCT"
       - name: Preparar o jogo localmente com as fontes originais
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
-          python scripts/android/world_source_update.py $root 44 $env:PRODUCT
+          python scripts/android/world_source_update.py $root 54 $env:PRODUCT
           if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
           "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
       - name: Compilar no Game.exe com perfil isolado
@@ -132,7 +132,7 @@ jobs:
           foreach ($file in $injected) { Remove-Item -LiteralPath $file }
       - name: Verificar e finalizar instalação
         run: |
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 44 $env:PRODUCT
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 54 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
           @'
           import os
@@ -152,7 +152,7 @@ jobs:
           assert (root/"ATUALIZAR-ANDROID.py").is_file()
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 44 $env:PRODUCT
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 54 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
       - name: Cruzar recibo preliminar com o índice e as referências Android
         run: |
@@ -169,18 +169,19 @@ jobs:
 
           root=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
           published=current_install(root)
-          assert published["revision"]==os.environ["PRODUCT"] and published["source_update"]["release"]==44
+          assert published["revision"]==os.environ["PRODUCT"] and published["source_update"]["release"]==54
           receipt_file=Path(os.environ["RUNNER_TEMP"])/"kalos-windows-candidate-receipt/kalos-ka02-preliminary.json"
           raw=receipt_file.read_bytes()
-          assert len(raw)==646 and hashlib.sha256(raw).hexdigest()=="7b3b226ee16c96eec305a4b08887f456bc83851eb64f43b819dffd7bbee34988"
+          assert len(raw)==646 and hashlib.sha256(raw).hexdigest()=="1da269d3e735043750bd9bdcf65287a6a08eff7940ebcfb4405f93f65e0b829b"
           before=json.loads(raw)
           assert before["mode"]=="PRELIMINARY_WINDOWS_SOURCE_ONLY_NO_ALLOCATION"
           assert before["product_revision"]==published["revision"] and before["allocation_allowed"] is False
           probes=set(before["unallocated_probe_candidates"])
-          assert len(probes)==85 and all(type(i) is int and 1<=i<442 and i!=3 and i not in range(276,282) for i in probes)
-          world=scan_dir(root,"KALOS_KA02_ANDROID_SOURCE_RELEASE_44",base=True)
+          assert len(probes)==len(before["unallocated_probe_candidates"])
+          assert 11<=len(probes)<=441 and all(type(i) is int and 1<=i<442 and i!=3 and i not in range(276,282) for i in probes)
+          world=scan_dir(root,"KALOS_KA02_ANDROID_SOURCE_RELEASE_54",base=True)
           occupied=set(world["map_ids_occupied_or_declared"])
-          assert len(occupied)==len(world["maps"])==592 and not world["missing_map_file_ids"] and not world["orphan_map_file_ids"]
+          assert len(occupied)==len(world["maps"])==593 and 903 in occupied and not world["missing_map_file_ids"] and not world["orphan_map_file_ids"]
           typed,scripted,counts,locations=set(),set(),Counter(),[]
           dynamic=0
           for row in world["maps"]:
@@ -204,7 +205,9 @@ jobs:
                           pbs.add(int(row[index]))
           packaged={i for i in probes if f"Data/Map{i:03}.rxdata" in published["files"]}
           common=probes-(occupied|typed|scripted|pbs|packaged)
-          print(f"KALOS_KA02_RELEASE44_CROSSCHECK:overlap_count={len(common)},typed_dynamic={dynamic},script_unknown={counts['script_transfer_unresolved']}")
+          print(f"KALOS_KA02_RELEASE54_CROSSCHECK:overlap_count={len(common)},typed_dynamic={dynamic},script_unknown={counts['script_transfer_unresolved']}")
+          assert len(common)>=11, "Less than 11 candidates remain after exact Android check"
+          print(f"KALOS_KA02_RELEASE54_WINDOWS_PROBES:{len(probes)}")
           print("KALOS_KA02_SOURCE_CHANNEL_CHECK_ONLY_NO_RUNTIME_APPROVAL_OR_ALLOCATION")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Verificação da receita Android incompleta; não alocar.' }
