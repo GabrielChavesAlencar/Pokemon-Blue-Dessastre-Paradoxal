@@ -17,6 +17,7 @@ import tempfile
 
 from build_johto_events import EVENT_CLASSES, event_page, ruby
 from kalos_opening_terrain import opening_extension
+from kalos_opening_install_plan import metadata_fragment, source_plan
 from kalos_opening_battle_data import ENCOUNTERS, bind_battles, pbs_fragments
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
@@ -297,6 +298,12 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files["MapInfos.rxdata"] = serialize(indexed)
     if story:
         files["KalosOpeningStory.rb"] = Path(__file__).with_name("KalosOpeningStory.rb").read_bytes()
+    if ids:
+        files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts)
+        ownership = source_plan(base, ids, records, files, index=index, story=story,
+                                battles=battles, reservations=registry)
+        files["kalos-opening-install-plan.json"] = (
+            json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
         "schema": 1, "region": "KALOS", "installable": False,
         "status": "RESERVED_IDS_DRAFT" if ids else "SYMBOLIC_GEOMETRY_ONLY",
