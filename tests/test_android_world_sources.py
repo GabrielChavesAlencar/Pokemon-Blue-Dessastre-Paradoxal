@@ -43,6 +43,8 @@ class AndroidWorldSourceTests(unittest.TestCase):
                 (data / f"blue-{region}-install.json").write_text(json.dumps({"maps": maps}))
             if previous is None:
                 (data / "retired.dat").write_bytes(b"old managed file")
+            else:
+                (staged / updater.package.HOENN_DIVE_LINKS).write_bytes(b"installed Dive coordinates")
             (data / "Map700.rxdata").write_bytes(content)
             (data / "PluginScripts.rxdata").write_bytes(content)
             scripts = staged / updater.package.MOBILE
@@ -65,6 +67,8 @@ class AndroidWorldSourceTests(unittest.TestCase):
                 updater.workflow(root, release, revision)
                 self.assertEqual((root / "Data/Map700.rxdata").read_bytes(), content)
                 self.assertEqual((root / "Data/retired.dat").is_file(), release == 1)
+                self.assertEqual(updater.package.HOENN_DIVE_LINKS in updater.current_install(root)["files"],
+                                 release == 2)
                 self.assertFalse(holder.exists())
                 self.assertFalse((root / updater.COMPILED).exists())
                 self.assertEqual(updater.current_install(root)["revision"], revision)
@@ -87,16 +91,18 @@ class AndroidWorldSourceTests(unittest.TestCase):
                 updater.workflow(root, 1, "b"*40)
             self.assertEqual(sorted(root.rglob("*")), before)
 
-    def test_world_inventory_keeps_celadon_receipt_not_saves(self):
+    def test_world_inventory_keeps_celadon_and_hoenn_dive_files(self):
         with TemporaryDirectory() as work:
             game = Path(work).resolve()
             data = game / "Data"
             data.mkdir()
             receipt = data / "blue-kanto-k06-services.json"
             receipt.write_text("{}")
+            links = game / updater.package.HOENN_DIVE_LINKS
+            links.write_text("BLUE_HOENN_DIVE_LINKS_V1\n", encoding="ascii")
             (data / "File G.rxdata").write_bytes(b"user")
             self.assertEqual(updater.source_inventory(game),
-                             {"Data/blue-kanto-k06-services.json": receipt})
+                             {"Data/blue-kanto-k06-services.json": receipt, updater.package.HOENN_DIVE_LINKS: links})
 
     def test_non_windows_kanto_overlay_requires_exact_world_ownership(self):
         from k06_approach_migration import managed_world_assembly
