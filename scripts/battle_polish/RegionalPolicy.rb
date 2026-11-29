@@ -89,12 +89,34 @@ module BlueRegionalPolicy
     return false unless physical
     proposed = [route_map, theater_map].freeze
     return false if @johto_route42_surf && @johto_route42_surf != proposed
+    return false if @johto_coast_surf && @johto_coast_surf != theater_map
     @johto_route42_surf = proposed
     true
   end
 
   def self.johto_route42_surf_scope?
     @johto_route42_surf && $game_map && $game_map.map_id == @johto_route42_surf[0]
+  end
+
+  # Neither the preview nor any current runtime registers this opt-in.
+  # The future isolated installer must first mount the whole reviewed coast.
+  JOHTO_COASTAL_SURF_MAPS = [606, 607, 641, 643].freeze
+
+  def self.register_johto_coast_surf(theater_map)
+    return false unless theater_map.is_a?(Integer) && (1..999).cover?(theater_map) &&
+                        !JOHTO_COASTAL_SURF_MAPS.include?(theater_map)
+    return false unless defined?(BlueJohtoCoastalSurf) && defined?(BlueJohtoDanceTheater) &&
+                        defined?(pbRgssExists?)
+    maps = JOHTO_COASTAL_SURF_MAPS + [theater_map]
+    return false unless maps.all? { |map_id| pbRgssExists?(format("Data/Map%03d.rxdata", map_id)) }
+    return false if @johto_coast_surf && @johto_coast_surf != theater_map
+    return false if @johto_route42_surf && @johto_route42_surf[1] != theater_map
+    @johto_coast_surf = theater_map
+    true
+  end
+
+  def self.johto_coast_surf_scope?
+    @johto_coast_surf && $game_map && JOHTO_COASTAL_SURF_MAPS.include?($game_map.map_id)
   end
 
   # Scoped Johto Surf requires the local Theater claim, not an imported HM.
@@ -126,7 +148,8 @@ module BlueRegionalPolicy
     move_id = move.to_s.upcase.to_sym
     action = FIELD_MOVES[move_id]
     return :native unless action
-    if current["current"] == "JOHTO" && move_id == :SURF && johto_route42_surf_scope?
+    if current["current"] == "JOHTO" && move_id == :SURF &&
+       (johto_route42_surf_scope? || johto_coast_surf_scope?)
       return johto_surf_result(current, selected)
     end
     if current["current"] == "HOENN" && move_id == :FLASH && defined?(BlueHoennPilot)
