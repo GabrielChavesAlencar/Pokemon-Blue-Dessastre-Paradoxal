@@ -2621,7 +2621,7 @@ module BlueHoennPilot
     LILYCOVE: "Lilycove: uma cidade costeira com lojas e museu.",
     LILYCOVE_STORE: "Department Store de Lilycove: várias seções.",
     WEATHER_INSTITUTE: "Instituto Meteorológico: a Equipe Aqua tomou conta da pesquisa!",
-    SAFARI: "Safari Zone: a entrada será liberada em outra etapa."
+    SAFARI: "Safari Zone: recepção ao norte da trilha."
   }.freeze
 
   NORMAN_GYM_TARGETS = [
@@ -3446,6 +3446,12 @@ module BlueHoennPilot
     false
   end
 
+  def self.safari_reception
+    return false unless state && qa6_at_map?(140)
+    pbMessage(_INTL("Recepção da Safari Zone. As expedições estão suspensas. Para voltar à Rota 121, use a porta ao sul."))
+    true
+  end
+
 
 
   # Stage 09: isolated, regional-only event progression. This does NOT
@@ -3538,10 +3544,39 @@ module BlueHoennPilot
   def self.pyre_archie
     flags=state
     return false unless flags && feather_badge?
-    pbMessage(flags["pyre_orb_stolen"] ?
-      _INTL("Archie: o Red Orb já está com a Equipe Aqua!") :
-      _INTL("Archie, líder Aqua, planeja roubar o Red Orb no cume."))
+    pyre_orb_scene
+  end
+
+  PYRE_MEMORIALS = {
+    FIRST: "Em memória dos Pokémon que guiaram barcos de volta para casa.",
+    SECOND: "Os companheiros de uma vida inteira descansam nestes salões.",
+    THIRD: "Às equipes de resgate que trabalharam nas tempestades da costa.",
+    FOURTH: "As famílias acendem lanternas na trilha quando o mar fica escuro.",
+    FIFTH: "As flores deste memorial vieram dos pomares da Rota 123.",
+    SIXTH: "Daqui é possível ouvir o vento que passa entre o cume e o mar."
+  }.freeze
+
+  def self.pyre_memorial(floor)
+    return false unless state
+    pbMessage(_INTL(PYRE_MEMORIALS.fetch(floor)))
     true
+  end
+
+  def self.refresh_pyre_story
+    flags = state
+    return unless flags && $game_map.respond_to?(:events) && $game_self_switches
+    if qa6_at_map?(213)
+      names = %w[HN9_Boss_Archie HN9_Story_PyreOrb]
+      finished = flags["pyre_orb_stolen"]
+    elsif qa6_at_map?(189)
+      names = ["HN9_Story_Groudon"]
+      finished = flags["groudon_awakened"]
+    else
+      return
+    end
+    $game_map.events.each_value do |event|
+      h11_event_switch(event, !!finished) if names.include?(event.name)
+    end
   end
 
   def self.pyre_orb_scene
@@ -3552,8 +3587,11 @@ module BlueHoennPilot
       pbMessage(_INTL("Quatro recrutas Aqua ainda vigiam o altar de Mt. Pyre."))
       return false
     end
-    flags["pyre_orb_stolen"]=true
+    pbMessage(_INTL("Archie: o orbe do altar vai nos permitir alcançar o fundo do mar. Recuem para a costa!"))
+    crisis_flash(135, 20, 45)
     pbMessage(_INTL("Archie roubou o Red Orb! A Equipe Aqua está fugindo para o mar."))
+    flags["pyre_orb_stolen"]=true
+    refresh_pyre_story
     pbMessage(_INTL("A senhora de Mt. Pyre precisa conversar com você antes que saia."))
     true
   end
@@ -3565,21 +3603,23 @@ module BlueHoennPilot
       pbMessage(_INTL("Anciã: proteja os orbes de Mt. Pyre."))
       return false
     end
-    if flags["magma_emblem_received"]
+    item=:MAGMAEMBLEM
+    if flags["magma_emblem_received"] && !(flags["magma_emblem_virtual"] && GameData::Item.exists?(item))
       pbMessage(_INTL("Anciã: o Magma Emblem abre a passagem secreta em Jagged Pass."))
       return true
     end
-    item=:MAGMAEMBLEM
     if GameData::Item.exists?(item)
       unless $bag && $bag.add(item,1)
         pbMessage(_INTL("Anciã: sua Bolsa precisa de espaço para o Magma Emblem."))
         return false
       end
+      flags.delete("magma_emblem_virtual")
     else
       flags["magma_emblem_virtual"]=true
     end
     flags["magma_emblem_received"]=true
-    pbMessage(_INTL("Você recebeu o Magma Emblem para investigar o esconderijo Magma!"))
+    pbMessage(_INTL("Anciã: o Blue Orb fica comigo. Leve o Emblema Magma à passagem secreta de Jagged Pass."))
+    pbMessage(_INTL("Você recebeu o Emblema Magma!"))
     true
   end
 
@@ -3643,8 +3683,11 @@ module BlueHoennPilot
       pbMessage(_INTL("Groudon ainda dorme. Primeiro enfrente o líder Magma."))
       return false
     end
-    flags["groudon_awakened"]=true
+    Pokemon.play_cry(:GROUDON) if defined?(Pokemon) && Pokemon.respond_to?(:play_cry)
+    crisis_flash(255, 75, 22)
     pbMessage(_INTL("Groudon despertou e deixou o esconderijo Magma!"))
+    flags["groudon_awakened"]=true
+    refresh_pyre_story
     pbMessage(_INTL("Volte a Slateport e procure o Capitão Stern: a Equipe Aqua está atrás de um submarino."))
     true
   end
@@ -4916,6 +4959,8 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.refresh_h11_events })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_lilycove,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_lilycove_rival })
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_pyre_story,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_pyre_story })
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|
     Object.prepend(Music) unless Object.ancestors.include?(Music)
   end)
