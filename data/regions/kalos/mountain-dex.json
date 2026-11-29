@@ -1,0 +1,768 @@
+{
+  "schema": 1,
+  "key": "KALOS_MOUNTAIN",
+  "list_name": "Pokédex de Montanha de Kalos",
+  "numbered_species": 151,
+  "sources": [
+    "https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon_dex_numbers.csv",
+    "https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon_species.csv",
+    "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_Mountain_Kalos_Pok%C3%A9dex_number"
+  ],
+  "entries": [
+    {
+      "mountain": 1,
+      "species": "DIGLETT",
+      "national": 50
+    },
+    {
+      "mountain": 2,
+      "species": "DUGTRIO",
+      "national": 51
+    },
+    {
+      "mountain": 3,
+      "species": "TRAPINCH",
+      "national": 328
+    },
+    {
+      "mountain": 4,
+      "species": "VIBRAVA",
+      "national": 329
+    },
+    {
+      "mountain": 5,
+      "species": "FLYGON",
+      "national": 330
+    },
+    {
+      "mountain": 6,
+      "species": "GIBLE",
+      "national": 443
+    },
+    {
+      "mountain": 7,
+      "species": "GABITE",
+      "national": 444
+    },
+    {
+      "mountain": 8,
+      "species": "GARCHOMP",
+      "national": 445
+    },
+    {
+      "mountain": 9,
+      "species": "GEODUDE",
+      "national": 74
+    },
+    {
+      "mountain": 10,
+      "species": "GRAVELER",
+      "national": 75
+    },
+    {
+      "mountain": 11,
+      "species": "GOLEM",
+      "national": 76
+    },
+    {
+      "mountain": 12,
+      "species": "SLUGMA",
+      "national": 218
+    },
+    {
+      "mountain": 13,
+      "species": "MAGCARGO",
+      "national": 219
+    },
+    {
+      "mountain": 14,
+      "species": "SHUCKLE",
+      "national": 213
+    },
+    {
+      "mountain": 15,
+      "species": "SKORUPI",
+      "national": 451
+    },
+    {
+      "mountain": 16,
+      "species": "DRAPION",
+      "national": 452
+    },
+    {
+      "mountain": 17,
+      "species": "WOOPER",
+      "national": 194
+    },
+    {
+      "mountain": 18,
+      "species": "QUAGSIRE",
+      "national": 195
+    },
+    {
+      "mountain": 19,
+      "species": "GOOMY",
+      "national": 704
+    },
+    {
+      "mountain": 20,
+      "species": "SLIGGOO",
+      "national": 705
+    },
+    {
+      "mountain": 21,
+      "species": "GOODRA",
+      "national": 706
+    },
+    {
+      "mountain": 22,
+      "species": "KARRABLAST",
+      "national": 588
+    },
+    {
+      "mountain": 23,
+      "species": "ESCAVALIER",
+      "national": 589
+    },
+    {
+      "mountain": 24,
+      "species": "SHELMET",
+      "national": 616
+    },
+    {
+      "mountain": 25,
+      "species": "ACCELGOR",
+      "national": 617
+    },
+    {
+      "mountain": 26,
+      "species": "BELLSPROUT",
+      "national": 69
+    },
+    {
+      "mountain": 27,
+      "species": "WEEPINBELL",
+      "national": 70
+    },
+    {
+      "mountain": 28,
+      "species": "VICTREEBEL",
+      "national": 71
+    },
+    {
+      "mountain": 29,
+      "species": "CARNIVINE",
+      "national": 455
+    },
+    {
+      "mountain": 30,
+      "species": "GASTLY",
+      "national": 92
+    },
+    {
+      "mountain": 31,
+      "species": "HAUNTER",
+      "national": 93
+    },
+    {
+      "mountain": 32,
+      "species": "GENGAR",
+      "national": 94
+    },
+    {
+      "mountain": 33,
+      "species": "POLIWAG",
+      "national": 60
+    },
+    {
+      "mountain": 34,
+      "species": "POLIWHIRL",
+      "national": 61
+    },
+    {
+      "mountain": 35,
+      "species": "POLIWRATH",
+      "national": 62
+    },
+    {
+      "mountain": 36,
+      "species": "POLITOED",
+      "national": 186
+    },
+    {
+      "mountain": 37,
+      "species": "EKANS",
+      "national": 23
+    },
+    {
+      "mountain": 38,
+      "species": "ARBOK",
+      "national": 24
+    },
+    {
+      "mountain": 39,
+      "species": "STUNFISK",
+      "national": 618
+    },
+    {
+      "mountain": 40,
+      "species": "BARBOACH",
+      "national": 339
+    },
+    {
+      "mountain": 41,
+      "species": "WHISCASH",
+      "national": 340
+    },
+    {
+      "mountain": 42,
+      "species": "PURRLOIN",
+      "national": 509
+    },
+    {
+      "mountain": 43,
+      "species": "LIEPARD",
+      "national": 510
+    },
+    {
+      "mountain": 44,
+      "species": "POOCHYENA",
+      "national": 261
+    },
+    {
+      "mountain": 45,
+      "species": "MIGHTYENA",
+      "national": 262
+    },
+    {
+      "mountain": 46,
+      "species": "PATRAT",
+      "national": 504
+    },
+    {
+      "mountain": 47,
+      "species": "WATCHOG",
+      "national": 505
+    },
+    {
+      "mountain": 48,
+      "species": "PAWNIARD",
+      "national": 624
+    },
+    {
+      "mountain": 49,
+      "species": "BISHARP",
+      "national": 625
+    },
+    {
+      "mountain": 50,
+      "species": "KLEFKI",
+      "national": 707
+    },
+    {
+      "mountain": 51,
+      "species": "MURKROW",
+      "national": 198
+    },
+    {
+      "mountain": 52,
+      "species": "HONCHKROW",
+      "national": 430
+    },
+    {
+      "mountain": 53,
+      "species": "FOONGUS",
+      "national": 590
+    },
+    {
+      "mountain": 54,
+      "species": "AMOONGUSS",
+      "national": 591
+    },
+    {
+      "mountain": 55,
+      "species": "LOTAD",
+      "national": 270
+    },
+    {
+      "mountain": 56,
+      "species": "LOMBRE",
+      "national": 271
+    },
+    {
+      "mountain": 57,
+      "species": "LUDICOLO",
+      "national": 272
+    },
+    {
+      "mountain": 58,
+      "species": "BUIZEL",
+      "national": 418
+    },
+    {
+      "mountain": 59,
+      "species": "FLOATZEL",
+      "national": 419
+    },
+    {
+      "mountain": 60,
+      "species": "BASCULIN",
+      "national": 550
+    },
+    {
+      "mountain": 61,
+      "species": "PHANTUMP",
+      "national": 708
+    },
+    {
+      "mountain": 62,
+      "species": "TREVENANT",
+      "national": 709
+    },
+    {
+      "mountain": 63,
+      "species": "PUMPKABOO",
+      "national": 710
+    },
+    {
+      "mountain": 64,
+      "species": "GOURGEIST",
+      "national": 711
+    },
+    {
+      "mountain": 65,
+      "species": "LITWICK",
+      "national": 607
+    },
+    {
+      "mountain": 66,
+      "species": "LAMPENT",
+      "national": 608
+    },
+    {
+      "mountain": 67,
+      "species": "CHANDELURE",
+      "national": 609
+    },
+    {
+      "mountain": 68,
+      "species": "ROTOM",
+      "national": 479
+    },
+    {
+      "mountain": 69,
+      "species": "MAGNEMITE",
+      "national": 81
+    },
+    {
+      "mountain": 70,
+      "species": "MAGNETON",
+      "national": 82
+    },
+    {
+      "mountain": 71,
+      "species": "MAGNEZONE",
+      "national": 462
+    },
+    {
+      "mountain": 72,
+      "species": "VOLTORB",
+      "national": 100
+    },
+    {
+      "mountain": 73,
+      "species": "ELECTRODE",
+      "national": 101
+    },
+    {
+      "mountain": 74,
+      "species": "TRUBBISH",
+      "national": 568
+    },
+    {
+      "mountain": 75,
+      "species": "GARBODOR",
+      "national": 569
+    },
+    {
+      "mountain": 76,
+      "species": "SWINUB",
+      "national": 220
+    },
+    {
+      "mountain": 77,
+      "species": "PILOSWINE",
+      "national": 221
+    },
+    {
+      "mountain": 78,
+      "species": "MAMOSWINE",
+      "national": 473
+    },
+    {
+      "mountain": 79,
+      "species": "BERGMITE",
+      "national": 712
+    },
+    {
+      "mountain": 80,
+      "species": "AVALUGG",
+      "national": 713
+    },
+    {
+      "mountain": 81,
+      "species": "CUBCHOO",
+      "national": 613
+    },
+    {
+      "mountain": 82,
+      "species": "BEARTIC",
+      "national": 614
+    },
+    {
+      "mountain": 83,
+      "species": "SMOOCHUM",
+      "national": 238
+    },
+    {
+      "mountain": 84,
+      "species": "JYNX",
+      "national": 124
+    },
+    {
+      "mountain": 85,
+      "species": "VANILLITE",
+      "national": 582
+    },
+    {
+      "mountain": 86,
+      "species": "VANILLISH",
+      "national": 583
+    },
+    {
+      "mountain": 87,
+      "species": "VANILLUXE",
+      "national": 584
+    },
+    {
+      "mountain": 88,
+      "species": "SNOVER",
+      "national": 459
+    },
+    {
+      "mountain": 89,
+      "species": "ABOMASNOW",
+      "national": 460
+    },
+    {
+      "mountain": 90,
+      "species": "DELIBIRD",
+      "national": 225
+    },
+    {
+      "mountain": 91,
+      "species": "SNEASEL",
+      "national": 215
+    },
+    {
+      "mountain": 92,
+      "species": "WEAVILE",
+      "national": 461
+    },
+    {
+      "mountain": 93,
+      "species": "TIMBURR",
+      "national": 532
+    },
+    {
+      "mountain": 94,
+      "species": "GURDURR",
+      "national": 533
+    },
+    {
+      "mountain": 95,
+      "species": "CONKELDURR",
+      "national": 534
+    },
+    {
+      "mountain": 96,
+      "species": "TORKOAL",
+      "national": 324
+    },
+    {
+      "mountain": 97,
+      "species": "SANDSHREW",
+      "national": 27
+    },
+    {
+      "mountain": 98,
+      "species": "SANDSLASH",
+      "national": 28
+    },
+    {
+      "mountain": 99,
+      "species": "ARON",
+      "national": 304
+    },
+    {
+      "mountain": 100,
+      "species": "LAIRON",
+      "national": 305
+    },
+    {
+      "mountain": 101,
+      "species": "AGGRON",
+      "national": 306
+    },
+    {
+      "mountain": 102,
+      "species": "LARVITAR",
+      "national": 246
+    },
+    {
+      "mountain": 103,
+      "species": "PUPITAR",
+      "national": 247
+    },
+    {
+      "mountain": 104,
+      "species": "TYRANITAR",
+      "national": 248
+    },
+    {
+      "mountain": 105,
+      "species": "HEATMOR",
+      "national": 631
+    },
+    {
+      "mountain": 106,
+      "species": "DURANT",
+      "national": 632
+    },
+    {
+      "mountain": 107,
+      "species": "SPINARAK",
+      "national": 167
+    },
+    {
+      "mountain": 108,
+      "species": "ARIADOS",
+      "national": 168
+    },
+    {
+      "mountain": 109,
+      "species": "SPEAROW",
+      "national": 21
+    },
+    {
+      "mountain": 110,
+      "species": "FEAROW",
+      "national": 22
+    },
+    {
+      "mountain": 111,
+      "species": "CRYOGONAL",
+      "national": 615
+    },
+    {
+      "mountain": 112,
+      "species": "SKARMORY",
+      "national": 227
+    },
+    {
+      "mountain": 113,
+      "species": "NOIBAT",
+      "national": 714
+    },
+    {
+      "mountain": 114,
+      "species": "NOIVERN",
+      "national": 715
+    },
+    {
+      "mountain": 115,
+      "species": "GLIGAR",
+      "national": 207
+    },
+    {
+      "mountain": 116,
+      "species": "GLISCOR",
+      "national": 472
+    },
+    {
+      "mountain": 117,
+      "species": "HOOTHOOT",
+      "national": 163
+    },
+    {
+      "mountain": 118,
+      "species": "NOCTOWL",
+      "national": 164
+    },
+    {
+      "mountain": 119,
+      "species": "IGGLYBUFF",
+      "national": 174
+    },
+    {
+      "mountain": 120,
+      "species": "JIGGLYPUFF",
+      "national": 39
+    },
+    {
+      "mountain": 121,
+      "species": "WIGGLYTUFF",
+      "national": 40
+    },
+    {
+      "mountain": 122,
+      "species": "SHUPPET",
+      "national": 353
+    },
+    {
+      "mountain": 123,
+      "species": "BANETTE",
+      "national": 354
+    },
+    {
+      "mountain": 124,
+      "species": "ZORUA",
+      "national": 570
+    },
+    {
+      "mountain": 125,
+      "species": "ZOROARK",
+      "national": 571
+    },
+    {
+      "mountain": 126,
+      "species": "GOTHITA",
+      "national": 574
+    },
+    {
+      "mountain": 127,
+      "species": "GOTHORITA",
+      "national": 575
+    },
+    {
+      "mountain": 128,
+      "species": "GOTHITELLE",
+      "national": 576
+    },
+    {
+      "mountain": 129,
+      "species": "BONSLY",
+      "national": 438
+    },
+    {
+      "mountain": 130,
+      "species": "SUDOWOODO",
+      "national": 185
+    },
+    {
+      "mountain": 131,
+      "species": "SPINDA",
+      "national": 327
+    },
+    {
+      "mountain": 132,
+      "species": "TEDDIURSA",
+      "national": 216
+    },
+    {
+      "mountain": 133,
+      "species": "URSARING",
+      "national": 217
+    },
+    {
+      "mountain": 134,
+      "species": "LICKITUNG",
+      "national": 108
+    },
+    {
+      "mountain": 135,
+      "species": "LICKILICKY",
+      "national": 463
+    },
+    {
+      "mountain": 136,
+      "species": "SCYTHER",
+      "national": 123
+    },
+    {
+      "mountain": 137,
+      "species": "SCIZOR",
+      "national": 212
+    },
+    {
+      "mountain": 138,
+      "species": "DITTO",
+      "national": 132
+    },
+    {
+      "mountain": 139,
+      "species": "SWABLU",
+      "national": 333
+    },
+    {
+      "mountain": 140,
+      "species": "ALTARIA",
+      "national": 334
+    },
+    {
+      "mountain": 141,
+      "species": "DRUDDIGON",
+      "national": 621
+    },
+    {
+      "mountain": 142,
+      "species": "DEINO",
+      "national": 633
+    },
+    {
+      "mountain": 143,
+      "species": "ZWEILOUS",
+      "national": 634
+    },
+    {
+      "mountain": 144,
+      "species": "HYDREIGON",
+      "national": 635
+    },
+    {
+      "mountain": 145,
+      "species": "DRATINI",
+      "national": 147
+    },
+    {
+      "mountain": 146,
+      "species": "DRAGONAIR",
+      "national": 148
+    },
+    {
+      "mountain": 147,
+      "species": "DRAGONITE",
+      "national": 149
+    },
+    {
+      "mountain": 148,
+      "species": "XERNEAS",
+      "national": 716
+    },
+    {
+      "mountain": 149,
+      "species": "YVELTAL",
+      "national": 717
+    },
+    {
+      "mountain": 150,
+      "species": "ZYGARDE",
+      "national": 718
+    },
+    {
+      "mountain": 151,
+      "species": "MEWTWO",
+      "national": 150
+    }
+  ]
+}
