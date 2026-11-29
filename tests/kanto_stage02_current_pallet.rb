@@ -610,7 +610,7 @@ module KantoWalkingCurrent
         next_xy = [$game_player.x,$game_player.y]
         require!(next_xy!=source || $game_map.map_id!=route || $game_player.jumping?,
                  "#{label} input #{index} did not start; source=#{source.inspect}, dir=#{direction}, wanted=#{wanted.inspect}, encounter_before=#{previous_encounter}, interpreter=#{pbMapInterpreterRunning?}")
-        live_field = label=="ROUTE3_EXTERIOR" || label=="ROUTE4_CERULEAN"
+        live_field = label=="ROUTE3_EXTERIOR" || label.start_with?("ROUTE4_")
         route_trace("INPUT_#{index}") if label=="ROUTE3_EXTERIOR"
         route_trace("MOON_OUTSIDE_INPUT_#{index}") if label=="ROUTE4_CERULEAN"
         deadline = System.uptime+(live_field ? 8 : 4)
@@ -1272,9 +1272,40 @@ module KantoWalkingCurrent
       require!($game_map.map_id==cerulean && $bag.quantity(:DOMEFOSSIL)==1 &&
                $bag.quantity(:HELIXFOSSIL)==0,"Cerulean native arrival did not preserve the chosen fossil")
       File.write("Data/blue-kanto-stage02-cerulean-arrival.txt","KANTO_STAGE02_CURRENT_MOON_TO_CERULEAN_OK:#{onward.length}")
+      seam_leg=onward.last
+      border=seam_leg.fetch("from_xy")
+      walk_then_enter(cerulean,arrive,arrive,route4,border,"ROUTE4_REVERSE",0,0)
+      route_trace("MOON_OUTSIDE_RETURN_LANDED")
+      walk_then_enter(route4,border,border,cerulean,arrive,"ROUTE4_REENTRY",0,0)
+      route_trace("MOON_OUTSIDE_REENTRY_LANDED")
+      require!($game_map.map_id==cerulean && [$game_player.x,$game_player.y]==arrive &&
+               !$game_player.jumping? && !$game_player.moving?,
+               "native roundtrip did not settle at Cerulean landing")
+      slot="Kanto Stage02 Cerulean Native Roundtrip"
+      require!(Game.save(slot) && File.file?(SaveData.get_full_path(slot)),
+               "Cerulean native route save did not write")
+      File.write("Data/blue-kanto-stage02-cerulean-save-position.txt",
+                 [cerulean,*arrive,$game_player.direction].join(","))
+      route_trace("MOON_OUTSIDE_SAVE_WRITTEN")
     end
     puts "KANTO_STAGE02_CURRENT_MOON_NATIVE_TRAINER_WINS:#{@cave_outcomes.count(1)}"
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
+  end
+
+  def self.reopen_cerulean_roundtrip
+    SaveData.initialize_bootup_values
+    marker="Data/blue-kanto-stage02-cerulean-save-position.txt"
+    expected=File.read(marker).split(",").map { |part| Integer(part,10) }
+    require!(expected.length==4 && [2,4,6,8].include?(expected[3]),"missing verified Cerulean landing record")
+    C.reload_native_slot(SaveData.get_full_path("Kanto Stage02 Cerulean Native Roundtrip"))
+    state=BlueKantoPilot.progress
+    require!(BlueKantoPilot.kanto_map_id(39)==expected.first &&
+             [$game_map.map_id,$game_player.x,$game_player.y,$game_player.direction]==expected &&
+             $bag.quantity(:DOMEFOSSIL)==1 && $bag.quantity(:HELIXFOSSIL)==0 &&
+             state["pilot_mt_moon_fossil"]=="DOMEFOSSIL" &&
+             state.fetch("pilot_wins",[]).include?("KANTO_038_019"),
+             "fresh process reloaded different position or fossil/battle state")
+    File.write("Data/blue-kanto-stage02-cerulean-reopened.txt","KANTO_STAGE02_CURRENT_CERULEAN_ROUNDTRIP_REOPEN_OK")
   end
 
   def self.run

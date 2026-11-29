@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: saída de Mt. Moon até Cerulean'
+name: 'Kanto etapa 02: ida, volta e reabertura em Cerulean'
 'on':
   pull_request:
     branches:
@@ -205,7 +205,11 @@ jobs:
                 load "Data/erika-services.rb"
                 load "Data/corner-walk-helpers.rb"
                 load "Data/erika-native-test.rb"
-                KantoWalkingCurrent.route_three_only
+                if File.file?("Data/blue-kanto-stage02-reopen-request.txt")
+                  KantoWalkingCurrent.reopen_cerulean_roundtrip
+                else
+                  KantoWalkingCurrent.route_three_only
+                end
               rescue Exception => exception
                 File.write("Data/blue-kanto-stage02-error.txt", exception.full_message)
                 exit! 1
@@ -283,6 +287,34 @@ jobs:
           assert re.fullmatch(r"KANTO_STAGE02_CURRENT_ROUTE4_CERULEAN_CONTINUOUS_OK:[0-9]{1,3}",seam)
           print(final,flush=True)
           print(seam,flush=True)
+          for leg in ("REVERSE","REENTRY"):
+              receipt=game/f"Data/blue-kanto-stage02-route4_{leg.lower()}-continuous.txt"
+              assert receipt.read_text("ascii")==f"KANTO_STAGE02_CURRENT_ROUTE4_{leg}_CONTINUOUS_OK:0"
+              print(receipt.read_text("ascii"),flush=True)
+          assert (game/"Data/blue-kanto-stage02-cerulean-save-position.txt").is_file()
+          request=game/"Data/blue-kanto-stage02-reopen-request.txt"
+          reopened=game/"Data/blue-kanto-stage02-cerulean-reopened.txt"
+          assert not request.exists() and not reopened.exists()
+          request.write_text("isolated native reopen",encoding="ascii")
+          entered.unlink()
+          for attempt in (1,2):
+              with (profile/f"reopen-{attempt}.log").open("wb") as out:
+                  try:
+                      code=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
+                          stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=120).returncode
+                  except subprocess.TimeoutExpired:
+                      code="timeout"
+              print(f"Cerulean save reopen process {attempt}: exit={code}; entered={entered.is_file()}",flush=True)
+              if entered.is_file() or err.is_file() or reopened.is_file():
+                  break
+          if err.is_file():
+              text=err.read_text("utf8",errors="replace").splitlines()
+              detail=next((line[:320] for line in text if "Kanto stage 02 QA:" in line),"")
+              print(detail or "Native Cerulean reload raised; see isolated engine.",flush=True)
+          assert code==0 and entered.is_file() and not err.is_file()
+          receipt=reopened.read_text("ascii")
+          assert receipt=="KANTO_STAGE02_CURRENT_CERULEAN_ROUNDTRIP_REOPEN_OK"
+          print(receipt,flush=True)
           print(marker,flush=True)
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
