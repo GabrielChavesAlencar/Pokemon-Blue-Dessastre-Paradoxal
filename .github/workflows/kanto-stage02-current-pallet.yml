@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: testar a batalha nativa de Rick na edição publicada'
+name: 'Kanto etapa 02: portas, batalha e save em Cerulean'
 'on':
   pull_request:
     branches:
@@ -144,7 +144,7 @@ jobs:
         shell: bash
         run: |
           ruby -c "$KANTO_WALK_QA"
-      - name: Executar movimento, portas e reabertura no Game.exe
+      - name: Validar portas, batalha e reabertura do save em Cerulean
         run: |
           @'
           import hashlib, os, subprocess, sys, zlib
