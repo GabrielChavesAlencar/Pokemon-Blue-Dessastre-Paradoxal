@@ -16,13 +16,20 @@ def run(game, drafts):
     work = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     assert os.environ.get("GITHUB_ACTIONS") == "true"
     assert game.parent == drafts.parent == work
-    copy = work / "KalosOnlyNativeLoad"
+    copy = work / ("KalosOnlyNativeLoad-" + os.getenv("KALOS_NATIVE_MODE","geometry"))
     shutil.copytree(game, copy)
     cfg = copy / "mkxp.json"
     namespace = "Kalos Anonymous Map Load CI"
     cfg.write_text(compiler_config(cfg.read_text(encoding="utf-8-sig"),namespace),encoding="utf8")
     assert save_namespace_valid(copy,namespace)
     write_compiler_ini(copy)
+    mode = os.getenv("KALOS_NATIVE_MODE","geometry")
+    assert mode in ("geometry","links")
+    if mode == "links":
+        from fixture_links import write_links
+        write_links(copy, drafts)
+        for helper in ("KantoNativeCheck.rb","KantoK03ENativeCheck.rb"):
+            shutil.copyfile(Path.cwd()/"scripts/regions"/helper,copy/"Data"/helper)
     target = copy / "Data/Scripts.rxdata"
     rows = Marshal(target.read_bytes()).read()
     main = next(row for row in rows if row[1] == b"Main")
@@ -31,7 +38,13 @@ def run(game, drafts):
     assert src.count(marker) == 1
     code = """    begin
       load "Data/kalos-anonymous-qa.rb"
-      KalosDetachedMapsQA.run
+      if ENV.fetch("KALOS_NATIVE_MODE","geometry")=="links"
+        load "Data/KantoNativeCheck.rb"
+        load "Data/KantoK03ENativeCheck.rb"
+        KalosDetachedMapsQA.run_links
+      else
+        KalosDetachedMapsQA.run
+      end
     rescue Exception => e
       File.write("Data/kalos-anonymous-error.txt",e.full_message)
       exit! 1
@@ -44,9 +57,9 @@ def run(game, drafts):
     for item in (work/"world-source-mesa").rglob("*.dll"):
         if item.parent.name.lower()=="x64" and not (copy/item.name).exists():
             shutil.copyfile(item,copy/item.name)
-    home = work / "kalos-anonymous-native-profile"
+    home = work / ("kalos-anonymous-native-profile-" + mode)
     home.mkdir()
-    proof = drafts / "native-proof.txt"
+    proof = drafts / ("native-proof.txt" if mode=="geometry" else "link-proof.txt")
     err = copy / "Data/kalos-anonymous-error.txt"
     env = {**os.environ,"APPDATA":str(home),"LOCALAPPDATA":str(home),"KALOS_NATIVE_DRAFTS":str(drafts)}
     for i in range(2):
@@ -60,10 +73,13 @@ def run(game, drafts):
         if proof.exists() or err.exists():
             break
     if err.is_file():
-        line = err.read_text("utf8",errors="replace").splitlines()[0]
-        detail = re.findall(r"\b(?:LoadError|RuntimeError|NameError|NoMethodError|TypeError)\b|invalid native Kalos draft [A-Z]+",line)
-        raise RuntimeError(f"Native detached map load failed: {detail[:3]}")
-    expected = "KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3"
+        diagnostic = err.read_text("utf8",errors="replace")[:16000]
+        kind = re.findall(r"\((\w*Error|Errno::\w+)\)",diagnostic)
+        frames = re.findall(r"(?:kalos-anonymous-qa|KantoNativeCheck|KantoK03ENativeCheck)\.rb:(\d+)",diagnostic)
+        issue = re.findall(r"invalid native Kalos draft [A-Z]+|Kalos fixture: [A-Za-z0-9 _]{1,120}",diagnostic)
+        raise RuntimeError(f"Native detached {mode} failed: {kind[:2]}, QA lines={frames[:5]}, {issue[:2]}")
+    expected = ("KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3" if mode=="geometry"
+                else "KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4")
     assert status == 0 and proof.read_text("ascii") == expected
     print(expected,flush=True)
 

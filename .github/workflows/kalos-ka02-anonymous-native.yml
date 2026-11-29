@@ -6,6 +6,7 @@ name: 'Kalos KA02: abrir três mapas anônimos no motor'
     paths:
       - .github/workflows/kalos-ka02-anonymous-native.yml
       - qa/kalos_opening/materialize.py
+      - qa/kalos_opening/fixture_links.py
       - qa/kalos_opening/boot_native.py
       - qa/kalos_opening/check_native.rb
 permissions:
@@ -41,10 +42,10 @@ jobs:
           set -euo pipefail
           git diff --check HEAD^1 HEAD
           actual="$(git diff --name-only HEAD^1 HEAD)"
-          test "$actual" = "$(printf '%s\n' '.github/workflows/kalos-ka02-anonymous-native.yml' 'qa/kalos_opening/boot_native.py' 'qa/kalos_opening/check_native.rb' 'qa/kalos_opening/materialize.py')"
+          test "$actual" = "$(printf '%s\n' '.github/workflows/kalos-ka02-anonymous-native.yml' 'qa/kalos_opening/boot_native.py' 'qa/kalos_opening/check_native.rb' 'qa/kalos_opening/fixture_links.py' 'qa/kalos_opening/materialize.py')"
           dest="$(cygpath "$RUNNER_TEMP")/kalos-opening"
           mkdir -p "$dest"
-          cp docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json qa/kalos_opening/{check_opening_tiles.py,materialize.py,boot_native.py,check_native.rb} "$dest/"
+          cp docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json qa/kalos_opening/{check_opening_tiles.py,materialize.py,boot_native.py,check_native.rb,fixture_links.py} "$dest/"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 8a464ce4e29b3dce12640223af05452f426223c1
@@ -157,3 +158,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Geometria não materializada.' }
           python (Join-Path $qa 'boot_native.py') $env:BLUE_QA_ROOT $out
           if ($LASTEXITCODE -ne 0) { throw 'O motor não abriu os três mapas anônimos.' }
+      - name: Testar dois pares de portas apenas na cópia descartável
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $env:KALOS_NATIVE_MODE = 'links'
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-opening'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-native-drafts'
+          python (Join-Path $qa 'boot_native.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Os quatro passos de transferência nativa não foram comprovados.' }
