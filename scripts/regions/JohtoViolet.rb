@@ -13,6 +13,8 @@ module BlueJohtoViolet
   FALKNER_TYPE = :BLUE_JOHTO_FALKNER
   ELDER_TYPE = :BLUE_JOHTO_ELDER
   FALKNER_NAME = "Falkner".freeze
+  FALKNER_REWARD_MOVE = :ROOST
+  FALKNER_REWARD_CANDIDATES = [:TM51, :TM051, :TM19, :TM019].freeze
   ELDER_NAME = "Li".freeze
   SAGE_TYPE = :BLUE_JOHTO_SAGE
   SAGES = {
@@ -120,16 +122,46 @@ module BlueJohtoViolet
     true
   end
 
+  # Move numbers differ across donor and Blue builds. Never grant a TM
+  # with a wrong move, and leave a durable claim pending if the bag is full.
+  def self.claim_falkner_tm
+    flags = progress
+    return false unless flags && badge_earned? && !flags["violet_falkner_roost_received"]
+    item = FALKNER_REWARD_CANDIDATES.find do |candidate|
+      next false unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
+      entry = GameData::Item.try_get(candidate)
+      entry && entry.respond_to?(:move) && entry.move == FALKNER_REWARD_MOVE
+    end
+    unless item
+      pbMessage(_INTL("Falkner: A TM de Roost ainda não está disponível. Sua recompensa fica pendente."))
+      return false
+    end
+    unless pbReceiveItem(item)
+      pbMessage(_INTL("Falkner: Libere espaço na Bolsa e volte para receber a TM de Roost."))
+      return false
+    end
+    flags["violet_falkner_roost_received"] = true
+    true
+  end
+
   def self.falkner
     state = record
     flags = progress
     return false unless state && flags
     if badge_earned?
-      pbMessage(_INTL("Falkner: Voce ja conquistou a Zephyr Badge!"))
+      if flags["violet_falkner_roost_received"]
+        pbMessage(_INTL("Falkner: Você já conquistou a Insígnia Zephyr!"))
+      else
+        claim_falkner_tm
+      end
       return false
     end
     unless can_challenge?
       pbMessage(_INTL("Falkner: Comece sua jornada com Elm e enfrente seu rival primeiro."))
+      return false
+    end
+    unless flags["violet_elder_defeated"]
+      pbMessage(_INTL("Falkner: Complete o desafio do ancião Li na Torre Sprout primeiro."))
       return false
     end
     unless trainers_ready?
@@ -145,7 +177,8 @@ module BlueJohtoViolet
       return false
     end
     flags["violet_falkner_defeated"] = true
-    pbMessage(_INTL("Falkner: Parabens! Voce conquistou a Zephyr Badge de Johto."))
+    pbMessage(_INTL("Falkner: Parabéns! Você conquistou a Insígnia Zephyr de Johto."))
+    claim_falkner_tm
     true
   end
 

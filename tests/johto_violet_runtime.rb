@@ -29,6 +29,25 @@ module BlueRegions
   end
 end
 
+module GameData
+  module Item
+    class << self
+      attr_accessor :known
+      def try_get(key)
+        (known || {})[key]
+      end
+    end
+  end
+end
+
+$received_tms = []
+$violet_full_bag = true
+def pbReceiveItem(item)
+  return false if $violet_full_bag
+  $received_tms << item
+  true
+end
+
 module BlueStory
   class << self
     attr_accessor :stage
@@ -99,7 +118,9 @@ Dir.mktmpdir("blue-johto-violet-") do |folder|
     check(!BlueJohtoViolet.falkner, "Unverified Violet trainer marker accepted")
     File.write(BlueJohtoViolet::READY_FILE, "BLUE_JOHTO_VIOLET_V1_READY\n")
     TrainerBattle.result = false
-    check(!BlueJohtoViolet.falkner, "Badge awarded for defeat")
+    before_falkner = TrainerBattle.history.dup
+    check(!BlueJohtoViolet.falkner, "Gym accepted a missing Sprout Tower clear")
+    check(TrainerBattle.history == before_falkner, "Falkner battle started before the tower")
     check(!BlueJohtoViolet.sprout_elder, "Elder state awarded for defeat")
     check(initial["achievements"].empty?, "Defeat changed achievements")
     check(!initial["johto_pilot"]["violet_elder_defeated"], "Defeat advanced elder")
@@ -129,7 +150,15 @@ Dir.mktmpdir("blue-johto-violet-") do |folder|
     check(!BlueJohtoViolet.sprout_elder, "Elder battle repeated")
     check(!BlueJohtoViolet.badge_earned?, "Elder win awarded gym badge")
     BlueStory.stage = 3
+    TrainerBattle.result = false
+    check(!BlueJohtoViolet.falkner && !BlueJohtoViolet.badge_earned?, "Falkner defeat awarded a badge")
+    check($received_tms.empty?, "Falkner defeat awarded an item")
+    TrainerBattle.result = true
+    mock_entry = Struct.new(:move)
+    GameData::Item.known = {TM51: mock_entry.new(:STEELWING), TM051: mock_entry.new(:ROOST)}
     check(BlueJohtoViolet.falkner, "Falkner victory not recorded")
+    check($received_tms.empty?, "Item was added to a full bag")
+    check(!initial["johto_pilot"]["violet_falkner_roost_received"], "Full bag lost the pending TM")
     check(TrainerBattle.history.last == [:BLUE_JOHTO_FALKNER, "Falkner", 1],
           "Falkner did not use Master four-Pokémon PBS v1")
     BlueStory.stage = 0
@@ -139,7 +168,11 @@ Dir.mktmpdir("blue-johto-violet-") do |folder|
     check(BlueRegions.local_achievements(initial, "JOHTO") == ["ZEPHYR"],
           "Badge duplicated or stored under wrong region")
     history = TrainerBattle.history.dup
+    $violet_full_bag = false
     check(!BlueJohtoViolet.falkner, "Falkner repeats after victory")
+    check($received_tms == [:TM051], "Pending gym reward picked a wrong move or was not granted")
+    check(!BlueJohtoViolet.falkner, "Falkner battle repeats when reward supplied")
+    check($received_tms == [:TM051], "Falkner awarded the same TM twice")
     check(TrainerBattle.history == history, "Repeated gym battle")
     check(BlueRegions.crystal_total(initial, 3) == 4, "Repeated gym duplicated emerald")
 
@@ -147,6 +180,7 @@ Dir.mktmpdir("blue-johto-violet-") do |folder|
     $PokemonGlobal.blue_regions = Marshal.load(persisted)
     check(BlueJohtoViolet.badge_earned?, "Badge lost on save/reload")
     check(!BlueJohtoViolet.falkner, "Save/reload allowed duplicate reward")
+    check($received_tms == [:TM051], "Save/reload duplicated the Roost TM")
     check(BlueJohtoViolet.rock_smash_allowed?, "Field badge lost on reload")
 
     $PokemonGlobal.blue_regions["current"] = "KANTO"
