@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "738c085e1de47269782ba5a3905413771df4eeb2",
+      "date": "2026-11-28T21:51:12-03:00",
+      "title": "Hoenn H10 integra Lavaridge, Norman e Surf regional (#433)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "a33ad5278f08cd742c7ccbf8d017dee07f708672",
       "date": "2026-11-28T20:53:11-03:00",
       "title": "Hoenn H09 integra Fallarbor, Mt. Chimney e a Rota 115 (#432)",
