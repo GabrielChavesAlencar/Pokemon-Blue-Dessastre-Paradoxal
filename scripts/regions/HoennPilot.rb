@@ -724,6 +724,7 @@ module BlueHoennPilot
   end
 
   def self.norman_challenge_unlocked?
+    return false unless state
     badges = BlueRegions.local_achievements($PokemonGlobal.blue_regions, "HOENN")
     %w[STONE KNUCKLE DYNAMO HEAT].all? { |badge| badges.include?(badge) }
   end
@@ -2460,6 +2461,78 @@ module BlueHoennPilot
     true
   end
 
+  def self.lavaridge_steam(x, y, falling)
+    return false unless state && qa6_at_map?(63) && $game_player
+    # Both floors of this gym share one native map. A landing on the
+    # basement vent remains safe until the player chooses to launch.
+    return false unless $game_map.valid?(x, y) &&
+                        ($game_player.x < 25) == falling && (x < 25) != falling
+    pbSEPlay(falling ? "Player fall" : "Player jump")
+    pbFadeOutIn { $game_player.moveto(x, y) }
+    true
+  end
+
+  def self.lavaridge_steam_guide
+    return false unless state && qa6_at_map?(63)
+    pbMessage(_INTL("Pise nas aberturas para descer. No porão, fique sobre uma saída e pressione o botão de interação para subir. As paredes separam as salas."))
+    true
+  end
+
+  def self.lavaridge_egg
+    flags = state
+    return false unless flags && qa6_at_map?(58) && $player
+    if flags["lavaridge_wynaut_egg"]
+      pbMessage(_INTL("Como está o ovo que levou daqui? Caminhar com ele na equipe ajuda a chocá-lo."))
+      return false
+    end
+    if $player.party_full?
+      pbMessage(_INTL("Seu grupo está cheio. Volte com espaço na equipe para levar este ovo."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Quer cuidar deste ovo?"))
+    return false unless pbGenerateEgg(:WYNAUT, _INTL("Fonte de Lavaridge"))
+    flags["lavaridge_wynaut_egg"] = true
+    pbMessage(_INTL("Você recebeu um ovo!"))
+    true
+  end
+
+  def self.lavaridge_spring
+    return false unless state && qa6_at_map?(58) && $player && !$player.party.empty?
+    return false unless pbConfirmMessage(_INTL("Descansar com sua equipe nas fontes termais?"))
+    pbFadeOutIn { $player.heal_party }
+    pbMessage(_INTL("Sua equipe se recuperou nas fontes."))
+    true
+  end
+
+  def self.lavaridge_house
+    return false unless state && qa6_at_map?(61)
+    pbMessage(_INTL("Você pode ensinar Strength assim que tiver o HM. A Insígnia do Calor permite empurrar pedras fora de batalha."))
+    true
+  end
+
+  def self.lavaridge_herb_shop
+    return false unless state && qa6_at_map?(62)
+    pbPokemonMart([:ENERGYPOWDER, :ENERGYROOT, :HEALPOWDER, :REVIVALHERB],
+                  _INTL("Temos remédios de ervas. O sabor amargo pode afetar a amizade."))
+    true
+  end
+
+  def self.lavaridge_charcoal
+    flags = state
+    return false unless flags && qa6_at_map?(62) && $bag
+    if flags["lavaridge_charcoal"]
+      pbMessage(_INTL("O Charcoal que lhe dei fortalece os golpes de Fogo de quem o carrega."))
+      return false
+    end
+    unless $bag.add(:CHARCOAL, 1)
+      pbMessage(_INTL("Abra espaço na Bolsa para levar este Charcoal."))
+      return false
+    end
+    flags["lavaridge_charcoal"] = true
+    pbMessage(_INTL("Você recebeu um Charcoal!"))
+    true
+  end
+
   def self.glass_workshop
     flags = state
     return false unless flags && qa6_at_map?(124) && $bag && $player
@@ -2567,6 +2640,52 @@ module BlueHoennPilot
     true
   end
 
+  NORMAN_ROOM_TRAINERS = {
+    "Randall" => :YOUNGSTER, "Mary" => :LASS, "Parker" => :YOUNGSTER,
+    "Alexia" => :LASS, "George" => :YOUNGSTER, "Jody" => :LASS, "Berke" => :YOUNGSTER
+  }.freeze
+  NORMAN_FORWARD_DOORS = {
+    [3, 19] => nil, [9, 19] => nil,
+    [29, 35] => "Randall", [35, 35] => "Randall",
+    [46, 35] => "Mary", [52, 35] => "Mary",
+    [26, 19] => "Parker", [37, 19] => "Alexia", [43, 19] => "Alexia",
+    [54, 19] => "George", [35, 3] => "Jody", [46, 3] => "Berke"
+  }.freeze
+
+  def self.norman_room_won?(name)
+    kind = NORMAN_ROOM_TRAINERS.fetch(name)
+    state["trainer_20_#{kind}_#{name}"]
+  end
+
+  def self.norman_room_door(x, y, target_x, target_y)
+    return false unless state && qa6_at_map?(20)
+    door = [x, y]
+    if NORMAN_FORWARD_DOORS.key?(door) && !balance_badge?
+      unless norman_challenge_unlocked?
+        pbMessage(_INTL("As salas de desafio exigem as quatro primeiras insígnias de Hoenn."))
+        return false
+      end
+      trainer = NORMAN_FORWARD_DOORS[door]
+      if trainer && !norman_room_won?(trainer)
+        pbMessage(_INTL("Vença o desafio desta sala para abrir a próxima porta."))
+        return false
+      end
+    end
+    norman_gym_warp(target_x, target_y)
+  end
+
+  def self.norman_room_battle(name)
+    return false unless state && qa6_at_map?(20) && NORMAN_ROOM_TRAINERS.key?(name)
+    return false unless norman_challenge_unlocked?
+    return false unless $player && $player.party.any?(&:able?)
+    kind = NORMAN_ROOM_TRAINERS.fetch(name)
+    return battle_stage3(kind, name, 20) if norman_room_won?(name)
+    setBattleRule("canLose")
+    won = battle_stage3(kind, name, 20)
+    $player.heal_party unless won
+    won
+  end
+
   def self.norman_tm
     flags=state
     return false unless flags && balance_badge?
@@ -2583,6 +2702,10 @@ module BlueHoennPilot
       pbMessage(_INTL("Norman: enfrente-me depois das quatro primeiras insígnias de Hoenn!"))
       return false
     end
+    unless norman_room_won?("Jody") || norman_room_won?("Berke")
+      pbMessage(_INTL("Norman: conclua o desafio da última sala antes de me enfrentar."))
+      return false
+    end
     pbMessage(_INTL("Norman: mostre a força que desenvolveu durante sua jornada!"))
     setBattleRule("canLose")
     unless TrainerBattle.start(:BLUE_HOENN_NORMAN,"Norman",820)
@@ -2594,7 +2717,7 @@ module BlueHoennPilot
       return false
     end
     flags["norman_defeated"]=true
-    pbMessage(_INTL("Você recebeu a Insígnia do Equilíbrio de Hoenn! Surf foi liberado nesta região."))
+    pbMessage(_INTL("Você recebeu a Insígnia do Equilíbrio de Hoenn! Visite a família de Wally para receber Surf."))
     norman_tm
     true
   end
@@ -2602,22 +2725,43 @@ module BlueHoennPilot
   def self.surf_from_wally_family
     flags=state
     return false unless flags && balance_badge? && !flags["hm_surf_received"]
-    item=[:HM03,:HMSURF].find{|id|
-      GameData::Item.exists?(id) &&
-      GameData::Item.get(id).respond_to?(:move) &&
-      GameData::Item.get(id).move==:SURF
-    }
+    items = surf_hm_items
+    item = items.find { |id| $bag&.has?(id) } || items.first
     unless item
       pbMessage(_INTL("Família de Wally: o HM Surf não está cadastrado com o movimento correto neste Blue."))
       return false
     end
-    unless $bag && $bag.add(item,1)
+    unless $bag && ($bag.has?(item) || $bag.add(item, 1))
       pbMessage(_INTL("Família de Wally: libere espaço na Bolsa para receber Surf."))
       return false
     end
     flags["hm_surf_received"]=true
+    flags["hm_surf_item"] = item.to_s
     pbMessage(_INTL("Você recebeu HM Surf! A Insígnia do Equilíbrio permite usá-lo em Hoenn."))
     true
+  end
+
+  def self.surf_hm_items
+    HOENN_FIELD_ITEMS.fetch(:SURF).select do |id|
+      GameData::Item.exists?(id) && GameData::Item.get(id).move == :SURF
+    end
+  end
+
+  def self.surf_pokemon(selected = nil)
+    $player&.party&.find do |pokemon|
+      (!selected || pokemon.equal?(selected)) && pokemon.able? && pokemon.hasMove?(:SURF)
+    end
+  end
+
+  def self.surf_field_result(selected = nil)
+    flags = state
+    return :unavailable unless flags
+    return :badge unless balance_badge?
+    return :hm unless flags["hm_surf_received"] && $bag
+    receipt = flags["hm_surf_item"]
+    return :hm unless surf_hm_items.any? { |id| (!receipt || id.to_s == receipt) && $bag.has?(id) }
+    return :pokemon unless surf_pokemon(selected)
+    :allowed
   end
 
   def self.good_rod_fisherman
@@ -3504,6 +3648,17 @@ module BlueHoennPilot
 
   def self.field_move_ready?(move, show_message=false)
     flags=state
+    if flags && move == :SURF
+      result = surf_field_result
+      if show_message
+        case result
+        when :badge then pbMessage(_INTL("Surf exige a Insígnia do Equilíbrio de Hoenn."))
+        when :hm then pbMessage(_INTL("Receba Surf da família de Wally em Petalburg."))
+        when :pokemon then pbMessage(_INTL("Um Pokémon saudável da sua equipe precisa conhecer Surf."))
+        end
+      end
+      return result == :allowed
+    end
     badge=HOENN_FIELD_BADGES[move]
     return false unless flags && badge && defined?(BlueRegions)
     badges=BlueRegions.local_achievements($PokemonGlobal.blue_regions,"HOENN")

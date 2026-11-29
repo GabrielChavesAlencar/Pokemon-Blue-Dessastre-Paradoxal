@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts/regions"))
 from build_johto_events import ruby
+import hoenn_h10_petalburg as petalburg
 from hoenn_stage8 import (
     SOURCE_MAPS_STAGE8,OFFSET_BORDERS_STAGE8,WARP_PAIRS_STAGE8,
     LAND_ENCOUNTERS_STAGE8,NORMAN_EVENT,NORMAN_PBS,NORMAN_TEAM,
@@ -16,7 +17,8 @@ from hoenn_stage8 import (
     TRAINERS_STAGE8,NORMAN_GYM_DOORS,PICKUPS_STAGE8,
     NPCS_STAGE8,WEATHER_REWARD_EVENT,
 )
-from pilot_hoenn import SOURCE_MAPS,WARP_PAIRS,add_stage8_events
+from pilot_hoenn import SOURCE_MAPS,WARP_PAIRS,add_stage8_events,serialize,EVENT_CLASSES
+from server.ruby_marshal import loads
 
 
 class HoennStage8Tests(unittest.TestCase):
@@ -103,6 +105,19 @@ class HoennStage8Tests(unittest.TestCase):
                 self.assertEqual(len(pages),2,key)
                 self.assertTrue(pages[1].attrs["@through"])
                 self.assertTrue(pages[1].attrs["@condition"].attrs["@self_switch_valid"])
+
+    def test_petalburg_upgrade_keeps_existing_gym_event_ids_and_warps(self):
+        add_stage8_events(self.maps, self.game, "trainer_LASS")
+        world = self.maps[20]
+        mapping = {20: 713}
+        original = {"Data/Map713.rxdata": serialize(world, EVENT_CLASSES)}
+        result = petalburg.overlay(original.__getitem__, mapping)
+        self.assertEqual(result.keys(), original.keys())
+        installed = loads(result["Data/Map713.rxdata"])
+        self.assertEqual(installed.attrs["@events"].keys(), world.attrs["@events"].keys())
+        petalburg.verify(result.__getitem__, mapping)
+        with self.assertRaisesRegex(ValueError, "divergente"):
+            petalburg.verify(original.__getitem__, mapping)
 
     def test_placeholder_art_remains_unapproved(self):
         (self.game/"Graphics/Characters/NPC_RSE_Winona.png").unlink()

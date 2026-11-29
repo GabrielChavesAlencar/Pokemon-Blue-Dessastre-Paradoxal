@@ -4,6 +4,7 @@ class HQ4Pkmn
   attr_accessor :moves
   def initialize(*moves);@moves=moves;end
   def hasMove?(move);@moves.include?(move);end
+  def able?;true;end
 end
 class HQ4Trainer
   attr_accessor :party
@@ -91,6 +92,8 @@ $bag.add(:HM03)
 $player.party[0].moves=[:SURF]
 q4assert(!BlueHoennPilot.field_move_ready?(:SURF),"Surf without Hoenn Balance")
 $PokemonGlobal.blue_regions["achievements"]["HOENN"] << "BALANCE"
+q4assert(!BlueHoennPilot.field_move_ready?(:SURF),"Foreign Surf HM bypassed Wally's receipt")
+BlueHoennPilot.state["hm_surf_received"]=true
 q4assert(BlueHoennPilot.field_move_ready?(:SURF),"Surf after Balance, HM, move")
 $player.party[0].moves=[]
 q4assert(!BlueHoennPilot.field_move_ready?(:SURF),"Surf without party move")

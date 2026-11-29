@@ -264,6 +264,8 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Jagged Pass, Lavaridge, loja de ervas, interiores, ovo/presentes, puzzle de vapor e andares; Flannery HEAT/TM e Go-Goggles; liberar deserto e Strength. Auditoria Mirage Tower e fósseis H18.
 - Retorno Petalburg sem teleporte; Norman só após quatro badges locais, salas dos desafios e batalha; BALANCE/TM, Surf via família de Wally; negar uso anterior e com item estrangeiro, travessia física da primeira margem e retorno.
 - Gate HOENN_H10_FLANNERY_NORMAN_SURF_OK.
+- A migração preserva 204 MapIDs. Lavaridge tem 16 pares de vapor, caminho de volta do líder à entrada, fontes termais, loja de ervas e presentes únicos. Em Petalburg, as salas exigem quatro insígnias locais e cada porta de avanço verifica a vitória da sala. As saídas ficam acessíveis para saves já dentro do ginásio.
+- O Game.exe confirmou a volta de Lavaridge a Petalburg em 568 passos pela Rota 112, Mauville, Rusturf e Petalburg Woods, usando as conexões existentes.
 
 ### H11 — R118/R119, Weather Institute, Fortree
 - Surf para R118, pesca, R119 chuva/ponte, Instituto Meteorológico Aqua e Shelly, Castform com party cheia/Box, rival e Fly. Reconstruir entradas do instituto, escadas e descanso.

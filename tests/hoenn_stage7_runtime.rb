@@ -5,6 +5,7 @@ class H7Player
   attr_reader :heals
   def initialize;@party=[:TREECKO];@heals=0;end
   def heal_party;@heals+=1;end
+  def party_full?;@party.length>=6;end
 end
 class H7Bag
   attr_accessor :can_add
@@ -56,6 +57,7 @@ end
 class H7Map
   attr_accessor :map_id,:events
   def initialize;@map_id=721;@events={12=>H7Event.new,13=>H7Event.new};end
+  def valid?(x,y);(0...60).cover?(x)&&(0...30).cover?(y);end
 end
 class H7Avatar
   attr_accessor :x,:y,:direction
@@ -92,14 +94,21 @@ def _INTL(text,*args)
   text
 end
 def pbMessage(s,*args);$messages<<s;0;end
-def pbConfirmMessage(s);$messages<<s;true;end
+def pbConfirmMessage(s);$messages<<s;$h7_confirm!=false;end
 def pbFadeOutIn;yield;end
+def pbSEPlay(effect);$h7_sound=effect;end
+def pbPokemonMart(stock, greeting);$h7_mart=stock;$messages<<greeting;end
+def pbGenerateEgg(species, _text)
+  return false if $h7_egg_failed || $player.party_full?
+  $player.party << species
+  true
+end
 def setBattleRule(s);end
 def check7(ok,reason);raise "[HOENN_STAGE7] #{reason}" unless ok;end
 
 require File.expand_path(ARGV.fetch(0))
 BlueHoennPilot.define_singleton_method(:metadata) do
-  [[708,25,6],{56=>756,63=>763,118=>718,121=>721,122=>722,124=>724,179=>779,178=>778}]
+  [[708,25,6],{56=>756,58=>758,61=>761,62=>762,63=>763,118=>718,121=>721,122=>722,124=>724,179=>779,178=>778}]
 end
 $PokemonGlobal=H7Global.new
 $PokemonGlobal.blue_regions={"current"=>"DECADES"}
@@ -256,10 +265,48 @@ timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], 
 check7(timing == [[0, 0, 30, [5, 6, 7, 8]], seed], "Animation must seed only the missing starting layer")
 timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], [], nil)
 check7(timing[1] == [4, 5, 60, [1, 2, 3, 4]], "Bitmap animation lost its original coordinates")
+
+$game_map.map_id = 763
+$game_player.moveto(10, 15)
+check7(BlueHoennPilot.lavaridge_steam(35, 15, true) && $game_player.x == 35 &&
+       $h7_sound == "Player fall", "Steam fall did not deliver to the lower floor")
+check7(!BlueHoennPilot.lavaridge_steam(35, 15, true), "Steam fall could fire twice from the lower floor")
+check7(BlueHoennPilot.lavaridge_steam(10, 15, false) && $game_player.x == 10 &&
+       $h7_sound == "Player jump", "Steam launch did not return to the upper floor")
+
+$game_map.map_id = 758
+$player.party = Array.new(6, :TREECKO)
+check7(!BlueHoennPilot.lavaridge_egg && !BlueHoennPilot.state["lavaridge_wynaut_egg"],
+       "A full party consumed the egg reward")
+$player.party.pop
+$h7_confirm = false
+check7(!BlueHoennPilot.lavaridge_egg && $player.party.length == 5, "A declined egg changed the party")
+$h7_confirm = true
+$h7_egg_failed = true
+check7(!BlueHoennPilot.lavaridge_egg && !BlueHoennPilot.state["lavaridge_wynaut_egg"],
+       "A failed egg delivery consumed the reward")
+$h7_egg_failed = false
+check7(BlueHoennPilot.lavaridge_egg && $player.party.last == :WYNAUT, "Missing Wynaut egg")
+$PokemonGlobal.blue_regions=Marshal.load(Marshal.dump($PokemonGlobal.blue_regions))
+$player.party.pop
+check7(!BlueHoennPilot.lavaridge_egg && $player.party.length == 5, "Egg reward duplicated after save")
+heals = $player.heals
+check7(BlueHoennPilot.lavaridge_spring && $player.heals == heals + 1, "Hot spring did not heal the party")
+$game_map.map_id = 762
+check7(BlueHoennPilot.lavaridge_herb_shop &&
+       $h7_mart == [:ENERGYPOWDER, :ENERGYROOT, :HEALPOWDER, :REVIVALHERB], "Herb shop inventory is wrong")
+$bag.can_add = false
+check7(!BlueHoennPilot.lavaridge_charcoal && !BlueHoennPilot.state["lavaridge_charcoal"],
+       "A full bag consumed Charcoal")
+$bag.can_add = true
+check7(BlueHoennPilot.lavaridge_charcoal && $bag.items[:CHARCOAL] == 1, "Charcoal gift missing")
+check7(!BlueHoennPilot.lavaridge_charcoal && $bag.items[:CHARCOAL] == 1, "Charcoal gift duplicated")
 $PokemonGlobal.blue_regions["current"]="JOHTO"
 before=Marshal.dump($PokemonGlobal.blue_regions)
 check7(!BlueHoennPilot.meteor_falls_ambush,"Story leaked into Johto")
 check7(!BlueHoennPilot.flannery,"Flannery leaked into Johto")
+check7(!BlueHoennPilot.lavaridge_herb_shop && !BlueHoennPilot.lavaridge_charcoal,
+       "Lavaridge services leaked into Johto")
 check7(Marshal.dump($PokemonGlobal.blue_regions)==before,"Johto save mutated")
 timing = PBAnimation.new.playTiming(7, inactive, overlay, graphic, overlay, [], [], nil)
 check7(timing == [[], []], "Hoenn animation fallback leaked into Johto")

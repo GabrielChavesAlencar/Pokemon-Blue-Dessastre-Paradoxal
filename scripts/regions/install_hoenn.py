@@ -29,6 +29,7 @@ from hoenn_h09 import (
     FALLARBOR_FIELD, ITEMS as FALLARBOR_ITEMS, ROUTE115, ROUTE115_INSTALLED_ART, fallarbor_overlay,
     installed_paths as fallarbor_paths, route115_paths, verify_fallarbor,
 )
+from hoenn_h10 import FIELD as LAVARIDGE_NORMAN_FIELD, overlay as h10_overlay, paths as h10_paths, verify as verify_h10
 from hoenn_qa_phase1 import check_source, check_tree
 from hoenn_stage6 import BIKE_ITEMS, BIKE_PBS
 from pilot_hoenn import (
@@ -249,6 +250,10 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
                 raise ValueError(f"Arquivo de Fallarbor modificado ou não auditado: {rel}.")
     if COAST_SOURCES <= maps.keys():
         verify_coast(lambda rel: safe_file(game, rel).read_bytes(), maps)
+    if LAVARIDGE_NORMAN_FIELD in data:
+        if type(data[LAVARIDGE_NORMAN_FIELD]) is not int or data[LAVARIDGE_NORMAN_FIELD] != 1 or ROUTE115 not in maps:
+            raise ValueError("Revisão desconhecida de Lavaridge e Petalburg.")
+        verify_h10(read, maps)
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
             "start": data["start"], "town": data["town"], "schema": data["schema"],
             "shared_save": True, "game_exe_tested_here": False}
@@ -832,7 +837,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 12):
+    if version not in range(2, 13):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -878,12 +883,12 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
         if CYCLING_COURSE_FIELD in previous_manifest:
             raise ValueError("O backup da Ciclovia contém o treino já migrado.")
         extras.add(map_path(previous[CYCLING_COURSE_MAP]))
-    if version == 10 or (version == 11 and transaction.get("verdanturf") is True):
+    if version == 10 or (version >= 11 and transaction.get("verdanturf") is True):
         if VERDANTURF_FIELD in previous_manifest:
             raise ValueError("O backup de Verdanturf já contém a creche e Rusturf.")
         extras.update(map_path(previous[key]) for key in VERDANTURF_MAPS)
         extras.add(VERDANTURF_TRAINER_PBS)
-    if version == 11:
+    if version == 11 or (version == 12 and "route115" in transaction):
         route_id = transaction.get("route115")
         coastal = transaction.get("coast_maps", {})
         if (FALLARBOR_FIELD in previous_manifest or ROUTE115 in previous or
@@ -896,6 +901,10 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             raise ValueError("A migração de Fallarbor não pode substituir um mapa ou PBS alheio.")
         extras.update(fallarbor_paths(previous))
         extras.update(route115_paths({ROUTE115: route_id}))
+    if version == 12:
+        if LAVARIDGE_NORMAN_FIELD in previous_manifest:
+            raise ValueError("O backup já contém Lavaridge e Petalburg atualizadas.")
+        extras.update(h10_paths(previous))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -952,7 +961,7 @@ def commit_migration(
     rustboro_layout: bool = False, dewford_layout: bool = False,
     coast_maps: dict[int, int] | None = None, granite_1f: bool = False,
     slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
-    verdanturf: bool = False, route115: int | None = None,
+    verdanturf: bool = False, route115: int | None = None, lavaridge_norman: bool = False,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -994,6 +1003,11 @@ def commit_migration(
                            granite_1f=granite_1f, slateport_services=slateport_services,
                            hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice,
                            verdanturf=verdanturf, route115=route115)
+    if lavaridge_norman:
+        transaction.update(schema=12, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f, slateport_services=slateport_services,
+                           hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice,
+                           verdanturf=verdanturf)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -1047,10 +1061,11 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_course = CATALOG_REVISION >= 2 and CYCLING_COURSE_FIELD not in proof
     needs_verdanturf = CATALOG_REVISION >= 2 and VERDANTURF_FIELD not in proof
     needs_fallarbor = ROUTE115 in pending
+    needs_h10 = CATALOG_REVISION >= 4 and LAVARIDGE_NORMAN_FIELD not in proof
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
             not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
-                     needs_bikes, needs_course, needs_verdanturf, needs_fallarbor))):
+                     needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1184,6 +1199,19 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         changed_maps.update(changes_fallarbor)
         proof[FALLARBOR_FIELD] = 1
 
+    if needs_h10:
+        for rel in h10_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+
+        def read_h10(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(h10_overlay(read_h10, ownership))
+        proof[LAVARIDGE_NORMAN_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1208,7 +1236,8 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       granite_1f=needs_granite, slateport_services=needs_slateport,
                                       hoenn_bikes=needs_bikes, cycling_practice=needs_course,
                                       verdanturf=needs_verdanturf,
-                                      route115=ownership[ROUTE115] if needs_fallarbor else None)
+                                      route115=ownership[ROUTE115] if needs_fallarbor else None,
+                                      lavaridge_norman=needs_h10)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1274,6 +1303,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(coast_overlay(files.__getitem__, mapping, coast_reader(source)))
     if ROUTE115 in pending:
         files.update(fallarbor_overlay(files.__getitem__, mapping, coast_reader(source)))
+        files.update(h10_overlay(files.__getitem__, mapping))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
     generated = {rel for rel in files if re.fullmatch(r"Data/Map\d{3}\.rxdata", rel)}
     if generated != expected_map_files:
@@ -1307,6 +1337,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[VERDANTURF_FIELD] = 1
     if ROUTE115 in pending:
         proof[FALLARBOR_FIELD] = 1
+        proof[LAVARIDGE_NORMAN_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof
