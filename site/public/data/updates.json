@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "5a557cb0baf250a34a9daa4017106456231297c9",
+      "date": "2026-11-28T22:12:42-03:00",
+      "title": "docs(kalos): validar corredor inicial simbólico sem MapIDs",
+      "category": "Documentação"
+    },
+    {
       "sha": "738c085e1de47269782ba5a3905413771df4eeb2",
       "date": "2026-11-28T21:51:12-03:00",
       "title": "Hoenn H10 integra Lavaridge, Norman e Surf regional (#433)",
