@@ -17,6 +17,7 @@ import tempfile
 
 from build_johto_events import EVENT_CLASSES, event_page, ruby
 from kalos_opening_terrain import opening_extension
+from kalos_opening_battle_data import ENCOUNTERS, bind_battles, pbs_fragments
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -99,11 +100,11 @@ def read_sheet(game, roles, tilesets, spec):
     if w != 256 or h == 0 or h % 32:
         raise ValueError(f"Dimensoes incompatíveis no tileset {name}")
     used = {tile for (tile,) in struct.iter_unpack("<H", donor.attrs["@data"].data[20:])}
-    return index, sheet["@passages"].data, 384 + 8 * (h // 32), used, digest(art)
+    return index, sheet["@passages"].data, 384 + 8 * (h // 32), used, digest(art), sheet.get("@terrain_tags")
 
 
 def native_map(layout, sheet):
-    sheet_id, passage, max_tile, known, _ = sheet
+    sheet_id, passage, max_tile, known, _, _ = sheet
     rows = layout["local_tile_slots"]
     width, height = len(rows[0]), len(rows)
     if not width or not all(len(row) == width for row in rows):
@@ -193,7 +194,41 @@ def story_sprite(base, requested):
     raise ValueError("Indique um sprite existente via --story-marker.")
 
 
-def build(base, target, registry=None, *, story=False, marker=None):
+def grass_layout(area, spec, sheet):
+    # Essentials Grass 2 supplies ordinary land wild encounters; avoid
+    # terrain tag 10, which enables double encounters.
+    sheet_id, passage, max_tile, known, art_hash, tag_table = sheet
+    if tag_table is None:
+        raise ValueError("Tileset instalado sem terrenos de encontro.")
+    cap = min(max_tile, (len(passage) - 20) // 2, (len(tag_table.data) - 20) // 2)
+    candidates = [tile for tile in range(384, cap)
+                  if struct.unpack_from("<H", tag_table.data, 20 + tile * 2)[0] == 2
+                  and (struct.unpack_from("<H", passage, 20 + tile * 2)[0] & 15) == 0]
+    if not candidates:
+        raise ValueError("O tileset externo aprovado não tem grama tag 2 transitável.")
+    grass = min(candidates, key=lambda tile: (tile not in known, tile))
+    rectangles = {
+        "R02": ((10, 17, 14, 18), (10, 11, 14, 12), (10, 5, 14, 6)),
+        "FLORESTA": ((9, 22, 12, 25), (18, 5, 20, 8), (9, 9, 11, 10)),
+        "R03": ((4, 6, 8, 9), (16, 7, 21, 10)),
+    }
+    rows = [list(row) for row in spec["local_tile_slots"]]
+    count = 0
+    for left, top, right, bottom in rectangles[area]:
+        for y in range(top, bottom + 1):
+            for x in range(left, right + 1):
+                if tuple(rows[y][x]) not in ((385, 0), (401, 0)):
+                    continue
+                rows[y][x] = (grass, 0)
+                count += 1
+    if count == 0:
+        raise ValueError(f"As áreas de grama não tocam o terreno preparado: {area}")
+    return (dict(spec, local_tile_slots=rows),
+            (sheet_id, passage, max_tile, known | {grass}, art_hash, tag_table),
+            {"tile": grass, "count": count})
+
+
+def build(base, target, registry=None, *, story=False, marker=None, battles=False):
     base = base.resolve(strict=True)
     target = target.resolve()
     if target.exists() or target.is_relative_to(base) or base.is_relative_to(target):
@@ -207,6 +242,8 @@ def build(base, target, registry=None, *, story=False, marker=None):
     names = {int(m[1]) for path in (base / "Data").iterdir()
              if (m := MAP_FILE.fullmatch(path.name))}
     ids = reserved_ids(registry, index, indexed, names)
+    if battles and not story:
+        raise ValueError("Batalhas aprovadas dependem dos eventos da história.")
     if story and not ids:
         raise ValueError("Eventos da história exigem reservas centrais para os 11 mapas.")
     sprite = story_sprite(base, marker) if story else None
@@ -216,14 +253,17 @@ def build(base, target, registry=None, *, story=False, marker=None):
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(LABELS) or edges != set(EDGES) | {(b, a) for a, b in EDGES}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
-    files, records = {}, {}
+    files, records = pbs_fragments(base, ids) if battles else {}, {}
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in LABELS:
         spec = layouts[source]
         sheet = read_sheet(base, roles, tilesets, spec)
+        grass = None
+        if battles and source in ENCOUNTERS:
+            spec, sheet, grass = grass_layout(source, spec, sheet)
         obj, walkable = native_map(spec, sheet)
         ports = ports_for(source, layouts, walkable)
-        authored = []
+        authored, fights = [], []
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -238,6 +278,8 @@ def build(base, target, registry=None, *, story=False, marker=None):
                 )
             if story:
                 authored = bind_story(obj, source, walkable, ports, sprite)
+            if battles:
+                fights = bind_battles(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {LABELS[source]}".encode("ascii"),
@@ -249,6 +291,7 @@ def build(base, target, registry=None, *, story=False, marker=None):
             "file": filename, "sha256": digest(files[filename]), "ports": ports,
             "tileset_sha256": sheet[4], "landmarks": spec.get("landmarks", {}),
             "spawn": spec["new_game_spawn"], "story_events": authored,
+            "battle_events": fights, "grass": grass,
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
@@ -258,7 +301,8 @@ def build(base, target, registry=None, *, story=False, marker=None):
         "schema": 1, "region": "KALOS", "installable": False,
         "status": "RESERVED_IDS_DRAFT" if ids else "SYMBOLIC_GEOMETRY_ONLY",
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
-        "story_events_included": story, "runtime_auto_enabled": False,
+        "story_events_included": story, "battles_included": battles,
+        "runtime_auto_enabled": False,
         "files": {name: digest(raw) for name, raw in files.items()},
     }
     files["kalos-opening.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
@@ -266,7 +310,9 @@ def build(base, target, registry=None, *, story=False, marker=None):
         complete = Path(work) / "complete"
         complete.mkdir()
         for name, raw in files.items():
-            (complete / name).write_bytes(raw)
+            output = complete / name
+            output.parent.mkdir(exist_ok=True)
+            output.write_bytes(raw)
         if read_inside(base, "Data/MapInfos.rxdata") != index or target.exists():
             raise ValueError("Instalacao ou destino mudou durante a compilacao.")
         complete.rename(target)
@@ -279,13 +325,14 @@ def main(argv=None):
     parser.add_argument("--central-reservations", type=Path)
     parser.add_argument("--story", action="store_true",
                         help="Include seven draft story events; do not load the runtime.")
+    parser.add_argument("--battles", action="store_true", help="Stage first Kalos trainer and encounter PBS.")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
         parser.error("--story-marker requires --story")
     try:
         registry = json.loads(args.central_reservations.read_bytes()) if args.central_reservations else None
-        build(args.game, args.output, registry, story=args.story, marker=args.story_marker)
+        build(args.game, args.output, registry, story=args.story, marker=args.story_marker, battles=args.battles)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
