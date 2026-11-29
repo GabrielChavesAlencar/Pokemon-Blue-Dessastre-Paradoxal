@@ -1023,8 +1023,9 @@ module KantoWalkingCurrent
     [steps,landing]
   end
 
-  def self.cave_pose(event,anchor,label)
-    require!(event,"#{label} expected event is missing")
+  def self.cave_pose(event,anchor,label,required=true)
+    require!(event,"#{label} expected event is missing") if required
+    return nil unless event
     vectors={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
     poses=vectors.flat_map do |direction,(dx,dy)|
       next [] if event.respond_to?(:erased) && event.erased
@@ -1038,7 +1039,8 @@ module KantoWalkingCurrent
         [path,cell,direction] if path
       end
     end
-    require!(poses.min_by { |path,_,_| path.length },"#{label} has no walkable interaction approach from the actual B2F landing")
+    pose=poses.min_by { |path,_,_| path.length }
+    required ? require!(pose,"#{label} has no walkable interaction approach from the actual B2F landing") : pose
   end
 
   def self.walk_cave_witnesses(map,anchor)
@@ -1119,6 +1121,20 @@ module KantoWalkingCurrent
     exit_pair=C.opening_crossings(route3,C.opening_component(route3,landing),route4).first
     require!(exit_pair,"published Route 3 east connection unavailable")
     route_trace("EAST_SEAM_FOUND")
+    moon,b1,b2=[36,37,38].map { |role| BlueKantoPilot.kanto_map_id(role) }
+    require!([moon,b1,b2].all? && [moon,b1,b2].uniq.size==3,"cave floor IDs are not distinct")
+    # This read-only topology probe runs before the native R3 seam. Its
+    # simulated positions are not counted; all picked doors are replayed below.
+    corridor=C.moon_path(moon,[24,41],b2,[moon,b1,b2]) do |arrive,_|
+      props=["Kanto Helix Fossil","Kanto Dome Fossil"].map do |name|
+        $game_map.events.values.find { |ev| ev.name==name }
+      end
+      ok=([$game_map.events[19]]+props).all? { |ev| cave_pose(ev,arrive,"CAVE_PLAN",false) }
+      route_trace("MOON_ROOM_PLAN_X#{arrive[0]}_Y#{arrive[1]}_#{ok ? 'OK' : 'NO'}")
+      ok
+    end
+    require!(corridor && (2..8).cover?(corridor.length),
+             "no cave stair corridor reaches Miguel and both fossils")
     crossing(pewter,route3,entry)
     route_trace("WEST_SEAM_CROSSED")
     require!(!$game_player.jumping? && !$game_player.moving?,"initial route crossing did not settle")
@@ -1126,7 +1142,6 @@ module KantoWalkingCurrent
     # movement/jump timers after the seam.
     walk_then_enter(route3,landing,exit_pair[0],route4,exit_pair[1],"ROUTE3_EXTERIOR",4,200)
     route_trace("MOON_PLAN_BEGIN")
-    moon=BlueKantoPilot.kanto_map_id(36)
     return_anchor=exit_pair[1]
     door=require!($game_map.events[5],"Mount Moon west entrance event absent")
     expected=Array(door.list).find { |op| op.code==201 && op.parameters[0]==0 && op.parameters[1]==moon }
@@ -1134,17 +1149,26 @@ module KantoWalkingCurrent
              expected.parameters[2,2]==[24,41],"published Mount Moon entrance changed")
     path=walk_native_door(route4,return_anchor,door,moon,[24,41],"MOON")
     File.write("Data/blue-kanto-stage02-moon-entry.txt","KANTO_STAGE02_CURRENT_ROUTE4_MOON_NATIVE_OK:#{path}")
-    b1,b2=[37,38].map { |role| BlueKantoPilot.kanto_map_id(role) }
-    require!([moon,b1,b2].all? && [moon,b1,b2].uniq.size==3,"cave floor IDs are not distinct")
     # Disposable post-Brock path fixture. No bypassed trainer outcomes.
     champion=Pokemon.new(:KYOGRE,90)
     champion.learn_move(:SURF)
     $player.party.replace([champion])
     with_cave_battle_controls do
-      a,arrive=cave_stair(moon,[24,41],b1,"MOON_B1")
-      b,b2_start=cave_stair(b1,arrive,b2,"MOON_B2")
-      File.write("Data/blue-kanto-stage02-moon-floors.txt","KANTO_STAGE02_CURRENT_MOON_FLOORS_NATIVE_OK:#{a}+#{b}")
-      steps=walk_cave_witnesses(b2,b2_start)
+      arrive=[24,41]
+      lengths=corridor.each_with_index.map do |leg,i|
+        label="MOON_B#{i+1}"
+        require!(leg["kind"]=="touch_transfer" && leg["from_map"]==$game_map.map_id,
+                 "#{label} planned cave leg was not a native touch transfer")
+        stair=require!($game_map.events[leg["event_id"]],"#{label} selected stair was missing")
+        require!([1,2].include?(stair.trigger) && [stair.x,stair.y]==leg["from_xy"] &&
+                 C.north_transfer!(stair,leg["to_map"])==leg["to_xy"],
+                 "#{label} runtime stair differed from planned transfer")
+        n=walk_native_door(leg["from_map"],arrive,stair,leg["to_map"],leg["to_xy"],label)
+        arrive=leg["to_xy"]
+        n
+      end
+      File.write("Data/blue-kanto-stage02-moon-floors.txt","KANTO_STAGE02_CURRENT_MOON_FLOORS_NATIVE_OK:#{lengths.join('+')}")
+      steps=walk_cave_witnesses(b2,arrive)
       File.write("Data/blue-kanto-stage02-moon-room.txt","KANTO_STAGE02_CURRENT_MOON_ROOM_WALK_OK:#{steps.join('+')}")
     end
     puts "KANTO_STAGE02_CURRENT_MOON_NATIVE_TRAINER_WINS:#{@cave_outcomes.count(1)}"
