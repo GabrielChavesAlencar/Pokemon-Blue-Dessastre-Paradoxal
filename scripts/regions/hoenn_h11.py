@@ -3,6 +3,7 @@ import re
 import struct
 
 from hoenn_stage8 import AQUA_INSTITUTE
+from hoenn_h09 import route115_door
 from pilot_hoenn import EVENT_CLASSES, append_event, command, event_page, serialize, table_values
 from server.ruby_marshal import RubyData, loads
 
@@ -74,7 +75,7 @@ def original_script(world, name, before, after, apply):
 
 def institute(world, mapping, apply):
     for x, y, dest_x, dest_y in STAIRS:
-        page = event_page(warp=(mapping[INSTITUTE], dest_x, dest_y), touch=True)
+        page = route115_door((mapping[INSTITUTE], dest_x, dest_y))
         installed_event(world, f"HN11_InstituteStairs_{x}", (x, y), page, apply)
     installed_event(world, "HN11_InstituteRest", (2, 7),
                     event_page(script="BlueHoennPilot.weather_rest"), apply)
