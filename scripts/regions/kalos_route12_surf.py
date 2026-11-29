@@ -57,7 +57,7 @@ def water_cells():
             for y in range(top, bottom + 1) for x in range(left, right + 1)}
 
 
-def water_layout(spec, sheet, tilesets, base, read_inside):
+def water_layout(spec, sheet, tilesets, base, read_inside, *, cells=None):
     tile_set_id, passage, maximum, used, asset_sha, tags_obj = sheet
     installed = tilesets[tile_set_id].attrs
     priorities_obj = installed.get("@priorities")
@@ -96,7 +96,7 @@ def water_layout(spec, sheet, tilesets, base, read_inside):
         raise ValueError("Rota 12 requer água nativa (tag 6/7, bloqueada a pé) no mesmo tileset de Kanto.")
     tile = min(candidates, key=lambda n: (n not in used, n))
     rows = [list(row) for row in spec["local_tile_slots"]]
-    for x, y in water_cells():
+    for x, y in (water_cells() if cells is None else cells):
         rows[y][x] = (tile, 0)
     return (dict(spec, local_tile_slots=rows, approved_autotiles={tile} if tile < 384 else set()),
             (tile_set_id, passage, maximum, used | {tile}, asset_sha, tags_obj),

@@ -39,6 +39,7 @@ import kalos_coumarine_coast as coumarine_coast
 import kalos_coumarine_rail as coumarine_rail
 import kalos_coumarine_gym as coumarine_gym
 import kalos_route13_fly as route13_fly
+import kalos_azure_bay as azure_bay
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -73,7 +74,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False):
+    coumarine_coast_mode = coumarine_coast_mode or azure_bay_mode
     coumarine_gym_mode = coumarine_gym_mode or route13_fly_mode
     coumarine_rail_mode = coumarine_rail_mode or coumarine_gym_mode
     coumarine_coast_mode = coumarine_coast_mode or coumarine_rail_mode
@@ -134,6 +136,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(coumarine_gym.layouts(result))
     if route13_fly_mode:
         result.update(route13_fly.layouts(result))
+    if azure_bay_mode:
+        result.update(azure_bay.layouts(result))
     return result
 
 
@@ -303,6 +307,7 @@ def grass_layout(area, spec, sheet):
         "R04": ((5, 6, 7, 7), (23, 6, 25, 7), (4, 21, 9, 23), (21, 21, 26, 23)),
         **geo.GRASS_RECTS,
         **coumarine_coast.GRASS_RECTS,
+        **azure_bay.GRASS_RECTS,
     }
     rows = [list(row) for row in spec["local_tile_slots"]]
     count = 0
@@ -326,7 +331,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           geosenge=False, reflection_mode=False, shalour_gym_mode=False,
           shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False,
           coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False,
-          route13_fly_mode=False):
+          route13_fly_mode=False, azure_bay_mode=False):
+    coumarine_coast_mode = coumarine_coast_mode or azure_bay_mode
     coumarine_gym_mode = coumarine_gym_mode or route13_fly_mode
     coumarine_rail_mode = coumarine_rail_mode or coumarine_gym_mode
     coumarine_coast_mode = coumarine_coast_mode or coumarine_rail_mode
@@ -412,6 +418,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if route13_fly_mode:
         labels = labels | route13_fly.LABELS
         expected_edges += route13_fly.EDGES
+    if azure_bay_mode:
+        labels = labels | azure_bay.LABELS
+        expected_edges += azure_bay.EDGES
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
         raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
@@ -426,7 +435,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     layouts = opening_layouts(post_viola, camphrier, route_seven, connecting, ambrette, glittering,
                               cyllage_mode, field_mode, river_services, geosenge, reflection_mode,
                               shalour_gym_mode, shalour_tower_mode, route12_surf_mode, tower_mega_mode,
-                              coumarine_coast_mode, coumarine_rail_mode, coumarine_gym_mode, route13_fly_mode)
+                              coumarine_coast_mode, coumarine_rail_mode, coumarine_gym_mode, route13_fly_mode,
+                              azure_bay_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -471,6 +481,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(coumarine_gym.fragments(base))
     if route13_fly_mode and ids:
         files[route13_fly.RUNTIME] = route13_fly.runtime_source()
+    if azure_bay_mode and ids:
+        files.update(azure_bay.fragments(base, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -478,21 +490,27 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             spec = connection.adapt_cave(base, roles, tilesets, spec, read_inside)
         sheet = read_sheet(base, roles, tilesets, spec)
         grass, water = None, None
+        bay_cells = azure_bay.sea_cells(source) if azure_bay_mode else set()
         if route12_surf_mode and source == "R12_OESTE":
             spec, sheet, water = route12_surf.water_layout(spec, sheet, tilesets, base, read_inside)
+        elif bay_cells:
+            spec, sheet, water = route12_surf.water_layout(spec, sheet, tilesets, base, read_inside, cells=bay_cells)
         if battles and (source in ENCOUNTERS or (post_viola and source == "R04")
                         or (geosenge and source in geo.GRASS)
-                        or (coumarine_coast_mode and source in coumarine_coast.GRASS_RECTS)):
+                        or (coumarine_coast_mode and source in coumarine_coast.GRASS_RECTS)
+                        or (azure_bay_mode and source in azure_bay.GRASS_RECTS)):
             spec, sheet, grass = grass_layout(source, spec, sheet)
         obj, walkable = native_map(spec, sheet)
         surf_tiles = route12_surf.water_cells() if coumarine_coast_mode and source == "R12_OESTE" else None
+        if azure_bay_mode and source == azure_bay.SURF_REQUIRED:
+            surf_tiles = bay_cells
         ports = ports_for(source, layouts, walkable, surf_tiles=surf_tiles)
         authored, fights, extension_events = [], [], []
         west_events, bridge_events, connection_events = [], [], []
         ambrette_events, glittering_events, cyllage_events, field_events = [], [], [], []
         coastal_events, river_events, geo_events, reflection_events = [], [], [], []
         shalour_events, tower_events, route12_events, mega_events, coast_events = [], [], [], [], []
-        rail_events, ramos_events, route13_events = [], [], []
+        rail_events, ramos_events, route13_events, azure_events = [], [], [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -643,6 +661,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 ramos_events = coumarine_gym.bind(obj, source, walkable, ports, sprite)
             if route13_fly_mode:
                 route13_events = route13_fly.bind(obj, source, walkable, ports, sprite, layouts, ids)
+            if azure_bay_mode:
+                azure_events = azure_bay.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -675,6 +695,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"coumarine_rail_events": rail_events} if coumarine_rail_mode else {}),
             **({"coumarine_gym_events": ramos_events} if coumarine_gym_mode else {}),
             **({"route13_fly_events": route13_events} if route13_fly_mode else {}),
+            **({"azure_bay_events": azure_events} if azure_bay_mode else {}),
             **({"surf_water": water} if water else {}),
         }
     if ids:
@@ -700,7 +721,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (coumarine_coast.META_LABELS if coumarine_coast_mode else {})
                           | (coumarine_rail.META_LABELS if coumarine_rail_mode else {})
                           | (coumarine_gym.META_LABELS if coumarine_gym_mode else {})
-                          | (route13_fly.META_LABELS if route13_fly_mode else {}))
+                          | (route13_fly.META_LABELS if route13_fly_mode else {})
+                          | (azure_bay.META_LABELS if azure_bay_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -715,7 +737,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (route12_surf.PBS_NAMES if route12_surf_mode else ())
                                            + (tower_mega.PBS_NAMES if tower_mega_mode else ())
                                            + (coumarine_coast.PBS_NAMES if coumarine_coast_mode else ())
-                                           + (coumarine_gym.PBS_NAMES if coumarine_gym_mode else ())),
+                                           + (coumarine_gym.PBS_NAMES if coumarine_gym_mode else ())
+                                           + (azure_bay.PBS_NAMES if azure_bay_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -735,7 +758,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((coumarine_coast.RUNTIME,) if coumarine_coast_mode else ())
                                               + ((coumarine_rail.RUNTIME,) if coumarine_rail_mode else ())
                                               + ((coumarine_gym.RUNTIME,) if coumarine_gym_mode else ())
-                                              + ((route13_fly.RUNTIME,) if route13_fly_mode else ()))
+                                              + ((route13_fly.RUNTIME,) if route13_fly_mode else ())
+                                              + ((azure_bay.RUNTIME,) if azure_bay_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -746,6 +770,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "runtime_auto_enabled": False,
         **({"coastal_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if coastal_dex else {}),
         **({"r07_services": "UNMOUNTED"} if river_services else {}),
+        **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),
         **({"expansion": ("ROUTE13_FLY" if route13_fly_mode else "COUMARINE_GYM" if coumarine_gym_mode
                            else "COUMARINE_RAIL" if coumarine_rail_mode
                            else "COUMARINE_COAST" if coumarine_coast_mode
@@ -825,6 +850,8 @@ def main(argv=None):
                         help="Include Coumarine rival and Ramos (implies --coumarine-rail).")
     parser.add_argument("--route13-fly", action="store_true",
                         help="Include northern Route 13 and two local Fly landing sites (implies --coumarine-gym).")
+    parser.add_argument("--azure-bay", action="store_true",
+                        help="Include the independent Azure Bay branch (implies --coumarine-coast).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -841,7 +868,8 @@ def main(argv=None):
               shalour_gym_mode=args.shalour_gym, shalour_tower_mode=args.shalour_tower,
               route12_surf_mode=args.route12_surf, tower_mega_mode=args.tower_mega,
               coumarine_coast_mode=args.coumarine_coast, coumarine_rail_mode=args.coumarine_rail,
-              coumarine_gym_mode=args.coumarine_gym, route13_fly_mode=args.route13_fly)
+              coumarine_gym_mode=args.coumarine_gym, route13_fly_mode=args.route13_fly,
+              azure_bay_mode=args.azure_bay)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
