@@ -273,6 +273,12 @@ check7(BlueHoennPilot.lavaridge_steam(35, 15, true) && $game_player.x == 35 &&
 check7(!BlueHoennPilot.lavaridge_steam(35, 15, true), "Steam fall could fire twice from the lower floor")
 check7(BlueHoennPilot.lavaridge_steam(10, 15, false) && $game_player.x == 10 &&
        $h7_sound == "Player jump", "Steam launch did not return to the upper floor")
+check7(!BlueHoennPilot.lavaridge_steam(35, 15, true), "Landing fired the same vent again")
+$game_player.moveto(10, 16)
+check7(!BlueHoennPilot.lavaridge_steam(35, 15, true), "A pending touch replayed after leaving the landing tile")
+BlueHoennPilot.clear_lavaridge_steam_landing
+$game_player.moveto(10, 15)
+check7(BlueHoennPilot.lavaridge_steam(35, 15, true), "Reentering the vent should still permit descent")
 
 $game_map.map_id = 758
 $player.party = Array.new(6, :TREECKO)

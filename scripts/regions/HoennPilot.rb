@@ -2463,13 +2463,25 @@ module BlueHoennPilot
 
   def self.lavaridge_steam(x, y, falling)
     return false unless state && qa6_at_map?(63) && $game_player
+    if falling && @lavaridge_steam_landing && @lavaridge_steam_landing[1] == [$game_map, x, y]
+      return false
+    end
     # Both floors of this gym share one native map. A landing on the
     # basement vent remains safe until the player chooses to launch.
     return false unless $game_map.valid?(x, y) &&
                         ($game_player.x < 25) == falling && (x < 25) != falling
     pbSEPlay(falling ? "Player fall" : "Player jump")
+    origin = [$game_map, $game_player.x, $game_player.y]
     pbFadeOutIn { $game_player.moveto(x, y) }
+    # Essentials can dispatch the old touch event on the first step away.
+    @lavaridge_steam_landing = falling ? nil : [[$game_map, x, y], origin]
     true
+  end
+
+  def self.clear_lavaridge_steam_landing
+    return unless @lavaridge_steam_landing
+    return if $game_player && @lavaridge_steam_landing[0] == [$game_map, $game_player.x, $game_player.y]
+    @lavaridge_steam_landing = nil
   end
 
   def self.lavaridge_steam_guide
@@ -4632,6 +4644,8 @@ module BlueHoennPilot
   end)
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_rusturf,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_rusturf_events })
+  EventHandlers.add(:on_player_step_taken, :blue_hoenn_lavaridge_steam,
+                    proc { BlueHoennPilot.clear_lavaridge_steam_landing })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_meteor_falls,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_meteor_falls })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mauville_gym_entrance,
