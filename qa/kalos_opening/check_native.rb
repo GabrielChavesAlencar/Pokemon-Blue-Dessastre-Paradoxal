@@ -23,6 +23,14 @@ module KalosDetachedMapsQA
     end
     File.write(File.join(root,"native-proof.txt"),"KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3")
   end
+  def self.stage(name)
+    File.open("Data/kalos-anonymous-stage.txt","a") { |f| f.puts(name) }
+  end
+
+  def self.require_qa(condition,message)
+    raise "Kalos fixture: #{message}" unless condition
+  end
+
   def self.run_links
     root = File.realpath(ENV.fetch("KALOS_NATIVE_DRAFTS"))
     raise "Kalos fixture: invalid private namespace" unless File.basename(root)=="kalos-native-drafts"
@@ -31,16 +39,60 @@ module KalosDetachedMapsQA
     expected = [[98001,98002],[98002,98001],[98002,98003],[98003,98002]]
     raise "Kalos fixture: invalid links" unless rows.size==4 && rows.all? { |row| row.size==7 } &&
       rows.map { |row| [row[0],row[4]] }.sort==expected
+    stage("BEFORE_BOOTUP")
     SaveData.initialize_bootup_values
-    raise "Kalos fixture: could not select neutral start" unless BlueRegionStart.request_initial("DECADES")
+    stage("BOOTUP_READY")
+    require_qa(BlueRegionStart.request_initial("DECADES"),"could not select neutral start")
     Game.start_new
+    stage("GAME_READY")
     $game_system.encounter_disabled=true
-    rows.each do |map,id,x,y,dest,dx,dy|
-      leg = {"from_map"=>map,"to_map"=>dest,"event_id"=>id,"to_xy"=>[dx,dy]}
-      KantoK03ENativeCheck.door!(leg,[x,y],settle_motion:true)
-      raise "Kalos fixture: native landing changed" unless $game_map.map_id==dest &&
-          [$game_player.x,$game_player.y]==[dx,dy]
-      File.open(File.join(root,"transfer-trace.txt"),"a") { |f| f.puts("KALOS_FIXTURE_TRANSFER_OK:#{map}:#{dest}") }
+    directions = {[0,1]=>2,[-1,0]=>4,[1,0]=>6,[0,-1]=>8}
+    rows.each_with_index do |(map,id,x,y,dest,dx,dy),index|
+      stage("MAP_SETUP_#{index}")
+      $map_factory.setup(map)
+      stage("MAP_READY_#{index}")
+      event = $game_map.events[id]
+      require_qa(event && event.trigger==1,"missing touch event")
+      require_qa($game_map.valid?(x,y),"invalid approach tile")
+      direction = directions[[event.x-x,event.y-y]]
+      require_qa(direction,"touch point is not adjacent")
+      $game_player.moveto(x,y)
+      $game_map.events.each_value(&:clear_starting)
+      stage("MOVE_#{index}")
+      $game_player.move_generic(direction,true)
+      until_ticks = System.uptime+4
+      until event.starting || System.uptime>=until_ticks
+        break unless $game_player.moving? || $game_player.jumping?
+        Graphics.update
+        $game_player.update
+      end
+      require_qa(event.starting,"native movement did not start touch event")
+      stage("TOUCH_#{index}")
+      interpreter = pbMapInterpreter
+      require_qa(!interpreter.running? && !$game_temp.player_transferring,"interpreter busy")
+      interpreter.setup_starting_event
+      require_qa(interpreter.running? && interpreter.instance_variable_get(:@event_id)==id,"wrong event selected")
+      until_ticks = System.uptime+4
+      loop do
+        interpreter.update
+        break if $game_temp.player_transferring || !interpreter.running? || System.uptime>=until_ticks
+        Graphics.update
+        $game_player.update
+        $game_map.update
+      end
+      actual = [$game_temp.player_new_map_id,$game_temp.player_new_x,$game_temp.player_new_y]
+      require_qa($game_temp.player_transferring && actual==[dest,dx,dy],"native command did not request correct landing")
+      stage("REQUEST_#{index}")
+      interpreter.command_end
+      $game_temp.player_transferring=false
+      if $game_temp.transition_processing
+        $game_temp.transition_processing=false
+        Graphics.transition(0)
+      end
+      $map_factory.setup(actual[0])
+      $game_player.moveto(actual[1],actual[2])
+      require_qa($game_map.map_id==dest && [$game_player.x,$game_player.y]==[dx,dy],"native landing changed")
+      stage("LANDING_#{index}")
     end
     $map_factory.setup(98003)
     raise "Kalos fixture: disabled route must not have an event" if

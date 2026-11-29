@@ -28,8 +28,6 @@ def run(game, drafts):
     if mode == "links":
         from fixture_links import write_links
         write_links(copy, drafts)
-        for helper in ("KantoNativeCheck.rb","KantoK03ENativeCheck.rb"):
-            shutil.copyfile(Path.cwd()/"scripts/regions"/helper,copy/"Data"/helper)
     target = copy / "Data/Scripts.rxdata"
     rows = Marshal(target.read_bytes()).read()
     main = next(row for row in rows if row[1] == b"Main")
@@ -37,10 +35,9 @@ def run(game, drafts):
     marker = "    Game.set_up_system"
     assert src.count(marker) == 1
     code = """    begin
+      File.open("Data/kalos-anonymous-stage.txt","w") { |f| f.puts("HOOK_ENTERED") }
       load "Data/kalos-anonymous-qa.rb"
       if ENV.fetch("KALOS_NATIVE_MODE","geometry")=="links"
-        load "Data/KantoNativeCheck.rb"
-        load "Data/KantoK03ENativeCheck.rb"
         KalosDetachedMapsQA.run_links
       else
         KalosDetachedMapsQA.run
@@ -62,15 +59,22 @@ def run(game, drafts):
     proof = drafts / ("native-proof.txt" if mode=="geometry" else "link-proof.txt")
     err = copy / "Data/kalos-anonymous-error.txt"
     env = {**os.environ,"APPDATA":str(home),"LOCALAPPDATA":str(home),"KALOS_NATIVE_DRAFTS":str(drafts)}
+    stage = copy / "Data/kalos-anonymous-stage.txt"
     for i in range(2):
         with (home/f"engine-{i}.log").open("wb") as log:
             try:
                 result = subprocess.run([str(copy/"Game.exe"),"debug"],cwd=copy,env=env,
-                                        stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,timeout=150)
+                                        stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,timeout=75)
                 status = result.returncode
             except subprocess.TimeoutExpired:
                 status = "timeout"
-        if proof.exists() or err.exists():
+        trace = stage.read_text("ascii").splitlines() if stage.is_file() else []
+        recent = [x for x in trace if re.fullmatch(r"[A-Z0-9_]{1,60}",x)]
+        log_text = (home/f"engine-{i}.log").read_text("utf8",errors="replace").casefold()
+        clues = [x for x in ("script error","rgss","sdl","opengl","permission","unhandled","undefined",
+                             "not found","stack trace","error opening") if x in log_text]
+        print(f"Kalos {mode} engine attempt {i+1}: exit={status}; progress={recent}; categories={clues}",flush=True)
+        if proof.exists() or err.exists() or stage.exists():
             break
     if err.is_file():
         diagnostic = err.read_text("utf8",errors="replace")[:16000]
