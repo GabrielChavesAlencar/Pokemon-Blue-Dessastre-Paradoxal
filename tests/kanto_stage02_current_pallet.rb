@@ -172,8 +172,96 @@ module KantoWalkingCurrent
       # Stop before the battle interpreter runs. This proves automatic
       # initiation of the map event, not a battle result or manual E2E.
       File.write("Data/blue-kanto-stage02-rick-sight.txt","KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK")
+      [forest,start,dir,inside]
     ensure
       events.each(&:clear_starting)
+      scene.send(:disposeSpritesets) if scene.respond_to?(:disposeSpritesets,true)
+      $scene = previous
+    end
+  end
+
+  # Call through to the actual battle engine with the compiled Rick roster.
+  # Only player choices and visual prompts are automated; no outcome is set.
+  def self.rick_real_battle(probe)
+    forest,start,dir,inside = probe
+    key = "KANTO_024_016"
+    identity = [:BLUE_KANTO_BUGCATCHER,"Rick",key]
+    callback = 'BlueKantoPilot.battle(:BLUE_KANTO_BUGCATCHER, "Rick", "KANTO_024_016")'
+    ops = Array($game_map.events[16]&.list)
+    require!(ops.any? { |op| [355,655].include?(op.code) && op.parameters[0].to_s.include?(callback) },
+             "active Rick event does not use the expected battle callback")
+    # Establish the native Viridian Center checkpoint in the disposable save,
+    # from the installed event's real landing, not an arbitrary map ID.
+    town,center = [10,11].map { |source| BlueKantoPilot.kanto_map_id(source) }
+    require!(town && center && town!=center,"Viridian map roles absent")
+    $map_factory.setup(town)
+    landings = $game_map.events.values.flat_map do |event|
+      Array(event.list).filter_map do |op|
+        op.parameters[2,2] if op.code==201 && op.parameters[0]==0 && op.parameters[1]==center
+      end
+    end.uniq
+    checkpoint = require!(landings.size==1 && landings.first,"Viridian Center entry not unique")
+    $map_factory.setup(center)
+    require!($game_map.valid?(*checkpoint),"invalid Center checkpoint")
+    $game_player.moveto(*checkpoint)
+    pbSetPokemonCenter
+    $map_factory.setup(forest)
+    $game_player.moveto(*inside)
+    previous = $scene
+    scene = Scene_Map.new
+    original_visuals = BattleCreationHelperMethods.method(:create_battle_visuals)
+    original_core = TrainerBattle.method(:start_core)
+    observed = []
+    TrainerBattle.define_singleton_method(:start_core) do |*args|
+      result = original_core.call(*args)
+      observed << [args,result]
+      result
+    end
+    BattleCreationHelperMethods.define_singleton_method(:create_battle_visuals) { Battle::DebugNoVisuals.new }
+    begin
+      $scene = scene
+      scene.send(:createSpritesets)
+      weak = Pokemon.new(:MAGIKARP,5)
+      weak.hp = 1
+      $player.party.replace([weak])
+      setBattleRule("autobattle")
+      require!(!BlueKantoPilot.battle(*identity),"Rick loss returned victory")
+      require!(observed==[[[:BLUE_KANTO_BUGCATCHER,"Rick",0],Battle::Outcome::LOSE]],
+               "native engine did not report a Rick loss")
+      require!($game_map.map_id==center && [$game_player.x,$game_player.y]==checkpoint &&
+               !BlueKantoPilot.progress.fetch("pilot_wins",[]).include?(key) &&
+               !$game_self_switches[[forest,16,"A"]],"loss did not preserve rematch and Center respawn")
+      # Reset position for the rematch, not a claimed walk back.
+      scene.send(:disposeSpritesets)
+      $map_factory.setup(forest)
+      $game_player.moveto(*inside)
+      scene.send(:createSpritesets)
+      capable = Pokemon.new(:PIDGEOT,70)
+      capable.learn_move(:AERIALACE)
+      $player.party.replace([capable])
+      setBattleRule("autobattle")
+      require!(BlueKantoPilot.battle(*identity),"Rick rematch did not win")
+      require!(observed.size==2 && observed.last==[[:BLUE_KANTO_BUGCATCHER,"Rick",0],Battle::Outcome::WIN],
+               "native engine did not report a Rick victory")
+      require!(BlueKantoPilot.sync_trainer_event(key,"Rick",16),"Rick victory did not sync trigger")
+      $game_map.refresh
+      require!($game_map.events[16].trigger==0,"Rick continued to use event touch after victory")
+      slot = "Kanto Stage 02 Actual Rick CI"
+      require!(Game.save(slot),"could not save Rick victory")
+      C.reload_native_slot(SaveData.get_full_path(slot))
+      require!($game_map.map_id==forest && [$game_player.x,$game_player.y]==inside &&
+               BlueKantoPilot.progress.fetch("pilot_wins",[]).count(key)==1 &&
+               $game_self_switches[[forest,16,"A"]],"Rick victory did not survive the reopen")
+      $game_map.refresh
+      $game_player.moveto(*start)
+      $game_map.events.each_value(&:clear_starting)
+      rick_sight_step(dir,inside)
+      require!($game_map.events[16].trigger==0 && !$game_map.events[16].starting && observed.size==2,
+               "Rick automatically challenged again after the save reopen")
+      File.write("Data/blue-kanto-stage02-rick-battle.txt","KANTO_STAGE02_CURRENT_RICK_BATTLE_ENGINE_OK")
+    ensure
+      TrainerBattle.define_singleton_method(:start_core,original_core)
+      BattleCreationHelperMethods.define_singleton_method(:create_battle_visuals,original_visuals)
       scene.send(:disposeSpritesets) if scene.respond_to?(:disposeSpritesets,true)
       $scene = previous
     end
@@ -308,7 +396,7 @@ module KantoWalkingCurrent
     # separate from all motion/door tests so it cannot invalidate their
     # already observed continuous roundtrip or fabricate a new input.
     moon_after_roundtrip
-    rick_sight_after_roundtrip
+    rick_real_battle(rick_sight_after_roundtrip)
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK\n")
   end
 end

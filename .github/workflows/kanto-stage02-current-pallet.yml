@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: testar o gatilho de Rick e o corredor até Cerulean na edição publicada'
+name: 'Kanto etapa 02: testar a batalha nativa de Rick na edição publicada'
 'on':
   pull_request:
     branches:
@@ -255,6 +255,9 @@ jobs:
           rick=game/"Data/blue-kanto-stage02-rick-sight.txt"
           assert rick.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK"
           print(rick.read_text("ascii"),flush=True)
+          battle=game/"Data/blue-kanto-stage02-rick-battle.txt"
+          assert battle.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_BATTLE_ENGINE_OK"
+          print(battle.read_text("ascii"),flush=True)
           print("KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
           print("KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK")
           print("KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK")
