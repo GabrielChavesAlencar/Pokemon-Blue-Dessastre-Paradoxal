@@ -902,13 +902,27 @@ module KantoWalkingCurrent
     # Capture the map and facing from the live Route 3 seam. A BFS uses
     # native collision; only the replay demonstrates moving to the entrance.
     delta={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+    home_door=label.start_with?("HOME_")
+    facing=$game_player.direction
     approaches=delta.filter_map do |d,(dx,dy)|
       point=[door.x-dx,door.y-dy]
       next unless $game_map.valid?(*point)
       path=plan_route1_walk(anchor,point,false,allow_blank_through: allow_blank_through)
-      [path,d] if path
+      next unless path
+      passable=true
+      if home_door
+        begin
+          $game_player.moveto(*point)
+          passable=$game_player.passable?(*point,d)
+        ensure
+          $game_player.moveto(*anchor)
+          $game_player.direction=facing
+        end
+      end
+      [path,d,passable]
     end
-    path,d=require!(approaches.min_by { |list,_| list.length },"no walkable approach to #{label}")
+    path,d,_=require!(approaches.min_by { |list,_,passable| [passable ? 0 : 1,list.length] },
+                      "no walkable approach to #{label}")
     route_trace("#{label}_PATH_#{path.size}")
     previous=$scene
     scene=Scene_Map.new
@@ -973,6 +987,12 @@ module KantoWalkingCurrent
                  "#{label} replay landed off-path at #{i}")
       end
       route_trace("#{label}_EVENT_#{door.id}_X#{door.x}_Y#{door.y}_D#{d}")
+      source=[$game_player.x,$game_player.y]
+      if home_door
+        passable=$game_player.passable?(*source,d)
+        route_trace("#{label}_BEFORE_X#{source[0]}_Y#{source[1]}_P#{passable ? 1 : 0}")
+        require!(!door.starting,"#{label} native touch was already queued before input")
+      end
       route_trace("#{label}_DOOR_STEP")
       $game_player.move_generic(d,true)
       route_trace("#{label}_MOVE_RETURNED")
@@ -988,8 +1008,17 @@ module KantoWalkingCurrent
           require!(System.uptime<motion_deadline,"#{label} stair step did not settle")
         end
         route_trace("#{label}_MOTION_SETTLED")
-        require!($game_map.map_id==from && [$game_player.x,$game_player.y]==[door.x,door.y],
-                 "#{label} stair tile was not reached by the native step")
+        actual=[$game_player.x,$game_player.y]
+        if home_door
+          route_trace("#{label}_AFTER_X#{actual[0]}_Y#{actual[1]}_Q#{door.starting ? 1 : 0}")
+          # On solid Player Touch events a blocked native input can start
+          # the event while the character remains at its adjacent approach.
+          require!($game_map.map_id==from && (actual==[door.x,door.y] || (actual==source && door.starting)),
+                   "#{label} neither reached the tile nor queued exact contact")
+        else
+          require!($game_map.map_id==from && actual==[door.x,door.y],
+                   "#{label} stair tile was not reached by the native step")
+        end
       end
       until_gate=System.uptime+10
       gate_frames=0
@@ -1007,6 +1036,10 @@ module KantoWalkingCurrent
                    !$game_player.moving? && !$game_player.jumping?
           require!(System.uptime<until_gate,"#{label} did not transfer through the native scene")
         end
+      end
+      if home_door
+        require!(seen_commands.any? { |tag| tag.start_with?("#{label}_E#{door.id}_I") && tag.end_with?("_CMD201") },
+                 "#{label} landed without receipt from original native transfer")
       end
       route_trace("#{label}_DOOR_LANDED")
       require!([$game_player.x,$game_player.y]==landing,"#{label} landing mismatch")
