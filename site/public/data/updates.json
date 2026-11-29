@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "08a7ea2aebceb511826ecc1bcbd170321ea8bbe0",
+      "date": "2026-11-28T23:24:19-03:00",
+      "title": "Kalos: validar tiles existentes do quarto, térreo e Vaniville (#437)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "8a464ce4e29b3dce12640223af05452f426223c1",
       "date": "2026-11-28T22:58:22-03:00",
       "title": "Hoenn H11 integra Rotas 118 e 119, Instituto e Fortree (#435)",
