@@ -519,7 +519,7 @@ module KantoWalkingCurrent
     puts "KANTO_STAGE02_CURRENT_ROUTE2_GATE_PROOF_OK"
   end
 
-  def self.plan_route1_walk(from,to,required=true,allow_blank_through: false)
+  def self.plan_route1_walk(from,to,required=true,allow_blank_through: false,allow_native_ledges: false)
     dirs = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
     blocked = $game_map.events.values.filter_map do |event|
       blank = event.through && event.character_name.to_s.empty? && event.tile_id.to_i==0 &&
@@ -536,8 +536,15 @@ module KantoWalkingCurrent
         i += 1
         dirs.each do |direction,(dx,dy)|
           there = [here[0]+dx,here[1]+dy]
-          next if came.key?(there) || blocked.include?(there) || !$game_map.valid?(*there)
-          next if $game_map.terrain_tag(*there).ledge
+          next if blocked.include?(there) || !$game_map.valid?(*there)
+          if $game_map.terrain_tag(*there).ledge
+            next unless allow_native_ledges
+            # This is a candidate edge, not proof of a jump. Only the
+            # actual native input and settled landing count in the replay.
+            there=[there[0]+dx,there[1]+dy]
+            next if blocked.include?(there) || !$game_map.valid?(*there)
+          end
+          next if came.key?(there)
           $game_player.moveto(*here)
           next unless $game_player.passable?(*here,direction)
           came[there] = [here,direction]
@@ -564,10 +571,10 @@ module KantoWalkingCurrent
     back.reverse
   end
 
-  def self.walk_then_enter(route,from,edge,dest,landing,label,min_steps,max_steps)
+  def self.walk_then_enter(route,from,edge,dest,landing,label,min_steps,max_steps,allow_native_ledges: false)
     require!($game_map.map_id==route && [$game_player.x,$game_player.y]==from,
              "continuous #{label} replay must start from the actual previous seam landing")
-    steps = plan_route1_walk(from,edge)
+    steps = plan_route1_walk(from,edge,true,allow_native_ledges: allow_native_ledges)
     route_trace("PATH_#{steps.size}") if label=="ROUTE3_EXTERIOR"
     require!(steps.size>=min_steps && steps.size<=max_steps,"unexpected native #{label} walk length")
     # The generic C.opening_seams helper loads maps to get dimensions.
@@ -603,8 +610,9 @@ module KantoWalkingCurrent
         next_xy = [$game_player.x,$game_player.y]
         require!(next_xy!=source || $game_map.map_id!=route || $game_player.jumping?,
                  "#{label} input #{index} did not start; source=#{source.inspect}, dir=#{direction}, wanted=#{wanted.inspect}, encounter_before=#{previous_encounter}, interpreter=#{pbMapInterpreterRunning?}")
-        live_field = label=="ROUTE3_EXTERIOR"
-        route_trace("INPUT_#{index}") if live_field
+        live_field = label=="ROUTE3_EXTERIOR" || label=="ROUTE4_CERULEAN"
+        route_trace("INPUT_#{index}") if label=="ROUTE3_EXTERIOR"
+        route_trace("MOON_OUTSIDE_INPUT_#{index}") if label=="ROUTE4_CERULEAN"
         deadline = System.uptime+(live_field ? 8 : 4)
         frames = 0
         loop do
@@ -630,7 +638,8 @@ module KantoWalkingCurrent
         end
         require!($game_map.map_id==target_map && [$game_player.x,$game_player.y]==wanted,
                  "#{label} continuous replay moved to a different position")
-        route_trace("LANDED_#{index}") if live_field
+        route_trace("LANDED_#{index}") if label=="ROUTE3_EXTERIOR"
+        route_trace("MOON_OUTSIDE_LANDED_#{index}") if label=="ROUTE4_CERULEAN"
       end
       File.write("Data/blue-kanto-stage02-#{label.downcase}-continuous.txt",
                  "KANTO_STAGE02_CURRENT_#{label}_CONTINUOUS_OK:#{steps.size}")
@@ -1171,6 +1180,16 @@ module KantoWalkingCurrent
     end
     require!(corridor && (2..8).cover?(corridor.length),
              "no cave stair corridor reaches Miguel and both fossils")
+    cerulean=BlueKantoPilot.kanto_map_id(39)
+    exit_room=BlueKantoPilot.kanto_map_id(34)
+    require!(cerulean && exit_room,"cave exit or city map role is absent")
+    # Before replay, derive the onward path from original authored doors
+    # and PBS. This lookup does not mutate the later live route.
+    onward=C.moon_path(b1,[38,8],cerulean,[b1,moon,exit_room,route4,cerulean])
+    require!(onward && (2..8).cover?(onward.length) &&
+             onward.last["kind"]=="native_seam" && onward.last["from_map"]==route4,
+             "no cave exit and Route 4 seam to Cerulean")
+    route_trace("MOON_OUTSIDE_PLAN_#{onward.length}")
     crossing(pewter,route3,entry)
     route_trace("WEST_SEAM_CROSSED")
     require!(!$game_player.jumping? && !$game_player.moving?,"initial route crossing did not settle")
@@ -1214,6 +1233,28 @@ module KantoWalkingCurrent
       require!(BlueKantoPilot.progress["pilot_mt_moon_fossil"]=="DOMEFOSSIL",
                "native exit lost the chosen fossil")
       File.write("Data/blue-kanto-stage02-moon-exit.txt","KANTO_STAGE02_CURRENT_DOME_AND_B2_EXIT_OK:#{length}")
+      arrive=[38,8]
+      onward.each_with_index do |leg,i|
+        label="MOON_ONWARD_#{i+1}"
+        require!($game_map.map_id==leg["from_map"] && [$game_player.x,$game_player.y]==arrive,
+                 "#{label} lost previous native landing")
+        if leg["kind"]=="touch_transfer"
+          gate=require!($game_map.events[leg["event_id"]],"#{label} native exit event absent")
+          require!([1,2].include?(gate.trigger) && [gate.x,gate.y]==leg["from_xy"] &&
+                   C.north_transfer!(gate,leg["to_map"])==leg["to_xy"],"#{label} native exit event changed")
+          walk_native_door(leg["from_map"],arrive,gate,leg["to_map"],leg["to_xy"],label,allow_blank_through: true)
+        else
+          require!(leg["kind"]=="native_seam" && leg["from_map"]==route4 && leg["to_map"]==cerulean,
+                   "#{label} unexpected connection in Cave exit graph")
+          walk_then_enter(route4,arrive,leg["from_xy"],cerulean,leg["to_xy"],
+                          "ROUTE4_CERULEAN",0,240,allow_native_ledges: true)
+        end
+        arrive=leg["to_xy"]
+        route_trace("#{label}_LANDED")
+      end
+      require!($game_map.map_id==cerulean && $bag.quantity(:DOMEFOSSIL)==1 &&
+               $bag.quantity(:HELIXFOSSIL)==0,"Cerulean native arrival did not preserve the chosen fossil")
+      File.write("Data/blue-kanto-stage02-cerulean-arrival.txt","KANTO_STAGE02_CURRENT_MOON_TO_CERULEAN_OK:#{onward.length}")
     end
     puts "KANTO_STAGE02_CURRENT_MOON_NATIVE_TRAINER_WINS:#{@cave_outcomes.count(1)}"
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
