@@ -32,7 +32,8 @@ jobs:
       run:
         shell: pwsh
     env:
-      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
+      PRODUCT: a33ad5278f08cd742c7ccbf8d017dee07f708672
+      RECIPE_VERSION: "54"
       PYTHONUTF8: '1'
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: core.longpaths
@@ -50,7 +51,7 @@ jobs:
           "KALOS_LEX=$audit" >> $env:GITHUB_ENV
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
+          ref: a33ad5278f08cd742c7ccbf8d017dee07f708672
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -64,7 +65,7 @@ jobs:
         run: |
           if ((git rev-parse HEAD).Trim() -ne $env:PRODUCT) { throw 'Wrong product revision' }
           $target = Join-Path $env:RUNNER_TEMP 'BlueFontes'
-          python scripts/android/world_source_update.py $target $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          python scripts/android/world_source_update.py $target $env:RECIPE_VERSION $env:PRODUCT
           if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $target)) { throw 'Official fixture preparation failed' }
       - name: Classificar tokens dos plugins sem executar código do jogo
         run: |
@@ -84,7 +85,13 @@ jobs:
           root=(Path(os.environ["RUNNER_TEMP"])/"BlueFontes-Compilar-Fontes/game").resolve(strict=True)
           census=scan_dir(root,"KALOS_KA02_PRELIMINARY_WINDOWS_STAGE",base=True)
           occupied=set(census["map_ids_occupied_or_declared"])
-          assert len(census["maps"])==len(occupied)==592
+          catalog=json.loads((Path.cwd()/"data/regions/hoenn-map-catalog.json").read_text("utf8"))
+          active=str(catalog["active_revision"])
+          hoenn_count=len(set(catalog["revisions"][active]))
+          assert hoenn_count==204
+          assert len(census["maps"])==len(occupied)==207+182+hoenn_count
+          assert 903 in occupied
+          print(f"KALOS_KA02_PUBLISHED_H09_BASELINE:version={os.environ['RECIPE_VERSION']},maps={len(occupied)},hoenn={hoenn_count}")
           assert not census["missing_map_file_ids"] and not census["orphan_map_file_ids"]
           typed,script_refs,counter,locators=set(),set(),Counter(),[]
           map_variable_or_invalid=0
