@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "18d58d87695ee60b628773502320d78a768a6e77",
+      "date": "2026-11-29T11:48:15-03:00",
+      "title": "Conecta Sootopolis e a malha submersa de Hoenn (#450)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "de58ccb959258cf89a8f5231b94820f50546ae39",
       "date": "2026-11-29T10:57:56-03:00",
       "title": "Liga a Rota 126 ao Dive nativo em Hoenn (#449)",
