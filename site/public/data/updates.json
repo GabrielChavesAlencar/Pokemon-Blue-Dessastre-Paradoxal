@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "de58ccb959258cf89a8f5231b94820f50546ae39",
+      "date": "2026-11-29T10:57:56-03:00",
+      "title": "Liga a Rota 126 ao Dive nativo em Hoenn (#449)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75",
       "date": "2026-11-29T09:37:46-03:00",
       "title": "Conclui Hoenn H13 com Mossdeep, Centro Espacial e Dive (#447)",
