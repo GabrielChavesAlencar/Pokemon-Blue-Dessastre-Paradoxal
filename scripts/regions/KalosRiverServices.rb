@@ -1,0 +1,221 @@
+# Kalos-local Day Care and Berry Fields. No access to the global/Hoenn
+# DayCare pointer; use an independent stock DayCare object in Kalos save.
+module BlueKalosRiverServices
+  CARE = "kalos_route7_day_care".freeze
+  PLOTS = "kalos_route7_berry_plots".freeze
+  BERRIES = [:ORANBERRY, :PECHABERRY].freeze
+  DAY = 86_400
+  WATER_INTERVAL = 21_600
+  SLOT_COUNT = 36
+
+  def self.flags
+    return nil unless defined?(BlueKalosRouteSeven) && BlueKalosRouteSeven.bridge_open?
+    BlueKalosRouteSeven.flags
+  end
+
+  def self.native_day_care?
+    defined?(DayCare) && [:slots, :gain_exp=, :share_egg_moves=, :update_on_step_taken,
+      :reset_egg_counters, :generate_egg, :get_compatibility].all? do |name|
+      DayCare.instance_methods.include?(name)
+    end
+  end
+
+  def self.care(create = false)
+    local = flags
+    return nil unless local && native_day_care?
+    return local[CARE].is_a?(DayCare) ? local[CARE] : nil if local.key?(CARE)
+    return nil unless create
+    entry = DayCare.new
+    entry.gain_exp = true
+    entry.share_egg_moves = false
+    local[CARE] = entry
+  end
+
+  def self.select(title, names)
+    choice = pbMessage(title, names + [_INTL("Voltar")], -1)
+    return nil unless choice.is_a?(Integer) && choice.between?(0, names.length - 1)
+    choice
+  end
+
+  def self.deposit(deposit_box)
+    return false if deposit_box.egg_generated
+    party = $player.party
+    slot = deposit_box.slots.find { |entry| !entry.filled? }
+    return false unless slot
+    candidates = party.select do |mon|
+      !mon.egg? && !mon.cannot_store &&
+        !(defined?(BlueRegionalPolicy) && BlueRegionalPolicy.restricted?(mon)) &&
+        party.any? { |other| !other.equal?(mon) && !other.egg? && !other.fainted? }
+    end
+    if candidates.empty?
+      pbMessage(_INTL("Deixe pelo menos um Pokémon capaz de batalhar na equipe."))
+      return false
+    end
+    chosen = select(_INTL("Qual Pokémon ficará na creche?"), candidates.map(&:name))
+    return false if chosen.nil?
+    mon = candidates.fetch(chosen)
+    return false unless care.equal?(deposit_box) && $player.party.equal?(party) && !slot.filled?
+    index = party.index { |p| p.equal?(mon) }
+    return false unless index && party.any? { |other| !other.equal?(mon) && !other.egg? && !other.fainted? }
+    begin
+      slot.deposit(mon)
+      removed = party.delete_at(index)
+      raise "Kalos Day Care transferred a different Pokemon" unless removed.equal?(mon)
+    rescue StandardError
+      slot.reset
+      raise
+    end
+    deposit_box.reset_egg_counters
+    true
+  end
+
+  def self.withdraw(deposit_box)
+    if deposit_box.egg_generated
+      pbMessage(_INTL("Retire primeiro o ovo que está esperando."))
+      return false
+    end
+    slots = deposit_box.slots.select(&:filled?)
+    chosen = select(_INTL("Qual Pokémon você quer retirar?"), slots.map(&:choice_text))
+    return false if chosen.nil?
+    slot = slots.fetch(chosen)
+    mon = slot.pokemon
+    cost = slot.cost
+    return false unless cost.is_a?(Integer) && cost >= 100
+    return false unless pbConfirmMessage(_INTL("Retirar {1} por $ {2}?", mon.name, cost))
+    return false unless care.equal?(deposit_box) && slot.pokemon.equal?(mon) && !deposit_box.egg_generated
+    if $player.party_full? || $player.money < cost
+      pbMessage(_INTL("É preciso ter espaço na equipe e dinheiro para a retirada."))
+      return false
+    end
+    old_money = $player.money
+    $player.money = old_money - cost
+    begin
+      $player.party.push(mon)
+      slot.reset
+    rescue StandardError
+      $player.party.delete_if { |member| member.equal?(mon) }
+      $player.money = old_money
+      raise
+    end
+    deposit_box.reset_egg_counters
+    true
+  end
+
+  def self.egg(deposit_box)
+    return false unless deposit_box.egg_generated && deposit_box.count == 2
+    if $player.party_full?
+      pbMessage(_INTL("Abra espaço na equipe antes de receber o ovo."))
+      return false
+    end
+    rescue_egg = deposit_box.generate_egg
+    return false unless rescue_egg && rescue_egg.egg? && care.equal?(deposit_box) && !$player.party_full?
+    $player.party.push(rescue_egg)
+    deposit_box.reset_egg_counters
+    pbMessage(_INTL("Você recebeu o ovo da Creche de Kalos."))
+    true
+  end
+
+  def self.counter
+    return false unless defined?($player) && $player
+    deposit_box = care(true)
+    return false unless deposit_box
+    menu = [_INTL("Depositar"), _INTL("Retirar"), _INTL("Compatibilidade"), _INTL("Receber ovo")]
+    case select(_INTL("Como a Creche de Kalos pode ajudar?"), menu)
+    when 0 then deposit(deposit_box)
+    when 1 then withdraw(deposit_box)
+    when 2
+      options = [
+        _INTL("Não são compatíveis."), _INTL("Não parecem se dar muito bem."),
+        _INTL("Eles se dão bem."), _INTL("Eles se dão muito bem.")
+      ]
+      value = deposit_box.get_compatibility
+      if deposit_box.count == 2 && value.is_a?(Integer) && value.between?(0, 3)
+        pbMessage(options.fetch(value))
+      else
+        pbMessage(_INTL("Deixe dois Pokémon para saber a compatibilidade."))
+      end
+      true
+    when 3 then egg(deposit_box)
+    else false
+    end
+  end
+
+  def self.walked
+    return unless defined?($bag) && $bag
+    deposit_box = care
+    deposit_box.update_on_step_taken if deposit_box && deposit_box.count > 0
+  end
+
+  def self.caretaker
+    local = flags
+    return false unless local && defined?($bag) && $bag && $bag.respond_to?(:add_all)
+    pbMessage(_INTL("Aqui você planta Oran e Pecha. A terra leva um dia para dar frutos. A rega melhora a colheita."))
+    BERRIES.each do |item|
+      key = "r07_seed_gift_#{item}"
+      next if local[key] == true || !GameData::Item.try_get(item)
+      if $bag.add_all(item, 5)
+        local[key] = true
+        pbMessage(_INTL("Você recebeu cinco {1}.", GameData::Item.get(item).name))
+      end
+    end
+    true
+  end
+
+  def self.plot(number)
+    local = flags
+    return false unless local && number.is_a?(Integer) && number.between?(1, SLOT_COUNT) &&
+                        $bag && $bag.respond_to?(:add_all)
+    local[PLOTS] = {} unless local.key?(PLOTS)
+    beds = local[PLOTS]
+    return false unless beds.is_a?(Hash)
+    key = number.to_s
+    soil = beds[key]
+    now = pbGetTimeNow.to_i
+    unless soil
+      seeds = BERRIES.select { |item| GameData::Item.try_get(item) && $bag.has?(item) }
+      if seeds.empty?
+        pbMessage(_INTL("O canteiro está vazio. Traga uma Oran ou Pecha."))
+        return false
+      end
+      chosen = select(_INTL("O que plantar?"), seeds.map { |item| GameData::Item.get(item).name })
+      return false if chosen.nil?
+      return false unless flags.equal?(local) && !beds.key?(key)
+      item = seeds.fetch(chosen)
+      return false unless $bag.remove(item, 1)
+      beds[key] = {"seed"=>item.to_s, "planted_at"=>now, "waterings"=>0, "last_watered"=>nil}
+      pbMessage(_INTL("A semente foi plantada."))
+      return true
+    end
+    return false unless soil.is_a?(Hash) && soil["planted_at"].is_a?(Integer) &&
+                        soil["waterings"].is_a?(Integer) && soil["waterings"].between?(0, 2)
+    item = BERRIES.find { |berry| berry.to_s == soil["seed"] }
+    return false unless item && GameData::Item.try_get(item)
+    age = [now - soil["planted_at"], 0].max
+    if age >= DAY
+      yield_count = 4 + soil["waterings"]
+      return false unless pbConfirmMessage(_INTL("Colher {1} frutos?", yield_count))
+      return false unless flags.equal?(local) && beds[key].equal?(soil)
+      unless $bag.add_all(item, yield_count)
+        pbMessage(_INTL("Deixe espaço na Bolsa. Os frutos ficarão aqui."))
+        return false
+      end
+      beds.delete(key)
+      return true
+    end
+    last = soil["last_watered"]
+    return false unless last.nil? || last.is_a?(Integer)
+    if soil["waterings"] >= 2 || (last && now - last < WATER_INTERVAL)
+      pbMessage(_INTL("A terra ainda está úmida."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Usar o regador do campo?"))
+    return false unless flags.equal?(local) && beds[key].equal?(soil)
+    soil["last_watered"] = now
+    soil["waterings"] += 1
+    true
+  end
+end
+
+if defined?(EventHandlers)
+  EventHandlers.add(:on_player_step_taken, :blue_kalos_day_care, proc { BlueKalosRiverServices.walked })
+end
