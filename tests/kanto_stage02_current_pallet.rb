@@ -590,14 +590,21 @@ module KantoWalkingCurrent
         target_map = index==steps.size ? dest : route
         source = [$game_player.x,$game_player.y]
         require!($game_player.passable?(*source,direction),"#{label} input unexpectedly blocked")
+        # As in the single-seam helper, start the controlled replay without
+        # a stale encounter flag. Do not change any map, event, or coordinates.
+        previous_encounter = $game_temp.encounter_triggered
+        $game_temp.encounter_triggered = false if index==0 && label=="ROUTE3_EXTERIOR"
         $game_player.move_generic(direction,true)
+        next_xy = [$game_player.x,$game_player.y]
+        require!(next_xy!=source || $game_map.map_id!=route || $game_player.jumping?,
+                 "#{label} input #{index} did not start; source=#{source.inspect}, dir=#{direction}, wanted=#{wanted.inspect}, encounter_before=#{previous_encounter}, interpreter=#{pbMapInterpreterRunning?}")
         deadline = System.uptime+4
         loop do
           Graphics.update
           $game_player.update
           $game_map.update
           break if $game_map.map_id==target_map && !$game_player.moving? && !$game_player.jumping?
-          require!(System.uptime<deadline,"#{label} movement stalled at input #{index} on map #{$game_map.map_id}")
+          require!(System.uptime<deadline,"#{label} stalled at input #{index}; from=#{source.inspect}, dir=#{direction}, wanted=#{target_map}/#{wanted.inspect}, actual=#{$game_map.map_id}/#{[$game_player.x,$game_player.y].inspect}, moved_to=#{next_xy.inspect}, moving=#{$game_player.moving?}, jumping=#{$game_player.jumping?}")
         end
         require!($game_map.map_id==target_map && [$game_player.x,$game_player.y]==wanted,
                  "#{label} continuous replay moved to a different position")
