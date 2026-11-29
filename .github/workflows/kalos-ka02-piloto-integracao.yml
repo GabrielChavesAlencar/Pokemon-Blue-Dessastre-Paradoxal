@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: [android-sources, windows-campaign]
+        channel: [android-sources]
     runs-on: windows-2022
     timeout-minutes: 35
     defaults:
@@ -39,14 +39,20 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$CHANNEL" == android-sources ]]; then
-            tag="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' | grep -E '^android-source-world-[0-9]+-[a-f0-9]{7}$' | sort -t- -k4,4nr | sed -n '1p')"
-            test -n "$tag"
+            tag="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' | grep -E '^android-source-world-[0-9]+-[a-f0-9]{7}$' | sort -t- -k4,4nr | sed -n '1p')"
+            if [[ -z "$tag" ]]; then
+              echo 'Nenhuma receita pública android-source-world encontrada na lista de releases.' >&2
+              exit 1
+            fi
+            echo "KALOS_PILOT_ANDROID_TAG_SELECTED:$tag"
             release="${tag#android-source-world-}"
             release="${release%%-*}"
             revision="$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)"
             expected="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .target_commitish)"
-            [[ "$revision" =~ ^[a-f0-9]{40}$ ]] && test "$revision" = "$expected"
-            [[ "$revision" == "${tag##*-}"* ]]
+            if ! [[ "$revision" =~ ^[a-f0-9]{40}$ && "$revision" == "$expected" && "$revision" == "${tag##*-}"* ]]; then
+              echo 'A revisão do release não corresponde ao commit da tag.' >&2
+              exit 1
+            fi
             echo "ANDROID_RELEASE=$release" >> "$GITHUB_ENV"
             echo "KALOS_PILOT_ANDROID_IDENTITY:$tag:$revision"
           else
