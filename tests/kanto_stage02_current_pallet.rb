@@ -505,7 +505,19 @@ module KantoWalkingCurrent
              "continuous Route 1 replay must start from the actual previous seam landing")
     steps = plan_route1_walk(from,edge)
     require!(steps.size>=6 && steps.size<=120,"unexpected native Route 1 walk length")
-    _row,seam_dir,_candidates = C.opening_seams(route,dest)
+    # The generic C.opening_seams helper loads maps to get dimensions.
+    # Read the already selected PBS connection without changing live state.
+    directions = {"South"=>2,"West"=>4,"East"=>6,"North"=>8}
+    sides = File.readlines("PBS/map_connections_kanto.txt").filter_map do |line|
+      parts = line.split("#",2)[0].to_s.strip.split(",").map(&:strip)
+      next unless parts.size==6
+      next parts[1] if parts[0].to_i==route && parts[3].to_i==dest
+      next parts[4] if parts[3].to_i==route && parts[0].to_i==dest
+    end
+    require!(sides.size==1,"Route 1 seam side was not unique")
+    seam_dir = require!(directions[sides.first],"Route 1 seam side is invalid")
+    require!($game_map.map_id==route && [$game_player.x,$game_player.y]==from,
+             "route planner changed the live departure point")
     previous = $scene
     scene = Scene_Map.new
     live = false
@@ -525,7 +537,7 @@ module KantoWalkingCurrent
           $game_player.update
           $game_map.update
           break if $game_map.map_id==target_map && !$game_player.moving? && !$game_player.jumping?
-          require!(System.uptime<deadline,"Route 1 movement stalled")
+          require!(System.uptime<deadline,"Route 1 movement stalled at input #{index} on map #{$game_map.map_id}")
         end
         require!($game_map.map_id==target_map && [$game_player.x,$game_player.y]==wanted,
                  "Route 1 continuous replay moved to a different position")
