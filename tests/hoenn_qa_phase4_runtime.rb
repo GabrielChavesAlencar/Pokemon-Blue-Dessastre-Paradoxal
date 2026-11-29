@@ -34,7 +34,7 @@ class HQ4Event
   attr_accessor :x,:y,:can_move,:refreshes
   def initialize;@x=9;@y=8;@can_move=true;@refreshes=0;end
   def refresh;@refreshes+=1;end
-  def move_straight(dir);@x+=1 if @can_move && dir==6;end
+  def move_generic(dir, _turn_enabled = true);@x+=1 if @can_move && dir==6;end
 end
 class HQ4Map
   attr_accessor :map_id,:events

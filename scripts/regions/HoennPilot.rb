@@ -3760,10 +3760,10 @@ module BlueHoennPilot
     _,map_ids=metadata
     return false unless map_ids.value?($game_map.map_id)
     event=$game_map.events[event_id]
-    return false unless event && event.respond_to?(:move_straight)
+    return false unless event && event.respond_to?(:move_generic)
     return false unless field_move_ready?(:STRENGTH,true)
     old=[event.x,event.y]
-    event.move_straight($game_player.direction)
+    event.move_generic($game_player.direction, false)
     moved=[event.x,event.y]!=old
     pbMessage(_INTL("A pedra não pode ser empurrada nessa direção.")) unless moved
     moved
