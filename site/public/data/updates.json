@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75",
+      "date": "2026-11-29T09:37:46-03:00",
+      "title": "Conclui Hoenn H13 com Mossdeep, Centro Espacial e Dive (#447)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "c66d50d17ca963912aeb80d477ff2964ce8ea72e",
       "date": "2026-11-29T03:08:35-03:00",
       "title": "Liga Slateport, esconderijo Aqua e Mossdeep no primeiro lote H13 (#445)",
