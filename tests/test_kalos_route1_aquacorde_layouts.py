@@ -58,3 +58,37 @@ class NorthernLayoutTests(unittest.TestCase):
                     self.assertTrue(all(tuple(p) not in walk for p in d["fountain_placeholder"]))
                 self.assertEqual({(x,y) for x,y in walk if x in (0,w-1) or y in (0,h-1)},ports)
                 self.assertTrue(anchors<=walk and all(anchors<=component(a,walk-ports) for a in anchors))
+
+    def test_route_two_and_forest_have_distinct_borders_and_safe_clearing(self):
+        layouts=json.loads((DOC/"KA02_ROTA2_FLORESTA_TILES.json").read_bytes())
+        masks={"R02":{810,811,806,807},"FLORESTA":{865,866,873,874}}
+        self.assertEqual(set(layouts),set(masks))
+        for name,(w,h) in {"R02":(12,14),"FLORESTA":(19,17)}.items():
+            with self.subTest(name=name):
+                d,spec=layouts[name],SYMBOLS[name]
+                self.assertEqual(d["layout_role"],name)
+                self.assertEqual(d["sheet_role"],"Outside")
+                self.assertIs(d["allocates_ids"],False)
+                self.assertIsNone(d["new_game_spawn"])
+                data=d["local_tile_slots"]
+                self.assertEqual(len(data),h)
+                walk=set()
+                for y,row in enumerate(data):
+                    self.assertEqual(len(row),w)
+                    for x,pair in enumerate(row):
+                        tile,over=pair
+                        self.assertEqual(over,0)
+                        self.assertIn(tile,{385,390}|masks[name])
+                        self.assertEqual(tile in (385,390),spec["grid"][y][x]!="#")
+                        if tile in (385,390):
+                            walk.add((x,y))
+                self.assertEqual(d["links"],{n:{**p,"enabled":False} for n,p in spec["ports"].items()})
+                ports={tuple(p["trigger"]) for p in d["links"].values()}
+                anchors={tuple(p["standing"]) for p in d["links"].values()}
+                self.assertEqual({(x,y) for x,y in walk if x in (0,w-1) or y in (0,h-1)},ports)
+                self.assertEqual(d["optional_milestone"],spec["optional_milestone"])
+                if d["optional_milestone"]:
+                    anchors.add(tuple(d["optional_milestone"]))
+                self.assertTrue(anchors<=(walk-ports))
+                for p in anchors:
+                    self.assertTrue(anchors<=component(p,walk-ports))
