@@ -184,7 +184,27 @@ module KantoWalkingCurrent
     File.open("Data/blue-kanto-stage02-rick-trace.txt","a") { |f| f.puts("KANTO_STAGE02_RICK_TRACE_#{phase}") }
   end
 
-  class RickBattleVisuals < Battle::DebugNoVisuals
+  # The published Decades engine exposes DebugSceneNoVisuals, not the
+  # similar class in newer upstream Essentials.
+  class RickBattleVisuals < Battle::DebugSceneNoVisuals
+    VisualFlags = Struct.new(:vanishMode,:prepare_mosaic,:substitute)
+    attr_reader :sprites
+    def initialize
+      super(false)
+      @sprites = {}
+      6.times { |i| @sprites["pokemon_#{i}"] = VisualFlags.new(0,false,false) }
+    end
+    def pbDisplayMessage(*args); end
+    def pbDisplayPausedMessage(*args); end
+    def pbUpdateSubstituteSprite(*args); end
+    def pbAnimateSubstitute(*args); end
+    def pbForceEndSpeech(*args); end
+    def pbBeginCommandPhase
+      KantoWalkingCurrent.require!(@battle.turnCount <= 35,"Rick probe exceeded 35 battle turns")
+      Graphics.update
+      Input.update
+    end
+    def pbUpdate(*args); Graphics.update; end
     def pbStartBattle(battle)
       KantoWalkingCurrent.rick_probe_marker("ENTERED_ACTUAL_BATTLE")
       super
@@ -226,8 +246,9 @@ module KantoWalkingCurrent
     $game_player.moveto(*inside)
     previous = $scene
     scene = Scene_Map.new
-    original_visuals = BattleCreationHelperMethods.method(:create_battle_visuals)
+    original_visuals = BattleCreationHelperMethods.method(:create_battle_scene)
     original_core = TrainerBattle.method(:start_core)
+    original_logger = PBDebug.method(:logonerr)
     original_animation = Object.instance_method(:pbBattleAnimation)
     original_standby = Object.instance_method(:pbSceneStandby)
     observed = []
@@ -238,7 +259,17 @@ module KantoWalkingCurrent
       observed << [args,result]
       result
     end
-    BattleCreationHelperMethods.define_singleton_method(:create_battle_visuals) { RickBattleVisuals.new }
+    BattleCreationHelperMethods.define_singleton_method(:create_battle_scene) { RickBattleVisuals.new }
+    test_preparation = Module.new do
+      def prepare_battle(battle)
+        result = super
+        battle.controlPlayer = true
+        battle.showAnims = false
+        result
+      end
+    end
+    BattleCreationHelperMethods.singleton_class.prepend(test_preparation)
+    PBDebug.define_singleton_method(:logonerr) { |*_,&action| action.call }
     # Drop only intro/fade/visual stand-by in this unattended test. Keep
     # the real battle core, aftermath, blackout callback and Scene_Map.
     Object.send(:define_method,:pbBattleAnimation) do |*_,&action|
@@ -258,9 +289,8 @@ module KantoWalkingCurrent
       weak.hp = 1
       $player.party.replace([weak])
       rick_probe_marker("START_LOSS")
-      setBattleRule("autobattle")
       require!(!BlueKantoPilot.battle(*identity),"Rick loss returned victory")
-      require!(observed==[[[:BLUE_KANTO_BUGCATCHER,"Rick",0],Battle::Outcome::LOSE]],
+      require!(observed==[[[:BLUE_KANTO_BUGCATCHER,"Rick",0],2]],
                "native engine did not report a Rick loss")
       require!($game_map.map_id==center && [$game_player.x,$game_player.y]==checkpoint &&
                !BlueKantoPilot.progress.fetch("pilot_wins",[]).include?(key) &&
@@ -274,9 +304,8 @@ module KantoWalkingCurrent
       capable.learn_move(:AERIALACE)
       $player.party.replace([capable])
       rick_probe_marker("START_REMATCH")
-      setBattleRule("autobattle")
       require!(BlueKantoPilot.battle(*identity),"Rick rematch did not win")
-      require!(observed.size==2 && observed.last==[[:BLUE_KANTO_BUGCATCHER,"Rick",0],Battle::Outcome::WIN],
+      require!(observed.size==2 && observed.last==[[:BLUE_KANTO_BUGCATCHER,"Rick",0],1],
                "native engine did not report a Rick victory")
       require!(BlueKantoPilot.sync_trainer_event(key,"Rick",16),"Rick victory did not sync trigger")
       $game_map.refresh
@@ -297,7 +326,9 @@ module KantoWalkingCurrent
       File.write("Data/blue-kanto-stage02-rick-battle.txt","KANTO_STAGE02_CURRENT_RICK_BATTLE_ENGINE_OK")
     ensure
       TrainerBattle.define_singleton_method(:start_core,original_core)
-      BattleCreationHelperMethods.define_singleton_method(:create_battle_visuals,original_visuals)
+      BattleCreationHelperMethods.define_singleton_method(:create_battle_scene,original_visuals)
+      test_preparation.send(:remove_method,:prepare_battle)
+      PBDebug.define_singleton_method(:logonerr,original_logger)
       Object.send(:define_method,:pbBattleAnimation,original_animation)
       Object.send(:define_method,:pbSceneStandby,original_standby)
       Object.send(:private,:pbBattleAnimation,:pbSceneStandby)
