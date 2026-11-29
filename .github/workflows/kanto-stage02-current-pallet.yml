@@ -230,7 +230,7 @@ jobs:
               with log.open("wb") as out:
                   try:
                       process=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
-                          stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=360)
+                          stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=150)
                       code=process.returncode
                   except subprocess.TimeoutExpired:
                       code="timeout"
@@ -243,6 +243,11 @@ jobs:
               print(f"Kanto Pallet engine attempt {attempt}: exit={code}; entered={entered.is_file()}; categories={categories}",flush=True)
               if entered.is_file() or err.is_file() or proof.is_file():
                   break
+          route_trace=game/"Data/blue-kanto-route-trace.txt"
+          if route_trace.is_file():
+              import re
+              stages=[s for s in route_trace.read_text("ascii").splitlines() if re.fullmatch(r"[A-Z0-9_]{1,60}",s)]
+              print(f"Route 3 QA stages: start={stages[:12]} end={stages[-12:]}",flush=True)
           if err.is_file():
               import re
               trace=err.read_text("utf8",errors="replace")[:14000]

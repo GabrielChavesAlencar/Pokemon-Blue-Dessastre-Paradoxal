@@ -564,6 +564,7 @@ module KantoWalkingCurrent
     require!($game_map.map_id==route && [$game_player.x,$game_player.y]==from,
              "continuous #{label} replay must start from the actual previous seam landing")
     steps = plan_route1_walk(from,edge)
+    route_trace("PATH_#{steps.size}") if label=="ROUTE3_EXTERIOR"
     require!(steps.size>=min_steps && steps.size<=max_steps,"unexpected native #{label} walk length")
     # The generic C.opening_seams helper loads maps to get dimensions.
     # Read the already selected PBS connection without changing live state.
@@ -599,13 +600,16 @@ module KantoWalkingCurrent
         require!(next_xy!=source || $game_map.map_id!=route || $game_player.jumping?,
                  "#{label} input #{index} did not start; source=#{source.inspect}, dir=#{direction}, wanted=#{wanted.inspect}, encounter_before=#{previous_encounter}, interpreter=#{pbMapInterpreterRunning?}")
         live_field = label=="ROUTE3_EXTERIOR"
+        route_trace("INPUT_#{index}") if live_field
         deadline = System.uptime+(live_field ? 8 : 4)
         frames = 0
         loop do
           Graphics.update
           if live_field
             Input.update
-            scene.update
+            route_trace("FIRST_UPDATE_BEGIN") if index==0 && frames==0
+            scene.miniupdate
+            route_trace("FIRST_UPDATE_END") if index==0 && frames==0
             frames+=1
             require!($scene.equal?(scene),"#{label} field scene switched at step #{index}")
           else
@@ -622,6 +626,7 @@ module KantoWalkingCurrent
         end
         require!($game_map.map_id==target_map && [$game_player.x,$game_player.y]==wanted,
                  "#{label} continuous replay moved to a different position")
+        route_trace("LANDED_#{index}") if live_field
       end
       File.write("Data/blue-kanto-stage02-#{label.downcase}-continuous.txt",
                  "KANTO_STAGE02_CURRENT_#{label}_CONTINUOUS_OK:#{steps.size}")
@@ -793,11 +798,17 @@ module KantoWalkingCurrent
     scene.send(:disposeSpritesets) if active_sprites
   end
 
+  def self.route_trace(tag)
+    File.open("Data/blue-kanto-route-trace.txt","a") { |f| f.puts(tag) }
+  end
+
   def self.route_three_only
+    route_trace("ENTER")
     STDOUT.sync=true
     SaveData.initialize_bootup_values
     require!(BlueRegionStart.request_initial("KANTO"),"cannot start isolated Route 3 fixture")
     Game.start_new
+    route_trace("NEW_GAME")
     $game_system.encounter_disabled=true
     $player.party.replace([Pokemon.new(:BULBASAUR,20)])
     Object.send(:define_method,:pbMessage) { |*args| args[1].is_a?(Array) ? 0 : nil }
@@ -812,9 +823,12 @@ module KantoWalkingCurrent
     landing=[0,10]
     entry=C.opening_seams(pewter,route3)[2].find { |_,point| point==landing }
     require!(entry,"published Route 3 west entry changed")
+    route_trace("WEST_SEAM_FOUND")
     exit_pair=C.opening_crossings(route3,C.opening_component(route3,landing),route4).first
     require!(exit_pair,"published Route 3 east connection unavailable")
+    route_trace("EAST_SEAM_FOUND")
     crossing(pewter,route3,entry)
+    route_trace("WEST_SEAM_CROSSED")
     require!(!$game_player.jumping? && !$game_player.moving?,"initial route crossing did not settle")
     # Prove real frame advancement without injecting coordinates or clearing
     # movement/jump timers after the seam.
