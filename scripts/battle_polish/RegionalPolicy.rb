@@ -115,6 +115,10 @@ module BlueRegionalPolicy
     true
   end
 
+  def self.johto_coast_surf_configured?
+    !!@johto_coast_surf
+  end
+
   def self.johto_coast_surf_scope?
     @johto_coast_surf && $game_map && JOHTO_COASTAL_SURF_MAPS.include?($game_map.map_id)
   end
@@ -148,6 +152,10 @@ module BlueRegionalPolicy
     move_id = move.to_s.upcase.to_sym
     action = FIELD_MOVES[move_id]
     return :native unless action
+    if current["current"] == "JOHTO" && move_id == :FLY && defined?(BlueJohtoCoastalReturn) &&
+       BlueJohtoCoastalReturn.scope?
+      return BlueJohtoCoastalReturn.field_result(selected)
+    end
     if current["current"] == "JOHTO" && move_id == :SURF &&
        (johto_route42_surf_scope? || johto_coast_surf_scope?)
       return johto_surf_result(current, selected)
@@ -309,6 +317,11 @@ module BlueRegionalPolicy
 
   module FieldInteractions
     def pbCanFly?(pokemon = nil, show_messages = false)
+      if defined?(BlueJohtoCoastalReturn) && BlueJohtoCoastalReturn.scope?
+        return false unless BlueRegionalPolicy.field_allowed?(:FLY, show_messages, pokemon)
+        member = BlueJohtoCoastalReturn.eligible_fly_pokemon(pokemon)
+        return BlueRegionalPolicy.with_field(:FLY) { super(member, show_messages) }
+      end
       if BlueRegionalPolicy.state&.fetch("current") == "HOENN"
         return false unless BlueRegionalPolicy.field_allowed?(:FLY, show_messages, pokemon)
         return BlueRegionalPolicy.with_field(:FLY) { super }
@@ -317,6 +330,22 @@ module BlueRegionalPolicy
     end
 
     def pbFlyToNewLocation(pokemon = nil, move = :FLY)
+      if defined?(BlueJohtoCoastalReturn) && BlueJohtoCoastalReturn.scope?
+        destination = $game_temp&.fly_destination
+        member = BlueJohtoCoastalReturn.eligible_fly_pokemon(pokemon)
+        if move != :FLY || !member || !pbCanFly?(member, true) ||
+           !BlueJohtoCoastalReturn.allowed_destination?(destination)
+          $game_temp.fly_destination = nil if $game_temp
+          yield if block_given?
+          return false
+        end
+        origin = $game_map.map_id
+        landing = destination.dup
+        carrying = BlueJohtoCianwoodPharmacy.carries_prescription?
+        transferred = BlueRegionalPolicy.with_field(:FLY) { super(member, move) }
+        BlueJohtoCoastalReturn.finish_fly(origin, landing) if transferred == true && carrying
+        return transferred
+      end
       if BlueRegionalPolicy.state&.fetch("current") == "HOENN"
         unless pbCanFly?(pokemon, true) && BlueHoennPilot.h11_fly_destinations.include?($game_temp.fly_destination)
           $game_temp.fly_destination = nil
