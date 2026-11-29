@@ -990,7 +990,7 @@ module KantoWalkingCurrent
       source=[$game_player.x,$game_player.y]
       if home_door
         passable=$game_player.passable?(*source,d)
-        route_trace("#{label}_BEFORE_X#{source[0]}_Y#{source[1]}_P#{passable ? 1 : 0}")
+        route_trace("#{label}_BEFORE_X#{source[0]}_Y#{source[1]}_P#{passable ? 1 : 0}_F#{$game_player.instance_variable_get(:@move_route_forcing) ? 1 : 0}_D#{door.direction}_T#{door.trigger}")
         require!(!door.starting,"#{label} native touch was already queued before input")
       end
       route_trace("#{label}_DOOR_STEP")
@@ -1022,6 +1022,7 @@ module KantoWalkingCurrent
       end
       until_gate=System.uptime+10
       gate_frames=0
+      reported_forcing=false
       trace.enable if trace
       begin
         loop do
@@ -1032,8 +1033,15 @@ module KantoWalkingCurrent
           scene.update
           route_trace("#{label}_SCENE_END") if gate_frames==0
           gate_frames+=1
-          break if $game_map.map_id==target && [$game_player.x,$game_player.y]==landing &&
-                   !$game_player.moving? && !$game_player.jumping?
+          if $game_map.map_id==target && [$game_player.x,$game_player.y]==landing &&
+             !$game_player.moving? && !$game_player.jumping?
+            # Pallet stairs issue a native Set Move Route after Transfer Player.
+            # Keep this scene alive until the original route releases control.
+            forcing=home_door && $game_player.instance_variable_get(:@move_route_forcing)
+            route_trace("#{label}_LANDING_ROUTE_FORCED") if forcing && !reported_forcing
+            reported_forcing=true if forcing
+            break unless forcing
+          end
           require!(System.uptime<until_gate,"#{label} did not transfer through the native scene")
         end
       end
