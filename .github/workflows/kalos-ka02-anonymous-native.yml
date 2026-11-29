@@ -147,7 +147,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
           python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 67 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
-      - name: Abrir mapas, cruzar passagens e reabrir saves em uma cópia descartável
+      - name: Validar saves antes e depois de acrescentar três mapas na cópia descartável
         run: |
           $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
           $qa = Join-Path $env:RUNNER_TEMP 'kalos-opening'
@@ -157,4 +157,4 @@ jobs:
           python (Join-Path $qa 'materialize.py') $env:BLUE_QA_ROOT (Join-Path $qa 'KA02_PRIMEIRO_TRECHO_TILES.json') $out
           if ($LASTEXITCODE -ne 0) { throw 'Geometria não materializada.' }
           python (Join-Path $qa 'boot_native.py') $env:BLUE_QA_ROOT $out
-          if ($LASTEXITCODE -ne 0) { throw 'As três provas no motor não foram concluídas.' }
+          if ($LASTEXITCODE -ne 0) { throw 'As provas no motor não foram concluídas.' }

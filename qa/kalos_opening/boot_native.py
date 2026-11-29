@@ -27,7 +27,6 @@ def run(game, drafts):
     original_map_files = {p.name for p in (game/"Data").glob("Map*.rxdata")}
     from hashlib import sha256
     baseline = {name: sha256((game/"Data"/name).read_bytes()).digest() for name in original_map_files}
-    write_links(copy, drafts)
     assert all(sha256((game/"Data"/name).read_bytes()).digest()==digest for name,digest in baseline.items())
     assert all(sha256((copy/"Data"/name).read_bytes()).digest()==digest
                for name,digest in baseline.items() if name!="MapInfos.rxdata")
@@ -40,9 +39,13 @@ def run(game, drafts):
     code = """    begin
       File.open("Data/kalos-anonymous-stage.txt","w") { |f| f.puts("HOOK_ENTERED") }
       load "Data/kalos-anonymous-qa.rb"
-      KalosDetachedMapsQA.run
-      File.open("Data/kalos-anonymous-stage.txt","a") { |f| f.puts("GEOMETRY_READY") }
-      KalosDetachedMapsQA.run_links
+      mode = ENV.fetch("KALOS_SHADOW_MODE")
+      KalosLegacyNativeQA.run(mode)
+      if mode == "after"
+        KalosDetachedMapsQA.run
+        File.open("Data/kalos-anonymous-stage.txt","a") { |f| f.puts("GEOMETRY_READY") }
+        KalosDetachedMapsQA.run_links(false)
+      end
     rescue Exception => e
       File.write("Data/kalos-anonymous-error.txt",e.full_message)
       exit! 1
@@ -55,13 +58,40 @@ def run(game, drafts):
     for item in (work/"world-source-mesa").rglob("*.dll"):
         if item.parent.name.lower()=="x64" and not (copy/item.name).exists():
             shutil.copyfile(item,copy/item.name)
-    home = work / "kalos-anonymous-native-profile-combined"
+    baseline_marker = drafts / "shadow-before.txt"
+    boot(copy, drafts, work, "before", baseline_marker)
+    assert baseline_marker.read_text("ascii") == "KALOS_SHADOW_BASELINE_NATIVE_SAVES_OK:3"
+    print(baseline_marker.read_text("ascii"), flush=True)
+    old_saves = {drafts/f"{region}.{ext}" for region in ("KANTO","HOENN","DECADES")
+                 for ext in ("save","expected")}
+    hashes = {p:sha256(p.read_bytes()).digest() for p in old_saves}
+    write_links(copy, drafts)
+    assert all(sha256((game/"Data"/name).read_bytes()).digest()==digest for name,digest in baseline.items())
+    assert all(sha256((copy/"Data"/name).read_bytes()).digest()==digest
+               for name,digest in baseline.items() if name!="MapInfos.rxdata")
+    boot(copy, drafts, work, "after", drafts / "link-proof.txt")
+    assert all(sha256(p.read_bytes()).digest()==digest for p,digest in hashes.items())
+    for file, expected in (
+        ("shadow-after.txt","KALOS_SHADOW_PRIOR_NATIVE_SAVES_OK:3"),
+        ("native-proof.txt","KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3"),
+        ("link-proof.txt","KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4"),
+        ("save-proof.txt","KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3"),
+    ):
+        receipt = drafts / file
+        if not receipt.is_file() or receipt.read_text("ascii") != expected:
+            raise RuntimeError(f"No confirmed native receipt for {file}")
+        print(expected,flush=True)
+
+
+
+def boot(copy, drafts, work, mode, proof):
+    home = work / f"kalos-shadow-profile-{mode}"
     home.mkdir()
-    proof = drafts / "link-proof.txt"
     err = copy / "Data/kalos-anonymous-error.txt"
-    env = {**os.environ,"APPDATA":str(home),"LOCALAPPDATA":str(home),"KALOS_NATIVE_DRAFTS":str(drafts)}
+    env = {**os.environ,"APPDATA":str(home),"LOCALAPPDATA":str(home),"KALOS_NATIVE_DRAFTS":str(drafts),"KALOS_SHADOW_MODE":mode}
     stage = copy / "Data/kalos-anonymous-stage.txt"
     for i in range(2):
+        stage.unlink(missing_ok=True)
         with (home/f"engine-{i}.log").open("wb") as log:
             try:
                 result = subprocess.run([str(copy/"Game.exe"),"debug"],cwd=copy,env=env,
@@ -74,7 +104,7 @@ def run(game, drafts):
         log_text = (home/f"engine-{i}.log").read_text("utf8",errors="replace").casefold()
         clues = [x for x in ("script error","rgss","sdl","opengl","permission","unhandled","undefined",
                              "not found","stack trace","error opening") if x in log_text]
-        print(f"Kalos combined engine attempt {i+1}: exit={status}; progress={recent}; categories={clues}",flush=True)
+        print(f"Kalos {mode} engine attempt {i+1}: exit={status}; progress={recent}; categories={clues}",flush=True)
         if proof.exists() or err.exists() or stage.exists():
             break
     if err.is_file():
@@ -83,19 +113,8 @@ def run(game, drafts):
         frames = re.findall(r"(?:kalos-anonymous-qa|KantoNativeCheck|KantoK03ENativeCheck)\.rb:(\d+)",diagnostic)
         issue = re.findall(r"invalid native Kalos draft [A-Z]+|Kalos fixture: [A-Za-z0-9 _]{1,120}",diagnostic)
         raise RuntimeError(f"Native detached fixture failed: {kind[:2]}, QA lines={frames[:5]}, {issue[:2]}")
-    if status != 0:
+    if status != 0 or not proof.is_file():
         raise RuntimeError(f"Kalos fixture did not finish: exit={status}; proof present={proof.is_file()}")
-    for file, expected in (
-        ("native-proof.txt","KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3"),
-        ("link-proof.txt","KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4"),
-        ("save-proof.txt","KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3"),
-    ):
-        receipt = drafts / file
-        if not receipt.is_file() or receipt.read_text("ascii") != expected:
-            raise RuntimeError(f"No confirmed native receipt for {file}")
-        print(expected,flush=True)
-
-
 
 if __name__ == "__main__":
     product = Path.cwd()
