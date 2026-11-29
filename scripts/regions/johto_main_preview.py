@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts/regions"))
 
 import johto_qa
+import johto_corridor_encounters as corridor_encounters
 import johto_map_identity as map_identity
 import johto_hgss_assets as hgss
 import johto_map_patches as map_patches
@@ -591,6 +592,10 @@ def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str
     # historical base embedded in the offline package.
     native_pbs = {p.relative_to(game).as_posix(): "" for p in (game / "PBS").glob("*.txt")}
     files["PBS/map_connections.txt"] = johto_qa.validate_pbs(game, files, native_pbs)
+    native_encounters = {name: johto_qa.regular(local_target(game, name)).read_bytes()
+                         for name in native_pbs if corridor_encounters.PBS_ENCOUNTERS.fullmatch(name)}
+    files[corridor_encounters.DESTINATION] = corridor_encounters.build(
+        rows, files, native_encounters, johto_qa.pbs_headers)
 
     def graphic(folder: str, name: str) -> bytes:
         relative = f"Graphics/{folder}/{name}.png"
