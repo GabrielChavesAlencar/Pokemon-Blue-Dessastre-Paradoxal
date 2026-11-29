@@ -72,7 +72,7 @@ def _verify_graph(graph):
         raise ValueError("A ligação Ecruteak–Rota 38 ganhou borda nativa; revise a transição autoral")
 
 
-def _physical_pbs(pbs):
+def _physical_pbs(pbs, *, allow_owned=False):
     """Leave exact existing native rows in place; never substitute siblings."""
     existing = set()
     expected = {_canonical((NATIVE_IDS[a], sa, oa, NATIVE_IDS[b], sb, ob))
@@ -83,7 +83,8 @@ def _physical_pbs(pbs):
     for path, blob in pbs.items():
         if not CONNECTION.fullmatch(path):
             continue
-        if path.casefold() == CONNECTION_PATH.casefold():
+        owned = path.casefold() == CONNECTION_PATH.casefold()
+        if owned and not allow_owned:
             raise ValueError("O arquivo de bordas deste lote já existe")
         for raw in blob.decode("utf-8-sig").splitlines():
             line = raw.partition("#")[0].strip()
@@ -95,6 +96,8 @@ def _physical_pbs(pbs):
             if through == bridge:
                 raise ValueError("A ligação autoral duplicaria uma ligação anterior")
             if not ({(mid, sa), (tid, sb)} & ends or through in pairs):
+                if owned:
+                    raise ValueError("O arquivo autoral do corredor contém ligação de outro escopo")
                 continue
             key = _canonical((mid, sa, int(oa), tid, sb, int(ob)))
             if key not in expected or key in existing:
