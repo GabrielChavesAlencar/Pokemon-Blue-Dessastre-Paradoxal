@@ -18,9 +18,11 @@ sys.path.insert(0, str(ROOT / "scripts/regions"))
 import install_hoenn as hoenn
 import auto_integrate_hoenn as auto
 import ensure_hoenn_source as downloader
+import hoenn_h11 as h11
 from hoenn_catalog import LEGACY_SOURCE_IDS, marker_bytes, validate_manifest
 from hoenn_qa_phase2 import ALL_BORDERS
 from hoenn_stage10 import LEGACY_VOID_SURF_BORDERS, RESTORED_SURF_BORDERS
+from pilot_hoenn import append_event, event_page, ruby
 
 class HoennMainIntegrationTests(unittest.TestCase):
     def setUp(self):
@@ -409,6 +411,45 @@ class HoennMainIntegrationTests(unittest.TestCase):
                 hoenn.commit_migration(self.game, previous, changes, lavaridge_norman=True)
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_h11_transaction_restores_both_h10_and_h11_changes_on_failure(self):
+        self.install_proof_fixture()
+        mapping = {int(key): dest for key, dest in self.maps.items()}
+        affected = hoenn.h10_paths(mapping) | hoenn.h11_paths(mapping)
+        names = hoenn.MIGRATION_FILES | affected
+        previous = {name: hoenn.optional_bytes(self.game / name) for name in names}
+        changes = {**previous, **dict.fromkeys(affected, b"Gym and institute candidate")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("H11 verification failed")):
+            with self.assertRaisesRegex(ValueError, "H11 verification"):
+                hoenn.commit_migration(self.game, previous, changes, lavaridge_norman=True, weather_fortree=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_h11_guards_the_gym_door_on_clean_and_compiled_installations(self):
+        mapping = {h11.GYM: 794}
+        target = (794, 17, 25)
+        guarded = []
+        for door in (event_page(warp=target, touch=True), h11.route115_door(target)):
+            world = ruby("RPG::Map", events={})
+            append_event(world, "HN_DOOR_108_A", 22, 11, door)
+            append_event(world, "HN8_Kecleon_FORTREE", 25, 8, event_page(script="nil", sprite="Object_Ball"))
+            h11.fortree(world, mapping, apply=True)
+            h11.fortree(world, mapping, apply=False)
+            guarded.append(door.attrs["@list"])
+        self.assertEqual(guarded[0], guarded[1])
+        self.assertEqual(guarded[0][0].attrs["@parameters"], [12, b"BlueHoennPilot.fortree_gym_entry?"])
+
+    def test_h11_serializes_unchanged_exits_in_the_native_compile_format(self):
+        target = (790, 22, 12)
+        world = ruby("RPG::Map", events={})
+        exit_page = event_page(warp=target, touch=True)
+        append_event(world, "HN_DOOR_108_B", 17, 26, exit_page)
+        with self.assertRaisesRegex(ValueError, "formato anterior"):
+            h11.normalize_doors(world, apply=False)
+        h11.normalize_doors(world, apply=True)
+        h11.normalize_doors(world, apply=False)
+        self.assertEqual(exit_page, h11.route115_door(target))
 
     def test_dewford_darkness_is_limited_to_audited_maps(self):
         mapping = {31: 731, 160: 745, 161: 746}

@@ -87,6 +87,9 @@ module BlueRegionalPolicy
     if current["current"] == "HOENN" && move_id == :SURF && defined?(BlueHoennPilot)
       return BlueHoennPilot.surf_field_result(selected)
     end
+    if current["current"] == "HOENN" && move_id == :FLY && defined?(BlueHoennPilot)
+      return BlueHoennPilot.h11_fly_field_result(selected)
+    end
     # Decades retains its own native badge/event checks; the only additional
     # restriction for a shared regional save is obtaining the HM HERE.
     # Untravelled legacy Decades saves still return :native from state=nil.
@@ -231,6 +234,25 @@ module BlueRegionalPolicy
   end
 
   module FieldInteractions
+    def pbCanFly?(pokemon = nil, show_messages = false)
+      if BlueRegionalPolicy.state&.fetch("current") == "HOENN"
+        return false unless BlueRegionalPolicy.field_allowed?(:FLY, show_messages, pokemon)
+        return BlueRegionalPolicy.with_field(:FLY) { super }
+      end
+      super
+    end
+
+    def pbFlyToNewLocation(pokemon = nil, move = :FLY)
+      if BlueRegionalPolicy.state&.fetch("current") == "HOENN"
+        unless pbCanFly?(pokemon, true) && BlueHoennPilot.h11_fly_destinations.include?($game_temp.fly_destination)
+          $game_temp.fly_destination = nil
+          yield if block_given?
+          return false
+        end
+      end
+      super
+    end
+
     [:pbCut, :pbFlash, :pbSurf, :pbFly, :pbStrength, :pbRockSmash,
      :pbWaterfall, :pbDive, :pbRockClimb, :pbDefog].each do |method|
       define_method(method) do |*args, &block|

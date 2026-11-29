@@ -2998,6 +2998,72 @@ module BlueHoennPilot
     true
   end
 
+  def self.h11_event_switch(event, value)
+    key = [$game_map.map_id, event.id, "A"]
+    return if !!$game_self_switches[key] == value
+    $game_self_switches[key] = value
+    event.refresh
+  end
+
+  def self.refresh_h11_events
+    flags = state
+    return unless flags && $game_map && $game_self_switches
+    source = metadata.last.key($game_map.map_id)
+    return unless [64, 135, 137, 138].include?(source)
+    $game_map.events.each_value do |event|
+      case source
+      when 137
+        case event.name
+        when /\AHN8_AquaInstitute_(85[1-4])\z/
+          h11_event_switch(event, !!flags["weather_aqua_#{$1}_defeated"])
+        when "HN8_Boss_Shelly"
+          h11_event_switch(event, !!flags["weather_shelly_defeated"])
+        end
+      when 135
+        if event.name.start_with?("HN11_WeatherGuard_")
+          h11_event_switch(event, !!flags["weather_shelly_defeated"])
+        end
+      when 64, 138
+        if event.name =~ /\AHN8_Kecleon_(FORTREE|ROUTE120)\z/
+          h11_event_switch(event, !!flags["kecleon_#{$1}_cleared"])
+        end
+      end
+    end
+  end
+
+  def self.weather_aqua_event(version, event_id)
+    return false unless qa6_at_map?(137) && $game_map.events[event_id]
+    return false unless weather_aqua(version)
+    refresh_h11_events
+    true
+  end
+
+  def self.weather_shelly_event(event_id)
+    return false unless qa6_at_map?(137) && $game_map.events[event_id]
+    return false unless weather_shelly
+    refresh_h11_events
+    true
+  end
+
+  def self.weather_bridge_guard
+    return false unless state && qa6_at_map?(135)
+    pbMessage(_INTL("Recruta Aqua: estamos trabalhando no instituto. A ponte está fechada!"))
+    false
+  end
+
+  def self.weather_rest
+    return false unless state && qa6_at_map?(137) && $player &&
+                        pbConfirmMessage(_INTL("Quer descansar e recuperar sua equipe?"))
+    heal
+    true
+  end
+
+  def self.h11_bridge(height)
+    return unless state && [64, 135, 138].any? { |id| qa6_at_map?(id) }
+    return if $PokemonGlobal.surfing || $PokemonGlobal.bridge == height
+    height.zero? ? pbBridgeOff : pbBridgeOn(height)
+  end
+
   def self.weather_castform
     flags=state
     return false unless flags
@@ -3028,18 +3094,62 @@ module BlueHoennPilot
   def self.rival_119_fly
     flags=state
     return false unless flags && flags["rival_119_done"] && !flags["hm_fly_received"]
-    item=[:HM02,:HMFLY].find{|id|
-      GameData::Item.exists?(id) &&
-      GameData::Item.get(id).respond_to?(:move) &&
-      GameData::Item.get(id).move==:FLY
-    }
-    unless item && $bag && $bag.add(item,1)
+    items = h11_fly_items
+    item = items.find { |id| $bag&.has?(id) } || items.first
+    unless item && $bag && ($bag.has?(item) || $bag.add(item, 1))
       pbMessage(_INTL("Rival: o HM Fly precisa estar cadastrado e caber na Bolsa."))
       return false
     end
     flags["hm_fly_received"]=true
+    flags["hm_fly_item"] = item.to_s
     pbMessage(_INTL("Você recebeu HM Fly! A Insígnia da Pena permitirá usá-lo."))
     true
+  end
+
+  def self.h11_fly_items
+    [:HM02, :HMFLY].select { |id| GameData::Item.exists?(id) && GameData::Item.get(id).move == :FLY }
+  end
+
+  def self.h11_fly_field_result(selected = nil)
+    flags = state
+    return :unavailable unless flags
+    return :badge unless feather_badge?
+    return :hm unless flags["hm_fly_received"] && $bag
+    receipt = flags["hm_fly_item"]
+    return :hm unless h11_fly_items.any? { |id| (!receipt || id.to_s == receipt) && $bag.has?(id) }
+    return :pokemon unless $player&.party&.any? { |pokemon|
+      (!selected || pokemon.equal?(selected)) && pokemon.able? && pokemon.hasMove?(:FLY)
+    }
+    :allowed
+  end
+
+  # Outdoor destinations use the same standing tiles as the Center exits.
+  H11_FLY_LANDINGS = {
+    12 => [6,17], 16 => [20,17], 21 => [16,39], 28 => [2,11],
+    32 => [19,20], 41 => [22,6], 48 => [16,4], 53 => [14,8],
+    58 => [9,7], 64 => [5,7], 69 => [24,15]
+  }.freeze
+
+  def self.h11_fly_destinations
+    return [] unless state && $PokemonGlobal.visitedMaps
+    map_ids = metadata.last
+    H11_FLY_LANDINGS.filter_map do |key, landing|
+      id = map_ids[key]
+      [id, *landing] if id && $PokemonGlobal.visitedMaps[id] && id != $game_map.map_id
+    end
+  end
+
+  def self.h11_fly_menu
+    return nil unless h11_fly_field_result == :allowed
+    destinations = h11_fly_destinations
+    if destinations.empty?
+      pbMessage(_INTL("Visite outra cidade de Hoenn para usar Fly."))
+      return nil
+    end
+    names = destinations.map { |id, _x, _y| pbGetMapNameFromId(id) }
+    choice = pbMessage(_INTL("Para qual cidade de Hoenn quer voar?"), names + [_INTL("Cancelar")], names.length + 1)
+    return destinations[choice] if choice && choice >= 0 && choice < destinations.length
+    nil
   end
 
   def self.rival_119
@@ -3074,7 +3184,7 @@ module BlueHoennPilot
       pbMessage(_INTL("Steven: use o Devon Scope para revelar os Kecleon invisíveis."))
       return true
     end
-    unless GameData::Item.exists?(:DEVONSCOPE) && $bag && $bag.add(:DEVONSCOPE,1)
+    unless GameData::Item.exists?(:DEVONSCOPE) && $bag && ($bag.has?(:DEVONSCOPE) || $bag.add(:DEVONSCOPE, 1))
       pbMessage(_INTL("Steven: o Devon Scope ainda não está disponível ou sua Bolsa está cheia."))
       return false
     end
@@ -3091,17 +3201,42 @@ module BlueHoennPilot
     _,map_ids=metadata
     expected=location==:FORTREE ? map_ids[64] : map_ids[138]
     return false unless expected && $game_map.map_id==expected
-    unless flags["devon_scope_received"]
+    key="kecleon_#{location}_cleared"
+    unless flags[key] || (flags["devon_scope_received"] && $bag&.has?(:DEVONSCOPE))
       pbMessage(_INTL("Uma presença invisível bloqueia sua passagem! Procure Steven e o Devon Scope."))
       return false
     end
-    key="kecleon_#{location}_cleared"
     unless flags[key]
+      Pokemon.play_cry(:KECLEON) if defined?(Pokemon) && Pokemon.respond_to?(:play_cry)
       pbMessage(_INTL("O Devon Scope revelou Kecleon! Ele fugiu e liberou a passagem."))
       flags[key]=true
     end
     $game_self_switches[[$game_map.map_id,event_id,"A"]]=true
     $game_map.events[event_id].refresh
+    true
+  end
+
+  def self.fortree_gym_entry?
+    flags = state
+    return false unless flags && qa6_at_map?(64)
+    return true if feather_badge? || (balance_badge? && flags["rival_119_done"] && flags["kecleon_FORTREE_cleared"])
+    pbMessage(_INTL("Uma presença invisível impede a entrada. Procure Steven na Rota 120."))
+    false
+  end
+
+  def self.fortree_gate_events(row)
+    return [] unless [8, 14, 19].include?(row)
+    $game_map.events.values.select { |event| event.name.start_with?("HN11_WinonaGate_#{row}_") }
+  end
+
+  def self.fortree_gate(row, column)
+    return false unless state && qa6_at_map?(68) && [16, 18].include?(column)
+    barriers = fortree_gate_events(row)
+    return false unless barriers.length == 2 && barriers.none? { |event|
+      event.x == $game_player.x && event.y == $game_player.y
+    }
+    barriers.each { |event| h11_event_switch(event, event.x == column) }
+    pbPlayDecisionSE
     true
   end
 
@@ -3120,6 +3255,13 @@ module BlueHoennPilot
     unless balance_badge? && flags["rival_119_done"] &&
            flags["devon_scope_received"] && flags["kecleon_FORTREE_cleared"]
       pbMessage(_INTL("Winona: conclua a missão do Weather Institute e use o Devon Scope antes do desafio."))
+      return false
+    end
+    if qa6_at_map?(68) && [8, 14, 19].any? { |row|
+      barriers = fortree_gate_events(row)
+      !barriers.empty? && barriers.none? { |event| $game_self_switches[[$game_map.map_id, event.id, "A"]] }
+    }
+      pbMessage(_INTL("Winona: gire as três comportas do ginásio para completar o desafio."))
       return false
     end
     pbMessage(_INTL("Winona: vamos descobrir até onde seus Pokémon conseguem voar!"))
@@ -4652,9 +4794,31 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.clear_mauville_gym_door })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_dewford_light,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_dewford_light })
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_h11,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_h11_events })
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|
     Object.prepend(Music) unless Object.ancestors.include?(Music)
   end)
+end
+
+if defined?(Game_Event)
+  module BlueHoennFortreeGateInteraction
+    def over_trigger?
+      return false if name.start_with?("HN11_WinonaGate_")
+      super
+    end
+  end
+  Game_Event.prepend(BlueHoennFortreeGateInteraction)
+end
+
+if defined?(PokemonRegionMapScreen)
+  module BlueHoennFlyScreen
+    def pbStartFlyScreen
+      return BlueHoennPilot.h11_fly_menu if BlueHoennPilot.state
+      super
+    end
+  end
+  PokemonRegionMapScreen.prepend(BlueHoennFlyScreen)
 end
 
 # Essentials walks and breeds the currently selected Day Care. Keep the
