@@ -3318,6 +3318,106 @@ module BlueHoennPilot
     end
     flags["rival_lilycove_done"]=true
     pbMessage(_INTL("{1}: você venceu de novo! Vamos continuar nossa jornada!",name))
+    refresh_lilycove_rival
+    true
+  end
+
+  def self.refresh_lilycove_rival
+    return unless state && qa6_at_map?(69) && $game_self_switches
+    rival = $game_map.events.values.find { |event| event.name == "HN8_rival_lilycove" }
+    h11_event_switch(rival, !!state["rival_lilycove_done"]) if rival
+  end
+
+  LILYCOVE_SHOPS = {
+    SUPPLIES: [[:POKEBALL, :GREATBALL, :ULTRABALL, :SUPERPOTION, :HYPERPOTION, :FULLHEAL, :REVIVE, :MAXREPEL],
+               "Segundo andar. Temos Poké Bolas e suprimentos de viagem."],
+    BATTLE: [[:XATTACK, :XDEFENSE, :XSPATK, :XSPDEF, :XSPEED, :DIREHIT, :GUARDSPEC],
+             "Terceiro andar. Estes itens podem ser usados durante as batalhas."],
+    MACHINES: [[:TM16, :TM17, :TM20, :TM33], "Quarto andar. Escolha uma máquina de movimentos."],
+    TRAINING: [[:HPUP, :PROTEIN, :IRON, :CALCIUM, :ZINC, :CARBOS],
+               "Quinto andar. Suplementos para o treinamento da sua equipe."],
+    DRINKS: [[:FRESHWATER, :SODAPOP, :LEMONADE], "Terraço. Que tal uma bebida antes de pegar a estrada?"]
+  }.freeze
+
+  def self.lilycove_directory
+    return false unless state && qa6_at_map?(72)
+    pbMessage(_INTL("Suba pelas escadas à direita. 2º: suprimentos. 3º: batalha. 4º: movimentos. 5º: treinamento. Terraço: bebidas."))
+    true
+  end
+
+  def self.lilycove_shop(department)
+    return false unless state && qa6_at_map?(72)
+    items, greeting = LILYCOVE_SHOPS.fetch(department)
+    stock = items.select { |item| GameData::Item.exists?(item) }
+    return false if stock.empty?
+    pbPokemonMart(stock, _INTL(greeting))
+    true
+  end
+
+  LILYCOVE_MOTEL_FEE = 200
+
+  def self.lilycove_motel
+    return false unless state && qa6_at_map?(73) && $player && !$player.party.empty?
+    return false unless pbConfirmMessage(_INTL("Descansar no motel por ${1}?", LILYCOVE_MOTEL_FEE))
+    if $player.money < LILYCOVE_MOTEL_FEE
+      pbMessage(_INTL("Recepção: você precisa de ${1} para ficar no motel.", LILYCOVE_MOTEL_FEE))
+      return false
+    end
+    $player.heal_party
+    $player.money -= LILYCOVE_MOTEL_FEE
+    pbMEPlay("Pkmn healing")
+    pbMessage(_INTL("Sua equipe descansou. Os quartos ficam no andar de cima."))
+    true
+  end
+
+  LILYCOVE_DISPLAYS = {
+    GUEST_WING: [73, "Ala de hóspedes. A recepção e a saída ficam no andar de baixo."],
+    CURATOR: [74, "A exposição no piso superior reúne obras sobre as rotas marítimas de Hoenn. A escada fica no fundo do salão."],
+    EXHIBIT: [74, "Barcos ao amanhecer. A pintura mostra a maré baixa deixando à vista o caminho de pedra para Mt. Pyre."],
+    PYRE_PIER: [139, "Rota 122. Use Surf na ponta do cais ao sul. Contorne a ilha e desembarque na margem sul de Mt. Pyre."]
+  }.freeze
+
+  def self.lilycove_display(exhibit)
+    source, text = LILYCOVE_DISPLAYS.fetch(exhibit)
+    return false unless state && qa6_at_map?(source)
+    pbMessage(_INTL(text))
+    true
+  end
+
+  def self.lilycove_harbor
+    flags = state
+    return false unless flags && qa6_at_map?(70)
+    choices = [_INTL("Embarques"), _INTL("Capitão Stern"), _INTL("Sair")]
+    case pbMessage(_INTL("Porto de Lilycove. O que deseja consultar?"), choices, -1)
+    when 0
+      pbMessage(_INTL("Os embarques de passageiros estão suspensos. A Rota 122 continua acessível com Surf pelo cais da Rota 121."))
+    when 1
+      if flags["submarine_escaped"]
+        pbMessage(_INTL("A equipe está monitorando embarcações na rota para Mossdeep."))
+      elsif flags["slateport_submarine_stolen"]
+        pbMessage(_INTL("Stern avisou sobre o roubo do submarino. A Equipe Aqua foi vista no extremo leste de Lilycove."))
+      elsif flags["groudon_awakened"]
+        pbMessage(_INTL("Stern foi chamado ao Museu Oceânico de Slateport. Procure-o lá."))
+      else
+        pbMessage(_INTL("O Capitão Stern supervisiona embarcações de pesquisa em Slateport."))
+      end
+    else
+      return false
+    end
+    true
+  end
+
+  def self.lilycove_contest
+    return false unless state && qa6_at_map?(75)
+    choices = [_INTL("Categorias"), _INTL("Salas"), _INTL("Sair")]
+    case pbMessage(_INTL("Recepção do Contest Hall. As inscrições estão fechadas."), choices, -1)
+    when 0
+      pbMessage(_INTL("As apresentações são divididas em cinco categorias: Estilo, Beleza, Fofura, Esperteza e Vigor."))
+    when 1
+      pbMessage(_INTL("As duas portas no fundo do saguão levam às salas de preparação."))
+    else
+      return false
+    end
     true
   end
 
@@ -4814,6 +4914,8 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.refresh_dewford_light })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_h11,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_h11_events })
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_lilycove,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_lilycove_rival })
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|
     Object.prepend(Music) unless Object.ancestors.include?(Music)
   end)
