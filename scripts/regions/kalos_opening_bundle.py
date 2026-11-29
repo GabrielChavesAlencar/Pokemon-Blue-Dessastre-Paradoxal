@@ -27,6 +27,7 @@ import kalos_ambrette as amb
 import kalos_glittering as glitter
 import kalos_cyllage as cyllage
 import kalos_cyllage_field as cyllage_field
+import kalos_coastal_dex as coastal
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -267,11 +268,12 @@ def grass_layout(area, spec, sheet):
 
 
 def build(base, target, registry=None, *, story=False, marker=None, battles=False,
-          post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False):
+          post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False,
+          glittering=False, cyllage_mode=False, field_mode=False, coastal_dex=False):
     cyllage_mode = cyllage_mode or field_mode
     glittering = glittering or cyllage_mode
     ambrette = ambrette or glittering
-    connecting = connecting or ambrette
+    connecting = connecting or ambrette or coastal_dex
     route_seven = route_seven or connecting
     camphrier = camphrier or route_seven
     post_viola = post_viola or camphrier
@@ -342,6 +344,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(cyllage.source_fragments(base))
     if field_mode and ids:
         files[cyllage_field.RUNTIME] = cyllage_field.runtime_source()
+    if coastal_dex and ids:
+        files.update(coastal.source_fragments(base))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -356,6 +360,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         authored, fights, extension_events = [], [], []
         west_events, bridge_events, connection_events = [], [], []
         ambrette_events, glittering_events, cyllage_events, field_events = [], [], [], []
+        coastal_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -427,6 +432,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 cyllage_events = cyllage.bind_events(obj, source, walkable, ports, sprite)
             if field_mode:
                 field_events = cyllage_field.bind_events(obj, source, walkable, ports, sprite, boulder_art)
+            if coastal_dex:
+                coastal_events = coastal.bind_events(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -447,6 +454,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"glittering_events": glittering_events} if glittering else {}),
             **({"cyllage_events": cyllage_events} if cyllage_mode else {}),
             **({"cyllage_field_events": field_events} if field_mode else {}),
+            **({"coastal_dex_events": coastal_events} if coastal_dex else {}),
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
@@ -475,7 +483,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((amb.RUNTIME,) if ambrette else ())
                                               + ((glitter.RUNTIME,) if glittering else ())
                                               + ((cyllage.RUNTIME,) if cyllage_mode else ())
-                                              + ((cyllage_field.RUNTIME,) if field_mode else ()))
+                                              + ((cyllage_field.RUNTIME,) if field_mode else ())
+                                              + (coastal.UNMOUNTED if coastal_dex else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -484,6 +493,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
         "story_events_included": story, "battles_included": battles,
         "runtime_auto_enabled": False,
+        **({"coastal_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if coastal_dex else {}),
         **({"expansion": ("CYLLAGE_FIELD" if field_mode else "CYLLAGE" if cyllage_mode
                            else "GLITTERING" if glittering
                            else "AMBRETTE" if ambrette else
@@ -529,6 +539,8 @@ def main(argv=None):
                         help="Include coast-to-Cyllage and Grant (implies --glittering).")
     parser.add_argument("--cyllage-field", action="store_true",
                         help="Include Cyllage bike/Strength and Route 10 (implies --cyllage).")
+    parser.add_argument("--coastal-dex", action="store_true",
+                        help="Apply the unmounted Coastal Dex adapter on Route 8 (implies --connecting).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -539,7 +551,8 @@ def main(argv=None):
               battles=args.battles, post_viola=args.post_viola, camphrier=args.camphrier,
               route_seven=args.route_seven, connecting=args.connecting,
               ambrette=args.ambrette, glittering=args.glittering,
-              cyllage_mode=args.cyllage, field_mode=args.cyllage_field)
+              cyllage_mode=args.cyllage, field_mode=args.cyllage_field,
+              coastal_dex=args.coastal_dex)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
