@@ -97,18 +97,28 @@ jobs:
           import subprocess
 
           stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
-          profile = stage.parent / "native-qa-profile"
-          profile.mkdir()
-          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
           proof = stage / "Data/blue-android-compiled.txt"
           for attempt in (1, 2):
-              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+              # Each compile boot gets a fresh desktop profile, including
+              # caches/preferences from a failed or interrupted first attempt.
+              profile = stage.parent / f"native-qa-profile-{attempt}"
+              profile.mkdir()
+              env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+              stdout = profile / "engine.txt"
+              with stdout.open("wb") as log:
                   try:
                       p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
                                          stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
-                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                      status = p.returncode
                   except subprocess.TimeoutExpired:
-                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+                      status = "timeout"
+              out = stdout.read_bytes()[-65536:].decode("utf8", errors="replace").casefold()
+              if (stage/"errorlog.txt").is_file():
+                  out += (stage/"errorlog.txt").read_bytes()[-65536:].decode("utf8",errors="replace").casefold()
+              categories = [c for c in ("opengl","sdl","rgss","script error","undefined method","permission denied",
+                                        "out of memory","not found","pbs","exception","pixel format","failed to load")
+                            if c in out]
+              print(f"Game.exe compile boot {attempt}: exit={status}; marker={proof.is_file()}; diagnostics={categories}", flush=True)
               if proof.is_file():
                   break
           if not proof.is_file():
