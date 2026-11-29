@@ -726,10 +726,27 @@ def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str
     return files, report
 
 
+INSTALL_SHARED_DESTINATIONS = frozenset({
+    "Data/MapInfos.rxdata", "Data/Tilesets.rxdata", "PBS/map_connections.txt",
+})
+
+
+def install_target_digest(game: Path, name: str) -> str | None:
+    target = local_target(game, name)
+    if not target.exists():
+        return None
+    return johto_qa.checksum(johto_qa.regular(target))
+
+
 def install(game: Path, bundle: Path, root: Path = ROOT, *, apply: bool = False) -> dict:
     game, root = Path(game).resolve(), Path(root).resolve()
     package = Path(bundle).resolve()
     assert_no_legacy_sinnoh_shared(game)
+    # A pending overlay embeds current shared registries. If another
+    # installer/editor changes those bytes while the bundle is processed,
+    # applying the old merge would silently undo that work.
+    shared_base = ({name: install_target_digest(game, name)
+                    for name in sorted(INSTALL_SHARED_DESTINATIONS)} if apply else {})
     files, report = build_overlay(game, package, root)
     assert_no_legacy_sinnoh_overlay(files)
     # CH03: reject foreign Map*.rxdata at the shared installer write boundary,
@@ -739,37 +756,50 @@ def install(game: Path, bundle: Path, root: Path = ROOT, *, apply: bool = False)
     if not apply:
         return {"status": "PLAN_VALIDATED_NOT_INSTALLED", "ready": False,
                 "maps": len(PREVIEW_IDS), "files": len(files)}
+    if any(install_target_digest(game, name) != before
+           for name, before in shared_base.items()):
+        raise ValueError("Dados compartilhados mudaram durante o plano de Johto; gere um novo plano")
+
     backups = root / ".blue-backups" / ("johto-preview-" + uuid.uuid4().hex)
     backups.mkdir(parents=True)
+    new_hashes = {name: sha(blob) for name, blob in files.items()}
     previous: dict[str, Path | None] = {}
     written: list[str] = []
     try:
-        # Never overwrite other region's map or plugin. Only these two native
-        # registries plus map_connections are intentionally modified in place.
-        replaceable = {"Data/MapInfos.rxdata", "Data/Tilesets.rxdata",
-                       "PBS/map_connections.txt"}
         for name in files:
             target = local_target(game, name)
-            if target.exists():
-                if name not in replaceable:
-                    raise ValueError("Destino Johto existente, não sobrescrever: " + name)
+            before = install_target_digest(game, name)
+            if name not in shared_base and before is not None:
+                raise ValueError("Destino Johto existente, não sobrescrever: " + name)
+            if before != shared_base.get(name):
+                raise ValueError("Destino Johto mudou antes de preparar o backup: " + name)
+            previous[name] = None
+            if before is not None:
                 backup = backups / name
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(target, backup)
+                if johto_qa.checksum(backup) != before:
+                    raise ValueError("Destino Johto mudou durante o backup: " + name)
                 previous[name] = backup
-            else:
-                previous[name] = None
         ordered = [n for n in files if n not in (PROOF, READY)] + [PROOF, READY]
         for name in ordered:
             target = local_target(game, name)
+            if install_target_digest(game, name) != shared_base.get(name):
+                raise ValueError("Destino Johto mudou durante a preparação: " + name)
+            if name == READY and any(
+                    install_target_digest(game, written_name) != new_hashes[written_name]
+                    for written_name in written):
+                raise ValueError("Arquivos Johto mudaram antes do marcador final")
             target.parent.mkdir(parents=True, exist_ok=True)
             tmp = target.with_name(target.name + ".blue-johto-tmp")
             if tmp.exists() or tmp.is_symlink():
                 raise ValueError("Arquivo temporário Johto já existe: " + str(tmp))
             try:
                 tmp.write_bytes(files[name])
-                if sha(tmp.read_bytes()) != sha(files[name]):
+                if sha(tmp.read_bytes()) != new_hashes[name]:
                     raise ValueError("Escrita corrompida: " + name)
+                if install_target_digest(game, name) != shared_base.get(name):
+                    raise ValueError("Destino Johto mudou antes da substituição: " + name)
                 os.replace(tmp, target)
                 written.append(name)
             finally:
@@ -779,14 +809,26 @@ def install(game: Path, bundle: Path, root: Path = ROOT, *, apply: bool = False)
         return {"status": "EXPERIMENTAL_INSTALLED_NOT_NATIVE_TESTED",
                 "ready": False, "changed": True, "maps": 100,
                 "backup_folder": str(backups)}
-    except BaseException:
+    except BaseException as error:
+        unresolved = []
         for name in reversed(written):
-            target = local_target(game, name)
-            original = previous.get(name)
-            if original is None:
-                target.unlink(missing_ok=True)
-            else:
-                shutil.copy2(original, target)
+            try:
+                # If another run has already updated this file, leave its
+                # new bytes alone. Keep our backup to help recover manually.
+                target = local_target(game, name)
+                if install_target_digest(game, name) != new_hashes[name]:
+                    unresolved.append(name)
+                    continue
+                original = previous[name]
+                if original is None:
+                    target.unlink()
+                else:
+                    shutil.copy2(original, target)
+            except (OSError, ValueError):
+                unresolved.append(name)
+        if unresolved:
+            raise OSError("Rollback Johto incompleto; backup preservado em "
+                          + str(backups) + ": " + ", ".join(unresolved)) from error
         raise
 
 
