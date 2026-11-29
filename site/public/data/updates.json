@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "36c65cb448aae4c36953b2e923a1f6144fadb7d8",
+      "date": "2026-11-28T23:35:47-03:00",
+      "title": "Conclui Hoenn H11 com Rotas 120 e 121 e Scorched Slab (#438)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "08a7ea2aebceb511826ecc1bcbd170321ea8bbe0",
       "date": "2026-11-28T23:24:19-03:00",
       "title": "Kalos: validar tiles existentes do quarto, térreo e Vaniville (#437)",
