@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   current-pallet-native:
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 35
     defaults:
       run:
@@ -113,12 +113,15 @@ jobs:
                   except subprocess.TimeoutExpired:
                       status = "timeout"
               out = stdout.read_bytes()[-65536:].decode("utf8", errors="replace").casefold()
-              if (stage/"errorlog.txt").is_file():
-                  out += (stage/"errorlog.txt").read_bytes()[-65536:].decode("utf8",errors="replace").casefold()
+              for rel in ("errorlog.txt","Data/blue-android-stage.txt","Data/blue-android-error.txt"):
+                  path=stage/rel
+                  if path.is_file():
+                      out += path.read_bytes()[-65536:].decode("utf8",errors="replace").casefold()
+              phase=[p for p in ("boot","compile","verify","complete") if p in out]
               categories = [c for c in ("opengl","sdl","rgss","script error","undefined method","permission denied",
                                         "out of memory","not found","pbs","exception","pixel format","failed to load")
                             if c in out]
-              print(f"Game.exe compile boot {attempt}: exit={status}; marker={proof.is_file()}; diagnostics={categories}", flush=True)
+              print(f"Game.exe compile boot {attempt}: exit={status}; marker={proof.is_file()}; diagnostics={categories}; phases={phase}", flush=True)
               if proof.is_file():
                   break
           if not proof.is_file():
