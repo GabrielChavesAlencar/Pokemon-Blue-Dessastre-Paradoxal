@@ -35,6 +35,28 @@ module KantoWalkingCurrent
     seam = C.opening_crossings(route2,C.opening_component(route2,at_route),pewter).first
     require!(seam,"north Route 2 cannot reach Pewter")
     crossing(route2,pewter,seam)
+    battle_calls = []
+    losses_remaining = {}
+    original_battle_start = TrainerBattle.method(:start)
+    begin
+      TrainerBattle.define_singleton_method(:start) do |type,name,version=0|
+        battle_calls << [type,name,version]
+        next true unless losses_remaining.fetch(name,0).positive?
+        losses_remaining[name] -= 1
+        false
+      end
+      witness = {"outbound"=>[{"to_xy"=>seam[1]}]}
+      report = C.pewter_opening_proof(witness,battle_calls,losses_remaining)
+      require!(report["status"]=="PASS" && report["brock_loss_retry"] && report["boulder_delta"]==1 &&
+               report["duplicate_reward_rejected"],"controlled Brock progression incomplete")
+      route3 = BlueKantoPilot.kanto_map_id(32)
+      east = require!(report["east_seams"].first,"Pewter has no usable Route 3 seam")
+      crossing(pewter,route3,east)
+      crossing(route3,pewter,east.reverse)
+      File.write("Data/blue-kanto-stage02-route3-proof.txt","KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
+    ensure
+      TrainerBattle.define_singleton_method(:start,original_battle_start)
+    end
     crossing(pewter,route2,seam.reverse)
     N.door!(route2,gate,4,seam[0],gate_again)
     N.door!(gate,forest,1,gate_again,at_forest)

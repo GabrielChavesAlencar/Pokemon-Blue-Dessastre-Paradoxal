@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: testar Pallet até Pewter na edição publicada'
+name: 'Kanto etapa 02: testar Pallet até a Rota 3 na edição publicada'
 'on':
   pull_request:
     branches:
@@ -240,6 +240,9 @@ jobs:
           assert forest.read_text("ascii")=="KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK"
           pewter=game/"Data/blue-kanto-stage02-pewter-proof.txt"
           assert pewter.read_text("ascii")=="KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK"
+          route3=game/"Data/blue-kanto-stage02-route3-proof.txt"
+          assert route3.read_text("ascii")=="KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK"
+          print("KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
           print("KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK")
           print("KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK")
           print("KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK")
