@@ -1,0 +1,71 @@
+name: 'Johto CI: fase 1, código e regressões'
+'on':
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/johto-ci-fases-validacao.yml
+      - tests/test_johto*.py
+      - scripts/regions/*[Jj]ohto*
+permissions:
+  contents: read
+concurrency:
+  group: johto-ci-fases-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir revisão e sintaxe Ruby
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          printf 'JOHTO_CI_REVISION:'
+          git rev-parse HEAD
+          ruby --version
+          shopt -s nullglob
+          files=(scripts/regions/Johto*.rb)
+          test "${#files[@]}" -gt 0
+          for script in "${files[@]}" scripts/battle_polish/{RegionStart,Regions,RegionTravel,RegionalPolicy}.rb; do
+            ruby -c "$script"
+          done
+      - name: Testar pacotes e regras regionais sem abrir o jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import unittest
+          patterns = (
+              "test_johto*.py", "test_regions.py", "test_sinnoh_map_id_guard.py",
+              "test_hoenn_main_integration.py", "test_android_multiregion.py",
+          )
+          suites=[]
+          for pattern in patterns:
+              tests=unittest.TestLoader().discover("tests",pattern=pattern)
+              count=tests.countTestCases()
+              assert count>0, f"nenhum teste descoberto: {pattern}"
+              print(f"JOHTO_CI_DISCOVERED:{pattern}:{count}",flush=True)
+              suites.append(tests)
+          result=unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites))
+          if not result.wasSuccessful():
+              raise SystemExit(1)
+          print(f"JOHTO_CI_PYTHON_PASS:{result.testsRun};skipped={len(result.skipped)}",flush=True)
+          PY
+      - name: Novo Jogo, viagens e proteção de outras regiões
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby tests/region_start_runtime.rb scripts/battle_polish/RegionStart.rb
+          ruby -I. tests/region_travel_runtime.rb tests/regions_data_fixture.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionTravel.rb
+          ruby tests/kanto_hm_gate_runtime.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionalPolicy.rb site/public/data/regions.json
+          ruby tests/hoenn_pilot_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/sinnoh_pilot_runtime.rb scripts/regions/SinnohPilot.rb
+          printf 'JOHTO_CI_PHASE1_OK:five_ruby_harnesses;Game.exe_not_used\n'
