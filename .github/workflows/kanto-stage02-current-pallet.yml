@@ -264,6 +264,9 @@ jobs:
           seam=game/"Data/blue-kanto-stage02-cerulean-seam.txt"
           assert seam.read_text("ascii")=="KANTO_STAGE02_CURRENT_ROUTE4_CERULEAN_NATIVE_RETURN_OK"
           print(seam.read_text("ascii"),flush=True)
+          checkpoint=game/"Data/blue-kanto-stage02-cerulean-reopen.txt"
+          assert checkpoint.read_text("ascii")=="KANTO_STAGE02_CURRENT_CERULEAN_DESTINATION_REOPEN_OK"
+          print(checkpoint.read_text("ascii"),flush=True)
           rick=game/"Data/blue-kanto-stage02-rick-sight.txt"
           assert rick.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK"
           print(rick.read_text("ascii"),flush=True)

@@ -142,6 +142,28 @@ module KantoWalkingCurrent
                       "current Cerulean landing cannot return to Route 4")
       crossing(cerulean,route4,back)
       File.write("Data/blue-kanto-stage02-cerulean-seam.txt","KANTO_STAGE02_CURRENT_ROUTE4_CERULEAN_NATIVE_RETURN_OK")
+      # A separate engine save at the actual destination of the roundtrip,
+      # not only a fossil-room or Viridian Forest checkpoint.
+      crossing(route4,cerulean,[left,right])
+      arrival = right
+      require!($game_map.map_id==cerulean && [$game_player.x,$game_player.y]==arrival,
+               "native return to Cerulean missed the seam landing")
+      actual_direction = $game_player.direction
+      slot_name = "Kanto Stage 02 Cerulean Native CI"
+      path = SaveData.get_full_path(slot_name)
+      require!(!File.exist?(path),"Cerulean save outside the intended fresh fixture")
+      begin
+        require!(Game.save(slot_name) && File.file?(path),"Cerulean native save failed")
+        C.reload_native_slot(path)
+        require!($game_map.map_id==cerulean && [$game_player.x,$game_player.y]==arrival &&
+                 $game_player.direction==actual_direction &&
+                 BlueKantoPilot.progress["pilot_mt_moon_fossil"]=="HELIXFOSSIL",
+                 "Cerulean save reopened at the wrong location or lost the fossil")
+        File.write("Data/blue-kanto-stage02-cerulean-reopen.txt",
+                   "KANTO_STAGE02_CURRENT_CERULEAN_DESTINATION_REOPEN_OK")
+      ensure
+        File.delete(path) if File.file?(path)
+      end
 
     ensure
       TrainerBattle.define_singleton_method(:start,original_battle_start)
