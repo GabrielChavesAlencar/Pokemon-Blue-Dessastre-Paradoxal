@@ -313,11 +313,17 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Após os recrutas, Steven participa como parceiro na mesma batalha dupla contra Tabitha e Maxie. Cancelar ou perder permite uma nova tentativa. A vitória libera o HM de Dive na casa de Steven.
 - A entrega identifica o HM pelo movimento cadastrado no Blue e persiste após reabrir o save. O H14 cobre a rede marítima e as áreas subaquáticas.
 
-### H14 — Malha marítima, cinco rotas ausentes e Dive
+### H14 — Malha marítima, catálogo de rotas e Dive
 - Inventário 101–134: 105,107,108,115,123 não listadas nominalmente; auditar fonte e instalar as realmente ausentes. Não interpretar números de rotas como source IDs. H05/H09/H12 podem adiantar segmentos indispensáveis mantendo o mesmo inventário.
 - R105–109, R115, R123–134, Pacifidlog, Sootopolis, Ever Grande, áreas subaquáticas e Abandoned Ship. Conferir offset/direção e tile de borda; não substituir passagem por warp arbitrário. Adicionar portais apenas quando a fonte/roteiro prevê porta, navio, mergulho etc.
 - Para cada ponto Surf: margem de embarque, água passável, trajeto e desembarque; cada par Dive superfície/submerso, mapeamento de coordenadas, saída correta, terreno, visibilidade e retorno; correntes R132–134 com destinos/retorno alcançáveis, pesca e encontros, treinador aquático; Waterfall Ever Grande (liberar H16). Testar sem badge, HM, Pokémon compatível e item de outra região. Verificar mapa sem conexão/porta de ida sem volta; provar por caminhada real, não teleporte QA.
 - Gate HOENN_H14_ALL_34_ROUTES_CATALOG_OK, HOENN_H14_NATIVE_SURF_DIVE_ROUNDTRIP_OK, HOENN_H14_MAP_GRAPH_NO_ORPHANS_OK. Se mapa submerso não tiver correspondência, bloquear lançamento do segmento, não inventar coordenada.
+
+**Primeiro lote da malha marítima**
+
+- O catálogo compartilhado já contém as 34 rotas numeradas de 101 a 134. As Rotas 105, 107 e 108 entraram no H05, a Rota 115 no H09 e a Rota 123 no H12.
+- A Rota 126 liga a superfície (MapKey 147) à camada submersa (MapKey 259) nas mesmas coordenadas. O instalador confere o piso de chegada em cada célula de água funda antes de publicar a ligação e mantém os 207 MapIDs. O jogo usa o Dive nativo e valida a Insígnia da Mente, a entrega do HM em Hoenn e um Pokémon saudável com o movimento.
+- As demais camadas submersas, as ligações de Sootopolis e a navegação pelas correntes ainda exigem validação própria.
 
 ### H15 — Seafloor Cavern e crise climática
 - Entrada física exige sequência Magma/submarino/Centro Espacial, MIND e Dive; não bloquear saída de save legado preso. Todos os andares, pedras Rock Smash/Strength, correntes, puzzles e resets, Archie e despertar Kyogre no mapa correto.

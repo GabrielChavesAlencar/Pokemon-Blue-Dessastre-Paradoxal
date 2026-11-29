@@ -84,8 +84,9 @@ module BlueRegionalPolicy
     if current["current"] == "HOENN" && move_id == :FLASH && defined?(BlueHoennPilot)
       return BlueHoennPilot.flash_field_result(selected)
     end
-    if current["current"] == "HOENN" && move_id == :SURF && defined?(BlueHoennPilot)
-      return BlueHoennPilot.surf_field_result(selected)
+    if current["current"] == "HOENN" && defined?(BlueHoennPilot)
+      return BlueHoennPilot.surf_field_result(selected) if move_id == :SURF
+      return BlueHoennPilot.dive_field_result(selected) if move_id == :DIVE
     end
     if current["current"] == "HOENN" && move_id == :FLY && defined?(BlueHoennPilot)
       return BlueHoennPilot.h11_fly_field_result(selected)
@@ -104,9 +105,6 @@ module BlueRegionalPolicy
       local_proof = current["current"] == "SINNOH"
       prerequisite = BlueRegions.field_access(current, current["current"], action, local_proof)
       return prerequisite unless [:tool, :allowed].include?(prerequisite)
-      if current["current"] == "HOENN" && move_id == :DIVE && defined?(BlueHoennPilot)
-        return :event unless BlueHoennPilot.state&.fetch("hm_dive_received", false)
-      end
       return hm_owned?(move_id) ? :allowed : :hm
     end
     prerequisite = BlueRegions.field_access(current, "KANTO", action, false)
@@ -143,8 +141,16 @@ module BlueRegionalPolicy
       state && state["current"] == "KANTO"
   end
 
-  def self.hoenn_surf_field_context?(move)
-    @field_move == :SURF && move.to_s.upcase.to_sym == :SURF && state&.fetch("current") == "HOENN"
+  def self.hoenn_field_context?(move)
+    @field_move == move.to_s.upcase.to_sym && state&.fetch("current") == "HOENN"
+  end
+
+  def self.dive_position_allowed?(move, show_message)
+    return true unless move.to_s.upcase.to_sym == :DIVE && state&.fetch("current") == "HOENN" &&
+                       defined?(BlueHoennPilot)
+    return true if BlueHoennPilot.dive_position_ready?
+    pbMessage(_INTL("Aqui não há passagem entre a superfície e o fundo do mar.")) if show_message
+    false
   end
 
   def self.with_field(move)
@@ -208,18 +214,21 @@ module BlueRegionalPolicy
   module HiddenMoves
     def triggerCanUseMove(move, pkmn, showmsg)
       return false unless BlueRegionalPolicy.field_allowed?(move, showmsg, pkmn)
+      return false unless BlueRegionalPolicy.dive_position_allowed?(move, showmsg)
       BlueRegionalPolicy.with_field(move) { super }
     end
     def triggerUseMove(move, pkmn)
       return false unless BlueRegionalPolicy.field_allowed?(move, true, pkmn)
+      return false unless BlueRegionalPolicy.dive_position_allowed?(move, true)
       BlueRegionalPolicy.with_field(move) { super }
     end
   end
 
   module PartyHMSelection
     def get_pokemon_with_move(move)
-      if BlueRegionalPolicy.hoenn_surf_field_context?(move) && defined?(BlueHoennPilot)
-        return BlueHoennPilot.surf_pokemon
+      if BlueRegionalPolicy.hoenn_field_context?(move) && defined?(BlueHoennPilot)
+        return BlueHoennPilot.surf_pokemon if move == :SURF
+        return BlueHoennPilot.dive_pokemon if move == :DIVE
       end
       if BlueRegionalPolicy.kanto_field_context?(move)
         candidate = BlueRegionalPolicy.compatible_pokemon(move)
@@ -256,11 +265,19 @@ module BlueRegionalPolicy
       super
     end
 
+    def pbSurfacing(*args, &block)
+      return super unless BlueRegionalPolicy.state&.fetch("current") == "HOENN" && defined?(BlueHoennPilot)
+      return false unless BlueRegionalPolicy.field_allowed?(:DIVE) &&
+                          BlueRegionalPolicy.dive_position_allowed?(:DIVE, true)
+      BlueRegionalPolicy.with_field(:DIVE) { super }
+    end
+
     [:pbCut, :pbFlash, :pbSurf, :pbFly, :pbStrength, :pbRockSmash,
      :pbWaterfall, :pbDive, :pbRockClimb, :pbDefog].each do |method|
       define_method(method) do |*args, &block|
         move = method.to_s.sub(/^pb/, "").upcase.to_sym
         return false unless BlueRegionalPolicy.field_allowed?(move)
+        return false unless BlueRegionalPolicy.dive_position_allowed?(move, true)
         BlueRegionalPolicy.with_field(move) { super(*args, &block) }
       end
     end
