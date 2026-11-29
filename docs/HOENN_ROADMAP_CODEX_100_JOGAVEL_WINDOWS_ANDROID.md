@@ -281,6 +281,13 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Mt. Pyre todos os andares, exterior/cume, túmulos, grunts, Archie e orbes; Magma Emblem, Jagged Pass entrada base, grunts/Tabitha/Maxie, despertar Groudon, retorno. A ordem de flags não deve prender jogador após derrota/reload.
 - Gate HOENN_H12_MT_PYRE_MAGMA_EMBLEM_OK.
 
+**Lote de Lilycove**
+
+- O rival libera a entrada da loja de departamentos após a vitória. A derrota permite revanche, e a vitória continua valendo após reabrir o save.
+- A loja tem recepção, quatro andares de compras e bebidas no terraço. O motel recupera a equipe sem mudar o Centro Pokémon de retorno. O museu oferece uma exposição em dois andares, e os balcões do porto e do Contest Hall informam os acessos e o estado dos serviços.
+- Pela Rota 121, a placa do cais orienta a travessia com Surf para a Rota 122. A margem sul permite desembarcar em Mt. Pyre, e a saída do primeiro salão retorna à margem seca.
+- A Rota 123, o acesso ao Safari, a sequência do cume de Mt. Pyre e o esconderijo Magma ainda fazem parte do aceite do H12. Os embarques e as inscrições nos concursos seguem as fases de seus respectivos serviços.
+
 ### H13 — Aqua Hideout, Mossdeep e Centro Espacial
 - Notícia/roubo de submarino em Slateport, entrada Aqua Hideout, warp panels, grunts, Matt, Master Ball/itens quando referência válida, fuga submarino e rota para Mossdeep. Sem acesso prematuro ou salto de sequência.
 - Mossdeep: interiores, Super Rod, ginásio Tate & Liza em dupla com party adequada, switches/puzzle, MIND/TM; invasão do Centro Espacial, dupla com Steven quando prevista e casa de Steven com Dive. Proteger flags e derrotas; validar BGM/arte.
