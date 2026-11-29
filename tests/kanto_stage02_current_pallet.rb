@@ -1440,6 +1440,25 @@ module KantoWalkingCurrent
     Object.send(:define_method,:pbCharacterSelect,original_profile) if original_profile
   end
 
+  def self.pallet_exterior_corridor
+    SaveData.initialize_bootup_values
+    require!(BlueRegionStart.request_initial("KANTO"),"cannot start disposable exterior checkpoint")
+    Game.start_new
+    $game_system.encounter_disabled=true
+    Object.send(:define_method,:pbMessage) { |*args| args[1].is_a?(Array) ? 0 : nil }
+    Object.send(:define_method,:pbConfirmMessage) { |*args| true }
+    pallet,home=[5,7].map { |role| BlueKantoPilot.kanto_map_id(role) }
+    require!(pallet && home && $game_map.map_id==home,"current Kanto start has an unexpected map")
+    exit_event=require!($game_map.events[1],"original home exit is absent")
+    anchor=C.north_transfer!(exit_event,pallet)
+    # Staged exterior checkpoint: read the real arrival location without
+    # claiming the door worked or skipping inputs within the measured path.
+    $map_factory.setup(pallet)
+    $game_player.moveto(*anchor)
+    route_trace("ROUTE1_SYNTHETIC_EXTERIOR_CHECKPOINT")
+    walk_pallet_to_viridian(pallet,anchor)
+  end
+
   def self.walk_pallet_to_viridian(pallet,anchor)
     route,viridian=[9,10].map { |role| BlueKantoPilot.kanto_map_id(role) }
     require!(route && viridian && [pallet,route,viridian].uniq.size==3,"opening corridor not installed")

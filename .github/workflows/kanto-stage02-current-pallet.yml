@@ -205,7 +205,7 @@ jobs:
                 load "Data/erika-services.rb"
                 load "Data/corner-walk-helpers.rb"
                 load "Data/erika-native-test.rb"
-                KantoWalkingCurrent.pallet_live_home_doors(corridor: true)
+                KantoWalkingCurrent.pallet_exterior_corridor
               rescue Exception => exception
                 File.write("Data/blue-kanto-stage02-error.txt", exception.full_message)
                 exit! 1
