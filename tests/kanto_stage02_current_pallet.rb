@@ -110,6 +110,75 @@ module KantoWalkingCurrent
     end
   end
 
+  def self.rick_sight_step(dir, destination)
+    $game_temp.encounter_triggered = false
+    $game_player.move_generic(dir,true)
+    stop = System.uptime + 5
+    loop do
+      Graphics.update
+      $game_player.update
+      break unless $game_player.moving? || $game_player.jumping?
+      require!(System.uptime < stop,"Rick sight QA player motion did not settle")
+    end
+    require!([$game_player.x,$game_player.y]==destination,
+             "Rick sight QA did not walk to #{destination.inspect}")
+  end
+
+  def self.rick_sight_after_roundtrip
+    gate,forest = [19,24].map { |source| BlueKantoPilot.kanto_map_id(source) }
+    _,entry = leg(gate,forest,3)
+    component = C.opening_component(forest,entry)
+    rick = require!($game_map.events[16],"Rick missing in the installed forest")
+    require!(rick.trigger==2 && rick.name.match?(/Sight\(5\)/i) &&
+             !$game_self_switches[[forest,16,"A"]] &&
+             !BlueKantoPilot.progress.fetch("pilot_wins",[]).include?("KANTO_024_016"),
+             "Rick was not an undefeated sight trainer")
+    moves = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+    dx,dy = moves.fetch(rick.direction)
+    ray = (2..5).filter_map do |distance|
+      point = [rick.x+dx*distance,rick.y+dy*distance]
+      next unless component.key?(point)
+      $game_player.moveto(*point)
+      point if pbEventCanReachPlayer?(rick,$game_player,5)
+    end
+    approach = nil
+    ray.each do |inside|
+      moves.each do |dir,(x,y)|
+        start = [inside[0]-x,inside[1]-y]
+        next unless component.key?(start)
+        $game_player.moveto(*start)
+        next if pbEventCanReachPlayer?(rick,$game_player,5) ||
+                !$game_player.passable?(*start,dir)
+        approach = [start,dir,inside]
+        break
+      end
+      break if approach
+    end
+    start,dir,inside = require!(approach,"no traversable approach outside Rick's sight")
+    $game_player.moveto(*start)
+    events = $game_map.events.values
+    events.each(&:clear_starting)
+    previous = $scene
+    scene = Scene_Map.new
+    begin
+      $scene = scene
+      scene.send(:createSpritesets)
+      $game_player.update
+      require!(!rick.starting,"Rick started before the sight step")
+      rick_sight_step(dir,inside)
+      require!(rick.starting,"walking into Rick's sight did not start the real event")
+      require!(!$game_self_switches[[forest,16,"A"]],
+               "approach alone marked Rick defeated")
+      # Stop before the battle interpreter runs. This proves automatic
+      # initiation of the map event, not a battle result or manual E2E.
+      File.write("Data/blue-kanto-stage02-rick-sight.txt","KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK")
+    ensure
+      events.each(&:clear_starting)
+      scene.send(:disposeSpritesets) if scene.respond_to?(:disposeSpritesets,true)
+      $scene = previous
+    end
+  end
+
   def self.forest_roundtrip(route2,anchor)
     gate,forest = [19,24].map { |source| BlueKantoPilot.kanto_map_id(source) }
     require!(gate && forest && [route2,gate,forest].uniq.size==3,"forest maps not installed")
@@ -239,6 +308,7 @@ module KantoWalkingCurrent
     # separate from all motion/door tests so it cannot invalidate their
     # already observed continuous roundtrip or fabricate a new input.
     moon_after_roundtrip
+    rick_sight_after_roundtrip
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK\n")
   end
 end

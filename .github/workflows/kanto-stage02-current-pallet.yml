@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: testar o corredor de Mt. Moon até Cerulean na edição publicada'
+name: 'Kanto etapa 02: testar o gatilho de Rick e o corredor até Cerulean na edição publicada'
 'on':
   pull_request:
     branches:
@@ -25,7 +25,7 @@ jobs:
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
       ALSOFT_DRIVERS: 'null'
-      PRODUCT: a33ad5278f08cd742c7ccbf8d017dee07f708672
+      PRODUCT: 738c085e1de47269782ba5a3905413771df4eeb2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,7 +47,7 @@ jobs:
           "KANTO_WALK_QA=$file" >> $env:GITHUB_ENV
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: a33ad5278f08cd742c7ccbf8d017dee07f708672
+          ref: 738c085e1de47269782ba5a3905413771df4eeb2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -57,6 +57,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PRODUCT"
+          for tag in battle-hub-1655-738c085 android-source-world-58-738c085; do
+            git fetch --no-tags origin "refs/tags/$tag"
+            test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$PRODUCT"
+          done
           python -m unittest discover -s tests -p 'test_android_world_sources.py'
       - name: Preparar o jogo localmente com as fontes originais
         run: |
@@ -248,6 +252,9 @@ jobs:
           seam=game/"Data/blue-kanto-stage02-cerulean-seam.txt"
           assert seam.read_text("ascii")=="KANTO_STAGE02_CURRENT_ROUTE4_CERULEAN_NATIVE_RETURN_OK"
           print(seam.read_text("ascii"),flush=True)
+          rick=game/"Data/blue-kanto-stage02-rick-sight.txt"
+          assert rick.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK"
+          print(rick.read_text("ascii"),flush=True)
           print("KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
           print("KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK")
           print("KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK")
