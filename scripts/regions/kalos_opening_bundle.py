@@ -24,6 +24,7 @@ import kalos_camphrier as west
 import kalos_route_seven as bridge
 import kalos_connecting as connection
 import kalos_ambrette as amb
+import kalos_glittering as glitter
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -58,7 +59,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False):
+    ambrette = ambrette or glittering
     connecting = connecting or ambrette
     route_seven = route_seven or connecting
     original = json.loads(LAYOUT.read_bytes())
@@ -78,6 +80,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(connection.layouts(result))
     if ambrette:
         result.update(amb.layouts(result))
+    if glittering:
+        result.update(glitter.layouts(result))
     return result
 
 
@@ -255,7 +259,8 @@ def grass_layout(area, spec, sheet):
 
 
 def build(base, target, registry=None, *, story=False, marker=None, battles=False,
-          post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False):
+          post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False):
+    ambrette = ambrette or glittering
     connecting = connecting or ambrette
     route_seven = route_seven or connecting
     camphrier = camphrier or route_seven
@@ -286,6 +291,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if ambrette:
         labels = labels | amb.LABELS
         expected_edges += amb.EDGES
+    if glittering:
+        labels = labels | glitter.LABELS
+        expected_edges += glitter.EDGES
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
         raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
@@ -296,7 +304,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     sprite = story_sprite(base, marker) if story else None
     roles = json.loads(read_inside(base, "Data/blue-kanto-install.json"))["maps"]
     tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
-    layouts = opening_layouts(post_viola, camphrier, route_seven, connecting, ambrette)
+    layouts = opening_layouts(post_viola, camphrier, route_seven, connecting, ambrette, glittering)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -311,6 +319,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(connection.source_fragments(base, ids))
     if ambrette and ids:
         files[amb.RUNTIME] = amb.runtime_source()
+    if glittering and ids:
+        files.update(glitter.source_fragments(base, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -323,7 +333,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         obj, walkable = native_map(spec, sheet)
         ports = ports_for(source, layouts, walkable)
         authored, fights, extension_events = [], [], []
-        west_events, bridge_events, connection_events, ambrette_events = [], [], [], []
+        west_events, bridge_events, connection_events = [], [], []
+        ambrette_events, glittering_events = [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -337,6 +348,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             for port in ports:
                 if (source, port["target"]) == bridge.BRIDGE:
                     port["requires_kalos_story"] = "r07_snorlax_result: defeated or caught"
+        if glittering:
+            for port in ports:
+                if (source, port["target"]) == glitter.GATE:
+                    port["requires_kalos_story"] = "glittering_flare_entrance"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -352,6 +367,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                         west.apply_gate(page, condition[0])
                 if route_seven and (source, target_area) == bridge.BRIDGE:
                     bridge.apply_gate(page)
+                if glittering and (source, target_area) == glitter.GATE:
+                    glitter.apply_gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -371,6 +388,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 connection_events = connection.bind_events(obj, source, walkable, ports, sprite)
             if ambrette:
                 ambrette_events = amb.bind_events(obj, source, walkable, ports, sprite)
+            if glittering:
+                glittering_events = glitter.bind_events(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -388,6 +407,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"route_seven_events": bridge_events} if route_seven else {}),
             **({"connecting_events": connection_events} if connecting else {}),
             **({"ambrette_events": ambrette_events} if ambrette else {}),
+            **({"glittering_events": glittering_events} if glittering else {}),
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
@@ -398,17 +418,20 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (west.META_LABELS if camphrier else {})
                           | (bridge.META_LABELS if route_seven else {})
                           | (connection.META_LABELS if connecting else {})
-                          | (amb.META_LABELS if ambrette else {}))
+                          | (amb.META_LABELS if ambrette else {})
+                          | (glitter.META_LABELS if glittering else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
                                 extra_pbs=((post.PBS_NAMES if post_viola else ())
-                                           + (connection.PBS_NAMES if connecting else ())),
+                                           + (connection.PBS_NAMES if connecting else ())
+                                           + (glitter.PBS_NAMES if glittering else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
                                               + ((connection.RUNTIME,) if connecting else ())
-                                              + ((amb.RUNTIME,) if ambrette else ()))
+                                              + ((amb.RUNTIME,) if ambrette else ())
+                                              + ((glitter.RUNTIME,) if glittering else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -417,7 +440,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
         "story_events_included": story, "battles_included": battles,
         "runtime_auto_enabled": False,
-        **({"expansion": ("AMBRETTE" if ambrette else "CONNECTING" if connecting else "ROUTE_SEVEN" if route_seven
+        **({"expansion": ("GLITTERING" if glittering else "AMBRETTE" if ambrette else
+                           "CONNECTING" if connecting else "ROUTE_SEVEN" if route_seven
                            else "CAMPHRIER" if camphrier else "POST_VIOLA")}
            if post_viola else {}),
         "files": {name: digest(raw) for name, raw in files.items()},
@@ -453,6 +477,8 @@ def main(argv=None):
                         help="Include Château and the southern cave to the Route 8 bluff.")
     parser.add_argument("--ambrette", action="store_true",
                         help="Include Ambrette and Route 8 coast (implies --connecting).")
+    parser.add_argument("--glittering", action="store_true",
+                        help="Include Route 9 and Glittering Cave (implies --ambrette).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -461,7 +487,8 @@ def main(argv=None):
         registry = json.loads(args.central_reservations.read_bytes()) if args.central_reservations else None
         build(args.game, args.output, registry, story=args.story, marker=args.story_marker,
               battles=args.battles, post_viola=args.post_viola, camphrier=args.camphrier,
-              route_seven=args.route_seven, connecting=args.connecting, ambrette=args.ambrette)
+              route_seven=args.route_seven, connecting=args.connecting,
+              ambrette=args.ambrette, glittering=args.glittering)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
