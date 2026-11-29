@@ -47,6 +47,7 @@ import kalos_lumiose_north as lumiose_north
 import kalos_prism_tower as prism_tower
 import kalos_r13_dust as r13_dust
 import kalos_laverre_trail as laverre_trail
+import kalos_laverre_services as laverre_services
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -81,7 +82,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False):
+    laverre_trail_mode = laverre_trail_mode or laverre_services_mode
     prism_tower_mode = prism_tower_mode or laverre_trail_mode
     lumiose_north_mode = lumiose_north_mode or prism_tower_mode
     power_generator_mode = power_generator_mode or lumiose_north_mode
@@ -163,6 +165,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(prism_tower.layouts(result))
     if laverre_trail_mode:
         result.update(laverre_trail.layouts(result))
+    if laverre_services_mode:
+        result.update(laverre_services.layouts(result))
     return result
 
 
@@ -359,7 +363,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False,
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
-          r13_dust_mode=False, laverre_trail_mode=False):
+          r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False):
+    laverre_trail_mode = laverre_trail_mode or laverre_services_mode
     prism_tower_mode = prism_tower_mode or laverre_trail_mode
     lumiose_north_mode = lumiose_north_mode or prism_tower_mode
     power_generator_mode = power_generator_mode or lumiose_north_mode
@@ -474,6 +479,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if laverre_trail_mode:
         labels = labels | laverre_trail.LABELS
         expected_edges += laverre_trail.EDGES
+    if laverre_services_mode:
+        labels = labels | laverre_services.LABELS
+        expected_edges += laverre_services.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
@@ -491,7 +499,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               shalour_gym_mode, shalour_tower_mode, route12_surf_mode, tower_mega_mode,
                               coumarine_coast_mode, coumarine_rail_mode, coumarine_gym_mode, route13_fly_mode,
                               azure_bay_mode, mountain_dex_mode, power_plant_mode, power_generator_mode,
-                              lumiose_north_mode, prism_tower_mode, r13_dust_mode, laverre_trail_mode)
+                              lumiose_north_mode, prism_tower_mode, r13_dust_mode, laverre_trail_mode,
+                              laverre_services_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -553,6 +562,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(r13_dust.fragments(base, ids))
     if laverre_trail_mode and ids:
         files.update(laverre_trail.fragments(base, ids))
+    if laverre_services_mode and ids:
+        files[laverre_services.RUNTIME] = laverre_services.runtime_source()
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -585,7 +596,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         shalour_events, tower_events, route12_events, mega_events, coast_events = [], [], [], [], []
         rail_events, ramos_events, route13_events, azure_events = [], [], [], []
         mountain_events, power_events, generator_events, lumiose_events = [], [], [], []
-        prism_events, laverre_events = [], []
+        prism_events, laverre_events, laverre_service_events = [], [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -790,6 +801,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 prism_events = prism_tower.bind(obj, source, walkable, ports, sprite)
             if laverre_trail_mode:
                 laverre_events = laverre_trail.bind(obj, source, walkable, ports, sprite)
+            if laverre_services_mode:
+                laverre_service_events = laverre_services.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -831,6 +844,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"prism_tower_events": prism_events} if prism_tower_mode else {}),
             **({"r13_dust_field": dust_field} if dust_field else {}),
             **({"laverre_trail_events": laverre_events} if laverre_trail_mode else {}),
+            **({"laverre_service_events": laverre_service_events} if laverre_services_mode else {}),
             **({"surf_water": water} if water else {}),
         }
     if ids:
@@ -863,7 +877,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (power_generator.META_LABELS if power_generator_mode else {})
                           | (lumiose_north.META_LABELS if lumiose_north_mode else {})
                           | (prism_tower.META_LABELS if prism_tower_mode else {})
-                          | (laverre_trail.META_LABELS if laverre_trail_mode else {}))
+                          | (laverre_trail.META_LABELS if laverre_trail_mode else {})
+                          | (laverre_services.META_LABELS if laverre_services_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -911,7 +926,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + (lumiose_north.UNMOUNTED if lumiose_north_mode else ())
                                               + ((prism_tower.RUNTIME,) if prism_tower_mode else ())
                                               + (r13_dust.UNMOUNTED if r13_dust_mode else ())
-                                              + ((laverre_trail.RUNTIME,) if laverre_trail_mode else ()))
+                                              + ((laverre_trail.RUNTIME,) if laverre_trail_mode else ())
+                                              + ((laverre_services.RUNTIME,) if laverre_services_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -925,7 +941,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),
         **({"mountain_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if mountain_dex_mode else {}),
         **({"r13_dust": "UNMOUNTED_MAP_LOCAL"} if r13_dust_mode else {}),
-        **({"expansion": ("LAVERRE_TRAIL" if laverre_trail_mode else "PRISM_TOWER" if prism_tower_mode
+        **({"expansion": ("LAVERRE_SERVICES" if laverre_services_mode else "LAVERRE_TRAIL" if laverre_trail_mode
+                           else "PRISM_TOWER" if prism_tower_mode
                            else "LUMIOSE_NORTH" if lumiose_north_mode
                            else "POWER_GENERATOR" if power_generator_mode
                            else "POWER_PLANT_ACCESS" if power_plant_mode
@@ -1025,6 +1042,8 @@ def main(argv=None):
                         help="Include opt-in local wind and dust encounters on R13 (implies --power-plant).")
     parser.add_argument("--laverre-trail", action="store_true",
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
+    parser.add_argument("--laverre-services", action="store_true",
+                        help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -1045,7 +1064,8 @@ def main(argv=None):
               azure_bay_mode=args.azure_bay, mountain_dex_mode=args.mountain_dex,
               power_plant_mode=args.power_plant, power_generator_mode=args.power_generator,
               lumiose_north_mode=args.lumiose_north, prism_tower_mode=args.prism_tower,
-              r13_dust_mode=args.r13_dust, laverre_trail_mode=args.laverre_trail)
+              r13_dust_mode=args.r13_dust, laverre_trail_mode=args.laverre_trail,
+              laverre_services_mode=args.laverre_services)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
