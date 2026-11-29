@@ -1190,6 +1190,20 @@ module KantoWalkingCurrent
              onward.last["kind"]=="native_seam" && onward.last["from_map"]==route4,
              "no cave exit and Route 4 seam to Cerulean")
     route_trace("MOON_OUTSIDE_PLAN_#{onward.length}")
+    # Geometry discovery may probe native Route 4 ledges. Begin the
+    # measured replay from a separate fresh, disposable game instance so
+    # none of the planning player's timers, sprite or event state leak in.
+    planner_player=$game_player
+    require!(BlueRegionStart.request_initial("KANTO"),"cannot start clean replay after geometry planning")
+    Game.start_new
+    require!(!$game_player.equal?(planner_player) && !$game_player.moving? && !$game_player.jumping?,
+             "geometry planner player leaked into clean replay")
+    $game_system.encounter_disabled=true
+    $player.party.replace([Pokemon.new(:BULBASAUR,20)])
+    fresh=BlueKantoPilot.progress
+    fresh["pilot_starter"]="BULBASAUR"
+    require!(BlueRegions.award(fresh,"KANTO","BOULDER"),"cannot seed new post-Brock replay")
+    route_trace("MOON_OUTSIDE_FRESH_REPLAY")
     crossing(pewter,route3,entry)
     route_trace("WEST_SEAM_CROSSED")
     require!(!$game_player.jumping? && !$game_player.moving?,"initial route crossing did not settle")
