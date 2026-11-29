@@ -1023,6 +1023,77 @@ module KantoWalkingCurrent
     [steps,landing]
   end
 
+  def self.cave_pose(event,anchor,label)
+    require!(event,"#{label} expected event is missing")
+    vectors={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+    poses=vectors.flat_map do |direction,(dx,dy)|
+      next [] if event.respond_to?(:erased) && event.erased
+      edge=[event.x-dx,event.y-dy]
+      next [] unless $game_map.valid?(*edge)
+      cells=[edge]
+      cells << [edge[0]-dx,edge[1]-dy] if $game_map.counter?(*edge)
+      cells.filter_map do |cell|
+        next unless $game_map.valid?(*cell)
+        path=plan_route1_walk(anchor,cell,false)
+        [path,cell,direction] if path
+      end
+    end
+    require!(poses.min_by { |path,_,_| path.length },"#{label} has no walkable interaction approach from the actual B2F landing")
+  end
+
+  def self.walk_cave_witnesses(map,anchor)
+    require!($game_map.map_id==map && [$game_player.x,$game_player.y]==anchor,
+             "fossil room replay must use the live second stair landing")
+    # Check each branch from this actual landing before investing in a
+    # longer replay. There are disconnected arrival rooms on this map.
+    find_fossil=lambda { |name| $game_map.events.values.find { |ev| ev.name==name } }
+    candidates=[
+      ["MIGUEL",lambda { $game_map.events[19] }],
+      ["HELIX",lambda { find_fossil.call("Kanto Helix Fossil") }],
+      ["DOME",lambda { find_fossil.call("Kanto Dome Fossil") }]
+    ]
+    candidates.each { |label,find| cave_pose(find.call,anchor,label) }
+    original=$scene
+    scene=Scene_Map.new
+    active=false
+    lengths=[]
+    begin
+      $scene=scene
+      scene.send(:createSpritesets)
+      active=true
+      candidates.each do |label,find|
+        start=[$game_player.x,$game_player.y]
+        path,pose,dir=cave_pose(find.call,start,label)
+        route_trace("MOON_ROOM_#{label}_PATH_#{path.length}")
+        path.each_with_index do |(direction,point),i|
+          $game_player.move_generic(direction,true)
+          deadline=System.uptime+5
+          loop do
+            Graphics.update
+            Input.update
+            scene.miniupdate
+            break unless $game_player.moving? || $game_player.jumping?
+            require!(System.uptime<deadline,"#{label} approach movement stalled at #{i}")
+          end
+          service_cave_sight_trainer(scene,"MOON_ROOM",nil)
+          require!($game_map.map_id==map && [$game_player.x,$game_player.y]==point,
+                   "#{label} approach replay landed off path at #{i}")
+        end
+        # Verify the pose orientation on the already reached tile. No event
+        # start/interaction here: only the access path is under test.
+        $game_player.direction = dir
+        require!([$game_player.x,$game_player.y]==pose && $game_player.direction==dir,
+                 "#{label} reachable approach was not reproduced")
+        route_trace("MOON_ROOM_#{label}_WITNESS")
+        lengths << path.length
+      end
+    ensure
+      scene.send(:disposeSpritesets) if active
+      $scene=original
+    end
+    lengths
+  end
+
   def self.route_three_only
     route_trace("ENTER")
     STDOUT.sync=true
@@ -1069,13 +1140,14 @@ module KantoWalkingCurrent
     champion=Pokemon.new(:KYOGRE,90)
     champion.learn_move(:SURF)
     $player.party.replace([champion])
-    first,second=with_cave_battle_controls do
+    with_cave_battle_controls do
       a,arrive=cave_stair(moon,[24,41],b1,"MOON_B1")
-      b,_=cave_stair(b1,arrive,b2,"MOON_B2")
-      [a,b]
+      b,b2_start=cave_stair(b1,arrive,b2,"MOON_B2")
+      File.write("Data/blue-kanto-stage02-moon-floors.txt","KANTO_STAGE02_CURRENT_MOON_FLOORS_NATIVE_OK:#{a}+#{b}")
+      steps=walk_cave_witnesses(b2,b2_start)
+      File.write("Data/blue-kanto-stage02-moon-room.txt","KANTO_STAGE02_CURRENT_MOON_ROOM_WALK_OK:#{steps.join('+')}")
     end
     puts "KANTO_STAGE02_CURRENT_MOON_NATIVE_TRAINER_WINS:#{@cave_outcomes.count(1)}"
-    File.write("Data/blue-kanto-stage02-moon-floors.txt","KANTO_STAGE02_CURRENT_MOON_FLOORS_NATIVE_OK:#{first}+#{second}")
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
   end
 
