@@ -92,3 +92,41 @@ class NorthernLayoutTests(unittest.TestCase):
                 self.assertTrue(anchors<=(walk-ports))
                 for p in anchors:
                     self.assertTrue(anchors<=component(p,walk-ports))
+
+    def test_santalune_route_city_and_two_relevant_buildings(self):
+        rows=json.loads((DOC/"KA02_ROTA3_SANTALUNE_TILES.json").read_bytes())
+        expected={
+            "R03":(15,11,"Outside",{385,390},{806,807,810,811}),
+            "SANTALUNE":(21,15,"Outside",{385,401},{808,809}),
+            "CENTRO":(11,8,"Poke Centre interior",{448,457,465},{387}),
+            "GINASIO":(15,12,"Gyms interior",{434,442,452},{384}),
+        }
+        self.assertEqual(set(rows),set(expected))
+        for name,(w,h,sheet,floor,solid) in expected.items():
+            with self.subTest(name=name):
+                d,spec=rows[name],SYMBOLS[name]
+                self.assertEqual((d["layout_role"],d["sheet_role"]),(name,sheet))
+                self.assertIs(d["allocates_ids"],False)
+                self.assertIsNone(d["new_game_spawn"])
+                self.assertEqual(d["links"],{n:{**p,"enabled":False} for n,p in spec["ports"].items()})
+                ports={tuple(p["trigger"]) for p in d["links"].values()}
+                stands={tuple(p["standing"]) for p in d["links"].values()}
+                self.assertEqual(d["optional_milestone"],spec["optional_milestone"])
+                if d["optional_milestone"]:
+                    stands.add(tuple(d["optional_milestone"]))
+                walk=set()
+                self.assertEqual(len(d["local_tile_slots"]),h)
+                for y,row in enumerate(d["local_tile_slots"]):
+                    self.assertEqual(len(row),w)
+                    for x,(tile,overlay) in enumerate(row):
+                        self.assertIn(tile,floor|solid)
+                        self.assertEqual(tile in floor,spec["grid"][y][x]!="#")
+                        self.assertIn(overlay,{0,1960,1961,1962,1968,1969,1970,1992,1994} if name=="SANTALUNE" else {0})
+                        if tile in floor:
+                            self.assertEqual(overlay,0)
+                            walk.add((x,y))
+                self.assertTrue(ports<=walk)
+                self.assertTrue(stands<=(walk-ports))
+                self.assertTrue({(x,y) for x,y in walk if x in (0,w-1) or y in (0,h-1)}<=ports)
+                for p in stands:
+                    self.assertTrue(stands<=component(p,walk-ports))
