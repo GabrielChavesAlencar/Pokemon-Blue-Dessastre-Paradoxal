@@ -836,15 +836,59 @@ module KantoWalkingCurrent
         require!($game_map.map_id==from && [$game_player.x,$game_player.y]==point,
                  "#{label} replay landed off-path at #{i}")
       end
+      route_trace("#{label}_EVENT_#{door.id}_X#{door.x}_Y#{door.y}_D#{d}")
       route_trace("#{label}_DOOR_STEP")
       $game_player.move_generic(d,true)
+      route_trace("#{label}_MOVE_RETURNED")
+      unless label=="MOON"
+        # First settle the native step the same way as other walk inputs.
+        # The full scene then processes the actual queued dungeon event.
+        # Do not call event.start, issue Transfer Player, or alter timings.
+        motion_deadline=System.uptime+5
+        while $game_player.moving? || $game_player.jumping?
+          Graphics.update
+          Input.update
+          scene.miniupdate
+          require!(System.uptime<motion_deadline,"#{label} stair step did not settle")
+        end
+        route_trace("#{label}_MOTION_SETTLED")
+        require!($game_map.map_id==from && [$game_player.x,$game_player.y]==[door.x,door.y],
+                 "#{label} stair tile was not reached by the native step")
+      end
       until_gate=System.uptime+10
-      loop do
-        Graphics.update
-        Input.update
-        scene.update
-        break if $game_map.map_id==target && !$game_player.moving? && !$game_player.jumping?
-        require!(System.uptime<until_gate,"#{label} did not transfer through the native scene")
+      gate_frames=0
+      seen_commands=[]
+      trace=TracePoint.new(:call) do |tp|
+        if tp.method_id==:execute_command || tp.method_id==:command_201
+          owner=tp.self
+          event_id=owner.instance_variable_get(:@event_id)
+          list=owner.instance_variable_get(:@list)
+          index=owner.instance_variable_get(:@index)
+          cmd=list.is_a?(Array) && index.is_a?(Integer) ? list[index] : nil
+          if event_id.is_a?(Integer) && event_id>=0 && cmd.respond_to?(:code)
+            line="#{label}_E#{event_id}_I#{index}_CMD#{cmd.code}"
+            if !seen_commands.include?(line) && seen_commands.length<24
+              seen_commands << line
+              route_trace(line)
+            end
+          end
+        end
+      end unless label=="MOON"
+      begin
+        trace.enable if trace
+        loop do
+          route_trace("#{label}_GRAPHICS_BEGIN") if gate_frames==0
+          Graphics.update
+          Input.update
+          route_trace("#{label}_SCENE_BEGIN") if gate_frames==0
+          scene.update
+          route_trace("#{label}_SCENE_END") if gate_frames==0
+          gate_frames+=1
+          break if $game_map.map_id==target && !$game_player.moving? && !$game_player.jumping?
+          require!(System.uptime<until_gate,"#{label} did not transfer through the native scene")
+        end
+      ensure
+        trace.disable if trace
       end
       route_trace("#{label}_DOOR_LANDED")
       require!([$game_player.x,$game_player.y]==landing,"#{label} landing mismatch")
