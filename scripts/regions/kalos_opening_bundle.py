@@ -17,6 +17,7 @@ import tempfile
 
 from build_johto_events import EVENT_CLASSES, event_page, ruby
 from kalos_opening_terrain import opening_extension
+from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
 
@@ -178,7 +179,21 @@ def ports_for(source, layouts, walkable):
     return ports
 
 
-def build(base, target, registry=None):
+def story_sprite(base, requested):
+    candidates = (requested,) if requested else MARKERS
+    for marker in candidates:
+        if not re.fullmatch(r"[A-Za-z0-9 _-]{1,80}", marker):
+            raise ValueError("Nome inválido para a imagem de evento de Kalos.")
+        try:
+            raw = read_inside(base, f"Graphics/Characters/{marker}.png")
+        except ValueError:
+            continue
+        if raw.startswith(bytes.fromhex("89504e470d0a1a0a")):
+            return marker
+    raise ValueError("Indique um sprite existente via --story-marker.")
+
+
+def build(base, target, registry=None, *, story=False, marker=None):
     base = base.resolve(strict=True)
     target = target.resolve()
     if target.exists() or target.is_relative_to(base) or base.is_relative_to(target):
@@ -192,6 +207,9 @@ def build(base, target, registry=None):
     names = {int(m[1]) for path in (base / "Data").iterdir()
              if (m := MAP_FILE.fullmatch(path.name))}
     ids = reserved_ids(registry, index, indexed, names)
+    if story and not ids:
+        raise ValueError("Eventos da história exigem reservas centrais para os 11 mapas.")
+    sprite = story_sprite(base, marker) if story else None
     roles = json.loads(read_inside(base, "Data/blue-kanto-install.json"))["maps"]
     tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
     layouts = opening_layouts()
@@ -205,16 +223,21 @@ def build(base, target, registry=None):
         sheet = read_sheet(base, roles, tilesets, spec)
         obj, walkable = native_map(spec, sheet)
         ports = ports_for(source, layouts, walkable)
+        authored = []
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
                 page = event_page(warp=(ids[target_area], *port["arrival"]), touch=True)
                 page.attrs["@list"][0].attrs["@parameters"][4] = port["arrival_direction"]
+                if story and source == "AQUACORDE" and target_area == "R02":
+                    route2_gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
                     x=x, y=y, pages=[page],
                 )
+            if story:
+                authored = bind_story(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {LABELS[source]}".encode("ascii"),
@@ -225,14 +248,17 @@ def build(base, target, registry=None):
         records[source] = {
             "file": filename, "sha256": digest(files[filename]), "ports": ports,
             "tileset_sha256": sheet[4], "landmarks": spec.get("landmarks", {}),
-            "spawn": spec["new_game_spawn"],
+            "spawn": spec["new_game_spawn"], "story_events": authored,
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
+    if story:
+        files["KalosOpeningStory.rb"] = Path(__file__).with_name("KalosOpeningStory.rb").read_bytes()
     manifest = {
         "schema": 1, "region": "KALOS", "installable": False,
         "status": "RESERVED_IDS_DRAFT" if ids else "SYMBOLIC_GEOMETRY_ONLY",
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
+        "story_events_included": story, "runtime_auto_enabled": False,
         "files": {name: digest(raw) for name, raw in files.items()},
     }
     files["kalos-opening.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
@@ -251,10 +277,15 @@ def main(argv=None):
     parser.add_argument("--game", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--central-reservations", type=Path)
+    parser.add_argument("--story", action="store_true",
+                        help="Include seven draft story events; do not load the runtime.")
+    parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
-    registry = json.loads(args.central_reservations.read_bytes()) if args.central_reservations else None
+    if args.story_marker and not args.story:
+        parser.error("--story-marker requires --story")
     try:
-        build(args.game, args.output, registry)
+        registry = json.loads(args.central_reservations.read_bytes()) if args.central_reservations else None
+        build(args.game, args.output, registry, story=args.story, marker=args.story_marker)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
