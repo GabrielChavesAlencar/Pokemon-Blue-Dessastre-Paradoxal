@@ -40,10 +40,11 @@ module BlueJohtoPilot
 
   def self.choose_profile
     flags = progress
-    return unless flags && flags.delete("profile_pending")
+    return unless flags && flags["profile_pending"]
     pbCharacterSelect
     $game_player.refresh_charset
     $game_player.transparent = false
+    flags.delete("profile_pending")
   end
 
   def self.guard_route
@@ -368,9 +369,33 @@ module BlueJohtoPilot
     pbMessage(_INTL("Enfermeira: Seus Pokémon estão recuperados!"))
   end
 
+  def self.grant_pokegear
+    return false unless starter && $player && !$player.has_pokegear
+    $player.has_pokegear = true
+    pbMessage(_INTL("Elm: Este Pokégear vai acompanhar você na viagem. Já pode abri-lo pelo menu."))
+    true
+  end
+
+  def self.hide_starter_balls
+    return false unless starter && $game_map && $game_map.map_id == 676
+    return false unless $game_self_switches
+    $game_map.events.each do |id, event|
+      next unless event.name.start_with?("JH_STARTER_")
+      key = [676, id, "B"]
+      next if $game_self_switches[key]
+      $game_self_switches[key] = true
+      event.refresh
+    end
+    true
+  end
+
   def self.elm
     flags = progress
     return false unless flags
+    if starter
+      hide_starter_balls
+      grant_pokegear
+    end
     if starter && flags["mystery_egg"] && !flags["mystery_egg_delivered"]
       pbMessage(_INTL("Elm: Você trouxe o Ovo Misterioso! Vou examiná-lo. Agora pode seguir até Violet."))
       flags["mystery_egg_delivered"] = true
@@ -394,6 +419,7 @@ module BlueJohtoPilot
     requested = (species.is_a?(String) || species.is_a?(Symbol)) ? species.to_sym : nil
     return false unless STARTERS.include?(requested)
     if flags["starter_received"] || flags.key?("starter")
+      hide_starter_balls
       pbMessage(_INTL("Elm: Você já escolheu seu Pokémon."))
       return false
     end
@@ -407,8 +433,10 @@ module BlueJohtoPilot
     return false unless pbAddPokemonSilent(requested, 5)
     flags["starter"] = requested.to_s
     flags["starter_received"] = true
+    hide_starter_balls
     pbMessage(_INTL("Elm: {1} irá com você. Boa jornada por Johto!",
                     GameData::Species.get(requested).name))
+    grant_pokegear
     true
   end
 

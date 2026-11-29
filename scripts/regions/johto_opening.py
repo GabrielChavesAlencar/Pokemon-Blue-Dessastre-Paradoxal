@@ -103,6 +103,14 @@ def repair_opening(maps, sprites):
         elif name.startswith("JH_STARTER_"):
             event.attrs["@y"] = 7
             event.attrs["@pages"][0].attrs["@always_on_top"] = True
+            # A blank, passable page hides the selected and unselected balls.
+            # B is reserved for this specific completion flag on these events.
+            hidden = event_page(script="nil", touch=True)
+            hidden.attrs["@trigger"] = 0
+            condition = hidden.attrs["@condition"].attrs
+            condition["@self_switch_valid"] = True
+            condition["@self_switch_ch"] = b"B"
+            event.attrs["@pages"].append(hidden)
     set_tiles(lab, [(x, 15, 0, 0) for x in range(1, 19)])
     set_tiles(maps[674], [(5, 1, 2, 0), (6, 1, 2, 0)])
     for mid, x, y, name, sprite, handler in NPCS:

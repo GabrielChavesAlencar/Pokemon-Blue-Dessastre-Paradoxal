@@ -531,6 +531,23 @@ def refresh_installed_private_hgss(game: Path, root: Path = ROOT) -> dict:
         raise
 
 
+def preview_map_conflicts(game: Path, current_infos: dict) -> dict[int, list[str]]:
+    """Report occupied legacy preview IDs without reading the private bundle.
+
+    The RMXP index and physical files are independent ownership signals.
+    Case aliases and dangling links still occupy a destination on disk.
+    A clean result does not reserve any MapID in the central register.
+    """
+    if not isinstance(current_infos, dict):
+        raise ValueError("MapInfos principal não é um índice RMXP válido")
+    conflicts = {mid: ["MapInfos"] for mid in sorted(PREVIEW_IDS.intersection(current_infos))}
+    for target in sorted((game / "Data").iterdir(), key=lambda path: path.name):
+        match = re.fullmatch(r"Map([0-9]{3})\.rxdata", target.name, re.IGNORECASE)
+        if match and (mid := int(match[1])) in PREVIEW_IDS:
+            conflicts.setdefault(mid, []).append(f"Data/{target.name}")
+    return dict(sorted(conflicts.items()))
+
+
 def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str, bytes], dict]:
     """Plan and validate in memory; no writes to game/ until every check passes."""
     if game.is_symlink() or not (game / "Game.exe").is_file():
@@ -539,6 +556,12 @@ def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str
         raise ValueError("Não é permitido integrar Johto numa cópia de piloto")
     if (game / PROOF).exists() or (game / READY).exists():
         raise ValueError("Instalação Johto já presente; revalidar antes de modificar")
+    current_infos = loads(johto_qa.regular(local_target(game, "Data/MapInfos.rxdata")).read_bytes())
+    conflicts = preview_map_conflicts(game, current_infos)
+    if conflicts:
+        names = ", ".join(f"{mid} ({'/'.join(locations)})" for mid, locations in conflicts.items())
+        raise ValueError("MapIDs já usados por outra região: " + names)
+
     files, stage, bundle_hash = johto_qa.archive_payload(bundle, json.loads(
         (root / "data/regions/johto-source.json").read_text("utf-8"))["source"]["archive_sha256"])
     if bundle_hash != PINNED_SHA:
@@ -546,19 +569,12 @@ def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str
     rows = stage.get("maps", [])
     if len(rows) != 82 or {r.get("destination_id") for r in rows} != STAGED_IDS:
         raise ValueError("Prévia Johto não contém exatamente os 82 mapas de origem")
-    current_infos = loads((game / "Data/MapInfos.rxdata").read_bytes())
-    current_tiles = loads((game / "Data/Tilesets.rxdata").read_bytes())
+    current_tiles = loads(johto_qa.regular(local_target(game, "Data/Tilesets.rxdata")).read_bytes())
     stage_infos = loads(files.pop("Data/MapInfos.rxdata"))
     stage_tiles = loads(files.pop("Data/Tilesets.rxdata"))
-    if not (isinstance(current_infos, dict) and isinstance(stage_infos, dict)
-            and isinstance(current_tiles, list) and isinstance(stage_tiles, list)):
+    if not (isinstance(stage_infos, dict) and isinstance(current_tiles, list)
+            and isinstance(stage_tiles, list)):
         raise ValueError("MapInfos/Tilesets não são dados nativos RMXP válidos")
-    # Hoenn uses IDs 700–999. All supplementary Johto house interiors in this
-    # first shared preview are deliberately restricted to 682–699.
-    conflicts = [i for i in PREVIEW_IDS
-                 if i in current_infos or (game / f"Data/Map{i:03}.rxdata").exists()]
-    if conflicts:
-        raise ValueError("MapIDs já usados por outra região: " + str(conflicts[:12]))
     if not STAGED_IDS.issubset(stage_infos):
         raise ValueError("MapInfos do pacote não incluem Johto")
 
