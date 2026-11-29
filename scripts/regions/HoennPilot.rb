@@ -233,6 +233,12 @@ module BlueHoennPilot
         end
       end
     end
+    if maps[196] && ![[:YOUNGSTER, "Ivo", 138], [:LASS, "Lia", 139],
+                       [:YOUNGSTER, "Nilo", 139]].all? { |kind, name, version|
+      GameData::Trainer.exists?(kind, name, version)
+    }
+      raise "Treinadores das Rotas 120 e 121 incompletos"
+    end
     if maps[76] && maps[82] && maps[215]
       boss_rows=[
         [:BLUE_HOENN_TATE_LIZA,"Tate & Liza",982],
@@ -3009,7 +3015,7 @@ module BlueHoennPilot
     flags = state
     return unless flags && $game_map && $game_self_switches
     source = metadata.last.key($game_map.map_id)
-    return unless [64, 135, 137, 138].include?(source)
+    return unless [64, 135, 137, 138, 196].include?(source)
     $game_map.events.each_value do |event|
       case source
       when 137
@@ -3027,6 +3033,8 @@ module BlueHoennPilot
         if event.name =~ /\AHN8_Kecleon_(FORTREE|ROUTE120)\z/
           h11_event_switch(event, !!flags["kecleon_#{$1}_cleared"])
         end
+      when 196
+        h11_event_switch(event, !!flags["scorched_sunny_day"]) if event.name == "HN11_SunnyDay"
       end
     end
   end
@@ -3062,6 +3070,16 @@ module BlueHoennPilot
     return unless state && [64, 135, 138].any? { |id| qa6_at_map?(id) }
     return if $PokemonGlobal.surfing || $PokemonGlobal.bridge == height
     height.zero? ? pbBridgeOff : pbBridgeOn(height)
+  end
+
+  def self.slab_sunny_day(event_id)
+    return false unless state && qa6_at_map?(196)
+    event = $game_map.events[event_id]
+    return false unless event && event.name == "HN11_SunnyDay"
+    return false unless give_move_tm("scorched_sunny_day", :SUNNYDAY, [:TM11, :TM049],
+                                     "Você encontrou a TM de Sunny Day na Scorched Slab!")
+    h11_event_switch(event, true)
+    true
   end
 
   def self.weather_castform

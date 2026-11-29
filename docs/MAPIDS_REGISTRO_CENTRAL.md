@@ -54,5 +54,6 @@ Registre aqui os novos mapas validados e vincule os manifestos como evidência. 
 | MapID | Região | Mapa | Canal | Status | PR/revisão e evidência |
 | --- | --- | --- | --- | --- | --- |
 | 903 | Hoenn | Rota 115 (MapKey 129) | Campanha compartilhada e instalador pelas fontes | Ocupado na instalação de referência H09 | Catálogo Hoenn 4. A migração conferiu o índice e os arquivos físicos, preservou os 203 IDs anteriores e incluiu a Rota 115 como 204º mapa. Outros exemplares usam o primeiro ID disponível da faixa protegida. |
+| 904 | Hoenn | Scorched Slab (MapKey 196) | Campanha compartilhada e instalador pelas fontes | Ocupado na instalação de referência H11 | Catálogo Hoenn 5. O interior oferece a TM Sunny Day e retorno à Rota 120. A migração conferiu o índice e os arquivos físicos e preservou os 204 IDs anteriores. Outros exemplares usam o primeiro ID disponível da faixa protegida. |
 
 **Evidências:** [KA00](kalos/KA00_BASELINE_EXECUCAO.md) · [KA02 histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/410) · [KA02 atual](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/416) · [Sinnoh/Unova histórico](MAPIDS_DECADES_SINNOH_UNOVA_2026-11-17.md) · [Contrato Johto](../data/regions/johto-stage12-package-contract.json) · [Roadmap Kanto e Sevii](KANTO_ROADMAP_PUBLICACAO_WINDOWS_ANDROID.md).

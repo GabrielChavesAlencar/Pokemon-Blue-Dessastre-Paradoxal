@@ -31,6 +31,10 @@ from hoenn_h09 import (
 )
 from hoenn_h10 import FIELD as LAVARIDGE_NORMAN_FIELD, overlay as h10_overlay, paths as h10_paths, verify as verify_h10
 from hoenn_h11 import FIELD as WEATHER_FORTREE_FIELD, overlay as h11_overlay, paths as h11_paths, verify as verify_h11
+from hoenn_h11_routes import (
+    FIELD as H11_ROUTES_FIELD, SLAB as SCORCHED_SLAB, TRAINERS as H11_ROUTES_TRAINERS, overlay as h11_routes_overlay,
+    paths as h11_routes_paths, verify as verify_h11_routes,
+)
 from hoenn_qa_phase1 import check_source, check_tree
 from hoenn_stage6 import BIKE_ITEMS, BIKE_PBS
 from pilot_hoenn import (
@@ -262,6 +266,14 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         for rel in h11_paths(maps):
             if sha(read(rel)) != entries.get(rel):
                 raise ValueError(f"Arquivo de Fortree modificado ou não auditado: {rel}.")
+    if H11_ROUTES_FIELD in data or SCORCHED_SLAB in maps:
+        if (type(data.get(H11_ROUTES_FIELD)) is not int or data[H11_ROUTES_FIELD] != 1 or
+                SCORCHED_SLAB not in maps or WEATHER_FORTREE_FIELD not in data):
+            raise ValueError("Revisão desconhecida das Rotas 120 e 121.")
+        verify_h11_routes(read, maps)
+        for rel in h11_routes_paths(maps) - {MAP_INFOS}:
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo das Rotas 120 e 121 modificado ou não auditado: {rel}.")
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
             "start": data["start"], "town": data["town"], "schema": data["schema"],
             "shared_save": True, "game_exe_tested_here": False}
@@ -845,7 +857,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 14):
+    if version not in range(2, 15):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -913,10 +925,24 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
         if LAVARIDGE_NORMAN_FIELD in previous_manifest:
             raise ValueError("O backup já contém Lavaridge e Petalburg atualizadas.")
         extras.update(h10_paths(previous))
-    if version == 13:
+    if version == 13 or (version >= 14 and transaction.get("weather_fortree") is True):
         if WEATHER_FORTREE_FIELD in previous_manifest:
             raise ValueError("O backup já contém o Instituto Meteorológico e Fortree atualizados.")
         extras.update(h11_paths(previous))
+    if version == 14:
+        slab = transaction.get("scorched_slab")
+        coastal = transaction.get("coast_maps", {})
+        if (SCORCHED_SLAB in previous or H11_ROUTES_FIELD in previous_manifest or
+                type(slab) is not int or slab not in MAP_RANGE or slab in previous.values() or
+                not isinstance(coastal, dict) or slab in coastal.values() or
+                slab in (houses_id, transaction.get("route115"))):
+            raise ValueError("MapID da Scorched Slab inválido na recuperação.")
+        files = transaction["files"]
+        for rel in (map_path(slab), H11_ROUTES_TRAINERS):
+            row = files.get(rel)
+            if not isinstance(row, list) or len(row) != 2 or row[0] is not None:
+                raise ValueError("A migração da Scorched Slab não pode substituir arquivos alheios.")
+        extras.update(h11_routes_paths({**previous, SCORCHED_SLAB: slab}))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -974,7 +1000,7 @@ def commit_migration(
     coast_maps: dict[int, int] | None = None, granite_1f: bool = False,
     slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
     verdanturf: bool = False, route115: int | None = None, lavaridge_norman: bool = False,
-    weather_fortree: bool = False,
+    weather_fortree: bool = False, scorched_slab: int | None = None,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -1026,6 +1052,12 @@ def commit_migration(
                            granite_1f=granite_1f, slateport_services=slateport_services,
                            hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice,
                            verdanturf=verdanturf, lavaridge_norman=lavaridge_norman)
+    if scorched_slab is not None:
+        transaction.update(schema=14, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f, slateport_services=slateport_services,
+                           hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice,
+                           verdanturf=verdanturf, lavaridge_norman=lavaridge_norman,
+                           weather_fortree=weather_fortree, scorched_slab=scorched_slab)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -1057,7 +1089,7 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     approved = approved_source_ids(CATALOG_REVISION)
     pending = approved - set(mapping)
     coast_additions = pending & COAST_SOURCES
-    if (pending - ({OLDALE_HOUSES, ROUTE115} | COAST_SOURCES) or set(mapping) - approved or
+    if (pending - ({OLDALE_HOUSES, ROUTE115, SCORCHED_SLAB} | COAST_SOURCES) or set(mapping) - approved or
             (coast_additions and coast_additions != COAST_SOURCES)):
         raise ValueError("O lote aditivo de mapas de Hoenn não está implementado.")
     ownership = allocate_hoenn_map_ids(game, sorted(approved), previous=mapping)
@@ -1081,10 +1113,12 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_fallarbor = ROUTE115 in pending
     needs_h10 = CATALOG_REVISION >= 4 and LAVARIDGE_NORMAN_FIELD not in proof
     needs_h11 = CATALOG_REVISION >= 4 and WEATHER_FORTREE_FIELD not in proof
+    needs_h11_routes = SCORCHED_SLAB in pending
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
             not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
-                     needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10, needs_h11))):
+                     needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10,
+                     needs_h11, needs_h11_routes))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1239,6 +1273,22 @@ def migrate_existing(game: Path, commit: bool) -> dict:
             lambda rel: changed_maps.get(rel, previous[rel]), ownership))
         proof[WEATHER_FORTREE_FIELD] = 1
 
+    if needs_h11_routes:
+        for rel in h11_routes_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        slab_file = map_path(ownership[SCORCHED_SLAB])
+        if previous[slab_file] is not None or previous[H11_ROUTES_TRAINERS] is not None:
+            raise ValueError("O MapID ou o PBS novo da Scorched Slab já está ocupado.")
+
+        def read_h11_routes(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(h11_routes_overlay(read_h11_routes, ownership))
+        proof[H11_ROUTES_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1264,7 +1314,8 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       hoenn_bikes=needs_bikes, cycling_practice=needs_course,
                                       verdanturf=needs_verdanturf,
                                       route115=ownership[ROUTE115] if needs_fallarbor else None,
-                                      lavaridge_norman=needs_h10, weather_fortree=needs_h11)
+                                      lavaridge_norman=needs_h10, weather_fortree=needs_h11,
+                                      scorched_slab=ownership[SCORCHED_SLAB] if needs_h11_routes else None)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1332,6 +1383,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(fallarbor_overlay(files.__getitem__, mapping, coast_reader(source)))
         files.update(h10_overlay(files.__getitem__, mapping))
         files.update(h11_overlay(files.__getitem__, mapping))
+    if SCORCHED_SLAB in pending:
+        files.update(h11_routes_overlay(files.__getitem__, mapping))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
     generated = {rel for rel in files if re.fullmatch(r"Data/Map\d{3}\.rxdata", rel)}
     if generated != expected_map_files:
@@ -1367,6 +1420,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[FALLARBOR_FIELD] = 1
         proof[LAVARIDGE_NORMAN_FIELD] = 1
         proof[WEATHER_FORTREE_FIELD] = 1
+    if SCORCHED_SLAB in pending:
+        proof[H11_ROUTES_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof
