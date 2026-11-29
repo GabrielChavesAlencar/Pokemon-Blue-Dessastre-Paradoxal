@@ -802,6 +802,87 @@ module KantoWalkingCurrent
     File.open("Data/blue-kanto-route-trace.txt","a") { |f| f.puts(tag) }
   end
 
+  # The map still detects the trainer and executes its installed battle
+  # command. Only the unattended player's choices and battle visuals are
+  # automated, like the separate Brock/Miguel engine proof.
+  def self.with_cave_battle_controls
+    visuals = BattleCreationHelperMethods.method(:create_battle_scene)
+    logger = PBDebug.method(:logonerr)
+    anime = Object.instance_method(:pbBattleAnimation)
+    standby = Object.instance_method(:pbSceneStandby)
+    @cave_outcomes = []
+    witness = Module.new do
+      def start_core(*args)
+        value = super
+        KantoWalkingCurrent.record_cave_outcome(value)
+        value
+      end
+    end
+    TrainerBattle.singleton_class.prepend(witness)
+    autoplay = Module.new do
+      def prepare_battle(battle)
+        result = super
+        battle.controlPlayer = true
+        battle.showAnims = false
+        result
+      end
+    end
+    BattleCreationHelperMethods.singleton_class.prepend(autoplay)
+    BattleCreationHelperMethods.define_singleton_method(:create_battle_scene) { RickBattleVisuals.new }
+    PBDebug.define_singleton_method(:logonerr) { |*_,&action| action.call }
+    Object.send(:define_method,:pbBattleAnimation) do |*_,&action|
+      previous = $game_temp.in_battle
+      $game_temp.in_battle = true
+      begin
+        action.call
+      ensure
+        $game_temp.in_battle = previous
+      end
+    end
+    Object.send(:define_method,:pbSceneStandby) { |&action| action.call }
+    yield
+  ensure
+    BattleCreationHelperMethods.define_singleton_method(:create_battle_scene,visuals) if visuals
+    PBDebug.define_singleton_method(:logonerr,logger) if logger
+    Object.send(:define_method,:pbBattleAnimation,anime) if anime
+    Object.send(:define_method,:pbSceneStandby,standby) if standby
+    Object.send(:private,:pbBattleAnimation,:pbSceneStandby) if anime && standby
+    witness.send(:remove_method,:start_core) if witness
+    autoplay.send(:remove_method,:prepare_battle) if autoplay
+  end
+
+  def self.record_cave_outcome(outcome)
+    @cave_outcomes << outcome
+    route_trace("MOON_TRAINER_NATIVE_OUTCOME_#{Integer(outcome)}")
+  end
+
+  def self.service_cave_sight_trainer(scene,label,trace)
+    trainer = $game_map.events.values.find do |event|
+      event.starting && Array(event.list).any? { |op| op.code==355 && op.parameters[0].to_s.include?("pbTrainerIntro") }
+    end
+    return unless trainer
+    route_trace("#{label}_TRAINER_START_#{trainer.id}")
+    before = @cave_outcomes.length
+    deadline = System.uptime+40
+    trace.enable if trace
+    begin
+      # Run the queued sight event on the tile where it fired, not after
+      # walking ahead and potentially breaking the trainer's approach.
+      loop do
+        Graphics.update
+        Input.update
+        scene.update
+        break unless trainer.starting || pbMapInterpreter.running?
+        require!(System.uptime<deadline,"#{label} native trainer event did not finish")
+      end
+    ensure
+      trace.disable if trace
+    end
+    require!(@cave_outcomes[before...@cave_outcomes.length]==[1],
+             "#{label} queued trainer did not finish one real battle with a win")
+    route_trace("#{label}_TRAINER_FINISHED_#{trainer.id}")
+  end
+
   def self.walk_native_door(from,anchor,door,target,landing,label)
     require!($game_map.map_id==from && [$game_player.x,$game_player.y]==anchor,
              "#{label} starts at an unexpected landing")
@@ -874,6 +955,7 @@ module KantoWalkingCurrent
           break unless $game_player.moving? || $game_player.jumping?
           require!(System.uptime<until_frame,"#{label} movement stalled at #{i}")
         end
+        service_cave_sight_trainer(scene,label,trace) unless label=="MOON"
         require!($game_map.map_id==from && [$game_player.x,$game_player.y]==point,
                  "#{label} replay landed off-path at #{i}")
       end
@@ -983,8 +1065,16 @@ module KantoWalkingCurrent
     File.write("Data/blue-kanto-stage02-moon-entry.txt","KANTO_STAGE02_CURRENT_ROUTE4_MOON_NATIVE_OK:#{path}")
     b1,b2=[37,38].map { |role| BlueKantoPilot.kanto_map_id(role) }
     require!([moon,b1,b2].all? && [moon,b1,b2].uniq.size==3,"cave floor IDs are not distinct")
-    first,arrive=cave_stair(moon,[24,41],b1,"MOON_B1")
-    second,_=cave_stair(b1,arrive,b2,"MOON_B2")
+    # Disposable post-Brock path fixture. No bypassed trainer outcomes.
+    champion=Pokemon.new(:KYOGRE,90)
+    champion.learn_move(:SURF)
+    $player.party.replace([champion])
+    first,second=with_cave_battle_controls do
+      a,arrive=cave_stair(moon,[24,41],b1,"MOON_B1")
+      b,_=cave_stair(b1,arrive,b2,"MOON_B2")
+      [a,b]
+    end
+    puts "KANTO_STAGE02_CURRENT_MOON_NATIVE_TRAINER_WINS:#{@cave_outcomes.count(1)}"
     File.write("Data/blue-kanto-stage02-moon-floors.txt","KANTO_STAGE02_CURRENT_MOON_FLOORS_NATIVE_OK:#{first}+#{second}")
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
   end
