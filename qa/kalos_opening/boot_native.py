@@ -24,7 +24,13 @@ def run(game, drafts):
     assert save_namespace_valid(copy,namespace)
     write_compiler_ini(copy)
     from fixture_links import write_links
+    original_map_files = {p.name for p in (game/"Data").glob("Map*.rxdata")}
+    from hashlib import sha256
+    baseline = {name: sha256((game/"Data"/name).read_bytes()).digest() for name in original_map_files}
     write_links(copy, drafts)
+    assert all(sha256((game/"Data"/name).read_bytes()).digest()==digest for name,digest in baseline.items())
+    assert all(sha256((copy/"Data"/name).read_bytes()).digest()==digest
+               for name,digest in baseline.items() if name!="MapInfos.rxdata")
     target = copy / "Data/Scripts.rxdata"
     rows = Marshal(target.read_bytes()).read()
     main = next(row for row in rows if row[1] == b"Main")

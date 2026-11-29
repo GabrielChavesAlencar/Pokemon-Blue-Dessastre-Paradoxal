@@ -28,7 +28,7 @@ jobs:
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
       ALSOFT_DRIVERS: 'null'
-      PRODUCT: 8a464ce4e29b3dce12640223af05452f426223c1
+      PRODUCT: 88839ad83f27ab4ead3e50588ddac74662c1a5dd
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -48,7 +48,7 @@ jobs:
           cp docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json qa/kalos_opening/{check_opening_tiles.py,materialize.py,boot_native.py,check_native.rb,fixture_links.py} "$dest/"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 8a464ce4e29b3dce12640223af05452f426223c1
+          ref: 88839ad83f27ab4ead3e50588ddac74662c1a5dd
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -65,14 +65,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin refs/tags/android-source-world-63-8a464ce
+          git fetch --no-tags origin refs/tags/android-source-world-67-88839ad
           test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
-          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-63-8a464ce --jq .target_commitish)"
+          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-67-88839ad --jq .target_commitish)"
           test "$tag" = "$PRODUCT"
       - name: Preparar o jogo localmente com as fontes originais
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
-          python scripts/android/world_source_update.py $root 63 $env:PRODUCT
+          python scripts/android/world_source_update.py $root 67 $env:PRODUCT
           if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
           "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
       - name: Compilar no Game.exe com perfil isolado
@@ -125,7 +125,7 @@ jobs:
           foreach ($file in $injected) { Remove-Item -LiteralPath $file }
       - name: Verificar e finalizar instalação
         run: |
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 63 $env:PRODUCT
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 67 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
           @'
           import os
@@ -145,7 +145,7 @@ jobs:
           assert (root/"ATUALIZAR-ANDROID.py").is_file()
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 63 $env:PRODUCT
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 67 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
       - name: Abrir mapas, cruzar passagens e reabrir saves em uma cópia descartável
         run: |
