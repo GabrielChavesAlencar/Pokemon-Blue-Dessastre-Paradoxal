@@ -26,6 +26,7 @@ import kalos_connecting as connection
 import kalos_ambrette as amb
 import kalos_glittering as glitter
 import kalos_cyllage as cyllage
+import kalos_cyllage_field as cyllage_field
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -60,7 +61,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False):
+    cyllage_mode = cyllage_mode or field_mode
     glittering = glittering or cyllage_mode
     ambrette = ambrette or glittering
     connecting = connecting or ambrette
@@ -86,6 +88,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(glitter.layouts(result))
     if cyllage_mode:
         result.update(cyllage.layouts(result))
+    if field_mode:
+        result.update(cyllage_field.layouts(result))
     return result
 
 
@@ -263,7 +267,8 @@ def grass_layout(area, spec, sheet):
 
 
 def build(base, target, registry=None, *, story=False, marker=None, battles=False,
-          post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False):
+          post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False):
+    cyllage_mode = cyllage_mode or field_mode
     glittering = glittering or cyllage_mode
     ambrette = ambrette or glittering
     connecting = connecting or ambrette
@@ -302,6 +307,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if cyllage_mode:
         labels = labels | cyllage.LABELS
         expected_edges += cyllage.EDGES
+    if field_mode:
+        labels = labels | cyllage_field.LABELS
+        expected_edges += cyllage_field.EDGES
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
         raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
@@ -310,9 +318,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if story and not ids:
         raise ValueError("Eventos da história exigem as reservas centrais para todos os mapas do lote.")
     sprite = story_sprite(base, marker) if story else None
+    boulder_art = cyllage_field.boulder_sprite(base, read_inside) if field_mode and ids else None
     roles = json.loads(read_inside(base, "Data/blue-kanto-install.json"))["maps"]
     tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
-    layouts = opening_layouts(post_viola, camphrier, route_seven, connecting, ambrette, glittering, cyllage_mode)
+    layouts = opening_layouts(post_viola, camphrier, route_seven, connecting, ambrette, glittering, cyllage_mode, field_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -331,6 +340,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(glitter.source_fragments(base, ids))
     if cyllage_mode and ids:
         files.update(cyllage.source_fragments(base))
+    if field_mode and ids:
+        files[cyllage_field.RUNTIME] = cyllage_field.runtime_source()
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -344,7 +355,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         ports = ports_for(source, layouts, walkable)
         authored, fights, extension_events = [], [], []
         west_events, bridge_events, connection_events = [], [], []
-        ambrette_events, glittering_events, cyllage_events = [], [], []
+        ambrette_events, glittering_events, cyllage_events, field_events = [], [], [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -366,6 +377,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             for port in ports:
                 if (source, port["target"]) == cyllage.GATE:
                     port["requires_kalos_story"] = "glittering_fossil after three Flare wins"
+        if field_mode:
+            for port in ports:
+                if (source, port["target"]) == cyllage_field.GATE:
+                    port["requires_regional_badge"] = "KALOS:CLIFF"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -385,6 +400,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                     glitter.apply_gate(page)
                 if cyllage_mode and (source, target_area) == cyllage.GATE:
                     cyllage.apply_gate(page)
+                if field_mode and (source, target_area) == cyllage_field.GATE:
+                    cyllage_field.apply_gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -408,6 +425,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 glittering_events = glitter.bind_events(obj, source, walkable, ports, sprite)
             if cyllage_mode:
                 cyllage_events = cyllage.bind_events(obj, source, walkable, ports, sprite)
+            if field_mode:
+                field_events = cyllage_field.bind_events(obj, source, walkable, ports, sprite, boulder_art)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -427,6 +446,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"ambrette_events": ambrette_events} if ambrette else {}),
             **({"glittering_events": glittering_events} if glittering else {}),
             **({"cyllage_events": cyllage_events} if cyllage_mode else {}),
+            **({"cyllage_field_events": field_events} if field_mode else {}),
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
@@ -439,7 +459,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (connection.META_LABELS if connecting else {})
                           | (amb.META_LABELS if ambrette else {})
                           | (glitter.META_LABELS if glittering else {})
-                          | (cyllage.META_LABELS if cyllage_mode else {}))
+                          | (cyllage.META_LABELS if cyllage_mode else {})
+                          | (cyllage_field.META_LABELS if field_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -453,7 +474,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((connection.RUNTIME,) if connecting else ())
                                               + ((amb.RUNTIME,) if ambrette else ())
                                               + ((glitter.RUNTIME,) if glittering else ())
-                                              + ((cyllage.RUNTIME,) if cyllage_mode else ()))
+                                              + ((cyllage.RUNTIME,) if cyllage_mode else ())
+                                              + ((cyllage_field.RUNTIME,) if field_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -462,7 +484,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
         "story_events_included": story, "battles_included": battles,
         "runtime_auto_enabled": False,
-        **({"expansion": ("CYLLAGE" if cyllage_mode else "GLITTERING" if glittering
+        **({"expansion": ("CYLLAGE_FIELD" if field_mode else "CYLLAGE" if cyllage_mode
+                           else "GLITTERING" if glittering
                            else "AMBRETTE" if ambrette else
                            "CONNECTING" if connecting else "ROUTE_SEVEN" if route_seven
                            else "CAMPHRIER" if camphrier else "POST_VIOLA")}
@@ -504,6 +527,8 @@ def main(argv=None):
                         help="Include Route 9 and Glittering Cave (implies --ambrette).")
     parser.add_argument("--cyllage", action="store_true",
                         help="Include coast-to-Cyllage and Grant (implies --glittering).")
+    parser.add_argument("--cyllage-field", action="store_true",
+                        help="Include Cyllage bike/Strength and Route 10 (implies --cyllage).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -513,7 +538,8 @@ def main(argv=None):
         build(args.game, args.output, registry, story=args.story, marker=args.story_marker,
               battles=args.battles, post_viola=args.post_viola, camphrier=args.camphrier,
               route_seven=args.route_seven, connecting=args.connecting,
-              ambrette=args.ambrette, glittering=args.glittering, cyllage_mode=args.cyllage)
+              ambrette=args.ambrette, glittering=args.glittering,
+              cyllage_mode=args.cyllage, field_mode=args.cyllage_field)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
