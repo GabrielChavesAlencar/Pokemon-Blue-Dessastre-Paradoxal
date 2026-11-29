@@ -16,18 +16,15 @@ def run(game, drafts):
     work = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     assert os.environ.get("GITHUB_ACTIONS") == "true"
     assert game.parent == drafts.parent == work
-    copy = work / ("KalosOnlyNativeLoad-" + os.getenv("KALOS_NATIVE_MODE","geometry"))
+    copy = work / "KalosOnlyNativeLoad-links"
     shutil.copytree(game, copy)
     cfg = copy / "mkxp.json"
     namespace = "Kalos Anonymous Map Load CI"
     cfg.write_text(compiler_config(cfg.read_text(encoding="utf-8-sig"),namespace),encoding="utf8")
     assert save_namespace_valid(copy,namespace)
     write_compiler_ini(copy)
-    mode = os.getenv("KALOS_NATIVE_MODE","geometry")
-    assert mode in ("geometry","links")
-    if mode == "links":
-        from fixture_links import write_links
-        write_links(copy, drafts)
+    from fixture_links import write_links
+    write_links(copy, drafts)
     target = copy / "Data/Scripts.rxdata"
     rows = Marshal(target.read_bytes()).read()
     main = next(row for row in rows if row[1] == b"Main")
@@ -37,11 +34,9 @@ def run(game, drafts):
     code = """    begin
       File.open("Data/kalos-anonymous-stage.txt","w") { |f| f.puts("HOOK_ENTERED") }
       load "Data/kalos-anonymous-qa.rb"
-      if ENV.fetch("KALOS_NATIVE_MODE","geometry")=="links"
-        KalosDetachedMapsQA.run_links
-      else
-        KalosDetachedMapsQA.run
-      end
+      KalosDetachedMapsQA.run
+      File.open("Data/kalos-anonymous-stage.txt","a") { |f| f.puts("GEOMETRY_READY") }
+      KalosDetachedMapsQA.run_links
     rescue Exception => e
       File.write("Data/kalos-anonymous-error.txt",e.full_message)
       exit! 1
@@ -54,9 +49,9 @@ def run(game, drafts):
     for item in (work/"world-source-mesa").rglob("*.dll"):
         if item.parent.name.lower()=="x64" and not (copy/item.name).exists():
             shutil.copyfile(item,copy/item.name)
-    home = work / ("kalos-anonymous-native-profile-" + mode)
+    home = work / "kalos-anonymous-native-profile-combined"
     home.mkdir()
-    proof = drafts / ("native-proof.txt" if mode=="geometry" else "link-proof.txt")
+    proof = drafts / "link-proof.txt"
     err = copy / "Data/kalos-anonymous-error.txt"
     env = {**os.environ,"APPDATA":str(home),"LOCALAPPDATA":str(home),"KALOS_NATIVE_DRAFTS":str(drafts)}
     stage = copy / "Data/kalos-anonymous-stage.txt"
@@ -73,7 +68,7 @@ def run(game, drafts):
         log_text = (home/f"engine-{i}.log").read_text("utf8",errors="replace").casefold()
         clues = [x for x in ("script error","rgss","sdl","opengl","permission","unhandled","undefined",
                              "not found","stack trace","error opening") if x in log_text]
-        print(f"Kalos {mode} engine attempt {i+1}: exit={status}; progress={recent}; categories={clues}",flush=True)
+        print(f"Kalos combined engine attempt {i+1}: exit={status}; progress={recent}; categories={clues}",flush=True)
         if proof.exists() or err.exists() or stage.exists():
             break
     if err.is_file():
@@ -81,18 +76,19 @@ def run(game, drafts):
         kind = re.findall(r"\((\w*Error|Errno::\w+)\)",diagnostic)
         frames = re.findall(r"(?:kalos-anonymous-qa|KantoNativeCheck|KantoK03ENativeCheck)\.rb:(\d+)",diagnostic)
         issue = re.findall(r"invalid native Kalos draft [A-Z]+|Kalos fixture: [A-Za-z0-9 _]{1,120}",diagnostic)
-        raise RuntimeError(f"Native detached {mode} failed: {kind[:2]}, QA lines={frames[:5]}, {issue[:2]}")
-    expected = ("KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3" if mode=="geometry"
-                else "KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4")
-    if status != 0 or not proof.is_file() or proof.read_text("ascii") != expected:
-        raise RuntimeError(f"Kalos {mode} did not finish: exit={status}; proof present={proof.is_file()}")
-    print(expected,flush=True)
-    if mode=="links":
-        saved = drafts / "save-proof.txt"
-        save_marker = "KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3"
-        if not saved.is_file() or saved.read_text("ascii") != save_marker:
-            raise RuntimeError("No confirmed native reopen receipt for all three fixture maps")
-        print(save_marker,flush=True)
+        raise RuntimeError(f"Native detached fixture failed: {kind[:2]}, QA lines={frames[:5]}, {issue[:2]}")
+    if status != 0:
+        raise RuntimeError(f"Kalos fixture did not finish: exit={status}; proof present={proof.is_file()}")
+    for file, expected in (
+        ("native-proof.txt","KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3"),
+        ("link-proof.txt","KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4"),
+        ("save-proof.txt","KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3"),
+    ):
+        receipt = drafts / file
+        if not receipt.is_file() or receipt.read_text("ascii") != expected:
+            raise RuntimeError(f"No confirmed native receipt for {file}")
+        print(expected,flush=True)
+
 
 
 if __name__ == "__main__":
