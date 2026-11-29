@@ -300,6 +300,13 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Mossdeep: interiores, Super Rod, ginásio Tate & Liza em dupla com party adequada, switches/puzzle, MIND/TM; invasão do Centro Espacial, dupla com Steven quando prevista e casa de Steven com Dive. Proteger flags e derrotas; validar BGM/arte.
 - Gate HOENN_H13_AQUA_TATE_LIZA_DIVE_OK.
 
+**Lote do submarino e esconderijo Aqua**
+
+- Após a entrega dos produtos da Devon e o despertar de Groudon, Stern indica o cais técnico de Slateport. O balcão do porto inicia a cena do roubo mediante confirmação. O registro da missão continua valendo depois de reabrir o save.
+- A entrada no esconderijo fica na costa de Lilycove e exige a notícia do roubo. Os painéis ligam os andares, o depósito e o cais. Cinco recrutas guardam o caminho até Matt. A Master Ball fica em uma ala lateral.
+- A fuga do submarino ocorre no cais depois da vitória sobre Matt. Com a fuga registrada, a Rota 124 liga Lilycove a Mossdeep por Surf, com desembarque em terra firme.
+- A etapa seguinte cobre os serviços de Mossdeep, Tate e Liza, a defesa do Centro Espacial e a entrega de Dive.
+
 ### H14 — Malha marítima, cinco rotas ausentes e Dive
 - Inventário 101–134: 105,107,108,115,123 não listadas nominalmente; auditar fonte e instalar as realmente ausentes. Não interpretar números de rotas como source IDs. H05/H09/H12 podem adiantar segmentos indispensáveis mantendo o mesmo inventário.
 - R105–109, R115, R123–134, Pacifidlog, Sootopolis, Ever Grande, áreas subaquáticas e Abandoned Ship. Conferir offset/direção e tile de borda; não substituir passagem por warp arbitrário. Adicionar portais apenas quando a fonte/roteiro prevê porta, navio, mergulho etc.

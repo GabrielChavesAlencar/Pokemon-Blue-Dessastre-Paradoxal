@@ -474,6 +474,7 @@ module BlueHoennPilot
   module StoryBorderGates
     def isPassableFromEdge?(x, y)
       return false if BlueHoennPilot.birch_exit_blocked?(y) || BlueHoennPilot.slateport_exit_blocked?(y)
+      return false if BlueHoennPilot.aqua_sea_exit_blocked?(self, x, y)
       super
     end
   end
@@ -1540,7 +1541,11 @@ module BlueHoennPilot
         pbMessage(_INTL("Briney organiza a travessia na praia da Rota 109. Converse com ele sobre o embarque."))
       end
     when 1
-      if flags["stern_package_delivered"]
+      if flags["slateport_submarine_stolen"]
+        pbMessage(_INTL("Stern está coordenando as buscas. A última pista aponta para o esconderijo a leste de Lilycove."))
+      elsif flags["groudon_awakened"] && flags["stern_package_delivered"]
+        pbMessage(_INTL("Stern está no cais técnico. Consulte Operações do porto para encontrá-lo."))
+      elsif flags["stern_package_delivered"]
         pbMessage(_INTL("O Museu Oceânico já recebeu a encomenda da Devon. A equipe de Stern trabalha entre o museu e o estaleiro."))
       elsif flags["stern_delivery_ready"]
         pbMessage(_INTL("O estaleiro encaminhou sua entrega ao Museu Oceânico. Stern está no andar de cima."))
@@ -1551,7 +1556,7 @@ module BlueHoennPilot
       if flags["slateport_submarine_stolen"]
         pbMessage(_INTL("A área técnica foi isolada após o roubo do submarino. A travessia de Briney sai da praia."))
       elsif flags["groudon_awakened"] && flags["stern_package_delivered"]
-        pbMessage(_INTL("O Capitão Stern está investigando uma ocorrência no cais. Procure-o no Museu Oceânico."))
+        return slateport_submarine_news
       else
         pbMessage(_INTL("Este cais atende embarcações de pesquisa e carga. A balsa de passageiros sai pela Rota 109."))
       end
@@ -1636,10 +1641,13 @@ module BlueHoennPilot
       return false
     end
     if flags["stern_package_delivered"]
-      if flags["groudon_awakened"] && !flags["slateport_submarine_stolen"]
-        return slateport_submarine_news
+      if flags["slateport_submarine_stolen"]
+        pbMessage(_INTL("Capitão Stern: o sinal do submarino sumiu perto de Lilycove. Procure a entrada da equipe a leste da cidade."))
+      elsif flags["groudon_awakened"]
+        pbMessage(_INTL("Capitão Stern: detectamos um sinal estranho no cais. Vá ao porto e consulte Operações do porto. Vou ao seu encontro."))
+      else
+        pbMessage(_INTL("Capitão Stern: os produtos da Devon estão seguros. Obrigado!"))
       end
-      pbMessage(_INTL("Capitão Stern: os produtos da Devon estão seguros. Obrigado!"))
       return true
     end
     flags["stern_package_delivered"] = true
@@ -3463,7 +3471,9 @@ module BlueHoennPilot
   }.freeze
   STAGE9_GRUNT_PYRE=[920,921,922,923].freeze
   STAGE9_GRUNT_MAGMA=[940,941,942,943,944,945,946].freeze
-  STAGE9_GRUNT_AQUA=[950,951,952,953,954].freeze
+  STAGE9_GRUNT_AQUA = {950 => 216, 951 => 216, 952 => 216, 953 => 217, 954 => 217}.freeze
+  AQUA_HIDEOUT_FLOORS = (215..217).freeze
+  MOSSDEEP_COAST_SOURCES = [69, 144, 146, 148].freeze
   STAGE9_GRUNT_SPACE=[991,994].freeze
 
   def self.sign_stage9(key)
@@ -3489,8 +3499,9 @@ module BlueHoennPilot
       pbMessage(_INTL("A entrada para o esconderijo Magma exige o Magma Emblem!"))
       return false
     end
-    if (215..217).cover?(dest_id) && !flags["slateport_submarine_stolen"]
-      pbMessage(_INTL("O esconderijo Aqua ainda está bloqueado. Investigue Slateport!"))
+    if AQUA_HIDEOUT_FLOORS.cover?(dest_id) && !AQUA_HIDEOUT_FLOORS.cover?(source_id) &&
+       !flags["slateport_submarine_stolen"]
+      pbMessage(_INTL("O esconderijo Aqua ainda está bloqueado. Investigue o porto de Slateport."))
       return false
     end
     if (206..213).cover?(dest_id) && !feather_badge?
@@ -3688,27 +3699,29 @@ module BlueHoennPilot
     pbMessage(_INTL("Groudon despertou e deixou o esconderijo Magma!"))
     flags["groudon_awakened"]=true
     refresh_pyre_story
-    pbMessage(_INTL("Volte a Slateport e procure o Capitão Stern: a Equipe Aqua está atrás de um submarino."))
+    pbMessage(_INTL("Volte ao porto de Slateport e procure o Capitão Stern. A Equipe Aqua está atrás de um submarino."))
     true
   end
 
   def self.slateport_submarine_news
-    flags=state
-    return false unless flags
-    unless flags["groudon_awakened"]
-      pbMessage(_INTL("Stern: o submarino ainda está em segurança."))
-      return false
-    end
+    return false unless slateport_service_here?(33)
+    flags = state
+    return false unless flags["groudon_awakened"] && flags["stern_package_delivered"]
     return false if flags["slateport_submarine_stolen"]
-    flags["slateport_submarine_stolen"]=true
-    pbMessage(_INTL("Stern: a Equipe Aqua roubou o submarino em Slateport!"))
-    pbMessage(_INTL("Investigue o esconderijo Aqua, a leste de Lilycove."))
+    return false unless pbConfirmMessage(_INTL("O Capitão Stern quer mostrar o cais técnico. Acompanhar Stern?"))
+
+    pbMessage(_INTL("Stern: os sensores registraram movimento debaixo do casco. A tripulação está toda em terra."))
+    crisis_flash(100, 185, 255)
+    pbSEPlay("Door slide") if File.file?("Audio/SE/Door slide.ogg")
+    pbMessage(_INTL("A comporta se abre. Pelo rádio, uma voz anuncia que a Equipe Aqua assumiu o controle do submarino."))
+    pbMessage(_INTL("Stern: o submarino saiu! O rastreador aponta para a costa de Lilycove. Investigue o esconderijo a leste da cidade."))
+    flags["slateport_submarine_stolen"] = true
     true
   end
 
   def self.enter_aqua_hideout
     flags=state
-    return false unless flags
+    return false unless flags && qa6_at_map?(69)
     unless flags["slateport_submarine_stolen"]
       pbMessage(_INTL("O esconderijo Aqua ainda está trancado. Investigue o porto de Slateport."))
       return false
@@ -3716,40 +3729,100 @@ module BlueHoennPilot
     stage9_transfer(69,215,14,29)
   end
 
+  def self.aqua_sea_exit_blocked?(factory, x, y)
+    flags = state
+    return false unless flags && !flags["submarine_escaped"] && $game_map
+    _, maps = metadata
+    source = $game_map.map_id
+    return false unless MOSSDEEP_COAST_SOURCES.any? { |key| maps[key] == source }
+    return false if $game_map.valid?(x, y)
+    target = factory.getNewMap(x, y, source)&.first&.map_id
+    return false unless target
+    target == maps[76] || (source == maps[69] && target == maps[144])
+  end
+
+  def self.aqua_sea_watch
+    flags = state
+    return false unless flags && qa6_at_map?(69)
+    line = if flags["submarine_escaped"]
+             "A rota marítima está livre. Atravesse a Rota 124 com Surf até Mossdeep."
+           elsif flags["slateport_submarine_stolen"]
+             "A Equipe Aqua fechou a rota marítima. A entrada do esconderijo fica na encosta ao nordeste."
+           elsif flags["groudon_awakened"]
+             "A passagem está interditada. Procure o Capitão Stern no porto de Slateport."
+           else
+             "A enseada está interditada. A Equipe Aqua mantém a passagem fechada."
+           end
+    pbMessage(_INTL(line))
+    true
+  end
+
+  def self.refresh_aqua_hideout
+    flags = state
+    return unless flags && $game_map.respond_to?(:events) && $game_self_switches
+    source = metadata[1].key($game_map.map_id)
+    return unless [216, 217].include?(source)
+    $game_map.events.each_value do |event|
+      case event.name
+      when /\AHN9_Grunt_(95[0-4])\z/
+        h11_event_switch(event, !!(flags["submarine_escaped"] || flags["aqua_hideout_#{$1}_defeated"]))
+      when "HN9_Story_Submarine", "HN13_ArchieDock"
+        h11_event_switch(event, !!flags["submarine_escaped"])
+      end
+    end
+  end
+
   def self.aqua_hideout_grunt(version)
-    flags=state
-    stage9_grunt(:BLUE_HOENN_AQUA,version,STAGE9_GRUNT_AQUA,
-                 "aqua_hideout",flags && flags["slateport_submarine_stolen"])
+    flags = state
+    floor = STAGE9_GRUNT_AQUA[version]
+    return false unless flags && !flags["submarine_escaped"] && floor && qa6_at_map?(floor)
+    won = stage9_grunt(:BLUE_HOENN_AQUA, version, STAGE9_GRUNT_AQUA,
+                      "aqua_hideout", flags["slateport_submarine_stolen"])
+    refresh_aqua_hideout if won
+    won
   end
 
   def self.aqua_hideout_matt
     flags=state
-    return false unless flags && $player && !$player.party.empty?
-    return false if flags["aqua_matt_defeated"]
-    unless [950,953].all?{|v|flags["aqua_hideout_#{v}_defeated"]}
-      pbMessage(_INTL("Matt: vença os recrutas nos corredores do esconderijo Aqua!"))
+    return false unless flags && qa6_at_map?(217) && $player && !$player.party.empty?
+    if flags["submarine_escaped"] || flags["aqua_matt_defeated"]
+      pbMessage(flags["submarine_escaped"] ?
+        _INTL("Matt: Archie já deixou o cais.") : _INTL("Matt: corra até o cais se ainda quiser alcançar Archie."))
       return false
     end
+    return false unless flags["slateport_submarine_stolen"]
+    unless STAGE9_GRUNT_AQUA.keys.all? { |version| flags["aqua_hideout_#{version}_defeated"] }
+      pbMessage(_INTL("Matt: ainda há recrutas de guarda nos corredores."))
+      return false
+    end
+    pbMessage(_INTL("Matt: enquanto brigamos aqui, o submarino ganha tempo para partir."))
     setBattleRule("canLose")
     unless TrainerBattle.start(:BLUE_HOENN_MATT,"Matt",917)
       $player.heal_party if $player.respond_to?(:heal_party)
       return false
     end
     flags["aqua_matt_defeated"]=true
-    pbMessage(_INTL("Matt: Archie já está saindo com o submarino!"))
+    pbMessage(_INTL("Matt: as comportas já estão abrindo. Você ainda pode ver o submarino no cais."))
     true
+  end
+
+  def self.aqua_dock_archie
+    submarine_escape
   end
 
   def self.submarine_escape
     flags=state
-    return false unless flags
-    return false if flags["submarine_escaped"]
+    return false unless flags && !flags["submarine_escaped"] && qa6_at_map?(217)
     unless flags["slateport_submarine_stolen"] && flags["aqua_matt_defeated"]
-      pbMessage(_INTL("O submarino Aqua ainda não pode partir. Investigue Slateport e enfrente Matt."))
+      pbMessage(_INTL("A Equipe Aqua guarda o cais. Enfrente Matt antes de tentar alcançar o submarino."))
       return false
     end
+    pbMessage(_INTL("Archie: temos as coordenadas. Abram as comportas, vamos mergulhar!"))
+    crisis_flash(82, 158, 221)
+    pbMessage(_INTL("A água sobe no cais e a popa do submarino desaparece pelo túnel."))
     flags["submarine_escaped"]=true
-    pbMessage(_INTL("O submarino da Equipe Aqua escapou! Siga a leste rumo a Mossdeep."))
+    refresh_aqua_hideout
+    pbMessage(_INTL("A passagem marítima a leste de Lilycove está livre. Use Surf pela Rota 124 até Mossdeep."))
     true
   end
 
@@ -4961,6 +5034,8 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.refresh_lilycove_rival })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_pyre_story,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_pyre_story })
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_aqua_hideout,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_aqua_hideout })
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|
     Object.prepend(Music) unless Object.ancestors.include?(Music)
   end)

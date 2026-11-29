@@ -75,9 +75,14 @@ q5assert(!BlueHoennPilot.seafloor_awakening,"Kyogre scene repeated")
 flags.delete("submarine_escaped")
 flags.delete("slateport_submarine_stolen")
 flags["aqua_matt_defeated"]=true
+$game_map.map_id=817  # source 217 — Aqua dock.
+$game_map.events.clear
 q5assert(!BlueHoennPilot.submarine_escape,"submarine escaped before theft")
 q5assert(!flags["submarine_escaped"],"submarine flag on blocked escape")
 flags["slateport_submarine_stolen"]=true
+$game_map.map_id=836
+q5assert(!BlueHoennPilot.submarine_escape,"submarine departed outside the Aqua dock")
+$game_map.map_id=817
 q5assert(BlueHoennPilot.submarine_escape,"submarine escape after Matt")
 q5assert(!BlueHoennPilot.submarine_escape,"submarine repeat scene")
 
