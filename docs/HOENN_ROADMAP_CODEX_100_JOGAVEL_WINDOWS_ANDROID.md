@@ -325,9 +325,9 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - A Rota 126 liga a superfície (MapKey 147) à camada submersa (MapKey 259) nas mesmas coordenadas. O instalador confere o piso de chegada em cada célula de água funda antes de publicar a ligação e mantém os 207 MapIDs. O jogo usa o Dive nativo e valida a Insígnia da Mente, a entrega do HM em Hoenn e um Pokémon saudável com o movimento.
 **Malha submersa**
 
-- O instalador protege os pontos de Dive de Sootopolis e das Rotas 125, 126, 127, 128, 129 e 134. Nas Rotas 125, 127 e 129, somente os trechos onde toda a área de água funda coincide com piso submerso ficam disponíveis.
+- O instalador protege os pontos de Dive de Sootopolis e das Rotas 125, 126, 127, 128 e 134. Nas Rotas 125 e 127, somente os trechos onde toda a área de água funda coincide com piso submerso ficam disponíveis.
 - A gruta da Rota 126 permite entrar e sair do poço de Sootopolis preservando o estado de mergulho. O poço leva à água dentro da cidade. A Rota 128 tem ida e volta até a entrada submersa da Seafloor Cavern. O roteiro e o interior da caverna continuam no H15.
-- A navegação pelas correntes, o Abandoned Ship e a conexão das áreas submersas ainda fora do catálogo exigem validação própria.
+- A ligação submersa da Rota 129, a navegação pelas correntes, o Abandoned Ship e as áreas submersas ainda fora do catálogo exigem validação própria.
 
 ### H15 — Seafloor Cavern e crise climática
 - Entrada física exige sequência Magma/submarino/Centro Espacial, MIND e Dive; não bloquear saída de save legado preso. Todos os andares, pedras Rock Smash/Strength, correntes, puzzles e resets, Archie e despertar Kyogre no mapa correto.
