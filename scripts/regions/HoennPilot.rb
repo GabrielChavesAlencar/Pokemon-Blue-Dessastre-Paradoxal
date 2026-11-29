@@ -3508,7 +3508,7 @@ module BlueHoennPilot
       pbMessage(_INTL("Você deve vencer Winona antes de explorar Mt. Pyre."))
       return false
     end
-    if dest_id==82 && !flags["submarine_escaped"]
+    if dest_id==82 && source_id!=82 && !flags["submarine_escaped"]
       pbMessage(_INTL("O ginásio de Mossdeep reabre depois que a Equipe Aqua partir."))
       return false
     end
@@ -3826,6 +3826,71 @@ module BlueHoennPilot
     true
   end
 
+  MOSSDEEP_NOTES = {
+    STATIONRADIO: "O boletim costeiro recomenda a Rota 124 para voltar a Lilycove. Siga pelo cais oeste.",
+    TIDENOTES: "Nas regiões de mar profundo, quem tem a Insígnia da Mente pode usar Dive com um Pokémon treinado.",
+    SURVEYLOG: "Diário da expedição. O pescador do bairro norte conhece os melhores pontos de pesca daqui.",
+    CLUB: "Clube de Mossdeep. O Mercado fica ao norte e o Centro Espacial fica no extremo leste.",
+    CIRCUIT: "Circuito do ginásio. Ligue o interruptor A no saguão. Use o painel a oeste, ligue B e procure o painel ao norte."
+  }.freeze
+  MOSSDEEP_SWITCH_KEYS = {A: "mossdeep_switch_a", B: "mossdeep_switch_b"}.freeze
+
+  def self.mossdeep_note(key)
+    return false unless state
+    pbMessage(_INTL(MOSSDEEP_NOTES.fetch(key)))
+    true
+  end
+
+  def self.mossdeep_mart
+    return false unless state && qa6_at_map?(78)
+    stock = [:ULTRABALL, :HYPERPOTION, :FULLHEAL, :REVIVE, :MAXREPEL, :ESCAPEROPE]
+    pbPokemonMart(stock.select { |item| GameData::Item.exists?(item) },
+                  _INTL("Mercado de Mossdeep. Temos provisões para as viagens marítimas."))
+    true
+  end
+
+  def self.mossdeep_switch(which)
+    flags = state
+    return false unless flags && qa6_at_map?(82)
+    key = MOSSDEEP_SWITCH_KEYS.fetch(which)
+    if which == :B && !flags[MOSSDEEP_SWITCH_KEYS.fetch(:A)] && !mind_badge?
+      pbMessage(_INTL("O interruptor B está sem energia. Ligue o A no saguão."))
+      return false
+    end
+    if flags[key]
+      pbMessage(_INTL("O interruptor {1} já está ligado.", which))
+    else
+      flags[key] = true
+      pbMessage(_INTL("Você ligou o interruptor {1}.", which))
+    end
+    true
+  end
+
+  def self.mossdeep_gym_powered?
+    flags = state
+    flags && (mind_badge? || MOSSDEEP_SWITCH_KEYS.values.all? { |key| flags[key] })
+  end
+
+  def self.mossdeep_panel(which, x, y)
+    flags = state
+    return false unless flags && qa6_at_map?(82)
+    powered = which == :A ? (flags[MOSSDEEP_SWITCH_KEYS.fetch(:A)] || mind_badge?) : mossdeep_gym_powered?
+    unless powered
+      pbMessage(_INTL("O painel {1} está sem energia. Procure os interruptores.", which))
+      return false
+    end
+    stage9_transfer(82,82,x,y)
+  end
+
+  def self.mossdeep_gym_leaders
+    return false unless state && qa6_at_map?(82)
+    unless mossdeep_gym_powered?
+      pbMessage(_INTL("Tate e Liza: ligue os dois interruptores do ginásio para abrir o circuito."))
+      return false
+    end
+    tate_liza
+  end
+
   def self.tate_liza_tm
     flags=state
     return false unless flags && mind_badge?
@@ -3842,12 +3907,14 @@ module BlueHoennPilot
       pbMessage(_INTL("Tate e Liza: detenha a Equipe Aqua antes de nosso desafio em dupla."))
       return false
     end
-    if defined?(pbCanDoubleBattle?) && !pbCanDoubleBattle?
+    if ($player.respond_to?(:able_pokemon_count) && $player.able_pokemon_count < 2) ||
+       (defined?(pbCanDoubleBattle?) && !pbCanDoubleBattle?)
       pbMessage(_INTL("Tate e Liza: você precisa de dois Pokémon disponíveis para a batalha dupla."))
       return false
     end
     pbMessage(_INTL("Tate e Liza: una suas estratégias e enfrente nosso time Psíquico!"))
     setBattleRule("double")
+    setBattleRule("noPartner")
     setBattleRule("canLose")
     unless TrainerBattle.start(:BLUE_HOENN_TATE_LIZA,"Tate & Liza",982)
       $player.heal_party if $player.respond_to?(:heal_party)
@@ -3858,15 +3925,45 @@ module BlueHoennPilot
       return false
     end
     flags["tate_liza_defeated"]=true
-    pbMessage(_INTL("Você conquistou a Insígnia da Mente de Hoenn! Dive está autorizado nesta região."))
+    pbMessage(_INTL("Você conquistou a Insígnia da Mente de Hoenn! Procure Steven no Centro Espacial."))
     tate_liza_tm
     true
   end
 
   def self.space_magma_grunt(version)
     flags=state
-    stage9_grunt(:BLUE_HOENN_MAGMA,version,STAGE9_GRUNT_SPACE,
-                 "space_magma",flags && mind_badge?)
+    return false unless flags && qa6_at_map?(81) && !flags["space_center_saved"]
+    won = stage9_grunt(:BLUE_HOENN_MAGMA,version,STAGE9_GRUNT_SPACE,"space_magma",mind_badge?)
+    refresh_mossdeep_space if won
+    won
+  end
+
+  def self.space_floor_ready?
+    flags = state
+    flags && (flags["space_center_saved"] ||
+      (mind_badge? && STAGE9_GRUNT_SPACE.all? { |v| flags["space_magma_#{v}_defeated"] }))
+  end
+
+  def self.space_access
+    return false unless state && qa6_at_map?(81)
+    unless space_floor_ready?
+      pbMessage(_INTL("A escada está bloqueada. Vença Tate e Liza e afaste os recrutas do Centro Espacial."))
+      return false
+    end
+    stage9_transfer(81,81,39,4)
+  end
+
+  def self.refresh_mossdeep_space
+    flags = state
+    return unless flags && $game_self_switches && qa6_at_map?(81) && $game_map.respond_to?(:events)
+    $game_map.events.each_value do |event|
+      case event.name
+      when /\AHN9_Grunt_(991|994)\z/
+        h11_event_switch(event, !!(flags["space_center_saved"] || flags["space_magma_#{$1}_defeated"]))
+      when "HN9_Boss_SpaceMaxie", "HN13_SpaceTabitha"
+        h11_event_switch(event, !!flags["space_center_saved"])
+      end
+    end
   end
 
   def self.space_center_maxie
@@ -3880,32 +3977,32 @@ module BlueHoennPilot
 
   def self.space_center_steven
     flags=state
-    return false unless flags && $player && !$player.party.empty?
+    return false unless flags && qa6_at_map?(81) && $player && !$player.party.empty?
     if flags["space_center_saved"]
       pbMessage(_INTL("Steven: obrigado por defender o Centro Espacial! Procure minha casa para obter Dive."))
       return true
     end
-    unless mind_badge? && STAGE9_GRUNT_SPACE.all?{|v|flags["space_magma_#{v}_defeated"]}
+    unless space_floor_ready?
       pbMessage(_INTL("Steven: vença Tate e Liza e afaste os recrutas Magma primeiro."))
       return false
     end
-    pbMessage(_INTL("Steven: vamos enfrentar Maxie e Tabitha!"))
-    # This is a provisional guarded SEQUENCE, NOT proof of the Emerald
-    # native Steven+player multi-trainer double battle.
-    unless flags["space_tabitha_defeated"]
+    return false unless pbConfirmMessage(_INTL("Steven: pronto para enfrentar Maxie e Tabitha ao meu lado?"))
+    previous_partner = $PokemonGlobal.partner
+    begin
+      pbRegisterPartner(:BLUE_HOENN_CHAMPION, "Steven", 1301)
+      setBattleRule("double")
       setBattleRule("canLose")
-      unless TrainerBattle.start(:BLUE_HOENN_TABITHA,"Tabitha",993)
-        $player.heal_party if $player.respond_to?(:heal_party)
-        return false
-      end
-      flags["space_tabitha_defeated"]=true
+      won = TrainerBattle.start(:BLUE_HOENN_TABITHA,"Tabitha",993,:BLUE_HOENN_MAXIE,"Maxie",992)
+    ensure
+      $PokemonGlobal.partner = previous_partner
     end
-    setBattleRule("canLose")
-    unless TrainerBattle.start(:BLUE_HOENN_MAXIE,"Maxie",992)
+    unless won
       $player.heal_party if $player.respond_to?(:heal_party)
       return false
     end
+    flags["space_tabitha_defeated"]=true
     flags["space_center_saved"]=true
+    refresh_mossdeep_space
     pbMessage(_INTL("Steven: a Equipe Magma recuou! O Centro Espacial está seguro."))
     true
   end
@@ -3917,18 +4014,8 @@ module BlueHoennPilot
       pbMessage(_INTL("Steven: volte à minha casa após defender o Centro Espacial."))
       return false
     end
-    return false if flags["hm_dive_received"]
-    item=[:HM08,:HMDIVE].find{|id|
-      GameData::Item.exists?(id) && GameData::Item.get(id).respond_to?(:move) &&
-      GameData::Item.get(id).move==:DIVE
-    }
-    unless item && $bag && $bag.add(item,1)
-      pbMessage(_INTL("Steven: HM Dive precisa estar registrado e sua Bolsa deve ter espaço."))
-      return false
-    end
-    flags["hm_dive_received"]=true
-    pbMessage(_INTL("Steven: receba HM Dive! A Insígnia da Mente permite usar o movimento em Hoenn."))
-    true
+    field_hm_reward(:DIVE,HOENN_FIELD_ITEMS.fetch(:DIVE),"hm_dive_received",
+                    "Steven: receba HM Dive! A Insígnia da Mente permite usar o movimento em Hoenn.")
   end
 
   def self.super_rod_stage9
@@ -3945,8 +4032,16 @@ module BlueHoennPilot
   end
 
   def self.mossdeep_space_scientist
-    return false unless state
-    pbMessage(_INTL("Pesquisador: nosso Centro Espacial estuda foguetes, meteoritos e viagens pelo espaço."))
+    flags = state
+    return false unless flags
+    line = if flags["space_center_saved"]
+      _INTL("Pesquisador: voltamos a preparar o próximo lançamento. Steven retornou à casa perto do cais oeste.")
+    elsif mind_badge?
+      _INTL("Pesquisador: dois recrutas ocupam o saguão! Steven está na sala de controle no andar de cima.")
+    else
+      _INTL("Pesquisador: visite o ginásio enquanto a equipe prepara o próximo lançamento.")
+    end
+    pbMessage(line)
     true
   end
 
@@ -4030,7 +4125,7 @@ module BlueHoennPilot
   HOENN_FIELD_ITEMS = {
     CUT:[:HM01,:HMCUT], FLASH:[:HM05,:HMFLASH,:TM70],
     ROCKSMASH:[:HM06,:HMROCKSMASH,:TM94,:TM98], STRENGTH:[:HM04,:HMSTRENGTH],
-    SURF:[:HM03,:HMSURF], DIVE:[:HM08,:HMDIVE],
+    SURF:[:HM03,:HMSURF], DIVE:[:HM08,:HMDIVE,:HM06],
     WATERFALL:[:HM07,:HMWATERFALL]
   }.freeze
 
@@ -4052,6 +4147,10 @@ module BlueHoennPilot
     badges=BlueRegions.local_achievements($PokemonGlobal.blue_regions,"HOENN")
     unless badges.include?(badge)
       pbMessage(_INTL("Este movimento exige a insígnia {1} de Hoenn.", badge)) if show_message
+      return false
+    end
+    if move == :DIVE && !flags["hm_dive_received"]
+      pbMessage(_INTL("Dê apoio a Steven no Centro Espacial e receba Dive na casa dele.")) if show_message
       return false
     end
     return false unless $bag && defined?(GameData::Item)
@@ -5034,6 +5133,8 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.refresh_lilycove_rival })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_pyre_story,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_pyre_story })
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mossdeep_story,
+                    proc { |_scene, _changed| BlueHoennPilot.refresh_mossdeep_space })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_aqua_hideout,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_aqua_hideout })
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|

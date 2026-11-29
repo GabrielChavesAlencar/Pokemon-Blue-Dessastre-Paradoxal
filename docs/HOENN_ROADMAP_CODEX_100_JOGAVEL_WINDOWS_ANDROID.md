@@ -305,7 +305,13 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Após a entrega dos produtos da Devon e o despertar de Groudon, Stern indica o cais técnico de Slateport. O balcão do porto inicia a cena do roubo mediante confirmação. O registro da missão continua valendo depois de reabrir o save.
 - A entrada no esconderijo fica na costa de Lilycove e exige a notícia do roubo. Os painéis ligam os andares, o depósito e o cais. Cinco recrutas guardam o caminho até Matt. A Master Ball fica em uma ala lateral.
 - A fuga do submarino ocorre no cais depois da vitória sobre Matt. Com a fuga registrada, a Rota 124 liga Lilycove a Mossdeep por Surf, com desembarque em terra firme.
-- A etapa seguinte cobre os serviços de Mossdeep, Tate e Liza, a defesa do Centro Espacial e a entrega de Dive.
+
+**Lote de Mossdeep**
+
+- O Mercado e as casas têm atendimento, informações de navegação e a Super Rod com entrega única. As portas dos interiores retornam à calçada. O Game Corner tem recepção e o jogo opcional fica no H19.
+- O ginásio possui um circuito de dois interruptores. Tate e Liza exigem dois Pokémon disponíveis. Apenas a vitória libera a Insígnia da Mente, a TM Calm Mind e o avanço para o Centro Espacial.
+- Após os recrutas, Steven participa como parceiro na mesma batalha dupla contra Tabitha e Maxie. Cancelar ou perder permite uma nova tentativa. A vitória libera o HM de Dive na casa de Steven.
+- A entrega identifica o HM pelo movimento cadastrado no Blue e persiste após reabrir o save. O H14 cobre a rede marítima e as áreas subaquáticas.
 
 ### H14 — Malha marítima, cinco rotas ausentes e Dive
 - Inventário 101–134: 105,107,108,115,123 não listadas nominalmente; auditar fonte e instalar as realmente ausentes. Não interpretar números de rotas como source IDs. H05/H09/H12 podem adiantar segmentos indispensáveis mantendo o mesmo inventário.

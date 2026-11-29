@@ -46,6 +46,10 @@ from hoenn_h12_pyre import (
 from hoenn_h13_aqua import (
     FIELD as AQUA_HIDEOUT_FIELD, overlay as aqua_overlay, paths as aqua_paths, verify as verify_aqua,
 )
+from hoenn_h13_mossdeep import (
+    FIELD as MOSSDEEP_FIELD, TRAINERS as MOSSDEEP_TRAINERS,
+    overlay as mossdeep_overlay, paths as mossdeep_paths, verify as verify_mossdeep,
+)
 from hoenn_qa_phase1 import check_source, check_tree
 from hoenn_stage6 import BIKE_ITEMS, BIKE_PBS
 from pilot_hoenn import (
@@ -307,6 +311,13 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         for rel in aqua_paths(maps):
             if sha(read(rel)) != entries.get(rel):
                 raise ValueError(f"Arquivo do esconderijo Aqua modificado ou não auditado: {rel}.")
+    if MOSSDEEP_FIELD in data:
+        if type(data[MOSSDEEP_FIELD]) is not int or data[MOSSDEEP_FIELD] != 1 or AQUA_HIDEOUT_FIELD not in data:
+            raise ValueError("Revisão desconhecida de Mossdeep.")
+        verify_mossdeep(read, maps)
+        for rel in mossdeep_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo de Mossdeep modificado ou não auditado: {rel}.")
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
             "start": data["start"], "town": data["town"], "schema": data["schema"],
             "shared_save": True, "game_exe_tested_here": False}
@@ -890,7 +901,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 18):
+    if version not in range(2, 19):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -980,7 +991,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
         if LILYCOVE_FIELD in previous_manifest:
             raise ValueError("O backup já contém os serviços de Lilycove atualizados.")
         extras.update(lilycove_paths(previous))
-    if version == 16 or (version == 17 and "pyre_maps" in transaction):
+    if version == 16 or (version >= 17 and "pyre_maps" in transaction):
         new = transaction.get("pyre_maps")
         coastal = transaction.get("coast_maps", {})
         others = (houses_id, transaction.get("route115"), transaction.get("scorched_slab"))
@@ -997,10 +1008,16 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             if not isinstance(row, list) or len(row) != 2 or row[0] is not None:
                 raise ValueError("O corredor H12 não pode substituir arquivos alheios.")
         extras.update(pyre_paths({**previous, **{int(key): dest for key, dest in new.items()}}))
-    if version == 17:
+    if version == 17 or (version == 18 and transaction.get("aqua_hideout") is True):
         if AQUA_HIDEOUT_FIELD in previous_manifest:
             raise ValueError("O backup já contém o esconderijo Aqua atualizado.")
         extras.update(aqua_paths(previous))
+    if version == 18:
+        row = transaction["files"].get(MOSSDEEP_TRAINERS)
+        if (MOSSDEEP_FIELD in previous_manifest or not isinstance(row, list) or
+                len(row) != 2 or row[0] is not None):
+            raise ValueError("A migração de Mossdeep não pode substituir o PBS existente.")
+        extras.update(mossdeep_paths(previous))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -1059,7 +1076,7 @@ def commit_migration(
     slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
     verdanturf: bool = False, route115: int | None = None, lavaridge_norman: bool = False,
     weather_fortree: bool = False, scorched_slab: int | None = None, lilycove: bool = False,
-    pyre_maps: dict[int, int] | None = None, aqua_hideout: bool = False,
+    pyre_maps: dict[int, int] | None = None, aqua_hideout: bool = False, mossdeep: bool = False,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -1123,6 +1140,8 @@ def commit_migration(
         transaction.update(schema=16, lilycove=lilycove, pyre_maps={str(key): dest for key, dest in pyre_maps.items()})
     if aqua_hideout:
         transaction.update(schema=17, lilycove=lilycove)
+    if mossdeep:
+        transaction.update(schema=18, lilycove=lilycove, aqua_hideout=aqua_hideout)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -1183,11 +1202,12 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_h11_routes = SCORCHED_SLAB in pending
     needs_lilycove = CATALOG_REVISION >= 5 and LILYCOVE_FIELD not in proof
     needs_aqua = CATALOG_REVISION >= 6 and AQUA_HIDEOUT_FIELD not in proof
+    needs_mossdeep = CATALOG_REVISION >= 6 and MOSSDEEP_FIELD not in proof
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
             not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
                      needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10,
-                     needs_h11, needs_h11_routes, needs_lilycove, pyre_additions, needs_aqua))):
+                     needs_h11, needs_h11_routes, needs_lilycove, pyre_additions, needs_aqua, needs_mossdeep))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1394,6 +1414,21 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         changed_maps.update(aqua_overlay(read_aqua, ownership))
         proof[AQUA_HIDEOUT_FIELD] = 1
 
+    if needs_mossdeep:
+        for rel in mossdeep_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if previous[MOSSDEEP_TRAINERS] is not None:
+            raise ValueError("O PBS novo de Mossdeep já existe.")
+
+        def read_mossdeep(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(mossdeep_overlay(read_mossdeep, ownership))
+        proof[MOSSDEEP_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1423,7 +1458,7 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       scorched_slab=ownership[SCORCHED_SLAB] if needs_h11_routes else None,
                                       lilycove=needs_lilycove,
                                       pyre_maps={key: ownership[key] for key in pyre_additions},
-                                      aqua_hideout=needs_aqua)
+                                      aqua_hideout=needs_aqua, mossdeep=needs_mossdeep)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1499,6 +1534,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(pyre_overlay(files.__getitem__, mapping))
     if CATALOG_REVISION >= 6:
         files.update(aqua_overlay(files.__getitem__, mapping))
+        files.update(mossdeep_overlay(files.__getitem__, mapping))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
     generated = {rel for rel in files if re.fullmatch(r"Data/Map\d{3}\.rxdata", rel)}
     if generated != expected_map_files:
@@ -1542,6 +1578,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[PYRE_FIELD] = 1
     if CATALOG_REVISION >= 6:
         proof[AQUA_HIDEOUT_FIELD] = 1
+        proof[MOSSDEEP_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof

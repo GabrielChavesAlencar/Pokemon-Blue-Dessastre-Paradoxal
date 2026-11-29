@@ -109,6 +109,10 @@ $player.party[0].moves=[:SURF]
   $player.party[0].moves << move
   q4assert(!BlueHoennPilot.field_move_ready?(move),"#{move} without badge")
   $PokemonGlobal.blue_regions["achievements"]["HOENN"] << badge
+  if move == :DIVE
+    q4assert(!BlueHoennPilot.field_move_ready?(:DIVE),"Dive without the Mossdeep gift")
+    BlueHoennPilot.state["hm_dive_received"]=true
+  end
   q4assert(BlueHoennPilot.field_move_ready?(move),"#{move} with badge+HM+party move")
 end
 
