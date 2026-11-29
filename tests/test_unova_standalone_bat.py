@@ -39,6 +39,7 @@ NEEDED=(
  "scripts/regions/auto_integrate_johto.py",
  "scripts/regions/pilot_hoenn.py",
  "scripts/regions/install_hoenn.py",
+ "scripts/regions/hoenn_h14_dive.py",
  "scripts/regions/install_sinnoh_qa_copy.py",
  "scripts/regions/sinnoh_shared.py",
  "scripts/regions/audit_sinnoh_b05_mapid_planning.py",

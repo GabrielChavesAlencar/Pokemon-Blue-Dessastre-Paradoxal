@@ -4129,6 +4129,38 @@ module BlueHoennPilot
     WATERFALL:[:HM07,:HMWATERFALL]
   }.freeze
 
+  def self.dive_pokemon(selected = nil)
+    $player&.party&.find do |pokemon|
+      (!selected || pokemon.equal?(selected)) && pokemon.able? && pokemon.hasMove?(:DIVE)
+    end
+  end
+
+  def self.dive_field_result(selected = nil)
+    flags = state
+    return :unavailable unless flags
+    badges = BlueRegions.local_achievements($PokemonGlobal.blue_regions, "HOENN")
+    return :badge unless badges.include?("MIND")
+    return :event unless flags["hm_dive_received"]
+    return :hm unless $bag && HOENN_FIELD_ITEMS.fetch(:DIVE).any? { |id|
+      GameData::Item.exists?(id) && GameData::Item.get(id).move == :DIVE && $bag.has?(id)
+    }
+    return :pokemon unless dive_pokemon(selected)
+    :allowed
+  end
+
+  def self.dive_position_ready?
+    return false unless $game_map && $game_player && $map_factory && $PokemonGlobal
+    x, y = $game_player.x, $game_player.y
+    if $PokemonGlobal.diving
+      GameData::MapMetadata.each do |map|
+        next unless map.dive_map_id == $game_map.map_id
+        return $map_factory.getTerrainTag(map.id, x, y).can_dive
+      end
+      return false
+    end
+    $PokemonGlobal.surfing && $game_map.metadata&.dive_map_id && $game_map.terrain_tag(x, y).can_dive
+  end
+
   def self.field_move_ready?(move, show_message=false)
     flags=state
     if flags && move == :SURF
@@ -4142,15 +4174,18 @@ module BlueHoennPilot
       end
       return result == :allowed
     end
+    if move == :DIVE
+      result = dive_field_result
+      if show_message && result != :allowed
+        pbMessage(_INTL("Dive exige a Insígnia da Mente, o HM recebido de Steven e um Pokémon saudável que conheça o movimento."))
+      end
+      return result == :allowed
+    end
     badge=HOENN_FIELD_BADGES[move]
     return false unless flags && badge && defined?(BlueRegions)
     badges=BlueRegions.local_achievements($PokemonGlobal.blue_regions,"HOENN")
     unless badges.include?(badge)
       pbMessage(_INTL("Este movimento exige a insígnia {1} de Hoenn.", badge)) if show_message
-      return false
-    end
-    if move == :DIVE && !flags["hm_dive_received"]
-      pbMessage(_INTL("Dê apoio a Steven no Centro Espacial e receba Dive na casa dele.")) if show_message
       return false
     end
     return false unless $bag && defined?(GameData::Item)

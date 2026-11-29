@@ -24,6 +24,7 @@ from hoenn_catalog import LEGACY_SOURCE_IDS, marker_bytes, validate_manifest
 from hoenn_qa_phase2 import ALL_BORDERS
 from hoenn_stage10 import LEGACY_VOID_SURF_BORDERS, RESTORED_SURF_BORDERS
 from pilot_hoenn import append_event, event_page, ruby
+from hoenn_h14_dive import metadata as dive_metadata
 
 class HoennMainIntegrationTests(unittest.TestCase):
     def setUp(self):
@@ -526,6 +527,30 @@ class HoennMainIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Mossdeep verification"):
                 hoenn.commit_migration(self.game, previous, changes, aqua_hideout=True, mossdeep=True)
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_dive_pair_updates_only_r126_metadata_and_rolls_back_on_failure(self):
+        self.install_proof_fixture()
+        maps = {int(key): dest for key, dest in self.maps.items()}
+        surface, submerged = maps[147], maps[259]
+        raw = (f"[001]\r\nName = Decades\r\n[{surface}]\r\nName = Rota 126\r\n"
+               f"[{submerged}]\r\nName = Fundo do mar\r\n").encode("ascii")
+        updated = dive_metadata(raw, maps, apply=True)
+        self.assertEqual(updated.replace(f"DiveMap = {submerged}\r\n".encode("ascii"), b""), raw)
+        self.assertEqual(dive_metadata(updated, maps), updated)
+        self.assertEqual(dive_metadata(updated, maps, apply=True), updated)
+        with self.assertRaisesRegex(ValueError, "inesperado"):
+            dive_metadata(raw + f"DiveMap = {submerged}\r\n".encode("ascii"), maps, apply=True)
+
+        (self.game / hoenn.MAP_METADATA).write_bytes(raw)
+        paths = hoenn.MIGRATION_FILES | {hoenn.MAP_METADATA}
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, hoenn.MAP_METADATA: updated}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Dive verification failed")):
+            with self.assertRaisesRegex(ValueError, "Dive verification"):
+                hoenn.commit_migration(self.game, before, changes, route126_dive=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
     def test_dewford_darkness_is_limited_to_audited_maps(self):
