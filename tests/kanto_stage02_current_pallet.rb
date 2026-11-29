@@ -610,7 +610,7 @@ module KantoWalkingCurrent
         next_xy = [$game_player.x,$game_player.y]
         require!(next_xy!=source || $game_map.map_id!=route || $game_player.jumping?,
                  "#{label} input #{index} did not start; source=#{source.inspect}, dir=#{direction}, wanted=#{wanted.inspect}, encounter_before=#{previous_encounter}, interpreter=#{pbMapInterpreterRunning?}")
-        live_field = label=="ROUTE3_EXTERIOR" || label.start_with?("ROUTE4_")
+        live_field = label=="ROUTE3_EXTERIOR" || label.start_with?("ROUTE4_","ROUTE1_")
         route_trace("INPUT_#{index}") if label=="ROUTE3_EXTERIOR"
         route_trace("MOON_OUTSIDE_INPUT_#{index}") if label=="ROUTE4_CERULEAN"
         deadline = System.uptime+(live_field ? 8 : 4)
@@ -1379,7 +1379,7 @@ module KantoWalkingCurrent
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
   end
 
-  def self.pallet_live_home_doors
+  def self.pallet_live_home_doors(corridor: false)
     SaveData.initialize_bootup_values
     require!(BlueRegionStart.request_initial("KANTO"),"cannot start disposable Pallet home test")
     Game.start_new
@@ -1410,6 +1410,7 @@ module KantoWalkingCurrent
       [pallet,3,lab,nil,"HOME_LAB_ENTRY"],
       [lab,1,pallet,nil,"HOME_LAB_EXIT"]
     ]
+    legs=[legs[0],legs[3]] if corridor
     steps=legs.map do |from,id,target,expected,label|
       require!($game_map.map_id==from && [$game_player.x,$game_player.y]==arrive,
                "#{label} did not start from the prior real landing")
@@ -1428,10 +1429,47 @@ module KantoWalkingCurrent
     end
     require!($game_map.map_id==pallet && [$game_player.x,$game_player.y]==arrive,
              "Pallet home/door run did not end on the final exterior landing")
-    File.write("Data/blue-kanto-stage02-pallet-proof.txt",
-               "KANTO_STAGE02_CURRENT_PALLET_STAIR_DOORS_NATIVE_OK:#{steps.join('+')}")
+    if corridor
+      route_trace("HOME_EXIT_REACHED_PALLET")
+      walk_pallet_to_viridian(pallet,arrive)
+    else
+      File.write("Data/blue-kanto-stage02-pallet-proof.txt",
+                 "KANTO_STAGE02_CURRENT_PALLET_STAIR_DOORS_NATIVE_OK:#{steps.join('+')}")
+    end
   ensure
     Object.send(:define_method,:pbCharacterSelect,original_profile) if original_profile
+  end
+
+  def self.walk_pallet_to_viridian(pallet,anchor)
+    route,viridian=[9,10].map { |role| BlueKantoPilot.kanto_map_id(role) }
+    require!(route && viridian && [pallet,route,viridian].uniq.size==3,"opening corridor not installed")
+    # This disposable movement checkpoint is after starter choice; it
+    # does not assert that the original Oak/Rival sequence was played.
+    BlueKantoPilot.progress["pilot_starter"]="BULBASAUR"
+    $player.party.replace([Pokemon.new(:BULBASAUR,5)])
+    first=C.opening_crossings(pallet,C.opening_component(pallet,anchor),route)
+    pair=nil
+    first.each do |ab|
+      bc=C.opening_crossings(route,C.opening_component(route,ab[1]),viridian).first
+      next unless bc
+      pair=[ab,bc]
+      break
+    end
+    ab,bc=require!(pair,"no planned two-seam route from the actual Pallet doorway")
+    # The planner only selects candidate endpoints. Rebind to the observed
+    # doorway before measured movement and run both boundary inputs in-game.
+    $map_factory.setup(pallet)
+    $game_player.moveto(*anchor)
+    walk_then_enter(pallet,anchor,ab[0],route,ab[1],"ROUTE1_PALLET_OUT",1,100)
+    walk_then_enter(route,ab[1],bc[0],viridian,bc[1],"ROUTE1_NATIVE_WALK",6,120)
+    require!($game_map.map_id==viridian && [$game_player.x,$game_player.y]==bc[1],
+             "did not arrive in Viridian from the Route 1 seam")
+    paths=%w[route1_pallet_out route1_native_walk].map do |leg|
+      File.read("Data/blue-kanto-stage02-#{leg}-continuous.txt").split(":").last.to_i
+    end
+    require!(paths.all?(&:positive?),"native walk receipts are missing")
+    File.write("Data/blue-kanto-stage02-pallet-proof.txt",
+               "KANTO_STAGE02_CURRENT_PALLET_VIRIDIAN_WALK_NATIVE_OK:#{paths.join('+')}")
   end
 
   def self.reopen_cerulean_roundtrip
