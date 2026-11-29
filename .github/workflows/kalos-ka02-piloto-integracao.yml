@@ -1,4 +1,4 @@
-name: 'Kalos piloto: pré-validação dos IDs'
+name: 'Kalos piloto: revisar referências de três IDs'
 'on':
   pull_request:
     branches: [main]
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: [android-sources]
+        channel: [android-sources, windows-campaign]
     runs-on: windows-2022
     timeout-minutes: 35
     defaults:
@@ -71,6 +71,13 @@ jobs:
           ref: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
           path: audit
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d530dce0e178f5e9a9fca306e883abd22b8d2abf
+          path: lex
+          persist-credentials: false
+          sparse-checkout: qa/kalos_mapids_transfer_lex.rb
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -80,6 +87,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PRODUCT"
           test "$(git -C audit rev-parse HEAD)" = "$AUDIT_REF"
+          test "$(git -C lex rev-parse HEAD)" = d530dce0e178f5e9a9fca306e883abd22b8d2abf
       - name: Preparar o jogo localmente com as fontes originais
         if: matrix.channel == 'android-sources'
         run: |
@@ -172,7 +180,7 @@ jobs:
       - name: Cruzar índice, arquivos, transferências e zonas protegidas
         run: |
           @'
-          import json, os, sys
+          import hashlib, json, os, sys, urllib.request
           from collections import Counter
           from pathlib import Path
 
@@ -180,7 +188,7 @@ jobs:
           sys.path.insert(0,str((Path.cwd()/"audit").resolve(strict=True)))
           from qa.kalos_mapids.ka02_candidates import (
               connection_ids, inspect_common_events, inspect_compiled_script_index,
-              inspect_map_scripts, parse_map, protected, static_controls,
+              inspect_map_scripts, loads, parse_map, protected, static_controls,
           )
           from audit_unova_a04_mapids import _bounded_file, scan_dir
           from qa.kalos.ka00_baseline import read_markers, ownership
@@ -202,12 +210,37 @@ jobs:
               typed_dynamic+=parsed["dynamic_transfer_commands"]
               inspect_map_scripts(raw,row["id"],counts,script,locators)
           inspect_common_events(_bounded_file(root/"Data/CommonEvents.rxdata"),counts,script,locators)
-          inspect_compiled_script_index(_bounded_file(root/"Data/Scripts.rxdata"),counts,script,locators)
+          actual=_bounded_file(root/"Data/Scripts.rxdata")
+          inspect_compiled_script_index(actual,counts,script,locators)
           for file in (root/"PBS").glob("map_connections*.txt"):
               pbs.update(connection_ids(_bounded_file(file))[0])
           fences=protected(static_controls()) | {3} | set(range(276,282))
           candidates=sorted(set(range(1,442)) - (index|static|script|pbs|fences))
-          assert len(candidates)>=3
+          probes={297,298,299}
+          assert probes <= set(candidates), "A probe already has an indexed, physical, reserved or statically referenced owner"
+          url=("https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/"
+               "ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata")
+          with urllib.request.urlopen(url,timeout=30) as fd:
+              baseline=fd.read(1081747)
+          assert len(baseline)==1081746 and hashlib.sha256(baseline).hexdigest()=="45a274306e513d760670d6b01803d9b12d797ce97efb388bbde6f73c18a52bda"
+          a,b=loads(actual),loads(baseline)
+          base_locs=[]
+          inspect_compiled_script_index(baseline,Counter(),set(),base_locs)
+          def loc_key(row):
+              return tuple(row.get(k) for k in ("entry_ordinal_1_based","script_line_1_based","mode","category"))
+          matches={loc_key(row) for row in base_locs}
+          same=[]
+          for row in locators:
+              i=row.get("entry_ordinal_1_based")
+              if row.get("origin")=="compiled_script" and type(i) is int and 1<=i<=min(len(a),len(b)):
+                  if loc_key(row) in matches and a[i-1][2]==b[i-1][2]:
+                      same.append(i)
+          print("KALOS_PILOT_COMPILED_LOCATORS:"+json.dumps({"channel":os.environ["CHANNEL"],
+              "unresolved_count":counts["script_transfer_unresolved"],"legacy_byte_matches":len(same),
+              "typed_dynamic":typed_dynamic,
+              "site_categories":Counter((str(row.get("category")) for row in locators)),
+              "ids_reserved":0}),flush=True)
+          assert len(same)==len(locators)==counts["script_transfer_unresolved"] and typed_dynamic==0, "Unresolved reference sites differ from the pinned base"
           receipt={"channel":os.environ["CHANNEL"],"revision":os.environ["PRODUCT"],"indexed_maps":len(index),
               "mapinfos_sha256":snapshot["mapinfos_sha256"],"static_shortlist_not_reserved":candidates,
               "dynamic_transfers_not_resolved":typed_dynamic,"script_unresolved":counts["script_transfer_unresolved"],
@@ -215,3 +248,29 @@ jobs:
           print("KALOS_PILOT_MAPID_PREFLIGHT:"+json.dumps(receipt,separators=(",",":")),flush=True)
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível provar o inventário deste canal.' }
+      - name: Triar referências nos plugins instalados sem executá-los
+        run: |
+          @'
+          require "json"
+          require File.expand_path("lex/qa/kalos_mapids_transfer_lex.rb")
+          root=File.realpath(ENV.fetch("BLUE_QA_ROOT"))
+          paths=Dir.glob(File.join(root,"Plugins","**","*.rb")).sort
+          abort "Unexpected plugin count" unless (1..2500).cover?(paths.length)
+          literals=[]
+          roles=Hash.new(0)
+          paths.each do |path|
+            abort "Unexpected plugin path or size" unless File.realpath(path).tr("\\","/").start_with?(root.tr("\\","/")+"/") &&
+              (1..1048576).cover?(File.size(path))
+            source=File.binread(path).force_encoding("UTF-8").scrub
+            dynamic=[]
+            summary=KalosTransferLex.summary(source,targets:literals,dynamic:dynamic)
+            abort "Incomplete lexical classification" unless dynamic.length==summary[:computed]
+            dynamic.each { |key| roles[key]+=1 }
+          end
+          collisions=literals.uniq & [297,298,299]
+          puts "KALOS_PILOT_PLUGIN_LEXICAL:"+JSON.generate({
+            channel:ENV.fetch("CHANNEL"),files:paths.length,collisions:collisions,
+            computed_roles:roles.sort.to_h,ids_reserved:0})
+          abort "A selected ID appears in a plugin destination" unless collisions.empty?
+          '@ | ruby -
+          if ($LASTEXITCODE -ne 0) { throw 'Referências nos plugins precisam de conciliação.' }
