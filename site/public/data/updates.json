@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "662a5e3e04fedeec08c49ccc4101a45ffe772b6a",
+      "date": "2026-11-29T02:32:26-03:00",
+      "title": "Conclui Hoenn H12 com Rota 123, Mt. Pyre e esconderijo Magma (#444)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "88839ad83f27ab4ead3e50588ddac74662c1a5dd",
       "date": "2026-11-29T01:28:07-03:00",
       "title": "Integra os serviços de Lilycove e a entrada de Mt. Pyre (#442)",
