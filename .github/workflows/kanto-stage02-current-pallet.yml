@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: testar Pallet até Viridian Forest na edição publicada'
+name: 'Kanto etapa 02: testar Pallet até Pewter na edição publicada'
 'on':
   pull_request:
     branches:
@@ -25,7 +25,7 @@ jobs:
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
       ALSOFT_DRIVERS: 'null'
-      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
+      PRODUCT: a33ad5278f08cd742c7ccbf8d017dee07f708672
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,7 +47,7 @@ jobs:
           "KANTO_WALK_QA=$file" >> $env:GITHUB_ENV
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
+          ref: a33ad5278f08cd742c7ccbf8d017dee07f708672
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -238,6 +238,9 @@ jobs:
               raise SystemExit("Kanto Pallet native marker was not produced")
           forest=game/"Data/blue-kanto-stage02-forest-proof.txt"
           assert forest.read_text("ascii")=="KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK"
+          pewter=game/"Data/blue-kanto-stage02-pewter-proof.txt"
+          assert pewter.read_text("ascii")=="KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK"
+          print("KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK")
           print("KANTO_STAGE02_CURRENT_FOREST_SOUTH_ROUNDTRIP_OK")
           print("KANTO_STAGE02_CURRENT_PALLET_ROUTE2_ROUNDTRIP_SAVE_OK")
           '@ | python -

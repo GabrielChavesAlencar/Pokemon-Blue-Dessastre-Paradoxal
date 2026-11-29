@@ -21,6 +21,27 @@ module KantoWalkingCurrent
     N.move_over_seam!(from,pair[0],direction,to,pair[1])
   end
 
+  def self.pewter_roundtrip(route2,forest,anchor)
+    gate,pewter = [20,25].map { |source| BlueKantoPilot.kanto_map_id(source) }
+    require!(gate && pewter && [route2,forest,gate,pewter].uniq.size==4,"north forest/Pewter maps not installed")
+    _,at_gate = leg(forest,gate,7)
+    _,at_route = leg(gate,route2,3)
+    _,at_forest = leg(gate,forest,1)
+    # Two source entrance tiles target the same gate; this is the reciprocal
+    # mate of its published exit coordinate [21,13].
+    _,gate_again = leg(route2,gate,4)
+    N.door!(forest,gate,7,anchor,at_gate)
+    N.door!(gate,route2,3,at_gate,at_route)
+    seam = C.opening_crossings(route2,C.opening_component(route2,at_route),pewter).first
+    require!(seam,"north Route 2 cannot reach Pewter")
+    crossing(route2,pewter,seam)
+    crossing(pewter,route2,seam.reverse)
+    N.door!(route2,gate,4,seam[0],gate_again)
+    N.door!(gate,forest,1,gate_again,at_forest)
+    File.write("Data/blue-kanto-stage02-pewter-proof.txt","KANTO_STAGE02_CURRENT_PEWTER_ROUNDTRIP_OK")
+    at_forest
+  end
+
   def self.forest_roundtrip(route2,anchor)
     gate,forest = [19,24].map { |source| BlueKantoPilot.kanto_map_id(source) }
     require!(gate && forest && [route2,gate,forest].uniq.size==3,"forest maps not installed")
@@ -30,7 +51,8 @@ module KantoWalkingCurrent
     _,back_on_route = leg(gate,route2,1)
     N.door!(route2,gate,3,anchor,in_gate)
     N.door!(gate,forest,3,in_gate,in_forest)
-    N.door!(forest,gate,3,in_forest,back_in_gate)
+    from_north = pewter_roundtrip(route2,forest,in_forest)
+    N.door!(forest,gate,3,from_north,back_in_gate)
     N.door!(gate,route2,1,back_in_gate,back_on_route)
     require!($game_map.map_id==route2 && [$game_player.x,$game_player.y]==back_on_route,
              "forest south gate did not return to Route 2")
