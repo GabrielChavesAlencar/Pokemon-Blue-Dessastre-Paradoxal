@@ -15,7 +15,7 @@ ENCOUNTERS = "PBS/encounters_hoenn_h12.txt"
 TRAINERS = "PBS/trainers_hoenn_h12.txt"
 SAFARI, ROUTE123 = 140, 142
 ADDITIONS = {SAFARI: b"Recepcao da Safari Zone", ROUTE123: b"Route 123"}
-EXISTING = (134, 139, 141, 182, 184, 185, 186, 187, 188, 189, *range(206, 214))
+EXISTING = (134, 139, 141, *range(182, 190), *range(206, 214))
 ITEM_DATA = b"""[MAGMAEMBLEM]
 Name = Emblema Magma
 NamePlural = Emblemas Magma
@@ -87,6 +87,7 @@ MAGMA_TRANSFERS = (
     (182, (15, 39), 180, (16, 19), (16, 20)),
     (182, (30, 39), 183, (12, 6), (12, 7)),
     (182, (25, 26), 185, (16, 6), (16, 7)),
+    (183, (21, 38), 186, (29, 6), (29, 7)),
     (184, (11, 27), 183, (15, 27), (15, 28)),
     (184, (37, 9), 182, (36, 7), (36, 8)),
     (185, (16, 19), 188, (16, 6), (16, 7)),
@@ -162,6 +163,10 @@ def process(read, mapping, apply):
         normalize_doors(world, apply)
     for source, point, target, before, after in (*PYRE_TRANSFERS, *MAGMA_TRANSFERS):
         transfer(worlds[source], source, point, target, before, after, apply)
+        destination = worlds[target] if target in worlds else loads(read(map_path(mapping, target)))
+        if any((event.attrs["@x"], event.attrs["@y"]) == after
+               for event in destination.attrs["@events"].values()):
+            raise ValueError(f"O retorno do mapa {source} coincide com um evento em {target}.")
     original_script(worlds[189], "HN9_SourceWarp_189_51_9",
                     transfer_script(189, 184, (37, 8)), transfer_script(189, 186, (13, 26)), apply)
     clear_path(worlds[182], ((25, 28),), 1177, apply)
