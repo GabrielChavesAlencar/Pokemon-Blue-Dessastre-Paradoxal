@@ -483,6 +483,22 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
+    def test_pyre_migration_rolls_back_the_new_maps_and_pbs(self):
+        self.install_proof_fixture()
+        maps = {int(key): dest for key, dest in self.maps.items()}
+        additions = {140: 905, 142: 906}
+        self.assertEqual(hoenn.approved_source_ids(6) - hoenn.approved_source_ids(5), additions.keys())
+        affected = hoenn.pyre_paths({**maps, **additions})
+        names = hoenn.MIGRATION_FILES | affected
+        previous = {name: hoenn.optional_bytes(self.game / name) for name in names}
+        changes = {**previous, **dict.fromkeys(affected, b"Pyre updated")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Pyre verification failed")):
+            with self.assertRaisesRegex(ValueError, "Pyre verification"):
+                hoenn.commit_migration(self.game, previous, changes, pyre_maps=additions)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
     def test_dewford_darkness_is_limited_to_audited_maps(self):
         mapping = {31: 731, 160: 745, 161: 746}
         before = b"[001]\r\nName = Decades\r\n[731]\r\nName = Brawly\r\n[745]\r\nDarkMap = false\r\n[746]\r\nName = Cave\r\n"

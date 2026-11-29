@@ -39,6 +39,10 @@ from hoenn_h12_lilycove import (
     FIELD as LILYCOVE_FIELD, overlay as lilycove_overlay,
     paths as lilycove_paths, verify as verify_lilycove,
 )
+from hoenn_h12_pyre import (
+    ADDITIONS as PYRE_MAPS, FIELD as PYRE_FIELD, ITEMS as PYRE_ITEMS, TRAINERS as PYRE_TRAINERS,
+    ENCOUNTERS as PYRE_ENCOUNTERS, overlay as pyre_overlay, paths as pyre_paths, verify as verify_pyre,
+)
 from hoenn_qa_phase1 import check_source, check_tree
 from hoenn_stage6 import BIKE_ITEMS, BIKE_PBS
 from pilot_hoenn import (
@@ -285,6 +289,14 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         for rel in lilycove_paths(maps):
             if sha(read(rel)) != entries.get(rel):
                 raise ValueError(f"Arquivo de Lilycove modificado ou não auditado: {rel}.")
+    if PYRE_FIELD in data or PYRE_MAPS.keys() & maps.keys():
+        if (type(data.get(PYRE_FIELD)) is not int or data[PYRE_FIELD] != 1 or
+                not PYRE_MAPS.keys() <= maps.keys() or LILYCOVE_FIELD not in data):
+            raise ValueError("Revisão desconhecida do corredor de Mt. Pyre.")
+        verify_pyre(read, maps)
+        for rel in pyre_paths(maps) - {MAP_INFOS}:
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo do corredor H12 modificado ou não auditado: {rel}.")
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
             "start": data["start"], "town": data["town"], "schema": data["schema"],
             "shared_save": True, "game_exe_tested_here": False}
@@ -868,7 +880,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 16):
+    if version not in range(2, 17):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -940,7 +952,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
         if WEATHER_FORTREE_FIELD in previous_manifest:
             raise ValueError("O backup já contém o Instituto Meteorológico e Fortree atualizados.")
         extras.update(h11_paths(previous))
-    if version == 14 or (version == 15 and "scorched_slab" in transaction):
+    if version == 14 or (version >= 15 and "scorched_slab" in transaction):
         slab = transaction.get("scorched_slab")
         coastal = transaction.get("coast_maps", {})
         if (SCORCHED_SLAB in previous or H11_ROUTES_FIELD in previous_manifest or
@@ -954,10 +966,27 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             if not isinstance(row, list) or len(row) != 2 or row[0] is not None:
                 raise ValueError("A migração da Scorched Slab não pode substituir arquivos alheios.")
         extras.update(h11_routes_paths({**previous, SCORCHED_SLAB: slab}))
-    if version == 15:
+    if version == 15 or (version == 16 and transaction.get("lilycove") is True):
         if LILYCOVE_FIELD in previous_manifest:
             raise ValueError("O backup já contém os serviços de Lilycove atualizados.")
         extras.update(lilycove_paths(previous))
+    if version == 16:
+        new = transaction.get("pyre_maps")
+        coastal = transaction.get("coast_maps", {})
+        others = (houses_id, transaction.get("route115"), transaction.get("scorched_slab"))
+        if (PYRE_FIELD in previous_manifest or PYRE_MAPS.keys() & previous.keys() or
+                not isinstance(new, dict) or new.keys() != {str(key) for key in PYRE_MAPS} or
+                not isinstance(coastal, dict) or
+                any(type(dest) is not int or dest not in MAP_RANGE or dest in previous.values() or
+                    dest in others or dest in coastal.values() for dest in new.values()) or
+                len(set(new.values())) != len(new)):
+            raise ValueError("MapIDs de Mt. Pyre inválidos na recuperação.")
+        files = transaction["files"]
+        for rel in (PYRE_ITEMS, PYRE_ENCOUNTERS, PYRE_TRAINERS, *(map_path(dest) for dest in new.values())):
+            row = files.get(rel)
+            if not isinstance(row, list) or len(row) != 2 or row[0] is not None:
+                raise ValueError("O corredor H12 não pode substituir arquivos alheios.")
+        extras.update(pyre_paths({**previous, **{int(key): dest for key, dest in new.items()}}))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -1016,6 +1045,7 @@ def commit_migration(
     slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
     verdanturf: bool = False, route115: int | None = None, lavaridge_norman: bool = False,
     weather_fortree: bool = False, scorched_slab: int | None = None, lilycove: bool = False,
+    pyre_maps: dict[int, int] | None = None,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -1075,6 +1105,8 @@ def commit_migration(
                            weather_fortree=weather_fortree, scorched_slab=scorched_slab)
     if lilycove:
         transaction["schema"] = 15
+    if pyre_maps:
+        transaction.update(schema=16, lilycove=lilycove, pyre_maps={str(key): dest for key, dest in pyre_maps.items()})
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -1106,7 +1138,9 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     approved = approved_source_ids(CATALOG_REVISION)
     pending = approved - set(mapping)
     coast_additions = pending & COAST_SOURCES
-    if (pending - ({OLDALE_HOUSES, ROUTE115, SCORCHED_SLAB} | COAST_SOURCES) or set(mapping) - approved or
+    pyre_additions = pending & PYRE_MAPS.keys()
+    if (pending - ({OLDALE_HOUSES, ROUTE115, SCORCHED_SLAB} | COAST_SOURCES | PYRE_MAPS.keys()) or
+            set(mapping) - approved or (pyre_additions and pyre_additions != PYRE_MAPS.keys()) or
             (coast_additions and coast_additions != COAST_SOURCES)):
         raise ValueError("O lote aditivo de mapas de Hoenn não está implementado.")
     ownership = allocate_hoenn_map_ids(game, sorted(approved), previous=mapping)
@@ -1136,7 +1170,7 @@ def migrate_existing(game: Path, commit: bool) -> dict:
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
             not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
                      needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10,
-                     needs_h11, needs_h11_routes, needs_lilycove))):
+                     needs_h11, needs_h11_routes, needs_lilycove, pyre_additions))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1314,6 +1348,22 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         changed_maps.update(lilycove_overlay(lambda rel: changed_maps.get(rel, previous[rel]), ownership))
         proof[LILYCOVE_FIELD] = 1
 
+    if pyre_additions:
+        for rel in pyre_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        fresh = (PYRE_ITEMS, PYRE_ENCOUNTERS, PYRE_TRAINERS, *(map_path(ownership[key]) for key in pyre_additions))
+        if any(previous[rel] is not None for rel in fresh):
+            raise ValueError("MapID ou PBS do corredor H12 já ocupado.")
+
+        def read_pyre(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(pyre_overlay(read_pyre, ownership))
+        proof[PYRE_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1341,7 +1391,8 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       route115=ownership[ROUTE115] if needs_fallarbor else None,
                                       lavaridge_norman=needs_h10, weather_fortree=needs_h11,
                                       scorched_slab=ownership[SCORCHED_SLAB] if needs_h11_routes else None,
-                                      lilycove=needs_lilycove)
+                                      lilycove=needs_lilycove,
+                                      pyre_maps={key: ownership[key] for key in pyre_additions})
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1413,6 +1464,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(h11_routes_overlay(files.__getitem__, mapping))
     if CATALOG_REVISION >= 5:
         files.update(lilycove_overlay(files.__getitem__, mapping))
+    if PYRE_MAPS.keys() <= pending:
+        files.update(pyre_overlay(files.__getitem__, mapping))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
     generated = {rel for rel in files if re.fullmatch(r"Data/Map\d{3}\.rxdata", rel)}
     if generated != expected_map_files:
@@ -1452,6 +1505,8 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[H11_ROUTES_FIELD] = 1
     if CATALOG_REVISION >= 5:
         proof[LILYCOVE_FIELD] = 1
+    if PYRE_MAPS.keys() <= pending:
+        proof[PYRE_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof

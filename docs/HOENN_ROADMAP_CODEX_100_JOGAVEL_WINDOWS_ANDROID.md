@@ -286,7 +286,14 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - O rival libera a entrada da loja de departamentos após a vitória. A derrota permite revanche, e a vitória continua valendo após reabrir o save.
 - A loja tem recepção, quatro andares de compras e bebidas no terraço. O motel recupera a equipe sem mudar o Centro Pokémon de retorno. O museu oferece uma exposição em dois andares, e os balcões do porto e do Contest Hall informam os acessos e o estado dos serviços.
 - Pela Rota 121, a placa do cais orienta a travessia com Surf para a Rota 122. A margem sul permite desembarcar em Mt. Pyre, e a saída do primeiro salão retorna à margem seca.
-- A Rota 123, o acesso ao Safari, a sequência do cume de Mt. Pyre e o esconderijo Magma ainda fazem parte do aceite do H12. Os embarques e as inscrições nos concursos seguem as fases de seus respectivos serviços.
+- Os embarques e as inscrições nos concursos seguem as fases de seus respectivos serviços.
+
+**Corredor de Mt. Pyre e Equipe Magma**
+
+- A Rota 123 liga a margem sul da Rota 122 à Rota 118. Tem encontros na grama, dois treinadores e uma fruta coletável por save. A Rota 121 abre a recepção da Safari Zone com saída pela mesma trilha. As expedições de captura ficam no H19.
+- Mt. Pyre tem seis salões com memoriais e um caminho pelo exterior até o cume. Após os quatro recrutas Aqua, Archie leva o Red Orb e a anciã entrega o Emblema Magma. O emblema libera a passagem secreta de Jagged Pass.
+- O esconderijo Magma tem saídas recíprocas. A vitória sobre Tabitha libera Maxie e a derrota de Maxie permite o despertar de Groudon. A sequência aponta para o Capitão Stern em Slateport, que dá início ao H13.
+- O catálogo 6 mantém os 205 MapIDs anteriores e acrescenta apenas a recepção e a Rota 123.
 
 ### H13 — Aqua Hideout, Mossdeep e Centro Espacial
 - Notícia/roubo de submarino em Slateport, entrada Aqua Hideout, warp panels, grunts, Matt, Master Ball/itens quando referência válida, fuga submarino e rota para Mossdeep. Sem acesso prematuro ou salto de sequência.
