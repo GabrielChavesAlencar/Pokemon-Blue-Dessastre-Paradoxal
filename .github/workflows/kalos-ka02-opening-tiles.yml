@@ -6,7 +6,7 @@ name: 'Kalos KA02: conferir tiles reais no primeiro trecho'
     paths:
       - .github/workflows/kalos-ka02-opening-tiles.yml
       - docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json
-      - qa/kalos/check_opening_tiles.py
+      - qa/kalos_opening/check_opening_tiles.py
 permissions:
   contents: read
 concurrency:
@@ -40,10 +40,10 @@ jobs:
           set -euo pipefail
           git diff --check HEAD^1 HEAD
           actual="$(git diff --name-only HEAD^1 HEAD)"
-          test "$actual" = "$(printf '%s\n' '.github/workflows/kalos-ka02-opening-tiles.yml' 'docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json' 'qa/kalos/check_opening_tiles.py')"
+          test "$actual" = "$(printf '%s\n' '.github/workflows/kalos-ka02-opening-tiles.yml' 'docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json' 'qa/kalos_opening/check_opening_tiles.py')"
           dest="$(cygpath "$RUNNER_TEMP")/kalos-opening"
           mkdir -p "$dest"
-          cp docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json qa/kalos/check_opening_tiles.py "$dest/"
+          cp docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json qa/kalos_opening/check_opening_tiles.py "$dest/"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 738c085e1de47269782ba5a3905413771df4eeb2
