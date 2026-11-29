@@ -52,8 +52,12 @@ def run(game, drafts):
     end
     exit
 """
-    main[2] = RubyString(zlib.compress(src.replace(marker,code+marker).encode("utf8")))
+    sentinel = 'File.write("Data/kalos-main-entered.txt","MAIN_ENTERED")\n'
+    patched = sentinel + src.replace(marker,code+marker)
+    main[2] = RubyString(zlib.compress(patched.encode("utf8")))
     target.write_bytes(b"\x04\x08"+dump(rows))
+    assert zlib.decompress(next(row[2] for row in Marshal(target.read_bytes()).read()
+                                if row[1] == b"Main")).decode("utf8") == patched
     shutil.copyfile(Path(__file__).with_name("check_native.rb"),copy/"Data/kalos-anonymous-qa.rb")
     for item in (work/"world-source-mesa").rglob("*.dll"):
         if item.parent.name.lower()=="x64" and not (copy/item.name).exists():
@@ -85,14 +89,18 @@ def run(game, drafts):
 
 
 def boot(copy, drafts, work, mode, proof):
-    home = work / f"kalos-shadow-profile-{mode}"
-    home.mkdir()
     err = copy / "Data/kalos-anonymous-error.txt"
-    env = {**os.environ,"APPDATA":str(home),"LOCALAPPDATA":str(home),"KALOS_NATIVE_DRAFTS":str(drafts),"KALOS_SHADOW_MODE":mode}
     stage = copy / "Data/kalos-anonymous-stage.txt"
+    entered = copy / "Data/kalos-main-entered.txt"
+    assert (copy/"opengl32.dll").is_file(), "No Mesa-compatible OpenGL DLL in disposable runtime"
     for i in range(2):
         stage.unlink(missing_ok=True)
-        with (home/f"engine-{i}.log").open("wb") as log:
+        entered.unlink(missing_ok=True)
+        home = work / f"kalos-shadow-profile-{mode}-{i+1}"
+        home.mkdir()
+        env = {**os.environ,"APPDATA":str(home),"LOCALAPPDATA":str(home),
+               "KALOS_NATIVE_DRAFTS":str(drafts),"KALOS_SHADOW_MODE":mode}
+        with (home/"engine.log").open("wb") as log:
             try:
                 result = subprocess.run([str(copy/"Game.exe"),"debug"],cwd=copy,env=env,
                                         stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,timeout=(135 if mode=="after" else 90))
@@ -101,11 +109,12 @@ def boot(copy, drafts, work, mode, proof):
                 status = "timeout"
         trace = stage.read_text("ascii").splitlines() if stage.is_file() else []
         recent = [x for x in trace if re.fullmatch(r"[A-Z0-9_]{1,60}",x)]
-        log_text = (home/f"engine-{i}.log").read_text("utf8",errors="replace").casefold()
+        evidence = [home/"engine.log", copy/"errorlog.txt", copy/"mkxp.log"]
+        log_text = "\n".join(p.read_bytes()[-65536:].decode("utf8","replace") for p in evidence if p.is_file()).casefold()
         clues = [x for x in ("script error","rgss","sdl","opengl","permission","unhandled","undefined",
                              "not found","stack trace","error opening") if x in log_text]
-        print(f"Kalos {mode} engine attempt {i+1}: exit={status}; progress={recent}; categories={clues}",flush=True)
-        if proof.exists() or err.exists() or stage.exists():
+        print(f"Kalos {mode} engine attempt {i+1}: exit={status}; main_entered={entered.is_file()}; progress={recent}; categories={clues}",flush=True)
+        if proof.exists() or err.exists() or stage.exists() or entered.exists():
             break
     if err.is_file():
         diagnostic = err.read_text("utf8",errors="replace")[:16000]
