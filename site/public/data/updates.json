@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "88839ad83f27ab4ead3e50588ddac74662c1a5dd",
+      "date": "2026-11-29T01:28:07-03:00",
+      "title": "Integra os serviços de Lilycove e a entrada de Mt. Pyre (#442)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "36c65cb448aae4c36953b2e923a1f6144fadb7d8",
       "date": "2026-11-28T23:35:47-03:00",
       "title": "Conclui Hoenn H11 com Rotas 120 e 121 e Scorched Slab (#438)",
