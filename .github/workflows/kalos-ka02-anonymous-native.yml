@@ -1,4 +1,4 @@
-name: 'Kalos KA02: abrir três mapas anônimos no motor'
+name: 'Kalos KA02: abrir três mapas e validar quatro passagens isoladas'
 'on':
   pull_request:
     branches:

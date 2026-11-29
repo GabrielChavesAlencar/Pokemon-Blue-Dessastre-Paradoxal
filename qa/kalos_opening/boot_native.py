@@ -84,7 +84,8 @@ def run(game, drafts):
         raise RuntimeError(f"Native detached {mode} failed: {kind[:2]}, QA lines={frames[:5]}, {issue[:2]}")
     expected = ("KALOS_KA02_ANONYMOUS_NATIVE_LOAD_OK:3" if mode=="geometry"
                 else "KALOS_KA02_FOUR_NATIVE_TRANSFERS_OK:4")
-    assert status == 0 and proof.read_text("ascii") == expected
+    if status != 0 or not proof.is_file() or proof.read_text("ascii") != expected:
+        raise RuntimeError(f"Kalos {mode} did not finish: exit={status}; proof present={proof.is_file()}")
     print(expected,flush=True)
 
 
