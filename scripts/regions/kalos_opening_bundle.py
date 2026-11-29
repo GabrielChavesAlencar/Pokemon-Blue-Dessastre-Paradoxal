@@ -51,6 +51,7 @@ import kalos_laverre_services as laverre_services
 import kalos_laverre_gym as laverre_gym
 import kalos_ball_factory as ball_factory
 import kalos_autumn_routes as autumn_routes
+import kalos_lost_hotel as lost_hotel
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -85,7 +86,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False):
+    autumn_routes_mode = autumn_routes_mode or lost_hotel_mode
     ball_factory_mode = ball_factory_mode or autumn_routes_mode
     laverre_gym_mode = laverre_gym_mode or ball_factory_mode
     laverre_services_mode = laverre_services_mode or laverre_gym_mode
@@ -179,6 +181,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(ball_factory.layouts(result))
     if autumn_routes_mode:
         result.update(autumn_routes.layouts(result))
+    if lost_hotel_mode:
+        result.update(lost_hotel.layouts(result))
     return result
 
 
@@ -377,7 +381,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
           r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False,
-          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False):
+          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False):
+    autumn_routes_mode = autumn_routes_mode or lost_hotel_mode
     ball_factory_mode = ball_factory_mode or autumn_routes_mode
     laverre_gym_mode = laverre_gym_mode or ball_factory_mode
     laverre_services_mode = laverre_services_mode or laverre_gym_mode
@@ -508,6 +513,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if autumn_routes_mode:
         labels = labels | autumn_routes.LABELS
         expected_edges += autumn_routes.EDGES
+    if lost_hotel_mode:
+        labels = labels | lost_hotel.LABELS
+        expected_edges += lost_hotel.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
@@ -527,7 +535,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               azure_bay_mode, mountain_dex_mode, power_plant_mode, power_generator_mode,
                               lumiose_north_mode, prism_tower_mode, r13_dust_mode, laverre_trail_mode,
                               laverre_services_mode, laverre_gym_mode, ball_factory_mode,
-                              autumn_routes_mode)
+                              autumn_routes_mode, lost_hotel_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -597,6 +605,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(ball_factory.fragments(base))
     if autumn_routes_mode and ids:
         files.update(autumn_routes.fragments(base, ids))
+    if lost_hotel_mode and ids:
+        files.update(lost_hotel.fragments(base, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -634,6 +644,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         laverre_gym_events = []
         ball_factory_events = []
         autumn_routes_events = []
+        lost_hotel_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -734,6 +745,11 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 if (source, port["target"]) in autumn_routes.GATED:
                     port["requires_regional_badge"] = "KALOS:FAIRY"
                     port["requires_kalos_story"] = "native local Voltage, Fairy and verified factory restored"
+        if lost_hotel_mode:
+            for port in ports:
+                requirement = lost_hotel.GATES.get((source, port["target"]))
+                if requirement:
+                    port["requires_kalos_story"] = requirement[1]
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -803,6 +819,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                         ball_factory.gate(page, factory_condition[0])
                 if autumn_routes_mode and (source, target_area) in autumn_routes.GATED:
                     autumn_routes.gate(page)
+                if lost_hotel_mode:
+                    hotel_condition = lost_hotel.GATES.get((source, target_area))
+                    if hotel_condition:
+                        lost_hotel.gate(page, hotel_condition[0])
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -874,6 +894,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 ball_factory_events = ball_factory.bind(obj, source, walkable, ports, sprite)
             if autumn_routes_mode:
                 autumn_routes_events = autumn_routes.bind(obj, source, walkable, ports, sprite)
+            if lost_hotel_mode:
+                lost_hotel_events = lost_hotel.bind(obj, source, walkable, ports, sprite, boulder_art)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -919,6 +941,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"laverre_gym_events": laverre_gym_events} if laverre_gym_mode else {}),
             **({"ball_factory_events": ball_factory_events} if ball_factory_mode else {}),
             **({"autumn_routes_events": autumn_routes_events} if autumn_routes_mode else {}),
+            **({"lost_hotel_events": lost_hotel_events} if lost_hotel_mode else {}),
             **({"surf_water": water} if water else {}),
         }
     if ids:
@@ -955,7 +978,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (laverre_services.META_LABELS if laverre_services_mode else {})
                           | (laverre_gym.META_LABELS if laverre_gym_mode else {})
                           | (ball_factory.META_LABELS if ball_factory_mode else {})
-                          | (autumn_routes.META_LABELS if autumn_routes_mode else {}))
+                          | (autumn_routes.META_LABELS if autumn_routes_mode else {})
+                          | (lost_hotel.META_LABELS if lost_hotel_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -978,7 +1002,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (laverre_trail.PBS_NAMES if laverre_trail_mode else ())
                                            + (laverre_gym.PBS_NAMES if laverre_gym_mode else ())
                                            + (ball_factory.PBS_NAMES if ball_factory_mode else ())
-                                           + (autumn_routes.PBS_NAMES if autumn_routes_mode else ())),
+                                           + (autumn_routes.PBS_NAMES if autumn_routes_mode else ())
+                                           + (lost_hotel.PBS_NAMES if lost_hotel_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -1010,7 +1035,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((laverre_services.RUNTIME,) if laverre_services_mode else ())
                                               + ((laverre_gym.RUNTIME,) if laverre_gym_mode else ())
                                               + ((ball_factory.RUNTIME,) if ball_factory_mode else ())
-                                              + ((autumn_routes.RUNTIME,) if autumn_routes_mode else ()))
+                                              + ((autumn_routes.RUNTIME,) if autumn_routes_mode else ())
+                                              + ((lost_hotel.RUNTIME,) if lost_hotel_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -1024,7 +1050,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),
         **({"mountain_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if mountain_dex_mode else {}),
         **({"r13_dust": "UNMOUNTED_MAP_LOCAL"} if r13_dust_mode else {}),
-        **({"expansion": ("AUTUMN_ROUTES" if autumn_routes_mode else "BALL_FACTORY" if ball_factory_mode
+        **({"expansion": ("LOST_HOTEL" if lost_hotel_mode else "AUTUMN_ROUTES" if autumn_routes_mode
+                           else "BALL_FACTORY" if ball_factory_mode
                            else "LAVERRE_GYM" if laverre_gym_mode
                            else "LAVERRE_SERVICES" if laverre_services_mode
                            else "LAVERRE_TRAIL" if laverre_trail_mode
@@ -1130,6 +1157,8 @@ def main(argv=None):
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
     parser.add_argument("--laverre-services", action="store_true",
                         help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
+    parser.add_argument("--lost-hotel", action="store_true",
+                        help="Include the two unconnected Lost Hotel wings (implies --autumn-routes).")
     parser.add_argument("--autumn-routes", action="store_true",
                         help="Include Route 15 and Route 16 frontiers (implies --ball-factory).")
     parser.add_argument("--ball-factory", action="store_true",
@@ -1158,7 +1187,8 @@ def main(argv=None):
               lumiose_north_mode=args.lumiose_north, prism_tower_mode=args.prism_tower,
               r13_dust_mode=args.r13_dust, laverre_trail_mode=args.laverre_trail,
               laverre_services_mode=args.laverre_services, laverre_gym_mode=args.laverre_gym,
-              ball_factory_mode=args.ball_factory, autumn_routes_mode=args.autumn_routes)
+              ball_factory_mode=args.ball_factory, autumn_routes_mode=args.autumn_routes,
+              lost_hotel_mode=args.lost_hotel)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
