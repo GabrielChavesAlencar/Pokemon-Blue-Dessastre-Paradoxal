@@ -377,7 +377,33 @@ def add_interiors(maps):
         maps[mid] = room
 
 
-def add_regional_doors(maps):
+# All are pre-existing preview maps, with pre-existing return warps.
+# No entries here allocate or move a MapID.
+AZALEA_EXISTING_SERVICES = {
+    696: ("BlueJohtoAzalea.kurt", "Casa de Kurt"),
+    697: ("BlueJohtoAzalea.mart", "Loja Pokémon de Azalea"),
+    698: ("BlueJohtoAzalea.center_clerk", "Centro Pokémon de Azalea"),
+}
+AZALEA_CORRIDOR_SIGN_LABELS = {
+    603: "Azalea Town / Casa de Kurt ao lado dos serviços",
+    629: "Rota 32 / Violet ao norte / Union Cave ao sul",
+    630: "Rota 33 / Union Cave / Azalea Town",
+}
+
+
+def set_regional_service(room, handler):
+    candidates = [event for event in room.attrs["@events"].values()
+                  if text(event.attrs["@name"]).endswith("_RESIDENT")
+                  or "_CLERK_" in text(event.attrs["@name"])]
+    if len(candidates) != 1 or len(candidates[0].attrs["@pages"]) != 1:
+        raise ValueError("O interior já existente de Azalea não tem seu evento de serviço original")
+    commands = candidates[0].attrs["@pages"][0].attrs["@list"]
+    if len(commands) != 2 or commands[0].attrs.get("@code") != 355:
+        raise ValueError("O evento de Azalea não corresponde ao modelo de interior da prévia")
+    commands[0].attrs["@parameters"] = [handler.encode("ascii")]
+
+
+def add_regional_doors(maps, *, azalea_story=False):
     for mid, (parent, point, _, kind) in REGIONAL_INTERIORS.items():
         template, start, exit_at, sprite = {
             "house": (682, (7, 8), (7, 9), "doors8"),
@@ -391,11 +417,13 @@ def add_regional_doors(maps):
             for event in room.attrs["@events"].values():
                 event.attrs["@pages"][0].attrs["@list"][0].attrs["@parameters"] = [
                     b"BlueJohtoPilot.regional_resident"]
+        if azalea_story and mid in AZALEA_EXISTING_SERVICES:
+            set_regional_service(room, AZALEA_EXISTING_SERVICES[mid][0])
         set_door(maps[parent], room, f"HOUSE_{mid}", parent, mid, point, sprite, start, exit_at)
         maps[mid] = room
 
 
-def add_signs(maps, infos):
+def add_signs(maps, infos, *, azalea_story=False):
     edited = set()
     for mid in sorted(set(maps) & set(range(600, 674))):
         attrs = maps[mid].attrs
@@ -407,6 +435,8 @@ def add_signs(maps, infos):
         named = {(x, y): label for x, y, label in SIGNS.get(mid, ())}
         occupied = {(event.attrs["@x"], event.attrs["@y"]) for event in attrs["@events"].values()}
         default = text(infos[mid].attrs["@name"]).removeprefix("[Johto preview] ")
+        if azalea_story:
+            default = AZALEA_CORRIDOR_SIGN_LABELS.get(mid, default)
         tile_count = width * height
         for i in range(tile_count):
             if not any(tiles[i + layer * tile_count] in (385, 388) for layer in range(depth)):
@@ -441,11 +471,11 @@ def johto_metadata(maps, infos):
     return "\n".join(rows).encode("utf-8")
 
 
-def repair_visual_layout(maps, infos, sets, assets, read_graphic):
+def repair_visual_layout(maps, infos, sets, assets, read_graphic, *, azalea_story=False):
     style_route(maps, sets, assets, read_graphic)
     style_interiors(maps, sets, assets, read_graphic)
     add_interiors(maps)
-    add_regional_doors(maps)
+    add_regional_doors(maps, azalea_story=azalea_story)
     # The staircase beside Cherrygrove's fountain spans two offset
     # elevations. Its middle tile shares a solid cliff tile; bridge the
     # landing on either side without making the surrounding cliff walkable.
@@ -455,7 +485,7 @@ def repair_visual_layout(maps, infos, sets, assets, read_graphic):
         page = event_page(warp=(601, *landing), touch=True)
         page.attrs["@list"][0].attrs["@parameters"][4] = direction
         add_event(maps[601], f"JH_CHERRYGROVE_STAIR_{side}", position, page)
-    sign_maps = add_signs(maps, infos)
+    sign_maps = add_signs(maps, infos, azalea_story=azalea_story)
     for event_id, sprite in ((1, "doors8"), (2, "doors4"), (3, "doors6")):
         event = maps[602].attrs["@events"].get(event_id)
         if event and b"JH_VIOLET_TOWN_TO_" in event.attrs["@name"]:
@@ -469,6 +499,8 @@ def repair_visual_layout(maps, infos, sets, assets, read_graphic):
 
     next_order = max(info.attrs["@order"] for info in infos.values()) + 1
     for order, (mid, (label, parent)) in enumerate(NEW_MAPS.items(), next_order):
+        if azalea_story and mid in AZALEA_EXISTING_SERVICES:
+            label = AZALEA_EXISTING_SERVICES[mid][1]
         infos[mid] = ruby("RPG::MapInfo", name=label.encode("utf-8"), parent_id=parent,
                          order=order, expanded=False, scroll_x=0, scroll_y=0)
 

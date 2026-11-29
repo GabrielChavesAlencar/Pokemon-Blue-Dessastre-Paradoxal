@@ -45,7 +45,8 @@ STATUS = "EXPERIMENTAL_PRIVATE_UNVERIFIED"
 START = (674, 6, 7)
 TOWN = (600, 10, 26, 2)
 NPC = (600, 10, 25, 2)
-RUNTIME = ("JohtoPilot.rb", "JohtoRouteTrainers.rb", "JohtoViolet.rb", "JohtoMainCompile.rb")
+RUNTIME = ("JohtoPilot.rb", "JohtoRouteTrainers.rb", "JohtoViolet.rb",
+           "JohtoAzalea.rb", "JohtoMainCompile.rb")
 
 
 def sha(data: bytes) -> str:
@@ -607,7 +608,7 @@ def build_overlay(game: Path, bundle: Path, root: Path = ROOT) -> tuple[dict[str
     try:
         visual.REGIONAL_INTERIORS = {k: v for k, v in old_rooms.items() if k < 700}
         visual.NEW_MAPS = {k: v for k, v in old_names.items() if k < 700}
-        visual.repair_visual_layout(maps, stage_infos, stage_tiles, files, graphic)
+        visual.repair_visual_layout(maps, stage_infos, stage_tiles, files, graphic, azalea_story=True)
         # Optional artist-provided HGSS indoor PNGs are imported from the
         # user's PRIVATE .blue-work folder, never committed to the repository.
         hgss_report = hgss.compile_private_art(maps, stage_tiles, files, graphic, root)

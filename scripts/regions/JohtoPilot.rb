@@ -121,9 +121,20 @@ module BlueJohtoPilot
     flags = progress
     return unless flags
     unless flags["old_rod"]
-      pbMessage(_INTL("Pescador: Experimente pescar quando encontrar água calma."))
-      flags["old_rod"] = true if pbReceiveItem(:OLDROD)
+      pbMessage(_INTL("Pescador: Use a Vara Velha de frente para a água calma."))
+      return false unless pbReceiveItem(:OLDROD)
+      flags["old_rod"] = true
+      return true
     end
+    if !flags["route32_lure_balls"] && defined?(GameData::Item) &&
+       GameData::Item.respond_to?(:try_get) && GameData::Item.try_get(:LUREBALL)
+      pbMessage(_INTL("Pescador: Estas Poké Bolas ajudam a capturar Pokémon que você pescou."))
+      return false unless pbReceiveItem(:LUREBALL, 2)
+      flags["route32_lure_balls"] = true
+      return true
+    end
+    pbMessage(_INTL("Pescador: Siga pela Rota 32 para chegar à Union Cave."))
+    false
   end
 
   def self.rock_smash_guide

@@ -12,6 +12,9 @@ module BlueJohtoAzalea
   BUGSY_TYPE = :BLUE_JOHTO_BUGSY
   RIVAL_TYPE = :BLUE_JOHTO_AZALEA_RIVAL
   GRUNT_VERSIONS = [0, 1].freeze
+  MART_STOCK = [:POKEBALL, :POTION, :SUPERPOTION, :ANTIDOTE, :PARALYZEHEAL,
+                :AWAKENING, :REPEL, :ESCAPEROPE].freeze
+  BUGSY_TM_CANDIDATES = [:TM89, :TM089, :TM60, :TM060].freeze
 
   def self.record
     return nil unless defined?(BlueJohtoPilot)
@@ -34,11 +37,59 @@ module BlueJohtoAzalea
   end
 
   def self.trainers_ready?
-    File.file?(READY_FILE) &&
-      File.read(READY_FILE).strip == READY_VALUE &&
+    File.file?(READY_FILE) && !File.symlink?(READY_FILE) &&
+      File.read(READY_FILE, 128).strip == READY_VALUE &&
       defined?(TrainerBattle) && TrainerBattle.respond_to?(:start)
   rescue IOError, SystemCallError
     false
+  end
+
+  def self.registered_item(key)
+    return nil unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
+    GameData::Item.try_get(key)
+  end
+
+  # Use the existing service and save/healing functions, never touch parties
+  # or item bags belonging to a player currently in another region.
+  def self.center_clerk
+    return false unless progress
+    BlueJohtoPilot.heal
+  end
+
+  def self.mart
+    return false unless progress
+    stock = MART_STOCK.select { |key| registered_item(key) }
+    return false if stock.empty?
+    pbPokemonMart(stock)
+    true
+  end
+
+  def self.claim_kurt_ball
+    flags = progress
+    return false unless flags && flags["slowpoke_well_cleared"] && !flags["azalea_kurt_fast_ball"]
+    return false unless registered_item(:FASTBALL)
+    unless pbReceiveItem(:FASTBALL)
+      pbMessage(_INTL("Kurt: Deixe espaço na Bolsa e volte para pegar a Fast Ball."))
+      return false
+    end
+    flags["azalea_kurt_fast_ball"] = true
+    true
+  end
+
+  def self.claim_bugsy_tm
+    flags = progress
+    return false unless flags && hive_earned? && !flags["azalea_bugsy_u_turn"]
+    item = BUGSY_TM_CANDIDATES.find do |key|
+      entry = registered_item(key)
+      entry && entry.respond_to?(:move) && entry.move == :UTURN
+    end
+    return false unless item
+    unless pbReceiveItem(item)
+      pbMessage(_INTL("Bugsy: Deixe espaço na Bolsa e volte para receber a TM de U-turn."))
+      return false
+    end
+    flags["azalea_bugsy_u_turn"] = true
+    true
   end
 
   def self.arrive
@@ -64,13 +115,16 @@ module BlueJohtoAzalea
       pbMessage(_INTL("Kurt: Converse comigo quando terminar seu desafio em Violet."))
       return false
     end
+    arrive unless flags["azalea_visited"]
     if flags["slowpoke_well_cleared"]
       if flags["azalea_kurt_thanked"]
         pbMessage(_INTL("Kurt: Obrigado por ajudar os Slowpoke!"))
+        claim_kurt_ball
         return false
       end
       flags["azalea_kurt_thanked"] = true
-      pbMessage(_INTL("Kurt: Voce salvou os Slowpoke! Volte sempre a Azalea."))
+      pbMessage(_INTL("Kurt: Você salvou os Slowpoke! Volte sempre a Azalea."))
+      claim_kurt_ball
       return true
     end
     if flags["azalea_kurt_met"]
@@ -162,7 +216,8 @@ module BlueJohtoAzalea
     flags = progress
     return false unless state && flags
     if hive_earned?
-      pbMessage(_INTL("Bugsy: Voce ja conquistou a Hive Badge!"))
+      pbMessage(_INTL("Bugsy: Você já conquistou a Insígnia Hive!"))
+      claim_bugsy_tm
       return false
     end
     unless earned?(PREVIOUS_BADGE) && flags["slowpoke_well_cleared"]
@@ -180,7 +235,8 @@ module BlueJohtoAzalea
       return false
     end
     flags["azalea_bugsy_defeated"] = true
-    pbMessage(_INTL("Bugsy: Parabens! Esta e a Hive Badge de Johto."))
+    pbMessage(_INTL("Bugsy: Parabéns! Esta é a Insígnia Hive de Johto."))
+    claim_bugsy_tm
     true
   end
 
