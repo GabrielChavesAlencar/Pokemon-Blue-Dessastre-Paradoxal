@@ -30,6 +30,7 @@ from hoenn_h09 import (
     installed_paths as fallarbor_paths, route115_paths, verify_fallarbor,
 )
 from hoenn_h10 import FIELD as LAVARIDGE_NORMAN_FIELD, overlay as h10_overlay, paths as h10_paths, verify as verify_h10
+from hoenn_h11 import FIELD as WEATHER_FORTREE_FIELD, overlay as h11_overlay, paths as h11_paths, verify as verify_h11
 from hoenn_qa_phase1 import check_source, check_tree
 from hoenn_stage6 import BIKE_ITEMS, BIKE_PBS
 from pilot_hoenn import (
@@ -254,6 +255,13 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         if type(data[LAVARIDGE_NORMAN_FIELD]) is not int or data[LAVARIDGE_NORMAN_FIELD] != 1 or ROUTE115 not in maps:
             raise ValueError("Revisão desconhecida de Lavaridge e Petalburg.")
         verify_h10(read, maps)
+    if WEATHER_FORTREE_FIELD in data:
+        if type(data[WEATHER_FORTREE_FIELD]) is not int or data[WEATHER_FORTREE_FIELD] != 1 or ROUTE115 not in maps:
+            raise ValueError("Revisão desconhecida do Instituto Meteorológico e de Fortree.")
+        verify_h11(read, maps)
+        for rel in h11_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo de Fortree modificado ou não auditado: {rel}.")
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
             "start": data["start"], "town": data["town"], "schema": data["schema"],
             "shared_save": True, "game_exe_tested_here": False}
@@ -837,7 +845,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 13):
+    if version not in range(2, 14):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -888,7 +896,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             raise ValueError("O backup de Verdanturf já contém a creche e Rusturf.")
         extras.update(map_path(previous[key]) for key in VERDANTURF_MAPS)
         extras.add(VERDANTURF_TRAINER_PBS)
-    if version == 11 or (version == 12 and "route115" in transaction):
+    if version == 11 or (version >= 12 and "route115" in transaction):
         route_id = transaction.get("route115")
         coastal = transaction.get("coast_maps", {})
         if (FALLARBOR_FIELD in previous_manifest or ROUTE115 in previous or
@@ -901,10 +909,14 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             raise ValueError("A migração de Fallarbor não pode substituir um mapa ou PBS alheio.")
         extras.update(fallarbor_paths(previous))
         extras.update(route115_paths({ROUTE115: route_id}))
-    if version == 12:
+    if version == 12 or (version >= 13 and transaction.get("lavaridge_norman") is True):
         if LAVARIDGE_NORMAN_FIELD in previous_manifest:
             raise ValueError("O backup já contém Lavaridge e Petalburg atualizadas.")
         extras.update(h10_paths(previous))
+    if version == 13:
+        if WEATHER_FORTREE_FIELD in previous_manifest:
+            raise ValueError("O backup já contém o Instituto Meteorológico e Fortree atualizados.")
+        extras.update(h11_paths(previous))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -962,6 +974,7 @@ def commit_migration(
     coast_maps: dict[int, int] | None = None, granite_1f: bool = False,
     slateport_services: bool = False, hoenn_bikes: bool = False, cycling_practice: bool = False,
     verdanturf: bool = False, route115: int | None = None, lavaridge_norman: bool = False,
+    weather_fortree: bool = False,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -1008,6 +1021,11 @@ def commit_migration(
                            granite_1f=granite_1f, slateport_services=slateport_services,
                            hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice,
                            verdanturf=verdanturf)
+    if weather_fortree:
+        transaction.update(schema=13, rustboro_layout=rustboro_layout, dewford_layout=dewford_layout,
+                           granite_1f=granite_1f, slateport_services=slateport_services,
+                           hoenn_bikes=hoenn_bikes, cycling_practice=cycling_practice,
+                           verdanturf=verdanturf, lavaridge_norman=lavaridge_norman)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -1062,10 +1080,11 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_verdanturf = CATALOG_REVISION >= 2 and VERDANTURF_FIELD not in proof
     needs_fallarbor = ROUTE115 in pending
     needs_h10 = CATALOG_REVISION >= 4 and LAVARIDGE_NORMAN_FIELD not in proof
+    needs_h11 = CATALOG_REVISION >= 4 and WEATHER_FORTREE_FIELD not in proof
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
             not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
-                     needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10))):
+                     needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10, needs_h11))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1212,6 +1231,14 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         changed_maps.update(h10_overlay(read_h10, ownership))
         proof[LAVARIDGE_NORMAN_FIELD] = 1
 
+    if needs_h11:
+        for rel in h11_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        changed_maps.update(h11_overlay(
+            lambda rel: changed_maps.get(rel, previous[rel]), ownership))
+        proof[WEATHER_FORTREE_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1237,7 +1264,7 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       hoenn_bikes=needs_bikes, cycling_practice=needs_course,
                                       verdanturf=needs_verdanturf,
                                       route115=ownership[ROUTE115] if needs_fallarbor else None,
-                                      lavaridge_norman=needs_h10)
+                                      lavaridge_norman=needs_h10, weather_fortree=needs_h11)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1304,6 +1331,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
     if ROUTE115 in pending:
         files.update(fallarbor_overlay(files.__getitem__, mapping, coast_reader(source)))
         files.update(h10_overlay(files.__getitem__, mapping))
+        files.update(h11_overlay(files.__getitem__, mapping))
     expected_map_files = {map_path(mid) for mid in mapping.values()}
     generated = {rel for rel in files if re.fullmatch(r"Data/Map\d{3}\.rxdata", rel)}
     if generated != expected_map_files:
@@ -1338,6 +1366,7 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
     if ROUTE115 in pending:
         proof[FALLARBOR_FIELD] = 1
         proof[LAVARIDGE_NORMAN_FIELD] = 1
+        proof[WEATHER_FORTREE_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof

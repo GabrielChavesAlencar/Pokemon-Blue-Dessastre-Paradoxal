@@ -271,6 +271,9 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Surf para R118, pesca, R119 chuva/ponte, Instituto Meteorológico Aqua e Shelly, Castform com party cheia/Box, rival e Fly. Reconstruir entradas do instituto, escadas e descanso.
 - Fortree: casas suspensas, ponte, Kecleon invisível, Devon Scope de Steven em R120, remover/reativar obstáculos apenas por estado correto; Winona com portas giratórias, FEATHER/TM, Fly local para cidades visitadas. R120/121 e Scorched Slab.
 - Gate HOENN_H11_CASTFORM_SCOPE_WINONA_OK.
+- A campanha usa as conexões físicas de Mauville com a Rota 118 e da Rota 118 com a Rota 119. A Rota 119 tem chuva, acessos com altura para as pontes e bloqueio da Equipe Aqua na ponte do Instituto. As escadas ligam os dois andares no mesmo MapID e o descanso recupera a equipe.
+- Os recrutas e Shelly desocupam o Instituto conforme as vitórias registradas. Castform pode seguir para o PC se a equipe estiver cheia. O rival entrega Fly; Steven fornece o Devon Scope e os Kecleon liberam as passagens após o uso do aparelho.
+- O ginásio de Fortree verifica o desbloqueio da entrada e as três comportas. A Insígnia da Pena habilita Fly de Hoenn com o HM recebido do rival, um Pokémon saudável que conheça o golpe e destinos já visitados.
 
 ### H12 — Lilycove, Mt. Pyre e Magma
 - R121/122 e R123 (adicionar se ausente), acesso Safari Zone (serviço H19), Lilycove departamento/andares, rival, museu, motel, porto e Contest Hall. Corrigir gate/harbor provisórios no caminho real.
