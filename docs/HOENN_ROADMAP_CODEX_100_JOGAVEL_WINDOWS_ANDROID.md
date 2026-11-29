@@ -274,6 +274,7 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - A campanha usa as conexões físicas de Mauville com a Rota 118 e da Rota 118 com a Rota 119. A Rota 119 tem chuva, acessos com altura para as pontes e bloqueio da Equipe Aqua na ponte do Instituto. As escadas ligam os dois andares no mesmo MapID e o descanso recupera a equipe.
 - Os recrutas e Shelly desocupam o Instituto conforme as vitórias registradas. Castform pode seguir para o PC se a equipe estiver cheia. O rival entrega Fly; Steven fornece o Devon Scope e os Kecleon liberam as passagens após o uso do aparelho.
 - O ginásio de Fortree verifica o desbloqueio da entrada e as três comportas. A Insígnia da Pena habilita Fly de Hoenn com o HM recebido do rival, um Pokémon saudável que conheça o golpe e destinos já visitados.
+- As Rotas 120 e 121 usam as conexões físicas até Lilycove, com novos treinadores entre Steven e a cidade. A ponte baixa da Rota 120 ajusta a altura nas duas margens. Scorched Slab abre por Surf na Rota 120, tem uma câmara com saída na mesma margem e entrega a TM Sunny Day uma vez por save. O catálogo 5 mantém os 204 MapIDs existentes e acrescenta a caverna.
 
 ### H12 — Lilycove, Mt. Pyre e Magma
 - R121/122 e R123 (adicionar se ausente), acesso Safari Zone (serviço H19), Lilycove departamento/andares, rival, museu, motel, porto e Contest Hall. Corrigir gate/harbor provisórios no caminho real.

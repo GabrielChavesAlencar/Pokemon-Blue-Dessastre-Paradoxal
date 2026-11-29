@@ -19,6 +19,7 @@ import install_hoenn as hoenn
 import auto_integrate_hoenn as auto
 import ensure_hoenn_source as downloader
 import hoenn_h11 as h11
+import hoenn_h11_routes as h11_routes
 from hoenn_catalog import LEGACY_SOURCE_IDS, marker_bytes, validate_manifest
 from hoenn_qa_phase2 import ALL_BORDERS
 from hoenn_stage10 import LEGACY_VOID_SURF_BORDERS, RESTORED_SURF_BORDERS
@@ -450,6 +451,21 @@ class HoennMainIntegrationTests(unittest.TestCase):
         h11.normalize_doors(world, apply=True)
         h11.normalize_doors(world, apply=False)
         self.assertEqual(exit_page, h11.route115_door(target))
+
+    def test_h11_slab_catalog_and_transaction_preserve_existing_ids_and_files(self):
+        self.assertEqual(hoenn.approved_source_ids(5) - hoenn.approved_source_ids(4), {h11_routes.SLAB})
+        self.install_proof_fixture()
+        mapping = {int(key): dest for key, dest in self.maps.items()}
+        affected = h11_routes.paths({**mapping, h11_routes.SLAB: 904}) | hoenn.h11_paths(mapping)
+        names = hoenn.MIGRATION_FILES | affected
+        previous = {name: hoenn.optional_bytes(self.game / name) for name in names}
+        changes = {**previous, **dict.fromkeys(affected, b"Routes and Scorched Slab")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Scorched Slab verification failed")):
+            with self.assertRaisesRegex(ValueError, "Scorched Slab verification"):
+                hoenn.commit_migration(self.game, previous, changes, weather_fortree=True, scorched_slab=904)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
     def test_dewford_darkness_is_limited_to_audited_maps(self):
         mapping = {31: 731, 160: 745, 161: 746}
