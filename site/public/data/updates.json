@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "8a464ce4e29b3dce12640223af05452f426223c1",
+      "date": "2026-11-28T22:58:22-03:00",
+      "title": "Hoenn H11 integra Rotas 118 e 119, Instituto e Fortree (#435)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "5a557cb0baf250a34a9daa4017106456231297c9",
       "date": "2026-11-28T22:12:42-03:00",
       "title": "docs(kalos): validar corredor inicial simbólico sem MapIDs",
