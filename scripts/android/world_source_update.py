@@ -52,7 +52,7 @@ def source_inventory(game):
         name = rel.as_posix()
         if (_save_file(rel) or not (
                 package.allowed(rel) or name.casefold() in ENGINE_FILES or name in package.REGIONAL_FILES or
-                name in (BUILD, MOBILE_MARKER, INSTALLER) or
+                name in (BUILD, MOBILE_MARKER, INSTALLER, package.HOENN_DIVE_LINKS) or
                 (rel.parts[0] == "Data" and rel.name in EXTRA_DATA))):
             continue
         if path.is_symlink() or path.resolve() != path:

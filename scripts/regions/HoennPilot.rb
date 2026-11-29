@@ -4148,17 +4148,68 @@ module BlueHoennPilot
     :allowed
   end
 
+  DIVE_LINKS_FILE = "Data/blue-hoenn-dive-links.txt".freeze
+
+  def self.dive_links
+    return @dive_links if defined?(@dive_links)
+    return nil unless File.file?(DIVE_LINKS_FILE)
+    header, *rows = File.readlines(DIVE_LINKS_FILE, chomp: true)
+    return @dive_links = {} unless header == "BLUE_HOENN_DIVE_LINKS_V1"
+    links = {}
+    rows.each do |line|
+      fields = line.split(",", -1)
+      return @dive_links = {} unless fields.size == 5 && fields.all? { |value| value.match?(/\A\d+\z/) }
+      surface, underwater, y, first, last = fields.map(&:to_i)
+      return @dive_links = {} if first > last
+      (links[[surface, underwater, y]] ||= []) << (first..last)
+    end
+    @dive_links = links
+  rescue IOError, SystemCallError
+    @dive_links = {}
+  end
+
+  def self.dive_link_open?(surface, underwater, x, y)
+    links = dive_links
+    # A copy of the prior main release contains only the audited Rota 126.
+    _, maps = metadata unless links
+    return maps[147] == surface && maps[259] == underwater unless links
+    links.fetch([surface, underwater, y], []).any? { |span| span.cover?(x) }
+  end
+
   def self.dive_position_ready?
     return false unless $game_map && $game_player && $map_factory && $PokemonGlobal
     x, y = $game_player.x, $game_player.y
+    current = $game_map.map_id
     if $PokemonGlobal.diving
       GameData::MapMetadata.each do |map|
-        next unless map.dive_map_id == $game_map.map_id
-        return $map_factory.getTerrainTag(map.id, x, y).can_dive
+        next unless map.dive_map_id == current
+        return dive_link_open?(map.id, current, x, y) &&
+               $map_factory.getTerrainTag(map.id, x, y).can_dive
       end
       return false
     end
-    $PokemonGlobal.surfing && $game_map.metadata&.dive_map_id && $game_map.terrain_tag(x, y).can_dive
+    underwater = $game_map.metadata&.dive_map_id
+    $PokemonGlobal.surfing && underwater && $game_map.terrain_tag(x, y).can_dive &&
+      dive_link_open?(current, underwater, x, y)
+  end
+
+  def self.dive_passage(source, destination, x, y, direction)
+    return false unless state && $PokemonGlobal.diving && $game_map
+    _, maps = metadata
+    target = maps[destination]
+    return false unless $game_map.map_id == maps[source] && target
+    if destination == 266 && source == 261 && !seafloor_story_ready?
+      pbMessage(_INTL("A passagem exige a defesa do Centro Espacial e o Dive recebido de Steven."))
+      return false
+    end
+    pbFadeOutIn do
+      $game_temp.player_new_map_id = target
+      $game_temp.player_new_x = x
+      $game_temp.player_new_y = y
+      $game_temp.player_new_direction = direction
+      $scene.transfer_player(false)
+    end
+    true
   end
 
   def self.field_move_ready?(move, show_message=false)

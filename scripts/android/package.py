@@ -12,6 +12,7 @@ from scripts.android.k05_package_contract import verify_registry as verify_k05_r
 from scripts.android.early_input import install as install_early_input, verify as verify_early_input
 sys.path.insert(0,str(ROOT/'scripts/regions'))
 import sinnoh_shared
+from hoenn_h14_dive import LINKS as HOENN_DIVE_LINKS, NETWORK_FIELD as HOENN_DIVE_NETWORK
 from hoenn_catalog import (
     validate_manifest as validate_hoenn_manifest, verify_markers as verify_hoenn_markers,
 )
@@ -133,6 +134,10 @@ def verify_archive(output,revision,source_sha=None,channel='decades',*,sinnoh_qa
             hoenn = json.loads(read_region("Data/blue-hoenn-install.json"))
             destinations = set(validate_hoenn_manifest(hoenn).values())
             verify_hoenn_markers(read_region, hoenn)
+            if HOENN_DIVE_NETWORK in hoenn:
+                digest = hashlib.sha256(read_region(HOENN_DIVE_LINKS)).hexdigest()
+                if digest != hoenn["installed_sha256"].get(HOENN_DIVE_LINKS):
+                    raise ValueError("Android ZIP has inconsistent Hoenn Dive coordinates.")
             infos = loads(read_region("Data/MapInfos.rxdata"))
             if not isinstance(infos, dict) or not destinations <= infos.keys():
                 raise ValueError("Android ZIP is missing Hoenn entries in MapInfos.")
@@ -240,6 +245,9 @@ def build(game,output,revision,channel='decades',*,sinnoh_qa=False):
         # excludes (blue-*.json/txt/dat), or Hoenn stays "em preparação".
         for name in REGIONAL_FILES:
             plans[name]=game/name
+        links=game/HOENN_DIVE_LINKS
+        if links.is_file() and not links.is_symlink():
+            plans[HOENN_DIVE_LINKS]=links
         if has_sinnoh:
             for name in (sinnoh_shared.RECEIPT,sinnoh_shared.START):
                 plans[name]=game/name

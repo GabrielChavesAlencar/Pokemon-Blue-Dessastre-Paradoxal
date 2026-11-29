@@ -24,7 +24,8 @@ from hoenn_catalog import LEGACY_SOURCE_IDS, marker_bytes, validate_manifest
 from hoenn_qa_phase2 import ALL_BORDERS
 from hoenn_stage10 import LEGACY_VOID_SURF_BORDERS, RESTORED_SURF_BORDERS
 from pilot_hoenn import append_event, event_page, ruby
-from hoenn_h14_dive import metadata as dive_metadata
+from hoenn_h14_dive import LINKS as DIVE_LINKS, PAIRS as DIVE_PAIRS
+from hoenn_h14_dive import metadata as dive_metadata, network_paths as dive_network_paths
 
 class HoennMainIntegrationTests(unittest.TestCase):
     def setUp(self):
@@ -551,6 +552,30 @@ class HoennMainIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Dive verification"):
                 hoenn.commit_migration(self.game, before, changes, route126_dive=True)
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_dive_network_preserves_legacy_pair_and_recovers_the_entire_transaction(self):
+        self.install_proof_fixture()
+        maps = {int(key): dest for key, dest in self.maps.items()}
+        source_keys = DIVE_PAIRS.keys() | set(DIVE_PAIRS.values())
+        raw = b"".join(f"[{maps[key]}]\nName = {key}\n".encode("ascii") for key in sorted(source_keys))
+        previous_metadata = dive_metadata(raw, maps, apply=True)
+        updated = dive_metadata(previous_metadata, maps, apply=True, pairs=DIVE_PAIRS)
+        self.assertEqual(dive_metadata(updated, maps, pairs=DIVE_PAIRS), updated)
+        self.assertEqual(updated.count(b"DiveMap = "), len(DIVE_PAIRS))
+        self.assertEqual(updated.count(f"DiveMap = {maps[259]}\n".encode("ascii")), 1)
+
+        (self.game / hoenn.MAP_METADATA).write_bytes(previous_metadata)
+        paths = hoenn.MIGRATION_FILES | dive_network_paths(maps)
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(dive_network_paths(maps), b"submarine layout")}
+        changes[hoenn.MAP_METADATA] = updated
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("network verification failed")):
+            with self.assertRaisesRegex(ValueError, "network verification"):
+                hoenn.commit_migration(self.game, before, changes, dive_network=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / DIVE_LINKS).exists())
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
     def test_dewford_darkness_is_limited_to_audited_maps(self):
