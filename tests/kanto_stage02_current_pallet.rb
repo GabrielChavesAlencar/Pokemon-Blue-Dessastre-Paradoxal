@@ -1304,6 +1304,12 @@ module KantoWalkingCurrent
     require!([pallet,lab,home,rival].all? && [pallet,lab,home,rival].uniq.size==4 &&
              $game_map.map_id==home && [$game_player.x,$game_player.y]==[25,7],
              "published Pallet start is not upstairs at its actual spawn")
+    require!(BlueKantoPilot.progress["pilot_profile_pending"],"fresh game omitted the real profile event")
+    original_profile=Object.instance_method(:pbCharacterSelect)
+    selection_count=0
+    # Replace only interactive avatar input. Let the original upstairs event
+    # invoke choose_profile and commit its real state and sprite changes.
+    Object.send(:define_method,:pbCharacterSelect) { |*args| selection_count+=1; nil }
     route_trace("HOME_REAL_NATIVE_SPAWN")
     arrive=[$game_player.x,$game_player.y]
     legs=[
@@ -1326,6 +1332,11 @@ module KantoWalkingCurrent
       require!(event.trigger==1 && (!expected || landing==expected),
                "#{label} original Player Touch transfer changed")
       n=walk_native_door(from,arrive,event,target,landing,label)
+      if label=="HOME_STAIRS_DOWN"
+        require!(selection_count==1 && !BlueKantoPilot.progress["pilot_profile_pending"] &&
+                 !$game_player.transparent,"original profile event did not complete before movement")
+        route_trace("HOME_PROFILE_NATIVE_HANDLER_OK")
+      end
       arrive=landing
       n
     end
@@ -1333,6 +1344,8 @@ module KantoWalkingCurrent
              "Pallet home/door run did not end on the final exterior landing")
     File.write("Data/blue-kanto-stage02-pallet-proof.txt",
                "KANTO_STAGE02_CURRENT_PALLET_STAIR_DOORS_NATIVE_OK:#{steps.join('+')}")
+  ensure
+    Object.send(:define_method,:pbCharacterSelect,original_profile) if original_profile
   end
 
   def self.reopen_cerulean_roundtrip
