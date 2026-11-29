@@ -73,6 +73,7 @@ def run(game, drafts):
     assert all(sha256((game/"Data"/name).read_bytes()).digest()==digest for name,digest in baseline.items())
     assert all(sha256((copy/"Data"/name).read_bytes()).digest()==digest
                for name,digest in baseline.items() if name!="MapInfos.rxdata")
+    assert (copy/"Data/MapInfos.rxdata").read_bytes()==(work/"kalos-unpublished-overlay/MapInfos.rxdata").read_bytes()
     boot(copy, drafts, work, "after", drafts / "link-proof.txt")
     assert all(sha256(p.read_bytes()).digest()==digest for p,digest in hashes.items())
     for file, expected in (
@@ -114,7 +115,7 @@ def boot(copy, drafts, work, mode, proof):
         clues = [x for x in ("script error","rgss","sdl","opengl","permission","unhandled","undefined",
                              "not found","stack trace","error opening") if x in log_text]
         print(f"Kalos {mode} engine attempt {i+1}: exit={status}; main_entered={entered.is_file()}; progress={recent}; categories={clues}",flush=True)
-        if proof.exists() or err.exists() or stage.exists() or entered.exists():
+        if proof.exists() or err.exists() or stage.exists():
             break
     if err.is_file():
         diagnostic = err.read_text("utf8",errors="replace")[:16000]

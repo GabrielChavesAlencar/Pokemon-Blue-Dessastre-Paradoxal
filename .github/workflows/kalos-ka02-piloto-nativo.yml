@@ -24,13 +24,15 @@ jobs:
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
       ALSOFT_DRIVERS: 'null'
-      PRODUCT: c66d50d17ca963912aeb80d477ff2964ce8ea72e
+      PRODUCT: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: scope
           persist-credentials: false
-          sparse-checkout: qa/kalos_pilot
+          sparse-checkout: |
+            qa/kalos_pilot
+            scripts/regions
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: e8bc1870ce708a6904c2c474e09bb7dedce8a3f5
@@ -47,11 +49,12 @@ jobs:
           dest="$(cygpath "$RUNNER_TEMP")/kalos-opening"
           mkdir -p "$dest"
           cp scope/qa/kalos_pilot/{ids.json,materialize.py,fixture_links.py,boot_native.py,check_native.rb} "$dest/"
+          cp scope/scripts/regions/kalos_opening_overlay.py "$dest/"
           cp original-geometry/docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json "$dest/"
           cp original-geometry/qa/kalos_opening/check_opening_tiles.py "$dest/"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: c66d50d17ca963912aeb80d477ff2964ce8ea72e
+          ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -68,14 +71,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin refs/tags/android-source-world-73-c66d50d
+          git fetch --no-tags origin refs/tags/android-source-world-76-e53a9b9
           test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
-          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-73-c66d50d --jq .target_commitish)"
+          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-76-e53a9b9 --jq .target_commitish)"
           test "$tag" = "$PRODUCT"
       - name: Preparar o jogo localmente com as fontes originais
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
-          python scripts/android/world_source_update.py $root 73 $env:PRODUCT
+          python scripts/android/world_source_update.py $root 76 $env:PRODUCT
           if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
           "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
       - name: Compilar no Game.exe com perfil isolado
@@ -128,7 +131,7 @@ jobs:
           foreach ($file in $injected) { Remove-Item -LiteralPath $file }
       - name: Verificar e finalizar instalação
         run: |
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 73 $env:PRODUCT
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 76 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
           @'
           import os
@@ -148,7 +151,7 @@ jobs:
           assert (root/"ATUALIZAR-ANDROID.py").is_file()
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 73 $env:PRODUCT
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 76 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
       - name: Validar saves antes e depois de acrescentar três mapas na cópia descartável
         run: |
