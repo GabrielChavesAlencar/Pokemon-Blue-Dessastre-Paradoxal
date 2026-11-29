@@ -519,9 +519,13 @@ module KantoWalkingCurrent
     puts "KANTO_STAGE02_CURRENT_ROUTE2_GATE_PROOF_OK"
   end
 
-  def self.plan_route1_walk(from,to,required=true)
+  def self.plan_route1_walk(from,to,required=true,allow_blank_through: false)
     dirs = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
-    blocked = $game_map.events.values.map { |event| [event.x,event.y] }
+    blocked = $game_map.events.values.filter_map do |event|
+      blank = event.through && event.character_name.to_s.empty? && event.tile_id.to_i==0 &&
+              Array(event.list).all? { |op| op.code==0 }
+      [event.x,event.y] unless allow_blank_through && blank
+    end
     came = {from=>nil}
     queue = [from]
     i = 0
@@ -883,7 +887,7 @@ module KantoWalkingCurrent
     route_trace("#{label}_TRAINER_FINISHED_#{trainer.id}")
   end
 
-  def self.walk_native_door(from,anchor,door,target,landing,label)
+  def self.walk_native_door(from,anchor,door,target,landing,label,allow_blank_through: false)
     require!($game_map.map_id==from && [$game_player.x,$game_player.y]==anchor,
              "#{label} starts at an unexpected landing")
     # Capture the map and facing from the live Route 3 seam. A BFS uses
@@ -892,7 +896,7 @@ module KantoWalkingCurrent
     approaches=delta.filter_map do |d,(dx,dy)|
       point=[door.x-dx,door.y-dy]
       next unless $game_map.valid?(*point)
-      path=plan_route1_walk(anchor,point,false)
+      path=plan_route1_walk(anchor,point,false,allow_blank_through: allow_blank_through)
       [path,d] if path
     end
     path,d=require!(approaches.min_by { |list,_| list.length },"no walkable approach to #{label}")
@@ -1043,6 +1047,37 @@ module KantoWalkingCurrent
     required ? require!(pose,"#{label} has no walkable interaction approach from the actual B2F landing") : pose
   end
 
+  def self.take_dome_via_native_action(scene,map,dome,helix)
+    state=BlueKantoPilot.progress
+    require!(state.fetch("pilot_wins",[]).include?("KANTO_038_019"),
+             "Miguel's real victory was not recorded before selecting a fossil")
+    require!(!state["pilot_mt_moon_fossil"] && dome && helix && dome.trigger==0,
+             "fossil selection does not start at the original action page")
+    d0=$bag.quantity(:DOMEFOSSIL)
+    h0=$bag.quantity(:HELIXFOSSIL)
+    require!(!dome.starting && !pbMapInterpreter.running?,"fossil action already queued unexpectedly")
+    # Use the same facing/counter action check as the field's Use button.
+    # It must queue the exact reachable prop; no scripted grant.
+    $game_player.send(:check_event_trigger_there,[0])
+    require!(dome.starting && !helix.starting,"the native action did not target Dome exclusively")
+    route_trace("MOON_ROOM_DOME_ACTION_QUEUED")
+    deadline=System.uptime+20
+    loop do
+      Graphics.update
+      Input.update
+      scene.update
+      break unless dome.starting || pbMapInterpreter.running?
+      require!(System.uptime<deadline,"native Dome action did not finish")
+    end
+    require!($game_map.map_id==map && $bag.quantity(:DOMEFOSSIL)==d0+1 &&
+             $bag.quantity(:HELIXFOSSIL)==h0 &&
+             BlueKantoPilot.progress["pilot_mt_moon_fossil"]=="DOMEFOSSIL" &&
+             [dome,helix].all? { |ev| $game_self_switches[[map,ev.id,"A"]] },
+             "native fossil action did not grant one Dome and retire both props")
+    $game_map.refresh
+    route_trace("MOON_ROOM_DOME_NATIVE_EXCLUSIVE_OK")
+  end
+
   def self.walk_cave_witnesses(map,anchor)
     require!($game_map.map_id==map && [$game_player.x,$game_player.y]==anchor,
              "fossil room replay must use the live second stair landing")
@@ -1089,6 +1124,7 @@ module KantoWalkingCurrent
         route_trace("MOON_ROOM_#{label}_WITNESS")
         lengths << path.length
       end
+      take_dome_via_native_action(scene,map,candidates.last[1].call,candidates[1][1].call)
     ensure
       scene.send(:disposeSpritesets) if active
       $scene=original
@@ -1170,6 +1206,14 @@ module KantoWalkingCurrent
       File.write("Data/blue-kanto-stage02-moon-floors.txt","KANTO_STAGE02_CURRENT_MOON_FLOORS_NATIVE_OK:#{lengths.join('+')}")
       steps=walk_cave_witnesses(b2,arrive)
       File.write("Data/blue-kanto-stage02-moon-room.txt","KANTO_STAGE02_CURRENT_MOON_ROOM_WALK_OK:#{steps.join('+')}")
+      start=[$game_player.x,$game_player.y]
+      exit_door=require!($game_map.events[2],"the authored B2F exit staircase is missing")
+      require!([1,2].include?(exit_door.trigger) && C.north_transfer!(exit_door,b1)==[38,8],
+               "the authored B2F exit changed")
+      length=walk_native_door(b2,start,exit_door,b1,[38,8],"MOON_EXIT",allow_blank_through: true)
+      require!(BlueKantoPilot.progress["pilot_mt_moon_fossil"]=="DOMEFOSSIL",
+               "native exit lost the chosen fossil")
+      File.write("Data/blue-kanto-stage02-moon-exit.txt","KANTO_STAGE02_CURRENT_DOME_AND_B2_EXIT_OK:#{length}")
     end
     puts "KANTO_STAGE02_CURRENT_MOON_NATIVE_TRAINER_WINS:#{@cave_outcomes.count(1)}"
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
