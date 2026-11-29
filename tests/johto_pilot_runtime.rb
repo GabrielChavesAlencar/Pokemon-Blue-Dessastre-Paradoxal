@@ -7,12 +7,22 @@ end
 
 class JohtoDummyPlayer
   attr_reader :party, :healed
+  attr_accessor :has_pokegear, :has_pokedex
   def initialize
     @party = []
     @healed = 0
+    @has_pokegear = false
+    @has_pokedex = false
   end
   def heal_party
     @healed += 1
+  end
+end
+
+JohtoDummyMap = Struct.new(:map_id, :events)
+JohtoDummyEvent = Struct.new(:name, :refreshes) do
+  def refresh
+    self.refreshes += 1
   end
 end
 
@@ -26,11 +36,13 @@ end
 
 module TrainerBattle
   @history = []
+  @outcome = true
   class << self
     attr_reader :history
+    attr_accessor :outcome
     def start(*args)
       @history << args
-      true
+      @outcome
     end
   end
 end
@@ -72,6 +84,13 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
     $PokemonGlobal = PokemonGlobalMetadata.new
     $PokemonGlobal.blue_regions = {"version"=>1, "current"=>"DECADES"}
     $player = JohtoDummyPlayer.new
+    $game_self_switches = {}
+    $game_map = JohtoDummyMap.new(676, {
+      4=>JohtoDummyEvent.new("JH_STARTER_CHIKORITA", 0),
+      5=>JohtoDummyEvent.new("JH_STARTER_CYNDAQUIL", 0),
+      6=>JohtoDummyEvent.new("JH_STARTER_TOTODILE", 0),
+      7=>JohtoDummyEvent.new("JH_ELM", 0)
+    })
     previous = Marshal.dump($PokemonGlobal.blue_regions)
     check(!BlueJohtoPilot.mother, "Johto mother should not run in Decades")
     check(!BlueJohtoPilot.elm, "Johto Elm should not run in Decades")
@@ -92,6 +111,7 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
     check(!BlueJohtoPilot.choose_starter, "Old Elm dialogue must not grant starter")
     check(!BlueJohtoPilot.choose_starter_from_ball(:PIKACHU), "Unlisted ball species granted")
     check($player.party.empty?, "Elm dialogue gave starter without clicking ball")
+    check(!$player.has_pokegear && $game_self_switches.empty?, "Elm unlocked gear or hid balls before choice")
 
     $give_pokemon = false
     check(!BlueJohtoPilot.choose_starter_from_ball(:CYNDAQUIL), "Failed party add was marked successful")
@@ -103,25 +123,38 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
     check(BlueJohtoPilot.choose_starter_from_ball(:CYNDAQUIL), "Cyndaquil ball did not grant starter")
     check($player.party == [[:CYNDAQUIL, 5]], "Wrong starter or level")
     check(BlueJohtoPilot.starter == :CYNDAQUIL, "Starter not saved")
+    check($player.has_pokegear, "Successful starter should unlock the Pokégear")
+    check($game_self_switches.keys.sort == [[676, 4, "B"], [676, 5, "B"], [676, 6, "B"]],
+          "Did not hide precisely the three starter balls")
+    check($game_map.events.values.map(&:refreshes) == [1, 1, 1, 0], "Wrong map event refreshed")
     check(BlueJohtoPilot.rival_species == :TOTODILE, "Rival must counter Cyndaquil")
     check(BlueJohtoPilot.rival_version == 1, "Wrong rival PBS version")
     check(!BlueJohtoPilot.choose_starter_from_ball(:TOTODILE), "Second ball gave duplicate")
     check(!BlueJohtoPilot.choose_starter, "Elm dialogue gave duplicate")
     check($player.party.size == 1, "Extra starter was duplicated")
 
+    File.write(BlueJohtoPilot::RIVAL_READY, "BLUE_JOHTO_RIVAL_V1_READY\n")
+    check(!BlueJohtoPilot.rival, "Silver should not battle before the Mystery Egg")
+    check(BlueJohtoPilot.mr_pokemon && $player.has_pokedex, "Mystery Egg / Pokédex not unlocked")
+    check(!BlueJohtoPilot.mr_pokemon, "Mystery Egg was awarded twice")
+    File.delete(BlueJohtoPilot::RIVAL_READY)
     check(!BlueJohtoPilot.rival, "Uninstalled rival PBS should be blocked")
     check(TrainerBattle.history.empty?, "Rival started without approved PBS")
     File.write(BlueJohtoPilot::RIVAL_READY, "BAD MARKER")
     check(!BlueJohtoPilot.rival, "Invalid rival marker allowed")
     File.write(BlueJohtoPilot::RIVAL_READY, "BLUE_JOHTO_RIVAL_V1_READY\n")
-    check(BlueJohtoPilot.rival, "Rival battle did not start when vetted marker exists")
-    check(TrainerBattle.history == [[:BLUE_JOHTO_RIVAL, "Rival", 1]],
+    TrainerBattle.outcome = false
+    check(!BlueJohtoPilot.rival && !BlueJohtoPilot.rival_fought?, "Loss marked Silver as defeated")
+    check($player.healed == 1, "Loss should heal player and permit a rematch")
+    TrainerBattle.outcome = true
+    check(BlueJohtoPilot.rival, "Rival battle rematch did not start when vetted marker exists")
+    check(TrainerBattle.history == [[:BLUE_JOHTO_RIVAL, "Rival", 1]] * 2,
           "Trainer selection or version mismatched")
-    check($battles == ["canLose"], "Rival did not use canLose")
-    check($player.healed == 1, "Player was not healed after tutorial battle")
+    check($battles == ["canLose", "canLose"], "Rival did not use canLose")
+    check($player.healed == 2, "Player was not healed after both tutorial battles")
     check(BlueJohtoPilot.rival_fought?, "Rival battle flag missing")
     check(!BlueJohtoPilot.rival, "Rival battle repeated on same save")
-    check(TrainerBattle.history.size == 1, "Rival battle duplicated")
+    check(TrainerBattle.history.size == 2, "Rival battle duplicated")
 
     saved = Marshal.dump($PokemonGlobal.blue_regions)
     $PokemonGlobal.blue_regions = Marshal.load(saved)

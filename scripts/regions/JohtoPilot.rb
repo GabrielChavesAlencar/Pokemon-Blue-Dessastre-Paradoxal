@@ -376,7 +376,8 @@ module BlueJohtoPilot
   end
 
   def self.grant_pokegear
-    return false unless starter && $player && !$player.has_pokegear
+    return false unless starter && $player && $player.respond_to?(:has_pokegear) &&
+                        $player.respond_to?(:has_pokegear=) && !$player.has_pokegear
     $player.has_pokegear = true
     pbMessage(_INTL("Elm: Este Pokégear vai acompanhar você na viagem. Já pode abri-lo pelo menu."))
     true
