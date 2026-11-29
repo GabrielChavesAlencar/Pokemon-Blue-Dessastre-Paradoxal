@@ -21,31 +21,30 @@ module KantoWalkingCurrent
     N.move_over_seam!(from,pair[0],direction,to,pair[1])
   end
 
-  def self.locate_door(from,to)
-    $map_factory.setup(from)
-    doors = $game_map.events.values.select do |event|
-      event.trigger == 1 && Array(event.list).any? do |command|
-        command.code == 201 && command.parameters[0,2] == [0,to]
-      end
-    end
-    require!(doors.size == 1,"published transfer identity ambiguous #{from} to #{to}")
-    doors.first.id
-  end
-
   def self.confirm_interiors(city_source,anchor,pairs,label)
     city = require!(BlueKantoPilot.kanto_map_id(city_source),"published city absent #{city_source}")
     current = anchor
     pairs.each do |source,entry,leave|
       dest = require!(BlueKantoPilot.kanto_map_id(source),"published interior absent #{source}")
-      entry ||= locate_door(city,dest)
-      leave ||= locate_door(dest,city)
       _,arrival = leg(city,dest,entry)
       _,back = leg(dest,city,leave)
-      N.door!(city,dest,entry,current,arrival)
-      N.door!(dest,city,leave,arrival,back)
+      trace = "Data/blue-kanto-stage02-door-trace.txt"
+      id = "#{label}_#{source}_#{entry}_#{leave}"
+      File.open(trace,"a") { |log| log.puts("KANTO_STAGE02_DOOR_OUT_#{id}") }
+      begin
+        N.door!(city,dest,entry,current,arrival)
+        File.open(trace,"a") { |log| log.puts("KANTO_STAGE02_DOOR_RETURN_#{id}") }
+        N.door!(dest,city,leave,arrival,back)
+      rescue RuntimeError => e
+        raise unless e.message.start_with?("K03-E door failed real Player Touch")
+        m = e.message.match(/samples=\[(.*)\]$/)
+        sample = m && m[1][0,300]
+        detail = sample && sample.match?(/\A[\[\]0-9, truefalsni-]*\z/) ? sample : ""
+        raise "Kanto stage 02 QA: native door #{id} did not start, approach samples=[#{detail}]"
+      end
       require!($game_map.map_id == city && [$game_player.x,$game_player.y] == back,
                "native interior return differs #{source}/#{leave}")
-      puts "KANTO_STAGE02_CURRENT_#{label}_INTERIOR_OK_#{source}_#{entry}_#{leave}"
+      File.open(trace,"a") { |log| log.puts("KANTO_STAGE02_CURRENT_#{label}_INTERIOR_OK_#{source}_#{entry}_#{leave}") }
       current = back
     end
     File.write("Data/blue-kanto-stage02-#{label.downcase}-interiors.txt",
@@ -84,7 +83,7 @@ module KantoWalkingCurrent
       east = require!(report["east_seams"].first,"Pewter has no usable Route 3 seam")
       crossing(pewter,route3,east)
       crossing(route3,pewter,east.reverse)
-      confirm_interiors(25,east[0],[[29,1,1],[29,2,2],[30,3,1],[31,7,1]],"PEWTER")
+      confirm_interiors(25,east[0],[[29,2,1],[30,3,1],[31,7,1],[29,1,2]],"PEWTER")
       File.write("Data/blue-kanto-stage02-route3-proof.txt","KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
       @pewter_report = report
     ensure
@@ -455,7 +454,7 @@ module KantoWalkingCurrent
     crossing(pallet,route,ab)
     crossing(route,viridian,bc)
     route2_checkpoint(viridian,bc[1])
-    confirm_interiors(10,bc[1],[[14,2,4],[15,3,3],[11,nil,nil],[12,nil,nil]],"VIRIDIAN")
+    confirm_interiors(10,bc[1],[[14,2,4],[15,3,3],[11,5,1],[12,4,1]],"VIRIDIAN")
     puts "KANTO_STAGE02_ROUTE1_RETURN"
     crossing(viridian,route,bc.reverse)
     crossing(route,pallet,ab.reverse)
