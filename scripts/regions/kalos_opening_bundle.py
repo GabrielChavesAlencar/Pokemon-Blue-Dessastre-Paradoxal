@@ -20,6 +20,7 @@ from kalos_opening_terrain import opening_extension
 from kalos_opening_install_plan import metadata_fragment, source_plan
 from kalos_opening_battle_data import ENCOUNTERS, bind_battles, pbs_fragments
 import kalos_post_viola as post
+import kalos_camphrier as west
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -54,7 +55,7 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False):
+def opening_layouts(post_viola=False, camphrier=False):
     original = json.loads(LAYOUT.read_bytes())
     if set(original) != {"QUARTO", "TERREO", "VANIVILLE"}:
         raise ValueError("Os tres mapas de origem nao conferem.")
@@ -62,8 +63,10 @@ def opening_layouts(post_viola=False):
         layout["kanto_map_role"] = "5" if name == "VANIVILLE" else "7"
     original["VANIVILLE"]["links"]["R01"].pop("enabled", None)
     result = original | opening_extension()
-    if post_viola:
+    if post_viola or camphrier:
         result.update(post.layouts(result))
+    if camphrier:
+        result.update(west.layouts(result))
     return result
 
 
@@ -234,7 +237,9 @@ def grass_layout(area, spec, sheet):
             {"tile": grass, "count": count})
 
 
-def build(base, target, registry=None, *, story=False, marker=None, battles=False, post_viola=False):
+def build(base, target, registry=None, *, story=False, marker=None, battles=False,
+          post_viola=False, camphrier=False):
+    post_viola = post_viola or camphrier
     base = base.resolve(strict=True)
     target = target.resolve()
     if target.exists() or target.is_relative_to(base) or base.is_relative_to(target):
@@ -249,6 +254,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
              if (m := MAP_FILE.fullmatch(path.name))}
     labels = LABELS | post.LABELS if post_viola else LABELS
     expected_edges = EDGES + post.EDGES if post_viola else EDGES
+    if camphrier:
+        labels = labels | west.LABELS
+        expected_edges += west.EDGES
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
         raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
@@ -259,13 +267,15 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     sprite = story_sprite(base, marker) if story else None
     roles = json.loads(read_inside(base, "Data/blue-kanto-install.json"))["maps"]
     tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
-    layouts = opening_layouts(post_viola)
+    layouts = opening_layouts(post_viola, camphrier)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
     files, records = pbs_fragments(base, ids) if battles else {}, {}
     if post_viola and battles:
         files.update(post.draft_pbs(base, ids))
+    if camphrier and ids:
+        files[west.RUNTIME] = west.runtime_source()
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -275,11 +285,16 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             spec, sheet, grass = grass_layout(source, spec, sheet)
         obj, walkable = native_map(spec, sheet)
         ports = ports_for(source, layouts, walkable)
-        authored, fights, extension_events = [], [], []
+        authored, fights, extension_events, west_events = [], [], [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
                     port["requires_regional_badge"] = "KALOS:BUG"
+        if camphrier:
+            for port in ports:
+                requirement = west.GATES.get((source, port["target"]))
+                if requirement:
+                    port["requires_kalos_story"] = requirement[1]
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -289,6 +304,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                     route2_gate(page)
                 if post_viola and source == "SANTALUNE" and target_area == "R04":
                     post.gate_r04(page)
+                if camphrier:
+                    condition = west.GATES.get((source, target_area))
+                    if condition:
+                        west.apply_gate(page, condition[0])
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -300,6 +319,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 fights = bind_battles(obj, source, walkable, ports, sprite)
             if post_viola:
                 extension_events = post.bind_events(obj, source, walkable, ports, sprite)
+            if camphrier:
+                west_events = west.bind_events(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -313,17 +334,20 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             "spawn": spec["new_game_spawn"], "story_events": authored,
             "battle_events": fights, "grass": grass,
             **({"post_viola_events": extension_events} if post_viola else {}),
+            **({"camphrier_events": west_events} if camphrier else {}),
         }
     if ids:
         files["MapInfos.rxdata"] = serialize(indexed)
     if story:
         files["KalosOpeningStory.rb"] = Path(__file__).with_name("KalosOpeningStory.rb").read_bytes()
     if ids:
-        files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=post.META_LABELS if post_viola else None)
+        extra_metadata = (post.META_LABELS if post_viola else {}) | (west.META_LABELS if camphrier else {})
+        files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
                                 extra_pbs=post.PBS_NAMES if post_viola else (),
-                                extra_runtime=(post.RUNTIME,) if post_viola else ())
+                                extra_runtime=((post.RUNTIME,) if post_viola else ())
+                                              + ((west.RUNTIME,) if camphrier else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -332,7 +356,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
         "story_events_included": story, "battles_included": battles,
         "runtime_auto_enabled": False,
-        **({"expansion": "POST_VIOLA"} if post_viola else {}),
+        **({"expansion": "CAMPHRIER" if camphrier else "POST_VIOLA"} if post_viola else {}),
         "files": {name: digest(raw) for name, raw in files.items()},
     }
     files["kalos-opening.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
@@ -358,6 +382,8 @@ def main(argv=None):
     parser.add_argument("--battles", action="store_true", help="Stage first Kalos trainer and encounter PBS.")
     parser.add_argument("--post-viola", action="store_true",
                         help="Include R04, Lumiose south and Sycamore (draft, never enable).")
+    parser.add_argument("--camphrier", action="store_true",
+                        help="Include the Camphrier and Parfum Palace draft (implies --post-viola).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -365,7 +391,7 @@ def main(argv=None):
     try:
         registry = json.loads(args.central_reservations.read_bytes()) if args.central_reservations else None
         build(args.game, args.output, registry, story=args.story, marker=args.story_marker,
-              battles=args.battles, post_viola=args.post_viola)
+              battles=args.battles, post_viola=args.post_viola, camphrier=args.camphrier)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
