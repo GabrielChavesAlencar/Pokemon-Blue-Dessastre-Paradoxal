@@ -21,6 +21,37 @@ module KantoWalkingCurrent
     N.move_over_seam!(from,pair[0],direction,to,pair[1])
   end
 
+  def self.locate_door(from,to)
+    $map_factory.setup(from)
+    doors = $game_map.events.values.select do |event|
+      event.trigger == 1 && Array(event.list).any? do |command|
+        command.code == 201 && command.parameters[0,2] == [0,to]
+      end
+    end
+    require!(doors.size == 1,"published transfer identity ambiguous #{from} to #{to}")
+    doors.first.id
+  end
+
+  def self.confirm_interiors(city_source,anchor,pairs,label)
+    city = require!(BlueKantoPilot.kanto_map_id(city_source),"published city absent #{city_source}")
+    current = anchor
+    pairs.each do |source,entry,leave|
+      dest = require!(BlueKantoPilot.kanto_map_id(source),"published interior absent #{source}")
+      entry ||= locate_door(city,dest)
+      leave ||= locate_door(dest,city)
+      _,arrival = leg(city,dest,entry)
+      _,back = leg(dest,city,leave)
+      N.door!(city,dest,entry,current,arrival)
+      N.door!(dest,city,leave,arrival,back)
+      require!($game_map.map_id == city && [$game_player.x,$game_player.y] == back,
+               "native interior return differs #{source}/#{leave}")
+      puts "KANTO_STAGE02_CURRENT_#{label}_INTERIOR_OK_#{source}_#{entry}_#{leave}"
+      current = back
+    end
+    File.write("Data/blue-kanto-stage02-#{label.downcase}-interiors.txt",
+               "KANTO_STAGE02_CURRENT_#{label}_INTERIORS_OK:#{pairs.length}")
+  end
+
   def self.pewter_roundtrip(route2,forest,anchor)
     gate,pewter = [20,25].map { |source| BlueKantoPilot.kanto_map_id(source) }
     require!(gate && pewter && [route2,forest,gate,pewter].uniq.size==4,"north forest/Pewter maps not installed")
@@ -53,6 +84,7 @@ module KantoWalkingCurrent
       east = require!(report["east_seams"].first,"Pewter has no usable Route 3 seam")
       crossing(pewter,route3,east)
       crossing(route3,pewter,east.reverse)
+      confirm_interiors(25,east[0],[[29,1,1],[29,2,2],[30,3,1],[31,7,1]],"PEWTER")
       File.write("Data/blue-kanto-stage02-route3-proof.txt","KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
       @pewter_report = report
     ensure
@@ -423,6 +455,7 @@ module KantoWalkingCurrent
     crossing(pallet,route,ab)
     crossing(route,viridian,bc)
     route2_checkpoint(viridian,bc[1])
+    confirm_interiors(10,bc[1],[[14,2,4],[15,3,3],[11,nil,nil],[12,nil,nil]],"VIRIDIAN")
     puts "KANTO_STAGE02_ROUTE1_RETURN"
     crossing(viridian,route,bc.reverse)
     crossing(route,pallet,ab.reverse)
