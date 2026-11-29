@@ -87,6 +87,12 @@ def run(game, drafts):
     if status != 0 or not proof.is_file() or proof.read_text("ascii") != expected:
         raise RuntimeError(f"Kalos {mode} did not finish: exit={status}; proof present={proof.is_file()}")
     print(expected,flush=True)
+    if mode=="links":
+        saved = drafts / "save-proof.txt"
+        save_marker = "KALOS_KA02_THREE_FIXTURE_SAVES_REOPEN_OK:3"
+        if not saved.is_file() or saved.read_text("ascii") != save_marker:
+            raise RuntimeError("No confirmed native reopen receipt for all three fixture maps")
+        print(save_marker,flush=True)
 
 
 if __name__ == "__main__":
