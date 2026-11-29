@@ -968,7 +968,7 @@ module KantoWalkingCurrent
           break unless $game_player.moving? || $game_player.jumping?
           require!(System.uptime<until_frame,"#{label} movement stalled at #{i}")
         end
-        service_cave_sight_trainer(scene,label,trace) unless label=="MOON"
+        service_cave_sight_trainer(scene,label,trace) if @cave_outcomes && label!="MOON"
         require!($game_map.map_id==from && [$game_player.x,$game_player.y]==point,
                  "#{label} replay landed off-path at #{i}")
       end
@@ -1003,7 +1003,8 @@ module KantoWalkingCurrent
           scene.update
           route_trace("#{label}_SCENE_END") if gate_frames==0
           gate_frames+=1
-          break if $game_map.map_id==target && !$game_player.moving? && !$game_player.jumping?
+          break if $game_map.map_id==target && [$game_player.x,$game_player.y]==landing &&
+                   !$game_player.moving? && !$game_player.jumping?
           require!(System.uptime<until_gate,"#{label} did not transfer through the native scene")
         end
       end
@@ -1290,6 +1291,48 @@ module KantoWalkingCurrent
     end
     puts "KANTO_STAGE02_CURRENT_MOON_NATIVE_TRAINER_WINS:#{@cave_outcomes.count(1)}"
     File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
+  end
+
+  def self.pallet_live_home_doors
+    SaveData.initialize_bootup_values
+    require!(BlueRegionStart.request_initial("KANTO"),"cannot start disposable Pallet home test")
+    Game.start_new
+    $game_system.encounter_disabled=true
+    Object.send(:define_method,:pbMessage) { |*args| args[1].is_a?(Array) ? 0 : nil }
+    Object.send(:define_method,:pbConfirmMessage) { |*args| true }
+    pallet,lab,home,rival=[5,6,7,8].map { |role| BlueKantoPilot.kanto_map_id(role) }
+    require!([pallet,lab,home,rival].all? && [pallet,lab,home,rival].uniq.size==4 &&
+             $game_map.map_id==home && [$game_player.x,$game_player.y]==[25,7],
+             "published Pallet start is not upstairs at its actual spawn")
+    route_trace("HOME_REAL_NATIVE_SPAWN")
+    arrive=[$game_player.x,$game_player.y]
+    legs=[
+      [home,4,home,[9,2],"HOME_STAIRS_DOWN"],
+      [home,3,home,[29,2],"HOME_STAIRS_UP"],
+      [home,4,home,[9,2],"HOME_STAIRS_DOWN_AGAIN"],
+      [home,1,pallet,nil,"HOME_EXIT_FIRST"],
+      [pallet,1,home,nil,"HOME_ENTRY"],
+      [home,1,pallet,nil,"HOME_EXIT"],
+      [pallet,2,rival,nil,"HOME_RIVAL_ENTRY"],
+      [rival,1,pallet,nil,"HOME_RIVAL_EXIT"],
+      [pallet,3,lab,nil,"HOME_LAB_ENTRY"],
+      [lab,1,pallet,nil,"HOME_LAB_EXIT"]
+    ]
+    steps=legs.map do |from,id,target,expected,label|
+      require!($game_map.map_id==from && [$game_player.x,$game_player.y]==arrive,
+               "#{label} did not start from the prior real landing")
+      event=require!($game_map.events[id],"#{label} original door missing")
+      landing=C.north_transfer!(event,target)
+      require!(event.trigger==1 && (!expected || landing==expected),
+               "#{label} original Player Touch transfer changed")
+      n=walk_native_door(from,arrive,event,target,landing,label)
+      arrive=landing
+      n
+    end
+    require!($game_map.map_id==pallet && [$game_player.x,$game_player.y]==arrive,
+             "Pallet home/door run did not end on the final exterior landing")
+    File.write("Data/blue-kanto-stage02-pallet-proof.txt",
+               "KANTO_STAGE02_CURRENT_PALLET_STAIR_DOORS_NATIVE_OK:#{steps.join('+')}")
   end
 
   def self.reopen_cerulean_roundtrip
