@@ -70,6 +70,16 @@ module BlueJohtoJasmineResidence
     true
   end
 
+  # Battle callbacks need the exact installed actor, not only an open door.
+  def self.gym_actor_present?(room, event_id)
+    return false unless local? && room == @binding[2] && event_id == @binding[3] &&
+                        $game_map.map_id == room && BlueJohtoAmphyCure.healed? &&
+                        $game_self_switches && $game_self_switches[[room, event_id, "A"]] == true
+    actor = $game_map.events[event_id]
+    actor && actor.respond_to?(:name) && actor.name == "JH_J13_JASMINE_RESIDENCE_LEADER" &&
+      actor.respond_to?(:character_name) && !actor.character_name.to_s.empty?
+  end
+
   def self.welcome(room)
     return false unless local? && room == @binding[2] && $game_map.map_id == room &&
                         BlueJohtoAmphyCure.healed?
