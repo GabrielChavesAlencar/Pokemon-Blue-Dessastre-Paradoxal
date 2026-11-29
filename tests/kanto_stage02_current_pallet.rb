@@ -54,6 +54,14 @@ module KantoWalkingCurrent
       crossing(pewter,route3,east)
       crossing(route3,pewter,east.reverse)
       File.write("Data/blue-kanto-stage02-route3-proof.txt","KANTO_STAGE02_CURRENT_BROCK_ROUTE3_CONTROLLED_OK")
+      # Existing controlled evidence: live collision graph, story logic, and
+      # engine-generated saves. This does not simulate every walking input.
+      moon = C.moon_fossil_proof(report,losses_remaining)
+      cerulean = BlueKantoPilot.kanto_map_id(39)
+      require!(moon["status"]=="PASS" && moon["variants"].size==2 && moon["onward"].size==2 &&
+               moon["onward"].all? { |path| path.last["to_map"]==cerulean } &&
+               moon["baseline_restored"],"Mt. Moon/Cerulean controlled verification incomplete")
+      File.write("Data/blue-kanto-stage02-moon-proof.txt","KANTO_STAGE02_CURRENT_MOON_CERULEAN_CONTROLLED_OK")
     ensure
       TrainerBattle.define_singleton_method(:start,original_battle_start)
     end
