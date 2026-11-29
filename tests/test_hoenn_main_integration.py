@@ -440,6 +440,17 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual(guarded[0], guarded[1])
         self.assertEqual(guarded[0][0].attrs["@parameters"], [12, b"BlueHoennPilot.fortree_gym_entry?"])
 
+    def test_h11_serializes_unchanged_exits_in_the_native_compile_format(self):
+        target = (790, 22, 12)
+        world = ruby("RPG::Map", events={})
+        exit_page = event_page(warp=target, touch=True)
+        append_event(world, "HN_DOOR_108_B", 17, 26, exit_page)
+        with self.assertRaisesRegex(ValueError, "formato anterior"):
+            h11.normalize_doors(world, apply=False)
+        h11.normalize_doors(world, apply=True)
+        h11.normalize_doors(world, apply=False)
+        self.assertEqual(exit_page, h11.route115_door(target))
+
     def test_dewford_darkness_is_limited_to_audited_maps(self):
         mapping = {31: 731, 160: 745, 161: 746}
         before = b"[001]\r\nName = Decades\r\n[731]\r\nName = Brawly\r\n[745]\r\nDarkMap = false\r\n[746]\r\nName = Cave\r\n"

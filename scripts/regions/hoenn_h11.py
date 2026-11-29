@@ -182,8 +182,27 @@ def metadata(raw, mapping, apply):
     return "".join(sections).encode("utf-8")
 
 
+def normalize_doors(world, apply):
+    """Use the final Essentials transfer sequence before hashing new maps."""
+    for event in world.attrs["@events"].values():
+        if not event.attrs["@name"].startswith(b"HN_DOOR_"):
+            continue
+        for page in event.attrs["@pages"]:
+            ops = page.attrs["@list"]
+            if len(ops) != 2 or ops[0].attrs["@code"] != 201 or ops[1] != command(0):
+                continue
+            args = ops[0].attrs["@parameters"]
+            if len(args) != 6 or args[0] != 0 or args[4:] != [2, 0] or ops[0].attrs["@indent"] != 0:
+                raise ValueError("Transferência original de H11 divergente.")
+            if not apply:
+                raise ValueError("Porta de H11 ainda usa o formato anterior à compilação.")
+            page.attrs["@list"] = route115_door(tuple(args[1:4])).attrs["@list"]
+
+
 def process(read, mapping, apply):
     maps = {key: loads(read(map_path(mapping, key))) for key in SOURCES}
+    for world in maps.values():
+        normalize_doors(world, apply)
     institute(maps[INSTITUTE], mapping, apply)
     route119(maps[ROUTE119], apply)
     fortree(maps[FORTREE], mapping, apply)
