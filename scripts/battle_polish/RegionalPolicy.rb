@@ -84,6 +84,9 @@ module BlueRegionalPolicy
     if current["current"] == "HOENN" && move_id == :FLASH && defined?(BlueHoennPilot)
       return BlueHoennPilot.flash_field_result(selected)
     end
+    if current["current"] == "HOENN" && move_id == :SURF && defined?(BlueHoennPilot)
+      return BlueHoennPilot.surf_field_result(selected)
+    end
     # Decades retains its own native badge/event checks; the only additional
     # restriction for a shared regional save is obtaining the HM HERE.
     # Untravelled legacy Decades saves still return :native from state=nil.
@@ -132,6 +135,10 @@ module BlueRegionalPolicy
   def self.kanto_field_context?(move)
     @field_move == move.to_s.upcase.to_sym && field_result(move) == :allowed &&
       state && state["current"] == "KANTO"
+  end
+
+  def self.hoenn_surf_field_context?(move)
+    @field_move == :SURF && move.to_s.upcase.to_sym == :SURF && state&.fetch("current") == "HOENN"
   end
 
   def self.with_field(move)
@@ -205,6 +212,9 @@ module BlueRegionalPolicy
 
   module PartyHMSelection
     def get_pokemon_with_move(move)
+      if BlueRegionalPolicy.hoenn_surf_field_context?(move) && defined?(BlueHoennPilot)
+        return BlueHoennPilot.surf_pokemon
+      end
       if BlueRegionalPolicy.kanto_field_context?(move)
         candidate = BlueRegionalPolicy.compatible_pokemon(move)
         return candidate if candidate

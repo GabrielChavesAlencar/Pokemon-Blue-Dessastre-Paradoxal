@@ -1,5 +1,9 @@
 # Stage 08 runtime doubles: no Game.exe, RXDATA binary or native save touched.
 class H8Global;attr_accessor :blue_regions;end
+H8Pokemon = Struct.new(:moves, :healthy) do
+  def hasMove?(move); moves.include?(move); end
+  def able?; healthy; end
+end
 class H8Player
   attr_accessor :party,:gender
   attr_reader :heals
@@ -87,6 +91,8 @@ end
 def assert8(v,msg);raise "[HOENN_STAGE8] #{msg}" unless v;end
 
 require File.expand_path(ARGV.fetch(0))
+require_relative "../scripts/battle_polish/RegionalPolicy"
+BlueRegionalPolicy.define_singleton_method(:state) { $PokemonGlobal.blue_regions }
 BlueHoennPilot.define_singleton_method(:metadata) do
   [[708,25,6],{20=>720,68=>768,64=>764,135=>735,137=>737,138=>738,69=>769}]
 end
@@ -122,6 +128,25 @@ assert8(!BlueHoennPilot.surf_from_wally_family,"Surf given before Balance")
 assert8(BlueHoennPilot.norman_gym_warp(9,8),"Norman gym room door didn't transfer")
 assert8([$game_player.x,$game_player.y]==[9,8],"Norman gym door destination wrong")
 assert8(!BlueHoennPilot.norman_gym_warp(78,54),"Unlisted Norman destination accepted")
+$player.party = [H8Pokemon.new([:SURF], true)]
+hoenn_badges = $PokemonGlobal.blue_regions["achievements"]["HOENN"]
+hoenn_badges.delete("HEAT")
+assert8(!BlueHoennPilot.norman_room_door(3,19,35,40),"Gym opened with only three local badges")
+assert8(BlueHoennPilot.norman_room_door(34,42,3,20),"Legacy save could not retreat to lobby")
+hoenn_badges << "HEAT"
+assert8(BlueHoennPilot.norman_room_door(3,19,35,40),"Gym remained closed with four local badges")
+assert8(!BlueHoennPilot.norman_room_door(29,35,26,24),"Uncleared room opened the forward door")
+assert8(!BlueHoennPilot.norman,"Norman skipped the last room challenge")
+TrainerBattle.result = false
+assert8(!BlueHoennPilot.norman_room_battle("Randall"),"Room loss counted as a win")
+assert8(!BlueHoennPilot.norman_room_door(29,35,26,24),"Room opened on loss")
+TrainerBattle.result = true
+assert8(BlueHoennPilot.norman_room_battle("Randall"),"Room retry failed")
+assert8(BlueHoennPilot.norman_room_door(29,35,26,24),"Room trainer did not unlock exit")
+assert8(BlueHoennPilot.norman_room_battle("Parker"),"Parker's challenge failed")
+assert8(BlueHoennPilot.norman_room_door(26,19,29,8),"Parker's room exit failed")
+assert8(BlueHoennPilot.norman_room_battle("Jody"),"Final room challenge failed")
+assert8(BlueHoennPilot.norman_room_door(35,3,3,8),"Final room did not open Norman's door")
 TrainerBattle.result=false
 assert8(!BlueHoennPilot.norman,"Norman loss counted as win")
 assert8(!BlueHoennPilot.balance_badge?,"Balance granted on loss")
@@ -136,6 +161,10 @@ assert8($bag.items[:TM42]==1,"Facade missing")
 assert8(!BlueHoennPilot.norman,"Facade duplicated")
 assert8(TrainerBattle.calls.count([:BLUE_HOENN_NORMAN,"Norman",820])==2,
        "Norman replayed after win")
+assert8(BlueRegionalPolicy.field_result(:SURF)==:hm,"Surf permitted without a Wally receipt")
+$bag.add(:HM03)
+assert8(BlueRegionalPolicy.field_result(:SURF)==:hm,"Foreign HM03 bypassed Wally")
+$bag.remove(:HM03)
 $bag.can_add=false
 assert8(!BlueHoennPilot.wally_family,"Surf incorrectly granted with full bag")
 assert8(!f["hm_surf_received"],"Surf flag recorded with full bag")
@@ -144,6 +173,18 @@ assert8(BlueHoennPilot.wally_family,"Surf not delivered from Wally family")
 assert8($bag.items[:HM03]==1,"Surf HM absent")
 assert8(BlueHoennPilot.wally_family,"Wally family dialogue missing after Surf")
 assert8($bag.items[:HM03]==1,"Surf HM duplicated")
+assert8(BlueRegionalPolicy.field_result(:SURF)==:allowed,"Native Surf denied after a local receipt")
+assert8(BlueRegionalPolicy.field_result(:SURF,H8Pokemon.new([:SURF],true))==:pokemon,
+       "Surf used an outsider instead of a current party member")
+$player.party.first.healthy = false
+assert8(BlueRegionalPolicy.field_result(:SURF)==:pokemon,"Fainted Surf user accepted")
+$player.party.first.healthy = true
+f.delete("hm_surf_received")
+f.delete("hm_surf_item")
+$bag.can_add = false
+assert8(BlueHoennPilot.wally_family && f["hm_surf_received"] && $bag.items[:HM03]==1,
+       "Wally did not register an already-held HM without duplication")
+$bag.can_add = true
 assert8(BlueHoennPilot.good_rod_fisherman,"Good Rod unavailable")
 assert8(!BlueHoennPilot.good_rod_fisherman,"Good Rod duplicated")
 

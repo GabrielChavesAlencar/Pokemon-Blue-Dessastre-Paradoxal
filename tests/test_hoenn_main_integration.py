@@ -396,6 +396,20 @@ class HoennMainIntegrationTests(unittest.TestCase):
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
+    def test_h10_transaction_restores_existing_gym_maps_on_failure(self):
+        self.install_proof_fixture()
+        mapping = {int(key): dest for key, dest in self.maps.items()}
+        affected = hoenn.h10_paths(mapping)
+        names = hoenn.MIGRATION_FILES | affected
+        previous = {name: hoenn.optional_bytes(self.game / name) for name in names}
+        changes = {**previous, **dict.fromkeys(affected, b"H10 content")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("H10 verification failed")):
+            with self.assertRaisesRegex(ValueError, "H10 verification"):
+                hoenn.commit_migration(self.game, previous, changes, lavaridge_norman=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in names}, previous)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
     def test_dewford_darkness_is_limited_to_audited_maps(self):
         mapping = {31: 731, 160: 745, 161: 746}
         before = b"[001]\r\nName = Decades\r\n[731]\r\nName = Brawly\r\n[745]\r\nDarkMap = false\r\n[746]\r\nName = Cave\r\n"
