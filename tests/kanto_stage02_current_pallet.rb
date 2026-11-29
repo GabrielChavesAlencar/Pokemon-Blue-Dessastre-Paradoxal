@@ -462,6 +462,82 @@ module KantoWalkingCurrent
     puts "KANTO_STAGE02_CURRENT_ROUTE2_GATE_PROOF_OK"
   end
 
+  def self.plan_route1_walk(from,to)
+    dirs = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+    blocked = $game_map.events.values.map { |event| [event.x,event.y] }
+    came = {from=>nil}
+    queue = [from]
+    i = 0
+    facing = $game_player.direction
+    begin
+      while i < queue.size && !came.key?(to)
+        here = queue[i]
+        i += 1
+        dirs.each do |direction,(dx,dy)|
+          there = [here[0]+dx,here[1]+dy]
+          next if came.key?(there) || blocked.include?(there) || !$game_map.valid?(*there)
+          next if $game_map.terrain_tag(*there).ledge
+          $game_player.moveto(*here)
+          next unless $game_player.passable?(*here,direction)
+          came[there] = [here,direction]
+          queue << there
+        end
+      end
+    ensure
+      # The collision search probes possible positions. Replay starts at
+      # the real previous seam landing, with no position reset between steps.
+      $game_player.moveto(*from)
+      $game_player.direction = facing
+    end
+    require!(came.key?(to),"Route 1 has no ordinary walk avoiding ledges and NPC tiles")
+    back = []
+    cell = to
+    while cell != from
+      parent,direction = came.fetch(cell)
+      back << [direction,cell]
+      cell = parent
+    end
+    back.reverse
+  end
+
+  def self.walk_route1_then_enter(route,from,edge,dest,landing)
+    require!($game_map.map_id==route && [$game_player.x,$game_player.y]==from,
+             "continuous Route 1 replay must start from the actual previous seam landing")
+    steps = plan_route1_walk(from,edge)
+    require!(steps.size>=6 && steps.size<=120,"unexpected native Route 1 walk length")
+    _row,seam_dir,_candidates = C.opening_seams(route,dest)
+    previous = $scene
+    scene = Scene_Map.new
+    live = false
+    begin
+      $scene = scene
+      scene.send(:createSpritesets)
+      live = true
+      route_steps = steps + [[seam_dir,landing]]
+      route_steps.each_with_index do |(direction,wanted),index|
+        target_map = index==steps.size ? dest : route
+        source = [$game_player.x,$game_player.y]
+        require!($game_player.passable?(*source,direction),"Route 1 input unexpectedly blocked")
+        $game_player.move_generic(direction,true)
+        deadline = System.uptime+4
+        loop do
+          Graphics.update
+          $game_player.update
+          $game_map.update
+          break if $game_map.map_id==target_map && !$game_player.moving? && !$game_player.jumping?
+          require!(System.uptime<deadline,"Route 1 movement stalled")
+        end
+        require!($game_map.map_id==target_map && [$game_player.x,$game_player.y]==wanted,
+                 "Route 1 continuous replay moved to a different position")
+      end
+      File.write("Data/blue-kanto-stage02-route1-continuous.txt",
+                 "KANTO_STAGE02_CURRENT_ROUTE1_CONTINUOUS_OK:#{steps.size}")
+    ensure
+      scene.send(:disposeSpritesets) if live
+      $scene = previous
+    end
+  end
+
   def self.viridian_roundtrip(pallet,anchor)
     route,viridian = [9,10].map { |source| BlueKantoPilot.kanto_map_id(source) }
     require!(route && viridian && [pallet,route,viridian].uniq.size==3, "Route 1/Viridian not installed")
@@ -481,7 +557,7 @@ module KantoWalkingCurrent
     ab,bc = require!(pair,"Pallet cannot reach Viridian through Route 1")
     puts "KANTO_STAGE02_ROUTE1_OUTBOUND"
     crossing(pallet,route,ab)
-    crossing(route,viridian,bc)
+    walk_route1_then_enter(route,ab[1],bc[0],viridian,bc[1])
     # Validate normal north gate before the parcel, then seed only the
     # already-tested story flag for Mart so the autorun cannot obscure doors.
     C.route2_gate_proof(viridian,bc[1],"current_age_before_parcel",false)

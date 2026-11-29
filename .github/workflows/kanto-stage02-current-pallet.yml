@@ -267,6 +267,11 @@ jobs:
           checkpoint=game/"Data/blue-kanto-stage02-cerulean-reopen.txt"
           assert checkpoint.read_text("ascii")=="KANTO_STAGE02_CURRENT_CERULEAN_DESTINATION_REOPEN_OK"
           print(checkpoint.read_text("ascii"),flush=True)
+          route1=game/"Data/blue-kanto-stage02-route1-continuous.txt"
+          steps=route1.read_text("ascii")
+          prefix="KANTO_STAGE02_CURRENT_ROUTE1_CONTINUOUS_OK:"
+          assert steps.startswith(prefix) and 6<=int(steps[len(prefix):])<=120
+          print(steps,flush=True)
           rick=game/"Data/blue-kanto-stage02-rick-sight.txt"
           assert rick.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK"
           print(rick.read_text("ascii"),flush=True)
