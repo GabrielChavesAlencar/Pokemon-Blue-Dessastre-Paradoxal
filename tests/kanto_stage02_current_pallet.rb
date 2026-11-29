@@ -122,6 +122,17 @@ module KantoWalkingCurrent
       require!(moon["status"]=="PASS" && moon["variants"].size==2 && moon["onward"].size==2 &&
                moon["onward"].all? { |path| path.last["to_map"]==cerulean } &&
                moon["baseline_restored"],"Mt. Moon/Cerulean controlled verification incomplete")
+      # Start from a real Pewter-to-Route 3 crossing. The badge at this
+      # checkpoint came from the controlled Brock case, not a live battle.
+      pewter,route3 = [25,32].map { |source| BlueKantoPilot.kanto_map_id(source) }
+      route4 = BlueKantoPilot.kanto_map_id(33)
+      entry = @pewter_report.fetch("east_seams").first
+      exterior = moon.fetch("outbound").first
+      require!(exterior.values_at("kind","from_map","to_map")==["native_seam",route3,route4],
+               "Mt. Moon path does not use the expected Route 3 exterior seam")
+      crossing(pewter,route3,entry)
+      walk_then_enter(route3,entry[1],exterior.fetch("from_xy"),route4,exterior.fetch("to_xy"),
+                      "ROUTE3_EXTERIOR",4,200)
       File.write("Data/blue-kanto-stage02-moon-proof.txt","KANTO_STAGE02_CURRENT_MOON_CERULEAN_CONTROLLED_OK")
       # The graph alone does not execute this seam. Replay in a disposable
       # engine save after the real fossil choice, and test each direction.

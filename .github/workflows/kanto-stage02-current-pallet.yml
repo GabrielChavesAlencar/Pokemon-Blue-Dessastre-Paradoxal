@@ -305,6 +305,10 @@ jobs:
           north_steps=north_checkpoint.read_text("ascii")
           np="KANTO_STAGE02_CURRENT_NORTH_ROUTE2_CONTINUOUS_OK:"
           assert north_steps.startswith(np) and 4<=int(north_steps[len(np):])<=130
+          route3_ext=(game/"Data/blue-kanto-stage02-route3_exterior-continuous.txt").read_text("ascii")
+          rp="KANTO_STAGE02_CURRENT_ROUTE3_EXTERIOR_CONTINUOUS_OK:"
+          assert route3_ext.startswith(rp) and 4<=int(route3_ext[len(rp):])<=200
+          print(route3_ext,flush=True)
           rick=game/"Data/blue-kanto-stage02-rick-sight.txt"
           assert rick.read_text("ascii")=="KANTO_STAGE02_CURRENT_RICK_SIGHT_NATIVE_OK"
           print(rick.read_text("ascii"),flush=True)
