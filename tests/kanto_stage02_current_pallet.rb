@@ -180,9 +180,26 @@ module KantoWalkingCurrent
     end
   end
 
+  def self.rick_probe_marker(phase)
+    File.open("Data/blue-kanto-stage02-rick-trace.txt","a") { |f| f.puts("KANTO_STAGE02_RICK_TRACE_#{phase}") }
+  end
+
+  class RickBattleVisuals < Battle::DebugNoVisuals
+    def pbStartBattle(battle)
+      KantoWalkingCurrent.rick_probe_marker("ENTERED_ACTUAL_BATTLE")
+      super
+    end
+
+    def pbEndBattle(outcome)
+      KantoWalkingCurrent.rick_probe_marker("ACTUAL_BATTLE_OUTCOME_#{Integer(outcome)}")
+      super
+    end
+  end
+
   # Call through to the actual battle engine with the compiled Rick roster.
   # Only player choices and visual prompts are automated; no outcome is set.
   def self.rick_real_battle(probe)
+    rick_probe_marker("CALLBACK_SETUP")
     forest,start,dir,inside = probe
     key = "KANTO_024_016"
     identity = [:BLUE_KANTO_BUGCATCHER,"Rick",key]
@@ -211,19 +228,36 @@ module KantoWalkingCurrent
     scene = Scene_Map.new
     original_visuals = BattleCreationHelperMethods.method(:create_battle_visuals)
     original_core = TrainerBattle.method(:start_core)
+    original_animation = Object.instance_method(:pbBattleAnimation)
+    original_standby = Object.instance_method(:pbSceneStandby)
     observed = []
     TrainerBattle.define_singleton_method(:start_core) do |*args|
+      KantoWalkingCurrent.rick_probe_marker("ENGINE_CORE_ENTRY")
       result = original_core.call(*args)
+      KantoWalkingCurrent.rick_probe_marker("ENGINE_CORE_EXIT")
       observed << [args,result]
       result
     end
-    BattleCreationHelperMethods.define_singleton_method(:create_battle_visuals) { Battle::DebugNoVisuals.new }
+    BattleCreationHelperMethods.define_singleton_method(:create_battle_visuals) { RickBattleVisuals.new }
+    # Drop only intro/fade/visual stand-by in this unattended test. Keep
+    # the real battle core, aftermath, blackout callback and Scene_Map.
+    Object.send(:define_method,:pbBattleAnimation) do |*_,&action|
+      previous_in_battle = $game_temp.in_battle
+      $game_temp.in_battle = true
+      begin
+        action.call
+      ensure
+        $game_temp.in_battle = previous_in_battle
+      end
+    end
+    Object.send(:define_method,:pbSceneStandby) { |&action| action.call }
     begin
       $scene = scene
       scene.send(:createSpritesets)
       weak = Pokemon.new(:MAGIKARP,5)
       weak.hp = 1
       $player.party.replace([weak])
+      rick_probe_marker("START_LOSS")
       setBattleRule("autobattle")
       require!(!BlueKantoPilot.battle(*identity),"Rick loss returned victory")
       require!(observed==[[[:BLUE_KANTO_BUGCATCHER,"Rick",0],Battle::Outcome::LOSE]],
@@ -239,6 +273,7 @@ module KantoWalkingCurrent
       capable = Pokemon.new(:PIDGEOT,70)
       capable.learn_move(:AERIALACE)
       $player.party.replace([capable])
+      rick_probe_marker("START_REMATCH")
       setBattleRule("autobattle")
       require!(BlueKantoPilot.battle(*identity),"Rick rematch did not win")
       require!(observed.size==2 && observed.last==[[:BLUE_KANTO_BUGCATCHER,"Rick",0],Battle::Outcome::WIN],
@@ -246,6 +281,7 @@ module KantoWalkingCurrent
       require!(BlueKantoPilot.sync_trainer_event(key,"Rick",16),"Rick victory did not sync trigger")
       $game_map.refresh
       require!($game_map.events[16].trigger==0,"Rick continued to use event touch after victory")
+      rick_probe_marker("SAVE_REOPEN")
       slot = "Kanto Stage 02 Actual Rick CI"
       require!(Game.save(slot),"could not save Rick victory")
       C.reload_native_slot(SaveData.get_full_path(slot))
@@ -262,6 +298,9 @@ module KantoWalkingCurrent
     ensure
       TrainerBattle.define_singleton_method(:start_core,original_core)
       BattleCreationHelperMethods.define_singleton_method(:create_battle_visuals,original_visuals)
+      Object.send(:define_method,:pbBattleAnimation,original_animation)
+      Object.send(:define_method,:pbSceneStandby,original_standby)
+      Object.send(:private,:pbBattleAnimation,:pbSceneStandby)
       scene.send(:disposeSpritesets) if scene.respond_to?(:disposeSpritesets,true)
       $scene = previous
     end

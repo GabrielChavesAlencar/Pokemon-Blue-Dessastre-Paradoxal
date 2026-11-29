@@ -230,6 +230,12 @@ jobs:
               print(f"Kanto Pallet engine attempt {attempt}: exit={code}; entered={entered.is_file()}; categories={categories}",flush=True)
               if entered.is_file() or err.is_file() or proof.is_file():
                   break
+          trace=game/"Data/blue-kanto-stage02-rick-trace.txt"
+          if trace.is_file():
+              import re
+              for line in trace.read_text("ascii").splitlines()[-24:]:
+                  if re.fullmatch(r"KANTO_STAGE02_RICK_TRACE_[A-Z0-9_]{1,70}",line):
+                      print(line,flush=True)
           if err.is_file():
               detail=err.read_text("utf8",errors="replace").splitlines()[0]
               import re
