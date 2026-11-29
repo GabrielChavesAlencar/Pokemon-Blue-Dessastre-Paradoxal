@@ -41,6 +41,7 @@ import kalos_coumarine_gym as coumarine_gym
 import kalos_route13_fly as route13_fly
 import kalos_azure_bay as azure_bay
 import kalos_mountain_dex as mountain_dex
+import kalos_power_plant as power_plant
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -75,7 +76,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False):
+    mountain_dex_mode = mountain_dex_mode or power_plant_mode
     route13_fly_mode = route13_fly_mode or mountain_dex_mode
     coumarine_coast_mode = coumarine_coast_mode or azure_bay_mode
     coumarine_gym_mode = coumarine_gym_mode or route13_fly_mode
@@ -142,6 +144,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(azure_bay.layouts(result))
     if mountain_dex_mode:
         result.update(mountain_dex.layouts(result))
+    if power_plant_mode:
+        result.update(power_plant.layouts(result))
     return result
 
 
@@ -335,7 +339,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           geosenge=False, reflection_mode=False, shalour_gym_mode=False,
           shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False,
           coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False,
-          route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False):
+          route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False):
+    mountain_dex_mode = mountain_dex_mode or power_plant_mode
     route13_fly_mode = route13_fly_mode or mountain_dex_mode
     coumarine_coast_mode = coumarine_coast_mode or azure_bay_mode
     coumarine_gym_mode = coumarine_gym_mode or route13_fly_mode
@@ -430,6 +435,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         labels = labels | mountain_dex.LABELS
         expected_edges = tuple(edge for edge in expected_edges if edge != mountain_dex.OLD_EDGE)
         expected_edges += mountain_dex.EDGES
+    if power_plant_mode:
+        labels = labels | power_plant.LABELS
+        expected_edges += power_plant.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
@@ -446,7 +454,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               cyllage_mode, field_mode, river_services, geosenge, reflection_mode,
                               shalour_gym_mode, shalour_tower_mode, route12_surf_mode, tower_mega_mode,
                               coumarine_coast_mode, coumarine_rail_mode, coumarine_gym_mode, route13_fly_mode,
-                              azure_bay_mode, mountain_dex_mode)
+                              azure_bay_mode, mountain_dex_mode, power_plant_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -496,6 +504,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(azure_bay.fragments(base, ids))
     if mountain_dex_mode and ids:
         files.update(mountain_dex.source_fragments(base))
+    if power_plant_mode and ids:
+        files.update(power_plant.fragments(base))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -524,7 +534,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         coastal_events, river_events, geo_events, reflection_events = [], [], [], []
         shalour_events, tower_events, route12_events, mega_events, coast_events = [], [], [], [], []
         rail_events, ramos_events, route13_events, azure_events = [], [], [], []
-        mountain_events = []
+        mountain_events, power_events = [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -583,6 +593,11 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             for port in ports:
                 if (source, port["target"]) == route13_gate:
                     port["requires_regional_badge"] = "KALOS:PLANT"
+        if power_plant_mode:
+            for port in ports:
+                requirement = power_plant.GATES.get((source, port["target"]))
+                if requirement:
+                    port["requires_kalos_story"] = requirement[1]
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -626,6 +641,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                         coumarine_gym.gate(page, ramos_condition[0])
                 if route13_fly_mode and (source, target_area) == route13_gate:
                     route13_fly.gate(page)
+                if power_plant_mode:
+                    power_condition = power_plant.GATES.get((source, target_area))
+                    if power_condition:
+                        power_plant.gate(page, power_condition[0])
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -679,6 +698,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 azure_events = azure_bay.bind(obj, source, walkable, ports, sprite)
             if mountain_dex_mode:
                 mountain_events = mountain_dex.bind(obj, source, walkable, ports, sprite)
+            if power_plant_mode:
+                power_events = power_plant.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -713,6 +734,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"route13_fly_events": route13_events} if route13_fly_mode else {}),
             **({"azure_bay_events": azure_events} if azure_bay_mode else {}),
             **({"mountain_dex_events": mountain_events} if mountain_dex_mode else {}),
+            **({"power_plant_events": power_events} if power_plant_mode else {}),
             **({"surf_water": water} if water else {}),
         }
     if ids:
@@ -740,7 +762,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (coumarine_gym.META_LABELS if coumarine_gym_mode else {})
                           | (route13_fly.META_LABELS if route13_fly_mode else {})
                           | (azure_bay.META_LABELS if azure_bay_mode else {})
-                          | (mountain_dex.META_LABELS if mountain_dex_mode else {}))
+                          | (mountain_dex.META_LABELS if mountain_dex_mode else {})
+                          | (power_plant.META_LABELS if power_plant_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -756,7 +779,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (tower_mega.PBS_NAMES if tower_mega_mode else ())
                                            + (coumarine_coast.PBS_NAMES if coumarine_coast_mode else ())
                                            + (coumarine_gym.PBS_NAMES if coumarine_gym_mode else ())
-                                           + (azure_bay.PBS_NAMES if azure_bay_mode else ())),
+                                           + (azure_bay.PBS_NAMES if azure_bay_mode else ())
+                                           + (power_plant.PBS_NAMES if power_plant_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -778,7 +802,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((coumarine_gym.RUNTIME,) if coumarine_gym_mode else ())
                                               + ((route13_fly.BINDINGS, route13_fly.RUNTIME) if route13_fly_mode else ())
                                               + ((azure_bay.RUNTIME,) if azure_bay_mode else ())
-                                              + (mountain_dex.UNMOUNTED if mountain_dex_mode else ()))
+                                              + (mountain_dex.UNMOUNTED if mountain_dex_mode else ())
+                                              + ((power_plant.RUNTIME,) if power_plant_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -791,7 +816,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"r07_services": "UNMOUNTED"} if river_services else {}),
         **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),
         **({"mountain_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if mountain_dex_mode else {}),
-        **({"expansion": ("ROUTE13_FLY" if route13_fly_mode else "COUMARINE_GYM" if coumarine_gym_mode
+        **({"expansion": ("POWER_PLANT_ACCESS" if power_plant_mode else "ROUTE13_FLY" if route13_fly_mode
+                           else "COUMARINE_GYM" if coumarine_gym_mode
                            else "COUMARINE_RAIL" if coumarine_rail_mode
                            else "COUMARINE_COAST" if coumarine_coast_mode
                            else "TOWER_MEGA" if tower_mega_mode
@@ -874,6 +900,8 @@ def main(argv=None):
                         help="Include the independent Azure Bay branch (implies --coumarine-coast).")
     parser.add_argument("--mountain-dex", action="store_true",
                         help="Include the Coumarine gate and existing-slot-only Mountain Dex (implies --route13-fly).")
+    parser.add_argument("--power-plant", action="store_true",
+                        help="Include south Route 13 and initial Power Plant (implies --mountain-dex).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -891,7 +919,8 @@ def main(argv=None):
               route12_surf_mode=args.route12_surf, tower_mega_mode=args.tower_mega,
               coumarine_coast_mode=args.coumarine_coast, coumarine_rail_mode=args.coumarine_rail,
               coumarine_gym_mode=args.coumarine_gym, route13_fly_mode=args.route13_fly,
-              azure_bay_mode=args.azure_bay, mountain_dex_mode=args.mountain_dex)
+              azure_bay_mode=args.azure_bay, mountain_dex_mode=args.mountain_dex,
+              power_plant_mode=args.power_plant)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
