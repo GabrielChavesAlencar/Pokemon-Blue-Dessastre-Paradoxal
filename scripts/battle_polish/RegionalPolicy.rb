@@ -75,12 +75,60 @@ module BlueRegionalPolicy
     $player.party.find { |pkmn| eligible_pokemon?(pkmn, move) }
   end
 
+  # Inert on an existing preview. Only the later authorized installer,
+  # after installing/verifying both real features, may register this scope.
+  # Verify physical presence *then* freeze the binding; registration itself
+  # does not mutate any save, map flag, Pokédex, party or other region.
+  def self.register_johto_route42_surf(route_map, theater_map)
+    return false unless route_map == 648 && theater_map.is_a?(Integer) &&
+                        (1..999).cover?(theater_map) && route_map != theater_map
+    return false unless defined?(BlueJohtoDanceTheater) && defined?(pbRgssExists?)
+    physical = [route_map, theater_map].all? do |map_id|
+      pbRgssExists?(format("Data/Map%03d.rxdata", map_id))
+    end
+    return false unless physical
+    proposed = [route_map, theater_map].freeze
+    return false if @johto_route42_surf && @johto_route42_surf != proposed
+    @johto_route42_surf = proposed
+    true
+  end
+
+  def self.johto_route42_surf_scope?
+    @johto_route42_surf && $game_map && $game_map.map_id == @johto_route42_surf[0]
+  end
+
+  # Scoped Johto Surf requires the local Theater claim, not an imported HM.
+  # Both shoreline and party entrypoints use field_result; native dismount
+  # stays unchanged, as do Johto maps outside the explicitly installed scope.
+  def self.johto_surf_result(current, selected = nil)
+    prerequisite = BlueRegions.field_access(current, "JOHTO", "SURF", true)
+    return prerequisite unless prerequisite == :allowed
+    flags = current["johto_pilot"]
+    return :event unless flags.is_a?(Hash) && flags["ecruteak_surf_rewarded"] == true
+    return :hm unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get) &&
+                      $bag && $bag.respond_to?(:has?) && $bag.has?(:HM03)
+    item = GameData::Item.try_get(:HM03)
+    return :hm unless item && item.respond_to?(:move) && item.move == :SURF
+    return :pokemon unless $player
+    team = $player.party
+    candidates = selected ? team.select { |member| member.equal?(selected) } : team
+    ready = candidates.any? do |member|
+      member && member.respond_to?(:able?) && member.able? &&
+        member.respond_to?(:hasMove?) && member.hasMove?(:SURF)
+    end
+    return :pokemon unless ready
+    :allowed
+  end
+
   def self.field_result(move, selected = nil)
     current = state
     return :native unless current
     move_id = move.to_s.upcase.to_sym
     action = FIELD_MOVES[move_id]
     return :native unless action
+    if current["current"] == "JOHTO" && move_id == :SURF && johto_route42_surf_scope?
+      return johto_surf_result(current, selected)
+    end
     if current["current"] == "HOENN" && move_id == :FLASH && defined?(BlueHoennPilot)
       return BlueHoennPilot.flash_field_result(selected)
     end
