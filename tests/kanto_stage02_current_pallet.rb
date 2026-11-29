@@ -793,6 +793,35 @@ module KantoWalkingCurrent
     scene.send(:disposeSpritesets) if active_sprites
   end
 
+  def self.route_three_only
+    STDOUT.sync=true
+    SaveData.initialize_bootup_values
+    require!(BlueRegionStart.request_initial("KANTO"),"cannot start isolated Route 3 fixture")
+    Game.start_new
+    $game_system.encounter_disabled=true
+    $player.party.replace([Pokemon.new(:BULBASAUR,20)])
+    Object.send(:define_method,:pbMessage) { |*args| args[1].is_a?(Array) ? 0 : nil }
+    Object.send(:define_method,:pbConfirmMessage) { |*args| true }
+    state=BlueKantoPilot.progress
+    state["pilot_starter"]="BULBASAUR"
+    # The independent battle workflow verifies how Boulder is awarded. This
+    # short movement case starts after victory, on a fresh throwaway save.
+    require!(BlueRegions.award(state,"KANTO","BOULDER"),"cannot seed the post-Brock fixture")
+    pewter,route3,route4=[25,32,33].map { |role| BlueKantoPilot.kanto_map_id(role) }
+    require!([pewter,route3,route4].all? && [pewter,route3,route4].uniq.length==3,"missing route identities")
+    landing=[0,10]
+    entry=C.opening_seams(pewter,route3)[2].find { |_,point| point==landing }
+    require!(entry,"published Route 3 west entry changed")
+    exit_pair=C.opening_crossings(route3,C.opening_component(route3,landing),route4).first
+    require!(exit_pair,"published Route 3 east connection unavailable")
+    crossing(pewter,route3,entry)
+    require!(!$game_player.jumping? && !$game_player.moving?,"initial route crossing did not settle")
+    # Prove real frame advancement without injecting coordinates or clearing
+    # movement/jump timers after the seam.
+    walk_then_enter(route3,landing,exit_pair[0],route4,exit_pair[1],"ROUTE3_EXTERIOR",4,200)
+    File.write("Data/blue-kanto-stage02-pallet-proof.txt","KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK")
+  end
+
   def self.run
     puts "KANTO_STAGE02_INIT"
     SaveData.initialize_bootup_values

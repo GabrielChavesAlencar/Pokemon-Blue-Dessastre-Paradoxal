@@ -1,4 +1,4 @@
-name: 'Kanto etapa 02: batalhas de Brock e Miguel no motor'
+name: 'Kanto etapa 02: travessia isolada da Rota 3'
 'on':
   pull_request:
     branches:
@@ -154,7 +154,7 @@ jobs:
         shell: bash
         run: |
           ruby -c "$KANTO_WALK_QA"
-      - name: Validar derrota e vitória com Brock e Miguel
+      - name: Validar caminhada contínua da Rota 3
         run: |
           @'
           import hashlib, os, subprocess, sys, zlib
@@ -202,7 +202,7 @@ jobs:
                 load "Data/erika-services.rb"
                 load "Data/corner-walk-helpers.rb"
                 load "Data/erika-native-test.rb"
-                KantoWalkingCurrent.boss_only
+                KantoWalkingCurrent.route_three_only
               rescue Exception => exception
                 File.write("Data/blue-kanto-stage02-error.txt", exception.full_message)
                 exit! 1
@@ -246,9 +246,14 @@ jobs:
               kind=re.findall(r"\((\w*Error)\)",trace)
               where=re.findall(r"erika-native-test\.rb:(\d+)",trace)
               issue=re.findall(r"Kanto stage 02 QA: [A-Za-z0-9 ]{1,100}",trace)
-              print(f"Boss QA: {kind[:2]} {where[:8]} {issue[:2]}",flush=True)
-          marker="KANTO_STAGE02_CURRENT_BROCK_MIGUEL_ENGINES_OK"
+              detail=next((line[:420] for line in trace.splitlines() if "Kanto stage 02 QA:" in line),"")
+              print(detail or f"Route 3 QA: {kind[:2]} {where[:8]} {issue[:2]}",flush=True)
+          marker="KANTO_STAGE02_CURRENT_ROUTE3_FRESH_FIELD_OK"
           assert code==0 and entered.is_file() and not err.is_file() and proof.read_text("ascii")==marker
+          segment=(game/"Data/blue-kanto-stage02-route3_exterior-continuous.txt").read_text("ascii")
+          prefix="KANTO_STAGE02_CURRENT_ROUTE3_EXTERIOR_CONTINUOUS_OK:"
+          assert segment.startswith(prefix) and 4<=int(segment[len(prefix):])<=200
+          print(segment,flush=True)
           print(marker,flush=True)
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
