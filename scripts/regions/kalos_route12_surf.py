@@ -17,6 +17,7 @@ GATE = EDGES[0]
 WATER_TAGS = {6, 7}
 WATER_RECTS = ((11, 2, 18, 20), (9, 5, 10, 10), (19, 12, 21, 17))
 WATER = ((84, "TENTACOOL", 25, 27), (15, "MANTYKE", 27, 27), (1, "LAPRAS", 27, 27))
+GOOD_ROD = ((65, "REMORAID", 25, 25), (35, "CLAMPERL", 25, 25))
 EVENTS = {
     "SHALOUR": ((1701, (32, 12), "KALOS_R12_RIVAL_SURF", "give_hm"),),
     "R12_OESTE": (
@@ -136,10 +137,14 @@ def bind(obj, area, walkable, ports, marker):
     return result
 
 
-def fragments(base, ids):
-    if missing := {species for _, species, _, _ in WATER} - catalogue(base, "pokemon"):
+def fragments(base, ids, *, good_rod=False):
+    required = {species for _, species, _, _ in WATER + (GOOD_ROD if good_rod else ())}
+    if missing := required - catalogue(base, "pokemon"):
         raise ValueError(f"Encontros de água da Rota 12 sem espécies: {sorted(missing)}")
     lines = [f"[{ids['R12_OESTE']:03d}]", "Water,10"]
     lines.extend("    " + ",".join(map(str, row)) for row in WATER)
+    if good_rod:
+        lines.append("GoodRod,100")
+        lines.extend("    " + ",".join(map(str, row)) for row in GOOD_ROD)
     return {PBS_NAMES[0]: ("\n".join(lines) + "\n").encode(),
             RUNTIME: Path(__file__).with_name(RUNTIME).read_bytes()}
