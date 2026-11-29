@@ -1,5 +1,6 @@
 """Shalour's east exit and a native Surf crossing on an original western Route 12."""
 from pathlib import Path
+import re
 import struct
 
 from build_johto_events import command, event_page, ruby
@@ -50,9 +51,15 @@ def layouts(previous):
     return {"R12_OESTE": route.layout()}
 
 
-def water_layout(spec, sheet, tilesets):
+def water_cells():
+    return {(x, y) for left, top, right, bottom in WATER_RECTS
+            for y in range(top, bottom + 1) for x in range(left, right + 1)}
+
+
+def water_layout(spec, sheet, tilesets, base, read_inside):
     tile_set_id, passage, maximum, used, asset_sha, tags_obj = sheet
-    priorities_obj = tilesets[tile_set_id].attrs.get("@priorities")
+    installed = tilesets[tile_set_id].attrs
+    priorities_obj = installed.get("@priorities")
     if tags_obj is None or priorities_obj is None:
         raise ValueError("O tileset externo instalado de Kanto não possui tags/tabelas nativas.")
     tags, priorities = tags_obj.data, priorities_obj.data
@@ -61,18 +68,36 @@ def water_layout(spec, sheet, tilesets):
         offset = 20 + (2 * index)
         return struct.unpack_from("<H", raw, offset)[0] if offset + 2 <= len(raw) else None
 
-    candidates = [tile for tile in range(384, maximum)
-                  if value(tags, tile) in WATER_TAGS and value(priorities, tile) == 0
-                  and value(passage, tile) is not None and value(passage, tile) & 15 == 15]
+    def native_water(tile):
+        mask = value(passage, tile)
+        return (value(tags, tile) in WATER_TAGS and value(priorities, tile) == 0
+                and mask is not None and (mask & 15) == 15)
+
+    candidates = [tile for tile in range(384, maximum) if native_water(tile)]
+    if not candidates:
+        # Native RMXP autotiles occupy seven 48-tile groups before slot 384.
+        # The first shape fills a connected interior. Require genuine water
+        # physics on that exact slot and an existing lake image for the group.
+        for i, raw in enumerate(installed.get("@autotile_names") or [], start=1):
+            tile = 48 * i
+            if i > 7 or not isinstance(raw, bytes) or not native_water(tile):
+                continue
+            name = raw.decode("utf-8", errors="replace")
+            if not re.fullmatch(r"[A-Za-z0-9 _-]{1,100}", name):
+                continue
+            try:
+                png = read_inside(base, f"Graphics/Autotiles/{name}.png")
+            except ValueError:
+                continue
+            if png.startswith(b"\x89PNG\r\n\x1a\n") and png[12:16] == b"IHDR":
+                candidates.append(tile)
     if not candidates:
         raise ValueError("Rota 12 requer água nativa (tag 6/7, bloqueada a pé) no mesmo tileset de Kanto.")
     tile = min(candidates, key=lambda n: (n not in used, n))
     rows = [list(row) for row in spec["local_tile_slots"]]
-    for left, top, right, bottom in WATER_RECTS:
-        for y in range(top, bottom + 1):
-            for x in range(left, right + 1):
-                rows[y][x] = (tile, 0)
-    return (dict(spec, local_tile_slots=rows),
+    for x, y in water_cells():
+        rows[y][x] = (tile, 0)
+    return (dict(spec, local_tile_slots=rows, approved_autotiles={tile} if tile < 384 else set()),
             (tile_set_id, passage, maximum, used | {tile}, asset_sha, tags_obj),
             {"tile": tile, "terrain_tag": value(tags, tile), "required_native_vehicle": "SURF"})
 
