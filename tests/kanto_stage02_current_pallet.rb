@@ -287,9 +287,11 @@ module KantoWalkingCurrent
       end
     end
     Object.send(:define_method,:pbSceneStandby) { |&action| action.call }
+    active_sprites = false
     begin
       $scene = scene
       scene.send(:createSpritesets)
+      active_sprites = true
       weak = Pokemon.new(:MAGIKARP,5)
       weak.hp = 1
       $player.party.replace([weak])
@@ -301,10 +303,12 @@ module KantoWalkingCurrent
                !BlueKantoPilot.progress.fetch("pilot_wins",[]).include?(key) &&
                !$game_self_switches[[forest,16,"A"]],"loss did not preserve rematch and Center respawn")
       # Reset position for the rematch, not a claimed walk back.
+      active_sprites = false
       scene.send(:disposeSpritesets)
       $map_factory.setup(forest)
       $game_player.moveto(*inside)
       scene.send(:createSpritesets)
+      active_sprites = true
       capable = Pokemon.new(:PIDGEOT,70)
       capable.learn_move(:AERIALACE)
       $player.party.replace([capable])
@@ -318,7 +322,18 @@ module KantoWalkingCurrent
       rick_probe_marker("SAVE_REOPEN")
       slot = "Kanto Stage 02 Actual Rick CI"
       require!(Game.save(slot),"could not save Rick victory")
+      rick_probe_marker("SLOT_WRITTEN")
+      # Game.load replaces Scene_Map. Dispose owned sprites before that
+      # transition, then use the new scene to drive the post-load step.
+      active_sprites = false
+      scene.send(:disposeSpritesets)
+      rick_probe_marker("OLD_SCENE_RELEASED")
       C.reload_native_slot(SaveData.get_full_path(slot))
+      rick_probe_marker("SLOT_READ")
+      scene = $scene
+      require!(scene.is_a?(Scene_Map),"reopened save has no native Scene_Map")
+      scene.send(:createSpritesets)
+      active_sprites = true
       require!($game_map.map_id==forest && [$game_player.x,$game_player.y]==inside &&
                BlueKantoPilot.progress.fetch("pilot_wins",[]).count(key)==1 &&
                $game_self_switches[[forest,16,"A"]],"Rick victory did not survive the reopen")
@@ -337,7 +352,16 @@ module KantoWalkingCurrent
       Object.send(:define_method,:pbBattleAnimation,original_animation)
       Object.send(:define_method,:pbSceneStandby,original_standby)
       Object.send(:private,:pbBattleAnimation,:pbSceneStandby)
-      scene.send(:disposeSpritesets) if scene.respond_to?(:disposeSpritesets,true)
+      if active_sprites
+        primary_error = $!
+        begin
+          scene.send(:disposeSpritesets)
+        rescue StandardError
+          # Never replace a gameplay/QA failure with a cleanup failure.
+          raise unless primary_error
+          rick_probe_marker("CLEANUP_FAILED_AFTER_PRIMARY_ERROR")
+        end
+      end
       $scene = previous
     end
   end
