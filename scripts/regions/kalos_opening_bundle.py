@@ -1,0 +1,264 @@
+"""Compile Kalos's authored opening corridor without writing to the game.
+
+Default output is anonymous RMXP geometry and symbolic passages. To bake
+native transfers, supply a separate central registry export for this exact
+base. Neither mode produces an installer or enables the region.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import deque
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import struct
+import tempfile
+
+from build_johto_events import EVENT_CLASSES, event_page, ruby
+from kalos_opening_terrain import opening_extension
+from server.ruby_marshal import RubyData, loads
+from stage import serialize
+
+ROOT = Path(__file__).resolve().parents[2]
+LAYOUT = ROOT / "data/regions/kalos/opening-original-layouts.json"
+MAP_FILE = re.compile(r"Map([0-9]+)\.rxdata", re.IGNORECASE)
+LABELS = {
+    "QUARTO": "Quarto", "TERREO": "Casa (terreo)", "VANIVILLE": "Vaniville",
+    "R01": "Rota 1 - Trilha de Vaniville", "AQUACORDE": "Aquacorde",
+    "R02": "Rota 2 - Avance Trail", "FLORESTA": "Floresta de Santalune",
+    "R03": "Rota 3 - Ouvert Way", "SANTALUNE": "Santalune",
+    "CENTRO": "Centro Pokemon de Santalune", "GINASIO": "Ginasio de Santalune",
+}
+EDGES = (
+    ("QUARTO", "TERREO"), ("TERREO", "VANIVILLE"), ("VANIVILLE", "R01"),
+    ("R01", "AQUACORDE"), ("AQUACORDE", "R02"), ("R02", "FLORESTA"),
+    ("FLORESTA", "R03"), ("R03", "SANTALUNE"), ("SANTALUNE", "CENTRO"),
+    ("SANTALUNE", "GINASIO"),
+)
+ARRIVAL_DIRECTION = {(0, 1): 2, (-1, 0): 4, (1, 0): 6, (0, -1): 8}
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def read_inside(root, relative):
+    path = root / relative
+    if path.is_symlink() or not path.resolve().is_relative_to(root) or not path.is_file():
+        raise ValueError(f"Entrada invalida ou ausente: {relative}")
+    return path.read_bytes()
+
+
+def opening_layouts():
+    original = json.loads(LAYOUT.read_bytes())
+    if set(original) != {"QUARTO", "TERREO", "VANIVILLE"}:
+        raise ValueError("Os tres mapas de origem nao conferem.")
+    for name, layout in original.items():
+        layout["kanto_map_role"] = "5" if name == "VANIVILLE" else "7"
+    original["VANIVILLE"]["links"]["R01"].pop("enabled", None)
+    return original | opening_extension()
+
+
+def reserved_ids(registry, index, indexed, files):
+    if registry is None:
+        return {}
+    if (registry.get("schema") != 1 or registry.get("region") != "KALOS"
+            or registry.get("status") != "CENTRAL_REGISTRY_RESERVED"
+            or registry.get("base_mapinfos_sha256") != digest(index)):
+        raise ValueError("Exportacao de reservas ausente ou de outra base.")
+    numbers = registry.get("map_ids")
+    if (not isinstance(numbers, dict) or set(numbers) != set(LABELS)
+            or any(type(n) is not int or not 1 <= n <= 999 for n in numbers.values())
+            or len(set(numbers.values())) != len(LABELS)):
+        raise ValueError("Reserva precisa conter um ID distinto por mapa (1 a 999).")
+    overlap = set(numbers.values()) & (set(indexed) | set(files))
+    if overlap:
+        raise ValueError(f"MapIDs colidem com a instalacao: {sorted(overlap)}")
+    return numbers
+
+
+def read_sheet(game, roles, tilesets, spec):
+    role = spec["kanto_map_role"]
+    mid = roles[role]
+    if type(mid) is not int or not 1 <= mid <= 999:
+        raise ValueError(f"MapID de referencia Kanto invalido para {role}")
+    donor = loads(read_inside(game, f"Data/Map{mid:03d}.rxdata"))
+    if donor.name != "RPG::Map":
+        raise ValueError(f"Mapa de referencia Kanto invalido para {role}")
+    index = donor.attrs["@tileset_id"]
+    sheet = tilesets[index].attrs
+    name = sheet["@tileset_name"].decode("utf-8")
+    if name not in {p + spec["sheet_role"] for p in ("", "FRLG_Pilot_", "FRLG_Preview_")}:
+        raise ValueError(f"Tileset Kanto mudou: {name}")
+    art = read_inside(game, f"Graphics/Tilesets/{name}.png")
+    if not art.startswith(b"\x89PNG\r\n\x1a\n") or art[12:16] != b"IHDR":
+        raise ValueError(f"Tileset invalido: {name}")
+    w, h = struct.unpack_from(">II", art, 16)
+    if w != 256 or h == 0 or h % 32:
+        raise ValueError(f"Dimensoes incompatíveis no tileset {name}")
+    used = {tile for (tile,) in struct.iter_unpack("<H", donor.attrs["@data"].data[20:])}
+    return index, sheet["@passages"].data, 384 + 8 * (h // 32), used, digest(art)
+
+
+def native_map(layout, sheet):
+    sheet_id, passage, max_tile, known, _ = sheet
+    rows = layout["local_tile_slots"]
+    width, height = len(rows[0]), len(rows)
+    if not width or not all(len(row) == width for row in rows):
+        raise ValueError("Mapa com malha de tiles irregular.")
+    size = width * height
+    table, walkable = [0] * (size * 3), set()
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            tiles = [cell] if type(cell) is int else cell
+            masks = set()
+            if not 1 <= len(tiles) <= 3:
+                raise ValueError(f"Camada invalida em {x},{y}")
+            for z, tile in enumerate(tiles):
+                if type(tile) is not int:
+                    raise ValueError(f"Tile invalido em {x},{y}")
+                if tile:
+                    if not 384 <= tile < max_tile or tile not in known:
+                        raise ValueError(f"Tile {tile} nao pertence ao repertorio Kanto.")
+                    masks.add(struct.unpack_from("<H", passage, 20 + tile * 2)[0] & 15)
+                table[x + y * width + z * size] = tile
+            if not masks or masks - {0, 15}:
+                raise ValueError(f"Passagem RMXP incompatível em {x},{y}.")
+            if 15 not in masks:
+                walkable.add((x, y))
+    blob = struct.pack("<5i", 3, width, height, 3, len(table))
+    blob += struct.pack(f"<{len(table)}H", *table)
+    return ruby(
+        "RPG::Map", width=width, height=height, tileset_id=sheet_id,
+        data=RubyData("Table", blob), events={}, encounter_list=[], encounter_step=30,
+        autoplay_bgm=False, autoplay_bgs=False,
+        bgm=ruby("RPG::AudioFile", name=b"", volume=100, pitch=100),
+        bgs=ruby("RPG::AudioFile", name=b"", volume=80, pitch=100),
+    ), walkable
+
+
+def reachable(start, possible):
+    todo, seen = deque([start]), {start}
+    while todo:
+        x, y = todo.popleft()
+        for dx, dy in ARRIVAL_DIRECTION:
+            point = (x + dx, y + dy)
+            if point in possible and point not in seen:
+                seen.add(point)
+                todo.append(point)
+    return seen
+
+
+def ports_for(source, layouts, walkable):
+    links = layouts[source]["links"]
+    trigger_tiles, anchors, ports = set(), set(), []
+    for n, (target, port) in enumerate(sorted(links.items()), 1):
+        trigger = tuple(port["trigger"])
+        standing = tuple(port["standing"])
+        offset = tuple(b - a for a, b in zip(trigger, standing))
+        if (len(trigger) != 2 or len(standing) != 2 or offset not in ARRIVAL_DIRECTION
+                or trigger not in walkable or standing not in walkable or trigger in trigger_tiles):
+            raise ValueError(f"Porta sem passagem ou adjacencia: {source} -> {target}")
+        trigger_tiles.add(trigger)
+        anchors.add(standing)
+        other = layouts[target]["links"][source]
+        arrives = other["standing"]
+        facing = ARRIVAL_DIRECTION[tuple(b - a for a, b in zip(other["trigger"], arrives))]
+        ports.append({
+            "event": n, "target": target, "trigger": trigger, "standing": standing,
+            "arrival": arrives, "arrival_direction": facing,
+        })
+    spawn = layouts[source]["new_game_spawn"]
+    if spawn is not None:
+        anchors.add(tuple(spawn))
+    if (trigger_tiles & anchors or not anchors <= walkable
+            or not anchors <= reachable(min(anchors), walkable - trigger_tiles)):
+        raise ValueError(f"Portas ou spawn separam o percurso: {source}")
+    return ports
+
+
+def build(base, target, registry=None):
+    base = base.resolve(strict=True)
+    target = target.resolve()
+    if target.exists() or target.is_relative_to(base) or base.is_relative_to(target):
+        raise ValueError("Saida deve ser uma pasta nova e separada da instalacao.")
+    if not target.parent.is_dir():
+        raise ValueError("A pasta pai da saida deve existir.")
+    index = read_inside(base, "Data/MapInfos.rxdata")
+    indexed = loads(index)
+    if not isinstance(indexed, dict):
+        raise ValueError("MapInfos invalido.")
+    names = {int(m[1]) for path in (base / "Data").iterdir()
+             if (m := MAP_FILE.fullmatch(path.name))}
+    ids = reserved_ids(registry, index, indexed, names)
+    roles = json.loads(read_inside(base, "Data/blue-kanto-install.json"))["maps"]
+    tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
+    layouts = opening_layouts()
+    edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
+    if set(layouts) != set(LABELS) or edges != set(EDGES) | {(b, a) for a, b in EDGES}:
+        raise ValueError("Grafo do corredor incompleto ou inesperado.")
+    files, records = {}, {}
+    next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
+    for source in LABELS:
+        spec = layouts[source]
+        sheet = read_sheet(base, roles, tilesets, spec)
+        obj, walkable = native_map(spec, sheet)
+        ports = ports_for(source, layouts, walkable)
+        if ids:
+            for port in ports:
+                target_area, event_id = port["target"], port["event"]
+                page = event_page(warp=(ids[target_area], *port["arrival"]), touch=True)
+                page.attrs["@list"][0].attrs["@parameters"][4] = port["arrival_direction"]
+                x, y = port["trigger"]
+                obj.attrs["@events"][event_id] = ruby(
+                    "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
+                    x=x, y=y, pages=[page],
+                )
+            next_order += 1
+            indexed[ids[source]] = ruby(
+                "RPG::MapInfo", name=f"Kalos - {LABELS[source]}".encode("ascii"),
+                parent_id=0, order=next_order, expanded=False, scroll_x=0, scroll_y=0,
+            )
+        filename = f"Map{ids[source]:03d}.rxdata" if ids else f"{source}.rxdata"
+        files[filename] = serialize(obj, EVENT_CLASSES)
+        records[source] = {
+            "file": filename, "sha256": digest(files[filename]), "ports": ports,
+            "tileset_sha256": sheet[4], "landmarks": spec.get("landmarks", {}),
+            "spawn": spec["new_game_spawn"],
+        }
+    if ids:
+        files["MapInfos.rxdata"] = serialize(indexed)
+    manifest = {
+        "schema": 1, "region": "KALOS", "installable": False,
+        "status": "RESERVED_IDS_DRAFT" if ids else "SYMBOLIC_GEOMETRY_ONLY",
+        "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
+        "files": {name: digest(raw) for name, raw in files.items()},
+    }
+    files["kalos-opening.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+    with tempfile.TemporaryDirectory(prefix=".kalos-opening-", dir=target.parent) as work:
+        complete = Path(work) / "complete"
+        complete.mkdir()
+        for name, raw in files.items():
+            (complete / name).write_bytes(raw)
+        if read_inside(base, "Data/MapInfos.rxdata") != index or target.exists():
+            raise ValueError("Instalacao ou destino mudou durante a compilacao.")
+        complete.rename(target)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--central-reservations", type=Path)
+    args = parser.parse_args(argv)
+    registry = json.loads(args.central_reservations.read_bytes()) if args.central_reservations else None
+    try:
+        build(args.game, args.output, registry)
+    except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
+        parser.exit(2, f"Kalos: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
