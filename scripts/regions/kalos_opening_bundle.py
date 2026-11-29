@@ -34,6 +34,7 @@ import kalos_reflection as reflection
 import kalos_shalour_gym as shalour_gym
 import kalos_shalour_tower as shalour_tower
 import kalos_route12_surf as route12_surf
+import kalos_tower_mega as tower_mega
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -68,7 +69,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False):
+    route12_surf_mode = route12_surf_mode or tower_mega_mode
     shalour_tower_mode = shalour_tower_mode or route12_surf_mode
     shalour_gym_mode = shalour_gym_mode or shalour_tower_mode
     reflection_mode = reflection_mode or shalour_gym_mode
@@ -114,6 +116,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(shalour_tower.layouts(result))
     if route12_surf_mode:
         result.update(route12_surf.layouts(result))
+    if tower_mega_mode:
+        result.update(tower_mega.layouts(result))
     return result
 
 
@@ -295,7 +299,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False,
           glittering=False, cyllage_mode=False, field_mode=False, coastal_dex=False, river_services=False,
           geosenge=False, reflection_mode=False, shalour_gym_mode=False,
-          shalour_tower_mode=False, route12_surf_mode=False):
+          shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False):
+    route12_surf_mode = route12_surf_mode or tower_mega_mode
     shalour_tower_mode = shalour_tower_mode or route12_surf_mode
     shalour_gym_mode = shalour_gym_mode or shalour_tower_mode
     reflection_mode = reflection_mode or shalour_gym_mode
@@ -361,6 +366,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if route12_surf_mode:
         labels = labels | route12_surf.LABELS
         expected_edges += route12_surf.EDGES
+    if tower_mega_mode:
+        labels = labels | tower_mega.LABELS
+        expected_edges += tower_mega.EDGES
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
         raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
@@ -374,7 +382,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     tilesets = loads(read_inside(base, "Data/Tilesets.rxdata"))
     layouts = opening_layouts(post_viola, camphrier, route_seven, connecting, ambrette, glittering,
                               cyllage_mode, field_mode, river_services, geosenge, reflection_mode,
-                              shalour_gym_mode, shalour_tower_mode, route12_surf_mode)
+                              shalour_gym_mode, shalour_tower_mode, route12_surf_mode, tower_mega_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -409,6 +417,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(shalour_tower.fragments(base))
     if route12_surf_mode and ids:
         files.update(route12_surf.fragments(base, ids))
+    if tower_mega_mode and ids:
+        files.update(tower_mega.fragments(base))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -427,7 +437,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         west_events, bridge_events, connection_events = [], [], []
         ambrette_events, glittering_events, cyllage_events, field_events = [], [], [], []
         coastal_events, river_events, geo_events, reflection_events = [], [], [], []
-        shalour_events, tower_events, route12_events = [], [], []
+        shalour_events, tower_events, route12_events, mega_events = [], [], [], []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -467,7 +477,12 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             for port in ports:
                 if (source, port["target"]) == route12_surf.GATE:
                     port["requires_regional_badge"] = "KALOS:RUMBLE"
-                    port["requires_kalos_story"] = "local Surf HM handoff"
+                    port["requires_kalos_story"] = ("real Mega tutorial, local Surf HM handoff"
+                                                    if tower_mega_mode else "local Surf HM handoff")
+        if tower_mega_mode:
+            for port in ports:
+                if (source, port["target"]) == tower_mega.GATE:
+                    port["requires_regional_badge"] = "KALOS:RUMBLE"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -499,6 +514,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                         shalour_gym.gate(page, gym_condition[0])
                 if route12_surf_mode and (source, target_area) == route12_surf.GATE:
                     route12_surf.gate(page)
+                if tower_mega_mode and (source, target_area) == tower_mega.GATE:
+                    tower_mega.gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -538,6 +555,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 tower_events = shalour_tower.bind(obj, source, walkable, ports, sprite)
             if route12_surf_mode:
                 route12_events = route12_surf.bind(obj, source, walkable, ports, sprite)
+            if tower_mega_mode:
+                mega_events = tower_mega.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -565,6 +584,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"shalour_gym_events": shalour_events} if shalour_gym_mode else {}),
             **({"shalour_tower_events": tower_events} if shalour_tower_mode else {}),
             **({"route12_surf_events": route12_events} if route12_surf_mode else {}),
+            **({"tower_mega_events": mega_events} if tower_mega_mode else {}),
             **({"surf_water": water} if water else {}),
         }
     if ids:
@@ -585,7 +605,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (reflection.META_LABELS if reflection_mode else {})
                           | (shalour_gym.META_LABELS if shalour_gym_mode else {})
                           | (shalour_tower.META_LABELS if shalour_tower_mode else {})
-                          | (route12_surf.META_LABELS if route12_surf_mode else {}))
+                          | (route12_surf.META_LABELS if route12_surf_mode else {})
+                          | (tower_mega.META_LABELS if tower_mega_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -597,7 +618,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (reflection.PBS_NAMES if reflection_mode else ())
                                            + (shalour_gym.PBS_NAMES if shalour_gym_mode else ())
                                            + (shalour_tower.PBS_NAMES if shalour_tower_mode else ())
-                                           + (route12_surf.PBS_NAMES if route12_surf_mode else ())),
+                                           + (route12_surf.PBS_NAMES if route12_surf_mode else ())
+                                           + (tower_mega.PBS_NAMES if tower_mega_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -612,7 +634,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((reflection.RUNTIME,) if reflection_mode else ())
                                               + ((shalour_gym.RUNTIME,) if shalour_gym_mode else ())
                                               + ((shalour_tower.RUNTIME,) if shalour_tower_mode else ())
-                                              + ((route12_surf.RUNTIME,) if route12_surf_mode else ()))
+                                              + ((route12_surf.RUNTIME,) if route12_surf_mode else ())
+                                              + ((tower_mega.RUNTIME,) if tower_mega_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -623,7 +646,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "runtime_auto_enabled": False,
         **({"coastal_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if coastal_dex else {}),
         **({"r07_services": "UNMOUNTED"} if river_services else {}),
-        **({"expansion": ("ROUTE12_SURF" if route12_surf_mode else "SHALOUR_TOWER" if shalour_tower_mode
+        **({"expansion": ("TOWER_MEGA" if tower_mega_mode else "ROUTE12_SURF" if route12_surf_mode
+                           else "SHALOUR_TOWER" if shalour_tower_mode
                            else "SHALOUR_GYM" if shalour_gym_mode
                            else "REFLECTION" if reflection_mode
                            else "GEOSENGE" if geosenge
@@ -687,6 +711,8 @@ def main(argv=None):
                         help="Include the initial Tower rival encounter (implies --shalour-gym).")
     parser.add_argument("--route12-surf", action="store_true",
                         help="Include Shalour Surf and original western Route 12 (implies --shalour-tower).")
+    parser.add_argument("--tower-mega", action="store_true",
+                        help="Include the real Mega tutorial before the Surf handoff (implies --route12-surf).")
     parser.add_argument("--story-marker", help="Name of a local installed character PNG (without extension).")
     args = parser.parse_args(argv)
     if args.story_marker and not args.story:
@@ -701,7 +727,7 @@ def main(argv=None):
               coastal_dex=args.coastal_dex, river_services=args.r07_services,
               geosenge=args.geosenge, reflection_mode=args.reflection,
               shalour_gym_mode=args.shalour_gym, shalour_tower_mode=args.shalour_tower,
-              route12_surf_mode=args.route12_surf)
+              route12_surf_mode=args.route12_surf, tower_mega_mode=args.tower_mega)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0

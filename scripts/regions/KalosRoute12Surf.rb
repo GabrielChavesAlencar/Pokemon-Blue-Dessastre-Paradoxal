@@ -26,6 +26,10 @@ module BlueKalosRoute12Surf
        BlueRegions.known?(REGION) && BlueRegions.local_achievements(state, REGION).include?("RUMBLE"))
   end
 
+  def self.post_tower_complete?
+    !defined?(BlueKalosTowerMega) || BlueKalosTowerMega.tutorial_complete?
+  end
+
   def self.surf_item?(id)
     item = GameData::Item.try_get(id)
     item && item.respond_to?(:move) && item.move == :SURF
@@ -33,7 +37,7 @@ module BlueKalosRoute12Surf
 
   def self.route_open?
     local = flags
-    return false unless local && ready? && rumble? && defined?($bag) && $bag &&
+    return false unless local && ready? && rumble? && post_tower_complete? && defined?($bag) && $bag &&
                         defined?(BlueRegionalPolicy)
     hm = HM_IDS.find { |id| id.to_s == local[HM_KEY] && surf_item?(id) }
     !!(hm && $bag.has?(hm) && BlueRegionalPolicy.field_result(:SURF) == :allowed)
@@ -43,6 +47,8 @@ module BlueKalosRoute12Surf
     return unless flags
     if !rumble?
       pbMessage(_INTL("A saída leste abre depois da vitória sobre Korrina e da Insígnia Rumble."))
+    elsif !post_tower_complete?
+      pbMessage(_INTL("Vá ao terraço da Torre Mestra para completar o treino de Mega Evolução."))
     else
       pbMessage(_INTL("Fale com seu rival perto da saída para receber a MO de Surf antes de seguir."))
     end
@@ -51,7 +57,7 @@ module BlueKalosRoute12Surf
   def self.give_hm
     local = flags
     return false unless local && ready? && defined?($bag) && $bag
-    return route_blocked unless rumble?
+    return route_blocked unless rumble? && post_tower_complete?
     if route_open?
       pbMessage(_INTL("Seu rival: Ensine Surf a um Pokémon da equipe para atravessar a enseada."))
       return false
