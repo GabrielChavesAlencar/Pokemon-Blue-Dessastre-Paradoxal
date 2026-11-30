@@ -16,6 +16,17 @@ end
 Game_Event = Struct.new(:map_id, :raw, :map) do
   def x; raw.x; end
   def y; raw.y; end
+  def id; raw.id; end
+  def name; raw.name; end
+  def trigger; raw.pages[0].trigger; end
+  def at_coordinate?(x2, y2); x2 == x && y2 == y; end
+  def jumping?; false; end
+  def start; @starts = starts + 1; end
+  def starts; @starts || 0; end
+  def starting; starts > 0; end
+end
+class Game_Player < Struct.new(:x, :y, :direction, :native_touch)
+  def check_event_trigger_touch(dir); native_touch; end
 end
 class Game_Map
   attr_reader :map_id, :events, :width, :height
@@ -97,8 +108,28 @@ Dir.mktmpdir("blue-saffron-gates-") do |folder|
     check("loaded stale map receives its three events",
       Scene_Map.new.createSpritesets == :native_scene && $game_map.events.size == 3)
     check("repeat load does not duplicate", !gates.install($game_map) && $game_map.events.size == 3)
-    $game_player = Struct.new(:x, :y, :direction).new(*landing, 2)
+    $game_player = Game_Player.new(*landing, 2, false)
+    interpreter = Struct.new(:running) { def running?; running; end }.new(false)
+    $game_system = Struct.new(:map_interpreter).new(interpreter)
     $bag = Bag.new(0)
+    # The native player rejected the facing Player Touch page. A deliberate
+    # bump must still start our recognized door, but never in an interpreter.
+    inward = $game_map.events[4101]
+    interpreter.running = true
+    check("bump never interrupts a running event",
+      !$game_player.check_event_trigger_touch(2) && inward.starts == 0)
+    interpreter.running = false
+    $game_player.native_touch = true
+    check("a native handled touch is never dispatched again",
+      $game_player.check_event_trigger_touch(2) && inward.starts == 0)
+    $game_player.native_touch = false
+    check("bumping a directionally blocked city door starts its guarded event",
+      $game_player.check_event_trigger_touch(2) && inward.starts == 1)
+    $game_player.x, $game_player.y, $game_player.direction = 4, 2, 8
+    outward = $game_map.events[4100]
+    check("bumping the return door starts the unconditional route transfer without Tea",
+      $game_player.check_event_trigger_touch(8) && outward.starts == 1 && $bag.tea == 0)
+    $game_player.x, $game_player.y, $game_player.direction = *landing, 2
     check("walking against the closed threshold without Tea does not enter", !gates.enter_city?(source))
     check("legacy direct border cannot bypass the guard", !$map_factory.isPassableFromEdge?(-1, 2))
     $bag.tea = 1

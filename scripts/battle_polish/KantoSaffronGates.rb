@@ -67,7 +67,7 @@ module BlueKantoSaffronGates
   # Touch page from the preceding tile when walking into the doorway.
   def self.at_door?(player, point)
     return true if [player.x, player.y] == point
-    dx, dy = {2=>[0,1], 4=>[-1,0], 6=>[1,0], 8=>[0,-1]}[player.direction]
+    dx, dy = STEP[player.direction]
     dx && [player.x+dx, player.y+dy] == point
   end
 
@@ -176,6 +176,34 @@ module BlueKantoSaffronGates
     end
   end
 
+  DOOR_NAMES = ["Route return", "City entrance", "City return"].map { |name| PREFIX + name }.freeze
+  STEP = {2=>[0,1], 4=>[-1,0], 6=>[1,0], 8=>[0,-1]}.freeze
+
+  # Essentials checks over_trigger? on a failed step, but over_trigger?
+  # checks direction 0. Directional collision can make the same invisible
+  # door neither step-triggerable nor bump-triggerable. Retry only our exact
+  # authored door in front of the player, via the native event start.
+  module DoorTouch
+    def check_event_trigger_touch(dir)
+      native = super
+      return native if native || self != $game_player || !$game_map || !$game_system ||
+        $game_system.map_interpreter.running?
+      offset = BlueKantoSaffronGates::STEP[dir]
+      return native unless offset
+      source = BlueKantoSaffronGates.index.key($game_map.map_id)
+      gates = BlueKantoSaffronGates::GATES
+      return native unless gates.key?(source) || source == BlueKantoSaffronGates::CITY
+      wanted_x, wanted_y = x + offset[0], y + offset[1]
+      door = $game_map.events.values.find { |event|
+        event.id >= BlueKantoSaffronGates::EVENT_BASE &&
+          BlueKantoSaffronGates::DOOR_NAMES.include?(event.name) &&
+          event.trigger == 1 && !event.jumping? && event.at_coordinate?(wanted_x, wanted_y) }
+      return native unless door
+      door.start unless door.starting
+      door.starting
+    end
+  end
+
   module MapSetup
     def setup(*args)
       result = super
@@ -199,6 +227,7 @@ module BlueKantoSaffronGates
   end
 end
 
+Game_Player.prepend(BlueKantoSaffronGates::DoorTouch) if defined?(Game_Player)
 Game_Map.prepend(BlueKantoSaffronGates::MapSetup) if defined?(Game_Map)
 Scene_Map.prepend(BlueKantoSaffronGates::SaveLoad) if defined?(Scene_Map)
 PokemonMapFactory.prepend(BlueKantoSaffronGates::BorderGuard) if defined?(PokemonMapFactory)
