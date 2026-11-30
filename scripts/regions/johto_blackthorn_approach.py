@@ -1,12 +1,13 @@
 """J16.3 guarded east approach and reviewed secondary-sector transitions."""
 from __future__ import annotations
 
+import hashlib
 from copy import deepcopy
 from dataclasses import dataclass
 
 from build_johto_events import event_page
 from johto_authored_well import PROTECTED, _warp
-from johto_blackthorn_stage_ownership import KANTO_PUBLISHED, ReviewedOwnership, verify as verify_stage_ownership
+from johto_blackthorn_stage_ownership import KANTO_PUBLISHED, SCOPE, ReviewedOwnership, verify as verify_stage_ownership
 from johto_ice_depths import CACHE, OUT, PREFIX as DEPTHS, ROLES, _board
 from johto_jasmine_residence import _map_event
 from johto_national_park import Endpoint, _attrs
@@ -15,6 +16,7 @@ from johto_opening import add_event
 from johto_route42_surf import _graph, _surface
 from johto_route44_ice_mouth import ICE, _ensure_geometry
 from server.ruby_marshal import text
+from stage import serialize
 
 B3 = ROLES[-1]
 CITY = "JOHTO_BLACKTHORN_CITY"
@@ -116,8 +118,11 @@ def build(*, approach: dict, depths: dict, stage_rows: list[dict], reviewed_bind
             for mid in reviewed_bindings.values()) or len(set(reviewed_bindings.values())) != len(keys)
             or not set(reviewed_bindings.values()) <= set(effective_maps)):
         raise ValueError("Exige mapas existentes revisados, sem MapIDs novos ou compartilhados")
+    historical = {role: mid for role, mid in reviewed_bindings.items() if mid in PROTECTED}
+    if CITY in historical:
+        raise ValueError("A cidade exige um vínculo autorizado fora da faixa histórica")
     if isolated_reuse is None:
-        if PROTECTED & set(reviewed_bindings.values()):
+        if historical:
             raise ValueError("A faixa histórica só admite reuso isolado com prova de posse; sem alocação")
     else:
         verify_stage_ownership(review=isolated_reuse, bindings=reviewed_bindings, source_roles=SOURCE,
@@ -176,8 +181,18 @@ def build(*, approach: dict, depths: dict, stage_rows: list[dict], reviewed_bind
                           event_page(script=f"BlueJohtoBlackthornApproach.enter({index})", touch=True))
         regs.append([ma, event.attrs["@id"], list(ea.trigger), [mb, *eb.landing, eb.facing]])
         add_event(output[mb], PREFIX + f"BACK{index}", eb.trigger, _warp(ma, ea.landing, ea.facing))
+    registration = {"method": "BlueJohtoBlackthornApproach.register", "links": regs}
+    if historical:
+        # Only the maps already ownership-checked above. Hash the precise
+        # final overlay bytes, not the pre-event source copy.
+        copies = [[role, historical[role], hashlib.sha256(serialize(output[historical[role]])).hexdigest()]
+                  for role in (R45, R46, CAVE) if role in historical]
+        registration["isolated_review"] = {"scope": SCOPE, "copies": copies}
+        registration["needs_reviewed_isolated_root"] = True
+        # Future detached caller must prove its own reviewed_root and pass
+        # that sealed descriptor as the second arg. Old callers fail closed.
     return {"maps": output, "files": {}, "logical_ids": {role: ids[role] for role in walk_anchors},
             "runtime": ("JohtoIceDepths.rb", "JohtoBlackthornApproach.rb"),
-            "pending_registration": {"method": "BlueJohtoBlackthornApproach.register", "links": regs},
+            "pending_registration": registration,
             "side_routes": tuple(role for role in (R45, R46, CAVE) if role in keys),
             "preserves_ice_west_and_legacy": True, "no_waterfall_or_clair": True, "ready": False}
