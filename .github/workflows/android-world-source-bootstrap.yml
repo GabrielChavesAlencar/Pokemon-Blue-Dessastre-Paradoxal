@@ -140,6 +140,7 @@ jobs:
       - name: Verificar delta sem cópia no cache gerado pelo motor
         run: |
           @'
+          import json
           import os
           from pathlib import Path
           from scripts.android import package
@@ -168,12 +169,24 @@ jobs:
           native_before = fast.row((root / protected).read_bytes())
           old_print, same_print = fast.payload_fingerprints(root, installed["files"], installed["immutable"], old)
           assert old_print == same_print == package.fingerprint(root)
-          # Exercise the real journal against this disposable native install.
-          # The synthetic next release below never leaves this Windows job.
-          next_release = installed["source_update"]["release"] + 1
-          count, size = fast.no_copy_update(root, Path.cwd(), next_release, installed["revision"], installed)
+          # Re-label only the disposable native install as the known 95
+          # predecessor, which has the identical compiled Kanto payload.
+          # Do not invent a new release number for the same revision.
+          target_sha = installed["revision"]
+          target_release = installed["source_update"]["release"]
+          previous_sha = fast.BASES[95]
+          build = root / fast.BUILD
+          build_bytes = build.read_bytes()
+          assert build_bytes.count(target_sha.encode("ascii")) == 1
+          prior_build = build_bytes.replace(target_sha.encode("ascii"), previous_sha.encode("ascii"))
+          build.write_bytes(prior_build)
+          previous = {**installed, "revision": previous_sha,
+                      "files": {**installed["files"], fast.BUILD: fast.row(prior_build)},
+                      "source_update": {"mode": fast.MODE, "release": 95, "recipe_revision": previous_sha}}
+          (root / fast.MARKER).write_text(json.dumps(previous), encoding="utf8")
+          count, size = fast.no_copy_update(root, Path.cwd(), target_release, target_sha, previous)
           after = world.current_install(root)
-          assert after["source_update"]["release"] == next_release
+          assert after["source_update"]["release"] == target_release and after["revision"] == target_sha
           assert after["immutable"] == installed["immutable"]
           assert fast.row((root / protected).read_bytes()) == native_before
           assert not root.with_name(root.name + "-Compilar-Fontes").exists()
