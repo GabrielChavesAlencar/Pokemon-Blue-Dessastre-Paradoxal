@@ -84,7 +84,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class KantoDeliveryTests(unittest.TestCase):
-    def fixture(self, channel, omit=None, short=None, omit_rival=False, omit_ticket=False, omit_bike=False, invalid_dig=False, atlas="authored", missing_door=None, legacy_guard=None, rock_fault=None):
+    def fixture(self, channel, omit=None, short=None, omit_rival=False, omit_ticket=False, omit_bike=False, invalid_dig=False, atlas="authored", missing_door=None, legacy_guard=None, rock_fault=None, music_fault=False):
         manifest = json.loads((ROOT / "data/regions/kanto-source.json").read_text("utf8"))
         mapping = {source: 700 + index for index, source in enumerate(manifest["maps"])}
         mapping.update(published_destinations())
@@ -136,12 +136,18 @@ class KantoDeliveryTests(unittest.TestCase):
             audio_paths = k03e_audio_paths()
             for path in set(audio_paths.values()):
                 archive.writestr(root + path, b"synthetic audio fixture")
-            by_name = {name: str(source) for source, name in MAPS.items()}
-            selected = ["MAP\t{}\t{}\t100\t100".format(
-                mapping[by_name[row["map"]]], audio_paths[row["track"]].removeprefix("Audio/BGM/"))
-                for row in MUSIC]
-            archive.writestr(root + "Data/blue-kanto-music.txt",
-                             "MAP\tfixture\n" * 84 + "\n".join(selected))
+            by_name = {symbol: source for source, symbol in manifest["maps"].items()}
+            rules = json.loads((ROOT / "data/kanto-music-rules.json").read_text("utf8"))
+            selected = []
+            for rule in rules["maps"]:
+                original = by_name[rule["map"]]
+                if rule["enabled"] and int(original) not in manifest["preview_only"]:
+                    audio = audio_paths.get(rule["track"], "Audio/BGM/Kanto/fixture.mp3")
+                    selected.append("MAP\t{}\t{}\t100\t100".format(
+                        mapping[original], audio.removeprefix("Audio/BGM/")))
+            if music_fault:
+                selected[0] = selected[1]  # A duplicate plus missing map, with the same row count.
+            archive.writestr(root + "Data/blue-kanto-music.txt", "\n".join(selected))
         return target
 
     def test_all_maps_and_compiled_luis_guard_pass_in_both_channels(self):
@@ -150,6 +156,10 @@ class KantoDeliveryTests(unittest.TestCase):
                 proof = assert_delivery(self.fixture(channel), channel)
                 self.assertEqual(proof["kanto_maps"], 178)
                 self.assertEqual(proof["cerulean_police_native_pages"], 2)
+
+    def test_zip_refuses_duplicate_music_target_even_when_row_count_matches(self):
+        with self.assertRaisesRegex(ValueError, "Stale Kanto music scope"):
+            assert_delivery(self.fixture("multiregion", music_fault=True), "multiregion")
 
     def test_k04_zip_refuses_wrong_ids_missing_seam_darkness_or_flash(self):
         for fault, message in (("slots","stable K04 append"),("seam","connection absent"),
