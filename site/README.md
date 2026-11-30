@@ -45,11 +45,13 @@ As fichas trazem os stats, habilidades, golpes por nível e compatibilidade de M
 ### Atlas de localizações
 
 `/localizacoes?regiao=...` reúne os seis catálogos no mesmo layout da aba
-Decades, que não é alterada. As artes são diagramas originais: o mapa do
-corredor inicial destaca só nomes georreferenciados no esquema, e três
-plantas em Kalos vêm da geometria autoral. Para as demais localizações, a
-imagem de contexto não inventa um marcador. Nenhuma captura, tileset de
-doador, crédito ou ID de mapa do jogo é reaproveitado de outra região.
+Decades, que não é alterada. As seis imagens de referência foram fornecidas
+pelo responsável pelo projeto e estão em `public/assets/regional-atlas/`.
+O portal recorta a imagem usando os pontos editoriais de
+`src/assets/regional-atlas-positions.js`, não IDs ou coordenadas do motor.
+É uma aproximação no mapa regional, não uma captura da rota no jogo. Sem
+posição revisada para uma área (por exemplo, certos interiores), mostra-se
+o mapa completo sem marcador. A ficha também abre o arquivo regional completo.
 
 Kanto/Johto/Hoenn usam os catálogos publicados; Sinnoh distingue as espécies
 de referência e Unova só inclui iniciais planejados onde documentados.

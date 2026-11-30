@@ -2,6 +2,8 @@ import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {makeRegionalLocations} from '../scripts/regional-location-catalog.mjs';
+import {atlasMap,atlasPosition} from '../src/assets/regional-atlas-maps.js';
+import {atlasPositions} from '../src/assets/regional-atlas-positions.js';
 import {filterRegionalLocations,regionalLocationPage,regionalLocationIds} from '../src/assets/regional-locations.js';
 const areas = fixture => ({areas:fixture});
 const pilot = (name,encounters={})=>({name,encounters});
@@ -31,7 +33,8 @@ test('region pages render card layouts, actual selectors and search by area or s
   for(const r of regionalLocationIds) {
     const html=regionalLocationPage(data,r,model,new URLSearchParams());
     assert.match(html,/class="location-card atlas-card"/);
-    assert.match(html,/<svg/);
+    assert.match(html,new RegExp('/assets/regional-atlas/'+r+'\\.png'));
+    assert.match(html,/class="atlas-zoom"/);
     assert.match(html,/regiao=unova/);assert.match(html,/regiao=kalos/);
   }
   assert.equal(filterRegionalLocations(data.regions.kanto.areas,model,{q:'pikachu',kind:'tabelas'}).length,1);
@@ -44,7 +47,8 @@ test('details separate wild data, reference, gift, and outline and preserve lega
   assert.match(htmlFor('kanto'),/100%/);assert.match(htmlFor('kanto'),/\/pokedex\/PIKACHU/);
   assert.match(htmlFor('sinnoh'),/Não confirmadas no Blue/);assert.doesNotMatch(htmlFor('sinnoh'),/100%/);
   assert.match(htmlFor('unova'),/Presente da história, não encontro selvagem/);
-  assert.match(htmlFor('kalos'),/Planta autoral/);
+  assert.match(htmlFor('kalos'),/Mapa regional · zoom aproximado/);
+  assert.match(htmlFor('kalos'),/Abrir mapa regional completo/);
 });
 test('Kalos preview export has pinned provenance and does not include raw tile or map IDs',async()=>{
   const d=JSON.parse(await readFile(new URL('../public/data/kalos-locations-preview.json',import.meta.url),'utf8'));
@@ -52,4 +56,30 @@ test('Kalos preview export has pinned provenance and does not include raw tile o
   assert.ok(d.areas.filter(a=>a.methods.length).length>=20);
   assert.equal(d.areas.filter(a=>a.diagram).length,3);
   assert.ok(d.areas.every(a=>!a.local_tile_slots&&!a.map_id));
+});
+
+
+test('regional image dimensions, real pixel crops and cautious fallback',async()=>{
+  assert.deepEqual(new Set(Object.keys(atlasPositions)),new Set(regionalLocationIds));
+  for(const [region,map] of Object.entries(atlasPositions)){
+    const png=await readFile(new URL(`../public/assets/regional-atlas/${region}.png`,import.meta.url));
+    assert.equal(png.subarray(1,4).toString(),'PNG');
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],map.size);
+    const [w,h]=map.size;
+    for(const [name,point] of Object.entries(map.places)){
+      assert.deepEqual(atlasPosition(region,{name}),point);
+      assert.ok(point[0]>=0&&point[1]>=0&&point[0]<w&&point[1]<h,name);
+      const {html}=atlasMap(region,{name});
+      const [,left,top,cw,ch]=html.match(/viewBox="(\d+) (\d+) (\d+) (\d+)"/).map(Number);
+      assert.ok(left>=0&&top>=0&&left+cw<=w&&top+ch<=h,name);
+      assert.ok(point[0]>=left&&point[0]<=left+cw&&point[1]>=top&&point[1]<=top+ch,name);
+    }
+    const unknown=atlasMap(region,{name:'Interior ainda sem referência',id:'unknown'});
+    assert.match(unknown.html,/class="atlas-overview"/);
+    assert.doesNotMatch(unknown.html,/<circle/);
+  }
+  assert.deepEqual(atlasPosition('kanto',{name:'Rota 23 — oito postos de insígnias'}),[56,145]);
+  assert.deepEqual(atlasPosition('hoenn',{name:'Route 124'}),[180,47]);
+  assert.notDeepEqual(atlasPosition('kalos',{name:'Rota 12 · oeste'}),atlasPosition('kalos',{name:'Rota 12 · leste'}));
+  assert.equal(atlasPosition('johto',{name:'HGSS Suicune, Kanto Route 25; unavailable'}),null);
 });

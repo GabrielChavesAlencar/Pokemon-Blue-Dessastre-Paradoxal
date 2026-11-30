@@ -4,7 +4,11 @@
 .atlas-card .location-card-map{height:166px;background:#132436}
 .atlas-card-map{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .atlas-card-map>svg{width:100%;height:100%;object-fit:contain}
-.atlas-card-map>svg.atlas-plan{width:auto;max-width:100%;height:92%;image-rendering:pixelated}
+.atlas-card-map>.atlas-overview{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.atlas-zoom image{image-rendering:pixelated}
+.atlas-focus-halo{fill:#0c172138;stroke:#142122;stroke-width:4px}
+.atlas-focus-ring{fill:none;stroke:#fff2a9;stroke-width:2px}
+.atlas-open-map{display:inline-flex;margin:-12px 0 22px;align-items:center}
 .atlas-map-label{position:absolute;bottom:8px;left:8px;z-index:1;background:#0b1726ee;border-radius:4px;padding:4px 7px;color:#dceafa;font-size:9px;line-height:1.2}
 .atlas-card-map>.location-variants{z-index:1;background:#101d2beb;color:#e4f2ff}
 .atlas-card .location-card-copy h3{min-height:24px}
@@ -14,8 +18,8 @@
 .atlas-search .button{min-height:42px;flex:none}
 .atlas-pagination{height:auto;justify-content:center;margin:24px auto}
 .atlas-pagination>span{color:var(--muted);margin:0 10px}
-.atlas-detail-map{margin:0 0 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#132436}
-.atlas-detail-map .atlas-card-map{height:clamp(145px,30vw,300px)}
+.atlas-detail-map{max-width:660px;margin:0 0 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#132436}
+.atlas-detail-map .atlas-card-map{height:auto;aspect-ratio:1.85}
 .atlas-encounters h2{margin-bottom:12px}
 .atlas-encounters table{width:100%;border-collapse:collapse;text-align:left}
 .atlas-encounters th,.atlas-encounters td{padding:7px 4px;border-bottom:1px solid var(--line)}
