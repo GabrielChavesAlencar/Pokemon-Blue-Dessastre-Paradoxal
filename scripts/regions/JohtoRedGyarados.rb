@@ -192,7 +192,7 @@ module BlueJohtoRedGyarados
     return nil unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
     item = GameData::Item.try_get(ITEM)
     return nil unless item && item.respond_to?(:is_key_item?) && item.is_key_item? &&
-                      item.respond_to?(:price) && item.price == 0 && item.respond_to?(:bag_pocket)
+                      item.respond_to?(:price) && item.price == 0 && item.respond_to?(:pocket)
     return nil if item.respond_to?(:field_use) && item.field_use != 0
     return nil if item.respond_to?(:battle_use) && item.battle_use != 0
     item
@@ -213,8 +213,9 @@ module BlueJohtoRedGyarados
     end
     pockets = bag.pockets
     return false unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    position = data.bag_pocket
-    return false if pockets.is_a?(Array) && !(position.is_a?(Integer) && position >= 0)
+    position = data.pocket
+    return false unless position.is_a?(Integer) && position > 0
+    return false if pockets.is_a?(Array) && position >= pockets.length
     slot = pockets[position]
     return false unless slot.is_a?(Array) && !slot.frozen?
     return false unless slot.all? { |item| item.nil? || (item.is_a?(Array) && item.length == 2) }

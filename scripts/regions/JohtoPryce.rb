@@ -133,7 +133,7 @@ module BlueJohtoPryce
     return nil unless item.is_a?(Symbol) && defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
     data = GameData::Item.try_get(item)
     return nil unless data && data.respond_to?(kind) && data.public_send(kind) &&
-                      data.respond_to?(:move) && data.move == move && data.respond_to?(:bag_pocket)
+                      data.respond_to?(:move) && data.move == move && data.respond_to?(:pocket)
     data
   end
 
@@ -149,8 +149,9 @@ module BlueJohtoPryce
     end
     pockets = bag.pockets
     return false unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    slot = data.bag_pocket
-    return false if pockets.is_a?(Array) && !(slot.is_a?(Integer) && slot >= 0)
+    slot = data.pocket
+    return false unless slot.is_a?(Integer) && slot > 0
+    return false if pockets.is_a?(Array) && slot >= pockets.length
     items = pockets[slot]
     return false unless items.is_a?(Array) && !items.frozen? && items.all? { |v| v.nil? || v.is_a?(Array) && v.size == 2 }
     snapshot = items.map { |v| v.nil? ? nil : v.dup }

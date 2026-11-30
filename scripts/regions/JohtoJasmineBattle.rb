@@ -55,11 +55,12 @@ module BlueJohtoJasmineBattle
     bag = $bag
     return false unless progress["won"] && !progress["tm"] && !progress.frozen? &&
                         bag && bag.respond_to?(:pockets) && bag.respond_to?(:quantity) &&
-                        bag.respond_to?(:add_all) && catalog.respond_to?(:bag_pocket)
+                        bag.respond_to?(:add_all) && catalog.respond_to?(:pocket)
     pockets = bag.pockets
     return false unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    slot = catalog.bag_pocket
-    return false if pockets.is_a?(Array) && !(slot.is_a?(Integer) && slot >= 0)
+    slot = catalog.pocket
+    return false unless slot.is_a?(Integer) && slot > 0
+    return false if pockets.is_a?(Array) && slot >= pockets.length
     pocket = pockets[slot]
     return false unless pocket.is_a?(Array) && !pocket.frozen?
     return false unless pocket.all? { |entry| entry.nil? ||

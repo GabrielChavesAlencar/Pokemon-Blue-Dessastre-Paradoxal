@@ -36,11 +36,12 @@ module BlueJohtoAmphyCure
     return nil unless bag && bag.respond_to?(:pockets) && bag.respond_to?(:quantity) &&
                       bag.respond_to?(:remove) && defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
     data = GameData::Item.try_get(ITEM)
-    return nil unless data && data.respond_to?(:bag_pocket)
+    return nil unless data && data.respond_to?(:pocket)
     pockets = bag.pockets
     return nil unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    slot = data.bag_pocket
-    return nil if pockets.is_a?(Array) && !(slot.is_a?(Integer) && slot >= 0)
+    slot = data.pocket
+    return nil unless slot.is_a?(Integer) && slot > 0
+    return nil if pockets.is_a?(Array) && slot >= pockets.length
     result = pockets[slot]
     return nil unless result.is_a?(Array) && !result.frozen?
     return nil unless result.all? { |entry| entry.nil? ||
