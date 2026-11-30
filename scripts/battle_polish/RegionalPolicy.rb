@@ -80,6 +80,11 @@ module BlueRegionalPolicy
       BlueKalosRoute13Fly.policy_enabled?
   end
 
+  def self.kalos_r22_waterfall_context?
+    defined?(BlueKalosFinalRoutes) && BlueKalosFinalRoutes.respond_to?(:waterfall_context?) &&
+      BlueKalosFinalRoutes.waterfall_context?
+  end
+
   def self.field_result(move, selected = nil)
     current = state
     return :native unless current
@@ -215,10 +220,16 @@ module BlueRegionalPolicy
   # v21.1: both party-screen HM commands and map interactions call these.
   module HiddenMoves
     def triggerCanUseMove(move, pkmn, showmsg)
+      if move.to_s.upcase.to_sym == :WATERFALL && BlueRegionalPolicy.kalos_r22_waterfall_context?
+        return BlueKalosFinalRoutes.waterfall_allowed?(pkmn, showmsg)
+      end
       return false unless BlueRegionalPolicy.field_allowed?(move, showmsg, pkmn)
       BlueRegionalPolicy.with_field(move) { super }
     end
     def triggerUseMove(move, pkmn)
+      if move.to_s.upcase.to_sym == :WATERFALL && BlueRegionalPolicy.kalos_r22_waterfall_context?
+        return BlueKalosFinalRoutes.ascend_here(BlueKalosFinalRoutes.waterfall_beacon, pkmn)
+      end
       if move.to_s.upcase.to_sym == :FLY && BlueRegionalPolicy.kalos_fly_context?
         return false unless BlueRegionalPolicy.kalos_fly_dispatch?(pkmn)
       end
@@ -293,6 +304,9 @@ module BlueRegionalPolicy
      :pbWaterfall, :pbDive, :pbRockClimb, :pbDefog].each do |method|
       define_method(method) do |*args, &block|
         move = method.to_s.sub(/^pb/, "").upcase.to_sym
+        if move == :WATERFALL && BlueRegionalPolicy.kalos_r22_waterfall_context?
+          return BlueKalosFinalRoutes.ascend_here(BlueKalosFinalRoutes.waterfall_beacon)
+        end
         return false unless BlueRegionalPolicy.field_allowed?(move)
         BlueRegionalPolicy.with_field(move) { super(*args, &block) }
       end
@@ -332,6 +346,13 @@ module BlueRegionalPolicy
   # Direct field-effect entry points must not bypass the permission
   # check (for example a map event calling pbStartSurfing or a boulder event).
   module DirectFieldEffects
+    def pbAscendWaterfall(*args, &block)
+      if BlueRegionalPolicy.kalos_r22_waterfall_context?
+        return false unless BlueKalosFinalRoutes.native_ascent_authorized?
+      end
+      super
+    end
+
     def pbStartSurfing(*args, &block)
       return false unless BlueRegionalPolicy.field_allowed?(:SURF)
       BlueRegionalPolicy.with_field(:SURF) { super }

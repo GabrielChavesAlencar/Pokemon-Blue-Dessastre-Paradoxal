@@ -84,36 +84,74 @@ module BlueKalosFinalRoutes
     true
   end
 
-  def self.learned_waterfall
+  def self.learned_waterfall(selected = nil)
     return nil unless $player
-    $player.party.find { |mon| mon && !mon.egg? && !mon.fainted? && mon.hasMove?(:WATERFALL) }
+    candidates = $player.party.select { |mon| mon && !mon.egg? && !mon.fainted? && mon.hasMove?(:WATERFALL) }
+    return candidates.find { |mon| mon.equal?(selected) } if selected
+    candidates.first
+  end
+
+  def self.waterfall_beacon
+    return nil unless defined?(BlueKalosOpening) && BlueKalosOpening.regional_state &&
+                      $game_map && $game_map.respond_to?(:events)
+    events = $game_map.events
+    return nil unless events.is_a?(Hash)
+    beacon = events[4901]
+    return nil unless beacon && beacon.respond_to?(:name) && beacon.respond_to?(:map_id) &&
+                      beacon.name == "R22_NATIVE_WATERFALL_BEACON" &&
+                      beacon.map_id == $game_map.map_id && beacon.id == 4901 &&
+                      [beacon.x, beacon.y] == [22, 12]
+    beacon
+  end
+
+  def self.waterfall_context?
+    !!waterfall_beacon
   end
 
   def self.native_site?(beacon)
-    return false unless $game_player && $PokemonGlobal && $PokemonGlobal.surfing &&
+    return false unless beacon && waterfall_beacon.equal?(beacon) && $game_player &&
+                        $PokemonGlobal && $PokemonGlobal.surfing &&
                         !$PokemonGlobal.ascending_waterfall && !$PokemonGlobal.descending_waterfall &&
-                        beacon && beacon.id == 4901 && [beacon.x, beacon.y] == [22, 12] &&
                         [$game_player.x, $game_player.y, $game_player.direction] == [22, 13, 8]
-    !!($game_player.pbFacingTerrainTag.waterfall)
+    terrain = $game_player.pbFacingTerrainTag
+    !!(terrain && terrain.waterfall)
   end
 
-  def self.ascend_here(beacon)
-    return false unless open? && native_site?(beacon)
+  def self.waterfall_allowed?(selected = nil, show_message = false)
+    return false unless waterfall_context?
     local = flags
-    mon = learned_waterfall
-    unless licensed_item(local) && mon
-      pbMessage(_INTL("Registre a MO em Snowbelle e ensine Waterfall a um Pokémon apto da equipe."))
-      return false
+    allowed = local && open? && native_site?(waterfall_beacon) &&
+              licensed_item(local) && learned_waterfall(selected)
+    if !allowed && show_message
+      pbMessage(_INTL("Na base da cascata, tenha a Insígnia Iceberg, a MO de Waterfall registrada e um Pokémon apto que conheça o golpe."))
     end
-    return false unless pbConfirmMessage(_INTL("Subir a cascata com {1}?", mon.name))
-    return false unless flags.equal?(local) && open? && native_site?(beacon) && licensed_item(local) &&
-                        learned_waterfall.equal?(mon)
-    pbHiddenMoveAnimation(mon)
-    return false unless flags.equal?(local) && open? && native_site?(beacon) && licensed_item(local) &&
-                        learned_waterfall.equal?(mon)
-    # Essentials owns the movement, direction, animation state, stats and
-    # final stop. No warp, path through a wall, form replacement or fake proof.
-    pbAscendWaterfall
-    $PokemonGlobal.ascending_waterfall == true
+    !!allowed
+  end
+
+  # The shared native effect wrapper accepts only the one checked call below.
+  # Downward traversal and other regions never use this authorization.
+  def self.native_ascent_authorized?
+    return false unless @authorized_ascent
+    local, beacon, mon = @authorized_ascent
+    flags.equal?(local) && native_site?(beacon) && waterfall_allowed?(mon)
+  end
+
+  def self.ascend_here(beacon, selected = nil)
+    return false if @ascent_in_progress || !native_site?(beacon) || !waterfall_allowed?(selected, true)
+    local = flags
+    mon = learned_waterfall(selected)
+    @ascent_in_progress = true
+    begin
+      return false unless pbConfirmMessage(_INTL("Subir a cascata com {1}?", mon.name))
+      return false unless flags.equal?(local) && native_site?(beacon) && waterfall_allowed?(mon)
+      pbHiddenMoveAnimation(mon)
+      return false unless flags.equal?(local) && native_site?(beacon) && waterfall_allowed?(mon)
+      @authorized_ascent = [local, beacon, mon]
+      pbAscendWaterfall
+      $PokemonGlobal.ascending_waterfall == true
+    ensure
+      @authorized_ascent = nil
+      @ascent_in_progress = false
+    end
   end
 end
