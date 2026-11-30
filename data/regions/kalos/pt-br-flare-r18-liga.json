@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "language": "pt-BR",
+  "translations": {
+    "A recepção está livre. A saída sobe pela escada para o café.": "A recepção está livre. Para voltar ao Café Lysandre, suba pela escada ao sul.",
+    "Há uma pessoa no corredor interno. Para sair, suba a escada atrás de você.": "Há alguém no corredor interno. A escada ao sul leva de volta ao Café Lysandre.",
+    "A escada à frente desce às alas. A saída para o café fica atrás de você.": "Ao norte, a escada desce às alas. Para voltar ao Café Lysandre, use a escada ao sul da recepção.",
+    "Distribuição: alas a oeste e leste; elevador ao norte. A escada para a recepção fica ao sul.": "Distribuição B1. As alas ficam a oeste e a leste. O elevador fica ao norte; a escada ao sul volta à recepção.",
+    "Desembarque B2. A cabine sul pode subir sem chave.": "Desembarque B2. Para voltar à distribuição B1, use a cabine ao sul. A subida não exige chave.",
+    "Arquivo B3 ao norte. A cabine que volta a B1 está ao sul.": "O Arquivo B3 fica ao norte. Para voltar a B1, use a cabine ao sul.",
+    "O dossiê aponta uma escada atrás dos menires no canto noroeste de Geosenge. Volte pela cabine e siga até lá.": "O dossiê indica a escada entre os menires no noroeste de Geosenge. Para sair dos laboratórios, volte pela cabine, pela recepção e pelo Café Lysandre.",
+    "Portaria subterrânea. A escada sul retorna a Geosenge.": "Portaria subterrânea. A escada ao sul retorna aos menires de Geosenge.",
+    "O perímetro está livre. O lacre da área mais profunda continua fechado.": "O perímetro está livre, mas a ala mais profunda continua lacrada. Para voltar a Geosenge, siga pela portaria.",
+    "A escada de serviço retorna ao perímetro. A portaria continua junto aos menires.": "A escada de serviço volta ao perímetro. Para entrar pela portaria, use a escada junto aos menires.",
+    "Saída de serviço para Geosenge ao leste. A porta abre para sair, mesmo com os guardas no perímetro.": "A porta a leste do perímetro leva ao corredor de serviço para Geosenge. Ela abre para sair mesmo com as vigias no local.",
+    "Suba ao norte para Geosenge. A porta sul volta ao perímetro quando a reentrada está liberada.": "No corredor de serviço, siga ao norte para sair em Geosenge. A porta sul só volta ao perímetro quando a reentrada estiver liberada.",
+    "Vale do Carvão. A trilha seca desce até Couriway. A margem oriental não é a saída.": "No Vale do Carvão, siga pela trilha seca até a saída sul para Couriway. A margem leste não tem saída.",
+    "A saída sul está fechada. Volte à praça ou suba pela Rota 18.": "A saída sul está fechada. Para voltar à Rota 18, atravesse a praça de Couriway e saia pelo norte.",
+    "A passagem ao sul desce ao vale da Rota 19. A volta à estação fica ao norte.": "A saída sul de Couriway leva à Rota 19. Para voltar à estação, siga ao norte.",
+    "Snowbelle fica a oeste. Para voltar a Couriway, siga para leste e depois suba a trilha.": "Para chegar a Snowbelle, siga a oeste. Para voltar a Couriway, atravesse a passarela a leste e depois siga até a saída norte.",
+    "Vila Pokémon. A única trilha de volta passa pelo bosque a leste.": "Para voltar a Snowbelle, saia da Vila Pokémon pela trilha a leste e atravesse o bosque até a saída norte.",
+    "A arena ainda está fechada. Oeste aponta para {1}; leste aponta para {2}. Confira os discos e os treinadores.": "A arena ainda está fechada. Disco oeste: {1}. Disco leste: {2}. Confira o alinhamento e as vitórias nas duas alas.",
+    "Snowbelle a leste; siga a trilha para o pórtico ao norte.": "Da Rota 21, siga ao norte para o pórtico. A saída leste volta à praça de Snowbelle.",
+    "A cascata lateral está interditada. A trilha seca de volta ao pórtico fica a oeste.": "A subida da cascata está bloqueada. Use a trilha seca a oeste para voltar ao pórtico.",
+    "Estrada da Vitória ao norte. Rota 21 ao sul, Rota 22 a leste.": "A entrada da Estrada da Vitória fica ao norte. Para voltar à Rota 21, saia ao sul. Para a Rota 22, siga a leste.",
+    "Siga o corredor seco para o terraço. A volta ao pórtico fica ao sul.": "Siga pelo corredor seco até o terraço. Para voltar ao pórtico, saia pelo sul.",
+    "A recepção fica ao norte. É possível voltar ao mirante pela mesma porta.": "Do mirante, entre pela porta norte para chegar à recepção. A porta sul da recepção volta ao mirante.",
+    "Câmaras vencidas nesta tentativa: {1}/4. Forja e Dragões ficam ao norte.": "Vitórias nesta tentativa: {1}/4. As câmaras da Forja e dos Dragões ficam ao norte. Para voltar ao mirante, saia do vestíbulo pelo sul.",
+    "A passagem ao sul retorna ao vestíbulo a qualquer momento.": "Para voltar da arena de Diantha ao vestíbulo, use a porta sul. A saída fica livre a qualquer momento.",
+    "O retorno ao Hall está ao sul. Voltar ou perder o duelo não apaga seu registro do Hall.": "Do pátio de AZ, a saída sul volta ao Hall. Voltar ou perder o duelo não apaga o registro do Hall."
+  }
+}
