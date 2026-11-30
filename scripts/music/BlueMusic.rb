@@ -182,8 +182,15 @@ module BlueMusic
         when 'transport' then transports[key.to_s]
         else battles[key.to_s]
         end
-    if kind == 'map' && scope[map_id.to_i][0] == 'VIRIDIAN_CITY'
-      row ||= maps.find { |id, _| scope[id] && scope[id][0] == 'PEWTER_CITY' }&.last
+    if kind == 'map' && !row
+      # Resolve defaults by the regional symbols in older manifests.
+      # An explicit binding always wins; preview and global maps stay out.
+      shared = case scope[map_id.to_i][0]
+               when 'VIRIDIAN_CITY', 'UNDERGROUND_NORTH', 'UNDERGROUND_SOUTH' then 'PEWTER_CITY'
+               when 'ROUTE_5', 'ROUTE_6' then 'ROUTE_3'
+               when 'UNDERGROUND_TUNNEL' then 'ROUTE_1'
+               end
+      row=maps.find { |id, _| scope[id] == [shared, false] }&.last if shared
     end
     return nil unless row && valid_track?(row[0])
     RPG::AudioFile.new(row[0],row[1],row[2])
