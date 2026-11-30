@@ -74,15 +74,90 @@ module BlueKalosMaisonSingles
       defined?(BattleCreationHelperMethods) && BattleCreationHelperMethods.respond_to?(:skip_battle?) &&
       BattleCreationHelperMethods.respond_to?(:create_battle_scene) &&
       defined?(GameData::Trainer) && defined?(GameData::Species) &&
+      defined?(PokemonRuleSet) && defined?(PokemonParty_Scene) && defined?(PokemonPartyScreen) &&
+      PokemonPartyScreen.method_defined?(:pbPokemonMultipleEntryScreenEx) &&
+      defined?(CappedLevelAdjustment) && CappedLevelAdjustment.method_defined?(:adjustLevels) &&
       $player && $player.respond_to?(:party=) && $game_temp && $game_temp.battle_rules.empty?
   end
 
-  def self.valid_team?(team, profile)
-    team.is_a?(Array) && team.length == 3 && SpeciesClause.new.isValid?(team) &&
-      ItemClause.new.isValid?(team) && team.all? do |mon|
-        mon && !mon.egg? && !mon.fainted? && mon.level == 50 &&
-          profile["allowed_species"].include?(mon.species.to_s)
-      end
+  def self.eligible_member?(mon, allowed_species)
+    mon && !mon.egg? && !mon.fainted? && mon.level.is_a?(Integer) && mon.level > 0 &&
+      mon.item_id != :SOULDEW && allowed_species.include?(mon.species.to_s)
+  end
+
+  def self.valid_team?(team, profile, fixed_level: false)
+    team.is_a?(Array) && team.length == 3 && team.all? { |mon|
+      eligible_member?(mon, profile["allowed_species"]) && (!fixed_level || mon.level == 50)
+    } && SpeciesClause.new.isValid?(team) && ItemClause.new.isValid?(team)
+  end
+
+  class EntryPermission
+    def initialize(allowed_species)
+      @allowed_species = allowed_species
+    end
+
+    def isValid?(pokemon)
+      BlueKalosMaisonSingles.eligible_member?(pokemon, @allowed_species)
+    end
+  end
+
+  def self.choose_team(party, profile)
+    return nil unless party.is_a?(Array) && party.length >= 3
+    ruleset = PokemonRuleSet.new
+    ruleset.setNumber(3)
+    ruleset.addPokemonRule(EntryPermission.new(profile["allowed_species"]))
+    ruleset.addTeamRule(SpeciesClause.new)
+    ruleset.addTeamRule(ItemClause.new)
+    unless ruleset.hasValidTeam?(party)
+      rules
+      return nil
+    end
+    # The summary/selection UI sees independent Pokémon, not live party
+    # objects. Translate the chosen order back by object identity only.
+    pairs = party.map { |original| [original, original&.clone] }
+    return nil if pairs.any? { |original, copy| original && original.equal?(copy) }
+    entered = nil
+    pbFadeOutIn do
+      ui = PokemonPartyScreen.new(PokemonParty_Scene.new, pairs.map(&:last))
+      entered = ui.pbPokemonMultipleEntryScreenEx(ruleset)
+    end
+    return nil unless entered.is_a?(Array) && entered.length == 3
+    entered.map do |chosen|
+      match = pairs.find { |_, copy| chosen && copy.equal?(chosen) }
+      match && match.first
+    end
+  end
+
+  def self.restore_team(party, profile, previous)
+    return nil unless party.is_a?(Array) && previous.is_a?(Hash)
+    enrolled = previous["team"]
+    return nil unless enrolled.is_a?(Array) && enrolled.length == 2
+    ids, proof = enrolled
+    return nil unless ids.is_a?(Array) && ids.length == 3 && ids.uniq.length == 3
+    team = ids.map do |id|
+      matches = party.select { |mon| mon && mon.personalID == id }
+      matches.first if matches.length == 1
+    end
+    return nil unless valid_team?(team, profile) && signature(team) == proof
+    team
+  end
+
+  def self.match_contact?(map, actor, player)
+    return false unless map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player)
+    events = map.events
+    marker = events[6401] if events.is_a?(Hash)
+    !!(marker && marker.id == 6401 && marker.name == "KALOS_MAISON_SINGLES_MATCH" &&
+       marker.map_id == map.map_id && [marker.x, marker.y] == [12, 6] &&
+       actor.pbFacingEvent(true).equal?(marker))
+  end
+
+  def self.enrollment_current?(progress, digest, previous, team, proof, party, map, actor, player)
+    admitted? && local.equal?(progress) && status(progress, digest).equal?(previous) &&
+      read_profile&.last == digest && match_contact?(map, actor, player) &&
+      player.party.equal?(party) && team.all? { |chosen| party.any? { |mon| mon.equal?(chosen) } } &&
+      signature(team) == proof
   end
 
   def self.signature(team)
@@ -105,7 +180,7 @@ module BlueKalosMaisonSingles
                       data.items.empty? && data.pokemon.length == 3 &&
                       data.pokemon.all? { |mon| mon[:moves].is_a?(Array) && mon[:moves].length == 4 }
     trainer = data.to_trainer
-    return nil unless valid_team?(trainer.party, profile) && signature(trainer.party) == round["roster"]
+    return nil unless valid_team?(trainer.party, profile, fixed_level: true) && signature(trainer.party) == round["roster"]
     trainer
   rescue ArgumentError, KeyError
     nil
@@ -155,7 +230,12 @@ module BlueKalosMaisonSingles
   def self.native_decision(trainer, team)
     return nil unless engine_ready? && !BattleCreationHelperMethods.skip_battle?
     shadow = $player.clone
-    shadow.party = team.map(&:clone)
+    return nil if shadow.equal?($player)
+    copied = team.map(&:clone)
+    return nil if copied.any? { |copy| team.any? { |original| original.equal?(copy) } }
+    shadow.party = copied
+    # Stock cap: never raises levels below 50. Only temporary parties are used.
+    CappedLevelAdjustment.new(50).adjustLevels(shadow.party, trainer.party)
     shadow.party.each(&:heal)
     scene = BattleCreationHelperMethods.create_battle_scene
     battle = Battle.new(scene, shadow.party, trainer.party, shadow, trainer)
@@ -165,6 +245,7 @@ module BlueKalosMaisonSingles
     battle.moneyGain = false
     battle.disablePokeBalls = true
     battle.canLose = true
+    battle.canRun = false
     # Same native scene/decision as organized battles; no stock Tower records,
     # global outcome variable, direct party mutation, or prizes are touched.
     decision = 0
@@ -176,7 +257,7 @@ module BlueKalosMaisonSingles
   end
 
   def self.rules
-    pbMessage(_INTL("Individual: três Pokémon aptos no nível 50, sem espécie ou item repetido. Este recorte exige elencos autorizados e não concede pontos ou prêmios."))
+    pbMessage(_INTL("Individual: escolha três Pokémon aptos da equipe. Níveis acima de 50 baixam só durante o duelo. Não entram espécies ou itens repetidos, nem Soul Dew. Este recorte exige elencos autorizados e não concede pontos ou prêmios."))
   end
 
   def self.play
@@ -202,43 +283,45 @@ module BlueKalosMaisonSingles
       end
       return false
     end
-    team = $player.party
-    unless valid_team?(team, profile)
-      rules
-      return false
-    end
-    enrolled = team.dup
-    enrolled_signature = signature(enrolled)
-    identity = enrolled.map(&:personalID)
-    return false if identity.uniq.length != 3 || (wins > 0 && previous["team"] != [identity, enrolled_signature])
-    return false unless pbConfirmMessage(_INTL("Começar a rodada {1} da série individual?", wins + 1))
-    return false unless admitted? && local.equal?(progress) && status(progress, digest).equal?(previous) &&
-                        read_profile&.last == digest && $player.party == enrolled &&
-                        valid_team?(enrolled, profile) && signature(enrolled) == enrolled_signature
-    trainer = opponent(profile["rounds"][wins], profile)
-    unless trainer
-      pbMessage(_INTL("O elenco da rodada não confere com o catálogo. A série não foi alterada."))
-      return false
-    end
+    map, actor, player = $game_map, $game_player, $player
+    return false unless match_contact?(map, actor, player)
+    party = player.party
     @meeting = true
     begin
+      enrolled = wins > 0 ? restore_team(party, profile, previous) : choose_team(party, profile)
+      unless valid_team?(enrolled, profile)
+        pbMessage(_INTL("Recoloque na equipe os três Pokémon inscritos, sem mudar seus dados, ou encerre a série.")) if wins > 0
+        return false
+      end
+      enrolled_signature = signature(enrolled)
+      identity = enrolled.map(&:personalID)
+      return false if identity.uniq.length != 3
+      return false unless enrollment_current?(progress, digest, previous, enrolled, enrolled_signature, party, map, actor, player) &&
+                          pbConfirmMessage(_INTL("Começar a rodada {1} da série individual?", wins + 1)) &&
+                          enrollment_current?(progress, digest, previous, enrolled, enrolled_signature, party, map, actor, player) &&
+                          valid_team?(enrolled, profile)
+      trainer = opponent(profile["rounds"][wins], profile)
+      unless trainer
+        pbMessage(_INTL("O elenco da rodada não confere com o catálogo. A série não foi alterada."))
+        return false
+      end
+      return false unless enrollment_current?(progress, digest, previous, enrolled, enrolled_signature, party, map, actor, player)
       decision = native_decision(trainer, enrolled)
+      return false unless enrollment_current?(progress, digest, previous, enrolled, enrolled_signature, party, map, actor, player)
+      best = previous ? previous["best"] : 0
+      if decision == 1
+        progress[RUN] = {"schema" => 1, "profile" => digest, "wins" => wins + 1,
+                         "best" => [best, wins + 1].max, "team" => [identity, enrolled_signature]}
+        record_participation(progress, installed, wins + 1, decision)
+        return true
+      end
+      if [2, 3, 5].include?(decision)
+        progress[RUN] = {"schema" => 1, "profile" => digest, "wins" => 0,
+                         "best" => best, "team" => nil}
+        record_participation(progress, installed, wins + 1, decision) if decision == 2
+      end
     ensure
       @meeting = false
-    end
-    return false unless admitted? && local.equal?(progress) && status(progress, digest).equal?(previous) &&
-                        read_profile&.last == digest
-    best = previous ? previous["best"] : 0
-    if decision == 1
-      progress[RUN] = {"schema" => 1, "profile" => digest, "wins" => wins + 1,
-                       "best" => [best, wins + 1].max, "team" => [identity, enrolled_signature]}
-      record_participation(progress, installed, wins + 1, decision)
-      return true
-    end
-    if [2, 3, 5].include?(decision)
-      progress[RUN] = {"schema" => 1, "profile" => digest, "wins" => 0,
-                       "best" => best, "team" => nil}
-      record_participation(progress, installed, wins + 1, decision) if decision == 2
     end
     false
   end
