@@ -1,4 +1,6 @@
 import contextlib
+import errno
+import os
 import hashlib
 import io
 import json
@@ -10,10 +12,59 @@ import unittest
 
 from scripts.android.source_update import preflight, clone_verified_install, commit_local, atomic_file, manifest_row, installed_provenance, PRODUCT_REVISION, write_compiler_ini, compiler_config, local_delta, K05_RUNTIME, K05_COMPILED, work_holder, source_workflow, RECOVERY_FILE, recover_source_install
 from unittest.mock import patch
+from scripts.android import source_update as lock_module
 from scripts.android.update_client import MARKER, read_installed, main as updater_main
 
 
 class AndroidPinnedSourceUpdateTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "POSIX flock fallback")
+    def test_termux_lock_fallback_excludes_same_install_and_releases(self):
+        with TemporaryDirectory() as folder:
+            parent = Path(folder).resolve()
+            home, a, b = [parent / name for name in ("home", "a", "b")]
+            for directory in (home, a, b):
+                directory.mkdir()
+            real_flock = lock_module.flock_update
+
+            def shared_storage_has_no_flock(stream):
+                if Path(stream.name).name == lock_module.UPDATE_LOCK:
+                    raise OSError(errno.ENOSYS, "Function not implemented")
+                real_flock(stream)
+
+            with patch.object(lock_module, "termux_private_home", return_value=home), \
+                    patch.object(lock_module, "flock_update", side_effect=shared_storage_has_no_flock):
+                with lock_module.update_lock(a):
+                    with self.assertRaisesRegex(ValueError, "Já há um atualizador"):
+                        with lock_module.update_lock(a):
+                            self.fail("Two writers acquired the same lock")
+                    with lock_module.update_lock(b):
+                        pass
+                with lock_module.update_lock(a):
+                    pass
+            self.assertEqual(len(list((home / ".blue-android-update-locks").glob("*.lock"))), 2)
+            self.assertTrue((a / lock_module.UPDATE_LOCK).is_file())
+
+    @unittest.skipIf(os.name == "nt", "POSIX flock fallback")
+    def test_termux_lock_does_not_fall_back_on_contention(self):
+        with TemporaryDirectory() as folder:
+            with patch.object(lock_module, "termux_private_lock") as fallback, \
+                    patch.object(lock_module, "flock_update",
+                                 side_effect=OSError(errno.EAGAIN, "Busy")):
+                with self.assertRaisesRegex(ValueError, "Já há um atualizador"):
+                    with lock_module.update_lock(Path(folder).resolve()):
+                        self.fail("Contended shared lock was bypassed")
+                fallback.assert_not_called()
+
+    @unittest.skipIf(os.name == "nt", "POSIX flock fallback")
+    def test_unsupported_non_termux_lock_reports_actual_error(self):
+        with TemporaryDirectory() as folder:
+            with patch.object(lock_module, "termux_private_home", return_value=None), \
+                    patch.object(lock_module, "flock_update",
+                                 side_effect=OSError(errno.ENOSYS, "Function not implemented")):
+                with self.assertRaisesRegex(ValueError, "erro 38"):
+                    with lock_module.update_lock(Path(folder).resolve()):
+                        self.fail("Entered without a lock")
+
     def make(self,root):
         data=root/"Data"
         data.mkdir()
