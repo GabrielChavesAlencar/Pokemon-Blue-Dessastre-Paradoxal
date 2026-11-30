@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "language": "pt-BR",
+  "translations": {
+    "A saída para a Rota 13 exige a Insígnia Planta de Ramos.": "Vença Ramos no ginásio de Coumarine e receba a Insígnia Planta para seguir à Rota 13.",
+    "Terras Áridas. O caminho para a usina continua fechado; Coumarine fica ao norte.": "Terras Áridas da Rota 13. Volte para Coumarine pelo norte. A passagem para a usina ainda está fechada.",
+    "A porta da usina exige o Passe da Usina. Procure com a Equipe Flare nas Terras Áridas.": "Vença o recruta da Equipe Flare perto da ponte e procure o Passe da Usina atrás da rocha. Depois volte à porta da usina.",
+    "O recruta na portaria está bloqueando o acesso à próxima ala.": "Vença o recruta na portaria da usina para entrar na ala de acesso.",
+    "A usina fica no trecho sul das Terras Áridas. Para voltar a Coumarine, siga ao norte.": "Para chegar à Usina de Kalos, siga pelo trecho sul das Terras Áridas. Para voltar a Coumarine, saia pelo norte.",
+    "Via de Lumiose interditada. A energia ainda não foi restabelecida.": "A passagem para Lumiose ainda está fechada. Siga para a Usina de Kalos no trecho sul da Rota 13.",
+    "O recruta da ala de acesso ainda está protegendo o gerador.": "Vença o recruta na ala de acesso para entrar na sala do gerador.",
+    "A sala de comando está fechada. Recrutas do gerador vencidos: {1}/{2}.": "Vença todos os recrutas da sala do gerador para abrir a sala de comando. Vitórias: {1}/{2}.",
+    "A Equipe Flare recuou. Agora o console pode restabelecer a transmissão.": "A Equipe Flare recuou. Use o console da sala de comando para restabelecer a transmissão.",
+    "O comando ainda está bloqueado pela Equipe Flare.": "O console está bloqueado. Na sala de comando, vença o administrador e depois Aliana.",
+    "A Avenida Norte está interditada enquanto a usina estiver sem transmissão.": "A Avenida Norte está fechada. Para liberar a passagem, restabeleça a transmissão no console da Usina de Kalos.",
+    "A energia voltou. A Avenida Norte de Lumiose está aberta ao sul.": "A energia voltou. Da Rota 13, siga para a saída sul para entrar na Avenida Norte de Lumiose.",
+    "Avenida Norte. A Rota 13 fica a noroeste. A Avenida Sul é acessível a pé, sem tarifa.": "Avenida Norte de Lumiose. Para voltar à Rota 13, use a saída noroeste. Para a Avenida Sul, siga ao sul a pé, sem tarifa.",
+    "Táxi: Você não tem o valor da corrida. Use a avenida a pé.": "Táxi: Você não tem o valor da corrida. É possível ir de uma avenida à outra a pé, sem pagar."
+  }
+}
