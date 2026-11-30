@@ -5,6 +5,10 @@ module BlueKalosGlittering
   READY_VALUE = "BLUE_KALOS_GLITTERING_V1_READY".freeze
   GRUNT = :BLUE_KALOS_GLITTERING_FLARE
   GRUNT_F = :BLUE_KALOS_GLITTERING_FLARE_F
+  ALLY_TYPES = [:BLUE_KALOS_GLITTERING_CA, :BLUE_KALOS_GLITTERING_SE].freeze
+  ALLY_VERSIONS = {"CHESPIN" => 0, "FENNEKIN" => 1, "FROAKIE" => 2}.freeze
+  PAIR_WIN = "glittering_flare_pair".freeze
+  NATIVE_ALLY_WIN = "glittering_flare_native_ally".freeze
   FOSSILS = [:JAWFOSSIL, :SAILFOSSIL].freeze
 
   # These are event indices and tiles on the already-authored gallery, not MapIDs.
@@ -100,13 +104,112 @@ module BlueKalosGlittering
     pbMessage(_INTL("A entrada da escavação está bloqueada. Vença o recruta da Equipe Flare na galeria."))
   end
 
+  def self.pair_event_here?(map, actor)
+    return false unless map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    marker = events[802]
+    !!(marker && marker.id == 802 && marker.map_id == map.map_id &&
+       marker.name == "KALOS_FLARE_PAIR" && [marker.x, marker.y] == [17, 9] &&
+       actor.pbFacingEvent(true).equal?(marker))
+  end
+
+  def self.ally_profile(local, player)
+    return nil unless local && player && player.respond_to?(:female?)
+    version = ALLY_VERSIONS[local["starter"]]
+    return nil if version.nil?
+    player.female? ? [ALLY_TYPES[0], "Calem", version] : [ALLY_TYPES[1], "Serena", version]
+  end
+
+  def self.ally_ready?(profile, global)
+    return false unless profile && global && $PokemonGlobal.equal?(global) &&
+                        global.respond_to?(:partner) && global.respond_to?(:partner=) &&
+                        global.respond_to?(:bicycle) && global.respond_to?(:surfing) &&
+                        global.respond_to?(:diving) && global.partner.nil? &&
+                        !global.bicycle && !global.surfing && !global.diving &&
+                        defined?(pbRegisterPartner) && defined?(pbDeregisterPartner) &&
+                        defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
+                        $game_temp && $game_temp.battle_rules.empty? &&
+                        !BattleCreationHelperMethods.skip_battle?
+    GameData::Trainer.exists?(*profile) &&
+      GameData::Trainer.exists?(GRUNT, "Recruta", 3) &&
+      GameData::Trainer.exists?(GRUNT_F, "Recruta", 4)
+  end
+
+  def self.registered_ally?(registration, profile)
+    registration.is_a?(Array) && registration.length == 4 &&
+      registration[0] == profile[0] && registration[1] == profile[1] &&
+      registration[3].is_a?(Array) && !registration[3].empty?
+  end
+
+  def self.pair_context?(local, map, actor, player, profile)
+    flags.equal?(local) && ready? && $player.equal?(player) &&
+      local["glittering_flare_entrance"] == true && local["glittering_flare_lower"] == true &&
+      local[PAIR_WIN] != true && !local.key?(NATIVE_ALLY_WIN) &&
+      pair_event_here?(map, actor) && ally_profile(local, player) == profile
+  end
+
+  def self.pair_battle(local)
+    return false if @pair_active
+    map, actor, player, global = $game_map, $game_player, $player, $PokemonGlobal
+    profile = ally_profile(local, player)
+    return false unless profile && pair_context?(local, map, actor, player, profile)
+    unless ally_ready?(profile, global)
+      pbMessage(_INTL("Ainda não dá para enfrentar os recrutas em dupla. A saída da caverna continua livre."))
+      return false
+    end
+    @pair_active = true
+    registered = nil
+    begin
+      return false unless pbConfirmMessage(_INTL("{1}: Vamos enfrentar os dois recrutas juntos?", profile[1]))
+      return false unless pair_context?(local, map, actor, player, profile) && ally_ready?(profile, global)
+      temp = $game_temp
+      rules_owned = false
+      begin
+        pbRegisterPartner(*profile)
+        candidate = global.partner
+        return false unless registered_ally?(candidate, profile)
+        registered = candidate
+        return false unless $PokemonGlobal.equal?(global) &&
+                            pair_context?(local, map, actor, player, profile) &&
+                            $game_temp.equal?(temp) && temp.battle_rules.empty? &&
+                            !BattleCreationHelperMethods.skip_battle?
+        rules_owned = true
+        setBattleRule("double", "canlose", "cannotrun", "outcome", -1)
+        outcome = TrainerBattle.start_core([GRUNT, "Recruta", 3], [GRUNT_F, "Recruta", 4])
+      rescue StandardError
+        temp.clear_battle_rules if rules_owned && $game_temp.equal?(temp)
+        raise
+      ensure
+        current = global.partner
+        # Never deregister a partner that existed beforehand or one replaced by another system.
+        if (registered ? current.equal?(registered) : registered_ally?(current, profile))
+          if $PokemonGlobal.equal?(global)
+            pbDeregisterPartner
+          else
+            global.partner = nil
+          end
+        end
+      end
+      return false unless outcome == 1 && $PokemonGlobal.equal?(global) && global.partner.nil? &&
+                          pair_context?(local, map, actor, player, profile)
+      local[PAIR_WIN] = true
+      local[NATIVE_ALLY_WIN] = "#{profile[1]}:#{profile[2]}"
+      pbMessage(_INTL("Os últimos recrutas recuaram. Fale com o cientista na escavação para escolher um fóssil."))
+    ensure
+      @pair_active = false
+    end
+    true
+  end
+
   def self.battle(stage)
     local = flags
     return false unless local && ready? && BlueKalosOpening.has_partner?
     setting = case stage
               when :entrance then ["glittering_flare_entrance", 1]
               when :lower then ["glittering_flare_lower", 2]
-              when :pair then ["glittering_flare_pair", 5]
+              when :pair then [PAIR_WIN, nil]
               end
     return false unless setting
     key, version = setting
@@ -115,36 +218,24 @@ module BlueKalosGlittering
       deep_blocked
       return false
     end
-    if stage == :pair && local["glittering_flare_lower"] != true
-      pbMessage(_INTL("A Equipe Flare ainda controla a entrada desta sala."))
-      return false
+    if stage == :pair
+      unless local["glittering_flare_lower"] == true
+        pbMessage(_INTL("A Equipe Flare ainda controla a entrada desta sala."))
+        return false
+      end
+      return pair_battle(local)
     end
     return false unless $game_temp && $game_temp.battle_rules.empty?
     return false if BattleCreationHelperMethods.skip_battle?
-    double = stage == :pair && $player.able_pokemon_count >= 2
-    # Two genuine opponent trainers in a double when possible. A player
-    # bringing one usable Pokémon faces the same roster as a single
-    # sequence, rather than being locked or granted a fake partner win.
-    if double
-      setBattleRule("double", "nopartner", "cannotLose", "outcome", -1)
-    else
-      setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
-    end
+    setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
     begin
-      outcome = if double
-                  TrainerBattle.start_core([GRUNT, "Recruta", 3], [GRUNT_F, "Recruta", 4])
-                else
-                  TrainerBattle.start_core(stage == :lower ? GRUNT_F : GRUNT, "Recruta", version)
-                end
+      outcome = TrainerBattle.start_core(stage == :lower ? GRUNT_F : GRUNT, "Recruta", version)
     rescue StandardError
       $game_temp.clear_battle_rules
       raise
     end
     return false unless outcome == 1 && flags.equal?(local)
     local[key] = true
-    if stage == :pair
-      pbMessage(_INTL("Os últimos recrutas recuaram. Fale com o cientista na escavação para escolher um fóssil."))
-    end
     true
   end
 

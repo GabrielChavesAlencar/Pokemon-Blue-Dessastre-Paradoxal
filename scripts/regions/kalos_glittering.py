@@ -27,6 +27,10 @@ PBS_NAMES = (
 )
 TYPE = "BLUE_KALOS_GLITTERING_FLARE"
 TYPE_F = "BLUE_KALOS_GLITTERING_FLARE_F"
+ALLY_TYPES = (("BLUE_KALOS_GLITTERING_CA", "Calem", "Male"),
+              ("BLUE_KALOS_GLITTERING_SE", "Serena", "Female"))
+ALLY_STARTERS = ("BRAIXEN", "FROGADIER", "QUILLADIN")
+ALLY_SPECIES = {"ESPURR", "ABSOL", *ALLY_STARTERS}
 ROSTERS = {
     1: (("HOUNDOUR", 18, "male"), ("ZUBAT", 18, "male")),
     2: (("GULPIN", 18, "female"), ("ELECTRIKE", 18, "female")),
@@ -142,8 +146,8 @@ def bind_events(obj, area, walkable, ports, marker):
 
 
 def source_fragments(base, ids):
-    if {TYPE, TYPE_F} & catalogue(base, "trainer_types"):
-        raise ValueError("O treinador da Equipe Flare já está instalado.")
+    if ({TYPE, TYPE_F} | {kind for kind, _, _ in ALLY_TYPES}) & catalogue(base, "trainer_types"):
+        raise ValueError("Treinadores da Caverna Cintilante já instalados.")
     species = {p for party in ROSTERS.values() for p, _, _ in party}
     species.update(p for _, p, _, _ in CAVE)
     missing = species - catalogue(base, "pokemon")
@@ -159,6 +163,12 @@ def source_fragments(base, ids):
         trainer.append("")
     types = (f"[{TYPE}]\nName = Recruta da Equipe Flare\nBaseMoney = 40\nGender = Male\n\n"
              f"[{TYPE_F}]\nName = Recruta da Equipe Flare\nBaseMoney = 40\nGender = Female\n")
+    if ALLY_SPECIES <= catalogue(base, "pokemon"):
+        for kind, name, gender in ALLY_TYPES:
+            types += f"\n[{kind}]\nName = Treinador de Kalos\nBaseMoney = 0\nGender = {gender}\n"
+            for version, starter in enumerate(ALLY_STARTERS):
+                trainer.extend((f"[{kind},{name},{version}]", "Pokemon = ESPURR,18",
+                                "Pokemon = ABSOL,18", f"Pokemon = {starter},20", ""))
     encounter = [f"[{ids['CINTILANTE_GALERIA']:03d}]", "Cave,15"]
     encounter.extend("    " + ",".join(map(str, row)) for row in CAVE)
     return {
