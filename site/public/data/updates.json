@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "3d61dc2946f1457967a105ea125934e95f78e7ec",
+      "date": "2026-11-30T00:05:38-03:00",
+      "title": "Preserva os mapas auditados de Meteor Falls durante a compilação",
+      "category": "Melhorias"
+    },
+    {
       "sha": "cb469f50f3f5fd6daf9fac9571166cdf2bb68495",
       "date": "2026-11-30T00:02:43-03:00",
       "title": "Exercita a posição real do evento de Kyogre no teste da Caverna Abissal",
