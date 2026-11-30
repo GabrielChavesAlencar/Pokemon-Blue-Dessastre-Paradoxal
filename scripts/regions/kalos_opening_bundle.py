@@ -63,6 +63,7 @@ import kalos_flare_egress as flare_egress
 import kalos_couriway as couriway
 import kalos_snowbelle_approach as snowbelle_approach
 import kalos_pokemon_village as pokemon_village
+import kalos_snowbelle_gym as snowbelle_gym
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -97,7 +98,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False):
+    pokemon_village_mode = pokemon_village_mode or snowbelle_gym_mode
     snowbelle_approach_mode = snowbelle_approach_mode or pokemon_village_mode
     couriway_mode = couriway_mode or snowbelle_approach_mode
     flare_hq_mode = flare_hq_mode or flare_egress_mode
@@ -226,6 +228,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(snowbelle_approach.layouts(result))
     if pokemon_village_mode:
         result.update(pokemon_village.layouts(result))
+    if snowbelle_gym_mode:
+        result.update(snowbelle_gym.layouts(result))
     return result
 
 
@@ -428,7 +432,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
           r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False,
-          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False):
+          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False):
+    pokemon_village_mode = pokemon_village_mode or snowbelle_gym_mode
     snowbelle_approach_mode = snowbelle_approach_mode or pokemon_village_mode
     couriway_mode = couriway_mode or snowbelle_approach_mode
     flare_hq_mode = flare_hq_mode or flare_egress_mode
@@ -606,6 +611,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if pokemon_village_mode:
         labels = labels | pokemon_village.LABELS
         expected_edges += pokemon_village.EDGES
+    if snowbelle_gym_mode:
+        labels = labels | snowbelle_gym.LABELS
+        expected_edges += snowbelle_gym.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if (post_viola or couriway_mode) and ids and not battles:
@@ -627,7 +635,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               laverre_services_mode, laverre_gym_mode, ball_factory_mode,
                               autumn_routes_mode, lost_hotel_mode, dendemille_mode, frost_cavern_mode,
                               route17_trail_mode, anistar_mode, lysandre_entry_mode, lysandre_wings_mode, flare_hq_mode,
-                              flare_egress_mode, couriway_mode, snowbelle_approach_mode, pokemon_village_mode)
+                              flare_egress_mode, couriway_mode, snowbelle_approach_mode, pokemon_village_mode,
+                              snowbelle_gym_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -721,6 +730,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(snowbelle_approach.fragments(base, ids))
     if pokemon_village_mode and ids:
         files.update(pokemon_village.fragments(base, ids))
+    if snowbelle_gym_mode and ids:
+        files.update(snowbelle_gym.fragments(base))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -781,6 +792,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         couriway_events = []
         snowbelle_approach_events = []
         pokemon_village_events = []
+        snowbelle_gym_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -922,6 +934,11 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             for port in ports:
                 if (source, port["target"]) in flare_egress.REENTRY_GATES:
                     port["requires_kalos_story"] = "complete and genuine HQ perimeter proof; outbound stays open"
+        if snowbelle_gym_mode:
+            for port in ports:
+                requirement = snowbelle_gym.GATES.get((source, port["target"]))
+                if requirement:
+                    port["requires_kalos_story"] = requirement[1]
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -1017,6 +1034,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                         flare_hq.gate(page, hq_condition[0])
                 if flare_egress_mode and (source, target_area) in flare_egress.REENTRY_GATES:
                     flare_egress.gate(page)
+                if snowbelle_gym_mode:
+                    iceberg_condition = snowbelle_gym.GATES.get((source, target_area))
+                    if iceberg_condition:
+                        snowbelle_gym.gate(page, iceberg_condition[0])
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -1112,6 +1133,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 snowbelle_approach_events = snowbelle_approach.bind(obj, source, walkable, ports, sprite)
             if pokemon_village_mode:
                 pokemon_village_events = pokemon_village.bind(obj, source, walkable, ports, sprite)
+            if snowbelle_gym_mode:
+                snowbelle_gym_events = snowbelle_gym.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -1169,6 +1192,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"couriway_events": couriway_events} if couriway_mode else {}),
             **({"snowbelle_approach_events": snowbelle_approach_events} if snowbelle_approach_mode else {}),
             **({"pokemon_village_events": pokemon_village_events} if pokemon_village_mode else {}),
+            **({"snowbelle_gym_events": snowbelle_gym_events} if snowbelle_gym_mode else {}),
             **({"native_ice": frost_ice} if frost_ice else {}),
             **({"surf_water": water} if water else {}),
         }
@@ -1218,7 +1242,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (flare_egress.META_LABELS if flare_egress_mode else {})
                           | (couriway.META_LABELS if couriway_mode else {})
                           | (snowbelle_approach.META_LABELS if snowbelle_approach_mode else {})
-                          | (pokemon_village.META_LABELS if pokemon_village_mode else {}))
+                          | (pokemon_village.META_LABELS if pokemon_village_mode else {})
+                          | (snowbelle_gym.META_LABELS if snowbelle_gym_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -1251,7 +1276,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (flare_hq.PBS_NAMES if flare_hq_mode else ())
                                            + (couriway.PBS_NAMES if couriway_mode else ())
                                            + (snowbelle_approach.PBS_NAMES if snowbelle_approach_mode else ())
-                                           + (pokemon_village.PBS_NAMES if pokemon_village_mode else ())),
+                                           + (pokemon_village.PBS_NAMES if pokemon_village_mode else ())
+                                           + (snowbelle_gym.PBS_NAMES if snowbelle_gym_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -1295,7 +1321,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((flare_egress.RUNTIME,) if flare_egress_mode else ())
                                               + ((couriway.RUNTIME,) if couriway_mode else ())
                                               + ((snowbelle_approach.RUNTIME,) if snowbelle_approach_mode else ())
-                                              + ((pokemon_village.RUNTIME,) if pokemon_village_mode else ()))
+                                              + ((pokemon_village.RUNTIME,) if pokemon_village_mode else ())
+                                              + ((snowbelle_gym.RUNTIME,) if snowbelle_gym_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -1312,6 +1339,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"couriway": "ISOLATED_SOURCE_NO_CAMPAIGN_ENTRY"} if couriway_mode else {}),
         **({"snowbelle_approach": "ISOLATED_WITHOUT_GYM"} if snowbelle_approach_mode else {}),
         **({"pokemon_village": "ISOLATED_PHYSICAL_WULFRIC_ENCOUNTER_ONLY"} if pokemon_village_mode else {}),
+        **({"snowbelle_gym": "ISOLATED_ICEBERG_WITH_AUTHENTIC_LOCAL_PREREQUISITES"} if snowbelle_gym_mode else {}),
         **({"expansion": ("FLARE_HQ_SERVICE_EGRESS" if flare_egress_mode else "FLARE_HQ_PERIMETER" if flare_hq_mode
                            else "LYSANDRE_WINGS" if lysandre_wings_mode
                            else "LYSANDRE_RECEPTION" if lysandre_entry_mode
@@ -1427,6 +1455,8 @@ def main(argv=None):
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
     parser.add_argument("--laverre-services", action="store_true",
                         help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
+    parser.add_argument("--snowbelle-gym", action="store_true",
+                        help="Include the isolated Snowbelle Gym and Wulfric battle (implies --pokemon-village).")
     parser.add_argument("--pokemon-village", action="store_true",
                         help="Include isolated Route 20/Village and the physical Wulfric scene.")
     parser.add_argument("--snowbelle-approach", action="store_true",
@@ -1483,7 +1513,7 @@ def main(argv=None):
               lost_hotel_mode=args.lost_hotel, dendemille_mode=args.dendemille,
               frost_cavern_mode=args.frost_cavern, route17_trail_mode=args.route17_approach,
               anistar_mode=args.anistar_isolated, lysandre_entry_mode=args.lysandre_entry,
-              lysandre_wings_mode=args.lysandre_wings, flare_hq_mode=args.flare_hq_perimeter, flare_egress_mode=args.flare_hq_egress, couriway_mode=args.couriway_isolated, snowbelle_approach_mode=args.snowbelle_approach, pokemon_village_mode=args.pokemon_village)
+              lysandre_wings_mode=args.lysandre_wings, flare_hq_mode=args.flare_hq_perimeter, flare_egress_mode=args.flare_hq_egress, couriway_mode=args.couriway_isolated, snowbelle_approach_mode=args.snowbelle_approach, pokemon_village_mode=args.pokemon_village, snowbelle_gym_mode=args.snowbelle_gym)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
