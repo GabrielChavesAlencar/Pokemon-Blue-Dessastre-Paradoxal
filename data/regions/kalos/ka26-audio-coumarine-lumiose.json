@@ -1,0 +1,457 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "scope": "COUMARINE_R13_USINA_LUMIOSE",
+  "activation": false,
+  "writes_playback": false,
+  "compiled_bindings": false,
+  "missing": "PRESERVE_EXISTING_NATIVE_AND_CONFIGURED_AUDIO",
+  "provenance": {
+    "repo_commit": "035f766660d7bcb0713fb18058ba7af664e1df81",
+    "reference_only": true,
+    "kanto_candidate_rights": "NOT_PROVEN_FOR_KALOS",
+    "input_git_blobs": {
+      "data/kanto-music.json": "a04d999cc1dd442d70785746538a8566446b80b2",
+      "data/kanto-music-rules.json": "51ae0665b0859f7917f0d3dcc77ee9a0be1fe04a",
+      "data/regions/kalos/ka26-audio-r07-shalour.json": "9aee4591087e7fe01217af27431d51f0d106e2a1",
+      "scripts/regions/kalos_coumarine_coast.py": "49c8304a12832ed93d0dd02d2f007099760bf566",
+      "scripts/regions/kalos_route13_fly.py": "fb7beca434c77277a279777929927aa3eac36f44",
+      "scripts/regions/kalos_power_plant.py": "621fa4a74e3afd2f3b204a08953af8a87d3b3daf",
+      "scripts/regions/kalos_coumarine_rail.py": "d08c5e3eb39fb038e09eebcaa3fe873c3eb46467",
+      "scripts/regions/kalos_post_viola.py": "3358ed59b3b4f3acc905540b22e242b3b123b976",
+      "scripts/regions/kalos_lumiose_north.py": "7c8be5cb4518a71483ddd8e5f21993884672f2b7",
+      "scripts/regions/kalos_mountain_dex.py": "7c3a76f42a0c73c842e4b63d6537730b27b2e775",
+      "scripts/regions/kalos_coumarine_gym.py": "2e7d540856680fbfa34deadcfd779af038775c6d",
+      "scripts/regions/kalos_prism_tower.py": "fb9ef700e8c494b058972bc85eab38cad8ee3c49",
+      "scripts/regions/kalos_power_generator.py": "4bf42dc7c1fddd3136d99d50d1d051cdd665310b",
+      "scripts/regions/kalos_azure_bay.py": "301858ce1fa582bd6f42bee9021818130791511c",
+      "scripts/regions/KalosCoumarineRail.rb": "38022a55bdaa0dd8119949a452c5449c61efe165",
+      "scripts/regions/KalosCoumarineGym.rb": "7e0968e994300385ecd14100991614c20f2738c1",
+      "scripts/regions/KalosMountainDex.rb": "135636ee8d29dd1f0db4f2b62c8598f1a71d0f59",
+      "scripts/regions/KalosR13Dust.rb": "bedae89981f29baa1508e2a722adc7d320b0afb1",
+      "scripts/regions/KalosPowerPlant.rb": "93745d168a2151be80bd05eef0472e3347268562",
+      "scripts/regions/KalosPowerGenerator.rb": "e990b2dadcebd9751be2855f5150d80ee4494e26",
+      "scripts/regions/KalosLumioseNorth.rb": "5bfecbc4b89c4d01d27d5caefb7c6cd630fbf79b",
+      "scripts/regions/KalosPrismTower.rb": "4320ded207e0adbebd9f2a65b5df7be6047c34ce",
+      "scripts/regions/KalosAzureBay.rb": "0d9a5980e48b95467e01ee67c23301b46545336c"
+    }
+  },
+  "map_groups": [
+    {
+      "category": "passagem",
+      "maps": [
+        "R12_LESTE",
+        "R13_NORTE",
+        "R13_SUL"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_coumarine_coast",
+        "kalos_route13_fly",
+        "kalos_power_plant"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "ROUTE_3",
+        "track": 32,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "cidade",
+      "maps": [
+        "COUMARINE_MARINA",
+        "COUMARINE_ALTA",
+        "LUMIOSE_SUL",
+        "LUMIOSE_NORTE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_coumarine_coast",
+        "kalos_coumarine_rail",
+        "kalos_post_viola",
+        "kalos_lumiose_north"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "servico",
+      "maps": [
+        "RANCHO_BAA",
+        "RANCHO_BAA_SEDE",
+        "PORTAO_MONTANHA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_coumarine_coast",
+        "kalos_mountain_dex"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "estacao",
+      "maps": [
+        "COUMARINE_ESTACAO_MARINA",
+        "COUMARINE_ESTACAO_ALTA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_coumarine_rail"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "centro",
+      "maps": [
+        "COUMARINE_CENTRO",
+        "CENTRO_LUMIOSE_NORTE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_coumarine_rail",
+        "kalos_lumiose_north"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_CENTER",
+        "track": 21,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "ginasio",
+      "maps": [
+        "GINASIO_COUMARINE",
+        "COUMARINE_COPA",
+        "TORRE_PRISMA_ENTRADA",
+        "TORRE_PRISMA_QUIZ",
+        "TORRE_PRISMA_ARENA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_coumarine_gym",
+        "kalos_prism_tower"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_GYM",
+        "track": 25,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "usina",
+      "maps": [
+        "USINA_ENTRADA",
+        "USINA_CORREDOR",
+        "USINA_GERADOR",
+        "USINA_COMANDO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_power_plant",
+        "kalos_power_generator"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "costa_opcional",
+      "maps": [
+        "AZURE_ESTREITO",
+        "AZURE_BAIA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_azure_bay"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    }
+  ],
+  "scene_cues": [
+    {
+      "cue": "COUMARINE_MONOTRILHO",
+      "category": "transporte",
+      "kind": "BGM",
+      "maps": [
+        "COUMARINE_ESTACAO_MARINA",
+        "COUMARINE_ESTACAO_ALTA"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosCoumarineRail.rb",
+      "trigger": "Embarque aceito e transferência nativa entre as estações, não apenas entrada no saguão.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "AZURE_SURF",
+      "category": "transporte",
+      "kind": "BGM",
+      "maps": [
+        "AZURE_ESTREITO",
+        "AZURE_BAIA"
+      ],
+      "reference_candidate": {
+        "group": "transport",
+        "key": "mode",
+        "symbol": "surf",
+        "track": 52,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "kalos_azure_bay",
+      "trigger": "Estado nativo de Surf sobre água no modo opcional; não na margem nem durante retorno de barqueiro.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "COUMARINE_RIVAL",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "COUMARINE_ALTA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "kalos_coumarine_gym",
+      "trigger": "Início nativo do duelo do rival no Bairro Alto, não apresentação à porta.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "RAMOS_LIDER",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "COUMARINE_COPA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "gym",
+        "track": 27,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosCoumarineGym.rb",
+      "trigger": "Início da batalha nativa contra Ramos na copa, após as duas travas.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "RAMOS_PLANTA",
+      "category": "vinheta",
+      "kind": "ME",
+      "maps": [
+        "COUMARINE_COPA"
+      ],
+      "reference_candidate": {
+        "group": "events",
+        "key": "event",
+        "symbol": "badge_awarded",
+        "track": 29,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosCoumarineGym.rb",
+      "trigger": "Transação efetiva de concessão da Insígnia Planta; sem repetição ou disparo por vitória isolada.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "MONTANHA_DEX",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "PORTAO_MONTANHA"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosMountainDex.rb",
+      "trigger": "Cena Sina/Dexio não garante trilha; atualização depende de receber lista nativa compatível.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "R13_POEIRA_ENCONTRO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R13_NORTE",
+        "R13_SUL"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "wild",
+        "track": 18,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosR13Dust.rb",
+      "trigger": "Início real de batalha selvagem da zona autoral (não ao mero passo, vento ou contato com poeira).",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "R13_VENTO",
+      "category": "ambiente",
+      "kind": "BGS",
+      "maps": [
+        "R13_NORTE",
+        "R13_SUL"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosR13Dust.rb",
+      "trigger": "Condição de campo; nenhum ambiente contínuo licenciado/validado, não inferir som do efeito.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "USINA_FLARE_ACESSO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R13_SUL",
+        "USINA_ENTRADA",
+        "USINA_CORREDOR"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosPowerPlant.rb",
+      "trigger": "Início real dos confrontos ponte/portaria/corredor; não confundir com alerta visual ou diálogo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "USINA_FLARE_GERADOR",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "USINA_GERADOR",
+        "USINA_COMANDO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosPowerGenerator.rb",
+      "trigger": "Início nativo dos recrutas, administrador ou Aliana; não escolher faixa por estado de blackout.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "USINA_TRANSMISSAO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "USINA_COMANDO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosPowerGenerator.rb",
+      "trigger": "Somente se o console realmente confirmou restauração após a sequência de vitórias; nenhum efeito existente comprovado.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LUMIOSE_TAXI",
+      "category": "transporte",
+      "kind": "BGM",
+      "maps": [
+        "LUMIOSE_NORTE",
+        "LUMIOSE_SUL"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosLumioseNorth.rb",
+      "trigger": "Origem válida, energia e confirmação, chegada efetiva; não inferir cue por tarifa ou por cancelamento.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "CLEMONT_LIDER",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "TORRE_PRISMA_ARENA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "gym",
+        "track": 27,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosPrismTower.rb",
+      "trigger": "Início confirmado da luta nativa de Clemont, não entrada ou quiz.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "CLEMONT_VOLTAGE",
+      "category": "vinheta",
+      "kind": "ME",
+      "maps": [
+        "TORRE_PRISMA_ARENA"
+      ],
+      "reference_candidate": {
+        "group": "events",
+        "key": "event",
+        "symbol": "badge_awarded",
+        "track": 29,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosPrismTower.rb",
+      "trigger": "Somente concessão persistente da Insígnia Voltage, não a resposta do quiz ou vitória isolada.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "AZURE_EWAN",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "AZURE_BAIA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosAzureBay.rb",
+      "trigger": "Início nativo do duelo opcional de Ewan.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    }
+  ]
+}
