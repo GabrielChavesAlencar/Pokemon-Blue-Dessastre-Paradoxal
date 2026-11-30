@@ -2,6 +2,7 @@
 module BlueKalosCyllage
   REGION = "KALOS".freeze
   BADGE = "CLIFF".freeze
+  FARRIS_TRADE = "cyllage_farris_trade_completed".freeze
   READY_FILE = "Data/blue-kalos-cyllage-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_CYLLAGE_V1_READY".freeze
   GRANT = :BLUE_KALOS_GRANT
@@ -41,12 +42,94 @@ module BlueKalosCyllage
   end
 
   def self.center
-    return false unless coast_open? && defined?($player) && $player && !$player.party.empty?
+    return false if @trade_active
+    player = $player
+    local = flags
+    return false unless local && coast_open? && player && !player.party.empty?
+    map, actor = $game_map, $game_player
+    if trade_context?(local, player, map, actor)
+      choices = [_INTL("Descansar a equipe"), _INTL("Trocar com Farris"), _INTL("Voltar")]
+      result = pbMessage(_INTL("Centro Pokémon de Cyllage"), choices, -1)
+      return trade_with_farris(local, player, map, actor) if result == 1
+      return false unless result == 0
+    end
     return false unless pbConfirmMessage(_INTL("Enfermeira: Descansar seus Pokémon?"))
-    $player.heal_party
+    return false unless flags.equal?(local) && coast_open? && $player.equal?(player) && !player.party.empty?
+    player.heal_party
     # Native healing only; regional blackout is not wired for Kalos here.
     pbMessage(_INTL("Seus Pokémon recuperaram toda a energia."))
     true
+  end
+
+  def self.trade_context?(local, player, map, actor)
+    return false unless local && flags.equal?(local) && coast_open? && battle_ready? &&
+                        !local.key?(FARRIS_TRADE) && defined?(pbStartTrade) &&
+                        player && $player.equal?(player) && map && $game_map.equal?(map) &&
+                        actor && $game_player.equal?(actor) && map.respond_to?(:events)
+    return false unless defined?(GameData::Species) && defined?(GameData::Nature) &&
+                        defined?(GameData::Ability) && GameData::Species.try_get(:LUVDISC) &&
+                        GameData::Nature.try_get(:IMPISH) && GameData::Ability.try_get(:ROCKHEAD)
+    steelix = GameData::Species.try_get(:STEELIX)
+    return false unless steelix && steelix.species == :STEELIX && steelix.form == 0 &&
+                        steelix.abilities.first == :ROCKHEAD
+    events = map.events
+    return false unless events.is_a?(Hash)
+    desk = events[901]
+    !!(desk && desk.id == 901 && desk.map_id == map.map_id &&
+       desk.name == "KALOS_CYLLAGE_NURSE" && [desk.x, desk.y] == [7, 4] &&
+       actor.pbFacingEvent(true).equal?(desk))
+  end
+
+  def self.trade_luvdisc?(mon)
+    !!(mon && mon.isSpecies?(:LUVDISC) && !mon.egg? && !mon.shadowPokemon? &&
+       !mon.cannot_store && !mon.item_id && !mon.mail &&
+       !(defined?(BlueRegionalPolicy) && BlueRegionalPolicy.restricted?(mon)))
+  end
+
+  def self.farris_steelix
+    mon = Pokemon.new(:STEELIX, 20)
+    mon.gender = 1
+    mon.nature = :IMPISH
+    mon.ability_index = 0
+    mon.shiny = false
+    mon.super_shiny = false
+    mon.iv[:DEFENSE] = 31
+    mon.calc_stats
+    return nil unless mon.female? && mon.form == 0 && mon.nature_id == :IMPISH &&
+                      mon.ability_id == :ROCKHEAD && mon.iv[:DEFENSE] == 31 &&
+                      !mon.item_id && !mon.shiny?
+    return nil if defined?(BlueRegionalPolicy) && BlueRegionalPolicy.restricted?(mon)
+    mon
+  end
+
+  def self.trade_with_farris(local, player, map, actor)
+    return false if @trade_active || !trade_context?(local, player, map, actor)
+    party = player.party
+    candidates = party.each_with_index.select { |mon, _| trade_luvdisc?(mon) }
+    if candidates.empty?
+      pbMessage(_INTL("Farris: Troco meu Steelix por um Luvdisc apto que não esteja segurando um item."))
+      return false
+    end
+    @trade_active = true
+    begin
+      labels = candidates.map { |mon, _| _INTL("{1} (Nv. {2})", mon.name, mon.level) }
+      choice = pbMessage(_INTL("Farris: Qual Luvdisc você quer trocar pelo meu Steelix?"),
+                         labels + [_INTL("Voltar")], -1)
+      return false unless choice.is_a?(Integer) && choice.between?(0, candidates.length - 1)
+      mon, index = candidates.fetch(choice)
+      return false unless pbConfirmMessage(_INTL("Trocar {1} pelo Steelix de Farris? Seu Luvdisc será entregue a ele.", mon.name))
+      return false unless trade_context?(local, player, map, actor) && player.party.equal?(party) &&
+                          party[index].equal?(mon) && trade_luvdisc?(mon)
+      steelix = farris_steelix
+      return false unless steelix
+      pbStartTrade(index, steelix, "Thumper", "Farris", 0)
+      return false unless $player.equal?(player) && flags.equal?(local) && player.party.equal?(party) &&
+                          party[index].equal?(steelix) && !local.key?(FARRIS_TRADE)
+      local[FARRIS_TRADE] = true
+      true
+    ensure
+      @trade_active = false
+    end
   end
 
   def self.battle_ready?
