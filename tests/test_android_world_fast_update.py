@@ -17,6 +17,7 @@ from scripts.android.update_client import MARKER
 OLD = (b"# Original\nmodule BlueKantoPilot\nend\n")
 NEW = (b"# Corrected S.S. Ticket\nmodule BlueKantoPilot\nend\n")
 MOBILE = b"# Mobile fixture only\n"
+IMMUTABLE_PLUGIN = "Plugins/Auto Multi Save/Auto Multi Save.rb"
 BASE = fast.BASES[89]
 TARGET = "1" * 40
 
@@ -80,13 +81,14 @@ class FastUpdateTest(TestCase):
                                     "installed_sha256": {fast.RUNTIME: fast.digest(self.prior)}}).encode(),
             fast.K06: json.dumps({"stage": fast.STAGE}).encode(),
             "Game.exe": b"authored synthetic engine sentinel",
+            IMMUTABLE_PLUGIN: b"# shipped plugin, read for fingerprints only\r\n",
             "Data/Map199.rxdata": b"must not change",
             "Data/Game.rxdata": b"must not read, hash or write this save",
             "Audio/BGM/Big.ogg": b"must not read, hash or copy this asset",
         }.items():
             write(self.root, name, data)
         old_fingerprint = hashlib.sha256()
-        for name in sorted((fast.RUNTIME, fast.MOBILE)):
+        for name in sorted((fast.RUNTIME, fast.MOBILE, IMMUTABLE_PLUGIN), key=Path):
             old_fingerprint.update(name.encode())
             old_fingerprint.update(normalize((self.root / name).read_bytes()))
         write(self.root, fast.BUILD, (
@@ -97,7 +99,7 @@ class FastUpdateTest(TestCase):
                         fast.BUILD, "Data/Map199.rxdata", "Audio/BGM/Big.ogg")
         self.files = files_at(self.root, self.tracked)
         self.before = {"schema": 1, "channel": "multiregion", "revision": BASE, "files": self.files,
-                       "immutable": files_at(self.root, ("Game.exe",)),
+                       "immutable": files_at(self.root, ("Game.exe", IMMUTABLE_PLUGIN)),
                        "source_update": {"mode": fast.MODE, "release": 89, "recipe_revision": BASE}}
         write(self.root, MARKER, json.dumps(self.before).encode())
         for key, value in (("OLD_BASE", fast.digest(OLD)), ("NEW_BASE", fast.digest(NEW))):
@@ -112,7 +114,7 @@ class FastUpdateTest(TestCase):
         return fast.no_copy_update(self.root, self.project, 100, TARGET, self.before)
 
     def test_writes_only_measured_delta_and_commits_manifest(self):
-        before = files_at(self.root, (*self.tracked, "Data/Game.rxdata", "Game.exe"))
+        before = files_at(self.root, (*self.tracked, "Data/Game.rxdata", "Game.exe", IMMUTABLE_PLUGIN))
         old_read = Path.read_bytes
 
         def guarded(path):
@@ -122,7 +124,7 @@ class FastUpdateTest(TestCase):
 
         with mock.patch.object(Path, "read_bytes", guarded):
             count, data = self.update()
-        after = files_at(self.root, (*self.tracked, "Data/Game.rxdata", "Game.exe"))
+        after = files_at(self.root, (*self.tracked, "Data/Game.rxdata", "Game.exe", IMMUTABLE_PLUGIN))
         self.assertEqual({k for k in before if before[k] != after[k]}, {
             fast.RUNTIME, fast.CACHE, fast.KANTO, fast.INSTALLER, fast.BUILD
         })
@@ -138,6 +140,39 @@ class FastUpdateTest(TestCase):
         self.assertTrue((self.root / fast.RUNTIME).read_bytes().endswith(self.suffix.replace(b"\n", b"\r\n")))
         self.assertEqual(json.loads((self.root / fast.KANTO).read_bytes())["installed_sha256"][fast.RUNTIME],
                          manifest["files"][fast.RUNTIME]["sha256"])
+
+    def test_shipped_immutable_plugin_matches_native_fingerprint_but_is_never_written(self):
+        from scripts.android.build_manifest import installed_manifest
+        game_rows = {name: self.root / name for name in (*self.tracked, IMMUTABLE_PLUGIN)}
+        partition = json.loads(installed_manifest("multiregion", BASE, game_rows))
+        self.assertIn(IMMUTABLE_PLUGIN, partition["immutable"])
+        self.assertNotIn(IMMUTABLE_PLUGIN, partition["files"])
+        before = (self.root / IMMUTABLE_PLUGIN).stat().st_mtime_ns
+        self.update()
+        info = world.current_install(self.root)
+        self.assertEqual(info["immutable"], self.before["immutable"])
+        self.assertNotIn(IMMUTABLE_PLUGIN, info["files"])
+        self.assertEqual((self.root / IMMUTABLE_PLUGIN).stat().st_mtime_ns, before)
+        self.assertIn("Plugins-SHA256: " + world.package.fingerprint(self.root),
+                      (self.root / fast.BUILD).read_text("ascii"))
+
+    def test_rejects_mutated_immutable_unknown_sources_and_partition_overlap(self):
+        write(self.root, IMMUTABLE_PLUGIN, b"edited stock plugin")
+        with self.assertRaisesRegex(ValueError, "alterado"):
+            self.update()
+        write(self.root, IMMUTABLE_PLUGIN, b"# shipped plugin, read for fingerprints only\r\n")
+        unknown = "Plugins/Untracked/Extra.rb"
+        write(self.root, unknown, b"not recorded")
+        with self.assertRaisesRegex(ValueError, "conjunto"):
+            self.update()
+        (self.root / unknown).unlink()
+        self.before["files"][IMMUTABLE_PLUGIN] = self.before["immutable"][IMMUTABLE_PLUGIN]
+        write(self.root, MARKER, json.dumps(self.before).encode())
+        marker = (self.root / MARKER).read_bytes()
+        with self.assertRaisesRegex(ValueError, "nos dois"):
+            self.update()
+        self.assertEqual((self.root / MARKER).read_bytes(), marker)
+        self.assertFalse((self.root / RECOVERY_FILE).exists())
 
     def test_fails_closed_on_stale_cache_even_when_outer_manifest_was_updated(self):
         write(self.root, fast.CACHE, cache(self.prior + b"# stale"))
