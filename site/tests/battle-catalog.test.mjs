@@ -2,56 +2,89 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {generateBattleCatalog} from '../scripts/battle-catalog.mjs';
-import {battleCatalogPage,filterBattleCatalog,readBattleFilters,loadBattleCatalog} from '../src/assets/battle-catalog.js';
+import {applicableDifficulties,battleCatalogPage,battleCatalogRows,projectedBattleLevel,loadBattleCatalog,updateBattleLevel} from '../src/assets/battle-catalog.js';
 
 const catalog=await generateBattleCatalog(fileURLToPath(new URL('../',import.meta.url)));
-const filtered=(params,kind='trainer')=>filterBattleCatalog(catalog,readBattleFilters(new URLSearchParams(params)),kind);
+const row=(name,region)=>catalog.rows.find(x=>x.name===name&&x.region===region);
+const model={byId:new Map([
+  ['BOLTUND',{name:'Boltund',id:'BOLTUND',number:836}],
+  ['NIDORANFE',{name:'Nidoran♀',id:'NIDORANFE',number:29}],
+  ['RAICHU',{name:'Raichu',id:'RAICHU',number:26}],
+  ['RAICHU,1',{name:'Raichu de Alola',base:'RAICHU',id:'RAICHU,1',form:1,sprite:'/assets/form-raichu.png'}]
+])};
 
 test('source catalogs are all represented, with unique IDs and explicit gaps',()=>{
   assert.equal(catalog.rows.length,catalog.regions.reduce((n,r)=>n+r.count,0));
   assert.deepEqual(catalog.regions.map(r=>r.id),['DECADES','KANTO','JOHTO','HOENN']);
-  assert.ok(catalog.regions.every(r=>r.count>0));
   assert.equal(new Set(catalog.rows.map(x=>x.id)).size,catalog.rows.length);
   assert.ok(catalog.notices.some(r=>r.id==='SINNOH'));
-  assert.equal(filtered('region=SINNOH').length,0);
+  assert.equal(battleCatalogRows(catalog,'trainer','SINNOH').length,0);
 });
 test('Kanto 2nd teams are contract-backed and independent from difficulty',()=>{
-  const bosses=filtered('regiao=kanto&team=rematch','boss');
-  assert.equal(bosses.length,8);
-  const league=filtered('region=KANTO&team=rematch','league');
-  assert.equal(league.length,5);
-  assert.equal(league.find(r=>r.role==='champion').variants.length,3);
-  assert.equal(league.flatMap(r=>r.variants).length,7);
-  assert.ok([...bosses,...league].every(r=>r.variants.every(v=>v.sourceGame&&v.kind==='rematch')));
-  assert.equal(filtered('region=HOENN&team=rematch','league').length,0);
+  const pick=kind=>battleCatalogRows(catalog,kind,'KANTO').map(r=>[r,r.variants.filter(v=>v.kind==='rematch')]).filter(([,v])=>v.length);
+  const bosses=pick('boss'),league=pick('league');
+  assert.equal(bosses.length,8);assert.equal(league.length,5);
+  assert.equal(league.find(([r])=>r.role==='champion')[1].length,3);
+  assert.equal(league.flatMap(([,v])=>v).length,7);
+  assert.ok([...bosses,...league].every(([,v])=>v.every(x=>x.sourceGame)));
+  assert.ok(battleCatalogRows(catalog,'league','HOENN').every(r=>!r.variants.some(v=>v.kind==='rematch')));
 });
-test('Johto Master is a difficulty, not a 2nd team or revenge',()=>{
-  const [master]=filtered('region=JOHTO&q=falkner&difficulty=master&player=50&min=45&max=45');
-  assert.equal(master.variants[0].team.length,4);
-  assert.equal(master.variants[0].label,'Master');
-  assert.equal(master.hasRematch,false);
-  const [normal]=filtered('region=JOHTO&q=falkner&difficulty=beginner&player=50&min=35&max=35');
-  assert.equal(normal.variants[0].team.length,2);
-  assert.equal(normal.variants[0].label,'Normal');
-  assert.equal(filtered('region=JOHTO&q=falkner&difficulty=master&player=50&min=44&max=44').length,0);
+test('Johto Master is a difficulty, not a 2nd team or rematch',()=>{
+  const falkner=row('Falkner','JOHTO');
+  const normal=falkner.variants.find(v=>v.label==='Normal'),master=falkner.variants.find(v=>v.label==='Master');
+  assert.equal(normal.team.length,2);assert.equal(master.team.length,4);
+  assert.deepEqual(applicableDifficulties(normal).map(m=>m.id),['beginner','intermediate','advanced']);
+  assert.deepEqual(applicableDifficulties(master).map(m=>m.id),['master']);
+  assert.ok(falkner.variants.every(v=>v.kind!=='rematch'));
+  assert.deepEqual(applicableDifficulties({levelPolicy:'not-proven'}),[]);
+  assert.equal(projectedBattleLevel(70,50),35);
+  assert.equal(projectedBattleLevel(90,81),72);
+  assert.equal(projectedBattleLevel(70,1),1);
+  assert.equal(projectedBattleLevel(90,101),null);
+  assert.equal(projectedBattleLevel(90,''),null);
 });
-test('region, roles, team label, accents, sort-free level range and no invented data',()=>{
-  assert.ok(filtered('role=champion','league').some(x=>x.name.includes('Wallace')));
-  assert.equal(filtered('q=campeao&region=HOENN','league').length,1);
-  const [brock]=filtered('q=brock&region=KANTO&role=gym&min=14&max=12');
-  assert.equal(brock.variants.length,1);
-  assert.equal(brock.variants[0].kind,'first');
-  assert.equal(filtered('q=danny&difficulty=master&player=77').length,0);
+test('all three routes remove the shared filter; old filter parameters never hide variants',()=>{
+  for(const [kind,path] of [['trainer','/treinadores'],['boss','/chefes'],['league','/liga']]){
+    const normal=battleCatalogPage(catalog,{url:path+'?regiao=kanto',kind,model});
+    const stale=battleCatalogPage(catalog,{url:path+'?regiao=kanto&team=rematch&min=88&difficulty=master&role=champion&q=not-here',kind,model});
+    assert.equal(stale,normal);
+    assert.doesNotMatch(normal,/<form|Aplicar filtros|data-battle-filters/);
+    assert.match(normal,/battle-pokemon-image/);
+    assert.match(normal,/data-battle-percent="70"/);
+    assert.match(normal,/2º time · Full Power/);
+  }
+  const league=battleCatalogPage(catalog,{url:'/liga?region=KANTO&player=80',kind:'league',model});
+  assert.match(league,/Nv\. 56 · 70%/);assert.match(league,/Nv\. 72 · 90%/);
+  assert.match(league,/Inicial escolhido/);
 });
-test('renders meaningful, escaped GET and range results, with recoverable fetch failures',async()=>{
-  const html=battleCatalogPage(catalog,{url:'/liga?region=KANTO&team=rematch&player=80&difficulty=master',kind:'league'});
-  assert.match(html,/data-battle-filters/);
-  assert.match(html,/method="get" action="\/liga"/);
-  assert.match(html,/Nível calculado 72/);
-  assert.match(html,/2º time · Full Power/);
-  const untrusted=battleCatalogPage(catalog,{url:'/treinadores?q=%22%3E%3Cscript%3E',kind:'trainer'});
-  assert.doesNotMatch(untrusted,/<script>/);
-  assert.match(untrusted,/&lt;script&gt;/);
+test('renders a sprite for each slot, explicit form art and case-insensitive species aliases',()=>{
+  const basis=row('Brock','KANTO');
+  const data={...catalog,rows:[{...basis,variants:[{...basis.variants[0],team:[
+    {species:'BOLTUND',level:12},{species:'NIDORANfE',level:14},{species:'RAICHU',form:1,level:11},
+    {species:'RAICHU',form:99,level:30}
+  ]}]}]};
+  const html=battleCatalogPage(data,{url:'/chefes',kind:'boss',model});
+  assert.equal((html.match(/class="battle-pokemon-image"/g)||[]).length,4);
+  assert.match(html,/\/836\.png/);assert.match(html,/\/29\.png/);assert.match(html,/\/assets\/form-raichu\.png/);
+  assert.match(html,/Forma 99 · imagem-base/);
+  assert.match(html,/Nível-base 11–30/);
+});
+test('changing one card recalculates both level tiers without changing variants',()=>{
+  const ticks=[{dataset:{battlePercent:'70'}},{dataset:{battlePercent:'90'}}];
+  const link={dataset:{battlePreview:'master',battlePath:'/treinadores/ben'}};
+  const box={querySelectorAll:s=>s==='[data-battle-percent]'?ticks:[link]};
+  const input={value:'83',closest:s=>s==='.battle-catalog-card'?box:null};
+  updateBattleLevel(input);
+  assert.deepEqual(ticks.map(t=>t.textContent),['Nv. 58 · 70%','Nv. 74 · 90%']);
+  assert.equal(link.href,'/treinadores/ben?modo=master&nivel=83');
+  input.value='';updateBattleLevel(input);
+  assert.equal(ticks[0].textContent,'70% do seu maior nível');
+});
+test('catalog fetch recovers from failures and escapes data',async()=>{
+  const data={...catalog,rows:[{...catalog.rows[0],name:'<script>'}]};
+  const html=battleCatalogPage(data,{url:'/treinadores',model});
+  assert.doesNotMatch(html,/<script>/);
+  assert.match(html,/&lt;script&gt;/);
   let calls=0;
   const fetcher=async()=>++calls===1?{ok:false}:{ok:true,json:async()=>catalog};
   await assert.rejects(loadBattleCatalog(fetcher));

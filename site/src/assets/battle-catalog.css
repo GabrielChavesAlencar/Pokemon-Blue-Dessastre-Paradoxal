@@ -1,25 +1,26 @@
 .battle-catalog .section { margin-block: 1.5rem; }
-.battle-filters {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%, 13rem),1fr));
-  gap:.9rem;
-  align-items:end;
-  padding:1rem;
-  border:1px solid rgba(140,166,207,.26);
-  border-radius:.9rem;
-}
-.battle-filters label { display:flex; flex-direction:column; gap:.35rem; min-width:0; }
-.battle-filters input,.battle-filters select { min-width:0; width:100%; font:inherit; min-height:2.7rem; padding:.45rem .65rem; color:inherit; color-scheme:dark; background:#0e1829; border:1px solid #475a76; border-radius:.55rem; }
-.battle-filter-actions,.battle-pagination { display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; }
-.battle-pagination { justify-content:center; margin-block:1.5rem; }
-.battle-catalog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 20rem),1fr)); gap:1rem; align-items:start; }
+.battle-pagination { display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; justify-content:center; margin-block:1.5rem; }
+.battle-catalog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 21rem),1fr)); gap:1rem; align-items:start; }
 .battle-catalog-card { min-width:0; padding:1rem; overflow-wrap:anywhere; }
 .battle-catalog-card h2 { margin:0; font-size:1.45rem; }
 .battle-catalog-card p { margin-block:.35rem; }
-.battle-team { padding:.5rem; border:1px solid #374862; border-radius:.55rem; margin-block:.5rem; }
-.battle-team summary { cursor:pointer; font-weight:650; }
-.battle-team summary span { display:block; margin-inline-start:1rem; font-size:.875rem; font-weight:400; }
-.battle-team ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 7rem),1fr)); gap:.35rem; list-style:none; margin:.65rem 0 .1rem; padding:0; }
-.battle-team li { display:flex; flex-direction:column; padding:.3rem .4rem; border-radius:.35rem; background:rgba(89,111,152,.17); }
-.battle-team small { font-size:.875rem; }
+.battle-team { padding:.6rem; border:1px solid #374862; border-radius:.55rem; margin-block:.65rem; }
+.battle-team summary,.battle-simulation summary,.battle-preview summary { cursor:pointer; font-weight:650; }
+.battle-team summary span { display:block; margin-inline-start:1rem; font-size:.875rem; font-weight:400; color:var(--muted); }
+.battle-team .battle-party { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 5.1rem),1fr)); gap:.35rem; list-style:none; margin:.65rem 0 .1rem; padding:0; }
+.battle-party li { display:flex; flex-direction:column; align-items:center; justify-content:start; padding:.4rem .25rem; border-radius:.35rem; background:rgba(89,111,152,.17); text-align:center; font-size:.8rem; }
+.battle-party .battle-pokemon-link { display:flex; flex-direction:column; align-items:center; justify-content:start; }
+.battle-pokemon-image,.battle-future-sprite { width:56px; height:56px; image-rendering:pixelated; object-fit:contain; }
+.battle-party small { color:var(--muted); font-size:.72rem; }
+.battle-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; margin:.6rem 0 0; }
+.battle-modes div { background:#101b2b; border-radius:.35rem; padding:.2rem .4rem; }
+.battle-modes dt,.battle-modes dd { margin:0; font-size:.75rem; }
+.battle-modes dd { color:var(--blue); }
+.battle-simulation,.battle-preview { padding:.35rem 0; }
+.battle-simulation label { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; font-size:.8rem; }
+.battle-simulation input { width:4.5rem; min-height:2rem; border:1px solid #475a76; border-radius:.35rem; background:#0e1829; color:inherit; color-scheme:dark; padding:.2rem .3rem; }
+.battle-preview div { display:flex; flex-wrap:wrap; gap:.65rem; }
 .battle-catalog-notices li { margin-block:.4rem; }
+.battle-preview .battle-estimate-output { display:block; }
+.battle-estimate-output h3 { font-size:.85rem; margin-block:.6rem .35rem; }
+.battle-estimate-output .battle-party { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 5.1rem),1fr)); gap:.35rem; list-style:none; padding:0; margin:0 0 .6rem; }
