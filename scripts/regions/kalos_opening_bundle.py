@@ -55,6 +55,7 @@ import kalos_lost_hotel as lost_hotel
 import kalos_dendemille as dendemille
 import kalos_frost_cavern as frost_cavern
 import kalos_route17_trail as route17_trail
+import kalos_anistar as anistar
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -89,7 +90,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False):
+    route17_trail_mode = route17_trail_mode or anistar_mode
     frost_cavern_mode = frost_cavern_mode or route17_trail_mode
     dendemille_mode = dendemille_mode or frost_cavern_mode
     lost_hotel_mode = lost_hotel_mode or dendemille_mode
@@ -195,6 +197,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(frost_cavern.layouts(result))
     if route17_trail_mode:
         result.update(route17_trail.layouts(result))
+    if anistar_mode:
+        result.update(anistar.layouts())
     return result
 
 
@@ -394,7 +398,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
           r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False,
-          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False):
+          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False):
+    route17_trail_mode = route17_trail_mode or anistar_mode
     frost_cavern_mode = frost_cavern_mode or route17_trail_mode
     dendemille_mode = dendemille_mode or frost_cavern_mode
     lost_hotel_mode = lost_hotel_mode or dendemille_mode
@@ -541,6 +546,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if route17_trail_mode:
         labels = labels | route17_trail.LABELS
         expected_edges += route17_trail.EDGES
+    if anistar_mode:
+        labels = labels | anistar.LABELS
+        expected_edges += anistar.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if post_viola and ids and not battles:
@@ -561,7 +569,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               lumiose_north_mode, prism_tower_mode, r13_dust_mode, laverre_trail_mode,
                               laverre_services_mode, laverre_gym_mode, ball_factory_mode,
                               autumn_routes_mode, lost_hotel_mode, dendemille_mode, frost_cavern_mode,
-                              route17_trail_mode)
+                              route17_trail_mode, anistar_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -639,6 +647,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(frost_cavern.fragments(base, ids))
     if route17_trail_mode and ids:
         files.update(route17_trail.fragments(base, ids))
+    if anistar_mode and ids:
+        files.update(anistar.fragments(base))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -685,6 +695,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         dendemille_events = []
         frost_cavern_events = []
         route17_events = []
+        anistar_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -802,6 +813,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             for port in ports:
                 if (source, port["target"]) == route17_trail.GATE:
                     port["requires_kalos_story"] = "Frost Cavern native Flare wins and Abomasnow rescued"
+        if anistar_mode:
+            for port in ports:
+                if (source, port["target"]) == anistar.GATE:
+                    port["requires_kalos_story"] = "native observatory challenger wins and ordered alignment"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -881,6 +896,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                     frost_cavern.gate(page)
                 if route17_trail_mode and (source, target_area) == route17_trail.GATE:
                     route17_trail.gate(page)
+                if anistar_mode and (source, target_area) == anistar.GATE:
+                    anistar.gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -960,6 +977,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 frost_cavern_events = frost_cavern.bind(obj, source, walkable, ports, sprite)
             if route17_trail_mode:
                 route17_events = route17_trail.bind(obj, source, walkable, ports, sprite)
+            if anistar_mode:
+                anistar_events = anistar.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -1009,6 +1028,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"dendemille_events": dendemille_events} if dendemille_mode else {}),
             **({"frost_cavern_events": frost_cavern_events} if frost_cavern_mode else {}),
             **({"route17_events": route17_events} if route17_trail_mode else {}),
+            **({"anistar_events": anistar_events} if anistar_mode else {}),
             **({"native_ice": frost_ice} if frost_ice else {}),
             **({"surf_water": water} if water else {}),
         }
@@ -1050,7 +1070,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (lost_hotel.META_LABELS if lost_hotel_mode else {})
                           | (dendemille.META_LABELS if dendemille_mode else {})
                           | (frost_cavern.META_LABELS if frost_cavern_mode else {})
-                          | (route17_trail.META_LABELS if route17_trail_mode else {}))
+                          | (route17_trail.META_LABELS if route17_trail_mode else {})
+                          | (anistar.META_LABELS if anistar_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -1076,7 +1097,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (autumn_routes.PBS_NAMES if autumn_routes_mode else ())
                                            + (lost_hotel.PBS_NAMES if lost_hotel_mode else ())
                                            + (frost_cavern.PBS_NAMES if frost_cavern_mode else ())
-                                           + (route17_trail.PBS_NAMES if route17_trail_mode else ())),
+                                           + (route17_trail.PBS_NAMES if route17_trail_mode else ())
+                                           + (anistar.PBS_NAMES if anistar_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -1112,7 +1134,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((lost_hotel.RUNTIME,) if lost_hotel_mode else ())
                                               + ((dendemille.RUNTIME,) if dendemille_mode else ())
                                               + ((frost_cavern.RUNTIME,) if frost_cavern_mode else ())
-                                              + ((route17_trail.RUNTIME,) if route17_trail_mode else ()))
+                                              + ((route17_trail.RUNTIME,) if route17_trail_mode else ())
+                                              + ((anistar.RUNTIME,) if anistar_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -1126,7 +1149,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),
         **({"mountain_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if mountain_dex_mode else {}),
         **({"r13_dust": "UNMOUNTED_MAP_LOCAL"} if r13_dust_mode else {}),
-        **({"expansion": ("ROUTE17_FOOT_APPROACH" if route17_trail_mode else "FROST_CAVERN" if frost_cavern_mode
+        **({"expansion": ("ANISTAR_ISOLATED" if anistar_mode else "ROUTE17_FOOT_APPROACH" if route17_trail_mode
+                           else "FROST_CAVERN" if frost_cavern_mode
                            else "DENDEMILLE" if dendemille_mode
                            else "LOST_HOTEL" if lost_hotel_mode
                            else "AUTUMN_ROUTES" if autumn_routes_mode
@@ -1236,6 +1260,8 @@ def main(argv=None):
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
     parser.add_argument("--laverre-services", action="store_true",
                         help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
+    parser.add_argument("--anistar-isolated", action="store_true",
+                        help="Include an isolated Anistar cluster without a Route 17 transfer.")
     parser.add_argument("--route17-approach", action="store_true",
                         help="Include the Route 17 foot approach only (implies --frost-cavern).")
     parser.add_argument("--frost-cavern", action="store_true",
@@ -1274,7 +1300,8 @@ def main(argv=None):
               laverre_services_mode=args.laverre_services, laverre_gym_mode=args.laverre_gym,
               ball_factory_mode=args.ball_factory, autumn_routes_mode=args.autumn_routes,
               lost_hotel_mode=args.lost_hotel, dendemille_mode=args.dendemille,
-              frost_cavern_mode=args.frost_cavern, route17_trail_mode=args.route17_approach)
+              frost_cavern_mode=args.frost_cavern, route17_trail_mode=args.route17_approach,
+              anistar_mode=args.anistar_isolated)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
