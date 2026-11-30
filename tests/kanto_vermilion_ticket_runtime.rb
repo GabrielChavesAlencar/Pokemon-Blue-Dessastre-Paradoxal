@@ -18,7 +18,7 @@ module BlueKantoPilot
   def self.pbMessage(text); $spoken << text; end
   def self.pbFadeOutIn; yield; end
 end
-source = File.read(File.expand_path("../scripts/regions/KantoPilot.rb", __dir__), encoding: "UTF-8")
+source = File.read(ARGV.fetch(0, File.expand_path("../scripts/regions/KantoPilot.rb", __dir__)), encoding: "UTF-8")
 start = source.index("  def self.ticketmaster\n")
 finish = source.index("  SS_ANNE_RIVAL_KEY", start || 0)
 raise "harbor source scope not found" unless start && finish && start < finish
