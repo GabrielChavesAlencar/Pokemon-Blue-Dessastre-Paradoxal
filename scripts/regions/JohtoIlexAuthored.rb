@@ -139,6 +139,30 @@ module BlueJohtoIlexAuthored
     true
   end
 
+  # Opt-in actor in the authored corridor only. Use the native tutor so
+  # eligibility, moveslot replacement, cancel and teaching stats remain stock.
+  def self.headbutt_tutor(map_id, event_id, x, y)
+    return false unless defined?(BlueJohtoPilot) && BlueJohtoPilot.respond_to?(:regional_state)
+    record = BlueJohtoPilot.regional_state
+    flags = record && record["johto_pilot"]
+    return false unless flags.is_a?(Hash) && flags["ilex_entered"] == true
+    return false unless $game_map && $game_map.map_id == map_id && $game_player &&
+                        $game_player.respond_to?(:pbFacingEvent) && $player && $stats
+    npc = event_named(event_id, "JH_ILEX_HEADBUTT_TUTOR")
+    return false unless npc && [npc.x, npc.y] == [x, y] &&
+                        ($game_player.x - x).abs + ($game_player.y - y).abs == 1 &&
+                        $game_player.pbFacingEvent(true).equal?(npc)
+    return false unless defined?(GameData::Move) && GameData::Move.exists?(:HEADBUTT) &&
+                        respond_to?(:pbMoveTutorChoose, true)
+    unless $player.party.any? { |mon| !mon.egg? && !mon.shadowPokemon? &&
+                                       !mon.hasMove?(:HEADBUTT) && mon.compatible_with_move?(:HEADBUTT) }
+      pbMessage(_INTL("Nenhum Pokémon da sua equipe pode aprender Headbutt agora."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Quer que eu ensine Headbutt a um dos seus Pokémon?"))
+    pbMoveTutorChoose(:HEADBUTT) == true
+  end
+
   def self.exit_north(source, target, x, y, direction)
     flags = context(source)
     return false unless flags && flags["ilex_authored_tree_cut"]

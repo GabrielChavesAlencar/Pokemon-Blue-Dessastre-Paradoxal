@@ -11,6 +11,9 @@ from server.ruby_marshal import RubyData, RubyObject
 
 SYMBOL = "JOHTO_ILEX_AUTHORED_CORRIDOR"
 RUNTIME = ("JohtoGoldenrod.rb", "JohtoIlexAuthored.rb")
+# These coordinates are in this original layout, not in an imported map.
+HEADBUTT_TUTOR = (2, 13)
+HEADBUTT_APPROACH = (2, 14)
 LAYOUT = (
     "#################",
     "########N########",
@@ -66,12 +69,15 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
           reserved_binding: dict[str, int], occupied_ids: frozenset[int],
           azalea_return: TownLanding, route34_return: TownLanding,
           woodcutter_sprite: str, bird_sprite: str, tree_sprite: str,
-          installed_character_names: frozenset[str]) -> dict:
+          installed_character_names: frozenset[str],
+          headbutt_tutor_sprite: str | None = None) -> dict:
     """Build one map and two exterior event pages, without mounting anything.
 
     reserved_binding must come from the central allocator for this specific
     symbolic key. Existing Azalea and Route 34 lands are pre-reviewed inputs.
     Bind both exterior doors and the corridor in the same future transaction.
+    A reviewed installed sprite explicitly opts in to the local Headbutt tutor;
+    omitting it preserves the original map, event identifiers and paths.
     """
     if set(reserved_binding) != {SYMBOL}:
         raise ValueError("É necessária a reserva explícita do corredor autoral de Ilex")
@@ -84,6 +90,8 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
         raise ValueError("Azalea e Rota 34 não podem ser o mesmo extremo de Ilex")
     for name in (woodcutter_sprite, bird_sprite, tree_sprite):
         _sprite(name, installed_character_names)
+    if headbutt_tutor_sprite is not None:
+        _sprite(headbutt_tutor_sprite, installed_character_names)
     _material(template, tileset, floor, wall)
     _material(template, tileset, twig_tile, wall)
     if twig_tile == floor:
@@ -137,6 +145,21 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
     add_event(room, "JH_ILEX_TO_ROUTE34", _point("N"), event_page(
         script=f"BlueJohtoIlexAuthored.exit_north({mid},{','.join(map(str, out))})",
         touch=True))
+
+    # Append after all old events so their native IDs never move.
+    if headbutt_tutor_sprite is not None:
+        x, y = HEADBUTT_TUTOR
+        sx, sy = HEADBUTT_APPROACH
+        events = room.attrs["@events"].values()
+        if (LAYOUT[y][x] != "." or LAYOUT[sy][sx] != "." or any(
+                (event.attrs["@x"], event.attrs["@y"]) in (HEADBUTT_TUTOR, HEADBUTT_APPROACH)
+                for event in events)):
+            raise ValueError("Tutor de Headbutt requer o recuo livre do corredor autoral")
+        page = event_page(script="nil", sprite=headbutt_tutor_sprite)
+        npc = add_event(room, "JH_ILEX_HEADBUTT_TUTOR", HEADBUTT_TUTOR, page)
+        event_id = npc.attrs["@id"]
+        page.attrs["@list"][0] = command(
+            355, f"BlueJohtoIlexAuthored.headbutt_tutor({mid},{event_id},{x},{y})".encode("ascii"))
 
     ax, ay = _point("I")
     rx, ry = _point("U")
