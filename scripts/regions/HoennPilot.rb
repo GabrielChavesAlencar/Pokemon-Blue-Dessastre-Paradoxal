@@ -445,6 +445,9 @@ module BlueHoennPilot
       pbMessage(_INTL("Mãe: Você recebeu os Tênis de Corrida! Boa viagem por Hoenn!"))
       return true
     end
+    if qa6_at_map?(8) && hoenn_hall_registered?(flags) && qa8_league_badges?
+      return roaming_report(flags)
+    end
     if !flags["clock_set"]
       pbMessage(_INTL("Mãe: Chegamos a Littleroot! Ajuste o relógio do quarto."))
     elsif flags["pokedex_given"]
@@ -454,6 +457,120 @@ module BlueHoennPilot
     end
     flags["met_mother"] = true
     true
+  end
+
+  ROAMING_EON = [:LATIAS, :LATIOS].freeze
+  ROAMING_ROUTES = {
+    113 => [132, 134], 132 => [113, 134], 134 => [113, 132, 135, 142],
+    135 => [134, 138], 138 => [135, 139], 139 => [138, 142], 142 => [134, 139]
+  }.freeze
+
+  def self.roaming_report(flags)
+    report = flags["eon_roamer"]
+    if !report
+      choice = pbMessage(_INTL("Mãe: A TV mostrou um Pokémon voando sobre Hoenn. Qual era a cor dele?"),
+                         [_INTL("Vermelho"), _INTL("Azul"), _INTL("Responder depois")], -1)
+      return false unless choice.between?(0, ROAMING_EON.length - 1)
+      species = ROAMING_EON.fetch(choice)
+      return false unless GameData::Species.exists?(species)
+      name = GameData::Species.get(species).name
+      return false unless pbConfirmMessage(_INTL("Mãe: Quer registrar {1} como o Pokémon do avistamento?", name))
+      report = { "species" => species, "route" => ROAMING_ROUTES.keys.sample }
+      flags["eon_roamer"] = report
+    end
+    name = GameData::Species.get(report.fetch("species")).name
+    if report["caught"]
+      pbMessage(_INTL("Mãe: Que bom que você encontrou {1}!", name))
+    else
+      area = pbGetMapNameFromId(metadata.last.fetch(report.fetch("route")))
+      pbMessage(_INTL("Mãe: Viram {1} pela última vez em {2}. Ele muda de rota com frequência.", name, area))
+    end
+    true
+  end
+  private_class_method :roaming_report
+
+  def self.eon_roamer
+    flags = state
+    return unless flags && hoenn_hall_registered?(flags) && qa8_league_badges?
+    report = flags["eon_roamer"]
+    return unless report && !report["caught"] && ROAMING_EON.include?(report["species"]) &&
+                  ROAMING_ROUTES.key?(report["route"])
+    report
+  end
+
+  def self.eon_route_entry(old_map)
+    $game_temp.hoenn_roamer_encounter = nil
+    report = eon_roamer
+    return unless report && $game_map.map_id != old_map
+    maps = metadata.last
+    return if $game_map.map_id == maps[report["route"]] ||
+              ROAMING_ROUTES.keys.none? { |route| maps[route] == $game_map.map_id }
+    report["route"] = ROAMING_ROUTES.fetch(report["route"]).sample if rand(4).zero?
+  end
+
+  def self.choose_eon_encounter(encounter)
+    $game_temp.hoenn_roamer_encounter = nil
+    report = eon_roamer
+    return unless encounter && report && qa6_at_map?(report["route"]) &&
+                  !$PokemonGlobal.partner && !$PokemonGlobal.roamEncounter &&
+                  !$game_temp.poke_radar_data && !pbBoxesFull? &&
+                  GameData::EncounterType.try_get($game_temp.encounter_type)&.type == :land &&
+                  rand(4).zero?
+    $game_temp.hoenn_roamer_encounter = report["species"]
+    $game_temp.force_single_battle = true
+    encounter.replace([report["species"], 40])
+  end
+
+  def self.eon_pending_species?(species)
+    return false unless $game_temp.respond_to?(:hoenn_roamer_encounter) &&
+                        $game_temp.hoenn_roamer_encounter == species
+    report = eon_roamer
+    report && report["species"] == species && qa6_at_map?(report["route"])
+  end
+
+  def self.eon_wild_battle(pokemon, handled)
+    return unless handled[0].nil? && eon_pending_species?(pokemon.species)
+    report = eon_roamer
+    $game_temp.hoenn_roamer_encounter = nil
+    if pbBoxesFull?
+      handled[0] = false
+      return
+    end
+    context = { species: report["species"], condition: report["condition"] }
+    setBattleRule("single", "roamerFlees", "canLose", "outcomeVar", -1)
+    begin
+      @eon_battle = context
+      restore_eon_condition(pokemon)
+      outcome = WildBattle.start_core(pokemon)
+    ensure
+      @eon_battle = nil
+    end
+    if outcome == 4
+      report["caught"] = true
+      report.delete("condition")
+    else
+      foe = context[:foe]
+      report["condition"] = foe && !foe.fainted? ? [foe.hp, foe.totalhp, foe.status, foe.statusCount] : nil
+      report["route"] = ROAMING_ROUTES.fetch(report["route"]).sample
+      $player.heal_party if outcome == 2
+    end
+    EventHandlers.trigger(:on_wild_battle_end, pokemon.species, pokemon.level, outcome)
+    handled[0] = outcome != 2 && outcome != 5
+  end
+
+  def self.eon_battle
+    @eon_battle
+  end
+
+  def self.restore_eon_condition(foe)
+    context = @eon_battle
+    return unless context && foe.species == context[:species]
+    context[:foe] = foe
+    return unless context[:condition]
+    hp, total, status, count = context[:condition]
+    foe.hp = [(hp * foe.totalhp.to_f / total).round, 1].max
+    foe.status = status
+    foe.statusCount = count
   end
 
   def self.on_birch_route?
@@ -5235,9 +5352,12 @@ module BlueHoennPilot
 
   # The campaign still chooses the wild level. The authored summit encounter
   # keeps its species through both the generator and battle-team preparation.
-  module RayquazaWildSpecies
+  module PostgameWildSpecies
     def replacement(source, limit)
-      return source if source.species == :RAYQUAZA && BlueHoennPilot.rayquaza_postgame_battle?
+      species = source.species
+      return source if species == :RAYQUAZA && BlueHoennPilot.rayquaza_postgame_battle?
+      return source if BlueHoennPilot.eon_battle&.fetch(:species) == species ||
+                       BlueHoennPilot.eon_pending_species?(species)
       super
     end
   end
@@ -6235,6 +6355,12 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.refresh_mossdeep_space })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_aqua_hideout,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_aqua_hideout })
+  EventHandlers.add(:on_enter_map, :blue_hoenn_eon_route,
+                    proc { |old_map| BlueHoennPilot.eon_route_entry(old_map) })
+  EventHandlers.add(:on_wild_species_chosen, :blue_hoenn_eon_encounter,
+                    proc { |encounter| BlueHoennPilot.choose_eon_encounter(encounter) })
+  EventHandlers.add(:on_calling_wild_battle, :blue_hoenn_eon_battle,
+                    proc { |pokemon, handled| BlueHoennPilot.eon_wild_battle(pokemon, handled) })
   EventHandlers.add(:on_enter_map, :blue_hoenn_music, proc do |_old_map|
     Object.prepend(Music) unless Object.ancestors.include?(Music)
   end)
@@ -6303,8 +6429,9 @@ if defined?(Game_Map)
   Game_Map.prepend(BlueHoennPilot::ConnectedMapDisplay)
 end
 if defined?(BlueStory)
-  BlueStory.singleton_class.prepend(BlueHoennPilot::RayquazaWildSpecies)
+  BlueStory.singleton_class.prepend(BlueHoennPilot::PostgameWildSpecies)
 end
+Game_Temp.attr_accessor(:hoenn_roamer_encounter) if defined?(Game_Temp)
 Game.singleton_class.prepend(BlueHoennPilot::LoadCurrentMaps) if defined?(Game)
 if defined?(Compiler) && Compiler.respond_to?(:compile_trainer_events, true)
   Compiler.singleton_class.prepend(BlueHoennPilot::MeteorFallsCompilerMaps)

@@ -406,6 +406,8 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - A entrega antecipada integra à main os lotes já testados e publica Blue-Story.exe e o atualizador Android pelas fontes a partir da mesma revisão funcional. O H18 continua em desenvolvimento. A validação em aparelho Android permanece adiada a pedido do proprietário.
 - O funcionário da Devon em Rustboro restaura Root Fossil em Lileep e Claw Fossil em Anorith, ambos no nível 20. O serviço exige a carta de Stone, um fóssil na Bolsa e uma vaga na equipe.
 - O Game.exe no Windows confirmou o acesso pelas portas e escadas da Devon, cancelamento, recusa, equipe cheia, devolução do fóssil em falha de entrega, as duas restaurações e a persistência após reabrir o save. A coleta em Mirage Tower e Desert Underpass segue pendente. Recibo HOENN_H18_DEVON_FOSSILS_WINDOWS_OK.
+- Depois do Hall e das oito insígnias, a mãe em Littleroot oferece a escolha de um Pokémon errante. Vermelho libera Latias e azul libera Latios. O avistamento indica a última rota e a espécie se desloca entre sete rotas de Hoenn. A batalha segue a escala da campanha.
+- O Game.exe no Windows confirmou o bloqueio anterior ao Hall, a escolha única, a mudança de rota, a fuga com persistência de HP e condição, a reaparição após nocaute e as capturas de Latias e Latios em saves separados. A captura persiste ao reabrir. O lote preservou os 211 MapIDs. Recibo HOENN_H18_EON_ROAMERS_WINDOWS_OK.
 - Gate HOENN_H18_POSTGAME_LEGENDARIES_FOSSILS_OK.
 
 ### H19 — Mundo opcional, serviços e interiores

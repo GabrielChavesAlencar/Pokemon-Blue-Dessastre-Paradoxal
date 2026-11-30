@@ -102,7 +102,11 @@ module BlueJourney
       if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?)
         args[2]=Array(args[2]).map do |source|
           mon=BlueStory.enabled? && BlueStory.cap ? BlueStory.adjust(source,BlueStory.cap) : Marshal.load(Marshal.dump(source))
-          mon.level=BlueCampaign.wild_level;mon.reset_moves;mon.calc_stats;mon.heal;mon
+          mon.level=BlueCampaign.wild_level;mon.reset_moves;mon.calc_stats;mon.heal
+          if defined?(BlueHoennPilot) && BlueHoennPilot.respond_to?(:restore_eon_condition)
+            BlueHoennPilot.restore_eon_condition(mon)
+          end
+          mon
         end
       end
       super(*args)
