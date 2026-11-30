@@ -1,0 +1,8 @@
+[TMVPASS]
+Name = Passe TMV
+NamePlural = Passes TMV
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Consumable = false
+Description = Credencial ferroviária apresentada na estação para embarcar rumo a Kiloude.
