@@ -83,9 +83,56 @@ module BlueJohtoRegionalHall
     signature && signature == team_signature(wanted["party"])
   end
 
-  def self.native_save_ready?
-    return false unless defined?(SaveData::DIRECTORY) && SaveData.respond_to?(:save_to_file) &&
-                        SaveData.respond_to?(:get_data_from_file) && SaveData.respond_to?(:filename_from_index)
+  AUTO_MULTI_SAVE_MANUAL = [
+    "File A".freeze, "File B".freeze, "File C".freeze, "File D".freeze,
+    "File E".freeze, "File F".freeze, "File G".freeze, "File H".freeze
+  ].freeze
+
+  # Decades Auto Multi Save keeps this label in Player even on an autosave.
+  # Inspect only the named candidate's path metadata: no listing, reading,
+  # loading or conversion of a save. This is not a slot or adventure proof.
+  def self.manual_slot_candidate
+    return nil unless defined?(SaveData::MANUAL_SLOTS) && defined?(SaveData::SAVE_DIR) &&
+                      SaveData::MANUAL_SLOTS == AUTO_MULTI_SAVE_MANUAL &&
+                      SaveData.respond_to?(:get_full_path) && $player && $player.respond_to?(:save_slot)
+    player = $player
+    label = player.save_slot
+    configured = SaveData::SAVE_DIR
+    return nil unless label.instance_of?(String) && AUTO_MULTI_SAVE_MANUAL.include?(label) &&
+                      configured.instance_of?(String) && !configured.empty?
+    label = label.dup.freeze
+    configured = configured.dup.freeze
+    declared = SaveData.get_full_path(label)
+    return nil unless declared.instance_of?(String)
+    declared = declared.dup.freeze
+    dir = File.expand_path(configured)
+    candidate = File.join(dir, "#{label}.rxdata")
+    return nil unless File.expand_path(declared) == candidate && File.dirname(candidate) == dir &&
+                      File.basename(candidate) == "#{label}.rxdata"
+    # Reject visible or aliased directory/file links and hardlinked files.
+    parent = File.lstat(dir)
+    return nil unless parent.directory? && !parent.symlink? && File.realpath(dir) == dir
+    node = File.lstat(candidate)
+    return nil unless node.file? && !node.symlink? && node.nlink == 1 && File.realpath(candidate) == candidate
+    return nil unless $player.equal?(player) && player.save_slot == label &&
+                      SaveData::MANUAL_SLOTS == AUTO_MULTI_SAVE_MANUAL && SaveData::SAVE_DIR == configured &&
+                      SaveData.get_full_path(label) == declared
+    { "label" => label, "status" => "MANUAL_CANDIDATE_ONLY".freeze }.freeze
+  rescue StandardError
+    nil
+  end
+
+  def self.slot
+    # The pinned Continue loader supplies a save hash, not the selected
+    # filename. Neither the remembered manual label nor the engine's
+    # build magic number proves a unique adventure across loads/saves.
+    # Until a real, durable identity is proven, never open/save a slot here.
+    nil
+  end
+
+  def self.staging_api_ready?(identity)
+    return false unless identity && slot == identity && defined?(SaveData) &&
+                        SaveData.respond_to?(:save_to_file) && SaveData.respond_to?(:get_data_from_file)
     require "tmpdir"
     require "digest"
     require "digest/sha2"
@@ -94,23 +141,8 @@ module BlueJohtoRegionalHall
     false
   end
 
-  def self.slot
-    return nil unless native_save_ready? && $stats && $stats.respond_to?(:save_filename_number) &&
-                      $game_system && $game_system.respond_to?(:adventure_magic_number) &&
-                      $game_system.adventure_magic_number && $player && $player.respond_to?(:id)
-    index = $stats.save_filename_number
-    return nil unless index.is_a?(Integer) && index >= 0
-    name = SaveData.filename_from_index(index)
-    return nil unless name.is_a?(String) && name.match?(/\AGame\d*\.rxdata\z/)
-    dir = File.expand_path(SaveData::DIRECTORY)
-    target = File.join(dir, name)
-    return nil unless File.lstat(target).file?
-    [index, dir, name, target, $game_system.adventure_magic_number, $player.id]
-  rescue StandardError
-    nil
-  end
-
   def self.read_slot(filename, identity)
+    return nil unless identity && slot == identity
     blob = SaveData.get_data_from_file(filename)
     return nil unless blob.is_a?(Hash) && blob[:game_system] && blob[:player] &&
                       blob[:game_system].adventure_magic_number == identity[4] && blob[:player].id == identity[5]
@@ -128,6 +160,7 @@ module BlueJohtoRegionalHall
     # Use the native save codec and same-directory staging; do not delete
     # or truncate the existing save. If replacement isn't supported by
     # the local filesystem, abort and keep the old save.
+    return false unless identity && slot == identity
     target = identity[3]
     on_disk = read_slot(target, identity)
     return false unless on_disk && !local.frozen? &&
@@ -199,8 +232,8 @@ module BlueJohtoRegionalHall
     local, series, party = initial
     candidate = { "region" => "JOHTO", "tier" => series["tier"], "party" => party }
     identity = slot
-    unless identity
-      pbMessage(_INTL("Use o save normal desta aventura antes de registrar a equipe. A saída está livre."))
+    unless staging_api_ready?(identity)
+      pbMessage(_INTL("O Hall ainda não pode confirmar o arquivo desta aventura. A saída está livre."))
       return false
     end
     @busy = true
@@ -228,4 +261,6 @@ module BlueJohtoRegionalHall
   rescue StandardError
     false
   end
+
+  private_class_method :slot, :staging_api_ready?, :read_slot, :persist
 end
