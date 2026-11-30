@@ -79,6 +79,7 @@ import kalos_kiloude_rival as kiloude_rival
 import kalos_looker_first_case as looker
 import kalos_anistar_mega_upgrade as mega_consult
 import kalos_friend_safari as friend_safari
+import kalos_audio_r07_shalour as ka26_audio
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -1666,6 +1667,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         "base_mapinfos_sha256": digest(index), "map_ids": ids, "maps": records,
         "story_events_included": story, "battles_included": battles,
         "runtime_auto_enabled": False,
+        "ka26_audio_reference": ka26_audio.project(labels, compiled_events=bool(ids), battle_sources=battles),
         **({"coastal_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if coastal_dex else {}),
         **({"r07_services": "UNMOUNTED"} if river_services else {}),
         **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),

@@ -1,0 +1,319 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "scope": "R07_SHALOUR",
+  "activation": false,
+  "writes_playback": false,
+  "compiled_bindings": false,
+  "missing": "PRESERVE_EXISTING_NATIVE_AND_CONFIGURED_AUDIO",
+  "provenance": {
+    "repo_commit": "797aecda8fad751845282e44919062c6e02b1bfc",
+    "kanto_catalog_git_blob": "a04d999cc1dd442d70785746538a8566446b80b2",
+    "kanto_rules_git_blob": "51ae0665b0859f7917f0d3dcc77ee9a0be1fe04a",
+    "kanto_candidate_rights": "NOT_PROVEN_FOR_KALOS",
+    "rules_path": "data/kanto-music-rules.json",
+    "inventory_path": "data/kanto-music.json"
+  },
+  "map_groups": [
+    {
+      "category": "passagem",
+      "maps": [
+        "R07_LESTE",
+        "R07_OESTE",
+        "R08_ALTA",
+        "R08_BAIXA",
+        "R09",
+        "R10",
+        "R11",
+        "SHALOUR_CALCADA_TORRE"
+      ],
+      "kind": "BGM",
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "ROUTE_3",
+        "track": 32,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "enabled": false
+    },
+    {
+      "category": "caverna",
+      "maps": [
+        "CAVERNA_CONEXAO",
+        "CINTILANTE_GALERIA",
+        "CINTILANTE_ESCAVACAO",
+        "REFLEXOS_ENTRADA",
+        "REFLEXOS_B1",
+        "REFLEXOS_B2",
+        "REFLEXOS_SAIDA"
+      ],
+      "kind": "BGM",
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "MT_MOON_1F",
+        "track": 34,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "enabled": false
+    },
+    {
+      "category": "centro",
+      "maps": [
+        "CENTRO_CYLLAGE",
+        "CENTRO_GEOSENGE",
+        "CENTRO_SHALOUR"
+      ],
+      "kind": "BGM",
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_CENTER",
+        "track": 21,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "enabled": false
+    },
+    {
+      "category": "servico",
+      "maps": [
+        "BATTLE_CHATEAU",
+        "CRECHE_R07",
+        "CAMPOS_BERRIES",
+        "LAB_FOSSEIS",
+        "AQUARIO_AMBRETTE",
+        "LOJA_BICICLETA"
+      ],
+      "kind": "BGM",
+      "reference_candidate": null,
+      "enabled": false
+    },
+    {
+      "category": "cidade",
+      "maps": [
+        "AMBRETTE",
+        "CYLLAGE",
+        "GEOSENGE",
+        "SHALOUR"
+      ],
+      "kind": "BGM",
+      "reference_candidate": null,
+      "enabled": false
+    },
+    {
+      "category": "ginasio",
+      "maps": [
+        "GINASIO_CYLLAGE",
+        "GINASIO_SHALOUR",
+        "ARENA_SHALOUR"
+      ],
+      "kind": "BGM",
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_GYM",
+        "track": 25,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "enabled": false
+    },
+    {
+      "category": "torre",
+      "maps": [
+        "TORRE_MESTRA_TERREO",
+        "TORRE_MESTRA_SUPERIOR",
+        "TORRE_MESTRA_TERRACO"
+      ],
+      "kind": "BGM",
+      "reference_candidate": null,
+      "enabled": false
+    }
+  ],
+  "scene_cues": [
+    {
+      "cue": "R07_SNORLAX_NATIVO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R07_LESTE"
+      ],
+      "reference_candidate": null,
+      "trigger": "Interação, Flauta emprestada e início real do encontro; sem usar faixa lendária como padrão.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "CHATEAU_DESAFIO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "BATTLE_CHATEAU"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "trigger": "Início de disputa nativa; não inferir pela entrada no salão.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "CINTILANTE_FLARE",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "CINTILANTE_ESCAVACAO"
+      ],
+      "reference_candidate": null,
+      "trigger": "Batalha nativa Flare, sem faixa específica confirmada.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "R10_FLARE",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R10"
+      ],
+      "reference_candidate": null,
+      "trigger": "Batalha nativa com recruta, sem faixa específica confirmada.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "GRANT_LIDER",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "GINASIO_CYLLAGE"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "gym",
+        "track": 27,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "trigger": "Início confirmado do treinador líder Grant.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "KORRINA_LIDER",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "ARENA_SHALOUR"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "gym",
+        "track": 27,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "trigger": "Início confirmado da líder Korrina, não qualquer luta da Torre.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "COSTA_SELVAGEM",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R08_ALTA",
+        "R08_BAIXA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "wild",
+        "track": 18,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "trigger": "Batalha selvagem nativa, não caminhar ao entrar no mapa.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "RIVAL_TORRE",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "TORRE_MESTRA_TERREO"
+      ],
+      "reference_candidate": {
+        "group": "scenes",
+        "key": "scene",
+        "symbol": "rival_appears",
+        "track": 10,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "trigger": "Cena do rival confirmada; não exportar gatilho Kanto.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "KORRINA_MEGA",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "TORRE_MESTRA_TERRACO"
+      ],
+      "reference_candidate": null,
+      "trigger": "Demonstração Mega nativa; nenhuma pista específica confirmada.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "FOSSEIS_ENTREGA",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "LAB_FOSSEIS"
+      ],
+      "reference_candidate": null,
+      "trigger": "Ação de serviço não implica faixa/cena específica.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "CLIFF_RUMBLE_RECEBIDA",
+      "category": "vinheta",
+      "kind": "ME",
+      "maps": [
+        "GINASIO_CYLLAGE",
+        "ARENA_SHALOUR"
+      ],
+      "reference_candidate": {
+        "group": "events",
+        "key": "event",
+        "symbol": "badge_awarded",
+        "track": 29,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "trigger": "Apenas concessão regional real; nenhuma vinheta por vitória isolada.",
+      "event_binding": null,
+      "enabled": false
+    },
+    {
+      "cue": "CENTRO_CURA_REAL",
+      "category": "vinheta",
+      "kind": "ME",
+      "maps": [
+        "CENTRO_CYLLAGE",
+        "CENTRO_GEOSENGE",
+        "CENTRO_SHALOUR"
+      ],
+      "reference_candidate": null,
+      "trigger": "O item healed de Kanto é guardado pela cena da mãe; não transplantar para Centros.",
+      "event_binding": null,
+      "enabled": false
+    }
+  ]
+}
