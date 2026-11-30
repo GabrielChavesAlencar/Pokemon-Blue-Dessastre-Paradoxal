@@ -1,6 +1,64 @@
 # Local script callbacks. They do not register hooks, grant a global item,
 # or open the unfinished western half of Route 7.
 module BlueKalosCamphrier
+  CUT_HMS = [:HM01, :HMCUT].freeze
+  CUT_RECEIPT = "parfum_cut_hm".freeze
+
+  def self.cut_hm?(id)
+    return false unless defined?(GameData::Item)
+    item = GameData::Item.try_get(id)
+    !!(item && item.respond_to?(:is_HM?) && item.is_HM? &&
+       item.respond_to?(:move) && item.move == :CUT)
+  end
+
+  def self.cut_context?(local, map, actor, bag)
+    return false unless local && flags.equal?(local) && r06_open? &&
+                        local["viola_defeated"] == true && !local.key?(CUT_RECEIPT) &&
+                        map && $game_map.equal?(map) && actor && $game_player.equal?(actor) &&
+                        bag && $bag.equal?(bag) && defined?(BlueRegions) &&
+                        BlueRegions.known?("KALOS")
+    state = BlueKalosOpening.regional_state
+    return false unless state && BlueRegions.local_achievements(state, "KALOS").include?("BUG")
+    events = map.events if map.respond_to?(:events)
+    return false unless events.is_a?(Hash)
+    post = events[402]
+    !!(post && post.id == 402 && post.map_id == map.map_id &&
+       post.name == "KALOS_SHAUNA_WEST" && [post.x, post.y] == [7, 14] &&
+       actor.pbFacingEvent(true).equal?(post))
+  end
+
+  def self.garden_cut_choice(local)
+    map, actor, bag = $game_map, $game_player, $bag
+    return :shauna unless cut_context?(local, map, actor, bag)
+    supported = CUT_HMS.select { |id| cut_hm?(id) }
+    return :shauna if supported.empty?
+    @cut_dialog = true
+    begin
+      options = [_INTL("Examinar o achado junto às sebes")]
+      options.push(_INTL("Falar com Shauna")) unless local["furfrou_found"] == true
+      options.push(_INTL("Voltar"))
+      choice = pbMessage(_INTL("Jardim oeste do Palácio Parfum."), options, -1)
+      if choice == 1 && options.length == 3
+        return cut_context?(local, map, actor, bag) ? :shauna : false
+      end
+      return false unless choice == 0 && cut_context?(local, map, actor, bag)
+      owned = supported.find { |id| cut_hm?(id) && bag.has?(id) }
+      hm = owned || supported.find { |id| cut_hm?(id) }
+      return false unless hm
+      unless owned || pbReceiveItem(hm)
+        pbMessage(_INTL("O achado continua no jardim. Abra espaço na Bolsa e volte."))
+        return false
+      end
+      return false unless cut_context?(local, map, actor, bag) &&
+                          cut_hm?(hm) && bag.has?(hm)
+      local[CUT_RECEIPT] = hm.to_s
+      pbMessage(_INTL("A MO de Cut foi registrada em Kalos. Ensine o golpe a um Pokémon compatível."))
+      true
+    ensure
+      @cut_dialog = false
+    end
+  end
+
   def self.flags
     return nil unless defined?(BlueKalosOpening) && defined?(BlueKalosPostViola) &&
                       BlueKalosPostViola.r04_open?
@@ -51,8 +109,13 @@ module BlueKalosCamphrier
   end
 
   def self.shauna(post)
+    return false if @cut_dialog
     local = flags
     return false unless local && r06_open? && [:west, :east].include?(post)
+    if post == :west
+      chosen = garden_cut_choice(local)
+      return chosen unless chosen == :shauna
+    end
     return false if local["furfrou_found"] == true
     side = post.to_s
     if local["furfrou_stage"] == "north"
