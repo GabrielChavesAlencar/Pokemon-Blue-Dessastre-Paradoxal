@@ -96,7 +96,11 @@ module BlueJohtoPryce
 
   def self.guide(room)
     return false unless in_gym?(room)
-    pbMessage(_INTL("Guia: deslize até a válvula de cada lado. Depois passe pelo painel central."))
+    if defined?(BlueJohtoElmRelay) && BlueJohtoElmRelay.reminder?(room, progress)
+      pbMessage(_INTL("Guia: O recado já foi anotado. Procure a Torre de Rádio em Goldenrod pelo caminho habitual."))
+    else
+      pbMessage(_INTL("Guia: deslize até a válvula de cada lado. Depois passe pelo painel central."))
+    end
     true
   end
 
@@ -178,6 +182,7 @@ module BlueJohtoPryce
   def self.finalize(saved, reward)
     return false unless saved["won"] && state && defined?(BlueRegions)
     shared = state
+    new_badge = false
     unless earned?("GLACIER")
       achievements = shared["achievements"]
       return false unless achievements.is_a?(Hash) && BlueRegions.respond_to?(:crystal_total)
@@ -186,8 +191,12 @@ module BlueJohtoPryce
       projected = shared.merge("achievements" => achievements.merge("JOHTO" => prior + ["GLACIER"]))
       return false unless BlueRegions.crystal_total(projected, 0) == BlueRegions.crystal_total(shared, 0) + 1
       return false unless BlueRegions.award(shared, "JOHTO", "GLACIER") == true
-      pbMessage(_INTL("Pryce: Você ganhou a Insígnia Glacier de Johto e uma esmeralda."))
+      new_badge = true
     end
+    room = $game_map&.map_id
+    relay = defined?(BlueJohtoElmRelay) && BlueJohtoElmRelay.prepare_from_pryce(room, saved)
+    pbMessage(_INTL("Pryce: Você ganhou a Insígnia Glacier de Johto e uma esmeralda.")) if new_badge
+    BlueJohtoElmRelay.deliver_from_pryce(room, saved) if relay
     return true if saved["tm"]
     unless reward.to_s.match?(/\ATM[A-Z0-9_]{1,35}\z/) && grant_item(saved, "tm", reward, real_item(reward, :is_TM?, :ICYWIND))
       pbMessage(_INTL("Pryce: A TM de Icy Wind continua reservada para você."))
