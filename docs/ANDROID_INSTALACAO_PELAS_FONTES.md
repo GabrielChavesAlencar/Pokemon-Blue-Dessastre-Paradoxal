@@ -25,21 +25,31 @@ registros da revisão original já auditada.
    A pasta final Pokemon-Blue-Android é criada após a verificação. Adicione o
    Game.exe da pasta final ao JoiPlay e use esse atalho para jogar.
 
-O Termux precisa de Internet e espaço para a receita, os arquivos originais
-e a cópia de compilação. Na atualização, a instalação atual fica disponível
-enquanto a cópia é preparada. Use seu atalho final apenas após concluir a
-aplicação. A compilação no JoiPlay é necessária para gerar os dados do motor.
+Na primeira instalação, o Termux precisa de Internet e espaço para baixar as
+fontes e preparar a pasta de compilação. A compilação inicial no JoiPlay gera
+os dados do motor.
 
 ## Atualizações seguintes
 
-Com o JoiPlay fechado, execute o mesmo ATUALIZAR-ANDROID.py novamente,
-na pasta do instalador ou na pasta final. O atualizador procura uma receita
-mais nova publicada a partir da branch main. Se houver, repete a preparação e verifica os MapIDs e o perfil
-instalado antes de aplicar os arquivos alterados. Saves ficam na instalação
-original. Caso a aplicação seja interrompida, use novamente o mesmo comando.
+Com o JoiPlay fechado, execute o atualizador na pasta do instalador ou na
+pasta final. Para exigir uma atualização sem copiar a instalação inteira:
+
+    python ATUALIZAR-ANDROID.py --sem-copia
+
+Numa revisão compatível, o atualizador verifica a instalação registrada e
+troca somente os arquivos da atualização, com backup somente do que for
+alterado. Não refaz a compilação integral para a correção de Vermilion.
+Saves e mapas não entram nesse conjunto. Se o passo for interrompido, feche
+o JoiPlay e rode novamente o mesmo comando. Uma pasta de compilação antiga
+não é usada nem apagada pelo modo sem cópia.
+
+O atualizador informa quando não há uma atualização compacta para a sua
+versão. Nesse caso, ele não monta outra cópia automaticamente. A primeira
+instalação, em pasta nova, continua com o procedimento acima.
+
 Para indicar a pasta real usada no JoiPlay quando ela fica em outro local, use:
 
-    python ATUALIZAR-ANDROID.py --game-dir "/caminho/da/pasta/do/jogo"
+    python ATUALIZAR-ANDROID.py --sem-copia --game-dir "/caminho/da/pasta/do/jogo"
 
 Depois que o atualizador confirmar a instalação, continue usando o atalho
 do jogo que já estava cadastrado no JoiPlay.

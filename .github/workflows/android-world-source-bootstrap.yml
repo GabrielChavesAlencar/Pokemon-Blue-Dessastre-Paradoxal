@@ -42,6 +42,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha nos testes do instalador pela fonte.' }
           python -m unittest discover -s tests -p test_android_source_update.py
           if ($LASTEXITCODE -ne 0) { throw 'Regressão no atualizador pela fonte.' }
+          python -m unittest discover -s tests -p test_android_world_fast_update.py
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão na atualização Android sem cópia.' }
       - name: Preparar o jogo localmente com as fontes originais
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
@@ -134,6 +136,35 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
           python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+
+      - name: Verificar delta sem cópia no cache gerado pelo motor
+        run: |
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android import package
+          from scripts.android import world_source_fast as fast
+          from scripts.android import world_source_update as world
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          installed = world.current_install(root)
+          if installed["source_update"].get("fast_profile") != fast.FAST_PROFILE:
+              print("Esta receita não anuncia perfil de atualização sem cópia; smoke não aplicável.")
+              raise SystemExit(0)
+          cache = (root / fast.CACHE).read_bytes()
+          old = (root / fast.RUNTIME).read_bytes()
+          mobile = (root / fast.MOBILE).read_bytes()
+          test_source = old + b"\n# NATIVE_FAST_DELTA_SMOKE\n"
+          changed = fast.replace_cache(cache, old, test_source, mobile)
+          assert changed != cache
+          package.compiled_region(changed, "KantoPilot.rb", test_source)
+          package.compiled_mobile(changed, mobile)
+          restored = fast.replace_cache(changed, test_source, old, mobile)
+          package.compiled_region(restored, "KantoPilot.rb", old)
+          assert (root / fast.RUNTIME).read_bytes() == old and (root / fast.CACHE).read_bytes() == cache
+          print("ANDROID_NATIVE_CACHE_FAST_ROUNDTRIP_OK")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Cache nativo incompatível com o delta sem cópia.' }
 
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

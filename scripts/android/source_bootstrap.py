@@ -74,17 +74,23 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-dir", type=Path, help="Pasta da instalação criada pela fonte.")
     parser.add_argument("--update", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--sem-copia", action="store_true",
+                        help="Exigir atualização incremental da instalação existente.")
     args = parser.parse_args(argv)
     launcher = Path(__file__).resolve()
     root = (args.game_dir or installed_root(launcher.parent)).expanduser().absolute()
     if root != root.resolve():
         raise ValueError("A pasta do jogo deve ser um caminho local direto.")
-    if not shutil.which("git") or (os.name != "nt" and not shutil.which("bsdtar")):
+    if not shutil.which("git") or (not args.sem_copia and os.name != "nt" and not shutil.which("bsdtar")):
+        if args.sem_copia:
+            raise ValueError("No Termux, instale python e git para a atualização sem cópia.")
         raise ValueError("No Termux, instale python, git e bsdtar (pacote libarchive).")
     pending = root.with_name(root.name + "-Compilar-Fontes") / "receita.json"
-    if pending.is_symlink() or pending.resolve() != pending:
+    if args.sem_copia and not (root / MARKER).is_file():
+        raise ValueError("A atualização sem cópia requer um jogo já instalado pelas fontes.")
+    if not args.sem_copia and (pending.is_symlink() or pending.resolve() != pending):
         raise ValueError("Recibo de compilação indireto.")
-    if pending.is_file():
+    if not args.sem_copia and pending.is_file():
         state = json.loads(pending.read_text("utf8"))
         release, revision = state["release"], state["revision"]
         if type(release) is not int or release < 1 or not SHA.fullmatch(revision):
@@ -102,8 +108,17 @@ def main(argv=None):
     identity = hashlib.sha256(str(root).encode("utf8")).hexdigest()[:24]
     cache = (Path.home() / ".cache/pokemon-blue-android/fontes" / identity).resolve()
     recipe = recipe_checkout(cache, revision)
-    return subprocess.run([sys.executable, str(recipe / "scripts/android/world_source_update.py"),
-                           str(root), str(release), revision], cwd=recipe, check=False).returncode
+    command = [sys.executable, str(recipe / "scripts/android/world_source_update.py"),
+               str(root), str(release), revision]
+    if args.sem_copia:
+        # An older recipe may know only the copy-based updater. A request
+        # explicitly made without a copy must never invoke it.
+        fast_path = "scripts/android/world_source_fast.py"
+        fast = recipe / fast_path
+        if (not fast.is_file() or fast.resolve() != fast or
+                git("ls-tree", "--name-only", "HEAD", "--", fast_path, cwd=recipe) != fast_path):
+            raise ValueError("Ainda não há uma receita oficial com atualização sem cópia.")
+    return subprocess.run(command, cwd=recipe, check=False).returncode
 
 
 if __name__ == "__main__":
