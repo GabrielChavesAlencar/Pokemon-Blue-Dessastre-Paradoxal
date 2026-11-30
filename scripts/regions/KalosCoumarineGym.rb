@@ -33,7 +33,7 @@ module BlueKalosCoumarineGym
 
   def self.gym_blocked
     return unless flags
-    pbMessage(_INTL("Seu rival está à espera em frente ao ginásio. Vença a batalha antes de entrar."))
+    pbMessage(_INTL("Desafie seu rival em frente ao ginásio de Coumarine. A entrada só abre depois que você vencer."))
   end
 
   def self.canopy_open?
@@ -43,12 +43,12 @@ module BlueKalosCoumarineGym
 
   def self.canopy_blocked
     return unless flags
-    pbMessage(_INTL("Acione as duas travas das trilhas, a oeste e a leste, para subir à copa."))
+    pbMessage(_INTL("Para abrir a subida à copa, acione uma trava na trilha a oeste e a outra na trilha a leste."))
   end
 
   def self.guide
     return unless flags
-    pbMessage(_INTL("As duas trilhas levam às travas da treliça. A subida à copa só abre quando as duas estiverem acionadas."))
+    pbMessage(_INTL("Há uma trava da treliça em cada trilha. Depois de acionar as duas, siga pela subida ao norte para chegar à copa."))
   end
 
   def self.latch(side)

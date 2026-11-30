@@ -23,17 +23,17 @@ module BlueKalosCoumarineCoast
 
   def self.crossing
     return unless flags
-    pbMessage(_INTL("As pastagens da Rota 12 ficam ao leste. Para voltar a Shalour, atravesse a enseada com Surf."))
+    pbMessage(_INTL("Na Rota 12, vá ao norte para o Rancho Baa de Mer ou siga a leste para Coumarine. Para voltar a Shalour, atravesse a enseada a oeste com Surf."))
   end
 
   def self.ranch_notice
     return unless flags
-    pbMessage(_INTL("Rancho Baa de Mer. A visita à sede é a pé; os currais de Skiddo estão fechados."))
+    pbMessage(_INTL("Rancho Baa de Mer. A sede fica ao norte e pode ser visitada a pé. Volte à Rota 12 pelo sul. Os currais de Skiddo estão fechados."))
   end
 
   def self.marina
     return unless flags
-    pbMessage(_INTL("Marina de Coumarine. A estação para o bairro alto está fechada. Para regressar, siga pela Rota 12."))
+    pbMessage(_INTL("Marina de Coumarine. A estação do Bairro Alto ainda está fechada. Para retornar à Rota 12, saia pelo oeste."))
   end
 
   def self.attract

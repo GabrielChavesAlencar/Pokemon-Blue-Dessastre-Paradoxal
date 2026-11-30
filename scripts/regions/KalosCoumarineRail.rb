@@ -31,7 +31,7 @@ module BlueKalosCoumarineRail
 
   def self.harbor_sign
     return unless flags
-    pbMessage(_INTL("Marina de Coumarine. Fale com a atendente da estação para subir ao Bairro Alto."))
+    pbMessage(_INTL("Marina de Coumarine. Para subir ao Bairro Alto, fale com a atendente na estação. Para voltar à Rota 12, saia pelo oeste."))
   end
 
   def self.diantha
@@ -41,7 +41,7 @@ module BlueKalosCoumarineRail
 
   def self.hill_sign
     return unless flags
-    pbMessage(_INTL("Bairro Alto. O Centro Pokémon fica a leste. A estação a oeste volta para a Marina."))
+    pbMessage(_INTL("Bairro Alto. O Centro Pokémon fica a leste. Para voltar à Marina, entre na estação a oeste e fale com a atendente."))
   end
 
   def self.heal
@@ -80,7 +80,7 @@ module BlueKalosCoumarineRail
     existing = FLY_HMS.find { |id| fly_item?(id) && $bag.has?(id) }
     hm = existing || FLY_HMS.find { |id| fly_item?(id) }
     return false unless hm
-    pbMessage(_INTL("Sycamore: Leve a MO de Fly. A próxima insígnia permitirá o voo fora de batalha."))
+    pbMessage(_INTL("Sycamore: Esta é a MO de Fly. Para voar fora de batalha, ensine o golpe a um Pokémon e conquiste a Insígnia Planta de Ramos."))
     return false unless existing || pbReceiveItem(hm)
     return false unless $bag.has?(hm)
     local[FLY_KEY] = hm.to_s

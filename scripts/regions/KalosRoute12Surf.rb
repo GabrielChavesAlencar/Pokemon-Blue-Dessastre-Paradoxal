@@ -46,9 +46,9 @@ module BlueKalosRoute12Surf
   def self.route_blocked
     return unless flags
     if !rumble?
-      pbMessage(_INTL("A saída leste abre depois da vitória sobre Korrina e da Insígnia Rumble."))
+      pbMessage(_INTL("Para sair pelo leste, vença Korrina no ginásio de Shalour e receba a Insígnia Rumble."))
     elsif !post_tower_complete?
-      pbMessage(_INTL("Vá ao terraço da Torre Mestra para completar o treino de Mega Evolução."))
+      pbMessage(_INTL("Com a Insígnia Rumble, volte à Torre Mestra e complete o treino de Mega Evolução no terraço."))
     else
       pbMessage(_INTL("Fale com seu rival junto à saída leste de Shalour para receber a MO de Surf."))
     end
@@ -59,7 +59,7 @@ module BlueKalosRoute12Surf
     return false unless local && ready? && defined?($bag) && $bag
     return route_blocked unless rumble? && post_tower_complete?
     if route_open?
-      pbMessage(_INTL("Seu rival: Ensine Surf a um Pokémon da equipe para atravessar a enseada."))
+      pbMessage(_INTL("Seu rival: Ensine Surf a um Pokémon apto da equipe. Use o golpe na margem da enseada da Rota 12."))
       return false
     end
     existing = HM_IDS.find { |id| surf_item?(id) && $bag.has?(id) }
@@ -101,6 +101,6 @@ module BlueKalosRoute12Surf
 
   def self.east_sign
     return unless flags
-    pbMessage(_INTL("Margem leste. Volte pela enseada para regressar a Shalour."))
+    pbMessage(_INTL("Margem leste da enseada. Para voltar a Shalour, use Surf rumo à margem oeste."))
   end
 end
