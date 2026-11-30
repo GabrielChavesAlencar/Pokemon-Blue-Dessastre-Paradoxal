@@ -3,6 +3,8 @@ module BlueKalosPowerGenerator
   READY_FILE = "Data/blue-kalos-power-generator-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_POWER_GENERATOR_V1_READY".freeze
   GRID = "kalos_power_grid".freeze
+  MASKED_VISIT = "kalos_power_masked_visit".freeze
+  MASKED_REWARD = "kalos_power_masked_full_restore_pair".freeze
   TRANSMITTING = "USINA_KALOS_RESTORED_V1".freeze
   WING = [:one, :two, :three, :four, :five, :six].freeze
   TRAINERS = {
@@ -118,21 +120,70 @@ module BlueKalosPowerGenerator
     true
   end
 
-  def self.restore_grid
-    local = flags
-    return false unless local && ready?
-    if power_online?
-      pbMessage(_INTL("A rede de energia de Kalos já está em funcionamento."))
+  def self.grid_console?(local, map, actor, player)
+    return false unless local && flags.equal?(local) && ready? &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player)
+    events = map.events
+    console = events[2703] if events.is_a?(Hash)
+    !!(console && console.id == 2703 && console.name == "KALOS_POWER_GRID_CONTROL" &&
+       console.map_id == map.map_id && [console.x, console.y] == [13, 6] &&
+       actor.pbFacingEvent(true).equal?(console))
+  end
+
+  def self.masked_visit(local, map, actor, player)
+    return false unless grid_console?(local, map, actor, player) && power_online?
+    unless local.key?(MASKED_VISIT)
+      pbMessage(_INTL("Mascarado: Viemos investigar a queda de energia, mas você chegou antes de nós."))
+      pbMessage(_INTL("Mascarada: A Usina está segura de novo. Temos algo que pode ajudar na sua viagem."))
+      return false unless grid_console?(local, map, actor, player) && power_online? &&
+                          !local.key?(MASKED_VISIT)
+      local[MASKED_VISIT] = true
+    end
+    return false unless local[MASKED_VISIT] == true && !local.key?(MASKED_REWARD)
+    bag = $bag
+    return false unless bag && bag.respond_to?(:add_all) && bag.respond_to?(:quantity) &&
+                        defined?(GameData::Item)
+    item = GameData::Item.try_get(:FULLRESTORE)
+    return false unless item && item.id == :FULLRESTORE
+    before = bag.quantity(item.id)
+    return false unless before.is_a?(Integer) && before >= 0
+    unless bag.add_all(item.id, 2)
+      pbMessage(_INTL("Mascarada: Abra espaço para os dois itens e volte ao console."))
       return false
     end
-    unless combat_complete?
-      pbMessage(_INTL("O comando ainda está bloqueado pela Equipe Flare."))
-      return false
-    end
-    return false unless local[GRID].nil? && pbConfirmMessage(_INTL("Restabelecer a transmissão de energia?"))
-    return false unless flags.equal?(local) && combat_complete? && local[GRID].nil?
-    local[GRID] = TRANSMITTING
-    pbMessage(_INTL("A Usina retomou a transmissão de energia em Kalos."))
+    return false unless bag.quantity(item.id) == before + 2 && $bag.equal?(bag) &&
+                        grid_console?(local, map, actor, player) && power_online? &&
+                        local[MASKED_VISIT] == true && !local.key?(MASKED_REWARD)
+    local[MASKED_REWARD] = true
+    pbMessage(_INTL("Os dois mascarados entregaram 2 {1}.", item.portion_name_plural))
     true
+  end
+
+  def self.restore_grid
+    return false if @console_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return false unless grid_console?(local, map, actor, player)
+    @console_active = true
+    begin
+      if power_online?
+        pbMessage(_INTL("A rede de energia de Kalos já está em funcionamento."))
+        return masked_visit(local, map, actor, player)
+      end
+      unless combat_complete?
+        pbMessage(_INTL("O comando ainda está bloqueado pela Equipe Flare."))
+        return false
+      end
+      return false unless local[GRID].nil? && pbConfirmMessage(_INTL("Restabelecer a transmissão de energia?"))
+      return false unless grid_console?(local, map, actor, player) &&
+                          combat_complete? && local[GRID].nil?
+      local[GRID] = TRANSMITTING
+      pbMessage(_INTL("A Usina retomou a transmissão de energia em Kalos."))
+      masked_visit(local, map, actor, player)
+      true
+    ensure
+      @console_active = false
+    end
   end
 end
