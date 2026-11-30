@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "kind": "JOHTO_J21_NATIVE_PREVIEW_TRAINER_SOURCE_INVENTORY",
+  "region": "JOHTO",
+  "scope": "PINNED_OFFLINE12_TRAINER_SET_EXPECTED_BY_NATIVE_PRIVATE_MAIN_PREVIEW",
+  "source_commit": "1c65dfa6e846755d0da047520b228b2bbdbc78b4",
+  "source_tree": "de0c1df0f87d106396abef3bdb681211e13590fa",
+  "source_bundle_sha256_expected_by_preview": "74e727875803f70b3c0598b6b88fe5d79717df849ba1b888fae0583c09202a49",
+  "unique_pbs_key_fields": [
+    "trainer_type",
+    "trainer_name",
+    "version"
+  ],
+  "normalization": "Preserve exact PBS type/name; expand pbs_versions into explicit numeric versions. Event keys and map IDs are evidence for a source placement, not uniqueness keys or allocations.",
+  "source_total": {
+    "implemented_event_groups": 10,
+    "expected_unique_native_pbs_keys": 21,
+    "aggregate_progress_unchanged": true
+  },
+  "integration": {
+    "assembly_source": "CONDITIONAL_ON_PINNED_PRIVATE_BUNDLE_AND_EXISTING_PREVIEW_INSTALLER",
+    "assembly_evidence_refs": [
+      "pack",
+      "archive_check",
+      "preview"
+    ],
+    "native_registry_gate": "COMPILE_MARKERS_REQUIRE_NAMED_21_KEYS_AND_PREVIEW_PROOF",
+    "gate_evidence_ref": "compile",
+    "installed_at_audited_destination": null,
+    "compiled_in_audited_engine": null,
+    "verified_native_battles": null,
+    "proof_note": "Null means not verified in this source inventory. Neither an entry here, an RB module in Boot, nor a private bundle hash establishes installation, compiled records or gameplay."
+  },
+  "evidence_paths": {
+    "rival_event": "data/regions/johto-stage08-story.json",
+    "rival_team": "scripts/regions/build_johto_rival_pbs_v2.py",
+    "rival_runtime": "scripts/regions/JohtoPilot.rb",
+    "routes": "data/regions/johto-stage10-routes.json",
+    "routes_team": "scripts/regions/build_johto_routes_stage10.py",
+    "routes_runtime": "scripts/regions/JohtoRouteTrainers.rb",
+    "violet": "data/regions/johto-stage11-violet.json",
+    "violet_team": "scripts/regions/build_johto_violet_stage11.py",
+    "violet_runtime": "scripts/regions/JohtoViolet.rb",
+    "compile": "scripts/regions/JohtoMainCompile.rb",
+    "preview": "scripts/regions/johto_main_preview.py",
+    "pack": "scripts/regions/package_johto_offline12.py",
+    "archive_check": "scripts/regions/johto_qa.py"
+  },
+  "groups": {
+    "RIVAL_STARTER": {
+      "evidence_refs": [
+        "rival_event",
+        "rival_team",
+        "rival_runtime",
+        "routes",
+        "compile"
+      ],
+      "source_implementation": "OFFLINE_08_EVENT_AND_OFFLINE_09_NATIVE_PBS_GENERATOR",
+      "version_selection": "STARTER_VARIANTS_0_1_2"
+    },
+    "ROUTES_29_31": {
+      "evidence_refs": [
+        "routes",
+        "routes_team",
+        "routes_runtime",
+        "compile"
+      ],
+      "source_implementation": "OFFLINE_10_NATIVE_EVENT_AND_PBS_GENERATORS",
+      "version_selection": "V0_NORMAL_V1_BLUE_STORY_STAGE_3"
+    },
+    "VIOLET_SPROUT": {
+      "evidence_refs": [
+        "violet",
+        "violet_team",
+        "violet_runtime",
+        "compile"
+      ],
+      "source_implementation": "OFFLINE_11_NATIVE_EVENT_AND_PBS_GENERATORS",
+      "version_selection": "V0_NORMAL_V1_BLUE_STORY_STAGE_3"
+    }
+  },
+  "trainers": [
+    {
+      "group": "RIVAL_STARTER",
+      "map_key": "JOHTO_ROUTE_29",
+      "legacy_preview_map_id": 625,
+      "event_key": "JH_ROUTE29_NPC_RIVAL",
+      "trainer_type": "BLUE_JOHTO_RIVAL",
+      "trainer_name": "Rival",
+      "pbs_versions": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "group": "ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_29",
+      "legacy_preview_map_id": 625,
+      "event_key": "JH_ROUTE29_MIKE",
+      "trainer_type": "YOUNGSTER",
+      "trainer_name": "Johto Mikey",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_30",
+      "legacy_preview_map_id": 626,
+      "event_key": "JH_ROUTE30_JOEY",
+      "trainer_type": "YOUNGSTER",
+      "trainer_name": "Johto Joey",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_30",
+      "legacy_preview_map_id": 626,
+      "event_key": "JH_ROUTE30_DON",
+      "trainer_type": "BUGCATCHER",
+      "trainer_name": "Johto Don",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_31",
+      "legacy_preview_map_id": 627,
+      "event_key": "JH_ROUTE31_WADE",
+      "trainer_type": "BUGCATCHER",
+      "trainer_name": "Johto Wade",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_31",
+      "legacy_preview_map_id": 627,
+      "event_key": "JH_ROUTE31_IAN",
+      "trainer_type": "YOUNGSTER",
+      "trainer_name": "Johto Ian",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "VIOLET_SPROUT",
+      "map_key": "JOHTO_VIOLET_GYM",
+      "legacy_preview_map_id": 677,
+      "event_key": "JH_VIOLET_FALKNER",
+      "trainer_type": "BLUE_JOHTO_FALKNER",
+      "trainer_name": "Falkner",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "VIOLET_SPROUT",
+      "map_key": "JOHTO_SPROUT_TOWER",
+      "legacy_preview_map_id": 678,
+      "event_key": "JH_SPROUT_SAGE_NICO",
+      "trainer_type": "BLUE_JOHTO_SAGE",
+      "trainer_name": "Nico",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "VIOLET_SPROUT",
+      "map_key": "JOHTO_SPROUT_TOWER_2F",
+      "legacy_preview_map_id": 679,
+      "event_key": "JH_SPROUT_SAGE_TROY",
+      "trainer_type": "BLUE_JOHTO_SAGE",
+      "trainer_name": "Troy",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    },
+    {
+      "group": "VIOLET_SPROUT",
+      "map_key": "JOHTO_SPROUT_TOWER_3F",
+      "legacy_preview_map_id": 680,
+      "event_key": "JH_SPROUT_ELDER_LI",
+      "trainer_type": "BLUE_JOHTO_ELDER",
+      "trainer_name": "Li",
+      "pbs_versions": [
+        0,
+        1
+      ]
+    }
+  ],
+  "excluded_scope": [
+    {
+      "scope": "AZALEA_AND_LATER",
+      "reason": "Separate runtime or phase source does not prove integration into the canonical OFFLINE12 trainer set. JohtoAzalea.rb in the preview runtime list is not a compiled team receipt, and an unproven later Rival placement creates no new row."
+    },
+    {
+      "scope": "EXTERNAL_REFERENCE_BUNDLES_AND_PORTAL_CANDIDATES",
+      "reason": "Not audited; no claim about untracked trainers or later chapter coverage."
+    },
+    {
+      "scope": "CLERKS_NON_BATTLE_EVENTS_AND_TEAMS",
+      "reason": "Inventory is of proven preview trainer identities only, not trainer roster data, encounter data or acceptance counters."
+    }
+  ]
+}
