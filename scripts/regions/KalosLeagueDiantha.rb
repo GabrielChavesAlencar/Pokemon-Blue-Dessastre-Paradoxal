@@ -5,6 +5,7 @@ module BlueKalosLeagueDiantha
   TYPE = :BLUE_KALOS_CHAMPION_DIANTHA
   NAME = "Diantha".freeze
   RECEIPT = "diantha_native_win".freeze
+  PARTY_PROOF = "diantha_victory_party_v1".freeze
 
   def self.ready?
     File.file?(READY_FILE) && !File.symlink?(READY_FILE) &&
@@ -67,12 +68,34 @@ module BlueKalosLeagueDiantha
     probe.respond_to?(:hasMegaForm?) && probe.hasMegaForm?
   end
 
+  def self.team_from(trainer)
+    return nil unless trainer && trainer.party.is_a?(Array)
+    team = trainer.party.reject { |mon| !mon || mon.egg? }.map do |mon|
+      {"species" => mon.species.to_s, "form" => mon.form, "level" => mon.level}
+    end
+    team_valid?(team) ? team : nil
+  end
+
+  def self.team_valid?(team)
+    return false unless team.is_a?(Array) && team.length.between?(1, Settings::MAX_PARTY_SIZE)
+    team.all? do |row|
+      next false unless row.is_a?(Hash) && row["species"].is_a?(String) &&
+                        row["species"].match?(/\A[A-Z][A-Z0-9_]*\z/) &&
+                        row["form"].is_a?(Integer) && row["form"] >= 0 &&
+                        row["level"].is_a?(Integer) && row["level"] > 0
+      !!GameData::Species.try_get(row["species"])
+    end
+  end
+
   def self.battle
     return blocked unless arena_open?
     local = BlueKalosLeagueEntry.flags
     record = BlueKalosLeagueEntry.attempt(local)
     return false unless local && record
-    if record[RECEIPT] == true
+    prior_win = record[RECEIPT] == true
+    legacy_rematch = prior_win && !team_valid?(record[PARTY_PROOF]) && defined?(BlueKalosLeagueHall) &&
+                     BlueKalosLeagueHall.ready?
+    if prior_win && !legacy_rematch
       pbMessage(_INTL("Diantha: Nossa batalha desta tentativa terminou. A saída está livre."))
       return false
     end
@@ -80,14 +103,22 @@ module BlueKalosLeagueDiantha
       pbMessage(_INTL("Este duelo não pode começar sem a configuração nativa da Mega Evolução de Gardevoir. A saída continua livre."))
       return false
     end
-    return false unless pbConfirmMessage(_INTL("Diantha: Está pronto para o nosso duelo?")) &&
+    prompt = if legacy_rematch
+               _INTL("Sua vitória antiga não tem a equipe registrada. Repetir o duelo para registrar a equipe? Uma derrota encerra a tentativa.")
+             else
+               _INTL("Diantha: Está pronto para o nosso duelo?")
+             end
+    return false unless pbConfirmMessage(prompt) &&
                         BlueKalosLeagueEntry.flags.equal?(local) &&
                         BlueKalosLeagueEntry.attempt(local).equal?(record) && arena_open? && mega_configured?
+    trainer = $player
+    team = team_from(trainer)
     decision = BlueKalosLeagueEntry.native_result(TYPE, NAME)
     return false unless BlueKalosLeagueEntry.flags.equal?(local) &&
                         BlueKalosLeagueEntry.attempt(local).equal?(record) && arena_open?
     if decision == 1
       record[RECEIPT] = true
+      record[PARTY_PROOF] = team if team && $player.equal?(trainer)
       pbMessage(_INTL("Diantha: Você venceu o nosso duelo. Pode voltar ao vestíbulo."))
       return true
     end
