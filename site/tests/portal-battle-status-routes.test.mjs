@@ -61,7 +61,7 @@ test('real app nav, battle filters, both showcase routes and implementation stat
   const status=(await show('/status-implementacao')).html;
   assert.doesNotMatch(status,/>Planejado</);
   assert.match(status,/Programação/);
-  assert.match(status,/Mapas prontos/);
+  assert.match(status,/Mapas jogáveis/);
   assert.match(status,/Testado/);
   const maps=(await show('/status-implementacao?visao=mapas')).html;
   assert.match(maps,/impl-metric--maps/);

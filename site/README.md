@@ -32,7 +32,7 @@ O build gera `dist/data/battle-catalog.json` pelo script `scripts/battle-catalog
 
 ## Status de implementação
 
-A aba `/status-implementacao` usa `public/data/implementation-status.json`. Há visões separadas de Programação, Mapas prontos e Testes. Atualize a data, contagens e links de evidência ao fechar uma etapa. Conte em Programação as etapas integralmente escritas do recorte, mesmo se estiverem em ramo separado; deixe o código parcial e a integração em notas. Conte terreno pronto em Mapas, não listas de locais ou IDs reservados. Se só a contagem de mapas for comprovada, guarde `done` e mantenha `total: null`; mostre a contagem sem inventar uma porcentagem. Testado exige o registro de validação no jogo.
+A aba `/status-implementacao` usa `public/data/implementation-status.json`. Há visões separadas de Programação, Mapas jogáveis e Testes. Atualize a data, contagens e links de evidência ao fechar uma etapa. Conte em Programação as etapas integralmente escritas do recorte, mesmo se estiverem em ramo separado; deixe o código parcial e a integração em notas. Conte em Mapas as áreas acessíveis e utilizáveis no recorte documentado, não apenas listas, IDs reservados, terreno isolado ou arquivos instalados. Uma prévia jogável deve ser identificada como prévia. Não é necessário que a fase tenha passado em todos os testes. Marque `minimum: true` se só uma cobertura mínima estiver comprovada e mantenha `total: null` se não houver um denominador compatível. Testado continua exigindo o registro de validação no jogo.
 
 ## Eevee e oito Eeveelutions regionais futuras
 

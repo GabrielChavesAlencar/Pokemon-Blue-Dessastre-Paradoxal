@@ -26,15 +26,29 @@ test('the route loader fetches only its static asset and produces three bars per
 
 test('map and programming tabs are independent and a map count need not have a denominator',()=>{
   const example=structuredClone(file);
-  example.regions[0].maps={done:42,total:null,scope:'Geometria confirmada',description:'Só a contagem foi confirmada'};
+  example.regions[0].maps={done:42,total:null,minimum:true,scope:'Percurso funcional',description:'Só a contagem mínima foi confirmada'};
   const maps=implementationStatusPage(example,'mapas');
   assert.match(maps,/visao=mapas" aria-current="page"/);
-  assert.match(maps,/42 mapas prontos · total sem medição/);
+  assert.match(maps,/Pelo menos 42 mapas jogáveis · total sem medição/);
+  assert.match(maps,/<strong>≥ 42 mapas<\/strong>/);
   assert.doesNotMatch(maps,/impl-metric--programmed|impl-metric--tested|implementation-decades-maps" value/);
   const code=implementationStatusPage(example,'programacao');
   assert.match(code,/impl-metric--programmed/);
   assert.doesNotMatch(code,/impl-metric--maps/);
   assert.equal(implementationStatusPage(example,'invalid'),implementationStatusPage(example));
+});
+
+test('published playable evidence does not count every installed map as playable',()=>{
+  const maps=Object.fromEntries(file.regions.map(r=>[r.id,r.maps]));
+  assert.deepEqual([maps.hoenn.done,maps.hoenn.total,maps.hoenn.minimum],[106,null,true]);
+  assert.deepEqual([maps.kanto.done,maps.kanto.total,maps.kanto.minimum],[85,207,true]);
+  assert.equal(maps.johto.done,14);
+  assert.equal(maps.kalos.done,3);
+  assert.equal(maps.unova.done,7);
+  assert.equal(maps.hisui.done,null);
+  const view=implementationStatusPage(file,'mapas');
+  assert.match(view,/>≥ 106 mapas</);
+  assert.doesNotMatch(view,/implementation-hoenn-maps" value/);
 });
 
 test('invalid measurements, wrong dates, repeated keys and foreign source links are rejected',()=>{

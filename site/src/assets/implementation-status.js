@@ -5,18 +5,18 @@ const REPOSITORY='https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre
 const ID=/^[a-z][a-z0-9-]*$/;
 const FIELDS=[
   ['programmed','Programação'],
-  ['maps','Mapas prontos'],
+  ['maps','Mapas jogáveis'],
   ['tested','Testado']
 ];
 const VIEWS=[
   ['','Visão geral',null],
   ['programacao','Programação','programmed'],
-  ['mapas','Mapas prontos','maps'],
+  ['mapas','Mapas jogáveis','maps'],
   ['testes','Testes','tested']
 ];
 const DESCRIPTION={
   programmed:'Etapas com o código do seu recorte concluído. Código pronto em ramo de trabalho conta mesmo sem integração.',
-  maps:'Mapas com terreno pronto no recorte indicado. Plantas, listas e mapas apenas planejados não contam.',
+  maps:'Áreas acessíveis em uma versão do jogo, com entrada ou percurso funcional. Não precisam ter passado em todos os testes. Terreno pronto sem acesso não conta.',
   tested:'Aceites no jogo conforme o registro de cada região. Testes sintéticos não contam.'
 };
 const percentFormat=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:2});
@@ -33,6 +33,7 @@ function sourceUrl(value){
 
 function validMeasurement(m,kind){
   if(!m||typeof m.scope!=='string'||!m.scope||typeof m.description!=='string')return false;
+  if(m.minimum!==undefined&&(kind!=='maps'||typeof m.minimum!=='boolean'||(m.minimum&&!(m.done>0))))return false;
   if(m.done===null&&m.total===null)return true;
   if(m.total===null)return kind==='maps'&&Number.isSafeInteger(m.done)&&m.done>=0;
   return Number.isSafeInteger(m.done)&&Number.isSafeInteger(m.total)&&m.done>=0&&m.total>0&&m.done<=m.total;
@@ -41,7 +42,7 @@ function validMeasurement(m,kind){
 export function validateImplementationStatus(data){
   const date=typeof data?.asOf==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.asOf)
     ?new Date(data.asOf+'T00:00:00Z'):null;
-  if(data?.version!==2||!date||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==data.asOf||
+  if(data?.version!==3||!date||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==data.asOf||
      !Array.isArray(data.regions)||!data.regions.length)throw new Error('implementation-status-invalid');
   const seen=new Set();
   for(const r of data.regions){
@@ -67,9 +68,10 @@ export async function loadImplementationStatus(fetcher=globalThis.fetch){
 function measurement(label,kind,m,region){
   const known=m.done!==null&&m.total!==null;
   const ratio=known?m.done/m.total:null;
-  const display=known?percentFormat.format(ratio):'N/D';
-  const count=known?countFormat.format(m.done)+' de '+countFormat.format(m.total):
-    m.done!==null?countFormat.format(m.done)+' '+(m.done===1?'mapa pronto':'mapas prontos')+' · total sem medição':
+  const display=known?(m.minimum?'≥ ':'')+percentFormat.format(ratio):
+    m.done!==null?(m.minimum?'≥ ':'')+countFormat.format(m.done)+' '+(m.done===1?'mapa':'mapas'):'N/D';
+  const count=known?(m.minimum?'Pelo menos ':'')+countFormat.format(m.done)+' de '+countFormat.format(m.total):
+    m.done!==null?(m.minimum?'Pelo menos ':'')+countFormat.format(m.done)+' '+(m.done===1?'mapa jogável':'mapas jogáveis')+' · total sem medição':
       'Sem contagem confirmada';
   const id='implementation-'+region+'-'+kind;
   const bar=known
@@ -97,10 +99,10 @@ export function implementationStatusPage(data,requestedView=''){
     '<footer class="impl-sources"><strong>Fontes</strong><ul>'+r.sources.map(s=>'<li><a href="'+esc(sourceUrl(s.url))+
       '">'+esc(s.label)+'</a></li>').join('')+'</ul></footer></section>').join('');
   return '<div class="container implementation-status"><header class="impl-intro"><span class="impl-kicker">Acompanhamento regional</span>'+
-    '<h1>Status de implementação</h1><p>Acompanhe separadamente o código escrito, os mapas prontos e os testes no jogo.</p>'+
+    '<h1>Status de implementação</h1><p>Acompanhe separadamente o código escrito, os mapas que já dá para jogar e os testes no jogo.</p>'+
     '<p class="impl-as-of">Dados de <time datetime="'+esc(asOf)+'">'+esc(siteDate(asOf))+'</time>.</p></header>'+
     nav+'<dl class="impl-legend'+(filter?' impl-legend--single':'')+'">'+fields.map(([key,label])=>
       '<div><dt>'+esc(label)+'</dt><dd>'+esc(DESCRIPTION[key])+'</dd></div>').join('')+'</dl>'+
-    '<p class="impl-note">Cada barra tem seu próprio recorte. <strong>N/D</strong> não é 0%: quando só a contagem de mapas está confirmada, ela aparece sem porcentagem.</p>'+
+    '<p class="impl-note">Cada barra tem seu próprio recorte. Mapas de uma prévia jogável aparecem como prévia, não como parte da versão pública. Se a contagem for parcial, ela aparece como mínimo confirmado. <strong>N/D</strong> não significa 0%.</p>'+
     '<div class="impl-regions">'+cards+'</div></div>';
 }
