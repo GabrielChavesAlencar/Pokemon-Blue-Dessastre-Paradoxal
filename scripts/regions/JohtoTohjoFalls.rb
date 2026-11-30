@@ -1,6 +1,7 @@
 # Isolated J18.1 Tohjo Falls material. No league, guardian or New Bark hook.
 module BlueJohtoTohjoFalls
   KEY = "tohjo_falls_authored_v1".freeze
+  WEST_KEY = "tohjo_verified_west_approach_v1".freeze
   PREFIX = "JH_J18_TOHJO_GO".freeze
   MOVE = :WATERFALL
   FOOT = [8, 8].freeze
@@ -48,7 +49,8 @@ module BlueJohtoTohjoFalls
     pt.is_a?(Array) && pt.size == 2 && pt.all? { |n| n.is_a?(Integer) && n >= 0 }
   end
 
-  def self.register(links)
+  def self.register(links, require_verified_west = false)
+    return false unless require_verified_west == true || require_verified_west == false
     return false unless links.is_a?(Array) && links.size == 2 && links.all? { |row|
       row.is_a?(Array) && row.size == 4 && mid?(row[0]) && row[1].is_a?(Integer) && row[1].positive? &&
         point?(row[2]) && row[3].is_a?(Array) && row[3].size == 4 && mid?(row[3][0]) &&
@@ -66,9 +68,16 @@ module BlueJohtoTohjoFalls
                         } && defined?(pbRgssExists?) &&
                         all.all? { |mid| pbRgssExists?(format("Data/Map%03d.rxdata", mid)) } &&
                         defined?(EventHandlers) && EventHandlers.respond_to?(:add)
+    west = nil
+    if require_verified_west
+      return false unless defined?(BlueJohtoRoute27West) && BlueJohtoRoute27West.respond_to?(:identity_for)
+      west = BlueJohtoRoute27West.identity_for(*links[0].first(3))
+      return false unless west
+    end
     chosen = links.map { |a, b, c, d| [a, b, c.dup.freeze, d.dup.freeze].freeze }.freeze
-    return @binding == chosen if @binding
+    return @binding == chosen && @west_identity == west if @binding
     @binding = chosen
+    @west_identity = west
     HiddenMoveHandlers.singleton_class.prepend(NativeMenu)
     Object.prepend(NativeDirect)
     EventHandlers.add(:on_step_taken, :blue_johto_tohjo_physical_cross,
@@ -102,8 +111,17 @@ module BlueJohtoTohjoFalls
 
   def self.crossed?
     return false unless active?
-    entry = receipt(flags)
-    !!(entry && entry["crossed"])
+    local = flags
+    entry = receipt(local)
+    !!(entry && entry["crossed"] && west_ready?(local))
+  end
+
+  def self.west_ready?(local)
+    !@west_identity || (local.is_a?(Hash) && local[WEST_KEY] == @west_identity)
+  end
+
+  def self.west_at_gate?
+    !!(@west_identity && BlueJohtoRoute27West.on_verified_tohjo_approach?)
   end
 
   def self.debug?
@@ -124,12 +142,20 @@ module BlueJohtoTohjoFalls
     local = flags
     saved = receipt(local)
     return false unless saved && !local.frozen? && (i == 0 || saved["foyer"])
+    first_west = !west_ready?(local)
+    if first_west && !(i == 0 && west_at_gate?)
+      pbMessage(_INTL("Chegue à entrada de Tohjo depois de atravessar a Rota 27 usando Surf desde New Bark.")) if i == 0
+      return false
+    end
     goal = @binding[i][3]
     completed = false
     @busy = true
     begin
       pbFadeOutIn do
-        next unless active? && on_gate?(i) && flags.equal?(local)
+        next unless active? && on_gate?(i) && flags.equal?(local) && !local.frozen?
+        # Observe the surf receipt before transfer; leaving Route 27 clears
+        # its temporary witness. Commit only after the exact native landing.
+        next unless (first_west ? west_at_gate? : west_ready?(local))
         BlueRegionTravel.move_to(goal)
         next unless active? && $game_player && $game_map &&
                     [$game_map.map_id, $game_player.x, $game_player.y, $game_player.direction] == goal &&
@@ -137,6 +163,7 @@ module BlueJohtoTohjoFalls
         data = receipt(local)
         next unless data && (i == 0 || data["foyer"])
         local[KEY] = data.merge(PROGRESS[i] => true) unless data[PROGRESS[i]]
+        local[WEST_KEY] = @west_identity.dup if first_west
         completed = true
       end
     ensure
@@ -163,7 +190,9 @@ module BlueJohtoTohjoFalls
                       !$PokemonGlobal.ascending_waterfall && !$PokemonGlobal.descending_waterfall &&
                       valid_lane? && $player && BlueJohtoLeague.waterfall_allowed?(true) &&
                       BlueJohtoDanceTheater.field_surf_ready?
-    data = receipt(flags)
+    local = flags
+    return nil unless west_ready?(local)
+    data = receipt(local)
     ice = BlueJohtoIceDepths.receipt(BlueJohtoIceDepths.flags)
     item = BlueJohtoIceDepths.native_hm if ice && ice["hm"]
     return nil unless data && data["falls"] && item && $bag && $bag.has?(item.id)
@@ -227,7 +256,7 @@ module BlueJohtoTohjoFalls
     @witness = nil
     local = claim[0]
     data = receipt(local)
-    return false unless data && data["falls"] && !local.frozen?
+    return false unless data && data["falls"] && west_ready?(local) && !local.frozen?
     local[KEY] = data.merge("crossed" => true) unless data["crossed"]
     true
   end

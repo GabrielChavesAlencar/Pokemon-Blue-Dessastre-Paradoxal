@@ -136,8 +136,15 @@ module BlueJohtoRoute27West
     false
   end
 
-  # Available only to a future approved consumer, before its transition.
-  # No call is installed on the existing Tohjo script by this source.
+  # Read-only identity for the Tohjo registrar. It cannot register a route
+  # or transfer on its own. Include both native banks to bind a durable
+  # first-arrival receipt to this exact reviewed corridor.
+  def self.identity_for(route, event_id, point)
+    return nil unless @binding && @binding[1] == route && @binding[6] == [event_id, point]
+    [@binding[0], route, event_id, *point, @binding[2], @binding[3].size,
+     *@binding[3], *@binding[4].flatten, *@binding[5].flatten].freeze
+  end
+
   def self.on_verified_tohjo_approach?
     region = context
     return false unless region && matches?(:walking_route, region) &&
