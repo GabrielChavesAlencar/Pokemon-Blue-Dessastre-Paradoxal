@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "language": "pt-BR",
+  "translations": {
+    "A Rota 14 só abre depois que a usina voltar a funcionar e você vencer Clemont.": "Para sair de Lumiose pela Rota 14, restabeleça a energia da usina e vença Clemont.",
+    "Trilha de Laverre. Use a passarela para seguir a pé, ou explore as lagoas com Surf.": "Rota 14: siga ao norte pela passarela para chegar a Laverre. A saída sul leva de volta a Lumiose Norte. As lagoas são opcionais e exigem Surf.",
+    "Laverre. Por enquanto, só a praça de entrada está aberta. A Rota 14 fica ao sul.": "Você está na entrada de Laverre. A saída sul volta à Rota 14.",
+    "Rota 14 ao sul. A praça, o Centro Pokémon e o Clube Pokémon ficam ao norte.": "Siga ao norte até a praça: o Clube Pokémon fica a oeste, e o Centro Pokémon, a leste. A saída sul volta à Rota 14.",
+    "A porta de Valerie precisa dos dois selos. Vença as treinadoras de cada ala e toque nos painéis.": "Para chegar a Valerie, vença as treinadoras das duas alas e ative o painel de cada uma. Depois use a porta no norte da ala leste.",
+    "As portas ligam as duas alas ao vestíbulo e uma à outra. Cada ala tem um selo. A porta da líder está na ala leste.": "As alas ligam-se entre si e ao vestíbulo. A porta de Valerie fica na ala leste. Para voltar à praça, use a saída sul do vestíbulo.",
+    "O escritório continua tomado. Recrutas vencidos na produção: {1}/{2}.": "O escritório ainda está bloqueado. Vença todos os recrutas no setor de produção. Vitórias: {1}/{2}.",
+    "Produção parada: a Equipe Flare tomou as máquinas. A saída ao sul leva de volta a Laverre.": "A Equipe Flare ocupou o setor de produção. Para voltar à praça de Laverre, saia pelo sul.",
+    "A equipe da fábrica pode sair do abrigo. Fale com a presidência para retomar a produção.": "Fale com a presidência no escritório para confirmar que a fábrica pode voltar ao trabalho.",
+    "A passagem exige que a presidência confirme o fim da crise na fábrica.": "A saída leste de Laverre só abre depois que a presidência confirmar que a fábrica está segura.",
+    "Rota 15. Siga ao sul para a Rota 16 ou a oeste para voltar a Laverre.": "Na Rota 15, siga ao sul para a Rota 16. A saída oeste volta à praça de Laverre.",
+    "Rota 16. A trilha forma um circuito. O retorno à Rota 15 está ao norte.": "A trilha da Rota 16 forma um circuito. Para voltar a Laverre, saia ao norte pela Rota 15.",
+    "Hotel Perdido, ala norte. A volta é por esta mesma escada da Rota 15.": "Ala norte do Hotel Perdido. Use esta mesma escada para voltar à Rota 15.",
+    "Hotel Perdido, ala sul. Desloque a pedra para liberar a escada da Rota 16.": "Ala sul do Hotel Perdido. Abra caminho empurrando a pedra com Strength para voltar pela escada da Rota 16.",
+    "Dendemille a leste. A saída sul segue para a Rota 16. O Hotel Perdido fica na trilha da encosta.": "A saída leste da Rota 15 leva a Dendemille. Para a Rota 16, siga ao sul. A entrada do Hotel Perdido fica na trilha da encosta.",
+    "Praça do Moinho. A oeste fica a Rota 15. Centro Pokémon ao norte e Casa de Golpes do outro lado da praça.": "Praça do Moinho. A saída oeste volta à Rota 15. O Centro Pokémon e a Casa de Golpes ficam no lado norte da praça.",
+    "Caverna do Gelo, ao norte. A praça de Dendemille fica atrás deste posto.": "A saída norte de Dendemille leva à Caverna do Gelo. Para voltar à praça, siga para o sul.",
+    "O Abomasnow está seguro. Você pode voltar a Dendemille pela entrada da caverna.": "Abomasnow está seguro. Para voltar à praça de Dendemille, atravesse a galeria de gelo e saia pelo sul da entrada da caverna.",
+    "A estrada de montanha só reabre após o resgate do Abomasnow na Caverna do Gelo.": "Resgate Abomasnow na Caverna do Gelo para liberar o posto e a trilha baixa da Rota 17. Isso não abre a travessia na neve profunda.",
+    "O posto e a trilha baixa da Rota 17 estão abertos. A travessia da neve profunda segue interditada.": "O posto e a trilha baixa da Rota 17 estão abertos. A neve profunda bloqueia a travessia; não há passagem daqui para Anistar.",
+    "A neve acumulada fecha a passagem. Volte pelo posto ao oeste.": "A neve bloqueia a passagem para Anistar. Volte a oeste pelo posto para chegar à praça de Dendemille.",
+    "O Relógio Solar fica ao sul. Os dois prédios da praça são o Centro Pokémon e o observatório do ginásio.": "Na praça de Anistar, o Centro Pokémon fica a oeste e o observatório do ginásio a leste. Siga ao sul para o Relógio Solar.",
+    "A placa registrou o sinal: {1}/{2}.": "O observatório registrou o sinal {1} de {2}.",
+    "A passagem da arena exige alinhar o céu e vencer as duas treinadoras do observatório.": "Para abrir a arena de Olympia, alinhe as constelações e vença as duas treinadoras no observatório. A saída sul do observatório retorna à praça."
+  }
+}
