@@ -150,8 +150,8 @@ jobs:
           root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
           installed = world.current_install(root)
           if installed["source_update"].get("fast_profile") != fast.FAST_PROFILE:
-              print("Esta receita não anuncia perfil de atualização sem cópia; smoke não aplicável.")
-              raise SystemExit(0)
+              raise SystemExit("Publicação bloqueada: a instalação não anunciou o perfil sem cópia obrigatório.")
+          fast.verify_target(Path.cwd(), installed["revision"])
           cache = (root / fast.CACHE).read_bytes()
           old = (root / fast.RUNTIME).read_bytes()
           mobile = (root / fast.MOBILE).read_bytes()

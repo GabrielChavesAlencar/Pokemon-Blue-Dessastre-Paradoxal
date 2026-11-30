@@ -307,7 +307,7 @@ class FastGitTargetTest(TestCase):
             git("config", "user.email", "test@example.invalid")
             git("config", "user.name", "Fixture")
             originals = ("assets/stub", "data/stub", "server/stub", "scripts/regions/stub",
-                         "scripts/android/tool.py")
+                         "scripts/android/tool.py", "scripts/android/source_update.py")
             for name in originals:
                 write(root, name, b"audited")
             git("add", ".")
@@ -327,11 +327,20 @@ class FastGitTargetTest(TestCase):
                 git("add", ".")
                 git("commit", "-qm", name)
                 return git("rev-parse", "HEAD").decode().strip()
-            with mock.patch.object(fast, "APPROVED_ROOT_TREES", roots), \
+            old_lock = git("rev-parse", "HEAD:scripts/android/source_update.py").decode().strip()
+            new_lock = subprocess.check_output(["git", "hash-object", "--stdin"], cwd=root,
+                                               input=b"audited lock-only").decode().strip()
+            with mock.patch.object(fast, "APPROVED_TERMUX_LOCK_BLOBS", {new_lock: old_lock}), \
+                    mock.patch.object(fast, "APPROVED_ROOT_TREES", roots), \
                     mock.patch.object(fast, "APPROVED_SCRIPTS", expected):
                 fast.verify_target(root, commit("docs/new.md", b"not runtime"))
                 approved = commit("scripts/android/world_source_fast.py", b"adapter")
                 fast.verify_target(root, approved)
+                lock_update = commit("scripts/android/source_update.py", b"audited lock-only")
+                fast.verify_target(root, lock_update)
+                with self.assertRaisesRegex(ValueError, "sem um delta"):
+                    fast.verify_target(root, commit("scripts/android/source_update.py", b"unreviewed"))
+                approved = commit("scripts/android/source_update.py", b"audited lock-only")
                 write(root, "scripts/regions/stub", b"uncommitted runtime")
                 with self.assertRaisesRegex(ValueError, "sem um delta"):
                     fast.verify_target(root, approved)
