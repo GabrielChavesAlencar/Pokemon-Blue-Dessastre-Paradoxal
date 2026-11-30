@@ -174,9 +174,25 @@ module BlueJohtoClairGym
     !!(data && data["clair_won"])
   end
 
+  def self.clair_difficulty
+    defined?(BlueStory) && BlueStory.respond_to?(:stage) && BlueStory.stage == 3 ? 1 : 0
+  end
+
+  def self.clair_battle_ready?(version)
+    return false unless !debug_shortcut? && defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:try_get) &&
+                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
+                        $player && $player.party.any? { |p| p && p.respond_to?(:able?) && p.able? } &&
+                        $game_temp && !$game_temp.in_battle && !$game_temp.waiting_trainer &&
+                        $game_temp.battle_rules.is_a?(Hash) && $game_temp.battle_rules.empty? &&
+                        $PokemonGlobal && !$PokemonGlobal.partner
+    native = GameData::Trainer.try_get(TRAINER, "Clair", version)
+    native && native.id == [TRAINER, "Clair", version]
+  end
+
   def self.challenge
-    return false unless active? && !@in_flight && !debug_shortcut? &&
-                        facing?(gym_event("CLAIR", @binding[5], CLAIR_AT))
+    return false unless active? && !@in_flight && !debug_shortcut?
+    ev = gym_event("CLAIR", @binding[5], CLAIR_AT)
+    return false unless facing?(ev)
     local = flags
     data = receipt(local)
     return false unless data && data["entered"] && data["bridges"] == 2 && !local.frozen?
@@ -187,19 +203,22 @@ module BlueJohtoClairGym
     # Preserve a legitimately earned legacy badge; don't infer a new
     # authored victory or replay it to manufacture a later quest receipt.
     return false if BlueJohtoBlackthorn.rising_earned?
-    version = defined?(BlueStory) && BlueStory.respond_to?(:stage) && BlueStory.stage == 3 ? 1 : 0
-    return false unless defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
-                        GameData::Trainer.exists?(TRAINER, "Clair", version) &&
-                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start) &&
-                        $player && $player.party.any? { |pokemon| pokemon && pokemon.respond_to?(:able?) && pokemon.able? }
+    version = clair_difficulty
+    return false unless clair_battle_ready?(version)
     @in_flight = true
     begin
-      return false unless pbConfirmMessage(_INTL("Enfrentar Clair?")) && !debug_shortcut? && active? &&
-                          flags.equal?(local) && receipt(local).equal?(data) &&
-                          facing?(gym_event("CLAIR", @binding[5], CLAIR_AT))
-      return false unless TrainerBattle.start(TRAINER, "Clair", version) == true
-      return false unless active? && flags.equal?(local) && receipt(local).equal?(data) && !local.frozen? &&
-                          facing?(gym_event("CLAIR", @binding[5], CLAIR_AT))
+      return false unless pbConfirmMessage(_INTL("Enfrentar Clair?")) && active? &&
+                          flags.equal?(local) && receipt(local).equal?(data) && !local.frozen? &&
+                          gym_event("CLAIR", @binding[5], CLAIR_AT).equal?(ev) && facing?(ev) &&
+                          !BlueJohtoBlackthorn.rising_earned? && clair_difficulty == version &&
+                          clair_battle_ready?(version)
+      # Isolated actor: do not let the generic engine wrapper queue or
+      # merge a second trainer into this proof of Clair's victory.
+      outcome = TrainerBattle.start_core(TRAINER, "Clair", version)
+      return false unless outcome.instance_of?(Integer) && outcome == 1 &&
+                          active? && flags.equal?(local) && receipt(local).equal?(data) && !local.frozen? &&
+                          gym_event("CLAIR", @binding[5], CLAIR_AT).equal?(ev) && facing?(ev) &&
+                          !BlueJohtoBlackthorn.rising_earned? && clair_difficulty == version
       local[KEY] = data.merge("clair_won" => true)
       pbMessage(_INTL("Clair: Você venceu. A batalha sozinha não encerra a avaliação do nosso clã."))
       true

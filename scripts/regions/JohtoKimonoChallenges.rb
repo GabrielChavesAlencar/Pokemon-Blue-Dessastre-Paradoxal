@@ -117,6 +117,17 @@ module BlueJohtoKimonoChallenges
     end
   end
 
+  def self.native_battle_ready?(name, version)
+    return false unless !debug? && defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:try_get) &&
+                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
+                        $player && $player.party.any? { |p| p && p.respond_to?(:able?) && p.able? } &&
+                        $game_temp && !$game_temp.in_battle && !$game_temp.waiting_trainer &&
+                        $game_temp.battle_rules.is_a?(Hash) && $game_temp.battle_rules.empty? &&
+                        $PokemonGlobal && !$PokemonGlobal.partner
+    native = GameData::Trainer.try_get(TRAINER, name, version)
+    native && native.id == [TRAINER, name, version]
+  end
+
   def self.talk(index)
     return false unless active? && index.is_a?(Integer) && (0...ORDER.size).cover?(index) && !@busy && !debug?
     ev = actor(index)
@@ -140,18 +151,18 @@ module BlueJohtoKimonoChallenges
       return false
     end
     version = current == "master" ? 1 : 0
-    return false unless defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
-                        GameData::Trainer.exists?(TRAINER, ORDER[index], version) &&
-                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start) && $player &&
-                        $player.party.any? { |p| p && p.respond_to?(:able?) && p.able? }
+    name = ORDER[index]
+    return false unless native_battle_ready?(name, version)
     @busy = true
     begin
       return false unless pbConfirmMessage(_INTL("Enfrentar {1}, desafio {2} de 5?", ORDER[index], index + 1))
-      return false unless same?(local, data) && tier == current && actor(index).equal?(ev) && facing?(ev) && !debug?
-      # Native false (including defeat) leaves the valid wins in this
-      # attempt intact; no guessed victory from battle markers or PBS.
-      return false unless TrainerBattle.start(TRAINER, ORDER[index], version) == true
-      return false unless same?(local, data) && tier == current && actor(index).equal?(ev) && facing?(ev) && !local.frozen?
+      return false unless same?(local, data) && tier == current && actor(index).equal?(ev) && facing?(ev) &&
+                          !local.frozen? && native_battle_ready?(name, version)
+      # Only the native single opponent may advance the order; any other
+      # result leaves earlier valid wins and the explicit reset unchanged.
+      outcome = TrainerBattle.start_core(TRAINER, name, version)
+      return false unless outcome.instance_of?(Integer) && outcome == 1 && same?(local, data) &&
+                          tier == current && actor(index).equal?(ev) && facing?(ev) && !local.frozen?
       local[KEY] = { "tier" => current, "wins" => index + 1 }
       if index + 1 == ORDER.size
         pbMessage(_INTL("Kuni: Os cinco desafios foram concluídos. Obrigada por participar."))
