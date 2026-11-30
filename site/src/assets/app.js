@@ -67,7 +67,7 @@ async function render(scroll=false){
       main.innerHTML=pokemonDetail(model,base,detailData,state,favorites);setPage(base.name);
     }else if(route==='status-implementacao'&&!parts[1]){
       const status=await loadImplementationStatus();if(id!==renderId)return;
-      main.innerHTML=implementationStatusPage(status);setPage('Status de implementação');
+      main.innerHTML=implementationStatusPage(status,url.searchParams.get('visao'));setPage('Status de implementação');
     }else if(!parts[1]&&['treinadores','chefes','liga'].includes(route)&&url.searchParams.get('visao')!=='anterior'){
       const data=await loadBattleCatalog();if(id!==renderId)return;
       const kinds={treinadores:'trainer',chefes:'boss',liga:'league'};

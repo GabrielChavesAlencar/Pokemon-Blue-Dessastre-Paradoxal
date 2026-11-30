@@ -32,7 +32,7 @@ O build gera `dist/data/battle-catalog.json` pelo script `scripts/battle-catalog
 
 ## Status de implementação
 
-A aba `/status-implementacao` usa `public/data/implementation-status.json`. Atualize a data da fotografia, os numeradores, denominadores e links de evidência ao fechar uma etapa. Cada barra mede uma frente distinta (planejamento, programação ou teste). Registre `null` em contagem ou total indisponível, em vez de inventar um 0%; descreva trabalhos em ramos separados nas notas, sem somá-los ao total integrado.
+A aba `/status-implementacao` usa `public/data/implementation-status.json`. Há visões separadas de Programação, Mapas prontos e Testes. Atualize a data, contagens e links de evidência ao fechar uma etapa. Conte em Programação as etapas integralmente escritas do recorte, mesmo se estiverem em ramo separado; deixe o código parcial e a integração em notas. Conte terreno pronto em Mapas, não listas de locais ou IDs reservados. Se só a contagem de mapas for comprovada, guarde `done` e mantenha `total: null`; mostre a contagem sem inventar uma porcentagem. Testado exige o registro de validação no jogo.
 
 ## Eevee e oito Eeveelutions regionais futuras
 

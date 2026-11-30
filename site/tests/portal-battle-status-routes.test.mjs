@@ -59,7 +59,11 @@ test('real app nav, battle filters, both showcase routes and implementation stat
   assert.match(league,/Elite Four/);
   assert.match(league,/Lorelei/);
   const status=(await show('/status-implementacao')).html;
-  assert.match(status,/Planejado/);
-  assert.match(status,/Programado/);
+  assert.doesNotMatch(status,/>Planejado</);
+  assert.match(status,/Programação/);
+  assert.match(status,/Mapas prontos/);
   assert.match(status,/Testado/);
+  const maps=(await show('/status-implementacao?visao=mapas')).html;
+  assert.match(maps,/impl-metric--maps/);
+  assert.doesNotMatch(maps,/impl-metric--programmed|impl-metric--tested/);
 });

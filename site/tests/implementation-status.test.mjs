@@ -16,16 +16,33 @@ test('the route loader fetches only its static asset and produces three bars per
     ['decades','kanto','johto','hoenn','sinnoh','unova','kalos','alola','galar','paldea','hisui']);
   assert.equal((view.match(/class="impl-metric impl-metric--/g)||[]).length,data.regions.length*3);
   assert.match(view,/<progress id="implementation-kanto-tested" value="1" max="16"[^>]+>1 de 16 — 6,25\s?%<\/progress>/);
-  assert.match(view,/<progress id="implementation-kalos-programmed" value="2" max="30"[^>]+>2 de 30 — 6,67\s?%<\/progress>/);
+  assert.match(view,/<progress id="implementation-kalos-programmed" value="4" max="30"[^>]+>4 de 30 — 13,33\s?%<\/progress>/);
+  assert.match(view,/<progress id="implementation-johto-programmed" value="3" max="22"[^>]+>3 de 22 — 13,64\s?%<\/progress>/);
   assert.match(view,/<progress id="implementation-johto-tested" value="0" max="13"[^>]+>0 de 13 — 0\s?%<\/progress>/);
   assert.match(view,/<h3 id="implementation-decades-tested-title">Testado<\/h3><strong>N\/D<\/strong>/);
   assert.doesNotMatch(view,/<progress id="implementation-decades-tested"/);
+  assert.doesNotMatch(view,/>Planejado</);
+});
+
+test('map and programming tabs are independent and a map count need not have a denominator',()=>{
+  const example=structuredClone(file);
+  example.regions[0].maps={done:42,total:null,scope:'Geometria confirmada',description:'Só a contagem foi confirmada'};
+  const maps=implementationStatusPage(example,'mapas');
+  assert.match(maps,/visao=mapas" aria-current="page"/);
+  assert.match(maps,/42 mapas prontos · total sem medição/);
+  assert.doesNotMatch(maps,/impl-metric--programmed|impl-metric--tested|implementation-decades-maps" value/);
+  const code=implementationStatusPage(example,'programacao');
+  assert.match(code,/impl-metric--programmed/);
+  assert.doesNotMatch(code,/impl-metric--maps/);
+  assert.equal(implementationStatusPage(example,'invalid'),implementationStatusPage(example));
 });
 
 test('invalid measurements, wrong dates, repeated keys and foreign source links are rejected',()=>{
   for(const mutate of [
     data=>{data.regions[0].tested.done=0;},
     data=>{data.regions[1].programmed.done=17;},
+    data=>{data.regions[0].maps.done=null;data.regions[0].maps.total=15;},
+    data=>{data.regions[0].planned={};},
     data=>{data.asOf='2026-02-31';},
     data=>{data.regions.push(data.regions[0]);},
     data=>{data.regions[0].sources[0].url='javascript:alert(1)';}
