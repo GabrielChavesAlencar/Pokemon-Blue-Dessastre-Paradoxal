@@ -5,7 +5,8 @@ module BlueKalosLeagueEntry
   ATTEMPT = "kalos_league_attempt_v1".freeze
   CHAMBERS = {malva: [:BLUE_KALOS_E4_MALVA, "Malva"], siebold: [:BLUE_KALOS_E4_SIEBOLD, "Siebold"]}.freeze
   INITIAL_CHAMBERS = %w[malva siebold].freeze
-  CHAMBER_KEYS = CHAMBERS.keys.map(&:to_s).freeze
+  EXTRA_CHAMBERS = %w[wikstrom drasna].freeze
+  CHAMBER_KEYS = (INITIAL_CHAMBERS + EXTRA_CHAMBERS).freeze
 
   def self.flags
     BlueKalosVictoryRoad.flags if defined?(BlueKalosVictoryRoad)
@@ -99,7 +100,7 @@ module BlueKalosLeagueEntry
     return false unless pbConfirmMessage(_INTL("Registrar uma nova tentativa?")) && flags.equal?(local) &&
                         lobby_open? && attempt(local).equal?(previous) && BlueKalosOpening.has_partner?
     replace_attempt(local, "active")
-    pbMessage(_INTL("Tentativa registrada. Você pode desafiar Malva e Siebold em qualquer ordem."))
+    pbMessage(_INTL("Tentativa registrada. Você pode desafiar as câmaras abertas em qualquer ordem."))
     true
   end
 
@@ -131,9 +132,16 @@ module BlueKalosLeagueEntry
     end
   end
 
+  def self.roster_for(key)
+    native = CHAMBERS[key]
+    return native if native
+    return nil unless EXTRA_CHAMBERS.include?(key.to_s) && defined?(BlueKalosLeagueWings)
+    BlueKalosLeagueWings.roster_for(key)
+  end
+
   def self.battle(key)
     local = flags
-    roster = CHAMBERS[key]
+    roster = roster_for(key)
     record = attempt(local)
     return room_blocked unless local && roster && record && room_open?
     receipt = key.to_s
@@ -142,9 +150,9 @@ module BlueKalosLeagueEntry
       return false
     end
     return false unless pbConfirmMessage(_INTL("Começar a batalha contra {1}?", roster[1])) &&
-                        flags.equal?(local) && attempt(local).equal?(record) && room_open?
+                        flags.equal?(local) && attempt(local).equal?(record) && room_open? && roster_for(key) == roster
     decision = native_result(*roster)
-    return false unless flags.equal?(local) && attempt(local).equal?(record) && room_open?
+    return false unless flags.equal?(local) && attempt(local).equal?(record) && room_open? && roster_for(key) == roster
     if decision == 1
       record["wins"][receipt] = true
       pbMessage(_INTL("Vitória registrada para esta tentativa. Volte pela porta sul."))

@@ -67,6 +67,7 @@ import kalos_snowbelle_gym as snowbelle_gym
 import kalos_final_routes as final_routes
 import kalos_victory_road as victory_road
 import kalos_league_entry as league_entry
+import kalos_league_wings as league_wings
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -101,7 +102,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False):
+    league_entry_mode = league_entry_mode or league_wings_mode
     victory_road_mode = victory_road_mode or league_entry_mode
     final_routes_mode = final_routes_mode or victory_road_mode
     snowbelle_gym_mode = snowbelle_gym_mode or final_routes_mode
@@ -242,6 +244,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(victory_road.layouts(result))
     if league_entry_mode:
         result.update(league_entry.layouts(result))
+    if league_wings_mode:
+        result.update(league_wings.layouts(result))
     return result
 
 
@@ -445,7 +449,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
           r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False,
-          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False):
+          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False):
+    league_entry_mode = league_entry_mode or league_wings_mode
     victory_road_mode = victory_road_mode or league_entry_mode
     final_routes_mode = final_routes_mode or victory_road_mode
     snowbelle_gym_mode = snowbelle_gym_mode or final_routes_mode
@@ -639,6 +644,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if league_entry_mode:
         labels = labels | league_entry.LABELS
         expected_edges += league_entry.EDGES
+    if league_wings_mode:
+        labels = labels | league_wings.LABELS
+        expected_edges += league_wings.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if (post_viola or couriway_mode) and ids and not battles:
@@ -662,7 +670,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               route17_trail_mode, anistar_mode, lysandre_entry_mode, lysandre_wings_mode, flare_hq_mode,
                               flare_egress_mode, couriway_mode, snowbelle_approach_mode, pokemon_village_mode,
                               snowbelle_gym_mode, final_routes_mode, victory_road_mode,
-                              league_entry_mode)
+                              league_entry_mode, league_wings_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -764,6 +772,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(victory_road.fragments(base, ids))
     if league_entry_mode and ids:
         files.update(league_entry.fragments(base))
+    if league_wings_mode and ids:
+        files.update(league_wings.fragments(base))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -832,6 +842,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         final_routes_events = []
         victory_road_events = []
         league_entry_events = []
+        league_wings_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -993,6 +1004,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 requirement = league_entry.GATES.get((source, port["target"]))
                 if requirement:
                     port["requires_kalos_story"] = requirement[1]
+        if league_wings_mode:
+            for port in ports:
+                if (source, port["target"]) in league_wings.GATES:
+                    port["requires_kalos_story"] = "same authenticated active League attempt"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -1102,6 +1117,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                     league_condition = league_entry.GATES.get((source, target_area))
                     if league_condition:
                         league_entry.gate(page, league_condition[0])
+                if league_wings_mode and (source, target_area) in league_wings.GATES:
+                    league_wings.gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -1206,6 +1223,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 victory_road_events = victory_road.bind(obj, source, walkable, ports, sprite)
             if league_entry_mode:
                 league_entry_events = league_entry.bind(obj, source, walkable, ports, sprite)
+            if league_wings_mode:
+                league_wings_events = league_wings.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -1267,6 +1286,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"final_routes_events": final_routes_events} if final_routes_mode else {}),
             **({"victory_road_events": victory_road_events} if victory_road_mode else {}),
             **({"league_entry_events": league_entry_events} if league_entry_mode else {}),
+            **({"league_wings_events": league_wings_events} if league_wings_mode else {}),
             **({"local_waterfall": local_waterfall} if local_waterfall is not None else {}),
             **({"native_ice": frost_ice} if frost_ice else {}),
             **({"surf_water": water} if water else {}),
@@ -1321,7 +1341,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (snowbelle_gym.META_LABELS if snowbelle_gym_mode else {})
                           | (final_routes.META_LABELS if final_routes_mode else {})
                           | (victory_road.META_LABELS if victory_road_mode else {})
-                          | (league_entry.META_LABELS if league_entry_mode else {}))
+                          | (league_entry.META_LABELS if league_entry_mode else {})
+                          | (league_wings.META_LABELS if league_wings_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -1358,7 +1379,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (snowbelle_gym.PBS_NAMES if snowbelle_gym_mode else ())
                                            + (final_routes.PBS_NAMES if final_routes_mode else ())
                                            + (victory_road.PBS_NAMES if victory_road_mode else ())
-                                           + (league_entry.PBS_NAMES if league_entry_mode else ())),
+                                           + (league_entry.PBS_NAMES if league_entry_mode else ())
+                                           + (league_wings.PBS_NAMES if league_wings_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -1406,7 +1428,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((snowbelle_gym.RUNTIME,) if snowbelle_gym_mode else ())
                                               + ((final_routes.RUNTIME,) if final_routes_mode else ())
                                               + ((victory_road.RUNTIME,) if victory_road_mode else ())
-                                              + ((league_entry.RUNTIME,) if league_entry_mode else ()))
+                                              + ((league_entry.RUNTIME,) if league_entry_mode else ())
+                                              + ((league_wings.RUNTIME,) if league_wings_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -1428,7 +1451,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                              else "ISOLATED_FORECOURT_NO_LEAGUE_OR_CAMPAIGN")} if final_routes_mode else {}),
         **({"victory_road": ("ISOLATED_WITH_PARTIAL_LEAGUE" if league_entry_mode
                              else "ISOLATED_WITHOUT_LEAGUE_ENTRY")} if victory_road_mode else {}),
-        **({"league_entry": "ISOLATED_MALVA_SIEBOLD_ONLY"} if league_entry_mode else {}),
+        **({"league_entry": ("ISOLATED_FOUR_CHAMBERS_NO_CHAMPION" if league_wings_mode
+                             else "ISOLATED_MALVA_SIEBOLD_ONLY")} if league_entry_mode else {}),
         **({"expansion": ("FLARE_HQ_SERVICE_EGRESS" if flare_egress_mode else "FLARE_HQ_PERIMETER" if flare_hq_mode
                            else "LYSANDRE_WINGS" if lysandre_wings_mode
                            else "LYSANDRE_RECEPTION" if lysandre_entry_mode
@@ -1544,6 +1568,8 @@ def main(argv=None):
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
     parser.add_argument("--laverre-services", action="store_true",
                         help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
+    parser.add_argument("--league-wings-isolated", action="store_true",
+                        help="Include Wikstrom/Drasna in the same isolated attempt, without a champion door.")
     parser.add_argument("--league-entry-isolated", action="store_true",
                         help="Include the isolated League lobby, Malva and Siebold only.")
     parser.add_argument("--victory-road-isolated", action="store_true",
@@ -1609,7 +1635,7 @@ def main(argv=None):
               frost_cavern_mode=args.frost_cavern, route17_trail_mode=args.route17_approach,
               anistar_mode=args.anistar_isolated, lysandre_entry_mode=args.lysandre_entry,
               lysandre_wings_mode=args.lysandre_wings, flare_hq_mode=args.flare_hq_perimeter, flare_egress_mode=args.flare_hq_egress, couriway_mode=args.couriway_isolated, snowbelle_approach_mode=args.snowbelle_approach, pokemon_village_mode=args.pokemon_village, snowbelle_gym_mode=args.snowbelle_gym,
-              final_routes_mode=args.final_routes_isolated, victory_road_mode=args.victory_road_isolated, league_entry_mode=args.league_entry_isolated)
+              final_routes_mode=args.final_routes_isolated, victory_road_mode=args.victory_road_isolated, league_entry_mode=args.league_entry_isolated, league_wings_mode=args.league_wings_isolated)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
