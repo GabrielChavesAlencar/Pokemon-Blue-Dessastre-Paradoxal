@@ -1,0 +1,1619 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "purpose": "SOURCE_COVERAGE_ONLY",
+  "source": {
+    "repository": "https://github.com/PokeAPI/pokeapi",
+    "commit": "de6760be38b60a3024f1d9054330ff265f0dc619",
+    "directory": "data/v2/csv",
+    "upstream_type": "community_decompiled_facts_not_official_documentation"
+  },
+  "rows_by_version": {
+    "x": 1470,
+    "y": 1470
+  },
+  "covered_locations": 46,
+  "covered_areas": 79,
+  "location_index_count": 106,
+  "locations_without_rows": [
+    "ambrette-aquarium",
+    "ambrette-gate",
+    "anistar-city",
+    "anistar-gate",
+    "avance-trail",
+    "battle-chateau",
+    "battle-maison",
+    "blazing-chamber",
+    "brun-way",
+    "camphrier-town",
+    "chamber-of-emptiness",
+    "coumarine-city",
+    "coumarine-gate",
+    "couriway-gate",
+    "dendemille-gate",
+    "dendemille-town",
+    "derniere-way",
+    "detourner-way",
+    "dragonmark-chamber",
+    "flood-chamber",
+    "fourrage-road",
+    "geosenge-town",
+    "grande-vallee-way",
+    "ironworks-chamber",
+    "kalos-pokemon-league",
+    "kalos-power-plant",
+    "kalos-route-1",
+    "kiloude-city",
+    "kiloude-station",
+    "laverre-gate",
+    "laverre-nature-trail",
+    "lumiose-badlands",
+    "lumiose-gate",
+    "lumiose-station",
+    "lysandre-labs",
+    "mamoswine-road",
+    "melancolie-path",
+    "menhir-trail",
+    "miroir-way",
+    "muraille-coast",
+    "ouvert-way",
+    "palais-lane",
+    "parterre-way",
+    "poke-ball-factory",
+    "pokemon-league-gate",
+    "prism-tower",
+    "radiant-chamber",
+    "riviere-walk",
+    "santalune-city",
+    "shabboneau-castle",
+    "shalour-gate",
+    "snowbelle-city",
+    "snowbelle-gate",
+    "spikes-passage",
+    "vallee-etroite-way",
+    "vaniville-pathway",
+    "vaniville-town",
+    "versant-road",
+    "winding-woods",
+    "zubat-roost"
+  ],
+  "count_note": "Upstream observation counts, not species diversity, rates or proof of actual BLUE map coverage. No rows is not evidence of no encounters. Location index includes aliases and named non-habitats. A blank area is stored as _base, not assumed map geometry.",
+  "native": {
+    "pbs": false,
+    "site": false,
+    "compiled": false,
+    "blue_map_assigned": false,
+    "walk_tile_roles_assigned": false,
+    "forms_catalog_complete": false
+  },
+  "additional_review": [
+    "Match opaque cave floors to original reference and authorized Blue geometry.",
+    "PokéAPI visible variant identifiers cover selected variants; Vivillon and Flabébé colour/pattern distributions are not resolved by this snapshot.",
+    "Keep Safari, hordes, roaming, static, gifts, berry tree triggers and ambushes out of ordinary random slots. Preserve conditions for separate review.",
+    "Locate habitat and fishing triggers in the installed authorised tiles and engine before any PBS bind. No source rates changed to represent level scaling.",
+    "The availability index is not a complete list of areas, including interiors or postgame."
+  ],
+  "areas": [
+    {
+      "location": "ambrette-town",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "aquacorde-town",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "gift": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    },
+    {
+      "location": "azure-bay",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "connecting-cave",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "couriway-town",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "cyllage-city",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "bug",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "dark",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "dragon",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 7,
+          "y": 7
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "electric",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "fairy",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 10,
+          "y": 10
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "fighting",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 11,
+          "y": 11
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "fire",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 11,
+          "y": 11
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "flying",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "ghost",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 8,
+          "y": 8
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "grass",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 11,
+          "y": 11
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "ground",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 11,
+          "y": 11
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "ice",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 11,
+          "y": 11
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "normal",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "poison",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "psychic",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 11,
+          "y": 11
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "rock",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 10,
+          "y": 10
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "steel",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 10,
+          "y": 10
+        }
+      }
+    },
+    {
+      "location": "friend-safari",
+      "area": "water",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 11,
+          "y": 11
+        }
+      }
+    },
+    {
+      "location": "frost-cavern",
+      "area": "unknown-area-313",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "frost-cavern",
+      "area": "unknown-area-314",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "frost-cavern",
+      "area": "unknown-area-315",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "frost-cavern",
+      "area": "unknown-area-316",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "frost-cavern",
+      "area": "unknown-area-317",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "glittering-cave",
+      "area": "unknown-area-303",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "gift": {
+          "x": 2,
+          "y": 2
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "glittering-cave",
+      "area": "unknown-area-304",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "kalos-berry-fields",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "berry-trees": {
+          "x": 6,
+          "y": 6
+        }
+      }
+    },
+    {
+      "location": "kalos-route-10",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-11",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-12",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "gift": {
+          "x": 1,
+          "y": 1
+        },
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-13",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "ground-ambush": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "rough-terrain": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-14",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rough-terrain": {
+          "x": 12,
+          "y": 12
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-15",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "red-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-16",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rough-terrain": {
+          "x": 12,
+          "y": 12
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-17",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "rough-terrain": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-18",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "red-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "rustling-bush-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-19",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "purple-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "rough-terrain": {
+          "x": 12,
+          "y": 12
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-2",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-20",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "red-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-21",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "purple-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "red-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "kalos-route-22",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-3",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-4",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "red-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-5",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "purple-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-6",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "rough-terrain": {
+          "x": 12,
+          "y": 12
+        },
+        "rustling-bush-ambush": {
+          "x": 2,
+          "y": 2
+        }
+      }
+    },
+    {
+      "location": "kalos-route-7",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "purple-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "static": {
+          "x": 1,
+          "y": 1
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-8",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-route-9",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "rough-terrain": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-victory-road",
+      "area": "outside",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "sky-ambush": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "kalos-victory-road",
+      "area": "unknown-area-322",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 3,
+          "y": 3
+        },
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-victory-road",
+      "area": "unknown-area-324",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-victory-road",
+      "area": "unknown-area-326",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "kalos-victory-road",
+      "area": "unknown-area-328",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 3,
+          "y": 3
+        },
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "laverre-city",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    },
+    {
+      "location": "lost-hotel",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "trash-can-ambush": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "lumiose-city",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "gift": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    },
+    {
+      "location": "parfum-palace",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    },
+    {
+      "location": "pokemon-village",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "purple-flowers": {
+          "x": 12,
+          "y": 12
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        },
+        "trash-can-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "yellow-flowers": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "reflection-cave",
+      "area": "unknown-area-305",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "reflection-cave",
+      "area": "unknown-area-306",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "reflection-cave",
+      "area": "unknown-area-307",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "reflection-cave",
+      "area": "unknown-area-308",
+      "state": "OPAQUE_SOURCE_AREA",
+      "methods": {
+        "horde": {
+          "x": 4,
+          "y": 4
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "roaming-kalos",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "static": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    },
+    {
+      "location": "santalune-forest",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "sea-spirits-den",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "static": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    },
+    {
+      "location": "shalour-city",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "good-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "old-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "super-rod": {
+          "x": 3,
+          "y": 3
+        },
+        "surf": {
+          "x": 5,
+          "y": 5
+        }
+      }
+    },
+    {
+      "location": "team-flare-secret-hq",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "static": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
+      "location": "terminus-cave",
+      "area": "1f",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "terminus-cave",
+      "area": "b1f-left",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "terminus-cave",
+      "area": "b1f-right",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "rock-smash": {
+          "x": 5,
+          "y": 5
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "terminus-cave",
+      "area": "b2f",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "terminus-cave",
+      "area": "zygardes-chamber",
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "ceiling-ambush": {
+          "x": 2,
+          "y": 2
+        },
+        "horde": {
+          "x": 3,
+          "y": 3
+        },
+        "static": {
+          "x": 1,
+          "y": 1
+        },
+        "walk": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    {
+      "location": "tower-of-mastery",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "gift": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
+      "location": "unknown-dungeon",
+      "area": null,
+      "state": "BLUE_MAP_NOT_ASSIGNED",
+      "methods": {
+        "static": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    }
+  ]
+}
