@@ -24,6 +24,9 @@ from scripts.android.update_client import safe_path
 STAGE = "K06_CELADON_SERVICES"
 FLAG = Path("data/regions/k06-services-release.json")
 COMPILE = "Data/blue-compile-request.txt"
+PLUGIN_CACHE = "Data/PluginScripts.rxdata"
+RUNTIME_BACKUP = "k06-runtime"
+RUNTIME_BASELINE = "windows-k06-runtime"
 READY = "Data/blue-kanto-ready.txt"
 RUNTIME = "Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb"
 REGION = "Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb"
@@ -208,6 +211,59 @@ def verify_services(game, proof=None):
     return {"maps":182,"stage":STAGE,"kanto_start":[base["7"],25,7]}
 
 
+def refresh_runtime(game, before, proof, backup_home):
+    """Refresh only the owned base pilot; preserve byte-for-byte K06 add-ons."""
+    verify_services(game, proof)
+    target = checked_file(game, RUNTIME)
+    prior = target.read_bytes()
+    prior_row = journal.manifest_row(target)
+    if (hashlib.sha256(prior).hexdigest() != prior_row["sha256"]
+            or prior_row["sha256"] != recorded_hashes(proof)[RUNTIME]):
+        raise ValueError("O plugin de Kanto mudou durante a verificação.")
+
+    source = (ROOT/"scripts/regions/KantoPilot.rb").read_bytes()
+    field = (ROOT/"scripts/regions/KantoK04Field.rb").read_bytes()
+    # K04 is the first companion appended by runtime_payload. Find its
+    # complete leading two lines, not a bare module name shared by the pilot.
+    signature = b"\n".join(field.replace(b"\r\n", b"\n").split(b"\n")[:2])
+    anchors = [b"\n" + signature.replace(b"\n", eol) + eol for eol in (b"\n", b"\r\n")]
+    if sum(prior.count(anchor) for anchor in anchors) != 1:
+        raise ValueError("O início dos módulos anexados de Kanto não pôde ser verificado.")
+    offset = max(prior.find(anchor) for anchor in anchors)
+    old_base = prior[:offset].replace(b"\r\n", b"\n")
+    if old_base == source.replace(b"\r\n", b"\n"):
+        return False
+    # Refuse a hand-assembled or unexpected pilot rather than replace it.
+    if not old_base.startswith(b"#") or b"\nmodule BlueKantoPilot\n" not in old_base:
+        raise ValueError("O plugin instalado não contém o piloto base reconhecido.")
+    body = source + prior[offset:]
+    stamp = {**proof, "installed_sha256": {**proof["installed_sha256"],
+                                           RUNTIME: hashlib.sha256(body).hexdigest()}}
+    work = ROOT/".blue-work"
+    work.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="k06-runtime-", dir=work) as folder:
+        stage = Path(folder).resolve()
+        changes, bases = {}, {}
+        for rel, data, old in ((RUNTIME, body, prior_row),
+                               (COMPILE, b"compile", journal.checked_row(game/COMPILE))):
+            path = stage/rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            row = journal.manifest_row(path)
+            if row != old:
+                changes[rel], bases[rel] = row, old
+        cache = journal.checked_row(game/PLUGIN_CACHE)
+        removed = ()
+        if cache is not None:
+            bases[PLUGIN_CACHE] = cache
+            removed = (PLUGIN_CACHE,)
+        journal.commit_local(game,stage,changes,json.dumps(stamp,sort_keys=True).encode("utf8"),
+            backup_home/RUNTIME_BACKUP,verify=lambda path:verify_services(path,stamp),
+            before_marker=before,baseline=RUNTIME_BASELINE,record_marker=INSTALL,
+            before_files=bases,removed=removed)
+    return True
+
+
 def recover(game, backup_home):
     if not (game/journal.RECOVERY_FILE).exists():
         return
@@ -215,9 +271,10 @@ def recover(game, backup_home):
         data = journal.recovery_plan(game,record_marker=INSTALL)
         if data is not None:
             lane = data.get("baseline")
-            if lane not in {"windows-k05", "windows-k06-approach"}:
+            if lane not in {"windows-k05", "windows-k06-approach", RUNTIME_BASELINE}:
                 raise ValueError("Recibo de recuperação não pertence ao instalador de Kanto.")
-            backup = BACKUP_K06 if lane=="windows-k05" else BACKUP_SERVICES
+            backup = {"windows-k05":BACKUP_K06, "windows-k06-approach":BACKUP_SERVICES,
+                      RUNTIME_BASELINE:RUNTIME_BACKUP}[lane]
             journal.recover_under_lock(game,backup_home/backup,data,record_marker=INSTALL)
 
 
@@ -232,9 +289,10 @@ def install(game):
     before = checked_file(game,INSTALL).read_bytes()
     proof = json.loads(before)
     if proof.get("content_stage")==STAGE:
-        verify_services(game,proof)
-        print("KANTO_K06_WINDOWS_CELADON_CURRENT_OK",flush=True)
-        return False
+        changed = refresh_runtime(game,before,proof,backup_home)
+        print("KANTO_K06_RUNTIME_REFRESHED_OK" if changed else
+              "KANTO_K06_WINDOWS_CELADON_CURRENT_OK",flush=True)
+        return changed
     if proof.get("content_stage")!="K06_APPROACH" or verify_installed(game)["maps"]!=178:
         raise ValueError("Instale a passagem de Celadon antes da loja.")
     old_maps,new_maps = map_scope(proof["maps"])
