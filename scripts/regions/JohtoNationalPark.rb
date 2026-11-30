@@ -36,6 +36,36 @@ module BlueJohtoNationalPark
     true
   end
 
+  # The optional authoring manifest appends this physical NPC only after
+  # confirming the existing Park route and that no equivalent gift exists.
+  def self.quick_claw(map_id, event_id, x, y)
+    flags = context(map_id)
+    return false unless flags && !flags.frozen? && $game_player &&
+                        $game_player.respond_to?(:pbFacingEvent)
+    npc = $game_map.events[event_id]
+    return false unless npc && npc.name == "JH_J10_PARK_QUICK_CLAW" &&
+                        [npc.x, npc.y] == [x, y] &&
+                        ($game_player.x - x).abs + ($game_player.y - y).abs == 1 &&
+                        $game_player.pbFacingEvent(true).equal?(npc)
+    if flags["national_park_quick_claw_received"] == true
+      pbMessage(_INTL("Se um Pokémon segurar a Quick Claw, às vezes ele pode agir primeiro."))
+      return false
+    end
+    return false if flags.key?("national_park_quick_claw_received")
+    return false unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get) &&
+                        $bag && $bag.respond_to?(:add_all)
+    item = GameData::Item.try_get(:QUICKCLAW)
+    return false unless item && item.id == :QUICKCLAW
+    unless $bag.add_all(:QUICKCLAW, 1) == true
+      pbMessage(_INTL("Sua Bolsa está cheia. Volte quando tiver espaço."))
+      return false
+    end
+    # Commit before the first message/yield; item possession is not a receipt.
+    flags["national_park_quick_claw_received"] = true
+    pbMessage(_INTL("Você recebeu {1}!", item.name))
+    true
+  end
+
   def self.dig(map_id, event_id)
     flags = context(map_id)
     return false unless flags && $game_self_switches

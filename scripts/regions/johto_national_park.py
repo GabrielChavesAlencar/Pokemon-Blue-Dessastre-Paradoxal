@@ -42,6 +42,15 @@ class Endpoint:
     facing: int
 
 
+@dataclass(frozen=True)
+class QuickClawReview:
+    actor: tuple[int, int]
+    approach: tuple[int, int]
+    sprite: str
+    dry_tags: frozenset[int]
+    no_equivalent_gift: bool
+
+
 def _pbs(native: dict[str, bytes], overlay: dict[str, bytes], species: frozenset[str]) -> dict:
     ours = {p.casefold() for p in (ENCOUNTERS, TRAINERS, TYPES)}
     wild_ids = {str(PINNED[ROUTE35][1]), str(PINNED[PARK][1])}
@@ -124,12 +133,15 @@ def build(*, stage_rows: list[dict], maps: dict[int, RubyObject], tilesets: list
           endpoints: dict[tuple[str, str], tuple[Endpoint, Endpoint]], trainer_at: tuple[int, int],
           dig_at: tuple[int, int], trainer_sprite: str, item_sprite: str,
           installed_character_names: frozenset[str], registered_species: frozenset[str],
-          native_pbs: dict[str, bytes], overlay_pbs: dict[str, bytes]) -> dict:
+          native_pbs: dict[str, bytes], overlay_pbs: dict[str, bytes],
+          quick_claw: QuickClawReview | None = None) -> dict:
     """Stage actual reciprocal warps/NPC/item/PBS, with no installation.
 
     All positions describe externally reviewed points on the exact existing
     inputs. The landing and trigger must differ; neither can reuse an
     existing event. There is deliberately no connection through Route 36.
+    Quick Claw is opt-in only for a reviewed NPC and safe Park approach;
+    omitting it leaves all original output unchanged.
     """
     potential: dict[str, tuple[int, int]] = {}
     for row in stage_rows:
@@ -181,6 +193,49 @@ def build(*, stage_rows: list[dict], maps: dict[int, RubyObject], tilesets: list
     hidden = empty.attrs["@condition"].attrs
     hidden["@self_switch_valid"], hidden["@self_switch_ch"] = True, b"A"
     item_event.attrs["@pages"].append(empty)
+    if quick_claw is not None:
+        if (not isinstance(quick_claw, QuickClawReview)
+                or quick_claw.no_equivalent_gift is not True
+                or not isinstance(quick_claw.sprite, str)
+                or ART_NAME.fullmatch(quick_claw.sprite) is None
+                or quick_claw.sprite not in installed_character_names
+                or not isinstance(quick_claw.dry_tags, frozenset) or not quick_claw.dry_tags
+                or quick_claw.dry_tags & {5, 6, 7, 8, 9, 12}
+                or any(type(tag) is not int or tag < 0 for tag in quick_claw.dry_tags)):
+            raise ValueError("Quick Claw precisa de sprite, piso seco e ausência de entrega anterior revisados")
+        room = rooms[PARK]
+        for event in _attrs(room)["@events"].values():
+            for existing_page in event.attrs["@pages"]:
+                for cmd in existing_page.attrs["@list"]:
+                    params = repr(cmd.attrs.get("@parameters", ())).upper()
+                    if re.search(r"QUICK[ _-]?CLAW", params):
+                        raise ValueError("Já há referência local a Quick Claw; preserve o evento existente")
+        # Reuse the reviewed native terrain graph only in this opt-in path.
+        # Imported lazily because the geometry helpers import _attrs/_floor.
+        from johto_route42_surf import _graph, _surface
+
+        actor, approach = quick_claw.actor, quick_claw.approach
+        reserve(PARK, actor)
+        reserve(PARK, approach)
+        if sum(abs(a - b) for a, b in zip(actor, approach)) != 1:
+            raise ValueError("O ponto de interação deve ser adjacente ao NPC")
+        park_end = endpoints[(ROUTE35, PARK)][1]
+        start, exit_at = park_end.landing, park_end.trigger
+        terrain = _surface(room, tilesets, frozenset(), quick_claw.dry_tags)
+        required = (actor, approach, start, exit_at)
+        if any(terrain.get(point, ("unknown",))[0] != "dry" for point in required):
+            raise ValueError("A entrega não deve usar água, salto ou terreno desconhecido")
+        blockers = frozenset((event.attrs["@x"], event.attrs["@y"])
+                             for event in _attrs(room)["@events"].values()) - {exit_at}
+        access = _graph(terrain, start, {"dry"}, blockers | {actor, exit_at})
+        back = _graph(terrain, approach, {"dry"}, blockers | {actor})
+        if approach not in access or exit_at not in back:
+            raise ValueError("A posição do NPC deve manter a interação e a volta nativa à Rota 35")
+        gift_page = event_page(script="nil", sprite=quick_claw.sprite)
+        npc = add_event(room, "JH_J10_PARK_QUICK_CLAW", actor, gift_page)
+        npc_id = npc.attrs["@id"]
+        gift_page.attrs["@list"][0] = command(
+            355, f"BlueJohtoNationalPark.quick_claw({mids[PARK]},{npc_id},{actor[0]},{actor[1]})".encode("ascii"))
     return {
         "maps": {mids[key]: room for key, room in rooms.items()},
         "logical_ids": mids,
