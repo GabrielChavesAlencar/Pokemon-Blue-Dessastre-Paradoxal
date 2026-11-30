@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from build_johto_events import event_page
 from johto_authored_well import PROTECTED, _warp
+from johto_blackthorn_stage_ownership import KANTO_PUBLISHED, ReviewedOwnership, verify as verify_stage_ownership
 from johto_ice_depths import CACHE, OUT, PREFIX as DEPTHS, ROLES, _board
 from johto_jasmine_residence import _map_event
 from johto_national_park import Endpoint, _attrs
@@ -97,7 +98,8 @@ def _disconnected(room, tilesets, dry_tags, west_points, east_points):
 def build(*, approach: dict, depths: dict, stage_rows: list[dict], reviewed_bindings: dict[str, int],
           effective_maps: dict[int, object], effective_pbs: dict[str, bytes],
           native_tilesets: list, dry_tags: frozenset[int], pairs: dict[tuple[str, str], Pair],
-          walk_anchors: dict[str, tuple[tuple[int, int], ...]]) -> dict:
+          walk_anchors: dict[str, tuple[tuple[int, int], ...]],
+          isolated_reuse: ReviewedOwnership | None = None) -> dict:
     if (approach.get("ready") is not False or approach.get("first_approach_only") is not True
             or depths.get("ready") is not False or depths.get("east_still_sealed") is not True
             or depths["pending_registration"]["method"] != "BlueJohtoIceDepths.register"):
@@ -110,10 +112,17 @@ def build(*, approach: dict, depths: dict, stage_rows: list[dict], reviewed_bind
     ids = dict(depths["logical_ids"])
     if ids[ICE] != approach["logical_ids"][ICE]:
         raise ValueError("O oeste e o leste são setores do mesmo mapa 1F")
-    if (any(type(mid) is not int or not 1 <= mid <= 999 or mid in PROTECTED or mid in ids.values()
+    if (any(type(mid) is not int or not 1 <= mid <= 999 or mid in KANTO_PUBLISHED or mid in ids.values()
             for mid in reviewed_bindings.values()) or len(set(reviewed_bindings.values())) != len(keys)
             or not set(reviewed_bindings.values()) <= set(effective_maps)):
         raise ValueError("Exige mapas existentes revisados, sem MapIDs novos ou compartilhados")
+    if isolated_reuse is None:
+        if PROTECTED & set(reviewed_bindings.values()):
+            raise ValueError("A faixa histórica só admite reuso isolado com prova de posse; sem alocação")
+    else:
+        verify_stage_ownership(review=isolated_reuse, bindings=reviewed_bindings, source_roles=SOURCE,
+                               stage_rows=stage_rows, effective_maps=effective_maps,
+                               native_tilesets=native_tilesets)
     verified = {}
     for row in stage_rows:
         role = row.get("symbol")
