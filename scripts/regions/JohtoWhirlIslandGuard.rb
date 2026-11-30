@@ -13,9 +13,8 @@ module BlueJohtoWhirlIslandGuard
     item
   end
 
-  def self.native_handler?
-    defined?(HiddenMoveHandlers) && HiddenMoveHandlers.respond_to?(:hasHandler) &&
-      HiddenMoveHandlers.hasHandler(:WHIRLPOOL)
+  def self.native_handler?(hm)
+    defined?(BlueJohtoWhirlpoolField) && BlueJohtoWhirlpoolField.configured_for?(hm)
   end
 
   def self.transfer_tuple?(tuple, map)
@@ -26,7 +25,7 @@ module BlueJohtoWhirlIslandGuard
 
   def self.register(hm, mouths)
     hm = hm.to_sym if hm.is_a?(String) && ["HM06", "HMWHIRLPOOL"].include?(hm)
-    return false unless native_item(hm) && native_handler? && defined?(BlueJohtoCoastalReturn) &&
+    return false unless native_item(hm) && native_handler?(hm) && defined?(BlueJohtoCoastalReturn) &&
                         BlueJohtoCoastalReturn.configured? && defined?(pbRgssExists?) &&
                         defined?(EventHandlers) && EventHandlers.respond_to?(:add)
     return false unless [ROUTE, FIRST, 645, 646, 647].all? { |id| pbRgssExists?(format("Data/Map%03d.rxdata", id)) }
@@ -62,7 +61,7 @@ module BlueJohtoWhirlIslandGuard
   end
 
   def self.eligible?
-    return false unless @binding && native_handler? && defined?(BlueJohtoPilot) && defined?(BlueRegions)
+    return false unless @binding && native_handler?(@binding[0]) && defined?(BlueJohtoPilot) && defined?(BlueRegions)
     state = BlueJohtoPilot.regional_state
     flags = BlueJohtoPilot.progress if state
     return false unless flags.is_a?(Hash) && flags["rocket_hq_cleared"] == true &&

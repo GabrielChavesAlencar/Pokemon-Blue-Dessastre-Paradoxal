@@ -234,14 +234,15 @@ module BlueJohtoPryce
       return true
     end
     data = real_item(hm, :is_HM?, :WHIRLPOOL) if HM.include?(hm)
-    unless data && defined?(HiddenMoveHandlers) && HiddenMoveHandlers.respond_to?(:hasHandler) &&
-           HiddenMoveHandlers.hasHandler(:WHIRLPOOL)
+    unless data && defined?(BlueJohtoWhirlpoolField) &&
+           BlueJohtoWhirlpoolField.configured_for?(hm)
       pbMessage(_INTL("Lance: A entrega de Whirlpool ainda não está disponível."))
       return false
     end
     return false unless pbConfirmMessage(_INTL("Receber o HM nativo de Whirlpool?"))
     return false unless hq_done? && earned?("GLACIER") && BlueJohtoRocketHQ.in_room?(room, 3) &&
-                        BlueJohtoPilot.progress.equal?(flags)
+                        BlueJohtoPilot.progress.equal?(flags) && BlueJohtoWhirlpoolField.configured_for?(hm) &&
+                        real_item(hm, :is_HM?, :WHIRLPOOL)
     unless grant_item(flags, "rocket_hq_whirlpool_received", hm, data, true)
       pbMessage(_INTL("Lance: Guardei o HM para quando houver espaço na Bolsa."))
       return false
