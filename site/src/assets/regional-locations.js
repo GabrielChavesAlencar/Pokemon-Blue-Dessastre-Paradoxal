@@ -72,6 +72,8 @@ function table(method,model){
   return `<section class="encounter-card atlas-encounters"><h2>${esc(method.label)}</h2><table><thead><tr><th scope="col">Pokémon</th><th scope="col">Nível-base</th><th scope="col">Chance</th></tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 function detail(data,region,a,model,back){
+  const mapFile=atlasMap(region,a).file;
+  const fullMap=mapFile?`<a class="text-link atlas-open-map" href="${esc(mapFile)}" target="_blank" rel="noopener">Abrir mapa regional completo ↗</a>`:'';
   const fileLink=(data.kalosRevision&&region==='kalos'&&/^[0-9a-f]{40}$/.test(data.kalosRevision))
     ? (a.sources??[]).filter(s=>/^scripts\/regions\/kalos_[a-z0-9_]+\.py$/.test(s))
       .map(s=>`<a class="text-link" href="https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/${data.kalosRevision}/${esc(s)}">Fonte da prévia ↗</a>`).join(' ') :'';
@@ -82,6 +84,7 @@ function detail(data,region,a,model,back){
     <div class="article-heading"><span class="eyebrow">${esc(badge[a.status])}</span><h1>${esc(a.name)}</h1>
     <p>As tabelas abaixo mostram o catálogo indicado, não um teste de captura no jogo.</p></div>
     <figure class="atlas-detail-map">${imageMarkup(region,a)}</figure>
+    ${fullMap}
     ${a.methods.length?`<div class="encounter-grid">${a.methods.map(m=>table(m,model)).join('')}</div><p class="data-note">Chance dentro da tabela do método, não chance de captura. O jogo pode ajustar níveis e disponibilidade.</p>`
       :'<p class="future-notice">Sem tabela de encontros selvagens confirmada no catálogo do Blue para esta área.</p>'}
     ${a.references?.length?`<section class="panel atlas-references"><h2>Espécies de referência</h2><p>Não confirmadas no Blue.</p>${chipList(model,a.references)}</section>`:''}
@@ -106,7 +109,7 @@ export function regionalLocationPage(data,region,model,search) {
     <header class="page-heading"><div><span class="eyebrow">ATLAS DE ENCONTROS</span><h1>Localizações de <em>${esc(entry.name)}</em></h1>
     <p>Explore as áreas, os métodos de encontro e os Pokémon registrados no catálogo.</p></div>
     <span class="page-counter">${icon('map')} <b>${entry.areas.length}</b> áreas · <b>${nTables}</b> com tabelas</span></header>
-    <p class="atlas-disclaimer">As imagens são esquemas autorais, não capturas do jogo. Prévia, referência e presente planejado não significam encontro confirmado.</p>
+    <p class="atlas-disclaimer">As imagens mostram os mapas regionais, com zoom aproximado onde a posição está identificada. Prévia e referência não significam encontro confirmado.</p>
     <form class="location-toolbar atlas-search" action="/localizacoes" method="get">
       <input type="hidden" name="regiao" value="${esc(region)}"/><label class="search-field">${icon('search')}
       <input type="search" name="busca" value="${esc(q)}" placeholder="Busque uma área ou um Pokémon…" aria-label="Buscar área ou Pokémon" maxlength="100"/></label>
