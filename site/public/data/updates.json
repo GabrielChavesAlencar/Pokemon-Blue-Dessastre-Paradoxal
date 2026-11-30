@@ -2,6 +2,30 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "b5315250bdeac885261dc35cc2ddf272cee18533",
+      "date": "2026-11-29T23:38:18-03:00",
+      "title": "Publica a atualização parcial da campanha de Hoenn",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "b7da1fc7fccd5ca326b27675a299d72ef7231e27",
+      "date": "2026-11-29T22:46:09-03:00",
+      "title": "Reconta mapas jogáveis por evidência de acesso [skip ci]",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "0e8e8607465e7e9dff9cb8048d92bb7741913d27",
+      "date": "2026-11-29T22:33:35-03:00",
+      "title": "Separa programação, mapas prontos e testes no portal [skip ci]",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "922419528fead8c9d56ef5c35736249a8bb1550e",
+      "date": "2026-11-29T22:22:22-03:00",
+      "title": "Atualiza catálogo de batalhas e status regional do portal [skip ci]",
+      "category": "Melhorias"
+    },
+    {
       "sha": "18d58d87695ee60b628773502320d78a768a6e77",
       "date": "2026-11-29T11:48:15-03:00",
       "title": "Conecta Sootopolis e a malha submersa de Hoenn (#450)",
