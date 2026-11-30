@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "kind": "JOHTO_J21_NATIVE_PREVIEW_ENCOUNTER_SOURCE_INVENTORY",
+  "region": "JOHTO",
+  "scope": "DECLARED_ENCOUNTER_METHODS_IN_TRACKED_PRIVATE_MAIN_PREVIEW_PIPELINE_ONLY",
+  "source_commit": "4f9373a67b33c086e21d2114eaa4ce855695f474",
+  "source_tree": "df9e4bd059eb8cdd05e18ee210c07cf121ff20ed",
+  "source_totals": {
+    "declared_native_map_version_keys": 7,
+    "declared_map_version_method_keys": 11,
+    "progress_unchanged": true
+  },
+  "identity": {
+    "tuple_fields": [
+      "legacy_preview_map_id",
+      "encounter_version",
+      "method"
+    ],
+    "version_0_means": "Default native encounter-table version when the PBS header supplies no explicit version; not a choice of HeartGold, SoulSilver, Crystal, time-of-day or campaign version.",
+    "map_numbers_only_reference_preexisting_preview_identities": true
+  },
+  "authority": {
+    "classification": "NATIVE_ESSENTIALS_FORMAT_WITH_AUTHORED_BLUE_CONTENT",
+    "engine_pin": "Maruno17/pokemon-essentials@ea7b5d56d2436591160983c4e641a2ceee2d875a",
+    "native_format_evidence_path": "Data/Scripts/010_Data/002_PBS data/013_Encounter.rb",
+    "imported_canonical_donor_encounter_tables_proven": null,
+    "hgss_canonical_method_rates_proven": null,
+    "source_asset_distribution_authority": "NOT_ESTABLISHED_BY_THIS_SOURCE_INVENTORY",
+    "notes": "Native means the GameData::Encounter registry and stock PBS schema, not an approved source-derived species/rate export. Values below are literal existing Blue-authored PBS declarations only, not observed odds or replacement tables."
+  },
+  "groups": {
+    "OFFLINE12_ROUTES_29_31": {
+      "content_origin": "BLUE_AUTHORED_BLUE_LEVEL_AND_HABITAT_ADAPTATION",
+      "producer_contract": "data/regions/johto-stage10-routes.json",
+      "producer": "scripts/regions/build_johto_routes_stage10.py",
+      "bundle_contract": "data/regions/johto-stage12-package-contract.json",
+      "bundle_packaging_check": "scripts/regions/package_johto_offline12.py",
+      "pbs_destination": "PBS/encounters_johto_routes.txt",
+      "source_bundle_sha256_expected_by_preview": "74e727875803f70b3c0598b6b88fe5d79717df849ba1b888fae0583c09202a49",
+      "preview_assembly": "PINNED_PRIVATE_BUNDLE_INPUT_EXPECTED",
+      "native_runtime_gate": "MAP_VERSION_EXISTENCE_ONLY_FOR_625_626_627"
+    },
+    "PREVIEW_AUTHORED_CORRIDOR_FALLBACK": {
+      "content_origin": "BLUE_AUTHORED_FALLBACK_RATES_AND_LEVELS_HABITAT_REFERENCED_NOT_CANONICAL",
+      "producer": "scripts/regions/johto_corridor_encounters.py",
+      "preview_consumer": "scripts/regions/johto_main_preview.py",
+      "pbs_destination": "PBS/encounters_johto_azalea_corridor.txt",
+      "preview_assembly": "CONDITIONAL_ON_SOURCE_MAP_IDENTITY_AND_NO_PBS_MAP_KEY_COLLISION",
+      "native_runtime_gate": "NO_CORRIDOR_MAP_OR_METHOD_CHECK_IN_JOHTO_MAIN_COMPILE"
+    }
+  },
+  "map_records": [
+    {
+      "group": "OFFLINE12_ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_29",
+      "archive_source_map_id": 104,
+      "legacy_preview_map_id": 625,
+      "encounter_version": 0,
+      "native_key": "625_0",
+      "declared_methods": [
+        {
+          "method": "Land",
+          "pbs_step_chance": 21
+        },
+        {
+          "method": "LandNight",
+          "pbs_step_chance": 21
+        }
+      ]
+    },
+    {
+      "group": "OFFLINE12_ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_30",
+      "archive_source_map_id": 105,
+      "legacy_preview_map_id": 626,
+      "encounter_version": 0,
+      "native_key": "626_0",
+      "declared_methods": [
+        {
+          "method": "Land",
+          "pbs_step_chance": 21
+        },
+        {
+          "method": "LandNight",
+          "pbs_step_chance": 21
+        }
+      ]
+    },
+    {
+      "group": "OFFLINE12_ROUTES_29_31",
+      "map_key": "JOHTO_ROUTE_31",
+      "archive_source_map_id": 106,
+      "legacy_preview_map_id": 627,
+      "encounter_version": 0,
+      "native_key": "627_0",
+      "declared_methods": [
+        {
+          "method": "Land",
+          "pbs_step_chance": 21
+        },
+        {
+          "method": "LandNight",
+          "pbs_step_chance": 21
+        }
+      ]
+    },
+    {
+      "group": "PREVIEW_AUTHORED_CORRIDOR_FALLBACK",
+      "map_key": "JOHTO_ROUTE_32",
+      "archive_source_map_id": 108,
+      "legacy_preview_map_id": 629,
+      "encounter_version": 0,
+      "native_key": "629_0",
+      "declared_methods": [
+        {
+          "method": "Land",
+          "pbs_step_chance": 21
+        },
+        {
+          "method": "LandNight",
+          "pbs_step_chance": 21
+        }
+      ]
+    },
+    {
+      "group": "PREVIEW_AUTHORED_CORRIDOR_FALLBACK",
+      "map_key": "JOHTO_UNION_CAVE",
+      "archive_source_map_id": 110,
+      "legacy_preview_map_id": 631,
+      "encounter_version": 0,
+      "native_key": "631_0",
+      "declared_methods": [
+        {
+          "method": "Cave",
+          "pbs_step_chance": 7
+        }
+      ]
+    },
+    {
+      "group": "PREVIEW_AUTHORED_CORRIDOR_FALLBACK",
+      "map_key": "JOHTO_UNION_CAVE_B1F",
+      "archive_source_map_id": 111,
+      "legacy_preview_map_id": 632,
+      "encounter_version": 0,
+      "native_key": "632_0",
+      "declared_methods": [
+        {
+          "method": "Cave",
+          "pbs_step_chance": 7
+        }
+      ]
+    },
+    {
+      "group": "PREVIEW_AUTHORED_CORRIDOR_FALLBACK",
+      "map_key": "JOHTO_UNION_CAVE_B2F",
+      "archive_source_map_id": 112,
+      "legacy_preview_map_id": 633,
+      "encounter_version": 0,
+      "native_key": "633_0",
+      "declared_methods": [
+        {
+          "method": "Cave",
+          "pbs_step_chance": 7
+        }
+      ]
+    }
+  ],
+  "integration": {
+    "preview_assembly_source": "scripts/regions/johto_main_preview.py",
+    "bundle_scope_pbs_guard": "scripts/regions/johto_qa.py",
+    "native_registry_gate_source": "scripts/regions/JohtoMainCompile.rb",
+    "native_registry_gate_limit": "It checks GameData::Encounter.exists?(id, 0) for 625-627 only, not .types or any of 629/631/632/633.",
+    "installed_at_audited_destination": null,
+    "compiled_native_keys_and_methods": null,
+    "native_gameplay_and_time_behavior_verified": null,
+    "duplicate_live_keys_or_overrides": null,
+    "status_note": "No live compiled data, private donor ZIP or gameplay evidence was read for this snapshot."
+  },
+  "unknown_or_excluded": [
+    {
+      "scope": "JOHTO_ROUTE_33",
+      "legacy_preview_map_id": 630,
+      "status": "NO_METHOD_DECLARATION_FROM_THE_TWO_SCOPED_PRODUCERS",
+      "compiled_or_donor_availability": null
+    },
+    {
+      "scope": "METHODS_NOT_DECLARED_IN_SCOPE",
+      "method_examples": [
+        "LandMorning",
+        "LandDay",
+        "Water",
+        "OldRod",
+        "GoodRod",
+        "SuperRod",
+        "HeadbuttLow",
+        "HeadbuttHigh",
+        "RockSmash",
+        "BugContest"
+      ],
+      "status": "NOT_ATTESTED_BY_SCOPED_PREVIEW_PRODUCERS",
+      "compiled_or_donor_availability": null
+    },
+    {
+      "scope": "LATER_CONDITIONAL_JOHTO_LOTS_AND_SITE_PLANNING",
+      "status": "NOT_PART_OF_PINNED_PREVIEW_PIPELINE_INVENTORY",
+      "compiled_or_donor_availability": null
+    }
+  ],
+  "next_useful_programming_scope": {
+    "id": "J21_READ_ONLY_COMPILED_ENCOUNTER_RECEIPT",
+    "requires": "Authorized isolated copy of effective compiled GameData::Encounter and matching preview map identity; do not load, compile or modify live saves/game for this inventory.",
+    "target": "A non-mutating reader that checks exactly (map ID, version, method) via encounter record .types instead of existence only, keeps missing/unverified separate, reports existing alternative keys without deduplicating or changing them, and records proof separately from progress."
+  }
+}
