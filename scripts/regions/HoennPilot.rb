@@ -1157,6 +1157,10 @@ module BlueHoennPilot
     flags = state
     return false unless flags
     if flags["devon_goods_delivered"]
+      if flags["stone_letter_received"] && qa6_at_map?(26)
+        fossils = DEVON_FOSSILS.select { |item, _species| $bag&.has?(item) }
+        return restore_devon_fossil(fossils) unless fossils.empty?
+      end
       pbMessage(_INTL("Devon: O presidente Stone deseja conversar com você."))
       return true
     end
@@ -1174,6 +1178,44 @@ module BlueHoennPilot
     pbMessage(_INTL("Devon: Obrigado por devolver os produtos! O presidente está no terceiro andar."))
     true
   end
+
+  DEVON_FOSSILS = { ROOTFOSSIL: :LILEEP, CLAWFOSSIL: :ANORITH }.freeze
+
+  def self.restore_devon_fossil(fossils)
+    if !$player || $player.party_full?
+      pbMessage(_INTL("Devon: Libere uma vaga na equipe para receber o Pokémon restaurado."))
+      return false
+    end
+
+    items = fossils.keys
+    choices = items.map { |item| GameData::Item.get(item).name }
+    choices << _INTL("Cancelar")
+    choice = pbMessage(_INTL("Devon: Qual fóssil você quer restaurar?"), choices, -1)
+    return false unless choice.between?(0, items.length - 1)
+
+    item = items.fetch(choice)
+    species = fossils.fetch(item)
+    name = GameData::Species.get(species).name
+    return false unless pbConfirmMessage(_INTL("Devon: Restaurar {1} a partir desse fóssil?", name))
+
+    # There are no prompts between taking the fossil and handing over the Pokémon.
+    return false if $player.party_full?
+    pokemon = Pokemon.new(species, 20)
+    return false unless $bag.remove(item, 1)
+    delivered = false
+    begin
+      delivered = pbAddPokemonSilent(pokemon)
+    ensure
+      if !delivered && !$bag.add(item, 1)
+        raise "Devon: não foi possível devolver o fóssil."
+      end
+    end
+    return false unless delivered
+
+    pbMessage(_INTL("Devon: A restauração terminou! {1} entrou na sua equipe.", name))
+    true
+  end
+  private_class_method :restore_devon_fossil
 
   def self.mr_stone
     flags = state

@@ -404,6 +404,8 @@ No percurso contínuo em Windows, uma parede isolava o corredor de Steven. A mig
 - Steven desafia o jogador no interior já instalado de Meteor Falls, depois do Hall da Fama e das oito insígnias locais. O percurso usa Surf, Cachoeira e as portas existentes. A equipe autoral de seis Pokémon tem um registro próprio no PBS, independente do parceiro do Centro Espacial.
 - O Game.exe no Windows confirmou o bloqueio pré-Hall, a recusa, a derrota seguida de vitória real e a opção de revanche depois de reabrir. A volta foi feita pela porta e pela descida da cachoeira, com desembarque na margem sul. Recibo HOENN_H18_METEOR_FALLS_STEVEN_WINDOWS_OK.
 - A entrega antecipada integra à main os lotes já testados e publica Blue-Story.exe e o atualizador Android pelas fontes a partir da mesma revisão funcional. O H18 continua em desenvolvimento. A validação em aparelho Android permanece adiada a pedido do proprietário.
+- O funcionário da Devon em Rustboro restaura Root Fossil em Lileep e Claw Fossil em Anorith, ambos no nível 20. O serviço exige a carta de Stone, um fóssil na Bolsa e uma vaga na equipe.
+- O Game.exe no Windows confirmou o acesso pelas portas e escadas da Devon, cancelamento, recusa, equipe cheia, devolução do fóssil em falha de entrega, as duas restaurações e a persistência após reabrir o save. A coleta em Mirage Tower e Desert Underpass segue pendente. Recibo HOENN_H18_DEVON_FOSSILS_WINDOWS_OK.
 - Gate HOENN_H18_POSTGAME_LEGENDARIES_FOSSILS_OK.
 
 ### H19 — Mundo opcional, serviços e interiores
