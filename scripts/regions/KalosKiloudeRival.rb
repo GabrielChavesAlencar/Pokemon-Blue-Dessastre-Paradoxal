@@ -93,6 +93,21 @@ module BlueKalosKiloudeRival
     end
   end
 
+  # Narrative only; this does not grant, flag, or prove the sundial upgrade.
+  def self.relay_sycamore(progress, roles, receipt)
+    return false unless local.equal?(progress) && identity(progress) == roles &&
+                        progress[RECEIPT].equal?(receipt) && receipt.is_a?(Hash) &&
+                        receipt["schema"] == 1 && receipt["native_decision"] == 1 &&
+                        receipt["name"] == roles[1] && receipt["starter"] == progress["starter"]
+    participation = BlueKalosMaisonSingles.native_participation_proof(progress)
+    profile = read_profile
+    return false unless participation && profile &&
+                        receipt["maison_profile"] == participation["profile"] &&
+                        receipt["rival_profile"] == profile.last
+    pbMessage(_INTL("{1}: O professor Sycamore pediu para você encontrá-lo junto ao relógio solar de Anistar.", roles[1]))
+    true
+  end
+
   def self.challenge
     return door_blocked unless eligible?
     progress = local
@@ -102,7 +117,9 @@ module BlueKalosKiloudeRival
       if previous.is_a?(Hash) && previous["schema"] == 1 && previous["native_decision"] == 1 &&
          previous["name"] == roles[1] && previous["starter"] == progress["starter"] &&
          TOKEN.match?(previous["rival_profile"].to_s) && TOKEN.match?(previous["maison_profile"].to_s)
-        pbMessage(_INTL("{1}: Nosso duelo já ficou registrado. Não há prêmio ou ativação nesta etapa.", roles[1]))
+        unless relay_sycamore(progress, roles, previous)
+          pbMessage(_INTL("{1}: Nosso duelo está no registro, mas não consigo confirmar o recado agora.", roles[1]))
+        end
       else
         pbMessage(_INTL("O registro anterior não confere. Ele não será sobrescrito. A saída está livre."))
       end
@@ -132,6 +149,7 @@ module BlueKalosKiloudeRival
                          "native_decision" => 1, "maison_profile" => maison["profile"],
                          "rival_profile" => profile.last}
     pbMessage(_INTL("{1}: Boa batalha! Sua vitória ficou registrada em Kiloude.", roles[1]))
+    relay_sycamore(progress, roles, progress[RECEIPT])
     true
   end
 end
