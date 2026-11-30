@@ -73,6 +73,48 @@ class AndroidWorldSourceTests(unittest.TestCase):
                 self.assertEqual(run.call_args.args[0][-3:], [str(root), "10", "a"*40])
                 self.assertEqual(save.read_bytes(), b"original save")
 
+    def test_no_copy_launcher_ignores_but_preserves_old_temporary_workspace(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work).resolve()
+            root = folder / "Blue Android"
+            marker = root / source_bootstrap.MARKER
+            marker.parent.mkdir(parents=True)
+            marker.write_bytes(b"existing installation marker")
+            pending = root.with_name(root.name + "-Compilar-Fontes") / "receita.json"
+            pending.parent.mkdir()
+            old = json.dumps({"release": 10, "revision": "a"*40}).encode()
+            pending.write_bytes(old)
+            recipe = folder / "official-recipe"
+            refs = (f"{'a'*40}\trefs/tags/android-source-world-10-aaaaaaa\n"
+                    f"{'b'*40}\trefs/tags/android-source-world-11-bbbbbbb")
+            opts = ["--game-dir", str(root), "--sem-copia"]
+            with patch.object(source_bootstrap.shutil, "which", side_effect=lambda n: "git" if n == "git" else None), \
+                    patch.object(source_bootstrap, "git", side_effect=lambda *args, **_:
+                                 args[-1] if args[0] == "ls-tree" else refs) as git, \
+                    patch.object(source_bootstrap, "recipe_checkout", return_value=recipe), \
+                    patch.object(source_bootstrap.subprocess, "run") as run:
+                with self.assertRaisesRegex(ValueError, "sem cópia"):
+                    source_bootstrap.main(opts)
+                run.assert_not_called()
+                fast = recipe / "scripts/android/world_source_fast.py"
+                fast.parent.mkdir(parents=True)
+                fast.touch()
+                run.return_value.returncode = 0
+                self.assertEqual(source_bootstrap.main(opts), 0)
+                self.assertTrue(all(x.args[-1] == "refs/tags/android-source-world-*"
+                                    for x in git.call_args_list if x.args[0] == "ls-remote"))
+                self.assertEqual(run.call_args.args[0][-3:], [str(root), "11", "b"*40])
+                self.assertEqual(pending.read_bytes(), old)
+                self.assertEqual(marker.read_bytes(), b"existing installation marker")
+
+    def test_no_copy_does_not_start_first_install(self):
+        with TemporaryDirectory() as work, patch.object(
+                source_bootstrap.shutil, "which", return_value="available"), patch.object(
+                source_bootstrap, "git") as git:
+            with self.assertRaisesRegex(ValueError, "jogo já instalado"):
+                source_bootstrap.main(["--game-dir", str(Path(work).resolve()), "--sem-copia"])
+            git.assert_not_called()
+
     def staging_files(self, content):
         def assemble(root, staged, previous):
             (staged / "mkxp.json").write_text("{}", encoding="utf8")
@@ -93,34 +135,35 @@ class AndroidWorldSourceTests(unittest.TestCase):
             scripts.write_bytes(content)
         return assemble
 
-    def test_new_install_then_transactional_update_keeps_same_save(self):
+    def test_fresh_compilation_then_unsupported_update_never_copies(self):
         with TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()), \
                 patch.object(updater.package, "request_compile"), patch.object(updater.package, "verify_regions"), \
                 patch.object(updater.package, "compiled_mobile", return_value="c"*64):
             root = Path(work).resolve() / "Blue"
             holder = root.with_name("Blue-Compilar-Fontes")
             staged = holder / "game"
-            for release, revision, content in ((1, "a"*40, b"first"), (2, "b"*40, b"second")):
-                with patch.object(updater, "assemble", self.staging_files(content)):
-                    updater.workflow(root, release, revision)
-                self.assertEqual(root.exists(), release == 2)
-                (staged / updater.COMPILED).write_text(updater.package.fingerprint(staged), encoding="ascii")
-                updater.workflow(root, release, revision)
-                self.assertEqual((root / "Data/Map700.rxdata").read_bytes(), content)
-                self.assertEqual((root / "Data/retired.dat").is_file(), release == 1)
-                self.assertEqual(updater.package.HOENN_DIVE_LINKS in updater.current_install(root)["files"],
-                                 release == 2)
-                self.assertFalse(holder.exists())
-                self.assertFalse((root / updater.COMPILED).exists())
-                self.assertEqual(updater.current_install(root)["revision"], revision)
-                self.assertEqual((root / "mkxp.json").read_text(), "{}")
-                save = root / "File G.rxdata"
-                if release == 1:
-                    save.write_bytes(b"player")
-                self.assertEqual(save.read_bytes(), b"player")
-                updater.workflow(root, release, revision)
-            with self.assertRaisesRegex(ValueError, "anterior"):
+            with patch.object(updater, "assemble", self.staging_files(b"first")):
                 updater.workflow(root, 1, "a"*40)
+            self.assertFalse(root.exists())
+            (staged / updater.COMPILED).write_text(updater.package.fingerprint(staged), encoding="ascii")
+            updater.workflow(root, 1, "a"*40)
+            self.assertFalse(holder.exists())
+            self.assertFalse((root / updater.COMPILED).exists())
+            self.assertEqual(updater.current_install(root)["revision"], "a"*40)
+            self.assertEqual((root / "Data/Map700.rxdata").read_bytes(), b"first")
+            self.assertEqual((root / "Data/retired.dat").read_bytes(), b"old managed file")
+            self.assertEqual((root / "mkxp.json").read_text(), "{}")
+            save = root / "File G.rxdata"
+            save.write_bytes(b"player")
+            updater.workflow(root, 1, "a"*40)
+            with patch.object(updater, "prepare") as prepare, self.assertRaisesRegex(ValueError, "sem cópia"):
+                updater.workflow(root, 2, "b"*40)
+            prepare.assert_not_called()
+            self.assertEqual(updater.current_install(root)["revision"], "a"*40)
+            self.assertEqual(save.read_bytes(), b"player")
+            self.assertFalse(holder.exists())
+            with self.assertRaisesRegex(ValueError, "anterior"):
+                updater.workflow(root, 0, "9"*40)
 
     def test_rejects_legacy_install_without_writing_to_it(self):
         with TemporaryDirectory() as work:

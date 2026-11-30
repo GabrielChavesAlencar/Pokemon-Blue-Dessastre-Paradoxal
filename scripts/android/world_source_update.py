@@ -17,10 +17,13 @@ from scripts.android import package
 from scripts.android.build_manifest import installed_manifest
 from scripts.android.source_bootstrap import INSTALLER, SHA
 from scripts.android.source_update import (
-    RECOVERY_FILE, atomic_file, checked_row, clone_verified_install, commit_local, compiler_config,
-    manifest_row, recover_under_lock, recovery_plan, update_lock, write_compiler_ini,
+    RECOVERY_FILE, atomic_file, compiler_config, recover_under_lock, recovery_plan, update_lock,
+    write_compiler_ini,
 )
 from scripts.android.update_client import MARKER, _save_file, read_installed
+from scripts.android.world_source_fast import (
+    FAST_JOURNAL, FAST_PROFILE, FAST_WRITABLE, backup_base, no_copy_update, verify_target,
+)
 from scripts.install_game import install
 
 BUILD = "Data/blue-mobile-build.txt"
@@ -78,17 +81,6 @@ def current_install(root):
     return result
 
 
-def protected_pairs(game):
-    return {region: json.loads((game / f"Data/blue-{region}-install.json").read_bytes())["maps"]
-            for region in ("kanto", "hoenn")}
-
-
-def verify_pairs(baseline, candidate):
-    for region, pairs in baseline.items():
-        if any(candidate[region].get(key) != dest for key, dest in pairs.items()):
-            raise ValueError(f"A atualização mudaria um MapID instalado de {region.title()}.")
-
-
 def reset_assembly(game, owner, root):
     identity = {"game": str(game), "target": str(root)}
     if game.exists() or game.is_symlink():
@@ -111,15 +103,13 @@ def reset_assembly(game, owner, root):
 
 
 def assemble(root, staged, previous):
+    if previous is not None:
+        raise ValueError("A montagem integral é somente para uma instalação nova.")
     game = ROOT / "game"
     # Reuse the verified downloads, then rebuild the private working game.
     reset_assembly(game, ROOT / ".blue-work/android-source-owner.json", root)
     state = ROOT / ".blue-work/installation.json"
     state.unlink(missing_ok=True)
-    if previous:
-        clone_verified_install(root, game, previous)
-        # The registered installation already contains the official rules.
-        put_json(state, {"game": str(game), "officialRules": True})
     guard = "BLUE_KANTO_WORLD_TARGET"
     previous_guard = os.environ.get(guard)
     os.environ[guard] = str(root)
@@ -134,8 +124,6 @@ def assemble(root, staged, previous):
     from install_hoenn import verify_installed as hoenn
     kanto(game)
     hoenn(game)
-    if previous:
-        verify_pairs(protected_pairs(root), protected_pairs(game))
     atomic_file(game / INSTALLER, (ROOT / "scripts/android/source_bootstrap.py").read_bytes())
     # The marker is consumed by Mobile.rb before the first title screen.
     atomic_file(game / MOBILE_MARKER, b"experimental-v1\n")
@@ -146,6 +134,8 @@ def assemble(root, staged, previous):
 
 
 def prepare(root, holder, identity, previous):
+    if previous is not None:
+        raise ValueError("A cópia de compilação é somente para uma instalação nova.")
     if holder.exists():
         raise ValueError(f"Pasta de compilação já existe: {holder}. Preserve seus arquivos e verifique a tentativa anterior.")
     holder.mkdir()
@@ -168,6 +158,8 @@ def prepare(root, holder, identity, previous):
 
 
 def finish(root, holder, identity, previous):
+    if previous is not None:
+        raise ValueError("Uma instalação existente requer atualização sem cópia.")
     game = holder / "game"
     marker = game / COMPILED
     if not marker.is_file() or marker.read_text("ascii") != package.fingerprint(game):
@@ -186,33 +178,24 @@ def finish(root, holder, identity, previous):
     planned = json.loads(installed_manifest("multiregion", identity["revision"], source_inventory(game)))
     planned["source_update"] = {"mode": MODE, "release": identity["release"],
                                 "recipe_revision": identity["revision"]}
-    if previous is None:
-        if root.exists() or root.is_symlink():
-            raise ValueError("A pasta de destino passou a existir durante a montagem.")
-        if any(_save_file(path.relative_to(game)) for path in game.rglob("*")):
-            raise ValueError("A cópia de compilação contém saves. Preserve-os antes de concluir.")
-        for name in (COMPILED, "Data/blue-android-stage.txt", "errorlog.txt"):
-            (game / name).unlink(missing_ok=True)
-        put_json(game / MARKER, planned)
-        # Rename within shared storage. The final folder only appears after
-        # the compiler and all regional proofs pass.
-        game.rename(root)
+    try:
+        verify_target(ROOT, identity["revision"])
+    except (ValueError, OSError, subprocess.SubprocessError):
+        # A fresh install is still allowed for new runtime revisions.
+        # It is marked for fast follow-ups only when the delta is audited.
+        pass
     else:
-        verify_pairs(protected_pairs(root), protected_pairs(game))
-        if previous.get("immutable") != planned["immutable"]:
-            raise ValueError("Esta receita altera arquivos de configuração ou do motor. Use uma instalação nova.")
-        old = previous["files"]
-        removed = set(old) - set(planned["files"])
-        changed = {name: row for name, row in planned["files"].items() if row != old.get(name)}
-        for name in changed.keys() | removed:
-            if checked_row(root / name) != old.get(name):
-                raise ValueError(f"Arquivo local foi alterado durante a compilação: {name}")
-        before = (root / MARKER).read_bytes()
-        if read_installed(root) != previous:
-            raise ValueError("O jogo mudou durante a compilação.")
-        commit_local(root, game, changed, json.dumps(planned, sort_keys=True).encode("utf8"),
-                     holder / "backup", verify=lambda path:package.verify_regions(path,allow_celadon=True), before_marker=before,
-                     baseline=previous["revision"], removed=removed)
+        planned["source_update"]["fast_profile"] = FAST_PROFILE
+    if root.exists() or root.is_symlink():
+        raise ValueError("A pasta de destino passou a existir durante a montagem.")
+    if any(_save_file(path.relative_to(game)) for path in game.rglob("*")):
+        raise ValueError("A cópia de compilação contém saves. Preserve-os antes de concluir.")
+    for name in (COMPILED, "Data/blue-android-stage.txt", "errorlog.txt"):
+        (game / name).unlink(missing_ok=True)
+    put_json(game / MARKER, planned)
+    # Rename within shared storage. The final folder only appears after
+    # the compiler and all regional proofs pass.
+    game.rename(root)
     return True
 
 
@@ -229,27 +212,34 @@ def workflow(root, release, revision):
     if root.resolve() != root or not root.parent.is_dir() or root == ROOT or root.is_relative_to(ROOT):
         raise ValueError("Selecione uma pasta no armazenamento do jogo, separada da receita.")
     holder = root.with_name(root.name + "-Compilar-Fontes")
-    if holder.resolve() != holder:
-        raise ValueError("Pasta de compilação indireta.")
     previous = current_install(root)
     if previous and (root / RECOVERY_FILE).exists():
         with update_lock(root):
             pending = recovery_plan(root)
             if pending:
-                recover_under_lock(root, holder / "backup", pending)
+                if pending.get("baseline") == FAST_JOURNAL:
+                    if not pending["rows"].keys() <= FAST_WRITABLE:
+                        raise ValueError("O recibo rápido inclui arquivos fora do delta auditado.")
+                    backup = backup_base(root)
+                else:
+                    if holder.resolve() != holder:
+                        raise ValueError("Pasta de compilação indireta.")
+                    backup = holder / "backup"
+                recover_under_lock(root, backup, pending)
         previous = current_install(root)
     if previous and previous["source_update"]["release"] >= release:
         if previous["source_update"]["release"] == release and previous["revision"] == revision:
-            if holder.exists() and (holder / "receita.json").is_file():
-                receipt = json.loads((holder / "receita.json").read_bytes())
-                if receipt.get("target") == str(root) and receipt.get("revision") == revision:
-                    clear_finished_workspace(holder)
             print("O jogo já está atualizado:", revision)
             return
         raise ValueError("A receita disponível é anterior à instalação ou tem uma identidade diferente.")
-    marker = root / MARKER
-    base = manifest_row(marker) if previous else None
-    identity = {"schema": 1, "target": str(root), "release": release, "revision": revision, "baseline": base}
+    if previous:
+        count, size = no_copy_update(root, ROOT, release, revision, previous)
+        print(f"Atualização rápida verificada: {count} arquivos ({size:,} bytes), sem copiar o jogo.")
+        print(f"Instalação verificada: {root / 'Game.exe'}")
+        return
+    if holder.resolve() != holder:
+        raise ValueError("Pasta de compilação indireta.")
+    identity = {"schema": 1, "target": str(root), "release": release, "revision": revision, "baseline": None}
     if not holder.exists():
         prepare(root, holder, identity, previous)
     elif not (holder / "receita.json").is_file() or json.loads((holder / "receita.json").read_bytes()) != identity:
