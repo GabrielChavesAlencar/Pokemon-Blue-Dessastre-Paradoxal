@@ -1,4 +1,4 @@
-import {loadBattleCatalog,battleCatalogPage} from './battle-catalog.js';
+import {loadBattleCatalog,battleCatalogPage,updateBattleLevel,openBattleEstimate} from './battle-catalog.js';
 import {loadImplementationStatus,implementationStatusPage} from './implementation-status.js';
 import {loadPortal,loadDetails,loadRegularTrainers,effectiveDetail} from './data.js';
 import {esc,icon} from './utils.js';
@@ -205,17 +205,11 @@ async function render(scroll=false){
     main.innerHTML=`<div class="container">${empty(error.message==='not-found'?'Este caminho ainda não foi descoberto.':'Não foi possível abrir esta página.',error.message==='not-found'?'Volte ao início e encontre um novo destino.':'Tente recarregar a página em alguns instantes.')}<div class="load-more"><a class="button button-primary" href="/">Voltar ao início ${icon('arrow')}</a></div></div>`;setPage('Página não encontrada');
   }finally{if(id===renderId){main.removeAttribute('aria-busy');if(scroll){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}}}
 }
-// Search is a real GET form (works without JavaScript), enhanced with SPA navigation.
+main.addEventListener('toggle',event=>{
+  if(event.target.matches?.('[data-battle-estimate]'))
+    openBattleEstimate(event.target,model,loadRegularTrainers,loadDetails);
+},true);
 main.addEventListener('submit',event=>{
-  // Real GET form supports keyboard Enter and full-page no-JS navigation.
-  const battleForm=event.target.closest('form[data-battle-filters]');
-  if(battleForm){
-    event.preventDefault();
-    const action=new URL(battleForm.getAttribute('action')||location.pathname,location.href);
-    for(const [key,value] of new FormData(battleForm))if(String(value).trim())action.searchParams.set(key,value);
-    navigate(action.pathname+action.search);
-    return;
-  }
   const unovaForm=event.target.closest('form[data-unova-filters]');
   if(unovaForm){
     event.preventDefault();
@@ -251,7 +245,8 @@ main.addEventListener('click',event=>{
   const reset=event.target.closest('[data-reset]');if(reset){state=initial();render(false);}
 });
 main.addEventListener('input',event=>{
-  const input=event.target;if(!input.dataset.search)return;
+  const input=event.target;if(input.matches?.('[data-battle-player]')){updateBattleLevel(input);return;}
+  if(!input.dataset.search)return;
   if(input.dataset.search==='dex'){state.q=input.value;state.limit=24;}
   else if(input.dataset.search==='locations'){state.locationQ=input.value;state.locationLimit=12;}
   else if(input.dataset.search==='updates'){state.updateQ=input.value;state.updateLimit=24;}

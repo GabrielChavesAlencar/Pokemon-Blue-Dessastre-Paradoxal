@@ -33,31 +33,21 @@ async function show(uri){
     await import('../src/assets/app.js?route-smoke='+(++version));
     const initial=main.innerHTML;
     assert.doesNotMatch(initial,/Não foi possível|caminho ainda não/,'actual app must render without errors');
-    const submit=main.listeners.submit;
-    let submitted=null;
-    if(uri==='/treinadores'){
-      const form={getAttribute:()=>'/treinadores',entries:[['region','KANTO'],['team','rematch'],['q','Brock']]};
-      let intercepted=false;
-      submit({target:{closest:selector=>selector==='form[data-battle-filters]'?form:null},preventDefault(){intercepted=true;}});
-      assert.equal(intercepted,true);
-      submitted=globalThis.location.pathname+globalThis.location.search;
-      for(let i=0;i<10&&!main.innerHTML.includes('1 adversário encontrado');i++)await new Promise(r=>setTimeout(r,1));
-      assert.match(main.innerHTML,/Brock/);
-      assert.match(main.innerHTML,/1 adversário encontrado/);
-    }
-    return {html:initial,submitted};
+    return {html:initial};
   }finally{for(const [key,descriptor] of Object.entries(prev)){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 }
-test('real app nav, battle filters, both showcase routes and implementation status',async()=>{
+test('real app nav, battle teams without the shared filter, both showcase routes and implementation status',async()=>{
   assert.match(html,/href="\/status-implementacao"[^>]*>Status de implementação/);
   assert.match(html,/href="\/liga"[^>]*>Liga/);
   const trainers=await show('/treinadores');
-  assert.match(trainers.html,/data-battle-filters/);
-  assert.equal(trainers.submitted,'/treinadores?region=KANTO&team=rematch&q=Brock');
+  assert.doesNotMatch(trainers.html,/data-battle-filters|Aplicar filtros/);
+  assert.match(trainers.html,/battle-pokemon-image/);
   assert.match((await show('/chefes?regiao=kanto&team=rematch')).html,/Brock/);
   const league=(await show('/liga?region=KANTO&team=rematch')).html;
   assert.match(league,/Elite Four/);
   assert.match(league,/Lorelei/);
+  assert.match(league,/2º time · Full Power/);
+  assert.doesNotMatch(league,/data-battle-filters/);
   const status=(await show('/status-implementacao')).html;
   assert.doesNotMatch(status,/>Planejado</);
   assert.match(status,/Programação/);
