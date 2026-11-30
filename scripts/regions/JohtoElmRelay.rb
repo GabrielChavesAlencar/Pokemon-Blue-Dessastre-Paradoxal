@@ -116,6 +116,17 @@ module BlueJohtoElmRelay
     true
   end
 
+  # Goldenrod can read the durable handed-off notice, never pending or
+  # an isolated legacy start flag. Reading does not create an entry.
+  def self.handoff_delivered?
+    return false unless @binding && defined?(BlueJohtoPryce) && BlueJohtoPryce.hq_done? &&
+                        BlueJohtoPryce.earned?("GLACIER")
+    win = BlueJohtoPryce.progress
+    local = BlueJohtoPilot.progress
+    !!(win.is_a?(Hash) && win["won"] == true && local.is_a?(Hash) &&
+       local[STARTED] == true && ["local", "phone"].include?(local[KEY]))
+  end
+
   def self.reminder?(room, win)
     flags = authority(room, win)
     !!(flags && flags[STARTED] == true && ["local", "phone"].include?(flags[KEY]))
