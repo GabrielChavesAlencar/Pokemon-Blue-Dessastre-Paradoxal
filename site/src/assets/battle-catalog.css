@@ -20,7 +20,20 @@
 .battle-simulation label { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; font-size:.8rem; }
 .battle-simulation input { width:4.5rem; min-height:2rem; border:1px solid #475a76; border-radius:.35rem; background:#0e1829; color:inherit; color-scheme:dark; padding:.2rem .3rem; }
 .battle-preview div { display:flex; flex-wrap:wrap; gap:.65rem; }
-.battle-catalog-notices li { margin-block:.4rem; }
+
 .battle-preview .battle-estimate-output { display:block; }
 .battle-estimate-output h3 { font-size:.85rem; margin-block:.6rem .35rem; }
 .battle-estimate-output .battle-party { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 5.1rem),1fr)); gap:.35rem; list-style:none; padding:0; margin:0 0 .6rem; }
+
+.battle-region-nav { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:.9rem 0 0; padding:.5rem; background:#0f1928; border:1px solid #263751; border-radius:.65rem; }
+.battle-region-nav a { display:inline-flex; align-items:center; min-height:2.45rem; padding:.35rem .73rem; border:1px solid transparent; border-radius:.42rem; color:var(--muted); font-weight:650; }
+.battle-region-nav a:hover { color:var(--text); border-color:#344c6c; }
+.battle-region-nav a[aria-current="page"] { color:#0b1727; background:#9dc9ff; border-color:#9dc9ff; }
+.battle-region-heading { display:flex; align-items:baseline; gap:.5rem 1rem; flex-wrap:wrap; }
+.battle-region-heading h2 { font-size:2rem; margin:0; }
+.battle-region-note { margin:.2rem 0 .8rem; }
+.battle-region-empty { padding:1rem; }
+.battle-region-empty p { margin-bottom:.4rem; }
+/* The header's mobile menu uses a global absolute nav rule. */
+.battle-catalog .battle-region-nav,.battle-catalog .battle-pagination { position:static; inset:auto; height:auto; box-shadow:none; }
+.battle-catalog .battle-pagination { padding:0; border:0; background:transparent; }

@@ -42,6 +42,13 @@ test('real app nav, battle teams without the shared filter, both showcase routes
   const trainers=await show('/treinadores');
   assert.doesNotMatch(trainers.html,/data-battle-filters|Aplicar filtros/);
   assert.match(trainers.html,/battle-pokemon-image/);
+  assert.match(trainers.html,/battle-region-nav/);
+  const hoenn=await show('/treinadores?regiao=hoenn');
+  assert.match(hoenn.html,/aria-current="page">Hoenn<\/a>/);
+  assert.doesNotMatch(hoenn.html,/>Brock</);
+  const sinnoh=await show('/liga?regiao=sinnoh');
+  assert.match(sinnoh.html,/aria-current="page">Sinnoh<\/a>/);
+  assert.match(sinnoh.html,/href="\/sinnoh\?aba=liga"/);
   assert.match((await show('/chefes?regiao=kanto&team=rematch')).html,/Brock/);
   const league=(await show('/liga?region=KANTO&team=rematch')).html;
   assert.match(league,/Elite Four/);
