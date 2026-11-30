@@ -24,6 +24,7 @@ CONTROL={PROOF,installer.READY_GATE,installer.MARKER,Path("Data/PluginScripts.rx
 LATE_WRITE=Path("Data/Map621.rxdata")
 READY_COUNT=178
 HISTORICAL={
+    152:"f450acfe30583ae8814483fc9319ce5dbd3c0b3a",
     156:"3f53555ed82b3ffaad86422fae572130b0fca2a2",
     160:"4c21940ae4936adb1919c0052007e3f2812b077d",
 }
@@ -40,7 +41,7 @@ def require_candidate_game(game):
     target=game.resolve()
     if os.getenv("GITHUB_ACTIONS")!="true" or os.name!="nt":
         raise ValueError("K05 install candidate is Windows Actions only")
-    for size in (156,160,165):
+    for size in (152,156,160,165):
         if target==locations(size)[1].resolve():
             return size
     raise ValueError("K05 candidate game path is not a guarded workspace")
@@ -48,7 +49,7 @@ def require_candidate_game(game):
 
 def require_candidate_pilot(pilot):
     if os.getenv("GITHUB_ACTIONS")!="true" or os.name!="nt" or pilot.resolve() not in {
-        locations(size)[2].resolve() for size in (156,160,165)}:
+        locations(size)[2].resolve() for size in (152,156,160,165)}:
         raise ValueError("K05 candidate pilot path is not a guarded workspace")
 
 
@@ -96,7 +97,7 @@ def seed_historical(size):
 
 
 def run(size):
-    require(os.getenv("GITHUB_ACTIONS")=="true" and os.name=="nt" and size in (156,160,165),
+    require(os.getenv("GITHUB_ACTIONS")=="true" and os.name=="nt" and size in (152,156,160,165),
             "K05 migration only runs against known Windows CI workspaces")
     seed,game,pilot=locations(size)
     proof=json_file(seed/PROOF)
@@ -163,7 +164,7 @@ def run(size):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("prior",type=int,choices=[156,160,165])
+    parser.add_argument("prior",type=int,choices=[152,156,160,165])
     parser.add_argument("--seed-165",action="store_true")
     parser.add_argument("--seed-historical",action="store_true")
     a=parser.parse_args()

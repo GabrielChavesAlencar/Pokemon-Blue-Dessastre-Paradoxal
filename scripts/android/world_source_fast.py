@@ -41,6 +41,12 @@ APPROVED_SCRIPTS = "926ee34462041caed850303d27a4e6095e89876bb04a006d46cf2a757e65
 APPROVED_TERMUX_LOCK_BLOBS = {
     "48e0a509835ab26857f8326144149a00d4f3dc83": "dadbaa39ed7370757c23e69101ea5afbdba0db95",
 }
+# The audited Windows-only 152-map migration does not change Android game
+# data, fresh installs, or any runtime plugins. Pin the entire resulting
+# regions tree; an unrelated modification does not inherit this equivalence.
+APPROVED_WINDOWS_MIGRATION_TREES = {
+    "eefd350c85ddf14ad556c2aa4f743d90eee828e6": "a88feab794f63166d69629f7405afc7a5cf9b009",
+}
 UPDATER_ADAPTERS = {"source_bootstrap.py", "world_source_update.py", "world_source_fast.py"}
 FAST_JOURNAL = "android-world-source-fast-v1"
 FAST_PROFILE = "k06-vermilion-runtime-v1:" + APPROVED_SCRIPTS
@@ -104,6 +110,8 @@ def verify_target(project, revision):
             if name not in omit:
                 if path == "scripts/android" and name == "source_update.py" and record[:2] == ("100644", "blob"):
                     record = (*record[:2], APPROVED_TERMUX_LOCK_BLOBS.get(record[2], record[2]))
+                if path == "scripts" and name == "regions" and record[:2] == ("040000", "tree"):
+                    record = (*record[:2], APPROVED_WINDOWS_MIGRATION_TREES.get(record[2], record[2]))
                 lines.append(" ".join((path, name, *record)))
     scope = ("\n".join(sorted(lines)) + "\n").encode()
     if digest(scope) != APPROVED_SCRIPTS or git(

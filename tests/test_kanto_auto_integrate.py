@@ -203,22 +203,22 @@ class KantoAutoIntegrationTests(unittest.TestCase):
                     self.assertEqual(result["status"], "manual_migration_required")
                     self.assertEqual(len(self.calls), 1)
 
-    def test_k05_auto_allows_exact_three_predecessors_only(self):
+    def test_k05_auto_allows_exact_four_predecessors_only(self):
         import json
         from scripts.regions.k03e_contract import MAPS as diglett
         from scripts.regions.k04_corridor import MAPS as rock
-        from scripts.regions.k05_contract import MAPS as lavender
+        from scripts.regions.k05_contract import MAPS as lavender, VERMILION_PREDECESSOR_APPEND
         (self.game / auto.KANTO_MARKER).write_text("installed")
         catalog = self.project / "data/regions/kanto-source.json"
         catalog.parent.mkdir(parents=True)
-        maps = {str(i): i+100 for i in range(200,356)}
+        maps = {str(i): i+100 for i in range(200,352)}
         map_set = lambda group: {str(i):key for i,key in group.items()}
         variants = [dict(maps)]
-        for group in (diglett,rock,lavender):
+        for group in ({sid:f"vermilion-{sid}" for sid in VERMILION_PREDECESSOR_APPEND},diglett,rock,lavender):
             maps.update(map_set(group))
             variants.append(dict(maps))
         catalog.write_text(json.dumps({"maps":maps}))
-        for old in variants[:-1] + [{**variants[0],"23":600}]:
+        for valid, old in [(True, v) for v in variants[:-1]] + [(False, {**variants[1],"23":600}), (False, {k:v for k,v in {**variants[0],"23":600}.items() if k!="200"})]:
             self.calls.clear()
             (self.game/auto.KANTO_MANIFEST).write_text(json.dumps({
                 "schema":1,"source":"Essentials FRLG 21.1","maps":old}))
@@ -227,7 +227,7 @@ class KantoAutoIntegrationTests(unittest.TestCase):
                 if len(self.calls)==1:
                     raise ValueError("Previous Kanto catalogue")
             actual=auto.integrate(self.project,self.game,run=runner)
-            if len(old)==157:
+            if not valid:
                 self.assertEqual(actual["status"],"manual_migration_required")
                 self.assertEqual(len(self.calls),1)
             else:

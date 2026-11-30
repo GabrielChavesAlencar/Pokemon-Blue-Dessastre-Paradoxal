@@ -232,6 +232,12 @@ jobs:
           }
           Write-Host ("KANTO_K05_MIGRATED_NATIVE_REPORT:"+(Get-Content $proof -Raw).Trim())
           Write-Host 'KANTO_K05_MIGRATED_NATIVE_OK'
+      - name: Fixar instalador publicado de Kanto com 152 mapas
+        uses: actions/checkout@v4
+        with:
+          ref: f450acfe30583ae8814483fc9319ce5dbd3c0b3a
+          path: .blue-work/kanto-k05-historical-152
+          persist-credentials: false
       - name: Fixar instalador de Kanto com 156 mapas
         uses: actions/checkout@v4
         with:
@@ -244,10 +250,10 @@ jobs:
           ref: 4c21940ae4936adb1919c0052007e3f2812b077d
           path: .blue-work/kanto-k05-historical-160
           persist-credentials: false
-      - name: Validar atualização direta das versões com 156 e 160 mapas
+      - name: Validar atualização direta das versões com 152, 156 e 160 mapas
         shell: powershell
         run: |
-          foreach($prior in @(156,160)){
+          foreach($prior in @(152,156,160)){
             python scripts/regions/qa_k05_migration.py $prior --seed-historical
             if($LASTEXITCODE -ne 0){throw "K05 direct migration failed from the pinned $prior-map install"}
           }
@@ -264,6 +270,41 @@ jobs:
           python scripts/regions/release_gate.py --pilot .blue-work/kanto-k05-live
           if($LASTEXITCODE -ne 0){throw 'Ordinary K05 active catalog verification failed'}
           Write-Host 'KANTO_K05_WINDOWS_ACTIVE_178_OK'
+      - name: Provar a migração 152 até o Windows atual
+        if: env.BLUE_K05_ACTIVE_RECIPE == '1'
+        shell: powershell
+        run: |
+          Move-Item -LiteralPath 'game' -Destination '.blue-work/kanto-k05-fresh-178'
+          python -c "import sys; from pathlib import Path; sys.path.insert(0,'scripts/regions'); from qa_k04_migration import copy_for_ci; copy_for_ci(Path('.blue-work/kanto-k05-migration-seeds/152'),Path('game'))"
+          if($LASTEXITCODE -ne 0){throw 'Cannot prepare the exact isolated 152-map installation'}
+          try {
+            $proof='game/Data/blue-kanto-install.json'
+            $old=(Get-Content -LiteralPath $proof -Raw | ConvertFrom-Json).maps.PSObject.Properties
+            $save='game/saves/KANTO-152-SYNTHETIC-SENTINEL.rxdata'
+            New-Item -ItemType Directory -Force (Split-Path $save) | Out-Null
+            Set-Content -LiteralPath $save -Encoding ascii 'Synthetic fixture, never an actual save'
+            $hash=(Get-FileHash -LiteralPath $save).Hash
+            foreach($changed in @($true,$false)){
+              python scripts/regions/auto_integrate_kanto.py
+              if($LASTEXITCODE -ne 0){throw 'Managed 152-map migration failed'}
+              $status=Get-Content '.blue-work/kanto-install-status.json' -Raw | ConvertFrom-Json
+              if(!$status.ready -or !$status.k06_services -or $status.changed -ne $changed){throw "Managed migration status differs: $($status.reason)"}
+              python scripts/regions/install_kanto.py --game game --verify-installed
+              if($LASTEXITCODE -ne 0){throw 'Windows current proof rejected'}
+              $new=Get-Content -LiteralPath $proof -Raw | ConvertFrom-Json
+              if($new.content_stage -ne 'K06_CELADON_SERVICES' -or @($new.maps.PSObject.Properties).Count -ne 182){throw 'Expected 182-map verified K06'}
+              foreach($part in $old){
+                if($new.maps.($part.Name) -ne $part.Value){throw "Predecessor map ID changed: $($part.Name)"}
+              }
+              if((Get-FileHash -LiteralPath $save).Hash -ne $hash){throw 'Synthetic save changed'}
+            }
+            ruby tests/kanto_vermilion_ticket_runtime.rb 'game/Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb'
+            if($LASTEXITCODE -ne 0){throw 'Migrated harbor runtime contract failed'}
+            Write-Host 'KANTO_WINDOWS_152_TO_182_AND_REPEAT_OK'
+          } finally {
+            Move-Item -LiteralPath 'game' -Destination '.blue-work/kanto-k05-migrated-182'
+            Move-Item -LiteralPath '.blue-work/kanto-k05-fresh-178' -Destination 'game'
+          }
       - name: Reunir apenas recibos e diagnósticos em diretório visível
         if: always() && hashFiles('.blue-work/kanto-k05-source.json') != ''
         shell: powershell
@@ -276,6 +317,7 @@ jobs:
             '.blue-work/kanto-k05-product-proof.json',
             '.blue-work/kanto-k05-portal-delta.json',
             '.blue-work/kanto-k05-migration-165.json',
+            '.blue-work/kanto-k05-migration-152.json',
             '.blue-work/kanto-k05-migration-156.json',
             '.blue-work/kanto-k05-migration-160.json',
             '.blue-work/kanto-k05-city/Data/blue-kanto-k05-city-proof.txt',

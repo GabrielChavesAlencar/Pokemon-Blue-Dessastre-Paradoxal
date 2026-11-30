@@ -12,6 +12,7 @@ NAMES = dict(zip(CITY.values(),("Lavender Town","Lavender Pokémon Center","Lave
 NAMES.update({role:f"Pokémon Tower - {sid-99}F" for sid,role in TOWER.items()})
 SLOTS = {sid:mid for sid,mid in zip(MAPS,range(609,622))}
 K05_COUNT = 178
+VERMILION_PREDECESSOR_APPEND = {68,69,70,71}
 LAVENDER_BOUNDARY=(93,"North",0,87,"South",0)
 
 
@@ -20,7 +21,7 @@ def published_destinations():
 
 
 def predecessor_sets(wanted):
-    """Only the exact released 156-, 160- and 165-map subsets may skip to K05."""
+    """Only the exact released 152-, 156-, 160- and 165-map subsets may skip to K05."""
     try:
         from scripts.regions.k03e_contract import MAPS as DIGLETT
         from scripts.regions.k04_corridor import MAPS as ROCK
@@ -28,7 +29,7 @@ def predecessor_sets(wanted):
         from k03e_contract import MAPS as DIGLETT
         from k04_corridor import MAPS as ROCK
     wanted=set(wanted)
-    groups=[{str(i) for i in group} for group in (MAPS,ROCK,DIGLETT)]
+    groups=[{str(i) for i in group} for group in (MAPS,ROCK,DIGLETT,VERMILION_PREDECESSOR_APPEND)]
     if len(wanted)!=K05_COUNT or not set.union(*groups)<=wanted:
         return {}
     result={}

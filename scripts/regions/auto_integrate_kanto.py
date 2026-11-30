@@ -234,7 +234,7 @@ def integrate(project: Path = ROOT, game: Path | None = None,
                                  rock_sources | k03e_sources <= target_maps.keys() and
                                  set(old_maps) == target_maps.keys() - rock_sources)
                 k05_migration = False
-                if target_count == 178 and old_count in (156,160,165):
+                if target_count == 178 and old_count in (152,156,160,165):
                     try:
                         from scripts.regions.k05_contract import predecessor_sets
                     except ModuleNotFoundError:
