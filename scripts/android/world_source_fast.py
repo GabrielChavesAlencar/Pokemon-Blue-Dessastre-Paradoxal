@@ -41,11 +41,11 @@ APPROVED_SCRIPTS = "926ee34462041caed850303d27a4e6095e89876bb04a006d46cf2a757e65
 APPROVED_TERMUX_LOCK_BLOBS = {
     "48e0a509835ab26857f8326144149a00d4f3dc83": "dadbaa39ed7370757c23e69101ea5afbdba0db95",
 }
-# The audited Windows-only 152-map migration does not change Android game
-# data, fresh installs, or any runtime plugins. Pin the entire resulting
-# regions tree; an unrelated modification does not inherit this equivalence.
+# Windows migration and collision diagnostics leave Android game data and
+# runtime plugins intact. Pin each complete audited regions tree.
 APPROVED_WINDOWS_MIGRATION_TREES = {
     "96f9921cc622a0e3d09ec39fc4e7114dabf9494f": "a88feab794f63166d69629f7405afc7a5cf9b009",
+    "50379bafe3ab4dbb816d4a9ac5e72b25a2d3c24b": "a88feab794f63166d69629f7405afc7a5cf9b009",
 }
 UPDATER_ADAPTERS = {"source_bootstrap.py", "world_source_update.py", "world_source_fast.py"}
 FAST_JOURNAL = "android-world-source-fast-v1"
