@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "scope": "CAVERNAS_LENDARIAS_E_KILOUDE_POS_JOGO_ISOLADOS",
+  "activation": false,
+  "writes_playback": false,
+  "compiled_bindings": false,
+  "missing": "PRESERVE_EXISTING_NATIVE_AND_CONFIGURED_AUDIO",
+  "provenance": {
+    "repo_commit": "bcdeff5927dd0be76e6875e4696f7e856dd1cf4e",
+    "reference_only": true,
+    "kanto_candidate_rights": "NOT_PROVEN_FOR_KALOS",
+    "input_git_blobs": {
+      "data/kanto-music-rules.json": "51ae0665b0859f7917f0d3dcc77ee9a0be1fe04a",
+      "data/kanto-music.json": "a04d999cc1dd442d70785746538a8566446b80b2",
+      "data/regions/kalos/ka26-audio-coumarine-lumiose.json": "b404f15603b97fbbe1118f948d6f1cd4ac02b85f",
+      "data/regions/kalos/ka26-audio-flare-r18-liga.json": "9e86d1c1239ecf7eba2d3c07baea74c092d2289f",
+      "scripts/regions/KalosFriendSafari.rb": "2a98728bcdd1d119d71d9604195ab0fcac287ece",
+      "scripts/regions/KalosKiloudeRival.rb": "63736952d9791919f6aefb66bcfb5c93a3a5f196",
+      "scripts/regions/KalosKiloudeTrain.rb": "c7c27894dde845fe735f4c5302609dccbcd7fc77",
+      "scripts/regions/KalosMaisonSingles.rb": "78862e9adb953d83772c908843c6a9d719b4eaa4",
+      "scripts/regions/KalosSeaSpiritsDen.rb": "63f39888cd238a81bf5edcacf0babc78ee5d0134",
+      "scripts/regions/KalosTerminus.rb": "5835a7bb750dce352471ef40326004510dd1d485",
+      "scripts/regions/KalosUnknownDungeon.rb": "c662f2bfbb3ce3f3dbedf8397c0862b3777fd86f",
+      "scripts/regions/kalos_friend_safari.py": "cfe91c5f799081ed371a4eea95bbe1e591f98b04",
+      "scripts/regions/kalos_kiloude_rival.py": "df10704b186b8a51bc946f77813adc67e8a76e99",
+      "scripts/regions/kalos_kiloude_train.py": "177d7ca507d436bb777da05d1131dfdcd238037e",
+      "scripts/regions/kalos_maison_singles.py": "fd2ada82b8e77127419bab29ede41adc5955189f",
+      "scripts/regions/kalos_sea_spirits_den.py": "735c1395e06e4e801f9a2d697d7e478c62ada27c",
+      "scripts/regions/kalos_terminus.py": "52cdf20845d6fffa7c656830739815a9c6b728d7",
+      "scripts/regions/kalos_unknown_dungeon.py": "605b265c9493ba0367df840f16fb3942fe42838f"
+    }
+  },
+  "map_groups": [
+    {
+      "category": "caverna",
+      "maps": [
+        "TERMINUS_ENTRADA",
+        "TERMINUS_GALERIA",
+        "TERMINUS_ZYGARDE",
+        "GRUTA_DESCONHECIDA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_terminus",
+        "kalos_unknown_dungeon"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "MT_MOON_1F",
+        "track": 34,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "vestibulo_mar",
+      "maps": [
+        "GRUTA_DO_ESPIRITO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_sea_spirits_den"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "estacao_tmv",
+      "maps": [
+        "ESTACAO_LUMIOSE_TMV_ISOLADA",
+        "ESTACAO_KILOUDE_TMV"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_kiloude_train"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "praca",
+      "maps": [
+        "KILOUDE_PRACA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_kiloude_train"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "lagoa",
+      "maps": [
+        "KILOUDE_LAGO_NORTE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_kiloude_rival"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "maison",
+      "maps": [
+        "KILOUDE_MAISON_SAGUAO",
+        "KILOUDE_MAISON_SINGLES"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_maison_singles"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "recepcao_safari",
+      "maps": [
+        "KILOUDE_SAFARI_RECEPCAO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_friend_safari"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "observacao_safari",
+      "maps": [
+        "KILOUDE_SAFARI_OBSERVACAO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_friend_safari"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    }
+  ],
+  "scene_cues": [
+    {
+      "cue": "TERMINUS_ZYGARDE_ENCONTRO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "TERMINUS_ZYGARDE"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "legendary",
+        "track": 53,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosTerminus.rb",
+      "trigger": "Apenas início nativo de Zygarde na câmara após os guardas reais do encontro, incluindo Hall válido. Chegada, confirmação ou leitura de recibo não iniciam batalha.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "TERMINUS_ZYGARDE_RESULTADO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "TERMINUS_ZYGARDE"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosTerminus.rb",
+      "trigger": "Separar captura nativa de nocaute que suspende repetição; fuga, derrota, cancelamento ou volta à câmara não valem como captura ou reaparecimento.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "GRUTA_MEWTWO_ENCONTRO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "GRUTA_DESCONHECIDA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "legendary",
+        "track": 53,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosUnknownDungeon.rb",
+      "trigger": "Apenas início nativo do encontro com Mewtwo após abertura legítima da porta e condições do encontro. Chegar à margem com Surf não prova encontro.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "GRUTA_MEWTWO_RESULTADO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "GRUTA_DESCONHECIDA"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosUnknownDungeon.rb",
+      "trigger": "Captura nativa e nocaute têm resultados distintos; não atribuir prêmio, reaparecimento ou música de vitória por visita ou fuga.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "GRUTA_ESPIRITO_OBSERVACAO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "GRUTA_DO_ESPIRITO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosSeaSpiritsDen.rb",
+      "trigger": "Interação informativa do vestíbulo existente, sem avistamento comprovado e sem encontro, luta de ave ou roamer.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "TMV_VIAGEM_IDA",
+      "category": "transporte",
+      "kind": "BGM",
+      "maps": [
+        "ESTACAO_LUMIOSE_TMV_ISOLADA"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosKiloudeTrain.rb",
+      "trigger": "Somente embarque e transferência realmente concluídos após confirmação e verificações da estação. Ver o balcão, ter item ou aceitar sem transferência não comprova viagem.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "TMV_RETORNO",
+      "category": "transporte",
+      "kind": "BGM",
+      "maps": [
+        "ESTACAO_KILOUDE_TMV"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosKiloudeTrain.rb",
+      "trigger": "Transferência física de retorno, livre segundo a fonte, sem ligação à avenida principal ou pressupor efeito/música do trem.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "MAISON_CONFIRMACAO_TERMINAL",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "ESTACAO_KILOUDE_TMV"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosMaisonSingles.rb",
+      "trigger": "Interação de confirmação no terminal, distinta de vitória, entrega de passe e entrada no saguão.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "MAISON_REGULAMENTO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "KILOUDE_MAISON_SAGUAO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosMaisonSingles.rb",
+      "trigger": "Somente leitura do atendimento de Singles no saguão; não implica disponibilidade de elenco ou batalha.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "MAISON_SINGLES_DUELO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "KILOUDE_MAISON_SINGLES"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosMaisonSingles.rb",
+      "trigger": "Apenas batalha nativa realmente iniciada depois das verificações de perfil autorizado e equipe válida. A fonte não inclui elenco autorizado nem faixa do modo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "MAISON_SINGLES_PARTICIPACAO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "KILOUDE_MAISON_SINGLES"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosMaisonSingles.rb",
+      "trigger": "Participação depende do resultado nativo de vitória ou derrota no mesmo perfil, não de placar histórico, fuga, empate ou cancelamento. Não equivale a prêmio ou BP.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "KILOUDE_RIVAL_DUELO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "KILOUDE_LAGO_NORTE"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosKiloudeRival.rb",
+      "trigger": "Somente início nativo do duelo se perfil, elenco e prova de participação forem aceitos. Não implica rival já jogável, vitória ou melhoria Mega.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "KILOUDE_RIVAL_RECADO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "KILOUDE_LAGO_NORTE"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosKiloudeRival.rb",
+      "trigger": "Somente o recado de Sycamore ligado ao recibo verificado de vitória; não é prêmio, concessão de Mega ou novo duelo na revisita.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "KILOUDE_SAFARI_OBSERVACAO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "KILOUDE_SAFARI_RECEPCAO",
+        "KILOUDE_SAFARI_OBSERVACAO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFriendSafari.rb",
+      "trigger": "Recepção e observação no recinto existente, distintos de captura, contato externo, encontro ou classificação de fauna do jogo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    }
+  ]
+}
