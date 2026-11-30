@@ -1,7 +1,7 @@
 """Original Kanto-tile traverse from Route 11 through Reflection Cave."""
 from pathlib import Path
 
-from build_johto_events import event_page, ruby
+from build_johto_events import command, event_page, ruby
 from kalos_opening_terrain import INDOOR, Terrain
 from pbs import catalogue
 
@@ -32,12 +32,14 @@ CAVE_TABLE = (
     (20, "SOLOSIS", 22, 23), (10, "CARBINK", 23, 23),
 )
 TYPES = {
+    "BLUE_KALOS_R11_BRAINS_BRAWN": ("Cérebro e Força", "Male", 0),
     "BLUE_KALOS_REFLECT_HIKER": ("Mochileiro", "Male", 40),
     "BLUE_KALOS_REFLECT_FIGHTER": ("Lutadora", "Female", 48),
     "BLUE_KALOS_REFLECT_ACE": ("Treinadora de Elite", "Female", 100),
     "BLUE_KALOS_REFLECT_BELT": ("Faixa-Preta", "Male", 48),
 }
 TRAINERS = (
+    ("BLUE_KALOS_R11_BRAINS_BRAWN", "Frank & Sly", (("MRMIME", 26, "male"), ("MACHOKE", 28, "male"))),
     ("BLUE_KALOS_REFLECT_HIKER", "Lane", (("LINOONE", 26, "male"),)),
     ("BLUE_KALOS_REFLECT_FIGHTER", "Hedvig", (("THROH", 25, "male"), ("HAWLUCHA", 26, "female"))),
     ("BLUE_KALOS_REFLECT_ACE", "Monique", (("DODUO", 24, "female"), ("GRANBULL", 24, "female"),
@@ -148,9 +150,35 @@ def layouts(previous):
             "SHALOUR": town.layout(), "CENTRO_SHALOUR": center.layout()}
 
 
+def seal_r11_entrance(events, ports):
+    matches = [port for port in ports if port["target"] == "REFLEXOS_ENTRADA"]
+    if (len(matches) != 1 or tuple(matches[0]["trigger"]) != (30, 9)
+            or matches[0]["event"] != 2):
+        raise ValueError("É preciso manter o portal original de R11 para a caverna.")
+    event = events.get(matches[0]["event"])
+    if (not event or event.attrs["@name"] != b"Kalos Portal REFLEXOS_ENTRADA"
+            or (event.attrs["@x"], event.attrs["@y"]) != (30, 9)):
+        raise ValueError("Porta física da Caverna dos Reflexos não encontrada.")
+    pages = event.attrs["@pages"]
+    original = pages[0].attrs["@list"] if len(pages) == 1 else ()
+    if [op.attrs["@code"] for op in original] != [201, 0]:
+        raise ValueError("A entrada de R11 deve usar a transferência nativa original.")
+    transfer = original[0]
+    transfer.attrs["@indent"] = 1
+    blocked = command(355, b"BlueKalosReflection.cave_blocked")
+    blocked.attrs["@indent"] = 1
+    yes, no = command(0), command(0)
+    yes.attrs["@indent"] = no.attrs["@indent"] = 1
+    pages[0].attrs["@list"] = [
+        command(111, 12, b"BlueKalosReflection.cave_open?"), transfer, yes,
+        command(411), blocked, no, command(412), original[1],
+    ]
+
+
 def bind(obj, area, walkable, ports, marker):
     events = obj.attrs["@events"]
     if area == "R11":
+        seal_r11_entrance(events, ports)
         sign = events.get(1303)
         if not sign or sign.attrs["@name"] != b"KALOS_R11_CAVE_SIGN":
             raise ValueError("Letreiro antigo da Rota 11 não encontrado.")

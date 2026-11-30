@@ -2,6 +2,8 @@
 module BlueKalosReflection
   READY_FILE = "Data/blue-kalos-reflection-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_REFLECTION_V1_READY".freeze
+  R11_DUO = [:BLUE_KALOS_R11_BRAINS_BRAWN, "Frank & Sly", 0].freeze
+  R11_DUO_WON = "r11_frank_sly_won".freeze
   TRAINERS = {
     lane: [:BLUE_KALOS_REFLECT_HIKER, "Lane", "reflection_lane_won"],
     hedvig: [:BLUE_KALOS_REFLECT_FIGHTER, "Hedvig", "reflection_hedvig_won"],
@@ -28,9 +30,82 @@ module BlueKalosReflection
     false
   end
 
+  def self.cave_reached_before?(local)
+    return true if TRAINERS.values.any? { |_, _, win| local[win] == true }
+    return false unless local["shalour_korrina_won"] == true && defined?(BlueRegions) &&
+                        BlueRegions.known?("KALOS")
+    state = BlueKalosOpening.regional_state
+    !!(state && BlueRegions.local_achievements(state, "KALOS").include?("RUMBLE"))
+  end
+
+  def self.cave_open?
+    local = flags
+    # Authentic progress already recorded inside or beyond the cave remains
+    # usable; it does not acquire a fabricated R11 victory proof.
+    !!(local && ready? && (local[R11_DUO_WON] == true || cave_reached_before?(local)))
+  end
+
+  def self.cave_blocked
+    return unless flags
+    pbMessage(_INTL("A entrada da Caverna dos Reflexos exige vencer Frank e Sly em uma Batalha em Dupla. Fale com eles no posto da trilha."))
+  end
+
+  def self.r11_double_contact?(local, map, actor, player)
+    return false unless local && flags.equal?(local) && ready? && !local.key?(R11_DUO_WON) &&
+                        $player.equal?(player) && player && map && $game_map.equal?(map) &&
+                        map.respond_to?(:events) && actor && $game_player.equal?(actor) &&
+                        actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    marker = events[1303] if events.is_a?(Hash)
+    !!(marker && marker.name == "KALOS_R11_CAVE_SIGN" && marker.id == 1303 &&
+       marker.map_id == map.map_id && [marker.x, marker.y] == [24, 9] &&
+       actor.pbFacingEvent(true).equal?(marker))
+  end
+
+  def self.r11_double_ready?(player, temp)
+    player.respond_to?(:able_pokemon_count) && player.able_pokemon_count >= 2 &&
+      temp && $game_temp.equal?(temp) && temp.battle_rules.empty? &&
+      defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
+      GameData::Trainer.exists?(*R11_DUO) && defined?(TrainerBattle) &&
+      TrainerBattle.respond_to?(:start_core) && defined?(BattleCreationHelperMethods) &&
+      BattleCreationHelperMethods.respond_to?(:skip_battle?) && !BattleCreationHelperMethods.skip_battle?
+  end
+
+  def self.r11_double(local, map, actor, player)
+    return false if @r11_double_active || !r11_double_contact?(local, map, actor, player)
+    temp = $game_temp
+    unless r11_double_ready?(player, temp)
+      pbMessage(_INTL("Frank e Sly: Prepare dois Pokémon aptos para a dupla. Você pode voltar a Geosenge pelo oeste."))
+      return false
+    end
+    @r11_double_active = true
+    begin
+      return false unless pbConfirmMessage(_INTL("Frank e Sly: Quer nos desafiar em uma Batalha em Dupla?"))
+      return false unless r11_double_contact?(local, map, actor, player) &&
+                          r11_double_ready?(player, temp)
+      begin
+        setBattleRule("double", "nopartner", "canlose", "cannotrun", "outcome", -1)
+        outcome = TrainerBattle.start_core(*R11_DUO)
+      rescue StandardError
+        temp.clear_battle_rules if $game_temp.equal?(temp)
+        raise
+      end
+      return false unless outcome == 1 && r11_double_contact?(local, map, actor, player)
+      local[R11_DUO_WON] = true
+      pbMessage(_INTL("Frank e Sly: Vocês venceram! A entrada da caverna fica logo a leste."))
+    ensure
+      @r11_double_active = false
+    end
+    true
+  end
+
   def self.route_sign
-    return false unless flags
+    return false if @r11_double_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return false unless local
     pbMessage(_INTL("A entrada da Caverna dos Reflexos fica a leste. Atravesse a caverna para chegar a Shalour."))
+    return false if local[R11_DUO_WON] == true
+    r11_double(local, map, actor, player)
   end
 
   def self.junction
