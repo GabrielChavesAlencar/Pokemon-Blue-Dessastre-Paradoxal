@@ -30,17 +30,17 @@ module BlueKalosReflection
 
   def self.route_sign
     return false unless flags
-    pbMessage(_INTL("Caverna dos Reflexos, a leste. O túnel leva a Shalour."))
+    pbMessage(_INTL("A entrada da Caverna dos Reflexos fica a leste. Atravesse a caverna para chegar a Shalour."))
   end
 
   def self.junction
     return false unless flags
-    pbMessage(_INTL("A escada do nordeste sobe para Shalour. A do sudeste desce a uma câmara sem saída."))
+    pbMessage(_INTL("Para seguir a Shalour, suba pela escada do nordeste. A escada do sudeste desce a uma câmara sem saída."))
   end
 
   def self.east_sign
     return false unless flags
-    pbMessage(_INTL("Shalour fica a leste. Para voltar à Rota 11, desça pela passagem ao sul."))
+    pbMessage(_INTL("Saída para Shalour a leste. Para voltar à Rota 11, siga ao sul e atravesse a galeria principal."))
   end
 
   def self.town_sign

@@ -31,7 +31,7 @@ module BlueKalosGlittering
     return false unless flags && defined?($player) && $player && !$player.party.empty?
     return false unless pbConfirmMessage(_INTL("Guarda: Quer recuperar seus Pokémon antes da caverna?"))
     $player.heal_party
-    pbMessage(_INTL("Guarda: A galeria é cheia de desvios. Siga pelo centro para chegar à escavação."))
+    pbMessage(_INTL("Guarda: Siga pelo centro da galeria para chegar à escavação. Para voltar a Ambrette, saia pela Rota 9."))
     true
   end
 
@@ -42,7 +42,7 @@ module BlueKalosGlittering
 
   def self.deep_blocked
     return unless flags
-    pbMessage(_INTL("Um recruta da Equipe Flare guarda a entrada da escavação."))
+    pbMessage(_INTL("A entrada da escavação está bloqueada. Vença o recruta da Equipe Flare na galeria."))
   end
 
   def self.battle(stage)
@@ -88,7 +88,7 @@ module BlueKalosGlittering
     return false unless outcome == 1 && flags.equal?(local)
     local[key] = true
     if stage == :pair
-      pbMessage(_INTL("Os últimos recrutas recuaram. A escavação está livre para o cientista."))
+      pbMessage(_INTL("Os últimos recrutas recuaram. Fale com o cientista na escavação para escolher um fóssil."))
     end
     true
   end
@@ -102,7 +102,7 @@ module BlueKalosGlittering
       return false
     end
     if local.key?("glittering_fossil")
-      pbMessage(_INTL("Cientista: Leve o seu fóssil ao laboratório de Ambrette."))
+      pbMessage(_INTL("Cientista: Volte pela Rota 9 e leve o fóssil ao laboratório de Ambrette. Deixe uma vaga na equipe para receber o Pokémon."))
       return false
     end
     return false unless FOSSILS.all? { |id| GameData::Item.try_get(id) }

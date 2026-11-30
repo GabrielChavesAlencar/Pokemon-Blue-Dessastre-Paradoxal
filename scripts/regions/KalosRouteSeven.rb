@@ -20,9 +20,9 @@ module BlueKalosRouteSeven
   def self.bridge_blocked
     return unless flags
     if flags["palace_flute_loan"] == true
-      pbMessage(_INTL("Snorlax ainda está na ponte. Fale com o guardião ao lado da passagem."))
+      pbMessage(_INTL("A Flauta Poké já está disponível. Fale com o guardião da ponte para acordar Snorlax."))
     else
-      pbMessage(_INTL("Snorlax bloqueia a ponte. O guardião precisa da Flauta Poké do Palácio Parfum."))
+      pbMessage(_INTL("Snorlax bloqueia a ponte. Vá ao Palácio Parfum buscar a Flauta Poké e volte para falar com o guardião."))
     end
   end
 
@@ -71,7 +71,7 @@ module BlueKalosRouteSeven
       return false
     end
     return false unless ready?
-    return false unless pbConfirmMessage(_INTL("Guardião: Posso tocar a flauta? Snorlax vai acordar pronto para batalhar."))
+    return false unless pbConfirmMessage(_INTL("Guardião: Posso tocar a flauta? A ponte só fica livre se você derrotar ou capturar Snorlax."))
     # Debug Ctrl and no-able-party can return fake WIN in the native helper;
     # unrelated pending rules (from another event) must not be consumed.
     return false unless $game_temp && $game_temp.battle_rules.empty?

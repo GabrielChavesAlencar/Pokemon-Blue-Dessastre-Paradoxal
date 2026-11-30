@@ -50,7 +50,7 @@ module BlueKalosRoute12Surf
     elsif !post_tower_complete?
       pbMessage(_INTL("Vá ao terraço da Torre Mestra para completar o treino de Mega Evolução."))
     else
-      pbMessage(_INTL("Fale com seu rival perto da saída para receber a MO de Surf antes de seguir."))
+      pbMessage(_INTL("Fale com seu rival junto à saída leste de Shalour para receber a MO de Surf."))
     end
   end
 
@@ -96,7 +96,7 @@ module BlueKalosRoute12Surf
 
   def self.west_sign
     return unless flags
-    pbMessage(_INTL("Enseada da Rota 12. De frente para a água, use Surf com um Pokémon que conheça o golpe."))
+    pbMessage(_INTL("Enseada da Rota 12. Ensine Surf a um Pokémon apto da equipe e use o golpe de frente para a água."))
   end
 
   def self.east_sign

@@ -23,7 +23,7 @@ module BlueKalosShalourGym
 
   def self.gym_blocked
     return unless flags
-    pbMessage(_INTL("O desafio de Shalour começa com uma batalha na Torre Mestra."))
+    pbMessage(_INTL("Antes de desafiar Korrina no ginásio, vença seu rival na sala do conselho da Torre Mestra."))
   end
 
   def self.wins(local)
@@ -49,7 +49,7 @@ module BlueKalosShalourGym
 
   def self.guide
     return unless flags
-    pbMessage(_INTL("Percorra as duas pistas e desafie os quatro patinadores. A plataforma de Korrina abre após a última vitória."))
+    pbMessage(_INTL("Percorra as duas pistas e vença os quatro patinadores. A plataforma de Korrina abre quando as quatro vitórias estiverem registradas."))
   end
 
   def self.ready?
