@@ -1,9 +1,12 @@
 # Stage09 Ruby scenario simulation. No Game.exe, donor ZIP or real saves.
 class H9Global;attr_accessor :blue_regions;end
+H9Pokemon = Struct.new(:species) do
+  def able?; true; end
+end
 class H9Player
   attr_accessor :party,:gender
   attr_reader :heals
-  def initialize;@party=[:TREECKO,:RALTS];@gender=0;@heals=0;end
+  def initialize;@party=[H9Pokemon.new(:TREECKO),H9Pokemon.new(:RALTS)];@gender=0;@heals=0;end
   def heal_party;@heals+=1;end
 end
 class H9Bag
@@ -113,6 +116,11 @@ $game_player=H9Avatar.new
 $game_self_switches={}
 $scene=Object.new
 
+# The native Windows probe covers the presentation. This fixture checks story states.
+%i[show_kyogre_awakening show_sootopolis_crisis show_rayquaza_departure show_sootopolis_resolution].each do |scene|
+  BlueHoennPilot.define_singleton_method(scene) { $messages << scene }
+end
+
 
 # Stage10 story acceptance is simulated only; no Game.exe or source assets.
 $PokemonGlobal.blue_regions={
@@ -143,7 +151,7 @@ assert9(!BlueHoennPilot.fall_through_ice(55,10,10,34),"fell through uncracked ic
 assert9(BlueHoennPilot.crack_ice(55,10,10),"ice did not crack on step")
 assert9(!BlueHoennPilot.fall_through_ice(55,10,10,35),"fell at an altered landing")
 assert9(BlueHoennPilot.fall_through_ice(55,10,10,34),"cracked floor did not transfer")
-assert9([$game_player.x,$game_player.y]==[34,10] &&
+assert9([$game_player.x,$game_player.y]==[34,25] &&
         $game_self_switches[[687,55,"B"]],"fall landing or local self-switch wrong")
 $game_player.moveto(16,19)
 $game_map.map_id=836  # isolated original Seafloor Map236 mapped to 836 in fixture
@@ -159,6 +167,7 @@ assert9(!flags["seafloor_archie_defeated"],"Archie loss flagged")
 TrainerBattle.result=true
 assert9(BlueHoennPilot.seafloor_archie,"Archie battle")
 assert9(flags["seafloor_archie_defeated"],"Archie flag")
+$game_player.moveto(*BlueHoennPilot::SEAFLOOR_KYOGRE_APPROACH)
 assert9(BlueHoennPilot.seafloor_awakening,"Kyogre awakening")
 assert9(flags["kyogre_awakened"],"Kyogre missing")
 assert9(!BlueHoennPilot.seafloor_awakening,"Kyogre repeated")
@@ -182,9 +191,17 @@ $game_map.map_id=842
 assert9(BlueHoennPilot.stage10_transfer(242,243,10,10),"Sky Pillar entrance remained locked")
 assert9(!BlueHoennPilot.rayquaza_stage10,"Rayquaza outside summit")
 $game_map.map_id=848
-assert9(BlueHoennPilot.rayquaza_stage10,"Rayquaza resolution")
-assert9(flags["crisis_resolved"],"climate still active")
+assert9(BlueHoennPilot.rayquaza_stage10,"Rayquaza departure")
+assert9(flags["rayquaza_summoned"] && !flags["crisis_resolved"],"climate ended at the summit")
 assert9(!BlueHoennPilot.rayquaza_stage10,"Rayquaza repeated")
+assert9(!BlueHoennPilot.sootopolis_crisis,"crisis resolved outside Sootopolis")
+$game_map.map_id=683
+assert9(BlueHoennPilot.crisis_storm_visible?,"storm cleared before returning to Sootopolis")
+assert9(BlueHoennPilot.sootopolis_crisis,"Rayquaza did not resolve the crisis in Sootopolis")
+assert9(flags["crisis_resolved"] && !BlueHoennPilot.crisis_storm_visible?,"climate still active")
+assert9(!BlueHoennPilot.sootopolis_crisis,"Sootopolis resolution repeated")
+assert9($messages.count(:show_rayquaza_departure)==1 && $messages.count(:show_sootopolis_resolution)==1,
+        "Rayquaza scenes did not each run exactly once")
 assert9(!BlueHoennPilot.rain_badge?,"RAIN too early")
 TrainerBattle.result=false
 assert9(!BlueHoennPilot.juan,"Juan loss counted")
@@ -217,16 +234,20 @@ assert9(!BlueHoennPilot.champion_wallace,"Champion loss counted")
 assert9(!flags["champion_wallace_defeated"],"Champion flag on loss")
 TrainerBattle.result=true
 assert9(BlueHoennPilot.champion_wallace,"Champion victory")
+winning_team=$player.party.map(&:species)
+$player.party.first.species=:MUDKIP
 assert9(!BlueHoennPilot.hall_of_fame_stage10,"Hall cannot trigger in champion room")
 assert9($PokemonGlobal.blue_regions["leagues"].empty?,"League completed before Hall")
 $game_map.map_id=699 # Hoenn source Hall Map99
 assert9(BlueHoennPilot.hall_of_fame_stage10,"Hoenn Hall")
 assert9(flags["hoenn_hall_of_fame"],"Hoenn Hall flag")
+assert9(flags["hoenn_hall_team"].map(&:species)==winning_team,"Hall must retain Wallace winning team")
 assert9($PokemonGlobal.blue_regions["leagues"]==["HOENN"],"Circuit completion missing")
 assert9(BlueRegions.unlocked($PokemonGlobal.blue_regions).sort==%w[HOENN JOHTO SINNOH],"Neighbors not unlocked")
 assert9(BlueHoennPilot.hall_of_fame_stage10,"Hall reentry")
 assert9($PokemonGlobal.blue_regions["leagues"]==["HOENN"],"Hall duplicated League")
 $PokemonGlobal.blue_regions=Marshal.load(Marshal.dump($PokemonGlobal.blue_regions))
+assert9(BlueHoennPilot.state["hoenn_hall_team"].map(&:species)==winning_team,"Winning team lost after save")
 assert9(BlueHoennPilot.rain_badge?,"RAIN lost after save/reload")
 assert9(BlueHoennPilot.hall_of_fame_stage10,"Hall flag lost after save")
 $PokemonGlobal.blue_regions["current"]="JOHTO"

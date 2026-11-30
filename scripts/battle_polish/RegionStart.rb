@@ -26,7 +26,10 @@ module BlueRegionStart
     3 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110]).sort.freeze,
     4 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129]).sort.freeze,
     5 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129 196]).sort.freeze,
-    6 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129 140 142 196]).sort.freeze
+    6 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129 140 142 196]).sort.freeze,
+    7 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129 140 142 196 256]).sort.freeze,
+    8 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129 140 142 164 196 256 264]).sort.freeze,
+    9 => (HOENN_LEGACY_SOURCES + %w[15 107 109 110 129 140 142 164 196 256 257 264]).sort.freeze
   }.freeze
 
   def self.read_hoenn_manifest

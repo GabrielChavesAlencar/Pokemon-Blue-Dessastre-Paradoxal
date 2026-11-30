@@ -917,6 +917,10 @@ module BlueHoennPilot
     return false unless flags && config && $game_map
     _, maps = metadata
     return false unless maps[config[0]] && $game_map.map_id == maps[config[0]]
+    if badge == :RAIN && flags["crisis_resolved"] && !rain_badge? && !sootopolis_ice_complete?
+      pbMessage(_INTL("Juan: atravesse cada casa dos três pisos de gelo uma vez. Se cair, volte pela escada do porão para tentar de novo."))
+      return false
+    end
     send(config[1])
   end
 
@@ -4014,8 +4018,51 @@ module BlueHoennPilot
       pbMessage(_INTL("Steven: volte à minha casa após defender o Centro Espacial."))
       return false
     end
+    if flags["hm_dive_received"] && hoenn_hall_registered?(flags)
+      return steven_beldum(flags)
+    end
     field_hm_reward(:DIVE,HOENN_FIELD_ITEMS.fetch(:DIVE),"hm_dive_received",
                     "Steven: receba HM Dive! A Insígnia da Mente permite usar o movimento em Hoenn.")
+  end
+
+  def self.steven_beldum(flags)
+    return false unless qa6_at_map?(79)
+    if flags["steven_beldum_received"]
+      pbMessage(_INTL("Steven: Espero que Beldum esteja gostando da jornada com você."))
+      return false
+    end
+    if pbBoxesFull?
+      pbMessage(_INTL("Steven: Abra espaço na equipe ou no PC e volte para buscar Beldum."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Steven: Parabéns por vencer a Liga de Hoenn! Quer levar Beldum com você?"))
+    to_pc = $player.party_full?
+    return false unless pbAddPokemonSilent(:BELDUM, 5)
+    flags["steven_beldum_received"] = true
+    pbMessage(to_pc ? _INTL("Steven: Beldum foi enviado ao PC.") : _INTL("Steven: Beldum agora faz parte da sua equipe!"))
+    true
+  end
+  private_class_method :steven_beldum
+
+  def self.steven_meteor_falls
+    flags = state
+    return false unless flags && qa6_at_map?(192)
+    unless hoenn_hall_registered?(flags) && qa8_league_badges?
+      pbMessage(_INTL("Steven: Volte depois de registrar sua vitória no Hall da Fama de Hoenn."))
+      return false
+    end
+    return false unless $player && $player.able_pokemon_count > 0
+    rematch = flags["steven_meteor_defeated"]
+    question = rematch ? _INTL("Steven: Quer uma revanche?") : _INTL("Steven: Vamos testar nossas equipes?")
+    return false unless pbConfirmMessage(question)
+    setBattleRule("single", "canLose", "outcomeVar", -1)
+    unless TrainerBattle.start(:BLUE_HOENN_CHAMPION, "Steven", 1801)
+      pbMessage(_INTL("Steven: Volte para tentar de novo quando estiver pronto."))
+      return false
+    end
+    flags["steven_meteor_defeated"] = true
+    pbMessage(_INTL("Steven: Sua equipe venceu. Pode voltar se quiser outro desafio."))
+    true
   end
 
   def self.super_rod_stage9
@@ -4126,7 +4173,7 @@ module BlueHoennPilot
     CUT:[:HM01,:HMCUT], FLASH:[:HM05,:HMFLASH,:TM70],
     ROCKSMASH:[:HM06,:HMROCKSMASH,:TM94,:TM98], STRENGTH:[:HM04,:HMSTRENGTH],
     SURF:[:HM03,:HMSURF], DIVE:[:HM08,:HMDIVE,:HM06],
-    WATERFALL:[:HM07,:HMWATERFALL]
+    WATERFALL:[:HMWATERFALL,:HM07,:HM05]
   }.freeze
 
   def self.dive_pokemon(selected = nil)
@@ -4145,6 +4192,24 @@ module BlueHoennPilot
       GameData::Item.exists?(id) && GameData::Item.get(id).move == :DIVE && $bag.has?(id)
     }
     return :pokemon unless dive_pokemon(selected)
+    :allowed
+  end
+
+  def self.waterfall_pokemon(selected = nil)
+    $player&.party&.find do |pokemon|
+      (!selected || pokemon.equal?(selected)) && pokemon.able? && pokemon.hasMove?(:WATERFALL)
+    end
+  end
+
+  def self.waterfall_field_result(selected = nil)
+    flags = state
+    return :unavailable unless flags
+    return :badge unless rain_badge?
+    return :event unless flags["hm_waterfall_received"]
+    return :hm unless $bag && HOENN_FIELD_ITEMS.fetch(:WATERFALL).any? do |id|
+      GameData::Item.exists?(id) && GameData::Item.get(id).move == :WATERFALL && $bag.has?(id)
+    end
+    return :pokemon unless waterfall_pokemon(selected)
     :allowed
   end
 
@@ -4193,14 +4258,138 @@ module BlueHoennPilot
       dive_link_open?(current, underwater, x, y)
   end
 
+  COAST_CURRENT_TILES = [[406,228], [415,230], [407,226], [405,232]].freeze
+
+  def self.current_advice
+    pbMessage(_INTL("Pescador: As correntes levam para oeste. Para voltar a Pacifidlog, procure a água calma perto dos recifes ao norte."))
+  end
+
+  def self.coast_current?(x, y)
+    return false unless state && $game_map&.valid?(x, y)
+    maps = metadata.last
+    return false unless [maps[153], maps[154], maps[155]].include?($game_map.map_id)
+    COAST_CURRENT_TILES.include?([$game_map.data[x,y,0], $game_map.data[x,y,1]])
+  end
+
+  module CoastalCurrentMovement
+    def update_command_new
+      if $PokemonGlobal&.surfing && !$PokemonGlobal.diving && !$PokemonGlobal.forced_movement? &&
+         !moving? && !jumping? && !@move_route_forcing && !pbMapInterpreterRunning? &&
+         $game_temp && !$game_temp.message_window_showing && !$game_temp.in_mini_update &&
+         !$game_temp.in_menu && !$game_temp.in_battle && BlueHoennPilot.coast_current?(x,y)
+        west = $map_factory.getFacingTerrainTag(4, self)
+        if west.can_surf && !west.waterfall && passable?(x,y,4)
+          move_generic(4)
+          return
+        end
+      end
+      super
+    end
+  end
+
+  SEAFLOOR_CURRENT_DIRECTIONS = {388 => 8, 389 => 2, 390 => 6, 391 => 4}.freeze
+
+  def self.seafloor_current_direction
+    return nil unless state
+    maps = metadata.last
+    return nil unless [maps[233], maps[234]].include?($game_map.map_id)
+    tile = $game_map.data[$game_player.x, $game_player.y, 1]
+    SEAFLOOR_CURRENT_DIRECTIONS[tile]
+  end
+
+  module SeafloorCurrentMovement
+    def update_command_new
+      if $PokemonGlobal&.surfing && !$PokemonGlobal.diving && !$PokemonGlobal.forced_movement? &&
+         !moving? && !jumping? && !@move_route_forcing && !pbMapInterpreterRunning? &&
+         $game_temp && !$game_temp.message_window_showing && !$game_temp.in_mini_update &&
+         !$game_temp.in_menu && !$game_temp.in_battle
+        direction = BlueHoennPilot.seafloor_current_direction
+        if direction
+          terrain = $map_factory.getFacingTerrainTag(direction, self)
+          if terrain.can_surf && !terrain.waterfall && passable?(x, y, direction)
+            move_generic(direction)
+            return
+          end
+        end
+      end
+      super
+    end
+  end
+
+  def self.set_ship_switch(event_id)
+    $game_self_switches[[$game_map.map_id, event_id, "A"]] = true
+    $game_map.events[event_id].refresh
+  end
+
+  def self.abandoned_ship_key(event_id)
+    flags = state
+    return false unless flags
+    flags["abandoned_ship_locker_key"] = true
+    set_ship_switch(event_id)
+    pbMessage(_INTL("Você encontrou a chave do depósito no convés!"))
+    true
+  end
+
+  def self.abandoned_ship_unlock(event_id)
+    flags = state
+    return false unless flags
+    unless flags["abandoned_ship_locker_key"]
+      pbMessage(_INTL("O depósito está trancado. O gancho da chave está vazio."))
+      return false
+    end
+    set_ship_switch(event_id)
+    pbMessage(_INTL("A chave abriu a porta do depósito."))
+    true
+  end
+
+  def self.abandoned_ship_board
+    flags = state
+    return false unless flags && $game_map && $game_player
+    _, maps = metadata
+    return false unless maps[164] && $game_map.map_id == maps[110] &&
+                        [$game_player.x, $game_player.y] == [29, 6]
+    return false unless pbConfirmMessage(_INTL("Subir pela escada do Navio Abandonado?"))
+    pbFadeOutIn { BlueRegionTravel.move_to([maps[164], 12, 18, 8]) }
+    true
+  end
+
+  def self.abandoned_ship_exit
+    flags = state
+    return false unless flags && $game_map && $game_player
+    _, maps = metadata
+    return false unless maps[110] && $game_map.map_id == maps[164]
+    return false unless pbConfirmMessage(_INTL("Voltar ao mar pela escada?"))
+    pbFadeOutIn do
+      $game_temp.player_new_map_id = maps[110]
+      $game_temp.player_new_x = 29
+      $game_temp.player_new_y = 8
+      $game_temp.player_new_direction = 2
+      $PokemonGlobal.surfing = true
+      $game_player.pbUpdateVehicle
+      $scene.transfer_player(false)
+    end
+    true
+  end
+
+
   def self.dive_passage(source, destination, x, y, direction)
     return false unless state && $PokemonGlobal.diving && $game_map
     _, maps = metadata
     target = maps[destination]
     return false unless $game_map.map_id == maps[source] && target
-    if destination == 266 && source == 261 && !seafloor_story_ready?
-      pbMessage(_INTL("A passagem exige a defesa do Centro Espacial e o Dive recebido de Steven."))
-      return false
+    if source == 261 && destination == 266
+      return false unless seafloor_entry_ready?
+    elsif source == 266 && destination == 261 && dive_field_result != :allowed
+      # The reciprocal Route 128 landing is already certified for surfacing.
+      surface = maps[149]
+      if surface && dive_link_open?(surface, target, x, y) &&
+         $map_factory.getTerrainTag(surface, x, y).can_dive
+        pbMessage(_INTL("Você voltou à superfície da Rota 128 pela saída da caverna."))
+        return seafloor_vehicle_transfer(surface, x, y, direction, false)
+      end
+    end
+    if source == 266 && destination == 261
+      return seafloor_vehicle_transfer(target, x, y, direction, true)
     end
     pbFadeOutIn do
       $game_temp.player_new_map_id = target
@@ -4229,6 +4418,13 @@ module BlueHoennPilot
       result = dive_field_result
       if show_message && result != :allowed
         pbMessage(_INTL("Dive exige a Insígnia da Mente, o HM recebido de Steven e um Pokémon saudável que conheça o movimento."))
+      end
+      return result == :allowed
+    end
+    if move == :WATERFALL
+      result = waterfall_field_result
+      if show_message && result != :allowed
+        pbMessage(_INTL("Cachoeira exige a Insígnia da Chuva, o HM recebido de Juan e um Pokémon saudável que conheça o golpe."))
       end
       return result == :allowed
     end
@@ -4286,7 +4482,7 @@ module BlueHoennPilot
   def self.waterfall_from_juan
     flags=state
     return false unless flags && rain_badge?
-    field_hm_reward(:WATERFALL,[:HM07,:HMWATERFALL],"hm_waterfall_received",
+    field_hm_reward(:WATERFALL,HOENN_FIELD_ITEMS.fetch(:WATERFALL),"hm_waterfall_received",
                     "Juan: receba HM Waterfall! A Insígnia da Chuva libera seu uso em Hoenn.")
   end
 
@@ -4323,14 +4519,99 @@ module BlueHoennPilot
     event=$game_map.events[event_id]
     return false unless event && event.respond_to?(:move_generic)
     return false unless field_move_ready?(:STRENGTH,true)
-    old=[event.x,event.y]
-    event.move_generic($game_player.direction, false)
-    moved=[event.x,event.y]!=old
+    old = [event.x, event.y]
+    direction = $game_player.direction
+    room = seafloor_strength_room
+    if room
+      dx, dy = {2 => [0,1], 4 => [-1,0], 6 => [1,0], 8 => [0,-1]}.fetch(direction)
+      return false unless old == [$game_player.x + dx, $game_player.y + dy]
+      target = [event.x + dx, event.y + dy]
+      if seafloor_strength_protected?(room, target)
+        pbMessage(_INTL("A pedra não pode ocupar a passagem ou a área de chegada."))
+        return false
+      end
+    end
+    event.move_generic(direction, false)
+    moved = [event.x, event.y] != old
+    if moved && qa6_at_map?(251)
+      parking, flag = VICTORY_ROAD_PARKING[event.name]
+      state[flag] = true if parking == [event.x, event.y]
+    end
     pbMessage(_INTL("A pedra não pode ser empurrada nessa direção.")) unless moved
     moved
   end
 
   SEAFLOOR_INTERIORS = (227..236).freeze
+  SEAFLOOR_STAIR_LANDINGS = {
+    227 => {[15,6] => [15,7]},
+    228 => {[10,6] => [10,7]},
+    229 => {[11,6] => [11,7], [16,6] => [16,7]},
+    230 => {[14,6] => [14,7]},
+    231 => {[19,6] => [19,7], [10,6] => [10,7], [15,15] => [15,16]},
+    232 => {[9,6] => [9,7]},
+    233 => {[10,6] => [10,7]},
+    234 => {[11,6] => [11,7]},
+    235 => {[10,6] => [10,7]}
+  }.freeze
+
+  # The reset returns to the established entrance on the near side of each
+  # puzzle. Other landings stay clear so the reciprocal doors can always work.
+  SEAFLOOR_STRENGTH_LANDINGS = {
+    228 => [[9,22], [10,7], [21,17]],
+    229 => [[15,12], [8,15], [11,7], [16,7]],
+    230 => [[10,20], [14,7], [15,18]],
+    232 => [[9,7], [12,22], [20,17]],
+    235 => [[10,16], [10,7]]
+  }.freeze
+
+  def self.seafloor_strength_room
+    return nil unless state && $game_map
+    maps = metadata.last
+    SEAFLOOR_STRENGTH_LANDINGS.keys.find { |key| maps[key] == $game_map.map_id }
+  end
+
+  def self.seafloor_strength_protected?(room, point)
+    SEAFLOOR_STRENGTH_LANDINGS.fetch(room).include?(point) ||
+      $game_map.events.values.any? { |event| event.name.start_with?("HN10_Warp_") && event.at_coordinate?(*point) }
+  end
+
+  def self.seafloor_boulders(room)
+    $game_map.events.values.filter_map do |event|
+      anchor = event.name.match(/\AHN_QA4_strength_#{room}_(\d+)_(\d+)\z/)
+      [event, [anchor[1].to_i, anchor[2].to_i]] if anchor
+    end
+  end
+
+  def self.seafloor_reset_available?
+    room = seafloor_strength_room
+    room && seafloor_boulders(room).any? { |event, at| [event.x, event.y] != at }
+  end
+
+  def self.reset_seafloor_strength(room)
+    at = SEAFLOOR_STRENGTH_LANDINGS.fetch(room).first
+    boulders = seafloor_boulders(room)
+    return false if boulders.empty? || !$game_map.valid?(*at)
+    return false unless $game_map.passableStrict?(*at, 0, $game_player)
+    return false if $game_map.events.values.any? do |event|
+      !event.through && event.at_coordinate?(*at) && !boulders.any? { |rock, _| rock == event }
+    end
+    boulders.each { |event, origin| event.moveto(*origin) }
+    $game_player.moveto(*at)
+    $game_player.turn_generic(room == 232 ? 8 : 2)
+    true
+  end
+
+  def self.repair_seafloor_strength_save
+    room = seafloor_strength_room
+    return unless room
+    player = [$game_player.x, $game_player.y]
+    overlap = seafloor_boulders(room).any? do |event, _|
+      point = [event.x, event.y]
+      point == player || seafloor_strength_protected?(room, point)
+    end
+    reset_seafloor_strength(room) if overlap
+  end
+
   QA5_SEAFLOOR_STORY_KEYS = %w[
     groudon_awakened slateport_submarine_stolen submarine_escaped
     space_center_saved hm_dive_received
@@ -4340,6 +4621,43 @@ module BlueHoennPilot
     flags=state
     return false unless flags && mind_badge?
     QA5_SEAFLOOR_STORY_KEYS.all?{|key| flags[key]}
+  end
+
+  def self.seafloor_entry_ready?
+    unless seafloor_story_ready?
+      pbMessage(_INTL("A entrada exige o despertar de Groudon, a fuga do submarino, a defesa do Centro Espacial, a Insígnia da Mente e o Dive de Steven."))
+      return false
+    end
+    field_move_ready?(:DIVE, true)
+  end
+
+  def self.seafloor_vehicle_transfer(target, x, y, direction, diving)
+    pbFadeOutIn do
+      $game_temp.player_new_map_id = target
+      $game_temp.player_new_x = x
+      $game_temp.player_new_y = y
+      $game_temp.player_new_direction = direction
+      $PokemonGlobal.diving = diving
+      $PokemonGlobal.surfing = !diving
+      $game_player.pbUpdateVehicle
+      $scene.transfer_player(false)
+    end
+    true
+  end
+
+  def self.seafloor_pool_surface
+    _, maps = metadata
+    return false unless state && $game_map.map_id == maps[266] && maps[227] &&
+                        [$game_player.x, $game_player.y] == [14, 37]
+    return false unless seafloor_entry_ready?
+    seafloor_vehicle_transfer(maps[227], 15, 23, 8, false)
+  end
+
+  def self.seafloor_pool_dive
+    _, maps = metadata
+    return false unless state && $game_map.map_id == maps[227] && maps[266] &&
+                        $PokemonGlobal.surfing && [$game_player.x, $game_player.y] == [15, 22]
+    seafloor_vehicle_transfer(maps[266], 14, 38, 2, true)
   end
 
   def self.stage10_transfer(source_id,dest_id,x,y)
@@ -4371,26 +4689,20 @@ module BlueHoennPilot
     # Lock the cave only when ENTERING from another area. Never lock stairs
     # inside the cave or block a retreat from a partially migrated save.
     if SEAFLOOR_INTERIORS.cover?(dest_id) && !SEAFLOOR_INTERIORS.cover?(source_id)
-      unless seafloor_story_ready?
-        pbMessage(_INTL("A Seafloor Cavern exige a fuga do submarino, a defesa do Centro Espacial e Dive com a Insígnia da Mente."))
-        return false
-      end
+      return false unless seafloor_entry_ready?
     end
-    if dest_id==238 && !flags["sootopolis_crisis_started"]
+    if (238..240).cover?(dest_id) && !(238..240).cover?(source_id) && !flags["sootopolis_crisis_started"]
       pbMessage(_INTL("Fale com Steven sobre a crise do clima em Sootopolis."))
       return false
     end
-    if (239..240).cover?(dest_id) && !flags["sootopolis_crisis_started"]
-      return false
-    end
-    if (241..248).cover?(dest_id) && !flags["sky_pillar_task"]
+    if (241..248).cover?(dest_id) && !(241..248).cover?(source_id) && !flags["sky_pillar_task"]
       pbMessage(_INTL("Wallace ainda precisa abrir o caminho para Sky Pillar."))
       return false
     end
     # QA06: upper Sky Pillar floors require Wallace's permission.
     # Preserve escape paths for saves already inside the tower.
     if (243..248).cover?(dest_id) && !(243..248).cover?(source_id) &&
-       !flags["sky_pillar_open"]
+       !(flags["sky_pillar_task"] && flags["sky_pillar_open"])
       pbMessage(_INTL("Wallace precisa liberar a entrada de Sky Pillar."))
       return false
     end
@@ -4419,20 +4731,205 @@ module BlueHoennPilot
       pbMessage(_INTL("Derrote Wallace para entrar no Hall of Fame."))
       return false
     end
-    stage9_transfer(source_id,dest_id,x,y)
+    if SEAFLOOR_INTERIORS.cover?(source_id)
+      x, y = SEAFLOOR_STAIR_LANDINGS.fetch(dest_id, {}).fetch([x, y], [x, y])
+    end
+    x, y = [14,25] if source_id == 229 && dest_id == 233 && [x,y] == [17,26]
+    x, y = [8,15] if source_id == 231 && dest_id == 229 && [x,y] == [9,15]
+    if [source_id, dest_id, x, y] == [87, 87, 13, 24]
+      reset_sootopolis_ice unless rain_badge?
+      y = 25
+    elsif [source_id, dest_id, x, y] == [87, 87, 38, 24]
+      y = 25
+    elsif [source_id, dest_id, x, y] == [87, 83, 32, 35]
+      reset_sootopolis_ice unless rain_badge?
+      y = 36
+    end
+    y = 9 if [source_id, dest_id, x, y] == [91, 92, 9, 10] &&
+             defined?(BlueRegionStart) && BlueRegionStart.hoenn_manifest&.fetch("ever_grande_south", nil) == 1
+    if [source_id, dest_id, x, y] == [250, 251, 13, 8] ||
+       [source_id, dest_id, x, y] == [251, 250, 15, 17] ||
+       [source_id, dest_id, x, y] == [251, 252, 37, 30] ||
+       [source_id, dest_id, x, y] == [252, 251, 35, 30]
+      y += 1
+    end
+    x, y = VICTORY_ROAD_NORTH_LANDINGS.fetch([source_id, dest_id, x, y], [x, y])
+    y = 7 if [source_id, dest_id, x, y] == [93, 322, 18, 6]
+    # Land off the Hall registration tile so it remains an explicit step.
+    x = 8 if [source_id, dest_id, x, y] == [98, 99, 9, 18]
+    x, y = ORIGIN_STAIRS.fetch([source_id, dest_id, x, y], [x, y])
+    # Land off the exterior door so it cannot immediately send the player back.
+    x, y = [17, 15] if [source_id, dest_id, x, y] == [242, 241, 17, 14]
+    x, y = [36, 7] if [source_id, dest_id, x, y] == [242, 152, 36, 6]
+    if SKY_PILLAR_STAIRS.key?(source_id)
+      landing = sky_pillar_stair_landing(dest_id, x, y)
+      x, y = landing if landing
+    end
+    if source_id == 235 && dest_id == 236 && [x,y] == [11,8]
+      # The original threshold is isolated from the installed chamber.
+      return false unless seafloor_chamber_available?(maps[236])
+      x, y = SEAFLOOR_CHAMBER_ARRIVAL
+    end
+    moved = stage9_transfer(source_id,dest_id,x,y)
+    prepare_seafloor_chamber if moved && dest_id == 236
+    flags.delete("rayquaza_postgame_left") if moved && source_id == 247 && dest_id == 248
+    moved
+  end
+
+  ORIGIN_STAIRS = {
+    [239,238,10,5] => [10,7],
+    [239,240,11,5] => [11,7],
+    [240,239,14,5] => [15,7]
+  }.freeze
+
+  SKY_PILLAR_STAIRS = {
+    243 => [3, [12, 34]],
+    244 => [3, [5, 12, 27, 34]],
+    245 => [3, [5, 9, 13, 27, 31, 35]],
+    246 => [3, [5, 9, 13, 27, 31, 35]],
+    247 => [3, [5, 12, 27, 34]],
+    248 => [20, [17, 52]]
+  }.freeze
+
+  def self.sky_pillar_stair_landing(map_key, x, y)
+    row, columns = SKY_PILLAR_STAIRS[map_key]
+    # Each reciprocal event stays on its visible stair. Spawn on the floor below it.
+    [x, row + 1] if row == y && columns.include?(x)
+  end
+
+  SKY_PILLAR_CRACK_COLUMNS = [10, 32].freeze
+
+  def self.sky_pillar_bike_floor?(map_id)
+    flags = state
+    flags && flags["sky_pillar_task"] && flags["sky_pillar_open"] && metadata.last[246] == map_id
+  end
+
+  def self.sky_pillar_crack?(map, x, y)
+    y == 4 && SKY_PILLAR_CRACK_COLUMNS.include?(x) &&
+      sky_pillar_bike_floor?(map.map_id) && map.data[x, y, 1] == 1351
+  end
+
+  module SkyPillarBikeMetadata
+    def can_bicycle
+      super || BlueHoennPilot.sky_pillar_bike_floor?(id)
+    end
+  end
+
+  module SkyPillarCrackPassability
+    def playerPassable?(x, y, direction, player = nil)
+      return true if [4, 6].include?(direction) && BlueHoennPilot.sky_pillar_crack?(self, x, y)
+      super
+    end
+  end
+
+  module SkyPillarBikeMovement
+    def moveto(x, y)
+      @sky_pillar_runup = nil
+      super
+    end
+
+    def update_command_new
+      return super unless BlueHoennPilot.sky_pillar_bike_floor?($game_map.map_id)
+      direction = Input.dir4
+      riding = [4, 6].include?(direction) && $PokemonGlobal.bicycle &&
+               BlueHoennPilot.hoenn_bike == :MACHBIKE &&
+               !$PokemonGlobal.forced_movement? && !pbMapInterpreterRunning? &&
+               !$game_temp.message_window_showing && !$game_temp.in_mini_update
+      runup = riding && @moved_last_frame && @sky_pillar_runup&.first == direction ? @sky_pillar_runup.last : 0
+      if BlueHoennPilot.sky_pillar_crack?($game_map, x, y) && (runup < 3 || move_speed < 6)
+        @sky_pillar_runup = nil
+        pbDismountBike
+        pbSEPlay("Player fall")
+        BlueHoennPilot.stage10_transfer(246, 245, x + 3, 5)
+        return
+      end
+
+      old_x = x
+      super
+      @sky_pillar_runup = riding && x != old_x ? [direction, [runup + 1, 3].min] : nil
+    end
+  end
+
+  SEAFLOOR_CHAMBER_ARRIVAL = [12,45].freeze
+  SEAFLOOR_CHAMBER_EXIT = [11,45].freeze
+  SEAFLOOR_CHAMBER_DOOR = "HN10_Warp_236_11_9".freeze
+  SEAFLOOR_KYOGRE_EVENT = "HN10_Story_Kyogre".freeze
+  SEAFLOOR_KYOGRE_APPROACH = [23,47].freeze
+
+  def self.seafloor_chamber_available?(id)
+    # Check the installed floor and reciprocal event before departing the
+    # previous room. Terrain and event data on disk remain unchanged.
+    chamber = $map_factory.getMapNoAdd(id)
+    return false unless chamber
+    required = [SEAFLOOR_CHAMBER_DOOR, SEAFLOOR_KYOGRE_EVENT]
+    return false unless (required - chamber.events.values.map(&:name)).empty?
+    [SEAFLOOR_CHAMBER_ARRIVAL, SEAFLOOR_CHAMBER_EXIT, SEAFLOOR_KYOGRE_APPROACH].all? do |at|
+        chamber.valid?(*at) && chamber.passableStrict?(*at, 0, $game_player)
+      end
+  end
+
+  def self.prepare_seafloor_chamber
+    return unless state && qa6_at_map?(236)
+    return unless seafloor_chamber_available?($game_map.map_id)
+    $game_map.events.each_value do |event|
+      case event.name
+      when SEAFLOOR_CHAMBER_DOOR then event.moveto(*SEAFLOOR_CHAMBER_EXIT)
+      when SEAFLOOR_KYOGRE_EVENT then event.moveto(*SEAFLOOR_KYOGRE_APPROACH)
+      end
+    end
+    if $game_player.x == 11 && (8..10).cover?($game_player.y)
+      $game_player.moveto(*SEAFLOOR_CHAMBER_ARRIVAL)
+    end
+  end
+
+  def self.seafloor_rapids_retreat
+    return false unless state && qa6_at_map?(233) && [$game_player.x, $game_player.y] == [14,25]
+    return false unless pbConfirmMessage(_INTL("Voltar da margem ao salão anterior?"))
+    stage10_transfer(233, 229, 11, 6)
+  end
+
+  def self.restore_seafloor_rocks(previous)
+    room = seafloor_strength_room
+    return unless room
+    rocks = seafloor_boulders(room)
+    player = [$game_player.x, $game_player.y]
+    blocking = $game_map.events.values.select do |event|
+      !event.through && event.name.start_with?("HN15_SeafloorRock_")
+    end
+    destinations = rocks.map { |event, origin| previous.fetch(event.name, origin) }
+    if destinations.include?(player) ||
+       blocking.any? { |event| event.at_coordinate?(*player) || destinations.include?([event.x, event.y]) }
+      reset_seafloor_strength(room)
+    else
+      rocks.zip(destinations).each { |(event, _), point| event.moveto(*point) }
+    end
+  end
+
+  def self.seafloor_east_exit
+    flags = state
+    return false unless flags && qa6_at_map?(236) && [$game_player.x, $game_player.y] == [27,47]
+    unless flags["seafloor_archie_defeated"] && flags["kyogre_awakened"]
+      pbMessage(_INTL("A passagem está fechada. Archie ainda está na caverna."))
+      return false
+    end
+    maps = metadata.last
+    x, y = 38, 27
+    return false unless dive_link_open?(maps[149], maps[261], x, y) &&
+                        $map_factory.getTerrainTag(maps[149], x, y).can_dive
+    return false unless pbConfirmMessage(_INTL("Sair para a Rota 128 e seguir a Sootopolis?"))
+    seafloor_vehicle_transfer(maps[149], x, y, 2, false)
   end
 
   def self.seafloor_archie
     flags=state
-    return false unless flags && seafloor_story_ready? &&
-                        $player && !$player.party.empty?
-    _,map_ids=metadata
-    return false unless $game_map && $game_map.map_id==map_ids[236]
+    return false unless flags && qa6_at_map?(236) && seafloor_story_ready? &&
+                        $player&.party&.any?(&:able?)
     return true if flags["seafloor_archie_defeated"]
-    pbMessage(_INTL("Archie: o poder de Kyogre será da Equipe Aqua!"))
+    return false unless pbConfirmMessage(_INTL("Archie: o poder de Kyogre será da Equipe Aqua! Vai me enfrentar?"))
     setBattleRule("canLose")
     unless TrainerBattle.start(:BLUE_HOENN_ARCHIE,"Archie",1026)
-      $player.heal_party if $player.respond_to?(:heal_party)
+      $player.heal_party
+      pbMessage(_INTL("Archie: volte quando estiver pronto para a revanche."))
       return false
     end
     flags["seafloor_archie_defeated"]=true
@@ -4442,15 +4939,39 @@ module BlueHoennPilot
 
   def self.seafloor_awakening
     flags=state
-    return false unless flags && seafloor_story_ready? &&
-                        flags["seafloor_archie_defeated"]
-    _,map_ids=metadata
-    return false unless $game_map && $game_map.map_id==map_ids[236]
+    return false unless flags && qa6_at_map?(236) && seafloor_story_ready?
+    return false unless $game_player && [$game_player.x, $game_player.y] == SEAFLOOR_KYOGRE_APPROACH
     return false if flags["kyogre_awakened"]
-    flags["kyogre_awakened"]=true
-    crisis_flash(88, 150, 224)
-    pbMessage(_INTL("Kyogre despertou! Uma crise climática se espalha por Hoenn."))
+    unless flags["seafloor_archie_defeated"]
+      pbMessage(_INTL("Kyogre ainda dorme. Archie está tentando despertá-lo."))
+      return false
+    end
+    show_kyogre_awakening
+    flags["kyogre_awakened"] = true
     true
+  end
+
+  def self.show_kyogre_awakening
+    graphic = pbResolveBitmap("Graphics/Pokemon/Front/KYOGRE")
+    if graphic
+      sprite = IconSprite.new(Graphics.width / 2, Graphics.height / 2 + 24)
+      sprite.setBitmap(graphic)
+      sprite.ox = sprite.bitmap.width / 2
+      sprite.oy = sprite.bitmap.height / 2
+      sprite.z = 100
+      16.times do |frame|
+        sprite.y -= 2
+        sprite.opacity = (frame + 1) * 255 / 16
+        Graphics.update
+        Input.update
+        pbUpdateSceneMap
+      end
+    end
+    Pokemon.play_cry(:KYOGRE)
+    crisis_flash(88, 150, 224)
+    pbMessage(_INTL("Kyogre despertou e deixou a caverna! Uma crise climática se espalha por Hoenn."))
+  ensure
+    sprite&.dispose
   end
 
   # QA06: all climate-story events are bound to their original Hoenn maps.
@@ -4472,6 +4993,33 @@ module BlueHoennPilot
     $game_screen.start_flash(Color.new(red,green,blue,138),18)
   end
 
+  def self.sootopolis_ice_events
+    $game_map.events.select { |_id, event| event.respond_to?(:name) && event.name.start_with?("HN_IMP2_Ice_") }
+  end
+
+  def self.sootopolis_ice_complete?
+    ice = sootopolis_ice_events
+    !ice.empty? && ice.keys.all? { |id| $game_self_switches[[$game_map.map_id,id,"A"]] }
+  end
+
+  def self.reset_sootopolis_ice
+    sootopolis_ice_events.each_key do |id|
+      %w[A B].each { |letter| $game_self_switches[[$game_map.map_id,id,letter]] = false }
+    end
+    $game_map.need_refresh = true
+  end
+
+  module SootopolisGymExit
+    def move_generic(direction, *args)
+      if direction == 2 && x == 10 && y == 27 && BlueHoennPilot.state &&
+         BlueHoennPilot.qa6_at_map?(87) && !move_route_forcing && !pbMapInterpreterRunning? &&
+         $game_map.events.values.any? { |event| event.name == "HN10_Warp_87_10_28" && event.x == 10 && event.y == 28 }
+        return BlueHoennPilot.stage10_transfer(87, 83, 32, 35)
+      end
+      super
+    end
+  end
+
   def self.on_ice_cell?(event_id,x,y)
     state && qa6_at_map?(87) && $game_self_switches && $game_player &&
       $game_player.x==x && $game_player.y==y && $game_map.events[event_id]
@@ -4485,10 +5033,12 @@ module BlueHoennPilot
   end
 
   def self.fall_through_ice(event_id,x,y,landing_x)
+    return false if rain_badge?
     return false unless on_ice_cell?(event_id,x,y) && landing_x==x+24
     return false unless $game_self_switches[[$game_map.map_id,event_id,"A"]]
     map_id=$game_map.map_id
-    pbFadeOutIn { BlueRegionTravel.move_to([map_id,landing_x,y,2]) }
+    # The old per-cell basement rooms have no walkable link to the return ladder.
+    pbFadeOutIn { BlueRegionTravel.move_to([map_id,34,25,2]) }
     $game_self_switches[[map_id,event_id,"B"]]=true
     $game_map.need_refresh=true
     true
@@ -4529,16 +5079,52 @@ module BlueHoennPilot
                          flags["groudon_awakened"] &&
                          flags["kyogre_awakened"] &&
                          flags["seafloor_archie_defeated"]
-    return false if flags["sootopolis_crisis_started"]
-    flags["sootopolis_crisis_started"]=true
+    return false if flags["crisis_resolved"]
+    if flags["sootopolis_crisis_started"]
+      return false unless flags["rayquaza_summoned"]
+      show_sootopolis_resolution
+      flags["crisis_resolved"] = true
+      return true
+    end
+    show_sootopolis_crisis
+    flags["sootopolis_crisis_started"] = true
+    true
+  end
+
+  def self.show_sootopolis_crisis
+    sprites = []
+    [:GROUDON, :KYOGRE].each_with_index do |species, index|
+      graphic = pbResolveBitmap("Graphics/Pokemon/Front/#{species}")
+      next unless graphic
+      x = (index == 0 ? 1 : 3) * Graphics.width / 4
+      sprite = IconSprite.new(x, Graphics.height / 2)
+      sprites << sprite
+      sprite.setBitmap(graphic)
+      sprite.ox = sprite.bitmap.width / 2
+      sprite.oy = sprite.bitmap.height / 2
+      sprite.z = 100
+    end
+    Pokemon.play_cry(:GROUDON)
+    18.times do
+      sprites.each { |sprite| sprite.x += sprite.x < Graphics.width / 2 ? 2 : -2 }
+      Graphics.update
+      Input.update
+      pbUpdateSceneMap
+    end
+    Pokemon.play_cry(:KYOGRE)
     crisis_flash(150, 183, 227)
     pbMessage(_INTL("Steven: Groudon e Kyogre desequilibraram o clima! Procure Wallace na Cave of Origin."))
-    true
+  ensure
+    sprites&.each(&:dispose)
   end
 
   def self.origin_wallace_stage10
     flags=state
     return false unless flags && qa6_at_map?(240) && flags["sootopolis_crisis_started"]
+    if flags["crisis_resolved"]
+      pbMessage(_INTL("Wallace: Rayquaza trouxe a calma de volta a Sootopolis. Obrigado pela ajuda!"))
+      return true
+    end
     return true if flags["sky_pillar_task"]
     flags["sky_pillar_task"]=true
     pbMessage(_INTL("Wallace: Rayquaza pode deter a crise. Encontre-me em Sky Pillar!"))
@@ -4562,12 +5148,107 @@ module BlueHoennPilot
                          flags["kyogre_awakened"] &&
                          flags["sky_pillar_task"] &&
                          flags["sky_pillar_open"]
+    if flags["rayquaza_summoned"]
+      return flags["crisis_resolved"] ? rayquaza_postgame(flags) : false
+    end
     return false if flags["crisis_resolved"]
-    flags["rayquaza_summoned"]=true
-    flags["crisis_resolved"]=true
-    crisis_flash(155, 234, 187)
-    pbMessage(_INTL("Rayquaza atendeu ao chamado! A crise climática terminou. Volte ao ginásio de Juan."))
+    show_rayquaza_departure
+    flags["rayquaza_summoned"] = true
     true
+  end
+
+  def self.rayquaza_postgame(flags)
+    return false unless hoenn_hall_registered?(flags) && qa8_league_badges?
+    return false if flags["rayquaza_postgame_caught"]
+    if flags["rayquaza_postgame_left"]
+      pbMessage(_INTL("Rayquaza deixou o platô. Desça para o andar anterior e volte para procurá-lo."))
+      return false
+    end
+    return false unless $player && $player.able_pokemon_count > 0
+    if pbBoxesFull?
+      pbMessage(_INTL("Abra espaço na equipe ou no PC antes de enfrentar Rayquaza."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Rayquaza voltou ao topo. Quer enfrentá-lo?"))
+    setBattleRule("canLose", "outcomeVar", -1)
+    begin
+      @rayquaza_postgame_battle = true
+      outcome = WildBattle.start_core(:RAYQUAZA, 70)
+    ensure
+      @rayquaza_postgame_battle = false
+    end
+    if outcome == 4
+      flags["rayquaza_postgame_caught"] = true
+    elsif [1, 2, 3, 5].include?(outcome)
+      flags["rayquaza_postgame_left"] = true
+      pbMessage(_INTL("Rayquaza deixou o platô. Desça e volte para tentar encontrá-lo de novo."))
+    end
+    outcome == 4
+  end
+  private_class_method :rayquaza_postgame
+
+  def self.rayquaza_postgame_battle?
+    !!@rayquaza_postgame_battle
+  end
+
+  # The campaign still chooses the wild level. The authored summit encounter
+  # keeps its species through both the generator and battle-team preparation.
+  module RayquazaWildSpecies
+    def replacement(source, limit)
+      return source if source.species == :RAYQUAZA && BlueHoennPilot.rayquaza_postgame_battle?
+      super
+    end
+  end
+
+  def self.crisis_actor(species, x, y)
+    graphic = pbResolveBitmap("Graphics/Pokemon/Front/#{species}")
+    return unless graphic
+    sprite = IconSprite.new(x, y)
+    sprite.setBitmap(graphic)
+    sprite.ox = sprite.bitmap.width / 2
+    sprite.oy = sprite.bitmap.height / 2
+    sprite.z = 100
+    sprite
+  end
+
+  def self.animate_crisis(frames)
+    frames.times do |frame|
+      yield frame
+      Graphics.update
+      Input.update
+      pbUpdateSceneMap
+    end
+  end
+
+  def self.show_rayquaza_departure
+    rayquaza = crisis_actor(:RAYQUAZA, Graphics.width / 2, Graphics.height * 2 / 3)
+    Pokemon.play_cry(:RAYQUAZA)
+    animate_crisis(36) { |frame| rayquaza.y -= 2 + frame / 6 if rayquaza }
+    pbMessage(_INTL("Rayquaza partiu em direção a Sootopolis! Volte à cidade."))
+  ensure
+    rayquaza&.dispose
+  end
+
+  def self.show_sootopolis_resolution
+    width, height = Graphics.width, Graphics.height
+    sprites = []
+    groudon = crisis_actor(:GROUDON, width / 4, height * 2 / 3)
+    sprites << groudon
+    kyogre = crisis_actor(:KYOGRE, width * 3 / 4, height * 2 / 3)
+    sprites << kyogre
+    rayquaza = crisis_actor(:RAYQUAZA, width / 2, -64)
+    sprites << rayquaza
+    animate_crisis(28) { rayquaza.y += (height / 2 + 64) / 28.0 if rayquaza }
+    Pokemon.play_cry(:RAYQUAZA)
+    animate_crisis(30) do |frame|
+      groudon.x -= 4 if groudon
+      kyogre.x += 4 if kyogre
+      rayquaza.y -= 5 if rayquaza
+      sprites.compact.each { |sprite| sprite.opacity = 255 * (29 - frame) / 29 }
+    end
+    pbMessage(_INTL("Steven: Groudon e Kyogre se retiraram. A tempestade passou e Sootopolis está a salvo."))
+  ensure
+    sprites&.compact&.each(&:dispose)
   end
 
   def self.juan_tm
@@ -4582,8 +5263,9 @@ module BlueHoennPilot
     flags=state
     return false unless flags && $player && !$player.party.empty?
     if rain_badge?
-      waterfall_from_juan unless flags["hm_waterfall_received"]
-      return juan_tm
+      hm_given = waterfall_from_juan unless flags["hm_waterfall_received"]
+      tm_given = juan_tm
+      return hm_given || tm_given
     end
     unless flags["crisis_resolved"] && mind_badge?
       pbMessage(_INTL("Juan: a paz deve voltar a Sootopolis antes da nossa batalha."))
@@ -4604,6 +5286,60 @@ module BlueHoennPilot
     waterfall_from_juan
     juan_tm
     true
+  end
+
+  VICTORY_ROAD_NORTH_LANDINGS = {
+    [251, 252, 12, 31] => [13, 31], [252, 251, 10, 31] => [11, 31],
+    [251, 252, 26, 17] => [26, 18], [252, 251, 22, 21] => [23, 21],
+    [251, 252, 50, 7] => [50, 8], [252, 251, 47, 7] => [48, 7],
+    [251, 250, 27, 35] => [26, 35], [250, 251, 25, 26] => [26, 26],
+    [250, 322, 18, 28] => [18, 29]
+  }.freeze
+
+  VICTORY_ROAD_PARKING = {
+    "HN_QA4_strength_251_14_15" => [[15, 15], "h17_b1f_boulder_parked"],
+    "HN_QA4_strength_251_25_31" => [[25, 32], "h17_b1f_south_boulder_parked"]
+  }.freeze
+
+  def self.restore_victory_road_boulder
+    flags = state
+    return unless flags && qa6_at_map?(251)
+    $game_map.events.each_value do |event|
+      at, flag = VICTORY_ROAD_PARKING[event.name]
+      event.moveto(*at) if at && flags[flag] && !event.at_coordinate?(*at)
+    end
+  end
+
+  # Existing decks, referenced by map key and the original tile rows.
+  VICTORY_ROAD_DECKS = {
+    250 => [[10..17, {28 => 461, 29 => 469}], [30..38, {30 => 461, 31 => 469}]],
+    251 => [[28..33, {13 => 461, 14 => 469}]],
+    252 => [[37..45, {23 => 461, 24 => 469}], [16..25, {24 => 461, 25 => 469}]]
+  }.freeze
+
+  module VictoryRoadSouthBridge
+    def move_generic(direction, *args)
+      return super unless (13..31).cover?(y) && (9..46).cover?(x) && BlueHoennPilot.state
+      key = VICTORY_ROAD_DECKS.keys.find { |id| BlueHoennPilot.qa6_at_map?(id) }
+      return super unless key
+      deck = VICTORY_ROAD_DECKS[key].find do |columns, rows|
+        rows.key?(y) && (columns.begin - 1..columns.end + 1).cover?(x)
+      end
+      return super unless deck
+      columns, rows = deck
+      on_deck = -> { rows[y] && columns.cover?(x) && $game_map.data[x, y, 2] == rows[y] }
+      target = x + (direction == 4 ? -1 : direction == 6 ? 1 : 0)
+      up_ramp = key == 252 && [x, y, direction] == [21, 25, 8] &&
+                $game_map.data[21, 25, 2] == 429 && $game_map.data[21, 24, 2] == rows[24]
+      boarding = up_ramp || (!columns.cover?(x) && columns.cover?(target) &&
+                            $game_map.data[target, y, 2] == rows[y])
+      elevated = $PokemonGlobal.bridge == 2 && on_deck.call
+      return super unless boarding || elevated
+      pbBridgeOn(2) if boarding
+      super
+    ensure
+      pbBridgeOff if (boarding || elevated) && !on_deck.call
+    end
   end
 
   def self.wally_victory_road
@@ -4627,6 +5363,61 @@ module BlueHoennPilot
     true
   end
 
+  LEAGUE_NORTH_CORRIDORS = {
+    94 => [26, 14], 95 => [45, 14], 96 => [64, 14], 97 => [83, 35]
+  }.freeze
+
+  # Each Elite chamber has its north door in the disconnected eastern copy.
+  # Display the matching threshold in the playable chamber.
+  def self.prepare_elite_door(map)
+    return unless map && state && LEAGUE_NORTH_CORRIDORS.keys.any? { |key| metadata.last[key] == map.map_id }
+    tiles = map.data
+    return unless tiles[8, 4, 0] == 1065 && tiles[8, 4, 1] == 0 &&
+                  tiles[29, 4, 0] == 1065 && tiles[29, 4, 1] == 1067
+    tiles[8, 4, 1] = tiles[29, 4, 1]
+  end
+
+  module EliteDoors
+    def setup(map_id)
+      super.tap { BlueHoennPilot.prepare_elite_door(self) }
+    end
+  end
+
+  # Southern thresholds allow retreat even for legacy saves missing a badge.
+  LEAGUE_ENTRY_RETREATS = {
+    [7, 14] => [[100, 93, 11, 4]],
+    [26, 14] => [[100, 94, 8, 5]],
+    [45, 14] => [[100, 95, 8, 5]],
+    [64, 14] => [[100, 96, 8, 5]],
+    [83, 35] => [[100, 97, 8, 5]],
+    [8, 15] => [[94, 100, 7, 5], [95, 100, 26, 5], [96, 100, 45, 5], [97, 100, 64, 5]],
+    [8, 14] => [[98, 100, 83, 5]],
+    [9, 18] => [[99, 98, 8, 5]]
+  }.freeze
+
+  module LeagueEntryMovement
+    def move_generic(direction, *args)
+      return super if move_route_forcing || pbMapInterpreterRunning?
+      if direction == 8 && x == 8 && y == 5
+        room = LEAGUE_NORTH_CORRIDORS.keys.find { |key| BlueHoennPilot.qa9_at_league_map?(key) }
+        if room && $game_map.data[8, 4, 1] == 1067
+          name = STAGE10_ELITE[room - 94][1]
+          ready = room == 97 ? BlueHoennPilot.qa9_champion_unlocked? : BlueHoennPilot.qa9_elite_unlocked?(room - 93)
+          unless ready
+            pbMessage(_INTL("Vença {1} para abrir a passagem ao norte.", name))
+            return false
+          end
+          return BlueHoennPilot.stage10_transfer(room, 100, *LEAGUE_NORTH_CORRIDORS.fetch(room))
+        end
+      end
+      if direction == 2 && (exits = LEAGUE_ENTRY_RETREATS[[x, y]])
+        exit = exits.find { |source, *_| BlueHoennPilot.qa9_at_league_map?(source) }
+        return BlueHoennPilot.stage9_transfer(*exit) if exit && $game_map.data[x, y + 1, 0] == 385
+      end
+      super
+    end
+  end
+
   def self.elite_four(index)
     flags=state
     return false unless flags && index.is_a?(Integer) && (0..3).cover?(index) &&
@@ -4643,7 +5434,7 @@ module BlueHoennPilot
       return false
     end
     flags[completed]=true
-    pbMessage(_INTL("{1}: você venceu! Siga para a próxima sala.",name))
+    pbMessage(_INTL("{1}: você venceu! A porta ao norte leva à próxima sala.",name))
     true
   end
 
@@ -4658,6 +5449,7 @@ module BlueHoennPilot
       $player.heal_party if $player.respond_to?(:heal_party)
       return false
     end
+    flags["hoenn_hall_team"] = $player.party.map(&:clone)
     flags["champion_wallace_defeated"]=true
     pbMessage(_INTL("Wallace: parabéns! Entre no Hall of Fame e registre sua vitória."))
     true
@@ -4677,6 +5469,11 @@ module BlueHoennPilot
     region.is_a?(Hash) && region["leagues"].is_a?(Array) &&
       BlueRegions.unlocked(region).include?("HOENN")
   end
+
+  def self.hoenn_hall_registered?(flags)
+    flags["hoenn_hall_of_fame"] && $PokemonGlobal.blue_regions.fetch("leagues", []).include?("HOENN")
+  end
+  private_class_method :hoenn_hall_registered?
 
   def self.qa10_postgame_status
     flags=state
@@ -4721,7 +5518,8 @@ module BlueHoennPilot
   if defined?(HallOfFame_Scene) && defined?(HallOfFameScreen)
     class RegionalHallScene < HallOfFame_Scene
       def saveHallEntry
-        @hallEntry = $player.party.filter_map do |pkmn|
+        team = BlueHoennPilot.state["hoenn_hall_team"] || $player.party
+        @hallEntry = team.filter_map do |pkmn|
           pkmn.clone if !pkmn.egg? || self.class::ALLOW_EGGS
         end
       end
@@ -4810,6 +5608,7 @@ module BlueHoennPilot
       end
       return qa10_postgame_status
     end
+    flags["hoenn_hall_team"] ||= $player.party.map(&:clone) if $player
     flags["hoenn_hall_of_fame"]=true
     flags["hoenn_hall_presentation_seen"]=true if present_regional_hall
     pbMessage(_INTL("Hall of Fame de Hoenn: sua vitória foi registrada neste save regional!"))
@@ -5032,18 +5831,106 @@ module BlueHoennPilot
 
   module LoadCurrentMaps
     def load_map
+      previous_map = $map_factory.map
+      previous_boulders = nil
+      if BlueHoennPilot.state && defined?(BlueRegionStart) &&
+         BlueRegionStart.hoenn_manifest&.fetch("seafloor_obstacles", nil) == 1
+        maps = BlueHoennPilot.metadata.last
+        if BlueHoennPilot::SEAFLOOR_STRENGTH_LANDINGS.keys.any? { |key| maps[key] == previous_map.map_id }
+          previous_boulders = previous_map.events.values.select { |event| event.name.start_with?("HN_QA4_strength_") }
+                                          .to_h { |event| [event.name, [event.x, event.y]] }
+        end
+      end
+      reload_hoenn_map { super }.tap do
+        BlueHoennPilot.prepare_elite_door($game_map)
+        if previous_boulders && !previous_map.equal?($game_map)
+          BlueHoennPilot.restore_seafloor_rocks(previous_boulders)
+        end
+        if BlueHoennPilot.state && defined?(BlueRegionStart) &&
+           BlueRegionStart.hoenn_manifest&.fetch("seafloor_entry", nil) == 1
+          BlueHoennPilot.repair_seafloor_strength_save
+          BlueHoennPilot.prepare_seafloor_chamber
+          _, maps = BlueHoennPilot.metadata
+          key = BlueHoennPilot::SEAFLOOR_STAIR_LANDINGS.keys.find { |source| maps[source] == $game_map.map_id }
+          landing = BlueHoennPilot::SEAFLOOR_STAIR_LANDINGS.fetch(key, {})[[$game_player.x, $game_player.y]]
+          $game_player.moveto(*landing) if landing
+        end
+        if BlueHoennPilot.state
+          maps = BlueHoennPilot.metadata.last
+          floor = BlueHoennPilot::SKY_PILLAR_STAIRS.keys.find { |key| maps[key] == $game_map.map_id }
+          landing = BlueHoennPilot.sky_pillar_stair_landing(floor, $game_player.x, $game_player.y)
+          $game_player.moveto(*landing) if landing
+          if $game_map.map_id == maps[87]
+            if (29..39).cover?($game_player.x) && (8..23).cover?($game_player.y)
+              $game_player.moveto(34, 25)
+            elsif [$game_player.x, $game_player.y] == [10, 28]
+              $game_player.moveto(10, 27)
+            end
+          end
+          if ($game_map.map_id == maps[250] && [$game_player.x, $game_player.y] == [15, 17]) ||
+             ($game_map.map_id == maps[251] && [[13, 8], [35, 30]].include?([$game_player.x, $game_player.y])) ||
+             ($game_map.map_id == maps[252] && [$game_player.x, $game_player.y] == [37, 30])
+            $game_player.moveto($game_player.x, $game_player.y + 1)
+          end
+          if BlueHoennPilot.sky_pillar_crack?($game_map, $game_player.x, $game_player.y)
+            $game_player.moveto($game_player.x + 3, 4)
+          end
+        end
+      end
+    end
+
+    private
+
+    def reload_hoenn_map
       progress = BlueHoennPilot.state
-      return super unless progress && progress["presentation_revision"] != 1 &&
-                          File.file?("Audio/ME/BLUE_HOENN_Recovery.ogg")
+      return yield unless progress
+      presentation = progress["presentation_revision"] != 1 && File.file?("Audio/ME/BLUE_HOENN_Recovery.ogg")
+      currents = progress["h14_currents_revision"] != 1 && defined?(BlueRegionStart) &&
+                 BlueRegionStart.hoenn_manifest&.fetch("coast_currents", nil) == 1
+      ship = progress["h14_ship_revision"] != 1 && defined?(BlueRegionStart) &&
+             BlueRegionStart.hoenn_manifest&.fetch("abandoned_ship", nil) == 1
+      map_id = $map_factory.map.map_id
+      maps = BlueHoennPilot.metadata.last
+      seafloor = [maps[227], maps[266]].include?(map_id) &&
+                 progress["h15_seafloor_entry_revision"] != 1 && defined?(BlueRegionStart) &&
+                 BlueRegionStart.hoenn_manifest&.fetch("seafloor_entry", nil) == 1
+      crisis = [maps[83], maps[236], maps[238], maps[239], maps[240]].include?(map_id) &&
+               progress["h15_sootopolis_revision"] != 1 && defined?(BlueRegionStart) &&
+               BlueRegionStart.hoenn_manifest&.fetch("sootopolis_h15", nil) == 1
+      obstacles = [maps[228], maps[229], maps[232], maps[233]].include?(map_id) &&
+                  progress["h15_seafloor_obstacles_revision"] != 1 && defined?(BlueRegionStart) &&
+                  BlueRegionStart.hoenn_manifest&.fetch("seafloor_obstacles", nil) == 1
+      pillar = [maps[241], maps[243]].include?(map_id) &&
+               progress["h16_pillar_entry_revision"] != 1 && defined?(BlueRegionStart) &&
+               BlueRegionStart.hoenn_manifest&.fetch("sky_pillar_entry", nil) == 1
+      gym_trainers = maps[87] == map_id && progress["h16_sootopolis_trainers_revision"] != 1 &&
+                     defined?(BlueRegionStart) &&
+                     BlueRegionStart.hoenn_manifest&.fetch("sootopolis_gym_trainers", nil) == 1
+      ever_grande = [maps[92], maps[250]].include?(map_id) &&
+                    ((progress["h17_ever_grande_map_revision"] || {})[map_id] != 1) &&
+                    defined?(BlueRegionStart) && BlueRegionStart.hoenn_manifest&.fetch("ever_grande_south", nil) == 1
+      b1f = maps[251] == map_id && progress["h17_b1f_revision"] != 1 &&
+            defined?(BlueRegionStart) && BlueRegionStart.hoenn_manifest&.fetch("victory_road_b1f", nil) == 1
+      b2f = maps[252] == map_id && progress["h17_b2f_revision"] != 1 &&
+            defined?(BlueRegionStart) && BlueRegionStart.hoenn_manifest&.fetch("victory_road_b2f", nil) == 1
+      road_fields = maps[252] == map_id && progress["h17_road_field_revision"] != 1 &&
+                    defined?(BlueRegionStart) && BlueRegionStart.hoenn_manifest&.fetch("victory_road_field_moves", nil) == 1
+      meteor_steven = maps[192] == map_id && progress["h18_meteor_steven_revision"] != 1 &&
+                      defined?(BlueRegionStart) && BlueRegionStart.hoenn_manifest&.fetch("meteor_falls_steven", nil) == 1
+      return yield unless presentation || currents || ship || seafloor || crisis || obstacles ||
+                          pillar || gym_trainers || ever_grande || b1f || b2f || road_fields || meteor_steven
       prior_flag = $PokemonGlobal.safesave
       littleroot = $map_factory.map.map_id == BlueHoennPilot.metadata[1][7]
       x, y = $game_player.x, $game_player.y
-      old_ground = littleroot && $map_factory.map.data[x, y, 1] == 0
+      old_ground = presentation && littleroot && $map_factory.map.data[x, y, 1] == 0
+      old_b1f_rocks = b1f && $map_factory.map.events.values.filter_map do |event|
+        [event.name, [event.x, event.y]] if event.name.start_with?("HN_QA4_strength_251_")
+      end.to_h
       begin
         # Saves include cached map events and audio. Use the engine's safe
         # reload path once so they pick up the current map files.
         $PokemonGlobal.safesave = true
-        super.tap do
+        yield.tap do
           if old_ground && !$game_map.passableStrict?(x, y, 0, $game_player)
             positions = [[x, y-1], [x+1, y], [x, y+1], [x-1, y],
                          [x, y-2], [x+2, y], [x, y+2], [x-2, y]]
@@ -5053,7 +5940,60 @@ module BlueHoennPilot
             end
             $game_player.moveto(*(safe || [5, 9]))
           end
-          progress["presentation_revision"] = 1
+          progress["presentation_revision"] = 1 if presentation
+          progress["h14_currents_revision"] = 1 if currents
+          progress["h14_ship_revision"] = 1 if ship
+          progress["h15_seafloor_entry_revision"] = 1 if seafloor
+          if crisis
+            arrival = ORIGIN_STAIRS.find { |(_, target, px, py), _| maps[target] == map_id && [px,py] == [x,y] }
+            $game_player.moveto(*arrival.last) if arrival
+            progress["h15_sootopolis_revision"] = 1
+          end
+          if obstacles
+            $game_player.moveto(14, 25) if map_id == maps[233] && x == 17 && (26..27).cover?(y)
+            progress["h15_seafloor_obstacles_revision"] = 1
+          end
+          progress["h17_b2f_revision"] = 1 if b2f
+          progress["h17_road_field_revision"] = 1 if road_fields
+          if meteor_steven
+            $game_player.moveto(22, 28) if [x, y] == [22, 27]
+            progress["h18_meteor_steven_revision"] = 1
+          end
+          if b1f
+            $game_map.events.each_value do |event|
+              at = old_b1f_rocks[event.name]
+              next unless at
+              if event.name == "HN_QA4_strength_251_14_15" && at[0] == 14 && (16..18).cover?(at[1])
+                at = [14, 15]
+                $game_player.moveto(14, 14) if [x,y] == at
+              end
+              event.moveto(*at)
+            end
+            progress["h17_b1f_revision"] = 1
+          end
+          if ever_grande
+            $game_player.moveto(x, y - 1) if (map_id == maps[92] && [x,y] == [9,10]) ||
+                                             (map_id == maps[250] && [x,y] == [21,44])
+            (progress["h17_ever_grande_map_revision"] ||= {})[map_id] = 1
+          end
+          if gym_trainers
+            # Free a save standing where one of the new trainers was added.
+            case [x, y]
+            when [33, 24] then $game_player.moveto(34, 24)
+            when [37, 26] then $game_player.moveto(37, 25)
+            end
+            progress["h16_sootopolis_trainers_revision"] = 1
+          end
+          if pillar
+            if map_id == maps[243] && [8, 30].include?(x) && (15..16).cover?(y)
+              $game_player.moveto(x, 14)
+            elsif map_id == maps[241] && [x, y] == [14, 6]
+              $game_player.moveto(14, 7)
+            elsif map_id == maps[241] && [x, y] == [17, 14]
+              $game_player.moveto(17, 15)
+            end
+            progress["h16_pillar_entry_revision"] = 1
+          end
         end
       ensure
         $PokemonGlobal.safesave = prior_flag
@@ -5207,6 +6147,8 @@ module BlueHoennPilot
                     proc { |_scene, _changed| BlueHoennPilot.refresh_rusturf_events })
   EventHandlers.add(:on_player_step_taken, :blue_hoenn_lavaridge_steam,
                     proc { BlueHoennPilot.clear_lavaridge_steam_landing })
+  EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_victory_road_boulder,
+                    proc { |_scene, _changed| BlueHoennPilot.restore_victory_road_boulder })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_meteor_falls,
                     proc { |_scene, _changed| BlueHoennPilot.refresh_meteor_falls })
   EventHandlers.add(:on_map_or_spriteset_change, :blue_hoenn_mauville_gym_entrance,
@@ -5274,12 +6216,24 @@ end
 if defined?(Game_Player)
   Game_Player.prepend(BlueHoennPilot::Route111DesertMovement)
   Game_Player.prepend(BlueHoennPilot::BikeMovement)
+  Game_Player.prepend(BlueHoennPilot::SkyPillarBikeMovement)
+  Game_Player.prepend(BlueHoennPilot::SootopolisGymExit)
+  Game_Player.prepend(BlueHoennPilot::LeagueEntryMovement)
+  Game_Player.prepend(BlueHoennPilot::VictoryRoadSouthBridge)
+  GameData::MapMetadata.prepend(BlueHoennPilot::SkyPillarBikeMetadata)
+  Game_Player.prepend(BlueHoennPilot::CoastalCurrentMovement)
+  Game_Player.prepend(BlueHoennPilot::SeafloorCurrentMovement)
 end
 PBAnimation.prepend(BlueHoennPilot::BattleAnimationTiming) if defined?(PBAnimation)
 GameData::Item.singleton_class.prepend(BlueHoennPilot::BikeIcons) if defined?(Game_Player)
 if defined?(Game_Map)
   Game_Map.prepend(BlueHoennPilot::CyclingRoadPassability)
+  Game_Map.prepend(BlueHoennPilot::SkyPillarCrackPassability)
+  Game_Map.prepend(BlueHoennPilot::EliteDoors)
   Game_Map.prepend(BlueHoennPilot::ConnectedMapDisplay)
+end
+if defined?(BlueStory)
+  BlueStory.singleton_class.prepend(BlueHoennPilot::RayquazaWildSpecies)
 end
 Game.singleton_class.prepend(BlueHoennPilot::LoadCurrentMaps) if defined?(Game)
 
@@ -5288,6 +6242,20 @@ if defined?(Spriteset_Global)
 end
 
 if defined?(MenuHandlers)
+  MenuHandlers.add(:pause_menu, :blue_hoenn_seafloor_reset, {
+    "name" => _INTL("Repor pedras"),
+    "order" => 55,
+    "condition" => proc { |_menu| BlueHoennPilot.seafloor_reset_available? },
+    "effect" => proc do |menu|
+      menu.pbHideMenu
+      room = BlueHoennPilot.seafloor_strength_room
+      reset = room && pbConfirmMessage(_INTL("Repor as pedras e voltar à entrada deste salão?")) &&
+              BlueHoennPilot.reset_seafloor_strength(room)
+      menu.pbShowMenu unless reset
+      !!reset
+    end
+  })
+
   MenuHandlers.add(:pause_menu, :blue_hoenn_pokenav, {
     "name" => _INTL("PokéNav"),
     "order" => 54,

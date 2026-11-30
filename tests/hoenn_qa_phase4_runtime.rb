@@ -113,6 +113,10 @@ $player.party[0].moves=[:SURF]
     q4assert(!BlueHoennPilot.field_move_ready?(:DIVE),"Dive without the Mossdeep gift")
     BlueHoennPilot.state["hm_dive_received"]=true
   end
+  if move == :WATERFALL
+    q4assert(!BlueHoennPilot.field_move_ready?(move),"Foreign Waterfall HM bypassed Juan")
+    next
+  end
   q4assert(BlueHoennPilot.field_move_ready?(move),"#{move} with badge+HM+party move")
 end
 
@@ -125,6 +129,7 @@ q4assert(BlueHoennPilot.waterfall_from_juan,"Juan Waterfall reward")
 q4assert(!BlueHoennPilot.waterfall_from_juan,"Juan Waterfall duplicated")
 q4assert($bag.items[:HM07]==old_count+1,"Waterfall item duplicated")
 q4assert(BlueHoennPilot.state["hm_waterfall_received"],"Waterfall flag missing")
+q4assert(BlueHoennPilot.field_move_ready?(:WATERFALL),"Waterfall blocked after Juan")
 
 flags=BlueHoennPilot.state
 q4assert(!BlueHoennPilot.tunnelers,"Strength obtained before reopening Rusturf")

@@ -23,6 +23,19 @@ class AndroidWorldSourceTests(unittest.TestCase):
                                  Path(source_bootstrap.__file__).read_bytes())
             self.assertTrue(output.with_suffix(".zip.sha256").is_file())
 
+    def test_source_only_route124_is_rejected_before_binary_zip_output(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            data = root / "game" / "Data"
+            data.mkdir(parents=True)
+            proof = data / "blue-hoenn-install.json"
+            output = root / "binary.zip"
+            for marker in ({"route124_dive": 1}, {"maps": {"257": 910}}):
+                proof.write_text(json.dumps(marker), encoding="utf8")
+                with self.assertRaisesRegex(ValueError, "atualizador pelas fontes"):
+                    updater.package.build(data.parent, output, "a"*40, "multiregion")
+                self.assertFalse(output.exists())
+
     def test_discovers_only_matching_world_release_refs(self):
         refs = "\n".join([f"{'a'*40}\trefs/tags/android-source-world-10-aaaaaaa",
                           f"{'b'*40}\trefs/tags/android-source-world-11-aaaaaaa",

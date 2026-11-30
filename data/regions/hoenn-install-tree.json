@@ -252,6 +252,7 @@
     {"path":"Data/Map251.rxdata","type":"blob","sha":"91fc19645d5b943ec33e36a73f359cfa2383a19b","size":28259},
     {"path":"Data/Map252.rxdata","type":"blob","sha":"d4107e6fce229dec619a06de9e787274e72ca81b","size":23361},
     {"path":"Data/Map255.rxdata","type":"blob","sha":"6e439575ffab5d8b18b5d96a2de6deab2e54e0a7","size":34043},
+    {"path":"Data/Map257.rxdata","type":"blob","sha":"40231f77c236c335081482b633651dc29529e897","size":42709},
     {"path":"Data/Map258.rxdata","type":"blob","sha":"913550dddd075a83ea4a52506ca2e35351ef51ff","size":88844},
     {"path":"Data/Map259.rxdata","type":"blob","sha":"8c4a78027652382b0a30d8a9dd6f605da09fa526","size":44314},
     {"path":"Data/Map260.rxdata","type":"blob","sha":"7f8e3df32a82a78a40033b44bc605b77a1294d24","size":183087},
@@ -306,6 +307,7 @@
     {"path":"Graphics/Trainers/RSE_CHAMPION_Wallace.png","type":"blob","sha":"24c43eca869e7f1421769f292a268a4e88f5a789","size":978},
     {"path":"Graphics/Trainers/RSE_LEADER_Juan.png","type":"blob","sha":"6774e8dc2a93602ca29fa424602ac6650f106074","size":4890},
     {"path":"PBS/encounters.txt","type":"blob","sha":"c915482b7206a6fa46380f301ef099ce07b81677","size":33065},
+    {"path":"PBS/map_metadata.txt","type":"blob","sha":"57745c9fdd7da4d10ae792e444b87889c9ca6aff","size":45085},
     {"path":"PBS/map_connections.txt","type":"blob","sha":"976a068b9ceb2b0cd79b70fa282e3adf20757a91","size":50308}
   ]
 }

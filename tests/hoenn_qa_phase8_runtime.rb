@@ -4,6 +4,7 @@ class QA8Pokemon
   attr_accessor :known_moves
   def initialize; @known_moves=[]; end
   def hasMove?(move); @known_moves.include?(move); end
+  def able?; true; end
 end
 class QA8Player
   attr_accessor :party
@@ -94,6 +95,8 @@ $game_map.map_id=691
 check8(!BlueHoennPilot.stage10_transfer(91,250,7,7),"unearned road entry")
 $PokemonGlobal.blue_regions["achievements"]["HOENN"]=BlueHoennPilot::QA8_LEAGUE_BADGES.dup
 check8(BlueHoennPilot.qa8_league_badges?,"eight Hoenn badges not detected")
+check8(!BlueHoennPilot.stage10_transfer(91,250,7,7),"waterfall item bypassed the story receipt")
+flags["hm_waterfall_received"]=true
 check8(!BlueHoennPilot.stage10_transfer(91,250,7,7),"waterfall HM alone bypassed move")
 $player.party.first.known_moves << :WATERFALL
 check8(BlueHoennPilot.stage10_transfer(91,250,7,7),"full waterfall prerequisites did not open road")

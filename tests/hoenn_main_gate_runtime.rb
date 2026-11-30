@@ -10,8 +10,10 @@ def check(condition,label)
 end
 load File.expand_path(ARGV.fetch(0))
 catalog = JSON.parse(File.read(File.expand_path("../data/regions/hoenn-map-catalog.json", __dir__)))
-check(BlueRegionStart::HOENN_CATALOGS.fetch(1) == catalog.fetch("revisions").fetch("1").map(&:to_s).sort,
-      "Ruby legacy keys differ from the versioned project catalog")
+catalog.fetch("revisions").each do |revision, keys|
+  check(BlueRegionStart::HOENN_CATALOGS.fetch(Integer(revision)) == keys.map(&:to_s).sort,
+        "Ruby catalog #{revision} differs from the versioned project catalog")
+end
 module EventHandlers
   def self.add(*); end
 end

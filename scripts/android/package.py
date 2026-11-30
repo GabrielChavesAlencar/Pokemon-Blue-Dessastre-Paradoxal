@@ -12,7 +12,8 @@ from scripts.android.k05_package_contract import verify_registry as verify_k05_r
 from scripts.android.early_input import install as install_early_input, verify as verify_early_input
 sys.path.insert(0,str(ROOT/'scripts/regions'))
 import sinnoh_shared
-from hoenn_h14_dive import LINKS as HOENN_DIVE_LINKS, NETWORK_FIELD as HOENN_DIVE_NETWORK
+from hoenn_h14_dive import (LINKS as HOENN_DIVE_LINKS, NETWORK_FIELD as HOENN_DIVE_NETWORK,
+                           ROUTE124_BOTTOM, ROUTE124_FIELD)
 from hoenn_catalog import (
     validate_manifest as validate_hoenn_manifest, verify_markers as verify_hoenn_markers,
 )
@@ -109,8 +110,16 @@ def compiled_mobile(cache,source):
                 return hashlib.sha256(expected).hexdigest()
     raise ValueError('Compiled Mobile.rb differs from the Android source. Recompile before publishing.')
 
+def require_binary_hoenn_catalog(proof):
+    if ROUTE124_FIELD in proof or str(ROUTE124_BOTTOM) in proof.get("maps", {}):
+        raise ValueError("A Rota 124 submersa só pode ser obtida pelo atualizador pelas fontes.")
+
+
 def verify_archive(output,revision,source_sha=None,channel='decades',*,sinnoh_qa=False):
     with zipfile.ZipFile(output) as archive:
+        hoenn_name = "Pokemon-Blue-Android/Data/blue-hoenn-install.json"
+        if hoenn_name in archive.namelist():
+            require_binary_hoenn_catalog(json.loads(archive.read(hoenn_name)))
         base='Pokemon-Blue-Android/'
         info=dict(line.split(': ',1) for line in archive.read(base+'Data/blue-mobile-build.txt').decode('utf8').splitlines() if ': ' in line)
         if info.get('Revision')!=revision:raise ValueError('Android ZIP revision does not match the requested commit.')
@@ -220,6 +229,9 @@ def build(game,output,revision,channel='decades',*,sinnoh_qa=False):
                       game.parts[-3:] != ('.blue-work','sinnoh-shared-qa','game') or
                       output != game.parent/'Blue-Android-Sinnoh-QA.zip'):
         raise ValueError('O ZIP QA de Sinnoh deve permanecer na cópia descartável.')
+    hoenn_manifest = game / "Data/blue-hoenn-install.json"
+    if hoenn_manifest.is_file():
+        require_binary_hoenn_catalog(json.loads(hoenn_manifest.read_bytes()))
     if channel=='multiregion':verify_regions(game)
     has_sinnoh = any((game/name).exists() or (game/name).is_symlink() for name in
         (sinnoh_shared.RECEIPT, sinnoh_shared.START, sinnoh_shared.PLUGIN))

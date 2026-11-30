@@ -87,6 +87,7 @@ module BlueRegionalPolicy
     if current["current"] == "HOENN" && defined?(BlueHoennPilot)
       return BlueHoennPilot.surf_field_result(selected) if move_id == :SURF
       return BlueHoennPilot.dive_field_result(selected) if move_id == :DIVE
+      return BlueHoennPilot.waterfall_field_result(selected) if move_id == :WATERFALL
     end
     if current["current"] == "HOENN" && move_id == :FLY && defined?(BlueHoennPilot)
       return BlueHoennPilot.h11_fly_field_result(selected)
@@ -229,6 +230,7 @@ module BlueRegionalPolicy
       if BlueRegionalPolicy.hoenn_field_context?(move) && defined?(BlueHoennPilot)
         return BlueHoennPilot.surf_pokemon if move == :SURF
         return BlueHoennPilot.dive_pokemon if move == :DIVE
+        return BlueHoennPilot.waterfall_pokemon if move == :WATERFALL
       end
       if BlueRegionalPolicy.kanto_field_context?(move)
         candidate = BlueRegionalPolicy.compatible_pokemon(move)
@@ -278,6 +280,12 @@ module BlueRegionalPolicy
         move = method.to_s.sub(/^pb/, "").upcase.to_sym
         return false unless BlueRegionalPolicy.field_allowed?(move)
         return false unless BlueRegionalPolicy.dive_position_allowed?(move, true)
+        if move == :WATERFALL && BlueRegionalPolicy.state&.fetch("current") == "HOENN"
+          pokemon = BlueHoennPilot.waterfall_pokemon
+          return false unless HiddenMoveHandlers.triggerCanUseMove(:WATERFALL, pokemon, true)
+          return false unless pbConfirmMessage(_INTL("Quer subir a cachoeira?"))
+          return HiddenMoveHandlers.triggerUseMove(:WATERFALL, pokemon)
+        end
         BlueRegionalPolicy.with_field(move) { super(*args, &block) }
       end
     end

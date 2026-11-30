@@ -25,6 +25,7 @@ from hoenn_qa_phase2 import ALL_BORDERS
 from hoenn_stage10 import LEGACY_VOID_SURF_BORDERS, RESTORED_SURF_BORDERS
 from pilot_hoenn import append_event, event_page, ruby
 from hoenn_h14_dive import LINKS as DIVE_LINKS, PAIRS as DIVE_PAIRS
+from hoenn_h14_dive import ROUTE105, ROUTE129, route105_paths, route129_paths
 from hoenn_h14_dive import metadata as dive_metadata, network_paths as dive_network_paths
 
 class HoennMainIntegrationTests(unittest.TestCase):
@@ -576,6 +577,159 @@ class HoennMainIntegrationTests(unittest.TestCase):
                 hoenn.commit_migration(self.game, before, changes, dive_network=True)
         self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
         self.assertFalse((self.game / DIVE_LINKS).exists())
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_route129_adds_one_pair_and_recovers_both_maps(self):
+        self.install_proof_fixture()
+        maps = {int(key): dest for key, dest in self.maps.items()}
+        pairs = DIVE_PAIRS | ROUTE129
+        keys = pairs.keys() | set(pairs.values())
+        raw = b"".join(f"[{maps[key]}]\nName = {key}\n".encode("ascii") for key in sorted(keys))
+        previous_metadata = dive_metadata(raw, maps, apply=True, pairs=DIVE_PAIRS)
+        updated = dive_metadata(previous_metadata, maps, apply=True, pairs=pairs)
+        self.assertEqual(dive_metadata(updated, maps, pairs=pairs), updated)
+        row = f"DiveMap = {maps[262]}\n".encode("ascii")
+        self.assertEqual(updated.replace(row, b""), previous_metadata)
+
+        impacted = route129_paths(maps)
+        for rel in impacted:
+            (self.game / rel).write_bytes(previous_metadata if rel == hoenn.MAP_METADATA else b"previous")
+        paths = hoenn.MIGRATION_FILES | impacted
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(impacted, b"route129"), hoenn.MAP_METADATA: updated}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Route 129 verification failed")):
+            with self.assertRaisesRegex(ValueError, "Route 129 verification"):
+                hoenn.commit_migration(self.game, before, changes, route129_dive=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_route105_catalog_migration_removes_new_map_on_failure(self):
+        self.install_proof_fixture()
+        self.assertEqual(hoenn.approved_source_ids(7) - hoenn.approved_source_ids(6), set(ROUTE105.values()))
+        surface, submerged = 900, 907
+        coast = {107: surface, 109: 901, 110: 902}
+        affected = hoenn.coast_paths({**coast, 108: self.maps["108"], 111: self.maps["111"]})
+        affected |= route105_paths(submerged, surface)
+        paths = hoenn.MIGRATION_FILES | affected
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(affected, b"route105")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Route 105 verification failed")):
+            with self.assertRaisesRegex(ValueError, "Route 105 verification"):
+                hoenn.commit_migration(self.game, before, changes, coast_maps=coast,
+                                       route105_submerged=submerged)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_currents_restore_all_four_maps_and_remove_the_new_roster_on_failure(self):
+        self.install_proof_fixture()
+        maps = {int(key): dest for key, dest in self.maps.items()}
+        affected = hoenn.current_paths(maps)
+        for key in (88, 153, 154, 155):
+            (self.game / hoenn.map_path(maps[key])).write_bytes(b"previous coastal map")
+        paths = hoenn.MIGRATION_FILES | affected
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(affected, b"currents")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Current verification failed")):
+            with self.assertRaisesRegex(ValueError, "Current verification"):
+                hoenn.commit_migration(self.game, before, changes, coast_currents=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.CURRENT_TRAINERS).exists())
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_ship_migration_rolls_back_with_the_earlier_coastal_upgrades(self):
+        self.install_proof_fixture()
+        ship = {164: 908, 264: 909}
+        self.assertEqual(hoenn.approved_source_ids(8) - hoenn.approved_source_ids(7), ship.keys())
+        coast = {107: 900, 109: 901, 110: 902}
+        maps = {int(key): dest for key, dest in self.maps.items()}
+        affected = (hoenn.coast_paths(maps | coast) | route105_paths(907, coast[107]) |
+                    hoenn.current_paths(maps) | hoenn.ship_paths(coast | ship))
+        paths = hoenn.MIGRATION_FILES | affected
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(affected, b"ship")}
+        with patch.object(hoenn, "ROOT", self.root), \
+             patch.object(hoenn, "verify_installed", side_effect=ValueError("Ship verification failed")):
+            with self.assertRaisesRegex(ValueError, "Ship verification"):
+                hoenn.commit_migration(self.game, before, changes, coast_maps=coast,
+                                       route105_submerged=907, coast_currents=True, ship_maps=ship)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_seafloor_entry_restores_both_existing_maps_on_failure(self):
+        self.install_proof_fixture()
+        mapping = {int(key): dest for key, dest in self.maps.items()}
+        affected = hoenn.seafloor_entry_paths(mapping)
+        for relative in affected:
+            (self.game / relative).write_bytes(f"existing {relative}".encode("ascii"))
+        paths = hoenn.MIGRATION_FILES | affected
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(affected, b"new cave events")}
+        with (
+            patch.object(hoenn, "ROOT", self.root),
+            patch.object(hoenn, "verify_installed", side_effect=ValueError("Seafloor verification failed")),
+        ):
+            with self.assertRaisesRegex(ValueError, "Seafloor verification"):
+                hoenn.commit_migration(self.game, before, changes, seafloor_entry=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_route124_recovery_removes_only_the_new_map_and_restores_old_files(self):
+        self.install_proof_fixture()
+        self.assertEqual(hoenn.approved_source_ids(9) - hoenn.approved_source_ids(8), {257})
+        destination = 910
+        affected = hoenn.route124_paths(destination)
+        for relative in affected - {hoenn.map_path(destination)}:
+            (self.game / relative).parent.mkdir(parents=True, exist_ok=True)
+            (self.game / relative).write_bytes(b"old shared file")
+        paths = hoenn.MIGRATION_FILES | affected
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(affected, b"route124")}
+        with (
+            patch.object(hoenn, "ROOT", self.root),
+            patch.object(hoenn, "verify_installed", side_effect=ValueError("Route 124 verification failed")),
+        ):
+            with self.assertRaisesRegex(ValueError, "Route 124 verification"):
+                hoenn.commit_migration(self.game, before, changes, route124_submerged=destination)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_sootopolis_migration_restores_existing_maps_after_failure(self):
+        self.install_proof_fixture()
+        mapping = {int(key): dest for key, dest in self.maps.items()}
+        affected = hoenn.sootopolis_crisis_paths(mapping)
+        for relative in affected:
+            (self.game / relative).write_bytes(f"prior {relative}".encode("ascii"))
+        paths = hoenn.MIGRATION_FILES | affected
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(affected, b"crisis events")}
+        with (
+            patch.object(hoenn, "ROOT", self.root),
+            patch.object(hoenn, "verify_installed", side_effect=ValueError("Crisis verification failed")),
+        ):
+            with self.assertRaisesRegex(ValueError, "Crisis verification"):
+                hoenn.commit_migration(self.game, before, changes, sootopolis_crisis=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
+        self.assertFalse((self.game / hoenn.JOURNAL).exists())
+
+    def test_seafloor_obstacles_rollback_preserves_existing_maps(self):
+        self.install_proof_fixture()
+        mapping = {int(key): dest for key, dest in self.maps.items()}
+        affected = hoenn.seafloor_obstacle_paths(mapping)
+        for relative in affected:
+            (self.game / relative).write_bytes(f"previous {relative}".encode("ascii"))
+        paths = hoenn.MIGRATION_FILES | affected
+        before = {name: hoenn.optional_bytes(self.game / name) for name in paths}
+        changes = {**before, **dict.fromkeys(affected, b"rock and current events")}
+        with (
+            patch.object(hoenn, "ROOT", self.root),
+            patch.object(hoenn, "verify_installed", side_effect=ValueError("Obstacles verification failed")),
+        ):
+            with self.assertRaisesRegex(ValueError, "Obstacles verification"):
+                hoenn.commit_migration(self.game, before, changes, seafloor_obstacles=True)
+        self.assertEqual({name: hoenn.optional_bytes(self.game / name) for name in paths}, before)
         self.assertFalse((self.game / hoenn.JOURNAL).exists())
 
     def test_dewford_darkness_is_limited_to_audited_maps(self):

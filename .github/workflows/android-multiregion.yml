@@ -104,10 +104,12 @@ jobs:
             if(Test-Path -LiteralPath $held){throw 'Stale historical binary flag hold'}
             Move-Item -LiteralPath $services -Destination $held
           }
+          $env:BLUE_HOENN_BINARY_PACKAGE = '1'
           try {
             python scripts/install_game.py --apply
             if($LASTEXITCODE -ne 0){throw 'Falha ao instalar Blue.'}
           } finally {
+            Remove-Item Env:BLUE_HOENN_BINARY_PACKAGE
             if($hold){Move-Item -LiteralPath $held -Destination $services}
           }
           $kanto=Get-Content -LiteralPath 'game/Data/blue-kanto-install.json' -Raw | ConvertFrom-Json

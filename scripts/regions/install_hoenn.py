@@ -21,7 +21,7 @@ from pathlib import Path
 
 from audit import ROOT
 from hoenn_catalog import (
-    CATALOG_REVISION, LEGACY_SOURCE_IDS, MAP_RANGE, approved_source_ids,
+    CATALOG_REVISION as LATEST_CATALOG_REVISION, LEGACY_SOURCE_IDS, MAP_RANGE, approved_source_ids,
     marker_bytes, validate_manifest, verify_markers,
 )
 from hoenn_h05_coast import COAST_BORDERS, ROUTES as COAST_ROUTES, coast_overlay, coast_paths, verify_coast
@@ -57,9 +57,27 @@ from pilot_hoenn import (
     append_event, build_overlay, command, event_page, hoenn_maps_in_use, open_tile,
     plan_hoenn_map_ids, ruby, serialize,
 )
+from hoenn_h16_pillar import SKY_PILLAR_ENTRY_FIELD, sky_pillar_entry_overlay, sky_pillar_entry_paths
+from hoenn_h17_ever_grande import (
+    FIELD as EVER_GRANDE_FIELD, B1F_FIELD, B2F_FIELD, ever_grande_overlay, ever_grande_paths,
+    b1f_overlay, b1f_paths, b2f_overlay, b2f_paths, FIELD_MOVES, DARK_FLOORS, b2f_field_overlay,
+)
+from hoenn_h18_steven import FIELD as STEVEN_FIELD, TRAINERS as STEVEN_TRAINERS, steven_overlay, steven_paths
+from hoenn_h16_juan import (
+    FIELD as SOOTOPOLIS_TRAINERS_FIELD, TRAINERS as SOOTOPOLIS_TRAINERS,
+    gym_trainer_paths, gym_trainers_overlay,
+)
 from hoenn_h14_dive import (
     FIELD as ROUTE126_DIVE_FIELD, LINKS as DIVE_LINKS, NETWORK_FIELD as DIVE_NETWORK_FIELD,
-    network_overlay, network_paths, verify as verify_dive, verify_network,
+    ROUTE105_FIELD, ROUTE129_FIELD, network_overlay, network_paths, route105_overlay, route105_paths,
+    route129_overlay, route129_paths,
+    verify as verify_dive, verify_network,
+    CURRENT_FIELD, CURRENT_TRAINERS, current_paths, verify_current_content,
+    SHIP_FIELD, SHIP_ACCESS, SHIP_NAMES, ship_paths, ship_overlay,
+    SEAFLOOR_ENTRY_FIELD, seafloor_entry_paths, seafloor_entry_overlay,
+    ROUTE124_FIELD, ROUTE124_BOTTOM, route124_paths, route124_overlay,
+    SOOTOPOLIS_CRISIS_FIELD, sootopolis_crisis_overlay, sootopolis_crisis_paths,
+    SEAFLOOR_OBSTACLES_FIELD, seafloor_obstacle_overlay, seafloor_obstacle_paths,
 )
 from prepare_hoenn_source import inspect_zip
 from hoenn_stage10 import LEGACY_VOID_SURF_BORDERS, RESTORED_SURF_BORDERS
@@ -164,6 +182,12 @@ MIGRATION_FILES = frozenset({
     CONNECTIONS, COMPILE_REQUEST, PLUGIN_CACHE, PLUGIN, COMPACT,
     MANIFEST.as_posix(), START_MARKER.as_posix(), READY_MARKER.as_posix(),
 })
+
+
+# The historical binary ZIP may still ship the prior catalog. Normal local
+# installs and the Android source updater always select the current catalog.
+CATALOG_REVISION = (min(8, LATEST_CATALOG_REVISION) if os.getenv("BLUE_HOENN_BINARY_PACKAGE") == "1"
+                    else LATEST_CATALOG_REVISION)
 
 
 def sha(blob: bytes) -> str:
@@ -329,13 +353,117 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
             verify_dive(read, maps)
             if sha(read(MAP_METADATA)) != entries.get(MAP_METADATA):
                 raise ValueError("Metadados da Rota 126 modificados ou não auditados.")
+    route129 = ROUTE129_FIELD in data
+    if route129 and (type(data[ROUTE129_FIELD]) is not int or data[ROUTE129_FIELD] != 1 or
+                     DIVE_NETWORK_FIELD not in data):
+        raise ValueError("Revisão desconhecida de Dive na Rota 129.")
+    route105 = ROUTE105_FIELD in data
+    if (256 in maps) != route105 or (route105 and
+            (type(data[ROUTE105_FIELD]) is not int or data[ROUTE105_FIELD] != 1 or not route129)):
+        raise ValueError("Revisão desconhecida de Dive na Rota 105.")
+    ship = SHIP_FIELD in data
+    ship_keys = SHIP_NAMES.keys() & maps.keys()
+    if (ship_keys and not ship) or (ship and
+            (ship_keys != SHIP_NAMES.keys() or type(data[SHIP_FIELD]) is not int or
+             data[SHIP_FIELD] != 1 or CURRENT_FIELD not in data)):
+        raise ValueError("Revisão desconhecida do Navio Abandonado.")
+    route124 = ROUTE124_FIELD in data
+    if (ROUTE124_BOTTOM in maps) != route124 or (route124 and
+            (type(data[ROUTE124_FIELD]) is not int or data[ROUTE124_FIELD] != 1 or not ship)):
+        raise ValueError("Revisão desconhecida da Rota 124 submersa.")
     if DIVE_NETWORK_FIELD in data:
         if type(data[DIVE_NETWORK_FIELD]) is not int or data[DIVE_NETWORK_FIELD] != 1 or ROUTE126_DIVE_FIELD not in data:
             raise ValueError("Revisão desconhecida da malha de Dive.")
-        verify_network(read, maps)
-        for rel in network_paths(maps):
+        verify_network(read, maps, route129=route129, route105=route105, ship=ship, route124=route124)
+        expected = network_paths(maps)
+        if route129:
+            expected.update(route129_paths(maps))
+        if route105:
+            expected.update(route105_paths(maps[256], maps[107]))
+        if ship:
+            expected.update(ship_paths(maps))
+        if route124:
+            expected.update(route124_paths(maps[ROUTE124_BOTTOM]))
+        for rel in expected:
             if sha(read(rel)) != entries.get(rel):
                 raise ValueError(f"Arquivo da malha de Dive modificado ou não auditado: {rel}.")
+    if CURRENT_FIELD in data:
+        if type(data[CURRENT_FIELD]) is not int or data[CURRENT_FIELD] != 1 or not route105:
+            raise ValueError("Revisão desconhecida das correntes de Hoenn.")
+        verify_current_content(read, maps)
+        for rel in current_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo das correntes modificado ou não auditado: {rel}.")
+    if SEAFLOOR_ENTRY_FIELD in data:
+        if type(data[SEAFLOOR_ENTRY_FIELD]) is not int or data[SEAFLOOR_ENTRY_FIELD] != 1 or not ship:
+            raise ValueError("Revisão desconhecida da entrada da Seafloor Cavern.")
+        seafloor_entry_overlay(read, maps)
+        for rel in seafloor_entry_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo da entrada da Seafloor alterado ou não auditado: {rel}.")
+    if SOOTOPOLIS_CRISIS_FIELD in data:
+        if type(data[SOOTOPOLIS_CRISIS_FIELD]) is not int or data[SOOTOPOLIS_CRISIS_FIELD] != 1 or SEAFLOOR_ENTRY_FIELD not in data:
+            raise ValueError("Revisão desconhecida da sequência de Sootopolis.")
+        sootopolis_crisis_overlay(read, maps)
+        for rel in sootopolis_crisis_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo da crise em Sootopolis alterado ou não auditado: {rel}.")
+    if SEAFLOOR_OBSTACLES_FIELD in data:
+        if type(data[SEAFLOOR_OBSTACLES_FIELD]) is not int or data[SEAFLOOR_OBSTACLES_FIELD] != 1 or SOOTOPOLIS_CRISIS_FIELD not in data:
+            raise ValueError("Revisão desconhecida dos obstáculos da Seafloor Cavern.")
+        seafloor_obstacle_overlay(read, maps)
+        for rel in seafloor_obstacle_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo dos obstáculos da Seafloor Cavern alterado ou não auditado: {rel}.")
+    if SKY_PILLAR_ENTRY_FIELD in data:
+        if type(data[SKY_PILLAR_ENTRY_FIELD]) is not int or data[SKY_PILLAR_ENTRY_FIELD] != 1 or SOOTOPOLIS_CRISIS_FIELD not in data:
+            raise ValueError("Revisão desconhecida da entrada de Sky Pillar.")
+        sky_pillar_entry_overlay(read, maps)
+        for rel in sky_pillar_entry_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo da entrada de Sky Pillar alterado ou não auditado: {rel}.")
+    if SOOTOPOLIS_TRAINERS_FIELD in data:
+        if type(data[SOOTOPOLIS_TRAINERS_FIELD]) is not int or data[SOOTOPOLIS_TRAINERS_FIELD] != 1 or SKY_PILLAR_ENTRY_FIELD not in data:
+            raise ValueError("Revisão desconhecida dos treinadores de Sootopolis.")
+        gym_trainers_overlay(read, maps)
+        for rel in gym_trainer_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo do ginásio de Sootopolis alterado ou não auditado: {rel}.")
+    if EVER_GRANDE_FIELD in data:
+        if type(data[EVER_GRANDE_FIELD]) is not int or data[EVER_GRANDE_FIELD] != 1:
+            raise ValueError("Revisão desconhecida de Ever Grande Sul.")
+        ever_grande_overlay(read, maps)
+        for rel in ever_grande_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo de Ever Grande alterado ou não auditado: {rel}.")
+    if B1F_FIELD in data:
+        if type(data[B1F_FIELD]) is not int or data[B1F_FIELD] != 1 or EVER_GRANDE_FIELD not in data:
+            raise ValueError("Revisão desconhecida de Victory Road B1F.")
+        b1f_overlay(read, maps)
+        for rel in b1f_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo de Victory Road alterado ou não auditado: {rel}.")
+    if B2F_FIELD in data:
+        if type(data[B2F_FIELD]) is not int or data[B2F_FIELD] != 1 or B1F_FIELD not in data:
+            raise ValueError("Revisão desconhecida de Victory Road B2F.")
+        b2f_overlay(read, maps)
+        for rel in b2f_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo do B2F alterado ou não auditado: {rel}.")
+    if FIELD_MOVES in data:
+        if type(data[FIELD_MOVES]) is not int or data[FIELD_MOVES] != 1 or B2F_FIELD not in data:
+            raise ValueError("Revisão desconhecida das técnicas de Victory Road.")
+        b2f_field_overlay(read, maps)
+        dark_map_metadata(read(MAP_METADATA), maps, DARK_FLOORS)
+        if sha(read(MAP_METADATA)) != entries.get(MAP_METADATA):
+            raise ValueError("Metadados de Victory Road alterados ou não auditados.")
+    if STEVEN_FIELD in data:
+        if type(data[STEVEN_FIELD]) is not int or data[STEVEN_FIELD] != 1 or MOSSDEEP_FIELD not in data:
+            raise ValueError("Revisão desconhecida do desafio de Steven.")
+        steven_overlay(read, maps)
+        for rel in steven_paths(maps):
+            if sha(read(rel)) != entries.get(rel):
+                raise ValueError(f"Arquivo de Steven alterado ou não auditado: {rel}.")
     return {"status": "integrated_files_ready_for_native_QA", "maps": len(maps),
             "start": data["start"], "town": data["town"], "schema": data["schema"],
             "shared_save": True, "game_exe_tested_here": False}
@@ -731,8 +859,9 @@ def cycling_course(raw: bytes, *, apply: bool = False) -> bytes:
     raise ValueError("Obstáculo do treino de bicicleta ausente ou fora da posição auditada.")
 
 
-def dewford_metadata(raw: bytes, mapping: dict[int, int], *, apply: bool = False) -> bytes:
-    targets = {mapping[key] for key in DEWFORD_DARK_SOURCES}
+def dark_map_metadata(raw: bytes, mapping: dict[int, int], sources: tuple[int, ...],
+                      *, apply: bool = False) -> bytes:
+    targets = {mapping[key] for key in sources}
     headers = list(re.finditer(rb"(?m)^\[([0-9]+)\][ \t]*(\r?\n)", raw))
     dark_line = re.compile(rb"(?m)^[ \t]*DarkMap[ \t]*=([^\r\n]*)")
     seen = set()
@@ -742,7 +871,7 @@ def dewford_metadata(raw: bytes, mapping: dict[int, int], *, apply: bool = False
         if mid not in targets:
             continue
         if mid in seen:
-            raise ValueError(f"Seção de ambiente de Dewford duplicada: {mid}.")
+            raise ValueError(f"Seção de ambiente subterrâneo duplicada: {mid}.")
         seen.add(mid)
         start = header.end()
         end = headers[index + 1].start() if index + 1 < len(headers) else len(raw)
@@ -753,16 +882,20 @@ def dewford_metadata(raw: bytes, mapping: dict[int, int], *, apply: bool = False
         if entry and entry[1].split(b"#", 1)[0].strip() == b"true":
             continue
         if not apply:
-            raise ValueError(f"A escuridão de Dewford não está instalada no mapa {mid}.")
+            raise ValueError(f"A escuridão não está instalada no mapa {mid}.")
         if entry:
             edits.append((entry.start(), entry.end(), b"DarkMap = true"))
         else:
             edits.append((start, start, b"DarkMap = true" + header[2]))
     if seen != targets:
-        raise ValueError("Seções de ambiente de Dewford ou Granite Cave ausentes.")
+        raise ValueError("Seções de ambiente subterrâneo ausentes.")
     for start, end, replacement in reversed(edits):
         raw = raw[:start] + replacement + raw[end:]
     return raw
+
+
+def dewford_metadata(raw: bytes, mapping: dict[int, int], *, apply: bool = False) -> bytes:
+    return dark_map_metadata(raw, mapping, DEWFORD_DARK_SOURCES, apply=apply)
 
 
 def dewford_maps(read, mapping: dict[int, int]) -> dict:
@@ -919,7 +1052,7 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
     version = transaction.get("schema")
     if version == 1:
         return MIGRATION_FILES
-    if version not in range(2, 21):
+    if version not in range(2, 36):
         raise ValueError("Versão desconhecida de recuperação de Hoenn.")
     previous_raw = safe_file(backup, MANIFEST.as_posix()).read_bytes()
     recorded = transaction["files"].get(MANIFEST.as_posix())
@@ -1036,16 +1169,43 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
                 len(row) != 2 or row[0] is not None):
             raise ValueError("A migração de Mossdeep não pode substituir o PBS existente.")
         extras.update(mossdeep_paths(previous))
-    if version == 19 or (version == 20 and transaction.get("route126_dive") is True):
+    if version == 19 or (version >= 20 and transaction.get("route126_dive") is True):
         if ROUTE126_DIVE_FIELD in previous_manifest:
             raise ValueError("O backup já contém Dive na Rota 126.")
         extras.add(MAP_METADATA)
-    if version == 20:
+    if version == 20 or (version >= 21 and transaction.get("dive_network") is True):
         links = transaction["files"].get(DIVE_LINKS)
         if (DIVE_NETWORK_FIELD in previous_manifest or not isinstance(links, list) or len(links) != 2 or
                 links[0] is not None):
             raise ValueError("A migração da malha de Dive não pode sobrescrever um inventário existente.")
         extras.update(network_paths(previous))
+    if version == 21 or (version >= 22 and transaction.get("route129_dive") is True):
+        if ROUTE129_FIELD in previous_manifest:
+            raise ValueError("O backup já contém Dive na Rota 129.")
+        extras.update(route129_paths(previous))
+    if version == 22 or (version >= 23 and "route105_submerged" in transaction):
+        dest = transaction.get("route105_submerged")
+        additions = [houses_id, transaction.get("route115"), transaction.get("scorched_slab")]
+        for key in ("coast_maps", "pyre_maps"):
+            group = transaction.get(key, {})
+            if not isinstance(group, dict):
+                raise ValueError("MapIDs novos de Hoenn inválidos na recuperação.")
+            additions.extend(group.values())
+        if (ROUTE105_FIELD in previous_manifest or 256 in previous or type(dest) is not int or
+                dest not in MAP_RANGE or dest in previous.values() or dest in additions):
+            raise ValueError("MapID submerso da Rota 105 inválido na recuperação.")
+        row = transaction["files"].get(map_path(dest))
+        if not isinstance(row, list) or len(row) != 2 or row[0] is not None:
+            raise ValueError("O mapa submerso da Rota 105 já existia antes da migração.")
+        surface = previous.get(107) or transaction.get("coast_maps", {}).get("107")
+        if type(surface) is not int or surface not in MAP_RANGE or surface == dest:
+            raise ValueError("MapID de superfície da Rota 105 inválido na recuperação.")
+        extras.update(route105_paths(dest, surface))
+    if version == 23 or (version >= 24 and transaction.get("coast_currents") is True):
+        roster = transaction["files"].get(CURRENT_TRAINERS)
+        if CURRENT_FIELD in previous_manifest or not isinstance(roster, list) or len(roster) != 2 or roster[0] is not None:
+            raise ValueError("A migração das correntes não pode substituir uma equipe existente.")
+        extras.update(current_paths(previous))
     if version == 5 or (version >= 6 and "coast_maps" in transaction):
         coastal = transaction.get("coast_maps")
         if (not isinstance(coastal, dict) or set(coastal) != {str(key) for key in COAST_SOURCES} or
@@ -1059,6 +1219,89 @@ def migration_file_set(transaction: dict, backup: Path) -> frozenset[str]:
             if not isinstance(recorded_map, list) or len(recorded_map) != 2 or recorded_map[0] is not None:
                 raise ValueError("Mapa costeiro já existia antes da migração de Hoenn.")
         extras.update(coast_paths({int(key): dest for key, dest in coastal.items()}))
+    if version == 24 or (version >= 25 and "ship_maps" in transaction):
+        new = transaction.get("ship_maps")
+        occupied = {*previous.values(), houses_id, transaction.get("route115"),
+                    transaction.get("scorched_slab"), transaction.get("route105_submerged")}
+        for field in ("coast_maps", "pyre_maps"):
+            group = transaction.get(field, {})
+            if not isinstance(group, dict):
+                raise ValueError("MapIDs novos de Hoenn inválidos na recuperação.")
+            occupied.update(group.values())
+        if (SHIP_FIELD in previous_manifest or SHIP_NAMES.keys() & previous.keys() or
+                not isinstance(new, dict) or new.keys() != {str(key) for key in SHIP_NAMES} or
+                any(type(mid) is not int or mid not in MAP_RANGE or mid in occupied for mid in new.values()) or
+                len(set(new.values())) != len(new)):
+            raise ValueError("MapIDs do Navio Abandonado inválidos na recuperação.")
+        for mid in new.values():
+            row = transaction["files"].get(map_path(mid))
+            if not isinstance(row, list) or len(row) != 2 or row[0] is not None:
+                raise ValueError("A migração do Navio Abandonado não pode substituir um mapa existente.")
+        surface = previous.get(SHIP_ACCESS) or transaction.get("coast_maps", {}).get(str(SHIP_ACCESS))
+        if type(surface) is not int or surface not in MAP_RANGE:
+            raise ValueError("MapID da Rota 108 inválido na recuperação.")
+        extras.update(ship_paths({SHIP_ACCESS: surface, **{int(key): mid for key, mid in new.items()}}))
+    if version == 25 or (version >= 26 and transaction.get("seafloor_entry") is True):
+        if SEAFLOOR_ENTRY_FIELD in previous_manifest:
+            raise ValueError("O backup da Seafloor Cavern já contém a entrada auditada.")
+        extras.update(seafloor_entry_paths(previous))
+    if version == 26 or (version >= 27 and "route124_submerged" in transaction):
+        dest = transaction.get("route124_submerged")
+        occupied = {*previous.values(), houses_id, transaction.get("route115"),
+                    transaction.get("scorched_slab"), transaction.get("route105_submerged")}
+        for key in ("coast_maps", "pyre_maps", "ship_maps"):
+            group = transaction.get(key, {})
+            if not isinstance(group, dict):
+                raise ValueError("MapIDs novos de Hoenn inválidos na recuperação.")
+            occupied.update(group.values())
+        if (ROUTE124_FIELD in previous_manifest or ROUTE124_BOTTOM in previous or
+                type(dest) is not int or dest not in MAP_RANGE or dest in occupied):
+            raise ValueError("MapID submerso da Rota 124 inválido na recuperação.")
+        row = transaction["files"].get(map_path(dest))
+        if not isinstance(row, list) or len(row) != 2 or row[0] is not None:
+            raise ValueError("O mapa submerso da Rota 124 já existia antes da migração.")
+        extras.update(route124_paths(dest))
+    if version == 27 or (version >= 28 and transaction.get("sootopolis_crisis") is True):
+        if SOOTOPOLIS_CRISIS_FIELD in previous_manifest:
+            raise ValueError("O backup já contém a crise de Sootopolis revisada.")
+        extras.update(sootopolis_crisis_paths(previous))
+    if version == 28 or (version >= 29 and transaction.get("seafloor_obstacles") is True):
+        if SEAFLOOR_OBSTACLES_FIELD in previous_manifest:
+            raise ValueError("O backup já contém os obstáculos da Seafloor Cavern revisados.")
+        extras.update(seafloor_obstacle_paths(previous))
+    if version == 29 or (version >= 30 and transaction.get("sky_pillar_entry") is True):
+        if SKY_PILLAR_ENTRY_FIELD in previous_manifest:
+            raise ValueError("O backup já contém a entrada de Sky Pillar.")
+        extras.update(sky_pillar_entry_paths(previous))
+    if version == 30 or (version >= 31 and transaction.get("sootopolis_trainers") is True):
+        row = transaction["files"].get(SOOTOPOLIS_TRAINERS)
+        if (SOOTOPOLIS_TRAINERS_FIELD in previous_manifest or not isinstance(row, list) or
+                len(row) != 2 or row[0] is not None):
+            raise ValueError("A migração de Sootopolis não pode substituir um PBS anterior.")
+        extras.update(gym_trainer_paths(previous))
+    if version == 31 or (version >= 32 and transaction.get("ever_grande_south") is True):
+        if EVER_GRANDE_FIELD in previous_manifest:
+            raise ValueError("O backup já contém as portas de Ever Grande Sul.")
+        extras.update(ever_grande_paths(previous))
+    if version == 32 or (version >= 33 and transaction.get("victory_road_b1f") is True):
+        if B1F_FIELD in previous_manifest:
+            raise ValueError("O backup já contém a passagem do B1F de Victory Road.")
+        extras.update(b1f_paths(previous))
+    if version == 33 or (version >= 34 and transaction.get("victory_road_b2f") is True):
+        if B2F_FIELD in previous_manifest:
+            raise ValueError("O backup já contém as rampas do B2F.")
+        extras.update(b2f_paths(previous))
+    if version == 34 or (version == 35 and transaction.get("victory_road_field_moves") is True):
+        if FIELD_MOVES in previous_manifest:
+            raise ValueError("O backup já contém as técnicas de Victory Road.")
+        extras.update(b2f_paths(previous))
+        extras.add(MAP_METADATA)
+    if version == 35:
+        row = transaction["files"].get(STEVEN_TRAINERS)
+        if (STEVEN_FIELD in previous_manifest or not isinstance(row, list) or
+                len(row) != 2 or row[0] is not None):
+            raise ValueError("O desafio de Steven não pode substituir um PBS anterior.")
+        extras.update(steven_paths(previous))
     return MIGRATION_FILES | extras
 
 
@@ -1105,7 +1348,13 @@ def commit_migration(
     verdanturf: bool = False, route115: int | None = None, lavaridge_norman: bool = False,
     weather_fortree: bool = False, scorched_slab: int | None = None, lilycove: bool = False,
     pyre_maps: dict[int, int] | None = None, aqua_hideout: bool = False, mossdeep: bool = False,
-    route126_dive: bool = False, dive_network: bool = False,
+    route126_dive: bool = False, dive_network: bool = False, route129_dive: bool = False,
+    route105_submerged: int | None = None, coast_currents: bool = False,
+    ship_maps: dict[int, int] | None = None, seafloor_entry: bool = False,
+    route124_submerged: int | None = None, sootopolis_crisis: bool = False,
+    seafloor_obstacles: bool = False, sky_pillar_entry: bool = False,
+    sootopolis_trainers: bool = False, ever_grande_south: bool = False, victory_road_b1f: bool = False,
+    victory_road_b2f: bool = False, victory_road_field_moves: bool = False, meteor_falls_steven: bool = False,
 ) -> tuple[dict, Path]:
     paths = {rel: safe_file(game, rel) for rel in changes}
     backup = migration_backup(datetime.now(timezone.utc).strftime("hoenn-v2-%Y%m%dT%H%M%S%fZ"))
@@ -1176,6 +1425,54 @@ def commit_migration(
     if dive_network:
         transaction.update(schema=20, lilycove=lilycove, aqua_hideout=aqua_hideout,
                            mossdeep=mossdeep, route126_dive=route126_dive)
+    if route129_dive:
+        transaction.update(schema=21, lilycove=lilycove, aqua_hideout=aqua_hideout,
+                           mossdeep=mossdeep, route126_dive=route126_dive, dive_network=dive_network)
+    if route105_submerged is not None:
+        transaction.update(schema=22, lilycove=lilycove, aqua_hideout=aqua_hideout, mossdeep=mossdeep,
+                           route126_dive=route126_dive, dive_network=dive_network, route129_dive=route129_dive,
+                           route105_submerged=route105_submerged)
+    if coast_currents:
+        transaction.update(schema=23, lilycove=lilycove, aqua_hideout=aqua_hideout, mossdeep=mossdeep,
+                           route126_dive=route126_dive, dive_network=dive_network, route129_dive=route129_dive)
+    if ship_maps:
+        transaction.update(schema=24, coast_currents=coast_currents,
+                           ship_maps={str(key): dest for key, dest in ship_maps.items()})
+    if seafloor_entry:
+        transaction.update(schema=25, coast_currents=coast_currents)
+    if route124_submerged is not None:
+        transaction.update(schema=26, route124_submerged=route124_submerged,
+                           coast_currents=coast_currents, seafloor_entry=seafloor_entry)
+    if sootopolis_crisis:
+        transaction.update(schema=27, coast_currents=coast_currents, seafloor_entry=seafloor_entry)
+    if seafloor_obstacles:
+        transaction.update(schema=28, coast_currents=coast_currents, seafloor_entry=seafloor_entry,
+                           sootopolis_crisis=sootopolis_crisis)
+    if sky_pillar_entry:
+        transaction.update(schema=29, coast_currents=coast_currents, seafloor_entry=seafloor_entry,
+                           sootopolis_crisis=sootopolis_crisis, seafloor_obstacles=seafloor_obstacles)
+    if sootopolis_trainers:
+        transaction.update(schema=30, coast_currents=coast_currents, seafloor_entry=seafloor_entry,
+                           sootopolis_crisis=sootopolis_crisis, seafloor_obstacles=seafloor_obstacles,
+                           sky_pillar_entry=sky_pillar_entry)
+    if ever_grande_south:
+        transaction.update(schema=31, coast_currents=coast_currents, seafloor_entry=seafloor_entry,
+                           sootopolis_crisis=sootopolis_crisis, seafloor_obstacles=seafloor_obstacles,
+                           sky_pillar_entry=sky_pillar_entry, sootopolis_trainers=sootopolis_trainers)
+    if victory_road_b1f:
+        transaction.update(schema=32, coast_currents=coast_currents, seafloor_entry=seafloor_entry,
+                           sootopolis_crisis=sootopolis_crisis, seafloor_obstacles=seafloor_obstacles,
+                           sky_pillar_entry=sky_pillar_entry, sootopolis_trainers=sootopolis_trainers,
+                           ever_grande_south=ever_grande_south)
+    if victory_road_b2f:
+        transaction.update(schema=33, coast_currents=coast_currents, seafloor_entry=seafloor_entry,
+                           sootopolis_crisis=sootopolis_crisis, seafloor_obstacles=seafloor_obstacles,
+                           sky_pillar_entry=sky_pillar_entry, sootopolis_trainers=sootopolis_trainers,
+                           ever_grande_south=ever_grande_south, victory_road_b1f=victory_road_b1f)
+    if victory_road_field_moves:
+        transaction.update(schema=34, victory_road_b2f=victory_road_b2f)
+    if meteor_falls_steven:
+        transaction.update(schema=35, victory_road_b2f=victory_road_b2f, victory_road_field_moves=victory_road_field_moves)
     if set(changes) != migration_file_set(transaction, backup):
         raise ValueError("Arquivos inesperados na migração de Hoenn.")
     atomic(journal, json.dumps(transaction).encode("utf-8"))
@@ -1208,7 +1505,9 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     pending = approved - set(mapping)
     coast_additions = pending & COAST_SOURCES
     pyre_additions = pending & PYRE_MAPS.keys()
-    if (pending - ({OLDALE_HOUSES, ROUTE115, SCORCHED_SLAB} | COAST_SOURCES | PYRE_MAPS.keys()) or
+    ship_additions = pending & SHIP_NAMES.keys()
+    if (pending - ({OLDALE_HOUSES, ROUTE115, SCORCHED_SLAB, 256, ROUTE124_BOTTOM} | COAST_SOURCES | PYRE_MAPS.keys() |
+                   SHIP_NAMES.keys()) or (ship_additions and ship_additions != SHIP_NAMES.keys()) or
             set(mapping) - approved or (pyre_additions and pyre_additions != PYRE_MAPS.keys()) or
             (coast_additions and coast_additions != COAST_SOURCES)):
         raise ValueError("O lote aditivo de mapas de Hoenn não está implementado.")
@@ -1239,11 +1538,24 @@ def migrate_existing(game: Path, commit: bool) -> dict:
     needs_mossdeep = CATALOG_REVISION >= 6 and MOSSDEEP_FIELD not in proof
     needs_dive = CATALOG_REVISION >= 6 and ROUTE126_DIVE_FIELD not in proof
     needs_network = CATALOG_REVISION >= 6 and DIVE_NETWORK_FIELD not in proof
+    needs_route129 = CATALOG_REVISION >= 6 and ROUTE129_FIELD not in proof
+    needs_currents = CATALOG_REVISION >= 7 and CURRENT_FIELD not in proof
+    needs_seafloor_entry = CATALOG_REVISION >= 8 and SEAFLOOR_ENTRY_FIELD not in proof
+    needs_sootopolis_crisis = CATALOG_REVISION >= 8 and SOOTOPOLIS_CRISIS_FIELD not in proof
+    needs_seafloor_obstacles = CATALOG_REVISION >= 8 and SEAFLOOR_OBSTACLES_FIELD not in proof
+    needs_sky_pillar = CATALOG_REVISION >= 8 and SKY_PILLAR_ENTRY_FIELD not in proof
+    needs_sootopolis_trainers = CATALOG_REVISION >= 8 and SOOTOPOLIS_TRAINERS_FIELD not in proof
+    needs_ever_grande = CATALOG_REVISION >= 8 and EVER_GRANDE_FIELD not in proof
+    needs_b1f = CATALOG_REVISION >= 8 and B1F_FIELD not in proof
+    needs_b2f = CATALOG_REVISION >= 8 and B2F_FIELD not in proof
+    needs_field_moves = CATALOG_REVISION >= 8 and FIELD_MOVES not in proof
+    needs_steven = CATALOG_REVISION >= 8 and STEVEN_FIELD not in proof
     if (proof["schema"] == 2 and proof["catalog_revision"] == CATALOG_REVISION and
             layout == SURF_LAYOUT and previous[PLUGIN] == plugin and
             not any((needs_rustboro, needs_dewford, needs_granite, needs_slateport,
                      needs_bikes, needs_course, needs_verdanturf, needs_fallarbor, needs_h10,
-                     needs_h11, needs_h11_routes, needs_lilycove, pyre_additions, needs_aqua, needs_mossdeep, needs_dive, needs_network))):
+                     needs_h11, needs_h11_routes, needs_lilycove, pyre_additions, needs_aqua, needs_mossdeep, needs_dive, needs_network, needs_route129, needs_currents, needs_seafloor_entry, needs_sootopolis_crisis, needs_seafloor_obstacles,
+                     needs_sky_pillar, needs_sootopolis_trainers, needs_ever_grande, needs_b1f, needs_b2f, needs_field_moves, needs_steven))):
         return {**result, "catalog_migration_pending": False, "catalog_changed": False}
     maps = {source: loads(safe_file(game, f"Data/Map{dest:03}.rxdata").read_bytes())
             for source, dest in mapping.items()}
@@ -1481,6 +1793,210 @@ def migrate_existing(game: Path, commit: bool) -> dict:
         proof[ROUTE126_DIVE_FIELD] = 1
         proof[DIVE_NETWORK_FIELD] = 1
 
+    if needs_route129:
+        for rel in route129_paths(ownership):
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_route129(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(route129_overlay(read_route129, ownership))
+        proof[ROUTE129_FIELD] = 1
+
+    if 256 in pending:
+        for rel in route105_paths(ownership[256], ownership[107]):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if previous[map_path(ownership[256])] is not None:
+            raise ValueError("O mapa submerso da Rota 105 já existe.")
+
+        def read_route105(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(route105_overlay(read_route105, ownership))
+        proof[ROUTE105_FIELD] = 1
+
+    if needs_currents:
+        for rel in current_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if previous[CURRENT_TRAINERS] is not None:
+            raise ValueError("O PBS novo das correntes já existe.")
+
+        def read_currents(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(verify_current_content(read_currents, ownership, apply=True))
+        proof[CURRENT_FIELD] = 1
+
+    if ship_additions:
+        for rel in ship_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if any(previous[map_path(ownership[key])] is not None for key in ship_additions):
+            raise ValueError("Um dos mapas novos do Navio Abandonado já existe.")
+
+        def read_ship(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(ship_overlay(read_ship, ownership))
+        proof[SHIP_FIELD] = 1
+
+    if needs_seafloor_entry:
+        for rel in seafloor_entry_paths(ownership):
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_seafloor(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(seafloor_entry_overlay(read_seafloor, ownership, apply=True))
+        proof[SEAFLOOR_ENTRY_FIELD] = 1
+
+    if ROUTE124_BOTTOM in pending:
+        dest = ownership[ROUTE124_BOTTOM]
+        for rel in route124_paths(dest):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if previous[map_path(dest)] is not None:
+            raise ValueError("O mapa submerso da Rota 124 já existe.")
+
+        def read_route124(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(route124_overlay(read_route124, ownership, coast_reader()))
+        proof[ROUTE124_FIELD] = 1
+
+    if needs_sootopolis_crisis:
+        for rel in sootopolis_crisis_paths(ownership):
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_crisis(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(sootopolis_crisis_overlay(read_crisis, ownership, apply=True))
+        proof[SOOTOPOLIS_CRISIS_FIELD] = 1
+
+    if needs_seafloor_obstacles:
+        for rel in seafloor_obstacle_paths(ownership):
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_obstacles(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(seafloor_obstacle_overlay(read_obstacles, ownership, apply=True))
+        proof[SEAFLOOR_OBSTACLES_FIELD] = 1
+
+    if needs_sky_pillar:
+        for rel in sky_pillar_entry_paths(ownership):
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_pillar(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(sky_pillar_entry_overlay(read_pillar, ownership, apply=True))
+        proof[SKY_PILLAR_ENTRY_FIELD] = 1
+
+    if needs_sootopolis_trainers:
+        for rel in gym_trainer_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if previous[SOOTOPOLIS_TRAINERS] is not None:
+            raise ValueError("O PBS novo de Sootopolis já existe.")
+
+        def read_gym_trainers(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(gym_trainers_overlay(read_gym_trainers, ownership, apply=True))
+        proof[SOOTOPOLIS_TRAINERS_FIELD] = 1
+
+    if needs_ever_grande:
+        for rel in ever_grande_paths(ownership):
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_ever_grande(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(ever_grande_overlay(read_ever_grande, ownership, apply=True))
+        proof[EVER_GRANDE_FIELD] = 1
+
+    if needs_b1f:
+        for rel in b1f_paths(ownership):
+            previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_b1f(rel):
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(b1f_overlay(read_b1f, ownership, apply=True))
+        proof[B1F_FIELD] = 1
+
+    if needs_b2f:
+        for rel in b2f_paths(ownership):
+            previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_b2f(rel):
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(b2f_overlay(read_b2f, ownership, apply=True))
+        proof[B2F_FIELD] = 1
+
+    if needs_field_moves:
+        for rel in (*b2f_paths(ownership), MAP_METADATA):
+            if rel not in previous:
+                previous[rel] = safe_file(game, rel).read_bytes()
+
+        def read_field_moves(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return previous[rel] if rel in previous else safe_file(game, rel).read_bytes()
+
+        changed_maps.update(b2f_field_overlay(read_field_moves, ownership, apply=True))
+        changed_maps[MAP_METADATA] = dark_map_metadata(read_field_moves(MAP_METADATA), ownership, DARK_FLOORS,
+                                                       apply=True)
+        proof[FIELD_MOVES] = 1
+
+    if needs_steven:
+        for rel in steven_paths(ownership):
+            if rel not in previous:
+                previous[rel] = optional_bytes(safe_file(game, rel))
+        if previous[STEVEN_TRAINERS] is not None:
+            raise ValueError("O PBS reservado a Steven já existe.")
+
+        def read_steven(rel):
+            if rel in changed_maps:
+                return changed_maps[rel]
+            return safe_file(game, rel).read_bytes()
+
+        changed_maps.update(steven_overlay(read_steven, ownership, apply=True))
+        proof[STEVEN_FIELD] = 1
+
     proof.update(schema=2, catalog_revision=CATALOG_REVISION,
                  legacy_maps=dict(proof.get("legacy_maps", proof["maps"])),
                  maps={str(key): dest for key, dest in ownership.items()},
@@ -1511,7 +2027,21 @@ def migrate_existing(game: Path, commit: bool) -> dict:
                                       lilycove=needs_lilycove,
                                       pyre_maps={key: ownership[key] for key in pyre_additions},
                                       aqua_hideout=needs_aqua, mossdeep=needs_mossdeep,
-                                      route126_dive=needs_dive, dive_network=needs_network)
+                                      route126_dive=needs_dive, dive_network=needs_network,
+                                      route129_dive=needs_route129,
+                                      route105_submerged=ownership[256] if 256 in pending else None,
+                                      coast_currents=needs_currents,
+                                      ship_maps={key: ownership[key] for key in ship_additions},
+                                      seafloor_entry=needs_seafloor_entry,
+                                      route124_submerged=ownership.get(ROUTE124_BOTTOM) if ROUTE124_BOTTOM in pending else None,
+                                      sootopolis_crisis=needs_sootopolis_crisis,
+                                      seafloor_obstacles=needs_seafloor_obstacles,
+                                      sky_pillar_entry=needs_sky_pillar,
+                                      sootopolis_trainers=needs_sootopolis_trainers,
+                                      ever_grande_south=needs_ever_grande,
+                                      victory_road_b1f=needs_b1f,
+                                      victory_road_b2f=needs_b2f, victory_road_field_moves=needs_field_moves,
+                                      meteor_falls_steven=needs_steven)
     return {**result, "catalog_migration_pending": False, "catalog_changed": True, "backup": str(backup)}
 
 
@@ -1589,6 +2119,28 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         files.update(aqua_overlay(files.__getitem__, mapping))
         files.update(mossdeep_overlay(files.__getitem__, mapping))
         files.update(network_overlay(files.__getitem__, mapping))
+        files.update(route129_overlay(files.__getitem__, mapping))
+    if 256 in pending:
+        files.update(route105_overlay(files.__getitem__, mapping))
+    if CATALOG_REVISION >= 7:
+        files.update(verify_current_content(files.__getitem__, mapping, apply=True))
+    if SHIP_NAMES.keys() <= pending:
+        files.update(ship_overlay(files.__getitem__, mapping))
+    if CATALOG_REVISION >= 8:
+        files.update(seafloor_entry_overlay(files.__getitem__, mapping, apply=True))
+    if ROUTE124_BOTTOM in pending:
+        files.update(route124_overlay(files.__getitem__, mapping, coast_reader(source)))
+    if CATALOG_REVISION >= 8:
+        files.update(sootopolis_crisis_overlay(files.__getitem__, mapping, apply=True))
+        files.update(seafloor_obstacle_overlay(files.__getitem__, mapping, apply=True))
+        files.update(sky_pillar_entry_overlay(files.__getitem__, mapping, apply=True))
+        files.update(gym_trainers_overlay(files.__getitem__, mapping, apply=True))
+        files.update(ever_grande_overlay(files.__getitem__, mapping, apply=True))
+        files.update(b1f_overlay(files.__getitem__, mapping, apply=True))
+        files.update(b2f_overlay(files.__getitem__, mapping, apply=True))
+        files.update(b2f_field_overlay(files.__getitem__, mapping, apply=True))
+        files.update(steven_overlay(files.__getitem__, mapping, apply=True))
+        files[MAP_METADATA] = dark_map_metadata(files[MAP_METADATA], mapping, DARK_FLOORS, apply=True)
     expected_map_files = {map_path(mid) for mid in mapping.values()}
     generated = {rel for rel in files if re.fullmatch(r"Data/Map\d{3}\.rxdata", rel)}
     if generated != expected_map_files:
@@ -1635,6 +2187,27 @@ def prepare_overlay(game: Path, source: Source) -> tuple[dict[str, bytes], dict]
         proof[MOSSDEEP_FIELD] = 1
         proof[ROUTE126_DIVE_FIELD] = 1
         proof[DIVE_NETWORK_FIELD] = 1
+        proof[ROUTE129_FIELD] = 1
+    if 256 in pending:
+        proof[ROUTE105_FIELD] = 1
+    if CATALOG_REVISION >= 7:
+        proof[CURRENT_FIELD] = 1
+    if SHIP_NAMES.keys() <= pending:
+        proof[SHIP_FIELD] = 1
+    if CATALOG_REVISION >= 8:
+        proof[SEAFLOOR_ENTRY_FIELD] = 1
+    if ROUTE124_BOTTOM in pending:
+        proof[ROUTE124_FIELD] = 1
+    if CATALOG_REVISION >= 8:
+        proof[SOOTOPOLIS_CRISIS_FIELD] = 1
+        proof[SEAFLOOR_OBSTACLES_FIELD] = 1
+        proof[SKY_PILLAR_ENTRY_FIELD] = 1
+        proof[SOOTOPOLIS_TRAINERS_FIELD] = 1
+        proof[EVER_GRANDE_FIELD] = 1
+        proof[B1F_FIELD] = 1
+        proof[B2F_FIELD] = 1
+        proof[FIELD_MOVES] = 1
+        proof[STEVEN_FIELD] = 1
     files[COMPACT] = marker_bytes(proof)[COMPACT]
     proof["installed_sha256"][COMPACT] = sha(files[COMPACT])
     return files, proof
