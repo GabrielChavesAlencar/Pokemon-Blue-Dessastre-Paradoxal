@@ -60,6 +60,7 @@ import kalos_lysandre_entry as lysandre_entry
 import kalos_lysandre_wings as lysandre_wings
 import kalos_flare_hq as flare_hq
 import kalos_flare_egress as flare_egress
+import kalos_couriway as couriway
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -94,7 +95,7 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False):
     flare_hq_mode = flare_hq_mode or flare_egress_mode
     lysandre_wings_mode = lysandre_wings_mode or flare_hq_mode
     lysandre_entry_mode = lysandre_entry_mode or lysandre_wings_mode
@@ -215,6 +216,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(flare_hq.layouts(result))
     if flare_egress_mode:
         result.update(flare_egress.layouts(result))
+    if couriway_mode:
+        result.update(couriway.layouts())
     return result
 
 
@@ -388,6 +391,7 @@ def grass_layout(area, spec, sheet):
         **laverre_trail.GRASS_RECTS,
         **autumn_routes.GRASS_RECTS,
         **route17_trail.GRASS_RECTS,
+        **couriway.GRASS_RECTS,
     }
     rows = [list(row) for row in spec["local_tile_slots"]]
     count = 0
@@ -414,7 +418,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
           r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False,
-          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False):
+          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False):
     flare_hq_mode = flare_hq_mode or flare_egress_mode
     lysandre_wings_mode = lysandre_wings_mode or flare_hq_mode
     lysandre_entry_mode = lysandre_entry_mode or lysandre_wings_mode
@@ -581,10 +585,13 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if flare_egress_mode:
         labels = labels | flare_egress.LABELS
         expected_edges += flare_egress.EDGES
+    if couriway_mode:
+        labels = labels | couriway.LABELS
+        expected_edges += couriway.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
-    if post_viola and ids and not battles:
-        raise ValueError("O pacote com MapIDs pós-Viola exige o runtime/história e as batalhas.")
+    if (post_viola or couriway_mode) and ids and not battles:
+        raise ValueError("O pacote pós-Viola ou Couriway com MapIDs exige história e batalhas.")
     if battles and not story:
         raise ValueError("Batalhas aprovadas dependem dos eventos da história.")
     if story and not ids:
@@ -602,7 +609,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               laverre_services_mode, laverre_gym_mode, ball_factory_mode,
                               autumn_routes_mode, lost_hotel_mode, dendemille_mode, frost_cavern_mode,
                               route17_trail_mode, anistar_mode, lysandre_entry_mode, lysandre_wings_mode, flare_hq_mode,
-                              flare_egress_mode)
+                              flare_egress_mode, couriway_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -690,6 +697,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(flare_hq.fragments(base))
     if flare_egress_mode and ids:
         files[flare_egress.RUNTIME] = flare_egress.runtime_source()
+    if couriway_mode and ids:
+        files.update(couriway.fragments(base, ids))
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -703,18 +712,20 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         grass, water = None, None
         bay_cells = azure_bay.sea_cells(source) if azure_bay_mode else set()
         ponds = laverre_trail.water_cells(source) if laverre_trail_mode else set()
+        stream = couriway.water_cells(source) if couriway_mode else set()
         if route12_surf_mode and source == "R12_OESTE":
             spec, sheet, water = route12_surf.water_layout(spec, sheet, tilesets, base, read_inside)
-        elif bay_cells or ponds:
+        elif bay_cells or ponds or stream:
             spec, sheet, water = route12_surf.water_layout(spec, sheet, tilesets, base, read_inside,
-                                                          cells=bay_cells or ponds)
+                                                          cells=bay_cells or ponds or stream)
         if battles and (source in ENCOUNTERS or (post_viola and source == "R04")
                         or (geosenge and source in geo.GRASS)
                         or (coumarine_coast_mode and source in coumarine_coast.GRASS_RECTS)
                         or (azure_bay_mode and source in azure_bay.GRASS_RECTS)
                         or (laverre_trail_mode and source in laverre_trail.GRASS_RECTS)
                         or (autumn_routes_mode and source in autumn_routes.GRASS_RECTS)
-                        or (route17_trail_mode and source in route17_trail.GRASS_RECTS)):
+                        or (route17_trail_mode and source in route17_trail.GRASS_RECTS)
+                        or (couriway_mode and source in couriway.GRASS_RECTS)):
             spec, sheet, grass = grass_layout(source, spec, sheet)
         obj, walkable = native_map(spec, sheet)
         surf_tiles = route12_surf.water_cells() if coumarine_coast_mode and source == "R12_OESTE" else None
@@ -741,6 +752,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         lysandre_wings_events = []
         flare_hq_events = []
         flare_egress_events = []
+        couriway_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -1066,6 +1078,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 flare_hq_events = flare_hq.bind(obj, source, walkable, ports, sprite)
             if flare_egress_mode:
                 flare_egress_events = flare_egress.bind(obj, source, walkable, ports, sprite)
+            if couriway_mode:
+                couriway_events = couriway.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -1120,6 +1134,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"lysandre_wings_events": lysandre_wings_events} if lysandre_wings_mode else {}),
             **({"flare_hq_events": flare_hq_events} if flare_hq_mode else {}),
             **({"flare_egress_events": flare_egress_events} if flare_egress_mode else {}),
+            **({"couriway_events": couriway_events} if couriway_mode else {}),
             **({"native_ice": frost_ice} if frost_ice else {}),
             **({"surf_water": water} if water else {}),
         }
@@ -1166,7 +1181,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (lysandre_entry.META_LABELS if lysandre_entry_mode else {})
                           | (lysandre_wings.META_LABELS if lysandre_wings_mode else {})
                           | (flare_hq.META_LABELS if flare_hq_mode else {})
-                          | (flare_egress.META_LABELS if flare_egress_mode else {}))
+                          | (flare_egress.META_LABELS if flare_egress_mode else {})
+                          | (couriway.META_LABELS if couriway_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -1196,7 +1212,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                            + (anistar.PBS_NAMES if anistar_mode else ())
                                            + (lysandre_entry.PBS_NAMES if lysandre_entry_mode else ())
                                            + (lysandre_wings.PBS_NAMES if lysandre_wings_mode else ())
-                                           + (flare_hq.PBS_NAMES if flare_hq_mode else ())),
+                                           + (flare_hq.PBS_NAMES if flare_hq_mode else ())
+                                           + (couriway.PBS_NAMES if couriway_mode else ())),
                                 extra_runtime=((post.RUNTIME,) if post_viola else ())
                                               + ((west.RUNTIME,) if camphrier else ())
                                               + ((bridge.RUNTIME,) if route_seven else ())
@@ -1237,7 +1254,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((lysandre_entry.RUNTIME,) if lysandre_entry_mode else ())
                                               + ((lysandre_wings.RUNTIME,) if lysandre_wings_mode else ())
                                               + ((flare_hq.RUNTIME,) if flare_hq_mode else ())
-                                              + ((flare_egress.RUNTIME,) if flare_egress_mode else ()))
+                                              + ((flare_egress.RUNTIME,) if flare_egress_mode else ())
+                                              + ((couriway.RUNTIME,) if couriway_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -1251,6 +1269,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"azure_bay": "UNMOUNTED_NATIVE_SURF"} if azure_bay_mode else {}),
         **({"mountain_dex": "UNMOUNTED_EXISTING_SLOT_ONLY"} if mountain_dex_mode else {}),
         **({"r13_dust": "UNMOUNTED_MAP_LOCAL"} if r13_dust_mode else {}),
+        **({"couriway": "ISOLATED_SOURCE_NO_CAMPAIGN_ENTRY"} if couriway_mode else {}),
         **({"expansion": ("FLARE_HQ_SERVICE_EGRESS" if flare_egress_mode else "FLARE_HQ_PERIMETER" if flare_hq_mode
                            else "LYSANDRE_WINGS" if lysandre_wings_mode
                            else "LYSANDRE_RECEPTION" if lysandre_entry_mode
@@ -1366,6 +1385,8 @@ def main(argv=None):
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
     parser.add_argument("--laverre-services", action="store_true",
                         help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
+    parser.add_argument("--couriway-isolated", action="store_true",
+                        help="Include isolated R18/Couriway; no campaign link.")
     parser.add_argument("--flare-hq-egress", action="store_true",
                         help="Include a safe HQ service exit, not the crisis ending (implies --flare-hq-perimeter).")
     parser.add_argument("--flare-hq-perimeter", action="store_true",
@@ -1416,7 +1437,7 @@ def main(argv=None):
               lost_hotel_mode=args.lost_hotel, dendemille_mode=args.dendemille,
               frost_cavern_mode=args.frost_cavern, route17_trail_mode=args.route17_approach,
               anistar_mode=args.anistar_isolated, lysandre_entry_mode=args.lysandre_entry,
-              lysandre_wings_mode=args.lysandre_wings, flare_hq_mode=args.flare_hq_perimeter, flare_egress_mode=args.flare_hq_egress)
+              lysandre_wings_mode=args.lysandre_wings, flare_hq_mode=args.flare_hq_perimeter, flare_egress_mode=args.flare_hq_egress, couriway_mode=args.couriway_isolated)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
