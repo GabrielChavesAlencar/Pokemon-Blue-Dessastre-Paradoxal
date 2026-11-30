@@ -34,3 +34,5 @@
 /* The shared footer contains many audit links; let them wrap instead of
    widening the viewport and moving the map grid off center. */
 .site-footer .footer-inner{flex-wrap:wrap}
+/* The regional switcher is in normal flow, not the mobile menu overlay. */
+#main .region-picker{position:static;inset:auto;height:auto;background:transparent;border:0;padding:0;box-shadow:none;flex-wrap:wrap}
