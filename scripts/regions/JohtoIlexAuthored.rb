@@ -163,11 +163,66 @@ module BlueJohtoIlexAuthored
     pbMoveTutorChoose(:HEADBUTT) == true
   end
 
-  def self.exit_north(source, target, x, y, direction)
-    flags = context(source)
-    return false unless flags && flags["ilex_authored_tree_cut"]
-    return false unless transfer(source, target, x, y, direction)
-    flags["ilex_passed"] = true
+  # An optional scene on the already open trail. No independent transfer,
+  # follower hook, global progress or tie to the later Ecruteak invitation.
+  def self.kimono_guide(map_id, eid, x, y)
+    flags = context(map_id)
+    return false unless flags && !flags.frozen? && flags["ilex_entered"] == true &&
+                        $game_player && $game_player.respond_to?(:pbFacingEvent)
+    actor = kimono_actor(map_id, eid, x, y)
+    return false unless actor && ($game_player.x - x).abs + ($game_player.y - y).abs == 1 &&
+                        $game_player.pbFacingEvent(true).equal?(actor)
+    ledger = flags["ilex_kimono_route"]
+    if ledger == [map_id, "DONE"]
+      hide(map_id, eid, actor)
+      return false
+    end
+    return false unless !flags.key?("ilex_kimono_route") || ledger == [map_id, "GUIDING"]
+    unless flags["ilex_authored_tree_cut"] == true
+      pbMessage(_INTL("Kimono Girl: Parece que a saída está do outro lado daquela árvore."))
+      return false
+    end
+    if ledger == [map_id, "GUIDING"]
+      pbMessage(_INTL("Kimono Girl: Vou observar a trilha enquanto você confirma a saída ao norte."))
+      return true
+    end
+    return false unless pbConfirmMessage(_INTL("Kimono Girl: Pode me indicar o caminho para a Rota 34?"))
+    flags["ilex_kimono_route"] = [map_id, "GUIDING"]
+    face(actor, 4)
+    pbMessage(_INTL("Kimono Girl: Obrigada. Vou olhar por onde você passar."))
     true
   end
+
+  def self.kimono_actor(map_id, eid, x, y)
+    return nil unless [map_id, eid, x, y].all? { |value| value.is_a?(Integer) }
+    actor = event_named(eid, "JH_ILEX_KIMONO_GUIDE")
+    return nil unless actor && [actor.x, actor.y] == [x, y]
+    cmds = actor.list
+    script = "BlueJohtoIlexAuthored.kimono_guide(#{map_id},#{eid},#{x},#{y})"
+    return nil unless cmds.is_a?(Array) && cmds.size == 2 && cmds.all? &&
+                      cmds[0].code == 355 && cmds[0].parameters == [script] && cmds[1].code == 0
+    actor
+  end
+
+  def self.exit_north(source, target, x, y, direction, kimono_id = nil, kx = nil, ky = nil)
+    flags = context(source)
+    return false unless flags && flags["ilex_authored_tree_cut"]
+    guiding = false
+    if !flags.frozen? && flags["ilex_kimono_route"] == [source, "GUIDING"] &&
+       $game_self_switches && kimono_actor(source, kimono_id, kx, ky) && $game_player
+      doors = $game_map.events.values.select { |event| event.name == "JH_ILEX_TO_ROUTE34" }
+      guiding = doors.size == 1 && [$game_player.x, $game_player.y] == [doors[0].x, doors[0].y]
+    end
+    return false unless transfer(source, target, x, y, direction)
+    flags["ilex_passed"] = true
+    if guiding && $game_map.map_id == target && $game_player && [$game_player.x, $game_player.y] == [x, y]
+      # Both one-time receipts commit before the optional closing dialogue.
+      $game_self_switches[[source, kimono_id, "A"]] = true
+      flags["ilex_kimono_route"] = [source, "DONE"]
+      pbMessage(_INTL("Da clareira vem a voz da Kimono Girl: Obrigada por me mostrar a saída!"))
+    end
+    true
+  end
+
+  private_class_method :kimono_actor
 end

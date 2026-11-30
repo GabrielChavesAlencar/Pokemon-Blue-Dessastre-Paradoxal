@@ -14,6 +14,8 @@ RUNTIME = ("JohtoGoldenrod.rb", "JohtoIlexAuthored.rb")
 # These coordinates are in this original layout, not in an imported map.
 HEADBUTT_TUTOR = (2, 13)
 HEADBUTT_APPROACH = (2, 14)
+KIMONO_POINT = (11, 4)
+KIMONO_APPROACH = (11, 5)
 LAYOUT = (
     "#################",
     "########N########",
@@ -70,7 +72,8 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
           azalea_return: TownLanding, route34_return: TownLanding,
           woodcutter_sprite: str, bird_sprite: str, tree_sprite: str,
           installed_character_names: frozenset[str],
-          headbutt_tutor_sprite: str | None = None) -> dict:
+          headbutt_tutor_sprite: str | None = None,
+          kimono_guide_sprite: str | None = None) -> dict:
     """Build one map and two exterior event pages, without mounting anything.
 
     reserved_binding must come from the central allocator for this specific
@@ -78,6 +81,7 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
     Bind both exterior doors and the corridor in the same future transaction.
     A reviewed installed sprite explicitly opts in to the local Headbutt tutor;
     omitting it preserves the original map, event identifiers and paths.
+    An independent reviewed sprite opts in to the Kimono Girl side scene.
     """
     if set(reserved_binding) != {SYMBOL}:
         raise ValueError("É necessária a reserva explícita do corredor autoral de Ilex")
@@ -92,6 +96,8 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
         _sprite(name, installed_character_names)
     if headbutt_tutor_sprite is not None:
         _sprite(headbutt_tutor_sprite, installed_character_names)
+    if kimono_guide_sprite is not None:
+        _sprite(kimono_guide_sprite, installed_character_names)
     _material(template, tileset, floor, wall)
     _material(template, tileset, twig_tile, wall)
     if twig_tile == floor:
@@ -142,9 +148,10 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
     add_event(room, "JH_ILEX_TO_AZALEA", _point("X"), _warp(
         azalea_return.map_id, (azalea_return.x, azalea_return.y), azalea_return.direction))
     out = (route34_return.map_id, route34_return.x, route34_return.y, route34_return.direction)
-    add_event(room, "JH_ILEX_TO_ROUTE34", _point("N"), event_page(
+    north_page = event_page(
         script=f"BlueJohtoIlexAuthored.exit_north({mid},{','.join(map(str, out))})",
-        touch=True))
+        touch=True)
+    add_event(room, "JH_ILEX_TO_ROUTE34", _point("N"), north_page)
 
     # Append after all old events so their native IDs never move.
     if headbutt_tutor_sprite is not None:
@@ -160,6 +167,25 @@ def build(*, template, tileset, floor: int, wall: int, twig_tile: int,
         event_id = npc.attrs["@id"]
         page.attrs["@list"][0] = command(
             355, f"BlueJohtoIlexAuthored.headbutt_tutor({mid},{event_id},{x},{y})".encode("ascii"))
+
+    if kimono_guide_sprite is not None:
+        kx, ky = KIMONO_POINT
+        sx, sy = KIMONO_APPROACH
+        if (LAYOUT[ky][kx] != "." or LAYOUT[sy][sx] != "."
+                or any((e.attrs["@x"], e.attrs["@y"]) in (KIMONO_POINT, KIMONO_APPROACH)
+                       for e in room.attrs["@events"].values())):
+            raise ValueError("A cena de Ilex precisa de um recuo livre na planta autoral")
+        kimono_page = event_page(script="nil", sprite=kimono_guide_sprite)
+        guide = add_event(room, "JH_ILEX_KIMONO_GUIDE", KIMONO_POINT, kimono_page)
+        gid = guide.attrs["@id"]
+        kimono_page.attrs["@list"][0] = command(
+            355, f"BlueJohtoIlexAuthored.kimono_guide({mid},{gid},{kx},{ky})".encode("ascii"))
+        guide.attrs["@pages"].append(_hidden_page())
+        # Same exit/transfer and existing numeric event identity, with one
+        # optional observer for this distinct scene.
+        args = ",".join(map(str, (mid, *out, gid, kx, ky)))
+        north_page.attrs["@list"][0] = command(
+            355, f"BlueJohtoIlexAuthored.exit_north({args})".encode("ascii"))
 
     ax, ay = _point("I")
     rx, ry = _point("U")
