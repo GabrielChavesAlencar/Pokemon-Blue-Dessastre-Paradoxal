@@ -1,6 +1,7 @@
 import contextlib
 import errno
 import os
+import re
 import hashlib
 import io
 import json
@@ -31,7 +32,8 @@ class AndroidPinnedSourceUpdateTests(unittest.TestCase):
                     raise OSError(errno.ENOSYS, "Function not implemented")
                 real_flock(stream)
 
-            with patch.object(lock_module, "termux_private_home", return_value=home), \
+            with patch.object(Path, "home", return_value=home), \
+                    patch.object(lock_module, "TERMUX_HOME_RE", re.compile(re.escape(str(home)))), \
                     patch.object(lock_module, "flock_update", side_effect=shared_storage_has_no_flock):
                 with lock_module.update_lock(a):
                     with self.assertRaisesRegex(ValueError, "Já há um atualizador"):

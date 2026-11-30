@@ -303,11 +303,13 @@ RECOVERY_FILE=".blue-k05-recovery.json"
 UPDATE_LOCK=".blue-k05-update.lock"
 
 
-@contextmanager
+TERMUX_HOME_RE = re.compile(r"/data/(?:data|user/[0-9]+|user_de/[0-9]+)/com\.termux/files/home")
+
+
 def termux_private_home():
     """Return the canonical app-private home, not Android shared storage."""
     home = Path.home().resolve()
-    if re.fullmatch(r"/data/(?:data|user/[0-9]+|user_de/[0-9]+)/com\.termux/files/home", str(home)):
+    if TERMUX_HOME_RE.fullmatch(str(home)):
         return home
     return None
 
