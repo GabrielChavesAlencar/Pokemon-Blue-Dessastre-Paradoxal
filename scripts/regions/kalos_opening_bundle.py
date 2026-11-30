@@ -1129,7 +1129,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         if kiloude_rival_mode:
             for port in ports:
                 if (source, port["target"]) == kiloude_rival.EDGE:
-                    port["requires_kalos_story"] = "proofed local Hall, TMV arrival, Kalos starter, and Maison native win"
+                    port["requires_kalos_story"] = "authentic local Hall, TMV arrival, Kalos starter, and completed native Maison battle (win or loss)"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]

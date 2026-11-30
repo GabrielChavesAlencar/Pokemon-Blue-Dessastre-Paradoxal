@@ -24,11 +24,11 @@ module BlueKalosKiloudeRival
 
   def self.eligible?
     progress = local
-    !!(identity(progress) && BlueKalosMaisonSingles.native_win_proof(progress))
+    !!(identity(progress) && BlueKalosMaisonSingles.native_participation_proof(progress))
   end
 
   def self.door_blocked
-    pbMessage(_INTL("A trilha da lagoa aguarda a chegada conferida, o registro do Hall e ao menos uma vitória real na Maison."))
+    pbMessage(_INTL("A trilha da lagoa aguarda a chegada conferida, o registro do Hall e ao menos uma batalha real concluída na Maison, com vitória ou derrota."))
     false
   end
 
@@ -109,7 +109,7 @@ module BlueKalosKiloudeRival
       return false
     end
     return false if @meeting
-    maison = BlueKalosMaisonSingles.native_win_proof(progress)
+    maison = BlueKalosMaisonSingles.native_participation_proof(progress)
     profile = read_profile
     unless maison && profile && native_team?(roles, profile.first)
       pbMessage(_INTL("O elenco autorizado deste rival ainda não está disponível. Nenhuma vitória foi registrada."))
@@ -117,7 +117,7 @@ module BlueKalosKiloudeRival
     end
     return false unless pbConfirmMessage(_INTL("{1}: Vamos disputar outro duelo?", roles[1]))
     return false unless local.equal?(progress) && identity(progress) == roles &&
-                        BlueKalosMaisonSingles.native_win_proof(progress).equal?(maison) &&
+                        BlueKalosMaisonSingles.native_participation_proof(progress).equal?(maison) &&
                         read_profile&.last == profile.last && !progress.key?(RECEIPT)
     @meeting = true
     begin
@@ -126,7 +126,7 @@ module BlueKalosKiloudeRival
       @meeting = false
     end
     return false unless decision == 1 && local.equal?(progress) && identity(progress) == roles &&
-                        BlueKalosMaisonSingles.native_win_proof(progress).equal?(maison) &&
+                        BlueKalosMaisonSingles.native_participation_proof(progress).equal?(maison) &&
                         !progress.key?(RECEIPT)
     progress[RECEIPT] = {"schema" => 1, "name" => roles[1], "starter" => progress["starter"],
                          "native_decision" => 1, "maison_profile" => maison["profile"],

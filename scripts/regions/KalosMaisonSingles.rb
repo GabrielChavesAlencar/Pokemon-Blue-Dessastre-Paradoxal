@@ -4,6 +4,7 @@ module BlueKalosMaisonSingles
   PROFILE = "Data/blue-kalos-maison-singles-profile.json".freeze
   ARRIVAL = "kalos_maison_arrival_v1".freeze
   RUN = "kalos_maison_singles_v1".freeze
+  PARTICIPATION = "kalos_maison_native_participation_v1".freeze
   TOKEN = /\A[a-f0-9]{64}\z/
   SYMBOL = /\A[A-Z][A-Z0-9_]*\z/
 
@@ -120,16 +121,35 @@ module BlueKalosMaisonSingles
     record
   end
 
-  # Durable best only arises after decision 1; do not infer it from a visit,
-  # team registration, abort, unrelated win, or a different/local stale profile.
-  def self.native_win_proof(progress)
+  # This separate receipt is never reconstructed from an earlier streak,
+  # visit, course entry, or abandon. A same-profile native win OR loss counts.
+  def self.participation_receipt(progress, bundle)
+    record = progress[PARTICIPATION]
+    return nil unless record.is_a?(Hash) && record["schema"] == 1 &&
+                      record["source"] == "native_maison_singles" &&
+                      record["profile"] == bundle.last &&
+                      [1, 2].include?(record["native_decision"]) &&
+                      record["round"].is_a?(Integer) &&
+                      record["round"].between?(1, bundle.first["rounds"].length)
+    record
+  end
+
+  def self.native_participation_proof(progress)
     return nil unless admitted? && local.equal?(progress)
     bundle = read_profile
-    return nil unless bundle
-    record = status(progress, bundle.last)
-    return nil unless record.is_a?(Hash) && record["best"].between?(1, bundle.first["rounds"].length) &&
-                      record["wins"] <= bundle.first["rounds"].length
-    record
+    return nil unless bundle && status(progress, bundle.last).is_a?(Hash)
+    participation_receipt(progress, bundle)
+  end
+
+  def self.record_participation(progress, bundle, round, decision)
+    return unless [1, 2].include?(decision) &&
+                  round.between?(1, bundle.first["rounds"].length)
+    # The first receipt is archival; never overwrite it, even if it is
+    # malformed or from an older profile. Such migrations need real evidence.
+    return if progress.key?(PARTICIPATION)
+    progress[PARTICIPATION] = {"schema" => 1, "source" => "native_maison_singles",
+                               "profile" => bundle.last, "round" => round,
+                               "native_decision" => decision}
   end
 
   def self.native_decision(trainer, team)
@@ -173,7 +193,13 @@ module BlueKalosMaisonSingles
     return false if previous == :hold
     wins = previous ? previous["wins"] : 0
     if wins >= profile["rounds"].length
-      pbMessage(_INTL("As rodadas disponíveis neste recorte terminaram. A fase avançada não está liberada."))
+      if participation_receipt(progress, installed)
+        pbMessage(_INTL("As rodadas deste recorte terminaram. A fase avançada não está liberada."))
+      elsif !progress.key?(PARTICIPATION)
+        pbMessage(_INTL("Este recorde é anterior ao registro de participação. Você pode reiniciar a série e disputar uma rodada sem perder seu recorde."))
+      else
+        pbMessage(_INTL("O registro de participação não confere com este perfil. Ele não será sobrescrito."))
+      end
       return false
     end
     team = $player.party
@@ -200,16 +226,19 @@ module BlueKalosMaisonSingles
     ensure
       @meeting = false
     end
-    return false unless admitted? && local.equal?(progress) && status(progress, digest).equal?(previous)
+    return false unless admitted? && local.equal?(progress) && status(progress, digest).equal?(previous) &&
+                        read_profile&.last == digest
     best = previous ? previous["best"] : 0
     if decision == 1
       progress[RUN] = {"schema" => 1, "profile" => digest, "wins" => wins + 1,
                        "best" => [best, wins + 1].max, "team" => [identity, enrolled_signature]}
+      record_participation(progress, installed, wins + 1, decision)
       return true
     end
     if [2, 3, 5].include?(decision)
       progress[RUN] = {"schema" => 1, "profile" => digest, "wins" => 0,
                        "best" => best, "team" => nil}
+      record_participation(progress, installed, wins + 1, decision) if decision == 2
     end
     false
   end
