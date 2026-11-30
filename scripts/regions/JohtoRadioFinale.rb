@@ -90,25 +90,45 @@ module BlueJohtoRadioFinale
     true
   end
 
+  def self.finale_difficulty
+    defined?(BlueStory) && BlueStory.respond_to?(:stage) && BlueStory.stage == 3 ? 1 : 0
+  end
+
+  def self.native_duel_ready?(kind, trainer, version)
+    return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
+    return false unless defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:try_get) &&
+                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
+                        $player && $player.party.any? { |mon| mon && mon.respond_to?(:able?) && mon.able? } &&
+                        $PokemonGlobal && !$PokemonGlobal.partner &&
+                        $game_temp && !$game_temp.in_battle && !$game_temp.waiting_trainer &&
+                        $game_temp.battle_rules.is_a?(Hash) && $game_temp.battle_rules.empty?
+    entry = GameData::Trainer.try_get(kind, trainer, version)
+    entry && entry.id == [kind, trainer, version]
+  end
+  private_class_method :finale_difficulty, :native_duel_ready?
+
   def self.win_local_battle(name, local, before)
-    battle = TRAINERS[name]
-    return false unless battle && local[KEY].equal?(before) && !@in_flight
+    battle, executive = TRAINERS[name], actor(name)
+    return false unless battle && executive && local[KEY].equal?(before) && !local.frozen? && !@in_flight
     index = ORDER.index(battle[2])
     return false unless index && before.size == index && ORDER.first(index).all? { |key| before[key] }
-    version = defined?(BlueStory) && BlueStory.respond_to?(:stage) && BlueStory.stage == 3 ? 1 : 0
-    return false unless defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
-                        GameData::Trainer.exists?(battle[0], battle[1], version) &&
-                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start) &&
-                        $player && $player.party.any? { |mon| mon && mon.respond_to?(:able?) && mon.able? }
+    version = finale_difficulty
+    kind, trainer = battle[0, 2]
+    return false unless native_duel_ready?(kind, trainer, version)
+    player = $player
     @in_flight = true
     begin
-      return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
-      return false unless pbConfirmMessage(_INTL("Enfrentar {1} na sala de transmissão?", battle[1]))
-      return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
-      return false unless active? && facing?(name) && flags.equal?(local) && receipt(local).equal?(before)
-      return false unless TrainerBattle.start(battle[0], battle[1], version) == true
-      return false unless active? && facing?(name) && flags.equal?(local) && receipt(local).equal?(before) &&
-                          !local.frozen?
+      return false unless pbConfirmMessage(_INTL("Enfrentar {1} na sala de transmissão?", trainer))
+      return false unless active? && actor(name).equal?(executive) && facing?(name) && $player.equal?(player) &&
+                          flags.equal?(local) && receipt(local).equal?(before) && !local.frozen? &&
+                          finale_difficulty == version && native_duel_ready?(kind, trainer, version)
+      # No waiting trainer, partner or queued rules: only this executive's
+      # exact native duel is evidence for the tower restoration.
+      outcome = TrainerBattle.start_core(kind, trainer, version)
+      return false unless outcome.instance_of?(Integer) && outcome == 1 &&
+                          active? && actor(name).equal?(executive) && facing?(name) && $player.equal?(player) &&
+                          flags.equal?(local) && receipt(local).equal?(before) && !local.frozen? &&
+                          finale_difficulty == version
       after = before.merge(battle[2] => true)
       if name == :ARCHER
         # Commit encoded narrative proof and the existing regional clearance
