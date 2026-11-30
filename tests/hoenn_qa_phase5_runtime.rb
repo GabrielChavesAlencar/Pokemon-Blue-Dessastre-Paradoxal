@@ -59,6 +59,7 @@ flags["space_center_saved"]=true
 # any boss/legendary flags, and a second win must not grant duplicate credit.
 q5assert(!BlueHoennPilot.seafloor_archie,"Archie battle outside sanctum")
 $game_map.map_id=836  # donor Map236 remapped in synthetic fixture
+$game_player.moveto(*BlueHoennPilot::SEAFLOOR_KYOGRE_APPROACH)
 TrainerBattle.result=false
 q5assert(!BlueHoennPilot.seafloor_archie,"Archie loss counted as win")
 q5assert(!flags["seafloor_archie_defeated"],"Archie flag set on defeat")
@@ -73,6 +74,9 @@ q5assert(TrainerBattle.calls.count([:BLUE_HOENN_ARCHIE,"Archie",1026])==count,
 $game_map.map_id=828
 q5assert(!BlueHoennPilot.seafloor_awakening,"Kyogre woke in wrong room")
 $game_map.map_id=836
+$game_player.moveto(0,0)
+q5assert(!BlueHoennPilot.seafloor_awakening,"Kyogre woke away from its event")
+$game_player.moveto(*BlueHoennPilot::SEAFLOOR_KYOGRE_APPROACH)
 q5assert(BlueHoennPilot.seafloor_awakening,"Kyogre scene did not resolve")
 q5assert(!BlueHoennPilot.seafloor_awakening,"Kyogre scene repeated")
 
