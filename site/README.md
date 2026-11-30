@@ -41,3 +41,20 @@ A Pokédex tem nove formas regionais propostas na geração **Dessastre Paradoxa
 As fichas trazem os stats, habilidades, golpes por nível e compatibilidade de MTs do estudo `Estudo_Formas_Regionais_Eevee_Base_Stats_Learnsets_Completos_Gen9(1).md` fornecido pelo autor, exibidos como **proposta**. Os sprites do ZIP fornecido estão preservados nas sete vistas de cada forma em um único atlas PNG de 896×1152 pixels, em `site/public/assets/future-eevee/sprites-atlas.png`. A extração de imagens para 128 px foi feita apenas para o portal; os PNGs originais não foram alterados.
 
 **Oito métodos evolutivos inéditos** estão documentados em `site/public/data/future-eevee.json` e nas fichas regionais. São especificações para futura implementação: requerem eventos customizados e não existem ainda no Game.exe. A versão original de Eevee e suas oito evoluções permanece com os métodos já existentes.
+
+### Atlas de localizações
+
+`/localizacoes?regiao=...` reúne os seis catálogos no mesmo layout da aba
+Decades, que não é alterada. As artes são diagramas originais: o mapa do
+corredor inicial destaca só nomes georreferenciados no esquema, e três
+plantas em Kalos vêm da geometria autoral. Para as demais localizações, a
+imagem de contexto não inventa um marcador. Nenhuma captura, tileset de
+doador, crédito ou ID de mapa do jogo é reaproveitado de outra região.
+
+Kanto/Johto/Hoenn usam os catálogos publicados; Sinnoh distingue as espécies
+de referência e Unova só inclui iniciais planejados onde documentados.
+Kalos mostra uma prévia auditável, sem afirmar que está instalada:
+`python site/scripts/export-kalos-location-preview.py` recria o snapshot
+de uma revisão fixada, se o commit estiver no clone. Os dados consolidados
+são gerados no build. Nenhuma alteração desta aba instala ou testa conteúdo
+no jogo.

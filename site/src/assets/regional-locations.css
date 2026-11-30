@@ -1,0 +1,38 @@
+.atlas-page .page-heading{padding-top:28px}
+.atlas-page .region-picker{flex-wrap:wrap}
+.atlas-disclaimer{color:var(--muted);margin:0 0 20px}
+.atlas-card .location-card-map{height:166px;background:#132436}
+.atlas-card-map{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.atlas-card-map>svg{width:100%;height:100%;object-fit:contain}
+.atlas-card-map>svg.atlas-plan{width:auto;max-width:100%;height:92%;image-rendering:pixelated}
+.atlas-map-label{position:absolute;bottom:8px;left:8px;z-index:1;background:#0b1726ee;border-radius:4px;padding:4px 7px;color:#dceafa;font-size:9px;line-height:1.2}
+.atlas-card-map>.location-variants{z-index:1;background:#101d2beb;color:#e4f2ff}
+.atlas-card .location-card-copy h3{min-height:24px}
+.atlas-card-sprites{min-height:55px;flex-wrap:wrap;gap:3px}
+.atlas-card-sprites>img{width:40px;height:40px;image-rendering:pixelated}
+.atlas-card-sprites>span{margin-left:auto}
+.atlas-search .button{min-height:42px;flex:none}
+.atlas-pagination{height:auto;justify-content:center;margin:24px auto}
+.atlas-pagination>span{color:var(--muted);margin:0 10px}
+.atlas-detail-map{margin:0 0 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#132436}
+.atlas-detail-map .atlas-card-map{height:clamp(145px,30vw,300px)}
+.atlas-encounters h2{margin-bottom:12px}
+.atlas-encounters table{width:100%;border-collapse:collapse;text-align:left}
+.atlas-encounters th,.atlas-encounters td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.atlas-encounters th{font-size:11px;color:var(--muted)}
+.atlas-encounters td:first-child a{display:flex;align-items:center;gap:8px}
+.atlas-encounters td img,.atlas-reference-list img{image-rendering:pixelated;flex:none}
+.atlas-references{margin-top:22px}
+.atlas-reference-list,.atlas-source-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.atlas-reference-list a{display:inline-flex;align-items:center}
+@media(max-width:640px){
+  .atlas-card .location-card-map{height:152px}
+  .atlas-search .button{width:100%}
+  .atlas-card-sprites>img{width:34px;height:34px}
+  .atlas-encounters td:first-child a{gap:4px}
+}
+/* The shared footer contains many audit links; let them wrap instead of
+   widening the viewport and moving the map grid off center. */
+.site-footer .footer-inner{flex-wrap:wrap}
+/* The regional switcher is in normal flow, not the mobile menu overlay. */
+#main .region-picker{position:static;inset:auto;height:auto;background:transparent;border:0;padding:0;box-shadow:none;flex-wrap:wrap}

@@ -10,6 +10,7 @@ import {changesPage} from './changes.js';
 import {loadRegions,regionsPage,regionPicker} from './regions.js';
 import {loadUnovaGithubProgress,unovaGithubProgressPage} from './unova-progress.js';
 import {loadUnovaGuide,unovaGuidePage} from './unova-guide.js';
+import {loadRegionalLocations,regionalLocationIds,regionalLocationPage} from './regional-locations.js';
 import {loadKanto,kantoIndex,kantoLocation,kantoTrainer} from './kanto.js';
 import {loadPilotCatalog,pilotIndex} from './regional-pilot.js';
 import {presentationPage} from './presentation.js';
@@ -111,6 +112,13 @@ async function render(scroll=false){
         setPage('Elite Four e Campeões');
       }
       }
+    }
+    else if(route==='localizacoes'&&!parts[1]&&regionalLocationIds.includes(url.searchParams.get('regiao'))){
+      const region=url.searchParams.get('regiao');
+      const data=await loadRegionalLocations();if(id!==renderId)return;
+      main.innerHTML=regionalLocationPage(data,region,model,url.searchParams);
+      const area=data.regions[region].areas.find(a=>a.id===url.searchParams.get('area'));
+      setPage(area?.name??'Localizações de '+data.regions[region].name);
     }
     else if(['localizacoes','treinadores','chefes'].includes(route) &&
       !parts[1] && ['johto','hoenn','sinnoh'].includes(url.searchParams.get('regiao'))){

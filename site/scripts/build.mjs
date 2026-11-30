@@ -11,6 +11,7 @@ import {generateGuides} from './guides.mjs';
 import {generateSinnohGuide,sinnohSourcePaths} from './sinnoh-guide.mjs';
 import {generateUnovaGuide,unovaGuideSources} from './unova-guide.mjs';
 import {generateSinnohG10Status,sinnohG10Sources} from './sinnoh-g10-status.mjs';
+import {buildRegionalLocations} from './regional-location-catalog.mjs';
 import {activeLocations} from '../src/assets/data.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const output=path.join(root,'dist');
@@ -43,6 +44,7 @@ const unovaSources=Object.fromEntries(await Promise.all(
 const unovaGuide=generateUnovaGuide(unovaSources);
 await writeFile(path.join(output,'data/unova-guide.json'),JSON.stringify(unovaGuide));
 console.log('Unova G06.2: '+unovaGuide.counts.areas+' áreas, '+unovaGuide.counts.chapters+' capítulos, 0 mapas nativos');
+console.log('Atlas regional: '+JSON.stringify(await buildRegionalLocations(root,output,sinnohGuide,unovaGuide)));
 const sinnohG10Data=Object.fromEntries(await Promise.all(
   Object.entries(sinnohG10Sources).map(async ([key,relative])=>[
     key,JSON.parse(await readFile(path.join(repoRoot,relative),'utf8'))
