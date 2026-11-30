@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "scope": "FLARE_AUTHORADA_R18_LIGA_ILHAS",
+  "activation": false,
+  "writes_playback": false,
+  "compiled_bindings": false,
+  "missing": "PRESERVE_EXISTING_NATIVE_AND_CONFIGURED_AUDIO",
+  "provenance": {
+    "repo_commit": "488243fa99b13366b41bb3bfd1e1d687fec1e7b7",
+    "reference_only": true,
+    "kanto_candidate_rights": "NOT_PROVEN_FOR_KALOS",
+    "input_git_blobs": {
+      "data/kanto-music.json": "a04d999cc1dd442d70785746538a8566446b80b2",
+      "data/kanto-music-rules.json": "51ae0665b0859f7917f0d3dcc77ee9a0be1fe04a",
+      "data/regions/kalos/ka26-audio-r14-anistar.json": "260866c79c3da552ef0e29c7e08212e2248dc205",
+      "data/regions/kalos/ka26-audio-coumarine-lumiose.json": "b404f15603b97fbbe1118f948d6f1cd4ac02b85f",
+      "scripts/regions/kalos_lysandre_entry.py": "5e208f4784f23a04d4014d961174209f2e24870e",
+      "scripts/regions/KalosLysandreEntry.rb": "9e530b87f49dcee7f971569a362a3e5e5a34462f",
+      "scripts/regions/kalos_lysandre_wings.py": "e458e0c9deeb19cd125772edd85bf9063cc750c7",
+      "scripts/regions/KalosLysandreWings.rb": "12175d516295f70455f9daa11c177ef4146a8d77",
+      "scripts/regions/kalos_flare_hq.py": "c48243801e11a221922faced61116cf2bf1bf6c6",
+      "scripts/regions/KalosFlareHQ.rb": "9d4ad2bb4ada0294c817b59a57fb44e7b0d0297e",
+      "scripts/regions/kalos_flare_egress.py": "7c5eaa14e5d7c14b3707eff2580178ec7edc464c",
+      "scripts/regions/KalosFlareEgress.rb": "af14a90af421b977070fbafbe4388f4029a5d226",
+      "scripts/regions/kalos_couriway.py": "d82b5330756353a96fa010d92bcdc6d66dfbeef4",
+      "scripts/regions/KalosCouriway.rb": "0b05a89f7b18d21dfef9d1016a518e7d911d079b",
+      "scripts/regions/kalos_snowbelle_approach.py": "c311bbad4d69b11209e9ea4e590cd6c9b45e6b6d",
+      "scripts/regions/KalosSnowbelleApproach.rb": "9eff4469e8658366b6c56474e10de98021b0c60a",
+      "scripts/regions/kalos_pokemon_village.py": "099938f3cb29a5f1a233e8020de100130037bee8",
+      "scripts/regions/KalosPokemonVillage.rb": "40cdf5b271474f5842a13ddb00ae2893b8c97935",
+      "scripts/regions/kalos_snowbelle_gym.py": "000f5d4e3eb93093f7b0d5d862ec4e307aa38a60",
+      "scripts/regions/KalosSnowbelleGym.rb": "77382ce4d463819407351bc3e15f1eebcdae2873",
+      "scripts/regions/kalos_final_routes.py": "8f9a71bbc2e4e6c4db4892148018dda229c9d88e",
+      "scripts/regions/KalosFinalRoutes.rb": "e4f2197448766c4afd7bc8da74778969f4c7f16d",
+      "scripts/regions/kalos_victory_road.py": "12277dbb0e1be864e961c232171836fcff0d18b9",
+      "scripts/regions/KalosVictoryRoad.rb": "db1798677a1038cea128e65f153b54bc7803fba4",
+      "scripts/regions/kalos_league_entry.py": "c6f7f78113d74ef2e5ad6a417cd5069a8b37d233",
+      "scripts/regions/KalosLeagueEntry.rb": "b44c12bf6317af55fbd424ecff18ff0376c059fb",
+      "scripts/regions/kalos_league_wings.py": "4c28a68de5144eaf730b81fef4ebfdbe4ab2baa4",
+      "scripts/regions/KalosLeagueWings.rb": "470553819ba9615b78068f117b9d2f972d531080",
+      "scripts/regions/kalos_league_diantha.py": "177f53110ccb89b9cda6c077392dcc41f1466f04",
+      "scripts/regions/KalosLeagueDiantha.rb": "43a8b69a3dd8ca751a4cb01756a95f4e8326f4f5",
+      "scripts/regions/kalos_league_hall.py": "de090565a763781ebc80642e61d230f5fcd5579f",
+      "scripts/regions/KalosLeagueHall.rb": "3ce954c5b624b3c3f84af35c555ceb1b13c71c3b"
+    }
+  },
+  "map_groups": [
+    {
+      "category": "cafe",
+      "maps": [
+        "CAFE_LYSANDRE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_lysandre_entry"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "laboratorios",
+      "maps": [
+        "LYSANDRE_RECEPCAO",
+        "LYSANDRE_B1",
+        "LYSANDRE_ALA_OESTE",
+        "LYSANDRE_ALA_LESTE",
+        "LYSANDRE_B2",
+        "LYSANDRE_B3"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_lysandre_entry",
+        "kalos_lysandre_wings",
+        "kalos_flare_hq"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "quartel_perimetro",
+      "maps": [
+        "HQ_FLARE_ENTRADA",
+        "HQ_FLARE_PERIMETRO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_flare_hq"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "saida_servico",
+      "maps": [
+        "HQ_FLARE_SAIDA_SERVICO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_flare_egress"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "rotas_abertas",
+      "maps": [
+        "R18",
+        "R19",
+        "R21",
+        "R22"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_couriway",
+        "kalos_snowbelle_approach",
+        "kalos_final_routes"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "ROUTE_3",
+        "track": 32,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "cidade",
+      "maps": [
+        "COURIWAY",
+        "SNOWBELLE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_couriway",
+        "kalos_snowbelle_approach"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "centro",
+      "maps": [
+        "CENTRO_POKEMON_COURIWAY",
+        "CENTRO_POKEMON_SNOWBELLE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_couriway",
+        "kalos_snowbelle_approach"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_CENTER",
+        "track": 21,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "bosque_vila",
+      "maps": [
+        "R20",
+        "VILA_POKEMON"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_pokemon_village"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "ginasio",
+      "maps": [
+        "SNOWBELLE_GINASIO",
+        "SNOWBELLE_ALA_OESTE",
+        "SNOWBELLE_ALA_LESTE",
+        "SNOWBELLE_WULFRIC"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_snowbelle_gym"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_GYM",
+        "track": 25,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "portico",
+      "maps": [
+        "PORTICO_R21_R22"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_final_routes"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "caverna_vitoria",
+      "maps": [
+        "VITORIA_ENTRADA",
+        "VITORIA_GALERIA_ALTA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_victory_road"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "MT_MOON_1F",
+        "track": 34,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "vitoria_exterior",
+      "maps": [
+        "VITORIA_RUINAS",
+        "VITORIA_MIRANTE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_victory_road"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "liga_recepcao_elite",
+      "maps": [
+        "LIGA_KALOS_VESTIBULO",
+        "LIGA_KALOS_MALVA",
+        "LIGA_KALOS_SIEBOLD",
+        "LIGA_KALOS_WIKSTROM",
+        "LIGA_KALOS_DRASNA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_league_entry",
+        "kalos_league_wings"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "liga_arena_campea",
+      "maps": [
+        "LIGA_KALOS_DIANTHA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_league_diantha"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "liga_arquivo_epilogo",
+      "maps": [
+        "LIGA_KALOS_HALL",
+        "LIGA_KALOS_AZ",
+        "LIGA_KALOS_MEMORIAL"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_league_hall"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    }
+  ],
+  "scene_cues": [
+    {
+      "cue": "CAFE_LYSANDRE_DISFARCES",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "CAFE_LYSANDRE"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosLysandreEntry.rb",
+      "trigger": "Início nativo de duelo com um dos atendentes; não tratar a conversa ou prateleira como duelo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LAB_LYSANDRE_PRIMEIRO_DUELO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LYSANDRE_RECEPCAO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosLysandreEntry.rb",
+      "trigger": "Início nativo do primeiro duelo local com Lysandre; separado do duelo do quartel e sem faixa Flare confirmada.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LAB_CIENTISTAS",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LYSANDRE_ALA_OESTE",
+        "LYSANDRE_ALA_LESTE"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosLysandreWings.rb",
+      "trigger": "Início nativo de batalha de Aliana, Celosia, Bryony ou Mable; não pela liberação da chave, elevador ou chegada à ala.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LAB_XEROSIC",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LYSANDRE_B3"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFlareHQ.rb",
+      "trigger": "Início nativo do duelo com Xerosic no Arquivo B3; ler o dossiê é outro estado.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LAB_DOSSIE",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "LYSANDRE_B3"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFlareHQ.rb",
+      "trigger": "Interação efetiva com o dossiê após a vitória sobre Xerosic; não sugere ligação para Rota 18.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "HQ_VIGIA_EXTERIOR",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "GEOSENGE"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFlareHQ.rb",
+      "trigger": "Duelo nativo do vigia junto aos menires; somente contexto do evento, não entrada de música de mapa de Geosenge.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "HQ_LYSANDRE_SEGUNDO_DUELO",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "HQ_FLARE_ENTRADA"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFlareHQ.rb",
+      "trigger": "Início nativo do duelo na portaria, não a rocha ou o mero ingresso no quartel.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "HQ_PERIMETRO_VIGIAS",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "HQ_FLARE_PERIMETRO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFlareHQ.rb",
+      "trigger": "Início nativo do duelo de uma vigia do perímetro; vitórias locais não comprovam resolução da crise.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "HQ_SAIDA_SERVICO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "HQ_FLARE_SAIDA_SERVICO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFlareEgress.rb",
+      "trigger": "Contexto de saída física, independente da reentrada condicional e sem cena de clímax; não há efeito confirmado.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "R18_TREINADORES",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R18"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosCouriway.rb",
+      "trigger": "Somente início nativo de batalha com Davi ou Lia.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "R19_PATRULHEIRAS",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R19"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosSnowbelleApproach.rb",
+      "trigger": "Somente início nativo de batalha com Rosa ou Lina.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "VILA_ENCONTRO_WULFRIC",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "VILA_POKEMON"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosPokemonVillage.rb",
+      "trigger": "Diálogo físico com Wulfric na vila, sem batalha, abertura musical ou insígnia deduzida.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "SNOWBELLE_ALAS",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "SNOWBELLE_ALA_OESTE",
+        "SNOWBELLE_ALA_LESTE"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosSnowbelleGym.rb",
+      "trigger": "Somente início nativo do duelo com desafiante; alinhar console não é batalha.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "WULFRIC_LIDER",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "SNOWBELLE_WULFRIC"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "gym",
+        "track": 27,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosSnowbelleGym.rb",
+      "trigger": "Somente início nativo de batalha com Wulfric, não travessia do puzzle.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "WULFRIC_ICEBERG",
+      "category": "vinheta",
+      "kind": "ME",
+      "maps": [
+        "SNOWBELLE_WULFRIC"
+      ],
+      "reference_candidate": {
+        "group": "events",
+        "key": "event",
+        "symbol": "badge_awarded",
+        "track": 29,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosSnowbelleGym.rb",
+      "trigger": "Concessão regional efetiva de Iceberg após vitória. Não duplicar na revisita ou na entrega separada de MT.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "R22_CASCATA",
+      "category": "ambiente",
+      "kind": "BGS",
+      "maps": [
+        "R22"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFinalRoutes.rb",
+      "trigger": "Apenas movimento de cascata aceito pela engine após prova regional, licença e golpe aprendido em local nativo válido; mapa, animação ou resposta ao diálogo não bastam.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "VITORIA_TREINADORES",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "PORTICO_R21_R22",
+        "VITORIA_ENTRADA",
+        "VITORIA_GALERIA_ALTA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosVictoryRoad.rb",
+      "trigger": "Somente início nativo dos duelos de Robbie, Alba ou Raul; ingresso no pórtico não é duelo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "VITORIA_RIVAL",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "VITORIA_RUINAS"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosVictoryRoad.rb",
+      "trigger": "Somente início nativo de Calem ou Serena com variante coerente do inicial salvo. Revisita, falha de variante ou diálogo de recompensa não são duelo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LIGA_ELITE_DUELOS",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LIGA_KALOS_MALVA",
+        "LIGA_KALOS_SIEBOLD",
+        "LIGA_KALOS_WIKSTROM",
+        "LIGA_KALOS_DRASNA"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosLeagueEntry.rb",
+      "trigger": "Início nativo de um duelo da Elite sob tentativa local válida, incluindo as alas via KalosLeagueWings.rb. Sem faixa Elite equivalente comprovada, sem reutilizar líder/campeã.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LIGA_DIANTHA",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LIGA_KALOS_DIANTHA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "champion",
+        "track": 70,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosLeagueDiantha.rb",
+      "trigger": "Início nativo do duelo de Diantha após as quatro vitórias da mesma tentativa e pré-requisitos de Mega nativos. Não definir faixa de Mega ou inferir que já funcione na base.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LIGA_HALL_REGISTRO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "LIGA_KALOS_HALL"
+      ],
+      "reference_candidate": {
+        "group": "scenes",
+        "key": "scene",
+        "symbol": "hall_of_fame",
+        "track": 72,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosLeagueHall.rb",
+      "trigger": "Primeira gravação local confirmada da equipe de início da luta vitoriosa contra Diantha. Não na entrada, na leitura, em retorno ou reaproveitamento de arquivo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LIGA_AZ",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LIGA_KALOS_AZ"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosLeagueHall.rb",
+      "trigger": "Somente início nativo do duelo de epílogo após prova local do Hall; não compartilhar automaticamente faixa de campeã.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LIGA_MEMORIAL",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "LIGA_KALOS_MEMORIAL"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosLeagueHall.rb",
+      "trigger": "Consulta local da equipe no memorial após Hall e vitória contra AZ; não tocar novamente referência de primeira gravação.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    }
+  ]
+}
