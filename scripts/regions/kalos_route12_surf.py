@@ -103,21 +103,29 @@ def water_layout(spec, sheet, tilesets, base, read_inside, *, cells=None):
             {"tile": tile, "terrain_tag": value(tags, tile), "required_native_vehicle": "SURF"})
 
 
-def gate(page):
+def mega_literal(mega_required):
+    if type(mega_required) is not bool:
+        raise ValueError("A composição precisa declarar se a Torre Mestra inteira é obrigatória.")
+    return "true" if mega_required else "false"
+
+
+def gate(page, *, mega_required=True):
+    requirement = mega_literal(mega_required)
     original = page.attrs["@list"]
     transfer = original[0]
     transfer.attrs["@indent"] = 1
-    blocked = command(355, b"BlueKalosRoute12Surf.route_blocked")
+    blocked = command(355, f"BlueKalosRoute12Surf.route_blocked({requirement})".encode("ascii"))
     blocked.attrs["@indent"] = 1
     true_end, false_end = command(0), command(0)
     true_end.attrs["@indent"] = false_end.attrs["@indent"] = 1
     page.attrs["@list"] = [
-        command(111, 12, b"BlueKalosRoute12Surf.route_open?"),
+        command(111, 12, f"BlueKalosRoute12Surf.route_open?({requirement})".encode("ascii")),
         transfer, true_end, command(411), blocked, false_end, command(412), original[1],
     ]
 
 
-def bind(obj, area, walkable, ports, marker):
+def bind(obj, area, walkable, ports, marker, *, mega_required=True):
+    requirement = mega_literal(mega_required)
     events = obj.attrs["@events"]
     occupied = {(event.attrs["@x"], event.attrs["@y"]) for event in events.values()}
     occupied |= {tuple(port[k]) for port in ports for k in ("trigger", "standing")}
@@ -131,6 +139,8 @@ def bind(obj, area, walkable, ports, marker):
         neighbours = {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)}
         if number in events or not neighbours & (walkable - occupied - positions):
             raise ValueError(f"Evento inacessível na enseada da Rota 12: {name}")
+        if callback in {"give_hm", "lapras"}:
+            callback = f"{callback}({requirement})"
         events[number] = ruby("RPG::Event", id=number, name=name.encode("ascii"), x=x, y=y,
                               pages=[event_page(script=f"BlueKalosRoute12Surf.{callback}", sprite=marker)])
         result.append({"event": number, "tile": point, "name": name})

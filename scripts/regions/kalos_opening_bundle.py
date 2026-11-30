@@ -1195,7 +1195,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                     if gym_condition:
                         shalour_gym.gate(page, gym_condition[0])
                 if route12_surf_mode and (source, target_area) == route12_surf.GATE:
-                    route12_surf.gate(page)
+                    route12_surf.gate(page, mega_required=tower_mega_mode)
                 if tower_mega_mode and (source, target_area) == tower_mega.GATE:
                     tower_mega.gate(page)
                 if coumarine_gym_mode:
@@ -1330,7 +1330,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             if shalour_tower_mode:
                 tower_events = shalour_tower.bind(obj, source, walkable, ports, sprite)
             if route12_surf_mode:
-                route12_events = route12_surf.bind(obj, source, walkable, ports, sprite)
+                route12_events = route12_surf.bind(obj, source, walkable, ports, sprite,
+                                                     mega_required=tower_mega_mode)
             if tower_mega_mode:
                 mega_events = tower_mega.bind(obj, source, walkable, ports, sprite)
             if coumarine_coast_mode:
