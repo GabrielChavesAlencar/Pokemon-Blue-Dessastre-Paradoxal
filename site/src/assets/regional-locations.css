@@ -31,3 +31,6 @@
   .atlas-card-sprites>img{width:34px;height:34px}
   .atlas-encounters td:first-child a{gap:4px}
 }
+/* The shared footer contains many audit links; let them wrap instead of
+   widening the viewport and moving the map grid off center. */
+.site-footer .footer-inner{flex-wrap:wrap}

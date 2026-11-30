@@ -95,7 +95,8 @@ export function regionalLocationPage(data,region,model,search) {
   const back={busca:q,tipo:kind==='todos'?'':kind,pagina:search.get('pagina')};
   const a=entry.areas.find(a=>a.id===search.get('area'));
   if(a)return detail(data,region,a,model,back);
-  const visible=filterRegionalLocations(entry.areas,model,{q,kind});
+  const visible=filterRegionalLocations(entry.areas,model,{q,kind})
+    .sort((a,b)=>Number(values(b).length>0)-Number(values(a).length>0));
   const pages=Math.max(1,Math.ceil(visible.length/pageSize));
   const n=Math.max(1,Math.min(pages,Math.trunc(Number(search.get('pagina'))) || 1));
   const filtered=visible.slice((n-1)*pageSize,n*pageSize);
