@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "efbfbb8af22a5f8bd87e6be42eed29808f6f3b66",
+      "date": "2026-11-30T13:05:43-03:00",
+      "title": "fix(kanto): exigir S.S. Ticket na passagem de Vermilion (#451)",
+      "category": "Correções"
+    },
+    {
       "sha": "1b4455fee130c8b3f8eb12f001b76324f7f63867",
       "date": "2026-11-30T08:42:10-03:00",
       "title": "Kanto: ajusta a regressão das trilhas e documenta o teste de Saffron",
