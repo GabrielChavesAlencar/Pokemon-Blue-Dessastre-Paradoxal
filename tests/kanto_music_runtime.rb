@@ -139,8 +139,11 @@ Dir.mktmpdir('blue-kanto-music-runtime-') do |folder|
     BlueMusic.instance_variable_set(:@testing,[1,[],[['706','mute','',100,100]]])
     BlueMusic.apply_map(route5_map)
     MusicAssert.check('Explicit player mute is not bypassed by Route 5 default',
-                      !route5_native.autoplay_bgm && route5_native.bgm.name=='native Route 5')
+                      route5_native.autoplay_bgm && route5_native.bgm.name.empty?)
     BlueMusic.instance_variable_set(:@testing,[1,[],[]])
+    BlueMusic.apply_map(route5_map)
+    MusicAssert.check('Removing player mute restores the explicit regional Route 5 BGM',
+                      route5_native.autoplay_bgm && route5_native.bgm.name=='Kanto/sample.mp3')
     replace_manifest.call(old_route_manifest)
     File.delete("Audio/BGM/#{route_theme}")
     MusicAssert.check('Missing shared MP3 leaves Route 5 native behavior intact',
