@@ -260,7 +260,7 @@ module BlueJohtoIceDepths
 
   def self.award(local, data)
     item, bag = native_hm, $bag
-    return false unless item && item.respond_to?(:bag_pocket) && bag &&
+    return false unless item && item.respond_to?(:pocket) && bag &&
                         bag.respond_to?(:pockets) && bag.respond_to?(:quantity) && bag.respond_to?(:add_all)
     amount = bag.quantity(item.id)
     if amount == 1
@@ -268,9 +268,10 @@ module BlueJohtoIceDepths
       return true
     end
     return false unless amount == 0
-    pockets, target = bag.pockets, item.bag_pocket
+    pockets, target = bag.pockets, item.pocket
     return false unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    return false if pockets.is_a?(Array) && !(target.is_a?(Integer) && target >= 0)
+    return false unless target.is_a?(Integer) && target > 0
+    return false if pockets.is_a?(Array) && target >= pockets.length
     slot = pockets[target]
     return false unless slot.is_a?(Array) && !slot.frozen? && slot.all? { |entry|
       entry.nil? || entry.is_a?(Array) && entry.size == 2 && entry[0].is_a?(Symbol) && entry[1].is_a?(Integer)

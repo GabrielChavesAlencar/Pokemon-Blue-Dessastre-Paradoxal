@@ -234,13 +234,14 @@ module BlueJohtoDragonsDen
     id, bag = @binding[4], $bag
     item = GameData::Item.try_get(id)
     return false unless item && item.respond_to?(:is_TM?) && item.is_TM? && item.respond_to?(:move) &&
-                        item.move == :DRAGONPULSE && item.respond_to?(:bag_pocket) &&
+                        item.move == :DRAGONPULSE && item.respond_to?(:pocket) &&
                         bag && bag.respond_to?(:pockets) && bag.respond_to?(:quantity) && bag.respond_to?(:add_all)
     before = bag.quantity(id)
     return false unless before.is_a?(Integer) && before >= 0
-    pockets, i = bag.pockets, item.bag_pocket
+    pockets, i = bag.pockets, item.pocket
     return false unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    return false if pockets.is_a?(Array) && !(i.is_a?(Integer) && i >= 0)
+    return false unless i.is_a?(Integer) && i > 0
+    return false if pockets.is_a?(Array) && i >= pockets.length
     pocket = pockets[i]
     return false unless pocket.is_a?(Array) && !pocket.frozen? && pocket.all? { |v|
       v.nil? || v.is_a?(Array) && v.size == 2 && v[0].is_a?(Symbol) && v[1].is_a?(Integer)

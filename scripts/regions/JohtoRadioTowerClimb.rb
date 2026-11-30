@@ -103,7 +103,7 @@ module BlueJohtoRadioTowerClimb
     return nil unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
     item = GameData::Item.try_get(BASEMENT_KEY)
     return nil unless item && item.respond_to?(:is_key_item?) && item.is_key_item? &&
-                      item.respond_to?(:bag_pocket) && item.respond_to?(:price) && item.price == 0
+                      item.respond_to?(:pocket) && item.respond_to?(:price) && item.price == 0
     return nil if item.respond_to?(:field_use) && item.field_use != 0
     return nil if item.respond_to?(:battle_use) && item.battle_use != 0
     item
@@ -129,8 +129,9 @@ module BlueJohtoRadioTowerClimb
     end
     pockets = bag.pockets
     return false unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    pos = data.bag_pocket
-    return false if pockets.is_a?(Array) && !(pos.is_a?(Integer) && pos >= 0)
+    pos = data.pocket
+    return false unless pos.is_a?(Integer) && pos > 0
+    return false if pockets.is_a?(Array) && pos >= pockets.length
     slot = pockets[pos]
     return false unless slot.is_a?(Array) && !slot.frozen? && slot.all? { |entry|
       entry.nil? || entry.is_a?(Array) && entry.size == 2 && entry[0].is_a?(Symbol) && entry[1].is_a?(Integer)

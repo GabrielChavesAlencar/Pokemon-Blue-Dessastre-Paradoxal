@@ -90,7 +90,7 @@ module BlueJohtoRadioUnderground
     return nil unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
     item = GameData::Item.try_get(CARD_KEY)
     return nil unless item && item.respond_to?(:is_key_item?) && item.is_key_item? &&
-                      item.respond_to?(:bag_pocket) && item.respond_to?(:price) && item.price == 0
+                      item.respond_to?(:pocket) && item.respond_to?(:price) && item.price == 0
     return nil if item.respond_to?(:field_use) && item.field_use != 0
     return nil if item.respond_to?(:battle_use) && item.battle_use != 0
     item
@@ -115,9 +115,10 @@ module BlueJohtoRadioUnderground
       return true
     end
     return false unless before == 0
-    pockets, position = bag.pockets, item.bag_pocket
+    pockets, position = bag.pockets, item.pocket
     return false unless (pockets.is_a?(Hash) || pockets.is_a?(Array)) && !pockets.frozen?
-    return false if pockets.is_a?(Array) && !(position.is_a?(Integer) && position >= 0)
+    return false unless position.is_a?(Integer) && position > 0
+    return false if pockets.is_a?(Array) && position >= pockets.length
     slot = pockets[position]
     return false unless slot.is_a?(Array) && !slot.frozen? && slot.all? { |entry|
       entry.nil? || entry.is_a?(Array) && entry.size == 2 && entry[0].is_a?(Symbol) && entry[1].is_a?(Integer)
