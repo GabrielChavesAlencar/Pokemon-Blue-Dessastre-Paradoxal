@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+import errno
 import hashlib
 import json
 import os
@@ -303,25 +304,70 @@ UPDATE_LOCK=".blue-k05-update.lock"
 
 
 @contextmanager
+def termux_private_home():
+    """Return the canonical app-private home, not Android shared storage."""
+    home = Path.home().resolve()
+    if re.fullmatch(r"/data/(?:data|user/[0-9]+|user_de/[0-9]+)/com\.termux/files/home", str(home)):
+        return home
+    return None
+
+
+def termux_private_lock(root):
+    home = termux_private_home()
+    if home is None:
+        return None
+    directory = home / ".blue-android-update-locks"
+    if directory.resolve() != directory:
+        raise ValueError("Pasta privada da trava da atualização é indireta.")
+    directory.mkdir(mode=0o700, exist_ok=True)
+    key = hashlib.sha256(os.fsencode(root.resolve())).hexdigest()
+    return directory / (key + ".lock")
+
+
+def flock_update(stream):
+    import fcntl
+    fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def lock_failed(exc):
+    if (exc.errno in (errno.EAGAIN, errno.EWOULDBLOCK)
+            or (os.name == "nt" and exc.errno == errno.EACCES)):
+        raise ValueError("Já há um atualizador usando esta instalação.") from exc
+    raise ValueError(f"Não foi possível travar a atualização (erro {exc.errno}: {exc.strerror}).") from exc
+
+
+@contextmanager
 def update_lock(root):
-    """An OS lock releases on process death, without deleting its inode."""
-    path=root/UPDATE_LOCK
-    if path.resolve()!=path:
+    """Take an OS lock that releases when the owning process exits."""
+    path = root / UPDATE_LOCK
+    if path.resolve() != path:
         raise ValueError("Trava da atualização não é um arquivo local.")
     with path.open("a+b") as stream:
-        if os.name=="nt":
+        if os.name == "nt":
             import msvcrt
             stream.seek(0)
             try:
-                msvcrt.locking(stream.fileno(),msvcrt.LK_NBLCK,1)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError as exc:
-                raise ValueError("Já há um atualizador usando esta instalação.") from exc
+                lock_failed(exc)
         else:
-            import fcntl
             try:
-                fcntl.flock(stream.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+                flock_update(stream)
             except OSError as exc:
-                raise ValueError("Já há um atualizador usando esta instalação.") from exc
+                if exc.errno not in (errno.ENOSYS, errno.EOPNOTSUPP):
+                    lock_failed(exc)
+                private = termux_private_lock(root)
+                if private is None:
+                    lock_failed(exc)
+                if private.resolve() != private:
+                    raise ValueError("Trava privada da atualização é indireta.")
+                with private.open("a+b") as fallback:
+                    try:
+                        flock_update(fallback)
+                    except OSError as other:
+                        lock_failed(other)
+                    yield
+                return
         yield
 
 
