@@ -163,6 +163,22 @@ jobs:
           package.compiled_region(restored, "KantoPilot.rb", old)
           assert (root / fast.RUNTIME).read_bytes() == old and (root / fast.CACHE).read_bytes() == cache
           print("ANDROID_NATIVE_CACHE_FAST_ROUNDTRIP_OK")
+          protected = "Plugins/Auto Multi Save/Auto Multi Save.rb"
+          assert protected in installed["immutable"] and protected not in installed["files"]
+          native_before = fast.row((root / protected).read_bytes())
+          old_print, same_print = fast.payload_fingerprints(root, installed["files"], installed["immutable"], old)
+          assert old_print == same_print == package.fingerprint(root)
+          # Exercise the real journal against this disposable native install.
+          # The synthetic next release below never leaves this Windows job.
+          next_release = installed["source_update"]["release"] + 1
+          count, size = fast.no_copy_update(root, Path.cwd(), next_release, installed["revision"], installed)
+          after = world.current_install(root)
+          assert after["source_update"]["release"] == next_release
+          assert after["immutable"] == installed["immutable"]
+          assert fast.row((root / protected).read_bytes()) == native_before
+          assert not root.with_name(root.name + "-Compilar-Fontes").exists()
+          assert 0 <= count <= 2 and 0 <= size < 32000
+          print("ANDROID_NATIVE_PROTECTED_PLUGIN_DELTA_OK")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Cache nativo incompatível com o delta sem cópia.' }
 

@@ -239,24 +239,37 @@ def check_runtime(project, prior, installed_release):
     return source + prior[offset:]
 
 
-def payload_fingerprints(root, files, wanted):
+def payload_fingerprints(root, files, immutable, wanted):
     directory = root / "Plugins"
     if directory.resolve() != directory or not directory.is_dir():
         raise ValueError("Diretório Plugins ausente ou indireto.")
     old, new = hashlib.sha256(), hashlib.sha256()
-    expected = sorted(name for name in files if name.startswith("Plugins/") and
-                      Path(name).suffix.lower() in (".rb", ".txt"))
+    if not isinstance(immutable, dict):
+        raise ValueError("O inventário imutável da instalação é inválido.")
+
+    def plugin_rows(table):
+        return {name: item for name, item in table.items() if name.startswith("Plugins/") and
+                Path(name).suffix.lower() in (".rb", ".txt")}
+
+    mutable_plugins, immutable_plugins = plugin_rows(files), plugin_rows(immutable)
+    if mutable_plugins.keys() & immutable_plugins.keys():
+        raise ValueError("Uma fonte de plugin consta nos dois inventários da instalação.")
+    # package.fingerprint covers both partitions. For example, the stock
+    # Auto Multi Save.rb is pinned under immutable because safe_path forbids
+    # write targets whose basename begins with 'auto '. Verify it, never
+    # promote it into the transaction's mutable file set.
+    expected = {**mutable_plugins, **immutable_plugins}
     actual = []
     for file in sorted(directory.rglob("*")):
         if file.is_symlink():
             raise ValueError("O diretório Plugins contém um caminho indireto.")
         if file.is_file() and file.suffix.lower() in (".rb", ".txt"):
             actual.append(file.relative_to(root).as_posix())
-    if sorted(actual) != expected or RUNTIME not in expected or MOBILE not in expected:
+    if set(actual) != expected.keys() or RUNTIME not in mutable_plugins or MOBILE not in mutable_plugins:
         raise ValueError("O conjunto de fontes de plugins difere da instalação registrada.")
     # Sort with Path, exactly as package.fingerprint().
     for rel in actual:
-        raw = installed_file(root, files, rel)
+        raw = installed_file(root, expected, rel)
         label = rel.encode()
         old.update(label)
         old.update(normalize(raw))
@@ -304,7 +317,7 @@ def no_copy_update(root, project, release, revision, previous):
     wanted = check_runtime(project, prior, installed_release)
     cache = installed_file(root, files, CACHE, MAX_CACHE)
     patched = replace_cache(cache, prior, wanted, mobile)
-    old_fingerprint, new_fingerprint = payload_fingerprints(root, files, wanted)
+    old_fingerprint, new_fingerprint = payload_fingerprints(root, files, previous.get("immutable", {}), wanted)
     build = installed_file(root, files, BUILD)
     fields = [line.split(": ", 1) for line in build.decode("ascii").splitlines()]
     keys = {"Compatibility", "Revision", "Build-UTC", "Mobile-SHA256", "Plugins-SHA256"}
