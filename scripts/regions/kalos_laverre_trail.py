@@ -20,6 +20,10 @@ GRASS = ((20, "WEEPINBELL", 31, 32), (5, "HAUNTER", 31, 31), (10, "QUAGSIRE", 30
 SURF = ((50, "QUAGSIRE", 30, 30), (35, "STUNFISK", 30, 32), (15, "GOOMY", 31, 31))
 RODS = (("OldRod", ((100, "POLIWAG", 15, 15),)),
         ("GoodRod", ((65, "BARBOACH", 25, 25), (35, "POLIWHIRL", 35, 35))))
+RIVAL_TYPES = (("BLUE_KALOS_R14_RIVAL_M", "Calem", "Male", 0),
+               ("BLUE_KALOS_R14_RIVAL_F", "Serena", "Female", 1))
+RIVAL_STARTERS = ("DELPHOX", "GRENINJA", "CHESNAUGHT")
+RIVAL_SPECIES = {"MEOWSTIC", "ABSOL", *RIVAL_STARTERS}
 TYPES = {"BLUE_KALOS_R14_RANGER": ("Guarda-florestal", "Male", 80),
          "BLUE_KALOS_R14_HEX": ("Médium", "Female", 32)}
 TRAINERS = (("BLUE_KALOS_R14_RANGER", "Nash", (("GOOMY", 38, "male"),)),
@@ -114,7 +118,7 @@ def fragments(base, ids):
     species.update(mon for _, _, team in TRAINERS for mon, _, _ in team)
     if missing := species - catalogue(base, "pokemon"):
         raise ValueError(f"Catálogo da Trilha de Laverre incompleto: {sorted(missing)}")
-    if set(TYPES) & catalogue(base, "trainer_types"):
+    if (set(TYPES) | {kind for kind, *_ in RIVAL_TYPES}) & catalogue(base, "trainer_types"):
         raise ValueError("Tipos da Trilha de Laverre já instalados.")
     encounters = [f"[{ids['R14']:03d}]"]
     for method, table, frequency in tables:
@@ -128,6 +132,15 @@ def fragments(base, ids):
         for mon, level, gender in team:
             trainers.extend((f"Pokemon = {mon},{level}", f"    Gender = {gender}"))
         trainers.append("")
+    if (RIVAL_SPECIES <= catalogue(base, "pokemon")
+            and "MEOWSTIC,1" in catalogue(base, "pokemon_forms")):
+        for kind, name, gender, form in RIVAL_TYPES:
+            types.extend((f"[{kind}]", "Name = Treinador de Kalos", f"Gender = {gender}",
+                          "BaseMoney = 0", ""))
+            for version, starter in enumerate(RIVAL_STARTERS):
+                trainers.extend((f"[{kind},{name},{version}]", "LoseText = Sua equipe cresceu bastante!",
+                                 "Pokemon = MEOWSTIC,35", f"    Form = {form}", f"    Gender = {gender}",
+                                 "Pokemon = ABSOL,35", f"Pokemon = {starter},37", ""))
     return {PBS_NAMES[0]: ("\n".join(encounters) + "\n").encode(),
             PBS_NAMES[1]: ("\n".join(types) + "\n").encode(),
             PBS_NAMES[2]: ("\n".join(trainers) + "\n").encode(),
