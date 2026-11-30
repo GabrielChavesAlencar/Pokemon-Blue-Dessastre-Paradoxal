@@ -1,0 +1,502 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "scope": "R14_LAVERRE_DENDEMILLE_ANISTAR",
+  "activation": false,
+  "writes_playback": false,
+  "compiled_bindings": false,
+  "missing": "PRESERVE_EXISTING_NATIVE_AND_CONFIGURED_AUDIO",
+  "provenance": {
+    "repo_commit": "f6e7da40a4c81c2c72afccdda58301fe269d316f",
+    "reference_only": true,
+    "kanto_candidate_rights": "NOT_PROVEN_FOR_KALOS",
+    "input_git_blobs": {
+      "data/kanto-music.json": "a04d999cc1dd442d70785746538a8566446b80b2",
+      "data/kanto-music-rules.json": "51ae0665b0859f7917f0d3dcc77ee9a0be1fe04a",
+      "data/regions/kalos/ka26-audio-coumarine-lumiose.json": "b404f15603b97fbbe1118f948d6f1cd4ac02b85f",
+      "scripts/regions/kalos_laverre_trail.py": "2f5402f5d6f5b9dc829d5f9bd9f28f052452148b",
+      "scripts/regions/kalos_autumn_routes.py": "6e41fa5b1210ed20c62757383155d1811dc5281c",
+      "scripts/regions/kalos_route17_trail.py": "772c1700021491d48c5061cc127727bf8dadb5cf",
+      "scripts/regions/kalos_laverre_services.py": "f3fc07a84f39bc0cabecaa6498db06549b424e5a",
+      "scripts/regions/kalos_dendemille.py": "ff15474a71a672a4ffa7bc115f1bbf86e92a36ee",
+      "scripts/regions/kalos_anistar.py": "579d61022fc3f9127962dff9a73e5ada40a16049",
+      "scripts/regions/kalos_laverre_gym.py": "2504f81943220368c2b4d71683156f4df958fe5d",
+      "scripts/regions/kalos_ball_factory.py": "5b2f5f20e02427466aef947d559e119591d7a498",
+      "scripts/regions/kalos_lost_hotel.py": "b69c8bb7e45d6caa9df94da924b2e49084e22f1d",
+      "scripts/regions/kalos_frost_cavern.py": "616ebcbfd7902d6a9d09534d86c4c592a4ecc9e7",
+      "scripts/regions/KalosLaverreTrail.rb": "7cdbb08acda4f95a0f2f0fb72ae4e549ed1188c0",
+      "scripts/regions/KalosLaverreGym.rb": "7139bba376e9165a4a231237863d99bf0814c45f",
+      "scripts/regions/KalosBallFactory.rb": "02abab2cc3271673001f14a0e18bdcc11883d7b5",
+      "scripts/regions/KalosLostHotel.rb": "e1cb5d8ed6ce3c13f00bd0f67aae51012f09cf5f",
+      "scripts/regions/KalosDendemille.rb": "66c9ccd26d29455d319c6f8623153c22a0054e6e",
+      "scripts/regions/KalosFrostCavern.rb": "328b9951c8e68dfbee274dd1fc009dbc413eff76",
+      "scripts/regions/KalosAnistar.rb": "f420fa8b522c0dfcba92ee194d9a700cbf4a1d23"
+    }
+  },
+  "map_groups": [
+    {
+      "category": "passagem",
+      "maps": [
+        "R14",
+        "R15",
+        "R16"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_laverre_trail",
+        "kalos_autumn_routes"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "ROUTE_3",
+        "track": 32,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "passagem_montanha",
+      "maps": [
+        "R17_PORTAO",
+        "R17_TRILHA_BAIXA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_route17_trail"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "cidade",
+      "maps": [
+        "LAVERRE_ENTRADA",
+        "LAVERRE_CENTRO",
+        "DENDEMILLE",
+        "ANISTAR"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_laverre_trail",
+        "kalos_laverre_services",
+        "kalos_dendemille",
+        "kalos_anistar"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "centro",
+      "maps": [
+        "CENTRO_POKEMON_LAVERRE",
+        "CENTRO_POKEMON_DENDEMILLE",
+        "CENTRO_POKEMON_ANISTAR"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_laverre_services",
+        "kalos_dendemille",
+        "kalos_anistar"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_CENTER",
+        "track": 21,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "servico",
+      "maps": [
+        "LAVERRE_CLUBE",
+        "CASA_GOLPES_DENDEMILLE"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_laverre_services",
+        "kalos_dendemille"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "ginasio",
+      "maps": [
+        "LAVERRE_GINASIO",
+        "LAVERRE_ALA_OESTE",
+        "LAVERRE_ALA_LESTE",
+        "LAVERRE_VALERIE",
+        "ANISTAR_GINASIO",
+        "ANISTAR_OLYMPIA"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_laverre_gym",
+        "kalos_anistar"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "PEWTER_GYM",
+        "track": 25,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "fabrica",
+      "maps": [
+        "FABRICA_POKEBOLAS_PATIO",
+        "FABRICA_POKEBOLAS_PRODUCAO",
+        "FABRICA_POKEBOLAS_COMANDO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_ball_factory"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "hotel",
+      "maps": [
+        "LOST_HOTEL_NORTE",
+        "LOST_HOTEL_SUL"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_lost_hotel"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "caverna",
+      "maps": [
+        "FROST_ENTRADA",
+        "FROST_GELO",
+        "FROST_REFUGIO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_frost_cavern"
+      ],
+      "reference_candidate": {
+        "group": "maps",
+        "key": "map",
+        "symbol": "MT_MOON_1F",
+        "track": 34,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "native_fallback": null,
+      "enabled": false
+    },
+    {
+      "category": "monumento",
+      "maps": [
+        "ANISTAR_RELOGIO"
+      ],
+      "kind": "BGM",
+      "source_modules": [
+        "kalos_anistar"
+      ],
+      "reference_candidate": null,
+      "native_fallback": null,
+      "enabled": false
+    }
+  ],
+  "scene_cues": [
+    {
+      "cue": "R14_SURF",
+      "category": "transporte",
+      "kind": "BGM",
+      "maps": [
+        "R14"
+      ],
+      "reference_candidate": {
+        "group": "transport",
+        "key": "mode",
+        "symbol": "surf",
+        "track": 52,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "kalos_laverre_trail.py",
+      "trigger": "Somente estado Surf nativo na água mapeada. A margem ou a mera presença na rota não confirma Surf.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "R14_TREINADORES",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "R14"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosLaverreTrail.rb",
+      "trigger": "Início nativo do confronto com Nash ou Anina; não por entrar no pântano.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "LAVERRE_ALAS",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LAVERRE_ALA_OESTE",
+        "LAVERRE_ALA_LESTE"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosLaverreGym.rb",
+      "trigger": "Batalha nativa com treinadora da ala; não no portal de entrada.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "VALERIE_LIDER",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LAVERRE_VALERIE"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "gym",
+        "track": 27,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosLaverreGym.rb",
+      "trigger": "Confirmação do início da batalha de Valerie, não abertura da sala.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "VALERIE_FAIRY",
+      "category": "vinheta",
+      "kind": "ME",
+      "maps": [
+        "LAVERRE_VALERIE"
+      ],
+      "reference_candidate": {
+        "group": "events",
+        "key": "event",
+        "symbol": "badge_awarded",
+        "track": 29,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosLaverreGym.rb",
+      "trigger": "Concessão verificada da insígnia regional após vitória genuína.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "FABRICA_FLARE",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "FABRICA_POKEBOLAS_PRODUCAO",
+        "FABRICA_POKEBOLAS_COMANDO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosBallFactory.rb",
+      "trigger": "Início real de um confronto Flare no setor correto; não usar uma faixa Kanto como tema Flare.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "FABRICA_RESOLUCAO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "FABRICA_POKEBOLAS_COMANDO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosBallFactory.rb",
+      "trigger": "Comando liberado e interação real com o presidente após vitórias. Só referência; não acionar por tentativa ou prêmio não entregue.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "HOTEL_TREINADORES",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "LOST_HOTEL_NORTE",
+        "LOST_HOTEL_SUL"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosLostHotel.rb",
+      "trigger": "Início nativo de uma luta de treinador; travessia entre alas não é duelo.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "DENDEMILLE_GOLPES",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "CASA_GOLPES_DENDEMILLE"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosDendemille.rb",
+      "trigger": "Interação efetiva com serviço de lembrar/esquecer golpes; não há faixa própria comprovada.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "FROST_GELO_DESLIZE",
+      "category": "ambiente",
+      "kind": "BGS",
+      "maps": [
+        "FROST_GELO"
+      ],
+      "reference_candidate": null,
+      "source_module": "kalos_frost_cavern.py",
+      "trigger": "Somente candidato conceitual no piso deslizante nativo; não infere som do gelo/efeito ou gatilho.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "FROST_MONTANHISTA",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "FROST_ENTRADA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "trainer",
+        "track": 11,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosFrostCavern.rb",
+      "trigger": "Início nativo da batalha com o montanhista na entrada.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "FROST_FLARE",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "FROST_REFUGIO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFrostCavern.rb",
+      "trigger": "Confirmação nativa de um confronto no refúgio sem estender tema a toda caverna.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "FROST_ABOMASNOW_RESGATE",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "FROST_REFUGIO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosFrostCavern.rb",
+      "trigger": "Interação de resgate com Abomasnow após afastar a Flare; não ao entrar nem pela mera vitória.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "ANISTAR_RELOGIO_OBSERVACAO",
+      "category": "cena",
+      "kind": "BGM",
+      "maps": [
+        "ANISTAR_RELOGIO"
+      ],
+      "reference_candidate": null,
+      "source_module": "KalosAnistar.rb",
+      "trigger": "Observação local do relógio. Não prova melhoria Mega, abertura de Looker ou existência de faixa.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "OLYMPIA_LIDER",
+      "category": "batalha",
+      "kind": "BGM",
+      "maps": [
+        "ANISTAR_OLYMPIA"
+      ],
+      "reference_candidate": {
+        "group": "battles",
+        "key": "category",
+        "symbol": "gym",
+        "track": 27,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosAnistar.rb",
+      "trigger": "Início nativo do duelo de Olympia na câmara astral, não mero alinhamento.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    },
+    {
+      "cue": "OLYMPIA_PSYCHIC",
+      "category": "vinheta",
+      "kind": "ME",
+      "maps": [
+        "ANISTAR_OLYMPIA"
+      ],
+      "reference_candidate": {
+        "group": "events",
+        "key": "event",
+        "symbol": "badge_awarded",
+        "track": 29,
+        "status": "KANTO_PROJECT_REFERENCE_ONLY_NO_KALOS_RIGHTS_OR_FILE_EVIDENCE"
+      },
+      "source_module": "KalosAnistar.rb",
+      "trigger": "Concessão efetiva da insígnia regional; não duplicar vinheta de batalha/MT.",
+      "enabled": false,
+      "event_binding": null,
+      "native_fallback": null
+    }
+  ]
+}
