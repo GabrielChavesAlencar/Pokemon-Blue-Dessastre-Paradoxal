@@ -120,6 +120,18 @@ module BlueKalosMaisonSingles
     record
   end
 
+  # Durable best only arises after decision 1; do not infer it from a visit,
+  # team registration, abort, unrelated win, or a different/local stale profile.
+  def self.native_win_proof(progress)
+    return nil unless admitted? && local.equal?(progress)
+    bundle = read_profile
+    return nil unless bundle
+    record = status(progress, bundle.last)
+    return nil unless record.is_a?(Hash) && record["best"].between?(1, bundle.first["rounds"].length) &&
+                      record["wins"] <= bundle.first["rounds"].length
+    record
+  end
+
   def self.native_decision(trainer, team)
     return nil unless engine_ready? && !BattleCreationHelperMethods.skip_battle?
     shadow = $player.clone
