@@ -39,7 +39,7 @@ APPROVED_SCRIPTS = "926ee34462041caed850303d27a4e6095e89876bb04a006d46cf2a757e65
 # The reviewed Termux lock-only change does not modify the game payload.
 # Normalize exactly that regular blob; all other files/revisions stay pinned.
 APPROVED_TERMUX_LOCK_BLOBS = {
-    "fa312bd63e91e384bdbaaa491af84cc7258b25e3": "dadbaa39ed7370757c23e69101ea5afbdba0db95",
+    "48e0a509835ab26857f8326144149a00d4f3dc83": "dadbaa39ed7370757c23e69101ea5afbdba0db95",
 }
 UPDATER_ADAPTERS = {"source_bootstrap.py", "world_source_update.py", "world_source_fast.py"}
 FAST_JOURNAL = "android-world-source-fast-v1"

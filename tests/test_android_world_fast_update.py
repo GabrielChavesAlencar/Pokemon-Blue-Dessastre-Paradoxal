@@ -1,4 +1,8 @@
 import contextlib
+import errno
+import os
+import re
+import unittest
 import hashlib
 import io
 import json
@@ -112,6 +116,35 @@ class FastUpdateTest(TestCase):
 
     def update(self):
         return fast.no_copy_update(self.root, self.project, 100, TARGET, self.before)
+
+    @unittest.skipIf(os.name == "nt", "POSIX Termux fallback")
+    def test_termux_enosys_runs_real_private_lock_and_commits_fast_delta(self):
+        from scripts.android import source_update as lock_module
+        private_home = self.home / "termux-home"
+        private_home.mkdir()
+        real_flock = lock_module.flock_update
+        names = []
+
+        def emulate_shared_storage(stream):
+            names.append(Path(stream.name))
+            if Path(stream.name) == self.root / lock_module.UPDATE_LOCK:
+                raise OSError(errno.ENOSYS, "Function not implemented")
+            return real_flock(stream)
+
+        saved = self.root / "Data/Game.rxdata"
+        prior_save = saved.read_bytes()
+        with mock.patch.object(Path, "home", return_value=private_home), \
+                mock.patch.object(lock_module, "TERMUX_HOME_RE", re.compile(re.escape(str(private_home)))), \
+                mock.patch.object(lock_module, "flock_update", side_effect=emulate_shared_storage):
+            self.assertEqual(lock_module.termux_private_home(), private_home)
+            count, _ = self.update()
+        self.assertEqual(count, 5)
+        self.assertEqual(names[0], self.root / lock_module.UPDATE_LOCK)
+        self.assertEqual(names[1].parent, private_home / ".blue-android-update-locks")
+        self.assertTrue(names[1].is_file())
+        self.assertEqual(world.current_install(self.root)["revision"], TARGET)
+        self.assertEqual(saved.read_bytes(), prior_save)
+        self.assertFalse(self.root.with_name(self.root.name + "-Compilar-Fontes").exists())
 
     def test_writes_only_measured_delta_and_commits_manifest(self):
         before = files_at(self.root, (*self.tracked, "Data/Game.rxdata", "Game.exe", IMMUTABLE_PLUGIN))
