@@ -49,9 +49,10 @@ module BlueJohtoEliteSeries
     return nil unless local.is_a?(Hash)
     return {} unless local.key?(KEY)
     data = local[KEY]
-    return nil unless data.is_a?(Hash) && data.keys.sort_by(&:to_s) == ["tier", "wins"] &&
+    return nil unless data.is_a?(Hash) && (data.keys - ["tier", "wins", "party"]).empty? &&
                       ["normal", "master"].include?(data["tier"]) && data["wins"].is_a?(Integer) &&
                       (0..FIGHTERS.size).cover?(data["wins"])
+    return nil if data.key?("party") && (data["wins"] != FIGHTERS.size || !party_identity(data["party"]))
     data
   end
 
@@ -59,6 +60,30 @@ module BlueJohtoEliteSeries
     return false unless active?
     data = receipt(flags)
     !!(data && data["wins"] == FIGHTERS.size)
+  end
+
+  # The Hall never substitutes the present party for a recorded Lance team.
+  def self.party_identity(party)
+    return nil unless defined?(Pokemon) && party.is_a?(Array) && (1..6).cover?(party.size)
+    return nil unless party.all? { |mon| mon.is_a?(Pokemon) && mon.respond_to?(:personalID) &&
+                                          mon.personalID.is_a?(Integer) && !mon.egg? }
+    ids = party.map(&:personalID)
+    ids if ids.uniq.size == ids.size
+  end
+
+  def self.party_snapshot(party)
+    ids = party_identity(party)
+    return nil unless ids
+    copy = Marshal.load(Marshal.dump(party))
+    copy if party_identity(copy) == ids && copy.zip(party).none? { |clone, src| clone.equal?(src) }
+  rescue StandardError
+    nil
+  end
+
+  def self.winning_party
+    return nil unless champion_defeated?
+    data = receipt(flags)
+    party_snapshot(data["party"]) if data && data["party"]
   end
 
   def self.tier
@@ -183,6 +208,10 @@ module BlueJohtoEliteSeries
       return false unless pbConfirmMessage(_INTL("Enfrentar {1} no desafio da Elite de Johto?", who)) && !debug?
       return false unless snapshot_valid?(local, data) && data["tier"] == tier && fighter(i).equal?(ev) &&
                           facing?(ev) && native_ready?(who, type, version)
+      is_lance = i + 1 == FIGHTERS.size
+      entrant = $player
+      ids = party_identity(entrant.pokemon_party) if is_lance && entrant.respond_to?(:pokemon_party)
+      return false if is_lance && !ids
       temp = $game_temp
       # A real native loss can be continued locally instead of jumping to
       # an unrelated Poké Center. No global outcome slot is repurposed.
@@ -198,7 +227,16 @@ module BlueJohtoEliteSeries
       end
       return false unless outcome == Battle::Outcome::WIN && snapshot_valid?(local, data) &&
                           data["tier"] == tier && fighter(i).equal?(ev) && facing?(ev)
-      local[KEY] = { "tier" => data["tier"], "wins" => i + 1 }
+      victory = { "tier" => data["tier"], "wins" => i + 1 }
+      if is_lance
+        party = party_snapshot(entrant.pokemon_party) if $player.equal?(entrant)
+        unless party && party_identity(party) == ids
+          pbMessage(_INTL("A equipe vencedora não pôde ser registrada. O salão permanece fechado."))
+          return false
+        end
+        victory["party"] = party
+      end
+      local[KEY] = victory
       sync
       if i + 1 == FIGHTERS.size
         pbMessage(_INTL("Lance: Você venceu nossa série de Johto. A saída lateral continua livre."))
