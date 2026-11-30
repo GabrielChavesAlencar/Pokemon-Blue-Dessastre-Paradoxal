@@ -37,16 +37,19 @@ module BlueKalosRiverServices
     choice
   end
 
+  def self.depositable?(mon, party)
+    !!(mon && !mon.egg? && !mon.cannot_store &&
+       !(defined?(BlueRegionalPolicy) && BlueRegionalPolicy.restricted?(mon)) &&
+       party.any? { |other| other && !other.equal?(mon) && !other.egg? && !other.fainted? })
+  end
+
   def self.deposit(deposit_box)
-    return false if deposit_box.egg_generated
-    party = $player.party
+    return false unless care.equal?(deposit_box) && !deposit_box.egg_generated && $player
+    player = $player
+    party = player.party
     slot = deposit_box.slots.find { |entry| !entry.filled? }
     return false unless slot
-    candidates = party.select do |mon|
-      !mon.egg? && !mon.cannot_store &&
-        !(defined?(BlueRegionalPolicy) && BlueRegionalPolicy.restricted?(mon)) &&
-        party.any? { |other| !other.equal?(mon) && !other.egg? && !other.fainted? }
-    end
+    candidates = party.select { |mon| depositable?(mon, party) }
     if candidates.empty?
       pbMessage(_INTL("Deixe pelo menos um Pokémon capaz de batalhar na equipe."))
       return false
@@ -54,9 +57,11 @@ module BlueKalosRiverServices
     chosen = select(_INTL("Qual Pokémon ficará na creche?"), candidates.map(&:name))
     return false if chosen.nil?
     mon = candidates.fetch(chosen)
-    return false unless care.equal?(deposit_box) && $player.party.equal?(party) && !slot.filled?
+    return false unless $player.equal?(player) && player.party.equal?(party) &&
+                        care.equal?(deposit_box) && !deposit_box.egg_generated &&
+                        deposit_box.slots.any? { |entry| entry.equal?(slot) } && !slot.filled?
     index = party.index { |p| p.equal?(mon) }
-    return false unless index && party.any? { |other| !other.equal?(mon) && !other.egg? && !other.fainted? }
+    return false unless index && depositable?(mon, party)
     begin
       slot.deposit(mon)
       removed = party.delete_at(index)
@@ -70,31 +75,48 @@ module BlueKalosRiverServices
   end
 
   def self.withdraw(deposit_box)
+    return false unless care.equal?(deposit_box) && $player
+    player = $player
+    party = player.party
     if deposit_box.egg_generated
       pbMessage(_INTL("Retire primeiro o ovo que está esperando."))
       return false
     end
     slots = deposit_box.slots.select(&:filled?)
+    if slots.empty?
+      pbMessage(_INTL("Nenhum Pokémon está na creche."))
+      return false
+    end
     chosen = select(_INTL("Qual Pokémon você quer retirar?"), slots.map(&:choice_text))
     return false if chosen.nil?
     slot = slots.fetch(chosen)
+    return false unless $player.equal?(player) && player.party.equal?(party) &&
+                        care.equal?(deposit_box) && deposit_box.slots.any? { |entry| entry.equal?(slot) } &&
+                        slot.filled? && !deposit_box.egg_generated
     mon = slot.pokemon
     cost = slot.cost
     return false unless cost.is_a?(Integer) && cost >= 100
     return false unless pbConfirmMessage(_INTL("Retirar {1} por $ {2}?", mon.name, cost))
-    return false unless care.equal?(deposit_box) && slot.pokemon.equal?(mon) && !deposit_box.egg_generated
-    if $player.party_full? || $player.money < cost
+    return false unless $player.equal?(player) && player.party.equal?(party) &&
+                        care.equal?(deposit_box) && deposit_box.slots.any? { |entry| entry.equal?(slot) } &&
+                        slot.pokemon.equal?(mon) && !deposit_box.egg_generated
+    current_cost = slot.cost
+    unless current_cost.is_a?(Integer) && current_cost == cost
+      pbMessage(_INTL("O valor da retirada mudou. Confira o custo novamente antes de pagar."))
+      return false
+    end
+    if player.party_full? || player.money < cost
       pbMessage(_INTL("É preciso ter espaço na equipe e dinheiro para a retirada."))
       return false
     end
-    old_money = $player.money
-    $player.money = old_money - cost
+    old_money = player.money
+    player.money = old_money - cost
     begin
-      $player.party.push(mon)
+      party.push(mon)
       slot.reset
     rescue StandardError
-      $player.party.delete_if { |member| member.equal?(mon) }
-      $player.money = old_money
+      party.delete_if { |member| member.equal?(mon) }
+      player.money = old_money
       raise
     end
     deposit_box.reset_egg_counters
@@ -115,11 +137,35 @@ module BlueKalosRiverServices
     true
   end
 
+  def self.day_care_status(deposit_box)
+    return false unless care.equal?(deposit_box)
+    slots = deposit_box.slots
+    return false unless slots.all? { |slot| slot.respond_to?(:level_gain) && slot.respond_to?(:cost) }
+    lines = slots.each_with_index.map do |slot, index|
+      if slot.filled?
+        mon = slot.pokemon
+        _INTL("Vaga {1}: {2}, nível {3}. Níveis ganhos: {4}. Retirada: $ {5}.",
+              index + 1, mon.name, mon.level, slot.level_gain, slot.cost)
+      else
+        _INTL("Vaga {1}: livre.", index + 1)
+      end
+    end
+    egg_ready = deposit_box.egg_generated
+    lines.each { |line| pbMessage(line) }
+    if egg_ready
+      pbMessage(_INTL("Há um ovo à espera. Deixe espaço na equipe para recebê-lo."))
+    else
+      pbMessage(_INTL("Não há ovo à espera."))
+    end
+    true
+  end
+
   def self.counter
     return false unless defined?($player) && $player
     deposit_box = care(true)
     return false unless deposit_box
-    menu = [_INTL("Depositar"), _INTL("Retirar"), _INTL("Compatibilidade"), _INTL("Receber ovo")]
+    menu = [_INTL("Depositar"), _INTL("Retirar"), _INTL("Compatibilidade"), _INTL("Receber ovo"),
+            _INTL("Consultar vagas e custos")]
     case select(_INTL("Como a Creche de Kalos pode ajudar?"), menu)
     when 0 then deposit(deposit_box)
     when 1 then withdraw(deposit_box)
@@ -136,6 +182,7 @@ module BlueKalosRiverServices
       end
       true
     when 3 then egg(deposit_box)
+    when 4 then day_care_status(deposit_box)
     else false
     end
   end
