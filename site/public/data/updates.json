@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "c11648af36279aa0b042ad488292028151a7caeb",
+      "date": "2026-11-30T13:33:35-03:00",
+      "title": "fix(kanto): entregar S.S. Ticket também a instalações K06 existentes (#452)",
+      "category": "Correções"
+    },
+    {
       "sha": "efbfbb8af22a5f8bd87e6be42eed29808f6f3b66",
       "date": "2026-11-30T13:05:43-03:00",
       "title": "fix(kanto): exigir S.S. Ticket na passagem de Vermilion (#451)",
