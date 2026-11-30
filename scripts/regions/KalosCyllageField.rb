@@ -58,7 +58,7 @@ module BlueKalosCyllageField
 
   def self.strength_item?(id)
     item = GameData::Item.try_get(id)
-    item && item.respond_to?(:move) && item.move == :STRENGTH
+    item && item.id == id && item.respond_to?(:is_HM?) && item.is_HM? && item.move == :STRENGTH
   end
 
   def self.hm_guide
@@ -78,31 +78,59 @@ module BlueKalosCyllageField
     true
   end
 
-  def self.can_push?(event)
-    local = flags
-    return false unless local && event && event.id == BOULDER && defined?(BlueRegions) &&
-                        defined?($PokemonMap) && $PokemonMap
-    return false if local["r10_boulder_moved"] == true
-    return false unless [event.x, event.y] == ORIGIN &&
-                        $game_player && [$game_player.x, $game_player.y] == STAND &&
-                        $game_player.direction == 8
+  def self.boulder_event?(event, map)
+    return false unless event && map && $game_map.equal?(map) && map.respond_to?(:events)
+    events = map.events
+    !!(events.is_a?(Hash) && events[BOULDER].equal?(event) && event.id == BOULDER &&
+       event.name == "KALOS_R10_STRENGTH_BOULDER" && event.map_id == map.map_id)
+  end
+
+  def self.can_push?(event, show_message = true)
+    local, map, actor, metadata = flags, $game_map, $game_player, $PokemonMap
+    return false unless local && actor && metadata && metadata.respond_to?(:strengthUsed) &&
+                        metadata.respond_to?(:movedEvents) && boulder_event?(event, map)
+    # The native boulder resets on map re-entry; the reward receipt doesn't.
+    # Physical position, not the historical receipt, decides another push.
+    return false unless [event.x, event.y] == ORIGIN && [actor.x, actor.y] == STAND &&
+                        actor.direction == 8 && actor.pbFacingEvent(true).equal?(event)
     item = HM_CANDIDATES.find { |id| id.to_s == local["cyllage_strength_hm"] && strength_item?(id) }
     unless item && $bag && $bag.has?(item) && route_open?
-      pbMessage(_INTL("Faltam a Insígnia Penhasco e o HM de Strength recebido em Cyllage."))
+      pbMessage(_INTL("Faltam a Insígnia Penhasco e o HM de Strength recebido em Cyllage.")) if show_message
       return false
     end
     state = BlueKalosOpening.regional_state
     return false unless BlueRegions.field_access(state, REGION, "STRENGTH", true) == :allowed
-    unless $player && $player.party.any? { |pkmn| !pkmn.egg? && !pkmn.fainted? && pkmn.hasMove?(:STRENGTH) }
-      pbMessage(_INTL("Um Pokémon apto da equipe precisa saber Strength."))
+    unless $player && $player.party.any? { |pkmn| pkmn && !pkmn.egg? && !pkmn.fainted? && pkmn.hasMove?(:STRENGTH) }
+      pbMessage(_INTL("Um Pokémon apto da equipe precisa saber Strength.")) if show_message
       return false
     end
     true
   end
 
-  def self.confirm_push(event)
-    local = flags
-    return false unless local && event && event.id == BOULDER && [event.x, event.y] == TARGET
+  def self.prepare_push(event)
+    return nil unless can_push?(event)
+    [flags, $game_map, $game_player, event, $PokemonMap, $bag, $player].freeze
+  end
+
+  def self.push_context?(event, prepared)
+    return false unless prepared.is_a?(Array) && prepared.length == 7
+    local, map, actor, physical_event, metadata, bag, player = prepared
+    local && flags.equal?(local) && route_open? && $game_player.equal?(actor) &&
+      $PokemonMap.equal?(metadata) && $bag.equal?(bag) && $player.equal?(player) &&
+      metadata.strengthUsed == true && event.equal?(physical_event) && boulder_event?(event, map) &&
+      [actor.x, actor.y, actor.direction] == [STAND[0], STAND[1], 8]
+  end
+
+  def self.authorized_push?(event, prepared)
+    push_context?(event, prepared) && can_push?(event, false)
+  end
+
+  def self.confirm_push(event, prepared = nil)
+    return false unless push_context?(event, prepared) && [event.x, event.y] == TARGET
+    local, map, _, _, metadata = prepared
+    moved = metadata.movedEvents
+    entry = moved[[map.map_id, BOULDER]] if moved.is_a?(Hash)
+    return false unless entry.is_a?(Array) && entry.first(2) == TARGET
     local["r10_boulder_moved"] = true
     true
   end

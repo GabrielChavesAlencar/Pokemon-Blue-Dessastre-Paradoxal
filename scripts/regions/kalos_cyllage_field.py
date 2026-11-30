@@ -25,9 +25,10 @@ NPCS = {
         (1003, (14, 20), "KALOS_R10_SIGN", "r10_sign"),
     ),
 }
-BOULDER_SCRIPT = ("if BlueKalosCyllageField.can_push?(get_self); "
-                  "pbStrength unless $PokemonMap.strengthUsed; "
-                  "pbPushThisBoulder; BlueKalosCyllageField.confirm_push(get_self); end")
+BOULDER_SCRIPT = ("kalos_push = BlueKalosCyllageField.prepare_push(get_self); "
+                  "if kalos_push; pbStrength unless $PokemonMap.strengthUsed; "
+                  "if BlueKalosCyllageField.authorized_push?(get_self, kalos_push); "
+                  "pbPushThisBoulder; BlueKalosCyllageField.confirm_push(get_self, kalos_push); end; end")
 
 
 def layouts(previous):
