@@ -1500,48 +1500,49 @@ module BlueKantoPilot
     pbMessage(BlueKantoPilot.t("The electric lock is active. Find two keys in the trash cans.", "A trava elétrica está ativa. Encontre duas chaves nas lixeiras."))
   end
 
-  # Route25's real Bill quest now controls new tickets. Existing players
-  # with an already issued regional pass keep it; no save flag is revoked.
+  # The coastal checkpoint checks the physical key item, irrespective of
+  # whether Bill or an older save has already recorded an internal permit.
+  # Bill issues the ticket; the sailor never grants or consumes one.
   def self.ticketmaster
-    return false unless kanto_current?
-    unless BlueRegions.local_achievements(progress, "KANTO").include?("CASCADE")
-      pbMessage(t("Harbor clerk: Earn the Cascade Badge in Cerulean first.",
-                  "Porto: conquiste primeiro a Cascade Badge em Cerulean."))
-      return false
-    end
-    if progress["pilot_ss_ticket"] || bill_ticket_in_bag?
-      # Existing digital permits are upgraded on a return to Bill or at
-      # the clerk, without ever invalidating a previously issued pass.
-      bill_reward if progress["pilot_bill_helped"] && !progress["pilot_bill_ticket_item_granted"]
-      progress["pilot_ss_ticket"] = true
-      pbMessage(t("Harbor clerk: You're cleared to board the S.S. Anne!",
-                  "Porto: sua passagem para o S.S. Anne está liberada!"))
-      return true
-    end
-    unless progress["pilot_bill_helped"]
-      pbMessage(t("Harbor clerk: Talk to Bill on Route 25 and help him first.",
-                  "Porto: visite Bill na Rota 25 e ajude-o primeiro."))
-      return false
-    end
-    # The original ticket was not redeemed yet; a full Bag can be retried.
-    bill_reward
+    confirm_ss_anne_ticket(true)
   end
 
-  # All three native harbor entrances must enforce the same conditions as
-  # the clerk. Bill's ticket alone cannot bypass the Cascade requirement.
+  # Preserve the old interior/captain compatibility check for saves already
+  # aboard. The city entrances use the stricter physical check below.
   def self.ss_anne_boarding_allowed?
     kanto_current? &&
       BlueRegions.local_achievements(progress, "KANTO").include?("CASCADE") &&
       !!(progress["pilot_ss_ticket"] || bill_ticket_in_bag?)
   end
 
-  def self.harbor_gate(map_id, x, y)
+  def self.confirm_ss_anne_ticket(speaking_to_clerk = false)
     return false unless kanto_current?
-    unless ss_anne_boarding_allowed?
-      pbMessage(t("You need the Cascade Badge and S.S. Ticket to enter the harbor.",
-                  "O acesso ao porto exige a Cascade Badge e o S.S. Ticket."))
+    unless bill_ticket_in_bag?
+      pbMessage(t("Sailor: No S.S. Ticket in your Bag, no entry. See Bill on Route 25.",
+                  "Marinheiro: sem o S.S. Ticket na Bolsa, você não pode passar. Procure Bill na Rota 25."))
       return false
     end
+    state = progress
+    unless BlueRegions.local_achievements(state, "KANTO").include?("CASCADE")
+      pbMessage(t("Sailor: You have the ticket, but you still need the Cascade Badge.",
+                  "Marinheiro: você tem o bilhete, mas também precisa da insígnia da Misty."))
+      return false
+    end
+    if state["pilot_ss_anne_ticket_checked"] != true
+      pbMessage(t("Sailor: S.S. Ticket checked. Welcome aboard!",
+                  "Marinheiro: conferi seu S.S. Ticket. Embarque liberado!"))
+      state["pilot_ss_anne_ticket_checked"] = true
+    elsif speaking_to_clerk
+      pbMessage(t("Sailor: You're cleared to board the S.S. Anne!",
+                  "Marinheiro: o embarque no S.S. Anne está liberado!"))
+    end
+    true
+  end
+
+  # Existing Player Touch callbacks serve all three lanes of the pier.
+  # No check is added to the return from the harbor to the city.
+  def self.harbor_gate(map_id, x, y)
+    return false unless confirm_ss_anne_ticket
     pbFadeOutIn { BlueRegionTravel.move_to([map_id, x, y, 2]) }
     true
   end
