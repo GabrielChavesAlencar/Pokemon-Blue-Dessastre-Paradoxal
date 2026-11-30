@@ -5829,15 +5829,31 @@ module BlueHoennPilot
     true
   end
 
-  module MeteorFallsCompilerDoor
-    def likely_passage?(event, map_id, map_data)
-      # The return door already has a complete transfer and fade sequence.
-      # Essentials otherwise rewrites it while compiling trainers, invalidating the audited map.
-      if event&.name == "HN_DOOR_88_B" &&
-         defined?(BlueRegionStart) && BlueRegionStart.hoenn_ready_manifest&.dig("maps", "192") == map_id
-        return false
+  module MeteorFallsCompilerMaps
+    def compile_trainer_events(*args)
+      maps = BlueRegionStart.hoenn_ready_manifest&.fetch("maps") if defined?(BlueRegionStart)
+      return super unless maps && maps["191"] && maps["192"]
+
+      # The engine's event migration may rewrite the paired Meteor Falls doors.
+      # Keep the installed maps byte-for-byte so the audited path and its receipt survive.
+      originals = %w[191 192].to_h do |source|
+        path = sprintf("Data/Map%03d.rxdata", maps.fetch(source))
+        [path, File.binread(path)]
       end
-      super
+      begin
+        super
+      ensure
+        originals.each do |path, contents|
+          next if File.file?(path) && File.binread(path) == contents
+          temp = path + ".blue-hoenn-compile"
+          begin
+            File.binwrite(temp, contents)
+            File.rename(temp, path)
+          ensure
+            File.delete(temp) if File.file?(temp)
+          end
+        end
+      end
     end
   end
 
@@ -6248,8 +6264,8 @@ if defined?(BlueStory)
   BlueStory.singleton_class.prepend(BlueHoennPilot::RayquazaWildSpecies)
 end
 Game.singleton_class.prepend(BlueHoennPilot::LoadCurrentMaps) if defined?(Game)
-if defined?(Compiler) && Compiler.respond_to?(:likely_passage?, true)
-  Compiler.singleton_class.prepend(BlueHoennPilot::MeteorFallsCompilerDoor)
+if defined?(Compiler) && Compiler.respond_to?(:compile_trainer_events, true)
+  Compiler.singleton_class.prepend(BlueHoennPilot::MeteorFallsCompilerMaps)
 end
 
 if defined?(Spriteset_Global)

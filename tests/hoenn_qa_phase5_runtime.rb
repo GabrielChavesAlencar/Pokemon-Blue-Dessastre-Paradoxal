@@ -108,4 +108,29 @@ q5assert(!BlueHoennPilot.submarine_escape,"submarine leaked to Kanto")
 q5assert(before==Marshal.dump($PokemonGlobal.blue_regions),
          "Kanto state mutated by Hoenn")
 
+require "tmpdir"
+def BlueRegionStart.hoenn_ready_manifest
+  { "maps" => { "191" => 783, "192" => 784 } }
+end
+Dir.mktmpdir do |folder|
+  Dir.chdir(folder) do
+    Dir.mkdir("Data")
+    originals = { "Data/Map783.rxdata" => "entrada", "Data/Map784.rxdata" => "saída" }
+    originals.each { |path, bytes| File.binwrite(path, bytes) }
+    runtime = Class.new do
+      def compile_trainer_events(_debug)
+        File.binwrite("Data/Map783.rxdata", "entrada alterada pelo compilador")
+        File.binwrite("Data/Map784.rxdata", "saída alterada pelo compilador")
+        File.binwrite("Data/trainers.dat", "PBS compilado")
+        :compiled
+      end
+      prepend BlueHoennPilot::MeteorFallsCompilerMaps
+    end
+    q5assert(runtime.new.compile_trainer_events(true) == :compiled, "native compile skipped")
+    q5assert(originals.all? { |path, contents| File.binread(path) == contents.b },
+             "compiler rewrote an audited Meteor Falls map")
+    q5assert(File.binread("Data/trainers.dat") == "PBS compilado", "compiled trainers were lost")
+  end
+end
+
 puts "HOENN_QA5_STORY_RUNTIME_OK"
