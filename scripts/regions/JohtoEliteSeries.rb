@@ -12,6 +12,9 @@ module BlueJohtoEliteSeries
   ].freeze
   PT = [8, 5].freeze
   START = [8, 10, 8].freeze
+  # Integer decisions returned by TrainerBattle.start_core in Essentials v21.1.
+  BATTLE_WIN = 1
+  BATTLE_RETRY = [2, 3, 5].freeze   # loss, flee, draw; neither abort nor wild capture
 
   def self.register(gates, actors)
     return false unless defined?(BlueJohtoTohjoFalls) && defined?(BlueJohtoVictoryRoad) &&
@@ -184,14 +187,15 @@ module BlueJohtoEliteSeries
   end
 
   def self.native_ready?(who, type, variant)
-    return false unless defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
-                        GameData::Trainer.exists?(type, who, variant) && defined?(TrainerBattle) &&
-                        TrainerBattle.respond_to?(:start_core) && defined?(Battle::Outcome::WIN) &&
-                        defined?(Battle::Outcome::LOSE) && defined?(Battle::Outcome::DRAW) &&
-                        defined?(Battle::Outcome::FLEE) && defined?(setBattleRule) &&
-                        $player && $player.party.any? { |mon| mon && mon.respond_to?(:able?) && mon.able? }
-    $game_temp && $game_temp.respond_to?(:battle_rules) && $game_temp.respond_to?(:clear_battle_rules) &&
-      $game_temp.battle_rules.empty? && !$game_temp.waiting_trainer && $PokemonGlobal && !$PokemonGlobal.partner
+    return false unless !debug? && defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:try_get) &&
+                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
+                        respond_to?(:setBattleRule, true) && $player &&
+                        $player.party.any? { |mon| mon && mon.respond_to?(:able?) && mon.able? } &&
+                        $game_temp && !$game_temp.in_battle && !$game_temp.waiting_trainer &&
+                        $game_temp.battle_rules.is_a?(Hash) && $game_temp.battle_rules.empty? &&
+                        $PokemonGlobal && !$PokemonGlobal.partner
+    native = GameData::Trainer.try_get(type, who, variant)
+    native && native.id == [type, who, variant]
   end
 
   def self.challenge(i)
@@ -213,19 +217,23 @@ module BlueJohtoEliteSeries
       ids = party_identity(entrant.pokemon_party) if is_lance && entrant.respond_to?(:pokemon_party)
       return false if is_lance && !ids
       temp = $game_temp
-      # A real native loss can be continued locally instead of jumping to
-      # an unrelated Poké Center. No global outcome slot is repurposed.
+      rules = temp.battle_rules
+      # Preserve the existing local retry. Restore only the rule we added
+      # if the native battle exits before it consumes the pending rules.
       begin
         setBattleRule("canlose")
         outcome = TrainerBattle.start_core(type, who, version)
       ensure
-        temp.clear_battle_rules if $game_temp.equal?(temp)
+        if $game_temp.equal?(temp) && temp.battle_rules.equal?(rules) && rules["canLose"] == true
+          rules.delete("canLose")
+        end
       end
-      if [Battle::Outcome::LOSE, Battle::Outcome::DRAW, Battle::Outcome::FLEE].include?(outcome)
+      return false unless outcome.instance_of?(Integer)
+      if BATTLE_RETRY.include?(outcome)
         restart_after_loss(local, data)
         return false
       end
-      return false unless outcome == Battle::Outcome::WIN && snapshot_valid?(local, data) &&
+      return false unless outcome == BATTLE_WIN && snapshot_valid?(local, data) &&
                           data["tier"] == tier && fighter(i).equal?(ev) && facing?(ev)
       victory = { "tier" => data["tier"], "wins" => i + 1 }
       if is_lance

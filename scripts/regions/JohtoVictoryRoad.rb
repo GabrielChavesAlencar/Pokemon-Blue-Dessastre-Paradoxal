@@ -123,6 +123,17 @@ module BlueJohtoVictoryRoad
     true
   end
 
+  def self.silver_battle_ready?(version)
+    return false unless !debug? && defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:try_get) &&
+                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
+                        $player && $player.party.any? { |mon| mon && mon.respond_to?(:able?) && mon.able? } &&
+                        $game_temp && !$game_temp.in_battle && !$game_temp.waiting_trainer &&
+                        $game_temp.battle_rules.is_a?(Hash) && $game_temp.battle_rules.empty? &&
+                        $PokemonGlobal && !$PokemonGlobal.partner
+    native = GameData::Trainer.try_get(SILVER, "Silver", version)
+    native && native.id == [SILVER, "Silver", version]
+  end
+
   def self.challenge
     ev = silver_actor
     return false unless active? && !@busy && facing?(ev) && !debug?
@@ -132,16 +143,16 @@ module BlueJohtoVictoryRoad
     base = BlueJohtoPilot.rival_version if defined?(BlueJohtoPilot) && BlueJohtoPilot.respond_to?(:rival_version)
     return false unless [0, 1, 2].include?(base)
     version = base + (defined?(BlueStory) && BlueStory.respond_to?(:stage) && BlueStory.stage == 3 ? 3 : 0)
-    return false unless defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
-                        GameData::Trainer.exists?(SILVER, "Silver", version) &&
-                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start) &&
-                        $player && $player.party.any? { |mon| mon && mon.respond_to?(:able?) && mon.able? }
+    return false unless silver_battle_ready?(version)
     @busy = true
     begin
       return false unless pbConfirmMessage(_INTL("Silver quer enfrentar você antes do fim da caverna. Aceita?")) && !debug?
       return false unless active? && flags.equal?(local) && receipt(local).equal?(data) &&
-                          silver_actor.equal?(ev) && facing?(ev)
-      return false unless TrainerBattle.start(SILVER, "Silver", version) == true
+                          silver_actor.equal?(ev) && facing?(ev) && silver_battle_ready?(version)
+      # The boolean wrapper can store/merge another nearby trainer. This
+      # fixed actor needs exactly the single native v21.1 result instead.
+      outcome = TrainerBattle.start_core(SILVER, "Silver", version)
+      return false unless outcome.instance_of?(Integer) && outcome == 1
       return false unless active? && flags.equal?(local) && !local.frozen? && receipt(local).equal?(data) &&
                           silver_actor.equal?(ev) && facing?(ev)
       local[KEY] = data.merge("silver" => true)
