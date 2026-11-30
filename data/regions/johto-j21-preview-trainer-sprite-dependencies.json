@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "kind": "JOHTO_J21_PREVIEW_TRAINER_SPRITE_REFERENCE_INVENTORY",
+  "region": "JOHTO",
+  "scope": "SAME_TEN_PREVIEW_TRAINER_EVENT_KEYS_AS_PINNED_J21_TRAINER_INVENTORY",
+  "source_commit": "8cb84bf92b8b0b4cfb73dc44722153163cc154f3",
+  "source_tree": "43ec746423fc23732f0a680aca0e03d28921fbe0",
+  "native_engine_reference": {
+    "repository": "Maruno17/pokemon-essentials",
+    "ref": "ea7b5d56d2436591160983c4e641a2ceee2d875a",
+    "engine_trainer_type_front_resolver": "Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb",
+    "contract": "Stock front_sprite_filename delegates to pbResolveBitmap for Graphics/Trainers/<exact trainer type ID>; the suffix and effective local override are not proven."
+  },
+  "evidence_paths": {
+    "trainer_inventory": "data/regions/johto-j21-preview-trainer-inventory.json",
+    "story_npcs": "data/regions/johto-stage08-story.json",
+    "route_npcs": "data/regions/johto-stage10-routes.json",
+    "violet_sprout_npcs": "data/regions/johto-stage11-violet.json",
+    "offline12_contract": "data/regions/johto-stage12-package-contract.json",
+    "offline12_packager": "scripts/regions/package_johto_offline12.py",
+    "alias_registry": "scripts/regions/johto_qa.py",
+    "private_preview_builder": "scripts/regions/johto_main_preview.py"
+  },
+  "evidence_policy": {
+    "overworld": "Character names belong to authored RPG event pages, not battle types. Preview checker looks for corresponding .png in pending files or the private native game. Asset authorship is not proven by an HGSS-like filename.",
+    "battle": "Custom type alias is the exact copy instruction in preview source, not a claim of donor existence, visual equivalence to HGSS, or recorded rights. Stock lookup separates type name convention from actual asset format/bytes.",
+    "rights_and_availability": {
+      "verified_distribution_license": null,
+      "verified_source_asset_provenance": null,
+      "verified_private_asset_bytes_or_hashes": null,
+      "verified_installed_asset_presence": null,
+      "verified_rendering_in_engine": null
+    },
+    "not_part_of_scope": [
+      "Battle back sprites",
+      "Other sprites referencing the same filename but not these trainer event keys",
+      "Unknown or later sources",
+      "Actual native private export or user game asset inventory"
+    ],
+    "metrics_progress_or_sites_changed": false
+  },
+  "battle_front_dependencies_by_trainer_type": {
+    "BLUE_JOHTO_RIVAL": {
+      "class": "CUSTOM_BLUE_TRAINER_TYPE_WITH_TRACKED_NATIVE_GAME_PNG_ALIAS",
+      "expected_target_path": "Graphics/Trainers/BLUE_JOHTO_RIVAL.png",
+      "declared_native_game_donor_path": "Graphics/Trainers/RIVAL1.png",
+      "evidence_refs": [
+        "alias_registry",
+        "private_preview_builder"
+      ]
+    },
+    "YOUNGSTER": {
+      "class": "EXISTING_NATIVE_TRAINER_TYPE_LOOKUP_NO_TRACKED_JOHTO_PNG_ALIAS",
+      "expected_stock_lookup_stem": "Graphics/Trainers/YOUNGSTER",
+      "exact_format_or_donor_path": null,
+      "evidence_refs": [
+        "trainer_inventory",
+        "engine_trainer_type_front_resolver"
+      ]
+    },
+    "BUGCATCHER": {
+      "class": "EXISTING_NATIVE_TRAINER_TYPE_LOOKUP_NO_TRACKED_JOHTO_PNG_ALIAS",
+      "expected_stock_lookup_stem": "Graphics/Trainers/BUGCATCHER",
+      "exact_format_or_donor_path": null,
+      "evidence_refs": [
+        "trainer_inventory",
+        "engine_trainer_type_front_resolver"
+      ]
+    },
+    "BLUE_JOHTO_FALKNER": {
+      "class": "CUSTOM_BLUE_TRAINER_TYPE_WITH_TRACKED_NATIVE_GAME_PNG_ALIAS",
+      "expected_target_path": "Graphics/Trainers/BLUE_JOHTO_FALKNER.png",
+      "declared_native_game_donor_path": "Graphics/Trainers/JOHTOIAN_HGSS_FALKNER.png",
+      "evidence_refs": [
+        "alias_registry",
+        "private_preview_builder"
+      ]
+    },
+    "BLUE_JOHTO_SAGE": {
+      "class": "CUSTOM_BLUE_TRAINER_TYPE_WITH_TRACKED_NATIVE_GAME_PNG_ALIAS",
+      "expected_target_path": "Graphics/Trainers/BLUE_JOHTO_SAGE.png",
+      "declared_native_game_donor_path": "Graphics/Trainers/JOHTOIAN_HGSS_SAGE.png",
+      "evidence_refs": [
+        "alias_registry",
+        "private_preview_builder"
+      ]
+    },
+    "BLUE_JOHTO_ELDER": {
+      "class": "CUSTOM_BLUE_TRAINER_TYPE_WITH_TRACKED_NATIVE_GAME_PNG_ALIAS",
+      "expected_target_path": "Graphics/Trainers/BLUE_JOHTO_ELDER.png",
+      "declared_native_game_donor_path": "Graphics/Trainers/JOHTOIAN_HGSS_ELDER.png",
+      "evidence_refs": [
+        "alias_registry",
+        "private_preview_builder"
+      ]
+    }
+  },
+  "trainer_event_sprite_references": [
+    {
+      "map_key": "JOHTO_ROUTE_29",
+      "legacy_preview_map_id": 625,
+      "event_key": "JH_ROUTE29_NPC_RIVAL",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Silver",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Silver.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "story_npcs"
+      },
+      "battle_front_dependency_key": "BLUE_JOHTO_RIVAL"
+    },
+    {
+      "map_key": "JOHTO_ROUTE_29",
+      "legacy_preview_map_id": 625,
+      "event_key": "JH_ROUTE29_MIKE",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Youngster",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Youngster.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "route_npcs"
+      },
+      "battle_front_dependency_key": "YOUNGSTER"
+    },
+    {
+      "map_key": "JOHTO_ROUTE_30",
+      "legacy_preview_map_id": 626,
+      "event_key": "JH_ROUTE30_JOEY",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Youngster",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Youngster.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "route_npcs"
+      },
+      "battle_front_dependency_key": "YOUNGSTER"
+    },
+    {
+      "map_key": "JOHTO_ROUTE_30",
+      "legacy_preview_map_id": 626,
+      "event_key": "JH_ROUTE30_DON",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Bug_Catcher",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Bug_Catcher.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "route_npcs"
+      },
+      "battle_front_dependency_key": "BUGCATCHER"
+    },
+    {
+      "map_key": "JOHTO_ROUTE_31",
+      "legacy_preview_map_id": 627,
+      "event_key": "JH_ROUTE31_WADE",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Bug_Catcher",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Bug_Catcher.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "route_npcs"
+      },
+      "battle_front_dependency_key": "BUGCATCHER"
+    },
+    {
+      "map_key": "JOHTO_ROUTE_31",
+      "legacy_preview_map_id": 627,
+      "event_key": "JH_ROUTE31_IAN",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Youngster",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Youngster.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "route_npcs"
+      },
+      "battle_front_dependency_key": "YOUNGSTER"
+    },
+    {
+      "map_key": "JOHTO_VIOLET_GYM",
+      "legacy_preview_map_id": 677,
+      "event_key": "JH_VIOLET_FALKNER",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Falkner",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Falkner.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "violet_sprout_npcs"
+      },
+      "battle_front_dependency_key": "BLUE_JOHTO_FALKNER"
+    },
+    {
+      "map_key": "JOHTO_SPROUT_TOWER",
+      "legacy_preview_map_id": 678,
+      "event_key": "JH_SPROUT_SAGE_NICO",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Sage",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Sage.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "violet_sprout_npcs"
+      },
+      "battle_front_dependency_key": "BLUE_JOHTO_SAGE"
+    },
+    {
+      "map_key": "JOHTO_SPROUT_TOWER_2F",
+      "legacy_preview_map_id": 679,
+      "event_key": "JH_SPROUT_SAGE_TROY",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Sage",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Sage.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "violet_sprout_npcs"
+      },
+      "battle_front_dependency_key": "BLUE_JOHTO_SAGE"
+    },
+    {
+      "map_key": "JOHTO_SPROUT_TOWER_3F",
+      "legacy_preview_map_id": 680,
+      "event_key": "JH_SPROUT_ELDER_LI",
+      "overworld_character": {
+        "declared_character_name": "NPC_HGSS_Elder",
+        "expected_png_path": "Graphics/Characters/NPC_HGSS_Elder.png",
+        "origin_classification": "AUTHORED_EVENT_BINDING_TO_NATIVE_GAME_OR_PRIVATE_BUNDLE_SPRITE_REFERENCE",
+        "evidence_ref": "violet_sprout_npcs",
+        "historical_corrected_alias": {
+          "previous": "NPC_HGSS_Elder_Li",
+          "expected": "NPC_HGSS_Elder",
+          "declared_native_export_basename": "johto-pilot-inputs.zip",
+          "evidence_refs": [
+            "offline12_contract",
+            "offline12_packager"
+          ]
+        }
+      },
+      "battle_front_dependency_key": "BLUE_JOHTO_ELDER"
+    }
+  ],
+  "next_evidence_gap": "Obtain the exact reviewed receipt of private candidate file hashes and license/provenance separately for the custom donor files and map characters; never treat identical aliases or package existence as distribution permission."
+}
