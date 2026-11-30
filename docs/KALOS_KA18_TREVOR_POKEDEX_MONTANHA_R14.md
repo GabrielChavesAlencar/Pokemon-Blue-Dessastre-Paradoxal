@@ -1,0 +1,9 @@
+# KA18 · Comparação com Trevor na Rota 14
+
+**Antes:** na entrada da Rota 14, o contato dava a orientação da trilha e oferecia a revanche do rival, mas não comparava a Pokédex. **Depois, em fonte:** Trevor oferece a comparação da Pokédex de Montanha nesse mesmo ponto. O total de espécies **vistas** da Pokédex nativa atual é comparado ao total canônico de Trevor, seis. Há resultados distintos para 0–5, 6 e 7–151 e um comentário se Gible estiver visto. Não há item, recompensa, transferência ou barreira.
+
+O [guia oficial Pokémon X/Y](https://www.scribd.com/document/909011445/Pokemon-X-Pokemon-Y-the-Official-Kalos-Region-GuideThe-Official-Pokemon-Strategy-Guide-HQ), pp. 233–234, documenta encontro, região da Pokédex e comparação. O [registro das falas do cartucho ao chegar à Rota 14](https://bulbapedia.bulbagarden.net/wiki/Trevor/Quotes#Route_14) confirma a referência de seis espécies, o empate e a observação de Gible. A versão Blue tem texto próprio.
+
+A contagem usa o [`seen_count(slot)` do Essentials pinado](https://github.com/Maruno17/pokemon-essentials/blob/ea7b5d56d2436591160983c4e641a2ceee2d875a/Data/Scripts/015_Trainers%20and%20player/005_Player_Pokedex.rb#L90-L95), filtrado pela lista regional da engine, não pela Pokédex Nacional. Exige que o mesmo save tenha recebido e desbloqueado o único slot correspondente às 151 espécies da Pokédex de Montanha, segundo o adaptador já existente `KalosMountainDex.rb` (blob `135636ee8d29dd1f0db4f2b62c8598f1a71d0f59`). Depois de exibir o diálogo, reconfirma contato físico, save, Pokédex, posição do slot e contagem antes de gravar um recibo. A comparação não escreve registros de espécie nem instala a Pokédex.
+
+Sem a configuração nativa, a opção de Trevor fica oculta; a placa, a revanche previamente programada e a trajetória de ida e volta continuam disponíveis. O casarão ainda é um requisito separado. Nenhum mapa, evento, ID novo, instalação, teste ou ativação.

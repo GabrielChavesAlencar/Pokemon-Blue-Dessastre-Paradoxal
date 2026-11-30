@@ -2,6 +2,8 @@
 module BlueKalosLaverreTrail
   READY_FILE = "Data/blue-kalos-laverre-trail-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_LAVERRE_TRAIL_V1_READY".freeze
+  TREVOR_COMPARISON = "r14_trevor_mountain_comparison".freeze
+  TREVOR_SEEN = 6
   RIVAL_RECEIPT = "r14_rival_victory".freeze
   RIVAL_VARIANTS = {"CHESPIN" => 0, "FENNEKIN" => 1, "FROAKIE" => 2}.freeze
   TRAINERS = {nash: [:BLUE_KALOS_R14_RANGER, "Nash", "r14_nash_won"],
@@ -88,11 +90,74 @@ module BlueKalosLaverreTrail
     true
   end
 
+  def self.trevor_dex(local, player)
+    return nil unless local && flags.equal?(local) && player && $player.equal?(player) &&
+                      player.has_pokedex && defined?(BlueKalosMountainDex) && defined?(pbAllRegionalSpecies) &&
+                      BlueKalosMountainDex.ready? && BlueKalosMountainDex.flags.equal?(local) &&
+                      local[BlueKalosMountainDex::STATUS_KEY] == true
+    dex = player.pokedex
+    return nil unless dex && dex.respond_to?(:seen_count) && dex.respond_to?(:seen?)
+    slot = BlueKalosMountainDex.existing_slot(dex)
+    return nil unless slot.is_a?(Integer) && slot >= 0 && dex.unlocked?(slot)
+    count = dex.seen_count(slot)
+    return nil unless count.is_a?(Integer) && count.between?(0, 151)
+    [dex, slot, count, dex.seen?(:GIBLE)]
+  end
+
+  def self.trevor_offer?(local, map, actor, player)
+    !local.key?(TREVOR_COMPARISON) && rival_contact?(local, map, actor, player) &&
+      !!trevor_dex(local, player)
+  end
+
+  def self.trevor_compare(local, map, actor, player)
+    return false if @trevor_active || local.key?(TREVOR_COMPARISON) ||
+                    !rival_contact?(local, map, actor, player)
+    snapshot = trevor_dex(local, player)
+    return false unless snapshot
+    @trevor_active = true
+    begin
+      dex, slot, seen, gible = snapshot
+      pbMessage(_INTL("Trevor: Vamos comparar quantas espécies vimos na Pokédex de Montanha. Você viu {1}; eu vi {2}.", seen, TREVOR_SEEN))
+      outcome = case seen <=> TREVOR_SEEN
+                when -1
+                  pbMessage(_INTL("Trevor: Desta vez eu fiquei na frente. Quero comparar de novo quando explorarmos mais."))
+                  "trevor"
+                when 0
+                  pbMessage(_INTL("Trevor: Estamos empatados!"))
+                  "tie"
+                else
+                  pbMessage(_INTL("Trevor: Você viu mais espécies do que eu!"))
+                  "player"
+                end
+      pbMessage(_INTL("Trevor: Você também viu Gible!")) if gible
+      return false unless !local.key?(TREVOR_COMPARISON) && rival_contact?(local, map, actor, player)
+      current = trevor_dex(local, player)
+      return false unless current && current[0].equal?(dex) && current[1..3] == [slot, seen, gible]
+      local[TREVOR_COMPARISON] = {"seen" => seen, "result" => outcome}
+    ensure
+      @trevor_active = false
+    end
+    true
+  end
+
   def self.trail_sign
+    return false if @trevor_active || @rival_battle_active
     local, map, actor, player = flags, $game_map, $game_player, $player
     return unless local
     pbMessage(_INTL("Trilha de Laverre. Use a passarela para seguir a pé, ou explore as lagoas com Surf."))
-    rival_battle(local, map, actor, player)
+    unless trevor_offer?(local, map, actor, player)
+      return rival_battle(local, map, actor, player)
+    end
+    options = [_INTL("Comparar a Pokédex com Trevor")]
+    profile = rival_profile(local, player)
+    rival_option = rival_available?(local, map, actor, player, profile) &&
+                   rival_battle_ready?(profile, $game_temp)
+    options << _INTL("Desafiar o rival") if rival_option
+    options << _INTL("Voltar")
+    choice = pbMessage(_INTL("Encontro na entrada da Rota 14"), options, -1)
+    return trevor_compare(local, map, actor, player) if choice == 0
+    return rival_battle(local, map, actor, player) if rival_option && choice == 1
+    false
   end
 
   def self.frontier
