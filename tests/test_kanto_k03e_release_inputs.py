@@ -75,7 +75,12 @@ class K03EReleaseInputsTests(unittest.TestCase):
         self.assertTrue(all(any(row.startswith(f"MAP\t{mapping[str(source)]}\t{song_names[track['track']]}\t")
                                 for row in lines)
                             for source, track in zip(MAPS, MUSIC)))
-        self.assertEqual(sum(row.startswith("MAP\t") for row in lines), 88)
+        corridor = {"ROUTE_5": 32, "ROUTE_6": 32, "UNDERGROUND_NORTH": 15,
+                    "UNDERGROUND_TUNNEL": 13, "UNDERGROUND_SOUTH": 15}
+        for symbol, number in corridor.items():
+            dest = report["real_map_ids"][symbol]
+            self.assertEqual(lines.count(f"MAP\t{dest}\t{song_names[number]}\t100\t100"), 1)
+        self.assertEqual(sum(row.startswith("MAP\t") for row in lines), 93)
 
     def test_reject_colliding_trainer_and_changed_scope(self):
         evidence = copy.deepcopy(self.evidence)
