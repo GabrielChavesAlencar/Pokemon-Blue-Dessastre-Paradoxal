@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "71845b8dd1bc4040ba4b11470e0e69c18d501422",
+      "date": "2026-11-30T17:40:30-03:00",
+      "title": "Fix Termux private path and require a POSIX fast transaction",
+      "category": "Melhorias"
+    },
+    {
       "sha": "8ef246d83ac3ba5ef744039210725571fef79313",
       "date": "2026-11-30T17:19:18-03:00",
       "title": "Audit the exact Termux lock delta and require native Android smoke",
