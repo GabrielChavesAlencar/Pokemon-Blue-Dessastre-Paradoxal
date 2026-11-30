@@ -28,7 +28,8 @@ def ensure_base(project,game):
     run([git,'-C',game,'checkout','--detach',BASE_COMMIT],project)
     if not (game/'Game.exe').is_file():raise RuntimeError('O download da base nao contem Game.exe.')
 
-def install(project,game,hub_only=False,allow_kanto_missing=False,skip_kanto=False,*,install_windows_editor=True):
+def install(project,game,hub_only=False,allow_kanto_missing=False,skip_kanto=False,*,
+            install_windows_editor=True,separate_kanto=False,isolated_region=None):
     # CH04: do not modify a shared game containing standalone Sinnoh boot files.
     game=Path(game).resolve()
     assert_no_legacy_sinnoh_shared(game)
@@ -69,7 +70,8 @@ def install(project,game,hub_only=False,allow_kanto_missing=False,skip_kanto=Fal
         state['officialRules']=True;state_path.parent.mkdir(parents=True,exist_ok=True)
         state_path.write_text(json.dumps(state,indent=2),encoding='utf8')
     run([sys.executable,'scripts/dessastre_paradoxal/install.py','--game-dir',game,'--apply'],project,env)
-    run([sys.executable,'server/prepare_game.py'],project,env)
+    if isolated_region is None:
+        run([sys.executable,'server/prepare_game.py'],project,env)
     if hub_only:
         run([sys.executable,'scripts/battle_lab/launch.py','--game-dir',game,'--install-only'],project,env)
         print('[OK] Hub instalado. Abra HUB_DE_BATALHA.bat para jogar contra a IA.')
@@ -82,6 +84,8 @@ def install(project,game,hub_only=False,allow_kanto_missing=False,skip_kanto=Fal
         kanto_path=project/'scripts/regions/auto_integrate_kanto.py'
         if skip_kanto:
             print('[KANTO AUTO] Ignorado apenas por --skip-kanto (QA/CI).',flush=True)
+        elif separate_kanto or isolated_region == 'johto':
+            print('[KANTO AUTO] Use o perfil separado de Kanto no Blue-Story.',flush=True)
         elif kanto_path.is_file():
             spec=importlib.util.spec_from_file_location('blue_auto_integrate_kanto',kanto_path)
             auto=importlib.util.module_from_spec(spec);spec.loader.exec_module(auto)
@@ -107,7 +111,7 @@ def install(project,game,hub_only=False,allow_kanto_missing=False,skip_kanto=Fal
         # startup when the private donor ZIP is absent, incompatible or unverified.
         # Build the 199 Hoenn maps against the CURRENT (possibly Kanto-integrated)
         # MapInfos/Tilesets, rather than copying an isolated QA game's save profile.
-        if skip_kanto:
+        if skip_kanto or isolated_region is not None:
             print('[HOENN AUTO] Ignorado na preparação de QA/CI.',flush=True)
         else:
             hoenn_path=project/'scripts/regions/auto_integrate_hoenn.py'
@@ -124,7 +128,7 @@ def install(project,game,hub_only=False,allow_kanto_missing=False,skip_kanto=Fal
         # A transactional experimental installer repairs its map data and
         # rebases into unused 600-699 IDs (700+ belongs to Hoenn). This is a
         # shared-save EARLY ACCESS build, not the final native-QA release.
-        if not skip_kanto:
+        if not skip_kanto and isolated_region != 'kanto':
             johto_path=project/'scripts/regions/auto_integrate_johto.py'
             if johto_path.is_file():
                 spec=importlib.util.spec_from_file_location('blue_auto_integrate_johto',johto_path)
@@ -155,7 +159,7 @@ def install(project,game,hub_only=False,allow_kanto_missing=False,skip_kanto=Fal
                     # New Ruby plugin and regional PBS must be compiled by the
                     # native Game.exe before trainer battles can be tested.
                     run([sys.executable,'scripts/launch_game.py','--game-dir',game,'--prepare-only'],project,env)
-        if not skip_kanto:
+        if not skip_kanto and isolated_region is None:
             from sinnoh_shared import integrate as integrate_sinnoh
             try:
                 result = integrate_sinnoh(project, game)

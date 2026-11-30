@@ -54,8 +54,8 @@ class BlueStorySinnohMenuTests(unittest.TestCase):
         launch='Process.Start(new ProcessStartInfo(Path.Combine(game,"Game.exe"))'
         self.assertEqual(self.csharp.count(launch),1)
         self.assertLess(self.csharp.index('await Task.Run((Action)Prepare);'),self.csharp.index(launch))
-        self.assertIn('Run(python,install.ToArray(),pathExtra);',self.csharp)
-        self.assertIn('if(Hub)install.Add("--hub-only")',self.csharp)
+        self.assertIn('Run(python,new[]{"scripts/windows/region_profiles.py","shared"},pathExtra);',self.csharp)
+        self.assertIn('if(Hub)Run(python,new[]{"scripts/install_game.py","--apply","--hub-only"},pathExtra);',self.csharp)
         self.assertIn('Kanto NAO instalado: ',self.csharp)
 
     def test_07_python_receipt_has_no_native_approval(self):

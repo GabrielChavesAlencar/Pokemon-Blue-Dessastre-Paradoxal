@@ -20,7 +20,7 @@ internal static class Bootstrap {
 #else
     const bool Hub=false;
 #endif
-    static string Root,LogPath; static Action<string> Status=delegate {};
+    static string Root,LogPath,RequestedProfile="shared"; static Action<string> Status=delegate {};
     static readonly object LogLock=new object();
     static readonly JavaScriptSerializer Json=new JavaScriptSerializer { MaxJsonLength=4000000 };
     static Dictionary<string,object> Manifest;
@@ -31,6 +31,12 @@ internal static class Bootstrap {
             if(!Environment.Is64BitOperatingSystem)throw new Exception("Este download requer Windows de 64 bits.");
             Root=FindRoot();
             for(int i=0;i+1<args.Length;i++)if(args[i]=="--root")Root=Path.GetFullPath(args[i+1]);
+            int profileArg=Array.IndexOf(args,"--region");
+            if(profileArg>=0) {
+                if(Hub || profileArg+1==args.Length)throw new Exception("Perfil regional inválido.");
+                RequestedProfile=args[profileArg+1];
+                GameDirectory(RequestedProfile);
+            }
             Directory.CreateDirectory(Path.Combine(Root,".blue-work"));LogPath=Path.Combine(Root,".blue-work","launcher.log");
             using(var stream=typeof(Bootstrap).Assembly.GetManifestResourceStream("dependencies.json"))
             using(var reader=new StreamReader(stream))Manifest=Json.Deserialize<Dictionary<string,object>>(reader.ReadToEnd());
@@ -53,9 +59,25 @@ internal static class Bootstrap {
                     form.Controls.AddRange(new Control[]{title,info,bar});
                     Status=delegate(string s) { if(!form.IsDisposed)form.BeginInvoke((Action)delegate { info.Text=s; }); };
                     form.Shown+=async delegate {
+                        string profile=RequestedProfile;
                         try {
+                            if(!Hub && profileArg<0) {
+                                profile=ChooseProfile(form);
+                                if(profile==null) { form.Close();return; }
+                                if(profile=="johto" && !File.Exists(Path.Combine(GameDirectory(profile),"Data","blue-johto-main-preview.json"))) {
+                                    StageEmbeddedJohto();StageAdjacentJohto();
+                                    if(!File.Exists(Path.Combine(Root,".blue-work",JohtoZipName))) {
+                                        using(var picker=new OpenFileDialog { Title="Selecione o ZIP privado de Johto",
+                                            Filter="Pacote Johto (*.zip)|*.zip",CheckFileExists=true }) {
+                                            if(picker.ShowDialog(form)!=DialogResult.OK) { form.Close();return; }
+                                            StageSelectedJohto(picker.FileName);
+                                        }
+                                    }
+                                }
+                                RequestedProfile=profile;
+                            }
                             await Task.Run((Action)Prepare);
-                            if(!Hub && !JohtoReady() && JohtoFilesPresent()) {
+                            if(!Hub && profile=="shared" && !JohtoReady() && JohtoFilesPresent()) {
                                 title.Text="Johto encontrada, mas precisa de reparo";
                                 bar.Style=ProgressBarStyle.Continuous;
                                 var message=
@@ -70,7 +92,7 @@ internal static class Bootstrap {
                                 MessageBox.Show(form,message,"Blue-Story - Johto precisa de verificacao",
                                                 MessageBoxButtons.OK,MessageBoxIcon.Warning);
                             }
-                            else if(!Hub && !JohtoReady()) {
+                            else if(!Hub && profile=="shared" && !JohtoReady()) {
                                 title.Text="Johto ainda não foi instalada";
                                 bar.Style=ProgressBarStyle.Continuous;
                                 var choice=MessageBox.Show(form,
@@ -101,7 +123,7 @@ internal static class Bootstrap {
                                 }
                             }
                             title.Text="Tudo pronto. Abrindo o jogo...";
-                            string game=Path.Combine(Root,"game");var process=Process.Start(new ProcessStartInfo(Path.Combine(game,"Game.exe")){WorkingDirectory=game,UseShellExecute=true});
+                            string game=GameDirectory(profile);var process=Process.Start(new ProcessStartInfo(Path.Combine(game,"Game.exe")){WorkingDirectory=game,UseShellExecute=true});
                             form.WindowState=FormWindowState.Minimized;
                             await Task.Run(delegate { process.WaitForExit(); });form.Close();
                         } catch(Exception error) {
@@ -110,12 +132,13 @@ internal static class Bootstrap {
                             info.Text=error.Message+"\nLog: "+LogPath;
                             // Never claim "ready" when optional Kanto did not import:
                             // inspect the status emitted by the downloaded Python.
-                            if(!Hub) {
+                            if(!Hub && profile=="shared") {
                                 string regional=Path.Combine(Root,".blue-work","kanto-install-status.json");
                                 try {
                                     if(File.Exists(regional)) {
                                         var proof=Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(regional,Encoding.UTF8));
-                                        if(proof.ContainsKey("ready") && proof["ready"] is bool && !(bool)proof["ready"]) {
+                                        if(proof.ContainsKey("ready") && proof["ready"] is bool && !(bool)proof["ready"] &&
+                                           (!proof.ContainsKey("status") || Convert.ToString(proof["status"])!="separate_profile_required")) {
                                             string reason=proof.ContainsKey("reason")?Convert.ToString(proof["reason"]):"Veja o log.";
                                             info.Text="Kanto NAO instalado: "+reason+"\nRelatorio: "+regional+
                                                 "\nAbra Blue-Story.exe novamente para tentar instalar automaticamente.";
@@ -257,13 +280,16 @@ internal static class Bootstrap {
         if(s.TryGetValue("reason",out reason) && reason!=null)return Convert.ToString(reason);
         return "Johto ainda não foi instalada. Consulte .blue-work/johto-main-install-status.json";
     }
-    static void InstallSelectedJohto(string selected) {
+    static void StageSelectedJohto(string selected) {
         if(!File.Exists(selected))throw new Exception("O ZIP selecionado não existe.");
         if(!String.Equals(Hash(selected),JohtoBundleHash,StringComparison.OrdinalIgnoreCase))
             throw new Exception("Esse ZIP não corresponde ao pacote Johto OFFLINE 12 original verificado. Nenhum arquivo do jogo foi alterado.");
         string destination=Path.Combine(Root,".blue-work",JohtoZipName);
         if(!String.Equals(Path.GetFullPath(selected),Path.GetFullPath(destination),StringComparison.OrdinalIgnoreCase))
             File.Copy(selected,destination,true);
+    }
+    static void InstallSelectedJohto(string selected) {
+        StageSelectedJohto(selected);
         Say("Preparando Johto no Decades principal com backup, mapas, PBS e scripts.");
         string python=Runtime("python","python.exe");
         string extra=Path.GetDirectoryName(python);
@@ -279,6 +305,42 @@ internal static class Bootstrap {
           RegionalStatus("johto-main-install-status.json","Johto")+" | Sinnoh: "+
           (File.Exists(Path.Combine(Root,"game","Data","blue-sinnoh-shared.txt"))?
             "mapas integrados":"aguardando ZIPs de origem");
+    }
+    static string GameDirectory(string profile) {
+        if(profile=="shared")return Path.Combine(Root,"game");
+        if(profile=="kanto" || profile=="johto")
+            return Path.Combine(Root,".blue-work","region-profiles",profile,"game");
+        throw new Exception("Perfil regional desconhecido.");
+    }
+    static string ChooseProfile(Form owner) {
+        using(var dialog=new Form { Text="Blue-Story · Regiões",ClientSize=new Size(575,262),
+            StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,
+            MaximizeBox=false,MinimizeBox=false }) {
+            var choices=new ListBox { Left=20,Top=20,Width=535,Height=86,Font=new Font("Segoe UI",11) };
+            choices.Items.AddRange(new object[] { "Campanha compartilhada · Decades, Johto, Hoenn e Sinnoh",
+                "Kanto · instalação e save separados", "Johto · prévia privada com save separado" });
+            choices.SelectedIndex=0;
+            var summary=new Label { Left=20,Top=106,Width=535,Height=64,Text="Último estado\n"+RegionalSummary() };
+            var note=new Label { Left=20,Top=172,Width=535,Height=38,
+                Text="Unova: corredor de teste. Kalos: auditoria de mapas. Campanhas ainda indisponíveis." };
+            var open=new Button { Left=377,Top=220,Width=82,Text="Abrir",DialogResult=DialogResult.OK };
+            var cancel=new Button { Left=468,Top=220,Width=87,Text="Fechar",DialogResult=DialogResult.Cancel };
+            dialog.AcceptButton=open;dialog.CancelButton=cancel;
+            dialog.Controls.AddRange(new Control[]{choices,summary,note,open,cancel});
+            return dialog.ShowDialog(owner)==DialogResult.OK ? new[]{"shared","kanto","johto"}[choices.SelectedIndex] : null;
+        }
+    }
+    static void RequireGameClosed(string game) {
+        foreach(var p in Process.GetProcessesByName("Game"))try {
+            if(String.Equals(p.MainModule.FileName,Path.Combine(game,"Game.exe"),StringComparison.OrdinalIgnoreCase))
+                throw new Exception("Feche o jogo deste perfil antes de atualizar a instalação.");
+        } catch(System.ComponentModel.Win32Exception) {}
+    }
+    static void PrepareRegionalProfile(string profile) {
+        RequireGameClosed(GameDirectory(profile));
+        string python=Runtime("python","python.exe");
+        string git=Runtime("git",Path.Combine("cmd","git.exe"));
+        Run(python,new[]{"scripts/windows/region_profiles.py",profile},Path.GetDirectoryName(git));
     }
     // Optional PERSONAL build: append the exact original private Johto ZIP and
     // a 16-byte footer ["BLUEJH12", ZIP byte length as little-endian Int64] to
@@ -367,7 +429,7 @@ internal static class Bootstrap {
     }
 
     static void Prepare() {
-        foreach(var p in Process.GetProcessesByName("Game"))try { if(String.Equals(p.MainModule.FileName,Path.Combine(Root,"game","Game.exe"),StringComparison.OrdinalIgnoreCase))throw new Exception("Feche o jogo antes de atualizar a instalacao."); }catch(System.ComponentModel.Win32Exception){}
+        RequireGameClosed(GameDirectory(RequestedProfile));
         string marker=Path.Combine(Root,".blue-work","launcher-revision.txt");
         Say("Conferindo a ultima versao da main...");string revision;
         try { string json;using(var c=Client())json=c.DownloadString("https://api.github.com/repos/"+Repo+"/commits/main");revision=(string)Json.Deserialize<Dictionary<string,object>>(json)["sha"]; }
@@ -391,6 +453,7 @@ internal static class Bootstrap {
         }
         StageEmbeddedJohto();
         StageAdjacentJohto();
+        if(RequestedProfile!="shared") { PrepareRegionalProfile(RequestedProfile);return; }
         Say("[GAME EXE GERENCIADO] "+Path.Combine(Root,"game","Game.exe")+
             " - verifique se esta e a MESMA copia que voce esta jogando.");
         string python=Runtime("python","python.exe");string git=Runtime("git",Path.Combine("cmd","git.exe"));string pathExtra=Path.GetDirectoryName(git);
@@ -412,7 +475,8 @@ internal static class Bootstrap {
             }
         }
         Say("Preparando a base e as atualizacoes. A primeira instalacao pode demorar.");
-        var install=new List<string>{"scripts/install_game.py","--apply"};if(Hub)install.Add("--hub-only");Run(python,install.ToArray(),pathExtra);
+        if(Hub)Run(python,new[]{"scripts/install_game.py","--apply","--hub-only"},pathExtra);
+        else Run(python,new[]{"scripts/windows/region_profiles.py","shared"},pathExtra);
         Run(python,Hub?new[]{"scripts/battle_lab/launch.py","--prepare-only"}:new[]{"scripts/launch_game.py","--prepare-only"},pathExtra);
         if(!Hub)Say("REGIOES - "+RegionalSummary());
         Say("Pronto. Versao "+revision.Substring(0,7)+".");

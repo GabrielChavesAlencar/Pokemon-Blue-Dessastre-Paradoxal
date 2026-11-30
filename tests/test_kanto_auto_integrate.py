@@ -344,7 +344,7 @@ class KantoAutoIntegrationTests(unittest.TestCase):
     def test_public_site_bootstrap_calls_regular_story_installer(self):
         bootstrap = (ROOT / "scripts/windows/Bootstrap.cs").read_text(encoding="utf-8")
         installer = (ROOT / "scripts/install_game.py").read_text(encoding="utf-8")
-        self.assertIn('new List<string>{"scripts/install_game.py","--apply"}', bootstrap)
+        self.assertIn('new[]{"scripts/windows/region_profiles.py","shared"}', bootstrap)
         self.assertIn("auto_integrate_kanto.py", installer)
         self.assertIn("result=auto.integrate(project,game)", installer)
         self.assertIn("if result['changed']:", installer)

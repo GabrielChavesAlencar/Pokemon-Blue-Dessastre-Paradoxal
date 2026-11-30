@@ -47,6 +47,14 @@ APPROVED_WINDOWS_MIGRATION_TREES = {
     "96f9921cc622a0e3d09ec39fc4e7114dabf9494f": "a88feab794f63166d69629f7405afc7a5cf9b009",
     "50379bafe3ab4dbb816d4a9ac5e72b25a2d3c24b": "a88feab794f63166d69629f7405afc7a5cf9b009",
 }
+# The launcher profile selector and its installer entry points are Windows-only.
+# Accept the reviewed pair together, without exempting either path from checks.
+WINDOWS_PROFILE_SCOPES = {
+    (("100644", "blob", "d811923e0283debfd0d0f1a9721a879dc5af37d4"),
+     ("040000", "tree", "641b75e6986351c75c44a44d72875c12a321b290")):
+    (("100644", "blob", "9ce07b3bea912f817164e4c0b77f0036a4d5bbf2"),
+     ("040000", "tree", "98b053220583b4a4f7eeeb78f9b13f43d5e5afe3")),
+}
 UPDATER_ADAPTERS = {"source_bootstrap.py", "world_source_update.py", "world_source_fast.py"}
 FAST_JOURNAL = "android-world-source-fast-v1"
 FAST_PROFILE = "k06-vermilion-runtime-v1:" + APPROVED_SCRIPTS
@@ -106,7 +114,13 @@ def verify_target(project, revision):
         raise ValueError("A receita inclui dados novos sem um delta verificado. Nenhuma cópia iniciada.")
     lines = []
     for path, omit in (("scripts", {"android"}), ("scripts/android", UPDATER_ADAPTERS)):
-        for name, record in entries("HEAD:" + path).items():
+        records = entries("HEAD:" + path)
+        if path == "scripts":
+            names = ("install_game.py", "windows")
+            key = tuple(records.get(name) for name in names)
+            if key in WINDOWS_PROFILE_SCOPES:
+                records.update(zip(names, WINDOWS_PROFILE_SCOPES[key]))
+        for name, record in records.items():
             if name not in omit:
                 if path == "scripts/android" and name == "source_update.py" and record[:2] == ("100644", "blob"):
                     record = (*record[:2], APPROVED_TERMUX_LOCK_BLOBS.get(record[2], record[2]))
