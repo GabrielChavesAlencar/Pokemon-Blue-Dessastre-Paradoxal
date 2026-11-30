@@ -45,6 +45,34 @@ class AndroidWorldSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mesma versão"):
             source_bootstrap.release_revisions(refs + f"\n{'b'*40}\trefs/tags/android-source-world-10-bbbbbbb")
 
+    def test_python_launcher_updates_existing_folder_and_resumes_a_pending_release(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work).resolve()
+            root = folder / "Blue Android"
+            root.mkdir()
+            save = root / "File G.rxdata"
+            save.write_bytes(b"original save")
+            refs = (f"{'a'*40}\trefs/tags/android-source-world-10-aaaaaaa\n"
+                    f"{'b'*40}\trefs/tags/android-source-world-11-bbbbbbb")
+            recipe = folder / "official-recipe"
+            with patch.object(source_bootstrap.shutil, "which", return_value="available"), \
+                    patch.object(source_bootstrap, "git", return_value=refs) as git, \
+                    patch.object(source_bootstrap, "recipe_checkout", return_value=recipe) as checkout, \
+                    patch.object(source_bootstrap.subprocess, "run") as run:
+                run.return_value.returncode = 0
+                arguments = ["--game-dir", str(root)]
+                self.assertEqual(source_bootstrap.main(arguments), 0)
+                self.assertEqual(checkout.call_args.args[-1], "b"*40)
+                self.assertEqual(run.call_args.args[0][-3:], [str(root), "11", "b"*40])
+
+                pending = root.with_name(root.name + "-Compilar-Fontes") / "receita.json"
+                pending.parent.mkdir()
+                pending.write_text(json.dumps({"release": 10, "revision": "a"*40}), encoding="utf8")
+                self.assertEqual(source_bootstrap.main(arguments), 0)
+                self.assertEqual(git.call_args.args[-1], "refs/tags/android-source-world-10-aaaaaaa")
+                self.assertEqual(run.call_args.args[0][-3:], [str(root), "10", "a"*40])
+                self.assertEqual(save.read_bytes(), b"original save")
+
     def staging_files(self, content):
         def assemble(root, staged, previous):
             (staged / "mkxp.json").write_text("{}", encoding="utf8")

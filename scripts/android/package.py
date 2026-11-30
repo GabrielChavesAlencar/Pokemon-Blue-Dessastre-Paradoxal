@@ -196,6 +196,17 @@ def request_compile(game):
             source=source.replace('    PluginManager.runPlugins',"    if File.file?('Data/blue-android-build-request.txt')\n      File.write('Data/blue-android-stage.txt','plugins')\n      Object.send(:define_method,:pbPrintException) { |error| File.write('Data/blue-android-error.txt',error.to_s+\"\\n\"+Array(error.backtrace).join(\"\\n\"));exit! 1 }\n    end\n    PluginManager.runPlugins")
         if '# BLUE_ANDROID_DEBUG' not in source:
             source=source.replace('    PluginManager.runPlugins',"    $DEBUG = true if File.file?('Data/blue-android-build-request.txt') # BLUE_ANDROID_DEBUG\n    PluginManager.runPlugins")
+        if '# BLUE_ANDROID_PLUGIN_ERROR' not in source:
+            hook = """    if File.file?('Data/blue-android-build-request.txt') # BLUE_ANDROID_PLUGIN_ERROR
+      PluginManager.define_singleton_method(:pluginErrorMsg) do |plugin, script|
+        error = $!
+        report = [error.class, error.message, plugin, script, *Array(error.backtrace).first(20)]
+        File.write('Data/blue-android-error.txt', report.join("\n"))
+        exit! 1
+      end
+    end
+"""
+            source = source.replace('    PluginManager.runPlugins', hook + '    PluginManager.runPlugins')
         row[2]=RubyString(zlib.compress(source.encode('utf8')))
         found=True
     if not found:raise ValueError('Main is missing.')

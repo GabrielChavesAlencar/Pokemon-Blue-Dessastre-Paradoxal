@@ -5829,6 +5829,18 @@ module BlueHoennPilot
     true
   end
 
+  module MeteorFallsCompilerDoor
+    def likely_passage?(event, map_id, map_data)
+      # The return door already has a complete transfer and fade sequence.
+      # Essentials otherwise rewrites it while compiling trainers, invalidating the audited map.
+      if event&.name == "HN_DOOR_88_B" &&
+         defined?(BlueRegionStart) && BlueRegionStart.hoenn_ready_manifest&.dig("maps", "192") == map_id
+        return false
+      end
+      super
+    end
+  end
+
   module LoadCurrentMaps
     def load_map
       previous_map = $map_factory.map
@@ -6236,6 +6248,9 @@ if defined?(BlueStory)
   BlueStory.singleton_class.prepend(BlueHoennPilot::RayquazaWildSpecies)
 end
 Game.singleton_class.prepend(BlueHoennPilot::LoadCurrentMaps) if defined?(Game)
+if defined?(Compiler) && Compiler.respond_to?(:likely_passage?, true)
+  Compiler.singleton_class.prepend(BlueHoennPilot::MeteorFallsCompilerDoor)
+end
 
 if defined?(Spriteset_Global)
   Spriteset_Global.prepend(BlueHoennPilot::CrisisSprites)

@@ -34,6 +34,11 @@ required.each do |key|
   flags[key]=true
 end
 q5assert(BlueHoennPilot.seafloor_story_ready?,"full sequence not ready")
+q5assert(!BlueHoennPilot.stage10_transfer(266,227,7,8),"missing Dive HM accepted")
+$bag.add(:HM08,1)
+$player.party.each { |pokemon| pokemon.define_singleton_method(:hasMove?) { |_| false } }
+q5assert(!BlueHoennPilot.stage10_transfer(266,227,7,8),"entered without a Pokémon that knows Dive")
+$player.party.first.define_singleton_method(:hasMove?) { |move| move == :DIVE }
 q5assert(BlueHoennPilot.stage10_transfer(266,227,7,8),"cannot enter after story")
 q5assert($game_map.map_id==827,"wrong first Seafloor room")
 

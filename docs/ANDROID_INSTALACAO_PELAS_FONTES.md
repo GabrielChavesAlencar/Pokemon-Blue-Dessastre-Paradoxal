@@ -34,9 +34,15 @@ aplicação. A compilação no JoiPlay é necessária para gerar os dados do mot
 
 Com o JoiPlay fechado, execute o mesmo ATUALIZAR-ANDROID.py novamente,
 na pasta do instalador ou na pasta final. O atualizador procura uma receita
-mais nova. Se houver, repete a preparação e verifica os MapIDs e o perfil
+mais nova publicada a partir da branch main. Se houver, repete a preparação e verifica os MapIDs e o perfil
 instalado antes de aplicar os arquivos alterados. Saves ficam na instalação
 original. Caso a aplicação seja interrompida, use novamente o mesmo comando.
+Para indicar a pasta real usada no JoiPlay quando ela fica em outro local, use:
+
+    python ATUALIZAR-ANDROID.py --game-dir "/caminho/da/pasta/do/jogo"
+
+Depois que o atualizador confirmar a instalação, continue usando o atalho
+do jogo que já estava cadastrado no JoiPlay.
 
 Este fluxo cria um canal de instalação pela fonte. A edição 247 e as
 instalações pelas receitas K05/K06 conservam seus atualizadores e seus

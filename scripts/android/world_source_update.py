@@ -255,6 +255,11 @@ def workflow(root, release, revision):
     elif not (holder / "receita.json").is_file() or json.loads((holder / "receita.json").read_bytes()) != identity:
         raise ValueError("Pasta de compilação incompatível com a revisão ou instalação atual.")
     if not finish(root, holder, identity, previous):
+        error = holder / "game/Data/blue-android-error.txt"
+        if error.is_file():
+            report = error.read_text("utf8", errors="replace").splitlines()
+            if report:
+                raise RuntimeError(f"Compilação no JoiPlay falhou: {report[0]}. Consulte {error}.")
         print(f"Abra só para compilar no JoiPlay: {holder / 'game/Game.exe'}")
         print("Depois que o jogo fechar, execute ATUALIZAR-ANDROID.py novamente.")
         return

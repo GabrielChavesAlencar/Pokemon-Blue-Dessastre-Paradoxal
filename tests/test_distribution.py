@@ -49,6 +49,7 @@ class DistributionTests(unittest.TestCase):
             source=zlib.decompress(Marshal(first).read()[0][2]).decode()
             self.assertEqual(source.count('# BLUE_ANDROID_BUILD'),1);self.assertIn("exit! 1",source)
             self.assertEqual(source.count('# BLUE_ANDROID_DEBUG'),1)
+            self.assertEqual(source.count('# BLUE_ANDROID_PLUGIN_ERROR'),1)
             self.assertIn("$DEBUG = true if File.file?('Data/blue-android-build-request.txt')",source)
             self.assertEqual(save.read_bytes(),b'private save')
     def test_android_title_is_safe_when_joiplay_calls_it_with_nil_receiver(self):
