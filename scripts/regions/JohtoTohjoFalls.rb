@@ -186,7 +186,8 @@ module BlueJohtoTohjoFalls
 
   def self.member(candidate = nil)
     return nil unless scope? && active? && !debug? && $game_player && [$game_player.x, $game_player.y] == FOOT &&
-                      $game_player.direction == 8 && $PokemonGlobal && $PokemonGlobal.surfing &&
+                      $game_player.direction == 8 && !$game_player.through && !$game_player.move_route_forcing &&
+                      $PokemonGlobal && $PokemonGlobal.surfing && !$PokemonGlobal.diving &&
                       !$PokemonGlobal.ascending_waterfall && !$PokemonGlobal.descending_waterfall &&
                       valid_lane? && $player && BlueJohtoLeague.waterfall_allowed?(true) &&
                       BlueJohtoDanceTheater.field_surf_ready?
@@ -225,12 +226,14 @@ module BlueJohtoTohjoFalls
       local = flags
       data = receipt(local)
       return false unless data && !local.frozen?
+      player, field, map = $game_player, $PokemonGlobal, $game_map
       @selected = pokemon
-      # Stock engine starts native ascent. Only the subsequent real steps
-      # can establish proof; invoking Waterfall isn't a completed crossing.
+      # Native v21.1 starts the ascent with both the movement flag and
+      # Through enabled. Keep the proof in memory until the physical end.
       pbAscendWaterfall
-      return false unless $PokemonGlobal && $PokemonGlobal.ascending_waterfall
-      @witness = [local, $game_player, 0]
+      return false unless $game_player.equal?(player) && $PokemonGlobal.equal?(field) &&
+                          $game_map.equal?(map) && field.ascending_waterfall == true && player.through == true
+      @witness = { flags: local, player: player, field: field, map: map, offset: 0 }
       true
     ensure
       @selected = nil
@@ -241,20 +244,28 @@ module BlueJohtoTohjoFalls
   def self.step(event)
     claim = @witness
     return false unless claim && event.equal?($game_player)
-    if !scope? || !active? || debug? || !event.equal?(claim[1]) || !flags.equal?(claim[0]) ||
-       event.x != 8 || event.direction != 8 || !valid_lane?
+    field = claim[:field]
+    if !scope? || !active? || debug? || !event.equal?(claim[:player]) ||
+       !$game_map.equal?(claim[:map]) || !$PokemonGlobal.equal?(field) || !flags.equal?(claim[:flags]) ||
+       !field.surfing || field.diving || field.descending_waterfall || event.move_route_forcing ||
+       event.x != FOOT[0] || event.direction != 8 || !valid_lane?
       @witness = nil
       return false
     end
-    unless event.y == TRACK[claim[2]] &&
-           ($PokemonGlobal.ascending_waterfall || event.y == TRACK.last)
+    index = claim[:offset]
+    ascending = field.ascending_waterfall == true && event.through == true
+    # The engine can fire on_step_taken again for the same position when
+    # the map interpreter is running. A repeat is not a new physical step.
+    return false if index.positive? && event.y == TRACK[index - 1] && ascending
+    finished = index == TRACK.size - 1 && !field.ascending_waterfall && !event.through
+    unless event.y == TRACK[index] && (index == TRACK.size - 1 ? finished : ascending)
       @witness = nil
       return false
     end
-    claim[2] += 1
-    return true if claim[2] < TRACK.size
+    claim[:offset] += 1
+    return true if claim[:offset] < TRACK.size
     @witness = nil
-    local = claim[0]
+    local = claim[:flags]
     data = receipt(local)
     return false unless data && data["falls"] && west_ready?(local) && !local.frozen?
     local[KEY] = data.merge("crossed" => true) unless data["crossed"]
