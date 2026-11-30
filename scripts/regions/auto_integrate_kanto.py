@@ -174,14 +174,16 @@ def integrate(project: Path = ROOT, game: Path | None = None,
     def services(info: dict) -> dict:
         prior=(game/K06_SERVICES_RECEIPT).is_file() and not (game/K06_SERVICES_RECOVERY).exists()
         try:
+            before = (game/KANTO_MANIFEST).read_bytes() if prior else None
             invoke(K06_SERVICES,"--game",str(game))
+            refreshed = prior and (game/KANTO_MANIFEST).read_bytes() != before
         except (OSError,ValueError,RuntimeError,subprocess.CalledProcessError) as err:
             reason=_failure("Loja e interiores de Celadon K06",err)
             print("[KANTO AUTO]",reason,flush=True)
             return _persist(project,{**info,"status":"manual_k06_services_required",
                                      "k06_services":False,"reason":reason})
         return _persist(project,{**info,"k06_approach":True,"k06_services":True,
-                                  "changed":bool(info["changed"] or not prior)})
+                                  "changed":bool(info["changed"] or not prior or refreshed)})
 
     def done(info: dict) -> dict:
         # The seven-map stage is additive. Never route its install errors into

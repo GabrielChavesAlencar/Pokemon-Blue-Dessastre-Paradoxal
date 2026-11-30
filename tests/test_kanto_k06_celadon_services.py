@@ -197,3 +197,85 @@ class CeladonSourceReceiptsTest(unittest.TestCase):
             page.attrs["@list"][0].attrs["@parameters"][2] = 8
             write_map(path,RubyObject("RPG::Map",{"@events":{3:event,4:event}}),EVENT_CLASSES)
             self.assertNotEqual(original["3"],semantic_map_fields(path,legacy_fade_events=(3,20))["@events"]["3"])
+
+
+class ExistingRuntimeUpgradeTest(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        from hashlib import sha256
+        import json
+        import k06_windows_services as svc
+        self.svc = svc
+        self.old_module = b"# old pilot\nmodule BlueKantoPilot\nend\n"
+        self.new_module = b"# current pilot\nmodule BlueKantoPilot\n  def self.require_ticket; true; end\nend\n"
+        self.field = b"# addon\nmodule BlueKantoPilot\nend\n"
+        self.addons = b"\n" + self.field.replace(b"\n", b"\r\n") + b"\nmodule BlueKantoCeladonServices\nend"
+        self.old = self.old_module + self.addons
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.project = Path(tmp.name)
+        self.game = self.project/"game"
+        for name, body in {
+            "scripts/regions/KantoPilot.rb": self.new_module,
+            "scripts/regions/KantoK04Field.rb": self.field,
+            "game/"+svc.RUNTIME: self.old,
+            "game/"+svc.PLUGIN_CACHE: b"old compiled plugin",
+            "game/Data/Map064.rxdata": b"opaque map",
+            "game/Save Data/Game.rxdata": b"synthetic save",
+            "game/"+svc.RECEIPT: b"celadon map receipt",
+            "game/"+svc.INSTALL: json.dumps({"content_stage":svc.STAGE,
+                 "installed_sha256":{svc.RUNTIME:sha256(self.old).hexdigest()}}).encode(),
+        }.items():
+            path = self.project/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        self.before = (self.game/svc.INSTALL).read_bytes()
+
+        def verify(path, proof):
+            if sha256((path/svc.RUNTIME).read_bytes()).hexdigest() != proof["installed_sha256"][svc.RUNTIME]:
+                raise ValueError("runtime checksum mismatch")
+        self.verify = self.enterContext(patch.object(svc, "verify_services", side_effect=verify))
+        self.enterContext(patch.object(svc, "ROOT", self.project))
+        self.enterContext(patch.object(svc, "activation_enabled", return_value=True))
+        self.enterContext(patch.object(svc, "managed_world_assembly", return_value=True))
+        self.enterContext(patch.object(svc, "recorded_hashes", side_effect=lambda proof: proof["installed_sha256"]))
+
+    def test_existing_install_changes_only_base_and_requests_real_recompile(self):
+        svc = self.svc
+        self.assertTrue(svc.install(self.game))
+        self.assertEqual((self.game/svc.RUNTIME).read_bytes(), self.new_module+self.addons)
+        self.assertFalse((self.game/svc.PLUGIN_CACHE).exists())
+        self.assertEqual((self.game/svc.COMPILE).read_bytes(), b"compile")
+        after = (self.game/svc.INSTALL).read_bytes()
+        self.assertNotEqual(after, self.before)
+        self.assertEqual((self.game/svc.RECEIPT).read_bytes(), b"celadon map receipt")
+        self.assertEqual((self.game/"Data/Map064.rxdata").read_bytes(), b"opaque map")
+        self.assertEqual((self.game/"Save Data/Game.rxdata").read_bytes(), b"synthetic save")
+        self.assertFalse(svc.install(self.game))
+        self.assertEqual((self.game/svc.INSTALL).read_bytes(), after)
+
+    def test_verification_failure_rolls_back_runtime_cache_and_receipt(self):
+        svc = self.svc
+        original = self.verify.side_effect
+
+        def fail_after_write(path, proof):
+            original(path, proof)
+            if (path/svc.RUNTIME).read_bytes() != self.old:
+                raise OSError("injected verification failure")
+
+        self.verify.side_effect = fail_after_write
+        with self.assertRaisesRegex(OSError, "injected"):
+            svc.install(self.game)
+        self.assertEqual((self.game/svc.RUNTIME).read_bytes(), self.old)
+        self.assertEqual((self.game/svc.INSTALL).read_bytes(), self.before)
+        self.assertEqual((self.game/svc.PLUGIN_CACHE).read_bytes(), b"old compiled plugin")
+        self.assertFalse((self.game/svc.COMPILE).exists())
+        self.assertFalse((self.game/svc.journal.RECOVERY_FILE).exists())
+
+    def test_edited_runtime_is_not_overwritten(self):
+        svc = self.svc
+        (self.game/svc.RUNTIME).write_bytes(self.old + b"local edit")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            svc.install(self.game)
+        self.assertEqual((self.game/svc.INSTALL).read_bytes(), self.before)
+        self.assertEqual((self.game/svc.RUNTIME).read_bytes(), self.old + b"local edit")

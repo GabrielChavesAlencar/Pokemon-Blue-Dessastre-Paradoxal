@@ -308,7 +308,7 @@ class KantoAutoIntegrationTests(unittest.TestCase):
         self.assertTrue((self.game / "Game.exe").is_file())
 
     def test_verified_kanto_still_playable_when_optional_runtime_sync_fails(self):
-        (self.game / auto.KANTO_MARKER).write_text("BLUE_KANTO_START_V1,KANTO,300,25,7\\n")
+        (self.game / auto.KANTO_MARKER).write_text("BLUE_KANTO_START_V1,KANTO,300,25,7\n")
         def runner(argv, project, env):
             self.calls.append(argv)
             if "--sync-runtime" in argv:
@@ -388,10 +388,29 @@ class KantoAutoIntegrationTests(unittest.TestCase):
         self.assertTrue(first["ready"] and first["changed"] and first["k06_services"])
         self.assertEqual([x[1] for x in self.calls[-2:]], [auto.K06_APPROACH,auto.K06_SERVICES])
         (self.game/auto.K06_SERVICES_RECEIPT).touch()
+        (self.game/auto.KANTO_MANIFEST).write_text("{}", encoding="utf8")
         self.calls.clear()
         second=auto.integrate(self.project,self.game,run=self.invoke)
         self.assertTrue(second["ready"] and second["k06_services"])
         self.assertFalse(second["changed"])
         self.assertEqual([x[1] for x in self.calls], [auto.K06_SERVICES])
+    def test_existing_services_runtime_manifest_refresh_propagates_to_launcher(self):
+        flag = self.project / auto.K06_SERVICES_RELEASE
+        flag.parent.mkdir(parents=True)
+        flag.touch()
+        (self.game/auto.K06_SERVICES_RECEIPT).touch()
+        stamp = self.game/auto.KANTO_MANIFEST
+        stamp.write_bytes(b"old")
+        def runner(argv, project, env):
+            self.calls.append(argv)
+            stamp.write_bytes(b"new")
+        first = auto.integrate(self.project, self.game, run=runner)
+        self.assertTrue(first["ready"] and first["changed"] and first["k06_services"])
+        second = auto.integrate(self.project, self.game, run=runner)
+        self.assertTrue(second["ready"] and second["k06_services"])
+        self.assertFalse(second["changed"])
+        self.assertEqual([x[1] for x in self.calls], [auto.K06_SERVICES]*2)
+
+
 if __name__ == "__main__":
     unittest.main()
