@@ -119,16 +119,38 @@ module BlueKalosLeagueEntry
   end
 
   def self.native_result(kind, name)
-    return nil unless BlueKalosOpening.has_partner? && defined?(TrainerBattle) &&
+    return nil if @native_duel_active
+    local, player, map, global, temp = flags, $player, $game_map, $PokemonGlobal, $game_temp
+    record = attempt(local)
+    return nil unless local && record && player && map && room_open? && BlueKalosOpening.has_partner? &&
+                      global && global.respond_to?(:partner) && temp && temp.battle_rules.empty? &&
+                      (!temp.respond_to?(:waiting_trainer) || !temp.waiting_trainer) &&
+                      defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?) &&
+                      GameData::Trainer.exists?(kind, name, 0) && defined?(TrainerBattle) &&
                       TrainerBattle.respond_to?(:start_core) && defined?(BattleCreationHelperMethods) &&
-                      BattleCreationHelperMethods.respond_to?(:skip_battle?) && $game_temp &&
-                      $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
-    setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+                      BattleCreationHelperMethods.respond_to?(:skip_battle?) &&
+                      !BattleCreationHelperMethods.skip_battle?
+    # Stock after_battle heals for ANY registered ally, even with nopartner.
+    # Never consume a companion from another campaign or heal within a streak.
+    unless global.partner.nil?
+      pbMessage(_INTL("Encerre o acompanhamento atual antes de disputar uma batalha da Liga."))
+      return nil
+    end
+    @native_duel_active = true
     begin
-      TrainerBattle.start_core(kind, name, 0)
+      # A native loss/draw deliberately stays local, since this League is
+      # isolated. The caller must consume the actual outcome, not infer a win.
+      setBattleRule("single", "nopartner", "canlose", "cannotrun", "outcome", -1)
+      decision = TrainerBattle.start_core(kind, name, 0)
+      return nil unless flags.equal?(local) && attempt(local).equal?(record) && room_open? &&
+                        $player.equal?(player) && $game_map.equal?(map) && $PokemonGlobal.equal?(global) &&
+                        global.partner.nil? && $game_temp.equal?(temp)
+      decision
     rescue StandardError
-      $game_temp.clear_battle_rules
+      temp.clear_battle_rules if $game_temp.equal?(temp)
       raise
+    ensure
+      @native_duel_active = false
     end
   end
 
