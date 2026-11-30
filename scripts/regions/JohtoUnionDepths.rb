@@ -62,6 +62,7 @@ module BlueJohtoUnionDepths
 
   def self.note_transfer(old)
     @arrival = nil
+    @b2_visit = nil
     account = context
     return false unless account
     here = $game_map.map_id
@@ -136,6 +137,13 @@ module BlueJohtoUnionDepths
     actor && actor.respond_to?(:name) && actor.name == PREFIX + "DOWN#{i}" && [actor.x, actor.y] == point
   end
 
+  # Read-only proof for later optional encounters; no save or new hook.
+  def self.b2_arrived_from_reviewed_stairs?
+    !!(@binding && @b2_visit && $game_map &&
+       $game_map.map_id == @binding[1][1][3][0] && @b2_visit[3].equal?($game_map) &&
+       same?(@b2_visit, context))
+  end
+
   def self.down(i)
     return false unless @binding && i.is_a?(Integer) && [0, 1].include?(i) && !@moving &&
                         same?(@common, context) && touch?(i) &&
@@ -151,7 +159,11 @@ module BlueJohtoUnionDepths
         BlueRegionTravel.move_to(goal)
         next unless same?(@common, context) && $game_map &&
                     [$game_map.map_id, *position, $game_player.direction] == goal
-        @wet = nil if i == 0
+        if i == 0
+          @wet = nil
+        else
+          @b2_visit = [context, $player, $game_player, $game_map].freeze
+        end
         moved = true
       end
     ensure
