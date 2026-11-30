@@ -1,3 +1,4 @@
+import copy
 from pathlib import Path
 import sys
 import unittest
@@ -6,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts/regions"))
 from audit import json_file
 from k05_contract import MAPS, SLOTS, predecessor_sets, scoped_connection
-from k05_migration import merge_vermilion, predecessor_edits
+from k05_migration import merge_pre_vermilion_events, merge_vermilion, predecessor_edits
 from pilot import command, RubyObject
 from vermilion_interiors import DOORS
 from unittest.mock import patch
@@ -66,6 +67,39 @@ class KantoK05MigrationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 merge_vermilion(old,map_(new),mapping,Path("."))
             self.assertEqual(old.attrs["@events"],previous)
+
+    def test_cerulean_police_native_dialogue_respects_page_order(self):
+        def obj(kind, attrs):
+            return RubyObject(kind, attrs)
+        def page(text, switched):
+            return obj("RPG::Event::Page", {
+                "@trigger": 0, "@through": text is None,
+                "@condition": obj("RPG::Event::Page::Condition", {
+                    "@self_switch_valid": switched, "@self_switch_ch": b"A"}),
+                "@graphic": obj("RPG::Event::Page::Graphic", {
+                    "@character_name": b"police" if text else b""}),
+                "@list": [command(101,text.encode("utf8")),command(0)] if text else [command(0)],
+            })
+        messages = {13:"A Equipe Rocket roubou esta casa. Estamos investigando.",
+                    25:"Pode passar. A investigação continua."}
+        foreign = object()
+        def map_(ev):
+            return obj("RPG::Map", {"@events":ev})
+        new = {44:object()}
+        for eid, text in messages.items():
+            pages = [page(text,False),page(None,True)] if eid==13 else [page(None,False),page(text,True)]
+            new[eid] = obj("RPG::Event", {"@id":eid,"@name":b"Police","@x":eid,"@y":16,"@pages":pages})
+        previous = {eid:copy.deepcopy(new[eid]) for eid in messages}
+        previous[44] = foreign
+        old = map_(dict(previous))
+        invalid = copy.deepcopy(new)
+        invalid[25].attrs["@pages"].reverse()
+        with self.assertRaisesRegex(ValueError, "39/25"):
+            merge_pre_vermilion_events(39,old,map_(invalid))
+        self.assertEqual(old.attrs["@events"],previous)
+        merge_pre_vermilion_events(39,old,map_(new))
+        self.assertIs(old.attrs["@events"][25],new[25])
+        self.assertIs(old.attrs["@events"][44],foreign)
 
     def test_reject_any_lavender_shortcut(self):
         self.assertTrue(scoped_connection(86,"South",0,87,"North",0))

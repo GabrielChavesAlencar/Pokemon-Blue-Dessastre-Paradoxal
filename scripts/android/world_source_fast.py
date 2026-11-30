@@ -45,7 +45,7 @@ APPROVED_TERMUX_LOCK_BLOBS = {
 # data, fresh installs, or any runtime plugins. Pin the entire resulting
 # regions tree; an unrelated modification does not inherit this equivalence.
 APPROVED_WINDOWS_MIGRATION_TREES = {
-    "eefd350c85ddf14ad556c2aa4f743d90eee828e6": "a88feab794f63166d69629f7405afc7a5cf9b009",
+    "96f9921cc622a0e3d09ec39fc4e7114dabf9494f": "a88feab794f63166d69629f7405afc7a5cf9b009",
 }
 UPDATER_ADAPTERS = {"source_bootstrap.py", "world_source_update.py", "world_source_fast.py"}
 FAST_JOURNAL = "android-world-source-fast-v1"

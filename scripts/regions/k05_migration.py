@@ -91,8 +91,24 @@ def merge_pre_vermilion_events(sid, previous, staged):
         if sid==39:
             messages={13:"A Equipe Rocket roubou esta casa. Estamos investigando.",
                       25:"Pode passar. A investigação continua."}
-            valid=([o["@code"] for o in ops]==[101,0] and
-                   ops[0]["@parameters"]==[messages[eid].encode("utf8")])
+            # The side officer only appears after self-switch A. Its native
+            # dialogue is on page 2, unlike the front officer on page 1.
+            valid=False
+            if len(pages)==2:
+                visible, hidden = (pages if eid==13 else reversed(pages))
+                text = [o.attrs for o in visible.attrs["@list"]]
+                silent = [o.attrs for o in hidden.attrs["@list"]]
+                first, second = [p.attrs["@condition"].attrs for p in pages]
+                valid=([o["@code"] for o in text]==[101,0] and
+                       text[0]["@parameters"]==[messages[eid].encode("utf8")] and
+                       [o["@code"] for o in silent]==[0] and
+                       visible.attrs["@trigger"]==hidden.attrs["@trigger"]==0 and
+                       bool(visible.attrs["@graphic"].attrs["@character_name"]) and
+                       hidden.attrs["@graphic"].attrs["@character_name"]==b"" and
+                       hidden.attrs["@through"] is True and
+                       first.get("@self_switch_valid") is False and
+                       second.get("@self_switch_valid") is True and
+                       second.get("@self_switch_ch")==b"A")
         elif sid==72 or eid==15:
             key=(b"BlueKantoPilot.ss_anne_boarding_allowed?" if sid==72
                  else b"BlueKantoPilot.ss_anne_captain_entry?")
