@@ -91,27 +91,43 @@ module BlueKalosDendemille
     mon
   end
 
+  # Mirror the installed move reminder's opt-in without opening another UI
+  # or widening the level-up list when the setting/accessor is unavailable.
+  def self.relearnable_moves(mon)
+    return [] unless mon && !mon.egg? && !mon.shadowPokemon?
+    at_level = mon.getMoveList.select { |level, _| level <= mon.level }.map { |_, id| id }
+    recorded = []
+    if defined?(Settings::MOVE_RELEARNER_CAN_TEACH_MORE_MOVES) &&
+       Settings::MOVE_RELEARNER_CAN_TEACH_MORE_MOVES == true && mon.respond_to?(:first_moves)
+      first = mon.first_moves
+      recorded = first if first.is_a?(Array)
+    end
+    (recorded + at_level).uniq.reject { |id| mon.hasMove?(id) }
+                         .map { |id| GameData::Move.try_get(id) }.compact
+  end
+
   def self.remind
-    bag = $bag
-    return false unless open? && bag && GameData::Item.try_get(:HEARTSCALE)
+    local, player, bag = flags, $player, $bag
+    return false unless open? && local && player && bag && GameData::Item.try_get(:HEARTSCALE)
     unless bag.has?(:HEARTSCALE)
       pbMessage(_INTL("Traga uma Escama de Coração para reaprender um golpe."))
       return false
     end
     mon = pick_mon(_INTL("Qual Pokémon quer reaprender um golpe?"))
     return false unless mon
-    moves = mon.getMoveList.select { |level, id| level <= mon.level && !mon.hasMove?(id) }
-                          .map { |_, id| GameData::Move.try_get(id) }.compact.uniq
+    moves = relearnable_moves(mon)
     if moves.empty?
-      pbMessage(_INTL("Este Pokémon não tem golpes de nível disponíveis para reaprender."))
+      pbMessage(_INTL("Este Pokémon não tem golpes disponíveis para reaprender."))
       return false
     end
     index = pbMessage(_INTL("Qual golpe deseja reaprender?"), moves.map(&:name) + [_INTL("Voltar")], -1)
     return false unless index.is_a?(Integer) && index >= 0 && index < moves.length
     move = moves[index]
     return false unless pbConfirmMessage(_INTL("Reaprender {1} por uma Escama de Coração?", move.name))
-    return false unless open? && $bag.equal?(bag) && $player.party.any? { |pkmn| pkmn.equal?(mon) } &&
-                        !mon.hasMove?(move.id) && bag.remove(:HEARTSCALE, 1)
+    return false unless open? && flags.equal?(local) && $player.equal?(player) && $bag.equal?(bag) &&
+                        player.party.any? { |pkmn| pkmn.equal?(mon) } &&
+                        relearnable_moves(mon).any? { |entry| entry.id == move.id }
+    return false unless bag.remove(:HEARTSCALE, 1)
     begin
       pbLearnMove(mon, move.id)
     ensure
