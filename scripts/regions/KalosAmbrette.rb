@@ -2,6 +2,9 @@
 module BlueKalosAmbrette
   FOSSILS = { :JAWFOSSIL => :TYRUNT, :SAILFOSSIL => :AMAURA }.freeze
   REFUND = "ambrette_fossil_refund_due".freeze
+  AERODACTYLITE = :AERODACTYLITE
+  STONE_RECEIPT = "ambrette_aerodactylite_received".freeze
+
 
   def self.flags
     return nil unless defined?(BlueKalosConnecting)
@@ -48,7 +51,68 @@ module BlueKalosAmbrette
     end
   end
 
+  def self.aerodactylite_known?(player, bag, storage, global)
+    stone = AERODACTYLITE
+    return true if bag.has?(stone) || player.party.any? { |mon| mon && mon.item_id == stone }
+    # RegionalStorage can create a new regional box merely by being read.
+    # Only inspect the already-open native, nonregional store; otherwise
+    # withhold the optional donation without affecting fossil restoration.
+    return true unless defined?(PokemonStorage) && storage.instance_of?(PokemonStorage) &&
+                       global && global.respond_to?(:pcItemStorage)
+    pc = global.pcItemStorage
+    return true if pc && (!pc.respond_to?(:quantity) || pc.quantity(stone) > 0)
+    storage.maxBoxes.times.any? do |box|
+      storage.maxPokemon(box).times.any? do |slot|
+        mon = storage[box, slot]
+        mon && mon.item_id == stone
+      end
+    end
+  end
+
+  def self.aerodactylite_available?(local, player, bag, storage, global)
+    return false unless local && flags.equal?(local) && !local.key?(REFUND) &&
+                        !local.key?(STONE_RECEIPT) && defined?(BlueKalosGlittering) &&
+                        BlueKalosGlittering.ready? && BlueKalosGlittering.flags.equal?(local)
+    flare_wins = %w[glittering_flare_entrance glittering_flare_lower glittering_flare_pair]
+    return false unless flare_wins.all? { |key| local[key] == true }
+    return false unless FOSSILS.keys.any? { |id| id.to_s == local["glittering_fossil"] }
+    return false unless player && bag && defined?(GameData::Item) && defined?(GameData::Species) &&
+                        GameData::Species.respond_to?(:get_species_form)
+    item = GameData::Item.try_get(AERODACTYLITE)
+    return false unless item && item.id == AERODACTYLITE && GameData::Species.try_get(:AERODACTYL)
+    form = GameData::Species.get_species_form(:AERODACTYL, 1)
+    return false unless form && form.species == :AERODACTYL && form.form == 1 &&
+                        form.respond_to?(:mega_stone) && form.mega_stone == AERODACTYLITE
+    !aerodactylite_known?(player, bag, storage, global)
+  end
+
+  def self.lab_service_choice(local, player, bag)
+    map, storage, global = $game_map, $PokemonStorage, $PokemonGlobal
+    return :restore unless map && aerodactylite_available?(local, player, bag, storage, global)
+    return false if @stone_dialog
+    @stone_dialog = true
+    begin
+      choices = [_INTL("Restaurar um fóssil"), _INTL("Conversar sobre Aerodactylite"), _INTL("Voltar")]
+      choice = pbMessage(_INTL("Pesquisador: Como posso ajudar?"), choices, -1)
+      return :restore if choice == 0
+      return false unless choice == 1
+      item = GameData::Item.try_get(AERODACTYLITE)
+      return false unless item && pbConfirmMessage(_INTL("Pesquisador: Quer levar {1}?", item.name))
+      return false unless $game_map.equal?(map) && $player.equal?(player) && $bag.equal?(bag) &&
+                          $PokemonStorage.equal?(storage) && $PokemonGlobal.equal?(global) &&
+                          aerodactylite_available?(local, player, bag, storage, global)
+      return false unless pbReceiveItem(AERODACTYLITE)
+      return false unless flags.equal?(local) && $bag.equal?(bag) &&
+                          !local.key?(STONE_RECEIPT) && bag.has?(AERODACTYLITE)
+      local[STONE_RECEIPT] = true
+      true
+    ensure
+      @stone_dialog = false
+    end
+  end
+
   def self.lab_restore
+    return false if @stone_dialog
     local = flags
     return false unless local && defined?($player) && $player &&
                         defined?($bag) && $bag
@@ -61,6 +125,10 @@ module BlueKalosAmbrette
                               _INTL("Abra espaço na Bolsa para receber seu fóssil."))
       return reimbursed
     end
+    player = $player
+    action = lab_service_choice(local, player, bag)
+    return action unless action == :restore
+    return false unless $player.equal?(player) && $bag.equal?(bag) && flags.equal?(local)
     available = FOSSILS.keys.select do |fossil|
       GameData::Item.try_get(fossil) && bag.has?(fossil) &&
         GameData::Species.try_get(FOSSILS.fetch(fossil))
