@@ -1,0 +1,159 @@
+# An isolated attempt owns its receipts; nothing here writes champion state.
+module BlueKalosLeagueEntry
+  READY_FILE = "Data/blue-kalos-league-entry-ready.txt".freeze
+  READY_VALUE = "BLUE_KALOS_LEAGUE_ENTRY_V1_READY".freeze
+  ATTEMPT = "kalos_league_attempt_v1".freeze
+  CHAMBERS = {malva: [:BLUE_KALOS_E4_MALVA, "Malva"], siebold: [:BLUE_KALOS_E4_SIEBOLD, "Siebold"]}.freeze
+  INITIAL_CHAMBERS = %w[malva siebold].freeze
+  CHAMBER_KEYS = CHAMBERS.keys.map(&:to_s).freeze
+
+  def self.flags
+    BlueKalosVictoryRoad.flags if defined?(BlueKalosVictoryRoad)
+  end
+
+  def self.ready?
+    File.file?(READY_FILE) && !File.symlink?(READY_FILE) &&
+      File.read(READY_FILE).strip == READY_VALUE
+  rescue IOError, SystemCallError
+    false
+  end
+
+  def self.lobby_open?
+    !!(flags && ready? && BlueKalosVictoryRoad.badges_ready? && BlueKalosVictoryRoad.upper_open?)
+  end
+
+  def self.attempt(local = flags)
+    return nil unless local
+    record = local[ATTEMPT]
+    return nil unless record.is_a?(Hash) && record["schema"] == 1 &&
+                      %w[active failed abandoned].include?(record["status"]) && record["wins"].is_a?(Hash)
+    return nil unless record["wins"].all? { |key, result| CHAMBER_KEYS.include?(key) && result == true }
+    return nil if record["status"] != "active" && !record["wins"].empty?
+    record
+  end
+
+  def self.room_open?
+    record = attempt
+    !!(lobby_open? && record && record["status"] == "active")
+  end
+
+  def self.initial_rooms_clear?
+    record = attempt
+    !!(room_open? && record && INITIAL_CHAMBERS.all? { |key| record["wins"][key] == true })
+  end
+
+  def self.lobby_blocked
+    return unless flags
+    pbMessage(_INTL("A recepção só admite quem tem oito insígnias de Kalos e venceu o rival na Estrada da Vitória."))
+  end
+
+  def self.room_blocked
+    return lobby_blocked unless lobby_open?
+    pbMessage(_INTL("Registre uma tentativa no balcão antes de entrar em qualquer câmara."))
+  end
+
+  def self.summit_post
+    return unless flags
+    return lobby_blocked unless lobby_open?
+    pbMessage(_INTL("A recepção fica ao norte. É possível voltar ao mirante pela mesma porta."))
+  end
+
+  def self.notice
+    return unless flags
+    if initial_rooms_clear?
+      pbMessage(_INTL("Malva e Siebold foram vencidos nesta tentativa. As outras alas ainda estão fechadas."))
+    else
+      pbMessage(_INTL("Brasas a oeste, Marés a leste. A saída para o mirante permanece livre ao sul."))
+    end
+  end
+
+  def self.replace_attempt(local, status)
+    local[ATTEMPT] = {"schema" => 1, "status" => status, "wins" => {}}
+  end
+
+  def self.registrar
+    local = flags
+    return lobby_blocked unless local && lobby_open?
+    previous = attempt(local)
+    if previous && previous["status"] == "active"
+      choices = [_INTL("Continuar"), _INTL("Reiniciar"), _INTL("Encerrar"), _INTL("Voltar")]
+      option = pbMessage(_INTL("Há uma tentativa em andamento. Sair para o mirante não apaga suas vitórias."), choices, -1)
+      return false unless [1, 2].include?(option)
+      prompt = option == 1 ? _INTL("Reiniciar e apagar as vitórias desta tentativa?") :
+                             _INTL("Encerrar e apagar as vitórias desta tentativa?")
+      return false unless pbConfirmMessage(prompt) && flags.equal?(local) && lobby_open? &&
+                          attempt(local).equal?(previous)
+      if option == 2
+        replace_attempt(local, "abandoned")
+        return true
+      end
+      return false unless BlueKalosOpening.has_partner?
+      replace_attempt(local, "active")
+      pbMessage(_INTL("A nova tentativa começou sem vitórias registradas."))
+      return true
+    end
+    unless BlueKalosOpening.has_partner?
+      pbMessage(_INTL("Cuide da sua equipe no vestíbulo antes de registrar uma nova tentativa."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Registrar uma nova tentativa?")) && flags.equal?(local) &&
+                        lobby_open? && attempt(local).equal?(previous) && BlueKalosOpening.has_partner?
+    replace_attempt(local, "active")
+    pbMessage(_INTL("Tentativa registrada. Você pode desafiar Malva e Siebold em qualquer ordem."))
+    true
+  end
+
+  def self.nurse
+    local = flags
+    return false unless local && lobby_open? && $player && !$player.party.empty?
+    if room_open?
+      pbMessage(_INTL("A enfermaria daqui só atende fora de uma tentativa. Você pode encerrá-la no balcão ou sair livremente."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Quer recuperar os Pokémon da sua equipe?")) &&
+                        flags.equal?(local) && lobby_open? && !room_open?
+    $player.heal_party
+    pbMessage(_INTL("Sua equipe está recuperada."))
+    true
+  end
+
+  def self.native_result(kind, name)
+    return nil unless BlueKalosOpening.has_partner? && defined?(TrainerBattle) &&
+                      TrainerBattle.respond_to?(:start_core) && defined?(BattleCreationHelperMethods) &&
+                      BattleCreationHelperMethods.respond_to?(:skip_battle?) && $game_temp &&
+                      $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
+    setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+    begin
+      TrainerBattle.start_core(kind, name, 0)
+    rescue StandardError
+      $game_temp.clear_battle_rules
+      raise
+    end
+  end
+
+  def self.battle(key)
+    local = flags
+    roster = CHAMBERS[key]
+    record = attempt(local)
+    return room_blocked unless local && roster && record && room_open?
+    receipt = key.to_s
+    if record["wins"][receipt] == true
+      pbMessage(_INTL("Esta câmara já foi vencida nesta tentativa. A saída está livre."))
+      return false
+    end
+    return false unless pbConfirmMessage(_INTL("Começar a batalha contra {1}?", roster[1])) &&
+                        flags.equal?(local) && attempt(local).equal?(record) && room_open?
+    decision = native_result(*roster)
+    return false unless flags.equal?(local) && attempt(local).equal?(record) && room_open?
+    if decision == 1
+      record["wins"][receipt] = true
+      pbMessage(_INTL("Vitória registrada para esta tentativa. Volte pela porta sul."))
+      return true
+    end
+    if [2, 3, 5].include?(decision)
+      replace_attempt(local, "failed")
+      pbMessage(_INTL("A tentativa acabou sem vitória. Volte pela saída, cuide da equipe e registre uma nova no balcão."))
+    end
+    false
+  end
+end
