@@ -76,6 +76,7 @@ import kalos_sea_spirits_den as sea_den
 import kalos_kiloude_train as kiloude_train
 import kalos_maison_singles as maison
 import kalos_kiloude_rival as kiloude_rival
+import kalos_looker_first_case as looker
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -110,7 +111,8 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False, sea_den_mode=False, kiloude_train_mode=False, maison_mode=False, kiloude_rival_mode=False):
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False, sea_den_mode=False, kiloude_train_mode=False, maison_mode=False, kiloude_rival_mode=False, looker_mode=False):
+    kiloude_rival_mode = kiloude_rival_mode or looker_mode
     maison_mode = maison_mode or kiloude_rival_mode
     kiloude_train_mode = kiloude_train_mode or maison_mode
     azure_bay_mode = azure_bay_mode or sea_den_mode
@@ -276,6 +278,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(maison.layouts(result))
     if kiloude_rival_mode:
         result.update(kiloude_rival.layouts(result))
+    if looker_mode:
+        result.update(looker.layouts(result))
     return result
 
 
@@ -479,7 +483,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
           r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False,
-          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False, sea_den_mode=False, kiloude_train_mode=False, maison_mode=False, kiloude_rival_mode=False):
+          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False, sea_den_mode=False, kiloude_train_mode=False, maison_mode=False, kiloude_rival_mode=False, looker_mode=False):
+    kiloude_rival_mode = kiloude_rival_mode or looker_mode
     maison_mode = maison_mode or kiloude_rival_mode
     kiloude_train_mode = kiloude_train_mode or maison_mode
     azure_bay_mode = azure_bay_mode or sea_den_mode
@@ -707,6 +712,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if kiloude_rival_mode:
         labels = labels | kiloude_rival.LABELS
         expected_edges += kiloude_rival.EDGES
+    if looker_mode:
+        labels = labels | looker.LABELS
+        expected_edges += looker.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if (post_viola or couriway_mode) and ids and not battles:
@@ -730,7 +738,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               route17_trail_mode, anistar_mode, lysandre_entry_mode, lysandre_wings_mode, flare_hq_mode,
                               flare_egress_mode, couriway_mode, snowbelle_approach_mode, pokemon_village_mode,
                               snowbelle_gym_mode, final_routes_mode, victory_road_mode,
-                              league_entry_mode, league_wings_mode, league_diantha_mode, league_hall_mode, terminus_mode, unknown_dungeon_mode, sea_den_mode, kiloude_train_mode, maison_mode, kiloude_rival_mode)
+                              league_entry_mode, league_wings_mode, league_diantha_mode, league_hall_mode, terminus_mode, unknown_dungeon_mode, sea_den_mode, kiloude_train_mode, maison_mode, kiloude_rival_mode, looker_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -850,6 +858,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(maison.fragments())
     if kiloude_rival_mode and ids:
         files.update(kiloude_rival.fragments())
+    if looker_mode and ids:
+        files.update(looker.fragments())
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -932,6 +942,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         kiloude_train_events = []
         maison_events = []
         kiloude_rival_events = []
+        looker_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -1381,6 +1392,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 maison_events = maison.bind(obj, source, walkable, ports, sprite)
             if kiloude_rival_mode:
                 kiloude_rival_events = kiloude_rival.bind(obj, source, walkable, ports, sprite)
+            if looker_mode:
+                looker_events = looker.bind(obj, source, walkable, ports, sprite)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -1451,6 +1464,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"kiloude_train_events": kiloude_train_events} if kiloude_train_mode else {}),
             **({"maison_events": maison_events} if maison_mode else {}),
             **({"kiloude_rival_events": kiloude_rival_events} if kiloude_rival_mode else {}),
+            **({"looker_events": looker_events} if looker_mode else {}),
             **({"local_waterfall": local_waterfall} if local_waterfall is not None else {}),
             **({"native_ice": frost_ice} if frost_ice else {}),
             **({"surf_water": water} if water else {}),
@@ -1514,7 +1528,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (sea_den.META_LABELS if sea_den_mode else {})
                           | (kiloude_train.META_LABELS if kiloude_train_mode else {})
                           | (maison.META_LABELS if maison_mode else {})
-                          | (kiloude_rival.META_LABELS if kiloude_rival_mode else {}))
+                          | (kiloude_rival.META_LABELS if kiloude_rival_mode else {})
+                          | (looker.META_LABELS if looker_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -1611,7 +1626,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((sea_den.RUNTIME,) if sea_den_mode else ())
                                               + ((kiloude_train.RUNTIME,) if kiloude_train_mode else ())
                                               + ((maison.RUNTIME,) if maison_mode else ())
-                                              + ((kiloude_rival.RUNTIME,) if kiloude_rival_mode else ()))
+                                              + ((kiloude_rival.RUNTIME,) if kiloude_rival_mode else ())
+                                              + ((looker.RUNTIME,) if looker_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -1643,6 +1659,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
            if kiloude_train_mode else {}),
         **({"maison": "ISOLATED_SINGLES_PROFILE_REQUIRED_NO_TOWER_BP_OR_PRIZES"} if maison_mode else {}),
         **({"kiloude_rival": "ISOLATED_NATIVE_ROSTER_REQUIRED_NO_MEGA_REWARD"} if kiloude_rival_mode else {}),
+        **({"looker_first_case": "ISOLATED_SOURCE_INERT_UNTIL_NATIVE_ANISTAR_MEGA_PROOF"} if looker_mode else {}),
         **({"league_entry": ("ISOLATED_LEAGUE_AND_LOCAL_EPILOGUE" if league_hall_mode
                              else "ISOLATED_FOUR_CHAMBERS_AND_DIANTHA_NO_HALL" if league_diantha_mode
                              else "ISOLATED_FOUR_CHAMBERS_NO_CHAMPION" if league_wings_mode
@@ -1762,6 +1779,8 @@ def main(argv=None):
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
     parser.add_argument("--laverre-services", action="store_true",
                         help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
+    parser.add_argument("--looker-first-case-isolated", action="store_true",
+                        help="Include the station-side isolated agency without supplying the Mega proof.")
     parser.add_argument("--kiloude-rival-isolated", action="store_true",
                         help="Include the postgame north pond and guarded native rival (implies Maison).")
     parser.add_argument("--maison-singles-isolated", action="store_true",
@@ -1849,7 +1868,7 @@ def main(argv=None):
               league_diantha_mode=args.league_diantha_isolated, league_hall_mode=args.league_hall_isolated,
               terminus_mode=args.terminus_isolated, unknown_dungeon_mode=args.unknown_dungeon_isolated,
               sea_den_mode=args.sea_spirits_den_isolated, kiloude_train_mode=args.kiloude_train_isolated,
-              maison_mode=args.maison_singles_isolated, kiloude_rival_mode=args.kiloude_rival_isolated)
+              maison_mode=args.maison_singles_isolated, kiloude_rival_mode=args.kiloude_rival_isolated, looker_mode=args.looker_first_case_isolated)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
