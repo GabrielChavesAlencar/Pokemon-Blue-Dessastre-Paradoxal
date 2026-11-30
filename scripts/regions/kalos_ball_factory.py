@@ -21,6 +21,10 @@ EDGES = (("LAVERRE_CENTRO", "FABRICA_POKEBOLAS_PATIO"),
 GATES = {EDGES[0]: ("factory", "native Valerie win and local Fairy badge"),
          EDGES[1]: ("factory", "native Valerie win and local Fairy badge"),
          EDGES[2]: ("office", "four native factory grunt victories")}
+FACTORY_ALLIES = (("BLUE_KALOS_FACTORY_ALLY_M", "Calem", "Male", 0),
+                  ("BLUE_KALOS_FACTORY_ALLY_F", "Serena", "Female", 1))
+ALLY_STARTERS = ("DELPHOX", "GRENINJA", "CHESNAUGHT")
+ALLY_SPECIES = {"MEOWSTIC", "ABSOL", *ALLY_STARTERS}
 TYPES = {"BLUE_KALOS_FACTORY_GRUNT_M": ("Recruta Flare", "Male", 40),
          "BLUE_KALOS_FACTORY_GRUNT_F": ("Recruta Flare", "Female", 40),
          "BLUE_KALOS_FACTORY_ADMIN": ("Administradora Flare", "Female", 80),
@@ -125,7 +129,7 @@ def bind(obj, area, walkable, ports, marker):
 
 
 def fragments(base):
-    if set(TYPES) & catalogue(base, "trainer_types"):
+    if (set(TYPES) | {kind for kind, *_ in FACTORY_ALLIES}) & catalogue(base, "trainer_types"):
         raise ValueError("Tipos da Fábrica de Poké Bolas já instalados.")
     species = {mon for _, _, team in TRAINERS for mon, _ in team}
     missing = {"pokemon": species - catalogue(base, "pokemon"),
@@ -140,6 +144,15 @@ def fragments(base):
         for mon, level in team:
             trainers.append(f"Pokemon = {mon},{level}")
         trainers.append("")
+    if (ALLY_SPECIES <= catalogue(base, "pokemon")
+            and "MEOWSTIC,1" in catalogue(base, "pokemon_forms")):
+        for kind, name, gender, form in FACTORY_ALLIES:
+            types.extend((f"[{kind}]", "Name = Treinador de Kalos", f"Gender = {gender}",
+                          "BaseMoney = 0", ""))
+            for version, starter in enumerate(ALLY_STARTERS):
+                trainers.extend((f"[{kind},{name},{version}]", "Pokemon = MEOWSTIC,37",
+                                 f"    Form = {form}", f"    Gender = {gender}",
+                                 "Pokemon = ABSOL,37", f"Pokemon = {starter},39", ""))
     return {PBS_NAMES[0]: ("\n".join(types) + "\n").encode(),
             PBS_NAMES[1]: ("\n".join(trainers) + "\n").encode(),
             RUNTIME: Path(__file__).with_name(RUNTIME).read_bytes()}

@@ -2,6 +2,12 @@
 module BlueKalosBallFactory
   READY_FILE = "Data/blue-kalos-ball-factory-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_BALL_FACTORY_V1_READY".freeze
+  SCIENTIST_EVENT = {
+    celosia: [3402, "FLARE_CELOSIA", 7, 6].freeze,
+    bryony: [3403, "FLARE_BRYONY", 17, 6].freeze
+  }.freeze
+  ALLY_VARIANTS = {"CHESPIN" => 0, "FENNEKIN" => 1, "FROAKIE" => 2}.freeze
+  PAIR_RECEIPT = "kalos_factory_scientist_pair_won".freeze
   PREFIX = "kalos_factory_".freeze
   GRUNTS = [:dock, :assembly, :packing, :dispatch].freeze
   TRAINERS = {
@@ -85,6 +91,101 @@ module BlueKalosBallFactory
     pbMessage(_INTL("A produção está livre dos recrutas. O último bloqueio está no escritório da presidência."))
   end
 
+  def self.scientist_contact?(key, map, actor)
+    return false unless SCIENTIST_EVENT.key?(key) && map && $game_map.equal?(map) &&
+                        map.respond_to?(:events) && actor && $game_player.equal?(actor) &&
+                        actor.respond_to?(:pbFacingEvent)
+    id, name, x, y = SCIENTIST_EVENT.fetch(key)
+    events = map.events
+    event = events[id] if events.is_a?(Hash)
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
+  def self.factory_ally(local, player)
+    version = ALLY_VARIANTS[local["starter"]]
+    return nil if version.nil? || !player || !player.respond_to?(:female?)
+    player.female? ? [:BLUE_KALOS_FACTORY_ALLY_M, "Calem", version] :
+                     [:BLUE_KALOS_FACTORY_ALLY_F, "Serena", version]
+  end
+
+  def self.pair_context?(local, key, map, actor, player, ally)
+    flags.equal?(local) && office_open? && won?(local, :admin) &&
+      SCIENTIST_EVENT.keys.none? { |stage| won?(local, stage) } && !local.key?(PAIR_RECEIPT) &&
+      $player.equal?(player) && factory_ally(local, player) == ally &&
+      scientist_contact?(key, map, actor)
+  end
+
+  def self.ally_registration?(native, ally)
+    native.is_a?(Array) && native.length == 4 && native[0] == ally[0] &&
+      native[1] == ally[1] && native[3].is_a?(Array) && !native[3].empty?
+  end
+
+  def self.pair_ready?(global, temp, ally)
+    return false unless $PokemonGlobal.equal?(global) && global && global.respond_to?(:partner) &&
+                        global.respond_to?(:partner=) && global.partner.nil? &&
+                        global.respond_to?(:bicycle) && global.respond_to?(:surfing) &&
+                        global.respond_to?(:diving) && !global.bicycle && !global.surfing && !global.diving &&
+                        $game_temp.equal?(temp) && temp && temp.battle_rules.empty? &&
+                        defined?(pbRegisterPartner) && defined?(pbDeregisterPartner) &&
+                        defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
+                        defined?(BattleCreationHelperMethods) && BattleCreationHelperMethods.respond_to?(:skip_battle?) &&
+                        !BattleCreationHelperMethods.skip_battle? &&
+                        defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?)
+    GameData::Trainer.exists?(*ally) &&
+      SCIENTIST_EVENT.keys.all? { |stage| GameData::Trainer.exists?(*TRAINERS.fetch(stage), 0) }
+  end
+
+  def self.scientist_pair(local, key)
+    return false if @scientist_pair_active
+    map, actor, player, global, temp = $game_map, $game_player, $player, $PokemonGlobal, $game_temp
+    ally = factory_ally(local, player)
+    return false unless ally && pair_context?(local, key, map, actor, player, ally)
+    unless pair_ready?(global, temp, ally)
+      pbMessage(_INTL("O confronto em dupla ainda não está disponível. A saída da fábrica permanece livre."))
+      return false
+    end
+    @scientist_pair_active = true
+    begin
+      return false unless pbConfirmMessage(_INTL("{1}: Eu ajudo você contra as duas cientistas. Vamos?", ally[1]))
+      return false unless pair_context?(local, key, map, actor, player, ally) && pair_ready?(global, temp, ally)
+      registered = nil
+      owns_rules = false
+      begin
+        pbRegisterPartner(*ally)
+        candidate = global.partner
+        return false unless ally_registration?(candidate, ally)
+        registered = candidate
+        return false unless $PokemonGlobal.equal?(global) && $game_temp.equal?(temp) &&
+                            pair_context?(local, key, map, actor, player, ally) &&
+                            temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
+        owns_rules = true
+        setBattleRule("double", "canlose", "cannotrun", "outcome", -1)
+        outcome = TrainerBattle.start_core(TRAINERS.fetch(:celosia) + [0], TRAINERS.fetch(:bryony) + [0])
+      rescue StandardError
+        temp.clear_battle_rules if owns_rules && $game_temp.equal?(temp)
+        raise
+      ensure
+        current = global.partner
+        if (registered ? current.equal?(registered) : ally_registration?(current, ally))
+          if $PokemonGlobal.equal?(global)
+            pbDeregisterPartner
+          else
+            global.partner = nil
+          end
+        end
+      end
+      return false unless outcome == 1 && $PokemonGlobal.equal?(global) && global.partner.nil? &&
+                          pair_context?(local, key, map, actor, player, ally)
+      SCIENTIST_EVENT.keys.each { |stage| local[PREFIX + stage.to_s + "_won"] = true }
+      local[PAIR_RECEIPT] = "#{ally[1]}:#{ally[2]}"
+      pbMessage(_INTL("A equipe da fábrica pode sair do abrigo. Fale com a presidência para retomar a produção."))
+      true
+    ensure
+      @scientist_pair_active = false
+    end
+  end
+
   def self.battle(key)
     local = flags
     info = TRAINERS[key]
@@ -100,8 +201,12 @@ module BlueKalosBallFactory
         return false
       end
     end
-    # Reuse the proven native single-battle path. The two scientists are
-    # separate battles in this adaptation; there is no saved partner mutation.
+    if SCIENTIST_EVENT.key?(key)
+      return false unless scientist_contact?(key, $game_map, $game_player)
+      return scientist_pair(local, key) unless SCIENTIST_EVENT.keys.any? { |stage| won?(local, stage) }
+      # A historical save with one scientist already cleared can finish its
+      # remaining single. Do not award a new paired-battle receipt for it.
+    end
     return false unless BlueKalosLaverreGym.native_win?(*info) && flags.equal?(local) && factory_open?
     local[PREFIX + key.to_s + "_won"] = true
     if combat_complete?
