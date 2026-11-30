@@ -25,7 +25,6 @@ from scripts.regions.cerulean_doors import CERULEAN_DOORS, verify_cerulean_doors
 
 SOURCE_MAP_IDS = ("39", "42", "43", "44", "45", "46", "47", "48", "53", "54", "55", "58")
 EDGES = (("39", "53"), ("39", "54"), ("53", "54"))
-EXPECTED_MUSIC_MAPS = 84
 JOURNEY = "Plugins/ZZZZ Blue Story and Presentation/Journey.rb"
 KANTO_RUNTIME = "Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb"
 KANTO_ATLAS = "Plugins/ZZZZZ Blue Kanto Pilot/KantoWallMap.png"
@@ -36,6 +35,28 @@ def active_sources() -> dict:
     maps = json.loads(path.read_text(encoding="utf-8"))["maps"]
     publication_catalog(maps)
     return maps
+
+
+
+def active_music_destinations(mapping: dict) -> set[int]:
+    """Match the exact published direct BGM scope, not a historic row count."""
+    source = json.loads((ROOT / "data/regions/kanto-source.json").read_text(encoding="utf-8"))
+    rules = json.loads((ROOT / "data/kanto-music-rules.json").read_text(encoding="utf-8"))
+    by_symbol = {symbol: source_id for source_id, symbol in source["maps"].items()}
+    preview = set(source["preview_only"])
+    expected = set()
+    seen = set()
+    for rule in rules["maps"]:
+        symbol = rule.get("map")
+        if symbol not in by_symbol or symbol in seen or type(rule.get("enabled")) is not bool:
+            raise ValueError("Invalid map binding in published Kanto music rules")
+        seen.add(symbol)
+        source_id = by_symbol[symbol]
+        if rule["enabled"] and int(source_id) not in preview:
+            expected.add(mapping[source_id])
+    if not expected:
+        raise ValueError("Empty published Kanto music scope")
+    return expected
 
 
 def k03e_audio_paths() -> dict:
@@ -74,7 +95,6 @@ def assert_delivery(path: Path, channel: str) -> dict:
     expected_sources = active_sources()
     promoted = "79" in expected_sources
     rock_tunnel = "90" in expected_sources
-    expected_music_maps = EXPECTED_MUSIC_MAPS + (len(K03E_MUSIC) if promoted else 0)
     with ZipFile(path) as archive:
         files = set(archive.namelist())
         if len(files) != len(archive.namelist()):
@@ -208,9 +228,15 @@ def assert_delivery(path: Path, channel: str) -> dict:
         if music not in files:
             raise ValueError("Kanto map music manifest missing")
         music_rows = archive.read(music).decode("utf8").splitlines()
-        count = sum(line.startswith("MAP\t") for line in music_rows)
-        if count != expected_music_maps:
-            raise ValueError(f"Stale Kanto music scope: {count}, expected {expected_music_maps}")
+        expected_music = active_music_destinations(mapping)
+        actual_music = []
+        for row in (line.split("\t") for line in music_rows if line.startswith("MAP\t")):
+            if len(row) != 5 or not row[1].isdecimal():
+                raise ValueError("Invalid Android Kanto MAP music row")
+            actual_music.append(int(row[1]))
+        expected_music_maps = len(expected_music)
+        if len(actual_music) != expected_music_maps or set(actual_music) != expected_music:
+            raise ValueError("Stale Kanto music scope: missing or unexpected destination MapIDs")
         if promoted:
             verify_k03e(mapping, edges, pbs, music_rows, files, root)
     return {"channel": channel, "kanto_maps": len(expected_sources),

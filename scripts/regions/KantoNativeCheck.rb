@@ -3018,10 +3018,33 @@ module KantoNativeCheck
 
     # Stage 11: sourced Saffron city -> interiors; Silph card-key, rival,
     # Giovanni and Sabrina awards use region-only state, not the Decades save.
-    ["Rota 8", "Portaria Oeste Saffron"].each do |label|
-      id = map_for.call(label)
+    route8 = BlueKantoPilot.kanto_map_id(107)
+    $map_factory.setup(route8)
+    if File.file?("Data/blue-kanto-k06-approach.json")
+      event = $game_map.events[5]
+      require!(event && [event.x,event.y,event.trigger] == [2,25,1] &&
+        event.list.any? { |op| op.code == 201 && op.parameters[1] == BlueKantoPilot.kanto_map_id(108) },
+        "K06 Route 8 entrance to Saffron gate is missing")
+    else
+      require!($game_map.events.empty?, "Route 8 changed without a K06 approach receipt")
+    end
+    # The source gate rooms may be previews, but the installed runtime must
+    # restore their doors and guard without opening Saffron before the Tea.
+    [108,112].each do |source|
+      id = BlueKantoPilot.kanto_map_id(source)
       $map_factory.setup(id)
-      require!($game_map.events.empty?, "Saffron gate/Route 8 must remain a preview")
+      spec = BlueKantoSaffronGates::GATES.fetch(source)
+      events = $game_map.events.values
+      back = events.find { |event| [event.x,event.y,event.trigger] == [*spec[1],1] }
+      enter = events.find { |event| [event.x,event.y,event.trigger] == [*spec[3],1] }
+      guard = events.find { |event| [event.x,event.y,event.trigger] == [*spec[5],0] }
+      require!(back && back.list.any? { |op| op.code == 201 &&
+          op.parameters[1] == BlueKantoPilot.kanto_map_id(spec[0]) }, "Saffron gate route return missing #{source}")
+      require!(enter && enter.list.any? { |op| op.code == 111 &&
+          op.parameters.include?("BlueKantoSaffronGates.enter_city?(#{source})") },
+          "Saffron gate does not enforce Tea #{source}")
+      require!(guard && guard.list.any? { |op| op.code == 355 &&
+          op.parameters[0] == "BlueKantoSaffronGates.guard" }, "Saffron gate guard missing #{source}")
     end
     saffron = map_for.call("Saffron City")
     sabrina_gym = map_for.call("Ginasio Sabrina")
