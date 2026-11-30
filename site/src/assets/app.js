@@ -1,3 +1,5 @@
+import {loadBattleCatalog,battleCatalogPage} from './battle-catalog.js';
+import {loadImplementationStatus,implementationStatusPage} from './implementation-status.js';
 import {loadPortal,loadDetails,loadRegularTrainers,effectiveDetail} from './data.js';
 import {esc,icon} from './utils.js';
 import {home,pokedex,dexResults,locations,locationResults,locationDetail,updates,updateResults as updateTimelineResults,guides,guideDetail,empty} from './views.js';
@@ -34,7 +36,7 @@ function updateResults(){
     const result=locationResults(model,state);document.getElementById('location-results').innerHTML=result.html;document.getElementById('location-count').textContent=result.count;
   }else if(currentRoute==='atualizacoes'){
     const result=updateTimelineResults(model,state);document.getElementById('update-results').innerHTML=result.html;document.getElementById('update-count').textContent=result.count;
-  }else if(currentRoute==='treinadores'&&!currentBase&&model.regularData){
+  }else if(currentRoute==='treinadores'&&!currentBase&&model.regularData&&document.getElementById('regular-results')){
     const result=regularResults(model,model.regularData,state);
     document.getElementById('regular-results').innerHTML=result.html;
     document.getElementById('regular-count').textContent=result.count;
@@ -48,7 +50,7 @@ function addRegionPicker(route){
 
 async function render(scroll=false){
   const id=++renderId;const url=new URL(location.href);const parts=url.pathname.split('/').filter(Boolean);const section=parts[0]??'home';const route=section==='pokedex'&&parts[1]?'pokemon':section;
-  const identity=[route,parts[1],url.searchParams.get('regiao')].join('/');
+  const identity=[route,parts[1],url.searchParams.get('regiao'),url.searchParams.get('visao')].join('/');
   if(main.dataset.identity!==identity){state=initial();if(['paradox','future'].includes(url.searchParams.get('grupo')))state.group=url.searchParams.get('grupo');if(url.searchParams.get('pokemon'))state.locationQ=model?.byId.get(url.searchParams.get('pokemon'))?.name??url.searchParams.get('pokemon');state.form=url.searchParams.get('forma')??'';state.generation=url.searchParams.get('geracao')??'';}
   main.dataset.identity=identity;currentRoute=route;currentBase=null;currentEffective=null;
   document.getElementById('nav').classList.remove('open');document.getElementById('menu-toggle').setAttribute('aria-expanded','false');
@@ -63,6 +65,20 @@ async function render(scroll=false){
       detailData=await loadDetails();if(id!==renderId)return;
       currentBase=base;const form=state.form?detailData.species[`${base.id},${state.form}`]:null;currentEffective=effectiveDetail(base,form,detailData);
       main.innerHTML=pokemonDetail(model,base,detailData,state,favorites);setPage(base.name);
+    }else if(route==='status-implementacao'&&!parts[1]){
+      const status=await loadImplementationStatus();if(id!==renderId)return;
+      main.innerHTML=implementationStatusPage(status);setPage('Status de implementação');
+    }else if(!parts[1]&&['treinadores','chefes','liga'].includes(route)&&url.searchParams.get('visao')!=='anterior'){
+      const data=await loadBattleCatalog();if(id!==renderId)return;
+      const kinds={treinadores:'trainer',chefes:'boss',liga:'league'};
+      const titles={treinadores:'Treinadores',chefes:'Líderes de ginásio e chefes',liga:'Elite Four e Campeões'};
+      const legacy=new URL(url);
+      legacy.searchParams.set('visao','anterior');
+      const region=(url.searchParams.get('region')||url.searchParams.get('regiao')||'').toLowerCase();
+      if(/^[a-z]+$/.test(region)&&region!=='all')legacy.searchParams.set('regiao',region);
+      main.innerHTML=battleCatalogPage(data,{url,kind:kinds[route],model});
+      main.insertAdjacentHTML('beforeend',`<div class="container"><p><a class="button" href="${esc(legacy.pathname+legacy.search)}">Ver guia e fichas anteriores</a></p></div>`);
+      setPage(titles[route]);
     }else if(route==='pendencias'){
       const pending=await loadPendingRegions();if(id!==renderId)return;
       const bindings=await loadTrainerBindings();if(id!==renderId)return;
@@ -184,6 +200,14 @@ async function render(scroll=false){
 // Search is a real GET form (works without JavaScript), enhanced with SPA navigation.
 main.addEventListener('submit',event=>{
   // Real GET form supports keyboard Enter and full-page no-JS navigation.
+  const battleForm=event.target.closest('form[data-battle-filters]');
+  if(battleForm){
+    event.preventDefault();
+    const action=new URL(battleForm.getAttribute('action')||location.pathname,location.href);
+    for(const [key,value] of new FormData(battleForm))if(String(value).trim())action.searchParams.set(key,value);
+    navigate(action.pathname+action.search);
+    return;
+  }
   const unovaForm=event.target.closest('form[data-unova-filters]');
   if(unovaForm){
     event.preventDefault();

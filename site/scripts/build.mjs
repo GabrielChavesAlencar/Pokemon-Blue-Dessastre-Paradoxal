@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {generate} from './changelog.mjs';
 import {extractSprites} from './extract-sprites.mjs';
 import {extractExtras} from './extract-extras.mjs';
+import {generateBattleCatalog} from './battle-catalog.mjs';
 import {generateGuides} from './guides.mjs';
 import {generateSinnohGuide,sinnohSourcePaths} from './sinnoh-guide.mjs';
 import {generateUnovaGuide,unovaGuideSources} from './unova-guide.mjs';
@@ -58,4 +59,8 @@ const generatedGuides=generateGuides({catalog:await readJson('catalog'),location
 await writeFile(path.join(output,'data/guides.json'),JSON.stringify(generatedGuides));
 console.log('Guias sincronizados: '+generatedGuides.guides.length);
 for (const file of ['catalog.json','details.json','locations.json','updates.json','guides.json','story-trainers.json','regular-trainers.json','region-points.json','future-eevee.json','regions.json','kanto.json','johto-pilot.json','hoenn-pilot.json']) JSON.parse(await readFile(path.join(output,'data',file),'utf8'));
+const battleCatalog=await generateBattleCatalog(root);
+await writeFile(path.join(output,'data/battle-catalog.json'),JSON.stringify(battleCatalog));
+const status=JSON.parse(await readFile(path.join(output,'data/implementation-status.json'),'utf8'));
+if(!Array.isArray(status.regions)||!status.regions.length)throw new Error('implementation-status-invalid');
 console.log('Portal Blue pronto: dist/');

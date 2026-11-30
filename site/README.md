@@ -16,7 +16,7 @@ Abra `http://127.0.0.1:4173`. O servidor serve `dist`; após editar arquivos, ex
 
 Importe este mesmo repositório na Vercel. Escolha **Root Directory: `site`**, **Framework Preset: Other**, **Node.js: 24.x**, **Production Branch: main**. O `vercel.json` fornece `npm run build`, saída `dist` e rotas para os links da Pokédex. Nenhuma variável secreta é necessária.
 
-Em Settings → Build and Deployment → Root Directory, mantenha **Skip deployment desativado**, se a opção aparecer, para atualizar também quando mudar apenas o jogo/editor. O `ignoreCommand` força o build a continuar. Depois da primeira implantação, pushes na main geram novas versões pelo Git Integration da Vercel.
+Os deploys automáticos por Git estão desativados no `vercel.json`. Para publicar, valide o site e solicite uma implantação de produção apontando para a revisão aprovada; um push não é confirmação de publicação.
 
 Veja [o procedimento completo e a rotina de atualizações](../docs/SITE_E_VERCEL.md).
 
@@ -24,9 +24,15 @@ A geração autoral **Dessastre Paradoxal** acrescenta 59 espécies e 12 Megas. 
 
 ## Treinadores da campanha
 
-A rota `/treinadores` lista os treinadores comuns do `PBS/trainers_story_mode.txt` original de Pokémon Decades, preservando classe, área, Pokémon, golpes e itens. As fichas oferecem as quatro fases da campanha Blue com níveis previstos: 70% do Pokémon mais forte nas três primeiras fases e 90% no Master. Equipes de três membros recebem a prévia de um reforço no Master usando a mesma lógica de cobertura de tipos; a escolha final deve ser verificada no Game.exe. O Auto Grind não recebe reforço fictício.
+As rotas `/treinadores`, `/chefes` e `/liga` reúnem os times documentados e têm filtros compartilháveis de região, categoria, dificuldade, intervalo de níveis e time. A busca usa os níveis-base do PBS por padrão. Para perfis com regra de campanha comprovada, escolha a dificuldade e informe o maior nível da equipe para ver a projeção de nível; o site não lê o seu save. As fichas anteriores continuam acessíveis, inclusive as prévias de reforço do Master e o guia de times de referência fora da campanha.
+
+O build gera `dist/data/battle-catalog.json` pelo script `scripts/battle-catalog.mjs`. O segundo time só entra no catálogo com prova de revanche na fonte: um perfil Master ou uma variante por inicial não é uma revanche. Catálogos de piloto ficam identificados e regiões sem dados suficientes levam ao guia ou ao status, sem times e níveis fictícios.
 
 `site/public/data/regular-trainers.json` é a referência estática extraída dos dados públicos do Decades. Ao executar `python scripts/export_story_teams.py` após editar os treinadores locais, o script sincroniza também os times comuns encontrados no PBS instalado, mantendo os registros originais quando não há correspondente. Os perfis que dependem de ajustes realizados dentro da engine não são tratados como uma exportação nativa confirmada.
+
+## Status de implementação
+
+A aba `/status-implementacao` usa `public/data/implementation-status.json`. Atualize a data da fotografia, os numeradores, denominadores e links de evidência ao fechar uma etapa. Cada barra mede uma frente distinta (planejamento, programação ou teste). Registre `null` em contagem ou total indisponível, em vez de inventar um 0%; descreva trabalhos em ramos separados nas notas, sem somá-los ao total integrado.
 
 ## Eevee e oito Eeveelutions regionais futuras
 

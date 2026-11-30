@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "asOf": "2026-11-29",
+  "regions": [
+    {
+      "id": "decades",
+      "name": "Decades",
+      "track": "Jogo-base",
+      "planned": {
+        "done": null,
+        "total": null,
+        "scope": "Campanha base",
+        "description": "O circuito documenta o escopo geral, sem uma contagem fechada de etapas."
+      },
+      "programmed": {
+        "done": null,
+        "total": null,
+        "scope": "Campanha base",
+        "description": "Disponível no jogo-base; não há percentual consolidado de implementação."
+      },
+      "tested": {
+        "done": null,
+        "total": null,
+        "scope": "Campanha base",
+        "description": "Não há uma matriz integral publicada que permita calcular esta porcentagem."
+      },
+      "sources": [
+        {
+          "label": "Catálogo regional",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/site/public/data/regions.json"
+        }
+      ]
+    },
+    {
+      "id": "kanto",
+      "name": "Kanto",
+      "track": "Roteiro de 16 etapas",
+      "planned": {
+        "done": 16,
+        "total": 16,
+        "scope": "Etapas do roteiro 01–16",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 16,
+        "total": 16,
+        "scope": "Núcleos técnicos das etapas 01–16",
+        "description": "Núcleos implementados; não equivale à cobertura de todos os mapas ou ao aceite final."
+      },
+      "tested": {
+        "done": 1,
+        "total": 16,
+        "scope": "Aceites integrais das etapas 01–16",
+        "description": "Apenas a etapa 01 foi integralmente aceita. A aprovação de todos os percursos e plataformas segue pendente."
+      },
+      "sources": [
+        {
+          "label": "Roteiro de Kanto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/KANTO_ETAPAS.md"
+        },
+        {
+          "label": "Registro das métricas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/data/regions/kanto-kalos-progresso-jogavel.json"
+        }
+      ]
+    },
+    {
+      "id": "johto",
+      "name": "Johto",
+      "track": "Campanha em desenvolvimento",
+      "planned": {
+        "done": 22,
+        "total": 22,
+        "scope": "Etapas de implementação J00–J21",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 0,
+        "total": 22,
+        "scope": "Etapas completas e integradas J00–J21",
+        "description": "Não significa ausência de código. Há etapas com programação parcial ou concluída em ramo separado, sem integração."
+      },
+      "tested": {
+        "done": 0,
+        "total": 13,
+        "scope": "Fases de gameplay 04–16 no registro de QA",
+        "description": "Testes sintéticos e preparação fora do jogo não contam como aprovação nativa."
+      },
+      "detail": "No ramo de trabalho, J12, J13 e J14 têm 100% dos próprios itens programados. O recado de Elm ficou pronto em J14; a ocupação de Goldenrod está na fase seguinte. Integração e testes nativos pendentes.",
+      "sources": [
+        {
+          "label": "Roteiro de Johto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/JOHTO_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+        },
+        {
+          "label": "Registro de QA de Johto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/data/regions/johto-progress.json"
+        },
+        {
+          "label": "Ramo Johto: recado de Elm (J14)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f9432ec833719ad5c0e91ab32aba0861bc3a7d1c"
+        }
+      ]
+    },
+    {
+      "id": "hoenn",
+      "name": "Hoenn",
+      "track": "Piloto e campanha têm recortes distintos",
+      "planned": {
+        "done": 25,
+        "total": 25,
+        "scope": "Etapas do roteiro H00–H24",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 10,
+        "total": 10,
+        "scope": "Etapas do piloto técnico publicado no catálogo",
+        "description": "O piloto chega até Sootopolis e Liga. O percentual não mede a implementação do roteiro integral H00–H24."
+      },
+      "tested": {
+        "done": 0,
+        "total": 12,
+        "scope": "Aceites integrais na matriz de QA em 12 fases",
+        "description": "Este é o total consolidado da matriz de QA; verificações de trechos isolados não são contabilizadas como aceite integral."
+      },
+      "sources": [
+        {
+          "label": "Roteiro de Hoenn",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/HOENN_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+        },
+        {
+          "label": "Catálogo do piloto técnico",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/site/public/data/hoenn-pilot.json"
+        },
+        {
+          "label": "Matriz de QA de Hoenn",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/data/regions/hoenn-qa-progresso.json"
+        }
+      ]
+    },
+    {
+      "id": "sinnoh",
+      "name": "Sinnoh",
+      "track": "Piloto Twinleaf–Sandgem",
+      "planned": {
+        "done": 25,
+        "total": 25,
+        "scope": "Etapas do roteiro SN01–SN25",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 8,
+        "total": 8,
+        "scope": "Ferramentas de código J01–J08 do piloto",
+        "description": "Ferramentas do piloto prontas em código; não equivale à campanha ou aos mapas instalados."
+      },
+      "tested": {
+        "done": 0,
+        "total": 8,
+        "scope": "Aceites nativos J01–J08 do piloto",
+        "description": "A matriz específica do piloto registra zero etapas nativamente validadas."
+      },
+      "sources": [
+        {
+          "label": "Roteiro de Sinnoh",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/SINNOH_ROADMAP_100_JOGAVEL.md"
+        },
+        {
+          "label": "Registro do piloto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/site/public/data/sinnoh-playable-progress.json"
+        }
+      ]
+    },
+    {
+      "id": "unova",
+      "name": "Unova",
+      "track": "Roteiro White",
+      "planned": {
+        "done": 32,
+        "total": 32,
+        "scope": "Etapas do roteiro U01–U32",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": null,
+        "total": null,
+        "scope": "Etapas da campanha U01–U32",
+        "description": "O registro reúne 32 entregas no GitHub, incluindo contratos e documentação. Não há contagem equivalente de etapas com programação completa."
+      },
+      "tested": {
+        "done": 0,
+        "total": 32,
+        "scope": "Etapas jogáveis verificadas no registro de Unova",
+        "description": "Nenhuma etapa teve aprovação nativa registrada nesse recorte. CI e simulações não entram nesta barra."
+      },
+      "sources": [
+        {
+          "label": "Roteiro de Unova",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/UNOVA_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+        },
+        {
+          "label": "Registro de desenvolvimento e aceite",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/site/public/data/unova-github-progress.json"
+        }
+      ]
+    },
+    {
+      "id": "kalos",
+      "name": "Kalos",
+      "track": "Campanha em desenvolvimento",
+      "planned": {
+        "done": 30,
+        "total": 30,
+        "scope": "Etapas de implementação KA00–KA29",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 2,
+        "total": 30,
+        "scope": "Etapas completas do recorte KA00–KA29",
+        "description": "KA00 e KA01 estão concluídas tecnicamente. Conteúdo autoral no ramo isolado não é contado como etapa integral."
+      },
+      "tested": {
+        "done": 0,
+        "total": 32,
+        "scope": "Aceites integrais do roteiro KA00–KA31",
+        "description": "O denominador de aceite inclui regressão e publicação, além das etapas de implementação. Nenhum marco foi integralmente aceito."
+      },
+      "detail": "No ramo de trabalho, KA19 tem 4/5 itens programados (80%); falta a travessia com Mamoswine. KA20 tem 2/5 (40%), com Café, laboratórios, cientistas e elevador.",
+      "sources": [
+        {
+          "label": "Roteiro de Kalos",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/KALOS_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+        },
+        {
+          "label": "Registro das métricas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/data/regions/kanto-kalos-progresso-jogavel.json"
+        },
+        {
+          "label": "Ramo Kalos: laboratórios Lysandre (KA20)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/5aa36342be1f52f93bfc739ebec95fd433d6f2b5"
+        }
+      ]
+    },
+    {
+      "id": "alola",
+      "name": "Alola",
+      "track": "Roteiro futuro",
+      "planned": {
+        "done": 10,
+        "total": 10,
+        "scope": "Etapas do roteiro AL00–AL09",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 0,
+        "total": 10,
+        "scope": "Etapas de implementação AL00–AL09",
+        "description": "O roteiro registra esta execução como futura. Documentação e pesquisa não contam como programação."
+      },
+      "tested": {
+        "done": 0,
+        "total": 10,
+        "scope": "Aceites nativos AL00–AL09",
+        "description": "O roteiro registra que os testes ainda não foram executados."
+      },
+      "sources": [
+        {
+          "label": "Roteiro de Alola",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/ALOLA_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+        }
+      ]
+    },
+    {
+      "id": "galar",
+      "name": "Galar",
+      "track": "Roteiro futuro",
+      "planned": {
+        "done": 10,
+        "total": 10,
+        "scope": "Etapas do roteiro GL00–GL09",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 0,
+        "total": 10,
+        "scope": "Etapas de implementação GL00–GL09",
+        "description": "O roteiro registra esta execução como futura. Documentação e pesquisa não contam como programação."
+      },
+      "tested": {
+        "done": 0,
+        "total": 10,
+        "scope": "Aceites nativos GL00–GL09",
+        "description": "O roteiro registra que os testes ainda não foram executados."
+      },
+      "sources": [
+        {
+          "label": "Roteiro de Galar",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/GALAR_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+        }
+      ]
+    },
+    {
+      "id": "paldea",
+      "name": "Paldea",
+      "track": "Roteiro futuro",
+      "planned": {
+        "done": 10,
+        "total": 10,
+        "scope": "Etapas do roteiro PL00–PL09",
+        "description": "Etapas documentadas no roteiro; esta barra não indica execução."
+      },
+      "programmed": {
+        "done": 0,
+        "total": 10,
+        "scope": "Etapas de implementação PL00–PL09",
+        "description": "O roteiro registra esta execução como futura. Documentação e pesquisa não contam como programação."
+      },
+      "tested": {
+        "done": 0,
+        "total": 10,
+        "scope": "Aceites nativos PL00–PL09",
+        "description": "O roteiro registra que os testes ainda não foram executados."
+      },
+      "sources": [
+        {
+          "label": "Roteiro de Paldea",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/PALDEA_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+        }
+      ]
+    },
+    {
+      "id": "hisui",
+      "name": "Hisui",
+      "track": "Campanha especial",
+      "planned": {
+        "done": null,
+        "total": null,
+        "scope": "Campanha especial",
+        "description": "O plano multirregional descreve Hisui, mas não fixa o total de etapas."
+      },
+      "programmed": {
+        "done": null,
+        "total": null,
+        "scope": "Campanha especial",
+        "description": "Sem contagem consolidada de programação nas fontes consultadas."
+      },
+      "tested": {
+        "done": null,
+        "total": null,
+        "scope": "Campanha especial",
+        "description": "Sem uma matriz de aceite publicada com total mensurável."
+      },
+      "sources": [
+        {
+          "label": "Plano multirregional",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/PLANO_REGIOES_DESSASTRE_V2.md"
+        }
+      ]
+    }
+  ]
+}

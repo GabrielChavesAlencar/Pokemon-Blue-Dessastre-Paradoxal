@@ -1,0 +1,41 @@
+/* All portal-status rules are scoped to the status view. */
+.implementation-status{font-size:1rem}
+.implementation-status .impl-intro{padding:clamp(2rem,6vw,4.5rem) 0 1.75rem}
+.implementation-status .impl-intro h1{font-size:clamp(2.25rem,6vw,4.75rem);margin:.3rem 0 .6rem;overflow-wrap:anywhere}
+.implementation-status .impl-intro p{max-width:64ch;color:var(--muted)}
+.implementation-status .impl-intro .impl-as-of{margin-top:.65rem;font-size:.875rem}
+.implementation-status .impl-kicker{color:var(--blue);font-size:.875rem;line-height:1.4;font-weight:700}
+.implementation-status .impl-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:1px;margin:0;
+  border-radius:1rem;overflow:hidden;background:var(--line)}
+.implementation-status .impl-legend div{padding:.9rem 1rem;background:var(--surface)}
+.implementation-status .impl-legend dt{font-weight:800}
+.implementation-status .impl-legend dd{margin:.2rem 0 0;color:var(--muted)}
+.implementation-status .impl-note{margin:1rem 0 1.6rem;color:var(--muted);max-width:82ch;font-size:.9375rem}
+.implementation-status .impl-regions{display:grid;gap:1rem}
+.implementation-status .impl-card{min-width:0;padding:clamp(1rem,3vw,1.6rem);background:var(--surface);
+  border:1px solid var(--line);border-radius:1rem}
+.implementation-status .impl-card h2{font-size:clamp(1.8rem,4vw,2.45rem);margin:.15rem 0 .85rem}
+.implementation-status .impl-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.implementation-status .impl-metric{min-width:0;padding:.8rem;border:1px solid var(--line);background:var(--bg);border-radius:.75rem}
+.implementation-status .impl-metric-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem .5rem}
+.implementation-status .impl-metric-head h3{font-size:.9375rem;font-weight:700}
+.implementation-status .impl-metric-head strong{font-size:1.1rem;line-height:1.35;font-variant-numeric:tabular-nums;color:var(--impl-color)}
+.implementation-status .impl-metric--planned{--impl-color:var(--blue)}
+.implementation-status .impl-metric--programmed{--impl-color:var(--gold)}
+.implementation-status .impl-metric--tested{--impl-color:var(--grass)}
+.implementation-status progress,.implementation-status .impl-track-unknown{display:block;margin:.5rem 0 .6rem;
+  appearance:none;width:100%;height:.625rem;background:var(--surface-2);border:0;border-radius:999px;overflow:hidden;
+  color:var(--impl-color);accent-color:var(--impl-color)}
+.implementation-status progress::-webkit-progress-bar{background:var(--surface-2);border-radius:999px}
+.implementation-status progress::-webkit-progress-value{background:var(--impl-color);border-radius:999px}
+.implementation-status progress::-moz-progress-bar{background:var(--impl-color);border-radius:999px}
+.implementation-status .impl-track-unknown{background:none;border:1px dashed var(--muted)}
+.implementation-status .impl-scope,.implementation-status .impl-description{overflow-wrap:anywhere;line-height:1.45;font-size:.875rem}
+.implementation-status .impl-description{color:var(--muted);margin-top:.32rem}
+.implementation-status .impl-detail{margin-top:.85rem;padding:.75rem .9rem;background:var(--surface-2);
+  border-inline-start:3px solid var(--blue-bright);border-radius:.3rem}
+.implementation-status .impl-sources{display:flex;flex-wrap:wrap;gap:.15rem .75rem;margin-top:.9rem;font-size:.875rem}
+.implementation-status .impl-sources ul{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .85rem;margin:0;padding:0}
+.implementation-status .impl-sources a{color:var(--blue);text-decoration:underline;text-underline-offset:.15em}
+@media(max-width:650px){.implementation-status .impl-legend,.implementation-status .impl-metrics{grid-template-columns:minmax(0,1fr)}}
+@media(forced-colors:active){.implementation-status progress{appearance:auto}}

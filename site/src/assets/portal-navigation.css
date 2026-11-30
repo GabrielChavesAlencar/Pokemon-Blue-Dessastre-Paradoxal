@@ -1,0 +1,19 @@
+/* The expanded navigation collapses before the labels outgrow the header. */
+@media (min-width: 1051px) and (max-width: 1220px) {
+  .site-header .header-inner { gap: 16px; }
+  .site-header #nav { gap: 10px; }
+  .site-header .development { display: none; }
+}
+@media (min-width: 851px) and (max-width: 1050px) {
+  .site-header { height: 76px; }
+  .site-header .header-inner { width: calc(100% - 40px); justify-content: space-between; }
+  .site-header #menu-toggle { display: inline-flex !important; width: 36px; height: 36px; }
+  .site-header #nav { display: none; position: absolute; inset: 83px 20px auto; height: auto; border: 1px solid #354d6c; border-radius: 9px; background: #101c2e; padding: 10px; box-shadow: 0 15px 25px #0007; }
+  .site-header #nav.open { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .site-header #nav a { font-size: 13px; padding: 13px 14px; height: auto; border-radius: 5px; }
+  .site-header #nav a.active { background: #1b304b; }
+  .site-header #nav a.active::after { display: none; }
+}
+@media (max-width: 1050px) {
+  .site-header #nav.open { max-height: calc(100dvh - 93px); overflow-y: auto; overscroll-behavior: contain; }
+}
