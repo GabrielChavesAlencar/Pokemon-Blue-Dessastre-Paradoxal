@@ -1,0 +1,2783 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "generation_reference": "X_Y",
+  "purpose": "DEX_NUMBER_REFERENCE_ONLY",
+  "scope": "Species numbering only; no forms, encounter availability, runtime slots or unlocks.",
+  "source": {
+    "repository": "https://github.com/PokeAPI/pokeapi",
+    "commit": "de6760be38b60a3024f1d9054330ff265f0dc619",
+    "directory": "data/v2/csv",
+    "license": "https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/LICENSE.md",
+    "blobs": {
+      "pokedexes": "355c7b413dd1093c5c61791cabb74ac91b0d2e68",
+      "pokemon_dex_numbers": "962cd75f2bc54e553663c91f6b25b674f3d6c489",
+      "pokemon_species": "67f0da856d395bbe058cf961edce6ef2f805d1d8"
+    }
+  },
+  "activation": {
+    "runtime_dex": false,
+    "pbs": false,
+    "site": false,
+    "special_content": false
+  },
+  "regional_lists": {
+    "KALOS_CENTRAL": {
+      "numbered_species": 153,
+      "entries": [
+        {
+          "regional_number": 1,
+          "national_number": 650,
+          "source_species": "chespin",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 2,
+          "national_number": 651,
+          "source_species": "quilladin",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 3,
+          "national_number": 652,
+          "source_species": "chesnaught",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 4,
+          "national_number": 653,
+          "source_species": "fennekin",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 5,
+          "national_number": 654,
+          "source_species": "braixen",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 6,
+          "national_number": 655,
+          "source_species": "delphox",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 7,
+          "national_number": 656,
+          "source_species": "froakie",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 8,
+          "national_number": 657,
+          "source_species": "frogadier",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 9,
+          "national_number": 658,
+          "source_species": "greninja",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 10,
+          "national_number": 659,
+          "source_species": "bunnelby",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 11,
+          "national_number": 660,
+          "source_species": "diggersby",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 12,
+          "national_number": 263,
+          "source_species": "zigzagoon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 13,
+          "national_number": 264,
+          "source_species": "linoone",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 14,
+          "national_number": 661,
+          "source_species": "fletchling",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 15,
+          "national_number": 662,
+          "source_species": "fletchinder",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 16,
+          "national_number": 663,
+          "source_species": "talonflame",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 17,
+          "national_number": 16,
+          "source_species": "pidgey",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 18,
+          "national_number": 17,
+          "source_species": "pidgeotto",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 19,
+          "national_number": 18,
+          "source_species": "pidgeot",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 20,
+          "national_number": 664,
+          "source_species": "scatterbug",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 21,
+          "national_number": 665,
+          "source_species": "spewpa",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 22,
+          "national_number": 666,
+          "source_species": "vivillon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 23,
+          "national_number": 10,
+          "source_species": "caterpie",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 24,
+          "national_number": 11,
+          "source_species": "metapod",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 25,
+          "national_number": 12,
+          "source_species": "butterfree",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 26,
+          "national_number": 13,
+          "source_species": "weedle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 27,
+          "national_number": 14,
+          "source_species": "kakuna",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 28,
+          "national_number": 15,
+          "source_species": "beedrill",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 29,
+          "national_number": 511,
+          "source_species": "pansage",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 30,
+          "national_number": 512,
+          "source_species": "simisage",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 31,
+          "national_number": 513,
+          "source_species": "pansear",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 32,
+          "national_number": 514,
+          "source_species": "simisear",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 33,
+          "national_number": 515,
+          "source_species": "panpour",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 34,
+          "national_number": 516,
+          "source_species": "simipour",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 35,
+          "national_number": 172,
+          "source_species": "pichu",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 36,
+          "national_number": 25,
+          "source_species": "pikachu",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 37,
+          "national_number": 26,
+          "source_species": "raichu",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 38,
+          "national_number": 399,
+          "source_species": "bidoof",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 39,
+          "national_number": 400,
+          "source_species": "bibarel",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 40,
+          "national_number": 206,
+          "source_species": "dunsparce",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 41,
+          "national_number": 298,
+          "source_species": "azurill",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 42,
+          "national_number": 183,
+          "source_species": "marill",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 43,
+          "national_number": 184,
+          "source_species": "azumarill",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 44,
+          "national_number": 412,
+          "source_species": "burmy",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 45,
+          "national_number": 413,
+          "source_species": "wormadam",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 46,
+          "national_number": 414,
+          "source_species": "mothim",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 47,
+          "national_number": 283,
+          "source_species": "surskit",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 48,
+          "national_number": 284,
+          "source_species": "masquerain",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 49,
+          "national_number": 129,
+          "source_species": "magikarp",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 50,
+          "national_number": 130,
+          "source_species": "gyarados",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 51,
+          "national_number": 341,
+          "source_species": "corphish",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 52,
+          "national_number": 342,
+          "source_species": "crawdaunt",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 53,
+          "national_number": 118,
+          "source_species": "goldeen",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 54,
+          "national_number": 119,
+          "source_species": "seaking",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 55,
+          "national_number": 318,
+          "source_species": "carvanha",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 56,
+          "national_number": 319,
+          "source_species": "sharpedo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 57,
+          "national_number": 667,
+          "source_species": "litleo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 58,
+          "national_number": 668,
+          "source_species": "pyroar",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 59,
+          "national_number": 54,
+          "source_species": "psyduck",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 60,
+          "national_number": 55,
+          "source_species": "golduck",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 61,
+          "national_number": 83,
+          "source_species": "farfetchd",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 62,
+          "national_number": 447,
+          "source_species": "riolu",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 63,
+          "national_number": 448,
+          "source_species": "lucario",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 64,
+          "national_number": 280,
+          "source_species": "ralts",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 65,
+          "national_number": 281,
+          "source_species": "kirlia",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 66,
+          "national_number": 282,
+          "source_species": "gardevoir",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 67,
+          "national_number": 475,
+          "source_species": "gallade",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 68,
+          "national_number": 669,
+          "source_species": "flabebe",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 69,
+          "national_number": 670,
+          "source_species": "floette",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 70,
+          "national_number": 671,
+          "source_species": "florges",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 71,
+          "national_number": 406,
+          "source_species": "budew",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 72,
+          "national_number": 315,
+          "source_species": "roselia",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 73,
+          "national_number": 407,
+          "source_species": "roserade",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 74,
+          "national_number": 165,
+          "source_species": "ledyba",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 75,
+          "national_number": 166,
+          "source_species": "ledian",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 76,
+          "national_number": 415,
+          "source_species": "combee",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 77,
+          "national_number": 416,
+          "source_species": "vespiquen",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 78,
+          "national_number": 300,
+          "source_species": "skitty",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 79,
+          "national_number": 301,
+          "source_species": "delcatty",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 80,
+          "national_number": 1,
+          "source_species": "bulbasaur",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 81,
+          "national_number": 2,
+          "source_species": "ivysaur",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 82,
+          "national_number": 3,
+          "source_species": "venusaur",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 83,
+          "national_number": 4,
+          "source_species": "charmander",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 84,
+          "national_number": 5,
+          "source_species": "charmeleon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 85,
+          "national_number": 6,
+          "source_species": "charizard",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 86,
+          "national_number": 7,
+          "source_species": "squirtle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 87,
+          "national_number": 8,
+          "source_species": "wartortle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 88,
+          "national_number": 9,
+          "source_species": "blastoise",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 89,
+          "national_number": 672,
+          "source_species": "skiddo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 90,
+          "national_number": 673,
+          "source_species": "gogoat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 91,
+          "national_number": 674,
+          "source_species": "pancham",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 92,
+          "national_number": 675,
+          "source_species": "pangoro",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 93,
+          "national_number": 676,
+          "source_species": "furfrou",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 94,
+          "national_number": 84,
+          "source_species": "doduo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 95,
+          "national_number": 85,
+          "source_species": "dodrio",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 96,
+          "national_number": 311,
+          "source_species": "plusle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 97,
+          "national_number": 312,
+          "source_species": "minun",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 98,
+          "national_number": 316,
+          "source_species": "gulpin",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 99,
+          "national_number": 317,
+          "source_species": "swalot",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 100,
+          "national_number": 559,
+          "source_species": "scraggy",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 101,
+          "national_number": 560,
+          "source_species": "scrafty",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 102,
+          "national_number": 63,
+          "source_species": "abra",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 103,
+          "national_number": 64,
+          "source_species": "kadabra",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 104,
+          "national_number": 65,
+          "source_species": "alakazam",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 105,
+          "national_number": 43,
+          "source_species": "oddish",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 106,
+          "national_number": 44,
+          "source_species": "gloom",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 107,
+          "national_number": 45,
+          "source_species": "vileplume",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 108,
+          "national_number": 182,
+          "source_species": "bellossom",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 109,
+          "national_number": 161,
+          "source_species": "sentret",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 110,
+          "national_number": 162,
+          "source_species": "furret",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 111,
+          "national_number": 290,
+          "source_species": "nincada",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 112,
+          "national_number": 291,
+          "source_species": "ninjask",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 113,
+          "national_number": 292,
+          "source_species": "shedinja",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 114,
+          "national_number": 677,
+          "source_species": "espurr",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 115,
+          "national_number": 678,
+          "source_species": "meowstic",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 116,
+          "national_number": 352,
+          "source_species": "kecleon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 117,
+          "national_number": 679,
+          "source_species": "honedge",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 118,
+          "national_number": 680,
+          "source_species": "doublade",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 119,
+          "national_number": 681,
+          "source_species": "aegislash",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 120,
+          "national_number": 543,
+          "source_species": "venipede",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 121,
+          "national_number": 544,
+          "source_species": "whirlipede",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 122,
+          "national_number": 545,
+          "source_species": "scolipede",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 123,
+          "national_number": 531,
+          "source_species": "audino",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 124,
+          "national_number": 235,
+          "source_species": "smeargle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 125,
+          "national_number": 453,
+          "source_species": "croagunk",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 126,
+          "national_number": 454,
+          "source_species": "toxicroak",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 127,
+          "national_number": 580,
+          "source_species": "ducklett",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 128,
+          "national_number": 581,
+          "source_species": "swanna",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 129,
+          "national_number": 682,
+          "source_species": "spritzee",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 130,
+          "national_number": 683,
+          "source_species": "aromatisse",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 131,
+          "national_number": 684,
+          "source_species": "swirlix",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 132,
+          "national_number": 685,
+          "source_species": "slurpuff",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 133,
+          "national_number": 313,
+          "source_species": "volbeat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 134,
+          "national_number": 314,
+          "source_species": "illumise",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 135,
+          "national_number": 187,
+          "source_species": "hoppip",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 136,
+          "national_number": 188,
+          "source_species": "skiploom",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 137,
+          "national_number": 189,
+          "source_species": "jumpluff",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 138,
+          "national_number": 446,
+          "source_species": "munchlax",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 139,
+          "national_number": 143,
+          "source_species": "snorlax",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 140,
+          "national_number": 293,
+          "source_species": "whismur",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 141,
+          "national_number": 294,
+          "source_species": "loudred",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 142,
+          "national_number": 295,
+          "source_species": "exploud",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 143,
+          "national_number": 307,
+          "source_species": "meditite",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 144,
+          "national_number": 308,
+          "source_species": "medicham",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 145,
+          "national_number": 41,
+          "source_species": "zubat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 146,
+          "national_number": 42,
+          "source_species": "golbat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 147,
+          "national_number": 169,
+          "source_species": "crobat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 148,
+          "national_number": 610,
+          "source_species": "axew",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 149,
+          "national_number": 611,
+          "source_species": "fraxure",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 150,
+          "national_number": 612,
+          "source_species": "haxorus",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 151,
+          "national_number": 719,
+          "source_species": "diancie",
+          "source_classification": "mythical"
+        },
+        {
+          "regional_number": 152,
+          "national_number": 720,
+          "source_species": "hoopa",
+          "source_classification": "mythical"
+        },
+        {
+          "regional_number": 153,
+          "national_number": 721,
+          "source_species": "volcanion",
+          "source_classification": "mythical"
+        }
+      ]
+    },
+    "KALOS_COASTAL": {
+      "numbered_species": 153,
+      "entries": [
+        {
+          "regional_number": 1,
+          "national_number": 425,
+          "source_species": "drifloon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 2,
+          "national_number": 426,
+          "source_species": "drifblim",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 3,
+          "national_number": 619,
+          "source_species": "mienfoo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 4,
+          "national_number": 620,
+          "source_species": "mienshao",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 5,
+          "national_number": 335,
+          "source_species": "zangoose",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 6,
+          "national_number": 336,
+          "source_species": "seviper",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 7,
+          "national_number": 325,
+          "source_species": "spoink",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 8,
+          "national_number": 326,
+          "source_species": "grumpig",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 9,
+          "national_number": 359,
+          "source_species": "absol",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 10,
+          "national_number": 686,
+          "source_species": "inkay",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 11,
+          "national_number": 687,
+          "source_species": "malamar",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 12,
+          "national_number": 337,
+          "source_species": "lunatone",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 13,
+          "national_number": 338,
+          "source_species": "solrock",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 14,
+          "national_number": 371,
+          "source_species": "bagon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 15,
+          "national_number": 372,
+          "source_species": "shelgon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 16,
+          "national_number": 373,
+          "source_species": "salamence",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 17,
+          "national_number": 278,
+          "source_species": "wingull",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 18,
+          "national_number": 279,
+          "source_species": "pelipper",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 19,
+          "national_number": 276,
+          "source_species": "taillow",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 20,
+          "national_number": 277,
+          "source_species": "swellow",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 21,
+          "national_number": 688,
+          "source_species": "binacle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 22,
+          "national_number": 689,
+          "source_species": "barbaracle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 23,
+          "national_number": 557,
+          "source_species": "dwebble",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 24,
+          "national_number": 558,
+          "source_species": "crustle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 25,
+          "national_number": 72,
+          "source_species": "tentacool",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 26,
+          "national_number": 73,
+          "source_species": "tentacruel",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 27,
+          "national_number": 320,
+          "source_species": "wailmer",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 28,
+          "national_number": 321,
+          "source_species": "wailord",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 29,
+          "national_number": 370,
+          "source_species": "luvdisc",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 30,
+          "national_number": 690,
+          "source_species": "skrelp",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 31,
+          "national_number": 691,
+          "source_species": "dragalge",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 32,
+          "national_number": 692,
+          "source_species": "clauncher",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 33,
+          "national_number": 693,
+          "source_species": "clawitzer",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 34,
+          "national_number": 120,
+          "source_species": "staryu",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 35,
+          "national_number": 121,
+          "source_species": "starmie",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 36,
+          "national_number": 90,
+          "source_species": "shellder",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 37,
+          "national_number": 91,
+          "source_species": "cloyster",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 38,
+          "national_number": 211,
+          "source_species": "qwilfish",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 39,
+          "national_number": 116,
+          "source_species": "horsea",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 40,
+          "national_number": 117,
+          "source_species": "seadra",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 41,
+          "national_number": 230,
+          "source_species": "kingdra",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 42,
+          "national_number": 369,
+          "source_species": "relicanth",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 43,
+          "national_number": 551,
+          "source_species": "sandile",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 44,
+          "national_number": 552,
+          "source_species": "krokorok",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 45,
+          "national_number": 553,
+          "source_species": "krookodile",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 46,
+          "national_number": 694,
+          "source_species": "helioptile",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 47,
+          "national_number": 695,
+          "source_species": "heliolisk",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 48,
+          "national_number": 449,
+          "source_species": "hippopotas",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 49,
+          "national_number": 450,
+          "source_species": "hippowdon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 50,
+          "national_number": 111,
+          "source_species": "rhyhorn",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 51,
+          "national_number": 112,
+          "source_species": "rhydon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 52,
+          "national_number": 464,
+          "source_species": "rhyperior",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 53,
+          "national_number": 95,
+          "source_species": "onix",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 54,
+          "national_number": 208,
+          "source_species": "steelix",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 55,
+          "national_number": 527,
+          "source_species": "woobat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 56,
+          "national_number": 528,
+          "source_species": "swoobat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 57,
+          "national_number": 66,
+          "source_species": "machop",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 58,
+          "national_number": 67,
+          "source_species": "machoke",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 59,
+          "national_number": 68,
+          "source_species": "machamp",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 60,
+          "national_number": 104,
+          "source_species": "cubone",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 61,
+          "national_number": 105,
+          "source_species": "marowak",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 62,
+          "national_number": 115,
+          "source_species": "kangaskhan",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 63,
+          "national_number": 303,
+          "source_species": "mawile",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 64,
+          "national_number": 696,
+          "source_species": "tyrunt",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 65,
+          "national_number": 697,
+          "source_species": "tyrantrum",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 66,
+          "national_number": 698,
+          "source_species": "amaura",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 67,
+          "national_number": 699,
+          "source_species": "aurorus",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 68,
+          "national_number": 142,
+          "source_species": "aerodactyl",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 69,
+          "national_number": 597,
+          "source_species": "ferroseed",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 70,
+          "national_number": 598,
+          "source_species": "ferrothorn",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 71,
+          "national_number": 209,
+          "source_species": "snubbull",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 72,
+          "national_number": 210,
+          "source_species": "granbull",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 73,
+          "national_number": 309,
+          "source_species": "electrike",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 74,
+          "national_number": 310,
+          "source_species": "manectric",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 75,
+          "national_number": 228,
+          "source_species": "houndour",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 76,
+          "national_number": 229,
+          "source_species": "houndoom",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 77,
+          "national_number": 133,
+          "source_species": "eevee",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 78,
+          "national_number": 134,
+          "source_species": "vaporeon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 79,
+          "national_number": 135,
+          "source_species": "jolteon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 80,
+          "national_number": 136,
+          "source_species": "flareon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 81,
+          "national_number": 196,
+          "source_species": "espeon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 82,
+          "national_number": 197,
+          "source_species": "umbreon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 83,
+          "national_number": 470,
+          "source_species": "leafeon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 84,
+          "national_number": 471,
+          "source_species": "glaceon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 85,
+          "national_number": 700,
+          "source_species": "sylveon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 86,
+          "national_number": 587,
+          "source_species": "emolga",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 87,
+          "national_number": 193,
+          "source_species": "yanma",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 88,
+          "national_number": 469,
+          "source_species": "yanmega",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 89,
+          "national_number": 701,
+          "source_species": "hawlucha",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 90,
+          "national_number": 561,
+          "source_species": "sigilyph",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 91,
+          "national_number": 622,
+          "source_species": "golett",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 92,
+          "national_number": 623,
+          "source_species": "golurk",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 93,
+          "national_number": 299,
+          "source_species": "nosepass",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 94,
+          "national_number": 476,
+          "source_species": "probopass",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 95,
+          "national_number": 296,
+          "source_species": "makuhita",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 96,
+          "national_number": 297,
+          "source_species": "hariyama",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 97,
+          "national_number": 538,
+          "source_species": "throh",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 98,
+          "national_number": 539,
+          "source_species": "sawk",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 99,
+          "national_number": 396,
+          "source_species": "starly",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 100,
+          "national_number": 397,
+          "source_species": "staravia",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 101,
+          "national_number": 398,
+          "source_species": "staraptor",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 102,
+          "national_number": 434,
+          "source_species": "stunky",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 103,
+          "national_number": 435,
+          "source_species": "skuntank",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 104,
+          "national_number": 29,
+          "source_species": "nidoran-f",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 105,
+          "national_number": 30,
+          "source_species": "nidorina",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 106,
+          "national_number": 31,
+          "source_species": "nidoqueen",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 107,
+          "national_number": 32,
+          "source_species": "nidoran-m",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 108,
+          "national_number": 33,
+          "source_species": "nidorino",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 109,
+          "national_number": 34,
+          "source_species": "nidoking",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 110,
+          "national_number": 702,
+          "source_species": "dedenne",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 111,
+          "national_number": 433,
+          "source_species": "chingling",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 112,
+          "national_number": 358,
+          "source_species": "chimecho",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 113,
+          "national_number": 439,
+          "source_species": "mime-jr",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 114,
+          "national_number": 122,
+          "source_species": "mr-mime",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 115,
+          "national_number": 577,
+          "source_species": "solosis",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 116,
+          "national_number": 578,
+          "source_species": "duosion",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 117,
+          "national_number": 579,
+          "source_species": "reuniclus",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 118,
+          "national_number": 360,
+          "source_species": "wynaut",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 119,
+          "national_number": 202,
+          "source_species": "wobbuffet",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 120,
+          "national_number": 524,
+          "source_species": "roggenrola",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 121,
+          "national_number": 525,
+          "source_species": "boldore",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 122,
+          "national_number": 526,
+          "source_species": "gigalith",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 123,
+          "national_number": 302,
+          "source_species": "sableye",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 124,
+          "national_number": 703,
+          "source_species": "carbink",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 125,
+          "national_number": 128,
+          "source_species": "tauros",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 126,
+          "national_number": 241,
+          "source_species": "miltank",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 127,
+          "national_number": 179,
+          "source_species": "mareep",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 128,
+          "national_number": 180,
+          "source_species": "flaaffy",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 129,
+          "national_number": 181,
+          "source_species": "ampharos",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 130,
+          "national_number": 127,
+          "source_species": "pinsir",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 131,
+          "national_number": 214,
+          "source_species": "heracross",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 132,
+          "national_number": 417,
+          "source_species": "pachirisu",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 133,
+          "national_number": 79,
+          "source_species": "slowpoke",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 134,
+          "national_number": 80,
+          "source_species": "slowbro",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 135,
+          "national_number": 199,
+          "source_species": "slowking",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 136,
+          "national_number": 102,
+          "source_species": "exeggcute",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 137,
+          "national_number": 103,
+          "source_species": "exeggutor",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 138,
+          "national_number": 441,
+          "source_species": "chatot",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 139,
+          "national_number": 458,
+          "source_species": "mantyke",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 140,
+          "national_number": 226,
+          "source_species": "mantine",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 141,
+          "national_number": 366,
+          "source_species": "clamperl",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 142,
+          "national_number": 367,
+          "source_species": "huntail",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 143,
+          "national_number": 368,
+          "source_species": "gorebyss",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 144,
+          "national_number": 223,
+          "source_species": "remoraid",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 145,
+          "national_number": 224,
+          "source_species": "octillery",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 146,
+          "national_number": 222,
+          "source_species": "corsola",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 147,
+          "national_number": 170,
+          "source_species": "chinchou",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 148,
+          "national_number": 171,
+          "source_species": "lanturn",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 149,
+          "national_number": 594,
+          "source_species": "alomomola",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 150,
+          "national_number": 131,
+          "source_species": "lapras",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 151,
+          "national_number": 144,
+          "source_species": "articuno",
+          "source_classification": "legendary"
+        },
+        {
+          "regional_number": 152,
+          "national_number": 145,
+          "source_species": "zapdos",
+          "source_classification": "legendary"
+        },
+        {
+          "regional_number": 153,
+          "national_number": 146,
+          "source_species": "moltres",
+          "source_classification": "legendary"
+        }
+      ]
+    },
+    "KALOS_MOUNTAIN": {
+      "numbered_species": 151,
+      "entries": [
+        {
+          "regional_number": 1,
+          "national_number": 50,
+          "source_species": "diglett",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 2,
+          "national_number": 51,
+          "source_species": "dugtrio",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 3,
+          "national_number": 328,
+          "source_species": "trapinch",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 4,
+          "national_number": 329,
+          "source_species": "vibrava",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 5,
+          "national_number": 330,
+          "source_species": "flygon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 6,
+          "national_number": 443,
+          "source_species": "gible",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 7,
+          "national_number": 444,
+          "source_species": "gabite",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 8,
+          "national_number": 445,
+          "source_species": "garchomp",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 9,
+          "national_number": 74,
+          "source_species": "geodude",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 10,
+          "national_number": 75,
+          "source_species": "graveler",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 11,
+          "national_number": 76,
+          "source_species": "golem",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 12,
+          "national_number": 218,
+          "source_species": "slugma",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 13,
+          "national_number": 219,
+          "source_species": "magcargo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 14,
+          "national_number": 213,
+          "source_species": "shuckle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 15,
+          "national_number": 451,
+          "source_species": "skorupi",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 16,
+          "national_number": 452,
+          "source_species": "drapion",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 17,
+          "national_number": 194,
+          "source_species": "wooper",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 18,
+          "national_number": 195,
+          "source_species": "quagsire",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 19,
+          "national_number": 704,
+          "source_species": "goomy",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 20,
+          "national_number": 705,
+          "source_species": "sliggoo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 21,
+          "national_number": 706,
+          "source_species": "goodra",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 22,
+          "national_number": 588,
+          "source_species": "karrablast",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 23,
+          "national_number": 589,
+          "source_species": "escavalier",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 24,
+          "national_number": 616,
+          "source_species": "shelmet",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 25,
+          "national_number": 617,
+          "source_species": "accelgor",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 26,
+          "national_number": 69,
+          "source_species": "bellsprout",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 27,
+          "national_number": 70,
+          "source_species": "weepinbell",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 28,
+          "national_number": 71,
+          "source_species": "victreebel",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 29,
+          "national_number": 455,
+          "source_species": "carnivine",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 30,
+          "national_number": 92,
+          "source_species": "gastly",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 31,
+          "national_number": 93,
+          "source_species": "haunter",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 32,
+          "national_number": 94,
+          "source_species": "gengar",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 33,
+          "national_number": 60,
+          "source_species": "poliwag",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 34,
+          "national_number": 61,
+          "source_species": "poliwhirl",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 35,
+          "national_number": 62,
+          "source_species": "poliwrath",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 36,
+          "national_number": 186,
+          "source_species": "politoed",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 37,
+          "national_number": 23,
+          "source_species": "ekans",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 38,
+          "national_number": 24,
+          "source_species": "arbok",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 39,
+          "national_number": 618,
+          "source_species": "stunfisk",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 40,
+          "national_number": 339,
+          "source_species": "barboach",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 41,
+          "national_number": 340,
+          "source_species": "whiscash",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 42,
+          "national_number": 509,
+          "source_species": "purrloin",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 43,
+          "national_number": 510,
+          "source_species": "liepard",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 44,
+          "national_number": 261,
+          "source_species": "poochyena",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 45,
+          "national_number": 262,
+          "source_species": "mightyena",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 46,
+          "national_number": 504,
+          "source_species": "patrat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 47,
+          "national_number": 505,
+          "source_species": "watchog",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 48,
+          "national_number": 624,
+          "source_species": "pawniard",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 49,
+          "national_number": 625,
+          "source_species": "bisharp",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 50,
+          "national_number": 707,
+          "source_species": "klefki",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 51,
+          "national_number": 198,
+          "source_species": "murkrow",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 52,
+          "national_number": 430,
+          "source_species": "honchkrow",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 53,
+          "national_number": 590,
+          "source_species": "foongus",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 54,
+          "national_number": 591,
+          "source_species": "amoonguss",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 55,
+          "national_number": 270,
+          "source_species": "lotad",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 56,
+          "national_number": 271,
+          "source_species": "lombre",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 57,
+          "national_number": 272,
+          "source_species": "ludicolo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 58,
+          "national_number": 418,
+          "source_species": "buizel",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 59,
+          "national_number": 419,
+          "source_species": "floatzel",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 60,
+          "national_number": 550,
+          "source_species": "basculin",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 61,
+          "national_number": 708,
+          "source_species": "phantump",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 62,
+          "national_number": 709,
+          "source_species": "trevenant",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 63,
+          "national_number": 710,
+          "source_species": "pumpkaboo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 64,
+          "national_number": 711,
+          "source_species": "gourgeist",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 65,
+          "national_number": 607,
+          "source_species": "litwick",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 66,
+          "national_number": 608,
+          "source_species": "lampent",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 67,
+          "national_number": 609,
+          "source_species": "chandelure",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 68,
+          "national_number": 479,
+          "source_species": "rotom",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 69,
+          "national_number": 81,
+          "source_species": "magnemite",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 70,
+          "national_number": 82,
+          "source_species": "magneton",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 71,
+          "national_number": 462,
+          "source_species": "magnezone",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 72,
+          "national_number": 100,
+          "source_species": "voltorb",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 73,
+          "national_number": 101,
+          "source_species": "electrode",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 74,
+          "national_number": 568,
+          "source_species": "trubbish",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 75,
+          "national_number": 569,
+          "source_species": "garbodor",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 76,
+          "national_number": 220,
+          "source_species": "swinub",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 77,
+          "national_number": 221,
+          "source_species": "piloswine",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 78,
+          "national_number": 473,
+          "source_species": "mamoswine",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 79,
+          "national_number": 712,
+          "source_species": "bergmite",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 80,
+          "national_number": 713,
+          "source_species": "avalugg",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 81,
+          "national_number": 613,
+          "source_species": "cubchoo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 82,
+          "national_number": 614,
+          "source_species": "beartic",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 83,
+          "national_number": 238,
+          "source_species": "smoochum",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 84,
+          "national_number": 124,
+          "source_species": "jynx",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 85,
+          "national_number": 582,
+          "source_species": "vanillite",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 86,
+          "national_number": 583,
+          "source_species": "vanillish",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 87,
+          "national_number": 584,
+          "source_species": "vanilluxe",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 88,
+          "national_number": 459,
+          "source_species": "snover",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 89,
+          "national_number": 460,
+          "source_species": "abomasnow",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 90,
+          "national_number": 225,
+          "source_species": "delibird",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 91,
+          "national_number": 215,
+          "source_species": "sneasel",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 92,
+          "national_number": 461,
+          "source_species": "weavile",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 93,
+          "national_number": 532,
+          "source_species": "timburr",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 94,
+          "national_number": 533,
+          "source_species": "gurdurr",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 95,
+          "national_number": 534,
+          "source_species": "conkeldurr",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 96,
+          "national_number": 324,
+          "source_species": "torkoal",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 97,
+          "national_number": 27,
+          "source_species": "sandshrew",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 98,
+          "national_number": 28,
+          "source_species": "sandslash",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 99,
+          "national_number": 304,
+          "source_species": "aron",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 100,
+          "national_number": 305,
+          "source_species": "lairon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 101,
+          "national_number": 306,
+          "source_species": "aggron",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 102,
+          "national_number": 246,
+          "source_species": "larvitar",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 103,
+          "national_number": 247,
+          "source_species": "pupitar",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 104,
+          "national_number": 248,
+          "source_species": "tyranitar",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 105,
+          "national_number": 631,
+          "source_species": "heatmor",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 106,
+          "national_number": 632,
+          "source_species": "durant",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 107,
+          "national_number": 167,
+          "source_species": "spinarak",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 108,
+          "national_number": 168,
+          "source_species": "ariados",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 109,
+          "national_number": 21,
+          "source_species": "spearow",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 110,
+          "national_number": 22,
+          "source_species": "fearow",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 111,
+          "national_number": 615,
+          "source_species": "cryogonal",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 112,
+          "national_number": 227,
+          "source_species": "skarmory",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 113,
+          "national_number": 714,
+          "source_species": "noibat",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 114,
+          "national_number": 715,
+          "source_species": "noivern",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 115,
+          "national_number": 207,
+          "source_species": "gligar",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 116,
+          "national_number": 472,
+          "source_species": "gliscor",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 117,
+          "national_number": 163,
+          "source_species": "hoothoot",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 118,
+          "national_number": 164,
+          "source_species": "noctowl",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 119,
+          "national_number": 174,
+          "source_species": "igglybuff",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 120,
+          "national_number": 39,
+          "source_species": "jigglypuff",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 121,
+          "national_number": 40,
+          "source_species": "wigglytuff",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 122,
+          "national_number": 353,
+          "source_species": "shuppet",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 123,
+          "national_number": 354,
+          "source_species": "banette",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 124,
+          "national_number": 570,
+          "source_species": "zorua",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 125,
+          "national_number": 571,
+          "source_species": "zoroark",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 126,
+          "national_number": 574,
+          "source_species": "gothita",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 127,
+          "national_number": 575,
+          "source_species": "gothorita",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 128,
+          "national_number": 576,
+          "source_species": "gothitelle",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 129,
+          "national_number": 438,
+          "source_species": "bonsly",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 130,
+          "national_number": 185,
+          "source_species": "sudowoodo",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 131,
+          "national_number": 327,
+          "source_species": "spinda",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 132,
+          "national_number": 216,
+          "source_species": "teddiursa",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 133,
+          "national_number": 217,
+          "source_species": "ursaring",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 134,
+          "national_number": 108,
+          "source_species": "lickitung",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 135,
+          "national_number": 463,
+          "source_species": "lickilicky",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 136,
+          "national_number": 123,
+          "source_species": "scyther",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 137,
+          "national_number": 212,
+          "source_species": "scizor",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 138,
+          "national_number": 132,
+          "source_species": "ditto",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 139,
+          "national_number": 333,
+          "source_species": "swablu",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 140,
+          "national_number": 334,
+          "source_species": "altaria",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 141,
+          "national_number": 621,
+          "source_species": "druddigon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 142,
+          "national_number": 633,
+          "source_species": "deino",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 143,
+          "national_number": 634,
+          "source_species": "zweilous",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 144,
+          "national_number": 635,
+          "source_species": "hydreigon",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 145,
+          "national_number": 147,
+          "source_species": "dratini",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 146,
+          "national_number": 148,
+          "source_species": "dragonair",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 147,
+          "national_number": 149,
+          "source_species": "dragonite",
+          "source_classification": "ordinary"
+        },
+        {
+          "regional_number": 148,
+          "national_number": 716,
+          "source_species": "xerneas",
+          "source_classification": "legendary"
+        },
+        {
+          "regional_number": 149,
+          "national_number": 717,
+          "source_species": "yveltal",
+          "source_classification": "legendary"
+        },
+        {
+          "regional_number": 150,
+          "national_number": 718,
+          "source_species": "zygarde",
+          "source_classification": "legendary"
+        },
+        {
+          "regional_number": 151,
+          "national_number": 150,
+          "source_species": "mewtwo",
+          "source_classification": "legendary"
+        }
+      ]
+    }
+  }
+}
