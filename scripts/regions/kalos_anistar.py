@@ -103,8 +103,28 @@ def gate(page):
                           command(411), blocked, no, command(412), old[1]]
 
 
+def attach_flare_holo_to_exit(events, ports):
+    # Do not recover by guessing a different event or writing a new portal.
+    exits = [port for port in ports if port["target"] == "ANISTAR"]
+    if len(exits) != 1 or tuple(exits[0]["trigger"]) != (13, 18):
+        raise ValueError("Saída do ginásio de Anistar não encontrada para o Holo Clip.")
+    portal = events.get(exits[0]["event"])
+    if (portal is None or portal.attrs["@name"] != b"Kalos Portal ANISTAR"
+            or (portal.attrs["@x"], portal.attrs["@y"]) != (13, 18)):
+        raise ValueError("O Holo Clip exige a saída original do ginásio de Anistar.")
+    pages = portal.attrs["@pages"]
+    ops = pages[0].attrs["@list"] if len(pages) == 1 else ()
+    if [op.attrs["@code"] for op in ops] != [201, 0]:
+        raise ValueError("A saída original precisa de transferência incondicional.")
+    # Command 355 is standalone, not an event condition. Keep 201 and 0 unmodified.
+    calls = b"BlueKalosAnistar.flare_holo_at_gym_exit(get_self) if defined?(BlueKalosAnistar)"
+    pages[0].attrs["@list"] = [command(355, calls), *ops]
+
+
 def bind(obj, area, walkable, ports, marker):
     events = obj.attrs["@events"]
+    if area == "ANISTAR_GINASIO":
+        attach_flare_holo_to_exit(events, ports)
     taken = {(e.attrs["@x"], e.attrs["@y"]) for e in events.values()}
     taken |= {tuple(port[k]) for k in ("trigger", "standing") for port in ports}
     rows = ACTIONS.get(area, ())

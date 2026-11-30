@@ -2,6 +2,7 @@
 module BlueKalosAnistar
   REGION = "KALOS".freeze
   BADGE = "PSYCHIC".freeze
+  FLARE_HOLO_SEEN = "anistar_flare_holo_seen".freeze
   READY_FILE = "Data/blue-kalos-anistar-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_ANISTAR_V1_READY".freeze
   ALIGNMENT = [:star, :moon, :sun].freeze
@@ -129,6 +130,37 @@ module BlueKalosAnistar
     !!(local && arena_open? && state && local["anistar_olympia_won"] == true &&
       defined?(BlueRegions) && BlueRegions.known?(REGION) &&
       BlueRegions.local_achievements(state, REGION).include?(BADGE))
+  end
+
+  # The existing outbound portal plays the local incident before transferring.
+  # Its return value is not a gate: all saves can still leave the gym.
+  def self.flare_holo_exit_here?(event, map, actor)
+    return false unless event && map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    !!(event.name == "Kalos Portal ANISTAR" && event.map_id == map.map_id &&
+       events[event.id].equal?(event) && [event.x, event.y] == [13, 18] &&
+       [actor.x, actor.y] == [13, 18])
+  end
+
+  def self.flare_holo_at_gym_exit(event)
+    return false if @flare_holo_active
+    local, map, actor = flags, $game_map, $game_player
+    return false unless local && !local.key?(FLARE_HOLO_SEEN) && psychic_open? &&
+                        flare_holo_exit_here?(event, map, actor)
+    @flare_holo_active = true
+    begin
+      pbMessage(_INTL("Holo Caster: transmissão da Equipe Flare."))
+      pbMessage(_INTL("Lysandre: Sou o líder da Equipe Flare. Pretendo usar a arma suprema contra quem ficar fora do nosso grupo."))
+      pbMessage(_INTL("O sinal caiu. Procure o esconderijo da Equipe Flare em Lumiose."))
+      return false unless flags.equal?(local) && psychic_open? && !local.key?(FLARE_HOLO_SEEN) &&
+                          flare_holo_exit_here?(event, map, actor)
+      local[FLARE_HOLO_SEEN] = true
+    ensure
+      @flare_holo_active = false
+    end
+    true
   end
 
   def self.calm_mind(local)
