@@ -4,6 +4,11 @@ module BlueJohtoDragonsDenWaterfall
   BASE = [14, 8].freeze
   SHAFT = [7, 6, 5].freeze
   TOP = [14, 4].freeze
+  LANDING = [14, 3].freeze
+  SHORE = [14, 2].freeze
+  EXIT = [15, 2].freeze
+  BELOW = [14, 9].freeze
+  RETURN = [3, 12, 8].freeze
   MOVE = :WATERFALL
 
   module NativeDirect
@@ -62,14 +67,44 @@ module BlueJohtoDragonsDenWaterfall
     $map_factory.getTerrainTagFromCoords(@lake, x, y, true)
   end
 
+  # v21.1's pbAscendWaterfall turns Through on. Inspect this authored route
+  # before handing control to it; terrain tags alone cannot prove safe exits.
+  def self.clear_lane_with_retreat?
+    map, player = $game_map, $game_player
+    return false unless map.respond_to?(:valid?) && map.respond_to?(:passable?) &&
+                        map.respond_to?(:events) && map.events.is_a?(Hash)
+    lane = [BELOW, BASE, *SHAFT.map { |y| [BASE[0], y] }, TOP, LANDING, SHORE, EXIT]
+    return false unless lane.all? { |pos| map.valid?(*pos) } &&
+                        map.events.each_value.all? { |event| event.respond_to?(:at_coordinate?) }
+    occupied = lane.map { |pos| map.events.values.select { |event| event.at_coordinate?(*pos) } }
+    return false unless occupied[0...-1].all?(&:empty?) && occupied[-1].size == 1
+    exit_event = occupied[-1][0]
+    return false unless exit_event.name == "JH_J16_DRAGONS_DEN_SAFE_CREST" &&
+                        [exit_event.x, exit_event.y] == EXIT && exit_event.through &&
+                        exit_event.trigger == 1
+    route = exit_event.list
+    return false unless route.is_a?(Array) && route.size == 2 &&
+                        route[0].code == 201 && route[0].parameters == [0, @lake, *RETURN, 0] &&
+                        route[1].code == 0
+    # Native dismount uses the shore cell; both directions of the walking
+    # link to the native retreat have to remain open after dismount.
+    shore_terrain, exit_terrain = terrain(*SHORE), terrain(*EXIT)
+    return false unless [shore_terrain, exit_terrain].all? { |tag| tag && !tag.can_surf && !tag.ice && !tag.ledge }
+    map.passable?(*SHORE, 2, player) && map.passable?(*SHORE, 6, player) &&
+      map.passable?(*EXIT, 4, player)
+  end
+
   def self.native_lane_here?
     return false unless scope? && $game_player && [$game_player.x, $game_player.y] == BASE &&
-                        $game_player.direction == 8 && $PokemonGlobal && $PokemonGlobal.surfing &&
+                        $game_player.direction == 8 && !$game_player.through &&
+                        $PokemonGlobal && $PokemonGlobal.surfing && !$PokemonGlobal.diving &&
                         !$PokemonGlobal.ascending_waterfall && !$PokemonGlobal.descending_waterfall &&
                         !($DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL))
-    base, crest, top = terrain(*BASE), terrain(*TOP), terrain(14, 3)
-    return false unless base && base.can_surf_freely && crest && crest.waterfall_crest && top && top.can_surf_freely
-    SHAFT.all? { |y| tag = terrain(14, y); tag && tag.waterfall }
+    base, below, crest, landing = [BASE, BELOW, TOP, LANDING].map { |pos| terrain(*pos) }
+    return false unless [base, below, landing].all? { |tag| tag && tag.can_surf_freely } &&
+                        crest && crest.can_surf && crest.waterfall_crest
+    SHAFT.all? { |y| tag = terrain(BASE[0], y); tag && tag.waterfall && tag.can_surf } &&
+      clear_lane_with_retreat?
   end
 
   def self.member(candidate = nil)
