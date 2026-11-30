@@ -184,12 +184,33 @@ module BlueJohtoIceDepths
     true
   end
 
-  def self.strength_ready?
-    return false unless $player && $player.respond_to?(:get_pokemon_with_move) && $PokemonMap
-    helper = $player.get_pokemon_with_move(:STRENGTH)
-    return false unless helper && helper.respond_to?(:able?) && helper.able? &&
-                        BlueJohtoBlackthorn.strength_allowed?(true) && !dark_shortcut?
-    $PokemonMap.strengthUsed == true || (defined?(pbStrength) && pbStrength == true && $PokemonMap.strengthUsed == true)
+  def self.strength_member?(pokemon)
+    pokemon && pokemon.respond_to?(:able?) && pokemon.able? &&
+      pokemon.respond_to?(:hasMove?) && pokemon.hasMove?(:STRENGTH)
+  end
+
+  def self.strength_ready?(rock, local, data)
+    return false unless active? && floor?(2) && $player && $PokemonMap &&
+                        facing?(rock) && flags.equal?(local) && receipt(local).equal?(data) &&
+                        !local.frozen? && BlueJohtoBlackthorn.strength_allowed?(true) && !dark_shortcut?
+    player, field = $player, $PokemonMap
+    # Trainer#get_pokemon_with_move in v21.1 does not skip fainted mons.
+    # Pass the exact eligible member to the native field API instead of
+    # calling pbStrength, which would pick the first matching mon again.
+    helper = player.party.find { |pokemon| strength_member?(pokemon) }
+    return false unless helper
+    return true if field.strengthUsed == true
+    return false unless respond_to?(:pbCanUseHiddenMove?, true) && respond_to?(:pbUseHiddenMove, true) &&
+                        pbCanUseHiddenMove?(helper, :STRENGTH, false)
+    return false unless pbConfirmMessage(_INTL("Usar Strength para mover as pedras deste piso?"))
+    return false unless active? && floor?(2) && $player.equal?(player) && $PokemonMap.equal?(field) &&
+                        player.party.any? { |pokemon| pokemon.equal?(helper) } &&
+                        strength_member?(helper) && BlueJohtoBlackthorn.strength_allowed?(true) &&
+                        facing?(rock) && flags.equal?(local) && receipt(local).equal?(data) &&
+                        !local.frozen? && !dark_shortcut?
+    return true if field.strengthUsed == true
+    return false unless pbCanUseHiddenMove?(helper, :STRENGTH, false)
+    pbUseHiddenMove(helper, :STRENGTH) == true && $PokemonMap.equal?(field) && field.strengthUsed == true
   end
 
   def self.push(n)
@@ -203,7 +224,7 @@ module BlueJohtoIceDepths
     hole = actor(2, "PIT#{n}", @binding[3][n])
     return false unless rock && hole && [hole.x, hole.y] == [PIT_X, y] && x < PIT_X &&
                         [rock.x, rock.y] == [x, y] && facing?(rock) && $game_player.direction == 6
-    unless strength_ready?
+    unless strength_ready?(rock, local, data)
       pbMessage(_INTL("Use a técnica Strength com um Pokémon apto para empurrar a rocha até o poço."))
       return false
     end
