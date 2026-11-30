@@ -3,6 +3,8 @@ module BlueKalosCyllage
   REGION = "KALOS".freeze
   BADGE = "CLIFF".freeze
   FARRIS_TRADE = "cyllage_farris_trade_completed".freeze
+  DOWSING_MACHINE = :DOWSINGMACHINE
+  DOWSING_RECEIPT = "r08_dowsing_machine_received".freeze
   READY_FILE = "Data/blue-kalos-cyllage-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_CYLLAGE_V1_READY".freeze
   GRANT = :BLUE_KALOS_GRANT
@@ -27,12 +29,65 @@ module BlueKalosCyllage
     pbMessage(_INTL("A passagem para Cyllage só abre depois de falar com o cientista da Caverna Cintilante e receber um fóssil."))
   end
 
+  def self.coast_contact?(local, map, actor)
+    return false unless local && flags.equal?(local) &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    contact = events[701]
+    !!(contact && contact.id == 701 && contact.map_id == map.map_id &&
+       contact.name == "KALOS_R08_COAST_SIGN" && [contact.x, contact.y] == [9, 5] &&
+       actor.pbFacingEvent(true).equal?(contact))
+  end
+
+  def self.dowsing_machine_native?
+    return false unless defined?(GameData::Item) && defined?(ItemHandlers) &&
+                        ItemHandlers.respond_to?(:hasUseInFieldHandler)
+    item = GameData::Item.try_get(DOWSING_MACHINE)
+    !!(item && item.id == DOWSING_MACHINE && item.is_key_item? &&
+       ItemHandlers.hasUseInFieldHandler(DOWSING_MACHINE))
+  end
+
+  def self.dowsing_offer?(local, map, actor, player, bag)
+    coast_contact?(local, map, actor) && coast_open? && BlueKalosGlittering.ready? &&
+      player && $player.equal?(player) && bag && $bag.equal?(bag) &&
+      !local.key?(DOWSING_RECEIPT) && dowsing_machine_native? && !bag.has?(DOWSING_MACHINE)
+  end
+
+  def self.offer_dowsing_machine(local, map, actor, player, bag)
+    return false if @dowsing_dialog || !dowsing_offer?(local, map, actor, player, bag)
+    @dowsing_dialog = true
+    begin
+      name = GameData::Item.get(DOWSING_MACHINE).name
+      return false unless pbConfirmMessage(_INTL("Quer levar o {1}? Ele indica objetos escondidos por perto.", name))
+      return false unless dowsing_offer?(local, map, actor, player, bag)
+      return false unless pbReceiveItem(DOWSING_MACHINE)
+      return false unless flags.equal?(local) && $player.equal?(player) && $bag.equal?(bag) &&
+                          bag.has?(DOWSING_MACHINE) && !local.key?(DOWSING_RECEIPT)
+      local[DOWSING_RECEIPT] = true
+    ensure
+      @dowsing_dialog = false
+    end
+    true
+  end
+
   def self.coast_sign
-    return unless flags
+    return if @dowsing_dialog
+    local = flags
+    return unless local
+    map, actor, player, bag = $game_map, $game_player, $player, $bag
     if coast_open?
       pbMessage(_INTL("Cyllage fica ao norte. Para voltar a Ambrette, entre pelo aquário ao sul."))
+      if coast_contact?(local, map, actor) && coast_open?
+        pbMessage(_INTL("Moradora: Encontrei meu fóssil. A passagem pela praia está livre."))
+        offer_dowsing_machine(local, map, actor, player, bag)
+      end
     else
-      coast_blocked
+      if coast_contact?(local, map, actor)
+        pbMessage(_INTL("Moradora: Perdi um fóssil na praia. Ainda estou procurando por ele."))
+      end
+      coast_blocked if flags.equal?(local) && !coast_open?
     end
   end
 
