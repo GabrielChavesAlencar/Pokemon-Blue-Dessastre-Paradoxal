@@ -36,6 +36,11 @@ APPROVED_ROOT_TREES = {
     "server": "b44cf66943584f235b5e2d4ef3a84b3faa9a34ea",
 }
 APPROVED_SCRIPTS = "926ee34462041caed850303d27a4e6095e89876bb04a006d46cf2a757e65d5da"
+# The reviewed Termux lock-only change does not modify the game payload.
+# Normalize exactly that regular blob; all other files/revisions stay pinned.
+APPROVED_TERMUX_LOCK_BLOBS = {
+    "fa312bd63e91e384bdbaaa491af84cc7258b25e3": "dadbaa39ed7370757c23e69101ea5afbdba0db95",
+}
 UPDATER_ADAPTERS = {"source_bootstrap.py", "world_source_update.py", "world_source_fast.py"}
 FAST_JOURNAL = "android-world-source-fast-v1"
 FAST_PROFILE = "k06-vermilion-runtime-v1:" + APPROVED_SCRIPTS
@@ -97,6 +102,8 @@ def verify_target(project, revision):
     for path, omit in (("scripts", {"android"}), ("scripts/android", UPDATER_ADAPTERS)):
         for name, record in entries("HEAD:" + path).items():
             if name not in omit:
+                if path == "scripts/android" and name == "source_update.py" and record[:2] == ("100644", "blob"):
+                    record = (*record[:2], APPROVED_TERMUX_LOCK_BLOBS.get(record[2], record[2]))
                 lines.append(" ".join((path, name, *record)))
     scope = ("\n".join(sorted(lines)) + "\n").encode()
     if digest(scope) != APPROVED_SCRIPTS or git(
