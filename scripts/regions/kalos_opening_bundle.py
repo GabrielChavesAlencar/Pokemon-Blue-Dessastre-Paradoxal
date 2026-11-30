@@ -72,6 +72,7 @@ import kalos_league_diantha as league_diantha
 import kalos_league_hall as league_hall
 import kalos_terminus as terminus
 import kalos_unknown_dungeon as unknown_dungeon
+import kalos_sea_spirits_den as sea_den
 from kalos_opening_story_events import MARKERS, bind_story, route2_gate
 from server.ruby_marshal import RubyData, loads
 from stage import serialize
@@ -106,8 +107,9 @@ def read_inside(root, relative):
     return path.read_bytes()
 
 
-def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False):
-    league_hall_mode = league_hall_mode or terminus_mode or unknown_dungeon_mode
+def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connecting=False, ambrette=False, glittering=False, cyllage_mode=False, field_mode=False, river_services=False, geosenge=False, reflection_mode=False, shalour_gym_mode=False, shalour_tower_mode=False, route12_surf_mode=False, tower_mega_mode=False, coumarine_coast_mode=False, coumarine_rail_mode=False, coumarine_gym_mode=False, route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False, power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False, r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False, laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False, sea_den_mode=False):
+    azure_bay_mode = azure_bay_mode or sea_den_mode
+    league_hall_mode = league_hall_mode or terminus_mode or unknown_dungeon_mode or sea_den_mode
     league_diantha_mode = league_diantha_mode or league_hall_mode
     league_wings_mode = league_wings_mode or league_diantha_mode
     league_entry_mode = league_entry_mode or league_wings_mode
@@ -261,6 +263,8 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         result.update(terminus.layouts(result))
     if unknown_dungeon_mode:
         result.update(unknown_dungeon.layouts(result))
+    if sea_den_mode:
+        result.update(sea_den.layouts(result))
     return result
 
 
@@ -464,8 +468,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
           route13_fly_mode=False, azure_bay_mode=False, mountain_dex_mode=False, power_plant_mode=False,
           power_generator_mode=False, lumiose_north_mode=False, prism_tower_mode=False,
           r13_dust_mode=False, laverre_trail_mode=False, laverre_services_mode=False,
-          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False):
-    league_hall_mode = league_hall_mode or terminus_mode or unknown_dungeon_mode
+          laverre_gym_mode=False, ball_factory_mode=False, autumn_routes_mode=False, lost_hotel_mode=False, dendemille_mode=False, frost_cavern_mode=False, route17_trail_mode=False, anistar_mode=False, lysandre_entry_mode=False, lysandre_wings_mode=False, flare_hq_mode=False, flare_egress_mode=False, couriway_mode=False, snowbelle_approach_mode=False, pokemon_village_mode=False, snowbelle_gym_mode=False, final_routes_mode=False, victory_road_mode=False, league_entry_mode=False, league_wings_mode=False, league_diantha_mode=False, league_hall_mode=False, terminus_mode=False, unknown_dungeon_mode=False, sea_den_mode=False):
+    azure_bay_mode = azure_bay_mode or sea_den_mode
+    league_hall_mode = league_hall_mode or terminus_mode or unknown_dungeon_mode or sea_den_mode
     league_diantha_mode = league_diantha_mode or league_hall_mode
     league_wings_mode = league_wings_mode or league_diantha_mode
     league_entry_mode = league_entry_mode or league_wings_mode
@@ -677,6 +682,9 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
     if unknown_dungeon_mode:
         labels = labels | unknown_dungeon.LABELS
         expected_edges += unknown_dungeon.EDGES
+    if sea_den_mode:
+        labels = labels | sea_den.LABELS
+        expected_edges += sea_den.EDGES
     route13_gate = mountain_dex.CITY_GATE if mountain_dex_mode else route13_fly.GATE
     ids = reserved_ids(registry, index, indexed, names, labels)
     if (post_viola or couriway_mode) and ids and not battles:
@@ -700,7 +708,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                               route17_trail_mode, anistar_mode, lysandre_entry_mode, lysandre_wings_mode, flare_hq_mode,
                               flare_egress_mode, couriway_mode, snowbelle_approach_mode, pokemon_village_mode,
                               snowbelle_gym_mode, final_routes_mode, victory_road_mode,
-                              league_entry_mode, league_wings_mode, league_diantha_mode, league_hall_mode, terminus_mode, unknown_dungeon_mode)
+                              league_entry_mode, league_wings_mode, league_diantha_mode, league_hall_mode, terminus_mode, unknown_dungeon_mode, sea_den_mode)
     edges = {(source, target) for source, layout in layouts.items() for target in layout["links"]}
     if set(layouts) != set(labels) or edges != set(expected_edges) | {(b, a) for a, b in expected_edges}:
         raise ValueError("Grafo do corredor incompleto ou inesperado.")
@@ -812,6 +820,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         files.update(terminus.fragments(base))
     if unknown_dungeon_mode and ids:
         files.update(unknown_dungeon.fragments(base))
+    if sea_den_mode and ids:
+        files.update(sea_den.fragments())
     next_order = max((entry.attrs["@order"] for entry in indexed.values()), default=0)
     for source in labels:
         spec = layouts[source]
@@ -850,7 +860,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             spec, sheet, grass = grass_layout(source, spec, sheet)
         obj, walkable = native_map(spec, sheet)
         surf_tiles = route12_surf.water_cells() if coumarine_coast_mode and source == "R12_OESTE" else None
-        if azure_bay_mode and source == azure_bay.SURF_REQUIRED:
+        if azure_bay_mode and (source == azure_bay.SURF_REQUIRED or (sea_den_mode and source == sea_den.BAY)):
             surf_tiles = bay_cells
         if unknown_dungeon_mode and source == unknown_dungeon.VILLAGE:
             surf_tiles = village_pond
@@ -887,6 +897,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         league_hall_events = []
         terminus_events = []
         unknown_dungeon_events = []
+        sea_den_events = []
         if post_viola and source == "SANTALUNE":
             for port in ports:
                 if port["target"] == "R04":
@@ -1069,6 +1080,10 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             for port in ports:
                 if (source, port["target"]) == unknown_dungeon.GATE:
                     port["requires_kalos_story"] = "authentic local Hall archive and learned native Surf"
+        if sea_den_mode:
+            for port in ports:
+                if (source, port["target"]) == sea_den.GATE:
+                    port["requires_kalos_story"] = "authentic local Hall, original Kalos starter, trained Surf; preview only"
         if ids:
             for port in ports:
                 target_area, event_id = port["target"], port["event"]
@@ -1190,6 +1205,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                     terminus.gate(page)
                 if unknown_dungeon_mode and (source, target_area) == unknown_dungeon.GATE:
                     unknown_dungeon.gate(page)
+                if sea_den_mode and (source, target_area) == sea_den.GATE:
+                    sea_den.gate(page)
                 x, y = port["trigger"]
                 obj.attrs["@events"][event_id] = ruby(
                     "RPG::Event", id=event_id, name=f"Kalos Portal {target_area}".encode(),
@@ -1304,6 +1321,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                 terminus_events = terminus.bind(obj, source, walkable, ports, sprite)
             if unknown_dungeon_mode:
                 unknown_dungeon_events = unknown_dungeon.bind(obj, source, walkable, ports, sprite, ids, reachable)
+            if sea_den_mode:
+                sea_den_events = sea_den.bind(obj, source, walkable, ports, sprite, ids, reachable)
             next_order += 1
             indexed[ids[source]] = ruby(
                 "RPG::MapInfo", name=f"Kalos - {labels[source]}".encode("ascii"),
@@ -1370,6 +1389,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
             **({"league_hall_events": league_hall_events} if league_hall_mode else {}),
             **({"terminus_events": terminus_events} if terminus_mode else {}),
             **({"unknown_dungeon_events": unknown_dungeon_events} if unknown_dungeon_mode else {}),
+            **({"sea_den_events": sea_den_events} if sea_den_mode else {}),
             **({"local_waterfall": local_waterfall} if local_waterfall is not None else {}),
             **({"native_ice": frost_ice} if frost_ice else {}),
             **({"surf_water": water} if water else {}),
@@ -1429,7 +1449,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                           | (league_diantha.META_LABELS if league_diantha_mode else {})
                           | (league_hall.META_LABELS if league_hall_mode else {})
                           | (terminus.META_LABELS if terminus_mode else {})
-                          | (unknown_dungeon.META_LABELS if unknown_dungeon_mode else {}))
+                          | (unknown_dungeon.META_LABELS if unknown_dungeon_mode else {})
+                          | (sea_den.META_LABELS if sea_den_mode else {}))
         files["PBS/map_metadata_kalos_opening.txt"] = metadata_fragment(base, ids, layouts, extra=extra_metadata)
         ownership = source_plan(base, ids, records, files, index=index, story=story,
                                 battles=battles, reservations=registry,
@@ -1522,7 +1543,8 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
                                               + ((league_diantha.RUNTIME,) if league_diantha_mode else ())
                                               + ((league_hall.RUNTIME,) if league_hall_mode else ())
                                               + ((terminus.RUNTIME,) if terminus_mode else ())
-                                              + ((unknown_dungeon.RUNTIME,) if unknown_dungeon_mode else ()))
+                                              + ((unknown_dungeon.RUNTIME,) if unknown_dungeon_mode else ())
+                                              + ((sea_den.RUNTIME,) if sea_den_mode else ()))
         files["kalos-opening-install-plan.json"] = (
             json.dumps(ownership, indent=2, sort_keys=True) + "\n").encode()
     manifest = {
@@ -1549,6 +1571,7 @@ def build(base, target, registry=None, *, story=False, marker=None, battles=Fals
         **({"league_hall": "ISOLATED_LOCAL_MEMORIAL_NO_GLOBAL_CHAMPION"} if league_hall_mode else {}),
         **({"terminus": "ISOLATED_R18_STATIC_ZYGARDE_KO_HOLD_NO_RESPAWN_POLICY"} if terminus_mode else {}),
         **({"unknown_dungeon": "ISOLATED_VILLAGE_NATIVE_SURF_MEWTWO_NO_RESPAWN_OR_STONE"} if unknown_dungeon_mode else {}),
+        **({"sea_den": "ISOLATED_PHYSICAL_PREVIEW_NO_ROAMER_PROOF_OR_BATTLE"} if sea_den_mode else {}),
         **({"league_entry": ("ISOLATED_LEAGUE_AND_LOCAL_EPILOGUE" if league_hall_mode
                              else "ISOLATED_FOUR_CHAMBERS_AND_DIANTHA_NO_HALL" if league_diantha_mode
                              else "ISOLATED_FOUR_CHAMBERS_NO_CHAMPION" if league_wings_mode
@@ -1668,6 +1691,8 @@ def main(argv=None):
                         help="Include Route 14 and Laverre south approach (implies --prism-tower).")
     parser.add_argument("--laverre-services", action="store_true",
                         help="Include Laverre plaza, Center and Fan Club (implies --laverre-trail).")
+    parser.add_argument("--sea-spirits-den-isolated", action="store_true",
+                        help="Include isolated Azure Bay observation only (implies Hall and Azure Bay source).")
     parser.add_argument("--unknown-dungeon-isolated", action="store_true",
                         help="Include the isolated native Surf route to Mewtwo (implies --league-hall-isolated).")
     parser.add_argument("--terminus-isolated", action="store_true",
@@ -1745,7 +1770,8 @@ def main(argv=None):
               lysandre_wings_mode=args.lysandre_wings, flare_hq_mode=args.flare_hq_perimeter, flare_egress_mode=args.flare_hq_egress, couriway_mode=args.couriway_isolated, snowbelle_approach_mode=args.snowbelle_approach, pokemon_village_mode=args.pokemon_village, snowbelle_gym_mode=args.snowbelle_gym,
               final_routes_mode=args.final_routes_isolated, victory_road_mode=args.victory_road_isolated, league_entry_mode=args.league_entry_isolated, league_wings_mode=args.league_wings_isolated,
               league_diantha_mode=args.league_diantha_isolated, league_hall_mode=args.league_hall_isolated,
-              terminus_mode=args.terminus_isolated, unknown_dungeon_mode=args.unknown_dungeon_isolated)
+              terminus_mode=args.terminus_isolated, unknown_dungeon_mode=args.unknown_dungeon_isolated,
+              sea_den_mode=args.sea_spirits_den_isolated)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error) as error:
         parser.exit(2, f"Kalos: {error}\n")
     return 0
