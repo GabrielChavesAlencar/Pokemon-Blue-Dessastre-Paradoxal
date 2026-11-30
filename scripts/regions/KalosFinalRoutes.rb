@@ -71,15 +71,15 @@ module BlueKalosFinalRoutes
       pbMessage(_INTL("A MO de Waterfall já está registrada. Ensine o golpe a um Pokémon da equipe antes de entrar na água."))
       return false
     end
+    # Shauna makes the native gift on R19. Preserve compatibility with an
+    # actual Waterfall HM already held by a save from the earlier bundle.
     owned = HM_IDS.find { |id| waterfall_hm?(id) && $bag.has?(id) }
-    chosen = owned || HM_IDS.find { |id| waterfall_hm?(id) }
-    unless chosen
-      pbMessage(_INTL("Este catálogo ainda não tem uma MO de Waterfall compatível."))
+    unless owned
+      pbMessage(_INTL("Na ponte da Rota 19, desafie Shauna, Tierno e Trevor para receber a MO."))
       return false
     end
-    return false unless owned || pbReceiveItem(chosen)
-    return false unless flags.equal?(local) && open? && $bag.has?(chosen)
-    local[HM_KEY] = chosen.to_s
+    return false unless flags.equal?(local) && open? && $bag.has?(owned)
+    local[HM_KEY] = owned.to_s
     pbMessage(_INTL("Com Iceberg, o registro local de Waterfall está liberado. Ensine o golpe de verdade a um Pokémon."))
     true
   end

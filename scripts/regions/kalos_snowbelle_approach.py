@@ -19,6 +19,15 @@ LAND = ((25, "QUAGSIRE", 46, 48), (20, "SLIGGOO", 47, 48), (20, "DRAPION", 46, 4
         (15, "WEEPINBELL", 46, 47), (10, "HAUNTER", 47, 48), (10, "CARNIVINE", 46, 48))
 TYPE = "BLUE_KALOS_R19_RANGER"
 TRAINERS = (("Rosa", (("SWALOT", 47), ("QUAGSIRE", 48))), ("Lina", (("SLIGGOO", 47), ("CARNIVINE", 48))))
+# Version is the real player's recorded Kalos starter, not the Pokémon in slot 1.
+BRIDGE_TYPES = ("BLUE_KALOS_R19_FRIEND_F", "BLUE_KALOS_R19_FRIEND_M")
+BRIDGE_TRAINERS = (
+    (BRIDGE_TYPES[0], "Shauna", 0, (("DELCATTY", 49), ("GOODRA", 49), ("GRENINJA", 51))),
+    (BRIDGE_TYPES[0], "Shauna", 1, (("DELCATTY", 49), ("GOODRA", 49), ("CHESNAUGHT", 51))),
+    (BRIDGE_TYPES[0], "Shauna", 2, (("DELCATTY", 49), ("GOODRA", 49), ("DELPHOX", 51))),
+    (BRIDGE_TYPES[1], "Tierno", 0, (("TALONFLAME", 48), ("ROSERADE", 49), ("CRAWDAUNT", 52))),
+    (BRIDGE_TYPES[1], "Trevor", 0, (("RAICHU", 49), ("AERODACTYL", 49), ("FLORGES", 51))),
+)
 ACTIONS = {
     "R19": ((4601, (29, 8), "R19_MARSH_SIGN", "marsh"),
             (4602, (31, 15), "R19_RANGER_ROSA", "battle(:rosa)"),
@@ -116,6 +125,17 @@ def fragments(base, ids):
         trainers.extend((f"[{TYPE},{name},0]", "LoseText = Bom caminho pela passarela."))
         trainers.extend(f"Pokemon = {mon},{level}" for mon, level in team)
         trainers.append("")
+    if set(BRIDGE_TYPES) & catalogue(base, "trainer_types"):
+        raise ValueError("Tipo de amigo da ponte R19 já instalado.")
+    bridge_species = {mon for _, _, _, team in BRIDGE_TRAINERS for mon, _ in team}
+    if bridge_species <= catalogue(base, "pokemon"):
+        for trainer_type, gender in zip(BRIDGE_TYPES, ("Female", "Male")):
+            types.extend((f"[{trainer_type}]", "Name = Treinador de Kalos",
+                          f"Gender = {gender}", "BaseMoney = 0", ""))
+        for trainer_type, name, version, team in BRIDGE_TRAINERS:
+            trainers.extend((f"[{trainer_type},{name},{version}]", "LoseText = Foi uma boa batalha!"))
+            trainers.extend(f"Pokemon = {mon},{level}" for mon, level in team)
+            trainers.append("")
     encounters = [f"[{ids['R19']:03d}]", "Land,24"]
     encounters.extend(f"    {weight},{mon},{lo},{hi}" for weight, mon, lo, hi in LAND)
     files = {path: ("\n".join(lines) + "\n").encode()
