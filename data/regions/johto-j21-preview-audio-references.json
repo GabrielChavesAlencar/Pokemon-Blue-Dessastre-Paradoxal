@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "kind": "JOHTO_J21_PREVIEW_AUDIO_REFERENCE_INVENTORY",
+  "region": "JOHTO",
+  "scope": "TEN_PINNED_PREVIEW_TRAINER_EVENTS_AND_RELATED_ROUTE_CAVE_BACKGROUND_REFERENCES",
+  "source_commit": "309a3655a49963fe084b45cea33e37396ad87266",
+  "source_tree": "7ab9f9e575547954d2b4aa734b462ab98f30090d",
+  "evidence_paths": {
+    "trainer_inventory": "data/regions/johto-j21-preview-trainer-inventory.json",
+    "encounter_inventory": "data/regions/johto-j21-preview-encounter-inventory.json",
+    "stage_terrain": "scripts/regions/stage_johto.py",
+    "opening_audio_labels": "scripts/regions/johto_opening.py",
+    "main_preview": "scripts/regions/johto_main_preview.py",
+    "private_qa_optional_audio": "scripts/regions/johto_qa.py",
+    "johto_battle_selection": "scripts/regions/JohtoPilot.rb",
+    "rival_type_builder": "scripts/regions/build_johto_rival_pbs_v2.py",
+    "violet_type_builder": "scripts/regions/build_johto_violet_stage11.py",
+    "violet_type_spec": "data/regions/johto-stage11-violet.json",
+    "shared_music_runtime": "scripts/music/BlueMusic.rb",
+    "music_rights_manifest": "data/johto-music.json",
+    "inactive_music_rules": "data/johto-music-rules.json"
+  },
+  "native_essentials_contract": {
+    "repository": "Maruno17/pokemon-essentials",
+    "ref": "ea7b5d56d2436591160983c4e641a2ceee2d875a",
+    "battle_audio": "Data/Scripts/019_Utilities/003_Utilities_BattleAudio.rb",
+    "trainer_battle_entry": "Data/Scripts/012_Overworld/002_Battle triggering/001_Overworld_BattleStarting.rb",
+    "native_fallback_when_reached": "Explicit native story override precedes trainer type (trainer battles only), map metadata, global metadata and stock named fallback. Shared BlueMusic configuration can intervene. No inherited effective cue is inferred."
+  },
+  "authored_map_background_references": {
+    "origin": "BLUE_PREVIEW_LABEL_ASSIGNMENT_NOT_AUDIO_IMPORT",
+    "contract": "Base terrain stage clears inherited donor BGM/BGS and autoplay. repair_opening declares the RPG map BGM by these names. Main preview disables map autoplay if its requested .ogg is absent from the target game's local Audio/BGM. Disabling autoplay is not proof of silence or lack of a custom local override.",
+    "maps": [
+      {
+        "map_key": "JOHTO_ROUTE_29",
+        "legacy_preview_map_id": 625,
+        "declared_bgm": "HGSS 109 Route 29",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 109 Route 29.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_ROUTE_30",
+        "legacy_preview_map_id": 626,
+        "declared_bgm": "HGSS 120 Route 30",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 120 Route 30.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_ROUTE_31",
+        "legacy_preview_map_id": 627,
+        "declared_bgm": "HGSS 120 Route 30",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 120 Route 30.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_ROUTE_32",
+        "legacy_preview_map_id": 629,
+        "declared_bgm": "HGSS 120 Route 30",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 120 Route 30.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_ROUTE_33",
+        "legacy_preview_map_id": 630,
+        "declared_bgm": "HGSS 120 Route 30",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 120 Route 30.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_UNION_CAVE",
+        "legacy_preview_map_id": 631,
+        "declared_bgm": "HGSS 128 Union Cave",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 128 Union Cave.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_UNION_CAVE_B1F",
+        "legacy_preview_map_id": 632,
+        "declared_bgm": "HGSS 128 Union Cave",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 128 Union Cave.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_UNION_CAVE_B2F",
+        "legacy_preview_map_id": 633,
+        "declared_bgm": "HGSS 128 Union Cave",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 128 Union Cave.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_VIOLET_GYM",
+        "legacy_preview_map_id": 677,
+        "declared_bgm": "HGSS 142 Pokemon Gym",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 142 Pokemon Gym.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_SPROUT_TOWER",
+        "legacy_preview_map_id": 678,
+        "declared_bgm": "HGSS 123 Sprout Tower",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 123 Sprout Tower.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_SPROUT_TOWER_2F",
+        "legacy_preview_map_id": 679,
+        "declared_bgm": "HGSS 123 Sprout Tower",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 123 Sprout Tower.ogg",
+        "evidence_ref": "opening_audio_labels"
+      },
+      {
+        "map_key": "JOHTO_SPROUT_TOWER_3F",
+        "legacy_preview_map_id": 680,
+        "declared_bgm": "HGSS 123 Sprout Tower",
+        "expected_local_ogg_for_autoplay": "Audio/BGM/HGSS 123 Sprout Tower.ogg",
+        "evidence_ref": "opening_audio_labels"
+      }
+    ]
+  },
+  "native_or_cloned_type_audio_fields": {
+    "BLUE_JOHTO_RIVAL": {
+      "kind": "COPIED_NATIVE_TRAINER_TYPE_FIELDS",
+      "base_type": "RIVAL1",
+      "effective_intro_battle_victory_cue_names": null,
+      "evidence": "rival_type_builder"
+    },
+    "YOUNGSTER": {
+      "kind": "EXISTING_NATIVE_TRAINER_TYPE_REFERENCE",
+      "base_type": "YOUNGSTER",
+      "effective_intro_battle_victory_cue_names": null,
+      "evidence": "trainer_inventory"
+    },
+    "BUGCATCHER": {
+      "kind": "EXISTING_NATIVE_TRAINER_TYPE_REFERENCE",
+      "base_type": "BUGCATCHER",
+      "effective_intro_battle_victory_cue_names": null,
+      "evidence": "trainer_inventory"
+    },
+    "BLUE_JOHTO_FALKNER": {
+      "kind": "COPIED_NATIVE_TRAINER_TYPE_EXCEPT_NAME",
+      "base_type": "BIRDKEEPER",
+      "effective_intro_battle_victory_cue_names": null,
+      "evidence": "violet_type_builder"
+    },
+    "BLUE_JOHTO_SAGE": {
+      "kind": "COPIED_NATIVE_TRAINER_TYPE_EXCEPT_NAME",
+      "base_type": "GENTLEMAN",
+      "effective_intro_battle_victory_cue_names": null,
+      "evidence": "violet_type_builder"
+    },
+    "BLUE_JOHTO_ELDER": {
+      "kind": "COPIED_NATIVE_TRAINER_TYPE_EXCEPT_NAME",
+      "base_type": "GENTLEMAN",
+      "effective_intro_battle_victory_cue_names": null,
+      "evidence": "violet_type_builder"
+    }
+  },
+  "authored_johto_battle_selector": {
+    "tracked_hook": "BlueJohtoPilot::BattleMusic",
+    "source_conditions": [
+      "Existing Johto regional state",
+      "Current map in 600–681 in this existing hook",
+      "No applicable nextBattleBGM / nextBattleVictoryBGM override",
+      "Matching local .ogg and audio resolver"
+    ],
+    "trainer_battle_cases": [
+      {
+        "case": "EXACT_BLUE_JOHTO_RIVAL",
+        "label": "HGSS 138 Battle! (Rival)"
+      },
+      {
+        "case": "BLUEMUSIC_CATEGORY_GYM",
+        "label": "HGSS 143 Battle! (Gym Leader Johto)"
+      },
+      {
+        "case": "OTHER_TRAINER_CATEGORY",
+        "label": "HGSS 118 Battle! (Trainer Battle Johto)"
+      }
+    ],
+    "trainer_victory_cases": [
+      {
+        "case": "BLUEMUSIC_CATEGORY_GYM",
+        "label": "HGSS 144 Victory! (Gym Leader)"
+      },
+      {
+        "case": "OTHER_TRAINER_CATEGORY",
+        "label": "HGSS 119 Victory! (Trainer Battle)"
+      }
+    ],
+    "by_type_cases": [
+      {
+        "case": "EXACT_BLUE_JOHTO_RIVAL",
+        "label": "HGSS 138 Battle! (Rival)"
+      },
+      {
+        "case": "EXACT_BLUE_JOHTO_FALKNER",
+        "label": "HGSS 143 Battle! (Gym Leader Johto)"
+      },
+      {
+        "case": "OTHER_TYPE",
+        "label": "HGSS 118 Battle! (Trainer Battle Johto)"
+      }
+    ],
+    "wild_for_related_routes": [
+      {
+        "case": "WILD_BATTLE",
+        "label": "HGSS 110 Battle! (Wild Pokemon Johto)"
+      },
+      {
+        "case": "WILD_VICTORY",
+        "label": "HGSS 111 Victory! (Wild Pokemon)"
+      }
+    ],
+    "no_hook_local_audio_fallback": "Calls super when no Johto audio is returned; provider order and values in the audited target are not proven."
+  },
+  "trainer_event_scope_refs": [
+    {
+      "event_key": "JH_ROUTE29_NPC_RIVAL",
+      "map_key": "JOHTO_ROUTE_29",
+      "legacy_preview_map_id": 625,
+      "trainer_type": "BLUE_JOHTO_RIVAL",
+      "authored_bgm_hook_case": "EXACT_RIVAL_DURING_TRAINER_BATTLE"
+    },
+    {
+      "event_key": "JH_ROUTE29_MIKE",
+      "map_key": "JOHTO_ROUTE_29",
+      "legacy_preview_map_id": 625,
+      "trainer_type": "YOUNGSTER",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    },
+    {
+      "event_key": "JH_ROUTE30_JOEY",
+      "map_key": "JOHTO_ROUTE_30",
+      "legacy_preview_map_id": 626,
+      "trainer_type": "YOUNGSTER",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    },
+    {
+      "event_key": "JH_ROUTE30_DON",
+      "map_key": "JOHTO_ROUTE_30",
+      "legacy_preview_map_id": 626,
+      "trainer_type": "BUGCATCHER",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    },
+    {
+      "event_key": "JH_ROUTE31_WADE",
+      "map_key": "JOHTO_ROUTE_31",
+      "legacy_preview_map_id": 627,
+      "trainer_type": "BUGCATCHER",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    },
+    {
+      "event_key": "JH_ROUTE31_IAN",
+      "map_key": "JOHTO_ROUTE_31",
+      "legacy_preview_map_id": 627,
+      "trainer_type": "YOUNGSTER",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    },
+    {
+      "event_key": "JH_VIOLET_FALKNER",
+      "map_key": "JOHTO_VIOLET_GYM",
+      "legacy_preview_map_id": 677,
+      "trainer_type": "BLUE_JOHTO_FALKNER",
+      "authored_bgm_hook_case": "FALKNER_BY_TYPE_EXACT_GYM_BUT_ACTUAL_BATTLE_AND_VICTORY_CATEGORY_DEPENDENT"
+    },
+    {
+      "event_key": "JH_SPROUT_SAGE_NICO",
+      "map_key": "JOHTO_SPROUT_TOWER",
+      "legacy_preview_map_id": 678,
+      "trainer_type": "BLUE_JOHTO_SAGE",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    },
+    {
+      "event_key": "JH_SPROUT_SAGE_TROY",
+      "map_key": "JOHTO_SPROUT_TOWER_2F",
+      "legacy_preview_map_id": 679,
+      "trainer_type": "BLUE_JOHTO_SAGE",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    },
+    {
+      "event_key": "JH_SPROUT_ELDER_LI",
+      "map_key": "JOHTO_SPROUT_TOWER_3F",
+      "legacy_preview_map_id": 680,
+      "trainer_type": "BLUE_JOHTO_ELDER",
+      "authored_bgm_hook_case": "TRAINER_OR_GYM_VIA_EFFECTIVE_BLUEMUSIC_CATEGORY"
+    }
+  ],
+  "private_qa_optional_file_expectations": {
+    "origin": "SEPARATE_QA_ONLY_OPTIONAL_LOCAL_DIRECTORY",
+    "notes": "These names are also literal file candidates in johto_opening.BATTLE_THEMES, which the optional private QA importer can read from a local directory. That code path is not the main preview's audio packaging, and loading an Ogg header would not establish use, attribution or distribution rights.",
+    "referenced_local_candidates": [
+      {
+        "label": "HGSS 110 Battle! (Wild Pokemon Johto)",
+        "local_candidate_ogg": "Audio/BGM/HGSS 110 Battle! (Wild Pokemon Johto).ogg"
+      },
+      {
+        "label": "HGSS 111 Victory! (Wild Pokemon)",
+        "local_candidate_ogg": "Audio/BGM/HGSS 111 Victory! (Wild Pokemon).ogg"
+      },
+      {
+        "label": "HGSS 118 Battle! (Trainer Battle Johto)",
+        "local_candidate_ogg": "Audio/BGM/HGSS 118 Battle! (Trainer Battle Johto).ogg"
+      },
+      {
+        "label": "HGSS 119 Victory! (Trainer Battle)",
+        "local_candidate_ogg": "Audio/BGM/HGSS 119 Victory! (Trainer Battle).ogg"
+      },
+      {
+        "label": "HGSS 138 Battle! (Rival)",
+        "local_candidate_ogg": "Audio/BGM/HGSS 138 Battle! (Rival).ogg"
+      },
+      {
+        "label": "HGSS 143 Battle! (Gym Leader Johto)",
+        "local_candidate_ogg": "Audio/BGM/HGSS 143 Battle! (Gym Leader Johto).ogg"
+      },
+      {
+        "label": "HGSS 144 Victory! (Gym Leader)",
+        "local_candidate_ogg": "Audio/BGM/HGSS 144 Victory! (Gym Leader).ogg"
+      }
+    ]
+  },
+  "availability_rights_and_playback": {
+    "rights_manifest_declares_recordings": [],
+    "rights_manifest_declares_verified_license": false,
+    "rights_manifest_declares_distribution_approved": false,
+    "actual_assets_or_checksums_observed": null,
+    "installed_or_played_cues_observed": null,
+    "effective_local_battle_metadata_and_categories_observed": null,
+    "scope_note": "Reference names only. No audio was copied, licensed, emitted or processed; not a playback, rights or completion receipt."
+  },
+  "first_evidence_gap": "The physical trainer-battle and victory selectors depend on BlueMusic.trainer_category. The by-type fallback alone hardcodes BLUE_JOHTO_FALKNER, while its generated native TrainerType Name is Leader, not Gym Leader. A local category record might establish gym, but none was inspected. Do not report gym audio for that encounter as proved."
+}
