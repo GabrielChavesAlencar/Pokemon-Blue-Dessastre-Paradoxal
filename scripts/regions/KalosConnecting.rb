@@ -39,6 +39,7 @@ module BlueKalosConnecting
       local["chateau_registered"] = true
     end
     pbMessage(_INTL("Vitórias registradas nesta primeira sala: {1} de {2}.", victories, TRAINERS.length))
+    pbMessage(_INTL("Hennessy: Esta recepção atende apenas a primeira sala. Títulos e decretos não estão disponíveis aqui. Para voltar à Rota 7, use a porta ao sul."))
     true
   end
 
