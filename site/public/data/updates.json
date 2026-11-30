@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "781deca4f45799c7557c7b9413e6a1721cf99b9c",
+      "date": "2026-11-30T15:13:43-03:00",
+      "title": "fix(android): reconhecer plugin protegido no modo sem cópia (#454)",
+      "category": "Correções"
+    },
+    {
       "sha": "5ffd91f8aa59658189e44d57720b968a17ffae42",
       "date": "2026-11-30T14:28:05-03:00",
       "title": "feat(android): atualizar pelas fontes sem copiar o jogo (#453)",
