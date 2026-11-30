@@ -122,33 +122,67 @@ module BlueKalosVictoryRoad
     true
   end
 
-  def self.rival_reward(local)
-    return false unless local && flags.equal?(local) && upper_open? &&
-                        local["kalos_victory_rival_gift"] != true
-    return false unless GameData::Item.try_get(:MAXREVIVE) && pbReceiveItem(:MAXREVIVE, 2)
-    local["kalos_victory_rival_gift"] = true
+  def self.rival_contact?(local, map, actor, player)
+    return false unless local && flags.equal?(local) && entry_open? &&
+                        player && $player.equal?(player) && map && $game_map.equal?(map) &&
+                        map.respond_to?(:events) && actor && $game_player.equal?(actor) &&
+                        actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    event = events[5002] if events.is_a?(Hash)
+    !!(event && event.id == 5002 && event.name == "VICTORY_RIVAL" && event.map_id == map.map_id &&
+       [event.x, event.y] == [19, 8] && actor.pbFacingEvent(true).equal?(event))
+  end
+
+  def self.rival_reward(local, map, actor, player)
+    key = "kalos_victory_rival_gift"
+    return false unless rival_contact?(local, map, actor, player) && upper_open? && !local.key?(key)
+    bag = $bag
+    return false unless bag && bag.respond_to?(:add_all) && bag.respond_to?(:quantity) &&
+                        defined?(GameData::Item)
+    item = GameData::Item.try_get(:MAXREVIVE)
+    return false unless item && item.id == :MAXREVIVE
+    before = bag.quantity(item.id)
+    return false unless before.is_a?(Integer) && before >= 0
+    # pbReceiveItem(…, 2) can write a partial amount before returning false.
+    # Native add_all preflights both units and performs no message/UI update.
+    if !bag.add_all(item.id, 2)
+      pbMessage(_INTL("Seu rival: Abra espaço para os dois itens e volte falar comigo."))
+      return false
+    end
+    return false unless bag.quantity(item.id) == before + 2 && $bag.equal?(bag) &&
+                        rival_contact?(local, map, actor, player) && upper_open? && !local.key?(key)
+    local[key] = true
+    pbMessage(_INTL("Seu rival entregou 2 {1}.", item.portion_name_plural))
     true
   end
 
   def self.rival
-    local = flags
-    return false unless local && entry_open? && $player.respond_to?(:female?)
-    return rival_reward(local) if upper_open?
-    return false if local["kalos_victory_rival_won"] == true
-    version = VARIANTS[local["starter"]]
-    if version.nil?
-      pbMessage(_INTL("A partida ainda não tem registro de um Pokémon inicial de Kalos para este duelo."))
-      return false
+    return false if @rival_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return false unless rival_contact?(local, map, actor, player) && player.respond_to?(:female?)
+    @rival_active = true
+    begin
+      return rival_reward(local, map, actor, player) if upper_open?
+      return false if local["kalos_victory_rival_won"] == true
+      version = VARIANTS[local["starter"]]
+      if version.nil?
+        pbMessage(_INTL("A partida ainda não tem registro de um Pokémon inicial de Kalos para este duelo."))
+        return false
+      end
+      kind, name = player.female? ? [:BLUE_KALOS_VICTORY_RIVAL_M, "Calem"] :
+                                    [:BLUE_KALOS_VICTORY_RIVAL_F, "Serena"]
+      pbMessage(_INTL("{1}: Chegamos longe. Que tal disputar mais uma batalha antes do mirante?", name))
+      return false unless rival_contact?(local, map, actor, player) && VARIANTS[local["starter"]] == version &&
+                          local["kalos_victory_rival_won"] != true
+      return false unless native_win?(kind, name, version) && rival_contact?(local, map, actor, player) &&
+                          VARIANTS[local["starter"]] == version && local["kalos_victory_rival_won"] != true
+      local["kalos_victory_rival_variant"] = version
+      local["kalos_victory_rival_won"] = true
+      pbMessage(_INTL("{1}: Foi uma boa batalha. A trilha continua pelo alto.", name))
+      rival_reward(local, map, actor, player)
+      true
+    ensure
+      @rival_active = false
     end
-    kind, name = $player.female? ? [:BLUE_KALOS_VICTORY_RIVAL_M, "Calem"] :
-                                  [:BLUE_KALOS_VICTORY_RIVAL_F, "Serena"]
-    pbMessage(_INTL("{1}: Chegamos longe. Que tal disputar mais uma batalha antes do mirante?", name))
-    return false unless native_win?(kind, name, version) && flags.equal?(local) &&
-                        entry_open? && VARIANTS[local["starter"]] == version
-    local["kalos_victory_rival_variant"] = version
-    local["kalos_victory_rival_won"] = true
-    pbMessage(_INTL("{1}: Foi uma boa batalha. A trilha continua pelo alto.", name))
-    rival_reward(local)
-    true
   end
 end
