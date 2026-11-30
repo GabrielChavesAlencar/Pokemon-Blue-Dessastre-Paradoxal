@@ -1,0 +1,119 @@
+import {esc,icon,normalize,pokemonPath,sprite} from './utils.js';
+import {regionPicker} from './regions.js';
+import {atlasMap} from './regional-atlas-maps.js';
+
+export const regionalLocationIds = Object.freeze(['kanto','johto','hoenn','sinnoh','unova','kalos']);
+const badge={catalog:'Catálogo da fonte',pilot:'Dados do piloto',scenario:'Somente cenário',
+  review:'Em revisão',source:'Prévia em código',planned:'Referência planejada'};
+const guides={sinnoh:'/sinnoh?aba=areas',unova:'/unova/areas'};
+const pageSize=18;
+let catalog;
+export async function loadRegionalLocations(fetcher=fetch) {
+  if(!catalog){
+    const response=await fetcher('/data/regional-locations.json');
+    if(!response.ok) throw new Error('atlas indisponível');
+    const parsed=await response.json();
+    if(parsed.schema!==1||!regionalLocationIds.every(r=>Array.isArray(parsed.regions?.[r]?.areas)))
+      throw new Error('atlas inválido');
+    catalog=parsed;
+  }
+  return catalog;
+}
+const urlFor=(region,params={})=>{
+  const search=new URLSearchParams({regiao:region});
+  for(const [k,v] of Object.entries(params)) if(v)search.set(k,v);
+  return '/localizacoes?'+search.toString();
+};
+const resolved=(model,id)=>model.byId.get(id)??model.byId.get(id.toUpperCase());
+const types=new Set(['todos','tabelas','referencias','sem-tabela']);
+const unique=ids=>[...new Set(ids)];
+const encounterIds=a=>unique(a.methods.flatMap(m=>m.slots.map(slot=>slot[0])));
+const references=a=>unique([...(a.references??[]),...(a.gifts??[])]);
+const values=a=>unique([...encounterIds(a),...references(a)]);
+export function filterRegionalLocations(areas,model,{q='',kind='todos'}={}) {
+  const text=normalize(q);
+  return areas.filter(a=>
+    (kind==='tabelas'?a.methods.length>0:kind==='referencias'?references(a).length>0:
+       kind==='sem-tabela'?a.methods.length===0:true) &&
+    (!text||normalize(a.name).includes(text)||values(a).some(id=>normalize(resolved(model,id)?.name??id).includes(text))));
+}
+function imageMarkup(region,a){
+  const {label,html}=atlasMap(region,a);
+  return `<div class="location-card-map atlas-card-map">${html}<span class="atlas-map-label">${esc(label)}</span><span class="location-variants">${esc(badge[a.status])}</span></div>`;
+}
+const iconSprite=(model,id)=>{
+  const p=resolved(model,id);
+  return p?`<img src="${esc(sprite(p))}" alt="${esc(p.name)}" title="${esc(p.name)}" width="40" height="40" loading="lazy" decoding="async"/>`:'';
+};
+function card(region,a,model,back){
+  const count=encounterIds(a).length, reference=references(a).length;
+  const preview=values(a).filter(id=>resolved(model,id)).slice(0,4);
+  const line=a.methods.length?unique(a.methods.map(m=>m.label)).slice(0,3).join(' · '):
+    a.gifts?.length?'Iniciais planejados':reference?'Espécies de referência':'Sem tabela de encontros no catálogo';
+  const countLabel=count?`${count} ${count===1?'espécie':'espécies'} no catálogo`
+    :reference?`${reference} ${reference===1?'referência':'referências'}`:'Sem dados confirmados';
+  return `<a class="location-card atlas-card" href="${esc(urlFor(region,{...back,area:a.id}))}">
+    ${imageMarkup(region,a)}<div class="location-card-copy">
+    <h3>${esc(a.name)} ${icon('arrow')}</h3><p>${esc(line)}</p>
+    <div class="location-sprites atlas-card-sprites">${preview.map(id=>iconSprite(model,id)).join('')}<span>${esc(countLabel)}</span></div></div></a>`;
+}
+function chipList(model,ids){
+  return `<div class="atlas-reference-list">${ids.map(id=>{
+    const p=resolved(model,id),label=p?.name??id;
+    return p?`<a class="filter-chip" href="${esc(pokemonPath(p))}">${iconSprite(model,id)} ${esc(label)}</a>`:`<span class="filter-chip">${esc(label)}</span>`;
+  }).join('')}</div>`;
+}
+function table(method,model){
+  const rows=method.slots.map(([id,min,max,chance])=>{
+    const p=resolved(model,id),name=p?.name??id;
+    const title=p?`<a href="${esc(pokemonPath(p))}">${iconSprite(model,id)} ${esc(name)}</a>`:`<span>${esc(name)}</span>`;
+    return `<tr><td>${title}</td><td>${min===max?min:`${min}–${max}`}</td><td>${chance.toLocaleString('pt-BR',{maximumFractionDigits:2})}%</td></tr>`;
+  }).join('');
+  return `<section class="encounter-card atlas-encounters"><h2>${esc(method.label)}</h2><table><thead><tr><th scope="col">Pokémon</th><th scope="col">Nível-base</th><th scope="col">Chance</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+}
+function detail(data,region,a,model,back){
+  const fileLink=(data.kalosRevision&&region==='kalos'&&/^[0-9a-f]{40}$/.test(data.kalosRevision))
+    ? (a.sources??[]).filter(s=>/^scripts\/regions\/kalos_[a-z0-9_]+\.py$/.test(s))
+      .map(s=>`<a class="text-link" href="https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/${data.kalosRevision}/${esc(s)}">Fonte da prévia ↗</a>`).join(' ') :'';
+  const legacy=region==='kanto'&&a.legacyId?.startsWith('kanto-')
+    ? `<a class="text-link" href="/localizacoes/${encodeURIComponent(a.legacyId)}">Ver ficha anterior de Kanto →</a>`:'';
+  return `<div class="container detail-container atlas-page">${regionPicker('localizacoes',region)}
+    <a class="back-link" href="${esc(urlFor(region,back))}">← Localizações de ${esc(data.regions[region].name)}</a>
+    <div class="article-heading"><span class="eyebrow">${esc(badge[a.status])}</span><h1>${esc(a.name)}</h1>
+    <p>As tabelas abaixo mostram o catálogo indicado, não um teste de captura no jogo.</p></div>
+    <figure class="atlas-detail-map">${imageMarkup(region,a)}</figure>
+    ${a.methods.length?`<div class="encounter-grid">${a.methods.map(m=>table(m,model)).join('')}</div><p class="data-note">Chance dentro da tabela do método, não chance de captura. O jogo pode ajustar níveis e disponibilidade.</p>`
+      :'<p class="future-notice">Sem tabela de encontros selvagens confirmada no catálogo do Blue para esta área.</p>'}
+    ${a.references?.length?`<section class="panel atlas-references"><h2>Espécies de referência</h2><p>Não confirmadas no Blue.</p>${chipList(model,a.references)}</section>`:''}
+    ${a.gifts?.length?`<section class="panel atlas-references"><h2>Iniciais planejados</h2><p>Presente da história, não encontro selvagem.</p>${chipList(model,a.gifts)}</section>`:''}
+    <div class="atlas-source-links">${legacy}${fileLink}</div></div>`;
+}
+export function regionalLocationPage(data,region,model,search) {
+  const entry=data.regions[region];
+  const q=(search.get('busca')||search.get('pokemon')||'').slice(0,100);
+  const kind=types.has(search.get('tipo'))?search.get('tipo'):'todos';
+  const back={busca:q,tipo:kind==='todos'?'':kind,pagina:search.get('pagina')};
+  const a=entry.areas.find(a=>a.id===search.get('area'));
+  if(a)return detail(data,region,a,model,back);
+  const visible=filterRegionalLocations(entry.areas,model,{q,kind});
+  const pages=Math.max(1,Math.ceil(visible.length/pageSize));
+  const n=Math.max(1,Math.min(pages,Math.trunc(Number(search.get('pagina'))) || 1));
+  const filtered=visible.slice((n-1)*pageSize,n*pageSize);
+  const currentGuide=guides[region];
+  const nTables=entry.areas.filter(a=>a.methods.length).length;
+  return `<div class="container atlas-page">${regionPicker('localizacoes',region)}
+    <header class="page-heading"><div><span class="eyebrow">ATLAS DE ENCONTROS</span><h1>Localizações de <em>${esc(entry.name)}</em></h1>
+    <p>Explore as áreas, os métodos de encontro e os Pokémon registrados no catálogo.</p></div>
+    <span class="page-counter">${icon('map')} <b>${entry.areas.length}</b> áreas · <b>${nTables}</b> com tabelas</span></header>
+    <p class="atlas-disclaimer">As imagens são esquemas autorais, não capturas do jogo. Prévia, referência e presente planejado não significam encontro confirmado.</p>
+    <form class="location-toolbar atlas-search" action="/localizacoes" method="get">
+      <input type="hidden" name="regiao" value="${esc(region)}"/><label class="search-field">${icon('search')}
+      <input type="search" name="busca" value="${esc(q)}" placeholder="Busque uma área ou um Pokémon…" aria-label="Buscar área ou Pokémon" maxlength="100"/></label>
+      <label class="select-field"><span>Dados</span><select name="tipo" aria-label="Filtrar por dados">${[['todos','Todas as áreas'],['tabelas','Com tabela'],['referencias','Com referências'],['sem-tabela','Sem tabela']].map(([id,label])=>`<option value="${id}"${kind===id?' selected':''}>${label}</option>`).join('')}</select></label>
+      <button class="button button-secondary" type="submit">Filtrar</button>
+    </form><div class="results-heading"><span><b>${visible.length}</b> áreas encontradas</span>${currentGuide?`<a class="text-link" href="${currentGuide}">Consultar o guia ${icon('arrow')}</a>`:''}</div>
+    ${filtered.length?`<section class="location-grid">${filtered.map(a=>card(region,a,model,{...back,pagina:n>1?n:''})).join('')}</section>`
+      :`<div class="empty-state"><h2>Nenhuma área encontrada.</h2><p>Tente outro nome ou escolha um filtro diferente.</p><a class="button button-secondary" href="${esc(urlFor(region))}">Limpar filtros</a></div>`}
+    ${pages>1?`<nav class="atlas-pagination" aria-label="Páginas do atlas">${n>1?`<a class="button button-secondary" href="${esc(urlFor(region,{...back,pagina:n-1}))}">← Anterior</a>`:''}<span>Página ${n} de ${pages}</span>${n<pages?`<a class="button button-secondary" href="${esc(urlFor(region,{...back,pagina:n+1}))}">Próxima →</a>`:''}</nav>`:''}
+    </div>`;
+}
