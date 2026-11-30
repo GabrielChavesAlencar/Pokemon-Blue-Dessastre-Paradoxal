@@ -94,6 +94,46 @@ Dir.mktmpdir('blue-kanto-music-runtime-') do |folder|
     MusicAssert.check('Preview and unconfigured Kanto maps remain original',
                       BlueMusic.kanto_audio_for('map',703).nil? &&
                       BlueMusic.kanto_audio_for('map',702).nil?)
+    route_theme='Kanto/1-32. Road to Cerulean City - Leaving Mt. Moon.mp3'
+    File.write("Audio/BGM/#{route_theme}",'synthetic route theme')
+    manifest='Data/blue-kanto-music.txt'
+    previous_manifest=File.read(manifest)
+    replace_manifest=proc do |content|
+      File.write(manifest,content)
+      BlueMusic.instance_variable_set(:@kanto_stamp,nil)
+    end
+    old_route_manifest=previous_manifest+
+      "SCOPE\t705\tROUTE_3\t0\nSCOPE\t706\tROUTE_5\t0\n"+
+      "MAP\t705\t#{route_theme}\t100\t100\n"
+    replace_manifest.call(old_route_manifest)
+    MusicAssert.check('Legacy Kanto manifest restores Route 5 with the Route 3 theme',
+                     BlueMusic.kanto_audio_for('map',706)&.name==route_theme)
+    MusicAssert.check('Route 5 lookup never matches a source ID or another map',
+                     BlueMusic.kanto_audio_for('map',56).nil? &&
+                     BlueMusic.kanto_audio_for('map',702).nil?)
+    BlueRegionalPolicy.region='DECADES'
+    MusicAssert.check('Legacy Route 5 binding never affects Decades',
+                     BlueMusic.kanto_audio_for('map',706).nil?)
+    BlueRegionalPolicy.region='KANTO'
+    replace_manifest.call(old_route_manifest.sub("ROUTE_5\t0","ROUTE_5\t1"))
+    MusicAssert.check('Preview Route 5 cannot use the fallback',
+                     BlueMusic.kanto_audio_for('map',706).nil?)
+    replace_manifest.call(old_route_manifest+"MAP\t706\tKanto/sample.mp3\t100\t100\n")
+    MusicAssert.check('Explicit regional Route 5 binding wins over the fallback',
+                     BlueMusic.kanto_audio_for('map',706)&.name=='Kanto/sample.mp3')
+    route5_native=Struct.new(:autoplay_bgm,:bgm).new(false,RPG::AudioFile.new('native Route 5'))
+    route5_map=Struct.new(:map_id).new(706)
+    route5_map.instance_variable_set(:@map,route5_native)
+    BlueMusic.instance_variable_set(:@testing,[1,[],[['706','mute','',100,100]]])
+    BlueMusic.apply_map(route5_map)
+    MusicAssert.check('Explicit player mute is not bypassed by Route 5 default',
+                      !route5_native.autoplay_bgm && route5_native.bgm.name=='native Route 5')
+    BlueMusic.instance_variable_set(:@testing,[1,[],[]])
+    replace_manifest.call(old_route_manifest)
+    File.delete("Audio/BGM/#{route_theme}")
+    MusicAssert.check('Missing shared MP3 leaves Route 5 native behavior intact',
+                     BlueMusic.kanto_audio_for('map',706).nil?)
+    replace_manifest.call(previous_manifest)
     wild=BlueMusic.battle_audio('wild')
     MusicAssert.check('Kanto battle lookup is scoped to compiled map',
                       wild && wild.volume==91 && wild.pitch==99)

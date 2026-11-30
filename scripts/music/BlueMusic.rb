@@ -184,6 +184,10 @@ module BlueMusic
         end
     if kind == 'map' && scope[map_id.to_i][0] == 'VIRIDIAN_CITY'
       row ||= maps.find { |id, _| scope[id] && scope[id][0] == 'PEWTER_CITY' }&.last
+    elsif kind == 'map' && scope[map_id.to_i][0] == 'ROUTE_5'
+      # Older Kanto manifests already know both route symbols but omit the
+      # Route 5 binding. Use its shared Route 3 theme without rewriting data.
+      row ||= maps.find { |id, _| scope[id] == ['ROUTE_3', false] }&.last
     end
     return nil unless row && valid_track?(row[0])
     RPG::AudioFile.new(row[0],row[1],row[2])
