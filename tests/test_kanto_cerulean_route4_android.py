@@ -33,7 +33,8 @@ class SourceZipFixture:
                 f"SCOPE\t{self.mapping[old]}\t{symbol}\t{int(int(old) in preview)}"
             )
         for row in RULES["maps"]:
-            if row["enabled"] and row["map"] in legacy.values() and row["map"] not in ("CERULEAN_CITY", "ROUTE_4", "ROUTE_5"):
+            if row["enabled"] and row["map"] in legacy.values() and row["map"] not in ("CERULEAN_CITY", "ROUTE_4", "ROUTE_5", "ROUTE_6",
+                                      "UNDERGROUND_NORTH", "UNDERGROUND_TUNNEL", "UNDERGROUND_SOUTH"):
                 original = next(k for k, symbol in SOURCE["maps"].items()
                                 if symbol == row["map"])
                 track = TRACKS[row["track"]]
@@ -74,7 +75,7 @@ class KantoCeruleanMusicRegression(unittest.TestCase):
         self.assertEqual((symbols["CERULEAN_CITY"]["track"], symbols["CERULEAN_CITY"]["enabled"]), (50, True))
         self.assertTrue(TRACKS[32]["filename"].startswith("1-32. Road to Cerulean City"))
         self.assertEqual(TRACKS[50]["filename"], "1-50. Fuchsia City.mp3")
-        self.assertEqual(sum(row["enabled"] for row in RULES["maps"]), 89)
+        self.assertEqual(sum(row["enabled"] for row in RULES["maps"]), 93)
 
     def test_produces_two_exact_bindings_without_reordering_other_music(self):
         original = self.source.music()

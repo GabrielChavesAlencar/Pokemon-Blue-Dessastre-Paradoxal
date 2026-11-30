@@ -15,7 +15,7 @@ class PhaseTwoMusicTests(KantoMusicPhaseOneTests):
         enabled = [row for row in self.rules["maps"] if row["enabled"]]
         disabled = {row["map"] for row in self.rules["maps"] if not row["enabled"]}
         self.assertGreaterEqual(self.rules["phase"], 2)
-        self.assertEqual(len(enabled), 85)
+        self.assertEqual(len(enabled), 89)
         self.assertEqual(disabled, {"SILPH_LOBBY"})
         self.assertEqual(compiler.phase2_track_numbers(self.project),
                          {6, 8, 13, 15, 17, 21, 25, 32, 34, 35, 36, 37, 40,
@@ -24,16 +24,16 @@ class PhaseTwoMusicTests(KantoMusicPhaseOneTests):
         self.assertEqual(sum(x["enabled"] for x in self.rules["events"]),6)
         self.assertEqual(sum(x["enabled"] for x in self.rules["scenes"]), 5)
 
-    def test_real_compiled_ids_emit_85_maps_2_vehicles_no_decades(self):
+    def test_real_compiled_ids_emit_89_maps_2_vehicles_no_decades(self):
         for number in compiler.phase2_track_numbers(self.project):
             self.add_music(number)
         content, report = self.compile()
         lines = content.decode().splitlines()
         maps = [row.split("\t") for row in lines if row.startswith("MAP\t")]
         modes = [row.split("\t") for row in lines if row.startswith("TRANSPORT\t")]
-        self.assertEqual(len(maps), 85)
+        self.assertEqual(len(maps), 89)
         self.assertEqual(len(modes), 2)
-        self.assertEqual(report["active_map_bindings"], 85)
+        self.assertEqual(report["active_map_bindings"], 89)
         self.assertEqual(report["active_transport_bindings"], 2)
         self.assertEqual(report["active_battle_bindings"], 0)
         # This fixture installs only 19 F2 tracks. Missing F3 tracks must
@@ -56,7 +56,7 @@ class PhaseTwoMusicTests(KantoMusicPhaseOneTests):
         self.assertIn(["TRANSPORT", "surf",
                        "Kanto/1-52. Surfing.mp3", "100", "100"], modes)
 
-    def test_route5_adds_only_its_real_exterior_binding(self):
+    def test_underground_corridor_changes_only_five_scoped_map_bindings(self):
         # Use the active source catalog, not the historical phase fixture.
         source = self.read("data/regions/kanto-source.json")
         root = Path(__file__).resolve().parents[1]
@@ -69,20 +69,27 @@ class PhaseTwoMusicTests(KantoMusicPhaseOneTests):
         self.pilot.write_text(json.dumps({"maps": self.mapping}), encoding="utf8")
         self.rules = json.loads((root / "data/kanto-music-rules.json").read_bytes())
         self.write_rules()
-        for number in (32, 50):
+        for number in (13, 15, 32, 50):
             self.add_music(number)
         result, report = self.compile()
-        route_id = report["real_map_ids"]["ROUTE_5"]
-        day_care_id = report["real_map_ids"]["DAY_CARE"]
-        binding = f"MAP\t{route_id}\tKanto/1-32. Road to Cerulean City - Leaving Mt. Moon.mp3\t100\t100"
+        names = {item["number"]: item["filename"] for item in self.catalog["files"]}
+        expected = {
+            "ROUTE_5": 32, "ROUTE_6": 32, "UNDERGROUND_TUNNEL": 13,
+            "UNDERGROUND_NORTH": 15, "UNDERGROUND_SOUTH": 15,
+        }
         new_lines = result.decode().splitlines()
-        self.assertEqual(new_lines.count(binding), 1)
-        self.assertIn(f"SCOPE\t{route_id}\tROUTE_5\t0", new_lines)
-        self.assertIn(f"MAP\t{day_care_id}\tKanto/1-50. Fuchsia City.mp3\t100\t100", new_lines)
-        self.rules["maps"] = [row for row in self.rules["maps"] if row["map"] != "ROUTE_5"]
+        def binding(symbol, track):
+            return f"MAP\t{report['real_map_ids'][symbol]}\tKanto/{names[track]}\t100\t100"
+
+        added_bindings = {binding(symbol, track) for symbol, track in expected.items()}
+        for symbol, track in expected.items():
+            self.assertIn(f"SCOPE\t{report['real_map_ids'][symbol]}\t{symbol}\t0", new_lines)
+            self.assertEqual(new_lines.count(binding(symbol, track)), 1)
+        self.assertIn(binding("DAY_CARE", 50), new_lines)
+        self.rules["maps"] = [row for row in self.rules["maps"] if row["map"] not in expected]
         self.write_rules()
         before, _ = self.compile()
-        self.assertEqual([row for row in new_lines[1:] if row != binding],
+        self.assertEqual([row for row in new_lines[1:] if row not in added_bindings],
                          before.decode().splitlines()[1:])
 
     def test_missing_file_uses_original_map_audio_instead_of_fake_binding(self):
@@ -92,7 +99,7 @@ class PhaseTwoMusicTests(KantoMusicPhaseOneTests):
                                   self.catalog["files"] if item["number"] == 6)
         pallet.unlink()
         content, report = self.compile()
-        self.assertEqual(report["active_map_bindings"], 84)
+        self.assertEqual(report["active_map_bindings"], 88)
         self.assertEqual(report["active_transport_bindings"], 2)
         self.assertFalse(any(row.startswith("MAP\t705\t") for row in
                              content.decode().splitlines()))
@@ -105,7 +112,7 @@ class PhaseTwoMusicTests(KantoMusicPhaseOneTests):
         row["enabled"]=True
         self.write_rules()
         content, report=self.compile()
-        self.assertEqual(report["active_map_bindings"],85)
+        self.assertEqual(report["active_map_bindings"],89)
         self.assertIn("SILPH_LOBBY",report["preview_skipped"])
         self.assertFalse(any(row.startswith(f"MAP\t{self.mapping['177']}\t") for
                              row in content.decode().splitlines()))

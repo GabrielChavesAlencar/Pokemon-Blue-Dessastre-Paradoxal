@@ -108,6 +108,18 @@ Dir.mktmpdir('blue-kanto-music-runtime-') do |folder|
     replace_manifest.call(old_route_manifest)
     MusicAssert.check('Legacy Kanto manifest restores Route 5 with the Route 3 theme',
                      BlueMusic.kanto_audio_for('map',706)&.name==route_theme)
+    corridor_manifest=old_route_manifest+
+      "SCOPE\t707\tROUTE_6\t0\nSCOPE\t708\tUNDERGROUND_TUNNEL\t0\n"+
+      "SCOPE\t709\tUNDERGROUND_NORTH\t0\nSCOPE\t710\tUNDERGROUND_SOUTH\t0\n"+
+      "SCOPE\t711\tROUTE_1\t0\nSCOPE\t712\tPEWTER_CITY\t0\n"+
+      "MAP\t711\tKanto/route1.mp3\t100\t100\nMAP\t712\tKanto/pewter.mp3\t100\t100\n"
+    %w[route1 pewter].each { |name| File.write("Audio/BGM/Kanto/#{name}.mp3","synthetic") }
+    replace_manifest.call(corridor_manifest)
+    MusicAssert.check('Legacy corridor resolves native themes for Route 6, tunnel and entrances',
+                     BlueMusic.kanto_audio_for('map',707)&.name==route_theme &&
+                     BlueMusic.kanto_audio_for('map',708)&.name=='Kanto/route1.mp3' &&
+                     [709,710].all? { |id| BlueMusic.kanto_audio_for('map',id)&.name=='Kanto/pewter.mp3' })
+    replace_manifest.call(old_route_manifest)
     MusicAssert.check('Route 5 lookup never matches a source ID or another map',
                      BlueMusic.kanto_audio_for('map',56).nil? &&
                      BlueMusic.kanto_audio_for('map',702).nil?)
