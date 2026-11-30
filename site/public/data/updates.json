@@ -2,6 +2,18 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "6ab7126a8909d24a80e9e1524b98721785e65528",
+      "date": "2026-11-29T23:58:52-03:00",
+      "title": "Desbloqueia atualizações de Hoenn pelo instalador Python do Android",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "893f691c99e50904696993eb29c495c40141f25d",
+      "date": "2026-11-29T23:48:09-03:00",
+      "title": "Sincroniza cópias de Hoenn no utilitário portátil de MapIDs",
+      "category": "Melhorias"
+    },
+    {
       "sha": "b5315250bdeac885261dc35cc2ddf272cee18533",
       "date": "2026-11-29T23:38:18-03:00",
       "title": "Publica a atualização parcial da campanha de Hoenn",
