@@ -41,7 +41,11 @@ CAVE = (
 )
 NPCS = {
     "R09": ((801, (16, 3), "KALOS_R09_RANGER", "ranger"),),
-    "CINTILANTE_GALERIA": ((801, (24, 5), "KALOS_FLARE_GALLERY", "battle(:entrance)"),),
+    "CINTILANTE_GALERIA": (
+        (801, (24, 5), "KALOS_FLARE_GALLERY", "battle(:entrance)"),
+        (810, (6, 6), "KALOS_GLITTERING_HARD_STONE", "gallery_find(:hard_stone)"),
+        (811, (25, 18), "KALOS_GLITTERING_SHADOW_CLAW", "gallery_find(:shadow_claw)"),
+    ),
     "CINTILANTE_ESCAVACAO": (
         (801, (8, 13), "KALOS_FLARE_LOWER", "battle(:lower)"),
         (802, (17, 9), "KALOS_FLARE_PAIR", "battle(:pair)"),

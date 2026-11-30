@@ -7,6 +7,12 @@ module BlueKalosGlittering
   GRUNT_F = :BLUE_KALOS_GLITTERING_FLARE_F
   FOSSILS = [:JAWFOSSIL, :SAILFOSSIL].freeze
 
+  # These are event indices and tiles on the already-authored gallery, not MapIDs.
+  GALLERY_FINDS = {
+    :hard_stone => [810, "KALOS_GLITTERING_HARD_STONE", 6, 6, :HARDSTONE, "glittering_hard_stone"].freeze,
+    :shadow_claw => [811, "KALOS_GLITTERING_SHADOW_CLAW", 25, 18, :TM65, "glittering_shadow_claw_tm"].freeze
+  }.freeze
+
   def self.flags
     return nil unless defined?(BlueKalosAmbrette)
     BlueKalosAmbrette.flags
@@ -32,6 +38,55 @@ module BlueKalosGlittering
     return false unless pbConfirmMessage(_INTL("Guarda: Quer recuperar seus Pokémon antes da caverna?"))
     $player.heal_party
     pbMessage(_INTL("Guarda: Siga pelo centro da galeria para chegar à escavação. Para voltar a Ambrette, saia pela Rota 9."))
+    true
+  end
+
+  def self.gallery_find_here?(local, map, actor, data)
+    return false unless local && flags.equal?(local) && map && $game_map.equal?(map) &&
+                        map.respond_to?(:events) && actor && $game_player.equal?(actor) &&
+                        actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    event_id, name, x, y = data
+    event = events[event_id]
+    !!(event && event.id == event_id && event.map_id == map.map_id &&
+       event.name == name && [event.x, event.y] == [x, y] &&
+       actor.pbFacingEvent(true).equal?(event))
+  end
+
+  def self.gallery_find_native?(id)
+    return false unless defined?(GameData::Item)
+    item = GameData::Item.try_get(id)
+    return false unless item && item.id == id
+    if id == :TM65
+      return !!(item.is_TM? && item.move == :SHADOWCLAW &&
+                defined?(GameData::Move) && GameData::Move.try_get(:SHADOWCLAW))
+    end
+    id == :HARDSTONE && item.can_hold? && !item.is_machine?
+  end
+
+  def self.gallery_find(key)
+    return false if @gallery_find_active
+    data = GALLERY_FINDS[key]
+    local, map, actor, bag = flags, $game_map, $game_player, $bag
+    return false unless data && bag && gallery_find_here?(local, map, actor, data)
+    item, receipt = data[4], data[5]
+    if local.key?(receipt)
+      pbMessage(_INTL("Você já recolheu o achado deste desvio."))
+      return false
+    end
+    return false unless gallery_find_native?(item)
+    return false if item == :TM65 && bag.has?(item)
+    @gallery_find_active = true
+    begin
+      quantity = bag.quantity(item)
+      return false unless pbReceiveItem(item)
+      return false unless flags.equal?(local) && $bag.equal?(bag) && !local.key?(receipt) &&
+                          bag.quantity(item) == quantity + 1
+      local[receipt] = true
+    ensure
+      @gallery_find_active = false
+    end
     true
   end
 
