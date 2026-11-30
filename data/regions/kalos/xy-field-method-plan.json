@@ -1,0 +1,321 @@
+{
+  "schema": 1,
+  "region": "KALOS",
+  "activation": false,
+  "purpose": "SYMBOLIC_METHOD_ROUTING_ONLY",
+  "catalog_commit": "de6760be38b60a3024f1d9054330ff265f0dc619",
+  "source_base": "57f9a467d36e38e1e4fe132402a0ded12e5b0b3f",
+  "source_tree": "0949933bc2205ff54bb84415e77846add8e18800",
+  "map_candidates": {
+    "kalos-route-2": [
+      "R02"
+    ],
+    "santalune-forest": [
+      "FLORESTA"
+    ],
+    "kalos-route-3": [
+      "R03"
+    ],
+    "kalos-route-4": [
+      "R04"
+    ],
+    "kalos-route-5": [
+      "R05"
+    ],
+    "kalos-route-6": [
+      "R06"
+    ],
+    "parfum-palace": [
+      "PARFUM_JARDIM"
+    ],
+    "kalos-route-7": [
+      "R07_LESTE",
+      "R07_OESTE"
+    ],
+    "connecting-cave": [
+      "CAVERNA_CONEXAO"
+    ],
+    "kalos-route-8": [
+      "R08_ALTA",
+      "R08_BAIXA"
+    ],
+    "ambrette-town": [
+      "AMBRETTE"
+    ],
+    "kalos-route-9": [
+      "R09"
+    ],
+    "glittering-cave": [
+      "CINTILANTE_GALERIA",
+      "CINTILANTE_ESCAVACAO"
+    ],
+    "cyllage-city": [
+      "CYLLAGE"
+    ],
+    "kalos-route-10": [
+      "R10"
+    ],
+    "kalos-route-11": [
+      "R11"
+    ],
+    "reflection-cave": [
+      "REFLEXOS_ENTRADA",
+      "REFLEXOS_B1",
+      "REFLEXOS_B2",
+      "REFLEXOS_SAIDA"
+    ],
+    "shalour-city": [
+      "SHALOUR"
+    ],
+    "kalos-route-12": [
+      "R12_OESTE",
+      "R12_LESTE"
+    ],
+    "azure-bay": [
+      "AZURE_ESTREITO",
+      "AZURE_BAIA"
+    ],
+    "kalos-route-13": [
+      "R13_NORTE",
+      "R13_SUL"
+    ],
+    "kalos-route-14": [
+      "R14"
+    ],
+    "laverre-city": [
+      "LAVERRE_CENTRO"
+    ],
+    "kalos-route-15": [
+      "R15"
+    ],
+    "kalos-route-16": [
+      "R16"
+    ],
+    "lost-hotel": [
+      "LOST_HOTEL_NORTE",
+      "LOST_HOTEL_SUL"
+    ],
+    "frost-cavern": [
+      "FROST_ENTRADA",
+      "FROST_GELO",
+      "FROST_REFUGIO"
+    ],
+    "kalos-route-17": [
+      "R17_PORTAO",
+      "R17_TRILHA_BAIXA"
+    ],
+    "kalos-route-18": [
+      "R18"
+    ],
+    "couriway-town": [
+      "COURIWAY"
+    ],
+    "kalos-route-19": [
+      "R19"
+    ],
+    "kalos-route-20": [
+      "R20"
+    ],
+    "pokemon-village": [
+      "VILA_POKEMON"
+    ],
+    "kalos-route-21": [
+      "R21"
+    ],
+    "kalos-route-22": [
+      "R22"
+    ],
+    "kalos-victory-road": [
+      "VITORIA_ENTRADA",
+      "VITORIA_RUINAS",
+      "VITORIA_GALERIA_ALTA",
+      "VITORIA_MIRANTE"
+    ]
+  },
+  "special_locations": {
+    "friend-safari": "NEEDS_NATIVE_SAFARI_AND_POSTGAME_POLICY",
+    "roaming-kalos": "NEEDS_NATIVE_ROAMER_IDENTITY_AND_LEDGER",
+    "team-flare-secret-hq": "STATIC_VERSION_DECISION_NOT_AUTHORIZED",
+    "sea-spirits-den": "STATIC_POSTGAME_NOT_SCOPE",
+    "unknown-dungeon": "STATIC_POSTGAME_NOT_SCOPE",
+    "terminus-cave": "CAVE_LAYOUT_AND_STATIC_POSTGAME_NOT_SCOPE",
+    "kalos-berry-fields": "BERRY_TYPE_AND_NATIVE_ENCOUNTER_TRIGGER_UNPROVEN",
+    "aquacorde-town": "STARTER_EVENT_LEDGER_ONLY",
+    "lumiose-city": "GIFT_EVENT_LEDGER_ONLY",
+    "tower-of-mastery": "GIFT_EVENT_LEDGER_ONLY"
+  },
+  "requirements": {
+    "walk": [
+      "WALK_TILE_FAMILY_MATCH",
+      "STEP_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "rough-terrain": [
+      "ROUGH_TERRAIN_EXACT",
+      "STEP_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "yellow-flowers": [
+      "YELLOW_FLOWERS_EXACT",
+      "STEP_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "red-flowers": [
+      "RED_FLOWERS_EXACT",
+      "STEP_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "purple-flowers": [
+      "PURPLE_FLOWERS_EXACT",
+      "STEP_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "surf": [
+      "SURFABLE_WATER_CONNECTED",
+      "SURF_STEP_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "old-rod": [
+      "REACHABLE_FISHABLE_WATER",
+      "OLD_ROD_HOOK",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "good-rod": [
+      "REACHABLE_FISHABLE_WATER",
+      "GOOD_ROD_HOOK",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "super-rod": [
+      "REACHABLE_FISHABLE_WATER",
+      "SUPER_ROD_HOOK",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "rock-smash": [
+      "AUTHORED_ROCK_EVENT",
+      "ROCK_SMASH_AUTHORIZED",
+      "ROCK_SMASH_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "horde": [
+      "HORDE_NATIVE_GROUP_RULE",
+      "HORDE_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "berry-trees": [
+      "BERRY_SUBTYPE_AND_CONDITION",
+      "TREE_SHAKE_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "rustling-bush-ambush": [
+      "BUSH_EXACT",
+      "AMBUSH_LOCAL_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "ceiling-ambush": [
+      "CAVE_FLOOR_EXACT",
+      "CEILING_ZONE",
+      "AMBUSH_LOCAL_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "ground-ambush": [
+      "DUST_ZONE_EXACT",
+      "AMBUSH_LOCAL_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "sky-ambush": [
+      "SKY_ZONE_EXACT",
+      "AMBUSH_LOCAL_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "trash-can-ambush": [
+      "TRASH_CAN_CONDITION",
+      "CALENDAR_POLICY",
+      "AMBUSH_LOCAL_TRIGGER",
+      "POOL_NATIVE_SPECIES_AND_FORMS"
+    ],
+    "gift": [
+      "NATIVE_STORY_OR_GIFT_SOURCE",
+      "ONE_TIME_NATIVE_CLAIM",
+      "NOT_RANDOM_PBS"
+    ],
+    "static": [
+      "NATIVE_STORY_OR_STATIC_SOURCE",
+      "LOSSES_AND_RETURNS_DO_NOT_CONSUME_CHANCE",
+      "NOT_RANDOM_PBS"
+    ]
+  },
+  "explicit_source_links": [
+    {
+      "location": "kalos-route-12",
+      "area": null,
+      "method": "surf",
+      "map": "R12_OESTE",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_route12_surf.py",
+      "note": "Native Water source preview on west bay; not equivalent rates."
+    },
+    {
+      "location": "kalos-route-12",
+      "area": null,
+      "method": "good-rod",
+      "map": "R12_OESTE",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_route12_surf.py",
+      "note": "Scoped GoodRod source preview only."
+    },
+    {
+      "location": "kalos-route-14",
+      "area": null,
+      "method": "surf",
+      "map": "R14",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_laverre_trail.py",
+      "note": "Scoped Water source preview along marsh."
+    },
+    {
+      "location": "kalos-route-14",
+      "area": null,
+      "method": "old-rod",
+      "map": "R14",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_laverre_trail.py",
+      "note": "Scoped OldRod source preview only."
+    },
+    {
+      "location": "kalos-route-14",
+      "area": null,
+      "method": "good-rod",
+      "map": "R14",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_laverre_trail.py",
+      "note": "Scoped GoodRod source preview only."
+    },
+    {
+      "location": "pokemon-village",
+      "area": null,
+      "method": "surf",
+      "map": "VILA_POKEMON",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_pokemon_village.py",
+      "note": "Scoped Water source preview in village."
+    },
+    {
+      "location": "kalos-route-7",
+      "area": null,
+      "method": "static",
+      "map": "R07_LESTE",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_route_seven.py",
+      "note": "Snorlax story static battle, not a random pool."
+    },
+    {
+      "location": "kalos-route-12",
+      "area": null,
+      "method": "gift",
+      "map": "R12_OESTE",
+      "proof": "AUTHORED_SOURCE_PREVIEW_ONLY",
+      "source": "scripts/regions/kalos_route12_surf.py",
+      "note": "Lapras story gift, not repeatable random availability."
+    }
+  ]
+}
