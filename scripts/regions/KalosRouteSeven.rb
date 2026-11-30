@@ -58,10 +58,23 @@ module BlueKalosRouteSeven
     mon
   end
 
+  def self.encounter_context?(local, player, map, temp)
+    !!(local && flags.equal?(local) && local["palace_flute_loan"] == true &&
+       !local.key?("r07_snorlax_result") && player && $player.equal?(player) &&
+       map && $game_map.equal?(map) && BlueKalosOpening.has_partner? && ready? &&
+       temp && $game_temp.equal?(temp) && temp.battle_rules.empty? &&
+       !BattleCreationHelperMethods.skip_battle?)
+  end
+
   def self.play_flute
+    return false if @engaged
     local = flags
     return false unless local
     return false if bridge_open?
+    if local.key?("r07_snorlax_result")
+      pbMessage(_INTL("O registro do Snorlax não pôde ser lido. O guardião não vai repetir um encontro já registrado."))
+      return false
+    end
     unless local["palace_flute_loan"] == true
       bridge_blocked
       return false
@@ -70,37 +83,42 @@ module BlueKalosRouteSeven
       pbMessage(_INTL("O guardião pede que você volte com um Pokémon capaz de batalhar."))
       return false
     end
-    return false unless ready?
-    return false unless pbConfirmMessage(_INTL("Guardião: Posso tocar a flauta? A ponte só fica livre se você derrotar ou capturar Snorlax."))
-    # Debug Ctrl and no-able-party can return fake WIN in the native helper;
-    # unrelated pending rules (from another event) must not be consumed.
-    return false unless $game_temp && $game_temp.battle_rules.empty?
-    return false if BattleCreationHelperMethods.skip_battle?
-    snorlax = foe
-    return false unless snorlax
-    pbMessage(_INTL("O guardião tocou a Flauta Poké. Snorlax despertou!"))
-    return false if BattleCreationHelperMethods.skip_battle?
-    # A negative outcome variable is a no-op in Essentials 21.1 pbSet.
-    # Preserve native blackout and capture behavior without a global slot.
-    setBattleRule("single", "canRun", "cannotLose", "outcome", -1)
+    player, map, temp = $player, $game_map, $game_temp
+    return false unless encounter_context?(local, player, map, temp)
+    # Keep the guard throughout both dialogs and the native encounter.
+    @engaged = true
     begin
-      outcome = WildBattle.start_core(snorlax)
-    rescue StandardError
-      $game_temp.clear_battle_rules
-      raise
-    end
-    result = RESULTS[outcome]
-    unless result
-      if outcome == 3
-        pbMessage(_INTL("Snorlax voltou a dormir. O guardião pode tentar outra vez quando você estiver pronto."))
+      prompt = _INTL("Guardião: Posso tocar a flauta? A ponte só fica livre se você derrotar ou capturar Snorlax.")
+      return false unless pbConfirmMessage(prompt) && encounter_context?(local, player, map, temp)
+      snorlax = foe
+      return false unless snorlax
+      pbMessage(_INTL("O guardião tocou a Flauta Poké. Snorlax despertou!"))
+      # A map/party change or foreign rule during either dialog must not give
+      # this script ownership of the next battle or grant it a skipped win.
+      return false unless encounter_context?(local, player, map, temp)
+      begin
+        setBattleRule("single", "canRun", "cannotLose", "outcome", -1)
+        encounter_rules = temp.battle_rules.dup
+        outcome = WildBattle.start_core(snorlax)
+      rescue StandardError
+        temp.clear_battle_rules if encounter_rules && temp.battle_rules == encounter_rules
+        raise
       end
-      return false
+      result = RESULTS[outcome]
+      unless result
+        if outcome == 3
+          pbMessage(_INTL("Snorlax voltou a dormir. O guardião pode tentar outra vez quando você estiver pronto."))
+        end
+        return false
+      end
+      return false unless flags.equal?(local) && local["palace_flute_loan"] == true &&
+                          !local.key?("r07_snorlax_result")
+      local["r07_snorlax_result"] = result
+      pbMessage(_INTL("Guardião: A ponte está livre. Você já pode seguir para oeste."))
+      true
+    ensure
+      @engaged = false
     end
-    current = flags
-    return false unless current.equal?(local)
-    local["r07_snorlax_result"] = result
-    pbMessage(_INTL("Guardião: A ponte está livre. Você já pode seguir para oeste."))
-    true
   end
 
   def self.west_sign
