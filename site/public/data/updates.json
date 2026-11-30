@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "8ef246d83ac3ba5ef744039210725571fef79313",
+      "date": "2026-11-30T17:19:18-03:00",
+      "title": "Audit the exact Termux lock delta and require native Android smoke",
+      "category": "Melhorias"
+    },
+    {
       "sha": "aeb42c75a2595bfc96be882f0eb94a1f30b4ebfb",
       "date": "2026-11-30T16:52:12-03:00",
       "title": "Fix Android update locking on Termux shared storage",
