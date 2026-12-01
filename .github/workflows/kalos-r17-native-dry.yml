@@ -46,6 +46,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: scope
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: |
             qa/kalos_r17_native
@@ -55,6 +56,8 @@ jobs:
             tests
       - name: Preservar somente as entradas locais da checagem R17
         run: |
+          $scopeSha = git -C scope rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $scopeSha -ne $env:GITHUB_SHA) { throw 'Revisão das ferramentas não confere.' }
           $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
           if (Test-Path -LiteralPath $qa) { throw 'Escopo local não está limpo.' }
           New-Item -ItemType Directory -Path $qa | Out-Null
@@ -71,6 +74,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Campaign.rb inválido.' }
           ruby scope/tests/kalos_authored_gym_policy.rb
           if ($LASTEXITCODE -ne 0) { throw 'Política Kalos não passou no contrato Ruby.' }
+          ruby scope/tests/kalos_infestation_reward_draft.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Política isolada da MT não passou nos testes Ruby.' }
           Copy-Item scope/qa/kalos_r17_native/viola_overlay.py,scope/qa/kalos_r17_native/check_viola_battle.rb -Destination $qa
           Copy-Item scope/scripts/regions/KalosOpeningBattle.rb,scope/scripts/regions/kalos_opening_battle_data.py -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/santalune_overlay.py,scope/qa/kalos_r17_native/check_santalune.rb -Destination $qa
@@ -293,8 +298,6 @@ jobs:
       - name: Auditar itens e verificar o rascunho Kalos da MT Infestation
         run: |
           $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
-          ruby scope/tests/kalos_infestation_reward_draft.rb
-          if ($LASTEXITCODE -ne 0) { throw 'Política isolada da MT não passou nos testes Ruby.' }
           $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
           $prior = Join-Path $env:RUNNER_TEMP 'kalos-viola-policy-overlay'
           $out = Join-Path $env:RUNNER_TEMP 'kalos-viola-item-overlay'
