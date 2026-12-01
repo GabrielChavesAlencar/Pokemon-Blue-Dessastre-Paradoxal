@@ -12,9 +12,10 @@ module JohtoFalknerNativeBattleCheck
     File.binwrite(STAGE,name)
   end
 
-  # HUD-less local-input adapter only. The same production Battle#pbStartBattle
-  # still resolves damage, responses, switching, and the final decision.
-  class Commands < Battle::DebugSceneNoVisuals
+  # Per-instance input adapter on the native graphical scene. Deluxe Battle
+  # Kit calls graphical sprite/midbattle methods that the stock debug scene
+  # does not implement. Let the real scene own them, not a list of no-ops.
+  module Commands
     def pbStartBattle(battle)
       super
       @foes = battle.pbParty(1).compact
@@ -39,7 +40,13 @@ module JohtoFalknerNativeBattleCheck
       false
     end
 
-    def pbFightMenu(index, _mega=false)
+    # A final paused message can wait for hardware input indefinitely on a
+    # runner; use the native brief-message renderer (and forward its block).
+    def pbDisplayPausedMessage(text,&animation)
+      pbDisplayMessage(text,true,&animation)
+    end
+
+    def pbFightMenu(index,*_mechanics)
       battler = @battle.battlers[index]
       move = battler.moves.index { |m| m && m.id == :THUNDERBOLT }
       JohtoFalknerNativeBattleCheck.need(move && @choices < 20 && (yield move),
@@ -58,7 +65,14 @@ module JohtoFalknerNativeBattleCheck
 
   module SceneSelector
     def create_battle_scene
-      JohtoFalknerNativeBattleCheck.active? ? Commands.new : super
+      scene = super
+      return scene unless JohtoFalknerNativeBattleCheck.active?
+      JohtoFalknerNativeBattleCheck.need(scene.is_a?(Battle::Scene) &&
+        scene.respond_to?(:pbUpdateSubstituteSprite,true) &&
+        scene.respond_to?(:pbForceEndSpeech,true),
+        "cena gráfica nativa/DBK não está disponível")
+      scene.extend(Commands)
+      scene
     end
   end
 

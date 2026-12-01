@@ -376,6 +376,42 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             with self.assertRaisesRegex(source.SourceError,"Runtime Johto mudou"):
                 ci.falkner_modules(stage)
 
+    def test_falkner_commands_extend_only_the_native_graphical_scene(self):
+        ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ruby not installed")
+        harness=Path(ci.ROOT,"qa/unified_campaign/JohtoFalknerNativeBattleCheck.rb")
+        self.run_ruby_fixture(ruby,harness,"""
+module Battle
+  class Scene
+    def pbUpdateSubstituteSprite(*); :native_sprite; end
+    def pbForceEndSpeech(*); :native_speech; end
+    def pbCommandMenu(*); :native_input; end
+    def pbDisplayMessage(text,brief)
+      [text,brief,yield]
+    end
+  end
+end
+module NativeFactory
+  def create_battle_scene
+    Battle::Scene.new
+  end
+end
+go=Object.new
+go.extend(NativeFactory)
+go.extend(JohtoFalknerNativeBattleCheck::SceneSelector)
+plain=go.create_battle_scene
+abort "factory changed outside fixture" unless plain.pbCommandMenu == :native_input
+JohtoFalknerNativeBattleCheck.instance_variable_set(:@active,true)
+scene=go.create_battle_scene
+abort "not a real scene instance" unless scene.instance_of?(Battle::Scene)
+abort "DBK visuals overridden" unless scene.pbUpdateSubstituteSprite == :native_sprite &&
+  scene.pbForceEndSpeech == :native_speech && plain.pbCommandMenu == :native_input
+abort "player input changed" unless scene.pbCommandMenu == 0 && scene.pbDisplayConfirmMessage == false
+abort "dropped native message block" unless scene.pbDisplayPausedMessage("text") {:effect} ==
+  ["text",true,:effect]
+""")
+
     def test_ruby_allows_only_the_two_native_synthetic_autosaves(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
