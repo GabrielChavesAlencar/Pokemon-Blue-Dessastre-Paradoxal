@@ -170,7 +170,7 @@ def read_runtime_harness(variant):
     # This exact path has 13,837 pinned bytes (also fits Windows CRLF); no
     # other scenario, native runtime, asset or archive receives a larger cap.
     limits={"qa/unified_campaign/JohtoGoldenrodBlackoutCheck.rb":16_000,
-            "qa/unified_campaign/JohtoR36SudowoodoNativeCheck.rb":14_000}
+            "qa/unified_campaign/JohtoR36SudowoodoNativeCheck.rb":15_000}
     limit=limits.get(rel,12_000)
     return a.o.read(a.ci.ROOT,rel,limit=limit)
 

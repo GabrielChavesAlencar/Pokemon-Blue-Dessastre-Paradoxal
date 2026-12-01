@@ -1425,12 +1425,88 @@ puts "regional-only adapter; rejected false wins, recognized numeric KO/capture"
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertIn(b"regional-only adapter",result.stdout)
 
+    def test_sudowoodo_native_lane_uses_stock_step_not_event_avoidance(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Caminhada da faixa sul requer Ruby")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/sd_native.RUBY)
+        script="""
+ARGV.each { |f| load f }
+module Graphics
+  def self.update; end
+end
+module System
+  def self.uptime; 0; end
+end
+class Terrain
+  def can_surf; false; end
+  alias ledge can_surf
+  alias ice can_surf
+  alias waterfall can_surf
+  alias waterfall_crest can_surf
+end
+class Corridor
+  def map_id; 800; end
+  def valid?(x,y); (35..37).cover?(x) && y==9; end
+  def terrain_tag(*); Terrain.new; end
+  def events; {1=>Struct.new(:x,:y,:through).new(36,9,true)}; end
+end
+$game_map=Corridor.new
+$PokemonGlobal=Struct.new(:surfing,:diving,:bicycle).new(false,false,false)
+class Walker
+  attr_reader :x,:walks
+  attr_accessor :sealed
+  def initialize; @x=35; @walks=[]; end
+  def y; 9; end
+  def through; false; end
+  def moving?; false; end
+  def update; end
+  def passable?(x,y,direction)
+    dx={6=>1,4=>-1}[direction]
+    dx && !@sealed && $game_map.valid?(x+dx,y)
+  end
+  def move_generic(d,active)
+    raise unless active && passable?(@x,9,d)
+    @x+={6=>1,4=>-1}.fetch(d)
+    @walks << [@x,9]
+  end
+end
+$game_player=Walker.new
+core=JohtoOpeningNativeCheck
+qa=JohtoR36SudowoodoNativeCheck
+begin
+  core.path_to([37,9],dry:true)
+  raise "planner unexpectedly ignored through event"
+rescue RuntimeError => err
+  raise unless err.message.include?("porta sem percurso no motor")
+end
+$game_player.sealed=true
+begin
+  qa.walk_open_lane(800,6)
+  raise "closed lane incorrectly traversed"
+rescue RuntimeError => err
+  raise unless err.message.include?("Faixa sul bloqueada") && $game_player.walks.empty?
+end
+$game_player.sealed=false
+raise unless qa.walk_open_lane(800,6)==2 && qa.walk_open_lane(800,4)==2
+raise unless $game_player.walks==[[36,9],[37,9],[36,9],[35,9]] && core.position==[800,35,9]
+puts "native step contract uses both stock permission and actual coordinates"
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            driver=Path(temp)/"lane-open.rb"
+            driver.write_text(script,encoding="utf-8")
+            checked=subprocess.run([ruby,"--disable-gems",str(driver),*map(str,files)],
+                                   capture_output=True,check=False,timeout=45)
+        self.assertEqual(checked.returncode,0,checked.stderr.decode(errors="replace"))
+        self.assertIn(b"both stock permission and actual coordinates",checked.stdout)
+
     def test_sudowoodo_native_harness_uses_stock_controls_in_bounded_exact_file(self):
         raw=(a.ci.ROOT/sd_native.RUBY).read_bytes()
-        self.assertLessEqual(len(raw.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")),14_000)
+        self.assertLessEqual(len(raw.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")),15_000)
         for term in (b"def pbStartBattle",b"def pbEndBattle",b"battle.wildBattle?",b"q.mode==:run ? 3 : 0",
                      b"@battle.decision",b'open?(map)==expected',b'$game_switches[97]=original_skip',
-                     b'$game_temp.battle_rules.merge!(original_rules)',b"O.dry_walk(far)"):
+                     b'$game_temp.battle_rules.merge!(original_rules)',b"walk_open_lane(r36,6)"):
             self.assertIn(term,raw)
         for term in (b"@battle.decision=",b"moveto(",b'$game_self_switches[[r36,1,"A"]]=true',
                      b"def pbWildBattle",b"transfer_player",b"def pbRegisterMove"):

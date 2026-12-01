@@ -135,6 +135,20 @@ module JohtoR36SudowoodoNativeCheck
          !pbMapInterpreter.running? && !$game_temp.player_transferring,"Resultado/colisão não reflete o callback exato")
   end
 
+  # Deliberate steps: the generic door planner excludes all event coordinates,
+  # including the now blank through page in the middle of this lane.
+  def self.walk_open_lane(map,dir)
+    xs={6=>[35,36,37],4=>[37,36,35]}.fetch(dir)
+    xs.each_cons(2) do |from,to|
+      O.on_foot!
+      need(O.position==[map,from,9] && $game_player.passable?(from,9,dir),"Faixa sul bloqueada em #{from},9")
+      O.step(dir)
+      need(O.position==[map,to,9],"Motor não caminhou pela faixa sul, esperado #{to},9")
+    end
+    O.on_foot!
+    2
+  end
+
   def self.party_for(mode)
     s,l,m=RULES.fetch(mode)
     p=Pokemon.new(s,l)
@@ -257,11 +271,13 @@ module JohtoR36SudowoodoNativeCheck
     flags_per_call=@results.map { |pair| pair[1] ? 1 : 0 }
 
     phase("R36_SUDOWOODO_NATIVE_SOUTH_LANE_WALK_AND_RETURN")
-    fence=$game_map.events.fetch(2)
-    need(!fence.through && fence.tile_id==1019 && !$game_player.passable?(35,8,6),"Faixa norte indevidamente liberada")
-    legs << O.dry_walk(far)
+    tree,fence=$game_map.events.values_at(1,2)
+    need(tree.through && tree.character_name.empty? && tree.tile_id==0 && tree.list.map(&:code)==[0] &&
+         !fence.through && fence.tile_id==1019 && !$game_player.passable?(35,8,6),"Páginas/colisões divergem após o KO")
+    legs << walk_open_lane(r36,6)
+    need(O.position==far,"Marco a leste da árvore não alcançado")
     crossed=[*O.position,open?(r36) ? 1 : 0,flags[FLAG] ? 1 : 0]
-    legs << O.dry_walk(stance)
+    legs << walk_open_lane(r36,4)
     legs << O.dry_walk(home)
     audit=O.autosave_audit
     need(legs==[25,2,2,25] && [audit[:steps],audit[:walk],$stats.distance_walked-distance]==[54,54,54] &&
