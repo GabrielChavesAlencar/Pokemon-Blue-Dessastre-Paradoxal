@@ -16,6 +16,10 @@ PAIR = {
 }
 PAIR_SIGNER = "17ae227147e8ac4c3daab4a5b7baa63af16f9608b4ae5048cb018c7b4bbfd1f7"
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64", "riscv64"}
+BUILD_TOOLS_FILES = {
+    "lib/apksigner.jar": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec",
+    "aapt.exe": "c528418af0c5152650d9532485f371e8eed98e1436d1ab1a197580b97917b561",
+}
 
 
 def version_metadata(text, expected_package, expected_version):
@@ -28,13 +32,39 @@ def version_metadata(text, expected_package, expected_version):
             "min_sdk":int(sdk[1]),"target_sdk":int(target[1]) if target else None}
 
 
-def signature_metadata(raw):
-    rows=re.findall(r"(?im)^Signer #([1-9][0-9]*) certificate SHA-256 digest: ([a-f0-9]{64})[ \t]*$",raw)
-    schemes=sorted({int(n) for n in re.findall(
-        r"(?im)^Verified using v([23]) scheme .*: true[ \t]*$",raw)})
-    if len(rows)!=1 or rows[0][0]!="1" or not schemes:
-        raise ValueError("APK does not have one independently parsed v2/v3 signature")
-    return {"certificate_sha256":rows[0][1].lower(),"verified_signature_schemes":schemes}
+def signature_metadata(raw, label, tools_version):
+    # The exact Build Tools 36.0.0 verifier was independently exercised on
+    # both pinned files. Parse only its documented success grammar.
+    lines=raw.splitlines()
+    rows=[]
+    counts=[]
+    schemes={
+        "1":"JAR signing", "2":"APK Signature Scheme v2", "3":"APK Signature Scheme v3",
+        "3.1":"APK Signature Scheme v3.1", "4":"APK Signature Scheme v4",
+    }
+    statuses={}
+    for line in lines:
+        signer=re.fullmatch(r"Signer #([1-9][0-9]*) certificate SHA-256 digest: ([a-fA-F0-9]{64})",line)
+        count=re.fullmatch(r"Number of signers: ([0-9]{1,3})",line)
+        if signer:
+            rows.append(signer.groups())
+        if count:
+            counts.append(count[1])
+        for version,description in schemes.items():
+            prefix=f"Verified using v{version} scheme ({description}): "
+            if line==prefix+"true" or line==prefix+"false":
+                statuses.setdefault(version,[]).append(line[len(prefix):])
+    expected={"1":["true"],"2":["true"],"3":["false"],"3.1":["false"],"4":["false"]}
+    print(f"APK signature: {label} build_tools={tools_version} verifies_line={lines.count('Verifies')} "
+          f"signer_count_fields={len(counts)} digest_fields={len(rows)} "
+          + " ".join(f"v{v}=" + (statuses[v][0] if len(statuses.get(v,[]))==1
+                                  else "multiple" if v in statuses else "missing") for v in expected))
+    if lines.count("Verifies")!=1 or counts!=["1"] or len(rows)!=1 or rows[0][0]!="1" or statuses!=expected:
+        raise ValueError("APK signature does not match the independently verified one-signer v1/v2 profile")
+    digest=rows[0][1].lower()
+    if digest!=PAIR_SIGNER:
+        raise ValueError("Official APK signer does not match the independently verified fingerprint")
+    return {"certificate_sha256":digest,"verified_signature_schemes":[1,2]}
 
 
 def libs(path):
@@ -58,14 +88,15 @@ def libs(path):
 
 
 def sdk_tools(sdk):
-    tools=[]
-    for p in (sdk/"build-tools").iterdir():
-        m=re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)",p.name)
-        if m and (p/"aapt.exe").is_file() and (p/"lib/apksigner.jar").is_file():
-            tools.append((tuple(map(int,m.groups())),p))
-    if not tools:
-        raise ValueError("No preinstalled Android build-tools with both two read-only verifiers")
-    return max(tools)[1]
+    # Keep the known CLI format that independently verified the exact pair.
+    tools=sdk/"build-tools"/"36.0.0"
+    for rel,expected in BUILD_TOOLS_FILES.items():
+        verifier=tools/rel
+        if not verifier.is_file():
+            raise ValueError("Preinstalled Android Build Tools 36.0.0 read-only verifiers are unavailable")
+        if file_hash(verifier)!=expected:
+            raise ValueError("Android Build Tools 36.0.0 verifier differs from the official package fingerprint")
+    return tools
 
 
 def command(args):
@@ -105,9 +136,9 @@ def run():
         payload_hash=file_hash(p)
         if payload_hash != pinned_sha:
             raise ValueError("Official APK bytes differ from the approved fingerprint")
-        sig=signature_metadata(command(["java","-jar",str(tools/"lib/apksigner.jar"),"verify","--verbose","--print-certs",str(p)]))
-        if sig["certificate_sha256"] != PAIR_SIGNER:
-            raise ValueError("Official APK signer does not match the independently verified fingerprint")
+        sig=signature_metadata(command(
+            ["java","-jar",str(tools/"lib/apksigner.jar"),"verify","--verbose","--print-certs",str(p)]),
+            label,tools.name)
         badging=command([str(tools/"aapt.exe"),"dump","badging",str(p)])
         facts[label]={**version_metadata(badging,package,version),**sig,
                       "publisher_handle":handle,"file_sha256":payload_hash,"bytes":p.stat().st_size,
@@ -115,6 +146,7 @@ def run():
     a,b=(facts[k] for k in PAIR)
     report={"marker":"MAPID_W08B_OFFICIAL_APK_METADATA_OK","revision":os.environ["GITHUB_SHA"],
             "hosted_runner":"windows-2022","build_tools_version":tools.name,"vendor_transport":transport,
+            "build_tools_fingerprints_sha256":BUILD_TOOLS_FILES,
             "pair":facts,"pair_has_same_observed_signer":a["certificate_sha256"]==b["certificate_sha256"],
             "abi_intersection":sorted(set(a["native_libraries_by_abi"]) & set(b["native_libraries_by_abi"])),
              "trust_anchor":"Official public publisher catalogue, matched pinned exact APK files, and independently verified pinned signer.",
