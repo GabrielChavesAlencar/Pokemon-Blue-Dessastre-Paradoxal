@@ -19,9 +19,9 @@ O catálogo Blue continua separado: inclui conteúdo do jogo-base, integrações
 | Kalos | 445 | 24 | 98 | 10 | 577 | 577 |
 | Alola | 153 | 8 | 63 | 54 | 278 | 278 |
 | Galar | 58 | 10 | 20 | 77 | 165 | 165 |
-| Hisui | 3 | 0 | 33 | 0 | 36 | 36 |
+| Hisui | 3 | 0 | 39 | 0 | 42 | 42 |
 | Paldea | 289 | 23 | 52 | 12 | 376 | 376 |
-| **Total** | | | | | **3389** | **3381** |
+| **Total** | | | | | **3395** | **3387** |
 <!-- COVERAGE_END -->
 
 As contagens medem **registros de combate ou variantes**, não pessoas únicas, percentual do jogo, nem cobertura exaustiva dos cartuchos. Um mesmo adversário pode ter várias equipes. Inventários regulares variam por região; locais ainda não identificados permanecem indicados como tal. A tela agrupa treinadores principais quando a identidade é conhecida e omite duplicatas exatas já presentes no Blue. O corpus não vira automaticamente uma lista de implementação.
