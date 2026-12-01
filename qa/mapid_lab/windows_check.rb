@@ -1,0 +1,160 @@
+# This injected Main exists only in the disposable Windows QA copy.
+module BlueMapIDWindowsQA
+  IDS = [999, 1000, 1001, 5000, 9000, 9999, 10000].freeze
+  SLOT = "Blue MapID Lab Synthetic".freeze
+  VECTORS = {2 => [0,1], 4 => [-1,0], 6 => [1,0], 8 => [0,-1]}.freeze
+  def self.need(ok, desc); raise desc unless ok; end
+  def self.pos; [$game_map.map_id, $game_player.x, $game_player.y]; end
+  def self.stage(txt); File.binwrite(File.join(@profile, "stage.txt"), txt); end
+
+  def self.mount
+    orig = load_data("Data/MapInfos.rxdata")
+    new_infos = load_data("BlueMapIDFixture/MapInfos.rxdata")
+    need(new_infos.keys == IDS && (orig.keys & new_infos.keys).empty?, "map index collision")
+    donor = load_data(format("Data/Map%03d.rxdata", $data_system.start_map_id))
+    tileset = load_data("Data/Tilesets.rxdata").fetch(donor.tileset_id)
+    samples = []
+    donor.height.times do |y|
+      donor.width.times do |x|
+        tile = donor.data[x,y,0]
+        samples << tile if tile >= 384 && donor.data[x,y,1] == 0 && donor.data[x,y,2] == 0 &&
+                          (tileset.passages[tile] & 15) == 0 && tileset.priorities[tile] == 0
+      end
+    end
+    floor = samples.group_by { |tile| tile }.max_by { |_, all| all.size }
+    need(floor, "no donor floor with free passage")
+    IDS.each do |id|
+      file = format("Map%03d.rxdata", id)
+      need(!File.exist?(File.join("Data", file)), "occupied #{file}")
+      map = load_data(File.join("BlueMapIDFixture", file))
+      map.tileset_id = donor.tileset_id
+      map.height.times { |y| map.width.times { |x| map.data[x,y,0] = floor[0] } }
+      map.events.each_value { |e| e.pages[0].graphic.character_name = "Object_Cut" }
+      save_data(map, File.join("Data", file))
+    end
+    existing = orig.keys.sort
+    save_data(orig.merge(new_infos), "Data/MapInfos.rxdata")
+    merged = load_data("Data/MapInfos.rxdata")
+    need(merged.keys.sort == (existing + IDS).sort && merged.keys.size == existing.size + IDS.size,
+         "native MapInfos merge failed")
+  end
+
+  def self.step(d)
+    before = pos
+    dx, dy = VECTORS.fetch(d)
+    need($game_player.passable?(before[1],before[2],d), "blocked native floor")
+    $game_player.move_generic(d,true)
+    need(pos == [before[0], before[1]+dx,before[2]+dy], "native stepping failed")
+    deadline = System.uptime + 4
+    while $game_player.moving?
+      Graphics.update
+      Input.update
+      $game_player.update
+      need(System.uptime < deadline, "native walk animation timeout")
+    end
+    @steps += 1
+  end
+
+  def self.press(id, facing)
+    event = $game_map.events.fetch(id)
+    need(event.trigger == 0 && !event.starting && !pbMapInterpreter.running?, "unexpected action event")
+    $game_player.turn_generic(facing)
+    need($game_player.check_event_trigger_there([0]) && event.starting, "action button missed event #{id}")
+    interpreter = pbMapInterpreter
+    interpreter.setup_starting_event
+    need(interpreter.running? && interpreter.instance_variable_get(:@event_id) == id, "wrong native event")
+    deadline = System.uptime + 6
+    while interpreter.running? && !$game_temp.player_transferring
+      Graphics.update
+      interpreter.update
+      need(System.uptime < deadline, "interpreter timed out")
+    end
+    if $game_temp.player_transferring
+      $scene.transfer_player
+      interpreter.update
+    end
+  end
+
+  def self.forward(target)
+    step(6) while pos[1] < 11
+    press(1,6)
+    need(pos == [target,3,6] && !$game_temp.player_transferring, "native forward map mismatch #{target}")
+  end
+
+  def self.write_result
+    flag = $game_self_switches[[10000,3,"A"]] ? 1 : 0
+    body = [ENV.fetch("BLUE_MAPID_NONCE"), @mode, *pos, @steps, flag].join(",")
+    File.binwrite(File.join(@profile, "#{@mode}.txt"), body)
+  end
+
+  def self.run
+    @profile = File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
+    @mode = ENV.fetch("BLUE_MAPID_MODE")
+    @steps = 0
+    stage("game initialization")
+    Game.initialize
+    need(Settings::LANGUAGES.size <= 1, "language selector unsupported")
+    saves = File.realpath(File.join(@profile,"saves"))
+    need(File.dirname(saves).downcase == @profile.downcase, "nonisolated save directory")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,saves.freeze)
+    slot = SaveData.get_full_path(SLOT)
+    need(File.dirname(File.expand_path(slot)).downcase == saves.downcase, "slot outside QA profile")
+    Game.set_up_system
+    if @mode == "save"
+      need(Dir.empty?(saves), "unexpected preexisting saves")
+      stage("donor control and sparse map mount")
+      Game.start_new
+      need(pos.first.between?(1,275) && $game_map.width > 0, "donor game control failed")
+      mount
+      $data_system.start_map_id, $data_system.start_x, $data_system.start_y = [999,10,6]
+      Game.start_new
+      need(pos == [999,10,6] && !$game_player.through && !$DEBUG, "map999 native boot failed")
+      $scene.createSpritesets
+      Graphics.transition(0)
+      stage("999 to 1000 and return")
+      forward(1000)
+      press(2,4)
+      need(pos == [999,11,6], "native return to map999 failed")
+      stage("higher maps")
+      IDS.drop(1).each { |id| forward(id) }
+      2.times { step(6) }
+      need(pos == [10000,5,6] && !$game_self_switches[[10000,3,"A"]], "wrong high-ID NPC baseline")
+      press(3,8)
+      need(pos == [10000,5,6] && $game_self_switches[[10000,3,"A"]], "native self-switch did not persist")
+      stage("native save at 10000")
+      need(Game.save(SLOT) && File.file?(slot) && File.size(slot) > 0, "native Game.save failed")
+    elsif @mode == "reload"
+      stage("new process native reload")
+      need(File.file?(slot) && Dir.children(saves) == [File.basename(slot)], "missing or extra save slot")
+      snapshot = SaveData.read_from_file(slot)
+      need(snapshot.is_a?(Hash), "unexpected save type")
+      SaveData.mark_values_as_unloaded
+      Game.load(snapshot)
+      $scene.createSpritesets
+      need(pos == [10000,5,6] && $game_self_switches[[10000,3,"A"]] && $game_map.events[3],
+           "reloaded map, event or switch mismatch")
+    else
+      raise "invalid test mode"
+    end
+    write_result
+  end
+end
+
+begin
+  $DEBUG = false
+  MessageTypes.load_default_messages if File.file?("Data/messages_core.dat")
+  module BlueMapIDNoPluginModal
+    def error(message); raise RuntimeError, message; end
+    def pluginErrorMsg(name, script); raise($! || "Plugin failed: #{name}/#{script}"); end
+  end
+  PluginManager.singleton_class.prepend(BlueMapIDNoPluginModal)
+  PluginManager.runPlugins
+  BlueMapIDWindowsQA.run
+rescue Exception => error
+  text = ([error.class.to_s, error.message] + Array(error.backtrace).first(8)).join("\n")
+  File.binwrite(File.join(ENV.fetch("BLUE_MAPID_PROFILE"), "stage.txt"), text)
+  warn text
+  exit! 1
+end
+exit
