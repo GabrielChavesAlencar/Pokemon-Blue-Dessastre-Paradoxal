@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "d989abfc720b5b997e2d216720542e2793305bd0",
+      "date": "2026-12-01T09:57:26-03:00",
+      "title": "docs: add executable Codex roadmap for extended global MapIDs",
+      "category": "Documentação"
+    },
+    {
       "sha": "6dad3b76508fb873633082b244002ef033d6899b",
       "date": "2026-12-01T09:52:28-03:00",
       "title": "docs: add Blue Extended MapID System research",
