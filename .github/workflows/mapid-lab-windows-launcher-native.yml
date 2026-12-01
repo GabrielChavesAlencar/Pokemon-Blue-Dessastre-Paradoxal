@@ -8,6 +8,7 @@ on:
       - 'qa/mapid_lab/windows_launcher_observer.rb'
       - 'qa/mapid_lab/stage_windows_native_launcher.py'
       - 'qa/mapid_lab/verify_windows_native_launcher.py'
+      - 'qa/mapid_lab/windows_owned_job.py'
 permissions:
   contents: read
 concurrency:
@@ -87,3 +88,10 @@ jobs:
           path: ${{ runner.temp }}/mapid-w07b2.json
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: mapid-lab-w07b2-sanitized-diagnostic
+          path: ${{ runner.temp }}/mapid-w07b2-diagnostic.json
+          if-no-files-found: ignore
+          retention-days: 7

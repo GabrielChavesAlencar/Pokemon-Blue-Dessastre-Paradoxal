@@ -3,31 +3,90 @@ import json
 import os
 from pathlib import Path
 import secrets
-import subprocess
 import sys
 import tempfile
+import time
 
 from crash_recovery import file_bytes, is_dir, no_link
 from stage_windows_native_launcher import APP, MARKER, ORG
 from verify_windows_launcher import NAME, OWNER, OWNER_BYTES, SELECTORS, sha
 from windows_boot import DONOR, SCRIPT_SHA, need
+from windows_owned_job import OwnedWindowsJob, windows_for
 
 
 SLOT = "File A.rxdata"
 
 
-def execute(launcher, cwd, env, log, args=(), timeout=150):
-    with log.open("xb") as capture:
-        child = subprocess.Popen([str(launcher), *args], cwd=cwd, env=env, stdout=capture,
-                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-        try:
-            rc = child.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            child.kill()
-            child.wait(timeout=10)
-            raise RuntimeError("normal Lab startup/title did not complete; hosted GUI closed by runner")
-    out = log.read_text(errors="replace")[-4_000:]
-    return child.pid, rc, out.strip()
+TRACE_LABELS = frozenset({
+    "observer_active", "native_preload", "stock_main", "stock_system", "stock_intro",
+    "title", "title_confirm", "stock_load_screen", "load_menu", "menu_confirm",
+    "game_create", "game_reopen", "native_field_create", "native_field_reopen",
+    "native_root_mismatch", "native_observer_guard_failed",
+})
+ERROR_CUES = (
+    "script error", "syntaxerror", "runtimeerror", "typeerror", "nameerror",
+    "no such file", "unowned lab root", "different app identity",
+    "path differs", "thread error", "dll", "compiler", "loaderror",
+)
+
+
+def trace_label(app, pid):
+    p = app/f"trace-{pid}.txt"
+    if not p.is_file():
+        return "no observer trace"
+    if not no_link(p) or p.stat().st_size > 100:
+        return "unrecognized observer trace"
+    text = file_bytes(p).decode("ascii", errors="replace").strip()
+    return text if text in TRACE_LABELS else "unrecognized observer trace"
+
+
+def diagnostics(out, stage, snapshot, phase, report=None):
+    known = {
+        "phase": phase, "observer_trace": stage, "owned_windows": snapshot,
+        "diagnostic_stderr_cues": [s for s in ERROR_CUES if s in out.lower()],
+    }
+    if report is not None and not os.path.lexists(report):
+        with report.open("x", encoding="utf-8") as f:
+            json.dump(known, f, indent=2)
+            f.write("\n")
+    return json.dumps(known, ensure_ascii=True, separators=(",", ":"))
+
+
+def execute(launcher, cwd, env, log, *, app, phase, failure_receipt, args=(), timeout=150):
+    deadline = time.monotonic()+timeout
+    next_snapshot = 0
+    observation, snapshot, error = "no observer trace", [], None
+    sampled = set()
+    with log.open("xb") as capture, OwnedWindowsJob() as job:
+        pid = job.start(launcher, cwd, env, capture, args)
+        while True:
+            rc = job.poll(100)
+            now = time.monotonic()
+            observation = trace_label(app, pid)
+            if rc is not None:
+                grace = time.monotonic()+1
+                while job.pids() and time.monotonic() < grace:
+                    time.sleep(.025)
+                if job.pids():
+                    error = "launcher exited while its owned runtime was still live"
+                    job.stop()
+                break
+            if now >= next_snapshot:
+                visible = windows_for(job.pids())
+                for row in visible:
+                    tag = (row["pid"], row["type"], row["caption"])
+                    if tag not in sampled:
+                        sampled.add(tag)
+                        snapshot.append(row)
+                next_snapshot = now+.7
+            if now >= deadline:
+                job.stop()
+                error = "native startup/title timed out; exact launcher and descendant job reaped"
+                break
+    out = log.read_text(encoding="utf-8", errors="replace")[-8_000:]
+    if error:
+        raise RuntimeError(error+"; "+diagnostics(out, observation, snapshot, phase, failure_receipt))
+    return pid, rc, out.strip(), observation, snapshot
 
 
 def verify(root, receipt):
@@ -56,46 +115,53 @@ def verify(root, receipt):
         label in k.upper() for label in ("TOKEN", "SECRET", "PASSWORD"))}
     env.update(GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
     records, controls = [], {}
-    with tempfile.TemporaryDirectory(prefix="w07b2-controls-", dir=runner) as temp:
-        lab = Path(temp)
-        wrong = lab/"Blue-Story"
-        wrong.mkdir()
-        sent = wrong/"Game.rxdata"
-        unrelated = b"synthetic different-app data; must not be opened\x00" + secrets.token_bytes(16)
-        sent.write_bytes(unrelated)
-        for i, (key, corrupt, reason) in enumerate((
-            ("requested_save_directory",{"BLUE_MAPID_LAB_SAVE_DIR":str(wrong)},"caller attempted"),
-            ("spoofed_roaming_account",{"APPDATA":str(wrong)},"mixed Windows profile"),
-        )):
-            _,rc,out = execute(exe, wrong, {**env,**corrupt}, lab/f"reject-{i}.log", timeout=30)
-            need(rc==17 and out.startswith("BLUE_MAPID_LAB_REFUSED:") and reason in out and
-                 file_bytes(sent)==unrelated and not os.path.lexists(roaming/ORG) and
-                 not os.path.lexists(library/ORG), f"mixed startup not refused safely: {out}")
-            controls[key] = "refused before creating Lab roots"
-        first_bytes = None
-        for phase in ("create","reopen"):
-            parent,rc,out = execute(exe, wrong, env, lab/f"{phase}.log")
-            witness = app/f"native-{parent}.txt"
-            need(rc == 0 and witness.is_file(), f"normal {phase} did not reach native field: {rc}: {out}")
-            pieces = file_bytes(witness).decode("utf-8").splitlines()
-            need(len(pieces)==10 and pieces[0]==phase and pieces[1]==str(parent) and
-                 int(pieces[2])!=parent and Path(pieces[3]).resolve(strict=True)==save and
-                 Path(pieces[4]).resolve(strict=True)==save and pieces[5]==SLOT and
-                 int(pieces[6])>0 and int(pieces[9])==731, "incorrect native launch provenance or state")
-            need(all(file_bytes(p/OWNER) == OWNER_BYTES for p in (app,save)), "native startup lost owned roots")
-            data = file_bytes(save/SLOT)
-            need(data.startswith(b"\x04\x08") and len(data)>100 and file_bytes(sent)==unrelated,
-                 "native save or unrelated fixture bytes failed")
-            if phase=="create":
-                first_bytes = data
-            else:
-                need(data==first_bytes and list(map(int,pieces[6:9]))==records[0]["map_xy"],
-                     "normal Continue did not retain location and exact slot bytes")
-            need(all(no_link(p) for p in save.iterdir()) and
-                 {p.name for p in save.iterdir() if p.suffix==".rxdata"}=={SLOT},
-                 "native save had additional or redirected slots")
-            records.append({"phase":phase,"launcher_pid":parent,"native_pid":int(pieces[2]),
-                            "map_xy":list(map(int,pieces[6:9])),"money":731,"sha256":sha(data)})
+    failure_receipt = runner/"mapid-w07b2-diagnostic.json"
+    need(not os.path.lexists(failure_receipt), "diagnostic receipt already exists")
+    # Its own Windows hosted runner retires this scratch. A recursive cleanup
+    # must never mask the real runtime failure or follow a redirected leaf.
+    lab = Path(tempfile.mkdtemp(prefix="w07b2-controls-", dir=runner))
+    wrong = lab/"Blue-Story"
+    wrong.mkdir()
+    sent = wrong/"Game.rxdata"
+    unrelated = b"synthetic different-app data; must not be opened\x00" + secrets.token_bytes(16)
+    sent.write_bytes(unrelated)
+    for i, (key, corrupt, reason) in enumerate((
+        ("requested_save_directory",{"BLUE_MAPID_LAB_SAVE_DIR":str(wrong)},"caller attempted"),
+        ("spoofed_roaming_account",{"APPDATA":str(wrong)},"mixed Windows profile"),
+    )):
+        _,rc,out,_,_ = execute(exe, wrong, {**env,**corrupt}, lab/f"reject-{i}.log", timeout=30,
+                               app=app, phase=key, failure_receipt=failure_receipt)
+        need(rc==17 and out.startswith("BLUE_MAPID_LAB_REFUSED:") and reason in out and
+             file_bytes(sent)==unrelated and not os.path.lexists(roaming/ORG) and
+             not os.path.lexists(library/ORG), f"mixed startup not refused safely: {out}")
+        controls[key] = "refused before creating Lab roots"
+    first_bytes = None
+    for phase in ("create","reopen"):
+        parent,rc,out,observation,snapshot = execute(exe, wrong, env, lab/f"{phase}.log",
+                                                      app=app, phase=phase, failure_receipt=failure_receipt)
+        witness = app/f"native-{parent}.txt"
+        if rc != 0 or not witness.is_file():
+            detail = diagnostics(out, observation, snapshot, phase, failure_receipt)
+            raise RuntimeError(f"normal {phase} did not reach native field (status={rc}): {detail}")
+        pieces = file_bytes(witness).decode("utf-8").splitlines()
+        need(len(pieces)==10 and pieces[0]==phase and pieces[1]==str(parent) and
+             int(pieces[2])!=parent and Path(pieces[3]).resolve(strict=True)==save and
+             Path(pieces[4]).resolve(strict=True)==save and pieces[5]==SLOT and
+             int(pieces[6])>0 and int(pieces[9])==731, "incorrect native launch provenance or state")
+        need(all(file_bytes(p/OWNER) == OWNER_BYTES for p in (app,save)), "native startup lost owned roots")
+        data = file_bytes(save/SLOT)
+        need(data.startswith(b"\x04\x08") and len(data)>100 and file_bytes(sent)==unrelated,
+             "native save or unrelated fixture bytes failed")
+        if phase=="create":
+            first_bytes = data
+        else:
+            need(data==first_bytes and list(map(int,pieces[6:9]))==records[0]["map_xy"],
+                 "normal Continue did not retain location and exact slot bytes")
+        need(all(no_link(p) for p in save.iterdir()) and
+             {p.name for p in save.iterdir() if p.suffix==".rxdata"}=={SLOT},
+             "native save had additional or redirected slots")
+        records.append({"phase":phase,"launcher_pid":parent,"native_pid":int(pieces[2]),
+                        "map_xy":list(map(int,pieces[6:9])),"money":731,"sha256":sha(data)})
     need(len({r[k] for r in records for k in ("launcher_pid","native_pid")}) == 4 and
          sha(file_bytes(scripts)) == SCRIPT_SHA and sha(file_bytes(binary)) == native_hash,
          "distinct launcher/native processes or unmodified Main not proved")

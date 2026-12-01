@@ -1,0 +1,198 @@
+"""Explicit Windows ownership for one launcher and its own descendants."""
+import ctypes
+from ctypes import wintypes
+import os
+import subprocess
+import time
+
+
+def require(ok):
+    if not ok:
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
+class Limits(ctypes.Structure):
+    _fields_ = [
+        ("PerProcessUserTimeLimit", ctypes.c_longlong), ("PerJobUserTimeLimit", ctypes.c_longlong),
+        ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+        ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+        ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD),
+    ]
+
+
+class IoCounters(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_ulonglong) for name in (
+        "ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+        "ReadTransferCount", "WriteTransferCount", "OtherTransferCount",
+    )]
+
+
+class ExtendedLimits(ctypes.Structure):
+    _fields_ = [
+        ("BasicLimitInformation", Limits), ("IoInfo", IoCounters),
+        ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+        ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t),
+    ]
+
+
+class PidList(ctypes.Structure):
+    _fields_ = [("assigned", wintypes.DWORD), ("count", wintypes.DWORD), ("pids", ctypes.c_size_t*16)]
+
+
+def sanitized(text):
+    """Allow small app captions, not tokens, paths, or arbitrary dialog text."""
+    token = text.strip().lower()
+    if token == "blue mapid lab":
+        return "Blue MapID Lab"
+    if token in ("error", "warning", "fatal error", "script error", "rgss player", "mkxp-z"):
+        return token
+    for cue in ("script", "exception", "syntaxerror", "runtimeerror", "error"):
+        if cue in token:
+            return "other caption containing " + cue
+    return "other titled window" if token else "untitled window"
+
+
+def windows_for(pids):
+    """Only ask about top-level windows belonging to the exact private job."""
+    win = ctypes.WinDLL("User32", use_last_error=True)
+    proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    win.EnumWindows.argtypes = (proc, wintypes.LPARAM)
+    win.EnumWindows.restype = wintypes.BOOL
+    win.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
+    win.GetWindowThreadProcessId.restype = wintypes.DWORD
+    win.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+    win.GetWindowTextW.restype = ctypes.c_int
+    win.GetClassNameW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+    win.GetClassNameW.restype = ctypes.c_int
+    win.IsWindowVisible.argtypes = (wintypes.HWND,)
+    win.IsWindowVisible.restype = wintypes.BOOL
+    out = set()
+
+    @proc
+    def callback(hwnd, _):
+        pid = wintypes.DWORD()
+        win.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if pid.value in pids and win.IsWindowVisible(hwnd):
+            title, klass = ctypes.create_unicode_buffer(256), ctypes.create_unicode_buffer(80)
+            win.GetWindowTextW(hwnd, title, len(title))
+            win.GetClassNameW(hwnd, klass, len(klass))
+            category = "dialog" if klass.value == "#32770" else (
+                "SDL game window" if klass.value.upper().startswith("SDL") else "other window")
+            out.add((pid.value, category, sanitized(title.value)))
+        return True
+
+    win.EnumWindows(callback, 0)
+    return [{"pid": p, "type": k, "caption": c} for p,k,c in sorted(out)]
+
+
+class OwnedWindowsJob:
+    """Create the launcher suspended, attach it to a job, then resume it.
+
+    Nothing is selected by filename, global PID or taskkill. Closing this sole
+    non-inheritable job handle stops only the launcher's own tree.
+    """
+
+    CREATE_SUSPENDED = 0x00000004
+    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+    TERMINATED = 167
+
+    def __init__(self):
+        if os.name != "nt":
+            raise OSError("Windows process job required")
+        import _winapi
+        self.api = _winapi
+        self.win = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.job = self.process = None
+        self.pid = 0
+        h, d, ptr, b = wintypes.HANDLE, wintypes.DWORD, ctypes.c_void_p, wintypes.BOOL
+        declarations = {
+            "CreateJobObjectW": ((ptr, wintypes.LPCWSTR), h),
+            "SetInformationJobObject": ((h, ctypes.c_int, ptr, d), b),
+            "AssignProcessToJobObject": ((h, h), b),
+            "QueryInformationJobObject": ((h, ctypes.c_int, ptr, d, ctypes.POINTER(d)), b),
+            "TerminateJobObject": ((h, wintypes.UINT), b),
+            "ResumeThread": ((h,), d),
+        }
+        for symbol, (args, result) in declarations.items():
+            op = getattr(self.win, symbol)
+            op.argtypes, op.restype = args, result
+
+    def __enter__(self):
+        self.job = self.win.CreateJobObjectW(None, None)
+        require(self.job)
+        try:
+            limits = ExtendedLimits()
+            limits.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            require(self.win.SetInformationJobObject(self.job, 9, ctypes.byref(limits), ctypes.sizeof(limits)))
+        except OSError:
+            self.api.CloseHandle(self.job)
+            self.job = None
+            raise
+        return self
+
+    def start(self, exe, cwd, env, out, args):
+        import msvcrt
+        sa = subprocess.STARTUPINFO()
+        sa.dwFlags |= subprocess.STARTF_USESTDHANDLES
+        current = self.api.GetCurrentProcess()
+        thread = None
+        with open(os.devnull, "rb") as inp:
+            handles = []
+            try:
+                for stream in (inp, out):
+                    handle = self.api.DuplicateHandle(
+                        current, msvcrt.get_osfhandle(stream.fileno()), current, 0, True,
+                        self.api.DUPLICATE_SAME_ACCESS,
+                    )
+                    handles.append(handle)
+                sa.hStdInput, sa.hStdOutput = handles
+                sa.hStdError = sa.hStdOutput
+                sa.lpAttributeList = {"handle_list": handles}
+                self.process, thread, self.pid, _ = self.api.CreateProcess(
+                    str(exe), subprocess.list2cmdline([str(exe), *args]), None, None, True,
+                    self.CREATE_SUSPENDED, env, str(cwd), sa,
+                )
+                try:
+                    require(self.win.AssignProcessToJobObject(self.job, self.process))
+                    require(self.win.ResumeThread(thread) != 0xFFFFFFFF)
+                except OSError:
+                    self.api.TerminateProcess(self.process, self.TERMINATED)
+                    self.api.WaitForSingleObject(self.process, 10_000)
+                    raise
+            finally:
+                if thread is not None:
+                    self.api.CloseHandle(thread)
+                for handle in handles:
+                    self.api.CloseHandle(handle)
+        return self.pid
+
+    def poll(self, millis=0):
+        result = self.api.WaitForSingleObject(self.process, millis)
+        if result == self.api.WAIT_TIMEOUT:
+            return None
+        if result != self.api.WAIT_OBJECT_0:
+            raise OSError(f"unexpected launcher wait status: {result}")
+        return self.api.GetExitCodeProcess(self.process)
+
+    def pids(self):
+        pids = PidList()
+        require(self.win.QueryInformationJobObject(self.job, 3, ctypes.byref(pids), ctypes.sizeof(pids), None))
+        return set(pids.pids[:pids.count])
+
+    def stop(self):
+        require(self.win.TerminateJobObject(self.job, self.TERMINATED))
+        deadline = time.monotonic()+10
+        while self.pids():
+            if time.monotonic() >= deadline:
+                raise RuntimeError("owned Windows process job did not drain")
+            time.sleep(.025)
+
+    def __exit__(self, typ, exc, tb):
+        if self.job is not None:
+            # The kernel kill-on-close policy covers every assigned process
+            # even on unexpected verifier termination; no external cleanup.
+            self.api.CloseHandle(self.job)
+            self.job = None
+        if self.process is not None:
+            self.api.CloseHandle(self.process)
+            self.process = None

@@ -49,9 +49,11 @@ module BlueMapIDNativeObserver
     if @menu_ready && site=="pbChoose"
       @menu_ready = false
       @menu_sent = true
+      diag("menu_confirm")
     else
       @title_ready = false
       @title_sent = true
+      diag("title_confirm")
     end
     true
   end
@@ -91,6 +93,14 @@ module BlueMapIDNativeObserver
 
   def self.on_trace(e)
     case [e.event,e.method_id,e.defined_class.to_s]
+    when [:call,:mainFunctionDebug,"Object"]
+      diag("stock_main")
+    when [:return,:set_up_system,"#<Class:Game>"]
+      diag("stock_system")
+    when [:call,:main,"Scene_Intro"]
+      diag("stock_intro")
+    when [:call,:pbStartLoadScreen,"PokemonLoadScreen"]
+      diag("stock_load_screen")
     when [:return,:open_title_screen,"IntroEventScene"]
       diag("title")
       @title_ready = true unless @title_sent
@@ -101,8 +111,8 @@ module BlueMapIDNativeObserver
     end
     if e.event == :return && defined?(Game) && e.self.equal?(Game)
       case e.method_id
-      when :start_new then @branch="create"
-      when :load then @branch="reopen"
+      when :start_new then @branch="create"; diag("game_create")
+      when :load then @branch="reopen"; diag("game_reopen")
       end
     end
     if e.event == :call && e.method_id == :main && @branch && defined?(Scene_Map) && e.self.is_a?(Scene_Map)
@@ -111,7 +121,17 @@ module BlueMapIDNativeObserver
     end
   end
 
-  native_root
+  # Write only in the checked app namespace, even when boot paths disagree.
+  app_marker = File.join(APP, OWNER)
+  require_true(!File.symlink?(APP) && File.file?(app_marker) && !File.symlink?(app_marker) &&
+               File.binread(app_marker)==PROTOCOL, "invalid observer diagnostic destination")
+  diag("observer_active")
+  begin
+    native_root
+  rescue RuntimeError => e
+    diag(e.message.include?("different app identity") ? "native_root_mismatch" : "native_observer_guard_failed")
+    raise
+  end
   diag("native_preload")
   Input.singleton_class.prepend(ConfirmationInput)
   TRACE = TracePoint.new(:call,:return) { |e| on_trace(e) }
