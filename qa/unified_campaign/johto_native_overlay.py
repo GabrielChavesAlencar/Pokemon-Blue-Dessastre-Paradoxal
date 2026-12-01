@@ -13,6 +13,7 @@ from qa.unified_campaign import johto_author_preview as preview
 from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_sprout_entry as sprout
 from qa.unified_campaign import johto_violet_corridor as violet
+from qa.unified_campaign import johto_violet_gym as gym
 from server.ruby_marshal import RubyObject, loads
 
 SYSTEM = "Data/System.rxdata"
@@ -275,6 +276,10 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
     tower=sprout.room_slot(observed|set(ids.values())|set(mapping.values()))
     sprout_proof=sprout.stage(payload,merged,runtime[HOME],runtime[violet.VIOLET],tower,extension,
                              event_tools,project)
+    REQUIRE(sha(read(game,gym.SPRITE_PATH))==gym.SPRITE_SHA,
+            "Sprite Falkner não corresponde ao Decades fixado.")
+    gym_id=sprout.room_slot(observed|set(ids.values())|set(mapping.values())|{tower})
+    gym_proof=gym.stage(payload,merged,runtime[HOME],runtime[violet.VIOLET],gym_id,event_tools,project,game)
     def append(path,rows):
         existing=read(game,path,optional=True) or b""
         existing.decode("utf-8-sig")
@@ -286,7 +291,8 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
            violet.VIOLET:"Violet City"}
     payload[METADATA]=append(METADATA,[f"[{runtime[symbol]:03d}]\nName = {name}"+(
         "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31,violet.VIOLET} else "")
-        for symbol,name in title.items()]+[f"[{tower:03d}]\nName = Sprout Tower 1F"])
+        for symbol,name in title.items()]+[f"[{tower:03d}]\nName = Sprout Tower 1F",
+                                           f"[{gym_id:03d}]\nName = Violet Gym"])
 
     system=loads(read(game,SYSTEM))
     spawn=[runtime[BED],6,7]
@@ -306,6 +312,7 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
                      [runtime[R31],44,62],[runtime[R31],44,59]],
               "violet":extension,
               "sprout":sprout_proof,
+              "gym":gym_proof,
               "map_ids":{k:runtime[k] for k in title}, "runtime_ids_only":True,
               "preserved_connections":len(pbs),"authored_warps":len(doors)}
     return payload,expected_previous,scenario
@@ -318,7 +325,7 @@ def apply_to_copy(base, target, payload, old_hashes):
             "O alvo precisa ser outra cópia do runner, não o jogo de origem.")
     fixed={INFOS,TILES,SYSTEM,CONNECTIONS,METADATA}
     REQUIRE(set(payload)==set(old_hashes) and fixed<=payload.keys() and
-            all(rel in fixed or re.fullmatch(r"Data/Map[89]\d{2}\.rxdata",rel) or PNG.fullmatch(rel)
+            all(rel in fixed|gym.PBS_FILES or re.fullmatch(r"Data/Map[89]\d{2}\.rxdata",rel) or PNG.fullmatch(rel)
                 for rel in payload) and
             all(old_hashes[rel] is None for rel in payload.keys()-fixed),
             "Contrato do overlay incompleto ou fora da allowlist.")

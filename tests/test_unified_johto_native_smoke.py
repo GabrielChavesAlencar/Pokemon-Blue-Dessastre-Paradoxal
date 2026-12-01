@@ -12,6 +12,7 @@ from qa.unified_campaign import johto_native_ci as ci
 from qa.unified_campaign import johto_native_overlay as overlay
 from qa.unified_campaign import johto_violet_corridor as violet
 from qa.unified_campaign import johto_sprout_entry as sprout
+from qa.unified_campaign import johto_violet_gym as gym
 
 
 MAIN = """def main
@@ -48,7 +49,7 @@ def proof_rows(doors, steps):
 
 
 VIOLET_PROOF={
-    "doors":proof_rows(VIOLET_CASE["doors"],[33,26,6,42,6,26]),
+    "doors":proof_rows(VIOLET_CASE["doors"],[33,26,6,33,6,26]),
     "borders":[[893,0,32,4,894,69,38],[894,69,38,6,893,0,32]],
     "tower":VIOLET_CASE["tower"],"returned":R30_CASE[4],"walks":[5,41,5,32],
 }
@@ -59,6 +60,13 @@ SPROUT_CASE={
 }
 SPROUT_PROOF={"doors":proof_rows(SPROUT_CASE["doors"],[1,7]),"waypoint":SPROUT_CASE["inside"],
               "returned":SPROUT_CASE["outside"],"walk_steps":6}
+GYM_CASE={
+    "outside":[894,32,31],"inside":[896,10,6],
+    "doors":[{"source":894,"event":4,"threshold":[32,30],"destination":896,"arrival":[9,12]},
+             {"source":896,"event":1,"threshold":[9,13],"destination":894,"arrival":[32,31]}],
+}
+GYM_PROOF={"doors":proof_rows(GYM_CASE["doors"],[1,8]),"waypoint":GYM_CASE["inside"],
+           "returned":GYM_CASE["outside"],"walk_steps":[19,7],"profiles":2}
 
 
 class NativeSmokeTests(unittest.TestCase):
@@ -160,7 +168,7 @@ class NativeSmokeTests(unittest.TestCase):
              "destination": 801 + i, "arrival": [2, 3]} for i in range(6)
         ]
         scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE,"r30":R30_CASE,
-                    "violet":VIOLET_CASE,"sprout":SPROUT_CASE}
+                    "violet":VIOLET_CASE,"sprout":SPROUT_CASE,"gym":GYM_CASE}
         program = """
 abort "json unexpectedly loaded" if defined?(JSON)
 c = JohtoOpeningNativeCheck.read_config(ARGV[0])
@@ -181,7 +189,7 @@ r["synthetic_autosaves"] = 2
 v = c.fetch("violet")
 a, b = v.values_at("route_border", "violet_border")
 r["r30"]["violet"] = {
-  "doors" => v.fetch("doors").zip([33,26,6,42,6,26]).map do |row, steps|
+  "doors" => v.fetch("doors").zip([33,26,6,33,6,26]).map do |row, steps|
     row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
   end,
   "borders" => [[*a,4,*b],[*b,6,*a]], "tower" => v["tower"],
@@ -194,6 +202,13 @@ r["r30"]["violet"]["sprout"] = {
   end,
   "waypoint" => s["inside"], "returned" => s["outside"], "walk_steps" => 6
 }
+g = c.fetch("gym")
+r["r30"]["violet"]["gym"] = {
+  "doors" => g.fetch("doors").zip([1,8]).map do |row, steps|
+    row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
+  end,
+  "waypoint" => g["inside"], "returned" => g["outside"], "walk_steps" => [19,7], "profiles" => 2
+}
 JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -204,7 +219,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V6", b"RESULT_V5"),
+                             raw.replace(b"RESULT_V7", b"RESULT_V6"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -214,12 +229,13 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         doors=[{"source":800+i,"event":1,"destination":801+i,"arrival":[2,3]} for i in range(6)]
         recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":3} for d in doors]
         scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE,
-                  "violet":VIOLET_CASE,"sprout":SPROUT_CASE}
+                  "violet":VIOLET_CASE,"sprout":SPROUT_CASE,"gym":GYM_CASE}
         proof={"boot":spawn,"doors":recorded,"token":TOKEN,"round_trip":True,
                "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True,
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
                        "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
-               "r30":R30_PROOF,"violet":VIOLET_PROOF,"sprout":SPROUT_PROOF,"synthetic_autosaves":2}
+               "r30":R30_PROOF,"violet":VIOLET_PROOF,"sprout":SPROUT_PROOF,"gym":GYM_PROOF,
+               "synthetic_autosaves":2}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -255,6 +271,10 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                     ("returned",[894,37,21]), ("walk_steps",1)):
             with self.subTest(k=k),self.assertRaises(source.SourceError):
                 ci.validate_runtime_proof({**proof,"sprout":{**SPROUT_PROOF,k:v}},scenario,TOKEN)
+        for k,v in (("waypoint",[896,10,5]), ("profiles",1), ("returned",[894,43,31]),
+                    ("doors",GYM_PROOF["doors"][:1]),("walk_steps",[1,7])):
+            with self.subTest(k=k),self.assertRaises(source.SourceError):
+                ci.validate_runtime_proof({**proof,"gym":{**GYM_PROOF,k:v}},scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
@@ -277,6 +297,25 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         self.assertEqual(len(grid("tower",(0,)*4096)),20+20*16*3*2)
         self.assertEqual(sprout.THRESHOLD,(37,16))
         self.assertNotEqual(sprout.THRESHOLD,sprout.OUTSIDE)
+
+    def test_falkner_fixture_only_compiles_reviewed_variants(self):
+        stage=gym.stage11(Path(ci.ROOT))
+        self.assertEqual(gym.THRESHOLD,(32,30))
+        self.assertNotEqual(gym.THRESHOLD,(43,30))
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp); p=base/"PBS"; p.mkdir()
+            (p/"trainer_types.txt").write_text("[BIRDKEEPER]\nName = Bird Keeper\nGender = Male\n")
+            species=sorted({n for team in gym.TEAMS for n,_ in team})
+            (p/"pokemon.txt").write_text("".join(f"[{n}]\nMoves = 1,TACKLE\n" for n in species))
+            (p/"moves.txt").write_text("[TACKLE]\nName = Tackle\n")
+            files=gym.pbs(base,stage)
+            self.assertEqual(files.keys(),gym.PBS_FILES)
+            self.assertEqual(files[gym.PBS_TRAINERS].count(b"Pokemon = "),6)
+            self.assertIn(b"[BLUE_JOHTO_FALKNER,Falkner,1]",files[gym.PBS_TRAINERS])
+            self.assertNotIn(b"BLUE_JOHTO_SAGE",files[gym.PBS_TRAINERS])
+            (base/gym.PBS_TRAINERS).write_bytes(files[gym.PBS_TRAINERS])
+            with self.assertRaisesRegex(ValueError,"já existe"):
+                gym.pbs(base,stage)
 
     def test_ruby_allows_only_the_two_native_synthetic_autosaves(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
