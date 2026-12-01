@@ -1,20 +1,20 @@
 # Registro central de IDs de mapa
 
-**Revisão de 28/11/2026.** Este é o ponto de entrada único para decisões sobre MapIDs no Dessastre Paradoxal. Os manifestos de instalação, relatórios de CI e auditorias antigas são evidências vinculadas aqui, não cadastros paralelos. Antes de usar um número, confira a revisão funcional mais recente, os manifestos das instalações de destino e PRs simultâneos. Em divergência, bloqueie a alocação e registre a evidência em vez de escolher uma versão por data ou por número.
+**Revisão de 30/11/2026 (BRT).** Este é o ponto de entrada único para decisões sobre MapIDs no Dessastre Paradoxal. Os manifestos de instalação, relatórios de CI e auditorias antigas são evidências vinculadas aqui, não cadastros paralelos. Antes de usar um número, confira a revisão funcional mais recente, os manifestos das instalações de destino e PRs simultâneos. Em divergência, bloqueie a alocação e registre a evidência em vez de escolher uma versão por data ou por número.
 
 ## Contagem por região
 
-O [censo da instalação oficial](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46178720402) fixado em `2299b47c5b28459b3b793eda9e29fc727915f7da` encontrou **592 mapas físicos e indexados**, sem órfãos. Os números abaixo não são somáveis entre colunas. Um traço em uso significa **não comprovado nessa instalação**, não significa inexistência em outro canal, prévia ou save.
+O [censo histórico da instalação oficial](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46178720402) fixado em `2299b47c5b28459b3b793eda9e29fc727915f7da` encontrou **592 mapas físicos e indexados**, sem órfãos. Os números abaixo não são somáveis entre colunas. Um traço em uso significa **não comprovado nessa instalação**, não significa inexistência em outro canal, prévia ou save.
 
 | Região | Em uso no exemplar oficial | Mapeamento, faixa ou status fora do exemplar | Casas/interiores dispensáveis com contagem verificada |
 | --- | ---: | --- | --- |
 | Decades (base) | 207 | Exemplar limpo KA00 e parcela sem marcadores de Kanto/Hoenn no censo. | Não auditada |
-| Kanto | 182 | Inclui Celadon 276–279 e Lavender/Torre 609–621. Preserve IDs já publicados. A meta de 207 mapas na fonte de Kanto não é a contagem publicada. | Não auditada |
+| Kanto | 182 | Inclui Celadon 276–279 e Lavender/Torre 609–621. Proteja também o contrato K04 604–608; isso não prova ocupação de Kanto em cada instalação. Preserve IDs já publicados. A meta de 207 mapas na fonte de Kanto não é a contagem publicada. | Não auditada |
 | Hoenn | 203 | Instalador compartilhado protege 700–999. A receita Android histórica de Celadon preservou 199 do seu antecessor; não somar ou misturar os dois canais. | Não auditada |
-| Johto | — | Prévia prevê 100 IDs (600–699), 82 no pacote de entrada (600–681), ainda sem titularidade física confirmada neste exemplar. | Não auditada |
+| Johto | — | Prévia privada: 100 IDs (600–699), 82 no pacote de entrada (600–681). A prova posterior do Windows confirma Johto no 604 da instalação afetada, não uma região instalada no censo histórico nem em todos os canais. | Não auditada |
 | Sinnoh | — | 144 destinos no mapa compartilhado (452–595); faixa administrativa de 76 (442–517). As faixas se sobrepõem e não dão 220. | Não auditada |
-| Unova | 0 alocados | Proposta histórica de 82 (518–599), não uma reserva válida. Sobrepõe Sinnoh. | Não auditada |
-| Kalos | 0 alocados | Desenho simbólico; KA02 sem aprovação para ocupar IDs. | Não auditada |
+| Unova | 0 alocados | Proposta histórica 518–599, não reservada. Piloto 276–282 exclusivamente em QA; 276–279 conflitam com Kanto na campanha. | Não auditada |
+| Kalos | 0 alocados | Desenho simbólico; 297–299 foram usados apenas no piloto descartável KA02. Não são reserva nem publicação. | Não auditada |
 | Alola | 0 alocados | Planejamento. | Não auditada |
 | Galar | 0 alocados | Planejamento. | Não auditada |
 | Paldea | 0 alocados | Planejamento. | Não auditada |
@@ -27,11 +27,25 @@ O [censo da instalação oficial](https://github.com/GabrielChavesAlencar/Pokemo
 
 | Caso | Evidência e decisão |
 | --- | --- |
-| Kanto × Johto | **13 IDs**, 609–621. Kanto já os usa. O pacote de Johto `STAGED_IDS` e a prévia `PREVIEW_IDS` incluem a mesma faixa, e o instalador recusa qualquer ID já indexado ou físico; não é prova de que os dois mapas coexistam na mesma instalação. Não renumerar automaticamente. [Contratos K06/KA02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/419). |
+| Kanto × Johto | **18 IDs em conflito de contrato**, 604–621: 5 do [K04, Rock Tunnel](../scripts/regions/k04_corridor.py) (604–608) + 13 do [K05, Lavender/Torre](../scripts/regions/k05_contract.py) (609–621), todos dentro da prévia Johto 600–699. Isso não é prova de ocupação simultânea. O [caso Windows #463](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/463) confirmou o **604 ocupado por Johto** naquela instalação. Preservar os dois lados; não sobrescrever ou renumerar automaticamente. |
+| Kanto × piloto Unova | **4 IDs**, 276–279, dos 7 usados na [prévia isolada de Unova](../scripts/regions/unova_opening_stage.py). Na campanha, correspondem ao Kanto K06 (Celadon). Não promover a faixa de QA nem transferir saves do piloto automaticamente. |
 | Sinnoh × proposta de Unova | **78 IDs**, 518–595, aparecem tanto no [mapeamento compartilhado Sinnoh](../data/regions/sinnoh-shared-mapids.json) quanto na [proposta histórica de Unova](../data/regions/unova-a05-mapid-candidates.json). 596–599 não foram liberados só por estarem fora dessa interseção. A evidência de Sinnoh de 648 mapas em 17/11 não comprova disponibilidade hoje. |
 | Destino legado ID 3 | O exemplar atual vê transferências tipadas do Map001 para o ID 3, ausente tanto no índice como em disco. No Decades original, ocorrem nos eventos 1 e 2, página 1. Não corrigir por adivinhação nem reutilizar o ID sem prova de intenção e do runtime. |
 | Referências dinâmicas | 16 posições no exemplar coincidem byte a byte com entradas do Decades original. Isso comprova origem, não os destinos possíveis nem ausência de conflito. Plugins, composições Johto/Sinnoh e JoiPlay físico não foram provados nesse censo. |
 | Quatro dígitos | 999 é o teto operacional do editor padrão do RPG Maker XP. ID 1000+ só deve virar opção após teste em cópia isolada do projeto, com editor, índice, carregamento, ida/volta, save/reabertura, atualizador e regressão nas duas plataformas. A triagem reproduzível em `.github/workflows/kalos-ka02-mapid-width.yml` usa arquivos sintéticos: os validadores de contratos de Johto e Sinnoh aceitam 999 e recusam 1000; a verificação de mapas externos do atualizador Kanto pela fonte reconhece o arquivo de 999, mas não o de 1000. Isso não testa o motor, o editor nem o JoiPlay e não define um teto universal. Hoje não há faixa 1000+ aprovada. |
+
+### Caso Windows: de quem é o 604?
+
+| ID ou faixa | Kanto | Johto | Regra para a campanha compartilhada |
+| --- | --- | --- | --- |
+| 604 | Destino contratado de Rota 9 (K04) | Ocupado no exemplar afetado: índice, arquivo e recibo de Johto concordam | Bloquear a instalação compartilhada de Kanto sobre esse exemplar; não sobrescrever o arquivo. |
+| 605–608 | Rota 10, Centro do Rock Tunnel, 1F e B1F (K04) | A faixa está no contrato da prévia; o caso 604 não mede a ocupação de cada um | Conferir individualmente no perfil alvo; não liberar pelo número nem pelo nome do mapa. |
+| 609–621 | Lavender e Pokémon Tower (K05) | A faixa está no contrato da prévia | Proteger os destinos de Kanto; não tratar o desvio de K04 como verificação de toda esta faixa. |
+| 600–603 e 622–699 | Sem sobreposição com K04/K05 por estes contratos | Faixa da prévia Johto; 600–681 são do pacote de entrada, 682–699 da prévia | Não assumir vaga: ainda depende do índice, arquivos, referências e reservas do alvo. |
+
+O [instalador Windows](../scripts/windows/region_profiles.py) usa perfil separado para Kanto quando comprova que Johto ocupa um destino de **K04 ainda não registrado como Kanto**. O jogo compartilhado fica com o status `separate_profile_required`; a instalação não mescla as regiões, não transfere o save, e esse detector não certifica o bloco K05. Se o dono não puder ser comprovado, registre como **conflito sem titularidade confirmada**; não renomeie o arquivo, não copie `MapInfos.rxdata` de outro perfil e não force a atualização.
+
+**Outros números a não reaproveitar:** 297–299 do [piloto Kalos](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46267052330) foram usados só no GitHub Actions; 600–673 do [ensaio Johto sobre Decades limpo](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/465) são números temporários, não reservas para produção. A faixa 800–805 do [piloto isolado de Sinnoh](../scripts/regions/sinnoh_map_id_guard.py) não é uma faixa de Sinnoh no jogo compartilhado, onde Hoenn protege 700–999.
 
 ## Casas e interiores
 
@@ -42,17 +56,18 @@ O [censo da instalação oficial](https://github.com/GabrielChavesAlencar/Pokemo
 
 ## Como manter este registro
 
-1. **Antes de criar ou importar um mapa ou reservar seu ID**, aplique primeiro a regra de casas e interiores acima. Se o mapa for necessário, confira a versão do registro na `main` e os PRs ativos. Verifique se o ID está livre no índice `Data/MapInfos.rxdata`, nos mapas físicos e nos manifestos dos canais de destino. Confira também reservas, conexões PBS, transferências e saves. Um número ausente nesta página não está automaticamente livre.
-2. **Enquanto o mapa estiver em preparação**, indique no PR o ID, a região, o nome do mapa e o canal de destino. Diferencie **proposto**, **reservado**, **em conflito**, **ocupado** e **publicado**. Uma reserva não conta como mapa em uso. Experimentos descartáveis não criam reservas.
+1. **Antes de criar ou importar um mapa ou reservar seu ID**, aplique primeiro a regra de casas e interiores acima. Se o mapa for necessário, confira a versão do registro na `main` e os PRs ativos. Identifique primeiro o alvo exato: Windows compartilhado, perfil Windows separado, receita Android ou cópia de QA, e anote a revisão. Compare o índice `Data/MapInfos.rxdata`, os arquivos físicos e os recibos e manifestos de titularidade desse alvo. Confira reservas, metadados e conexões PBS, transferências, scripts e onde os saves podem reabrir. Arquivo sem índice, índice sem arquivo ou recibo divergente é bloqueio, não vaga. Um número ausente nesta página não está automaticamente livre.
+2. **Enquanto o mapa estiver em preparação**, indique no PR o ID, a região, o nome do mapa e o canal de destino. Registre separadamente **ID de origem** (no pacote doador) e **ID de destino** (no jogo). Use os estados **proposto**, **somente QA**, **reservado**, **em conflito**, **ocupado** e **publicado**. Uma reserva não conta como mapa em uso. Experimentos descartáveis não criam reservas.
 3. **Quando o mapa for criado ou importado**, marque o ID como **ocupado** neste documento no mesmo PR do mapa. Registre uma entrada por ID com região, nome/símbolo, canal, revisão ou PR e evidência de que o mapa está no índice e em disco. Ajuste a contagem da região se o mapa for novo no recorte contado; uma renumeração ou o mesmo mapa em dois canais não soma outro mapa. A contagem do censo histórico acima permanece vinculada à sua revisão. Marque **publicado** só depois de comprovar a entrega no canal indicado.
-4. **Antes do merge**, releia a `main` e confira se algum PR paralelo reservou ou ocupou o mesmo ID. Não integre sem a atualização do registro ou com colisão, destino relevante não resolvido ou save sem migração. Remoções e renumerações também exigem atualização no mesmo PR. Não copie arquivos, saves, RARs ou trechos de scripts para cá.
+4. **Antes do merge**, releia a `main` e confira se algum PR paralelo reservou ou ocupou o mesmo ID. Não integre sem atualizar o registro, ou se houver colisão, referência relevante sem resolução ou save que exigiria migração ainda não validada. Antes de mover um ID publicado, prove a ida e volta, o retorno/cura e a reabertura de saves sintéticos na cópia isolada, com migração reversível. Alterar esta página não realoca nenhum ID. Remoções e renumerações também exigem atualização no mesmo PR. Não copie arquivos, saves, RARs ou trechos de scripts para cá.
 
 ### Ocupações após o censo
 
-Registre aqui os novos mapas validados e vincule os manifestos como evidência. Não duplique os 592 mapas do censo nem transforme o planejamento em ocupação.
+Registre aqui os novos mapas validados e os conflitos físicos confirmados, com canal/perfil, revisão e evidência do índice, arquivo e recibo. Não duplique os 592 mapas do censo nem transforme o planejamento em ocupação.
 
 | MapID | Região | Mapa | Canal | Status | PR/revisão e evidência |
 | --- | --- | --- | --- | --- | --- |
+| 604 | Johto | Mapa da prévia privada (não é a Rota 9 de Kanto) | Windows compartilhado, exemplar afetado pelo #463 | Ocupado por Johto naquele exemplar, em conflito com o destino K04 | [#463](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/463): MapInfos, arquivo e hash do recibo confirmam o dono. Não generalizar para Android, perfis separados ou outros IDs. |
 | 903 | Hoenn | Rota 115 (MapKey 129) | Campanha compartilhada e instalador pelas fontes | Ocupado na instalação de referência H09 | Catálogo Hoenn 4. A migração conferiu o índice e os arquivos físicos, preservou os 203 IDs anteriores e incluiu a Rota 115 como 204º mapa. Outros exemplares usam o primeiro ID disponível da faixa protegida. |
 | 904 | Hoenn | Scorched Slab (MapKey 196) | Campanha compartilhada e instalador pelas fontes | Ocupado na instalação de referência H11 | Catálogo Hoenn 5. O interior oferece a TM Sunny Day e retorno à Rota 120. A migração conferiu o índice e os arquivos físicos e preservou os 204 IDs anteriores. Outros exemplares usam o primeiro ID disponível da faixa protegida. |
 | 905 | Hoenn | Recepção da Safari Zone (MapKey 140) | Campanha compartilhada e instalador pelas fontes | Ocupado na instalação de referência H12 | Catálogo Hoenn 6. Balcão e retorno à Rota 121. A simulação de captura da Safari Zone pertence ao H19. |
@@ -63,3 +78,4 @@ Registre aqui os novos mapas validados e vincule os manifestos como evidência. 
 | 910 | Hoenn | Rota 124 Submersa (MapKey 257) | Windows e atualização Android pelas fontes | Ocupado na cópia de referência H14 | Catálogo Hoenn 9. A migração preservou os 210 IDs anteriores e atribuiu o próximo ID livre. O MapID da superfície continua 818 na referência. O mapa submerso é obtido localmente na fonte fixada. |
 
 **Evidências:** [KA00](kalos/KA00_BASELINE_EXECUCAO.md) · [KA02 histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/410) · [KA02 atual](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/416) · [Sinnoh/Unova histórico](MAPIDS_DECADES_SINNOH_UNOVA_2026-11-17.md) · [Contrato Johto](../data/regions/johto-stage12-package-contract.json) · [Roadmap Kanto e Sevii](KANTO_ROADMAP_PUBLICACAO_WINDOWS_ANDROID.md).
+
