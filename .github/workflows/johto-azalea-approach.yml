@@ -1,4 +1,4 @@
-name: "Johto regional - portaria sul e retorno do National Park"
+name: "Johto regional - portaria leste do National Park e oeste da Rota 36"
 
 on:
   push:
@@ -16,6 +16,8 @@ on:
       - 'qa/unified_campaign/JohtoGoldenrodR35Check.rb'
       - 'qa/unified_campaign/johto_national_park_south.py'
       - 'qa/unified_campaign/JohtoNationalParkSouthCheck.rb'
+      - 'qa/unified_campaign/johto_national_park_east.py'
+      - 'qa/unified_campaign/JohtoNationalParkEastCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
       - 'qa/unified_campaign/johto-author-geometry-v1.json'
@@ -74,7 +76,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_national_park_south
+        run: python -m qa.unified_campaign.johto_national_park_east
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}

@@ -19,6 +19,7 @@ from qa.unified_campaign import johto_goldenrod_whitney as whit
 from qa.unified_campaign import johto_goldenrod_flower as flower
 from qa.unified_campaign import johto_goldenrod_r35 as r35
 from qa.unified_campaign import johto_national_park_south as park
+from qa.unified_campaign import johto_national_park_east as east
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -1084,6 +1085,63 @@ class NationalParkSouthContract(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801,802"])
         for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),park.config(T,[800,801,801])):
+            self.assertNotEqual(run(bad).returncode,0)
+
+
+class NationalParkEastContract(unittest.TestCase):
+    def test_east_receipt_requires_gate_west_route_two_blocks_and_return(self):
+        raw=("JOHTO_PARK_EAST_RESULT_V1\n"+T+"\n800,43,78\n66,8,25,1,27,8,65\n"
+             "800,1,67,36,802,2,7,6\n802,2,10,7,801,18,9,6\n"
+             "801,35,9,6,36,9,0\n801,35,8,6,36,8,0\n"
+             "801,1,17,9,802,9,7,4\n802,1,1,7,800,66,36,4\n800,43,78,202,200,2,0\n").encode()
+        receipt=east.proof(raw,T,[800,801,802])
+        self.assertEqual(receipt["native_player_touch_transfers"],4)
+        self.assertTrue(receipt["route36_west_entered"])
+        self.assertEqual(receipt["native_route36_east_hold_bumps"],2)
+        self.assertFalse(receipt["route36_far_side_reachable_under_test"])
+        for bad in (raw[:-1],raw.replace(b"801,18,9,6",b"801,61,8,6"),
+                    raw.replace(b"36,8,0",b"36,8,1"),raw.replace(b"202,200",b"202,202")):
+            with self.assertRaises(source.SourceError):
+                east.proof(bad,T,[800,801,802])
+
+    def test_east_gate_compiles_no_r35_r37_or_far_shortcut(self):
+        ids=[800,801,802]
+        self.assertEqual(east.CONNECTION_COUNT,0)
+        self.assertEqual(set(east.regional_pbs(ids)),{a.LOCAL_PBS_METADATA})
+        self.assertEqual([x[2] for x in east.doors(ids)],[(67,36),(10,7),(17,9),(1,7)])
+        self.assertEqual([x["from_id"] for x in east.SOURCE_EXCLUDED],[114,117])
+        old=[[10,b"W",0,11,b"E",1]]
+        meta={10:object()}
+        added={n:RubyObject("GameData::MapMetadata",{"@real_name":name,"@outdoor_map":outside})
+               for n,name,outside in zip(ids,(east.SPEC[0][2],east.SPEC[1][2],east.ROOM),(True,True,False))}
+        east.preserve_tables(old,old,meta,{**meta,**added},ids)
+        for bad in (old+[[114,b"N",26,801,b"S",0]],old+[[117,b"S",0,801,b"N",0]]):
+            with self.assertRaises(source.SourceError):
+                east.preserve_tables(old,bad,meta,{**meta,**added},ids)
+
+    def test_east_runner_uses_stock_walk_and_passability_and_real_wire(self):
+        src=(a.ci.ROOT/east.RUBY).read_text()
+        self.assertIn("$game_player.passable?(x,y,direction)",src)
+        self.assertIn("O.measure_foot_action(:bump,spot)",src)
+        self.assertIn("$game_player.move_generic(6,true)",src)
+        self.assertIn("!seen[[61,8]]",src)
+        for forbidden in ("reserve_transfer","transfer_player","pbWarp","moveto(","pbWildBattle","O.cross_pbs("):
+            self.assertNotIn(forbidden,src)
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe usa o mesmo wire")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/east.RUBY)
+        driver=("ARGV.each { |f| load f }; STDIN.binmode; "
+                "token,ids=JohtoNationalParkEastCheck.decode_config(STDIN.read); puts token, ids.join(',')")
+        def run(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        wire=east.config(T,[800,801,802])
+        result=run(wire)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801,802"])
+        for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),east.config(T,[800,801,801])):
             self.assertNotEqual(run(bad).returncode,0)
 
 
