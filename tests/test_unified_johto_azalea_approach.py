@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +11,7 @@ from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_r34_goldenrod as gold
 from qa.unified_campaign import johto_r34_daycare as day
 from qa.unified_campaign import johto_goldenrod_center as center
+from qa.unified_campaign import johto_goldenrod_blackout as blackout
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -518,6 +520,59 @@ class GoldenrodCenterContract(unittest.TestCase):
         self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801,999"])
         for bad in (valid[:-1],valid.replace(T.encode(),T.upper().encode()),center.config(T,[800,800,999])):
             self.assertNotEqual(run(bad).returncode,0)
+
+
+class GoldenrodBlackoutContract(unittest.TestCase):
+    def test_actual_blackout_wire_rejects_fake_loss_cleared_team_and_wrong_position(self):
+        raw=("JOHTO_GOLDENROD_BLACKOUT_RESULT_V1\n"+T+"\n801,26,31\n1,6,7\n802,8,12,8\n"
+             "801,26,31\n2,2,0,0,2,2,2,8,8\n2,0,802,8,12,8,1\n802,8,12,8\n"
+             "2,0,0,0,1,1,8\n14,14,0,0\n").encode()
+        proof=blackout.proof(raw,T,[800,801,802])
+        self.assertEqual(proof["engine_player_party_hp_at_faint"],[0,0])
+        self.assertEqual(proof["stock_blackout_count_delta"],1)
+        self.assertTrue(proof["real_post_battle_callback_returned_to_nurse_checkpoint"])
+        for bad in (raw[:-1],raw.replace(b"2,2,0,0,2,2",b"2,2,1,0,2,2"),
+                    raw.replace(b"2,0,802,8,12,8,1",b"2,1,802,8,12,8,1"),
+                    raw.replace(b"2,0,802,8,12,8,1",b"2,0,801,26,31,8,1"),
+                    raw.replace(b"2,0,0,0,1,1,8",b"2,0,0,0,1,1,0"),
+                    raw.replace(b",2,8,8",b",2,0,8"),raw.replace(b"14,14,0,0",b"14,14,0,1")):
+            with self.assertRaises(source.SourceError):
+                blackout.proof(bad,T,[800,801,802])
+
+    def test_scope_preserves_battle_rules_engine_and_checkpoint_handlers(self):
+        src=(a.ci.ROOT/blackout.RUBY).read_text("utf-8")
+        self.assertIn("lost=WildBattle.start(*foes)",src)
+        self.assertIn("C.talk(room)",src)
+        self.assertIn("EventHandlers.add(:on_end_battle,OBSERVER",src)
+        self.assertIn("status[0,6]==[2,2,0,0,2,2]",src)
+        self.assertIn("$stats.blacked_out_count-@blackouts",src)
+        self.assertTrue(blackout.SCOPE["checkpoint_re_registered_by_physical_nurse_inside_same_run"])
+        self.assertFalse(blackout.SCOPE["city_encounter_added_to_map"])
+        for bypass in (".hp=", "pokecenterMapId=", "setBattleRule(", ".decision=", ".transfer_player(", "pbStartOver("):
+            self.assertNotIn(bypass,src.replace("=="," eq "))
+
+    def test_blackout_wire_uses_real_ruby_parser(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe ainda verifica o Ruby original")
+        root=a.ci.ROOT
+        args=[root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/blackout.RUBY]
+        driver=("ARGV.each { |f| load f }; STDIN.binmode; "
+                "token, ids = JohtoGoldenrodBlackoutCheck.decode_config(STDIN.read); puts token, ids.join(',')")
+        wire=blackout.config(T,[800,801,802])
+        with tempfile.TemporaryDirectory() as cwd:
+            target=Path(cwd)/blackout.CENTER_HARNESS
+            target.parent.mkdir()
+            shutil.copyfile(root/center.RUBY,target)
+            def native(raw):
+                return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,args)],cwd=cwd,
+                                      input=raw,capture_output=True,check=False,timeout=20)
+            ok=native(wire)
+            self.assertEqual(ok.returncode,0,ok.stderr.decode(errors="replace"))
+            self.assertEqual(ok.stdout.splitlines(),[T.encode(),b"800,801,802"])
+            for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),
+                        blackout.config(T,[800,800,801])):
+                self.assertNotEqual(native(bad).returncode,0)
 
 
 if __name__=="__main__":
