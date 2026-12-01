@@ -108,6 +108,31 @@ class SinnohSharedInstallerTests(unittest.TestCase):
         self.assertEqual((self.game / 'mkxp.json').read_bytes(),b'shared save settings')
         self.assertEqual((self.game / 'Saves/Game.rxdata').read_bytes(),b'existing save')
 
+    def test_mapinfos_extension_requires_a_complete_install_and_the_original_index(self):
+        path = self.game / shared.MAP_INFOS
+        expected = shared.sha(self.base[shared.MAP_INFOS])
+        proof = self.prepare()
+        new_index = self.files[shared.MAP_INFOS]
+        self.assertFalse(shared.extends_verified_mapinfos(self.game, new_index, expected))
+        self.assertTrue(shared.integrate(self.project, self.game)["changed"])
+        self.assertTrue(shared.extends_verified_mapinfos(self.game, path.read_bytes(), expected))
+        self.assertFalse(shared.extends_verified_mapinfos(self.game, new_index, "0" * 64))
+
+        journal = self.game / shared.INSTALL_JOURNAL
+        self.put(journal, b"pending")
+        self.assertFalse(shared.extends_verified_mapinfos(self.game, new_index, expected))
+        journal.unlink()
+
+        receipt = self.game / shared.RECEIPT
+        new_infos = shared.read_marshal(new_index, "FIXTURE_MAP_INFOS")
+        for mutation in ({1: b"Different map"}, {604: b"Unreceipted map"}):
+            with self.subTest(mutation=mutation):
+                modified = serialize(new_infos | mutation)
+                self.put(path, modified)
+                proof["files"][shared.MAP_INFOS] = shared.sha(modified)
+                self.put(receipt, json.dumps(proof).encode())
+                self.assertFalse(shared.extends_verified_mapinfos(self.game, modified, expected))
+
     def test_verified_local_sources_enable_sinnoh_in_the_managed_game(self):
         proof = self.prepare()
         (self.overlay/"manifest.json").unlink()
@@ -128,6 +153,10 @@ class SinnohSharedInstallerTests(unittest.TestCase):
             self.assertTrue(shared.integrate(self.project,self.game)["changed"])
             self.assertFalse(shared.integrate(self.project,self.game)["changed"])
             self.assertEqual(shared.installed(self.game,local=True)["start"],[442,1,1])
+            self.assertTrue(shared.extends_verified_mapinfos(
+                self.game, (self.game / shared.MAP_INFOS).read_bytes(),
+                shared.sha(self.base[shared.MAP_INFOS]),
+            ))
             with self.assertRaises(ValueError):
                 shared.installed(self.game,android=True,local=True)
             generator.assert_called_once()

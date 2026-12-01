@@ -385,8 +385,16 @@ def verify_installed(game: Path, *, allow_pending: bool = False) -> dict:
         if route124:
             expected.update(route124_paths(maps[ROUTE124_BOTTOM]))
         for rel in expected:
-            if sha(read(rel)) != entries.get(rel):
-                raise ValueError(f"Arquivo da malha de Dive modificado ou não auditado: {rel}.")
+            raw = read(rel)
+            digest = entries.get(rel)
+            if sha(raw) == digest:
+                continue
+            if rel == MAP_INFOS:
+                from sinnoh_shared import extends_verified_mapinfos
+
+                if extends_verified_mapinfos(game, raw, digest):
+                    continue
+            raise ValueError(f"Arquivo da malha de Dive modificado ou não auditado: {rel}.")
     if CURRENT_FIELD in data:
         if type(data[CURRENT_FIELD]) is not int or data[CURRENT_FIELD] != 1 or not route105:
             raise ValueError("Revisão desconhecida das correntes de Hoenn.")

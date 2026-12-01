@@ -227,6 +227,22 @@ def installed(game, *, android=False, qa=False, local=False):
     return verify_files(json.loads(read(RECEIPT)), read, android=android, installed=True, qa=qa, local=local)
 
 
+def extends_verified_mapinfos(game, raw, base_digest):
+    """Prove that the installed Sinnoh index only adds its receipted MapIDs."""
+    try:
+        if safe_file(game, INSTALL_JOURNAL).exists():
+            return False
+        proof = installed(game, local=safe_file(game, LOCAL_MARKER).is_file())
+        if proof["base"][MAP_INFOS] != base_digest or proof["files"][MAP_INFOS] != sha(raw):
+            return False
+        infos = read_marshal(raw, "SINNOH_SHARED_NEW_INFOS")
+        added = set(proof["map_ids"])
+        original = {mid: info for mid, info in infos.items() if mid not in added}
+        return sha(serialize(original)) == base_digest
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 @contextmanager
 def installer_lock(game):
     # The OS releases this byte lock even if the installer process is killed.
