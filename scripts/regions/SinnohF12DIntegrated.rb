@@ -78,10 +78,19 @@ module BlueSinnohF12DIntegrated
     end
     def at_coordinate?(x,y); @x==x && @y==y; end
   end
+  def self.verify_passability_hook!
+    passage = Game_Player.instance_method(:passable?)
+    # Hoenn's desert wrapper delegates whenever its regional state is inactive.
+    if defined?(BlueHoennPilot::Route111DesertMovement) && passage.owner == BlueHoennPilot::Route111DesertMovement
+      passage = passage.super_method
+    end
+    raise "Sinnoh F12D: passable? owner inesperado (#{passage&.owner})" unless passage&.owner == Game_Player
+    base = passage.super_method
+    raise "Sinnoh F12D: super de passable? inesperado (#{base&.owner})" unless base&.owner == Game_Character
+  end
+
   def self.verify_native_movement!
-    raise "Sinnoh F12D: passable? owner inesperado" unless Game_Player.instance_method(:passable?).owner==Game_Player
-    raise "Sinnoh F12D: super de passable? inesperado" unless Game_Player.instance_method(:passable?).super_method &&
-      Game_Player.instance_method(:passable?).super_method.owner==Game_Character
+    verify_passability_hook!
     previous=[$game_map,$map_factory,$game_player,$DEBUG,$game_switches,$game_variables,$game_self_switches,$game_temp]
     begin
       $DEBUG=false

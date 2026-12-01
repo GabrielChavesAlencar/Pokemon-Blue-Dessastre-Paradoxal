@@ -3636,7 +3636,7 @@ raise "foreign map" if m.surf_step_allowed?(:allowed,nil,[],true,b,[511,2,0])
             run=subprocess.run([shutil.which("ruby"),"-"],input=fixture,capture_output=True,text=True,encoding="utf-8",timeout=30)
             self.assertEqual(run.returncode,0,run.stderr)
 
-    def test_f12d_progression_hook_accepts_reviewed_regional_chain_only(self):
+    def test_f12d_movement_hooks_accept_reviewed_regional_chains_only(self):
         ruby = shutil.which("ruby")
         if not ruby:
             self.skipTest("Ruby unavailable")
@@ -3646,12 +3646,17 @@ raise "foreign map" if m.surf_step_allowed?(:allowed,nil,[],true,b,[511,2,0])
         for key in ("__EDIT_CELLS__", "__CHASE_LANES__", "__CELESTIC_LANES__", "__NORTH_ROCK_EDGES__"):
             template = template.replace(key, "[]")
         fixture = (ROOT/"scripts/regions/SinnohF12D3Transaction.rb").read_text("utf-8")+"\n"+template+'''
-class Game_Player
+class Game_Character
+  def passable?(*args); true; end
+end
+class Game_Player < Game_Character
   def move_generic(*args); :native_move; end
+  def passable?(*args); super; end
 end
 sinnoh = BlueSinnohF12DIntegrated
 Game_Player.prepend(sinnoh::ProgressionMovement)
 sinnoh.verify_progression_hook!
+sinnoh.verify_passability_hook!
 module BlueKantoPilot
   module Route2ExitGuard
     def move_generic(*args); super; end
@@ -3661,6 +3666,9 @@ module BlueKantoPilot
   end
 end
 module BlueHoennPilot
+  module Route111DesertMovement
+    def passable?(*args); super; end
+  end
   module SootopolisGymExit
     def move_generic(*args); super; end
   end
@@ -3679,7 +3687,9 @@ module UnknownMove
 end
 Game_Player.prepend(BlueHoennPilot::LeagueEntryMovement)
 Game_Player.prepend(BlueHoennPilot::VictoryRoadSouthBridge)
+Game_Player.prepend(BlueHoennPilot::Route111DesertMovement)
 sinnoh.verify_progression_hook!
+sinnoh.verify_passability_hook!
 raise "native movement lost" unless Game_Player.new.move_generic(2) == :native_move
 Game_Player.prepend(UnknownMove)
 begin
@@ -3687,6 +3697,16 @@ begin
   raise "unknown wrapper accepted"
 rescue RuntimeError => error
   raise unless error.message.include?("sobrescrito (UnknownMove)")
+end
+module UnknownPassage
+  def passable?(*args); true; end
+end
+Game_Player.prepend(UnknownPassage)
+begin
+  sinnoh.verify_passability_hook!
+  raise "unknown passability wrapper accepted"
+rescue RuntimeError => error
+  raise unless error.message.include?("passable? owner inesperado (UnknownPassage)")
 end
 '''
         run = subprocess.run([ruby, "-"], input=fixture, capture_output=True,
