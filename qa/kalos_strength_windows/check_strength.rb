@@ -10,6 +10,8 @@ module KalosStrengthWindowsProof
   ORIGIN=[24,12].freeze
   TARGET=[24,11].freeze
   ANNEX=[25,12].freeze
+  MACHOP_BEFORE=%i[DYNAMICPUNCH BULLETPUNCH STONEEDGE BULKUP].freeze
+  MACHOP_AFTER=%i[STRENGTH BULLETPUNCH STONEEDGE BULKUP].freeze
   FIELD_PROMPTS=[]
   FIELD_MESSAGES=[]
 
@@ -20,19 +22,58 @@ module KalosStrengthWindowsProof
 
   module LearningDialog
     class << self
-      attr_reader :messages,:prompts
+      attr_reader :messages,:prompts,:choices
     end
     def self.pbMessage(text,*); @messages<<text; nil; end
-    def self.pbConfirmMessage(text,*); @prompts<<text; @accept; end
+    def self.pbConfirmMessage(text,*)
+      want=case @prompts.length
+      when 0 then _INTL("Do you want to teach {1} to {2}?",GameData::Move.get(:STRENGTH).name,@learner.name)
+      when 1 then _INTL("Should {1} forget a move to learn {2}?",@learner.name,GameData::Move.get(:STRENGTH).name)
+      end
+      KalosStrengthWindowsProof.check(text==want,"unexpected original HM teach/forget confirmation: #{text.inspect}")
+      @prompts<<text
+      @accept
+    end
+
+    def self.pbForgetMove(mon,move)
+      qa=KalosStrengthWindowsProof
+      qa.check(@accept && mon.equal?(@learner) && move==:STRENGTH && mon.moves.map(&:id)==MACHOP_BEFORE &&
+        @choices.empty?,"unexpected native Pokémon or learn-menu candidate")
+      native=Object.instance_method(:pbForgetMove).bind(self)
+      stock_input=Input.method(:trigger?)
+      consumed=false
+      Input.define_singleton_method(:trigger?) do |key|
+        caller=caller_locations(1,1).first
+        if !consumed && key==Input::USE && caller && caller.base_label=="pbChooseMoveToForget"
+          # Only a single Use click, on the original scene's selected first
+          # slot. The scene and stock progression still return the index.
+          consumed=true
+          true
+        else
+          stock_input.call(key)
+        end
+      end
+      begin
+        picked=native.call(mon,move)
+      ensure
+        Input.define_singleton_method(:trigger?,stock_input)
+      end
+      qa.check(consumed && picked==0 && mon.moves.map(&:id)==MACHOP_BEFORE,"no real native selection of Dynamic Punch")
+      @choices << [picked,mon.moves[picked].id]
+      picked
+    end
+
     def self.use(mon,accept)
       native=method(:pbUseItemOnPokemon)
       KalosStrengthWindowsProof.check(native.owner==Object && $bag.quantity(:HM04)==1,
         "native party-screen HM method or carried item missing")
-      @messages,@prompts,@accept=[],[],accept
+      @messages,@prompts,@choices,@accept,@learner=[],[],[],accept,mon
       # The actual party-screen item API is called against a real party screen
-      # and selected Pokémon. QA answers text; it does not touch any moves.
+      # and selected Pokémon. QA answers text/slot input, not move state.
       screen=PokemonPartyScreen.new(PokemonParty_Scene.new,$player.party)
       native.call(:HM04,mon,screen)
+    ensure
+      @learner=nil
     end
   end
 
@@ -132,8 +173,15 @@ module KalosStrengthWindowsProof
     party.clear
     learner=Pokemon.new(:MACHOP,1)
     party<<learner
-    check(learner.compatible_with_move?(:STRENGTH) && !learner.hasMove?(:STRENGTH) &&
-      learner.numMoves<Pokemon::MAX_MOVES && !learner.fainted? && !learner.egg?,"invalid native training candidate")
+    trace("STOCK_MACHOP species=#{learner.species.inspect} level=#{learner.level} "+
+      "compatible=#{learner.compatible_with_move?(:STRENGTH)} known=#{learner.hasMove?(:STRENGTH)} "+
+      "moves=#{learner.moves.map(&:id).inspect} slots=#{learner.numMoves}/#{Pokemon::MAX_MOVES}")
+    check(learner.species==:MACHOP && learner.level==1 && !learner.fainted? && !learner.egg?,
+      "not the original stock living Machop")
+    check(learner.compatible_with_move?(:STRENGTH) && !learner.hasMove?(:STRENGTH),
+      "stock Machop Strength compatibility/presence drifted")
+    check(learner.numMoves==Pokemon::MAX_MOVES && learner.moves.map(&:id)==MACHOP_BEFORE,
+      "stock Machop no longer has the original full four-slot moveset")
     push_count=$stats.strength_push_count
     $map_factory.setup(ids["CYLLAGE"])
     $game_player.moveto(24,7)
@@ -162,12 +210,14 @@ module KalosStrengthWindowsProof
           visits+=1
         when "L"
           check(!LearningDialog.use(learner,false) && LearningDialog.prompts.length==1 &&
-            !learner.hasMove?(:STRENGTH) && bag.quantity(:HM04)==1,"declining teaching changed move or HM")
+            LearningDialog.choices.empty? && learner.moves.map(&:id)==MACHOP_BEFORE &&
+            bag.quantity(:HM04)==1,"declining teaching changed move or HM")
           trace("NATIVE_PARTY_HM_TEACH_DECLINE_NO_EFFECT")
-          check(LearningDialog.use(learner,true) && LearningDialog.prompts.length==1 &&
-            learner.hasMove?(:STRENGTH) && bag.quantity(:HM04)==1 &&
-            $player.get_pokemon_with_move(:STRENGTH).equal?(learner),"original party HM action did not teach Strength")
-          trace("NATIVE_PARTY_HM04_ACTION_TAUGHT_STRENGTH_WITHOUT_CONSUMPTION")
+          check(LearningDialog.use(learner,true) && LearningDialog.prompts.length==2 &&
+            LearningDialog.choices==[[0,:DYNAMICPUNCH]] && learner.moves.map(&:id)==MACHOP_AFTER &&
+            bag.quantity(:HM04)==1 && $player.get_pokemon_with_move(:STRENGTH).equal?(learner),
+            "original party HM action did not replace exactly one selected move")
+          trace("NATIVE_SUMMARY_REPLACED_DYNAMIC_PUNCH_WITH_STRENGTH_HM_RETAINED")
         else
           messages=npc.qa_messages.length
           if %w[N P].include?(op)

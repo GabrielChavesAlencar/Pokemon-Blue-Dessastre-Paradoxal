@@ -43,6 +43,20 @@ class WindowsStrength(unittest.TestCase):
         self.assertFalse(any(row[1:4]==(ids[c.ROAD],*c.ANNEX) for row in steps[:push]))
         self.assertTrue(any(row[1:4]==(ids[c.ROAD],*c.ANNEX) for row in steps[push+1:]))
 
+    @unittest.skipUnless(os.getenv("KALOS_EXACT_WINDOWS_SPECIES_DB"),"optional original pinned species.dat")
+    def test_machop_stock_learns_strength_but_all_four_slots_start_taken(self):
+        path=Path(os.environ["KALOS_EXACT_WINDOWS_SPECIES_DB"])
+        data=path.read_bytes()
+        self.assertEqual(c.w.git_blob(data),c.w.GIT_BLOBS["Data/species.dat"])
+        fields=c.loads(data)["MACHOP"].attrs
+        self.assertIn("STRENGTH",fields["@egg_moves"])
+        self.assertNotIn("STRENGTH",fields["@tutor_moves"])
+        entries=[move for level,move in fields["@moves"] if 0<=level<=1]
+        unique=list(dict.fromkeys(reversed(entries)))[::-1]
+        self.assertEqual(len(unique),8)
+        self.assertEqual(unique[-4:],["DYNAMICPUNCH","BULLETPUNCH","STONEEDGE","BULKUP"])
+        self.assertNotIn("STRENGTH",unique[-4:])
+
     @unittest.skipUnless(os.getenv("KALOS_EXACT_WINDOWS_STOCK"),"optional exact original Scripts.rxdata")
     def test_real_stock_badge_count_and_hidden_move_code(self):
         base=Path(os.environ["KALOS_EXACT_WINDOWS_STOCK"])
