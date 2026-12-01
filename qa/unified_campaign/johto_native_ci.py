@@ -27,6 +27,8 @@ PROBE = "Data/blue-johto-native-check.rb"
 CONFIG = "Data/blue-johto-native-config.txt"
 RESULT = "Data/blue-johto-native-result.txt"
 ERROR = "Data/blue-johto-native-error.txt"
+AUTOSAVE_PLUGIN = "Plugins/Auto Multi Save/Auto Multi Save.rb"
+AUTOSAVE_SHA256 = "623dcdf5cc1498cf22bdd41a17c3bd51f12ea9eb3215d107794db65321171d44"
 FALKNER_STAGE = "Data/blue-johto-falkner-proof-stage.txt"
 FALKNER_MODULES = {
     "Data/blue-johto-falkner-pilot-source.rb":("scripts/regions/JohtoPilot.rb",
@@ -306,9 +308,15 @@ def validate_runtime_proof(proof, scenario, token):
     steps+=validate_gym(proof.get("gym",{}),scenario["gym"],[gate["source"],*gate["threshold"]])
     steps+=validate_route32(proof.get("route32",{}),scenario["route32"],
                             scenario["sprout"]["outside"],scenario["gym"]["outside"])
-    REQUIRE(600<=steps<900 and type(proof.get("synthetic_autosaves")) is int and
-            proof["synthetic_autosaves"]==2,
-            "Game.exe não comprovou os dois autosaves sintéticos esperados depois de 600 passos.")
+    autos = proof.get("synthetic_autosaves")
+    opening_steps = sum(d["steps"] for d in native)
+    # The synthetic Player can survive the second Game.start_new; the
+    # receipt must show either that exact inherited count or a fresh zero.
+    REQUIRE(isinstance(autos,list) and len(autos)==4 and all(type(v) is int for v in autos)
+            and 0 < opening_steps < 300 and autos[0] in (0,opening_steps) and
+            600 <= steps < 900 and autos[1] == steps and
+            autos[2:] == [(autos[0]+steps)%300,(autos[0]+steps)//300] and autos[3] in (2,3),
+            "Game.exe não comprovou a cadência observada dos autosaves sintéticos.")
 
 
 def validate_violet(got,want,south,outside,return_r32):
@@ -456,7 +464,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 55 and lines[0] == "JOHTO_SMOKE_RESULT_V9"
+    REQUIRE(len(lines) == 55 and lines[0] == "JOHTO_SMOKE_RESULT_V10"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -479,7 +487,7 @@ def engine_report(raw):
                    "finish":row(lines[14],3), "walks":row(lines[15],2)},
             "r30":{"borders":[row(line,7) for line in lines[16:20]],
                    "reached":row(lines[20],3), "returned":row(lines[21],3), "walks":row(lines[22],6)},
-            "synthetic_autosaves":row(lines[23],1)[0],
+            "synthetic_autosaves":row(lines[23],4),
             "violet":{"doors":[door_record(l) for l in lines[24:30]],
                       "borders":[row(l,7) for l in lines[30:32]],
                       "tower":row(lines[32],3),"returned":row(lines[33],3),"walks":row(lines[34],4)},
@@ -501,6 +509,14 @@ def falkner_modules(project):
         project,"qa/unified_campaign/JohtoFalknerNativeBattleCheck.rb",limit=32_000)
     REQUIRE(all(files.values()),"Runtime da prova Falkner ausente.")
     return files
+
+
+def pin_autosave_plugin(raw):
+    lf=raw.replace(b"\r\n",b"\n")
+    REQUIRE((raw == lf or raw == lf.replace(b"\n",b"\r\n")) and
+            hashlib.sha256(lf).hexdigest()==AUTOSAVE_SHA256,
+            "Plugin nativo Auto Multi Save mudou; não é seguro atribuir a cadência.")
+    return lf
 
 
 def pinned_falkner_lf(raw,path,digest):
@@ -544,6 +560,7 @@ def run():
         print("JOHTO_SMOKE_PHASE: official_blue_source_recipe",flush=True)
         install_game.install(ROOT,game,skip_kanto=True,install_windows_editor=False)
         REQUIRE(verify_engine(game)==exe_blob,"Restaurador alterou o motor nativo.")
+        pin_autosave_plugin(overlay.read(game,AUTOSAVE_PLUGIN,limit=64_000))
         payload, old, scenario=overlay.build(game,stage,pbs)
         before=digest_files(game)
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
@@ -587,7 +604,7 @@ def run():
         gym=proof["gym"]
         combat=gym["combat"]
         passage=proof["route32"]
-        receipt={"schema":9,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        receipt={"schema":10,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
                  "native_executable_git_blob":exe_blob,
@@ -635,8 +652,14 @@ def run():
                  "original_authored_connection_count":42,"author_row_suspended_in_qa_count":1,
                  "candidate_compiled_connections_count":1,"compiled_connections_sha256":compiled,
                  "synthetic_save_round_trip":True,
-                 "synthetic_route_autosave":{"stock_cadence_steps":300,"disposable_file_count":
-                                             proof["synthetic_autosaves"],"manual_slot_unchanged":True,
+                 "synthetic_route_autosave":{"stock_cadence_steps":300,
+                                             "stock_plugin_sha256":AUTOSAVE_SHA256,
+                                             "opening_steps_inherited":proof["synthetic_autosaves"][0],
+                                             "route_steps":proof["synthetic_autosaves"][1],
+                                             "remaining_steps":proof["synthetic_autosaves"][2],
+                                             "disposable_file_count":proof["synthetic_autosaves"][3],
+                                             "stock_thresholds_seen":list(range(300,300*(1+proof["synthetic_autosaves"][3]),300)),
+                                             "manual_slot_unchanged":True,
                                              "real_saves_accessed":False,"retained":False},
                  "base_untouched":True,"production_ids":False,
                  "android_tested":False,"published":False,"can_install":False}

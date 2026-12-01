@@ -213,7 +213,7 @@ end
 m = c.fetch("r30")
 r["r30"] = {"walks" => [32,101,3,3,101,32], "reached" => m.fetch(4), "returned" => r["city"],
             "borders" => [[0,8,1],[2,8,3],[3,2,2],[1,2,0]].map { |i,d,j| [*m[i],d,*m[j]] }}
-r["synthetic_autosaves"] = 2
+r["synthetic_autosaves"] = [12,848,260,2]
 v = c.fetch("violet")
 a, b = v.values_at("route_border", "violet_border")
 r["r30"]["violet"] = {
@@ -257,7 +257,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V9", b"RESULT_V8"),
+                             raw.replace(b"RESULT_V10", b"RESULT_V9"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -265,7 +265,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
     def test_receipt_checks_individual_warps_and_real_checkpoint(self):
         spawn=[800,6,7]
         doors=[{"source":800+i,"event":1,"destination":801+i,"arrival":[2,3]} for i in range(6)]
-        recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":3} for d in doors]
+        recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":9} for d in doors]
         scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE,
                   "violet":VIOLET_CASE,"sprout":SPROUT_CASE,"gym":GYM_CASE,"route32":R32_CASE}
         proof={"boot":spawn,"doors":recorded,"token":TOKEN,"round_trip":True,
@@ -273,7 +273,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
                        "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
                "r30":R30_PROOF,"violet":VIOLET_PROOF,"sprout":SPROUT_PROOF,"gym":GYM_PROOF,
-               "route32":R32_PROOF,"synthetic_autosaves":2}
+               "route32":R32_PROOF,"synthetic_autosaves":[54,848,2,3]}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -298,9 +298,11 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             with self.subTest(key=key,value=value), self.assertRaisesRegex(source.SourceError,"Game.exe"):
                 tmp=copy.deepcopy(proof); tmp["r30"][key]=value
                 ci.validate_runtime_proof(tmp,scenario,TOKEN)
-        for count in (0,1,3,True):
-            with self.subTest(count=count),self.assertRaisesRegex(source.SourceError,"dois autosaves"):
-                ci.validate_runtime_proof({**proof,"synthetic_autosaves":count},scenario,TOKEN)
+        ci.validate_runtime_proof({**proof,"synthetic_autosaves":[0,848,248,2]},scenario,TOKEN)
+        for witness in (3,[53,848,1,3],[54,847,1,3],[54,848,3,3],
+                        [54,848,2,2],[0,848,248,3],[True,848,249,2]):
+            with self.subTest(witness=witness),self.assertRaisesRegex(source.SourceError,"cadência observada"):
+                ci.validate_runtime_proof({**proof,"synthetic_autosaves":witness},scenario,TOKEN)
         for k,v in (("tower",[894,37,21]), ("doors",VIOLET_PROOF["doors"][:-1]),
                     ("borders",list(reversed(VIOLET_PROOF["borders"])))):
             with self.subTest(k=k),self.assertRaisesRegex(source.SourceError,"porta externa"):
@@ -445,7 +447,7 @@ abort "dropped native message block" unless scene.pbDisplayPausedMessage("text")
   ["text",true,:effect]
 """)
 
-    def test_ruby_allows_only_the_two_native_synthetic_autosaves(self):
+    def test_ruby_checks_stock_thresholds_before_accepting_third_synthetic_autosave(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
             self.skipTest("Ruby not installed")
@@ -455,12 +457,15 @@ module SaveData
   SAVE_DIR = "never-use-a-real-save-directory"
   AUTO_SLOTS = ["Auto 1", "Auto 2", "Auto 3"]
   def self.get_full_path(slot)
-    File.join(SAVE_DIR, slot + ".rxdata")
+    File.join(SAVE_DIR, slot+".rxdata")
   end
   def self.read_from_file(path)
     Marshal.load(File.binread(path))
   end
 end
+SmokePlayer = Struct.new(:autosave_steps)
+SmokeSystem = Struct.new(:save_count)
+SmokeGlobal = Struct.new(:ice_sliding)
 SmokeMap = Struct.new(:map_id)
 SmokeFactory = Struct.new(:map)
 def reject(pattern)
@@ -470,29 +475,68 @@ rescue RuntimeError => error
   abort error.full_message unless error.message.include?(pattern)
 end
 r = JohtoOpeningNativeCheck
+$game_map=SmokeMap.new(825)
+$game_player=Struct.new(:x,:y).new(5,5)
+$game_system=SmokeSystem.new(1)
+start=Integer(ARGV.fetch(0))
+$player=SmokePlayer.new(start)
+$PokemonGlobal=SmokeGlobal.new(false)
+fake_source="[Auto Multi Save] Auto Multi Save.rb"
+eval(<<~FIXTURE, TOPLEVEL_BINDING, fake_source, 40)
+  module EventHandlers
+    def self.trigger(_event)
+      $player.autosave_steps += 1
+      if $player.autosave_steps >= 300
+        $player.autosave_steps = 0; Game.auto_save
+      end
+    end
+  end
+FIXTURE
+eval(<<~FIXTURE, TOPLEVEL_BINDING, fake_source, 563)
+  module Game
+    def self.auto_save
+      slot=SaveData::AUTO_SLOTS.find { |name| !File.file?(SaveData.get_full_path(name)) }
+      $game_system.save_count += 1
+      File.binwrite(SaveData.get_full_path(slot), Marshal.dump({
+        map_factory: SmokeFactory.new($game_map), player: $player, game_system: $game_system}))
+      true
+    end
+  end
+FIXTURE
 r.isolate_save_directory
 manual = r.safe_slot_path(r::SYNTHETIC_SLOT)
-auto1,auto2 = r::AUTO_SLOTS.take(2).map { |slot| r.safe_slot_path(slot) }
 File.binwrite(manual, "synthetic manual bytes")
 snapshot = r.manual_before_walk
-reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 696) }
-File.binwrite(auto1, Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(825))}))
-reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 696) }
-File.binwrite(auto2, Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(801))}))
-abort "missing acceptance" unless r.verify_walk_autosave(snapshot, [801,825], 696) == 2
-reject("cadência") { r.verify_walk_autosave(snapshot, [801,825], 599) }
-reject("não contém") { r.verify_walk_autosave(snapshot, [801], 696) }
-extra = r.safe_slot_path("Auto 3")
-File.binwrite(extra, "unexpected")
-reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 696) }
-File.delete(extra)
+r.begin_autosave_audit(start)
+reject("fora do callback") { Game.auto_save }
+auto3 = r.safe_slot_path("Auto 3")
+848.times { EventHandlers.trigger(:on_player_step_taken) }
+count=(start+848)/300
+abort "didn't see stock thresholds" unless r.verify_walk_autosave(snapshot,[825],848) ==
+                                           [start,848,(start+848)%300,count]
+reject("divergência de cadência") { r.verify_walk_autosave(snapshot,[825],849) }
+reject("não contém") { r.verify_walk_autosave(snapshot,[801],848) }
+if count == 3
+  old=File.binread(auto3)
+  File.delete(auto3)
+  reject("inventário") { r.verify_walk_autosave(snapshot,[825],848) }
+  File.binwrite(auto3,Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(801)),
+                                  player: SmokePlayer.new(0),game_system: SmokeSystem.new(4)}))
+  reject("não contém") { r.verify_walk_autosave(snapshot,[825,801],848) }
+  File.binwrite(auto3,old)
+else
+  File.binwrite(auto3,"unexpected")
+  reject("inventário") { r.verify_walk_autosave(snapshot,[825],848) }
+  File.delete(auto3)
+end
 File.binwrite(manual, "changed")
-reject("modificou") { r.verify_walk_autosave(snapshot, [801,825], 696) }
+reject("modificou") { r.verify_walk_autosave(snapshot,[825],848) }
 """
-        with tempfile.TemporaryDirectory() as tmp:
-            Path(tmp,"saves").mkdir()
-            env={**os.environ,"BLUE_JOHTO_QA_PROFILE":tmp}
-            self.run_ruby_fixture(ruby,harness,program,env=env)
+        for opening_steps in (0,54):
+            with self.subTest(opening_steps=opening_steps), tempfile.TemporaryDirectory() as tmp:
+                Path(tmp,"saves").mkdir()
+                env={**os.environ,"BLUE_JOHTO_QA_PROFILE":tmp}
+                self.run_ruby_fixture(ruby,harness,program,opening_steps,env=env)
 
     def test_ruby_dry_walk_rejects_water_and_existing_touch_tiles(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

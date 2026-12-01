@@ -4,6 +4,7 @@ module JohtoOpeningNativeCheck
   DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
   SYNTHETIC_SLOT = "Blue Johto Opening Synthetic QA".freeze
   AUTO_SLOTS = ["Auto 1", "Auto 2", "Auto 3"].freeze
+  AUTO_EVERY = 300
 
   def self.require!(value, message)
     raise message unless value
@@ -313,36 +314,120 @@ module JohtoOpeningNativeCheck
     File.binread(manual)
   end
 
-  def self.verify_walk_autosave(manual_before, allowed_maps, steps)
-    # This exact native plugin fires on :on_player_step_taken, threshold 300.
-    # This longer, measured route crosses both autosave thresholds.
-    require!(SaveData::AUTO_SLOTS == AUTO_SLOTS && (600...900).cover?(steps),
-             "Johto QA: cadência ou slots de autosave diferem do encaixe revisado (#{steps} passos)")
-    manual = safe_slot_path(SYNTHETIC_SLOT)
-    autos = AUTO_SLOTS.take(steps / 300).map { |slot| safe_slot_path(slot) }
-    names = Dir.children(@qa_saves).sort
-    require!(names == [manual, *autos].map { |p| File.basename(p) }.sort,
-             "Johto QA: inventário de saves sintéticos inesperado (#{names.length} arquivos, esperados #{1+autos.length})")
-    require!(File.binread(require_synthetic_file(manual)) == manual_before,
-             "Johto QA: a caminhada modificou o save manual sintético de New Bark")
-    autos.each do |path|
-      saved = SaveData.read_from_file(require_synthetic_file(path))
-      require!(saved.is_a?(Hash) && allowed_maps.include?(saved[:map_factory]&.map&.map_id),
-               "Johto QA: autosave sintético não contém um mapa do percurso")
+  # Observe, do not replace, the pinned native step callback / save routine.
+  # The harness calls Game.start_new without unloading data after New Bark;
+  # Essentials may keep the same in-memory Player and its small step remainder.
+  module StockStepTrace
+    def trigger(event, *args)
+      return super unless event == :on_player_step_taken && JohtoOpeningNativeCheck.autosave_audit
+      JohtoOpeningNativeCheck.trace_stock_step { super }
     end
-    autos.length
   end
 
-  def self.route_segment(config, r30, violet_config, sprout_config, gym_config,route32)
+  module StockSaveTrace
+    def auto_save
+      return super unless JohtoOpeningNativeCheck.autosave_audit
+      from = caller_locations(1,1).first
+      JohtoOpeningNativeCheck.trace_stock_save(from) { super }
+    end
+  end
+
+  def self.autosave_audit; @autosave_audit; end
+
+  def self.begin_autosave_audit(start_count)
+    method = Game.method(:auto_save)
+    file, line = method.source_location
+    require!(SaveData::AUTO_SLOTS == AUTO_SLOTS && file && line == 564 &&
+             File.basename(file).end_with?("Auto Multi Save.rb") &&
+             (0...AUTO_EVERY).cover?(start_count) && !@autosave_audit,
+             "Johto QA: plugin/cadência de autosave não corresponde à fonte fixada")
+    @autosave_audit = {start: start_count, steps: 0, thresholds: [], active: false, source: file,
+                       save_count: $game_system.save_count}
+    EventHandlers.singleton_class.prepend(StockStepTrace)
+    Game.singleton_class.prepend(StockSaveTrace)
+  end
+
+  def self.trace_stock_step
+    a = @autosave_audit
+    require!(!a.fetch(:active) && !$PokemonGlobal.ice_sliding &&
+             ($player.autosave_steps || 0) == (a.fetch(:start)+a.fetch(:steps)) % AUTO_EVERY,
+             "Johto QA: contador de autosave mudou fora do callback nativo")
+    a[:steps] += 1
+    a[:active] = true
+    before = a.fetch(:thresholds).length
+    result = yield
+    total = a.fetch(:start) + a.fetch(:steps)
+    require!($player.autosave_steps == total % AUTO_EVERY &&
+             a.fetch(:thresholds).length == before + (total % AUTO_EVERY == 0 ? 1 : 0),
+             "Johto QA: um passo nativo não usou a cadência de 300")
+    result
+  ensure
+    a[:active] = false if a
+  end
+
+  def self.trace_stock_save(from)
+    a = @autosave_audit
+    hit = a.fetch(:start)+a.fetch(:steps)
+    require!(a.fetch(:active) && from.path == a.fetch(:source) && from.lineno == 44 &&
+             $player.autosave_steps == 0 && hit == (a.fetch(:thresholds).length+1)*AUTO_EVERY &&
+             a.fetch(:thresholds).length < AUTO_SLOTS.length,
+             "Johto QA: tentativa de autosave fora do callback nativo fixado (passo #{hit})")
+    path = safe_slot_path(AUTO_SLOTS.fetch(a.fetch(:thresholds).length))
+    require!(!File.exist?(path) && !File.symlink?(path),
+             "Johto QA: slot sintético apareceu antes do callback nativo")
+    at = position[0]
+    result = yield
+    require!(result == true && $game_system.save_count == a.fetch(:save_count)+a.fetch(:thresholds).length+1,
+             "Johto QA: contador de saves nativo não bate com o callback de autosave")
+    require_synthetic_file(path)
+    a[:thresholds] << [hit, at]
+    result
+  end
+
+  def self.verify_walk_autosave(manual_before, allowed_maps, steps)
+    a = @autosave_audit
+    start, native, witnessed = a.values_at(:start,:steps,:thresholds)
+    ending = (start+native) % AUTO_EVERY
+    count = (start+native) / AUTO_EVERY
+    require!((600...900).cover?(steps) && native == steps && [2,3].include?(count) &&
+             $player.autosave_steps == ending && $game_system.save_count == a.fetch(:save_count)+count &&
+             witnessed.map(&:first) == (1..count).map { |n| n*AUTO_EVERY },
+             "Johto QA: divergência de cadência (New Bark=#{start}, percurso=#{steps}, ticks=#{native}, "              "limiares=#{witnessed.map(&:first).inspect}, restante=#{$player.autosave_steps.inspect})")
+    manual = safe_slot_path(SYNTHETIC_SLOT)
+    autos = AUTO_SLOTS.take(count).map { |slot| safe_slot_path(slot) }
+    names = Dir.children(@qa_saves).sort
+    expected = [manual, *autos].map { |p| File.basename(p) }.sort
+    require!(names == expected,
+             "Johto QA: inventário sintético diverge (Auto 1–3 presentes: #{AUTO_SLOTS.map { |slot| names.include?(slot+'.rxdata') }}; "              "total=#{names.length}, esperado=#{expected.length}, New Bark=#{start}, ticks=#{native})")
+    require!(File.binread(require_synthetic_file(manual)) == manual_before,
+             "Johto QA: a caminhada modificou o save manual sintético de New Bark")
+    autos.each_with_index do |path,i|
+      saved = SaveData.read_from_file(require_synthetic_file(path))
+      map = saved[:map_factory]&.map&.map_id if saved.is_a?(Hash)
+      require!(saved.is_a?(Hash) && allowed_maps.include?(map) && map == witnessed[i][1] &&
+               saved[:player]&.autosave_steps == 0 && saved[:game_system]&.save_count == a.fetch(:save_count)+i+1,
+               "Johto QA: autosave sintético não contém o mapa/contador do callback observado")
+    end
+    [start,native,ending,count]
+  end
+
+  def self.route_segment(config, r30, violet_config, sprout_config, gym_config,route32,opening_steps)
     spawn, city, rows = config.values_at("spawn", "city", "doors")
     original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     manual_before = manual_before_walk
+    opening_player = $player
+    require!((1...AUTO_EVERY).cover?(opening_steps) && opening_player.autosave_steps == opening_steps,
+             "Johto QA: a contagem dos seis passos de porta não coincide com o Player sintético")
     begin
       # Start a second synthetic New Game directly on the documented east road.
       # Only this temporary System is overridden; both gates below are real events.
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = spawn
       start_new
       require!(position == spawn, "Johto QA: início no lado leste da Rota 29 errado")
+      start_count = ($player.autosave_steps || 0)
+      require!(start_count == ($player.equal?(opening_player) ? opening_steps : 0),
+               "Johto QA: contador inicial não veio do Player sintético de New Bark")
+      begin_autosave_audit(start_count)
       scene = Scene_Map.new
       $scene = scene
       scene.createSpritesets
@@ -372,6 +457,7 @@ module JohtoOpeningNativeCheck
       {"spawn" => spawn, "city" => reached_city, "finish" => position, "walks" => [town_steps, east_steps],
        "doors" => [out, back], "r30" => extension, "synthetic_autosaves" => autosaves}
     ensure
+      @autosave_audit = nil
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = original
       scene.dispose if scene
     end
@@ -439,13 +525,13 @@ module JohtoOpeningNativeCheck
   end
 
   def self.write_proof(path, token, start, saved, doors, route)
-    rows = ["JOHTO_SMOKE_RESULT_V9", token, start.join(","), saved.join(",")]
+    rows = ["JOHTO_SMOKE_RESULT_V10", token, start.join(","), saved.join(",")]
     rows.concat((doors + route.fetch("doors")).map { |door| door_row(door) })
     rows.concat(route.values_at("spawn", "city", "finish", "walks").map { |pos| pos.join(",") })
     extension = route.fetch("r30")
     rows.concat(extension.fetch("borders").map { |fields| fields.join(",") })
     rows.concat(extension.values_at("reached", "returned", "walks").map { |fields| fields.join(",") })
-    rows << route.fetch("synthetic_autosaves").to_s
+    rows << route.fetch("synthetic_autosaves").join(",")
     violet = extension.fetch("violet")
     rows.concat(violet.fetch("doors").map { |door| door_row(door) })
     rows.concat(violet.fetch("borders").map { |fields| fields.join(",") })
@@ -474,6 +560,7 @@ module JohtoOpeningNativeCheck
     require!([$data_system.start_map_id, $data_system.start_x, $data_system.start_y] == start,
              "Johto QA: System.rxdata não aponta para o quarto")
     start_new
+    require!(($player.autosave_steps || 0) == 0, "Johto QA: Novo Jogo abriu com autosave antigo")
     require!(position == start, "Johto QA: Novo Jogo não iniciou no quarto")
     scene = Scene_Map.new
     $scene = scene
@@ -496,7 +583,8 @@ module JohtoOpeningNativeCheck
     scene.dispose
     scene = nil
     route = route_segment(config.fetch("r29"), config.fetch("r30"), config.fetch("violet"),
-                          config.fetch("sprout"),config.fetch("gym"),config.fetch("route32"))
+                          config.fetch("sprout"),config.fetch("gym"),config.fetch("route32"),
+                          doors.sum { |d| d.fetch("steps") })
     write_proof(proof_file, config.fetch("token"), start, saved, doors, route)
   ensure
     scene.dispose if scene
