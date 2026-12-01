@@ -1,9 +1,9 @@
-# Native New Bark and Route 29–31 QA only. No override of saves or map transfers.
+# Native New Bark, Routes 29–31 and Violet exterior QA.
 
 module JohtoOpeningNativeCheck
   DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
   SYNTHETIC_SLOT = "Blue Johto Opening Synthetic QA".freeze
-  FIRST_AUTO_SLOT = "Auto 1".freeze
+  AUTO_SLOTS = ["Auto 1", "Auto 2", "Auto 3"].freeze
 
   def self.require!(value, message)
     raise message unless value
@@ -136,7 +136,7 @@ module JohtoOpeningNativeCheck
     [*from, direction, *arrived]
   end
 
-  def self.route30_segment(scene, city, markers)
+  def self.route30_segment(scene, city, markers, violet_config)
     city_edge, r30_south, r30_north, r31_south, r31_waypoint = markers
     walks, borders = [], []
     walks << dry_walk(city_edge)
@@ -145,12 +145,33 @@ module JohtoOpeningNativeCheck
     borders << cross_pbs(scene, r30_north, r31_south, 8)
     walks << dry_walk(r31_waypoint)
     reached = position
+    violet = violet_segment(scene, r31_waypoint, violet_config)
     walks << dry_walk(r31_south)
     borders << cross_pbs(scene, r31_south, r30_north, 2)
     walks << dry_walk(r30_south)
     borders << cross_pbs(scene, r30_south, city_edge, 2)
     walks << dry_walk(city)
-    {"walks" => walks, "borders" => borders, "reached" => reached, "returned" => position}
+    {"walks" => walks, "borders" => borders, "reached" => reached, "returned" => position,
+     "violet" => violet}
+  end
+
+  def self.violet_segment(scene, south, config)
+    route_border, violet_border, tower, gates =
+      config.values_at("route_border", "violet_border", "tower", "doors")
+    doors, walks, borders = [], [], []
+    2.times { |i| doors << cross(scene, gates.fetch(i), dry: true) }
+    walks << dry_walk(route_border)
+    borders << cross_pbs(scene, route_border, violet_border, 4)
+    doors << cross(scene, gates.fetch(2), dry: true)
+    walks << dry_walk(tower)
+    reached = position
+    doors << cross(scene, gates.fetch(3), dry: true)
+    walks << dry_walk(violet_border)
+    borders << cross_pbs(scene, violet_border, route_border, 6)
+    2.times { |i| doors << cross(scene, gates.fetch(i+4), dry: true) }
+    walks << dry_walk(south)
+    {"doors" => doors, "walks" => walks, "borders" => borders, "tower" => reached,
+     "returned" => position}
   end
 
   def self.start_new
@@ -187,24 +208,25 @@ module JohtoOpeningNativeCheck
 
   def self.verify_walk_autosave(manual_before, allowed_maps, steps)
     # This exact native plugin fires on :on_player_step_taken, threshold 300.
-    # Do not disable the callback. Accept only its first stock AUTO_SLOTS name,
-    # only after this measured route, and never alter the independent manual slot.
-    require!(SaveData::AUTO_SLOTS == ["Auto 1", "Auto 2", "Auto 3"] && (300...600).cover?(steps),
+    # This longer, measured route crosses both autosave thresholds.
+    require!(SaveData::AUTO_SLOTS == AUTO_SLOTS && (600...900).cover?(steps),
              "Johto QA: cadência ou slots de autosave diferem do encaixe revisado (#{steps} passos)")
     manual = safe_slot_path(SYNTHETIC_SLOT)
-    auto = safe_slot_path(FIRST_AUTO_SLOT)
+    autos = AUTO_SLOTS.take(steps / 300).map { |slot| safe_slot_path(slot) }
     names = Dir.children(@qa_saves).sort
-    require!(names == [File.basename(manual), File.basename(auto)].sort,
-             "Johto QA: inventário de saves sintéticos inesperado (#{names.length} arquivos, esperados 2)")
+    require!(names == [manual, *autos].map { |p| File.basename(p) }.sort,
+             "Johto QA: inventário de saves sintéticos inesperado (#{names.length} arquivos, esperados #{1+autos.length})")
     require!(File.binread(require_synthetic_file(manual)) == manual_before,
              "Johto QA: a caminhada modificou o save manual sintético de New Bark")
-    saved = SaveData.read_from_file(require_synthetic_file(auto))
-    require!(saved.is_a?(Hash) && allowed_maps.include?(saved[:map_factory]&.map&.map_id),
-             "Johto QA: autosave sintético não contém um mapa do percurso")
-    1
+    autos.each do |path|
+      saved = SaveData.read_from_file(require_synthetic_file(path))
+      require!(saved.is_a?(Hash) && allowed_maps.include?(saved[:map_factory]&.map&.map_id),
+               "Johto QA: autosave sintético não contém um mapa do percurso")
+    end
+    autos.length
   end
 
-  def self.route_segment(config, r30)
+  def self.route_segment(config, r30, violet_config)
     spawn, city, rows = config.values_at("spawn", "city", "doors")
     original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     manual_before = manual_before_walk
@@ -221,12 +243,16 @@ module JohtoOpeningNativeCheck
       out = cross(scene, rows.fetch(0), dry: true)
       town_steps = dry_walk(city)
       reached_city = position
-      extension = route30_segment(scene, city, r30)
+      extension = route30_segment(scene, city, r30, violet_config)
       back = cross(scene, rows.fetch(1), dry: true)
       east_steps = dry_walk(spawn)
       steps = out.fetch("steps") + town_steps + back.fetch("steps") + east_steps +
               extension.fetch("walks").sum + extension.fetch("borders").length
-      autosaves = verify_walk_autosave(manual_before, [spawn[0], city[0], *r30.map(&:first)].uniq, steps)
+      v = extension.fetch("violet")
+      steps += v.fetch("doors").sum { |row| row.fetch("steps") } + v.fetch("walks").sum +
+               v.fetch("borders").length
+      maps = [spawn[0], city[0], *r30.map(&:first), *v.fetch("tower").take(1)].uniq
+      autosaves = verify_walk_autosave(manual_before, maps, steps)
       {"spawn" => spawn, "city" => reached_city, "finish" => position, "walks" => [town_steps, east_steps],
        "doors" => [out, back], "r30" => extension, "synthetic_autosaves" => autosaves}
     ensure
@@ -264,33 +290,43 @@ module JohtoOpeningNativeCheck
   def self.read_config(path)
     raw = File.binread(path, 2048)
     lines = raw.split("\n", -1)
-    require!(lines.length == 19 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V3",
+    require!(lines.length == 28 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V4",
              "Johto QA: formato de entrada errado")
     token = lines.shift
     require!(token.match?(/\A[a-f0-9]{24}\z/), "Johto QA: token inválido")
     spawn = integers(lines.shift, 3)
     route = integers(lines.shift, 3)
     city = integers(lines.shift, 3)
-    doors = lines.take(8).map do |line|
-      map, event, x, y, target, nx, ny = integers(line, 7)
-      { "source" => map, "event" => event, "threshold" => [x, y],
-        "destination" => target, "arrival" => [nx, ny] }
-    end
+    doors = lines.take(8).map { |line| door_from(line) }
     { "token" => token, "spawn" => spawn, "doors" => doors.take(6),
       "r29" => { "spawn" => route, "city" => city, "doors" => doors.drop(6) },
-      "r30" => lines.drop(8).map { |line| integers(line, 3) } }
+      "r30" => lines[8,5].map { |line| integers(line, 3) },
+      "violet" => { "route_border" => integers(lines[13], 3), "violet_border" => integers(lines[14], 3),
+                    "tower" => integers(lines[15], 3), "doors" => lines.drop(16).map { |line| door_from(line) } } }
+  end
+
+  def self.door_from(line)
+    map, event, x, y, target, nx, ny = integers(line, 7)
+    { "source" => map, "event" => event, "threshold" => [x, y],
+      "destination" => target, "arrival" => [nx, ny] }
+  end
+
+  def self.door_row(door)
+    [door.fetch("source"), door.fetch("event"), *door.fetch("arrived"), door.fetch("steps")].join(",")
   end
 
   def self.write_proof(path, token, start, saved, doors, route)
-    rows = ["JOHTO_SMOKE_RESULT_V4", token, start.join(","), saved.join(",")]
-    rows.concat((doors + route.fetch("doors")).map do |door|
-      [door.fetch("source"), door.fetch("event"), *door.fetch("arrived"), door.fetch("steps")].join(",")
-    end)
+    rows = ["JOHTO_SMOKE_RESULT_V5", token, start.join(","), saved.join(",")]
+    rows.concat((doors + route.fetch("doors")).map { |door| door_row(door) })
     rows.concat(route.values_at("spawn", "city", "finish", "walks").map { |pos| pos.join(",") })
     extension = route.fetch("r30")
     rows.concat(extension.fetch("borders").map { |fields| fields.join(",") })
     rows.concat(extension.values_at("reached", "returned", "walks").map { |fields| fields.join(",") })
     rows << route.fetch("synthetic_autosaves").to_s
+    violet = extension.fetch("violet")
+    rows.concat(violet.fetch("doors").map { |door| door_row(door) })
+    rows.concat(violet.fetch("borders").map { |fields| fields.join(",") })
+    rows.concat(violet.values_at("tower", "returned", "walks").map { |fields| fields.join(",") })
     File.binwrite(path, rows.join("\n") + "\n")
   end
 
@@ -321,7 +357,7 @@ module JohtoOpeningNativeCheck
              "Johto QA: volta ao quarto incompleta")
     scene.dispose
     scene = nil
-    route = route_segment(config.fetch("r29"), config.fetch("r30"))
+    route = route_segment(config.fetch("r29"), config.fetch("r30"), config.fetch("violet"))
     write_proof(proof_file, config.fetch("token"), start, saved, doors, route)
   ensure
     scene.dispose if scene

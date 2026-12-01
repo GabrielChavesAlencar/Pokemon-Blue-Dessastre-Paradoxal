@@ -11,6 +11,7 @@ import stat
 from qa.unified_campaign import johto_author_new_bark as opening
 from qa.unified_campaign import johto_author_preview as preview
 from qa.unified_campaign import johto_author_source as source
+from qa.unified_campaign import johto_violet_corridor as violet
 from server.ruby_marshal import RubyObject, loads
 
 SYSTEM = "Data/System.rxdata"
@@ -174,7 +175,8 @@ def validate_stage(game, stage):
 
 def build(game, stage, source_pbs, *, project=preview.PROJECT):
     ids=validate_stage(game,stage)
-    event_classes, _, _, _, serialize, _=opening.gate.tools(project)
+    event_tools=opening.gate.tools(project)
+    event_classes, _, _, _, serialize, _=event_tools
     baseline_infos=loads(read(game,INFOS)); baseline_tiles=loads(read(game,TILES))
     infos=loads(read(stage,INFOS)); tiles=loads(read(stage,TILES))
     REQUIRE(type(baseline_infos) is type(infos) is dict and type(tiles) is type(baseline_tiles) is list,
@@ -261,16 +263,21 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
              f"{runtime[CITY]},North,21,{runtime[R30]},South,0",
              f"{runtime[R31]},South,22,{runtime[R30]},North,0"}<=set(pbs),
             "Inventário do PBS de prévia mudou.")
+    violet_ids={runtime[violet.ROUTE],runtime[violet.VIOLET]}
+    REQUIRE(not any({int(line.split(",")[i]) for i in (0,3)}==violet_ids for line in pbs),
+            "A fonte já tem borda da Rota 31 para Violet; exige nova auditoria.")
+    extension, violet_edge=violet.prepare(payload,runtime,event_tools)
     def append(path,rows):
         existing=read(game,path,optional=True) or b""
         existing.decode("utf-8-sig")
         return existing+(b"\n" if existing and not existing.endswith(b"\n") else b"")+(
             "# Johto Windows QA only\n"+"\n".join(rows)+"\n").encode("utf-8")
-    payload[CONNECTIONS]=append(CONNECTIONS,pbs)
+    payload[CONNECTIONS]=append(CONNECTIONS,[*pbs,violet_edge])
     title={BED:"New Bark - Bedroom",HOME:"New Bark - Home",TOWN:"New Bark Town",
-           LAB:"Elm Laboratory",ROUTE:"Route 29",CITY:"Cherrygrove City",R30:"Route 30",R31:"Route 31"}
+           LAB:"Elm Laboratory",ROUTE:"Route 29",CITY:"Cherrygrove City",R30:"Route 30",R31:"Route 31",
+           violet.VIOLET:"Violet City"}
     payload[METADATA]=append(METADATA,[f"[{runtime[symbol]:03d}]\nName = {name}"+(
-        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31} else "") for symbol,name in title.items()])
+        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31,violet.VIOLET} else "") for symbol,name in title.items()])
 
     system=loads(read(game,SYSTEM))
     spawn=[runtime[BED],6,7]
@@ -288,6 +295,7 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
                      "doors":route_doors},
               "r30":[[runtime[CITY],44,0],[runtime[R30],23,60],[runtime[R30],22,0],
                      [runtime[R31],44,62],[runtime[R31],44,59]],
+              "violet":extension,
               "map_ids":{k:runtime[k] for k in title}, "runtime_ids_only":True,
               "preserved_connections":len(pbs),"authored_warps":len(doors)}
     return payload,expected_previous,scenario

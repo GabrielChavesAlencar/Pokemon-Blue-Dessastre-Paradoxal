@@ -10,6 +10,7 @@ from unittest.mock import patch
 from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_native_ci as ci
 from qa.unified_campaign import johto_native_overlay as overlay
+from qa.unified_campaign import johto_violet_corridor as violet
 
 
 MAIN = """def main
@@ -31,12 +32,25 @@ R30_CASE = [[891,44,0], [892,23,60], [892,22,0], [893,44,62], [893,44,59]]
 R30_BORDERS = [[*R30_CASE[a],d,*R30_CASE[b]] for a,d,b in [(0,8,1),(2,8,3),(3,2,2),(1,2,0)]]
 R30_PROOF={"walks":[32,101,3,3,101,32],"borders":R30_BORDERS,
            "reached":R30_CASE[4],"returned":R29_CASE["city"]}
+VIOLET_CASE={
+    "route_border":[893,0,32],"violet_border":[894,69,38],"tower":[894,37,16],
+    "doors":[{"source":mid,"event":number,"threshold":list(trigger),"destination":mid,"arrival":list(arrive)}
+             for (symbol,trigger,arrive,_,_),(mid,number) in
+             zip(violet.ORDER,[(893,1),(893,2),(894,1),(894,2),(893,3),(893,4)],strict=True)],
+}
 
 
 def proof_rows(doors, steps):
     return [{"source": d["source"], "event": d["event"],
              "arrived": [d["destination"], *d["arrival"]], "steps": n}
             for d,n in zip(doors,steps,strict=True)]
+
+
+VIOLET_PROOF={
+    "doors":proof_rows(VIOLET_CASE["doors"],[33,26,6,43,6,26]),
+    "borders":[[893,0,32,4,894,69,38],[894,69,38,6,893,0,32]],
+    "tower":VIOLET_CASE["tower"],"returned":R30_CASE[4],"walks":[5,42,5,32],
+}
 
 
 class NativeSmokeTests(unittest.TestCase):
@@ -137,7 +151,8 @@ class NativeSmokeTests(unittest.TestCase):
             {"source": 800 + i, "event": 1, "threshold": [5, 4],
              "destination": 801 + i, "arrival": [2, 3]} for i in range(6)
         ]
-        scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE,"r30":R30_CASE}
+        scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE,"r30":R30_CASE,
+                    "violet":VIOLET_CASE}
         program = """
 abort "json unexpectedly loaded" if defined?(JSON)
 c = JohtoOpeningNativeCheck.read_config(ARGV[0])
@@ -154,7 +169,16 @@ end
 m = c.fetch("r30")
 r["r30"] = {"walks" => [32,101,3,3,101,32], "reached" => m.fetch(4), "returned" => r["city"],
             "borders" => [[0,8,1],[2,8,3],[3,2,2],[1,2,0]].map { |i,d,j| [*m[i],d,*m[j]] }}
-r["synthetic_autosaves"] = 1
+r["synthetic_autosaves"] = 2
+v = c.fetch("violet")
+a, b = v.values_at("route_border", "violet_border")
+r["r30"]["violet"] = {
+  "doors" => v.fetch("doors").zip([33,26,6,43,6,26]).map do |row, steps|
+    row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
+  end,
+  "borders" => [[*a,4,*b],[*b,6,*a]], "tower" => v["tower"],
+  "returned" => m.fetch(4), "walks" => [5,42,5,32]
+}
 JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -165,7 +189,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V4", b"RESULT_V3"),
+                             raw.replace(b"RESULT_V5", b"RESULT_V4"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -174,12 +198,12 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         spawn=[800,6,7]
         doors=[{"source":800+i,"event":1,"destination":801+i,"arrival":[2,3]} for i in range(6)]
         recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":3} for d in doors]
-        scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE}
+        scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE,"violet":VIOLET_CASE}
         proof={"boot":spawn,"doors":recorded,"token":TOKEN,"round_trip":True,
                "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True,
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
                        "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
-               "r30":R30_PROOF,"synthetic_autosaves":1}
+               "r30":R30_PROOF,"violet":VIOLET_PROOF,"synthetic_autosaves":2}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -204,9 +228,13 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             with self.subTest(key=key,value=value), self.assertRaisesRegex(source.SourceError,"Game.exe"):
                 tmp=copy.deepcopy(proof); tmp["r30"][key]=value
                 ci.validate_runtime_proof(tmp,scenario,TOKEN)
-        for count in (0,2,True):
-            with self.subTest(count=count),self.assertRaisesRegex(source.SourceError,"único autosave"):
+        for count in (0,1,3,True):
+            with self.subTest(count=count),self.assertRaisesRegex(source.SourceError,"dois autosaves"):
                 ci.validate_runtime_proof({**proof,"synthetic_autosaves":count},scenario,TOKEN)
+        for k,v in (("tower",[894,37,21]), ("doors",VIOLET_PROOF["doors"][:-1]),
+                    ("borders",list(reversed(VIOLET_PROOF["borders"])))):
+            with self.subTest(k=k),self.assertRaisesRegex(source.SourceError,"porta externa"):
+                ci.validate_runtime_proof({**proof,"violet":{**VIOLET_PROOF,k:v}},scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
@@ -221,7 +249,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             with self.assertRaisesRegex(source.SourceError,"bordas compiladas"):
                 ci.confirm_route30_connections(changed,R30_CASE)
 
-    def test_ruby_allows_only_the_native_synthetic_autosave(self):
+    def test_ruby_allows_only_the_two_native_synthetic_autosaves(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
             self.skipTest("Ruby not installed")
@@ -248,20 +276,22 @@ end
 r = JohtoOpeningNativeCheck
 r.isolate_save_directory
 manual = r.safe_slot_path(r::SYNTHETIC_SLOT)
-auto = r.safe_slot_path(r::FIRST_AUTO_SLOT)
+auto1,auto2 = r::AUTO_SLOTS.take(2).map { |slot| r.safe_slot_path(slot) }
 File.binwrite(manual, "synthetic manual bytes")
 snapshot = r.manual_before_walk
-reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 466) }
-File.binwrite(auto, Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(825))}))
-abort "missing acceptance" unless r.verify_walk_autosave(snapshot, [801,825], 466) == 1
-reject("cadência") { r.verify_walk_autosave(snapshot, [801,825], 299) }
-reject("não contém") { r.verify_walk_autosave(snapshot, [801], 466) }
-extra = r.safe_slot_path("Auto 2")
+reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 696) }
+File.binwrite(auto1, Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(825))}))
+reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 696) }
+File.binwrite(auto2, Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(801))}))
+abort "missing acceptance" unless r.verify_walk_autosave(snapshot, [801,825], 696) == 2
+reject("cadência") { r.verify_walk_autosave(snapshot, [801,825], 599) }
+reject("não contém") { r.verify_walk_autosave(snapshot, [801], 696) }
+extra = r.safe_slot_path("Auto 3")
 File.binwrite(extra, "unexpected")
-reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 466) }
+reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 696) }
 File.delete(extra)
 File.binwrite(manual, "changed")
-reject("modificou") { r.verify_walk_autosave(snapshot, [801,825], 466) }
+reject("modificou") { r.verify_walk_autosave(snapshot, [801,825], 696) }
 """
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp,"saves").mkdir()
