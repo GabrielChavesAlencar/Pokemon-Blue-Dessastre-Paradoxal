@@ -246,7 +246,7 @@ def verify_cache(base):
             "Cache de plugins nativos não corresponde ao blob oficial pinado.")
 
 
-def regional_main(raw, compile_only, token, *, metadata_count=len(MAP_NAMES), native_script=None):
+def regional_main(raw, compile_only, token, *, metadata_count=len(MAP_NAMES), native_script=None, compile_extra=""):
     REQUIRE(o.sha(raw)==MAIN_SHA256 and re.fullmatch(r"[a-f0-9]{24}",token),
             "Main Decades ou token de fase diverge da revisão regional.")
     # Never enable DEBUG: PluginManager then consumes the checked-in cache,
@@ -291,7 +291,7 @@ def regional_main(raw, compile_only, token, *, metadata_count=len(MAP_NAMES), na
                                                  (local_metadata.keys & original_metadata.keys).empty?
   save_data(original_metadata.merge(local_metadata), "Data/map_metadata.dat")
   File.binwrite("{PHASE}", "METADATA_READY")
-  File.binwrite("{ci.COMPILED}", "{token}")
+{compile_extra}  File.binwrite("{ci.COMPILED}", "{token}")
   File.binwrite("{PHASE}", "REGIONAL_COMPILED")
 '''
     else:
@@ -389,9 +389,9 @@ def run_regional_engine(target,profile,token,*,compile_only,timeout,extra_phases
         ci.atomic(scripts,original)
 
 
-def compiler_changes(before,after):
+def compiler_changes(before,after,extra_files=()):
     changed={k for k in before.keys() | after.keys() if before.get(k)!=after.get(k)}
-    required=DATASETS|{Path(ci.COMPILED).name,Path(PHASE).name}
+    required=DATASETS|{Path(ci.COMPILED).name,Path(PHASE).name}|set(extra_files)
     REQUIRE(changed==required and all(n in after for n in required),
             "Compilador regional não recriou exatamente as duas tabelas ou tocou outros dados: "+", ".join(sorted(changed)))
 

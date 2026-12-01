@@ -15,6 +15,7 @@ from qa.unified_campaign import johto_goldenrod_center as center
 from qa.unified_campaign import johto_goldenrod_blackout as blackout
 from qa.unified_campaign import johto_goldenrod_radio as radio
 from qa.unified_campaign import johto_goldenrod_gym as gym
+from qa.unified_campaign import johto_goldenrod_whitney as whit
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -781,6 +782,68 @@ puts "original Whitney conditions verified"
             self.assertEqual(result.stdout.strip(),b"original Whitney conditions verified")
             for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),gym.config(T,[800,800,802])):
                 self.assertNotEqual(run(bad).returncode,0)
+
+
+class GoldenrodWhitneyContract(unittest.TestCase):
+    def test_whitney_receipt_requires_both_ko_a_later_claim_and_no_duplicate(self):
+        wire=("JOHTO_GOLDENROD_WHITNEY_RESULT_V1\n"+T+"\n802,6,24\n26,27\n802,13,5\n0,0,0\n"
+              "1,1,0,0,2,0,0\n1,0,1,1,0,1\n0,1\n802,6,25,801,38,10\n53,53,0,0\n").encode()
+        result=whit.proof(wire,T,[800,801,802])
+        self.assertEqual(result["whitney_opponent_hp_after_victory"],[0,0])
+        self.assertTrue(result["plain_absent_within_scene_and_immediately_after_win"])
+        self.assertTrue(result["duplicate_plain_claim_refused"])
+        self.assertTrue(result["native_decades_badges_unchanged"])
+        for broken in (wire[:-1],wire.replace(b"1,1,0,0,2,0,0",b"1,1,0,1,2,0,0"),
+                       wire.replace(b"1,1,0,0,2,0,0",b"1,1,0,0,2,1,0"),
+                       wire.replace(b"1,0,1,1,0,1",b"1,1,1,1,0,1"),
+                       wire.replace(b"1,0,1,1,0,1",b"1,0,1,1,1,1"),
+                       wire.replace(b"53,53,0,0",b"53,53,0,1")):
+            with self.assertRaises(source.SourceError):
+                whit.proof(broken,T,[800,801,802])
+
+    def test_selective_compiler_pins_hgss_moves_and_readback_before_marker(self):
+        pbs=whit.team_pbs().decode()
+        self.assertIn("Items = SUPERPOTION,SUPERPOTION",pbs)
+        self.assertIn("Pokemon = CLEFAIRY,17\n    Moves = DOUBLESLAP,MIMIC,ENCORE,METRONOME",pbs)
+        self.assertIn("Pokemon = MILTANK,19\n    Item = LUMBERRY\n    AbilityIndex = 1",pbs)
+        compiler=whit.compile_stage()
+        self.assertIn("old_types.merge(types)",compiler)
+        self.assertIn("Marshal.dump(row)==Marshal.dump(compiled.fetch(key))",compiler)
+        self.assertLess(compiler.index("old_trainers.merge"),compiler.index(whit.READY))
+        good={**{k:"changed" for k in a.DATASETS|set(whit.EXTRA_DATASETS)},
+              Path(a.ci.COMPILED).name:"ok",Path(a.PHASE).name:"ok",whit.EXTRA_MARKERS[0]:"ok"}
+        a.compiler_changes({},good,(*whit.EXTRA_DATASETS,*whit.EXTRA_MARKERS))
+        for bad in ({k:v for k,v in good.items() if k!=whit.EXTRA_MARKERS[0]}, {**good,"pokemon.dat":"bad"}):
+            with self.assertRaises(source.SourceError):
+                a.compiler_changes({},bad,(*whit.EXTRA_DATASETS,*whit.EXTRA_MARKERS))
+
+    def test_config_and_actor_wire_use_real_ruby(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Game.exe ainda verifica o mesmo Ruby")
+        root=a.ci.ROOT
+        asset=gold.read_runtime_harness(whit)
+        self.assertLessEqual(len(asset.replace(bytes([10]),bytes([13,10]))),12_000)
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/whit.RUBY)
+        driver=("event=ARGV.shift; ARGV.each { |f| load f }; STDIN.binmode; "
+                "q=JohtoGoldenrodWhitneyCheck; raise unless event==q::SCRIPT; "
+                "token,ids=q.decode_config(STDIN.read); puts token, ids.join(',')")
+        def native(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,gym.EVENT_SCRIPT,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        wire=whit.config(T,[800,801,802])
+        good=native(wire)
+        self.assertEqual(good.returncode,0,good.stderr.decode(errors="replace"))
+        self.assertEqual(good.stdout.splitlines(),[T.encode(),b"800,801,802"])
+        for broken in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),whit.config(T,[800,800,802])):
+            self.assertNotEqual(native(broken).returncode,0)
+        txt=asset.decode()
+        self.assertIn("fight[0,4]==[1,1,0,0]",txt)
+        self.assertIn("native_badges=$player.badges.dup",txt)
+        self.assertIn("check_event_trigger_there([0])",txt)
+        for bypass in ('award(state,"JOHTO","PLAIN")','flags["goldenrod_whitney_won"]=',
+                       'flags["goldenrod_plain_claimed"]=','.hp=','.decision='):
+            self.assertNotIn(bypass,txt.replace("=="," eq "))
 
 
 if __name__=="__main__":

@@ -215,13 +215,18 @@ def run(variant=None):
                 f.write(blob)
         options={"metadata_count":len(ids),"native_script":(f'  load "{variant.HARNESS}"\n',variant.MODULE),
                  "extra_phases":variant.PHASES}
+        compile_datasets=getattr(variant,"EXTRA_DATASETS",())
+        compile_markers=getattr(variant,"EXTRA_MARKERS",())
+        if compile_datasets:
+            options["compile_extra"]=variant.compile_stage()
         print(f"JOHTO_R34_QA: compile_one_authored_connection_and_{len(ids)}_regional_metadata_rows",flush=True)
         before_compile=a.ci.digest_files(target/"Data")
         a.run_regional_engine(target,profile,token,compile_only=True,timeout=100,**options)
         a_REQUIRE(a.o.read(target,a.ci.COMPILED,optional=True)==token.encode("ascii") and
                   a.o.read(target,a.PHASE,optional=True)==b"REGIONAL_COMPILED",
                   "Compilação sem recibo regional "+a.diagnostic(target,profile/"azalea-compile.log"))
-        a.compiler_changes(before_compile,a.ci.digest_files(target/"Data"))
+        a.compiler_changes(before_compile,a.ci.digest_files(target/"Data"),(*compile_datasets,*compile_markers))
+        compiled_hashes={rel:a.o.sha(a.o.read(target,"Data/"+rel)) for rel in compile_datasets}
         data=a.o.read(target,"Data/map_connections.dat")
         variant.preserve_tables(loads(a.o.read(game,"Data/map_connections.dat")),loads(data),
                         loads(a.o.read(game,"Data/map_metadata.dat")),
@@ -234,13 +239,16 @@ def run(variant=None):
         a_REQUIRE(a.o.read(target,a.PHASE,optional=True)==b"NATIVE_RETURNED","Ensaio regional incompleto.")
         witnessed=variant.proof(a.o.read(target,a.ci.RESULT,limit=2000),token,ids)
         a_REQUIRE(a.ci.digest_files(game)==before and all(a.o.read(target,rel)==blob for rel,blob in payload.items())
+                  and all(a.o.sha(a.o.read(target,"Data/"+rel))==digest for rel,digest in compiled_hashes.items())
                   and not (a.ci.ROOT/"game").exists() and not (a.ci.ROOT/".blue-work").exists(),
                   "Origem, checkout ou geometria testada mudaram.")
         result={"schema":variant.SCHEMA,"status":variant.STATUS,
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":a.preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":a.PLUGIN_CACHE_BLOB,
-                "author_geometry_sha256":a.source.SHA256,"regional_compile_only":sorted(a.DATASETS),
+                "author_geometry_sha256":a.source.SHA256,
+                "regional_compile_only":sorted(a.DATASETS|set(compile_datasets)),
+                "compiled_stage_dataset_sha256":compiled_hashes,
                 "compiled_connection_sha256":a.o.sha(data),"authored_connection":SOURCE_ROW,
                 "authored_approach_reachable_dry_border_x":widths,
                 "unmodified_preview_map_and_terrain_hashes":{spec[1]:{"map":spec[-1],"terrain":spec[-2]} for spec in SPEC},
