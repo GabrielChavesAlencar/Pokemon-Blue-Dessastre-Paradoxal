@@ -470,6 +470,23 @@ module BlueSinnohF12DIntegrated
       $game_map,$map_factory,$game_player,$DEBUG,$game_switches,$game_variables,$game_self_switches,$game_temp,$PokemonGlobal,$stats=*prev
     end
   end
+  def self.verify_progression_hook!
+    # These wrappers delegate outside their own regional maps. Keep rejecting
+    # an unknown wrapper before Sinnoh, even if ProgressionMovement is present
+    # somewhere in Game_Player.ancestors.
+    reviewed = {}
+    reviewed[BlueKantoPilot] = %i[Route2ExitGuard CeruleanDoorContact] if defined?(BlueKantoPilot)
+    if defined?(BlueHoennPilot)
+      reviewed[BlueHoennPilot] = %i[VictoryRoadSouthBridge LeagueEntryMovement SootopolisGymExit]
+    end
+    wrappers = reviewed.flat_map do |region, names|
+      names.filter_map { |name| region.const_get(name, false) if region.const_defined?(name, false) }
+    end
+    movement = Game_Player.instance_method(:move_generic)
+    movement = movement.super_method while movement && wrappers.include?(movement.owner)
+    raise "Sinnoh F12D: hook de movimento sobrescrito (#{movement&.owner})" unless movement&.owner == ProgressionMovement
+  end
+
   def self.verify_compiled!
     raise "Sinnoh F12D: regional Surf pickup missing" unless LOCATIONS.key?("SURF_HM03")
     raise "Sinnoh F12D: original Surf routes missing" unless SURF_ROUTES.length==2
@@ -484,13 +501,7 @@ module BlueSinnohF12DIntegrated
     raise "Sinnoh F12D lagos: equipes invalidas" unless SPECS.values.all? { |spec| BlueSinnohF10B.valid_team?(spec) }
     raise "Sinnoh F12D: hooks ausentes" unless Game_Map.ancestors.include?(BarrierMapSetup) &&
       Scene_Map.ancestors.include?(BarrierMapLoad) && Game_Player.ancestors.include?(ProgressionMovement)
-    movement=Game_Player.instance_method(:move_generic)
-    # Kanto's guard delegates movement on foreign maps to the next method.
-    # In the shared game it can be loaded after Sinnoh.
-    if defined?(BlueKantoPilot::Route2ExitGuard) && movement.owner==BlueKantoPilot::Route2ExitGuard
-      movement=movement.super_method
-    end
-    raise "Sinnoh F12D: hook de movimento sobrescrito (#{movement&.owner})" unless movement&.owner==ProgressionMovement
+    verify_progression_hook!
     # Both native probes have already run at the beginning of the private
     # compile verification. Repeat them here for the complete proof.
     verify_native_movement!
