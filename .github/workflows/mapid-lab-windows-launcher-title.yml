@@ -1,21 +1,22 @@
 name: "Blue MapID Lab W07b2a - título nativo observado externamente no Windows"
 on:
   push:
-    branches: [feature/mapid-blocos-regionais]
+    branches: [feature/mapid-blocos-regionais, qa/blue-story-campanha-retomada]
     paths:
       - '.github/workflows/mapid-lab-windows-launcher-title.yml'
       - 'qa/mapid_lab/BlueMapIDLabLauncher.cs'
       - 'qa/mapid_lab/stage_windows_native_title.py'
       - 'qa/mapid_lab/verify_windows_native_title.py'
       - 'qa/mapid_lab/windows_title_evidence.py'
+      - 'qa/mapid_lab/test_windows_title_evidence.py'
 permissions:
   contents: read
 concurrency:
-  group: blue-mapid-lab-w07b2a
+  group: blue-mapid-lab-w07b2a-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   native-launcher:
-    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
     runs-on: windows-2022
     timeout-minutes: 18
     defaults:
@@ -28,6 +29,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Rejeitar janela vazia, referência incompleta e cores uniformes
+        run: python -m unittest discover -s qa/mapid_lab -p test_windows_title_evidence.py -v
       - name: Baixar runtime original fixado, apenas no Windows descartável
         run: |
           $base = Join-Path $env:RUNNER_TEMP 'w07b2a-install'

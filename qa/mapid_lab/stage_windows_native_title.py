@@ -10,11 +10,19 @@ import sys
 from crash_recovery import file_bytes, is_dir, no_link
 from stage_windows_native_launcher import configuration, intro_preflight, ORG
 from windows_boot import DONOR, SCRIPT_SHA, need
-from windows_title_evidence import ART_SHA256
+from windows_title_evidence import LOGO_SHA256
 
 
 ALIAS = "QA-Native-Title"
 MARKER = "MAPID_W07B2A_WINDOWS_STOCK_TITLE_RENDERED_OK"
+TITLE_PLUGIN = "Plugins/Modular Title Screen v21"
+TITLE_SCRIPTS = {
+    "Config.rb": "b9a468730acad0ebc3871309419a65c2bef5dd5f825c987f264f8c80ea6454c5",
+    "[000] Scripts/Scene Intro.rb": "7c302e6de0f4cdd057eb7a2f58ab32c09b04a0242e4a49b17dbfdf12cfb0951c",
+    "[000] Scripts/Logo.rb": "71da87e7b2e7eb8bbecf728a7b0b33377bb3f09dfbf0d27f927a422fe30d1e14",
+    "[000] Scripts/Main Class.rb": "f4102e8dfdd6cca81384d81a4f9704c25689d2a7eecabafa95cdfd7c46ef415f",
+    "[000] Scripts/Intro Animation.rb": "6e60b04e77f018a4a151df950feb1e14de403738f12f6f356d13ea5b6f1f94c2",
+}
 
 
 def stock_title_config(source):
@@ -33,6 +41,16 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def title_sources(runtime):
+    observed = {rel: sha(file_bytes(runtime/rel)) for rel in LOGO_SHA256}
+    need(observed == LOGO_SHA256, "the original modular-title logo images changed")
+    for name, expected in TITLE_SCRIPTS.items():
+        relative = f"{TITLE_PLUGIN}/{name}"
+        observed[relative] = sha(file_bytes(runtime/relative).replace(b"\r\n", b"\n"))
+        need(observed[relative] == expected, "the pinned modular-title script changed: " + name)
+    return observed
+
+
 def stage(install, mesa):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_TEMP"),
          "isolated hosted Windows only")
@@ -46,10 +64,10 @@ def stage(install, mesa):
     original=runtime/"Data"/"Scripts.rxdata"
     executable=runtime/"Game.exe"
     config=runtime/"mkxp.json"
-    title=runtime/"Graphics"/"Titles"/"title.png"
-    need(sha(file_bytes(original))==SCRIPT_SHA and sha(file_bytes(title))==ART_SHA256 and
+    need(sha(file_bytes(original))==SCRIPT_SHA and
          not os.path.lexists(runtime/"BlueMapIDObserver.rb"),"stock scripts, title or preload evidence differs")
     art=intro_preflight(runtime)
+    title=title_sources(runtime)
     config.write_text(stock_title_config(file_bytes(config).decode("utf-8-sig")),encoding="utf-8",newline="\n")
     mesa_hashes={}
     for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
@@ -61,7 +79,7 @@ def stage(install, mesa):
     need("opengl32.dll" in mesa_hashes,"pinned Mesa renderer not staged")
     with (install/"native-title-stage.json").open("x",encoding="utf-8") as out:
         json.dump({"runtime":sha(file_bytes(executable)),"configuration":sha(file_bytes(config)),
-                   "original_scripts":SCRIPT_SHA,"title_png":ART_SHA256,"intro_assets":art,
+                   "original_scripts":SCRIPT_SHA,"title_sources":title,"intro_assets":art,
                    "org":ORG,"app":ALIAS,"renderer":mesa_hashes},out)
     print("W07b2a staged original Main and pinned stock title; no preload or proof yet")
 

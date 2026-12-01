@@ -9,12 +9,12 @@ import tempfile
 import time
 
 from crash_recovery import file_bytes, is_dir, no_link
-from stage_windows_native_title import ALIAS, MARKER, ORG, sha
+from stage_windows_native_title import ALIAS, MARKER, ORG, sha, title_sources
 from stage_windows_native_launcher import INTRO_ASSETS
 from verify_windows_launcher import NAME, OWNER, OWNER_BYTES, SELECTORS
 from windows_boot import DONOR, SCRIPT_SHA, need
 from windows_owned_job import OwnedWindowsJob, windows_for
-from windows_title_evidence import ART_SHA256, ART_SIZE, ANCHORS, ForegroundTitle, MIN_MATCHES, MIN_PALETTE, TOLERANCE
+from windows_title_evidence import ART_SIZE, LAYERS, ForegroundTitle, MIN_PER_LAYER, TOLERANCE
 
 
 def output(path, doc):
@@ -35,12 +35,11 @@ def run(install, receipt):
     launcher,engine=install/(NAME+".exe"),runtime/"Game.exe"
     config=runtime/"mkxp.json"
     scripts=runtime/"Data"/"Scripts.rxdata"
-    title=runtime/"Graphics"/"Titles"/"title.png"
     stage=json.loads(file_bytes(install/"native-title-stage.json"))
     native_config=file_bytes(config)
     need(sha(file_bytes(engine))==stage["runtime"] and sha(native_config)==stage["configuration"] and
          sha(file_bytes(scripts))==stage["original_scripts"]==SCRIPT_SHA and
-         sha(file_bytes(title))==stage["title_png"]==ART_SHA256 and
+         title_sources(runtime)==stage["title_sources"] and
          stage["intro_assets"]==INTRO_ASSETS and stage["org"]==ORG and stage["app"]==ALIAS and
          stage["renderer"].get("opengl32.dll")==sha(file_bytes(runtime/"opengl32.dll")) and
          file_bytes(install/OWNER)==OWNER_BYTES and
@@ -113,13 +112,15 @@ def run(install, receipt):
                  "passive_window_is_not_proof":True,"input_sent":False}
         output(diagnostic,details)
         raise RuntimeError("W07b2a not proved: "+json.dumps(details,ensure_ascii=True,separators=(",",":")))
-    need(sha(file_bytes(scripts))==SCRIPT_SHA and sha(file_bytes(config))==stage["configuration"],
+    need(sha(file_bytes(scripts))==SCRIPT_SHA and sha(file_bytes(config))==stage["configuration"]
+         and title_sources(runtime)==stage["title_sources"],
          "unmodified Main and app settings not preserved")
     report={"marker":MARKER,"revision":os.environ["GITHUB_SHA"],"donor":DONOR,
             "launcher_sha256":launcher_hash,"native_engine_sha256":stage["runtime"],
             "unchanged_native_scripts":SCRIPT_SHA,"application_identity":{"org":ORG,"app":ALIAS},
-            "title_reference":{"sha256":ART_SHA256,"original_size":ART_SIZE,"anchors":len(ANCHORS),
-                               "minimum_match":MIN_MATCHES,"minimum_colors":MIN_PALETTE,"channel_tolerance":TOLERANCE},
+            "title_reference":{"sources":stage["title_sources"],"viewport":ART_SIZE,
+                               "anchors_per_layer":[len(layer) for layer in LAYERS],
+                               "minimum_match_per_layer":MIN_PER_LAYER,"channel_tolerance":TOLERANCE},
             "launcher_pid":launcher_pid,"samples":verified,
             "no_preload_or_input":True,"save_slot_created":False,"unrelated_synthetic_fixture_unchanged":True,
             "scope":"external visible stock title through a distinct launcher; no memory observer or native save/write proof"}

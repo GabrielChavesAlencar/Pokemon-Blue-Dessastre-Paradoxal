@@ -5,40 +5,45 @@ from pathlib import Path
 
 
 ART_SIZE = (512, 384)
-ART_SHA256 = "f7a92f8ab80d14ef7c4d1cb07b667dd8e310a64f4a08f391846de3c650c9f58f"
-# Opaque 5×5-neighborhood anchors sampled from the pinned title.png. Upper
-# and lower quadrants span six rows/five columns; y<300 excludes the flashing
-# prompt. Differing stock splash pixels and extra logo colors reject a blank,
-# uniform orange surface, either intro splash, and a merely alive window.
-ANCHORS = (
-    (51, 13, 248, 192, 0), (146, 43, 248, 240, 40), (251, 13, 248, 192, 0),
-    (376, 48, 248, 240, 40), (451, 13, 248, 192, 0), (51, 78, 255, 155, 0),
-    (111, 78, 255, 155, 0), (241, 98, 255, 155, 0), (351, 78, 248, 240, 40),
-    (451, 78, 255, 155, 0), (51, 128, 255, 155, 0), (151, 133, 255, 155, 0),
-    (251, 128, 255, 155, 0), (351, 128, 255, 155, 0), (451, 128, 255, 155, 0),
-    (51, 168, 255, 155, 0), (151, 168, 255, 155, 0), (261, 188, 246, 172, 41),
-    (351, 178, 255, 155, 0), (446, 183, 255, 155, 0), (51, 228, 255, 155, 0),
-    (151, 228, 255, 155, 0), (211, 228, 255, 189, 0), (351, 228, 255, 155, 0),
-    (451, 228, 255, 155, 0), (51, 278, 255, 155, 0), (151, 278, 255, 155, 0),
-    (281, 258, 189, 90, 49), (351, 278, 255, 155, 0), (451, 278, 255, 155, 0),
-    (10, 20, 0, 0, 0), (500, 12, 248, 192, 0), (262, 68, 248, 240, 40),
-    (282, 268, 246, 172, 41), (250, 218, 255, 238, 213), (204, 214, 255, 189, 0),
+LOGO_SHA256 = {
+    "Graphics/MODTS/logo1.png": "d08d0578264b11e3b81eac505deeb376f8fae52967621d39f7f549b680d6854d",
+    "Graphics/MODTS/logo2.png": "0987ec4dcc5a2266857ad65cb5141b9be4395942a30a835f4d24d8e57870e6e7",
+}
+# The pinned ModularTitle config centers its two sprites at (246, 50).
+# logo1 sits above that point and logo2 below it. Use only opaque source
+# pixels so the changing rainbow background cannot affect the measurement.
+LAYERS = (
+    (
+        (75, 12, 63, 27, 27), (67, 24, 255, 159, 30), (137, 12, 63, 27, 27),
+        (141, 24, 255, 159, 30), (202, 12, 63, 27, 27), (195, 23, 255, 160, 30),
+        (265, 12, 63, 27, 27), (263, 24, 255, 159, 30), (319, 12, 63, 27, 27),
+        (312, 24, 255, 159, 30), (373, 12, 63, 27, 27), (385, 24, 255, 159, 30),
+    ),
+    (
+        (103, 64, 63, 27, 27), (113, 82, 255, 154, 30), (135, 64, 63, 27, 27),
+        (131, 76, 255, 160, 30), (161, 64, 63, 27, 27), (156, 77, 255, 158, 30),
+        (252, 64, 63, 27, 27), (251, 76, 255, 160, 30), (311, 64, 63, 27, 27),
+        (356, 76, 255, 160, 30), (347, 64, 63, 27, 27), (382, 64, 63, 27, 27),
+    ),
 )
-MIN_MATCHES = 33
-MIN_PALETTE = 6
+ANCHORS = tuple(anchor for layer in LAYERS for anchor in layer)
+MIN_PER_LAYER = 11
 TOLERANCE = 8
 
 
 def score(frame):
-    if len(frame) != len(ANCHORS):
-        return {"anchors": len(ANCHORS), "matches": 0, "matched_colors": 0, "quadrants": 0, "match": False}
-    matches = [row for row, observed in zip(ANCHORS, frame)
-               if observed is not None and max(abs(a-b) for a,b in zip(row[2:], observed)) <= TOLERANCE]
-    palette = {row[2:] for row in matches}
-    sections = {(row[0]>=ART_SIZE[0]//2, row[1]>=ART_SIZE[1]//2) for row in matches}
-    return {"anchors": len(ANCHORS), "matches": len(matches), "matched_colors": len(palette),
-            "quadrants": len(sections),
-            "match": len(matches)>=MIN_MATCHES and len(palette)>=MIN_PALETTE and len(sections)==4}
+    samples = iter(frame if len(frame) == len(ANCHORS) else ())
+    counts = []
+    for layer in LAYERS:
+        matches = 0
+        for _, _, *expected in layer:
+            observed = next(samples, None)
+            if observed is not None and max(abs(a-b) for a, b in zip(expected, observed)) <= TOLERANCE:
+                matches += 1
+        counts.append(matches)
+    return {"anchors": len(ANCHORS), "matches": sum(counts), "layer_matches": counts,
+            "sampled_colors": len({pixel for pixel in frame if pixel is not None}),
+            "match": all(count >= MIN_PER_LAYER for count in counts)}
 
 
 class ForegroundTitle:
