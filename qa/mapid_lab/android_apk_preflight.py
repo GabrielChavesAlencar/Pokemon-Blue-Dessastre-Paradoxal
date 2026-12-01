@@ -9,9 +9,12 @@ import zipfile
 
 
 PAIR = {
-    "joiplay": ("cyou.joiplay.joiplay", "1.22.001", "W6YSgByQ"),
-    "rpgmaker": ("cyou.joiplay.runtime.rpgmaker", "1.23.00", "O6wRwJQT"),
+    "joiplay": ("cyou.joiplay.joiplay", "1.21.000", "br4nwQ4b",
+                "9adcd60012a2369fabd48d16d115791159b605508fe459485fc9d9fa7d16012c"),
+    "rpgmaker": ("cyou.joiplay.runtime.rpgmaker", "1.22.00", "W6YGSICD",
+                 "40a1e4ba5e327278c596da29fa33e5cc3f9a53fa56b58fecb8242394827e4236"),
 }
+PAIR_SIGNER = "17ae227147e8ac4c3daab4a5b7baa63af16f9608b4ae5048cb018c7b4bbfd1f7"
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64", "riscv64"}
 
 
@@ -95,21 +98,27 @@ def run():
     sdk=Path(os.environ.get("ANDROID_SDK_ROOT") or os.environ["ANDROID_HOME"]).resolve(strict=True)
     tools=sdk_tools(sdk)
     facts={}
-    for label,(package,version,handle) in PAIR.items():
+    for label,(package,version,handle,pinned_sha) in PAIR.items():
         p=scratch/(label+".apk")
         if p!=p.resolve(strict=True) or not p.is_file():
             raise ValueError("Invalid temporary APK path")
-        sig=command(["java","-jar",str(tools/"lib/apksigner.jar"),"verify","--verbose","--print-certs",str(p)])
+        payload_hash=file_hash(p)
+        if payload_hash != pinned_sha:
+            raise ValueError("Official APK bytes differ from the approved fingerprint")
+        sig=signature_metadata(command(["java","-jar",str(tools/"lib/apksigner.jar"),"verify","--verbose","--print-certs",str(p)]))
+        if sig["certificate_sha256"] != PAIR_SIGNER:
+            raise ValueError("Official APK signer does not match the independently verified fingerprint")
         badging=command([str(tools/"aapt.exe"),"dump","badging",str(p)])
-        facts[label]={**version_metadata(badging,package,version),**signature_metadata(sig),
-                      "publisher_handle":handle,"file_sha256":file_hash(p),"bytes":p.stat().st_size,
+        facts[label]={**version_metadata(badging,package,version),**sig,
+                      "publisher_handle":handle,"file_sha256":payload_hash,"bytes":p.stat().st_size,
                       "native_libraries_by_abi":libs(p)}
     a,b=(facts[k] for k in PAIR)
     report={"marker":"MAPID_W08B_OFFICIAL_APK_METADATA_OK","revision":os.environ["GITHUB_SHA"],
             "hosted_runner":"windows-2022","build_tools_version":tools.name,"vendor_transport":transport,
             "pair":facts,"pair_has_same_observed_signer":a["certificate_sha256"]==b["certificate_sha256"],
             "abi_intersection":sorted(set(a["native_libraries_by_abi"]) & set(b["native_libraries_by_abi"])),
-            "trust_anchor":"fixed public publisher post and valid APK signature. No independent signer pin supplied.",
+             "trust_anchor":"Official public publisher catalogue, matched pinned exact APK files, and independently verified pinned signer.",
+            "independently_verified_signer":PAIR_SIGNER,
             "apk_installed":False,"game_started":False,"external_accounts_used":False,
             "native_compatibility_proven":False}
     with (base/"mapid-w08b-acquisition.json").open("x",encoding="utf-8") as f:

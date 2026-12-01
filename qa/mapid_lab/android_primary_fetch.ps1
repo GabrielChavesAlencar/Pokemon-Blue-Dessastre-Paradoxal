@@ -11,10 +11,12 @@ $receipt = Join-Path $env:RUNNER_TEMP 'mapid-w08b-acquisition.json'
 if (Test-Path -LiteralPath $receipt) { throw 'Receipt already exists' }
 $stage = 'initialize'
 $installerSource = 'https://mega.nz/MEGAcmdSetup64.exe'
-$publication = 'https://www.patreon.com/joiplay/posts/joiplay-1-22-000-159457758'
-$launcherLink = 'https://mega.nz/file/W6YSgByQ#EpWj2WbwCnTW8H8TmuMNaQT0YUtr0I0q-S8Dyl1U32I'
-$pluginLink = 'https://mega.nz/file/O6wRwJQT#NaW7cj62B1yBVNAB8WZhMsRWT7tmABk2f7HlkXoTkBQ'
+$catalogue = 'https://www.joiplay.net/assets/json/downloads.json'
+$release = 'https://www.patreon.com/joiplay/posts/joiplay-1-21-000-150752797'
+$launcherLink = 'https://mega.nz/file/br4nwQ4b#rAPGU8CikRV9_aSeO88lmIzfpKRPcSWBdZP-Dka_xCQ'
+$pluginLink = 'https://mega.nz/file/W6YGSICD#6STWXjcEBdg31MNdvAstIz_4PjFAbKPR1R8DNGSbOlk'
 $ownedServer = $null
+$script:lastHttpStatus = $null
 
 function Approved-MegaSigner([string] $file) {
     $s = Microsoft.PowerShell.Security\Get-AuthenticodeSignature -LiteralPath $file
@@ -32,9 +34,12 @@ function Approved-MegaSigner([string] $file) {
 
 function Fetch-Bounded([string] $url, [string] $path, [long] $cap) {
     $args = @('--silent','--show-error','--fail','--proto','=https','--connect-timeout','12',
-        '--max-time','90','--max-filesize',[string]$cap,'--output',$path)
-    & curl.exe @args $url
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $path -PathType Leaf) -or
+        '--max-time','90','--max-filesize',[string]$cap,'--output',$path,'--write-out','%{http_code}')
+    $script:lastHttpStatus = $null
+    $status = & curl.exe @args $url
+    $commandCode = $LASTEXITCODE
+    if ([string]$status -cmatch '^[0-9]{3}$') { $script:lastHttpStatus = [int]$status }
+    if ($commandCode -ne 0 -or $script:lastHttpStatus -ne 200 -or -not (Test-Path -LiteralPath $path -PathType Leaf) -or
         (Get-Item -LiteralPath $path).Length -gt $cap) { throw 'Official HTTPS transport failed' }
 }
 
@@ -78,12 +83,20 @@ function Download-PublicApk([string] $client, [string] $link, [string] $label, [
 }
 
 try {
-    $stage = 'publisher link provenance'
-    $page = Join-Path $root 'publisher.html'
-    # Direct canonical Patreon URL; fail closed if either promoted handle changes.
-    Fetch-Bounded $publication $page 8388608
-    $html = [IO.File]::ReadAllText($page).Replace('\/','/')
-    if (-not $html.Contains($launcherLink) -or -not $html.Contains($pluginLink)) { throw 'Exact publisher pair not present' }
+    $stage = 'independent official older release catalogue'
+    $page = Join-Path $root 'publisher-catalogue.json'
+    # This is the vendor's own public download catalog for the two approved
+    # older releases, not a way to retry or vary access to another service.
+    Fetch-Bounded $catalogue $page 32768
+    $catalogueSha = (Get-FileHash -LiteralPath $page -Algorithm SHA256).Hash.ToLowerInvariant()
+    $rows = Get-Content -LiteralPath $page -Raw | ConvertFrom-Json
+    $launch = @($rows | Where-Object { $_.title -ceq 'JoiPlay' -and $_.version -ceq '1.21.000' -and
+                                               $_.type -ceq 'APK' -and $_.date -ceq '2026-02-14' })
+    $plugin = @($rows | Where-Object { $_.title -ceq 'RPG Maker Plugin' -and $_.version -ceq '1.22.00' -and
+                                                $_.type -ceq 'APK' -and $_.date -ceq '2026-02-14' })
+    if ($launch.Count -ne 1 -or $plugin.Count -ne 1 -or $launch[0].link -cne $launcherLink -or $plugin[0].link -cne $pluginLink) {
+        throw 'Exact approved older public pair not present'
+    }
     Remove-Item -LiteralPath $page
     $stage = 'official MEGAcmd package'
     $installer = Join-Path $root 'MEGAcmdSetup64.exe'
@@ -110,18 +123,21 @@ try {
         throw 'Official package signer identities disagree'
     }
     $ownedServer = $server
+    $script:lastHttpStatus = $null
     $stage = 'anonymous official JoiPlay transfer'
     Download-PublicApk $client $launcherLink 'joiplay' 50331648
     $stage = 'anonymous official RPG Maker transfer'
     Download-PublicApk $client $pluginLink 'rpgmaker' 125829120
     $stage = 'read-only APK fingerprint and manifest'
-    $tools = @{ upstream = $installerSource; publisher_post = $publication; installer = $installerSig;
+    $tools = @{ upstream = $installerSource; publisher_catalogue = $catalogue; publisher_catalogue_sha256 = $catalogueSha;
+        publisher_release = $release; installer = $installerSig;
         client = $clientSig; server = $serverSig; installer_executed = $false }
     $tools | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $root 'transport.json') -Encoding utf8NoBOM
     python -B qa/mapid_lab/android_apk_preflight.py
     if ($LASTEXITCODE -ne 0) { throw 'APK preflight refused' }
 } catch {
-    $data = @{ stage = $stage; result = 'blocked'; revision = $env:GITHUB_SHA; apk_installed = $false;
+    $data = @{ stage = $stage; result = 'blocked'; revision = $env:GITHUB_SHA;
+               http_status_when_applicable = $script:lastHttpStatus; apk_installed = $false;
                game_started = $false; external_accounts_used = $false }
     if (-not (Test-Path -LiteralPath $receipt)) {
         $data | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8NoBOM
