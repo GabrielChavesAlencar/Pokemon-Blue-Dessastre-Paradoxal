@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from qa.unified_campaign import johto_azalea_approach_ci as a
@@ -570,6 +571,24 @@ class GoldenrodBlackoutContract(unittest.TestCase):
         self.assertFalse(blackout.SCOPE["city_encounter_added_to_map"])
         for bypass in (".hp=", "pokecenterMapId=", "setBattleRule(", ".decision=", ".transfer_player(", "pbStartOver("):
             self.assertNotIn(bypass,src.replace("=="," eq "))
+
+    def test_only_blackout_harness_has_larger_bounded_regular_file_reader(self):
+        real=(a.ci.ROOT/blackout.RUBY).read_bytes()
+        self.assertEqual(gold.read_runtime_harness(blackout),real)
+        self.assertLessEqual(len(real.replace(bytes([10]),bytes([13,10]))),16_000)
+        with tempfile.TemporaryDirectory() as temp, patch.object(a.ci,"ROOT",Path(temp).resolve()):
+            specific=a.ci.ROOT/blackout.RUBY
+            other=a.ci.ROOT/center.RUBY
+            specific.parent.mkdir(parents=True)
+            specific.write_bytes(b"x"*16_000)
+            other.write_bytes(b"x"*12_000)
+            self.assertEqual(len(gold.read_runtime_harness(blackout)),16_000)
+            self.assertEqual(len(gold.read_runtime_harness(center)),12_000)
+            specific.write_bytes(b"x"*16_001)
+            other.write_bytes(b"x"*12_001)
+            for variant in (blackout,center,SimpleNamespace(RUBY="qa/unified_campaign/../not-canonical.rb")):
+                with self.assertRaises(source.SourceError):
+                    gold.read_runtime_harness(variant)
 
     def test_blackout_wire_uses_real_ruby_parser(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

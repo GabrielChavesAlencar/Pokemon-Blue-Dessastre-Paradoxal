@@ -164,6 +164,15 @@ def proof(raw,token,ids):
             "new_warps":0,"synthetic_prior_story_flags":0,"goldenrod_accessed_on_foot":True}
 
 
+def read_runtime_harness(variant):
+    rel=variant.RUBY
+    # The staged blackout probe needs extra bounded scene/target diagnostics.
+    # This exact path has 13,837 pinned bytes (also fits Windows CRLF); no
+    # other scenario, native runtime, asset or archive receives a larger cap.
+    limit=16_000 if rel=="qa/unified_campaign/JohtoGoldenrodBlackoutCheck.rb" else 12_000
+    return a.o.read(a.ci.ROOT,rel,limit=limit)
+
+
 def run(variant=None):
     # Each stage supplies only its local payload/config/proof. Keep the same
     # exact-clone, changed-files, compiler and runner safety checks.
@@ -199,7 +208,7 @@ def run(variant=None):
         a.ci.configure(graphics,target,profile,token)
         files={**variant.regional_pbs(ids),a.ci.CONFIG:variant.config(token,ids),
                a.CORE:a.o.read(a.ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
-               variant.HARNESS:a.o.read(a.ci.ROOT,variant.RUBY,limit=12_000),
+               variant.HARNESS:read_runtime_harness(variant),
                **(variant.additional_files(game) if variant is not sys.modules[__name__] else {})}
         for rel,blob in files.items():
             with (target/rel).open("xb") as f:
