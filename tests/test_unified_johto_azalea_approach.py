@@ -13,6 +13,7 @@ from qa.unified_campaign import johto_r34_goldenrod as gold
 from qa.unified_campaign import johto_r34_daycare as day
 from qa.unified_campaign import johto_goldenrod_center as center
 from qa.unified_campaign import johto_goldenrod_blackout as blackout
+from qa.unified_campaign import johto_goldenrod_radio as radio
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -612,6 +613,84 @@ class GoldenrodBlackoutContract(unittest.TestCase):
             for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),
                         blackout.config(T,[800,800,801])):
                 self.assertNotEqual(native(bad).returncode,0)
+
+
+class GoldenrodRadioContract(unittest.TestCase):
+    def test_radio_receipt_requires_native_menu_failure_success_and_reentry(self):
+        raw=("JOHTO_GOLDENROD_RADIO_RESULT_V1\n"+T+"\n801,26,31\n28,11,12,1,11,12,27\n"
+             "801,21,16,802,2,13\n802,13,13\n0,0,0,0,1,0,0,1,1,1,1,3,1,0,1,0\n"
+             "0,1,1,0\n802,2,14,801,21,17\n802,13,13\n801,26,31\n102,102,0,0\n").encode()
+        out=radio.proof(raw,T,[800,801,802])
+        self.assertEqual(out["native_radio_clerk_actions"],4)
+        self.assertEqual(out["native_radio_correct_choices"],[1,1,0])
+        self.assertTrue(out["native_radio_wrong_choice_no_progress"])
+        self.assertTrue(out["native_radio_revisit_did_not_reaward"])
+        for broken in (raw[:-1],raw.replace(b"1,0,0,1,1,1,1,3",b"1,1,1,1,1,1,1,3"),
+                       raw.replace(b"0,1,1,0",b"0,0,1,0"),
+                       raw.replace(b"801,21,17",b"801,25,17"),
+                       raw.replace(b"102,102,0,0",b"102,102,0,1")):
+            with self.assertRaises(source.SourceError):
+                radio.proof(broken,T,[800,801,802])
+
+    def test_binding_counts_doors_and_callbacks_but_no_false_radio_card(self):
+        self.assertEqual((radio.ENTRY,radio.CLERK,radio.EXIT),((21,16),(13,12),(2,14)))
+        self.assertFalse(radio.SCOPE["radio_card_or_pokegear_reward_tested_or_claimed"])
+        self.assertFalse(radio.SCOPE["radio_tower_upper_floors_tested"])
+        self.assertLess(len(gold.read_runtime_harness(radio).replace(bytes([10]),bytes([13,10]))),12_000)
+        native=(a.ci.ROOT/radio.RUBY).read_text("utf-8")
+        self.assertIn("check_event_trigger_there([0])",native)
+        self.assertIn('["BlueJohtoGoldenrod.radio_quiz"]',native)
+        self.assertIn("super_method==original",native)
+        self.assertIn("Marshal.dump($bag)==bag",native)
+        self.assertNotIn('flags["goldenrod_radio_quiz"]=',native)
+        self.assertNotIn("pbReceiveItem(",native)
+
+    def test_config_and_quiz_run_exact_project_ruby_logic(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Game.exe usa o mesmo fluxo e valida a sala real")
+        root=a.ci.ROOT
+        files=[root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/radio.RUBY,root/a.ilex.GOLDENROD]
+        driver="""
+ARGV.each { |f| load f }
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {}; end
+  def self.progress; regional_state; end
+end
+def _INTL(message); message; end
+m=JohtoGoldenrodRadioCheck
+b=BlueJohtoGoldenrod
+m.decode_config(STDIN.read)
+original=b.method(:radio_quiz)
+b.singleton_class.prepend(m::StoryWitness)
+raise unless b.method(:radio_quiz).super_method==original
+m.instance_variable_set(:@record,[])
+m.instance_variable_set(:@active,true)
+def attempt(m,b,answers)
+  m.instance_variable_set(:@answers,answers.dup)
+  m.instance_variable_set(:@messages,[])
+  m.instance_variable_set(:@menu,[])
+  answer=b.radio_quiz
+  raise unless m.answers.empty? && m.menu==answers
+  answer
+end
+raise unless attempt(m,b,[])==false && b.progress.empty?
+b.progress["ilex_passed"]=true
+raise unless attempt(m,b,[0])==false && !b.progress.key?("goldenrod_radio_quiz")
+raise unless attempt(m,b,[1,1,0])==true && b.progress["goldenrod_radio_quiz"]==true
+raise unless attempt(m,b,[])==false && b.progress["goldenrod_radio_quiz"]==true
+raise unless m.record==[[false,false,false,0],[true,false,false,1],[true,true,true,3],[true,false,true,0]]
+puts "exact Radio Ruby quiz result"
+"""
+        def invoke(wire):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                                  input=wire,capture_output=True,check=False,timeout=20)
+        real=radio.config(T,[800,801,802])
+        out=invoke(real)
+        self.assertEqual(out.returncode,0,out.stderr.decode(errors="replace"))
+        self.assertEqual(out.stdout.strip(),b"exact Radio Ruby quiz result")
+        for malformed in (real[:-1],real.replace(T.encode(),T.upper().encode()),radio.config(T,[800,801,801])):
+            self.assertNotEqual(invoke(malformed).returncode,0)
 
 
 if __name__=="__main__":
