@@ -11,6 +11,7 @@ from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_native_ci as ci
 from qa.unified_campaign import johto_native_overlay as overlay
 from qa.unified_campaign import johto_violet_corridor as violet
+from qa.unified_campaign import johto_sprout_entry as sprout
 
 
 MAIN = """def main
@@ -47,10 +48,17 @@ def proof_rows(doors, steps):
 
 
 VIOLET_PROOF={
-    "doors":proof_rows(VIOLET_CASE["doors"],[33,26,6,43,6,26]),
+    "doors":proof_rows(VIOLET_CASE["doors"],[33,26,6,42,6,26]),
     "borders":[[893,0,32,4,894,69,38],[894,69,38,6,893,0,32]],
-    "tower":VIOLET_CASE["tower"],"returned":R30_CASE[4],"walks":[5,42,5,32],
+    "tower":VIOLET_CASE["tower"],"returned":R30_CASE[4],"walks":[5,41,5,32],
 }
+SPROUT_CASE={
+    "outside":[894,37,17],"inside":[895,9,6],
+    "doors":[{"source":894,"event":3,"threshold":[37,16],"destination":895,"arrival":[9,12]},
+             {"source":895,"event":1,"threshold":[9,13],"destination":894,"arrival":[37,17]}],
+}
+SPROUT_PROOF={"doors":proof_rows(SPROUT_CASE["doors"],[1,7]),"waypoint":SPROUT_CASE["inside"],
+              "returned":SPROUT_CASE["outside"],"walk_steps":6}
 
 
 class NativeSmokeTests(unittest.TestCase):
@@ -152,7 +160,7 @@ class NativeSmokeTests(unittest.TestCase):
              "destination": 801 + i, "arrival": [2, 3]} for i in range(6)
         ]
         scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE,"r30":R30_CASE,
-                    "violet":VIOLET_CASE}
+                    "violet":VIOLET_CASE,"sprout":SPROUT_CASE}
         program = """
 abort "json unexpectedly loaded" if defined?(JSON)
 c = JohtoOpeningNativeCheck.read_config(ARGV[0])
@@ -173,11 +181,18 @@ r["synthetic_autosaves"] = 2
 v = c.fetch("violet")
 a, b = v.values_at("route_border", "violet_border")
 r["r30"]["violet"] = {
-  "doors" => v.fetch("doors").zip([33,26,6,43,6,26]).map do |row, steps|
+  "doors" => v.fetch("doors").zip([33,26,6,42,6,26]).map do |row, steps|
     row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
   end,
   "borders" => [[*a,4,*b],[*b,6,*a]], "tower" => v["tower"],
-  "returned" => m.fetch(4), "walks" => [5,42,5,32]
+  "returned" => m.fetch(4), "walks" => [5,41,5,32]
+}
+s = c.fetch("sprout")
+r["r30"]["violet"]["sprout"] = {
+  "doors" => s.fetch("doors").zip([1,7]).map do |row, steps|
+    row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
+  end,
+  "waypoint" => s["inside"], "returned" => s["outside"], "walk_steps" => 6
 }
 JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
@@ -189,7 +204,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V5", b"RESULT_V4"),
+                             raw.replace(b"RESULT_V6", b"RESULT_V5"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -198,12 +213,13 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         spawn=[800,6,7]
         doors=[{"source":800+i,"event":1,"destination":801+i,"arrival":[2,3]} for i in range(6)]
         recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":3} for d in doors]
-        scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE,"violet":VIOLET_CASE}
+        scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE,
+                  "violet":VIOLET_CASE,"sprout":SPROUT_CASE}
         proof={"boot":spawn,"doors":recorded,"token":TOKEN,"round_trip":True,
                "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True,
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
                        "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
-               "r30":R30_PROOF,"violet":VIOLET_PROOF,"synthetic_autosaves":2}
+               "r30":R30_PROOF,"violet":VIOLET_PROOF,"sprout":SPROUT_PROOF,"synthetic_autosaves":2}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -235,6 +251,10 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                     ("borders",list(reversed(VIOLET_PROOF["borders"])))):
             with self.subTest(k=k),self.assertRaisesRegex(source.SourceError,"porta externa"):
                 ci.validate_runtime_proof({**proof,"violet":{**VIOLET_PROOF,k:v}},scenario,TOKEN)
+        for k,v in (("waypoint",[895,9,12]), ("doors",SPROUT_PROOF["doors"][:-1]),
+                    ("returned",[894,37,21]), ("walk_steps",1)):
+            with self.subTest(k=k),self.assertRaises(source.SourceError):
+                ci.validate_runtime_proof({**proof,"sprout":{**SPROUT_PROOF,k:v}},scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
@@ -248,6 +268,15 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                         [[891,b"N",20,892,b"S",0],*rows[1:]]):
             with self.assertRaisesRegex(source.SourceError,"bordas compiladas"):
                 ci.confirm_route30_connections(changed,R30_CASE)
+
+    def test_sprout_uses_registered_own_blueprint_but_never_legacy_mapid(self):
+        self.assertEqual(sprout.room_slot({677,678,800,801,802}),803)
+        with self.assertRaisesRegex(ValueError,"descartável"):
+            sprout.room_slot(set(range(800,1000)))
+        grid,passage,unpack=sprout.room_blueprint(Path(ci.ROOT))
+        self.assertEqual(len(grid("tower",(0,)*4096)),20+20*16*3*2)
+        self.assertEqual(sprout.THRESHOLD,(37,16))
+        self.assertNotEqual(sprout.THRESHOLD,sprout.OUTSIDE)
 
     def test_ruby_allows_only_the_two_native_synthetic_autosaves(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

@@ -282,27 +282,46 @@ def validate_runtime_proof(proof, scenario, token):
     REQUIRE(all(a[0]==b[0] for a,b in pairs),"Percurso seco mudou de mapa sem borda.")
     route_steps_valid([(a[1:],b[1:],n) for (a,b),n in zip(pairs,extension["walks"],strict=True)])
     steps=sum(n for _,_,n in legs)+sum(extension["walks"])+len(extension["borders"])
-    steps+=validate_violet(proof.get("violet",{}),scenario["violet"],r31_waypoint)
+    steps+=validate_violet(proof.get("violet",{}),scenario["violet"],r31_waypoint,
+                           scenario["sprout"]["outside"])
+    steps+=validate_sprout(proof.get("sprout",{}),scenario["sprout"],scenario["violet"]["tower"])
     REQUIRE(600<=steps<900 and type(proof.get("synthetic_autosaves")) is int and
             proof["synthetic_autosaves"]==2,
             "Game.exe não comprovou os dois autosaves sintéticos esperados depois de 600 passos.")
 
 
-def validate_violet(got,want,south):
+def validate_violet(got,want,south,outside):
     route,city,tower=(want[n] for n in ("route_border","violet_border","tower"))
     REQUIRE(got.get("borders")==[[*route,4,*city],[*city,6,*route]]
             and got.get("tower")==tower and got.get("returned")==south
             and len(got.get("walks",[]))==4 and len(got.get("doors",[]))==len(want["doors"])==6,
             "Game.exe não comprovou o corredor de ida/volta até a porta externa da Torre.")
     validate_transfers(got["doors"],want["doors"])
-    starts=[south,[south[0],*want["doors"][0]["arrival"]],city,tower,route,
+    starts=[south,[south[0],*want["doors"][0]["arrival"]],city,outside,route,
             [route[0],*want["doors"][4]["arrival"]]]
     legs=[(a[1:],b["threshold"],d["steps"]) for a,b,d in
           zip(starts,want["doors"],got["doors"],strict=True)]
-    for i,marker,n in zip((1,2,3,5),(route,tower,city,south),got["walks"],strict=True):
+    for i,marker,n in zip((1,2,3,5),(route,outside,city,south),got["walks"],strict=True):
         legs.append((want["doors"][i]["arrival"],marker[1:],n))
     route_steps_valid(legs)
     return sum(n for _,_,n in legs)+len(got["borders"])
+
+
+def validate_sprout(got,want,tower):
+    inside,outside=(want[n] for n in ("inside","outside"))
+    REQUIRE(got.get("waypoint")==inside and got.get("returned")==outside and
+            len(got.get("doors",[]))==len(want["doors"])==2,
+            "Game.exe não comprovou o interior e a saída da Torre Sprout 1F.")
+    enter, leave=want["doors"]
+    REQUIRE([enter["source"],*enter["threshold"]]==tower and enter["destination"]==inside[0]
+            and leave["source"]==inside[0] and [leave["destination"],*leave["arrival"]]==outside,
+            "Portas da Torre Sprout não correspondem à soleira/room.")
+    validate_transfers(got["doors"],want["doors"])
+    legs=[(outside[1:],enter["threshold"],got["doors"][0]["steps"]),
+          (enter["arrival"],inside[1:],got.get("walk_steps")),
+          (inside[1:],leave["threshold"],got["doors"][1]["steps"])]
+    route_steps_valid(legs)
+    return sum(n for _,_,n in legs)
 
 
 def route_steps_valid(legs):
@@ -330,7 +349,7 @@ def engine_config(scenario, token):
     REQUIRE(re.fullmatch(r"[0-9a-f]{24}", token) and len(scenario["doors"]) == 6
             and len(route["doors"]) == 2 and len(scenario["r30"])==5,
             "Configuração do smoke inválida.")
-    lines = ["JOHTO_SMOKE_CONFIG_V4", token, wire_row(scenario["spawn"]),
+    lines = ["JOHTO_SMOKE_CONFIG_V5", token, wire_row(scenario["spawn"]),
              wire_row(route["spawn"]), wire_row(route["city"])]
     def door_row(door):
         return wire_row([door["source"], door["event"], *door["threshold"],
@@ -341,6 +360,10 @@ def engine_config(scenario, token):
     REQUIRE(len(v["doors"])==6,"Configuração de Violet sem as seis passagens.")
     lines.extend(wire_row(v[name]) for name in ("route_border","violet_border","tower"))
     lines.extend(door_row(d) for d in v["doors"])
+    tower=scenario["sprout"]
+    REQUIRE(len(tower["doors"])==2,"Configuração da Torre Sprout sem volta.")
+    lines.extend(wire_row(tower[name]) for name in ("outside","inside"))
+    lines.extend(door_row(d) for d in tower["doors"])
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
@@ -348,7 +371,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 36 and lines[0] == "JOHTO_SMOKE_RESULT_V5"
+    REQUIRE(len(lines) == 41 and lines[0] == "JOHTO_SMOKE_RESULT_V6"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -368,7 +391,9 @@ def engine_report(raw):
             "synthetic_autosaves":row(lines[23],1)[0],
             "violet":{"doors":[door_record(l) for l in lines[24:30]],
                       "borders":[row(l,7) for l in lines[30:32]],
-                      "tower":row(lines[32],3),"returned":row(lines[33],3),"walks":row(lines[34],4)}}
+                      "tower":row(lines[32],3),"returned":row(lines[33],3),"walks":row(lines[34],4)},
+            "sprout":{"doors":[door_record(l) for l in lines[35:37]],
+                      "waypoint":row(lines[37],3),"returned":row(lines[38],3),"walk_steps":row(lines[39],1)[0]}}
 
 
 def run():
@@ -430,7 +455,7 @@ def run():
         for rel, raw in payload.items():
             if rel.startswith("Data/") and overlay.read(target,rel,optional=True)!=raw:
                 atomic(target/rel,raw)
-        print("JOHTO_SMOKE_PHASE: native_new_bark_save_reload_r29_r31_violet_and_tower_exterior",flush=True)
+        print("JOHTO_SMOKE_PHASE: native_new_bark_save_reload_r29_r31_violet_sprout_1f_roundtrip",flush=True)
         run_engine(target,profile,token,compile_only=False,timeout=420)
         proof=engine_report(overlay.read(target,RESULT))
         validate_runtime_proof(proof,scenario,token)
@@ -439,12 +464,13 @@ def run():
         route=proof["r29"]
         extension=proof["r30"]
         v=proof["violet"]
-        receipt={"schema":5,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        tower=proof["sprout"]
+        receipt={"schema":6,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
                  "native_executable_git_blob":exe_blob,
-                 "scope":"new_bark_save_r29_cherrygrove_r30_r31_violet_sprout_tower_exterior_dry_round_trip",
-                 "map_count":77,"native_warps_walked":14,"new_bark_warps_walked":6,
+                 "scope":"new_bark_save_r29_cherrygrove_r30_r31_violet_sprout_tower_1f_dry_round_trip",
+                 "map_count":78,"original_qa_map_count":77,"native_warps_walked":16,"new_bark_warps_walked":6,
                  "r29_gate_preserved_not_walked":False,"r29_gate_warps_walked":2,
                  "r29_round_trip":{
                      "starts_on_r29_east_road":True,"cherrygrove_interior_reached":True,
@@ -458,9 +484,13 @@ def run():
                           "r31_waypoint_to_south","r30_north_to_south","city_north_to_interior"),
                          extension["walks"],strict=True))},
                  "violet_round_trip":{"same_map_touch_transfers":6,"native_border_crossings":2,
-                                      "reached_sprout_tower_exterior":True,"entered_tower":False,
+                                      "reached_sprout_tower_exterior":True,"entered_tower":True,
                                       "returned_to_r31_south":True,"battles_or_guards_tested":False,
                                       "walk_steps":v["walks"],"touch_approach_steps":[d["steps"] for d in v["doors"]]},
+                 "sprout_tower_1f":{"original_project_blueprint":True,"native_doors_walked":2,
+                                     "reached_interior_waypoint":True,"returned_to_violet":True,
+                                     "interior_walk_steps":tower["walk_steps"],
+                                     "upper_floors_or_battles_tested":False},
                  "compiled_connection_count":43,"source_compiled_connections_count":42,
                  "candidate_compiled_connections_count":1,"compiled_connections_sha256":compiled,
                  "synthetic_save_round_trip":True,

@@ -11,6 +11,7 @@ import stat
 from qa.unified_campaign import johto_author_new_bark as opening
 from qa.unified_campaign import johto_author_preview as preview
 from qa.unified_campaign import johto_author_source as source
+from qa.unified_campaign import johto_sprout_entry as sprout
 from qa.unified_campaign import johto_violet_corridor as violet
 from server.ruby_marshal import RubyObject, loads
 
@@ -185,7 +186,8 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
             all(infos.get(mid)==r for mid,r in baseline_infos.items()) and
             tiles[:len(baseline_tiles)]==baseline_tiles and len(tiles)>len(baseline_tiles),
             "A prévia alterou MapInfos ou Tilesets nativos.")
-    mapping=scratch_ids(ids.values(),native_claims(game,baseline_infos))
+    observed=native_claims(game,baseline_infos)
+    mapping=scratch_ids(ids.values(),observed)
     runtime={k:mapping[v] for k,v in ids.items()}
     merged=dict(baseline_infos)
     for old,new in mapping.items():
@@ -267,6 +269,12 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
     REQUIRE(not any({int(line.split(",")[i]) for i in (0,3)}==violet_ids for line in pbs),
             "A fonte já tem borda da Rota 31 para Violet; exige nova auditoria.")
     extension, violet_edge=violet.prepare(payload,runtime,event_tools)
+    for asset in (sprout.INSIDE_GRAPHIC,"Graphics/Autotiles/water2.png",
+                  "Graphics/Autotiles/Waterfall2.png","Graphics/Autotiles/Tall Grass.png"):
+        REQUIRE(sha(read(game,asset))==opening.ASSETS[asset],"Ativo da Torre diverge do Decades fixado.")
+    tower=sprout.room_slot(observed|set(ids.values())|set(mapping.values()))
+    sprout_proof=sprout.stage(payload,merged,runtime[HOME],runtime[violet.VIOLET],tower,extension,
+                             event_tools,project)
     def append(path,rows):
         existing=read(game,path,optional=True) or b""
         existing.decode("utf-8-sig")
@@ -277,7 +285,8 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
            LAB:"Elm Laboratory",ROUTE:"Route 29",CITY:"Cherrygrove City",R30:"Route 30",R31:"Route 31",
            violet.VIOLET:"Violet City"}
     payload[METADATA]=append(METADATA,[f"[{runtime[symbol]:03d}]\nName = {name}"+(
-        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31,violet.VIOLET} else "") for symbol,name in title.items()])
+        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31,violet.VIOLET} else "")
+        for symbol,name in title.items()]+[f"[{tower:03d}]\nName = Sprout Tower 1F"])
 
     system=loads(read(game,SYSTEM))
     spawn=[runtime[BED],6,7]
@@ -296,6 +305,7 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
               "r30":[[runtime[CITY],44,0],[runtime[R30],23,60],[runtime[R30],22,0],
                      [runtime[R31],44,62],[runtime[R31],44,59]],
               "violet":extension,
+              "sprout":sprout_proof,
               "map_ids":{k:runtime[k] for k in title}, "runtime_ids_only":True,
               "preserved_connections":len(pbs),"authored_warps":len(doors)}
     return payload,expected_previous,scenario
