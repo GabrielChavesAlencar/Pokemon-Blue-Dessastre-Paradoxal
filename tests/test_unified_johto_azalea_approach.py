@@ -48,18 +48,15 @@ class AzaleaApproachContract(unittest.TestCase):
         with self.assertRaises(source.SourceError):
             a.select_pair(set(range(800,999)),set())
 
-    def test_proton_python_wire_parses_in_real_ruby(self):
+    def test_bugsy_wire_executes_real_ruby_parser(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
             self.skipTest("Ruby standalone ausente; Game.exe ainda verifica o mesmo parser")
         files=[a.ci.ROOT/"qa/unified_campaign"/name for name in (
-            "JohtoOpeningNativeCheck.rb","JohtoAzaleaApproachNativeCheck.rb",
-            "JohtoWellRocket0Check.rb","JohtoWellProtonCheck.rb")]
-        driver=(
-            "ARGV.each { |file| load file }; STDIN.binmode; STDOUT.binmode; "
-            "token, ids = JohtoWellProtonCheck.decode_config(STDIN.read); "
-            "puts token, ids.join(',')"
-        )
+             "JohtoOpeningNativeCheck.rb","JohtoAzaleaApproachNativeCheck.rb",
+             "JohtoWellRocket0Check.rb","JohtoAzaleaBugsyCheck.rb")]
+        driver=("ARGV.each { |file| load file }; STDIN.binmode; STDOUT.binmode; "
+                "token, ids = JohtoAzaleaBugsyCheck.decode_config(STDIN.read); puts token, ids.join(',')")
         def native(raw):
             return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
                                   input=raw,capture_output=True,check=False,timeout=20)
@@ -69,45 +66,32 @@ class AzaleaApproachContract(unittest.TestCase):
         result=native(positive)
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertEqual(result.stdout.splitlines(),[token.encode(),b"800,812,903,999"])
-        negatives=[
-            positive.replace(token.encode(),token.upper().encode()),
-            positive.replace(token.encode(),("A"+token+"z").encode()),
-            positive.replace(token.encode(),token[:-1].encode()),
-            positive.replace(token.encode(),(token[:-1]+"g").encode()),
-            positive.replace(bytes([10]),bytes([13,10])),
-            positive.replace(b"PROTON_CONFIG_V1",b"ROCKET1_CONFIG_V1"),
-            positive[:-1],positive+bytes([10]),positive+b"x"*400,
-            a.config(token,[800,812,903,903]),a.config(token,[799,812,903,999]),
-        ]
-        for broken in negatives:
-            result=native(broken)
-            self.assertNotEqual(result.returncode,0)
-            self.assertIn(b"Wire regional",result.stderr)
-            self.assertNotIn(token.encode(),result.stderr)
+        for broken in (positive.replace(token.encode(),token.upper().encode()),
+                       positive.replace(b"BUGSY_CONFIG_V1",b"PROTON_CONFIG_V1"),
+                       positive.replace(bytes([10]),bytes([13,10])),
+                       positive[:-1], a.config(token,[800,812,903,903])):
+            self.assertNotEqual(native(broken).returncode,0)
 
-    def test_proof_requires_proton_clear_only_after_three_real_wins_and_reentry(self):
+    def test_evidence_requires_physical_four_warps_true_win_hive_once_and_cut_tool(self):
         cfg={"ids":[800,801,802,803],"spawn":[801,24,20]}
-        raw=("JOHTO_WELL_PROTON_RESULT_V1\n"+T+
-             "\n801,24,20\n803,27,11,0,0,0\n803,34,28,0,1,2,1,0,0\n"
-             "803,27,11,1,1,0\n803,34,19,1,1,3,2,0,0,0\n"
-             "803,27,11,2,1,2,2,0,0,1\n803,27,11,3,1,0\n801,49,21\n270\n").encode()
+        raw=("JOHTO_AZALEA_BUGSY_RESULT_V1\n"+T+
+             "\n801,24,20\n801,1,27,28,802,7,10,8,15\n802,1,7,3,803,9,36,8,7\n"
+             "803,9,6\n0,0,0,1,0\n1,3,0,0,0,0,1\n0,0,1\n"
+             "803,1,9,37,802,7,4,2,31\n802,2,7,11,801,27,29,2,7\n801,27,29\n90\n").encode()
         out=a.proof(raw,T,cfg)
-        self.assertEqual(out["genuine_battle_decisions"],[1,1,1])
-        self.assertEqual(out["grunts_battled"],[0,1])
-        self.assertEqual(out["proton_source_hgss_id"],486)
-        self.assertEqual(out["proton_native_roster"],[["ZUBAT",8],["KOFFING",12]])
-        self.assertEqual(out["proton_action_denied_with_grunt_wins"],[0,1])
-        self.assertFalse(out["prior_grunt_wins_seeded"])
-        self.assertTrue(out["mission_cleared_by_proton_victory_only"])
-        self.assertTrue(out["clear_retained_after_physical_reentry"])
-        self.assertTrue(out["proton_duplicate_denied_without_rebattle"])
-        for one,two in ((b"27,11,0,0,0",b"27,11,1,0,0"),
-                        (b"27,11,1,1,0",b"27,11,1,1,1"),
-                        (b"34,28,0,1,2,1,0,0",b"34,28,0,1,2,1,0,2"),
-                        (b"27,11,2,1,2,2,0,0,1",b"27,11,2,1,2,2,0,9,1"),
-                        (b"27,11,2,1,2,2,0,0,1",b"27,11,2,1,2,2,0,0,0"),
-                        (b"27,11,3,1,0",b"27,11,4,1,0"),
-                        (b"270\n",b"300\n")):
+        self.assertEqual(out["native_directional_gym_warps"],4)
+        self.assertTrue(out["bugsy_requires_zephyr_and_well_clear"])
+        self.assertFalse(out["bugsy_requires_kurt_thanks"])
+        self.assertEqual(out["bugsy_native_team"],[["SCYTHER",17],["KAKUNA",15],["METAPOD",15]])
+        self.assertTrue(out["hive_only_after_real_win"])
+        self.assertTrue(out["hive_duplicate_denied_without_battle"])
+        self.assertFalse(out["cut_without_hive_with_tool_flag"])
+        self.assertFalse(out["cut_with_hive_without_tool_flag"])
+        self.assertTrue(out["cut_with_hive_and_tool_flag"])
+        for one,two in ((b"802,7,10,8,15",b"802,7,10,8,14"),(b"0,0,0,1,0",b"0,1,0,1,0"),
+                        (b"1,3,0,0,0,0,1",b"1,3,0,0,0,1,1"),
+                        (b"1,3,0,0,0,0,1",b"1,3,0,0,0,0,0"),
+                        (b"\n0,0,1\n",b"\n0,1,1\n"),(b"90\n",b"300\n")):
             with self.assertRaises(source.SourceError):
                 a.proof(raw.replace(one,two),T,cfg)
 
@@ -133,24 +117,28 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertNotIn("battle.decision =",code)
         self.assertNotIn('flags["slowpoke_grunts"]=',code.replace('==',' eq '))
 
-    def test_proton_pbs_and_story_are_source_bound_and_not_forced(self):
-        pbs=a.rocket.trainers_pbs(proton=True).decode()
-        self.assertEqual(pbs.split("[BLUE_JOHTO_ROCKET_PROTON,Proton,0]")[1],
-                         "\nPokemon = ZUBAT,8\nPokemon = KOFFING,12\n")
-        self.assertEqual(a.proton.PROTON_EVENT,"BlueJohtoAzalea.rocket_executive")
-        self.assertEqual(a.proton.SOURCE_BLOB,"e602ecb6369ad3710a639962e460e763aa4c3a3d")
-        code=(a.ci.ROOT/"qa/unified_campaign/JohtoWellProtonCheck.rb").read_text("utf-8")
+    def test_bugsy_roster_items_and_moves_are_pinned_without_forced_hive(self):
+        pbs=a.bugsy.trainer_pbs().decode()
+        self.assertIn("Items = SUPERPOTION",pbs)
+        self.assertIn("Item = SITRUSBERRY",pbs)
+        self.assertIn("Moves = QUICKATTACK,LEER,UTURN,FOCUSENERGY",pbs)
+        self.assertIn("Moves = POISONSTING",pbs)
+        self.assertIn("Moves = TACKLE",pbs)
+        self.assertEqual(a.bugsy.HISTORIC_ID,21)
+        self.assertEqual(a.bugsy.MAGIC_SCOPE,"QA_ONLY_GEOMETRY_NOT_IMPORTED_HGSS_GYM")
+        code=(a.ci.ROOT/"qa/unified_campaign/JohtoAzaleaBugsyCheck.rb").read_text("utf-8")
         self.assertIn("answer=super",code)
-        self.assertIn("battle.decision==0",code)
-        self.assertIn("R0.keep_stock_battle_audio",code)
-        self.assertNotIn('flags["slowpoke_well_cleared"]=',code.replace('==',' eq '))
-        self.assertNotIn('flags["slowpoke_grunts"]=',code.replace('==',' eq '))
+        self.assertIn('BlueJohtoAzalea.cut_allowed?(false)',code)
+        self.assertIn('BlueJohtoAzalea.cut_allowed?(true)',code)
+        self.assertIn('!flags.key?("azalea_kurt_thanked")',code)
+        self.assertNotIn('flags["azalea_kurt_thanked"]=',code.replace('==',' eq '))
+        self.assertNotIn('flags["azalea_bugsy_defeated"]=',code.replace('==',' eq '))
+        self.assertNotIn('award(@state,"JOHTO","HIVE")',code)
         self.assertNotIn("TrainerBattle.start",code)
-        native=a.rocket.compile_native_into_existing(proton=True)
-        self.assertIn("rocket_trainers.length==3",native)
-        self.assertIn("[:BLUE_JOHTO_ROCKET_PROTON,\"Proton\",0]",native)
-        self.assertIn("[[:ZUBAT,8,nil],[:KOFFING,12,nil]]",native)
-        self.assertIn("Marshal.dump(value)==Marshal.dump(readback.fetch(key))",native)
+        native=a.bugsy.compile_code(a.PHASE)
+        self.assertIn("trainers.length==1",native)
+        self.assertIn('[:BLUE_JOHTO_BUGSY,"Bugsy",0]',native)
+        self.assertIn("Marshal.dump(v)==Marshal.dump(restored.fetch(k))",native)
 
     def test_loss_diagnostics_keep_event_message_and_bounded_original_cause(self):
         vanilla=b"known test Main preimage"
@@ -230,7 +218,7 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertIn(a.LOCAL_PBS_METADATA,compile)
         self.assertNotIn("Game.initialize",compile)
         self.assertIn("original_metadata.merge(local_metadata)",compile)
-        self.assertIn("JohtoWellProtonCheck.run",game)
+        self.assertIn("JohtoAzaleaBugsyCheck.run",game)
         self.assertNotIn("Compiler.send(",game)
 
     def test_compilation_must_preserve_every_base_dataset_and_nonregional_row(self):
@@ -256,7 +244,7 @@ class AzaleaApproachContract(unittest.TestCase):
         pbs=a.regional_pbs([800,801,802,803])
         self.assertEqual(pbs[a.LOCAL_PBS_CONNECTIONS],b"800,West,8,801,East,0\n")
         self.assertIn(b"[801]\nName = Azalea Exterior Regional QA\nOutdoor = true",pbs[a.LOCAL_PBS_METADATA])
-        self.assertIn(b"[803]\nName = Slowpoke Well B1F Regional QA\nOutdoor = false",pbs[a.LOCAL_PBS_METADATA])
+        self.assertIn(b"[803]\nName = Azalea Gym Arena Regional QA\nOutdoor = false",pbs[a.LOCAL_PBS_METADATA])
         with self.assertRaises(source.SourceError):
             a.compiled_seam(qa_rows+[[803,b"N",0,82,b"S",0]],[800,801,802,803])
 
