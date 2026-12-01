@@ -124,6 +124,69 @@ def apply_attested(structural, target, payload, copied):
                 stream.write(staged)
 
 
+def map_difference(before, after):
+    """Emit shape and bounded field paths only, never event/script contents."""
+    try:
+        before,after=loads(before),loads(after)
+    except (TypeError,ValueError) as exc:
+        return "inert Marshal reader rejected a map: "+type(exc).__name__
+    pending=[("map",before,after)]
+    paths=[]
+    visits=0
+    seen=set()
+    while pending and len(paths)<12 and visits<100_000:
+        visits+=1
+        here,a,b=pending.pop()
+        if isinstance(a,(RubyObject,dict,list)) and type(a) is type(b):
+            pair=(id(a),id(b))
+            if pair in seen: continue
+            seen.add(pair)
+        if type(a) is not type(b):
+            paths.append(here+":"+type(a).__name__+"->"+type(b).__name__)
+        elif isinstance(a,RubyObject):
+            if a.name!=b.name:
+                paths.append(here+":class")
+            else:
+                pending.append((here,a.attrs,b.attrs))
+        elif isinstance(a,dict):
+            if a.keys()!=b.keys():
+                paths.append(here+":keys("+str(len(a))+"->"+str(len(b))+")")
+            for key in sorted(a.keys() & b.keys(),key=str,reverse=True):
+                safe=str(key)
+                if not re.fullmatch(r"@?[A-Za-z_0-9-]{1,40}",safe): safe="key"
+                pending.append((here+"."+safe,a[key],b[key]))
+        elif isinstance(a,list):
+            if len(a)!=len(b): paths.append(here+":size("+str(len(a))+"->"+str(len(b))+")")
+            pending.extend((here+"["+str(i)+"]",a[i],b[i])
+                           for i in range(min(len(a),len(b))-1,-1,-1))
+        elif a!=b:
+            paths.append(here+":"+type(a).__name__)
+    if pending and visits>=100_000: paths.append("comparison budget reached")
+    return ",".join(paths) or "same values in inert reader; encoding/aliasing requires review"
+
+
+def log_compiler_changes(before_root, target, payload, original_maps, copied):
+    changed=[]
+    for mid in sorted(original_maps):
+        rel=preflight.map_path(mid)
+        if digest_file(target/rel)!=original_maps[mid]:
+            changed.append(("original",rel,None))
+    for rel,raw in sorted(payload.items()):
+        if mixed.native_overlay.FILE.fullmatch(Path(rel).name) and digest_file(target/rel)!=mixed.sha(raw):
+            changed.append(("johto",rel,raw))
+    print("MIXED_NATIVE_MAP_REWRITES: originals="+str(sum(kind=="original" for kind,_,_ in changed))+
+          " johto="+str(sum(kind=="johto" for kind,_,_ in changed)),flush=True)
+    for kind,rel,raw in changed[:20]:
+        if raw is None: raw=mixed.READ(before_root,rel,limit=64_000_000)
+        new=mixed.READ(target,rel,limit=64_000_000)
+        print(f"MIXED_NATIVE_MAP_REWRITE: {kind} {rel} {mixed.sha(raw)} -> {mixed.sha(new)} {map_difference(raw,new)}",
+              flush=True)
+    for rel in ("Data/CommonEvents.rxdata","Data/System.rxdata",mixed.INFOS,mixed.TILES):
+        old=mixed.sha(payload[rel]) if rel in payload else copied.get(rel)
+        if old and digest_file(target/rel)!=old:
+            print(f"MIXED_NATIVE_SUPPORT_REWRITE: {rel}",flush=True)
+
+
 def same_geometry(structural, target, original_maps, payload, *, repair_indexes=False):
     all_ids=set(original_maps)
     all_ids.update(int(m[1]) for rel in payload if (m:=mixed.native_overlay.FILE.fullmatch(Path(rel).name)))
@@ -261,6 +324,7 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
     meta=loads(mixed.READ(target,COMPILED_FILES[1]))
     REQUIRE(isinstance(meta,dict) and all(r[1] in meta for r in rows),
             "A compilação não produziu metadados para os três quartos.")
+    log_compiler_changes(game,target,payload,hashes,copied)
     same_geometry(structural,target,hashes,payload,repair_indexes=True)
     print("MIXED_NATIVE_PHASE: boot_three_receipted_anchors",flush=True)
     try:

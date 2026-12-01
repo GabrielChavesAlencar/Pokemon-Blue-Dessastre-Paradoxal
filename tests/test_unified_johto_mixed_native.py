@@ -44,6 +44,18 @@ class MixedNativeTests(unittest.TestCase):
                     native.read_attestation(leaf,root)
         self.assertEqual(inspect.signature(mixed.trial).parameters["after_proof"].default,None)
 
+    def test_map_difference_reports_structure_but_not_event_text(self):
+        from server.ruby_marshal import dumps_simple
+        before=dumps_simple([["private script"],5])
+        after=dumps_simple([["new private script","dialogue"],6])
+        output=native.map_difference(before,after)
+        self.assertIn("map[0]:size(1->2)",output)
+        self.assertIn("map[0][0]:bytes",output)
+        self.assertIn("map[1]:int",output)
+        self.assertNotIn("private",output)
+        self.assertIn("requires review",native.map_difference(before,before))
+        self.assertIn("rejected",native.map_difference(before,b"invalid"))
+
     def test_copy_never_reads_saves_or_follows_links(self):
         with tempfile.TemporaryDirectory(prefix=mixed.SCRATCH_PREFIX) as tmp:
             root=Path(tmp); base=root/"game"; out=root/"mixed-native-game"
