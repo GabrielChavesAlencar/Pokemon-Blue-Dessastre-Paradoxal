@@ -53,3 +53,30 @@ test('battle catalogue output is deterministic and tab references unique within 
   assert.equal(ids.length,4);
   assert.equal(new Set(ids).size,4);
 });
+
+test('Wurmple branches and Shedinja as a bonus appear in Time por nível without changing the simulated lineup',async()=>{
+  const {evolutionChoices,selectBattleTeamTab}=await import('../src/assets/battle-evolution.js');
+  const dex={species:{WURMPLE:s([['SILCOON','Silcoon','7'],['CASCOON','Cascoon','7']]),
+    SILCOON:s([['BEAUTIFLY','Level','10']]),CASCOON:s([['DUSTOX','Level','10']]),BEAUTIFLY:s(),DUSTOX:s(),
+    NINCADA:s([['NINJASK','Ninjask','20'],['SHEDINJA','Shedinja','20']]),NINJASK:s(),SHEDINJA:s()}};
+  assert.deepEqual(evolutionChoices('WURMPLE',model,dex).map(x=>[x.species,x.bonus]),[['SILCOON',false],['CASCOON',false]]);
+  assert.deepEqual(evolutionChoices('NINCADA',model,dex).map(x=>[x.species,x.bonus]),[['NINJASK',false],['SHEDINJA',true]]);
+  assert.equal(projectSpecies('WURMPLE',35,model,dex).species,'WURMPLE');
+  const html=battleTeamTabs('',{team:[{species:'WURMPLE',level:8},{species:'NINCADA',level:8}]},{
+    dynamic:true,playerLevel:50,modes:[{label:'Inicial',percent:70},{label:'Master',percent:90}],details:dex
+  });
+  const id=html.match(/data-team-tabs="([^"]+)"/)[1];
+  const out=new Map(['base','nivel','evolucoes'].map(key=>[id+'-panel-'+key,{}]));
+  const tabs=['base','nivel','evolucoes'].map(key=>({dataset:{teamTab:key},active:false,
+    getAttribute(name){return name==='aria-controls'?id+'-panel-'+key:this.active;},
+    setAttribute(_,v){this.active=v==='true';},closest(){return root;}}));
+  const root={dataset:{teamTabs:id},isConnected:true,closest(){return null;},
+    querySelectorAll(){return tabs;},querySelector(q){return q.startsWith('#')?out.get(q.slice(1)):tabs.find(x=>x.active);}};
+  await selectBattleTeamTab(tabs[1],model,async()=>dex);
+  const view=out.get(id+'-panel-nivel').innerHTML;
+  for(const phrase of ['SILCOON','CASCOON','BEAUTIFLY','DUSTOX','NINJASK','SHEDINJA','Nível natural 7','Nível natural 20','com espaço no time e uma Poké Bola','Nv. 35','Nv. 45','não muda automaticamente'])
+    assert.ok(view.includes(phrase),phrase);
+  await selectBattleTeamTab(tabs[2],model,async()=>dex);
+  assert.ok(out.get(id+'-panel-evolucoes').innerHTML.includes('SHEDINJA · bônus'));
+  assert.equal(out.get(id+'-panel-nivel').hidden,true);
+});

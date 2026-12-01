@@ -72,15 +72,41 @@ export function projectSpecies(key,atLevel,model,details){
   }
   return {species:current,uncertain:false};
 }
+const specialLevelMethods={
+  Silcoon:'depende da personalidade do Wurmple',
+  Cascoon:'depende da personalidade do Wurmple (outro grupo)',
+  Ninjask:'evolução principal',
+  Shedinja:'bônus ao evoluir para Ninjask, com espaço no time e uma Poké Bola',
+  AttackGreater:'Ataque maior que Defesa',
+  DefenseGreater:'Defesa maior que Ataque',
+  AtkDefEqual:'Ataque igual à Defesa'
+};
 function methodLabel(edge,details){
   const {method,param}=edge;
   const item=details?.items?.[param]??param;
   const extra=edge.condition?' · '+conditions[edge.condition]:'';
   if(levelMethod.has(method))return 'Nível natural '+param+extra;
+  if(Object.hasOwn(specialLevelMethods,method))return 'Nível natural '+param+' · '+specialLevelMethods[method];
   if(stoneMethod.has(method))return 'Item: '+item+extra;
   if(tradeMethod.has(method))return 'Troca'+(method==='TradeItem'?' com '+item:'')+extra;
   if(friendshipMethod.has(method))return 'Amizade'+extra;
+  if(method==='HappinessMoveType')return 'Amizade e golpe do tipo '+(param==='FAIRY'?'Fada':param);
+  if(method==='LocationFlag')return 'Subir de nível perto de '+({MossRock:'uma Rocha Musgosa',IceRock:'uma Rocha de Gelo'}[param]??param);
   return method.replace(/([a-z])([A-Z])/g,'$1 $2')+(param?' · '+item:'');
+}
+// The campaign's automatic trainer rules and the Pokédex's branching
+// methods are distinct. Never present a reference branch as a simulated change.
+export function evolutionChoices(key,model,details){
+  const steps=direct(key,model,details);
+  const options=new Map();
+  for(const edge of steps){
+    if(!options.has(edge.target))options.set(edge.target,{species:edge.target,bonus:edge.method==='Shedinja',methods:[]});
+    const choice=options.get(edge.target);
+    choice.bonus&&=edge.method==='Shedinja';
+    choice.methods.push(edge);
+  }
+  if(options.size<2)return [];
+  return [...options.values()];
 }
 const name=(key,model)=>model?.byId?.get(key)?.name??key;
 function spriteName(key,model){
@@ -116,8 +142,20 @@ export function battleTeamTabs(base,context,settings={}){
     panes.map(([key,title],i)=>'<button type="button" role="tab" id="'+id+'-'+key+'" aria-controls="'+id+'-panel-'+key+'" aria-selected="'+!i+'" tabindex="'+(i?-1:0)+'" data-team-tab="'+key+'">'+title+'</button>').join('')+'</div>'+
     panes.map(([key],i)=>'<div role="tabpanel" id="'+id+'-panel-'+key+'" aria-labelledby="'+id+'-'+key+'"'+(i?' hidden':'')+' tabindex="0" data-team-panel="'+key+'">'+(i?'':base)+'</div>').join('')+'</div>';
 }
-const rosterList=(roster,model)=>'<ol class="battle-evolution-roster">'+roster.map(x=>'<li>'+spriteName(x.species,model)+
-    (x.level?' <span>Nv. '+esc(x.level)+'</span>':'')+(x.uncertain?' <small>Depende das condições ou do destino único.</small>':'')+'</li>').join('')+'</ol>';
+function choiceList(x,model,details,modes){
+  if(!x.choices?.length)return '';
+  return '<div class="battle-choices"><strong>Opções de evolução</strong><ul>'+x.choices.map(choice=>{
+    const next=evolutionBranches(choice.species,model,details).filter(step=>step.from===choice.species);
+    return '<li>'+spriteName(choice.species,model)+(choice.bonus?' <b class="battle-choice-bonus">Bônus</b>':'')+
+      '<small>'+choice.methods.map(edge=>esc(methodLabel(edge,details))+
+        (edge.threshold!==null?' · '+esc(changeLabel(edge,modes)):'')).join(' / ')+'</small>'+
+      (next.length?'<small>Depois: '+next.map(edge=>esc(name(edge.target,model))+' ('+esc(methodLabel(edge,details))+')').join(' / ')+'</small>':'')+'</li>';
+  }).join('')+'</ul></div>';
+}
+const rosterList=(roster,model,details,modes=[])=>'<ol class="battle-evolution-roster">'+roster.map(x=>'<li>'+spriteName(x.species,model)+
+    (x.level?' <span>Nv. '+esc(x.level)+'</span>':'')+(x.uncertain?' <small>O simulador não escolhe quando falta confirmar a condição ou há mais de um destino elegível.</small>':'')+
+    (x.choices?.length&&!x.uncertain?' <small>O time previsto não muda automaticamente neste nível. Confira as condições abaixo.</small>':'')+
+    choiceList(x,model,details,modes)+'</li>').join('')+'</ol>';
 function levelPanel(config,model,details,input){
   const {context:variant,modes,dynamic,reference}=config;
   if(!modes.length)return '<p class="data-note">'+(reference?'Esta equipe é uma referência externa; não há escala do Blue para calcular.':'Esta equipe não tem escala por nível confirmada no Blue.')+'</p>'+
@@ -132,9 +170,11 @@ function levelPanel(config,model,details,input){
       const roster=variant.team.map(slot=>{
         const key=slotKey(slot,model,details);
         const result=dynamic&&key&&details&&!slot.preview&&!slot.shadow?projectSpecies(key,lv,model,details):null;
-        return {species:result?.species??key??slot.species,level:lv,uncertain:result?.uncertain};
+        const species=result?.species??key??slot.species;
+        return {species,level:lv,uncertain:result?.uncertain,
+          choices:dynamic&&key&&details&&!slot.preview&&!slot.shadow?evolutionChoices(species,model,details):[]};
       });
-      return '<h4>'+esc(modes.filter(m=>m.percent===percent).map(m=>m.label).join(', '))+' · nv. '+lv+'</h4>'+rosterList(roster,model);
+      return '<h4>'+esc(modes.filter(m=>m.percent===percent).map(m=>m.label).join(', '))+' · nv. '+lv+'</h4>'+rosterList(roster,model,details,modes);
     }).join('');
 }
 function evolutionsPanel(config,model,details){
@@ -144,7 +184,7 @@ function evolutionsPanel(config,model,details){
     '<ol class="battle-evolution-slots">'+variant.team.map(slot=>{
       const key=slotKey(slot,model,details);
       const species=key??slot.species,steps=evolutionBranches(key,model,details);
-      return '<li>'+spriteName(species,model)+(steps.length?'<ul>'+steps.map(edge=>'<li><strong>'+esc(name(edge.from,model))+' → '+esc(name(edge.target,model))+'</strong><small>'+
+      return '<li>'+spriteName(species,model)+(steps.length?'<ul>'+steps.map(edge=>'<li><strong>'+esc(name(edge.from,model))+' → '+esc(name(edge.target,model))+(edge.method==='Shedinja'?' · bônus':'')+'</strong><small>'+
         esc(methodLabel(edge,details))+(dynamic&&!slot.preview&&!slot.shadow?' · '+esc(changeLabel(edge,modes)):'')+'</small></li>').join('')+'</ul>':
         '<p class="data-note">'+(key&&details?.species?.[key]?'Nenhuma próxima evolução listada.':'Sem dados de evolução para esta forma.')+'</p>')+'</li>';
     }).join('')+'</ol>';
