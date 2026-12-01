@@ -74,7 +74,7 @@ def mount(game, stage, rows, serialize, *, specs=SPEC, check_geometry=audit, ent
     stock = loads(a.o.read(game,a.o.TILES))
     a_REQUIRE(all(infos[n]==orig for n,orig in orig_info.items()) and
               len(tiles)>len(stock) and tiles[:len(stock)]==stock, "A prévia alterou a base original.")
-    ids = a.select_pair(a.o.native_claims(game,orig_info),{row["destination_id"] for row in meta["maps"]})
+    ids = a.select_pair(a.o.native_claims(game,orig_info),{row["destination_id"] for row in meta["maps"]},count=len(specs))
     out_info = dict(orig_info)
     payload = {a.o.TILES:tiles_raw}
     grids = {}

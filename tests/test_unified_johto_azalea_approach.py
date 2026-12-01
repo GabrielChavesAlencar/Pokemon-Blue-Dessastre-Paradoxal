@@ -20,6 +20,7 @@ from qa.unified_campaign import johto_goldenrod_flower as flower
 from qa.unified_campaign import johto_goldenrod_r35 as r35
 from qa.unified_campaign import johto_national_park_south as park
 from qa.unified_campaign import johto_national_park_east as east
+from qa.unified_campaign import johto_r36_sudowoodo_preflight as sudo
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -1142,6 +1143,63 @@ class NationalParkEastContract(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801,802"])
         for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),east.config(T,[800,801,801])):
+            self.assertNotEqual(run(bad).returncode,0)
+
+
+class SudowoodoPreflightContract(unittest.TestCase):
+    def test_original_r36_sudowoodo_report_refusals_and_native_api_gap(self):
+        raw=("JOHTO_R36_SUDOWOODO_RESULT_V1\n"+T+"\n800,18,9\n25,1,26\n800,35,9\n"
+             "0,0,0,0,0,1,0,0,0,0,1,1,1,0,0,1,1,1,1,0\n0,1,1,1\n"
+             "800,35,9,6,36,9,800,35,8,6,36,8\n800,18,9,54,52,2,0\n0,0,1\n").encode()
+        receipt=sudo.proof(raw,T,[800])
+        self.assertEqual(receipt["original_sudowoodo_callback_refusals"],4)
+        self.assertFalse(receipt["legacy_pbWildBattle_available"])
+        self.assertTrue(receipt["native_WildBattle_start_core_available"])
+        self.assertEqual(receipt["native_sudowoodo_battles"],0)
+        self.assertFalse(receipt["route36_east_opened"])
+        for bad in (raw[:-1],raw.replace(b"1,1,1,1,0",b"1,1,1,1,1"),
+                    raw.replace(b"0,1,1,1\n800",b"1,1,1,1\n800"),
+                    raw.replace(b"2,0\n0,0,1",b"2,0\n0,1,1")):
+            with self.assertRaises(source.SourceError):
+                sudo.proof(bad,T,[800])
+
+    def test_sudowoodo_exact_native_compatibility_gap_stays_no_shim_and_no_new_seams(self):
+        ids=[800]
+        self.assertEqual(sudo.CONNECTION_COUNT,0)
+        self.assertEqual(set(sudo.regional_pbs(ids)),{a.LOCAL_PBS_METADATA})
+        base=[[10,b"W",0,11,b"E",1]]
+        meta={10:object()}
+        added={800:RubyObject("GameData::MapMetadata",{"@real_name":sudo.SPEC[0][2],"@outdoor_map":True})}
+        sudo.preserve_tables(base,base,meta,{**meta,**added},ids)
+        with self.assertRaises(source.SourceError):
+            sudo.preserve_tables(base,base+[[114,b"N",0,800,b"S",0]],meta,{**meta,**added},ids)
+        original=(a.ci.ROOT/"scripts/regions/JohtoGoldenrod.rb").read_text()
+        self.assertIn("return false unless pbWildBattle(:SUDOWOODO, 20) == true",original)
+        src=(a.ci.ROOT/sudo.RUBY).read_text()
+        for expected in ("$game_player.check_event_trigger_there([0])",
+                         "return super unless q.active?", "WildBattle.respond_to?(:start_core)",
+                         "story.flower_shop==true", "$player.able_pokemon_count==1", "O.measure_foot_action(:bump,"):
+            self.assertIn(expected,src)
+        for forbidden in ("def pbWildBattle", "WildBattle.start(", "WildBattle.start_core(",
+                          "flags[CLEARED]=", "reserve_transfer","transfer_player","pbWarp","moveto("):
+            self.assertNotIn(forbidden,src)
+
+    def test_sudowoodo_preflight_real_ruby_config(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe usa o mesmo wire")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/sudo.RUBY)
+        driver=("ARGV.each { |f| load f }; STDIN.binmode; "
+                "token,id=JohtoR36SudowoodoPreflightCheck.decode_config(STDIN.read); puts token, id")
+        def run(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        wire=sudo.config(T,[800])
+        result=run(wire)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800"])
+        for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),sudo.config(T,[799])):
             self.assertNotEqual(run(bad).returncode,0)
 
 
