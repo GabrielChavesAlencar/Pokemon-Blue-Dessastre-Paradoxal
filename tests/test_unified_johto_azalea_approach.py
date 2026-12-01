@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from qa.unified_campaign import johto_azalea_approach_ci as a
 from qa.unified_campaign import johto_author_source as source
+from qa.unified_campaign import johto_r34_goldenrod as gold
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -295,6 +296,73 @@ class AzaleaApproachContract(unittest.TestCase):
         with self.assertRaises(source.SourceError):
             a.compiled_seam(qa_rows+[[803,b"N",0,82,b"S",0]],[800,801,802,803])
 
+
+
+class GoldenrodCorridorContract(unittest.TestCase):
+    def test_new_dry_walk_wire_uses_real_ruby_parser(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O motor ainda consome o wire real quando não há Ruby standalone")
+        files=[a.ci.ROOT/"qa/unified_campaign"/"JohtoOpeningNativeCheck.rb",a.ci.ROOT/gold.RUBY]
+        driver=("ARGV.each { |file| load file }; STDIN.binmode; STDOUT.binmode; "
+                "token, ids = JohtoR34GoldenrodCheck.decode_config(STDIN.read); puts token, ids.join(',')")
+        def native(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        positive=gold.config(T,[800,999])
+        result=native(positive)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,999"])
+        for broken in (positive.replace(T.encode(),T.upper().encode()),positive[:-1],
+                       positive.replace(bytes([10]),bytes([13,10])),gold.config(T,[800,800]),
+                       gold.config(T,[799,800]),gold.config(T,[801,1000])):
+            self.assertNotEqual(native(broken).returncode,0)
+
+    def test_native_receipt_requires_both_original_border_direction_and_real_counters(self):
+        raw=("JOHTO_R34_GOLDENROD_RESULT_V1\n"+T+
+             "\n800,34,28\n35,7,7,35\n800,31,0,8,801,31,46\n801,31,39\n"
+             "801,31,46,2,800,31,0\n800,34,28\n86,86,0,0\n").encode()
+        proof=gold.proof(raw,T,[800,801])
+        self.assertEqual(proof["native_map_factory_border_crossings"],2)
+        self.assertEqual(proof["physical_walk_legs"],[35,7,7,35])
+        self.assertEqual(proof["native_walk_callbacks"],86)
+        self.assertEqual(proof["new_warps"],0)
+        for bad in (raw[:-1],raw.replace(b",8,801",b",2,801"),raw.replace(b"801,31,39",b"801,31,40"),
+                    raw.replace(b"86,86,0,0",b"86,85,0,0"),raw.replace(b"86,86,0,0",b"86,86,0,1")):
+            with self.assertRaises(source.SourceError):
+                gold.proof(bad,T,[800,801])
+
+    def test_compiler_only_extends_native_pbs_tables(self):
+        ids=[800,801]
+        old_conn=[[60,b"N",0,61,b"S",0]]
+        old_meta={60:object()}
+        new_meta={**old_meta,**{id:RubyObject("GameData::MapMetadata",
+                   {"@real_name":spec[2],"@outdoor_map":True}) for id,spec in zip(ids,gold.SPEC)}}
+        last=[800,b"N",0,801,b"S",0]
+        gold.preserve_tables(old_conn,old_conn+[last],old_meta,new_meta,ids)
+        self.assertIn("800,North,0,801,South,0",gold.regional_pbs(ids)[a.LOCAL_PBS_CONNECTIONS].decode())
+        for broken in ([],old_conn,old_conn+[last,last],old_conn+[[800,b"N",0,801,b"S",1]]):
+            with self.assertRaises(source.SourceError):
+                gold.preserve_tables(old_conn,broken,old_meta,new_meta,ids)
+        with self.assertRaises(source.SourceError):
+            gold.preserve_tables(old_conn,old_conn+[last],old_meta,
+                                 {**new_meta,60:object()},ids)
+
+    def test_target_is_standalone_no_previous_gameplay_replay_or_warp_override(self):
+        raw=b"known test Main preimage"
+        with patch.object(a,"MAIN_SHA256",a.o.sha(raw)):
+            native=a.regional_main(raw,False,T,native_script=(
+                 f'  load "{gold.HARNESS}"\n',"JohtoR34GoldenrodCheck")).decode()
+            compiler=a.regional_main(raw,True,T,metadata_count=2).decode()
+        self.assertIn("JohtoR34GoldenrodCheck.run",native)
+        self.assertNotIn("JohtoIlexCutTreeCheck.run",native)
+        self.assertNotIn(a.CUTTREE_HARNESS,native)
+        self.assertIn("local_metadata.length == 2",compiler)
+        src=(a.ci.ROOT/gold.RUBY).read_text("utf-8")
+        self.assertIn("O.cross_pbs(scene,r_edge,c_edge,8)",src)
+        self.assertIn("O.cross_pbs(scene,c_edge,r_edge,2)",src)
+        for bypass in ("moveto(","reserve_transfer","transfer_player","pbWarp", "award("):
+            self.assertNotIn(bypass,src)
 
 
 if __name__=="__main__":

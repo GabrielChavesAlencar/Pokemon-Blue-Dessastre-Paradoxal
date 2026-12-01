@@ -246,7 +246,7 @@ def verify_cache(base):
             "Cache de plugins nativos não corresponde ao blob oficial pinado.")
 
 
-def regional_main(raw, compile_only, token):
+def regional_main(raw, compile_only, token, *, metadata_count=len(MAP_NAMES), native_script=None):
     REQUIRE(o.sha(raw)==MAIN_SHA256 and re.fullmatch(r"[a-f0-9]{24}",token),
             "Main Decades ou token de fase diverge da revisão regional.")
     # Never enable DEBUG: PluginManager then consumes the checked-in cache,
@@ -287,7 +287,7 @@ def regional_main(raw, compile_only, token):
   local_metadata = load_data("Data/map_metadata.dat")
   raise "Invalid regional metadata batch" unless original_metadata.is_a?(Hash) &&
                                                  local_metadata.is_a?(Hash) &&
-                                                 local_metadata.length == {len(MAP_NAMES)} &&
+                                                 local_metadata.length == {metadata_count} &&
                                                  (local_metadata.keys & original_metadata.keys).empty?
   save_data(original_metadata.merge(local_metadata), "Data/map_metadata.dat")
   File.binwrite("{PHASE}", "METADATA_READY")
@@ -295,19 +295,20 @@ def regional_main(raw, compile_only, token):
   File.binwrite("{PHASE}", "REGIONAL_COMPILED")
 '''
     else:
-        body=f'''  File.binwrite("{PHASE}", "NATIVE_INITIALIZING")
-  load "{CORE}"
-  load "{HARNESS}"
+        before_game, run_probe = native_script or (f'''  load "{HARNESS}"
   load "{rocket.PROBE}"
   load "{ILEX_HARNESS}"
   load "{ROUTE34_HARNESS}"
   load "{CUTTREE_HARNESS}"
-  JohtoOpeningNativeCheck.isolate_save_directory
+''', "JohtoIlexCutTreeCheck")
+        body=f'''  File.binwrite("{PHASE}", "NATIVE_INITIALIZING")
+  load "{CORE}"
+{before_game}  JohtoOpeningNativeCheck.isolate_save_directory
   Game.initialize
   raise "Language selector not supported by the headless fixture" if Settings::LANGUAGES.size > 1
   Game.set_up_system
   File.binwrite("{PHASE}", "NATIVE_WALK")
-  JohtoIlexCutTreeCheck.run("{ci.CONFIG}", "{ci.RESULT}")
+  {run_probe}.run("{ci.CONFIG}", "{ci.RESULT}")
   File.binwrite("{PHASE}", "NATIVE_RETURNED")
 '''
     suffix=f'''rescue Exception => error
@@ -343,28 +344,28 @@ exit
     return (prefix+body+suffix).encode("utf-8")
 
 
-def patch_regional_runtime(stock, compile_only, token):
+def patch_regional_runtime(stock, compile_only, token, **options):
     from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
     decoder=Marshal(stock)
     rows=decoder.read()
     main=[r for r in rows if isinstance(r,list) and len(r)==3 and r[1]==b"Main"]
     REQUIRE(decoder.i==len(stock) and len(main)==1,"Main RMXP ausente ou ambíguo.")
     source_body=zlib.decompress(main[0][2])
-    main[0][2]=RubyString(zlib.compress(regional_main(source_body,compile_only,token)))
+    main[0][2]=RubyString(zlib.compress(regional_main(source_body,compile_only,token,**options)))
     return b"\x04\x08"+dump(rows)
 
 
-def diagnostic(target,log):
+def diagnostic(target,log,extra_phases=()):
     content=o.read(target,PHASE,optional=True,limit=128) or b""
     label=content.decode("ascii",errors="replace")
-    marker=label if label in PHASES else "NO_RUBY_CHECKPOINT"
+    marker=label if label in PHASES or label in extra_phases else "NO_RUBY_CHECKPOINT"
     return f"JOHTO_AZALEA_GAME_PHASE={marker}"+ci.diagnostic(target,log)
 
 
-def run_regional_engine(target,profile,token,*,compile_only,timeout):
+def run_regional_engine(target,profile,token,*,compile_only,timeout,extra_phases=(),**options):
     scripts=target/SCRIPTS
     original=o.read(target,SCRIPTS)
-    patch=patch_regional_runtime(original,compile_only,token)
+    patch=patch_regional_runtime(original,compile_only,token,**options)
     log=profile/("azalea-compile.log" if compile_only else "azalea-walk.log")
     for rel in (ci.ERROR,PHASE):
         if o.read(target,rel,optional=True) is not None:
@@ -381,9 +382,9 @@ def run_regional_engine(target,profile,token,*,compile_only,timeout):
             finished=subprocess.run([str(target/"Game.exe")],cwd=target,env=env,timeout=timeout,
                                     stdout=out,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,check=False)
         if finished.returncode:
-            raise ValueError(f"Game.exe regional falhou ({finished.returncode}). "+diagnostic(target,log))
+            raise ValueError(f"Game.exe regional falhou ({finished.returncode}). "+diagnostic(target,log,extra_phases))
     except subprocess.TimeoutExpired as failure:
-        raise ValueError(f"Game.exe regional excedeu {timeout}s. "+diagnostic(target,log)) from failure
+        raise ValueError(f"Game.exe regional excedeu {timeout}s. "+diagnostic(target,log,extra_phases)) from failure
     finally:
         ci.atomic(scripts,original)
 
