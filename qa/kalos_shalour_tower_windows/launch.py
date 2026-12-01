@@ -60,7 +60,15 @@ def run(game,driver,result):
             print(PROOF,flush=True)
             return
         if trace.exists():
-            raise RuntimeError("Native Windows proof started but did not complete")
+            # Stock pbPrintException can use RTP's isolated save-profile path.
+            candidates=[(game,game/"errorlog.txt")]+[(profile,p) for p in sorted(profile.rglob("errorlog.txt"))]
+            tails=[]
+            for base,p in candidates[:5]:
+                if p.is_file() and 0<p.stat().st_size<=32*1024*1024:
+                    tails.append(read(base,p.relative_to(base))[-5000:].decode("utf-8",errors="replace"))
+            engine_tail=logpath.read_bytes()[-4000:].decode("utf-8",errors="replace")
+            raise RuntimeError("Native Windows proof started but did not complete; engine tail: "+
+                               engine_tail+"; isolated stock error log tail: "+("\n".join(tails) or "(none)"))
     raise RuntimeError("Windows stock Game.exe did not reach trace; engine tail: "+
                        logpath.read_bytes()[-4000:].decode("utf-8",errors="replace"))
 

@@ -24,6 +24,25 @@ module KalosShalourTowerWindowsProof
     foes.map { |p| [p.species,p.level,p.form,p.gender,p.ability_id,p.moves.map(&:id)] }
   end
 
+  # Native PBDebug.logonerr catches StandardError inside battle turns and
+  # opens a blocking exception dialog. QA must report that fault, not turn a
+  # crash into a victory or keep an unattended modal up until runner timeout.
+  class NativeBattleFault < Exception; end
+
+  module FaultWitness
+    def logonerr(&body)
+      return super unless KalosShalourTowerWindowsProof.mode=="F"
+      super do
+        begin
+          body.call
+        rescue StandardError => error
+          KalosShalourTowerWindowsProof.trace("TOWER_ENGINE_ERROR #{error.class} #{error.message.to_s.dump}")
+          raise NativeBattleFault, "native Council battle error", cause: error
+        end
+      end
+    end
+  end
+
   module LoaderWitness
     def generate_foes(*args)
       stage=KalosShalourTowerWindowsProof.mode
@@ -65,17 +84,38 @@ module KalosShalourTowerWindowsProof
     end
     def pbCommandMenu(idx,*)
       KalosShalourTowerWindowsProof.check(@battle.pbOwnedByPlayer?(idx),"automated command affects opponent")
+      KalosShalourTowerWindowsProof.trace("TOWER_NATIVE_COMMAND idx=#{idx}")
       0
+    end
+    def pbSendOutBattlers(send_outs,*args)
+      KalosShalourTowerWindowsProof.trace("TOWER_SEND_OUT_START #{send_outs.map { |i,mon| [i,mon.species] }.inspect}")
+      answer=super
+      KalosShalourTowerWindowsProof.trace("TOWER_SEND_OUT_DONE")
+      answer
+    end
+    def pbDisplayMessage(text,*args,&block)
+      KalosShalourTowerWindowsProof.trace("TOWER_MESSAGE_START #{text.to_s.dump}")
+      answer=super
+      KalosShalourTowerWindowsProof.trace("TOWER_MESSAGE_DONE")
+      answer
     end
     def pbDisplayPausedMessage(text,&block); pbDisplayMessage(text,false,&block); end
     def pbDisplayConfirmMessage(*); false; end
     def pbShowCommands(*); raise "Unmodeled native Tower rival battle UI"; end
     def pbFightMenu(idx,*)
-      foe=@foes.find { |p| p.hp>0 }
-      KalosShalourTowerWindowsProof.check(foe,"no living native rival battler")
-      pick=@battle.battlers[idx].moves.index { |m| m && m.id==ATTACKS.fetch(foe.species) }
-      KalosShalourTowerWindowsProof.check(foe && pick && (@actions+=1)<=16 && yield(pick),
-        "native Tower rival battle command rejected")
+      live=@battle.allOtherSideBattlers(idx)
+      KalosShalourTowerWindowsProof.check(@battle.pbOwnedByPlayer?(idx) && live.length==1 &&
+        live.first.hp>0,"native fight command must target the single active living rival battler")
+      foe=live.first
+      attack=ATTACKS.fetch(foe.species)
+      pick=@battle.battlers[idx].moves.index { |m| m && m.id==attack }
+      @actions+=1
+      KalosShalourTowerWindowsProof.trace("TOWER_NATIVE_MOVE idx=#{idx} target=#{foe.species} hp=#{foe.hp} attack=#{attack} slot=#{pick.inspect}")
+      KalosShalourTowerWindowsProof.check(pick && @actions<=16,"invalid or repeated native Tower rival command")
+      chosen=yield(pick)
+      KalosShalourTowerWindowsProof.check(chosen,"native Tower scene rejected #{attack} for #{foe.species}")
+      KalosShalourTowerWindowsProof.trace("TOWER_NATIVE_MOVE_REGISTERED")
+      chosen
     end
     def pbEndBattle(result)
       OUTCOMES<<[result,@battle.decision,@actions,@foes.map(&:hp),
@@ -173,6 +213,8 @@ module KalosShalourTowerWindowsProof
     native_badges=$player.badges.dup
     achievements=Marshal.dump(state["achievements"])
     bag=Marshal.dump($bag)
+    check(PBDebug.respond_to?(:logonerr),"missing native battle error handler")
+    PBDebug.singleton_class.prepend(FaultWitness)
     TrainerBattle.singleton_class.prepend(LoaderWitness)
     BattleCreationHelperMethods.singleton_class.prepend(SceneWitness)
     marker=source::READY_FILE
@@ -225,7 +267,19 @@ module KalosShalourTowerWindowsProof
           e=event(row,0)
           check(e.id==1602 && e.name=="KALOS_TOWER_RIVAL" && !source.gym_open? &&
             !gym.gym_open? && !gym.arena_open?,"wrong original Council rival")
-          native_action(scene,row,120)
+          runner=Thread.current
+          watchdog=Thread.new do
+            3.times do
+              sleep 35
+              trace("TOWER_STALLED_NATIVE_STACK #{(runner.backtrace || []).first(14).join(" | ").dump}")
+            end
+          end
+          begin
+            native_action(scene,row,120)
+          ensure
+            watchdog.kill
+            watchdog.join
+          end
           outcome=OUTCOMES.last
           check(LOADED.length==1 && OUTCOMES.length==1 && outcome[0,2]==[1,1] &&
             outcome[2]>=3 && outcome[3..]==[[0,0,0],true] && flags[win]==true &&

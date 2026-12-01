@@ -1,13 +1,16 @@
 """Native Windows Shalour/Tower Council: source contracts and full scratch composition."""
 from collections import Counter
 import os
+import re
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
+import zlib
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"qa"/p) for p in ("kalos_shalour_tower_windows","kalos_r10_windows","kalos_fossil_windows")]
@@ -123,3 +126,70 @@ class WindowsShalourTower(unittest.TestCase):
             (pbs/"moves.txt").unlink()
             with self.assertRaisesRegex(ValueError,"Catálogo Torre Mestra incompleto"):
                 c.tower.fragments(game)
+
+
+    @unittest.skipUnless(os.getenv("KALOS_EXACT_WINDOWS_STOCK") and os.getenv("KALOS_RUBY_BIN"),
+        "optional actual stock battle-loop exception handler and local Ruby")
+    def test_adapter_selects_active_foe_and_surfaces_stock_modal_failures(self):
+        stock=Path(os.environ["KALOS_EXACT_WINDOWS_STOCK"])
+        scripts=c.loads(c.read(stock,"Data/Scripts.rxdata"))
+        debug,=[zlib.decompress(row[2]).decode("utf-8").replace("\r\n","\n")
+                for row in scripts if row[1]==b"PBDebug"]
+        actual=re.search(r"(?ms)^  def self.logonerr\n.+?(?=^  def self.flush)",debug)
+        self.assertIsNotNone(actual)
+        qa=ROOT/"qa/kalos_shalour_tower_windows/check_shalour_tower.rb"
+        source=r"""
+class << self
+  attr_reader :notices
+  def pbPrintException(error); (@notices||=[])<<error; end
+end
+module PBDebug
+  def self.log(*); end
+  def self.flush; end
+  def self.pbPrintException(error); (@notices||=[])<<error; end
+  def self.notices; @notices||=[]; end
+end
+"""
+        demo=r"""
+load ARGV.fetch(0)
+probe=KalosShalourTowerWindowsProof
+def probe.trace(x); (@lines ||= [])<<x; end
+def probe.lines; @lines; end
+Mon=Struct.new(:species,:hp)
+Att=Struct.new(:id)
+Combatant=Struct.new(:moves)
+class NativeField
+  attr_reader :battlers
+  def initialize
+    @battlers=[Combatant.new([Att.new(:SHADOWBALL),Att.new(:AURASPHERE),Att.new(:EARTHPOWER)])]
+  end
+  def allOtherSideBattlers(i); raise "wrong input scope" unless i==0; [Mon.new(:ABSOL,95)]; end
+  def pbOwnedByPlayer?(i); i==0; end
+end
+scene=Object.new
+scene.extend(probe::NativeInputs)
+scene.instance_variable_set(:@battle,NativeField.new)
+# Meowstic is first in living party but ABSOL is the actual active opponent.
+scene.instance_variable_set(:@foes,[Mon.new(:MEOWSTIC,100),Mon.new(:ABSOL,95)])
+scene.instance_variable_set(:@actions,0)
+chosen=[]
+raise "native present target not accepted" unless scene.pbFightMenu(0) { |slot| chosen<<slot; true }
+raise "selected based on party position, or no native callback" unless chosen==[1]
+raise "missing command registration trace" unless probe.lines.last=="TOWER_NATIVE_MOVE_REGISTERED"
+PBDebug.singleton_class.prepend(probe::FaultWitness)
+probe.instance_variable_set(:@mode,"W")
+PBDebug.logonerr { raise "normal stock handling" }
+raise "unrelated error policy changed" unless PBDebug.notices.map(&:message)==["normal stock handling"]
+probe.instance_variable_set(:@mode,"F")
+raise "success flow changed" unless PBDebug.logonerr { 7 }==7
+begin
+  PBDebug.logonerr { raise ArgumentError,"native test failure" }
+  raise "native failure swallowed"
+rescue probe::NativeBattleFault => error
+  raise "native cause lost" unless error.cause.is_a?(ArgumentError) && error.cause.message=="native test failure"
+end
+raise "native modal fired during scoped QA" unless PBDebug.notices.length==1
+"""
+        result=subprocess.run([os.environ["KALOS_RUBY_BIN"],"--disable-gems","-",str(qa)],
+            input=source+"\nmodule PBDebug\n"+actual[0]+"\nend\n"+demo,text=True,capture_output=True,check=False)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
