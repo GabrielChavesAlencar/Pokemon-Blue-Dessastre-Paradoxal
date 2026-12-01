@@ -43,3 +43,22 @@ físicos coerentes. O original e seus mapas são protegidos por hash.
   Não confirma redeploy, campanha integrada de usuário, rebalanceamento
   da equipe da líder, MT Infestation, combate contra Sycamore, Android,
   saves, viagem regional ou publicação. Nenhuma mudança de produção.
+
+## Falha investigada no runner
+
+No [primeiro ensaio](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46616044512),
+Viola, a insígnia local, R04, Dexio e a chegada a Lumiose Sul passaram.
+O limite norte também passou. O teste da fronteira oeste para a R05,
+em `(1,18) → (0,18)`, recusou a passagem, mas a verificação posterior
+agregava deslocamento de coordenada e movimento de animação em um único
+erro. A fonte primária de Essentials v21.1 confirma que o choque com
+uma parede ativa o cronômetro de `moving?` mesmo quando o jogador não
+mudou de posição. O doador autêntico tem, justamente nesse limite,
+tile 808 com máscara 15 e sem portal; ao norte é tile 809 com máscara 15.
+
+O novo ensaio verifica ambos os tiles no próprio motor, pede um choque
+nativo, exige a **mesma coordenada em todos os frames** e espera a
+animação terminar com limite de tempo. Ele registra tentativa,
+coordenadas, máscara, choque e quantos frames passaram. Se andar,
+pular, encontrar um evento no tile bloqueado ou não terminar, continua falhando. Nenhuma
+geometria, evento de porta ou regra de colisão foi modificada.

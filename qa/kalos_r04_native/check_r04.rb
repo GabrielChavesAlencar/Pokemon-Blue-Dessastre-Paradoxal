@@ -6,6 +6,10 @@ module KalosR04WindowsProof
   COUNTS={"W"=>274,"T"=>8,"D"=>1,"V"=>1,"A"=>2,"S"=>1,"B"=>2}.freeze
   DIR={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   TRANSFERS=%w[GINASIO SANTALUNE R04 LUMIOSE_SUL LAB_SYCAMORE LUMIOSE_SUL R04 SANTALUNE].freeze
+  FRONTIERS={
+    [21,7,8]=>["LUMIOSE_NORTH_SEALED",809],
+    [1,18,4]=>["LUMIOSE_R05_SEALED",808]
+  }.freeze
 
   def self.check(ok, reason)
     raise "Kalos R04 QA: #{reason}" unless ok
@@ -124,12 +128,8 @@ module KalosR04WindowsProof
                 !flags.key?("sycamore_partner") && before==$player.party,"unmounted Professor granted progress")
           trace("SYCAMORE_LATER_BATTLE_STAYS_DISABLED")
         when "B"
-          _,x,y,d=row
-          check(!$game_player.passable?(x,y,d),"future Lumiose boundary is open")
-          $game_player.move_generic(d,true)
-          16.times { frame(scene) }
-          check(at==row[0,3] && !$game_player.moving?,"future doorway moved player")
-          trace(d==8 ? "LUMIOSE_NORTH_SEALED" : "LUMIOSE_R05_SEALED")
+          check(at[0]==ids["LUMIOSE_SUL"],"wrong map for future frontier")
+          test_closed_frontier(scene,row)
         end
       end
     ensure
@@ -157,6 +157,41 @@ module KalosR04WindowsProof
     end
     check(at==[map,x+dx,y+dy],"ordinary step landed elsewhere")
   end
+  def self.test_closed_frontier(scene,row)
+    map,x,y,d=row
+    label,wanted_tile=FRONTIERS.fetch([x,y,d])
+    prev=row[0,3]
+    dx,dy=DIR.fetch(d)
+    tx,ty=x+dx,y+dy
+    tile=$game_map.data[tx,ty,0]
+    mask=$game_map.passages[tile] & 15
+    check([tile,mask]==[wanted_tile,15] &&
+          $game_map.events.values.none? { |e| [e.x,e.y]==[tx,ty] },
+          "#{label}: missing solid donor tile or unexpected event at #{tx},#{ty}; tile=#{tile}, mask=#{mask}")
+    check(at==prev && !$game_player.moving? && !$game_player.jumping? &&
+          !$game_player.passable?(x,y,d) && !$game_player.can_move_in_direction?(d),
+          "#{label}: future boundary walkable or probe started mid-motion")
+    count=$stats.bump_count
+    trace("#{label}_ATTEMPT map=#{map} from=#{x},#{y} to=#{tx},#{ty} tile=#{tile} passage=#{mask}")
+    $game_player.move_generic(d,true)
+    check(at==prev && !$game_player.jumping? && $game_player.direction==d &&
+          $stats.bump_count==count+1,"#{label}: real move crossed frontier or did not collide, pos=#{at.inspect}")
+    # Native bump starts @move_timer even when logical x/y didn't change.
+    # Check coordinates on every frame; animation settling is time based
+    # and does not correspond to a fixed number of rendered frames.
+    deadline=System.uptime+3
+    frames=0
+    loop do
+      frame(scene)
+      frames+=1
+      check(at==prev && !$game_player.jumping?,"#{label}: crossed after frame #{frames}, pos=#{at.inspect}")
+      break unless $game_player.moving?
+      check(System.uptime<deadline,"#{label}: blocked collision animation did not settle at #{at.inspect}")
+    end
+    check($stats.bump_count==count+1,"#{label}: invalid extra collision")
+    trace("#{label} unchanged=#{x},#{y} bump=1 settled_frames=#{frames}")
+  end
+
   def self.target(row, trigger)
     map,x,y,id,d=row
     event=$game_map.events[id]
