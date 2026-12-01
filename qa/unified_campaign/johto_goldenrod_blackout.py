@@ -29,7 +29,10 @@ SCOPE.update({
 })
 PHASES=("GOLDENROD_BLACKOUT_REGISTER_CENTER","GOLDENROD_BLACKOUT_RETURN_TO_SIDEWALK",
         "GOLDENROD_BLACKOUT_NATIVE_EXIT_FRAME","GOLDENROD_BLACKOUT_NATIVE_BATTLE","GOLDENROD_BLACKOUT_END_CALLBACK",
-        "GOLDENROD_BLACKOUT_VERIFY_RETURN")
+        "GOLDENROD_BLACKOUT_VERIFY_RETURN","GOLDENROD_BLACKOUT_SCENE_CREATED","GOLDENROD_BLACKOUT_SCENE_START",
+        "GOLDENROD_BLACKOUT_NATIVE_SENDOUT","GOLDENROD_BLACKOUT_FIGHT_COMMAND","GOLDENROD_BLACKOUT_UNKNOWN_CONFIRM",
+        "GOLDENROD_BLACKOUT_BATTLE_NARRATION","GOLDENROD_BLACKOUT_SPLASH_MOVE","GOLDENROD_BLACKOUT_SPLASH_SELF_TARGET",
+        "GOLDENROD_BLACKOUT_NATIVE_ROUND","GOLDENROD_BLACKOUT_END_SCENE")
 LEGS=[1,6,7]
 STEPS=sum(LEGS)
 
@@ -60,7 +63,7 @@ def config(token,ids):
 def proof(raw,token,ids):
     REQUIRE(len(raw)<1200 and raw.endswith(b"\n"),"Recibo blackout inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==12 and lines[:2]==["JOHTO_GOLDENROD_BLACKOUT_RESULT_V2",token] and
+    REQUIRE(len(lines)==12 and lines[:2]==["JOHTO_GOLDENROD_BLACKOUT_RESULT_V3",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:,(?:0|[1-9][0-9]{0,3}))*",s) for s in lines[2:]),
             "Wire blackout inválido.")
     _,c,h=ids
@@ -68,13 +71,14 @@ def proof(raw,token,ids):
         list(map(int,row.split(","))) for row in lines[2:])
     REQUIRE(start==[c,*center.STREET] and legs==LEGS and checkpoint==[h,*center.STANCE,8] and outdoor==start and
             door_frame==[*start,1,0,0] and
-            len(loss)==9 and loss[:4]==[2,2,0,0] and loss[4:6]==[2,2] and
-            2<=loss[6]<=12 and loss[7:]==[8,8] and callback==[2,0,h,*center.STANCE,8,1] and
+            len(loss)==10 and loss[:4]==[2,2,0,0] and loss[4:6]==[2,2] and
+            2<=loss[6]<=12 and loss[7:9]==[8,8] and loss[9]==loss[6] and callback==[2,0,h,*center.STANCE,8,1] and
             current==checkpoint and restored==[2,0,0,0,1,1,8] and audit==[STEPS+1,STEPS,0,0],
             "Motor não comprovou dois desmaios, retorno no callback, cura e estado nativo.")
     return {"physical_walk_legs":LEGS,"native_walk_callbacks":STEPS,
             "native_step_callbacks_including_doorway_frame":STEPS+1,
             "native_doorway_frame_without_walk_distance":1,"native_battle_button_choices":loss[6],
+            "native_ui_self_target_confirmations":loss[9],
             "stock_wild_battle_decision":2,"engine_player_party_hp_at_faint":loss[2:4],
             "engine_opponents_still_healthy":2,"stock_blackout_count_delta":1,"stock_wild_battles_lost_delta":1,
             "stock_money_loss_and_stat_delta":8,"real_post_battle_callback_returned_to_nurse_checkpoint":True,

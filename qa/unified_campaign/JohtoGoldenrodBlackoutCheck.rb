@@ -13,6 +13,7 @@ module JohtoGoldenrodBlackoutCheck
   def self.battles; @battles; end
   def self.money; @money; end
   def self.money_stat; @money_stat; end
+  def self.phase(label); File.binwrite(PHASE,label); end
 
   def self.decode_config(raw)
     lines=raw.split(LF,-1)
@@ -28,31 +29,76 @@ module JohtoGoldenrodBlackoutCheck
   # decisions or map transition is implemented by the QA.
   module Commands
     def pbStartBattle(battle)
-      super
+      q=JohtoGoldenrodBlackoutCheck
+      q.phase("GOLDENROD_BLACKOUT_SCENE_START")
+      super(battle)
+      q.phase("GOLDENROD_BLACKOUT_NATIVE_SENDOUT")
       @qa_party=battle.pbParty(0).compact
       @qa_foes=battle.pbParty(1).compact
       @qa_choices=0
+      @qa_target_count=0
+      @qa_pending_target=nil
       need=@qa_party.map { |p| [p.species,p.level,p.moves.map(&:id)] }==Array.new(2,[:MAGIKARP,1,[:SPLASH]])
       foes=@qa_foes.map { |p| [p.species,p.level,p.moves.map(&:id)] }==Array.new(2,[:RATICATE,60,[:TACKLE]])
       JohtoGoldenrodBlackoutCheck.need(need && foes && battle.wildBattle? && battle.decision==0 &&
         @qa_party.all? { |p| p.hp==p.totalhp } && @qa_foes.all? { |p| p.hp==p.totalhp },
         "Batalha começou fora da amostra saudável aprovada")
     end
-    def pbCommandMenu(*); 0; end
-    def pbDisplayConfirmMessage(*); false; end
+    def pbCommandMenu(*)
+      JohtoGoldenrodBlackoutCheck.phase("GOLDENROD_BLACKOUT_FIGHT_COMMAND")
+      0
+    end
+    def pbDisplayConfirmMessage(*)
+      q=JohtoGoldenrodBlackoutCheck
+      q.phase("GOLDENROD_BLACKOUT_UNKNOWN_CONFIRM")
+      q.need(false,"A batalha de teste pediu uma confirmação sim/não não revisada")
+    end
     def pbDisplayPausedMessage(text,&animation)
+      JohtoGoldenrodBlackoutCheck.phase("GOLDENROD_BLACKOUT_BATTLE_NARRATION")
       pbDisplayMessage(text,true,&animation)
+      JohtoGoldenrodBlackoutCheck.phase("GOLDENROD_BLACKOUT_NATIVE_ROUND")
     end
     def pbFightMenu(i,*)
+      q=JohtoGoldenrodBlackoutCheck
+      q.phase("GOLDENROD_BLACKOUT_SPLASH_MOVE")
       move=@battle.battlers.fetch(i).moves.index { |m| m && m.id==:SPLASH }
-      JohtoGoldenrodBlackoutCheck.need(move && @qa_choices<12 && (yield move),"Botão de luta não escolheu Splash")
+      q.need(move && @qa_choices<12 && @qa_pending_target.nil?,"Botão de luta não escolheu Splash")
+      targets=@qa_target_count
+      @qa_pending_target=i
+      q.need((yield move) && @qa_target_count==targets+1,"Motor não aceitou Splash e seu único alvo")
       @qa_choices+=1
+      q.phase("GOLDENROD_BLACKOUT_NATIVE_ROUND")
+    ensure
+      @qa_pending_target=nil
     end
+
+    # Decades DBK calls its ordinary target selection even for user-only
+    # moves in doubles. Accept the native target cursor exactly as it
+    # begins; the engine still validates the move and registers the target.
+    def pbChooseTarget(idx,target_data,visible_sprites=nil)
+      q=JohtoGoldenrodBlackoutCheck
+      q.phase("GOLDENROD_BLACKOUT_SPLASH_SELF_TARGET")
+      q.need(idx==@qa_pending_target && [0,2].include?(idx) && target_data.id==:User &&
+             target_data.num_targets==0 && !visible_sprites &&
+             @battle.battlers.fetch(idx).pokemon.species==:MAGIKARP &&
+             !@battle.battlers.fetch(idx).fainted?,
+             "A caixa da batalha pediu um alvo diferente do próprio Magikarp")
+      selected=pbFirstTarget(idx,target_data)
+      targets=pbCreateTargetTexts(idx,target_data)
+      q.need(selected==idx && targets.each_index.select { |i| !targets[i].nil? }==[idx] &&
+             !targets[idx].to_s.empty?,"Cursor stock não oferece apenas o usuário de Splash")
+      @qa_target_count+=1
+      selected
+    end
+
     def pbEndBattle(result)
       q=JohtoGoldenrodBlackoutCheck
+      q.phase("GOLDENROD_BLACKOUT_END_SCENE")
+      q.need(@qa_choices==@qa_target_count && @qa_pending_target.nil?,
+             "Escolhas e confirmações físicas não corresponderam")
       q.battles << [result,@battle.decision,*@qa_party.map(&:hp),@qa_foes.count(&:able?),
                     @qa_foes.count { |p| p.hp==p.totalhp },@qa_choices,
-                    q.money-$player.money,$stats.battle_money_lost-q.money_stat]
+                    q.money-$player.money,$stats.battle_money_lost-q.money_stat,@qa_target_count]
       super
     end
   end
@@ -63,6 +109,7 @@ module JohtoGoldenrodBlackoutCheck
       JohtoGoldenrodBlackoutCheck.need(scene.is_a?(Battle::Scene) &&
          scene.respond_to?(:pbUpdateSubstituteSprite,true) && scene.respond_to?(:pbForceEndSpeech,true),
          "Cena gráfica nativa DBK não carregou")
+      JohtoGoldenrodBlackoutCheck.phase("GOLDENROD_BLACKOUT_SCENE_CREATED")
       scene.extend(Commands)
       scene
     end
@@ -215,7 +262,7 @@ module JohtoGoldenrodBlackoutCheck
          "Passos, saves, insígnias ou handlers nativos fora do escopo: #{movement.inspect}")
     data=[start,legs,registered,outdoors,door_frame,status,@callbacks.first,current,[*after,black_delta,battle_delta,loss],
           [audit[:steps],$stats.distance_walked-distance,audit[:thresholds].size,Dir.children(SaveData::SAVE_DIR).size]]
-    File.binwrite(result,(["JOHTO_GOLDENROD_BLACKOUT_RESULT_V2",token]+data.map { |r| r.join(",") }).join(LF)+LF)
+    File.binwrite(result,(["JOHTO_GOLDENROD_BLACKOUT_RESULT_V3",token]+data.map { |r| r.join(",") }).join(LF)+LF)
   ensure
     @active=false
     EventHandlers.remove(:on_end_battle,OBSERVER) if observing

@@ -524,20 +524,22 @@ class GoldenrodCenterContract(unittest.TestCase):
 
 class GoldenrodBlackoutContract(unittest.TestCase):
     def test_actual_blackout_wire_rejects_fake_loss_cleared_team_and_wrong_position(self):
-        raw=("JOHTO_GOLDENROD_BLACKOUT_RESULT_V2\n"+T+"\n801,26,31\n1,6,7\n802,8,12,8\n"
-             "801,26,31\n801,26,31,1,0,0\n2,2,0,0,2,2,2,8,8\n2,0,802,8,12,8,1\n802,8,12,8\n"
+        raw=("JOHTO_GOLDENROD_BLACKOUT_RESULT_V3\n"+T+"\n801,26,31\n1,6,7\n802,8,12,8\n"
+             "801,26,31\n801,26,31,1,0,0\n2,2,0,0,2,2,2,8,8,2\n2,0,802,8,12,8,1\n802,8,12,8\n"
              "2,0,0,0,1,1,8\n15,14,0,0\n").encode()
         proof=blackout.proof(raw,T,[800,801,802])
         self.assertEqual(proof["engine_player_party_hp_at_faint"],[0,0])
         self.assertEqual(proof["stock_blackout_count_delta"],1)
         self.assertEqual(proof["native_step_callbacks_including_doorway_frame"],15)
         self.assertEqual(proof["native_walk_callbacks"],14)
+        self.assertEqual(proof["native_ui_self_target_confirmations"],2)
         self.assertTrue(proof["real_post_battle_callback_returned_to_nurse_checkpoint"])
         for bad in (raw[:-1],raw.replace(b"2,2,0,0,2,2",b"2,2,1,0,2,2"),
                     raw.replace(b"2,0,802,8,12,8,1",b"2,1,802,8,12,8,1"),
                     raw.replace(b"2,0,802,8,12,8,1",b"2,0,801,26,31,8,1"),
                     raw.replace(b"2,0,0,0,1,1,8",b"2,0,0,0,1,1,0"),
-                    raw.replace(b",2,8,8",b",2,0,8"),raw.replace(b"15,14,0,0",b"15,14,0,1"),
+                    raw.replace(b",2,8,8",b",2,0,8"),
+                    raw.replace(b",2,8,8,2",b",2,8,8,1"),raw.replace(b"15,14,0,0",b"15,14,0,1"),
                     raw.replace(b"801,26,31,1,0,0",b"801,26,31,1,1,0"),
                     raw.replace(b"801,26,31,1,0,0",b"802,8,12,1,0,0"),
                     raw.replace(b"15,14,0,0",b"14,14,0,0")):
@@ -550,6 +552,13 @@ class GoldenrodBlackoutContract(unittest.TestCase):
         self.assertIn("C.talk(room)",src)
         self.assertIn("EventHandlers.add(:on_end_battle,OBSERVER",src)
         self.assertIn("status[0,6]==[2,2,0,0,2,2]",src)
+        self.assertIn("selected=pbFirstTarget(idx,target_data)",src)
+        self.assertIn("targets=pbCreateTargetTexts(idx,target_data)",src)
+        self.assertIn("target_data.id==:User",src)
+        self.assertIn("target_data.num_targets==0",src)
+        self.assertIn("@qa_target_count==targets+1",src)
+        self.assertNotIn("pbRegisterTarget(",src)
+        self.assertNotIn("def pbDisplayConfirmMessage(*); false",src)
         self.assertIn("door_frame=settle_center_exit(scene,outdoors)",src)
         self.assertIn("player.instance_variable_get(:@delta_t)>0.25",src)
         self.assertIn("O.position==sidewalk",src)
