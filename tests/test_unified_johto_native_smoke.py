@@ -1,4 +1,5 @@
 import os
+import hashlib
 import copy
 import shutil
 import subprocess
@@ -97,6 +98,15 @@ class NativeSmokeTests(unittest.TestCase):
             except subprocess.TimeoutExpired as exc:
                 self.fail("Ruby fixture exceeded 45 seconds:\n"+detail(exc.stdout,exc.stderr))
             self.assertEqual(result.returncode,0,"Ruby fixture failed:\n"+detail(result.stdout,result.stderr))
+
+    def test_stock_plugin_accepts_only_exact_lf_or_crlf_checkout_bytes(self):
+        raw=b"source line 1\nsource line 2\n"
+        with patch.object(ci,"AUTOSAVE_SHA256",hashlib.sha256(raw).hexdigest()):
+            self.assertEqual(ci.pin_autosave_plugin(raw),raw)
+            self.assertEqual(ci.pin_autosave_plugin(raw.replace(b"\n",b"\r\n")),raw)
+            for tampered in (b"\xef\xbb\xbf"+raw,b"source line 1\r\nsource line 2\n",raw+b"#"):
+                with self.assertRaisesRegex(source.SourceError,"Plugin nativo"):
+                    ci.pin_autosave_plugin(tampered)
 
     def test_non_runner_refused_before_any_build(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}), \
@@ -213,7 +223,7 @@ end
 m = c.fetch("r30")
 r["r30"] = {"walks" => [32,101,3,3,101,32], "reached" => m.fetch(4), "returned" => r["city"],
             "borders" => [[0,8,1],[2,8,3],[3,2,2],[1,2,0]].map { |i,d,j| [*m[i],d,*m[j]] }}
-r["synthetic_autosaves"] = [12,848,260,2]
+r["synthetic_autosaves"] = [12,850,262,2,2]
 v = c.fetch("violet")
 a, b = v.values_at("route_border", "violet_border")
 r["r30"]["violet"] = {
@@ -257,7 +267,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V10", b"RESULT_V9"),
+                             raw.replace(b"RESULT_V11", b"RESULT_V10"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -273,7 +283,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
                        "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
                "r30":R30_PROOF,"violet":VIOLET_PROOF,"sprout":SPROUT_PROOF,"gym":GYM_PROOF,
-               "route32":R32_PROOF,"synthetic_autosaves":[54,848,2,3]}
+               "route32":R32_PROOF,"synthetic_autosaves":[54,850,4,3,2]}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -298,9 +308,10 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             with self.subTest(key=key,value=value), self.assertRaisesRegex(source.SourceError,"Game.exe"):
                 tmp=copy.deepcopy(proof); tmp["r30"][key]=value
                 ci.validate_runtime_proof(tmp,scenario,TOKEN)
-        ci.validate_runtime_proof({**proof,"synthetic_autosaves":[0,848,248,2]},scenario,TOKEN)
-        for witness in (3,[53,848,1,3],[54,847,1,3],[54,848,3,3],
-                        [54,848,2,2],[0,848,248,3],[True,848,249,2]):
+        ci.validate_runtime_proof({**proof,"synthetic_autosaves":[0,850,250,2,2]},scenario,TOKEN)
+        for witness in (3,[53,850,3,3,2],[54,849,3,3,1],[54,850,5,3,2],
+                        [54,850,4,2,2],[0,850,250,3,2],[True,850,251,2,2],
+                        [54,852,6,3,4],[54,848,2,3,0]):
             with self.subTest(witness=witness),self.assertRaisesRegex(source.SourceError,"cadência observada"):
                 ci.validate_runtime_proof({**proof,"synthetic_autosaves":witness},scenario,TOKEN)
         for k,v in (("tower",[894,37,21]), ("doors",VIOLET_PROOF["doors"][:-1]),
@@ -468,6 +479,10 @@ SmokeSystem = Struct.new(:save_count)
 SmokeGlobal = Struct.new(:ice_sliding)
 SmokeMap = Struct.new(:map_id)
 SmokeFactory = Struct.new(:map)
+SmokeStats = Struct.new(:distance_walked,:bump_count)
+SmokeWalker = Struct.new(:x,:y) do
+  def moving?; false; end
+end
 def reject(pattern)
   yield
   abort "accepted " + pattern
@@ -476,7 +491,8 @@ rescue RuntimeError => error
 end
 r = JohtoOpeningNativeCheck
 $game_map=SmokeMap.new(825)
-$game_player=Struct.new(:x,:y).new(5,5)
+$game_player=SmokeWalker.new(5,5)
+$stats=SmokeStats.new(0,0)
 $game_system=SmokeSystem.new(1)
 start=Integer(ARGV.fetch(0))
 $player=SmokePlayer.new(start)
@@ -503,6 +519,8 @@ eval(<<~FIXTURE, TOPLEVEL_BINDING, fake_source, 563)
     end
   end
 FIXTURE
+eval(("def pbOnStepTaken\n" + "\n"*8 +
+      "  EventHandlers.trigger(:on_player_step_taken)\nend"),TOPLEVEL_BINDING,"Stock Overworld",172)
 r.isolate_save_directory
 manual = r.safe_slot_path(r::SYNTHETIC_SLOT)
 File.binwrite(manual, "synthetic manual bytes")
@@ -510,29 +528,52 @@ snapshot = r.manual_before_walk
 r.begin_autosave_audit(start)
 reject("fora do callback") { Game.auto_save }
 auto3 = r.safe_slot_path("Auto 3")
-848.times { EventHandlers.trigger(:on_player_step_taken) }
-count=(start+848)/300
-abort "didn't see stock thresholds" unless r.verify_walk_autosave(snapshot,[825],848) ==
-                                           [start,848,(start+848)%300,count]
-reject("divergência de cadência") { r.verify_walk_autosave(snapshot,[825],849) }
-reject("não contém") { r.verify_walk_autosave(snapshot,[801],848) }
+reject("tick extra em Falkner") do
+  r.scene_stage("Falkner") { pbOnStepTaken }
+end
+reject("não correspondeu") { r.measure_foot_action(:bump,[825,5,5]) { nil } }
+reject("não veio de pbOnStepTaken") do
+  r.measure_foot_action(:bump,[825,5,5]) { EventHandlers.trigger(:on_player_step_taken) }
+end
+848.times do
+  next_x=$game_player.x+1
+  r.measure_foot_action(:walk,[825,next_x,5]) do
+    $game_player.x=next_x
+    $stats.distance_walked += 1
+    pbOnStepTaken
+  end
+end
+denied = [[825,853,5],[825,854,5]]
+denied.each do |tile|
+  $game_player.x=tile[1]  # only set exact synthetic test fixture start
+  r.measure_foot_action(:bump,tile) do
+    $stats.bump_count += 1
+    pbOnStepTaken
+  end
+end
+count=(start+850)/300
+abort "didn't see stock thresholds" unless r.verify_walk_autosave(snapshot,[825],848,denied) ==
+                                           [start,850,(start+850)%300,count,2]
+reject("divergência de cadência") { r.verify_walk_autosave(snapshot,[825],849,denied) }
+reject("divergência de cadência") { r.verify_walk_autosave(snapshot,[825],848,denied.reverse) }
+reject("não contém") { r.verify_walk_autosave(snapshot,[801],848,denied) }
 if count == 3
   old=File.binread(auto3)
   File.delete(auto3)
-  reject("inventário") { r.verify_walk_autosave(snapshot,[825],848) }
+  reject("inventário") { r.verify_walk_autosave(snapshot,[825],848,denied) }
   File.binwrite(auto3,Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(801)),
                                   player: SmokePlayer.new(0),game_system: SmokeSystem.new(4)}))
-  reject("não contém") { r.verify_walk_autosave(snapshot,[825,801],848) }
+  reject("não contém") { r.verify_walk_autosave(snapshot,[825,801],848,denied) }
   File.binwrite(auto3,old)
 else
   File.binwrite(auto3,"unexpected")
-  reject("inventário") { r.verify_walk_autosave(snapshot,[825],848) }
+  reject("inventário") { r.verify_walk_autosave(snapshot,[825],848,denied) }
   File.delete(auto3)
 end
 File.binwrite(manual, "changed")
-reject("modificou") { r.verify_walk_autosave(snapshot,[825],848) }
+reject("modificou") { r.verify_walk_autosave(snapshot,[825],848,denied) }
 """
-        for opening_steps in (0,54):
+        for opening_steps in (0,58):
             with self.subTest(opening_steps=opening_steps), tempfile.TemporaryDirectory() as tmp:
                 Path(tmp,"saves").mkdir()
                 env={**os.environ,"BLUE_JOHTO_QA_PROFILE":tmp}
