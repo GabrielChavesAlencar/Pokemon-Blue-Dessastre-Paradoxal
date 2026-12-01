@@ -20,7 +20,7 @@ SLOT = "File A.rxdata"
 
 
 TRACE_LABELS = frozenset({
-    "observer_active", "native_preload", "stock_main", "stock_system", "stock_intro",
+    "observer_active", "native_preload", "native_observer_ready", "stock_main", "stock_system", "stock_intro",
     "title", "title_confirm", "stock_load_screen", "load_menu", "menu_confirm",
     "game_create", "game_reopen", "native_field_create", "native_field_reopen",
     "native_root_mismatch", "native_observer_guard_failed", "intro_initialize",
