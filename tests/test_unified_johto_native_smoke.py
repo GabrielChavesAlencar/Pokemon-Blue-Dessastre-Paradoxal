@@ -1,4 +1,6 @@
 import os
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -103,6 +105,36 @@ class NativeSmokeTests(unittest.TestCase):
         for p in ("../game/Data/Map800.rxdata","C:/game/hidden","Data//Other","Data\\Other"):
             with self.subTest(p=p),self.assertRaises(source.SourceError):
                 overlay.read(Path.cwd(),p)
+
+    def test_embedded_ruby_protocol_needs_no_gems(self):
+        ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ruby not installed")
+        harness = Path(ci.ROOT, "qa/unified_campaign/JohtoOpeningNativeCheck.rb")
+        mock_doors = [
+            {"source": 800 + i, "event": 1, "threshold": [5, 4],
+             "destination": 801 + i, "arrival": [2, 3]} for i in range(6)
+        ]
+        scenario = {"spawn": [800, 6, 7], "doors": mock_doors}
+        program = """
+abort "json unexpectedly loaded" if defined?(JSON)
+c = JohtoOpeningNativeCheck.read_config(ARGV[0])
+doors = c["doors"].map do |row|
+  abort "threshold" unless row.fetch("threshold") == [5, 4]
+  row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => 2)
+end
+JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            conf, proof = Path(tmp, "conf.txt"), Path(tmp, "proof.txt")
+            conf.write_bytes(ci.engine_config(scenario, TOKEN))
+            subprocess.run([ruby, "--disable-gems", "-r", str(harness), "-e", program,
+                            str(conf), str(proof)], check=True, timeout=10)
+            raw = proof.read_bytes()
+            ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
+            for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7")):
+                with self.assertRaises(source.SourceError):
+                    ci.engine_report(tampered)
 
     def test_receipt_checks_individual_warps_and_real_checkpoint(self):
         spawn=[800,6,7]

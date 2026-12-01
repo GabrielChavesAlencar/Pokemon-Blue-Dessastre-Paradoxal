@@ -1,5 +1,4 @@
 # Native New Bark QA only. No test override of Game.save/load or map transfers.
-require "json"
 
 module JohtoOpeningNativeCheck
   DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
@@ -104,8 +103,42 @@ module JohtoOpeningNativeCheck
     expected
   end
 
+  # mkxp-z's embedded Ruby in the pinned Game.exe lacks the json gem.
+  # Only scoped, canonical ASCII and builtin Ruby are used on this side.
+  def self.integers(raw, count)
+    require!(raw && raw.match?(/\A(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*\z/),
+             "Johto QA: linha numérica inválida")
+    numbers = raw.split(",").map { |n| Integer(n, 10) }
+    require!(numbers.length == count, "Johto QA: número inválido de campos")
+    numbers
+  end
+
+  def self.read_config(path)
+    raw = File.binread(path, 2048)
+    lines = raw.split("\n", -1)
+    require!(lines.length == 10 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V1",
+             "Johto QA: formato de entrada errado")
+    token = lines.shift
+    require!(token.match?(/\A[a-f0-9]{24}\z/), "Johto QA: token inválido")
+    spawn = integers(lines.shift, 3)
+    doors = lines.map do |line|
+      map, event, x, y, target, nx, ny = integers(line, 7)
+      { "source" => map, "event" => event, "threshold" => [x, y],
+        "destination" => target, "arrival" => [nx, ny] }
+    end
+    { "token" => token, "spawn" => spawn, "doors" => doors }
+  end
+
+  def self.write_proof(path, token, start, saved, doors)
+    rows = ["JOHTO_SMOKE_RESULT_V1", token, start.join(","), saved.join(",")]
+    rows.concat(doors.map do |door|
+      [door.fetch("source"), door.fetch("event"), *door.fetch("arrived"), door.fetch("steps")].join(",")
+    end)
+    File.binwrite(path, rows.join("\n") + "\n")
+  end
+
   def self.run(config_file, proof_file)
-    config = JSON.parse(File.binread(config_file))
+    config = read_config(config_file)
     start = config.fetch("spawn")
     require!([$data_system.start_map_id, $data_system.start_x, $data_system.start_y] == start,
              "Johto QA: System.rxdata não aponta para o quarto")
@@ -133,11 +166,7 @@ module JohtoOpeningNativeCheck
     end
     require!(position[0] == start[0] && doors.length == 6 && !saved.nil?,
              "Johto QA: volta ao quarto incompleta")
-    File.binwrite(proof_file,JSON.generate({
-      "token" => config.fetch("token"), "boot" => start, "doors" => doors,
-      "round_trip" => true, "saved_and_reloaded" => true, "saved_at" => saved,
-      "isolated_save" => true
-    }))
+    write_proof(proof_file, config.fetch("token"), start, saved, doors)
   ensure
     scene.dispose if scene
   end

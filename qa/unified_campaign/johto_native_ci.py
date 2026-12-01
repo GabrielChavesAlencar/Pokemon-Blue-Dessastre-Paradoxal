@@ -24,8 +24,8 @@ from server.ruby_marshal import loads
 
 ROOT = preview.PROJECT
 PROBE = "Data/blue-johto-native-check.rb"
-CONFIG = "Data/blue-johto-native-config.json"
-RESULT = "Data/blue-johto-native-result.json"
+CONFIG = "Data/blue-johto-native-config.txt"
+RESULT = "Data/blue-johto-native-result.txt"
 ERROR = "Data/blue-johto-native-error.txt"
 COMPILED = "Data/blue-johto-native-compiled.txt"
 RECEIPT = "blue-johto-opening-windows-receipt.json"
@@ -235,6 +235,40 @@ def validate_runtime_proof(proof, scenario, token):
                 "Game.exe não percorreu a transferência esperada.")
 
 
+def wire_row(values):
+    REQUIRE(all(type(v) is int and 0 <= v <= 99999 for v in values), "Campo numérico inválido.")
+    return ",".join(map(str, values))
+
+
+def engine_config(scenario, token):
+    REQUIRE(re.fullmatch(r"[0-9a-f]{24}", token) and len(scenario["doors"]) == 6,
+            "Configuração do smoke inválida.")
+    lines = ["JOHTO_SMOKE_CONFIG_V1", token, wire_row(scenario["spawn"])]
+    for door in scenario["doors"]:
+        lines.append(wire_row([door["source"], door["event"], *door["threshold"],
+                               door["destination"], *door["arrival"]]))
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
+def engine_report(raw):
+    REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
+            "Recibo nativo ausente, truncado ou maior que o esperado.")
+    lines = raw.decode("ascii").split("\n")
+    REQUIRE(len(lines) == 11 and lines[0] == "JOHTO_SMOKE_RESULT_V1"
+            and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
+    def row(line, count):
+        numbers = line.split(",")
+        REQUIRE(len(numbers) == count and all(re.fullmatch(r"0|[1-9][0-9]{0,4}", v) for v in numbers),
+                "Linha de recibo nativo inválida.")
+        return list(map(int, numbers))
+    doors = []
+    for line in lines[4:-1]:
+        source_id, event, target, x, y, steps = row(line, 6)
+        doors.append({"source":source_id,"event":event,"arrived":[target, x, y],"steps":steps})
+    return {"token":lines[1],"boot":row(lines[2],3),"saved_at":row(lines[3],3),
+            "doors":doors,"round_trip":True,"saved_and_reloaded":True,"isolated_save":True}
+
+
 def run():
     runner=only_ci()
     checkout=run_git(ROOT,"rev-parse","HEAD")
@@ -273,7 +307,7 @@ def run():
         configure(graphics,target,profile,token)
         for rel, raw in {
             PROBE:(ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes(),
-            CONFIG:(json.dumps({**scenario,"token":token})+"\n").encode("ascii"),
+            CONFIG:engine_config(scenario,token),
         }.items():
             with (target/rel).open("xb") as f:
                 f.write(raw)
@@ -289,7 +323,7 @@ def run():
                 atomic(target/rel,raw)
         print("JOHTO_SMOKE_PHASE: native_walk_and_save_reload",flush=True)
         run_engine(target,profile,token,compile_only=False,timeout=180)
-        proof=json.loads(overlay.read(target,RESULT))
+        proof=engine_report(overlay.read(target,RESULT))
         validate_runtime_proof(proof,scenario,token)
         REQUIRE(digest_files(game)==before and not (ROOT/"game").exists(),
                 "O smoke alterou a base de origem.")
