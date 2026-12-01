@@ -13,7 +13,9 @@ from server.ruby_marshal import RubyData, loads, text
 from stage import serialize
 
 PORTICO = "PORTICO_R21_R22"
-IDS = {PORTICO: 300, "R22": 301}  # No allocation: pinned fixture must have these free.
+# Proven absent in the original pinned base. The R17 and Dendemille copies
+# use the same numbers independently, and are never inputs to this fixture.
+IDS = {PORTICO: 297, "R22": 298}
 BANK = (22, 16)
 STAIRS = ((1, 14), (14, 14), (14, 17), (22, 17), BANK)
 
@@ -101,7 +103,8 @@ def fixture(tileset, art_sha, known, all_sheets, base):
 def stage(base, target):
     base = base.resolve(strict=True)
     target = target.absolute()
-    need(target.name == "kalos-r22-dry-overlay" and target.parent == base.parent and not target.exists(),
+    need(base.name == "BlueFontes" and target.name == "kalos-r22-dry-overlay" and
+         target.parent == base.parent and not target.exists(),
          "Use a fresh detached R22 sibling folder")
     index = read(base, "Data/MapInfos.rxdata")
     need(digest(index) == BASE_INDEX, "Different base registry")

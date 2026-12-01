@@ -9,8 +9,13 @@ scripts, mapas, IDs, sprites ou recibos que ativem Kalos na instalação.
 A prova usa os mapas autorais de [rotas finais](../../scripts/regions/kalos_final_routes.py):
 Pórtico das Rotas 21/22 (área externa de acesso à Estrada da Vitória) 23×17
 e R22 33×25. Não há um elo direto entre R22 e a caverna. Os slots
-temporários 300/301 só entram na cópia se estiverem ausentes tanto do
-MapInfos quanto da pasta da base, com hash fixo. Não são reservas globalizadas.
+temporários 300/301 foram recusados pela auditoria na
+[primeira execução](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46574467985)
+antes de abrir o jogo. Nesta prova, 297/298 só entram em uma cópia própria
+da base original `BlueFontes`, após confirmar novamente que ambos estão
+ausentes do MapInfos e da pasta de origem. As provas de R17 mantêm os seus
+mapas nas outras cópias, que nunca servem de entrada para esta. Nenhum desses
+números é reservado na produção.
 O verdadeiro doador Kanto role 5 deve devolver `SEALED_NO_NATIVE_WATERFALL_TAGS`,
 manter pedras na bacia, corpo e crista e deixar a margem inferior acessível a pé.
 Nenhuma arte candidata é lida, aprovada, publicada ou usada.

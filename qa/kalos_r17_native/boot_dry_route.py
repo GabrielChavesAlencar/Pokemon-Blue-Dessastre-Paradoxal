@@ -24,10 +24,10 @@ def run(base, overlay, *, dendemille=False, r22=False):
     marker_expected = "KALOS_R17_DENDEMILLE_GUARD_OK:3_DENIED_1_FORWARD_1_RETURN" if dendemille else MARKER
     fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata") if dendemille else ("Map297.rxdata", "Map298.rxdata")
     if r22:
-        assert not dendemille
+        assert not dendemille and base.name == "BlueFontes"
         scope = "kalos-r22-dry"
         marker_expected = "KALOS_R22_NATIVE_DRY_OK:2_TRANSFERS_1_DENIAL_CASCADE_SEALED"
-        fixture_names = ("Map300.rxdata", "Map301.rxdata")
+        fixture_names = ("Map297.rxdata", "Map298.rxdata")
     assert base.parent == overlay.parent == work and overlay.name == scope + "-overlay"
     copy = work / (scope + "-throwaway")
     assert not copy.exists()
