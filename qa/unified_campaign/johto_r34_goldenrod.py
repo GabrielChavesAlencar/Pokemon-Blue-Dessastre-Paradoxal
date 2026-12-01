@@ -63,7 +63,7 @@ def audit(grids, rows):
     return dry_edges
 
 
-def mount(game, stage, rows, serialize):
+def mount(game, stage, rows, serialize, *, specs=SPEC, check_geometry=audit, entry=APRON):
     meta = json.loads(a.o.read(stage,"johto-stage.json",limit=500_000))
     a_REQUIRE(meta["status"]=="GEOMETRY_PREVIEW_ONLY" and meta["can_install"] is False and
               meta["source_archive_sha256"]==a.source.SHA256, "Prévia auditada mudou.")
@@ -78,7 +78,7 @@ def mount(game, stage, rows, serialize):
     out_info = dict(orig_info)
     payload = {a.o.TILES:tiles_raw}
     grids = {}
-    for slot,(src,symbol,name,shape,terrain_hash,blob_hash) in zip(ids,SPEC,strict=True):
+    for slot,(src,symbol,name,shape,terrain_hash,blob_hash) in zip(ids,specs,strict=True):
         sel = [row for row in meta["maps"] if row["source_id"]==src]
         a_REQUIRE(len(sel)==1 and sel[0]["symbol"]==symbol and sel[0]["events_imported"]==0,
                   "Geometria da rota ou cidade não corresponde ao doador.")
@@ -95,7 +95,7 @@ def mount(game, stage, rows, serialize):
         out_info[slot] = row
         payload[f"Data/Map{slot:03d}.rxdata"] = blob
         grids[src] = a.g.Ground(native,tiles)
-    widths = audit(grids,rows)
+    widths = check_geometry(grids,rows)
     payload[a.o.INFOS] = serialize(out_info)
     a_REQUIRE(loads(payload[a.o.INFOS]) == out_info, "Índice efêmero perdeu dados.")
     art=set()
@@ -108,7 +108,7 @@ def mount(game, stage, rows, serialize):
         payload[rel]=data
     a_REQUIRE(len(art)==14,"Inventário de gráficos da geometria mudou.")
     system=loads(a.o.read(game,a.o.SYSTEM))
-    system.attrs.update(dict(zip(("@start_map_id","@start_x","@start_y"),(ids[0],*APRON),strict=True)))
+    system.attrs.update(dict(zip(("@start_map_id","@start_x","@start_y"),(ids[0],*entry),strict=True)))
     payload[a.o.SYSTEM]=serialize(system,a.o.NATIVE_SYSTEM_CLASSES)
     a_REQUIRE(loads(payload[a.o.SYSTEM])==system,"System efêmero incompatível.")
     for rel in (a.o.CONNECTIONS,a.o.METADATA):
@@ -249,9 +249,10 @@ def run(variant=None):
                 "author_geometry_sha256":a.source.SHA256,
                 "regional_compile_only":sorted(a.DATASETS|set(compile_datasets)),
                 "compiled_stage_dataset_sha256":compiled_hashes,
-                "compiled_connection_sha256":a.o.sha(data),"authored_connection":SOURCE_ROW,
+                "compiled_connection_sha256":a.o.sha(data),"authored_connection":getattr(variant,"SOURCE_ROW",SOURCE_ROW),
                 "authored_approach_reachable_dry_border_x":widths,
-                "unmodified_preview_map_and_terrain_hashes":{spec[1]:{"map":spec[-1],"terrain":spec[-2]} for spec in SPEC},
+                "unmodified_preview_map_and_terrain_hashes":{spec[1]:{"map":spec[-1],"terrain":spec[-2]}
+                   for spec in getattr(variant,"SPEC",SPEC)},
                 "staged_map_sha256":[a.o.sha(payload[f"Data/Map{id:03d}.rxdata"]) for id in ids],
                 "prior_receipts_context_only":variant.PRIOR,**witnessed,"prior_ilex_not_replayed":True,
                 "route34_started_on_previously_verified_apron":True,

@@ -17,6 +17,7 @@ from qa.unified_campaign import johto_goldenrod_radio as radio
 from qa.unified_campaign import johto_goldenrod_gym as gym
 from qa.unified_campaign import johto_goldenrod_whitney as whit
 from qa.unified_campaign import johto_goldenrod_flower as flower
+from qa.unified_campaign import johto_goldenrod_r35 as r35
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -966,6 +967,61 @@ puts 'actual regional flower gating'
         self.assertEqual(result.stdout.strip(),b"actual regional flower gating")
         for broken in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),flower.config(T,[800,801,801])):
             self.assertNotEqual(run(broken).returncode,0)
+
+
+class GoldenrodR35Contract(unittest.TestCase):
+    def test_r35_receipt_requires_native_shifted_roundtrip_and_exact_park_apron(self):
+        raw=("JOHTO_GOLDENROD_R35_RESULT_V1\n"+T+"\n800,43,8\n23,43,43,23\n"
+             "800,32,0,8,801,22,50\n801,16,19\n801,22,50,2,800,32,0\n800,43,8\n134,134,0,0\n").encode()
+        out=r35.proof(raw,T,[800,801])
+        self.assertEqual(out["native_map_factory_border_crossings"],2)
+        self.assertTrue(out["national_park_gate_apron_reached_on_route35"])
+        self.assertFalse(out["national_park_entered"])
+        self.assertFalse(out["route36_direct_shortcut_compiled"])
+        for bad in (raw[:-1],raw.replace(b"801,22,50",b"801,32,50"),
+                    raw.replace(b"801,16,19",b"801,16,18"),
+                    raw.replace(b"2,800,32,0",b"8,800,32,0"),
+                    raw.replace(b"134,134,0,0",b"134,134,0,1")):
+            with self.assertRaises(source.SourceError):
+                r35.proof(bad,T,[800,801])
+
+    def test_compiler_adds_only_original_35_connection_not_36(self):
+        ids=[800,801]
+        pbs=r35.regional_pbs(ids)
+        self.assertEqual(pbs[a.LOCAL_PBS_CONNECTIONS],b"801,South,0,800,North,10\n")
+        old=[[10,b"W",0,11,b"E",1]]
+        exact=[801,b"S",0,800,b"N",10]
+        om={10:object()}
+        nm={**om, **{k:RubyObject("GameData::MapMetadata",
+                      {"@real_name":s[2],"@outdoor_map":True}) for k,s in zip(ids,r35.SPEC)}}
+        r35.preserve_tables(old,old+[exact],om,nm,ids)
+        for bad in (old+[[801,b"S",0,800,b"N",0]],old+[exact,[801,b"N",26,802,b"S",0]],old+[[800,b"N",0,801,b"S",10]]):
+            with self.assertRaises(source.SourceError):
+                r35.preserve_tables(old,bad,om,nm,ids)
+
+    def test_r35_config_and_exact_map_factory_only(self):
+        src=(a.ci.ROOT/r35.RUBY).read_text()
+        self.assertIn("O.cross_pbs(scene,city_edge,route_edge,8)",src)
+        self.assertIn("O.cross_pbs(scene,route_edge,city_edge,2)",src)
+        self.assertIn("$game_map.events.empty?",src)
+        for bypass in ("reserve_transfer","transfer_player","pbWarp","moveto(","pbReceiveItem("):
+            self.assertNotIn(bypass,src)
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe usa o mesmo wire")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/r35.RUBY)
+        driver=("ARGV.each { |f| load f }; STDIN.binmode; "
+                "token,ids=JohtoGoldenrodR35Check.decode_config(STDIN.read); puts token, ids.join(',')")
+        def run(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        wire=r35.config(T,[800,801])
+        result=run(wire)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801"])
+        for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),r35.config(T,[800,800])):
+            self.assertNotEqual(run(bad).returncode,0)
 
 
 if __name__=="__main__":
