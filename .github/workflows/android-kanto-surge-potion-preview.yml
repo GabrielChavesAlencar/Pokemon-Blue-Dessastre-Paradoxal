@@ -1,0 +1,45 @@
+name: Kanto Android - preflight isolado de Surge e Poção
+on:
+  push:
+    branches: [fix/android-kanto-surge-potion-preview]
+    paths:
+      - '.github/workflows/android-kanto-surge-potion-preview.yml'
+      - 'scripts/android/kanto_surge_potion_preview.py'
+      - 'tests/test_kanto_surge_potion_preview.py'
+permissions:
+  contents: read
+jobs:
+  android-opt-in:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: preview
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/android
+            tests
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f16709dc4d4af8638933a2e93aa8e89ecafd8dd2
+          path: official
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            server
+            data
+      - name: Testar em base oficial, sem aparelho nem publicação
+        shell: bash
+        run: |
+          set -euo pipefail
+          stock="$RUNNER_TEMP/blue-surge-stock"
+          mkdir "$stock"
+          origin='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          for path in Graphics/Trainers/{ENGINEER.png,LEADER_Surge.png} PBS/trainer_types.txt Data/{trainer_types.dat,PluginScripts.rxdata}; do
+            curl --fail --location --retry 2 --max-time 45 "$origin/$path" -o "$stock/${path##*/}"
+          done
+          curl --fail --location --retry 2 --max-time 45 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/7db526767636ab2d53ccfb5ca0e2282e648c38a0/scripts/battle_polish/Economy.rb' -o "$stock/Economy-fixed.rb"
+          cp preview/scripts/android/kanto_surge_potion_preview.py official/scripts/android/
+          BLUE_SURGE_NATIVE_FIXTURE="$stock" PYTHONPATH="$PWD/official" python3 -m unittest discover -s preview/tests -p test_kanto_surge_potion_preview.py -v
+          echo KANTO_ANDROID_OPT_IN_SURGE_POTION_PASS
