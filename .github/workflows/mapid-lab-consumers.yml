@@ -1,4 +1,4 @@
-name: "Blue MapID Lab W04a - referências e formatos"
+name: "Blue MapID Lab W04b - referências e ida e volta RXDATA"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -6,6 +6,8 @@ on:
       - '.github/workflows/mapid-lab-consumers.yml'
       - 'qa/mapid_lab/projection.py'
       - 'qa/mapid_lab/test_projection.py'
+      - 'qa/mapid_lab/rekey_fixture.rb'
+      - 'qa/mapid_lab/check_roundtrip.py'
 permissions:
   contents: read
 concurrency:
@@ -25,3 +27,13 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s qa/mapid_lab -p 'test_*.py' -v
           echo MAPID_W04_TYPED_PROJECTION_OK
+      - name: Serializar RXDATA e reler com o parser do Studio
+        run: |
+          ruby -c qa/mapid_lab/rekey_fixture.rb
+          python3 qa/mapid_lab/check_roundtrip.py "$RUNNER_TEMP/mapid-w04b.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w04b-report
+          path: ${{ runner.temp }}/mapid-w04b.json
+          if-no-files-found: error
+          retention-days: 14
