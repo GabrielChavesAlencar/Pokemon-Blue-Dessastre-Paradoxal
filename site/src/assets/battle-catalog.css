@@ -37,3 +37,7 @@
 /* The header's mobile menu uses a global absolute nav rule. */
 .battle-catalog .battle-region-nav,.battle-catalog .battle-pagination { position:static; inset:auto; height:auto; box-shadow:none; }
 .battle-catalog .battle-pagination { padding:0; border:0; background:transparent; }
+.battle-card-title { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:.45rem; }
+.battle-card-title h3 { margin:0; font-size:1.45rem; }
+.battle-not-implemented { color:#ffdada; background:#381e28; border:1px solid #b75b6b; border-radius:.42rem; padding:.21rem .5rem; font-size:.72rem; font-weight:700; }
+.battle-group-title { font-size:1.18rem; margin:1rem 0 .55rem; }

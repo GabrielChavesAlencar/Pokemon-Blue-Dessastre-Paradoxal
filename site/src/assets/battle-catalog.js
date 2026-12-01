@@ -1,3 +1,4 @@
+import {plannedRowsFor} from './battle-planning.js';
 import {esc,pokemonPath,sprite} from './utils.js';
 import {futureSprite} from './future-eevee.js';
 import {regularTeam,regularTrainerById} from './regular-trainers.js';
@@ -47,8 +48,10 @@ export function applicableDifficulties(variant){
 }
 
 function pokemonCard(value,model){
-  const id=String(value.species).toUpperCase(),byId=model?.byId;
-  const base=byId?.get(value.species)??byId?.get(id);
+  const id=String(value.species).replace(/♀/g,'FE').replace(/♂/g,'MA').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9_]/g,''),byId=model?.byId;
+  const base=byId?.get(value.species)??byId?.get(id)
+    ??(value.reference&&value.dex?model?.catalog?.species?.find(p=>p.number===value.dex):null);
   const future=Number(value.form)===50;
   const suffix=value.form?(byId?.get(id+','+value.form)??(future?byId?.get(id+'_50'):null)):null;
   const entity=suffix??base, baseImage=Boolean(value.form&&!suffix&&base);
@@ -59,7 +62,8 @@ function pokemonCard(value,model){
   const content=art+'<strong>'+esc(name)+'</strong>';
   const link=entity?'<a class="battle-pokemon-link" href="'+esc(pokemonPath(entity))+'">'+content+'</a>':content;
   return '<li>'+link+(value.form?'<small>Forma '+esc(value.form)+(baseImage?' · imagem-base':'')+'</small>':'')+
-    '<small>'+(value.calculatedLevel?'Nível previsto ':'Nível-base ')+esc(value.level)+'</small>'+
+    (value.formLabel?'<small>'+esc(value.formLabel)+' · imagem-base</small>':'')+
+    '<small>'+(value.reference?'Nível na referência ':value.calculatedLevel?'Nível previsto ':'Nível-base ')+esc(value.level)+'</small>'+
     (value.preview?'<small>Reforço estimado</small>':'')+'</li>';
 }
 function projectedLabel(percent,raw){
@@ -72,12 +76,15 @@ function team(variant,index,playerLevel,model){
   const modes=applicableDifficulties(variant);
   const roster=variant.difficulty?'Composição documentada para: '+modes.map(m=>m.label).join(', '):
     modes.length?'Composição-base documentada. O jogo pode ajustar os Pokémon e os golpes.':
+    variant.levelPolicy==='historical-reference'?'Níveis da edição indicada. Não são níveis previstos no Blue.':
     'Níveis da fonte; não há escala por dificuldade confirmada para este perfil.';
   return '<details class="battle-team"'+(index===0?' open':'')+'><summary>'+esc(variant.label)+
-    '<span>Nível-base '+esc(range)+(variant.sourceGame?' · '+esc(variant.sourceGame):'')+'</span></summary>'+
+    '<span>'+(variant.levelPolicy==='historical-reference'?'Nível na referência ':'Nível-base ')+esc(range)+(variant.sourceGame?' · '+esc(variant.sourceGame):'')+'</span></summary>'+
     '<p class="data-note">'+esc(roster)+'</p><ul class="battle-party">'+variant.team.map(p=>pokemonCard(p,model)).join('')+'</ul>'+
     (modes.length?'<dl class="battle-modes" aria-label="Nível previsto por dificuldade">'+modes.map(m=>
       '<div><dt>'+m.label+'</dt><dd data-battle-percent="'+m.percent+'">'+esc(projectedLabel(m.percent,playerLevel))+'</dd></div>').join('')+'</dl>':'')+
+    (variant.source?'<p class="data-note">'+[variant.area,variant.match,variant.note].filter(Boolean).map(esc).join(' · ')+
+      '</p><a class="text-link" href="'+esc(variant.source)+'" target="_blank" rel="noopener noreferrer">Conferir fonte ↗</a>'+(variant.proof?'<p><a class="text-link" href="'+esc(variant.proof)+'" target="_blank" rel="noopener noreferrer">Local e contexto ↗</a></p>':''):'')+
     '</details>';
 }
 function previewHref(path,mode,playerLevel){
@@ -87,6 +94,15 @@ function previewHref(path,mode,playerLevel){
 function card(row,playerLevel,regionNames,model){
   const title=row.href?'<a href="'+esc(row.href)+'">'+esc(row.name)+'</a>':esc(row.name);
   const terms=[regionNames.get(row.region)??row.region,row.roleLabel||roles[row.role],row.area].filter(Boolean);
+  if(row.planning){
+    return '<article class="panel battle-catalog-card battle-card-planned"><div class="battle-card-title"><h3>'+title+
+      '</h3><span class="battle-not-implemented">Não implementado</span></div><p>'+esc(terms.join(' · '))+'</p>'+
+      (row.variants.length?row.variants.map((v,index)=>team(v,index,null,model)).join(''):
+       '<p class="data-note">Equipe ainda não verificada na fonte. '+esc(row.sourceGame)+'</p>'+
+       (row.note?'<p class="data-note">'+esc(row.note)+'</p>':'')+
+       '<a class="text-link" href="'+esc(row.source)+'" target="_blank" rel="noopener noreferrer">Conferir fonte ↗</a>')+
+      '</article>';
+  }
   const scales=row.variants.some(v=>applicableDifficulties(v).length);
   const rematch=['gym','elite','champion'].includes(row.role)&&!row.variants.some(v=>v.kind==='rematch')?
     '<p class="data-note">2º time de revanche: não confirmado nesta fonte.</p>':'';
@@ -160,32 +176,49 @@ function battleRegionNav(path,regionNames,current){
   ).join('')+'</nav>';
 }
 
-export function battleCatalogPage(data,{url,kind='trainer',model}={}){
+export function battleCatalogRegion(data,url,kind='trainer'){
+  const q=params(url),requested=(q.get('regiao')||q.get('region')||'').trim().toUpperCase();
+  const regionNames=new Map([...data.notices,...data.regions].map(x=>[x.id,x.name]));
+  return regionNames.has(requested)?requested:
+    regionOrder.find(id=>regionNames.has(id)&&battleCatalogRows(data,kind,id).length)??regionNames.keys().next().value??'KANTO';
+}
+export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
   if(!Object.hasOwn(paths,kind))kind='trainer';
   const q=params(url),action=paths[kind];
-  const requested=(q.get('regiao')||q.get('region')||'').trim().toUpperCase();
+  const region=battleCatalogRegion(data,url,kind);
   const regionNames=new Map([...data.notices,...data.regions].map(x=>[x.id,x.name]));
-  // Old region links remain valid. Other legacy filter parameters do not hide teams.
-  const region=regionNames.has(requested)?requested:
-    regionOrder.find(id=>regionNames.has(id)&&battleCatalogRows(data,kind,id).length)??regionNames.keys().next().value??'KANTO';
   const playerLevel=level(q.get('player'));
-  const rows=battleCatalogRows(data,kind,region);
+  const native=battleCatalogRows(data,kind,region);
+  const future=plannedRowsFor(data.rows,planning,kind,region);
+  const rows=[...native,...future];
   const regionName=regionNames.get(region)??region;
   const pages=Math.max(1,Math.ceil(rows.length/perPage));
   const wanted=/^[0-9]{1,5}$/.test(q.get('page')??'')?Number(q.get('page')):1;
   const page=Math.min(pages,Math.max(1,wanted));
+  const visible=rows.slice((page-1)*perPage,page*perPage);
+  const firstFuturePage=Math.floor(native.length/perPage)+1;
+  const panel=(entries,label)=>entries.length?'<h3 class="battle-group-title">'+label+'</h3><div class="battle-catalog-grid">'+
+    entries.map(r=>card(r,playerLevel,regionNames,model)).join('')+'</div>':'';
   const pagination=pages>1?'<nav aria-label="Páginas de equipes" class="battle-pagination">'+
     (page>1?'<a class="button" href="'+esc(pageUrl(action,region,page-1))+'">← Anterior</a>':'')+
     '<span>Página '+page+' de '+pages+'</span>'+(page<pages?'<a class="button" href="'+esc(pageUrl(action,region,page+1))+'">Próxima →</a>':'')+'</nav>':'';
   const notice=data.notices.find(n=>n.id===region);
   const guide=region==='SINNOH'?sinnohGuide[kind]:notice?.href;
-  const empty='<div class="panel battle-region-empty"><p>'+esc(notice?.reason??'Ainda não há equipes documentadas nesta seção desta região.')+'</p>'+
+  const leagueNote=kind==='league'&&region==='GALAR'?
+    '<p class="data-note">Galar usa a Copa dos Campeões em vez de Elite Four.</p>':'';
+
+  const emptyReason=region==='HISUI'&&kind==='league'?'Hisui não tem Liga nem Elite Four nesta edição. Veja os confrontos em Treinadores e Chefes.':notice?.reason??'Ainda não há equipes documentadas nesta seção desta região.';
+  const empty='<div class="panel battle-region-empty"><p>'+esc(emptyReason)+'</p>'+
     (guide?'<a class="text-link" href="'+esc(guide)+'">'+(region==='SINNOH'?'Consultar o guia de Sinnoh':'Ver referências da região')+' ↗</a>':'')+'</div>';
   return '<div class="container story-container battle-catalog"><header class="section"><span class="eyebrow">Guia de batalhas</span><h1>'+titles[kind]+'</h1>'+
     '<p>Escolha uma região para ver as equipes, revanches e dificuldades documentadas.</p>'+
     battleRegionNav(action,regionNames,region)+'</header><section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
-    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2><p class="data-note">'+rows.length+' '+(rows.length===1?'adversário':'adversários')+' no catálogo</p></div>'+
-    (rows.length?'<p class="data-note battle-region-note">Quando a fonte confirma a regra da campanha, a estimativa usa 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>'+
-      '<div class="battle-catalog-grid">'+rows.slice((page-1)*perPage,page*perPage).map(r=>card(r,playerLevel,regionNames,model)).join('')+'</div>':empty)+
+    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2><p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+leagueNote+
+    (native.length?'<p class="data-note battle-region-note">No catálogo Blue, quando confirmado: 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>':'')+
+    (future.length?'<p class="data-note battle-region-note">O selo Não implementado indica que esta equipe da edição original ainda não foi confirmada no Blue. Não muda o status do adversário ou de outro time já catalogado.</p>'+
+      (page<firstFuturePage?'<p><a class="text-link" href="'+esc(pageUrl(action,region,firstFuturePage))+'">Ver as fichas não implementadas →</a></p>':'')+
+      '<a class="text-link" href="https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/main/docs/PORTAL_PLANEJAMENTO_BATALHAS_ATE_PALDEA.md">Pesquisa e plano de implementação ↗</a>':'')+
+    (planning?.error?'<p class="data-note" role="status">As referências externas não carregaram nesta tentativa. O catálogo Blue continua disponível.</p>':'')+
+    (rows.length?panel(visible.filter(r=>!r.planning),'Catálogo Blue')+panel(visible.filter(r=>r.planning),'Referências para implementação futura')+(!native.length&&guide?'<p><a class="text-link" href="'+esc(guide)+'">Consultar o guia da região ↗</a></p>':''):empty)+
     pagination+'</section></div>';
 }

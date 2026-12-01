@@ -1,4 +1,5 @@
-import {loadBattleCatalog,battleCatalogPage,updateBattleLevel,openBattleEstimate} from './battle-catalog.js';
+import {loadBattlePlanning} from './battle-planning.js';
+import {loadBattleCatalog,battleCatalogPage,battleCatalogRegion,updateBattleLevel,openBattleEstimate} from './battle-catalog.js';
 import {loadImplementationStatus,implementationStatusPage} from './implementation-status.js';
 import {loadPortal,loadDetails,loadRegularTrainers,effectiveDetail} from './data.js';
 import {esc,icon} from './utils.js';
@@ -77,7 +78,9 @@ async function render(scroll=false){
       legacy.searchParams.set('visao','anterior');
       const region=(url.searchParams.get('region')||url.searchParams.get('regiao')||'').toLowerCase();
       if(/^[a-z]+$/.test(region)&&region!=='all')legacy.searchParams.set('regiao',region);
-      main.innerHTML=battleCatalogPage(data,{url,kind:kinds[route],model});
+      const kind=kinds[route];
+      const planning=await loadBattlePlanning(battleCatalogRegion(data,url,kind));if(id!==renderId)return;
+      main.innerHTML=battleCatalogPage(data,{url,kind,model,planning});
       main.insertAdjacentHTML('beforeend',`<div class="container"><p><a class="button" href="${esc(legacy.pathname+legacy.search)}">Ver guia e fichas anteriores</a></p></div>`);
       setPage(titles[route]);
     }else if(route==='pendencias'){
