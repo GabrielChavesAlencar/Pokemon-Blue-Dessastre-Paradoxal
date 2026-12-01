@@ -51,3 +51,13 @@ A etapa de staging agora também cobre cabeçalhos `[MapID]` de metadados e `[Ma
 ### Recibo de composição v1
 
 A proposta de Johto em staging agora pode ser vinculada ao SHA-256 do ZIP autorizado, ao inventário ocupado do alvo, aos hashes pré e pós-composição e ao mapeamento explícito de cada MapID de origem e destino. O recibo exige uma vaga comprovada para cada destino e bloqueia qualquer mudança nos bytes dos mapas ocupados, inclusive os usados como pontos de conexão. O resultado continua `staging_only`, sem autorização para publicar. Seus insumos ainda precisam ser coletados de uma cópia real das duas fontes; os testes sintéticos não atestam compilação, mapa jogável nem disponibilidade de uma faixa de IDs.
+
+### Trazer a geometria de Johto da fonte do autor, sem redistribuição
+
+A obtenção de origem funciona separadamente da composição. O módulo `qa.unified_campaign.johto_author_source` consulta o botão de download da [página original no Eevee Expo](https://www.eeveeexpo.com/resources/828/), exige o identificador público esperado no MEGA, baixa para uma pasta de staging existente e verifica formato, tamanho e SHA-256. Reutiliza apenas um cache íntegro. Não executa nada do pacote, não o inclui no GitHub e não altera a instalação do jogo. No Windows, a descriptografia usa CNG; no ambiente Linux, usa OpenSSL.
+
+```text
+python -B -m qa.unified_campaign.johto_author_source --cache <pasta-de-staging-existente>
+```
+
+Confirmação do download real: arquivo 7z de 8.330.075 bytes, SHA-256 `0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2`. O catálogo interno contém 152 arquivos MapNNN do conjunto Kanto/Johto. É **uma fonte diferente**, tanto do ZIP v1 previamente auditado quanto do OFFLINE12 privado. O mapa 079 é New Bark Town, o 080 Cherrygrove, o 081 Violet e o 087 Mahogany, mas os IDs da fonte não são IDs de destino. O pacote não passa como OFFLINE12 e não substitui a revisão de cada mapa, as ligações locais, os interiores / eventos autorais e a comprovação de compatibilidade. A próxima etapa é auditar a geometria dessa revisão sob recebimento próprio e reconstruir em staging contra a base exata do alvo, sem os arquivos brutos de terceiros no instalador.
