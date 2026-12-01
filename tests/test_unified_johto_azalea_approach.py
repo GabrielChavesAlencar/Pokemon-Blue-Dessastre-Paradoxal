@@ -48,15 +48,15 @@ class AzaleaApproachContract(unittest.TestCase):
         with self.assertRaises(source.SourceError):
             a.select_pair(set(range(800,999)),set())
 
-    def test_bugsy_wire_executes_real_ruby_parser(self):
+    def test_ilex_wire_executes_real_ruby_parser(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
             self.skipTest("Ruby standalone ausente; Game.exe ainda verifica o mesmo parser")
         files=[a.ci.ROOT/"qa/unified_campaign"/name for name in (
              "JohtoOpeningNativeCheck.rb","JohtoAzaleaApproachNativeCheck.rb",
-             "JohtoWellRocket0Check.rb","JohtoAzaleaBugsyCheck.rb")]
+             "JohtoWellRocket0Check.rb","JohtoIlexCutCheck.rb")]
         driver=("ARGV.each { |file| load file }; STDIN.binmode; STDOUT.binmode; "
-                "token, ids = JohtoAzaleaBugsyCheck.decode_config(STDIN.read); puts token, ids.join(',')")
+                "token, ids = JohtoIlexCutCheck.decode_config(STDIN.read); puts token, ids.join(',')")
         def native(raw):
             return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
                                   input=raw,capture_output=True,check=False,timeout=20)
@@ -67,31 +67,29 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertEqual(result.stdout.splitlines(),[token.encode(),b"800,812,903,999"])
         for broken in (positive.replace(token.encode(),token.upper().encode()),
-                       positive.replace(b"BUGSY_CONFIG_V1",b"PROTON_CONFIG_V1"),
+                       positive.replace(b"ILEX_CUT_CONFIG_V1",b"BUGSY_CONFIG_V1"),
                        positive.replace(bytes([10]),bytes([13,10])),
                        positive[:-1], a.config(token,[800,812,903,903])):
             self.assertNotEqual(native(broken).returncode,0)
 
-    def test_evidence_requires_physical_four_warps_true_win_hive_once_and_cut_tool(self):
+    def test_evidence_requires_physical_forest_actual_reward_and_no_fake_cut(self):
         cfg={"ids":[800,801,802,803],"spawn":[801,24,20]}
-        raw=("JOHTO_AZALEA_BUGSY_RESULT_V1\n"+T+
-             "\n801,24,20\n801,1,27,28,802,7,10,8,15\n802,1,7,3,803,9,36,8,7\n"
-             "803,9,6\n0,0,0,1,0\n1,3,0,0,0,0,1\n0,0,1\n"
-             "803,1,9,37,802,7,4,2,31\n802,2,7,11,801,27,29,2,7\n801,27,29\n90\n").encode()
+        raw=("JOHTO_ILEX_CUT_RESULT_V1\n"+T+
+             "\n801,24,20\n801,1,18,22,803,9,7,4,8\n803,1,7,0,0\n803,1,7,1,0\n"
+             "803,1,1,7,802,24,70,4,1\n802,24,71\n1,0,0,1,1,1\n0,0,1,0\n0,1,0,0\n"
+             "802,1,25,70,803,2,7,6,2\n803,2,10,7,801,19,22,6,8\n801,19,22\n153\n").encode()
         out=a.proof(raw,T,cfg)
-        self.assertEqual(out["native_directional_gym_warps"],4)
-        self.assertTrue(out["bugsy_requires_zephyr_and_well_clear"])
-        self.assertFalse(out["bugsy_requires_kurt_thanks"])
-        self.assertEqual(out["bugsy_native_team"],[["SCYTHER",17],["KAKUNA",15],["METAPOD",15]])
-        self.assertTrue(out["hive_only_after_real_win"])
-        self.assertTrue(out["hive_duplicate_denied_without_battle"])
-        self.assertFalse(out["cut_without_hive_with_tool_flag"])
-        self.assertFalse(out["cut_with_hive_without_tool_flag"])
-        self.assertTrue(out["cut_with_hive_and_tool_flag"])
-        for one,two in ((b"802,7,10,8,15",b"802,7,10,8,14"),(b"0,0,0,1,0",b"0,1,0,1,0"),
-                        (b"1,3,0,0,0,0,1",b"1,3,0,0,0,1,1"),
-                        (b"1,3,0,0,0,0,1",b"1,3,0,0,0,0,0"),
-                        (b"\n0,0,1\n",b"\n0,1,1\n"),(b"90\n",b"300\n")):
+        self.assertEqual(out["physical_gate_transfers"],4)
+        self.assertEqual(out["farfetchd_actions_in_order"],[[1,False],[0,True],[1,True]])
+        self.assertEqual(out["native_hm01_quantity_before_after"],[0,1])
+        self.assertTrue(out["ilex_denied_with_hive_but_no_rival"])
+        self.assertTrue(out["hm01_awarded_once_by_native_bag"])
+        self.assertFalse(out["carrying_hm01_alone_unblocks_cut"])
+        self.assertFalse(out["left_forest_toward_route34"])
+        for one,two in ((b"24,70,4,1",b"24,70,6,1"),
+                        (b"1,0,0,1,1,1",b"1,1,0,1,1,1"),
+                        (b"0,0,1,0",b"0,0,1,1"),(b"0,1,0,0",b"0,1,1,0"),
+                        (b"801,19,22",b"801,19,23"),(b"153\n",b"300\n")):
             with self.assertRaises(source.SourceError):
                 a.proof(raw.replace(one,two),T,cfg)
 
@@ -117,28 +115,21 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertNotIn("battle.decision =",code)
         self.assertNotIn('flags["slowpoke_grunts"]=',code.replace('==',' eq '))
 
-    def test_bugsy_roster_items_and_moves_are_pinned_without_forced_hive(self):
-        pbs=a.bugsy.trainer_pbs().decode()
-        self.assertIn("Items = SUPERPOTION",pbs)
-        self.assertIn("Item = SITRUSBERRY",pbs)
-        self.assertIn("Moves = QUICKATTACK,LEER,UTURN,FOCUSENERGY",pbs)
-        self.assertIn("Moves = POISONSTING",pbs)
-        self.assertIn("Moves = TACKLE",pbs)
-        self.assertEqual(a.bugsy.HISTORIC_ID,21)
-        self.assertEqual(a.bugsy.MAGIC_SCOPE,"QA_ONLY_GEOMETRY_NOT_IMPORTED_HGSS_GYM")
-        code=(a.ci.ROOT/"qa/unified_campaign/JohtoAzaleaBugsyCheck.rb").read_text("utf-8")
-        self.assertIn("answer=super",code)
-        self.assertIn('BlueJohtoAzalea.cut_allowed?(false)',code)
-        self.assertIn('BlueJohtoAzalea.cut_allowed?(true)',code)
-        self.assertIn('!flags.key?("azalea_kurt_thanked")',code)
-        self.assertNotIn('flags["azalea_kurt_thanked"]=',code.replace('==',' eq '))
-        self.assertNotIn('flags["azalea_bugsy_defeated"]=',code.replace('==',' eq '))
-        self.assertNotIn('award(@state,"JOHTO","HIVE")',code)
-        self.assertNotIn("TrainerBattle.start",code)
-        native=a.bugsy.compile_code(a.PHASE)
-        self.assertIn("trainers.length==1",native)
-        self.assertIn('[:BLUE_JOHTO_BUGSY,"Bugsy",0]',native)
-        self.assertIn("Marshal.dump(v)==Marshal.dump(restored.fetch(k))",native)
+    def test_ilex_sources_pinned_hm01_and_real_ordered_event_only(self):
+        self.assertEqual(a.ilex.ILEX,89)
+        self.assertEqual(a.ilex.STOCK[a.ilex.ITEMS],"a95f40c9ae7e7b6616d2b2de181946a4f46fa42c")
+        self.assertEqual(a.ilex.GOLDENROD_BLOB,"8c858f85a3d065da480f6f5f3c8b8eba4ac78e45")
+        self.assertIn("intro_complete? == true",a.ilex.CONDITION)
+        self.assertNotIn("ilex_entrance",a.ilex.CONDITION)
+        code=(a.ci.ROOT/"qa/unified_campaign/JohtoIlexCutCheck.rb").read_text("utf-8")
+        self.assertIn("v=super",code)
+        self.assertIn("[:HM01,1,0,1,true]",code)
+        self.assertIn("!!$player.get_pokemon_with_move(:CUT)",code)
+        self.assertIn("File::WRONLY|File::CREAT|File::EXCL|File::BINARY",code)
+        self.assertNotIn('$bag.add',code)
+        self.assertNotIn('flags["ilex_farfetchd"]=',code.replace('==',' eq '))
+        self.assertNotIn('flags["ilex_cut_rewarded"]=',code.replace('==',' eq '))
+        self.assertNotIn("learn_move",code)
 
     def test_loss_diagnostics_keep_event_message_and_bounded_original_cause(self):
         vanilla=b"known test Main preimage"
@@ -213,18 +204,18 @@ class AzaleaApproachContract(unittest.TestCase):
             self.assertIn("prepend(JohtoAzaleaNoModalPluginErrors)",mode)
             self.assertNotIn("Compiler.main",mode)
             self.assertIn("rescue Exception => error",mode)
-        self.assertEqual(compile.count("Compiler.send("),4)
+        self.assertEqual(compile.count("Compiler.send("),2)
         self.assertIn(a.LOCAL_PBS_CONNECTIONS,compile)
         self.assertIn(a.LOCAL_PBS_METADATA,compile)
         self.assertNotIn("Game.initialize",compile)
         self.assertIn("original_metadata.merge(local_metadata)",compile)
-        self.assertIn("JohtoAzaleaBugsyCheck.run",game)
+        self.assertIn("JohtoIlexCutCheck.run",game)
         self.assertNotIn("Compiler.send(",game)
 
     def test_compilation_must_preserve_every_base_dataset_and_nonregional_row(self):
         pre={"map_connections.dat":"old","map_metadata.dat":"old","species.dat":"old",
              "trainers.dat":"old","trainer_types.dat":"old"}
-        post={**pre,"map_connections.dat":"new","map_metadata.dat":"new","trainers.dat":"new","trainer_types.dat":"new",
+        post={**pre,"map_connections.dat":"new","map_metadata.dat":"new",
               Path(a.ci.COMPILED).name:"token",Path(a.PHASE).name:"phase"}
         a.compiler_changes(pre,post)
         for changed in ({**post,"species.dat":"unexpected"},{**post,"misc.dat":"other"},
@@ -244,7 +235,7 @@ class AzaleaApproachContract(unittest.TestCase):
         pbs=a.regional_pbs([800,801,802,803])
         self.assertEqual(pbs[a.LOCAL_PBS_CONNECTIONS],b"800,West,8,801,East,0\n")
         self.assertIn(b"[801]\nName = Azalea Exterior Regional QA\nOutdoor = true",pbs[a.LOCAL_PBS_METADATA])
-        self.assertIn(b"[803]\nName = Azalea Gym Arena Regional QA\nOutdoor = false",pbs[a.LOCAL_PBS_METADATA])
+        self.assertIn(b"[803]\nName = Ilex Gatehouse Regional QA\nOutdoor = false",pbs[a.LOCAL_PBS_METADATA])
         with self.assertRaises(source.SourceError):
             a.compiled_seam(qa_rows+[[803,b"N",0,82,b"S",0]],[800,801,802,803])
 

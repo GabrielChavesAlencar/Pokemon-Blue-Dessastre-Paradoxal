@@ -1,4 +1,4 @@
-name: "Johto regional - Bugsy, Hive e regra Cut em arena QA"
+name: "Johto regional - Azalea, Ilex e HM01 nativa QA"
 
 on:
   push:
@@ -14,6 +14,8 @@ on:
       - 'qa/unified_campaign/JohtoWellProtonCheck.rb'
       - 'qa/unified_campaign/johto_well_proton.py'
       - 'qa/unified_campaign/johto_azalea_bugsy.py'
+      - 'qa/unified_campaign/johto_ilex_cut.py'
+      - 'qa/unified_campaign/JohtoIlexCutCheck.rb'
       - 'qa/unified_campaign/JohtoAzaleaBugsyCheck.rb'
       - 'qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb'
       - 'tests/test_unified_johto_azalea_approach.py'

@@ -24,7 +24,7 @@ from qa.unified_campaign import johto_route32_south_audit as g
 from qa.unified_campaign import johto_slowpoke_well_trial as well
 from qa.unified_campaign import johto_well_story_gate as story
 from qa.unified_campaign import johto_well_rocket as rocket
-from qa.unified_campaign import johto_azalea_bugsy as bugsy
+from qa.unified_campaign import johto_ilex_cut as ilex
 from server.ruby_marshal import loads, text
 
 REF="refs/heads/feature/johto-azalea-approach-qa"
@@ -34,24 +34,24 @@ ORIGIN="https://github.com/HazyCrazy/Pokemon-Decades.git"
 RECEIPT="blue-johto-azalea-approach-receipt.json"
 CORE="Data/blue-johto-regional-core.rb"
 HARNESS="Data/blue-johto-azalea-approach.rb"
-BUGSY_HARNESS="Data/blue-johto-azalea-bugsy.rb"
+ILEX_HARNESS="Data/blue-johto-ilex-cut.rb"
 MAIN_SHA256="6f9407566ec68b2101ebae1372d7ad1733057a26669ad52756774ae834deea2e"
 PLUGIN_CACHE="Data/PluginScripts.rxdata"
 PLUGIN_CACHE_BLOB="b3d777e59e766b6008cc1944873b39ca82fc5c27"
 SCRIPTS="Data/Scripts.rxdata"
 PHASE="Data/blue-johto-azalea-phase.txt"
-DATASETS={"map_connections.dat","map_metadata.dat",rocket.COMPILED_TYPES,rocket.COMPILED_TRAINERS}
+DATASETS={"map_connections.dat","map_metadata.dat"}
 LOCAL_PBS_CONNECTIONS="PBS/map_connections_johto_azalea_qa.txt"
 LOCAL_PBS_METADATA="PBS/map_metadata_johto_azalea_qa.txt"
 MAP_NAMES=("Route 33 Regional QA","Azalea Exterior Regional QA",
-           "Azalea Gym Lobby Regional QA","Azalea Gym Arena Regional QA")
-OUTDOORS=(True,True,False,False)
+           "Ilex Forest Regional QA","Ilex Gatehouse Regional QA")
+OUTDOORS=(True,True,True,False)
 PHASES={"MAIN_ENTERED","PLUGINS_LOADING","PLUGINS_READY","CONNECTIONS_COMPILING",
         "CONNECTIONS_READY","METADATA_COMPILING","METADATA_READY","REGIONAL_COMPILED",
         "NATIVE_INITIALIZING","NATIVE_WALK","NATIVE_RETURNED",
         "ROCKET_TYPES_COMPILING","ROCKET_TEAMS_COMPILING","ROCKET_TEAMS_READY",
-        "BUGSY_TYPE_COMPILE","BUGSY_TEAM_COMPILE","BUGSY_TEAM_READY","BUGSY_GYM_PHYSICAL_WALK",
-        "BUGSY_PREREQUISITES","BUGSY_NATIVE_BATTLE","BUGSY_HIVE_INDEPENDENT_CUT"}
+        "ILEX_GATE_WITHOUT_HIVE_OR_RIVAL","ILEX_GATE_WITH_HIVE_BUT_NO_RIVAL","ILEX_REAL_STORY_ACTORS",
+        "ILEX_NATIVE_HM01_RECEIPT","ILEX_PHYSICAL_RETURN_AZALEA"}
 R33,AZALEA=(109,82)
 W_SW,EDGE_R,EDGE_A,WELL=(12,31),(0,35),(57,27),(49,20)
 LEGS=[16,15,15,16]
@@ -112,7 +112,7 @@ def build_payload(game,stage,author_rows,tools):
     _,_,_,_,serialize,_=tools
     seam=exact_author_seam(author_rows)
     m=json.loads(o.read(stage,"johto-stage.json",limit=500_000))
-    expected={R33:"JOHTO_ROUTE_33",AZALEA:"JOHTO_AZALEA_TOWN"}
+    expected={R33:"JOHTO_ROUTE_33",AZALEA:"JOHTO_AZALEA_TOWN",ilex.ILEX:"JOHTO_ILEX_FOREST"}
     sel={x["source_id"]:x for x in m["maps"] if x["source_id"] in expected}
     REQUIRE(m["status"]=="GEOMETRY_PREVIEW_ONLY" and m["can_install"] is False and
             m["source_archive_sha256"]==source.SHA256 and sel.keys()==expected.keys() and
@@ -131,7 +131,7 @@ def build_payload(game,stage,author_rows,tools):
     payload={o.TILES:tile_raw}
     info=dict(orig_info)
     stages=[]; map_hashes=[]
-    for donor_id, dispos in zip(expected,qa[:2],strict=True):
+    for donor_id, dispos in zip(expected,qa[:3],strict=True):
         old=sel[donor_id]["destination_id"]
         row=deepcopy(infos[old])
         row.attrs["@parent_id"]=0
@@ -146,8 +146,8 @@ def build_payload(game,stage,author_rows,tools):
         stages.append(g.Ground(world,tiles))
         map_hashes.append(o.sha(blob))
         payload[f"Data/Map{dispos:03d}.rxdata"]=blob
-    legs=geometry_legs(*stages,seam)
-    payload.update(bugsy.mount(payload,info,qa,tools))
+    legs=geometry_legs(*stages[:2],seam)
+    payload.update(ilex.mount(payload,info,qa,tools,author_rows))
     REQUIRE(len(info)==len(orig_info)+4,"Índice efêmero não contém exatamente quatro mapas.")
     payload[o.INFOS]=serialize(info)
     # Keep the original compact art required by the appended tiles definitions.
@@ -161,7 +161,7 @@ def build_payload(game,stage,author_rows,tools):
         payload[rel]=blob
     REQUIRE(len(art)==14,"Inventário de gráficos da geometria mudou.")
     system=loads(o.read(game,o.SYSTEM))
-    spawn=[qa[1],*bugsy.TOWN_START]
+    spawn=[qa[1],*ilex.HOME]
     expect={**system.attrs,**dict(zip(("@start_map_id","@start_x","@start_y"),spawn))}
     system.attrs.update(expect)
     payload[o.SYSTEM]=serialize(system,o.NATIVE_SYSTEM_CLASSES)
@@ -192,34 +192,33 @@ def regional_pbs(ids):
 
 def config(token,ids):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Token Azalea inválido.")
-    return ("JOHTO_AZALEA_BUGSY_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
+    return ("JOHTO_ILEX_CUT_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
 
 
 def proof(raw,token,scenario):
-    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Bugsy inválido.")
+    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Ilex inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==13 and lines[:2]==["JOHTO_AZALEA_BUGSY_RESULT_V1",token] and
+    REQUIRE(len(lines)==15 and lines[:2]==["JOHTO_ILEX_CUT_RESULT_V1",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",x) for x in lines[2:]),
-            "Formato do recibo Bugsy inválido.")
-    start,front,inner,stance,results,battle,cut,outer,back,finish,steps=[
+            "Formato do recibo Ilex inválido.")
+    start,front,zero,badge,entry,wood,birds,rewards,bag,ret,back,finish,steps=[
         list(map(int,x.split(","))) for x in lines[2:]]
-    _,a,l,g=scenario["ids"]
+    _,a,f,g=scenario["ids"]
     def witness(row,steps):
         src,n,xy,dest,to,face=row
         return [src,n,*xy,dest,*to,face,steps]
-    expected=[witness(row,count) for row,count in zip(bugsy.path_plan(scenario["ids"]),[15,7,31,7],strict=True)]
-    REQUIRE(start==scenario["spawn"] and [front,inner,outer,back]==expected and stance==[g,9,6] and
-            results==[0,0,0,1,0] and len(battle)==7 and battle[0]==1 and 1<=battle[1]<=24 and
-            battle[2:]==[0,0,0,0,1] and cut==[0,0,1] and finish==[a,27,29] and
-            len(steps)==1 and 85<=steps[0]<300,
-            "Motor não comprovou fachada/retorno, três recusas, vitória, Hive única e Cut independente.")
-    return {"gym_source_scope":bugsy.MAGIC_SCOPE,"native_directional_gym_warps":4,
-            "bugsy_requires_zephyr_and_well_clear":True,"bugsy_requires_kurt_thanks":False,
-            "bugsy_historic_id":bugsy.HISTORIC_ID,"bugsy_native_team":[list(t) for t in bugsy.TEAM],
-            "genuine_battle_decision":1,"battle_move_choices":battle[1],"hive_only_after_real_win":True,
-            "native_badge_array_unchanged":True,"hive_duplicate_denied_without_battle":True,
-            "cut_without_hive_with_tool_flag":False,"cut_with_hive_without_tool_flag":False,
-            "cut_with_hive_and_tool_flag":True,"stock_autosave_counter":steps[0]}
+    expected=[witness(row,count) for row,count in zip(ilex.path_plan(scenario["ids"]),[8,1,2,8],strict=True)]
+    REQUIRE(start==scenario["spawn"] and [front,entry,ret,back]==expected and
+            zero==[g,1,7,0,0] and badge==[g,1,7,1,0] and wood==[f,24,71] and
+            birds==[1,0,0,1,1,1] and rewards==[0,0,1,0] and bag==[0,1,0,0] and
+            finish==[a,19,22] and len(steps)==1 and 140<=steps[0]<300,
+            "Motor não comprovou soleiras, bloqueios, ordem das aves e entrega real de uma HM01.")
+    return {"physical_gate_transfers":4,"ilex_denied_without_hive_and_rival":True,
+            "ilex_denied_with_hive_but_no_rival":True,"farfetchd_actions_in_order":[[1,False],[0,True],[1,True]],
+            "native_hm01_quantity_before_after":[0,1],"hm01_awarded_once_by_native_bag":True,
+            "reward_denied_without_birds_or_qa_marker":True,
+            "has_pokemon_with_cut":False,"carrying_hm01_alone_unblocks_cut":False,
+            "left_forest_toward_route34":False,"stock_autosave_counter":steps[0]}
 
 
 def safe_clone(where,game):
@@ -283,7 +282,7 @@ def regional_main(raw, compile_only, token):
                                                  (local_metadata.keys & original_metadata.keys).empty?
   save_data(original_metadata.merge(local_metadata), "Data/map_metadata.dat")
   File.binwrite("{PHASE}", "METADATA_READY")
-{bugsy.compile_code(PHASE)}  File.binwrite("{ci.COMPILED}", "{token}")
+  File.binwrite("{ci.COMPILED}", "{token}")
   File.binwrite("{PHASE}", "REGIONAL_COMPILED")
 '''
     else:
@@ -291,13 +290,13 @@ def regional_main(raw, compile_only, token):
   load "{CORE}"
   load "{HARNESS}"
   load "{rocket.PROBE}"
-  load "{BUGSY_HARNESS}"
+  load "{ILEX_HARNESS}"
   JohtoOpeningNativeCheck.isolate_save_directory
   Game.initialize
   raise "Language selector not supported by the headless fixture" if Settings::LANGUAGES.size > 1
   Game.set_up_system
   File.binwrite("{PHASE}", "NATIVE_WALK")
-  JohtoAzaleaBugsyCheck.run("{ci.CONFIG}", "{ci.RESULT}")
+  JohtoIlexCutCheck.run("{ci.CONFIG}", "{ci.RESULT}")
   File.binwrite("{PHASE}", "NATIVE_RETURNED")
 '''
     suffix=f'''rescue Exception => error
@@ -419,7 +418,7 @@ def run():
         exe=ci.verify_engine(game)
         verify_cache(game)
         regional_story=story.checked_story(ci.ROOT,ci.run_git)
-        bugsy_type=bugsy.native_sources(game,ci.run_git,preview.BASE_REV)
+        goldenrod=ilex.source_contract(game,ci.ROOT,ci.run_git,preview.BASE_REV)
         ci.pin_autosave_plugin(o.read(game,ci.AUTOSAVE_PLUGIN,limit=64_000))
         preview.ensure_base(game)
         geometry.prepare(work)
@@ -432,17 +431,16 @@ def run():
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
             ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata","Auto *.rxdata"))
         o.apply_to_copy(game,target,payload,old)
-        for rel,blob in {**regional_pbs(scenario["ids"]),bugsy.TRAINER_TYPE:bugsy_type,
-                             bugsy.TRAINER:bugsy.trainer_pbs(),bugsy.QA_PORTRAIT:o.read(game,bugsy.PORTRAIT),
-                             rocket.READY:rocket.READY_VALUE.encode("ascii")}.items():
+        for rel,blob in regional_pbs(scenario["ids"]).items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         ci.configure(graphics,target,profile,token)
-        for rel,blob in {**regional_story,ci.CONFIG:config(token,scenario["ids"]),
+        for rel,blob in {**regional_story,ilex.GOLDENROD_TARGET:goldenrod,
+                         ilex.BIRD_TARGET:o.read(game,ilex.BIRD_SOURCE,limit=64_000),ci.CONFIG:config(token,scenario["ids"]),
                          CORE:o.read(ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
                          HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=24_000),
                          rocket.PROBE:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket0Check.rb",limit=24_000),
-                         BUGSY_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaBugsyCheck.rb",limit=24_000)}.items():
+                         ILEX_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexCutCheck.rb",limit=24_000)}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         # No Blue install, launcher, release or editor script is invoked.
@@ -460,7 +458,7 @@ def run():
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
-        print("JOHTO_AZALEA_QA_PHASE: prove_bugsy_badge_gate_battle_and_cut_permissions",flush=True)
+        print("JOHTO_AZALEA_QA_PHASE: prove_map_thresholds_ordered_ilex_actors_and_native_hm01",flush=True)
         run_regional_engine(target,profile,token,compile_only=False,timeout=180)
         REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
         witnessed=proof(o.read(target,ci.RESULT,limit=2000),token,scenario)
@@ -468,21 +466,22 @@ def run():
                 all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
-        result={"schema":7,"status":"WINDOWS_REGIONAL_JOHTO_AZALEA_BUGSY_HIVE_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":8,"status":"WINDOWS_REGIONAL_JOHTO_ILEX_NATIVE_HM01_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
                 "author_geometry_sha256":source.SHA256,"regional_compile_only":sorted(DATASETS),
                 "compiled_connection_sha256":o.sha(raw),"source_maps_sha256":scenario["map_sha256"],
                 "staged_maps_sha256":scenario["staged_map_sha256"],
-                "source_topology_references":{bugsy.HGSS_URL+path:sha for path,sha in bugsy.ORIGINS.items()},
+                "source_topology_references":{ilex.HGSS_URL+path:sha for path,sha in ilex.HGSS.items()},
                 **witnessed,"blue_or_windows_installer_run":False,"shared_world_run":False,
-                "authored_source_files_changed":False,"terrain_changed":False,"new_qa_rooms":2,
-                "gym_original_puzzle_tested":False,"production_ids":False,"shared_installer_runtime_loaded":False,
-                "synthetic_prior_zephyr_and_well_clear":True,"prior_kurt_thanks_seeded":False,
-                "cut_hm_granted":False,"cut_obstacle_traversed":False,
-                "bugsy_battle_portrait_is_generic_qa_placeholder":True,"native_asset_blobs":bugsy.ART,
-                "story_runtime_blobs":{path:sha for path,(sha,_) in story.SOURCES.items()},
+                "authored_source_files_changed":False,"authored_terrain_changed":False,"new_qa_gatehouse_room":True,
+                "farfetchd_dynamic_chase_tested":False,"production_ids":False,
+                "synthetic_prior_hive_previously_proven":True,"synthetic_prior_rival_not_previously_verified":True,
+                "rival_battle_tested":False,"cut_move_taught":False,"cut_obstacle_traversed":False,
+                "woodcutter_uses_generic_placeholder":True,"native_asset_and_item_blobs":ilex.STOCK,
+                "story_runtime_blobs":{**{path:sha for path,(sha,_) in story.SOURCES.items()},
+                                      ilex.GOLDENROD:ilex.GOLDENROD_BLOB},
                 "existing_saves_accessed":False,"saves_created":False,"published":False}
         with receipt.open("x",encoding="utf-8") as f:
             json.dump(result,f,indent=2); f.write("\n")
