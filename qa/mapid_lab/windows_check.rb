@@ -41,6 +41,70 @@ module BlueMapIDWindowsQA
          "native MapInfos merge failed")
   end
 
+  # Stock encounter data in the scratch profile only. Zero automatic chance
+  # keeps route timing repeatable; the explicit field encounter uses the real
+  # lookup, species generation, battle scene, and escape decision.
+  def self.mount_encounter
+    old_ids = GameData::Encounter::DATA.keys
+    id = :"10000_0"
+    need(!old_ids.include?(id) && GameData::Species.try_get(:RATTATA), "encounter fixture collision")
+    GameData::Encounter.register(id: id, map: 10000, version: 0,
+      step_chances: {Land: 0}, types: {Land: [[100, :RATTATA, 4, 4]]})
+    need(GameData::Encounter::DATA.keys == old_ids + [id], "encounter table write-set changed")
+    GameData::Encounter.save
+  end
+
+  module EscapeInput
+    def pbStartBattle(battle)
+      super
+      return unless BlueMapIDWindowsQA.encounter_active?
+      wild = battle.pbParty(1).compact
+      BlueMapIDWindowsQA.need(battle.wildBattle? && battle.singleBattle? &&
+        wild.length == 1 && wild[0].species == :RATTATA && wild[0].level == 4 &&
+        wild[0].hp > 0 && battle.decision == 0, "wrong loaded high-ID wild battle")
+    end
+    def pbCommandMenu(*args)
+      return super unless BlueMapIDWindowsQA.encounter_active?
+      BlueMapIDWindowsQA.record_input
+      3
+    end
+    def pbDisplayPausedMessage(message, &block)
+      return super unless BlueMapIDWindowsQA.encounter_active?
+      pbDisplayMessage(message,false,&block)
+    end
+    def pbDisplayConfirmMessage(*args)
+      return super unless BlueMapIDWindowsQA.encounter_active?
+      true
+    end
+    def pbEndBattle(outcome)
+      BlueMapIDWindowsQA.record_battle(outcome, @battle.decision) if BlueMapIDWindowsQA.encounter_active?
+      super
+    end
+  end
+
+  def self.encounter_active?; @active == true; end
+  def self.record_input
+    @inputs += 1
+    need(@inputs <= 4, "native escape input timed out")
+  end
+  def self.record_battle(outcome, decision)
+    need(@battle == 0 && outcome == 3 && decision == 3, "native wild battle did not escape")
+    @battle = decision
+  end
+
+  def self.prove_encounter
+    need(pos == [10000,5,6] && GameData::Encounter.exists?(10000,0) &&
+      $PokemonEncounters.has_encounter_type?(:Land), "high-ID encounter not loaded from the scratch data")
+    @active = true
+    @inputs = 0
+    Battle::Scene.prepend(EscapeInput)
+    setBattleRule("single", "canrun", "outcome", -1)
+    need(pbEncounter(:Land) && @inputs > 0 && @battle == 3 && $game_temp.battle_rules.empty?,
+      "high-ID field encounter did not complete")
+  ensure
+    @active = false
+  end
+
   def self.step(d)
     before = pos
     dx, dy = VECTORS.fetch(d)
@@ -83,9 +147,15 @@ module BlueMapIDWindowsQA
     need(pos == [target,3,6] && !$game_temp.player_transferring, "native forward map mismatch #{target}")
   end
 
+  def self.backward(target)
+    step(4) while pos[1] > 3
+    press(2,4)
+    need(pos == [target,11,6] && !$game_temp.player_transferring, "native return map mismatch #{target}")
+  end
+
   def self.write_result
     flag = $game_self_switches[[10000,3,"A"]] ? 1 : 0
-    body = [ENV.fetch("BLUE_MAPID_NONCE"), @mode, *pos, @steps, flag].join(",")
+    body = [ENV.fetch("BLUE_MAPID_NONCE"), @mode, *pos, @steps, flag, @battle].join(",")
     File.binwrite(File.join(@profile, "#{@mode}.txt"), body)
   end
 
@@ -93,6 +163,7 @@ module BlueMapIDWindowsQA
     @profile = File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     @mode = ENV.fetch("BLUE_MAPID_MODE")
     @steps = 0
+    @battle = 0
     stage("game initialization")
     Game.initialize
     need(Settings::LANGUAGES.size <= 1, "language selector unsupported")
@@ -109,6 +180,7 @@ module BlueMapIDWindowsQA
       Game.start_new
       need(pos.first.between?(1,275) && $game_map.width > 0, "donor game control failed")
       mount
+      mount_encounter
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = [999,10,6]
       Game.start_new
       need(pos == [999,10,6] && !$game_player.through && !$DEBUG, "map999 native boot failed")
@@ -124,8 +196,9 @@ module BlueMapIDWindowsQA
       need(pos == [10000,5,6] && !$game_self_switches[[10000,3,"A"]], "wrong high-ID NPC baseline")
       press(3,8)
       need(pos == [10000,5,6] && $game_self_switches[[10000,3,"A"]], "native self-switch did not persist")
+      $player.party << Pokemon.new(:HAWLUCHA, 90)
       stage("native save at 10000")
-      need(Game.save(SLOT) && File.file?(slot) && File.size(slot) > 0, "native Game.save failed")
+      need(Game.save(SLOT, safe: true) && File.file?(slot) && File.size(slot) > 0, "native Game.save failed")
     elsif @mode == "reload"
       stage("new process native reload")
       need(File.file?(slot) && Dir.children(saves) == [File.basename(slot)], "missing or extra save slot")
@@ -136,6 +209,11 @@ module BlueMapIDWindowsQA
       $scene.createSpritesets
       need(pos == [10000,5,6] && $game_self_switches[[10000,3,"A"]] && $game_map.events[3],
            "reloaded map, event or switch mismatch")
+      Graphics.transition(0)
+      stage("high-ID native encounter")
+      prove_encounter
+      stage("walk and return from 10000 through 999")
+      IDS.reverse.drop(1).each { |id| backward(id) }
     else
       raise "invalid test mode"
     end
