@@ -252,25 +252,25 @@ K05_RUNTIME={
     "Data/blue-kanto-install.json","Data/blue-kanto-ready.txt","Data/blue-kanto-start.txt",
     "Data/blue-mobile-build.txt","Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb",
 }
+MAP_PATH = re.compile(r"Data/Map[0-9]+\.rxdata", re.IGNORECASE)
 
 
 def local_delta(root,staged,old,installed_kanto):
     """Select the regional write set, not incidental RPG Maker resaves."""
     candidate_maps={int(v) for v in installed_kanto["maps"].values()}
+    owned_maps={f"Data/Map{mid:03d}.rxdata" for mid in candidate_maps if 1 <= mid <= 999}
     written={k.replace(chr(92),"/") for k in installed_kanto["installed_sha256"]}
     names=written | K05_RUNTIME | K05_COMPILED
     # Foreign maps must not change even in the scratch build. Other unrelated
     # cache/PBS rewrites never enter the plan or the new installed inventory.
     for name,row in old["files"].items():
-        m=re.fullmatch(r"Data/Map(\d{3})\.rxdata",name)
-        if m and int(m[1]) not in candidate_maps:
+        if MAP_PATH.fullmatch(name) and name not in owned_maps:
             checked=staged/name
             if not checked.is_file() or checked.resolve()!=checked or manifest_row(checked)!=row:
                 raise ValueError(f"Rejeitada modificação em mapa fora de Kanto: {name}")
     changed={}
     for name in sorted(names):
-        m=re.fullmatch(r"Data/Map(\d{3})\.rxdata",name)
-        if not safe_path(name) or (m and int(m[1]) not in candidate_maps):
+        if not safe_path(name) or (MAP_PATH.fullmatch(name) and name not in owned_maps):
             raise ValueError(f"Caminho não aceito no inventário de atualização: {name}")
         orig,source=root/name,staged/name
         if source.is_symlink() or source.resolve()!=source or not source.is_file():
