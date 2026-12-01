@@ -30,11 +30,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            qa/kalos_fossil_windows
-            scripts/regions
-            server
-            tests
+            /qa/kalos_fossil_windows/
+            /scripts/regions/
+            /server/ruby_marshal.py
+            /tests/test_kalos_fossil_windows.py
+            /data/regions/kalos/opening-original-layouts.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

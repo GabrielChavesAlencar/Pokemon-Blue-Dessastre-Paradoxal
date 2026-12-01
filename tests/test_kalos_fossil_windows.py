@@ -16,6 +16,19 @@ spec.loader.exec_module(w)
 
 
 class StockWindowsFossil(unittest.TestCase):
+    def test_sparse_checkout_contains_exact_runtime_inputs(self):
+        # Always run this preflight, even when no stock executable/assets
+        # have been acquired yet. Authored base shapes are read here.
+        data=w.opening_layouts(route_seven=True,connecting=True,ambrette=True,glittering=True)
+        self.assertTrue(set(w.SCOPE)<=set(data))
+        for filename in w.RUNTIME:
+            source=w.read(ROOT,f"scripts/regions/{filename}")
+            self.assertIn(b"module BlueKalos",source)
+        for ref in ("windows_sources.json","check_fossil.rb","launch.py"):
+            self.assertTrue(w.read(S,ref))
+        for a,b in w.EDGES:
+            self.assertIn(b,data[a]["links"])
+
     def test_quarantined_aliases_and_exact_itinerary_edges(self):
         index={1:None,2:None}
         names=("Map001.rxdata","Map002.rxdata","Map003.rxdata")
