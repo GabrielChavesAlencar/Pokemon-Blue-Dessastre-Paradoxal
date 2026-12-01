@@ -1,0 +1,59 @@
+name: "Blue MapID Lab W05a - fontes originais de Kanto e Johto"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-source-inventory.yml'
+      - 'qa/mapid_lab/compose_audit.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w05
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir as fontes sem instalar ou executar conteúdo do arquivo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-frlg.rar'
+          $target = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-kanto'
+          if ((Test-Path $archive) -or (Test-Path $target)) { throw 'Pasta de QA já existe' }
+          curl.exe --fail --location --max-time 240 --retry 2 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' --output $archive
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683') { throw 'Arquivo de Kanto não corresponde à fonte fixada' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$target" 'Essentials FRLG/Data/MapInfos.rxdata' 'Essentials FRLG/Data/Map086.rxdata' 'Essentials FRLG/Data/Map087.rxdata' 'Essentials FRLG/Data/Map088.rxdata' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair apenas dados autorizados' }
+          $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
+          $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
+          foreach ($p in @($johtoCache,$johtoTarget)) {
+            if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
+          }
+          New-Item -ItemType Directory $johtoCache | Out-Null
+          python -m qa.unified_campaign.johto_author_source --cache $johtoCache
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte Johto original indisponível' }
+          $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
+          if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" 'Remastered Kanto Johto Map Pack/Data/MapInfos.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map083.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map113.rxdata' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração de dados Johto' }
+          python qa/mapid_lab/compose_audit.py "$target/Essentials FRLG" "$archive" "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/mapid-w05a.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Inventário isolado não passou' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w05a-report
+          path: ${{ runner.temp }}/mapid-w05a.json
+          if-no-files-found: error
+          retention-days: 14
