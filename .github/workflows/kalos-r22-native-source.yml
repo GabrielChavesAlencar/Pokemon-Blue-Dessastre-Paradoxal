@@ -3,8 +3,6 @@ name: "Kalos R22 · paleta nativa destacada"
 on:
   push:
     branches: [kalos-r17-r22-proof]
-  pull_request:
-    branches: [programacao-kalos-corredor-inicial]
     paths:
       - '.github/workflows/kalos-r22-native-source.yml'
       - 'qa/kalos_r22/**'

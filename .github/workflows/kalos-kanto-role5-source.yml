@@ -3,8 +3,6 @@ name: "Kalos R22 · doador Kanto Role 5"
 on:
   push:
     branches: [kalos-r17-r22-proof]
-  pull_request:
-    branches: [programacao-kalos-corredor-inicial]
     paths:
       - '.github/workflows/kalos-kanto-role5-source.yml'
       - 'qa/kalos_kanto_donor/**'
