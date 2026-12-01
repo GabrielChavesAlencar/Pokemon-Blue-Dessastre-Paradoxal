@@ -80,3 +80,32 @@ test('Wurmple branches and Shedinja as a bonus appear in Time por nível without
   assert.ok(out.get(id+'-panel-evolucoes').innerHTML.includes('SHEDINJA · bônus'));
   assert.equal(out.get(id+'-panel-nivel').hidden,true);
 });
+
+test('Mali’s historical Time por nível loads the Pokédex and keeps original levels with sprite and natural evolution',async()=>{
+  const {selectBattleTeamTab}=await import('../src/assets/battle-evolution.js');
+  const byId=new Map([['PURRLOIN',{id:'PURRLOIN',name:'Purrloin',number:509}],['LIEPARD',{id:'LIEPARD',name:'Liepard',number:510}]]);
+  const dex={species:{PURRLOIN:s([['LIEPARD','Level','20']]),LIEPARD:s()}};
+  const fixture={team:[{species:'Purrloin',level:7,dex:509,reference:true},{species:'Purrloin',formLabel:'Forma não confirmada',level:9,dex:509,reference:true},{species:'Espécie não catalogada',dex:999,level:10,reference:true}]};
+  const html=battleTeamTabs('',fixture,{reference:true,playerLevel:100});
+  const id=html.match(/data-team-tabs="([^"]+)"/)[1];
+  const out=new Map(['base','nivel','evolucoes'].map(key=>[id+'-panel-'+key,{}]));
+  const tabs=['base','nivel','evolucoes'].map(key=>({dataset:{teamTab:key},active:false,
+    getAttribute(name){return name==='aria-controls'?id+'-panel-'+key:this.active;},
+    setAttribute(_,v){this.active=v==='true';},closest(){return root;}}));
+  const root={dataset:{teamTabs:id},isConnected:true,closest(){return null;},
+    querySelectorAll(){return tabs;},querySelector(q){return q.startsWith('#')?out.get(q.slice(1)):tabs.find(x=>x.active);}};
+  let calls=0;
+  const load=async()=>{if(++calls===1)throw Error('rede');return dex;};
+  await selectBattleTeamTab(tabs[1],{byId},load);
+  const panel=out.get(id+'-panel-nivel');
+  assert.match(panel.innerHTML,/509\.png.*Purrloin.*Nv\. 7 na referência/);
+  assert.match(panel.innerHTML,/Não foi possível carregar as evoluções/);
+  await selectBattleTeamTab(tabs[1],{byId},load);
+  assert.equal(calls,2);
+  assert.match(panel.innerHTML,/510\.png.*Liepard.*Nível natural 20/);
+  assert.match(panel.innerHTML,/title="Imagem da espécie-base".*Forma não confirmada/);
+  assert.match(panel.innerHTML,/999\.png/);
+  assert.match(panel.innerHTML,/Sem dados de evolução para esta espécie ou forma/);
+  assert.doesNotMatch(panel.innerHTML,/Inimigo nv\.|Master:|Nv\. 90/);
+  assert.equal((panel.innerHTML.match(/Nível natural 20/g)||[]).length,1);
+});

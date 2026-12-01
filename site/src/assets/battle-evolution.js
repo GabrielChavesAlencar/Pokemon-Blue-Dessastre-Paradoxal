@@ -109,10 +109,22 @@ export function evolutionChoices(key,model,details){
   return [...options.values()];
 }
 const name=(key,model)=>model?.byId?.get(key)?.name??key;
-function spriteName(key,model){
-  const p=model?.byId?.get(key);
-  if(!p)return '<strong>'+esc(key)+'</strong>';
-  return '<a class="battle-evolution-species" href="'+esc(pokemonPath(p))+'"><img alt="" loading="lazy" width="40" height="40" src="'+esc(sprite(p))+'" data-fallback="/assets/fan-placeholder.svg"><strong>'+esc(p.name)+'</strong></a>';
+function spriteName(key,model,slot){
+  const byId=model?.byId;
+  const base=slot&&(byId?.get(slot.species)??byId?.get(dexId(slot.species))
+    ??(slot.dex?model?.catalog?.species?.find(p=>p.number===Number(slot.dex)):null));
+  const sourceForm=slot?.form||slot?.formLabel;
+  const exact=sourceForm?(slot.formLabel?null:byId?.get(key)?.form?byId.get(key):null):
+    byId?.get(key)??byId?.get(dexId(key));
+  const entity=exact??base;
+  const dex=Number(slot?.dex);
+  const art=entity?sprite(entity):Number.isInteger(dex)&&dex>=1&&dex<=1025?sprite(dex):'/assets/fan-placeholder.svg';
+  const unknownForm=!exact&&(slot?.formLabel||slot?.form);
+  const label=(exact?.name??slot?.species??entity?.name??key)+(unknownForm?' · '+(slot.formLabel??('Forma '+slot.form)):'');
+  const content='<img alt="" loading="lazy" width="40" height="40" src="'+esc(art)+'" data-fallback="/assets/fan-placeholder.svg"'+
+    (unknownForm?' title="Imagem da espécie-base"':'')+'><strong>'+esc(label)+'</strong>';
+  return entity?'<a class="battle-evolution-species" href="'+esc(pokemonPath(entity))+'">'+content+'</a>':
+    '<span class="battle-evolution-species">'+content+'</span>';
 }
 function changeLabel(edge,modes){
   if(edge.threshold===null)return 'Sem mudança automática confirmada';
@@ -156,10 +168,27 @@ const rosterList=(roster,model,details,modes=[])=>'<ol class="battle-evolution-r
     (x.level?' <span>Nv. '+esc(x.level)+'</span>':'')+(x.uncertain?' <small>O simulador não escolhe quando falta confirmar a condição ou há mais de um destino elegível.</small>':'')+
     (x.choices?.length&&!x.uncertain?' <small>O time previsto não muda automaticamente neste nível. Confira as condições abaixo.</small>':'')+
     choiceList(x,model,details,modes)+'</li>').join('')+'</ol>';
+function referenceEvolutionSteps(key,model,details){
+  const steps=evolutionBranches(key,model,details);
+  if(!steps.length)return '<p class="data-note">'+(key&&details?.species?.[key]?'Nenhuma próxima evolução listada.':'Sem dados de evolução para esta espécie ou forma.')+'</p>';
+  return '<div class="battle-choices"><strong>Evoluções de referência</strong><ul>'+steps.map(edge=>
+    '<li><small>'+esc(name(edge.from,model))+' →</small>'+spriteName(edge.target,model)+
+      (edge.method==='Shedinja'?' <b class="battle-choice-bonus">Bônus</b>':'')+
+      '<small>'+esc(methodLabel(edge,details))+'</small></li>'
+  ).join('')+'</ul></div>';
+}
+function referenceTeam(variant,model,details){
+  return '<p class="data-note">Níveis da equipe na edição original. As evoluções vêm da Pokédex e não são uma previsão para este treinador no Blue.</p>'+
+    '<ol class="battle-evolution-roster">'+variant.team.map(slot=>{
+      const key=slotKey(slot,model,details);
+      return '<li>'+spriteName(key??slot.species,model,slot)+' <span>Nv. '+esc(slot.level)+' na referência</span>'+
+        (details?referenceEvolutionSteps(key,model,details):'')+'</li>';
+    }).join('')+'</ol>';
+}
 function levelPanel(config,model,details,input){
   const {context:variant,modes,dynamic,reference}=config;
-  if(!modes.length)return '<p class="data-note">'+(reference?'Esta equipe é uma referência externa; não há escala do Blue para calcular.':'Esta equipe não tem escala por nível confirmada no Blue.')+'</p>'+
-    rosterList(variant.team,model);
+  if(reference)return referenceTeam(variant,model,details);
+  if(!modes.length)return '<p class="data-note">Esta equipe não tem escala por nível confirmada no Blue.</p>'+rosterList(variant.team,model);
   const actual=input!==undefined?input:config.playerLevel;
   const highest=validLevel(actual)?Number(actual):null;
   const withExample=highest??50;
@@ -179,8 +208,9 @@ function levelPanel(config,model,details,input){
 }
 function evolutionsPanel(config,model,details){
   const {context:variant,modes,dynamic,reference}=config;
+  if(reference)return referenceTeam(variant,model,details);
   return '<p class="data-note">'+(dynamic?'Os níveis abaixo são do Pokémon inimigo, após a escala. Com mais de um destino elegível, o jogo não escolhe nenhum.':
-    reference?'Famílias do catálogo do site, como referência. Não são evoluções automáticas neste time.':'Evoluções naturais da Pokédex. Este time não tem evolução automática confirmada.')+'</p>'+
+    'Evoluções naturais da Pokédex. Este time não tem evolução automática confirmada.')+'</p>'+
     '<ol class="battle-evolution-slots">'+variant.team.map(slot=>{
       const key=slotKey(slot,model,details);
       const species=key??slot.species,steps=evolutionBranches(key,model,details);
@@ -209,14 +239,16 @@ export async function selectBattleTeamTab(button,model,loadDetails){
   }
   if(button.dataset.teamTab==='base')return;
   const panel=root.querySelector('#'+button.getAttribute('aria-controls'));
-  if(!config.details&&(button.dataset.teamTab==='evolucoes'||config.dynamic)){
+  if(!config.details&&(button.dataset.teamTab==='evolucoes'||config.dynamic||config.reference)){
     panel.textContent='Carregando evoluções…';
     try{
       config.request??=requestDetails(loadDetails);
       config.details=await config.request;
     }catch{
       config.request=null;
-      panel.textContent='Não foi possível carregar as evoluções. Selecione a aba novamente para tentar.';
+      if(config.reference&&button.dataset.teamTab==='nivel')
+        panel.innerHTML=referenceTeam(config.context,model,null)+'<p class="data-note" role="status">Não foi possível carregar as evoluções. Selecione a aba novamente para tentar.</p>';
+      else panel.textContent='Não foi possível carregar as evoluções. Selecione a aba novamente para tentar.';
       return;
     }
   }
