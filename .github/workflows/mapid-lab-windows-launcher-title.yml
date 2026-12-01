@@ -1,4 +1,4 @@
-name: "Blue MapID Lab W07b2a - título nativo observado externamente no Windows"
+name: "Blue MapID Lab W07b2b - título ao menu nativo no Windows"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -9,10 +9,11 @@ on:
       - 'qa/mapid_lab/verify_windows_native_title.py'
       - 'qa/mapid_lab/windows_title_evidence.py'
       - 'qa/mapid_lab/native_modular_title.py'
+      - 'qa/mapid_lab/windows_load_menu.py'
 permissions:
   contents: read
 concurrency:
-  group: blue-mapid-lab-w07b2a
+  group: blue-mapid-lab-w07b2b
   cancel-in-progress: false
 jobs:
   native-launcher:
@@ -78,24 +79,24 @@ jobs:
           & $csc /nologo /target:exe /platform:x64 "/out:$launcherExe" "$launcherSource" "$identity"
           if ($LASTEXITCODE -ne 0) { throw 'Executável Lab não compilou' }
           [IO.File]::WriteAllText((Join-Path $install '.blue-mapid-lab-owner'), "blue-mapid-lab-launcher-v1`n", [Text.Encoding]::ASCII)
-      - name: Iniciar normalmente e atestar externamente o título original renderizado
+      - name: Iniciar normalmente, atestar o título e entrar no menu sem save
         run: |
-          python qa/mapid_lab/verify_windows_native_title.py "$env:RUNNER_TEMP/w07b2a-install/Blue-MapID-Lab" "$env:RUNNER_TEMP/mapid-w07b2a.json"
-          if ($LASTEXITCODE -ne 0) { throw 'Título nativo original não comprovado' }
+          python qa/mapid_lab/verify_windows_native_title.py "$env:RUNNER_TEMP/w07b2a-install/Blue-MapID-Lab" "$env:RUNNER_TEMP/mapid-w07b2b-menu.json" --load-menu
+          if ($LASTEXITCODE -ne 0) { throw 'Título e menu nativos não comprovados' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-lab-w07b2a-receipt
-          path: ${{ runner.temp }}/mapid-w07b2a.json
+          name: mapid-lab-w07b2b-menu-receipt
+          path: ${{ runner.temp }}/mapid-w07b2b-menu.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: failure()
         with:
-          name: mapid-lab-w07b2a-sanitized-diagnostic
+          name: mapid-lab-w07b2b-menu-sanitized-diagnostic
           path: |
-            ${{ runner.temp }}/mapid-w07b2a-diagnostic.json
-            ${{ runner.temp }}/mapid-w07b2a-owned-recognized.png
-            ${{ runner.temp }}/mapid-w07b2a-owned-late.png
-            ${{ runner.temp }}/mapid-w07b2a-owned-last.png
+            ${{ runner.temp }}/mapid-w07b2b-menu-diagnostic.json
+            ${{ runner.temp }}/mapid-w07b2b-menu-owned-recognized.png
+            ${{ runner.temp }}/mapid-w07b2b-menu-owned-late.png
+            ${{ runner.temp }}/mapid-w07b2b-menu-owned-last.png
           if-no-files-found: ignore
           retention-days: 7

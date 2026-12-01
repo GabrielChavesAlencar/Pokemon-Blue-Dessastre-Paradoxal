@@ -33,14 +33,15 @@ def complete(sequence):
                  x["modular_title"]["animation_signature"]})>=2)
 
 
-def run(install, receipt):
+def run(install, receipt, *, menu=False):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_TEMP"),
          "isolated hosted Windows title proof only")
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     install,receipt=install.resolve(strict=True),receipt.absolute()
-    diagnostic=runner/"mapid-w07b2a-diagnostic.json"
-    previews={key:runner/f"mapid-w07b2a-owned-{key}.png" for key in ("recognized","late","last")}
-    need(install==runner/"w07b2a-install"/NAME and receipt==runner/"mapid-w07b2a.json" and
+    tag="mapid-w07b2b-menu" if menu else "mapid-w07b2a"
+    diagnostic=runner/f"{tag}-diagnostic.json"
+    previews={key:runner/f"{tag}-owned-{key}.png" for key in ("recognized","late","last")}
+    need(install==runner/"w07b2a-install"/NAME and receipt==runner/f"{tag}.json" and
          is_dir(install) and not any(os.path.lexists(p) for p in (receipt,diagnostic,*previews.values())),
          "bad title proof paths")
     runtime=install/"runtime"
@@ -77,8 +78,15 @@ def run(install, receipt):
         w in k.upper() for w in ("TOKEN","SECRET","PASSWORD"))}
     env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     oracle=ModularOracle.from_runtime(runtime)
-    reader=ForegroundTitle(engine,oracle)
+    menu_oracle=None
+    if menu:
+        from windows_load_menu import EmptyMenuOracle, MARKER as MENU_MARKER, ART as MENU_ART, PLUGIN, PLUGIN_SHA, press_return
+        menu_oracle=EmptyMenuOracle.from_runtime(runtime)
+    reader=ForegroundTitle(engine,oracle,menu_oracle)
     verified=[]
+    input_proof=None
+    input_attempt=None
+    menu_verified=[]
     best=None
     visible=[]
     counts={}
@@ -97,7 +105,7 @@ def run(install, receipt):
             code=job.poll(270)
             pids=job.pids()
             if code is not None:
-                reason=f"launcher exited before title proof (status {code})"
+                reason=f"launcher exited before native scene proof (status {code})"
                 break
             seen=windows_for(pids)
             if seen and len(visible)<10:
@@ -105,11 +113,11 @@ def run(install, receipt):
                 if ident not in {tuple((w["pid"],w["type"],w["caption"]) for w in rec) for rec in visible}:
                     visible.append(seen)
             if any(w["type"]=="dialog" for w in seen):
-                reason="owned launcher/runtime displayed a modal; no title proof"
+                reason="owned launcher/runtime displayed a native modal; no proof"
                 break
             hwnd,pid=reader.window(pids,launcher_pid)
             if hwnd is None:
-                verified.clear()
+                (menu_verified if input_proof else verified).clear()
                 continue
             evidence=reader.sample(hwnd,pid)
             evidence["elapsed_ms"]=round(1000*(time.monotonic()-began))
@@ -123,7 +131,7 @@ def run(install, receipt):
                 if len(timeline)<32 and (not timeline or timeline[-1]["scene"]!=scene):
                     timeline.append({"scene":scene,"elapsed_ms":evidence["elapsed_ms"]})
                 seen_splash2 = seen_splash2 or scene=="splash2"
-                rank={"splash1":1,"splash2":2,"title":3}.get(scene,0)
+                rank={"splash1":1,"splash2":2,"title":3,"load_menu":4}.get(scene,0)
                 if rank>best_recognized_rank and reader.stash_preview("recognized",hwnd,pid):
                     best_recognized_rank=rank
                 if (scene=="unrecognized" and (seen_splash2 or evidence["elapsed_ms"]>22_000) and
@@ -131,6 +139,16 @@ def run(install, receipt):
                     last_late_at=evidence["elapsed_ms"]
             if best is None or evidence.get("matches",0)>=best.get("matches",0):
                 best=evidence
+            if input_proof:
+                # Same engine process, same window, no other input or save.
+                exact_menu = evidence.get("scene")=="load_menu" and evidence.get("load_menu",{}).get("match")
+                if not exact_menu or pid!=input_proof["owned_native_pid"] or hwnd!=title_window:
+                    menu_verified.clear()
+                    continue
+                menu_verified.append(evidence)
+                if len(menu_verified)>=4 and menu_verified[-1]["elapsed_ms"]-menu_verified[0]["elapsed_ms"]>=900:
+                    break
+                continue
             if not evidence.get("match"):
                 verified.clear()
                 continue
@@ -138,13 +156,36 @@ def run(install, receipt):
                 verified.clear()
             verified.append(evidence)
             if complete(verified):
-                break
+                if not menu:
+                    break
+                # Let the actual flashing prompt reach its normal update
+                # loop before the only input. Require a fresh exact title
+                # frame at the moment of dispatch; never send from a splash.
+                first_prompt=next(x["elapsed_ms"] for x in verified if x["modular_title"]["prompt_seen"])
+                if evidence["elapsed_ms"]-first_prompt<1250:
+                    continue
+                title_window=hwnd
+                input_attempt=evidence["elapsed_ms"]
+                try:
+                    input_proof=press_return(reader,job,launcher_pid,hwnd,pid,save)
+                except RuntimeError as error:
+                    reason=str(error)
+                    break
+                input_proof["after_ms"]=evidence["elapsed_ms"]
+                reason="one accepted Return did not prove the stock empty load menu"
+                until=time.monotonic()+30
         if last_foreground[0] is not None:
             reader.stash_preview("last",*last_foreground)
         job.stop()
     clean=all(is_dir(p) and file_bytes(p/OWNER)==OWNER_BYTES for p in (install,app,save))
     clean=clean and file_bytes(sentinel)==unrelated and not any(p.suffix.lower()==".rxdata" for p in save.iterdir())
-    valid=complete(verified)
+    native_title=complete(verified)
+    native_menu=bool(input_proof and len(menu_verified)>=4 and
+                     menu_verified[-1]["elapsed_ms"]-menu_verified[0]["elapsed_ms"]>=900)
+    valid=native_title and (not menu or native_menu)
+    if menu:
+        verified_assets=menu_oracle.from_runtime(runtime)
+        need(verified_assets.groups==menu_oracle.groups,"native menu art changed while running")
     if not valid or not clean:
         for kind, preview in reader.preview_candidates.items():
             with previews[kind].open("xb") as f:
@@ -158,9 +199,10 @@ def run(install, receipt):
                  "private_previews":{kind:{"basis":"64x48 quantized exact-owned client only",
                                          "scene":p["class"],"method":p["method"]}
                                      for kind,p in reader.preview_candidates.items()},
-                 "passive_window_is_not_proof":True,"input_sent":False}
+                 "passive_window_is_not_proof":True,"input_attempt_after_ms":input_attempt,
+                 "input_sent":bool(input_proof),"native_empty_menu_samples":menu_verified}
         output(diagnostic,details)
-        raise RuntimeError("W07b2a not proved: "+json.dumps(details,ensure_ascii=True,separators=(",",":")))
+        raise RuntimeError(tag+" not proved: "+json.dumps(details,ensure_ascii=True,separators=(",",":")))
     need(sha(file_bytes(scripts))==SCRIPT_SHA and sha(file_bytes(config))==stage["configuration"],
          "unmodified Main and app settings not preserved")
     report={"marker":MARKER,"revision":os.environ["GITHUB_SHA"],"donor":DONOR,
@@ -177,10 +219,18 @@ def run(install, receipt):
             "no_preload":True,"capture_classifications_by_method":counts,"observed_scene_transitions":timeline,
             "input_sent":False,"save_slot_created":False,"unrelated_synthetic_fixture_unchanged":True,
             "scope":"external visible actual donor MODTS title through a distinct launcher; no memory observer or native save/write proof"}
+    if menu:
+        report.update(marker=MENU_MARKER, input_sent=True, input_proof=input_proof,
+                      load_menu={"expected": "native empty New Game/Options menu; Continue absent",
+                                 "pinned_menu_art":MENU_ART,"pinned_save_selector_git_blob":{PLUGIN:PLUGIN_SHA},
+                                 "samples":menu_verified},
+                      continue_visible=False,
+                      scope="stock no-arg title to empty native load menu; no Continue or native save/write/reload proof")
     output(receipt,report)
-    print(MARKER)
+    print(report["marker"])
 
 
 if __name__=="__main__":
-    need(len(sys.argv)==3,"expected only title-install path and receipt")
-    run(*(Path(i) for i in sys.argv[1:]))
+    need(len(sys.argv)==3 or (len(sys.argv)==4 and sys.argv[3]=="--load-menu"),
+         "expected title-install path and receipt, optionally --load-menu")
+    run(*(Path(i) for i in sys.argv[1:3]),menu=len(sys.argv)==4)

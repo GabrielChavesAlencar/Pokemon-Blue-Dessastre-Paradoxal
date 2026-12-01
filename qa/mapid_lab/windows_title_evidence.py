@@ -65,7 +65,7 @@ ART_POINTS = tuple((x,y) for x,y,*_ in ANCHORS) + tuple(
     p for points in SPLASHES.values() for p in points) + DARK_BORDER + tuple((x,y) for x,y,_ in PROMPT) + PROMPT_BLACK
 
 
-def classify(values, oracle=None):
+def classify(values, oracle=None, menu_oracle=None):
     exact = score([values.get((x,y)) for x,y,*_ in ANCHORS])
     known = {}
     border = sum(values.get(xy) is not None and max(values[xy])<=28 for xy in DARK_BORDER)
@@ -81,9 +81,10 @@ def classify(values, oracle=None):
     black=sum(values.get(xy) is not None and max(values[xy])<=8 for xy in PROMPT_BLACK)
     modular=oracle.score(values) if oracle is not None else None
     title_match=modular["stable_logos"] if modular is not None else exact["match"]
-    return {"title":exact,"modular_title":modular,"splashes":known,"prompt":{"text_samples":white,"black_samples":black,
+    menu=menu_oracle.score(values) if menu_oracle is not None else None
+    return {"title":exact,"modular_title":modular,"load_menu":menu,"splashes":known,"prompt":{"text_samples":white,"black_samples":black,
                                                      "exact":white==len(PROMPT) and black==len(PROMPT_BLACK)},
-            "scene":"title" if title_match else pairs[0] if len(pairs)==1 else
+            "scene":"title" if title_match else "load_menu" if menu and menu["match"] else pairs[0] if len(pairs)==1 else
                     "blank" if visible and all(max(v)<=14 for v in visible) else
                     "unrecognized" if visible else "unavailable",
             "available_points":len(visible),"distinct_sample_colors":len(set(visible))}
@@ -113,10 +114,11 @@ class BitmapInfo(ctypes.Structure):
 class ForegroundTitle:
     """Read sampled pixels only after confirming exact visible native HWND/process."""
 
-    def __init__(self, executable, oracle):
+    def __init__(self, executable, oracle, menu_oracle=None):
         self.expected = executable.resolve(strict=True)
         self.oracle = oracle
-        self.points = tuple(dict.fromkeys(ART_POINTS+oracle.points))
+        self.menu_oracle = menu_oracle
+        self.points = tuple(dict.fromkeys(ART_POINTS+oracle.points+(menu_oracle.points if menu_oracle else ())))
         self.win = ctypes.WinDLL("User32", use_last_error=True)
         self.gdi = ctypes.WinDLL("Gdi32", use_last_error=True)
         self.kernel = ctypes.WinDLL("Kernel32", use_last_error=True)
@@ -297,15 +299,15 @@ class ForegroundTitle:
             if buf:
                 whole[name]=buf
         candidates={key:classify(dict(zip(self.points,
-                                  (self.dib_pixel(buf,w,x,y) for x,y in relative))),self.oracle)
+                                  (self.dib_pixel(buf,w,x,y) for x,y in relative))),self.oracle,self.menu_oracle)
                     for key,buf in whole.items()}
         for bulk, fallback, coords in (("owned_window_bitblt","window_client_dc",relative),
                                        ("owned_desktop_bitblt","desktop_dc_getpixel",global_)):
             if bulk not in whole:
-                candidates[fallback]=classify(dict(zip(self.points,self.pixels(hwnd,coords,fallback.startswith("desktop")))),self.oracle)
+                candidates[fallback]=classify(dict(zip(self.points,self.pixels(hwnd,coords,fallback.startswith("desktop")))),self.oracle,self.menu_oracle)
         if self.win.GetForegroundWindow()!=hwnd or self.owner(hwnd)!=pid:
             return {"status":"foreground changed during capture"}
-        priority={"title":5,"splash1":4,"splash2":4,"unrecognized":3,"blank":2,"unavailable":1}
+        priority={"load_menu":6,"title":5,"splash1":4,"splash2":4,"unrecognized":3,"blank":2,"unavailable":1}
         def ranking(name):
             row=candidates[name]
             state=row["modular_title"]
@@ -313,7 +315,7 @@ class ForegroundTitle:
                     sum(state["assets"][k]["matched"] for k in ("logo1","logo2")))
         method=max(candidates,key=ranking)
         result=candidates[method]
-        classified={row["scene"] for row in candidates.values() if row["scene"] in ("title","splash1","splash2")}
+        classified={row["scene"] for row in candidates.values() if row["scene"] in ("load_menu","title","splash1","splash2")}
         if whole:
             # Pick the source with most useful exact evidence, or if both are
             # unknown use the owned client surface by deterministic insertion.
@@ -323,6 +325,6 @@ class ForegroundTitle:
         return {"status":"samples available","method":method,"width":w,"height":h,"dwm_flush":dwm,
                 "capture_ms":times,"total_capture_ms":round((time.perf_counter_ns()-began)/1_000_000,3),
                 "captured_methods":candidates,"scene":result["scene"] if len(classified)<=1 else "capture_disagreement",
-                "legacy_title":result["title"],"modular_title":result["modular_title"],
+                "legacy_title":result["title"],"modular_title":result["modular_title"],"load_menu":result["load_menu"],
                 "matches":sum(result["modular_title"]["assets"][k]["matched"] for k in ("logo1","logo2")),
                 "match":result["scene"]=="title" and len(classified)==1}
