@@ -65,7 +65,7 @@ ART_POINTS = tuple((x,y) for x,y,*_ in ANCHORS) + tuple(
     p for points in SPLASHES.values() for p in points) + DARK_BORDER + tuple((x,y) for x,y,_ in PROMPT) + PROMPT_BLACK
 
 
-def classify(values):
+def classify(values, oracle=None):
     exact = score([values.get((x,y)) for x,y,*_ in ANCHORS])
     known = {}
     border = sum(values.get(xy) is not None and max(values[xy])<=28 for xy in DARK_BORDER)
@@ -79,9 +79,11 @@ def classify(values):
     visible=[v for v in values.values() if v is not None]
     white=sum(values.get((x,y)) is not None and max(abs(c-v) for c in values[(x,y)])<=8 for x,y,v in PROMPT)
     black=sum(values.get(xy) is not None and max(values[xy])<=8 for xy in PROMPT_BLACK)
-    return {"title":exact,"splashes":known,"prompt":{"text_samples":white,"black_samples":black,
+    modular=oracle.score(values) if oracle is not None else None
+    title_match=modular["stable_logos"] if modular is not None else exact["match"]
+    return {"title":exact,"modular_title":modular,"splashes":known,"prompt":{"text_samples":white,"black_samples":black,
                                                      "exact":white==len(PROMPT) and black==len(PROMPT_BLACK)},
-            "scene":"title" if exact["match"] else pairs[0] if len(pairs)==1 else
+            "scene":"title" if title_match else pairs[0] if len(pairs)==1 else
                     "blank" if visible and all(max(v)<=14 for v in visible) else
                     "unrecognized" if visible else "unavailable",
             "available_points":len(visible),"distinct_sample_colors":len(set(visible))}
@@ -111,8 +113,10 @@ class BitmapInfo(ctypes.Structure):
 class ForegroundTitle:
     """Read sampled pixels only after confirming exact visible native HWND/process."""
 
-    def __init__(self, executable):
+    def __init__(self, executable, oracle):
         self.expected = executable.resolve(strict=True)
+        self.oracle = oracle
+        self.points = tuple(dict.fromkeys(ART_POINTS+oracle.points))
         self.win = ctypes.WinDLL("User32", use_last_error=True)
         self.gdi = ctypes.WinDLL("Gdi32", use_last_error=True)
         self.kernel = ctypes.WinDLL("Kernel32", use_last_error=True)
@@ -277,7 +281,7 @@ class ForegroundTitle:
         origin=wintypes.POINT(0,0)
         if not self.win.ClientToScreen(hwnd,ctypes.byref(origin)):
             return {"status":"screen coordinates unavailable"}
-        relative=[((2*x+1)*w//(2*ART_SIZE[0]),(2*y+1)*h//(2*ART_SIZE[1])) for x,y in ART_POINTS]
+        relative=[((2*x+1)*w//(2*ART_SIZE[0]),(2*y+1)*h//(2*ART_SIZE[1])) for x,y in self.points]
         global_=[(x+origin.x,y+origin.y) for x,y in relative]
         if not all(self.owner(self.win.WindowFromPoint(wintypes.POINT(x,y)))==pid for x,y in global_):
             return {"status":"owned client partly obscured", "width":w, "height":h}
@@ -292,26 +296,33 @@ class ForegroundTitle:
             times[name]=round((time.perf_counter_ns()-before)/1_000_000,3)
             if buf:
                 whole[name]=buf
-        candidates={key:classify(dict(zip(ART_POINTS,
-                                  (self.dib_pixel(buf,w,x,y) for x,y in relative))))
+        candidates={key:classify(dict(zip(self.points,
+                                  (self.dib_pixel(buf,w,x,y) for x,y in relative))),self.oracle)
                     for key,buf in whole.items()}
         for bulk, fallback, coords in (("owned_window_bitblt","window_client_dc",relative),
                                        ("owned_desktop_bitblt","desktop_dc_getpixel",global_)):
             if bulk not in whole:
-                candidates[fallback]=classify(dict(zip(ART_POINTS,self.pixels(hwnd,coords,fallback.startswith("desktop")))))
+                candidates[fallback]=classify(dict(zip(self.points,self.pixels(hwnd,coords,fallback.startswith("desktop")))),self.oracle)
         if self.win.GetForegroundWindow()!=hwnd or self.owner(hwnd)!=pid:
             return {"status":"foreground changed during capture"}
         priority={"title":5,"splash1":4,"splash2":4,"unrecognized":3,"blank":2,"unavailable":1}
-        method=max(candidates,key=lambda n:(priority[candidates[n]["scene"]],candidates[n]["title"]["matches"]))
+        def ranking(name):
+            row=candidates[name]
+            state=row["modular_title"]
+            return (priority[row["scene"]],state["prompt_seen"],
+                    sum(state["assets"][k]["matched"] for k in ("logo1","logo2")))
+        method=max(candidates,key=ranking)
         result=candidates[method]
         classified={row["scene"] for row in candidates.values() if row["scene"] in ("title","splash1","splash2")}
         if whole:
             # Pick the source with most useful exact evidence, or if both are
             # unknown use the owned client surface by deterministic insertion.
-            full=max(whole,key=lambda n:(priority[candidates[n]["scene"]],candidates[n]["title"]["matches"]))
+            full=max(whole,key=ranking)
             self._last_capture={"raw":whole[full],"hwnd":hwnd,"pid":pid,"w":w,"h":h,"x0":origin.x,"y0":origin.y,
                                 "scene":candidates[full]["scene"],"source":full}
         return {"status":"samples available","method":method,"width":w,"height":h,"dwm_flush":dwm,
                 "capture_ms":times,"total_capture_ms":round((time.perf_counter_ns()-began)/1_000_000,3),
                 "captured_methods":candidates,"scene":result["scene"] if len(classified)<=1 else "capture_disagreement",
-                **result["title"],"match":result["scene"]=="title" and len(classified)==1}
+                "legacy_title":result["title"],"modular_title":result["modular_title"],
+                "matches":sum(result["modular_title"]["assets"][k]["matched"] for k in ("logo1","logo2")),
+                "match":result["scene"]=="title" and len(classified)==1}

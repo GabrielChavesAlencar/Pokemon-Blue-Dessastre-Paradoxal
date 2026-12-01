@@ -8,6 +8,7 @@ on:
       - 'qa/mapid_lab/stage_windows_native_title.py'
       - 'qa/mapid_lab/verify_windows_native_title.py'
       - 'qa/mapid_lab/windows_title_evidence.py'
+      - 'qa/mapid_lab/native_modular_title.py'
 permissions:
   contents: read
 concurrency:

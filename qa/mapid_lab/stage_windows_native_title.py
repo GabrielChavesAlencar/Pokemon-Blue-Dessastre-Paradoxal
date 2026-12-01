@@ -11,10 +11,11 @@ from crash_recovery import file_bytes, is_dir, no_link
 from stage_windows_native_launcher import configuration, intro_preflight, ORG
 from windows_boot import DONOR, SCRIPT_SHA, need
 from windows_title_evidence import ART_SHA256
+from native_modular_title import verify_modular_package
 
 
 ALIAS = "QA-Native-Title"
-MARKER = "MAPID_W07B2A_WINDOWS_STOCK_TITLE_RENDERED_OK"
+MARKER = "MAPID_W07B2A_WINDOWS_NATIVE_MODULAR_TITLE_RENDERED_OK"
 
 
 def stock_title_config(source):
@@ -50,6 +51,7 @@ def stage(install, mesa):
     need(sha(file_bytes(original))==SCRIPT_SHA and sha(file_bytes(title))==ART_SHA256 and
          not os.path.lexists(runtime/"BlueMapIDObserver.rb"),"stock scripts, title or preload evidence differs")
     art=intro_preflight(runtime)
+    active=verify_modular_package(runtime)
     config.write_text(stock_title_config(file_bytes(config).decode("utf-8-sig")),encoding="utf-8",newline="\n")
     mesa_hashes={}
     for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
@@ -61,9 +63,9 @@ def stage(install, mesa):
     need("opengl32.dll" in mesa_hashes,"pinned Mesa renderer not staged")
     with (install/"native-title-stage.json").open("x",encoding="utf-8") as out:
         json.dump({"runtime":sha(file_bytes(executable)),"configuration":sha(file_bytes(config)),
-                   "original_scripts":SCRIPT_SHA,"title_png":ART_SHA256,"intro_assets":art,
+                   "original_scripts":SCRIPT_SHA,"title_png":ART_SHA256,"intro_assets":art,"active_modular_title":active,
                    "org":ORG,"app":ALIAS,"renderer":mesa_hashes},out)
-    print("W07b2a staged original Main and pinned stock title; no preload or proof yet")
+    print("W07b2a staged original Main and pinned active MODTS title; no preload or proof yet")
 
 
 if __name__=="__main__":

@@ -15,13 +15,22 @@ from stage_windows_native_launcher import INTRO_ASSETS
 from verify_windows_launcher import NAME, OWNER, OWNER_BYTES, SELECTORS
 from windows_boot import DONOR, SCRIPT_SHA, need
 from windows_owned_job import OwnedWindowsJob, windows_for
-from windows_title_evidence import ART_SHA256, ART_SIZE, ANCHORS, ForegroundTitle, MIN_MATCHES, MIN_PALETTE, TOLERANCE
+from windows_title_evidence import ART_SHA256, ART_SIZE, ForegroundTitle
+from native_modular_title import ASSET_PACKAGE, COMPOSITION, PINNED_SOURCES, ModularOracle, verify_modular_package
 
 
 def output(path, doc):
     with path.open("x",encoding="utf-8") as f:
         json.dump(doc,f,indent=2)
         f.write("\n")
+
+
+def complete(sequence):
+    return (len(sequence)>=4 and sequence[-1]["elapsed_ms"]-sequence[0]["elapsed_ms"]>=900 and
+            all(x["modular_title"]["stable_logos"] for x in sequence) and
+            any(x["modular_title"]["prompt_seen"] for x in sequence) and
+            len({x["modular_title"]["animation_signature"] for x in sequence if
+                 x["modular_title"]["animation_signature"]})>=2)
 
 
 def run(install, receipt):
@@ -45,6 +54,7 @@ def run(install, receipt):
          sha(file_bytes(scripts))==stage["original_scripts"]==SCRIPT_SHA and
          sha(file_bytes(title))==stage["title_png"]==ART_SHA256 and
          stage["intro_assets"]==INTRO_ASSETS and stage["org"]==ORG and stage["app"]==ALIAS and
+         stage["active_modular_title"]==verify_modular_package(runtime) and
          stage["renderer"].get("opengl32.dll")==sha(file_bytes(runtime/"opengl32.dll")) and
          file_bytes(install/OWNER)==OWNER_BYTES and
          b'"dataPathApp": "QA-Native-Title"' in native_config and
@@ -66,7 +76,8 @@ def run(install, receipt):
     env={k:v for k,v in os.environ.items() if k not in SELECTORS and not any(
         w in k.upper() for w in ("TOKEN","SECRET","PASSWORD"))}
     env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
-    reader=ForegroundTitle(engine)
+    oracle=ModularOracle.from_runtime(runtime)
+    reader=ForegroundTitle(engine,oracle)
     verified=[]
     best=None
     visible=[]
@@ -126,14 +137,14 @@ def run(install, receipt):
             if verified and verified[-1]["native_pid"]!=pid:
                 verified.clear()
             verified.append(evidence)
-            if len(verified)>=4 and verified[-1]["elapsed_ms"]-verified[0]["elapsed_ms"]>=900:
+            if complete(verified):
                 break
         if last_foreground[0] is not None:
             reader.stash_preview("last",*last_foreground)
         job.stop()
     clean=all(is_dir(p) and file_bytes(p/OWNER)==OWNER_BYTES for p in (install,app,save))
     clean=clean and file_bytes(sentinel)==unrelated and not any(p.suffix.lower()==".rxdata" for p in save.iterdir())
-    valid=len(verified)>=4 and verified[-1]["elapsed_ms"]-verified[0]["elapsed_ms"]>=900
+    valid=complete(verified)
     if not valid or not clean:
         for kind, preview in reader.preview_candidates.items():
             with previews[kind].open("xb") as f:
@@ -141,6 +152,9 @@ def run(install, receipt):
         details={"result":reason if not valid else "title matched but Lab root isolation did not",
                  "best_sample":best,"final_sample":latest,"owned_window_samples":visible,
                  "capture_classifications_by_method":counts,"observed_scene_transitions":timeline,
+                 "stable_sequence_samples":len(verified),
+                 "stock_prompt_seen":any(x["modular_title"]["prompt_seen"] for x in verified),
+                 "animated_background_signatures":len({x["modular_title"]["animation_signature"] for x in verified}),
                  "private_previews":{kind:{"basis":"64x48 quantized exact-owned client only",
                                          "scene":p["class"],"method":p["method"]}
                                      for kind,p in reader.preview_candidates.items()},
@@ -152,12 +166,17 @@ def run(install, receipt):
     report={"marker":MARKER,"revision":os.environ["GITHUB_SHA"],"donor":DONOR,
             "launcher_sha256":launcher_hash,"native_engine_sha256":stage["runtime"],
             "unchanged_native_scripts":SCRIPT_SHA,"application_identity":{"org":ORG,"app":ALIAS},
-            "title_reference":{"sha256":ART_SHA256,"original_size":ART_SIZE,"anchors":len(ANCHORS),
-                               "minimum_match":MIN_MATCHES,"minimum_colors":MIN_PALETTE,"channel_tolerance":TOLERANCE},
+            "title_reference":{"original_size":ART_SIZE,"active_plugin": "Modular Title Screen v21",
+                               "pinned_ruby_source_git_blobs":PINNED_SOURCES,"pinned_sprite_git_blobs":ASSET_PACKAGE,
+                               "actual_composition":{k: {"size":v[0],"origin":v[1],"sha256":v[2],
+                                                          "opaque_grid_points":v[3]} for k,v in COMPOSITION.items()},
+                               "legacy_flat_title_png_sha256":ART_SHA256,
+                               "required_prompt_at_least_once":True,
+                               "required_animation_signatures":2},
             "launcher_pid":launcher_pid,"samples":verified,
             "no_preload":True,"capture_classifications_by_method":counts,"observed_scene_transitions":timeline,
             "input_sent":False,"save_slot_created":False,"unrelated_synthetic_fixture_unchanged":True,
-            "scope":"external visible stock title through a distinct launcher; no memory observer or native save/write proof"}
+            "scope":"external visible actual donor MODTS title through a distinct launcher; no memory observer or native save/write proof"}
     output(receipt,report)
     print(MARKER)
 
