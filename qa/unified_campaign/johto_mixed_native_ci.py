@@ -13,6 +13,7 @@ import stat
 import sys
 import subprocess
 import tempfile
+import time
 import zlib
 
 from qa.unified_campaign import johto_native_ci as engine
@@ -279,6 +280,15 @@ def patch_runtime(raw, *, compile_only, token, full_legacy=False):
     REQUIRE("MixedWorldNativeCheck" not in body and body.count("JohtoOpeningNativeCheck.")==
             (1 if compile_only else 2),"Contrato de hook nativo mudou.")
     body=body.replace("JohtoOpeningNativeCheck.","MixedWorldNativeCheck.")
+    phases = {"PluginManager.runPlugins": "load_plugins"}
+    if compile_only:
+        phases["Compiler.main"] = "compile_full" if full_legacy else "compile_pbs"
+    else:
+        phases["Game.set_up_system"] = "set_up_system"
+    for call, phase in phases.items():
+        body = re.sub(rf"^( +){re.escape(call)}\n",
+                      rf'\1File.binwrite("{PHASE}", "{phase}")\n\1{call}\n',
+                      body, flags=re.MULTILINE)
     if compile_only and not full_legacy:
         sections=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Compiler_MapsAndEvents"]
         REQUIRE(len(sections)==1,"Seção de migração RMXP ausente ou ambígua.")
@@ -303,16 +313,24 @@ def run_engine(game, profile, token, *, compile_only, full_legacy=False):
     env.update(APPDATA=str(app),LOCALAPPDATA=str(local),USERPROFILE=str(profile),
                BLUE_JOHTO_QA_PROFILE=str(profile),GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     label="compile" if compile_only else "smoke"
+    timeout = (600 if compile_only else
+               240 if any((game/p).is_file() for p in (WARP_INPUT,KALOS_WARP_IN)) else 120)
     log=profile/(label+".log")
     engine.atomic(scripts,patched)
     try:
+        engine.atomic(game/PHASE, f"launch_{label}".encode("ascii"))
+        started = time.monotonic()
         try:
             with log.open("xb") as stream:
                 process=subprocess.run([str(game/"Game.exe"),*(["debug"] if compile_only else [])],
                     cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=stream,
-                    stderr=subprocess.STDOUT,timeout=600 if compile_only else 240 if any((game/p).is_file() for p in (WARP_INPUT,KALOS_WARP_IN)) else 120,check=False)
+                    stderr=subprocess.STDOUT,timeout=timeout,check=False)
         except subprocess.TimeoutExpired as err:
-            raise ValueError("Game.exe não terminou: "+label+engine.diagnostic(game,log)) from err
+            stage = mixed.READ(game,PHASE,optional=True,limit=128) or b""
+            phase = stage.decode("ascii") if re.fullmatch(rb"[a-z0-9_]{1,64}", stage) else "unknown"
+            elapsed = time.monotonic() - started
+            raise ValueError(f"Game.exe excedeu {timeout}s em {label}/{phase} "
+                             f"({elapsed:.1f}s decorridos)."+engine.diagnostic(game,log)) from err
         REQUIRE(process.returncode==0,"Game.exe saiu com erro em "+label+engine.diagnostic(game,log))
     finally:
         engine.atomic(scripts,original)

@@ -107,14 +107,70 @@ class MixedNativeTests(unittest.TestCase):
             self.assertNotIn("JohtoOpeningNativeCheck",body)
             self.assertNotIn("Game.save",body)
             self.assertEqual(body.count("Compiler.main\n"),1 if compiling else 0)
+            self.assertIn(f'File.binwrite("{native.PHASE}", "load_plugins")\n    PluginManager.runPlugins',body)
             if not compiling:
                 self.assertIn("MixedWorldNativeCheck.run",body)
+                self.assertIn(f'File.binwrite("{native.PHASE}", "set_up_system")\n    Game.set_up_system',body)
                 self.assertEqual(compiler,migration)
             else:
                 self.assertIn("RESULT=PASS",body)
+                self.assertIn(f'File.binwrite("{native.PHASE}", "compile_pbs")\n      Compiler.main',body)
                 self.assertIn("File::EXCL",compiler)
                 self.assertIn("return nil",compiler)
             self.assertNotIn("compile_trainer_events",body)
+
+    def test_engine_timeout_reports_last_phase_and_restores_scripts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            game=root/"game"
+            (game/"Data").mkdir(parents=True)
+            profile=root/"profile"
+            profile.mkdir()
+            scripts=game/"Data/Scripts.rxdata"
+            scripts.write_bytes(b"original")
+
+            def timeout(argv, **kwargs):
+                self.assertEqual((game/native.PHASE).read_bytes(),b"launch_smoke")
+                self.assertEqual(kwargs["timeout"],120)
+                (game/native.PHASE).write_bytes(b"reload_synthetic_hoenn")
+                raise subprocess.TimeoutExpired(argv,kwargs["timeout"])
+
+            with (patch.object(native,"patch_runtime",return_value=b"patched"),
+                  patch.object(native.subprocess,"run",side_effect=timeout),
+                  patch.object(native.time,"monotonic",side_effect=(10.0,130.0)),
+                  self.assertRaisesRegex(ValueError,r"120s em smoke/reload_synthetic_hoenn \(120\.0s")):
+                native.run_engine(game,profile,TOKEN,compile_only=False)
+            self.assertEqual(scripts.read_bytes(),b"original")
+
+    def test_synthetic_state_allows_only_exact_hoenn_reload_revisions(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby: self.skipTest("Ruby not installed")
+        harness=Path(native.ROOT,"qa/unified_campaign/MixedWorldNativeCheck.rb")
+        script='''
+def rejected(label, stored, observed)
+  MixedWorldNativeCheck.verify_reloaded_state(label, stored, observed)
+rescue RuntimeError => error
+  raise unless error.message.start_with?("Mixed Windows QA:")
+else
+  abort "unexpected save state accepted"
+end
+h = { "initial" => "HOENN", "current" => "HOENN", "progress" => [] }
+revisions = {
+  "presentation_revision" => 1, "h14_currents_revision" => 1, "h14_ship_revision" => 1
+}
+loaded = h.merge("hoenn_pilot" => revisions)
+MixedWorldNativeCheck.verify_reloaded_state("HOENN", h, loaded)
+abort "repairs leaked into stored state" if h.key?("hoenn_pilot")
+rejected("HOENN", h, h)
+rejected("HOENN", h, loaded.merge("hoenn_pilot" => revisions.merge("h14_ship_revision" => 2)))
+rejected("HOENN", h, loaded.merge("hoenn_pilot" => revisions.merge("unexpected" => nil)))
+rejected("HOENN", h, loaded.merge("progress" => ["unexpected"]))
+rejected("HOENN", loaded, loaded)
+k = { "initial" => "KANTO", "current" => "KANTO" }
+MixedWorldNativeCheck.verify_reloaded_state("KANTO", k, k)
+rejected("KANTO", k, k.merge("hoenn_pilot" => revisions))
+'''
+        subprocess.run([ruby,"--disable-gems","-r",str(harness),"-e",script],check=True,timeout=15)
 
 
     def test_rmxp_migration_guard_is_ephemeral_exactly_once_and_narrow(self):

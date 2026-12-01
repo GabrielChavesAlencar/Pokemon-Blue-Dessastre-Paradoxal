@@ -2,9 +2,32 @@
 module MixedWorldNativeCheck
   REGIONS = %w[KANTO HOENN JOHTO].freeze
   STAGE = "Data/blue-mixed-native-stage.txt".freeze
+  HOENN_RELOAD_REVISIONS = {
+    "presentation_revision" => 1,
+    "h14_currents_revision" => 1,
+    "h14_ship_revision" => 1
+  }.freeze
 
   def self.require!(condition, message)
     raise "Mixed Windows QA: #{message}" unless condition
+  end
+
+  def self.verify_reloaded_state(label, stored, observed)
+    require!(observed.is_a?(Hash) && observed["initial"] == label && observed["current"] == label,
+             "#{label}: estado regional após reload #{observed && observed.values_at('initial','current').inspect}")
+    expected = stored
+    if label == "HOENN"
+      # The fresh fixture has no Hoenn history. LoadCurrentMaps refreshes its
+      # cached map and marks these three installed revisions in memory.
+      require!(!stored.key?("hoenn_pilot"), "HOENN: o slot inicial já contém estado do piloto.")
+      expected = stored.merge("hoenn_pilot" => HOENN_RELOAD_REVISIONS)
+    end
+    changed = (observed.keys | expected.keys).reject do |key|
+      observed.key?(key) && expected.key?(key) && observed[key] == expected[key]
+    end.sort
+    require!(observed == expected,
+             "#{label}: campos divergentes #{changed.inspect}; " +
+             "esperado #{expected.slice(*changed).inspect}; observado #{observed.slice(*changed).inspect}")
   end
 
   def self.isolate_save_directory
@@ -148,6 +171,8 @@ module MixedWorldNativeCheck
       path, raw, expected = slots.fetch(label)
       saved = SaveData.read_from_file(path)
       require!(saved.is_a?(Hash),"Slot sintético não retornou um save nativo.")
+      require!(saved[:global_metadata]&.blue_regions == expected,
+               "#{label}: estado gravado difere do estado anterior ao reload.")
       SaveData.mark_values_as_unloaded
       Game.load(saved)
       actual_location=[$game_map.map_id,$game_player.x,$game_player.y]
@@ -155,16 +180,12 @@ module MixedWorldNativeCheck
       require!(actual_location==[mid,x,y],
                "#{label}: posição esperada #{[mid,x,y].inspect}; observada #{actual_location.inspect}")
       require!(File.binread(path)==raw, "#{label}: reabrir alterou os bytes do arquivo.")
-      require!(observed.is_a?(Hash) && observed["initial"]==label && observed["current"]==label,
-               "#{label}: estado regional após reload #{observed && observed.values_at('initial','current').inspect}")
-      changed=(observed.keys|expected.keys).select { |key| observed[key]!=expected[key] }.sort
-      require!(changed.empty?,
-               "#{label}: estado sintético mudou nos campos #{changed.inspect}; " +
-               "antes #{expected.slice(*changed).inspect}; depois #{observed.slice(*changed).inspect}")
+      verify_reloaded_state(label, expected, observed)
     end
     require!(slots.values.all? { |path, raw, _| File.binread(path)==raw } &&
              Dir.children(@saves).sort == slots.values.map{|row| File.basename(row[0])}.sort,
              "Há saves extras na pasta descartável.")
+    File.binwrite(STAGE, "synthetic_saves_verified")
     File.binwrite("Data/blue-mixed-synthetic-saves-proof.txt",
                   (["BLUE_MIXED_SYNTHETIC_SAVE_PROOF_V1",token] + rows.map{|r|r[0]}).join("\n")+"\n")
   end
