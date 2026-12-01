@@ -2,6 +2,7 @@
 import ctypes
 from ctypes import wintypes
 import os
+import re
 import subprocess
 import time
 
@@ -53,11 +54,22 @@ def sanitized(text):
 
 
 DIALOG_CUES = (
-    "failed to load", "script syntax", "cannot load", "no such file", "missing",
-    "exception", "syntaxerror", "runtimeerror", "nameerror", "typeerror",
-    "loaderror", "renderer", "opengl", "directx", "compiler", "invalid",
-    "different app identity", "path differs", "pluginerror", "script error",
+    "failed to load", "unable to", "script syntax", "cannot load", "no such file", "missing",
+    "exception", "syntaxerror", "runtimeerror", "nameerror", "typeerror", "loaderror", "mkxperror",
+    "renderer", "opengl", "directx", "compiler", "invalid", "different app identity", "path differs",
+    "pluginerror", "script error", "script", "occurred", "stack overflow", "assertion",
+    "access violation", "shader", "framebuffer", "freeze", "transition", "rounding",
+    "debug", "ruby", "rgss", "sdl", "gallium", "mesa", "llvmpipe", "font", "sound",
+    "gpu", "graphics", "texture", "bitmap", "surface", "audio", "openal", "ogg",
+    "message", "code", "press", "continue", "warning", "window", "restart", "quit",
 )
+DIALOG_PATTERNS = {
+    "mkxp-ruby-exception-format": re.compile(r"script '[^'\r\n]{1,120}' line [0-9]{1,5}: [a-z0-9_:]+ occurred\.", re.I),
+    "rgss-stuck-notice": re.compile(r"the rgss script seems to be stuck", re.I),
+    "mkxp-missing-script-file": re.compile(r"no script file has been specified|unable to load scripts from", re.I),
+    "ruby-initialization-failed": re.compile(r"an error occurred while initializing ruby", re.I),
+}
+READ_ERRORS = {0:"empty-or-unknown", 5:"access-denied", 1400:"window-gone", 1460:"timeout"}
 
 
 def windows_for(pids):
@@ -81,32 +93,41 @@ def windows_for(pids):
     win.SendMessageTimeoutW.restype = wintypes.LPARAM
     out = set()
 
-    def dialog_cues(parent):
-        result = set()
-        sampled = 0
+    def dialog_details(parent):
+        result, format_matches, observed = set(), set(), []
+        eligible = 0
 
         @proc
         def child(hwnd, _):
-            nonlocal sampled
-            if sampled >= 4:
+            nonlocal eligible
+            if eligible >= 8:
                 return False
             pid = wintypes.DWORD()
             win.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
             klass = ctypes.create_unicode_buffer(80)
             win.GetClassNameW(hwnd, klass, len(klass))
-            if pid.value in pids and klass.value.lower() == "static":
-                sampled += 1
-                local = ctypes.create_unicode_buffer(512)
-                ignored = ctypes.c_size_t()
-                ok = win.SendMessageTimeoutW(hwnd, 0x000D, len(local), ctypes.addressof(local),
-                                             0x0002, 100, ctypes.byref(ignored))  # WM_GETTEXT, abort on hung
-                if ok:
-                    text = local.value.lower()
-                    result.update(word for word in DIALOG_CUES if word in text)
+            kind = klass.value.lower()
+            if pid.value not in pids or kind not in ("static", "button", "edit"):
+                return True
+            eligible += 1
+            local = ctypes.create_unicode_buffer(768)
+            chars = ctypes.c_size_t()
+            ctypes.set_last_error(0)
+            ok = win.SendMessageTimeoutW(hwnd, 0x000D, len(local), ctypes.addressof(local), 0x0023,
+                                         200, ctypes.byref(chars))  # WM_GETTEXT, block/abort on hang/error on exit
+            if not ok:
+                observed.append((kind, READ_ERRORS.get(ctypes.get_last_error(), "other-failure"), 0))
+                return True
+            value = local.value
+            observed.append((kind, "text" if value else "empty-text", min(len(value),len(local)-1)))
+            if kind != "button":
+                text = value.lower()
+                result.update(word for word in DIALOG_CUES if word in text)
+                format_matches.update(label for label,pattern in DIALOG_PATTERNS.items() if pattern.search(value))
             return True
 
         win.EnumChildWindows(parent, child, 0)
-        return tuple(sorted(result))
+        return tuple(sorted(result)), tuple(sorted(format_matches)), tuple(sorted(observed))
 
     @proc
     def callback(hwnd, _):
@@ -118,13 +139,16 @@ def windows_for(pids):
             win.GetClassNameW(hwnd, klass, len(klass))
             category = "dialog" if klass.value == "#32770" else (
                 "SDL game window" if klass.value.upper().startswith("SDL") else "other window")
-            cues = dialog_cues(hwnd) if category == "dialog" else ()
-            out.add((pid.value, category, sanitized(title.value), cues))
+            cues, formats, controls = dialog_details(hwnd) if category == "dialog" else ((),(),())
+            out.add((pid.value, category, sanitized(title.value), cues, formats, controls))
         return True
 
     win.EnumWindows(callback, 0)
-    return [{"pid": p, "type": k, "caption": c, "message_cues": list(words)}
-            for p,k,c,words in sorted(out)]
+    return [{"pid": p, "type": k, "caption": c, "message_cues": list(words),
+             "known_format": list(formats),
+             "control_reads": [{"class":cls,"result":status,"text_length":length}
+                               for cls,status,length in controls]}
+            for p,k,c,words,formats,controls in sorted(out)]
 
 
 class OwnedWindowsJob:

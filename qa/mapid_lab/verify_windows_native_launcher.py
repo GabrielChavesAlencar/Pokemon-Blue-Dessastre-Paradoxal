@@ -23,7 +23,9 @@ TRACE_LABELS = frozenset({
     "title", "title_confirm", "stock_load_screen", "load_menu", "menu_confirm",
     "game_create", "game_reopen", "native_field_create", "native_field_reopen",
     "native_root_mismatch", "native_observer_guard_failed", "intro_initialize",
-    "intro_splash", "title_rendering",
+    "intro_splash", "title_rendering", "intro_transition_wrapper_call",
+    "intro_transition_wrapper_return", "intro_transition_c_call", "intro_transition_c_return",
+    "stock_modal_api_enter", "stock_modal_api_return",
 })
 ERROR_CUES = (
     "script error", "syntaxerror", "runtimeerror", "typeerror", "nameerror",
@@ -99,7 +101,7 @@ def execute(launcher, cwd, env, log, *, app, phase, failure_receipt, args=(), ti
             if now >= next_snapshot:
                 visible = windows_for(job.pids())
                 for row in visible:
-                    tag = (row["pid"], row["type"], row["caption"], tuple(row["message_cues"]))
+                    tag = json.dumps(row, sort_keys=True)
                     if tag not in sampled:
                         sampled.add(tag)
                         snapshot.append(row)

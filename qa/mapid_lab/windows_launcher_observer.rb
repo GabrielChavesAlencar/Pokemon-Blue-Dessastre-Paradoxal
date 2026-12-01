@@ -144,6 +144,19 @@ module BlueMapIDNativeObserver
 
   def self.on_trace(e)
     return intro_fault(e) if e.event==:raise
+    if @intro_seen && !@intro_initialized && e.method_id==:transition &&
+       defined?(Graphics) && e.self.equal?(Graphics)
+      case e.event
+      when :call then diag("intro_transition_wrapper_call")
+      when :return then diag("intro_transition_wrapper_return")
+      when :c_call then diag("intro_transition_c_call")
+      when :c_return then diag("intro_transition_c_return")
+      end
+    end
+    if @intro_seen && [ :print, :p, :msgbox, :msgbox_p ].include?(e.method_id) &&
+       [ :c_call, :c_return ].include?(e.event)
+      diag(e.event==:c_call ? "stock_modal_api_enter" : "stock_modal_api_return")
+    end
     case [e.event,e.method_id,e.defined_class.to_s]
     when [:call,:mainFunctionDebug,"Object"]
       diag("stock_main")
@@ -153,6 +166,7 @@ module BlueMapIDNativeObserver
       @intro_seen=true
       diag("stock_intro")
     when [:call,:initialize,"IntroEventScene"]
+      @intro_initialized=true
       diag("intro_initialize")
     when [:call,:open_splash,"IntroEventScene"]
       diag("intro_splash")
@@ -193,6 +207,6 @@ module BlueMapIDNativeObserver
   end
   diag("native_preload")
   Input.singleton_class.prepend(ConfirmationInput)
-  TRACE = TracePoint.new(:call,:return,:raise) { |e| on_trace(e) }
+  TRACE = TracePoint.new(:call,:return,:raise,:c_call,:c_return) { |e| on_trace(e) }
   TRACE.enable
 end
