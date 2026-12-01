@@ -1,4 +1,4 @@
-name: "Johto regional - Cut nativo, Ilex e Rota 34 QA"
+name: "Johto regional - CutTree nativa no gargalo de Ilex"
 
 on:
   push:
@@ -16,6 +16,8 @@ on:
       - 'qa/unified_campaign/johto_azalea_bugsy.py'
       - 'qa/unified_campaign/johto_ilex_cut.py'
       - 'qa/unified_campaign/johto_ilex_route34.py'
+      - 'qa/unified_campaign/johto_ilex_cut_tree.py'
+      - 'qa/unified_campaign/JohtoIlexCutTreeCheck.rb'
       - 'qa/unified_campaign/JohtoIlexRoute34Check.rb'
       - 'qa/unified_campaign/JohtoIlexCutCheck.rb'
       - 'qa/unified_campaign/JohtoAzaleaBugsyCheck.rb'

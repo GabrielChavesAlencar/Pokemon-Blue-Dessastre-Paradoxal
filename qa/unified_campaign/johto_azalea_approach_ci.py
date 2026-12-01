@@ -26,6 +26,7 @@ from qa.unified_campaign import johto_well_story_gate as story
 from qa.unified_campaign import johto_well_rocket as rocket
 from qa.unified_campaign import johto_ilex_cut as ilex
 from qa.unified_campaign import johto_ilex_route34 as route34
+from qa.unified_campaign import johto_ilex_cut_tree as cut_tree
 from server.ruby_marshal import loads, text
 
 REF="refs/heads/feature/johto-azalea-approach-qa"
@@ -37,6 +38,7 @@ CORE="Data/blue-johto-regional-core.rb"
 HARNESS="Data/blue-johto-azalea-approach.rb"
 ILEX_HARNESS="Data/blue-johto-ilex-cut.rb"
 ROUTE34_HARNESS="Data/blue-johto-ilex-route34.rb"
+CUTTREE_HARNESS="Data/blue-johto-ilex-cut-tree.rb"
 MAIN_SHA256="6f9407566ec68b2101ebae1372d7ad1733057a26669ad52756774ae834deea2e"
 PLUGIN_CACHE="Data/PluginScripts.rxdata"
 PLUGIN_CACHE_BLOB="b3d777e59e766b6008cc1944873b39ca82fc5c27"
@@ -53,8 +55,8 @@ PHASES={"MAIN_ENTERED","PLUGINS_LOADING","PLUGINS_READY","CONNECTIONS_COMPILING"
         "CONNECTIONS_READY","METADATA_COMPILING","METADATA_READY","REGIONAL_COMPILED",
         "NATIVE_INITIALIZING","NATIVE_WALK","NATIVE_RETURNED",
         "ROCKET_TYPES_COMPILING","ROCKET_TEAMS_COMPILING","ROCKET_TEAMS_READY",
-        "R34_REAL_HM_REWARD","R34_NATIVE_REFUSAL_WITHOUT_LEARNED_CUT",
-        "R34_NATIVELY_TEACH_CUT","R34_PHYSICAL_GATE_AND_RETURN"}
+        "CUTTREE_REAL_HM_REWARD","CUTTREE_SOLID_DENIED_WITHOUT_CUT","CUTTREE_STOCK_HM_TEACH",
+        "CUTTREE_STOCK_HIDDEN_MOVE","CUTTREE_WALK_THROUGH_NATIVE_ERASED_TILE"}
 R33,AZALEA=(109,82)
 W_SW,EDGE_R,EDGE_A,WELL=(12,31),(0,35),(57,27),(49,20)
 LEGS=[16,15,15,16]
@@ -161,6 +163,7 @@ def build_payload(game,stage,author_rows,tools):
     payload[f"Data/Map{qa[4]:03d}.rxdata"]=route_raw
     map_hashes.append(o.sha(route_raw))
     payload.update(route34.mount(payload,info,qa,tools))
+    payload.update(cut_tree.mount(payload,qa,tools))
     REQUIRE(len(info)==len(orig_info)+6,"Índice efêmero não contém exatamente seis mapas.")
     payload[o.INFOS]=serialize(info)
     # Keep the original compact art required by the appended tiles definitions.
@@ -205,33 +208,26 @@ def regional_pbs(ids):
 
 def config(token,ids):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Token Azalea inválido.")
-    return ("JOHTO_ILEX_ROUTE34_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
+    return ("JOHTO_ILEX_TREE_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
 
 
 def proof(raw,token,scenario):
-    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Ilex/Rota34 inválido.")
+    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Ilex/CutTree inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==13 and lines[:2]==["JOHTO_ILEX_ROUTE34_RESULT_V1",token] and
+    REQUIRE(len(lines)==9 and lines[:2]==["JOHTO_ILEX_TREE_RESULT_V1",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",x) for x in lines[2:]),
-            "Formato do recibo Ilex/Rota34 inválido.")
-    start,bag,refused,learned,north,r34,marker,back,forest,finish,audit=[
-        list(map(int,x.split(","))) for x in lines[2:]]
-    _,_,f,south,r,g=scenario["ids"]
-    def witness(row,steps):
-        src,n,xy,dest,to,face=row
-        return [src,n,*xy,dest,*to,face,steps]
-    expected=[witness(row,count) for row,count in zip(route34.path_plan(scenario["ids"]),[1,9,2,9],strict=True)]
-    REQUIRE(start==scenario["spawn"] and bag==[0,1] and
-            refused==[f,21,22,1,0] and learned==[f,21,23,1,1,1] and
-            [north,r34,back,forest]==expected and marker==[r,33,28] and
-            finish==[f,21,23] and audit==[308,300,g,8],
-            "Motor não comprovou HM nativa, ensino de Cut, caminho físico e autosave de QA.")
-    return {"physical_directional_transfers_north_gate":4,"hm01_quantity_before_after":[0,1],
-            "hm01_awarded_by_native_bag":True,"holding_hm_without_learned_cut_denied":True,
-            "native_teaching_via_hm01":True,"learner_species":"BULBASAUR",
-            "hive_and_cut_learned_needed_for_exit":True,"route34_paved_apron_waypoint":[33,28],
-            "return_to_ilex_confirmed":True,"native_walk_callbacks":308,
-            "synthetic_autosaves_only":1,"synthetic_autosave_at_step":300,"stock_autosave_counter":8}
+            "Formato do recibo Ilex/CutTree inválido.")
+    start,bag,denied,used,beyond,finish,audit=[list(map(int,x.split(","))) for x in lines[2:]]
+    _,_,f,_,_,_=scenario["ids"]
+    REQUIRE(start==scenario["spawn"] and bag==[0,1] and denied==[f,27,57,0,0,0] and
+            used==[f,27,57,1,1,1] and beyond==[f,27,55] and finish==[f,27,57] and
+            audit==[126,1,161,0],
+            "Motor não comprovou árvore bloqueada, Cut stock, travessia de ida/volta ou saves.")
+    return {"hm01_quantity_before_after":[0,1],"hm01_awarded_by_native_bag":True,
+            "native_teaching_via_hm01":True,"tree_rejected_before_move_learned":True,
+            "cut_tree_event_erased_via_stock_hidden_move":True,"native_cut_count_delta":1,
+            "physical_steps_over_former_tree_both_directions":4,"reachable_north_gate_steps_from_beyond":161,
+            "native_walk_callbacks":126,"stock_native_badges_unchanged":True,"synthetic_autosaves":0}
 
 
 def safe_clone(where,game):
@@ -305,12 +301,13 @@ def regional_main(raw, compile_only, token):
   load "{rocket.PROBE}"
   load "{ILEX_HARNESS}"
   load "{ROUTE34_HARNESS}"
+  load "{CUTTREE_HARNESS}"
   JohtoOpeningNativeCheck.isolate_save_directory
   Game.initialize
   raise "Language selector not supported by the headless fixture" if Settings::LANGUAGES.size > 1
   Game.set_up_system
   File.binwrite("{PHASE}", "NATIVE_WALK")
-  JohtoIlexRoute34Check.run("{ci.CONFIG}", "{ci.RESULT}")
+  JohtoIlexCutTreeCheck.run("{ci.CONFIG}", "{ci.RESULT}")
   File.binwrite("{PHASE}", "NATIVE_RETURNED")
 '''
     suffix=f'''rescue Exception => error
@@ -433,6 +430,7 @@ def run():
         verify_cache(game)
         regional_story=story.checked_story(ci.ROOT,ci.run_git)
         goldenrod=ilex.source_contract(game,ci.ROOT,ci.run_git,preview.BASE_REV)
+        cut_tree.verify_tree_art(game,ci.run_git,preview.BASE_REV)
         ci.pin_autosave_plugin(o.read(game,ci.AUTOSAVE_PLUGIN,limit=64_000))
         preview.ensure_base(game)
         geometry.prepare(work)
@@ -455,7 +453,8 @@ def run():
                          HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=24_000),
                          rocket.PROBE:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket0Check.rb",limit=24_000),
                          ILEX_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexCutCheck.rb",limit=24_000),
-                         ROUTE34_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexRoute34Check.rb",limit=24_000)}.items():
+                         ROUTE34_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexRoute34Check.rb",limit=24_000),
+                         CUTTREE_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexCutTreeCheck.rb",limit=24_000)}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         # No Blue install, launcher, release or editor script is invoked.
@@ -473,15 +472,15 @@ def run():
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
-        print("JOHTO_AZALEA_QA_PHASE: prove_native_hm_cut_and_ilex_route34_roundtrip",flush=True)
-        run_regional_engine(target,profile,token,compile_only=False,timeout=245)
+        print("JOHTO_AZALEA_QA_PHASE: prove_native_cuttree_and_walk_through_ilex_bottleneck",flush=True)
+        run_regional_engine(target,profile,token,compile_only=False,timeout=175)
         REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
         witnessed=proof(o.read(target,ci.RESULT,limit=2000),token,scenario)
         REQUIRE(ci.digest_files(game)==before and
                 all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
-        result={"schema":9,"status":"WINDOWS_REGIONAL_JOHTO_ILEX_CUT_ROUTE34_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":10,"status":"WINDOWS_REGIONAL_JOHTO_ILEX_NATIVE_CUT_TREE_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
@@ -493,8 +492,9 @@ def run():
                 "authored_source_files_changed":False,"authored_terrain_changed":False,"new_qa_gatehouse_rooms":2,
                 "farfetchd_dynamic_chase_tested":False,"production_ids":False,
                 "synthetic_prior_hive_previously_proven":True,"synthetic_prior_rival_not_previously_verified":True,
-                "rival_battle_tested":False,"cut_obstacle_traversed":False,"authored_route34_door_is_not_prelinked":True,
-                "route34_full_progression_tested":False,
+                "rival_battle_tested":False,"cut_obstacle_traversed":True,"cut_tree_source_match_is_proposed_not_canonical":True,
+                "cut_tree_native_sprite_blob":cut_tree.ASSET_BLOB,"route34_gates_preserved_from_v9":True,
+                "route34_traversal_retested":False,"shared_cut_badge_policy_modified":False,
                 "woodcutter_uses_generic_placeholder":True,"native_asset_and_item_blobs":ilex.STOCK,
                 "story_runtime_blobs":{**{path:sha for path,(sha,_) in story.SOURCES.items()},
                                       ilex.GOLDENROD:ilex.GOLDENROD_BLOB},

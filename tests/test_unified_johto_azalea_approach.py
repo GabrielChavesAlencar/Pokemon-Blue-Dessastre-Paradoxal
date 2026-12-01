@@ -48,15 +48,15 @@ class AzaleaApproachContract(unittest.TestCase):
         with self.assertRaises(source.SourceError):
             a.select_pair(set(range(800,999)),set())
 
-    def test_route34_wire_executes_real_ruby_parser(self):
+    def test_cuttree_wire_executes_real_ruby_parser(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
             self.skipTest("Ruby standalone ausente; Game.exe ainda verifica o mesmo parser")
         files=[a.ci.ROOT/"qa/unified_campaign"/name for name in (
-             "JohtoOpeningNativeCheck.rb","JohtoAzaleaApproachNativeCheck.rb",
-             "JohtoWellRocket0Check.rb","JohtoIlexCutCheck.rb","JohtoIlexRoute34Check.rb")]
+             "JohtoOpeningNativeCheck.rb","JohtoAzaleaApproachNativeCheck.rb","JohtoWellRocket0Check.rb",
+             "JohtoIlexCutCheck.rb","JohtoIlexRoute34Check.rb","JohtoIlexCutTreeCheck.rb")]
         driver=("ARGV.each { |file| load file }; STDIN.binmode; STDOUT.binmode; "
-                "token, ids = JohtoIlexRoute34Check.decode_config(STDIN.read); puts token, ids.join(',')")
+                "token, ids = JohtoIlexCutTreeCheck.decode_config(STDIN.read); puts token, ids.join(',')")
         def native(raw):
             return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
                                   input=raw,capture_output=True,check=False,timeout=20)
@@ -67,31 +67,45 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertEqual(result.stdout.splitlines(),[token.encode(),b"800,812,903,981,982,999"])
         for broken in (positive.replace(token.encode(),token.upper().encode()),
-                       positive.replace(b"ILEX_ROUTE34_CONFIG_V1",b"ILEX_CUT_CONFIG_V1"),
+                       positive.replace(b"ILEX_TREE_CONFIG_V1",b"ILEX_ROUTE34_CONFIG_V1"),
                        positive.replace(bytes([10]),bytes([13,10])),
-                       positive[:-1], a.config(token,[800,812,903,903,981,982]),
-                       a.config(token,[800,812,903,981])):
+                       positive[:-1],a.config(token,[800,812,903,903,981,982])):
             self.assertNotEqual(native(broken).returncode,0)
 
-    def test_evidence_requires_native_teaching_and_roundtrip_with_one_stock_auto(self):
+    def test_evidence_requires_denial_native_cut_effect_and_both_physical_directions(self):
         cfg={"ids":[800,801,802,803,804,805],"spawn":[803,9,7]}
-        raw=("JOHTO_ILEX_ROUTE34_RESULT_V1\n"+T+
-             "\n803,9,7\n0,1\n802,21,22,1,0\n802,21,23,1,1,1\n"
-             "802,5,21,22,805,5,11,8,1\n805,1,5,2,804,34,28,8,9\n804,33,28\n"
-             "804,1,34,29,805,5,3,2,2\n805,2,5,12,802,21,23,2,9\n802,21,23\n308,300,805,8\n").encode()
+        raw=("JOHTO_ILEX_TREE_RESULT_V1\n"+T+
+             "\n803,9,7\n0,1\n802,27,57,0,0,0\n802,27,57,1,1,1\n"
+             "802,27,55\n802,27,57\n126,1,161,0\n").encode()
         out=a.proof(raw,T,cfg)
-        self.assertEqual(out["physical_directional_transfers_north_gate"],4)
         self.assertEqual(out["hm01_quantity_before_after"],[0,1])
-        self.assertTrue(out["holding_hm_without_learned_cut_denied"])
-        self.assertTrue(out["native_teaching_via_hm01"])
-        self.assertTrue(out["return_to_ilex_confirmed"])
-        self.assertEqual(out["synthetic_autosaves_only"],1)
-        for one,two in ((b"21,22,1,0",b"21,22,1,1"),(b"21,23,1,1,1",b"21,23,1,0,1"),
-                        (b"805,5,11,8,1",b"805,5,11,6,1"),
-                        (b"804,33,28",b"804,34,28"),(b"308,300,805,8",b"308,300,804,8"),
-                        (b"308,300,805,8",b"309,300,805,9")):
+        self.assertTrue(out["tree_rejected_before_move_learned"])
+        self.assertTrue(out["cut_tree_event_erased_via_stock_hidden_move"])
+        self.assertTrue(out["stock_native_badges_unchanged"])
+        self.assertEqual(out["physical_steps_over_former_tree_both_directions"],4)
+        self.assertEqual(out["synthetic_autosaves"],0)
+        for one,two in ((b"27,57,0,0,0",b"27,57,0,1,0"),(b"27,57,1,1,1",b"27,57,1,1,0"),
+                        (b"27,55",b"27,56"),(b"126,1,161,0",b"126,0,161,0"),
+                        (b"126,1,161,0",b"126,1,161,1")):
             with self.assertRaises(source.SourceError):
                 a.proof(raw.replace(one,two),T,cfg)
+
+    def test_cuttree_scope_and_authentic_effect_not_preerased(self):
+        self.assertEqual(a.cut_tree.TREE,(27,56))
+        self.assertEqual(a.cut_tree.ASSET_BLOB,"d2ecd0aca07c38a66393ea5c86fe8dc3e4b64d57")
+        code=(a.ci.ROOT/"qa/unified_campaign/JohtoIlexCutTreeCheck.rb").read_text("utf-8")
+        self.assertIn("HiddenMoveHandlers.triggerUseMove(:CUT,holder)",code)
+        self.assertIn("pbMapInterpreter.get_self.equal?(ev)",code)
+        self.assertIn("pbMapInterpreter.running?",code)
+        self.assertIn("BlueJohtoAzalea.cut_allowed?(!!holder)",code)
+        self.assertIn("HM.teach(learner,scene)",code)
+        self.assertIn("$stats.cut_count==origin+1",code)
+        self.assertIn("Object.instance_method(:pbCheckHiddenMoveBadge)==stock_badge",code)
+        self.assertNotIn("ev.erase",code)
+        self.assertNotIn("def pbCheckHiddenMoveBadge",code)
+        self.assertNotIn("$player.badges[",code)
+        self.assertNotIn("@erasedEvents).merge",code)
+        self.assertNotIn("$stats.cut_count +=",code)
 
     def test_rocket_teams_and_battle_not_forced(self):
         self.assertEqual(a.rocket.ROSTERS,([("RATTATA",9),("RATTATA",9)],
@@ -251,7 +265,7 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertIn(a.LOCAL_PBS_METADATA,compile)
         self.assertNotIn("Game.initialize",compile)
         self.assertIn("original_metadata.merge(local_metadata)",compile)
-        self.assertIn("JohtoIlexRoute34Check.run",game)
+        self.assertIn("JohtoIlexCutTreeCheck.run",game)
         self.assertNotIn("Compiler.send(",game)
 
     def test_compilation_must_preserve_every_base_dataset_and_nonregional_row(self):
