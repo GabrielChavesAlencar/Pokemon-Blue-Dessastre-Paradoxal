@@ -1,0 +1,30 @@
+name: "Kanto: recompensa da MO Flash"
+'on':
+  push:
+    branches: [fix/kanto-route2-flash]
+    paths:
+      - '.github/workflows/kanto-route2-flash-reward.yml'
+      - 'scripts/regions/KantoK04Field.rb'
+      - 'scripts/regions/k04_gameplay.py'
+      - 'scripts/regions/KantoK04NativeCheck.rb'
+      - 'scripts/battle_polish/RegionalPolicy.rb'
+      - 'tests/test_kanto_route2_flash.rb'
+      - 'tests/test_kanto_route2_flash_pbs.py'
+permissions:
+  contents: read
+jobs:
+  kanto-flash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c scripts/regions/KantoK04Field.rb
+          ruby -c scripts/regions/KantoK04NativeCheck.rb
+          ruby -c scripts/battle_polish/RegionalPolicy.rb
+          python -m py_compile scripts/regions/k04_gameplay.py
+          python -m unittest discover -s tests -p test_kanto_route2_flash_pbs.py
+          ruby tests/test_kanto_route2_flash.rb
+          echo KANTO_ROUTE2_FLASH_CONTRACT_OK

@@ -147,6 +147,38 @@ def install_actors(source, target, donor, native, source_id, report):
     return actor_report, cut_report, nurse_id
 
 
+FLASH_ITEM_KEY = "BLUE_KANTO_HM_FLASH"
+FLASH_ITEM_FIELDS = (
+    "Name = HM Kanto",
+    "NamePlural = HMs Kanto",
+    "Pocket = 9",
+    "Price = 0",
+    "FieldUse = HM",
+    "Consumable = false",
+    "Move = FLASH",
+    "Description = Teaches Flash to a compatible Pokemon. It can illuminate dark caves.",
+)
+
+
+def install_flash_item(pbs):
+    """Add the Kanto reward to the already-owned PBS fragment, never stock HM05."""
+    output = pbs / "items_kanto.txt"
+    found = []
+    for path in sorted(pbs.glob("items*.txt")):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Invalid item source {path.name}")
+        blocks = read_blocks(path, {FLASH_ITEM_KEY})
+        if FLASH_ITEM_KEY in blocks:
+            found.append((path, tuple(blocks[FLASH_ITEM_KEY])))
+    if found:
+        if found != [(output, FLASH_ITEM_FIELDS)]:
+            raise ValueError("Conflicting Kanto Flash item definition")
+        return
+    if output.is_symlink():
+        raise ValueError("Kanto Flash item fragment cannot be a link")
+    append(output, f"[{FLASH_ITEM_KEY}]\n" + "\n".join(FLASH_ITEM_FIELDS))
+
+
 def install_aide_and_runtime(source, target, source_maps, mapping):
     """Update just the authored Route 2 event and provide the plugin it invokes."""
     gate_path = target / "Data" / f"Map{mapping[FLASH_MAP]:03d}.rxdata"
@@ -157,6 +189,7 @@ def install_aide_and_runtime(source, target, source_maps, mapping):
     if load(gate_path) != gate:
         raise ValueError("K04 Flash aide did not survive native Map Marshal round trip")
     plugin = target / "Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb"
+    install_flash_item(target / "PBS")
     plugin.write_bytes(runtime_payload(plugin.read_bytes()))
     return gate_path
 

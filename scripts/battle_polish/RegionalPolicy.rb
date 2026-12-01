@@ -64,6 +64,16 @@ module BlueRegionalPolicy
     false
   end
 
+  # HM numbers mean different moves in different donor editions.
+  # Only Kanto Flash is corrected here; do not alter other region rewards.
+  def self.kanto_flash_hm_owned?
+    return false unless $bag && defined?(GameData::Item)
+    [:HM05, :HMFLASH, :BLUE_KANTO_HM_FLASH].any? do |id|
+      item = GameData::Item.try_get(id)
+      item && item.id == id && item.is_HM? && item.move == :FLASH && $bag.has?(id)
+    end
+  end
+
   def self.eligible_pokemon?(pkmn, move)
     return false unless pkmn && $player && $player.party.any? { |member| member.equal?(pkmn) }
     return false if pkmn.egg? || pkmn.fainted?
@@ -110,7 +120,8 @@ module BlueRegionalPolicy
     end
     prerequisite = BlueRegions.field_access(current, "KANTO", action, false)
     return prerequisite unless prerequisite == :tool
-    return :hm unless hm_owned?(move_id)
+    owned = move_id == :FLASH ? kanto_flash_hm_owned? : hm_owned?(move_id)
+    return :hm unless owned
     return :pokemon unless selected ? eligible_pokemon?(selected, move_id) : !!compatible_pokemon(move_id)
     :allowed
   end

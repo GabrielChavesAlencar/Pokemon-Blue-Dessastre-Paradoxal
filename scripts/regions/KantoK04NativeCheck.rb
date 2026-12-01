@@ -231,9 +231,15 @@ module KantoK04NativeCheck
       dex.set_owned(species)
     end
     require!(dex.owned_count(0)==10, "could not establish threshold on native Kanto Pokédex")
+    # A disposable receipt models an older save where the aide gave Waterfall.
+    flags = (BlueKantoPilot.progress["pilot_items"] ||= [])
+    key = "KANTO_021_FLASH_AIDE"
+    require!(!flags.include?(key) && $bag.quantity(:HM05)==1, "not a legacy Waterfall setup")
+    flags << key
     2.times do
       aide_action(witness,2)
-      require!($bag.quantity(hm)==1, "aide did not award exactly one real Flash HM")
+      require!($bag.quantity(hm)==1 && $bag.quantity(:HM05)==1 && flags.count(key)==1,
+        "aide failed to restore exactly one real Flash HM without changing Waterfall")
     end
     trace("FLASH_AIDE_NATIVE",witness.merge("threshold"=>10,"quantity"=>$bag.quantity(hm)))
     witness
@@ -248,14 +254,16 @@ module KantoK04NativeCheck
     incompatible = Pokemon.new(:MAGIKARP,10)
     require!(!incompatible.compatible_with_move?(:FLASH), "incompatible fixture changed")
     $player.party.replace([compatible])
-    hm = BlueRegionalPolicy::KANTO_HM_ITEMS[:FLASH].find { |item| GameData::Item.exists?(item) }
-    unless hm
-      GameData::Item.each { |item| hm ||= item.id if item.is_HM? && item.move == :FLASH }
-    end
-    require!(hm, "no genuine Flash HM in compiled PBS")
+    hm = :BLUE_KANTO_HM_FLASH
+    flash_hm = GameData::Item.try_get(hm)
+    waterfall = GameData::Item.try_get(:HM05)
+    require!(flash_hm&.is_HM? && flash_hm.move==:FLASH && !flash_hm.consumable &&
+      waterfall&.is_HM? && waterfall.move==:WATERFALL, "wrong compiled HM catalog")
+    require!($bag.quantity(hm)==0 && $bag.quantity(:HM05)==0 && $bag.add(:HM05,1),
+      "could not establish Waterfall-only bag")
     require!(BlueRegionalPolicy.field_result(:FLASH) == :badge, "Flash allowed without regional Boulder")
     require!(BlueRegions.award(BlueKantoPilot.progress,"KANTO","BOULDER"), "could not award fixture Boulder")
-    require!(BlueRegionalPolicy.field_result(:FLASH) == :hm, "Flash allowed without owned HM")
+    require!(BlueRegionalPolicy.field_result(:FLASH, compatible) == :hm, "Waterfall incorrectly allows Flash")
     acquired = acquire_flash!(hm)
     $map_factory.setup(ids[90])
     $game_player.moveto(24,7)
@@ -393,7 +401,7 @@ module KantoK04NativeCheck
       hm = flash.fetch("hm").to_sym
       require!($game_map.map_id == floor && [$game_player.x,$game_player.y] == [24,7],
         "save reopened on wrong Rock Tunnel map or position")
-      require!(facts.fetch("region") == "KANTO" && $bag.quantity(hm) == 1 &&
+      require!(facts.fetch("region") == "KANTO" && $bag.quantity(hm) == 1 && $bag.quantity(:HM05)==1 &&
         BlueKantoPilot.progress.fetch("pilot_items").include?("KANTO_021_FLASH_AIDE"),
         "native save lost Kanto identity, HM or one-time quest flag")
       require!($PokemonGlobal.pokecenterMapId == ids.fetch(88),
