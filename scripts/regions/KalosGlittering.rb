@@ -138,9 +138,14 @@ module BlueKalosGlittering
   end
 
   def self.registered_ally?(registration, profile)
-    registration.is_a?(Array) && registration.length == 4 &&
-      registration[0] == profile[0] && registration[1] == profile[1] &&
-      registration[3].is_a?(Array) && !registration[3].empty?
+    # Essentials stores type, name, generated trainer ID, and party. The
+    # Deluxe Battle Kit override keeps the same four slots and appends items.
+    # The third slot is not the PBS version used to load this trainer.
+    return false unless registration.is_a?(Array) && [4, 5].include?(registration.length)
+    type, name, trainer_id, party, items = registration
+    type == profile[0] && name == profile[1] && trainer_id.is_a?(Integer) &&
+      party.is_a?(Array) && !party.empty? && party.all? { |member| member.is_a?(Pokemon) } &&
+      (registration.length == 4 || items.is_a?(Array))
   end
 
   def self.pair_context?(local, map, actor, player, profile)
@@ -165,12 +170,18 @@ module BlueKalosGlittering
       return false unless pbConfirmMessage(_INTL("{1}: Vamos enfrentar os dois recrutas juntos?", profile[1]))
       return false unless pair_context?(local, map, actor, player, profile) && ally_ready?(profile, global)
       temp = $game_temp
+      previous_partner = global.partner
+      return false unless previous_partner.nil?
       rules_owned = false
       begin
-        pbRegisterPartner(*profile)
-        candidate = global.partner
-        return false unless registered_ally?(candidate, profile)
-        registered = candidate
+        begin
+          pbRegisterPartner(*profile)
+        ensure
+          # Capture the synchronous write even if it is malformed or the
+          # registration raises after assignment. Validation is not ownership.
+          registered = global.partner
+        end
+        return false unless registered_ally?(registered, profile)
         return false unless $PokemonGlobal.equal?(global) &&
                             pair_context?(local, map, actor, player, profile) &&
                             $game_temp.equal?(temp) && temp.battle_rules.empty? &&
@@ -184,11 +195,11 @@ module BlueKalosGlittering
       ensure
         current = global.partner
         # Never deregister a partner that existed beforehand or one replaced by another system.
-        if (registered ? current.equal?(registered) : registered_ally?(current, profile))
+        if !registered.equal?(previous_partner) && current.equal?(registered)
           if $PokemonGlobal.equal?(global)
             pbDeregisterPartner
           else
-            global.partner = nil
+            global.partner = previous_partner
           end
         end
       end

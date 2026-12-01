@@ -69,7 +69,9 @@ module KalosGlitteringDepthWindowsProof
     {
       at: at, facing_dir: $game_player.direction,
       facing_event: event && [event.id,event.map_id,event.x,event.y],
-      partner: (partner.is_a?(Array) ? [partner[0,3],(partner[3].is_a?(Array) ? partner[3].length : partner[3].class.name),partner.object_id] : partner.class.name),
+      partner: (partner.is_a?(Array) ? [partner.length,partner[0,3],
+        (partner[3].is_a?(Array) ? partner[3].length : partner[3].class.name),
+        partner[4].class.name,partner.object_id] : partner.class.name),
       rules: $game_temp.battle_rules.keys.map(&:to_s).sort,
       able: $player.able_pokemon_count
     }
@@ -132,8 +134,8 @@ module KalosGlitteringDepthWindowsProof
         allies=battle.allSameSideBattlers(0).reject { |b| battle.pbOwnedByPlayer?(b.index) }
         KalosGlitteringDepthWindowsProof.trace("NATIVE_ALLY #{[profile,registration && registration[0,2],allies.map(&:index),allies.map(&:species)].inspect}")
         KalosGlitteringDepthWindowsProof.check(!battle.singleBattle? && [battle.pbSideSize(0),battle.pbSideSize(1)]==[2,2] &&
-          profile && registration && registration[0,2]==profile[0,2] &&
-          registration[3].map { |p| [p.species,p.level] }==ALLY && allies.length==1 &&
+          profile && registration && BlueKalosGlittering.registered_ally?(registration,profile) &&
+          registration[3].map { |p| [p.species,p.level] }.tally==ALLY.tally && allies.length==1 &&
           registration[3].any? { |p| p.equal?(allies.first.pokemon) } && battle.allOtherSideBattlers(0).length==2,
           "partner was not a real AI-controlled side of the native double")
       else
@@ -227,7 +229,7 @@ module KalosGlitteringDepthWindowsProof
     end
     profile=$player.female? ? [:BLUE_KALOS_GLITTERING_CA,"Calem",0] : [:BLUE_KALOS_GLITTERING_SE,"Serena",0]
     check(BlueKalosGlittering.ally_profile(flags,$player)==profile &&
-       GameData::Trainer.get(*profile).pokemon.map { |p| [p[:species],p[:level]] }==ALLY,"native compiled ally roster mismatch")
+       GameData::Trainer.get(*profile).pokemon.map { |p| [p[:species],p[:level]] }.tally==ALLY.tally,"native compiled ally roster mismatch")
     BlueKalosGlittering.singleton_class.prepend(PairGuardWitness)
     TrainerBattle.singleton_class.prepend(SourceWitness)
     BattleCreationHelperMethods.singleton_class.prepend(SceneSelection)

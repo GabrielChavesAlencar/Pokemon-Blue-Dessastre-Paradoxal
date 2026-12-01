@@ -8,6 +8,7 @@ name: "Kalos · equipe Flare em dupla e fóssil na Caverna Cintilante"
       - 'scripts/regions/kalos_glittering.py'
       - 'scripts/regions/KalosGlittering.rb'
       - 'tests/test_kalos_glittering_depth_native.py'
+      - 'tests/kalos_glittering_partner_registration.rb'
 permissions:
   contents: read
 concurrency:
@@ -75,7 +76,7 @@ jobs:
           Copy-Item scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/dry_overlay.py (Join-Path $source 'qa/kalos_r17_native')
           Copy-Item scope/qa/kalos_opening/mixed_donor_compat.py (Join-Path $source 'qa/kalos_opening')
           Copy-Item scope/server/ruby_marshal.py (Join-Path $source 'server')
-          Copy-Item scope/tests/test_kalos_r04_native_overlay.py,scope/tests/test_kalos_glittering_depth_native.py (Join-Path $source 'tests')
+          Copy-Item scope/tests/test_kalos_r04_native_overlay.py,scope/tests/test_kalos_glittering_depth_native.py,scope/tests/kalos_glittering_partner_registration.rb (Join-Path $source 'tests')
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
@@ -182,6 +183,8 @@ jobs:
           $env:PYTHONPATH = "$source;$source/scripts/regions;$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
           ruby -c (Join-Path $qa 'check_depth.rb')
           if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          ruby (Join-Path $source 'tests/kalos_glittering_partner_registration.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Compatibilidade dos contratos de parceiro falhou.' }
           python -B -m unittest discover -s (Join-Path $source 'tests') -p test_kalos_glittering_depth_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Estrutura autoral da Caverna Cintilante falhou.' }
           python -B (Join-Path $qa 'overlay.py') $env:BLUE_QA_ROOT $out
