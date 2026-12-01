@@ -154,6 +154,7 @@ end
 m = c.fetch("r30")
 r["r30"] = {"walks" => [32,101,3,3,101,32], "reached" => m.fetch(4), "returned" => r["city"],
             "borders" => [[0,8,1],[2,8,3],[3,2,2],[1,2,0]].map { |i,d,j| [*m[i],d,*m[j]] }}
+r["synthetic_autosaves"] = 1
 JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -164,7 +165,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V3", b"RESULT_V2"),
+                             raw.replace(b"RESULT_V4", b"RESULT_V3"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -178,7 +179,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True,
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
                        "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
-               "r30":R30_PROOF}
+               "r30":R30_PROOF,"synthetic_autosaves":1}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -203,6 +204,9 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             with self.subTest(key=key,value=value), self.assertRaisesRegex(source.SourceError,"Game.exe"):
                 tmp=copy.deepcopy(proof); tmp["r30"][key]=value
                 ci.validate_runtime_proof(tmp,scenario,TOKEN)
+        for count in (0,2,True):
+            with self.subTest(count=count),self.assertRaisesRegex(source.SourceError,"único autosave"):
+                ci.validate_runtime_proof({**proof,"synthetic_autosaves":count},scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
@@ -216,6 +220,54 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                         [[891,b"N",20,892,b"S",0],*rows[1:]]):
             with self.assertRaisesRegex(source.SourceError,"bordas compiladas"):
                 ci.confirm_route30_connections(changed,R30_CASE)
+
+    def test_ruby_allows_only_the_native_synthetic_autosave(self):
+        ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ruby not installed")
+        harness = Path(ci.ROOT, "qa/unified_campaign/JohtoOpeningNativeCheck.rb")
+        program = """
+module SaveData
+  SAVE_DIR = "never-use-a-real-save-directory"
+  AUTO_SLOTS = ["Auto 1", "Auto 2", "Auto 3"]
+  def self.get_full_path(slot)
+    File.join(SAVE_DIR, slot + ".rxdata")
+  end
+  def self.read_from_file(path)
+    Marshal.load(File.binread(path))
+  end
+end
+SmokeMap = Struct.new(:map_id)
+SmokeFactory = Struct.new(:map)
+def reject(pattern)
+  yield
+  abort "accepted " + pattern
+rescue RuntimeError => error
+  abort error.full_message unless error.message.include?(pattern)
+end
+r = JohtoOpeningNativeCheck
+r.isolate_save_directory
+manual = r.safe_slot_path(r::SYNTHETIC_SLOT)
+auto = r.safe_slot_path(r::FIRST_AUTO_SLOT)
+File.binwrite(manual, "synthetic manual bytes")
+snapshot = r.manual_before_walk
+reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 466) }
+File.binwrite(auto, Marshal.dump({map_factory: SmokeFactory.new(SmokeMap.new(825))}))
+abort "missing acceptance" unless r.verify_walk_autosave(snapshot, [801,825], 466) == 1
+reject("cadência") { r.verify_walk_autosave(snapshot, [801,825], 299) }
+reject("não contém") { r.verify_walk_autosave(snapshot, [801], 466) }
+extra = r.safe_slot_path("Auto 2")
+File.binwrite(extra, "unexpected")
+reject("inventário") { r.verify_walk_autosave(snapshot, [801,825], 466) }
+File.delete(extra)
+File.binwrite(manual, "changed")
+reject("modificou") { r.verify_walk_autosave(snapshot, [801,825], 466) }
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp,"saves").mkdir()
+            env={**os.environ,"BLUE_JOHTO_QA_PROFILE":tmp}
+            subprocess.run([ruby, "--disable-gems", "-r", str(harness), "-e", program],
+                           check=True, timeout=10, env=env)
 
     def test_ruby_dry_walk_rejects_water_and_existing_touch_tiles(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

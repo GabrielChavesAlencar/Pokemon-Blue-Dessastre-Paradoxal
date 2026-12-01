@@ -2,6 +2,8 @@
 
 module JohtoOpeningNativeCheck
   DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
+  SYNTHETIC_SLOT = "Blue Johto Opening Synthetic QA".freeze
+  FIRST_AUTO_SLOT = "Auto 1".freeze
 
   def self.require!(value, message)
     raise message unless value
@@ -10,7 +12,8 @@ module JohtoOpeningNativeCheck
   def self.isolate_save_directory
     folder = File.realpath(ENV.fetch("BLUE_JOHTO_QA_PROFILE"))
     save = File.realpath(File.join(folder, "saves"))
-    require!(File.dirname(save).downcase == folder.downcase && File.basename(save) == "saves",
+    require!(File.dirname(save).downcase == folder.downcase && File.basename(save) == "saves" &&
+             Dir.empty?(save),
              "Johto QA: diretório de save escapou do sandbox")
     require!(SaveData.const_defined?(:SAVE_DIR, false) && SaveData.respond_to?(:get_full_path),
              "Johto QA: plugin nativo Auto Multi Save não encontrado")
@@ -158,11 +161,53 @@ module JohtoOpeningNativeCheck
     Game.start_new
   end
 
+  def self.safe_slot_path(slot)
+    require!(File.realpath(@qa_saves).downcase == @qa_saves.downcase &&
+             SaveData::SAVE_DIR == @qa_saves, "Johto QA: pasta de saves redirecionada")
+    path = File.expand_path(SaveData.get_full_path(slot))
+    require!(File.dirname(path).downcase == @qa_saves.downcase &&
+             File.basename(path) == "#{slot}.rxdata", "Johto QA: slot fora da pasta sintética")
+    path
+  end
+
+  def self.require_synthetic_file(path)
+    info = File.lstat(path)
+    require!(info.file? && !info.symlink? && info.nlink == 1 &&
+             File.realpath(path).downcase == path.downcase && (1..67_108_864).cover?(info.size),
+             "Johto QA: arquivo sintético irregular")
+    path
+  end
+
+  def self.manual_before_walk
+    manual = require_synthetic_file(safe_slot_path(SYNTHETIC_SLOT))
+    require!(Dir.children(@qa_saves).sort == [File.basename(manual)],
+             "Johto QA: a caminhada deve começar com somente o save sintético de New Bark")
+    File.binread(manual)
+  end
+
+  def self.verify_walk_autosave(manual_before, allowed_maps, steps)
+    # This exact native plugin fires on :on_player_step_taken, threshold 300.
+    # Do not disable the callback. Accept only its first stock AUTO_SLOTS name,
+    # only after this measured route, and never alter the independent manual slot.
+    require!(SaveData::AUTO_SLOTS == ["Auto 1", "Auto 2", "Auto 3"] && (300...600).cover?(steps),
+             "Johto QA: cadência ou slots de autosave diferem do encaixe revisado (#{steps} passos)")
+    manual = safe_slot_path(SYNTHETIC_SLOT)
+    auto = safe_slot_path(FIRST_AUTO_SLOT)
+    names = Dir.children(@qa_saves).sort
+    require!(names == [File.basename(manual), File.basename(auto)].sort,
+             "Johto QA: inventário de saves sintéticos inesperado (#{names.length} arquivos, esperados 2)")
+    require!(File.binread(require_synthetic_file(manual)) == manual_before,
+             "Johto QA: a caminhada modificou o save manual sintético de New Bark")
+    saved = SaveData.read_from_file(require_synthetic_file(auto))
+    require!(saved.is_a?(Hash) && allowed_maps.include?(saved[:map_factory]&.map&.map_id),
+             "Johto QA: autosave sintético não contém um mapa do percurso")
+    1
+  end
+
   def self.route_segment(config, r30)
     spawn, city, rows = config.values_at("spawn", "city", "doors")
     original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
-    original_saves = Dir.children(@qa_saves).sort
-    require!(!original_saves.empty?, "Johto QA: Novo Jogo da Rota 29 precedeu o teste de save")
+    manual_before = manual_before_walk
     begin
       # Start a second synthetic New Game directly on the documented east road.
       # Only this temporary System is overridden; both gates below are real events.
@@ -179,10 +224,11 @@ module JohtoOpeningNativeCheck
       extension = route30_segment(scene, city, r30)
       back = cross(scene, rows.fetch(1), dry: true)
       east_steps = dry_walk(spawn)
-      require!(Dir.children(@qa_saves).sort == original_saves,
-               "Johto QA: o percurso da Rota 29 não deve criar save")
+      steps = out.fetch("steps") + town_steps + back.fetch("steps") + east_steps +
+              extension.fetch("walks").sum + extension.fetch("borders").length
+      autosaves = verify_walk_autosave(manual_before, [spawn[0], city[0], *r30.map(&:first)].uniq, steps)
       {"spawn" => spawn, "city" => reached_city, "finish" => position, "walks" => [town_steps, east_steps],
-       "doors" => [out, back], "r30" => extension}
+       "doors" => [out, back], "r30" => extension, "synthetic_autosaves" => autosaves}
     ensure
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = original
       scene.dispose if scene
@@ -191,13 +237,13 @@ module JohtoOpeningNativeCheck
 
   def self.save_and_reload
     expected = position
-    slot = "Blue Johto Opening Synthetic QA"
-    path = File.expand_path(SaveData.get_full_path(slot))
-    require!(File.dirname(path).downcase == @qa_saves.downcase && !File.exist?(path),
+    slot = SYNTHETIC_SLOT
+    path = safe_slot_path(slot)
+    require!(!File.exist?(path) && !File.symlink?(path),
              "Johto QA: arquivo de save preexistente ou fora da pasta temporária")
     require!(Game.save(slot) && File.file?(path) && File.size(path) > 0,
              "Johto QA: Game.save não gravou o estado")
-    saved = SaveData.read_from_file(path)
+    saved = SaveData.read_from_file(require_synthetic_file(path))
     require!(saved.is_a?(Hash), "Johto QA: estado salvo não é um save real")
     SaveData.mark_values_as_unloaded
     Game.load(saved)
@@ -236,7 +282,7 @@ module JohtoOpeningNativeCheck
   end
 
   def self.write_proof(path, token, start, saved, doors, route)
-    rows = ["JOHTO_SMOKE_RESULT_V3", token, start.join(","), saved.join(",")]
+    rows = ["JOHTO_SMOKE_RESULT_V4", token, start.join(","), saved.join(",")]
     rows.concat((doors + route.fetch("doors")).map do |door|
       [door.fetch("source"), door.fetch("event"), *door.fetch("arrived"), door.fetch("steps")].join(",")
     end)
@@ -244,6 +290,7 @@ module JohtoOpeningNativeCheck
     extension = route.fetch("r30")
     rows.concat(extension.fetch("borders").map { |fields| fields.join(",") })
     rows.concat(extension.values_at("reached", "returned", "walks").map { |fields| fields.join(",") })
+    rows << route.fetch("synthetic_autosaves").to_s
     File.binwrite(path, rows.join("\n") + "\n")
   end
 

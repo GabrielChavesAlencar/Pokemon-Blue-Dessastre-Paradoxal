@@ -277,6 +277,10 @@ def validate_runtime_proof(proof, scenario, token):
     pairs += [(b,a) for a,b in reversed(pairs)]
     REQUIRE(all(a[0]==b[0] for a,b in pairs),"Percurso seco mudou de mapa sem borda.")
     route_steps_valid([(a[1:],b[1:],n) for (a,b),n in zip(pairs,extension["walks"],strict=True)])
+    steps=sum(n for _,_,n in legs)+sum(extension["walks"])+len(extension["borders"])
+    REQUIRE(300<=steps<600 and type(proof.get("synthetic_autosaves")) is int and
+            proof["synthetic_autosaves"]==1,
+            "Game.exe não comprovou o único autosave sintético esperado depois de 300 passos.")
 
 
 def route_steps_valid(legs):
@@ -317,7 +321,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 24 and lines[0] == "JOHTO_SMOKE_RESULT_V3"
+    REQUIRE(len(lines) == 25 and lines[0] == "JOHTO_SMOKE_RESULT_V4"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -333,7 +337,8 @@ def engine_report(raw):
             "r29":{"doors":doors[6:], "spawn":row(lines[12],3), "city":row(lines[13],3),
                    "finish":row(lines[14],3), "walks":row(lines[15],2)},
             "r30":{"borders":[row(line,7) for line in lines[16:20]],
-                   "reached":row(lines[20],3), "returned":row(lines[21],3), "walks":row(lines[22],6)}}
+                   "reached":row(lines[20],3), "returned":row(lines[21],3), "walks":row(lines[22],6)},
+            "synthetic_autosaves":row(lines[23],1)[0]}
 
 
 def run():
@@ -403,7 +408,7 @@ def run():
                 "O smoke alterou a base de origem.")
         route=proof["r29"]
         extension=proof["r30"]
-        receipt={"schema":3,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        receipt={"schema":4,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
                  "native_executable_git_blob":exe_blob,
@@ -422,7 +427,11 @@ def run():
                           "r31_waypoint_to_south","r30_north_to_south","city_north_to_interior"),
                          extension["walks"],strict=True))},
                  "compiled_connection_count":42,"compiled_connections_sha256":compiled,
-                 "synthetic_save_round_trip":True,"base_untouched":True,"production_ids":False,
+                 "synthetic_save_round_trip":True,
+                 "synthetic_route_autosave":{"stock_cadence_steps":300,"disposable_file_count":
+                                             proof["synthetic_autosaves"],"manual_slot_unchanged":True,
+                                             "real_saves_accessed":False,"retained":False},
+                 "base_untouched":True,"production_ids":False,
                  "android_tested":False,"published":False,"can_install":False}
         with output.open("x",encoding="utf-8") as f:
             json.dump(receipt,f,indent=2); f.write("\n")
