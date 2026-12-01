@@ -205,7 +205,7 @@ module JohtoOpeningNativeCheck
     waypoint = position
     falkner = $game_map.events.fetch(2)
     require!([falkner.x,falkner.y] == [10,5] && falkner.character_name == "NPC_HGSS_Falkner" &&
-             falkner.list.map(&:code) == [0], "Johto QA: a posição/sprite do Falkner fixture diverge")
+             falkner.list.map(&:code) == [355,0], "Johto QA: a posição/sprite/handler do Falkner diverge")
     teams = [[[:PIDGEY,9],[:PIDGEOTTO,11]],
              [[:PIDGEY,11],[:PIDGEOTTO,11],[:HOOTHOOT,11],[:SPEAROW,11]]]
     teams.each_with_index do |expected, version|
@@ -215,10 +215,12 @@ module JohtoOpeningNativeCheck
                npc.party.all? { |p| !p.moves.empty? },
                "Johto QA: equipe nativa do Falkner não compilou a versão #{version}")
     end
+    load "Data/blue-johto-falkner-proof.rb"
+    combat=JohtoFalknerNativeBattleCheck.run(scene,falkner,waypoint,teams)
     exited = cross(scene, leave, dry: true)
     require!(position == out, "Johto QA: saída do Ginásio não voltou à rua de Violet")
     {"doors"=>[entered,exited],"waypoint"=>waypoint,"returned"=>position,
-     "walk_steps"=>[approach,interior],"profiles"=>teams.length}
+     "walk_steps"=>[approach,interior],"profiles"=>teams.length,"combat"=>combat}
   end
 
   def self.start_new
@@ -372,7 +374,7 @@ module JohtoOpeningNativeCheck
   end
 
   def self.write_proof(path, token, start, saved, doors, route)
-    rows = ["JOHTO_SMOKE_RESULT_V7", token, start.join(","), saved.join(",")]
+    rows = ["JOHTO_SMOKE_RESULT_V8", token, start.join(","), saved.join(",")]
     rows.concat((doors + route.fetch("doors")).map { |door| door_row(door) })
     rows.concat(route.values_at("spawn", "city", "finish", "walks").map { |pos| pos.join(",") })
     extension = route.fetch("r30")
@@ -391,6 +393,9 @@ module JohtoOpeningNativeCheck
     rows.concat(gym.fetch("doors").map { |door| door_row(door) })
     rows.concat(gym.values_at("waypoint", "returned","walk_steps").map { |fields| fields.join(",") })
     rows << gym.fetch("profiles").to_s
+    combat = gym.fetch("combat")
+    rows << combat.values_at("version","decision","choices","ko","awarded","refused","runs").join(",")
+    rows << combat.fetch("foes").map { |species,lv| "#{species}:#{lv}" }.join(",")
     File.binwrite(path, rows.join("\n") + "\n")
   end
 

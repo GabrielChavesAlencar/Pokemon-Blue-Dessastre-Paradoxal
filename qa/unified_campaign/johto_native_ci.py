@@ -27,6 +27,13 @@ PROBE = "Data/blue-johto-native-check.rb"
 CONFIG = "Data/blue-johto-native-config.txt"
 RESULT = "Data/blue-johto-native-result.txt"
 ERROR = "Data/blue-johto-native-error.txt"
+FALKNER_STAGE = "Data/blue-johto-falkner-proof-stage.txt"
+FALKNER_MODULES = {
+    "Data/blue-johto-falkner-pilot-source.rb":("scripts/regions/JohtoPilot.rb",
+      "994b6a1bf02896475e638452523d7f4ca0a873576bd1423723a779c244a2cfda"),
+    "Data/blue-johto-falkner-violet-source.rb":("scripts/regions/JohtoViolet.rb",
+      "d62186ee4a1bf99546b2fb61a510da7103425ff154abb45c7a990cf698e6a6f8"),
+}
 COMPILED = "Data/blue-johto-native-compiled.txt"
 RECEIPT = "blue-johto-opening-windows-receipt.json"
 MESA = "blue-johto-mesa"
@@ -174,14 +181,16 @@ def run_engine(game, profile, token, *, compile_only, timeout):
 
 
 def diagnostic(game, log):
+    marker=overlay.read(game,FALKNER_STAGE,optional=True,limit=128)
+    gate=("\nFALKNER_STAGE="+marker.decode("ascii",errors="replace")) if marker else ""
     for file in (game/ERROR,game/"errorlog.txt",log):
         if file.is_file() and not file.is_symlink():
             with file.open("rb") as f:
                 f.seek(max(0,file.stat().st_size-3200))
                 msg=f.read().decode("utf-8",errors="replace").strip()
                 if msg:
-                    return "\n"+msg
-    return ""
+                    return gate+"\n"+msg
+    return gate
 
 
 def jsonc(raw):
@@ -325,6 +334,19 @@ def validate_sprout(got,want,tower):
     return sum(n for _,_,n in legs)
 
 
+def validate_falkner_combat(combat):
+    v=combat.get("version")
+    REQUIRE(type(v) is int and v in (0,1),"Versão Falkner não reconhecida.")
+    foes=combat.get("foes",[])
+    expected=(2,4)[v]
+    REQUIRE(combat.get("decision")==1 and combat.get("ko")==len(foes)==expected and
+            combat.get("awarded")==1 and combat.get("refused")==2 and combat.get("runs")==1 and
+            type(combat.get("choices")) is int and expected<=combat["choices"]<=20 and
+            all(re.fullmatch(r"[A-Z][A-Z0-9_]{0,39}", name) and type(lv) is int and
+                1<=lv<=100 for name,lv in foes),
+            "Game.exe não comprovou o combate e Zephyr nativos, sem duplicar.")
+
+
 def validate_gym(got,want,previous):
     outside,inside=want["outside"],want["inside"]
     REQUIRE(got.get("waypoint")==inside and got.get("returned")==outside and
@@ -342,6 +364,7 @@ def validate_gym(got,want,previous):
           (enter["arrival"],inside[1:],got["walk_steps"][1]),
           (inside[1:],exit_["threshold"],got["doors"][1]["steps"])]
     route_steps_valid(legs)
+    validate_falkner_combat(got.get("combat",{}))
     return sum(n for _,_,n in legs)
 
 
@@ -396,7 +419,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 47 and lines[0] == "JOHTO_SMOKE_RESULT_V7"
+    REQUIRE(len(lines) == 49 and lines[0] == "JOHTO_SMOKE_RESULT_V8"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -407,6 +430,12 @@ def engine_report(raw):
         source_id, event, target, x, y, steps = row(line, 6)
         return {"source":source_id,"event":event,"arrived":[target, x, y],"steps":steps}
     doors=[door_record(line) for line in lines[4:12]]
+    values=row(lines[46],7)
+    foes=lines[47].split(",")
+    REQUIRE(2<=len(foes)<=4 and all(re.fullmatch(r"[A-Z][A-Z0-9_]{0,39}:[1-9][0-9]{0,2}",value)
+                                    for value in foes),"Equipe de batalha não é canônica.")
+    combat=dict(zip(("version","decision","choices","ko","awarded","refused","runs"),values,strict=True))
+    combat["foes"]=[(r.split(":")[0],int(r.split(":")[1])) for r in foes]
     return {"token":lines[1],"boot":row(lines[2],3),"saved_at":row(lines[3],3),
             "doors":doors[:6],"round_trip":True,"saved_and_reloaded":True,"isolated_save":True,
             "r29":{"doors":doors[6:], "spawn":row(lines[12],3), "city":row(lines[13],3),
@@ -420,7 +449,20 @@ def engine_report(raw):
             "sprout":{"doors":[door_record(l) for l in lines[35:37]],
                       "waypoint":row(lines[37],3),"returned":row(lines[38],3),"walk_steps":row(lines[39],1)[0]},
             "gym":{"doors":[door_record(l) for l in lines[40:42]],"waypoint":row(lines[42],3),
-                   "returned":row(lines[43],3),"walk_steps":row(lines[44],2),"profiles":row(lines[45],1)[0]}}
+                   "returned":row(lines[43],3),"walk_steps":row(lines[44],2),"profiles":row(lines[45],1)[0],
+                   "combat":combat}}
+
+
+def falkner_modules(project):
+    files={}
+    for dest,(path,digest) in FALKNER_MODULES.items():
+        raw=overlay.read(project,path,limit=32_000)
+        REQUIRE(hashlib.sha256(raw).hexdigest()==digest,"Runtime Johto mudou: "+path)
+        files[dest]=raw
+    files["Data/blue-johto-falkner-proof.rb"]=overlay.read(
+        project,"qa/unified_campaign/JohtoFalknerNativeBattleCheck.rb",limit=32_000)
+    REQUIRE(all(files.values()),"Runtime da prova Falkner ausente.")
+    return files
 
 
 def run():
@@ -460,6 +502,7 @@ def run():
         overlay.apply_to_copy(game,target,payload,old)
         configure(graphics,target,profile,token)
         for rel, raw in {
+            **falkner_modules(ROOT),
             PROBE:(ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes(),
             CONFIG:engine_config(scenario,token),
         }.items():
@@ -493,11 +536,12 @@ def run():
         v=proof["violet"]
         tower=proof["sprout"]
         gym=proof["gym"]
-        receipt={"schema":7,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        combat=gym["combat"]
+        receipt={"schema":8,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
                  "native_executable_git_blob":exe_blob,
-                 "scope":"new_bark_save_routes_violet_sprout_1f_and_gym_falkner_fixture_dry_round_trip",
+                 "scope":"new_bark_save_routes_violet_sprout_1f_falkner_real_combat_and_zephyr",
                  "map_count":79,"original_qa_map_count":77,"native_warps_walked":18,"new_bark_warps_walked":6,
                  "r29_gate_preserved_not_walked":False,"r29_gate_warps_walked":2,
                  "r29_round_trip":{
@@ -524,7 +568,14 @@ def run():
                                 "falkner_sprite_and_position_verified":True,
                                 "falkner_native_trainer_profiles":gym["profiles"],
                                 "approach_and_interior_steps":gym["walk_steps"],
-                                "battle_or_badge_tested":False},
+                                "falkner_native_battle":{"version":combat["version"],"decision":combat["decision"],
+                                    "player_move_choices":combat["choices"],"foes_at_start":[
+                                        {"species":name,"level":lv} for name,lv in combat["foes"]],
+                                    "foes_ko":combat["ko"],"early_and_unready_refusals":combat["refused"],
+                                    "zephyr_awards_after_battle":combat["awarded"],"duplicate_awarded":False,
+                                    "native_badges_unchanged":True,"rock_smash_tool_is_separate":True,
+                                    "starter_and_rival_fixture_only":True,"native_battles":combat["runs"],
+                                    "loss_tested":False,"master_win_tested":combat["version"]==1}},
                  "compiled_connection_count":43,"source_compiled_connections_count":42,
                  "candidate_compiled_connections_count":1,"compiled_connections_sha256":compiled,
                  "synthetic_save_round_trip":True,

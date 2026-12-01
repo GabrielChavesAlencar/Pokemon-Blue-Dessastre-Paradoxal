@@ -66,7 +66,9 @@ GYM_CASE={
              {"source":896,"event":1,"threshold":[9,13],"destination":894,"arrival":[32,31]}],
 }
 GYM_PROOF={"doors":proof_rows(GYM_CASE["doors"],[1,8]),"waypoint":GYM_CASE["inside"],
-           "returned":GYM_CASE["outside"],"walk_steps":[19,7],"profiles":2}
+           "returned":GYM_CASE["outside"],"walk_steps":[19,7],"profiles":2,
+           "combat":{"version":0,"decision":1,"choices":2,"ko":2,"awarded":1,"refused":2,"runs":1,
+                     "foes":[("PIDGEY",9),("PIDGEOTTO",11)]}}
 
 
 class NativeSmokeTests(unittest.TestCase):
@@ -209,6 +211,10 @@ r["r30"]["violet"]["gym"] = {
   end,
   "waypoint" => g["inside"], "returned" => g["outside"], "walk_steps" => [19,7], "profiles" => 2
 }
+r["r30"]["violet"]["gym"]["combat"] = {
+  "version"=>0,"decision"=>1,"choices"=>2,"ko"=>2,"awarded"=>1,"refused"=>2,"runs"=>1,
+  "foes"=>[["PIDGEY",9],["PIDGEOTTO",11]]
+}
 JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -219,7 +225,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V7", b"RESULT_V6"),
+                             raw.replace(b"RESULT_V8", b"RESULT_V7"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -275,6 +281,11 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                     ("doors",GYM_PROOF["doors"][:1]),("walk_steps",[1,7])):
             with self.subTest(k=k),self.assertRaises(source.SourceError):
                 ci.validate_runtime_proof({**proof,"gym":{**GYM_PROOF,k:v}},scenario,TOKEN)
+        for k,v in (("version",1),("decision",2),("choices",0),("ko",1),("awarded",2),
+                    ("refused",1),("runs",2),("foes",[("PIDGEY",101),("PIDGEOTTO",11)])):
+            with self.subTest(k=k),self.assertRaisesRegex(source.SourceError,"combate e Zephyr"):
+                combat={**GYM_PROOF["combat"],k:v}
+                ci.validate_runtime_proof({**proof,"gym":{**GYM_PROOF,"combat":combat}},scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
@@ -316,6 +327,24 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             (base/gym.PBS_TRAINERS).write_bytes(files[gym.PBS_TRAINERS])
             with self.assertRaisesRegex(ValueError,"já existe"):
                 gym.pbs(base,stage)
+
+    def test_falkner_live_harness_uses_exact_production_handlers(self):
+        root=Path(ci.ROOT)
+        files=[path for path,_ in ci.FALKNER_MODULES.values()]
+        harness="qa/unified_campaign/JohtoFalknerNativeBattleCheck.rb"
+        with tempfile.TemporaryDirectory() as tmp:
+            stage=Path(tmp)
+            for rel in [*files,harness]:
+                (stage/rel).parent.mkdir(parents=True,exist_ok=True)
+                (stage/rel).write_bytes((root/rel).read_bytes())
+            loaded=ci.falkner_modules(stage)
+            self.assertEqual(len(loaded),3)
+            self.assertIn(b"won = TrainerBattle.start(",loaded["Data/blue-johto-falkner-violet-source.rb"])
+            self.assertIn(b"BlueRegions.award(",loaded["Data/blue-johto-falkner-violet-source.rb"])
+            with (stage/files[0]).open("ab") as f:
+                f.write(b"\n# changed")
+            with self.assertRaisesRegex(source.SourceError,"Runtime Johto mudou"):
+                ci.falkner_modules(stage)
 
     def test_ruby_allows_only_the_two_native_synthetic_autosaves(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

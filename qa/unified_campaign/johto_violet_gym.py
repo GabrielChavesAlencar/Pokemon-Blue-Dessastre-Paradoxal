@@ -142,12 +142,12 @@ def stage(payload, infos, home, city, room_id, event_tools, project, game):
         doors.append({"source":src,"event":n,"threshold":list(start),
                       "destination":dst,"arrival":list(arrive)})
     n=2
-    # Build visual event shell with the established API; remove the handler
-    # entirely. A smoke fixture must not award badges or open a fake battle.
-    visual=page(script="nil",sprite=SPRITE)
-    visual.attrs["@list"]=visual.attrs["@list"][-1:]
-    REQUIRE([op.attrs["@code"] for op in visual.attrs["@list"]]==[0],"NPC QA não deve executar script.")
-    room.attrs["@events"][n]=ruby("RPG::Event",id=n,name=b"JH_FALKNER_VISUAL_FIXTURE_QA",
+    # The only game script on this disposable overlay is the existing
+    # production Violet handler, byte-pinned in the hosted smoke harness.
+    visual=page(script="BlueJohtoViolet.falkner",sprite=SPRITE)
+    REQUIRE([(op.attrs["@code"],op.attrs["@parameters"]) for op in visual.attrs["@list"]]==
+            [(355,[b"BlueJohtoViolet.falkner"]),(0,[])],"NPC QA não corresponde ao handler de Violet.")
+    room.attrs["@events"][n]=ruby("RPG::Event",id=n,name=b"JH_FALKNER_NATIVE_ACTION_QA",
                                   x=LEADER[0],y=LEADER[1],pages=[visual])
     REQUIRE({**outer.attrs,"@events":{}}=={**precious.attrs,"@events":{}} and
             all(outer.attrs["@events"][k]==v for k,v in precious.attrs["@events"].items()),
