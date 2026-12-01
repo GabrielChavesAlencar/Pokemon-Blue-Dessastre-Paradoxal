@@ -21,15 +21,16 @@ module JohtoEcruteakTheaterSurfCheck
   def self.receives; @receives; end
   def self.messages; @messages; end
   def self.quantity; $bag.quantity(:HM03); end
+  def self.call_original(name,*args); @originals.fetch(name).call(*args); end
 
   module Witness
     def dance_theater_rocket
-      r=super
+      r=JohtoEcruteakTheaterSurfCheck.call_original(:dance_theater_rocket)
       JohtoEcruteakTheaterSurfCheck.rockets<<[r,progress[RF]==true]
       r
     end
     def surf_reward
-      r=super
+      r=JohtoEcruteakTheaterSurfCheck.call_original(:surf_reward)
       JohtoEcruteakTheaterSurfCheck.gifts<<[r,progress[HF]==true,JohtoEcruteakTheaterSurfCheck.quantity]
       r
     end
@@ -37,7 +38,7 @@ module JohtoEcruteakTheaterSurfCheck
       q=JohtoEcruteakTheaterSurfCheck
       q.need(item==:HM03 && qty==1 && progress[RF]==true && !progress[HF],"Item, quantidade ou ordem divergiram")
       before=q.quantity
-      r=super
+      r=q.call_original(:pbReceiveItem,item,qty)
       q.receives<<[item,qty,before,q.quantity,r]
       r
     end
@@ -83,6 +84,24 @@ module JohtoEcruteakTheaterSurfCheck
     ev
   end
 
+  # Capture before prepend: inherited Method equality is VM-dependent. These
+  # exact receivers execute the original source while calls to pbMessage remain observed.
+  def self.install_witness(story)
+    owner=story.singleton_class
+    names=[:dance_theater_rocket,:surf_reward,:pbReceiveItem]
+    need(!owner.ancestors.include?(Witness),"Observador já instalado")
+    originals=names.to_h { |n| [n,story.method(n)] }
+    rocket,reward,receive=originals.values
+    need([rocket,reward].all? { |m| m.receiver.equal?(story) && m.owner==owner &&
+      m.parameters.empty? && File.realpath(m.source_location.first)==File.realpath(ECR) } &&
+      receive.receiver.equal?(story) && receive.owner==Object &&
+      receive.parameters==[[:req,:item],[:opt,:quantity]] && receive.source_location,
+      "Métodos não são do pacote original")
+    @originals=originals.freeze
+    owner.prepend(Witness)
+    need((names+[:pbMessage]).all? { |n| story.method(n).owner==Witness },"Observador não está ativo")
+  end
+
   def self.run(cfg,result)
     token,(city,_tower,room)=decode(File.binread(cfg,241))
     home=[city,25,56]; street=[city,43,48]; gift=[room,7,12]; grunt=[room,7,7]
@@ -92,13 +111,7 @@ module JohtoEcruteakTheaterSurfCheck
     %w[registry regions pilot].each { |n| load "Data/blue-johto-well-#{n}.rb" }
     load ECR
     story=BlueJohtoEcruteak
-    rocket=story.method(:dance_theater_rocket); reward=story.method(:surf_reward)
-    receive=story.method(:pbReceiveItem)
-    need([rocket,reward].all? { |m| File.realpath(m.source_location.first)==File.realpath(ECR) } &&
-         receive.owner==Object,"Métodos não são do pacote original")
-    story.singleton_class.prepend(Witness)
-    need(story.method(:dance_theater_rocket).super_method==rocket && story.method(:surf_reward).super_method==reward &&
-         story.method(:pbReceiveItem).super_method&.unbind==receive.unbind,"Observadores trocaram código original")
+    install_witness(story)
     music=EventHandlers.remove(:on_enter_map,:blue_johto_battle_music)
     need(music.is_a?(Proc) && File.basename(music.source_location[0])=="blue-johto-well-pilot.rb" &&
          !Object.ancestors.include?(BlueJohtoPilot::BattleMusic),"Música fora da revisão")
