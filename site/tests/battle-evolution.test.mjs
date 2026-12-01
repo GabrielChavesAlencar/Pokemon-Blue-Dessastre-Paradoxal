@@ -31,7 +31,8 @@ test('ordinary bosses evolve; only gym and league roster classes are fixed',()=>
     {role:'trainer',name:'Anthony',trainerType:'BUGCATCHER'},
     {role:'trainer',name:'Luis (Rematch)',trainerType:'BUGCATCHER'},
     {role:'story',name:'Grunt (Cerulean)',trainerType:'BLUE_KANTO_ROCKET'},
-    {role:'story',trainerType:'ROCKETADMIN'},{role:'rival',trainerType:'RIVAL'},
+    {role:'story',trainerType:'ROCKETADMIN'},{role:'story',trainerType:'TEAM_ROCKET_LEADER'},
+    {role:'rival',trainerType:'RIVAL'},
     {role:'master-trainer',trainerType:'TYPE_MASTER'}
   ]) assert.equal(isDynamicTrainer(row),true);
   for(const row of [{role:'gym'},{role:'elite'},{role:'champion'},{role:'trainer',planning:true},
