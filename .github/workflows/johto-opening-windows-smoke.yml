@@ -11,6 +11,8 @@ on:
       - 'qa/unified_campaign/johto_native_ci.py'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'tests/test_unified_johto_native_smoke.py'
+      - 'qa/unified_campaign/johto_author_geometry.py'
+      - 'tests/test_unified_johto_windows_archive.py'
 
 permissions:
   contents: read
@@ -52,7 +54,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Testes de contrato, sem fazer download
-        run: python -m unittest discover -s tests -p 'test_unified_johto_native_smoke.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_unified_johto_native_smoke.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato do smoke falhou' }
+          python -m unittest discover -s tests -p 'test_unified_johto_windows_archive.py' -v
       - name: Driver Mesa Windows x64 pinado
         run: |
           $ProgressPreference = 'SilentlyContinue'

@@ -8,8 +8,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 
 from qa.unified_campaign import johto_author_source as source
 
@@ -56,21 +58,98 @@ def checked_stream(raw, rows):
     return parts
 
 
-def tar_reader(archive, members):
-    if os.name == "nt":
-        base = os.environ.get("SystemRoot")
-        program = Path(base) / "System32" / "tar.exe" if base else None
-        if program is None or not program.is_file():
-            raise source.SourceError("O Windows precisa do tar.exe do sistema com suporte 7z.")
-    else:
-        program = shutil.which("bsdtar")
-        if not program:
-            raise source.SourceError("O preparo local precisa do bsdtar com suporte 7z.")
-    # Extract to stdout, never unpack relative paths or symlinks from the source.
-    result = subprocess.run([str(program), "-xOf", str(archive), "--", *members],
-                            capture_output=True, check=True, timeout=90)
+PBS_CONNECTIONS = ROOT + "/PBS v16 - v21/map_connections.txt"
+
+
+def whitelisted(members):
+    allowed = {ROOT + "/" + name for name in reviewed()} | {PBS_CONNECTIONS}
+    members = list(members)
+    if (not members or any(not isinstance(p, str) or p not in allowed for p in members)
+            or len(set(members)) != len(members)):
+        raise source.SourceError("Seleção inválida para extração do 7z público de Johto.")
+    return members
+
+
+def run_extractor(args, backend):
+    try:
+        result = subprocess.run(args, capture_output=True, stdin=subprocess.DEVNULL,
+                                check=False, timeout=90)
+    except subprocess.TimeoutExpired as error:
+        raise source.SourceError(f"{backend} não extraiu o 7z de Johto em 90 segundos.") from error
+    except OSError as error:
+        raise source.SourceError(f"Não foi possível iniciar {backend} para ler o 7z de Johto: {error}") from error
+    if result.returncode != 0:
+        # Do not print the downloader URL, the command line or a listing of all 90 files.
+        diagnostic = result.stderr or (result.stdout if backend == "7-Zip" else b"")
+        message = " ".join(diagnostic[-2500:].decode("utf-8", errors="replace").split())[:700]
+        raise source.SourceError(f"{backend} não extraiu o 7z de Johto (código {result.returncode}). "
+                                 + (message or "Verifique o suporte a 7z e os membros da revisão fixada."))
     return result.stdout
 
+
+def exact_extracted_stream(root, members):
+    # Audit the temporary filesystem before opening anything. Only known regular
+    # files (not symlinks, junctions or hardlinks) and their parent dirs are allowed.
+    paths = {Path(name): name for name in members}
+    parents = {p for name in paths for p in name.parents if p != Path(".")}
+    found = set()
+    stack = [root]
+    while stack:
+        parent = stack.pop()
+        source.safe_cache(parent)
+        for path in parent.iterdir():
+            rel = path.relative_to(root)
+            info = path.lstat()
+            if getattr(info, "st_file_attributes", 0) & 0x400:
+                raise source.SourceError("Junção ou link na extração temporária do 7z.")
+            if stat.S_ISDIR(info.st_mode) and rel in parents:
+                stack.append(path)
+            elif (stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                  and rel in paths and 0 < info.st_size <= 2_000_000):
+                # WindowsPath comparisons ignore case, so also check exact spelling.
+                if rel.as_posix() != paths[rel]:
+                    raise source.SourceError("Capitalização inesperada na seleção do 7z.")
+                found.add(rel)
+            else:
+                raise source.SourceError("Arquivo não autorizado na extração temporária do 7z.")
+    if found != set(paths):
+        missing = next(name for name in paths if name not in found)
+        raise source.SourceError("7-Zip não encontrou o membro exato: " + missing.as_posix())
+    # Do not rely on the internal archive order or on output from -so.
+    return b"".join((root / name).read_bytes() for name in members)
+
+
+def sevenzip_reader(program, archive, members):
+    members = whitelisted(members)
+    pinned = source.cached(archive)
+    with tempfile.TemporaryDirectory(prefix=".johto-7z-", dir=pinned.parent) as folder:
+        work = Path(folder)
+        output = work / "extract"
+        output.mkdir()
+        listing = work / "members.txt"
+        listing.write_text("".join(str(Path(name)) + "\n" for name in members),
+                           encoding="utf-8", newline="\n")
+        # Absolute OS-native listfile path, all entries literal and case-sensitive.
+        # x is full-path extraction; stdout is diagnostic only, never map data.
+        run_extractor([str(program), "x", "-t7z", "-y", "-ssc", "-spd", "-scsUTF-8",
+                       "-sccUTF-8", "-bsp0", "-bse2", f"-o{output}", str(pinned),
+                       "@"+str(listing)], "7-Zip")
+        return exact_extracted_stream(output, members)
+
+
+def tar_reader(archive, members):
+    """Compatibility entry point; Windows uses native 7-Zip, not System32 tar."""
+    if os.name == "nt":
+        base = os.environ.get("ProgramFiles")
+        program = Path(base) / "7-Zip" / "7z.exe" if base else None
+        if program is None or not program.is_file():
+            raise source.SourceError("Windows precisa do 7-Zip em Program Files/7-Zip/7z.exe para ler esta revisão.")
+        return sevenzip_reader(program, archive, members)
+    selected = whitelisted(members)
+    program = shutil.which("bsdtar")
+    if not program:
+        raise source.SourceError("O preparo local precisa do bsdtar com suporte 7z.")
+    return run_extractor([program, "-xOf", str(source.cached(archive)), "--", *selected], "bsdtar")
 
 def prepare(cache, read=tar_reader, fetch=source.download):
     cache = source.safe_cache(cache)
