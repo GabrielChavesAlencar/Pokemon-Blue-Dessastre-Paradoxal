@@ -2,9 +2,309 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "94fababc4c720cb4c396d99a2f05b1a52101119b",
+      "date": "2026-12-01T09:41:05-03:00",
+      "title": "Corrige a evolução por nível dos chefes comuns no portal",
+      "category": "Correções"
+    },
+    {
+      "sha": "1a53fce400225baaf2c55ef9e0d436c10d3716d0",
+      "date": "2026-12-01T07:08:17-03:00",
+      "title": "Corrige a instalação de Celadon e a primeira abertura no Blue-Story",
+      "category": "Correções"
+    },
+    {
+      "sha": "3010510200ab62a062e824791d641b9b37eccc1c",
+      "date": "2026-12-01T06:59:42-03:00",
+      "title": "Integra a validação reproduzível da campanha compartilhada",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "d23732713624e2b1ad2ac0b9162ea4cff904c9b0",
+      "date": "2026-12-01T06:48:19-03:00",
+      "title": "Valida a origem e a chegada de saves legados em fixtures",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "6eb64061f8b1c2c601b4df612786d1b563735c1f",
+      "date": "2026-12-01T06:30:37-03:00",
+      "title": "Verifica a atualização de estado de Hoenn ao reabrir save sintético",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "d76025fa725676f57ef33b0c35b131bafab38edd",
+      "date": "2026-12-01T06:12:33-03:00",
+      "title": "Validate candidate Union Cave door links using a disposable native Johto run",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "826143bfe674706a1fc4848ce61667566269b8c4",
+      "date": "2026-12-01T06:08:07-03:00",
+      "title": "Run a focused full compile for the four synthetic Windows saves in QA",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "8a13ec7a90e75d89806e8fb0f6090fc5ebaa2423",
+      "date": "2026-12-01T05:57:43-03:00",
+      "title": "Test the original Johto coast path to the cavern mouth on Windows QA",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "08f84977ba4ee56ff0874cd4cae3365a9c5ea435",
+      "date": "2026-12-01T05:38:12-03:00",
+      "title": "Test the real Route 32 north gatehouse and opened dry trail in an independent Windows smoke",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "0e7819d1558f9199e19c9ba1799ee2e5138ecd0c",
+      "date": "2026-12-01T05:26:59-03:00",
+      "title": "Separate synthetic load location, region state and byte checks to diagnose Hoenn",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "f973ecf1362fce60b7fdd34b6d111ab8cb5c40af",
+      "date": "2026-12-01T05:12:16-03:00",
+      "title": "Check four isolated save round trips in the combined Windows game and trace Route 32 landing",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "2e72733d3558906c9efc1300463eb55bfeac04c3",
+      "date": "2026-12-01T05:00:14-03:00",
+      "title": "Account for each genuine blocked-border animation tick in the Route 32 test",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "e0fd5f1edaf226b9be4a6afe081e2730b0785c89",
+      "date": "2026-12-01T04:56:23-03:00",
+      "title": "Walk the six opening Kalos doors after full compiling the shared 688-map QA world",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "371773239f0502cc25b5e78c841267b2ed1c1771",
+      "date": "2026-12-01T04:46:52-03:00",
+      "title": "Trace the real inherited autosave counter through the Route 32 QA round trip",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "d45db040bb489a620dd5a52f738716ec660cf703",
+      "date": "2026-12-01T04:40:52-03:00",
+      "title": "Boot Kanto, Hoenn, Johto and Kalos in the same 688-map disposable Windows world",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "25539a49d3c4425471f6ef1942372d99ec243bc4",
+      "date": "2026-12-01T04:32:29-03:00",
+      "title": "Verify Route 32 cannot bypass the real Zephyr gate in the disposable Johto world",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "e67b2e8d13df0c124a51f4b55166725d3d231a5e",
+      "date": "2026-12-01T04:24:49-03:00",
+      "title": "Run the pinned Kalos inventory proof as a package from its checkout",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "0b1bf16329117bdf89d1d10117143b43be1168a1",
+      "date": "2026-12-01T04:10:34-03:00",
+      "title": "Keep Falkner's combat in the native graphical scene with input-only automation",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "760b1e1ca3505684ab38e688358bbc843e378534",
+      "date": "2026-12-01T04:09:14-03:00",
+      "title": "Verify all 688 map files in a temporary shared snapshot and stabilize Ruby contract probes",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "1110e732d6adff2340e8a40b101c975db59e4229",
+      "date": "2026-12-01T03:57:20-03:00",
+      "title": "Verify canonical pinned Falkner sources across Windows checkout line endings",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "24b6db128532f8035e13d2b59f63ea4e1b0e9f87",
+      "date": "2026-12-01T03:47:05-03:00",
+      "title": "Permit pinned Android source Git long paths in the isolated census runner",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "50956df1ab3cafb0fc6ec476265b7dc6d63e473f",
+      "date": "2026-12-01T03:46:29-03:00",
+      "title": "Exercise Falkner's authored gates, actual battle and one regional badge in native QA",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "231a6b7643ca3fe74cc6fdd97c33d18efbf584ad",
+      "date": "2026-12-01T03:41:03-03:00",
+      "title": "Measure the shared map ID budget from pinned Windows and Android source inventories",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "5228510d1978a47653d06f17a54812e84b8e904f",
+      "date": "2026-12-01T03:20:26-03:00",
+      "title": "Prove the actual Violet Gym door and both authored Falkner trainer profiles",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "20524de71a6f0c57e29ae37820c949937a7bb758",
+      "date": "2026-12-01T03:05:56-03:00",
+      "title": "Check Kalos anonymous map palettes in the exact shared Windows test tree",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "4e02cd86f1c549f680fa04d2a1ca4d1227c84418",
+      "date": "2026-12-01T03:00:18-03:00",
+      "title": "Enter and leave the authored Sprout Tower first floor in native Johto QA",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "86937171e8a4b9365e83e195d87f6316f232d5e3",
+      "date": "2026-12-01T02:58:36-03:00",
+      "title": "Walk all six New Bark doors inside the fully compiled shared Windows world",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "9ed7eaef0b7daedff0edd723a02b0fd8ab609f20",
+      "date": "2026-12-01T02:47:28-03:00",
+      "title": "Prove Route 31 to Violet and Sprout Tower exterior on disposable Windows QA maps",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "0694b0f3c5a07205a063637377423407842b6ad9",
+      "date": "2026-12-01T02:43:33-03:00",
+      "title": "Boot all three Windows starts after full compilation and audit the eight Johto warps",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "ed4f1b90969e06acd76cb5243a4ecd90407cd351",
+      "date": "2026-12-01T02:26:42-03:00",
+      "title": "Compare full Windows event compiles before and after the exact Johto composition",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "00879f4c4a2e0e7347742679362295ecd9152e2d",
+      "date": "2026-12-01T02:16:41-03:00",
+      "title": "Assert the native autosave stays in the isolated Johto QA profile",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "9a16f49ebcf7b3b64a1db78bd4c8e2b72333b6a0",
+      "date": "2026-12-01T02:14:36-03:00",
+      "title": "Isolate pinned legacy RMXP body while preserving compiler plugin wrappers",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "37268e6c81ac07bbd75042266bd871e43744e1f5",
+      "date": "2026-12-01T02:06:45-03:00",
+      "title": "Test mixed-world boots with PBS compilation isolated from legacy map migration",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "2f08a69a307df77fd88b31413938b9b389eeb63a",
+      "date": "2026-12-01T02:02:41-03:00",
+      "title": "Exercise continuous Cherrygrove, Route 30 and Route 31 native seams",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "6897a3fdc1e37e5915ef2e1b6e5aca7c524b268c",
+      "date": "2026-12-01T01:58:54-03:00",
+      "title": "Diagnose native compiler map rewrites without relaxing mixed-world attestation",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "66d970be6c221b9ff568574e6597290c4bbf3578",
+      "date": "2026-12-01T01:40:11-03:00",
+      "title": "Gravar protocolo binário no teste Ruby também no Windows",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "c83877967d9f3c67f5851de149c1903bcd96e081",
+      "date": "2026-12-01T01:37:28-03:00",
+      "title": "Provar três quartos no mesmo Game.exe de campanha descartável",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "890368077793a8cb3dbe31cea39f84dfaade081c",
+      "date": "2026-12-01T01:20:43-03:00",
+      "title": "Testar a ida e a volta da Rota 29 a pé no motor Windows",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "6c19669ab6e56db78faf80252f6977598b9d63c8",
+      "date": "2026-12-01T01:11:26-03:00",
+      "title": "Preservar verificação oficial do motor e rodar ensaio misto isolado de Johto",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "5037e47865414242ba957b8577c6c108118754f5",
+      "date": "2026-12-01T01:00:53-03:00",
+      "title": "Comunicar o smoke de Johto com Ruby embarcado sem dependência JSON",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "e5549d0229c6b6ab29ae0a2ccfc5ff9694dba715",
+      "date": "2026-12-01T00:49:39-03:00",
+      "title": "Corrigir extração verificada da fonte Johto em runners Windows",
+      "category": "Correções"
+    },
+    {
+      "sha": "6a06f5190893ad0777d544d34990cfc7c14acca7",
+      "date": "2026-12-01T00:34:55-03:00",
+      "title": "Registrar o censo Windows e triar MapIDs em scripts de eventos de forma estática",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "e407a38691a448b823317a590acc2d8295837ce8",
+      "date": "2026-12-01T00:24:45-03:00",
+      "title": "Auditar MapIDs na montagem Windows preparada pelo Blue-Story",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "4e3175a53684daf8c22636e6bfd71fb75dd00a0f",
+      "date": "2026-12-01T00:17:26-03:00",
+      "title": "Prepara smoke real de New Bark e triagem estatica do Windows",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "70d1e6552ff3e8cb66cfc62665fa1c6d66596c89",
+      "date": "2026-11-30T23:55:21-03:00",
+      "title": "Compoe quarto, casa e laboratorio de New Bark em previa isolada",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "1f7683b3924067fcb7d7ee31c265d8530fad7168",
+      "date": "2026-11-30T23:49:06-03:00",
+      "title": "Audita referencias nativas PBS, System e CommonEvents no censo Windows",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "f8c4681fe218412d2697c93f33d41c315ffaac3e",
+      "date": "2026-11-30T23:32:21-03:00",
+      "title": "Levanta referencias Windows reais sem liberar IDs opacos",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "c052035469a40690d26d91b08bf12dd779398410",
+      "date": "2026-11-30T23:29:25-03:00",
+      "title": "Monta passagem bidirecional Rota 29 e Cherrygrove em staging",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "d80f40264c143b5d85fb6c1979802ad9c2229c32",
+      "date": "2026-11-30T23:24:44-03:00",
+      "title": "Adiciona gate de MapIDs e self-test Blue-Story no Windows QA",
+      "category": "Novidades"
+    },
+    {
       "sha": "10f306c8855339cf3e721b3d0e28b9419948ca23",
       "date": "2026-11-30T23:19:45-03:00",
       "title": "Atualiza o registro central de MapIDs após o conflito Windows",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "5e3fda5ed80f19a157b7a26ef2df2d35fee47c6c",
+      "date": "2026-11-30T23:17:00-03:00",
+      "title": "Gera 42 conexoes Johto da revisao verificada do autor em staging",
       "category": "Melhorias"
     },
     {
@@ -14,15 +314,63 @@
       "category": "Melhorias"
     },
     {
+      "sha": "f52fe78e5db29eed619192fc680dcd35f1a65066",
+      "date": "2026-11-30T22:57:56-03:00",
+      "title": "Compoe previa de Johto sobre a base oficial verificada do Decades",
+      "category": "Melhorias"
+    },
+    {
       "sha": "cb54bb8d9534c3e0587dba6bfa4a3c50b3a7671f",
       "date": "2026-11-30T22:49:52-03:00",
       "title": "Exibe evoluções ramificadas nas fichas de combate",
       "category": "Melhorias"
     },
     {
+      "sha": "ae74b631f74849738722a5605f3ada7f2e78d300",
+      "date": "2026-11-30T22:39:17-03:00",
+      "title": "Prepara a revisão pública auditada da geometria de Johto em staging",
+      "category": "Melhorias"
+    },
+    {
       "sha": "9b7d27d0f477cff3eaef1f0c0c950104f3a30e37",
       "date": "2026-11-30T22:29:42-03:00",
       "title": "Mostra equipes por nível, evoluções e adversários até Paldea",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "3f07836f5ecea58dcf737b0b8b794ee4c0e85ac6",
+      "date": "2026-11-30T22:28:38-03:00",
+      "title": "Baixa a geometria de Johto diretamente da página do autor",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "dae8220f8462f432496d09a03c2e76fa3e69be35",
+      "date": "2026-11-30T22:15:11-03:00",
+      "title": "Vincula composição de Johto a um recibo de staging versionado",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "14f0548e80c3e6dc8af05e57079d6b05f65fca0d",
+      "date": "2026-11-30T22:05:47-03:00",
+      "title": "Remapeia referências PBS isoladas de Johto no staging",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "63a54a2039e6f63ed0e52d61544b9a04dbe947ef",
+      "date": "2026-11-30T21:59:42-03:00",
+      "title": "Rewrite only proven Johto map references in isolated staging",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "c46f07a1c16a25ad4f4f55ac73fa72ae4300a7db",
+      "date": "2026-11-30T21:57:56-03:00",
+      "title": "Keep the unified campaign audit out of the released installer scope",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "05752420825745343df4fba2e22eb02db15257ab",
+      "date": "2026-11-30T21:55:49-03:00",
+      "title": "Start unified campaign with a read-only MapID preflight",
       "category": "Melhorias"
     },
     {
