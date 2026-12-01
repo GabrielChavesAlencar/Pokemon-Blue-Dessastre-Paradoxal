@@ -25,7 +25,68 @@ module KalosGlitteringDepthWindowsProof
   def self.at; [$game_map.map_id,$game_player.x,$game_player.y]; end
   def self.trace(s); File.open(@trace,"a") { |f| f.puts(s) }; end
 
+  # Observers only: existing call/return values, rules, partner and coordinates
+  # stay under the native engine and authored regional script.
+  module PairGuardWitness
+    def pair_context?(*args)
+      result=super
+      KalosGlitteringDepthWindowsProof.observe("pair_context",result)
+      result
+    end
+    def ally_ready?(*args)
+      result=super
+      KalosGlitteringDepthWindowsProof.observe("ally_ready",result)
+      result
+    end
+    def registered_ally?(*args)
+      result=super
+      KalosGlitteringDepthWindowsProof.observe("registered_ally",result)
+      result
+    end
+    def pbRegisterPartner(*args)
+      KalosGlitteringDepthWindowsProof.observe("register_before",args)
+      result=super
+      KalosGlitteringDepthWindowsProof.observe("register_after",nil)
+      result
+    end
+    def pbDeregisterPartner(*args)
+      KalosGlitteringDepthWindowsProof.observe("deregister_before",nil)
+      result=super
+      KalosGlitteringDepthWindowsProof.observe("deregister_after",nil)
+      result
+    end
+    def setBattleRule(*args)
+      KalosGlitteringDepthWindowsProof.observe("set_rules_before",args)
+      result=super
+      KalosGlitteringDepthWindowsProof.observe("set_rules_after",nil)
+      result
+    end
+  end
+
+  def self.snapshot
+    partner=$PokemonGlobal.partner
+    event=$game_player.pbFacingEvent(true)
+    {
+      at: at, facing_dir: $game_player.direction,
+      facing_event: event && [event.id,event.map_id,event.x,event.y],
+      partner: (partner.is_a?(Array) ? [partner[0,3],(partner[3].is_a?(Array) ? partner[3].length : partner[3].class.name),partner.object_id] : partner.class.name),
+      rules: $game_temp.battle_rules.keys.map(&:to_s).sort,
+      able: $player.able_pokemon_count
+    }
+  end
+
+  def self.observe(label,result)
+    return unless @mode==:pair
+    trace("PAIR_#{label.upcase} result=#{result.inspect} state=#{snapshot.inspect}")
+  end
+
   module SourceWitness
+    def start_core(*args)
+      KalosGlitteringDepthWindowsProof.observe("trainer_core_before",args)
+      result=super
+      KalosGlitteringDepthWindowsProof.observe("trainer_core_after",result)
+      result
+    end
     def generate_foes(*args)
       stage=KalosGlitteringDepthWindowsProof.mode
       return super unless stage
@@ -167,6 +228,7 @@ module KalosGlitteringDepthWindowsProof
     profile=$player.female? ? [:BLUE_KALOS_GLITTERING_CA,"Calem",0] : [:BLUE_KALOS_GLITTERING_SE,"Serena",0]
     check(BlueKalosGlittering.ally_profile(flags,$player)==profile &&
        GameData::Trainer.get(*profile).pokemon.map { |p| [p[:species],p[:level]] }==ALLY,"native compiled ally roster mismatch")
+    BlueKalosGlittering.singleton_class.prepend(PairGuardWitness)
     TrainerBattle.singleton_class.prepend(SourceWitness)
     BattleCreationHelperMethods.singleton_class.prepend(SceneSelection)
     $map_factory.setup(ids["CENTRO"])
@@ -252,13 +314,16 @@ module KalosGlitteringDepthWindowsProof
     runtime.fixture_next_choice=op=="J" ? 2 : 0
     runtime.fixture_confirm=%w[F R].include?(op)
     @mode={"L"=>:lower,"F"=>:pair,"R"=>:reward}.fetch(op,:deny)
+    observe("event_before",row)
     if SOURCES.key?(@mode)
       actual_battle(scene,native,row)
     else
       native.action(scene,row)
     end
-    check(at==row[0,3] && $PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty?,
-      "native event moved player or leaked partner/rules")
+    observe("event_after",row)
+    check(at==row[0,3],"event #{op} moved player: expected=#{row[0,3].inspect} actual=#{at.inspect}")
+    check($PokemonGlobal.partner.nil?,"event #{op} leaked partner: #{snapshot.fetch(:partner).inspect}")
+    check($game_temp.battle_rules.empty?,"event #{op} leaked rules: #{snapshot.fetch(:rules).inspect}")
     if %w[P G L Q H C].include?(op)
       check(!flags.key?(runtime::PAIR_WIN) && !flags.key?(runtime::NATIVE_ALLY_WIN) && !flags.key?("glittering_fossil") &&
         fossil_counts==[0,0] && runtime.fixture_receipts.empty?,"pair/reward progressed too early")
