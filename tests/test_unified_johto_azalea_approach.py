@@ -1,4 +1,6 @@
 import os
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -45,6 +47,43 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertEqual(a.select_pair({800,801,805},{802,803}),[804,806])
         with self.assertRaises(source.SourceError):
             a.select_pair(set(range(800,999)),set())
+
+    def test_proton_python_wire_parses_in_real_ruby(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ruby standalone ausente; Game.exe ainda verifica o mesmo parser")
+        files=[a.ci.ROOT/"qa/unified_campaign"/name for name in (
+            "JohtoOpeningNativeCheck.rb","JohtoAzaleaApproachNativeCheck.rb",
+            "JohtoWellRocket0Check.rb","JohtoWellProtonCheck.rb")]
+        driver=(
+            "ARGV.each { |file| load file }; STDIN.binmode; STDOUT.binmode; "
+            "token, ids = JohtoWellProtonCheck.decode_config(STDIN.read); "
+            "puts token, ids.join(',')"
+        )
+        def native(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        ids=[800,812,903,999]
+        token="0123456789abcdef0123456f"
+        positive=a.config(token,ids)
+        result=native(positive)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.splitlines(),[token.encode(),b"800,812,903,999"])
+        negatives=[
+            positive.replace(token.encode(),token.upper().encode()),
+            positive.replace(token.encode(),("A"+token+"z").encode()),
+            positive.replace(token.encode(),token[:-1].encode()),
+            positive.replace(token.encode(),(token[:-1]+"g").encode()),
+            positive.replace(bytes([10]),bytes([13,10])),
+            positive.replace(b"PROTON_CONFIG_V1",b"ROCKET1_CONFIG_V1"),
+            positive[:-1],positive+bytes([10]),positive+b"x"*400,
+            a.config(token,[800,812,903,903]),a.config(token,[799,812,903,999]),
+        ]
+        for broken in negatives:
+            result=native(broken)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn(b"Wire regional",result.stderr)
+            self.assertNotIn(token.encode(),result.stderr)
 
     def test_proof_requires_proton_clear_only_after_three_real_wins_and_reentry(self):
         cfg={"ids":[800,801,802,803],"spawn":[801,24,20]}

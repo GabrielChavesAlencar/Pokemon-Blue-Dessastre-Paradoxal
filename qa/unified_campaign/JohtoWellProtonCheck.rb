@@ -147,16 +147,29 @@ module JohtoWellProtonCheck
     @move=nil
   end
 
-  def self.run(cfg,result)
-    rows=File.binread(cfg,400).split("
-",-1)
-    need(rows.length==4 && rows[0]=="JOHTO_WELL_PROTON_CONFIG_V1" &&
-         rows[1].match?(/A[a-f0-9]{24}z/) && rows[3]=="","Wire regional inválido")
+  WIRE_LIMIT=400
+  WIRE_LF=10.chr.freeze
+  CONFIG_MAGIC="JOHTO_WELL_PROTON_CONFIG_V1".freeze
+
+  def self.decode_config(raw)
+    need(raw.bytesize<=WIRE_LIMIT,"Wire regional: tamanho")
+    rows=raw.split(WIRE_LF,-1)
+    need(rows.length==4 && rows[3]=="","Wire regional: quatro linhas LF")
+    need(rows[0]==CONFIG_MAGIC,"Wire regional: assinatura")
+    token=rows[1]
+    need(token.bytesize==24 && token.each_byte.all? { |c| (48..57).cover?(c) || (97..102).cover?(c) },
+         "Wire regional: token ASCII hexadecimal minúsculo")
     ids=O.integers(rows[2],4)
+    need(ids.uniq.length==4 && ids.all? { |n| (800...1000).cover?(n) },
+         "Wire regional: quatro IDs efêmeros distintos")
+    [token,ids]
+  end
+
+  def self.run(cfg,result)
+    token,ids=decode_config(File.binread(cfg,WIRE_LIMIT+1))
     _,a,c,b=ids
     home=[a,24,20]
-    need(ids.uniq.length==4 && ids.all? { |n| (800...1000).cover?(n) } &&
-      [$data_system.start_map_id,$data_system.start_x,$data_system.start_y]==home &&
+    need([$data_system.start_map_id,$data_system.start_x,$data_system.start_y]==home &&
       !defined?(BlueJohtoAzalea) && !defined?(BlueJohtoPilot) && !defined?(BlueRegions),
       "Configuração fora do ensaio regional")
     SOURCE_FILES.each { |n| load "Data/blue-johto-well-#{n}.rb" }
@@ -237,10 +250,8 @@ module JohtoWellProtonCheck
       BlueRegions.local_achievements(state,"JOHTO")==["ZEPHYR"] && R0.stock_audio?,
       "Rota, insígnias, áudio ou saves não permaneceram no escopo QA")
     data=[home,zero,first_win,one,second_win,won,reentry,O.position,[$player.autosave_steps]]
-    File.binwrite(result,(["JOHTO_WELL_PROTON_RESULT_V1",rows[1]]+
-                          data.map { |v| v.join(",") }).join("
-")+"
-")
+    File.binwrite(result,(["JOHTO_WELL_PROTON_RESULT_V1",token]+
+                          data.map { |v| v.join(",") }).join(WIRE_LF)+WIRE_LF)
   ensure
     @active=false
     scene.dispose if scene
