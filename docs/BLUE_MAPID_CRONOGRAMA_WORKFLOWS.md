@@ -59,3 +59,14 @@ Os nomes abaixo são **propostos**, não workflows já criados. As janelas são 
 - [Registro central atual](MAPIDS_REGISTRO_CENTRAL.md) e [caso do 604 no Windows](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/463). O censo é histórico e não autoriza alocação.
 - Na revisão auditada, `scripts/regions/audit.py` usa maior ID + 1 e teto de 999; `scripts/battle_polish/RegionStart.rb` usa faixas para Hoenn/pontos regionais, e [`scripts/android/source_update.py`](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ea3aaf9687a4cb08a98235b574dd4e0e39374b1a/scripts/android/source_update.py#L257) usa exatamente três dígitos em dois filtros. Fazer a nova rotina sem substituir números por busca global.
 - [Runners hospedados do GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources) têm aceleração para Android SDK em Linux. Compatibilidade com as versões oficiais do JoiPlay e do plugin não foi verificada. O teto 10000 é administrativo do ensaio, não garantia do editor ou do motor.
+
+## 6. Recibos usados na retomada
+
+| Prova | Resultado |
+| --- | --- |
+| [W02a](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46664309601) | Travessia nativa pela borda 999/1000, portas, encontro, save no 10000 e reabertura em outro processo com retorno ao 999. |
+| [W06b e W06c](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46693776403) | Migração de um slot sintético do 999 para o 1000, reversão byte a byte e recuperação em três pontos de interrupção. |
+| [W07b2a](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46720452517) | A janela do motor original exibiu os dois logos do Modular Title Screen. O ensaio observou pixels da janela de posse comprovada durante quatro amostras, sem preload e sem enviar comandos. |
+| [W07b2](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46721564983) | O launcher descartável criou o slot sintético por Novo Jogo, reabriu em outro processo por Continuar e manteve o mapa 1, a posição 9/7, o dinheiro e o SHA-256 do slot. Os dois controles de redirecionamento da pasta foram recusados. |
+
+O [guard Android em QA](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/fb99b5621d87b0786071fad3b63c89549a2e60a2) protege também arquivos de quatro ou cinco dígitos e aliases de mapas alheios. Os 32 testes passaram no Ubuntu via WSL. A homologação W08 aguarda o mesmo cenário no JoiPlay com o plugin RPG Maker.
