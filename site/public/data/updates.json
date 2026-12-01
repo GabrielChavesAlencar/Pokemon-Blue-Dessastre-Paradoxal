@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "6dad3b76508fb873633082b244002ef033d6899b",
+      "date": "2026-12-01T09:52:28-03:00",
+      "title": "docs: add Blue Extended MapID System research",
+      "category": "Documentação"
+    },
+    {
       "sha": "94fababc4c720cb4c396d99a2f05b1a52101119b",
       "date": "2026-12-01T09:41:05-03:00",
       "title": "Corrige a evolução por nível dos chefes comuns no portal",
