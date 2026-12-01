@@ -1,0 +1,41 @@
+name: "Blue MapID Lab W07: contrato e laudo Windows"
+'on':
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-windows-regression.yml'
+      - 'qa/mapid_lab/verify_w07_evidence.py'
+      - 'docs/BLUE_MAPID_W07_LAUDO_WINDOWS.md'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  linux-contract-and-windows-attestation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Contrato do Lab em Linux
+        run: python3 -m unittest discover -s qa/mapid_lab -p 'test*py' -v
+      - name: Verificar recibos Windows nativos e emitir laudo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/mapid-w07-receipts"
+          mkdir "$receipts"
+          for pair in 46696931125:15513273661 46701737706:15516978457 46742342364:15539253319; do
+            run="${pair%:*}"
+            id="${pair#*:}"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$receipts/$run.json"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" > "$receipts/$run-artifacts.json"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$receipts/$id.zip"
+          done
+          python3 qa/mapid_lab/verify_w07_evidence.py "$receipts" "$RUNNER_TEMP/mapid-w07-windows-report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mapid-lab-w07-windows-report
+          path: ${{ runner.temp }}/mapid-w07-windows-report.json
+          if-no-files-found: error
