@@ -14,8 +14,9 @@ que não entram no compilador. Se vir uma fonte ativa de Infestation,
 uma chave do rascunho, um TM83 ativo diferente ou uma leitura incerta,
 não monta nada. O passo seguinte
 confere novamente o próprio `GameData::Item` compilado, que tem
-precedência sobre a leitura de fonte. A ausência integral depende
-da rodada hospedada e não é inferida do arquivo upstream.
+precedência sobre a leitura de fonte. A [rodada hospedada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46608515615)
+conferiu **33 fontes ativas** e **1.258 itens já compilados**, sem
+máquina Infestation. Isso é um resultado daquela receita exata.
 
 Em uma **outra** cópia descartável, depois da prova da política de
 Viola, testa-se o identificador descritivo **proposto**, não atribuído,
@@ -38,5 +39,10 @@ talentos, balanceamento, instalação, Android, saves ou lançamento.
 
 Recibo esperado: `KALOS_VIOLA_INFESTATION_NATIVE_OK:ONCE_TAUGHT_SHARED_TM83_UNCHANGED`.
 Há testes locais de sintaxe, bloqueios de fonte e guardas do prêmio.
-O censo da receita instalada, a compilação e o aprendizado real
-precisam do Game.exe do runner.
+A primeira tentativa recompilou toda a tabela e o gate impediu
+mudanças observadas em Repel, PP Up e outros itens preexistentes.
+A correção isola o registro em uma tabela efêmera, passa o único
+fragmento pelo parser nativo com o schema do Item, acrescenta apenas
+o novo registro ao catálogo intacto e confere a leitura de volta após
+o `Item.save` original. Não recompila nem substitui itens existentes.
+A nova entrega e o aprendizado real ainda exigem prova no Game.exe.

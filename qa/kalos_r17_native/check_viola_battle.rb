@@ -89,6 +89,46 @@ module KalosR17DryWindowsProof
   def self.policy?; @policy==true; end
   def self.item_trial?; @item_trial==true; end
 
+  # Run the installed generic PBS parser and the real native Item schema
+  # against a fresh table, never the populated GameData::Item::DATA.
+  # The compiler clears its destination at entry and calls .save at exit.
+  # This adapter deliberately has no backing file: only the verified full
+  # catalogue is written via the real Item.save later, inside this fixture.
+  class DetachedItemCompile
+    DATA = {}
+    PBS_BASE_FILENAME = GameData::Item::PBS_BASE_FILENAME if defined?(GameData::Item)
+    def self.schema; GameData::Item.schema; end
+    def self.exists?(id); DATA.key?(id); end
+    def self.register(attrs); DATA[attrs.fetch(:id)] = GameData::Item.new(attrs); end
+    def self.save; end
+  end
+
+  def self.compile_one_test_item(target)
+    need(DetachedItemCompile.const_defined?(:PBS_BASE_FILENAME,false),"native item schema unavailable")
+    readback=nil
+    begin
+      Compiler.send(:compile_PBS_file_generic,DetachedItemCompile,target) do |final, attrs|
+        Compiler.send(:validate_compiled_item,attrs) unless final
+      end
+      need(DetachedItemCompile::DATA.keys==[ITEM],"detached PBS must compile exactly the proposed item")
+      readback=DetachedItemCompile::DATA.fetch(ITEM)
+      need(readback.is_a?(GameData::Item),"detached compiler did not create a native item")
+    ensure
+      DetachedItemCompile::DATA.clear
+    end
+    readback
+  end
+
+  def self.add_test_item_messages(item)
+    fields={ITEM_NAMES: :real_name, ITEM_NAME_PLURALS: :real_name_plural,
+            ITEM_PORTION_NAMES: :real_portion_name, ITEM_PORTION_NAME_PLURALS: :real_portion_name_plural,
+            ITEM_DESCRIPTIONS: :real_description}
+    fields.each do |constant, property|
+      value=item.public_send(property)
+      MessageTypes.addMessagesAsHash(MessageTypes.const_get(constant),[value]) if value.is_a?(String) && !value.empty?
+    end
+  end
+
   def self.install_test_reward(root)
     step("AUDIT_INSTALLED_COMPILED_ITEMS")
     original=GameData::Item::DATA.transform_values { |entry| Marshal.dump(entry) }
@@ -101,25 +141,30 @@ module KalosR17DryWindowsProof
     target="PBS/items_kalos_infestation_draft.txt"
     need(!File.exist?(target)&&!File.symlink?(target),"draft output not fresh")
     File.binwrite(target,File.binread(File.join(root,"items_kalos_infestation_draft.txt")))
-    item_files=Dir.glob("PBS/items{,_*}.txt").select { |p| File.file?(p) && !File.symlink?(p) }.sort
-    need(item_files.include?("PBS/items.txt") && item_files.include?(target),"real native item's PBS missing")
-    step("COMPILE_DRAFT_WITH_ALL_ITEM_SOURCES")
-    Compiler.send(:compile_items,*item_files)
-    current=GameData::Item::DATA.transform_values { |entry| Marshal.dump(entry) }
-    missing=original.keys-current.keys
-    changes=original.keys.select { |k| current[k]!=original[k] }
-    need(missing.empty? && changes.empty? && (current.keys-original.keys)==[ITEM],
-         "item compile changed protected data: missing #{missing.first(6).inspect}; changed #{changes.first(6).inspect}")
-    record=GameData::Item.get(ITEM)
-    need(record.is_TM? && record.move==:INFESTATION && record.pocket==tm83.pocket &&
-         !record.consumed_after_use? && GameData::Item.get(:TM83).move==:BULLDOZE,
+    step("COMPILE_DRAFT_IN_DETACHED_NATIVE_SCHEMA")
+    catalogue=GameData::Item::DATA
+    record=compile_one_test_item(target)
+    need(catalogue.equal?(GameData::Item::DATA) && catalogue.keys==original.keys &&
+         catalogue.all? { |k,entry| Marshal.dump(entry)==original[k] },
+         "detached PBS parse altered the protected live catalogue")
+    need(record.id==ITEM && record.is_TM? && record.move==:INFESTATION && record.pocket==tm83.pocket &&
+         !record.consumed_after_use? && GameData::Item.get(:TM83).equal?(tm83),
          "draft not an actual reusable Infestation machine or shared TM83 changed")
+    catalogue[ITEM]=record
+    add_test_item_messages(record)
+    GameData::Item.save
+    disk=load_data("Data/#{GameData::Item::DATA_FILENAME}")
+    expected=original.merge(ITEM=>Marshal.dump(record))
+    need(disk.is_a?(Hash) && catalogue.keys==expected.keys && disk.keys==expected.keys &&
+         expected.all? { |key,raw| Marshal.dump(catalogue.fetch(key))==raw && Marshal.dump(disk.fetch(key))==raw },
+         "saved scratch item table changed an existing definition or did not roundtrip the single addition")
+    step("NATIVE_ITEM_CATALOGUE_PRESERVED #{original.length} byte-identical + 1")
     load File.join(root,"KalosInfestationRewardDraft.rb")
     BlueKalosOpeningBattle.singleton_class.prepend(KalosInfestationRewardDraft)
     path=KalosInfestationRewardDraft::READY_FILE
     need(!File.exist?(path) && !File.symlink?(path),"draft reward marker occupied")
     File.write(path,KalosInfestationRewardDraft::READY_VALUE)
-    step("NATIVE_ITEM_COMPILED #{ITEM}")
+    step("NATIVE_ITEM_COMPILED #{ITEM}: preserved #{original.length} other entries in memory and on disk")
   end
 
   def self.use_test_tm
