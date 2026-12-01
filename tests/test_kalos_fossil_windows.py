@@ -2,6 +2,8 @@
 import importlib.util
 import os
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from hashlib import sha256
 import zlib
@@ -39,6 +41,36 @@ class StockWindowsFossil(unittest.TestCase):
         prior[1][2]=zlib.compress(b"wrong prior source")
         with self.assertRaisesRegex(ValueError,"entry point changed"):
             w.patch_scripts(w.serialize(prior))
+
+    def test_only_canonical_stock_configuration_blobs_can_replace_exact_worktree_crlf(self):
+        with TemporaryDirectory() as box:
+            p=Path(box)
+            git=lambda *args: subprocess.check_output(["git","-C",box,*args],stderr=subprocess.STDOUT)
+            git("init","-q")
+            git("config","core.autocrlf","false")
+            git("config","core.eol","lf")
+            (p/".gitattributes").write_bytes(b"* text=auto\n")
+            original={name:b"first exact line\nsecond exact line\n" for name in w.CANONICAL_TEXT}
+            for name,raw in original.items():
+                (p/name).write_bytes(raw)
+            git("add","--all")
+            git("-c","user.email=fixture@example.invalid","-c","user.name=Fixture","commit","-qm","base")
+            rev=git("rev-parse","HEAD").decode("ascii").strip()
+            pins={name:w.git_blob(raw) for name,raw in original.items()}
+            for name,raw in original.items():
+                (p/name).write_bytes(raw.replace(b"\n",b"\r\n"))
+            w.canonical_configs(p,rev,pins)
+            self.assertEqual({name:(p/name).read_bytes() for name in original},original)
+            with self.assertRaisesRegex(ValueError,"not the pinned commit"):
+                w.canonical_configs(p,"0"*40,pins)
+            with self.assertRaisesRegex(ValueError,"Pinned Git tree entry mismatch"):
+                w.canonical_configs(p,rev,pins|{"Game.ini":"0"*40})
+            (p/"Game.ini").write_bytes(original["Game.ini"].replace(b"\n",b"\r\n"))
+            (p/"mkxp.json").write_bytes(b"unexpected contents")
+            with self.assertRaisesRegex(ValueError,"neither canonical nor its exact CRLF"):
+                w.canonical_configs(p,rev,pins)
+            self.assertIn(b"\r\n",(p/"Game.ini").read_bytes())
+            self.assertEqual((p/"mkxp.json").read_bytes(),b"unexpected contents")
 
     @unittest.skipUnless(os.getenv("KALOS_EXACT_WINDOWS_AUTHOR") and os.getenv("KALOS_EXACT_WINDOWS_STOCK"),"optional known original inputs")
     def test_with_exact_original_terrain_assets(self):

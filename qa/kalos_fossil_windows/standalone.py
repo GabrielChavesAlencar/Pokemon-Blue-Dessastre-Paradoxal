@@ -34,6 +34,7 @@ HEX={
     "Data/map_connections.dat":"9140c85f1b09e03f67249bac40beb16b5b512b8915f702f44937b9011ff7205d",
 }
 SPRITE="NPC_XY_Scientist_Man"
+CANONICAL_TEXT=("Game.ini","mkxp.json")
 GIT_BLOBS={"Game.exe":"3f9b0654963334e033f59d34a42d52b12135feeb",
            "Game.ini":"b4897f4aa4391c5b0be7c0b2a7e1e886b6192722",
            "mkxp.json":"b50725fb13f5ecd1833ea76c216644053931d200",
@@ -82,6 +83,39 @@ def read(root,name):
         need(not p.is_symlink() and not (getattr(st,"st_file_attributes",0)&0x400),"Unsafe input reparse point")
     need(p.is_file() and 0<p.stat().st_size<=32*1024*1024,f"Malformed input {name}")
     return p.read_bytes()
+
+
+def git_raw(game,*args):
+    return subprocess.run(["git","-C",str(game),*args],stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE,check=True).stdout
+
+
+def canonical_configs(game,revision=STOCK,expected=None):
+    """Mount only two known stock text blobs from the verified Git object DB."""
+    pins=GIT_BLOBS if expected is None else expected
+    need(git_raw(game,"rev-parse","--verify","HEAD").decode("ascii").strip()==revision,
+         "Stock Git checkout is not the pinned commit")
+    planned=[]
+    for name in CANONICAL_TEXT:
+        object_id=git_raw(game,"rev-parse","--verify",f"{revision}:{name}").decode("ascii").strip()
+        need(object_id==pins[name],f"Pinned Git tree entry mismatch for {name}")
+        canonical=git_raw(game,"cat-file","blob",object_id)
+        need(git_blob(canonical)==object_id,f"Corrupt canonical Git blob {name}")
+        checkout=read(game,name)
+        if canonical!=checkout:
+            need(b"\r" not in canonical and checkout==canonical.replace(b"\n",b"\r\n"),
+                 f"Pinned checkout {name} is neither canonical nor its exact CRLF representation "
+                 f"(checkout {len(checkout)} bytes/blob {git_blob(checkout)}; "
+                 f"Git {len(canonical)} bytes/blob {object_id})")
+            planned.append((name,canonical))
+        print(f"WINDOWS_STOCK_CONFIG {name}: Git={len(canonical)}/{object_id}; "
+              f"checkout={len(checkout)}/{git_blob(checkout)}; "
+              f"checkout_crlf={canonical!=checkout}",flush=True)
+    # Verify both files before touching this fresh detached runner checkout.
+    # Do not apply a repository-wide attribute override or line ending rewrite.
+    for name,canonical in planned:
+        (game/name).write_bytes(canonical)
+        need(git_blob(read(game,name))==pins[name],f"Canonical {name} did not persist")
 
 
 def checked_stock(game):
@@ -317,6 +351,7 @@ def stage(game,archive,seven,unpack,result):
     need(game==temp/"Kalos-Windows-Stock" and result.absolute()==temp/"Kalos-Windows-QA-result" and
          unpack.absolute()==temp/"Kalos-Windows-FRLG-inert" and archive==temp/"Kalos-Windows-FRLG.rar",
          "Incorrect anonymous Windows scratch roots")
+    canonical_configs(game)
     checked_stock(game)
     source=extract(archive,unpack,seven)
     index=loads(read(game,"Data/MapInfos.rxdata"))

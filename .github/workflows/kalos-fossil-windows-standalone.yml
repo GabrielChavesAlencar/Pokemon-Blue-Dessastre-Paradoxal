@@ -1,7 +1,7 @@
 name: "Kalos · Fóssil no Windows com Decades original"
 'on':
   push:
-    branches: [kalos-r17-r22-proof]
+    branches: [qa/kalos-fossil-windows-isolated]
     paths:
       - '.github/workflows/kalos-fossil-windows-standalone.yml'
       - 'qa/kalos_fossil_windows/**'
