@@ -82,9 +82,28 @@ module JohtoWellRocket0Check
         scene.is_a?(Battle::Scene) && scene.respond_to?(:pbUpdateSubstituteSprite,true) &&
         scene.respond_to?(:pbForceEndSpeech,true),
         "A cena gráfica/DBK original indisponível ou ocorreu batalha incompatível")
+      JohtoWellRocket0Check.need(JohtoWellRocket0Check.stock_audio?,"Resolvedor original da música mudou")
       scene.extend(Commands)
       scene
     end
+  end
+
+  def self.keep_stock_battle_audio
+    # The pinned pilot normally installs regional battle music on entering
+    # a map. That presentation extension assumes a separate BlueMusic
+    # plugin, which is deliberately absent from this regional Decades QA.
+    # Test maps (800..999) also lie outside its authored music range.
+    need(!defined?(BlueMusic) && !Object.ancestors.include?(BlueJohtoPilot::BattleMusic),
+         "A base regional já tem a apresentação Blue; não a suprima")
+    callback=EventHandlers.remove(:on_enter_map,:blue_johto_battle_music)
+    need(callback.is_a?(Proc) && File.basename(callback.source_location[0])=="blue-johto-well-pilot.rb",
+         "Callback opcional de música não corresponde ao piloto fixado")
+    @stock_bgm=Object.instance_method(:pbGetTrainerBattleBGM)
+  end
+
+  def self.stock_audio?
+    @stock_bgm && Object.instance_method(:pbGetTrainerBattleBGM)==@stock_bgm &&
+      !Object.ancestors.include?(BlueJohtoPilot::BattleMusic)
   end
 
   def self.interact(scene,ev,index,start,finish,face)
@@ -135,6 +154,7 @@ module JohtoWellRocket0Check
       !defined?(BlueJohtoAzalea) && !defined?(BlueJohtoPilot) && !defined?(BlueRegions),
       "Configuração ou fontes fora do jogo efêmero")
     SOURCE_FILES.each { |name| load "Data/blue-johto-well-#{name}.rb" }
+    keep_stock_battle_audio
     BlueJohtoAzalea.singleton_class.prepend(StoryWitness)
     BattleCreationHelperMethods.singleton_class.prepend(SceneSelector)
     @battles=[]; @results=[]; @entries=[]; @kurt=[]; @move=nil; @active=true
@@ -210,7 +230,7 @@ module JohtoWellRocket0Check
     need(O.position==[a,49,21] && ($player.autosave_steps||0).between?(80,299) &&
       $game_system.save_count==saves && Dir.empty?(SaveData::SAVE_DIR) &&
       $stats.blacked_out_count==initial_blackouts+1 && $player.badges==native_badges &&
-      BlueRegions.local_achievements(state,"JOHTO")==["ZEPHYR"],
+      BlueRegions.local_achievements(state,"JOHTO")==["ZEPHYR"] && stock_audio?,
       "Rota, autosave, mundo, blackout ou badges fugiram do sandbox")
     data=[home,order,loss,win,again,O.position,[$player.autosave_steps]]
     File.binwrite(result,(["JOHTO_WELL_ROCKET0_RESULT_V1",rows[1]]+

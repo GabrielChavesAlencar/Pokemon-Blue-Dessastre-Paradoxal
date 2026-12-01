@@ -295,7 +295,29 @@ def regional_main(raw, compile_only, token):
   File.binwrite("{PHASE}", "NATIVE_RETURNED")
 '''
     suffix=f'''rescue Exception => error
-  report = [error.class, error.message, *Array(error.backtrace).first(14)].join("\\n")
+  # Essentials wraps event errors and stores the useful message separately.
+  # Bound chain depth and each field so the diagnostic reader keeps the root.
+  current = error
+  seen = []
+  fields = []
+  4.times do |depth|
+    break if current.nil? || seen.include?(current.object_id)
+    seen << current.object_id
+    message = if defined?(EventScriptError) && current.is_a?(EventScriptError)
+      current.event_message
+    else
+      current.message
+    end
+    title = message.to_s.encode("UTF-8", invalid: :replace, undef: :replace)
+    title = title.lines.first(4).map(&:strip).join(" | ")
+    name = current.class.to_s.encode("UTF-8", invalid: :replace, undef: :replace).byteslice(0,70).scrub
+    fields << "cause[#{{depth}}] #{{name}}: " + title.byteslice(0,265).scrub
+    Array(current.backtrace).first(2).each do |frame|
+      fields << frame.to_s.encode("UTF-8", invalid: :replace, undef: :replace).byteslice(0,125).scrub
+    end
+    current = current.cause
+  end
+  report = fields.join("\n")
   File.binwrite("{ci.ERROR}", report)
   warn report
   exit! 1
@@ -463,6 +485,7 @@ def run():
                 "b2f_entered":False,"rocket_battles_tested":True,"loss_and_blackout_tested":True,
                 "grunt1_battle_tested":False,"proton_battle_tested":False,"mission_cleared":False,
                 "rocket_primary_source_blobs":rocket.HGSS,"rocket_native_art_blobs":rocket.ART,
+                "native_base_battle_audio":True,"optional_blue_music_hook_loaded":False,
                 "compiled_native_trainers_sha256":{name:o.sha(o.read(target,"Data/"+name))
                     for name in (rocket.COMPILED_TRAINERS,rocket.COMPILED_TYPES)},
                 "existing_saves_accessed":False,"saves_created":False,"published":False}

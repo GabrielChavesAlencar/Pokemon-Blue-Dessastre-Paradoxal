@@ -83,6 +83,26 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertNotIn("battle.decision =",code)
         self.assertNotIn('flags["slowpoke_grunts"]=',code.replace('==',' eq '))
 
+    def test_loss_diagnostics_keep_event_message_and_bounded_original_cause(self):
+        vanilla=b"known test Main preimage"
+        with patch.object(a,"MAIN_SHA256",a.o.sha(vanilla)):
+            native=a.regional_main(vanilla,False,T).decode()
+        self.assertIn("current.event_message",native)
+        self.assertIn("current = current.cause",native)
+        self.assertIn("seen.include?(current.object_id)",native)
+        self.assertIn("4.times do",native)
+        self.assertIn("title.byteslice(0,265).scrub",native)
+        self.assertIn("Array(current.backtrace).first(2)",native)
+
+    def test_only_optional_blue_music_callback_is_unregistered(self):
+        code=(a.ci.ROOT/"qa/unified_campaign/JohtoWellRocket0Check.rb").read_text("utf-8")
+        self.assertIn("EventHandlers.remove(:on_enter_map,:blue_johto_battle_music)",code)
+        self.assertIn('File.basename(callback.source_location[0])=="blue-johto-well-pilot.rb"',code)
+        self.assertIn("Object.instance_method(:pbGetTrainerBattleBGM)==@stock_bgm",code)
+        self.assertNotIn("EventHandlers.clear",code)
+        self.assertNotIn("def pbGetTrainerBattleBGM",code)
+        self.assertNotIn("def pbStartOver",code)
+
     def test_qa_binding_has_separate_existing_story_handlers_and_stock_guard(self):
         w=a.well
         qa=a.story
