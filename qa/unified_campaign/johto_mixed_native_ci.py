@@ -30,6 +30,8 @@ PHASE = "Data/blue-mixed-native-stage.txt"
 REGIONS = ("KANTO", "HOENN", "JOHTO")
 COMPILED_FILES = ("Data/map_connections.dat", "Data/map_metadata.dat")
 MIGRATION_SCOPE = "Data/blue-mixed-pbs-only.txt"
+WARP_INPUT = "Data/blue-mixed-new-bark.txt"
+WARP_RESULT = "Data/blue-mixed-new-bark-result.txt"
 IMMUTABLE_SUPPORT = ("Data/CommonEvents.rxdata","Data/System.rxdata")
 DENY_DIRS = {".git", ".blue-work", ".blue-backups", "backup", "backups", "profile",
              "profiles", "savedata", "save", "saves", "appdata", "localappdata"}
@@ -299,7 +301,7 @@ def run_engine(game, profile, token, *, compile_only, full_legacy=False):
             with log.open("xb") as stream:
                 process=subprocess.run([str(game/"Game.exe"),*(["debug"] if compile_only else [])],
                     cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=stream,
-                    stderr=subprocess.STDOUT,timeout=600 if compile_only else 120,check=False)
+                    stderr=subprocess.STDOUT,timeout=600 if compile_only else 240 if (game/WARP_INPUT).is_file() else 120,check=False)
         except subprocess.TimeoutExpired as err:
             raise ValueError("Game.exe não terminou: "+label+engine.diagnostic(game,log)) from err
         REQUIRE(process.returncode==0,"Game.exe saiu com erro em "+label+engine.diagnostic(game,log))
@@ -423,6 +425,39 @@ def compare_authored_warps(payload,target):
     return total
 
 
+def native_new_bark_config(payload, bedroom, token):
+    links={}
+    for rel,raw in payload.items():
+        if not (m:=mixed.native_overlay.FILE.fullmatch(Path(rel).name)):
+            continue
+        mid=int(m[1])
+        events=loads(raw).attrs["@events"]
+        for eid,event in events.items():
+            ev=event.attrs
+            page,=ev["@pages"]
+            first,last=page.attrs["@list"]
+            form,dest,x,y,direction,fade=first.attrs["@parameters"]
+            REQUIRE(first.attrs["@code"]==201 and last.attrs["@code"]==0 and form==0 and
+                    page.attrs["@trigger"]==1 and (mid,dest) not in links,
+                    "Configuração New Bark só aceita warps de toque originais.")
+            links[(mid,dest)]=(mid,eid,ev["@x"],ev["@y"],dest,x,y)
+    REQUIRE(len(links)==8,"A montagem deve incluir oito warps fonte.")
+    path=[bedroom]
+    for _ in range(3):
+        forward=[b for a,b in links if a==path[-1] and b not in path]
+        REQUIRE(len(forward)==1 and (forward[0],path[-1]) in links,
+                "Abertura não é o caminho reversível esperado a partir do quarto.")
+        path.append(forward[0])
+    journey=path+list(reversed(path[:-1]))
+    rows=[links[(a,b)] for a,b in zip(journey,journey[1:])]
+    return ("BLUE_MIXED_NEW_BARK_V1\n"+token+"\n"+"".join(engine.wire_row(row)+"\n" for row in rows)).encode("ascii")
+
+
+def validate_new_bark_witness(receipt, expected):
+    REQUIRE(receipt==expected.replace(b"BLUE_MIXED_NEW_BARK_V1",b"BLUE_MIXED_NEW_BARK_PROOF_V1",1),
+            "O motor misto não confirmou as seis portas percorridas de New Bark.")
+
+
 def compare_full_compiler(game, runner, structural, payload, original_hashes, exe_blob, kanto, hoenn, johto):
     """One full compile of each exact input, with all legacy migration intact."""
     inventory=file_inventory(game)
@@ -468,20 +503,27 @@ def compare_full_compiler(game, runner, structural, payload, original_hashes, ex
                 print("MIXED_FULL_COMPILER_PHASE: boot_full_compiled_three_starts",flush=True)
                 with (target/engine.CONFIG).open("xb") as stream:
                     stream.write(ascii_config(starts,token))
+                wire=native_new_bark_config(actual_payload,johto,token)
+                for rel,raw in {WARP_INPUT:wire, "Data/blue-mixed-johto-player.rb":
+                        (ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes()}.items():
+                    with (target/rel).open("xb") as stream:
+                        stream.write(raw)
                 try:
                     run_engine(target,profile,token,compile_only=False)
                     validate_report(mixed.READ(target,engine.RESULT,optional=True),starts,token)
+                    validate_new_bark_witness(mixed.READ(target,WARP_RESULT,optional=True),wire)
                 except (ValueError,OSError) as exc:
                     phase=mixed.READ(target,PHASE,optional=True) or b"none"
                     raise ValueError(str(exc)+" Full-compile native stage: "+phase.decode("ascii")[:48]) from exc
                 REQUIRE(delta.capture(target)==snapshot and not any((profile/"saves").iterdir()),
                         "A abertura do mundo compilado mudou mapas ou gravou um save.")
     result=delta.compare_snapshots(*snapshots,original_hashes,inserted_hashes)
-    result.update(schema=2,status="WINDOWS_FULL_RMXP_COMPILER_AB_DIAGNOSTIC_NOT_INSTALLABLE",
+    result.update(schema=3,status="WINDOWS_FULL_RMXP_COMPILER_AB_DIAGNOSTIC_NOT_INSTALLABLE",
                   full_compiler_native_starts=[r[0] for r in starts],
                   full_compiler_native_start_count=len(starts),
                   original_johto_warps_preserved_static=warp_count,
-                  exercised_johto_warps_in_mixed_engine=False,
+                  exercised_johto_warps_in_mixed_engine=6,
+                  mixed_new_bark_warps_scope="bedroom-home-town-lab-and-return",
                   github_commit=os.environ["BLUE_CENSUS_REVISION"],
                   github_run_id=os.environ["GITHUB_RUN_ID"],
                   native_executable_git_blob=exe_blob,

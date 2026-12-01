@@ -187,6 +187,28 @@ STDOUT.write(result.join("\\n") + "\\n")
                   self.assertRaisesRegex(ValueError,"alterou um")):
                 native.compare_authored_warps({rel:b"source"},Path("tmp"))
 
+    def test_mixed_new_bark_wire_follows_only_attested_three_step_chain(self):
+        from server.ruby_marshal import RubyObject as Obj
+        edges={695:[696],696:[695,697],697:[696,698],698:[697],622:[623],623:[622]}
+        maps={}
+        for src,dests in edges.items():
+            events={}
+            for i,dest in enumerate(dests,1):
+                op=Obj("RPG::EventCommand",{"@code":201,"@parameters":[0,dest,2,3,2,0]})
+                end=Obj("RPG::EventCommand",{"@code":0})
+                page=Obj("RPG::Event::Page",{"@trigger":1,"@list":[op,end]})
+                events[i]=Obj("RPG::Event",{"@x":4+i,"@y":6,"@pages":[page]})
+            maps[str(src).encode()]=Obj("RPG::Map",{"@events":events})
+        payload={f"Data/Map{n:03}.rxdata":str(n).encode() for n in edges}
+        with patch.object(native,"loads",side_effect=maps.__getitem__):
+            wire=native.native_new_bark_config(payload,695,TOKEN)
+        self.assertEqual([int(x.split(b",")[0]) for x in wire.splitlines()[2:]],
+                         [695,696,697,698,697,696])
+        expected=wire.replace(b"BLUE_MIXED_NEW_BARK_V1",b"BLUE_MIXED_NEW_BARK_PROOF_V1",1)
+        native.validate_new_bark_witness(expected,wire)
+        with self.assertRaisesRegex(ValueError,"seis portas"):
+            native.validate_new_bark_witness(expected.replace(TOKEN.encode(),b"a"*24),wire)
+
     def test_cli_never_accepts_workspace_on_non_windows(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),self.assertRaises(ValueError):
             mixed.this_windows_ci()
