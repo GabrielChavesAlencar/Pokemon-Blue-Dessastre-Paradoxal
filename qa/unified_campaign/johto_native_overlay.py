@@ -317,7 +317,8 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
               "sprout":sprout_proof,
               "gym":gym_proof,
               "route32":gate_proof,
-              "map_ids":{k:runtime[k] for k in title}, "runtime_ids_only":True,
+              "map_ids":{k:runtime[k] for k in (*title,"JOHTO_WHITEPORT_TOWN","JOHTO_ROUTE_33")},
+              "runtime_ids_only":True,
               "preserved_connections":len(pbs),"authored_warps":len(doors)}
     return payload,expected_previous,scenario
 

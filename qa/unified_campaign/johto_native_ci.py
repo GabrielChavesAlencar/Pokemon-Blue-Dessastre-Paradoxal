@@ -21,6 +21,7 @@ from qa.unified_campaign import johto_author_preview as preview
 from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_native_overlay as overlay
 from qa.unified_campaign import johto_route32_gatehouse as gatehouse
+from qa.unified_campaign import johto_route32_coast as coast
 from server.ruby_marshal import loads, text
 
 ROOT = preview.PROJECT
@@ -99,8 +100,9 @@ def atomic(path, raw):
         tmp.unlink(missing_ok=True)
 
 
-def patch_main(main, *, compile_only, token, gatehouse_only=False):
-    REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token) is not None,"Token de CI inválido.")
+def patch_main(main, *, compile_only, token, gatehouse_only=False, coast_only=False):
+    REQUIRE(not (gatehouse_only and coast_only) and re.fullmatch(r"[a-f0-9]{24}",token) is not None,
+            "Token ou modo de CI inválido.")
     main=main.replace("\r\n","\n")
     anchors=("    PluginManager.runPlugins\n","    Compiler.main\n","    Game.set_up_system\n")
     REQUIRE(all(main.count(mark)==1 for mark in anchors) and [main.index(mark) for mark in anchors]==
@@ -137,9 +139,12 @@ def patch_main(main, *, compile_only, token, gatehouse_only=False):
     File.binwrite("{COMPILED}", "{token}")
     exit
 ''')
-    boot = (f'load "{gatehouse.HARNESS}"\n      '
-            f'JohtoRoute32GatehouseNativeCheck.run("{CONFIG}", "{RESULT}")'
-            if gatehouse_only else f'JohtoOpeningNativeCheck.run("{CONFIG}", "{RESULT}")')
+    if gatehouse_only:
+        boot=f'load "{gatehouse.HARNESS}"\n      JohtoRoute32GatehouseNativeCheck.run("{CONFIG}", "{RESULT}")'
+    elif coast_only:
+        boot=f'load "{coast.HARNESS}"\n      JohtoRoute32CoastCheck.run("{CONFIG}", "{RESULT}")'
+    else:
+        boot=f'JohtoOpeningNativeCheck.run("{CONFIG}", "{RESULT}")'
     return main.replace(compiler,"").replace(setup,setup+f'''
     begin
       {boot}
@@ -150,20 +155,20 @@ def patch_main(main, *, compile_only, token, gatehouse_only=False):
 ''')
 
 
-def patch_runtime(raw, *, compile_only, token, gatehouse_only=False):
+def patch_runtime(raw, *, compile_only, token, gatehouse_only=False, coast_only=False):
     from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
     rows=Marshal(raw).read()
     main=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Main"]
     REQUIRE(len(main)==1,"Main RMXP ausente ou duplicado.")
     body=zlib.decompress(main[0][2]).decode("utf-8")
-    main[0][2]=RubyString(zlib.compress(patch_main(body,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only).encode("utf-8")))
+    main[0][2]=RubyString(zlib.compress(patch_main(body,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only,coast_only=coast_only).encode("utf-8")))
     return b"\x04\x08"+dump(rows)
 
 
-def run_engine(game, profile, token, *, compile_only, timeout, gatehouse_only=False):
+def run_engine(game, profile, token, *, compile_only, timeout, gatehouse_only=False, coast_only=False):
     scripts=game/"Data/Scripts.rxdata"
     original=overlay.read(game,"Data/Scripts.rxdata")
-    patch=patch_runtime(original,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only)
+    patch=patch_runtime(original,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only,coast_only=coast_only)
     profile=source.safe_cache(profile)
     app=profile/"appdata"; local=profile/"localappdata"
     app.mkdir(exist_ok=True); local.mkdir(exist_ok=True)
@@ -538,12 +543,13 @@ def pinned_falkner_lf(raw,path,digest):
     return lf
 
 
-def run(*, gatehouse_only=False):
+def run(*, gatehouse_only=False, coast_only=False):
     runner=only_ci()
     checkout=run_git(ROOT,"rev-parse","HEAD")
     REQUIRE(re.fullmatch(r"[a-f0-9]{40}",checkout) and
             checkout==os.environ.get("BLUE_JOHTO_CI_REVISION"),"Checkout não corresponde ao SHA solicitado.")
-    output=runner/(gatehouse.RECEIPT if gatehouse_only else RECEIPT)
+    REQUIRE(not (gatehouse_only and coast_only),"Selecione somente um ensaio Johto.")
+    output=runner/(coast.RECEIPT if coast_only else gatehouse.RECEIPT if gatehouse_only else RECEIPT)
     REQUIRE(not output.exists() and not output.is_symlink(),"Recibo anterior já existe.")
     graphics=source.safe_cache(runner/MESA)
     REQUIRE(not (ROOT/"game").exists() and not (ROOT/"game").is_symlink()
@@ -575,6 +581,11 @@ def run(*, gatehouse_only=False):
             REQUIRE(replacements.keys()=={overlay.SYSTEM,f'Data/Map{candidate["map"]:03d}.rxdata'}
                     and replacements.keys() <= payload.keys(),"Escopo da mudança de R32 divergente.")
             payload={**payload,**replacements}
+        if coast_only:
+            replacements,candidate=coast.mount(payload,scenario,opening.gate.tools(ROOT))
+            REQUIRE(replacements.keys()=={overlay.SYSTEM} and overlay.SYSTEM in payload,
+                    "Apenas System efêmero pode mudar para o ensaio de costura.")
+            payload={**payload,**replacements}
         before=digest_files(game)
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
             ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata"))
@@ -585,6 +596,10 @@ def run(*, gatehouse_only=False):
             probe.update({gatehouse.HARNESS:overlay.read(
                 ROOT,"qa/unified_campaign/JohtoRoute32GatehouseNativeCheck.rb",limit=12_000),
                 CONFIG:gatehouse.config(token,candidate)})
+        elif coast_only:
+            probe.update({coast.HARNESS:overlay.read(
+                ROOT,"qa/unified_campaign/JohtoRoute32CoastCheck.rb",limit=12_000),
+                CONFIG:coast.config(token,candidate)})
         else:
             probe.update({**falkner_modules(ROOT),CONFIG:engine_config(scenario,token)})
         for rel, raw in probe.items():
@@ -602,6 +617,8 @@ def run(*, gatehouse_only=False):
                 "Sem recibo inédito da compilação no Game.exe."+
                 diagnostic(target,profile/"compile.log"))
         compiled=compiled_connections(target,payload,scenario)
+        if coast_only:
+            coast.compiled_rows(loads(overlay.read(target,"Data/map_connections.dat")),candidate["ids"])
         # Essentials can regenerate RMXP editor metadata. Never boot using
         # compiler-rewritten event map data instead of the audited overlay.
         for rel, raw in payload.items():
@@ -631,6 +648,34 @@ def run(*, gatehouse_only=False):
                 **witnessed,"badge_or_story_tested":False,"v12_violet_gate_not_retested":True,
                 "wild_encounters_or_items_tested":False,"existing_saves_accessed":False,"saves_generated":False,
                 "whiteport_or_union_cave_or_azalea_tested":False,"android_tested":False,
+                "production_ids":False,"published":False,"can_install":False,
+            }
+            with output.open("x",encoding="utf-8") as f:
+                json.dump(receipt,f,indent=2); f.write("\n")
+            print(receipt["status"],flush=True)
+            return
+        if coast_only:
+            print("JOHTO_SMOKE_PHASE: native_route32_whiteport_route33_east_cave_exterior",flush=True)
+            run_engine(target,profile,token,compile_only=False,timeout=190,coast_only=True)
+            witnessed=coast.proof(overlay.read(target,RESULT,limit=600),token,candidate)
+            REQUIRE(digest_files(game)==before and not (ROOT/"game").exists() and
+                    overlay.read(target,overlay.SYSTEM)==payload[overlay.SYSTEM] and
+                    all(overlay.sha(overlay.read(target,f"Data/Map{mid:03d}.rxdata"))==digest
+                        for mid,digest in zip(candidate["ids"],candidate["unchanged_map_hashes"],strict=True)),
+                    "O ensaio litoral alterou a base ou mapas da prévia.")
+            receipt={
+                "schema":1,"status":"WINDOWS_R32_AUTHOR_COAST_MOUTH_PROBE_PASSED_NOT_RELEASE_APPROVED",
+                "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
+                "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+                "decades_commit":preview.BASE_REV,"native_executable_git_blob":exe_blob,
+                "scope":"route32_whiteport_route33_author_pbs_east_cave_mouth_exterior_round_trip",
+                "compiled_connection_count":42,"compiled_connections_sha256":compiled,
+                "three_original_qa_maps_sha256":candidate["unchanged_map_hashes"],
+                "two_original_source_pbs_edges":True,"only_ephemeral_system_spawn_changed":True,
+                "source_data_base_untouched":True,"new_warps_or_graphics":False,
+                **witnessed,"union_cave_entry_or_interior_tested":False,"azalea_tested":False,
+                "canon_or_production_route_approved":False,"story_badges_or_encounters_tested":False,
+                "existing_saves_accessed":False,"saves_generated":False,"android_tested":False,
                 "production_ids":False,"published":False,"can_install":False,
             }
             with output.open("x",encoding="utf-8") as f:
@@ -719,10 +764,12 @@ def run(*, gatehouse_only=False):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--route32-gatehouse",action="store_true")
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument("--route32-gatehouse",action="store_true")
+    modes.add_argument("--route32-coast",action="store_true")
     args=parser.parse_args()
     try:
-        run(gatehouse_only=args.route32_gatehouse)
+        run(gatehouse_only=args.route32_gatehouse,coast_only=args.route32_coast)
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError) as error:
         print("Johto smoke não completou pelo runner: "+str(error),file=sys.stderr)
         return 1

@@ -11,6 +11,9 @@ on:
       - 'qa/unified_campaign/johto_native_ci.py'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/JohtoRoute32GatehouseNativeCheck.rb'
+      - 'qa/unified_campaign/JohtoRoute32CoastCheck.rb'
+      - 'qa/unified_campaign/johto_route32_coast.py'
+      - 'tests/test_unified_johto_route32_coast.py'
       - 'qa/unified_campaign/johto_route32_gatehouse.py'
       - 'qa/unified_campaign/johto_route32_south_audit.py'
       - 'tests/test_unified_johto_route32_gatehouse.py'
@@ -33,7 +36,8 @@ jobs:
        github.event.action == 'labeled' &&
        github.event.number == 465 &&
        (github.event.label.name == 'johto-native-smoke' ||
-        github.event.label.name == 'johto-route32-gatehouse-smoke') &&
+        github.event.label.name == 'johto-route32-gatehouse-smoke' ||
+        github.event.label.name == 'johto-route32-coast-smoke') &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.head.ref == 'feature/campanha-unica-preflight')
     runs-on: windows-2022
@@ -65,6 +69,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_unified_johto_windows_archive.py' -v
           if ($LASTEXITCODE -ne 0) { throw 'Contrato de extração falhou' }
           python -m unittest discover -s tests -p 'test_unified_johto_route32_gatehouse.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato do posto R32 falhou' }
+          python -m unittest discover -s tests -p 'test_unified_johto_route32_coast.py' -v
       - name: Driver Mesa Windows x64 pinado
         run: |
           $ProgressPreference = 'SilentlyContinue'
@@ -77,13 +83,20 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Construir pelas fontes, compilar e andar no Game.exe descartável
-        if: github.event.label.name != 'johto-route32-gatehouse-smoke'
+        if: >-
+          github.event.label.name != 'johto-route32-gatehouse-smoke' &&
+          github.event.label.name != 'johto-route32-coast-smoke'
         run: python -m qa.unified_campaign.johto_native_ci
       - name: Ensaio independente de duas portas da Rota 32
         if: github.event.label.name == 'johto-route32-gatehouse-smoke'
         run: python -m qa.unified_campaign.johto_native_ci --route32-gatehouse
+      - name: Andar até a boca exterior da caverna no litoral do doador
+        if: github.event.label.name == 'johto-route32-coast-smoke'
+        run: python -m qa.unified_campaign.johto_native_ci --route32-coast
       - uses: actions/upload-artifact@v4
-        if: github.event.label.name != 'johto-route32-gatehouse-smoke'
+        if: >-
+          github.event.label.name != 'johto-route32-gatehouse-smoke' &&
+          github.event.label.name != 'johto-route32-coast-smoke'
         with:
           name: blue-johto-windows-smoke-receipt-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/blue-johto-opening-windows-receipt.json
@@ -94,5 +107,12 @@ jobs:
         with:
           name: blue-johto-route32-gatehouse-receipt-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/blue-johto-route32-gatehouse-windows-receipt.json
+          if-no-files-found: error
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        if: github.event.label.name == 'johto-route32-coast-smoke'
+        with:
+          name: blue-johto-route32-coast-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-route32-coast-windows-receipt.json
           if-no-files-found: error
           retention-days: 5
