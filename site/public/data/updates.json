@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "cb54bb8d9534c3e0587dba6bfa4a3c50b3a7671f",
+      "date": "2026-11-30T22:49:52-03:00",
+      "title": "Exibe evoluções ramificadas nas fichas de combate",
+      "category": "Melhorias"
+    },
+    {
       "sha": "9b7d27d0f477cff3eaef1f0c0c950104f3a30e37",
       "date": "2026-11-30T22:29:42-03:00",
       "title": "Mostra equipes por nível, evoluções e adversários até Paldea",
