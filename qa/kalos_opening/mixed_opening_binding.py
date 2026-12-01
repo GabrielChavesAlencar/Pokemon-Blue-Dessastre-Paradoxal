@@ -93,7 +93,7 @@ def verify_readback(overlay):
     return len(edges)
 
 
-def detached_inventory(game, target, raw_census, raw_attestation, *, referenced):
+def detached_inventory(game, target, raw_census, raw_attestation, *, referenced, keep_for_native=False):
     """Write only in a disposable sibling; emit counts, not aliases."""
     import os
     import re
@@ -115,6 +115,7 @@ def detached_inventory(game, target, raw_census, raw_attestation, *, referenced)
         raise ValueError("Aliases temporários em conflito com o inventário protegido.")
     tiles=compat.read(game,"Data/Tilesets.rxdata")
     target.mkdir()
+    complete=False
     try:
         staged=target/"Data"
         staged.mkdir()
@@ -131,8 +132,10 @@ def detached_inventory(game, target, raw_census, raw_attestation, *, referenced)
         if any(compat.sha(compat.read(target,f"Data/{leaf}"))!=h for leaf,h in earlier.items()):
             raise ValueError("O ensaio escreveu sobre um mapa existente.")
         report["original_677_map_files_preserved"]=True
+        complete=True
     finally:
-        rmtree(target)
+        if not (keep_for_native and complete):
+            rmtree(target)
     return report
 
 
@@ -146,6 +149,7 @@ def main():
     parser.add_argument("--census",required=True,type=Path)
     parser.add_argument("--structural-proof",required=True,type=Path)
     parser.add_argument("--observed-references",required=True,type=Path)
+    parser.add_argument("--keep-for-native",action="store_true")
     args=parser.parse_args()
     try:
         runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
@@ -157,7 +161,7 @@ def main():
             or refere.get("index_sha256")!=compat.INDEX_SHA or referee_count(refere)<1):
             raise ValueError("A prova de referências não corresponde a esta cópia.")
         report=detached_inventory(args.game,args.game.parent/"kalos-map-inventory-only",prior,structural,
-                                  referenced=refere["known_targets"])
+                                  referenced=refere["known_targets"],keep_for_native=args.keep_for_native)
         print(json.dumps({**report,"reference_review_complete":False},sort_keys=True),flush=True)
     except (ValueError,OSError,KeyError,TypeError,AttributeError,IndexError) as exc:
         parser.exit(2,"Camada física Kalos de QA bloqueada: "+str(exc)+"\n")
