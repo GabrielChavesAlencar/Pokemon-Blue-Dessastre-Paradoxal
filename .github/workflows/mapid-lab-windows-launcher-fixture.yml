@@ -35,9 +35,16 @@ jobs:
           New-Item -ItemType Directory -Path $runtime -Force | Out-Null
           $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
           if (-not (Test-Path -LiteralPath $csc -PathType Leaf)) { throw 'Compilador Windows ausente' }
-          & $csc /nologo /target:exe /platform:x64 "/out:$runtime/Game.exe" qa/mapid_lab/BlueMapIDLabFixtureRuntime.cs
+          # Framework csc misinterprets forward-slash source paths. Resolve
+          # the exact checkout paths before passing them as single arguments.
+          $sources = Join-Path $env:GITHUB_WORKSPACE 'qa\mapid_lab'
+          $fixtureSource = (Resolve-Path -LiteralPath (Join-Path $sources 'BlueMapIDLabFixtureRuntime.cs')).Path
+          $launcherSource = (Resolve-Path -LiteralPath (Join-Path $sources 'BlueMapIDLabLauncher.cs')).Path
+          $fixtureExe = Join-Path $runtime 'Game.exe'
+          $launcherExe = Join-Path $install 'Blue-MapID-Lab.exe'
+          & $csc /nologo /target:exe /platform:x64 "/out:$fixtureExe" "$fixtureSource"
           if ($LASTEXITCODE -ne 0) { throw 'Runtime de prova não compilou' }
-          $sha = (Get-FileHash -LiteralPath "$runtime/Game.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $sha = (Get-FileHash -LiteralPath $fixtureExe -Algorithm SHA256).Hash.ToLowerInvariant()
           $identity = Join-Path $base 'LabPackage.cs'
           @"
           internal static class LabPackage {
@@ -48,7 +55,7 @@ jobs:
             internal const string DataApp = "QA-Synthetic-Fixture";
           }
           "@ | Set-Content -LiteralPath $identity -Encoding ascii
-          & $csc /nologo /target:exe /platform:x64 "/out:$install/Blue-MapID-Lab.exe" qa/mapid_lab/BlueMapIDLabLauncher.cs "$identity"
+          & $csc /nologo /target:exe /platform:x64 "/out:$launcherExe" "$launcherSource" "$identity"
           if ($LASTEXITCODE -ne 0) { throw 'Executável Lab não compilou' }
           [IO.File]::WriteAllText((Join-Path $install '.blue-mapid-lab-owner'), "blue-mapid-lab-launcher-v1`n", [Text.Encoding]::ASCII)
       - name: Iniciar pelo executável normal, conferir save sintético e recusa de caminhos misturados
