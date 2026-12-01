@@ -1,0 +1,66 @@
+name: "Blue MapID Lab W08a - delta Android estático isolado"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-android-delta-static.yml'
+      - 'qa/mapid_lab/android_delta_candidate.py'
+      - 'qa/mapid_lab/test_android_delta_candidate.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w08a-delta-static
+  cancel-in-progress: false
+jobs:
+  synthetic-delta:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar somente deltas e recuperação sintética em Linux
+        env:
+          PYTHONPATH: qa/mapid_lab
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import unittest
+          from android_delta_candidate import PINS, SOURCE_REV
+          from test_android_delta_candidate import CHECKED_IDS
+
+          suite = unittest.defaultTestLoader.loadTestsFromName("test_android_delta_candidate")
+          tests = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not tests.wasSuccessful() or tests.testsRun != 6 or tests.skipped:
+              raise SystemExit("A prova estática do delta está incompleta.")
+          payload = {
+              "marker": "MAPID_W08A_ANDROID_DELTA_STATIC_OK",
+              "revision": os.environ["GITHUB_SHA"],
+              "audited_revision": SOURCE_REV,
+              "pinned_blob_inputs": PINS,
+              "host": "GitHub-hosted ubuntu-24.04",
+              "map_ids": CHECKED_IDS,
+              "cases": ["canonical paths and alias/bound refusal", "missing/tampered foreign and owned map",
+                        "immutable foreign ownership + saves", "exact delta, rollback and repeat-idempotence",
+                        "real abrupt child exit before commit marker and recovery"],
+              "actual_tests": tests.testsRun,
+              "production_updater_edited": False,
+              "native_joiplay_verification": False,
+              "scope": "host filesystem synthetic static proof; no APK, game, real save, publication or Android device",
+          }
+          file = Path(os.environ["RUNNER_TEMP"]) / "mapid-w08a-delta-static.json"
+          with file.open("x",encoding="utf-8") as f:
+              json.dump(payload, f, indent=2)
+              f.write("\n")
+          print(payload["marker"])
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w08a-delta-static-receipt
+          path: ${{ runner.temp }}/mapid-w08a-delta-static.json
+          if-no-files-found: error
+          retention-days: 14
