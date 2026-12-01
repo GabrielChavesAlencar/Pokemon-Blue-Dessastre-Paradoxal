@@ -41,6 +41,26 @@ module BlueMapIDWindowsQA
          "native MapInfos merge failed")
   end
 
+  # Native PBS connection, distinct from the command-201 doors. Preserve the
+  # original graph and compile only this disposable one-edge overlay.
+  def self.mount_connection
+    file = "Data/map_connections.dat"
+    original = load_data(file)
+    need(original.is_a?(Array) && original.none? { |row| IDS.include?(row[0]) || IDS.include?(row[3]) },
+      "legacy connection already references a fixture map")
+    source = File.join(@profile,"map_connections_qa.txt")
+    File.binwrite(source, "999,East,0,1000,West,0\n")
+    Compiler.send(:compile_connections, source)
+    added = load_data(file)
+    need(added.is_a?(Array) && added.size == 1 && added.first.values_at(0,3) == [999,1000],
+      "native compiler did not produce isolated seam")
+    save_data(original + added, file)
+    need(load_data(file) == original + added, "native connection merge did not persist")
+    MapFactoryHelper.clear
+    need(MapFactoryHelper.mapsConnected?(999,1000) &&
+         MapFactoryHelper.mapsConnected?(1000,999), "compiled seam missing in map factory")
+  end
+
   # Stock encounter data in the scratch profile only. Zero automatic chance
   # keeps route timing repeatable; the explicit field encounter uses the real
   # lookup, species generation, battle scene, and escape decision.
@@ -121,6 +141,40 @@ module BlueMapIDWindowsQA
     @steps += 1
   end
 
+  def self.border(from, to, direction)
+    factory = $map_factory
+    setter = factory.method(:setCurrentMap)
+    need(pos == from && !pbMapInterpreter.running? && !$game_temp.player_transferring, "bad seam start")
+    dx,dy = VECTORS.fetch(direction)
+    x,y = from.values_at(1,2)
+    need(!$game_map.valid?(x+dx,y+dy) && $game_player.passable?(x,y,direction), "native seam is blocked")
+    $game_player.move_generic(direction,true)
+    deadline = System.uptime + 4
+    while $game_player.moving?
+      Graphics.update
+      Input.update
+      $game_player.update
+      need(System.uptime < deadline, "native seam animation timeout")
+    end
+    $scene.updateMaps
+    $scene.updateSpritesets
+    Graphics.update
+    need(pos == to && $map_factory.equal?(factory) && factory.method(:setCurrentMap) == setter &&
+      !pbMapInterpreter.running? && !$game_temp.player_transferring, "map factory did not cross seam")
+    @steps += 1
+    @seams += 1
+  end
+
+  def self.prove_seam
+    2.times { step(2) }
+    4.times { step(6) }
+    border([999,15,8],[1000,0,8],6)
+    border([1000,0,8],[999,15,8],4)
+    4.times { step(4) }
+    2.times { step(8) }
+    need(pos == [999,11,6] && @seams == 2, "native seam did not return")
+  end
+
   def self.press(id, facing)
     event = $game_map.events.fetch(id)
     need(event.trigger == 0 && !event.starting && !pbMapInterpreter.running?, "unexpected action event")
@@ -155,7 +209,7 @@ module BlueMapIDWindowsQA
 
   def self.write_result
     flag = $game_self_switches[[10000,3,"A"]] ? 1 : 0
-    body = [ENV.fetch("BLUE_MAPID_NONCE"), @mode, *pos, @steps, flag, @battle].join(",")
+    body = [ENV.fetch("BLUE_MAPID_NONCE"), @mode, *pos, @steps, flag, @battle, @seams].join(",")
     File.binwrite(File.join(@profile, "#{@mode}.txt"), body)
   end
 
@@ -164,6 +218,7 @@ module BlueMapIDWindowsQA
     @mode = ENV.fetch("BLUE_MAPID_MODE")
     @steps = 0
     @battle = 0
+    @seams = 0
     stage("game initialization")
     Game.initialize
     need(Settings::LANGUAGES.size <= 1, "language selector unsupported")
@@ -180,6 +235,7 @@ module BlueMapIDWindowsQA
       Game.start_new
       need(pos.first.between?(1,275) && $game_map.width > 0, "donor game control failed")
       mount
+      mount_connection
       mount_encounter
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = [999,10,6]
       Game.start_new
@@ -190,6 +246,8 @@ module BlueMapIDWindowsQA
       forward(1000)
       press(2,4)
       need(pos == [999,11,6], "native return to map999 failed")
+      stage("999 to 1000 contiguous borders and return")
+      prove_seam
       stage("higher maps")
       IDS.drop(1).each { |id| forward(id) }
       2.times { step(6) }

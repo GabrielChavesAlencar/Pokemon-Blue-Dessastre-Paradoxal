@@ -86,14 +86,14 @@ def run(game, fixture, mesa, receipt):
         need(values[:2] == [token, mode], "wrong native receipt origin")
         results.append((process.pid, [int(x) for x in values[2:]]))
     need(results[0][0] != results[1][0], "expected distinct Windows processes")
-    need(results[0][1] == [10000, 5, 6, 43, 1, 0] and results[1][1] == [999, 11, 6, 42, 1, 3],
+    need(results[0][1] == [10000, 5, 6, 57, 1, 0, 2] and results[1][1] == [999, 11, 6, 42, 1, 3, 0],
          "native route/save receipt mismatch")
     save = profile / "saves" / SLOT
     need(save.is_file() and not save.is_symlink(), "save not in isolated slot")
-    payload = {"marker": "MAPID_W02_WINDOWS_NATIVE_OK", "donor": DONOR,
+    payload = {"marker": "MAPID_W02_NATIVE_WITH_CONTIGUOUS_BORDER_OK", "donor": DONOR,
                "commit": os.environ["GITHUB_SHA"], "processes_and_native_receipts": results,
                "save_sha256": hashlib.sha256(save.read_bytes()).hexdigest(),
-               "scope": "native traversal, separate-process save/reload, encounter and return to 999"}
+               "scope": "native doors and contiguous 999/1000 borders, separate-process save/reload, encounter and return to 999"}
     receipt.write_text(json.dumps(payload, indent=2) + "\n")
     print(payload["marker"])
 
