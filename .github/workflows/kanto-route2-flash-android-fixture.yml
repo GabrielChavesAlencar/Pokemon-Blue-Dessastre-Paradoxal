@@ -1,0 +1,47 @@
+name: "Kanto: Flash no atualizador Android descartável"
+'on':
+  push:
+    branches: [fix/kanto-route2-flash]
+    paths:
+      - '.github/workflows/kanto-route2-flash-android-fixture.yml'
+      - 'scripts/android/kanto_route2_flash_preview.py'
+      - 'tests/test_kanto_route2_flash_preview.py'
+permissions:
+  contents: read
+jobs:
+  android-format-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify additive change against exact pinned Decades records
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/kanto-flash-fixture"
+          mkdir "$fixture"
+          vendor="$RUNNER_TEMP/decades-hm-source"
+          git init "$vendor"
+          git -C "$vendor" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$vendor" config remote.origin.promisor true
+          git -C "$vendor" config remote.origin.partialclonefilter blob:none
+          stock='ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          git -C "$vendor" -c http.version=HTTP/1.1 fetch --depth 1 --no-tags --filter=blob:none origin "$stock"
+          git -C "$vendor" show "$stock:Data/items.dat" > "$fixture/decades-items.dat"
+          git -C "$vendor" show "$stock:Data/PluginScripts.rxdata" > "$fixture/native-Decades-PluginScripts.rxdata"
+          test "$(git hash-object "$fixture/decades-items.dat")" = 'a95f40c9ae7e7b6616d2b2de181946a4f46fa42c'
+          test "$(git hash-object "$fixture/native-Decades-PluginScripts.rxdata")" = 'b3d777e59e766b6008cc1944873b39ca82fc5c27'
+          base='f16709dc4d4af8638933a2e93aa8e89ecafd8dd2'
+          fixed='84873e033160a968ff666227987d9e2f77eff314'
+          for commit in "$base" "$fixed"; do
+            git -c http.version=HTTP/1.1 fetch --depth 1 --no-tags origin "$commit"
+          done
+          for n in KantoPilot.rb KantoK04Field.rb KantoK05City.rb KantoK05Tower.rb KantoK06CeladonServices.rb; do
+            git show "$base:scripts/regions/$n" > "$fixture/old-$n"
+          done
+          git show "$base:scripts/battle_polish/RegionalPolicy.rb" > "$fixture/old-RegionalPolicy.rb"
+          git show "$fixed:scripts/regions/KantoK04Field.rb" > "$fixture/exact-KantoK04Field.rb"
+          git show "$fixed:scripts/battle_polish/RegionalPolicy.rb" > "$fixture/exact-RegionalPolicy.rb"
+          BLUE_ROUTE2_FIXTURE="$fixture" python3 -m unittest discover -s tests -p test_kanto_route2_flash_preview.py -v
+          echo KANTO_ROUTE2_FLASH_ANDROID_FORMAT_FIXTURE_OK
