@@ -91,6 +91,8 @@ jobs:
         if: failure()
         with:
           name: mapid-lab-w07b2a-sanitized-diagnostic
-          path: ${{ runner.temp }}/mapid-w07b2a-diagnostic.json
+          path: |
+            ${{ runner.temp }}/mapid-w07b2a-diagnostic.json
+            ${{ runner.temp }}/mapid-w07b2a-owned-client.png
           if-no-files-found: ignore
           retention-days: 7
