@@ -11,6 +11,8 @@ module KalosR17DryWindowsProof
   def self.run
     scratch = File.realpath(ENV.fetch("KALOS_R17_DRY_OVERLAY"))
     need(File.basename(scratch)=="kalos-opening-story-overlay" && !defined?(BlueKalosOpening), "wrong isolated scope")
+    @trace = File.join(scratch,"stage-proof.txt")
+    checkpoint("INITIALIZE")
     load File.join(scratch,"KalosOpeningStory.rb")
     BlueKalosOpening.singleton_class.attr_accessor :fixture_pick, :fixture_confirm, :fixture_messages
     BlueKalosOpening.fixture_messages = []
@@ -28,16 +30,24 @@ module KalosR17DryWindowsProof
     need(!Input.press?(Input::CTRL),"debug bypass not allowed")
     $game_system.encounter_disabled=true
     $player.party.clear
-    $PokemonGlobal.blue_regions={"version"=>1,"initial"=>"KALOS","current"=>"KALOS","kalos_opening"=>{}}
+    # Use the same complete schema consumed by the native regional gift
+    # policy, not a hand-written subset just sufficient for opening flags.
+    need(BlueRegions.known?("KALOS"),"Kalos absent from authored region catalogue")
+    $PokemonGlobal.blue_regions=BlueRegions.new_state("KALOS")
+    need($PokemonGlobal.blue_regions["achievements"].is_a?(Hash),"native state must include achievements")
     need(BlueKalosOpening.flags=={},"could not seed fixture-only region state")
+    checkpoint("CANCEL_STARTER")
     BlueKalosOpening.fixture_pick = 3 # the fourth authored option: cancel.
     BlueKalosOpening.fixture_confirm = false
     action(PLAZA,11,9,4,101)
     need($player.party.empty? && BlueKalosOpening.flags.empty?,"cancel granted content")
+    checkpoint("GATE_BEFORE_STARTER")
     touch(PLAZA,13,1,8,2,nil)
+    checkpoint("DECLINE_CONFIRMATION")
     BlueKalosOpening.fixture_pick = 0
     action(PLAZA,11,9,4,101)
     need($player.party.empty? && BlueKalosOpening.flags.empty?,"declined confirmation granted content")
+    checkpoint("CONFIRM_NATIVE_GRANT")
     BlueKalosOpening.fixture_confirm = true
     action(PLAZA,11,9,4,101)
     flags=BlueKalosOpening.flags
@@ -47,19 +57,29 @@ module KalosR17DryWindowsProof
          flags["letter_delivered"]!=true,"native grant or receive flag missing")
     options=BlueKalosOpening.fixture_messages.map(&:last).select { |candidate| candidate.is_a?(Array) }
     need(options.size==3 && options.all? { |entries| entries.length==4 },"wrong choice set")
+    checkpoint("REPEAT_STARTER_NPC")
     action(PLAZA,11,9,4,101)
     need($player.party==[partner],"second NPC use replaced or duplicated party")
+    checkpoint("GATE_BEFORE_LETTER_DELIVERED")
     touch(PLAZA,13,1,8,2,nil)
+    checkpoint("DELIVER_LETTER")
     action(HOME,5,4,8,101)
     need(flags["letter_delivered"]==true && BlueKalosOpening.route2_open?,"native mother action did not deliver letter")
+    checkpoint("CROSS_R02")
     touch(PLAZA,13,1,8,2,[R02,12,23])
     # Retain authorized previous progress but temporarily remove able party;
     # native return requires neither. No movement bypass or actual save.
     $player.party.clear
     need(!BlueKalosOpening.route2_open?,"forward gate should still need an able partner")
+    checkpoint("RETURN_WITHOUT_PARTNER")
     touch(R02,12,23,2,1,[PLAZA,13,1])
     $player.party << partner
+    checkpoint("COMPLETE")
     File.write(File.join(scratch,"native-proof.txt"),MARKER)
+  end
+
+  def self.checkpoint(label)
+    File.open(@trace, "a") { |trace| trace.puts(label) }
   end
 
   def self.scene_at(map,x,y)

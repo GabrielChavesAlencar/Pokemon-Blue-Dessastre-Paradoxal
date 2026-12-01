@@ -69,7 +69,15 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
       load "Data/kalos-r17-dry-qa.rb"
       KalosR17DryWindowsProof.run
     rescue Exception => e
-      File.write("Data/kalos-r17-dry-error.txt", e.class.to_s + ":" + e.message[0, 500] + "\n" + (e.backtrace || []).join("\n"))
+      errors = []
+      cursor = e
+      4.times do
+        break unless cursor
+        errors << cursor.class.to_s + ":" + cursor.message.to_s[0, 600] + "\n" +
+                  (cursor.backtrace || []).first(16).join("\n")
+        cursor = cursor.cause
+      end
+      File.write("Data/kalos-r17-dry-error.txt", errors.join("\nCAUSE: "))
       exit! 1
     end
     exit
@@ -104,7 +112,10 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         err = copy/"Data/kalos-r17-dry-error.txt"
         print(f"Native dry fixture attempt {attempt}: exit={code}; proof={proof.exists()}; error={err.exists()}", flush=True)
         if err.exists():
-            print(err.read_text(encoding="utf-8", errors="replace")[:4500], flush=True)
+            trace = overlay/"stage-proof.txt"
+            if story and trace.is_file():
+                print("Story stages: " + " > ".join(trace.read_text("ascii").splitlines()[-12:]), flush=True)
+            print(err.read_text(encoding="utf-8", errors="replace")[:10000], flush=True)
             raise RuntimeError("Native proof aborted inside the isolated runtime")
         if code == 0 and proof.is_file() and proof.read_text("ascii") == marker_expected:
             assert all(sha256((base/"Data"/n).read_bytes()).digest()==h for n,h in before.items())
