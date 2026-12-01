@@ -336,11 +336,25 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             stage=Path(tmp)
             for rel in [*files,harness]:
                 (stage/rel).parent.mkdir(parents=True,exist_ok=True)
-                (stage/rel).write_bytes((root/rel).read_bytes())
+                raw=(root/rel).read_bytes()
+                # Source fixture on Git-for-Windows may itself check out CRLF.
+                (stage/rel).write_bytes(raw.replace(b"\r\n",b"\n"))
             loaded=ci.falkner_modules(stage)
             self.assertEqual(len(loaded),3)
             self.assertIn(b"won = TrainerBattle.start(",loaded["Data/blue-johto-falkner-violet-source.rb"])
             self.assertIn(b"BlueRegions.award(",loaded["Data/blue-johto-falkner-violet-source.rb"])
+            for rel in files:
+                p=stage/rel
+                p.write_bytes(p.read_bytes().replace(b"\n",b"\r\n"))
+            self.assertEqual(ci.falkner_modules(stage),loaded)
+            original=(stage/files[0]).read_bytes()
+            for altered in (original.replace(b"\r\n",b"\n",1),
+                            original.replace(b"\r\n",b"\r",1),
+                            b"\xef\xbb\xbf"+original):
+                (stage/files[0]).write_bytes(altered)
+                with self.assertRaisesRegex(source.SourceError,"Runtime Johto mudou"):
+                    ci.falkner_modules(stage)
+            (stage/files[0]).write_bytes(original)
             with (stage/files[0]).open("ab") as f:
                 f.write(b"\n# changed")
             with self.assertRaisesRegex(source.SourceError,"Runtime Johto mudou"):

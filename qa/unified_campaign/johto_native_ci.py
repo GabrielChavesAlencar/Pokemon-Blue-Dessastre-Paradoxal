@@ -457,12 +457,22 @@ def falkner_modules(project):
     files={}
     for dest,(path,digest) in FALKNER_MODULES.items():
         raw=overlay.read(project,path,limit=32_000)
-        REQUIRE(hashlib.sha256(raw).hexdigest()==digest,"Runtime Johto mudou: "+path)
-        files[dest]=raw
+        files[dest]=pinned_falkner_lf(raw,path,digest)
     files["Data/blue-johto-falkner-proof.rb"]=overlay.read(
         project,"qa/unified_campaign/JohtoFalknerNativeBattleCheck.rb",limit=32_000)
     REQUIRE(all(files.values()),"Runtime da prova Falkner ausente.")
     return files
+
+
+def pinned_falkner_lf(raw,path,digest):
+    # Git for Windows can turn every LF of these two tracked Ruby sources
+    # into CRLF on checkout. Accept that exact reversible worktree
+    # representation, then verify/copy the pinned, canonical LF bytes.
+    lf=raw.replace(b"\r\n",b"\n")
+    reversible=raw==lf or raw==lf.replace(b"\n",b"\r\n")
+    REQUIRE(reversible and b"\r" not in lf and hashlib.sha256(lf).hexdigest()==digest,
+            "Runtime Johto mudou: "+path+" (SHA-256 bruto "+hashlib.sha256(raw).hexdigest()+")")
+    return lf
 
 
 def run():
