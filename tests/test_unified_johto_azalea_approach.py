@@ -158,6 +158,21 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertEqual(result.stdout.strip(),b"ok")
 
+    def test_native_machine_allows_full_party_moves_without_a_fake_writer(self):
+        code=(a.ci.ROOT/"qa/unified_campaign/JohtoIlexRoute34Check.rb").read_text("utf-8")
+        self.assertIn("pbCheckUseOnPokemon(:HM01,pokemon,scene)",code)
+        self.assertIn("pbUseItemOnPokemon(:HM01,pokemon,scene)",code)
+        self.assertIn("before.length==Pokemon::MAX_MOVES",code)
+        self.assertIn("PokemonSummary_Scene.prepend(ForgetChoiceInput)",code)
+        self.assertIn("return super unless JohtoIlexRoute34Check.teaching?",code)
+        self.assertIn("pbChooseMoveToForget(move_to_learn)",code)
+        self.assertIn("[:pbUseItemOnPokemon,:pbLearnMove,:pbForgetMove]",code)
+        self.assertNotIn("pokemon.numMoves<4",code)
+        self.assertNotIn("def pbLearnMove",code)
+        self.assertNotIn("def pbForgetMove",code)
+        self.assertNotIn("def pbUseItemOnPokemon",code)
+        self.assertNotIn("pokemon.moves.clear",code)
+
     def test_loss_diagnostics_keep_event_message_and_bounded_original_cause(self):
         vanilla=b"known test Main preimage"
         with patch.object(a,"MAIN_SHA256",a.o.sha(vanilla)):
