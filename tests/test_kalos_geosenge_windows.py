@@ -3,8 +3,11 @@ from collections import Counter
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 import zlib
 
@@ -92,3 +95,47 @@ class WindowsGeosenge(unittest.TestCase):
         self.assertEqual(len(differences),1)
         self.assertEqual(differences[0][0][1],b"Main")
         self.assertIn(b'load "Data/geosenge-windows-qa.rb"',zlib.decompress(differences[0][1][2]))
+
+    @unittest.skipUnless(all(os.getenv(name) for name in ("KALOS_EXACT_WINDOWS_AUTHOR",
+        "KALOS_EXACT_WINDOWS_STOCK","KALOS_EXACT_WINDOWS_BOULDER")),
+        "optional original donor inputs for end-to-end composition")
+    def test_real_stage_entrypoint_on_disposable_stock_copy(self):
+        donor=Path(os.environ["KALOS_EXACT_WINDOWS_AUTHOR"])
+        stock=Path(os.environ["KALOS_EXACT_WINDOWS_STOCK"])
+        boulder=Path(os.environ["KALOS_EXACT_WINDOWS_BOULDER"])
+        with TemporaryDirectory() as scratch:
+            temp=Path(scratch)
+            game=temp/"Kalos-Windows-Stock"
+            archive=temp/"Kalos-Windows-FRLG.rar"
+            seven=temp/"7z.exe"
+            unpack=temp/"Kalos-Windows-FRLG-inert"
+            result=temp/"Kalos-Windows-QA-result"
+            archive.touch()
+            seven.touch()
+            shutil.copytree(stock/"Data",game/"Data")
+            (game/"Graphics/Characters").mkdir(parents=True)
+            (game/"Graphics/Tilesets").mkdir()
+            (game/"Graphics/Autotiles").mkdir()
+            (game/"PBS").mkdir()
+            shutil.copyfile(boulder,game/f"Graphics/Characters/{c.r.BOULDER}.png")
+            needed={species for typ,_,_,party in c.geo.TRAINERS
+                    if typ.startswith("BLUE_KALOS_R10_FLARE_") for species,_,_ in party}
+            (game/"PBS/pokemon.txt").write_text("\n".join(f"[{p}]" for p in sorted(needed)),encoding="ascii")
+            (game/"mkxp.json").write_text('{\n}\n',encoding="ascii")
+            env={"GITHUB_ACTIONS":"true","RUNNER_ENVIRONMENT":"github-hosted","RUNNER_TEMP":scratch}
+            # Linux cannot run Windows source checkout/archive preflight. Bypass
+            # just that boundary here, not alias selection, composition, writers,
+            # or Git verification of exact author source and native boulder.
+            with patch.object(c,"os",SimpleNamespace(name="nt",environ=env)), \
+                 patch.object(c,"canonical_configs"),patch.object(c,"checked_stock"), \
+                 patch.object(c,"extract",return_value=donor):
+                args=map(str,(game,archive,seven,unpack,result))
+                c.stage(*map(Path,args))
+            before=c.loads(c.read(stock,"Data/MapInfos.rxdata"))
+            after=c.loads(c.read(game,"Data/MapInfos.rxdata"))
+            self.assertEqual(len(after)-len(before),2)
+            self.assertEqual({idx:after[idx] for idx in before},before)
+            self.assertEqual(len((game/"Data/geosenge-windows-steps.txt").read_text().splitlines()),117)
+            self.assertTrue((game/"PBS/trainers_kalos_geosenge.txt").is_file())
+            self.assertFalse((game/"Data/blue-kalos-geosenge-ready.txt").exists())
+            self.assertTrue(result.is_dir())

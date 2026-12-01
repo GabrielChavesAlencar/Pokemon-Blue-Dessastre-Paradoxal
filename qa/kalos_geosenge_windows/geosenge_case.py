@@ -180,7 +180,7 @@ def stage(game,archive,seven,unpack,result):
     need(len(index)==207 and {int(m[1]) for n in files if (m:=SLOT.fullmatch(n))}==set(index),"Stock physical inventory changed")
     ids=aliases(index,files,compiled_map_refs(game))
     sheets,graphics,tiles=r.outside_palette(source,loads(read(game,"Data/Tilesets.rxdata")))
-    maps,rows=geometry(source,sheets,ids)
+    maps,rows=geometry(sheets,ids)
     updated=index.copy()
     max_order=max(v.attrs["@order"] for v in index.values())
     for addition,(symbol,idx) in enumerate(ids.items(),1):
