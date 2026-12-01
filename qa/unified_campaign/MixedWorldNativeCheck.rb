@@ -21,11 +21,12 @@ module MixedWorldNativeCheck
   def self.parse(path)
     raw = File.binread(path, 1024)
     lines = raw.split("\n", -1)
-    require!(lines.length == 6 && lines.pop == "" && lines.shift == "BLUE_MIXED_BOOT_CONFIG_V1",
+    require!([6,7].include?(lines.length) && lines.pop == "" && lines.shift == "BLUE_MIXED_BOOT_CONFIG_V1",
              "contrato de configuração inválido")
     token = lines.shift
     require!(token.match?(/\A[0-9a-f]{24}\z/), "token inválido")
-    rows = lines.zip(REGIONS).map do |line, label|
+    labels = lines.length == 4 ? REGIONS + ["KALOS"] : REGIONS
+    rows = lines.zip(labels).map do |line, label|
       f = line.split(",", -1)
       require!(f.length == 7 && f.shift == label &&
                f.all? { |n| n.match?(/\A(?:0|[1-9][0-9]{0,4})\z/) },"quarto inválido")
@@ -111,7 +112,7 @@ module MixedWorldNativeCheck
   def self.run(config_file, result)
     original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     token, rows = parse(config_file)
-    require!(rows.map { |r| r[1] }.uniq.length == 3, "duas regiões apontam para o mesmo mapa")
+    require!(rows.map { |r| r[1] }.uniq.length == rows.length, "duas regiões apontam para o mesmo mapa")
     begin
       observed = rows.map { |row| single_start(row) }
       new_bark_walk(token, rows.fetch(2))

@@ -109,7 +109,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 0d48083898be5c9870d2433b4d04ddc21049885a
+          ref: bd4350cc657b26b8870e7b85c30eeaf5f5d790b1
           path: kalos-audit-source
           persist-credentials: false
       - name: Reproduzir estrutura exata, compilar e iniciar nos três quartos do mundo misto
@@ -145,5 +145,13 @@ jobs:
         with:
           name: blue-kalos-mixed-688-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/blue-kalos-mixed-688.json
+          if-no-files-found: ignore
+          retention-days: 5
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blue-kalos-mixed-native-688-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-kalos-mixed-native-688.json
           if-no-files-found: ignore
           retention-days: 5

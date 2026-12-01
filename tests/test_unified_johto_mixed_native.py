@@ -209,6 +209,23 @@ STDOUT.write(result.join("\\n") + "\\n")
         with self.assertRaisesRegex(ValueError,"seis portas"):
             native.validate_new_bark_witness(expected.replace(TOKEN.encode(),b"a"*24),wire)
 
+    def test_fourth_qa_region_roundtrips_without_changing_three_region_contract(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby: self.skipTest("Ruby not installed")
+        rows=ROWS+[("KALOS",18,2,1,14,9,51)]
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/"wire.txt"
+            config=native.ascii_config(rows,TOKEN)
+            f.write_bytes(config)
+            harness=Path(native.ROOT,"qa/unified_campaign/MixedWorldNativeCheck.rb")
+            out=subprocess.check_output([ruby,"--disable-gems","-r",str(harness),"-e",
+                "STDOUT.binmode; t,r=MixedWorldNativeCheck.parse(ARGV[0]); "
+                "STDOUT.write(([t]+r.map{|a| a.join(',')}).join(10.chr)+10.chr)",str(f)],timeout=45)
+            header=b"BLUE_MIXED_BOOT_PROOF_V1\n"
+            native.validate_report(header+out,rows,TOKEN)
+            with self.assertRaisesRegex(ValueError,"três quartos"):
+                native.validate_report(header+out,ROWS,TOKEN)
+
     def test_cli_never_accepts_workspace_on_non_windows(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),self.assertRaises(ValueError):
             mixed.this_windows_ci()
