@@ -129,7 +129,7 @@ TYPES = {
     "PICNICKER": "PICNICKER", "LEADER_MISTY": "LEADER_Misty",
     "SAILOR": "SAILOR", "ENGINEER": "ENGINEER",
     "GENTLEMAN": "GENTLEMAN", "FISHERMAN": "FISHERMAN",
-    "LEADER_SURGE": "ENGINEER",  # Provisional electric-themed battle portrait; original FRLG trainer art not redistributed.
+    "LEADER_SURGE": "LEADER_Surge",  # Exact original portrait already present in the pinned base.
     "LEADER_ERIKA": "LEADER_Erika",
     "BEAUTY": "BEAUTY",
     "COOLTRAINER_F": "COOLTRAINER_F",
@@ -1930,11 +1930,21 @@ def install_pbs(preview, target, mapping, manifest=None):
         shutil.copyfile(draft / f"{name}.txt", pbs / f"{name}_kanto.txt")
     shutil.copyfile(preview / "connections-preview.txt", pbs / "map_connections_kanto.txt")
 
-    kinds = read_blocks(pbs / "trainer_types.txt", set(types.values()))
+    template_types = set(types.values()) | {"ENGINEER"}
+    kinds = read_blocks(pbs / "trainer_types.txt", template_types)
     trainer_types = []
     for kind, base in types.items():
         new_type = f"BLUE_KANTO_{kind}"
-        trainer_types.extend([f"[{new_type}]", *kinds[base], ""])
+        fields = kinds[base]
+        if kind == "LEADER_SURGE":
+            # The previous Engineer template also set prize money. Retain
+            # those settings and change only the display class and portrait.
+            display = [line for line in fields if re.match(r"^Name\s*=", line)]
+            previous = kinds["ENGINEER"]
+            if len(display) != 1 or sum(bool(re.match(r"^Name\s*=", l)) for l in previous) != 1:
+                raise ValueError("Missing unique Lt. Surge trainer class")
+            fields = [display[0] if re.match(r"^Name\s*=", line) else line for line in previous]
+        trainer_types.extend([f"[{new_type}]", *fields, ""])
         graphics = target / "Graphics/Trainers"
         sprite = graphics / f"{base}.png"
         shutil.copyfile(sprite, graphics / f"{new_type}.png")

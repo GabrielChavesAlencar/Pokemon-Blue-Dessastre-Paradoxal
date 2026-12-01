@@ -1,0 +1,31 @@
+name: "Kanto - retrato e classe do Tenente Surge"
+on:
+  push:
+    branches: [fix/kanto-lt-surge-portrait]
+    paths:
+      - '.github/workflows/kanto-surge-portrait.yml'
+      - 'qa/surge/**'
+      - 'scripts/regions/pilot.py'
+      - 'scripts/regions/install_kanto.py'
+permissions:
+  contents: read
+jobs:
+  portrait:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir somente os arquivos originais usados na correção
+        run: |
+          set -euo pipefail
+          orig='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          p="$RUNNER_TEMP/surge-fixture"
+          mkdir "$p"
+          for f in ENGINEER.png LEADER_Surge.png; do
+            curl --fail --location --retry 2 --max-time 30 "$orig/Graphics/Trainers/$f" -o "$p/$f"
+          done
+          curl --fail --location --retry 2 --max-time 30 "$orig/PBS/trainer_types.txt" -o "$p/trainer_types.txt"
+          python3 qa/surge/check_portrait.py "$p" -v
+          echo KANTO_SURGE_PORTRAIT_STOCK_SOURCE_OK

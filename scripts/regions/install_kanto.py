@@ -245,7 +245,7 @@ def manifest(pilot, game, migration=None, *, candidate=False):
 
 
 def repair_portraits(game, commit=False):
-    """Only add missing Kanto trainer images to an existing install.
+    """Add missing portraits or replace the exact recorded old Surge placeholder.
 
     Copies from original trainer type images already on the user's computer.
     Never rebuilds/imports maps, and never overwrites an unknown image.
@@ -261,18 +261,32 @@ def repair_portraits(game, commit=False):
         raise ValueError("Unknown Kanto install manifest version")
 
     pending = {}
+    preimages = {}
+    registered = recorded_hashes(info)
+    old_engineer = "fe500ea95bf46f6eb9d2c285f83047dc2e5aeb91ede16359f2b6342e9c38092a"
+    pinned_surge = "6247c37d5ea0f64d74bd857af01680ee00d939baf94c88f8824888446cc8c2fe"
     for kind, base in TYPES.items():
         relative = Path("Graphics/Trainers") / f"BLUE_KANTO_{kind}.png"
         target = game / relative
         source = game / "Graphics/Trainers" / f"{base}.png"
         if not source.is_file() or not source.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError(f"Original trainer portrait not found: {base}.png")
+        if target.is_symlink() or source.is_symlink():
+            raise ValueError(f"Refusing linked portrait: {relative}")
         if target.exists():
-            if digest(target) != digest(source):
-                raise ValueError(f"Existing portrait differs; refusing to overwrite: {relative}")
+            current = target.read_bytes()
+            old_hash = hashlib.sha256(current).hexdigest()
+            new_hash = digest(source)
+            if old_hash != new_hash:
+                if (kind != "LEADER_SURGE" or old_hash != old_engineer or new_hash != pinned_surge or
+                        registered.get(relative.as_posix()) != old_hash):
+                    raise ValueError(f"Existing portrait differs; refusing to overwrite: {relative}")
+                preimages[relative] = current
+                pending[relative] = source
         else:
             pending[relative] = source
-    plan = {"status": "repair_preview", "missing_portraits": [str(k) for k in pending],
+    plan = {"status": "repair_preview", "missing_portraits": [str(k) for k in pending if k not in preimages],
+            "known_placeholder_replacements": [str(k) for k in preimages],
             "total_expected": len(PORTRAITS)}
     if not commit or not pending:
         if not pending:
@@ -288,10 +302,17 @@ def repair_portraits(game, commit=False):
         for relative, source in pending.items():
             target = game / relative
             # Recheck just before writing; refuse a concurrent external edit.
-            if target.exists():
-                raise ValueError(f"Portrait appeared during repair: {relative}")
-            atomic(target, source.read_bytes())
-            written.append(target)
+            previous = preimages.get(relative)
+            if target.is_symlink() or (previous is None and target.exists()) or (
+                    previous is not None and (not target.is_file() or target.read_bytes() != previous)):
+                raise ValueError(f"Portrait changed during repair: {relative}")
+            new = source.read_bytes()
+            if previous is not None:
+                if hashlib.sha256(new).hexdigest() != pinned_surge:
+                    raise ValueError("Lt. Surge source changed during repair")
+                atomic(backup / relative, previous)
+            atomic(target, new)
+            written.append(relative)
             if digest(target) != digest(source):
                 raise IOError(f"Portrait checksum mismatch: {relative}")
         checksums = info.setdefault("installed_sha256", {})
@@ -300,8 +321,12 @@ def repair_portraits(game, commit=False):
             checksums[str(relative)] = digest(game / relative)
         atomic(manifest_path, (json.dumps(info, indent=2) + "\n").encode("utf-8"))
     except BaseException:
-        for target in reversed(written):
-            target.unlink(missing_ok=True)
+        for relative in reversed(written):
+            target = game / relative
+            if relative in preimages:
+                atomic(target, preimages[relative])
+            else:
+                target.unlink(missing_ok=True)
         atomic(manifest_path, old_bytes)
         raise
     plan.update(status="repaired", backup=str(backup))
