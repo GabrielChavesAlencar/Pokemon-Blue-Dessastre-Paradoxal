@@ -1,0 +1,47 @@
+name: "Kalos R17/R22 · prova offline"
+
+on:
+  push:
+    branches: [kalos-r17-r22-proof]
+  pull_request:
+    branches: [programacao-kalos-corredor-inicial]
+    paths:
+      - '.github/workflows/kalos-r17-r22-source.yml'
+      - 'tests/test_kalos_routes_17_22_source.py'
+      - 'tests/kalos_routes_17_22_source_runtime.rb'
+      - 'scripts/regions/kalos_route17_trail.py'
+      - 'scripts/regions/kalos_final_routes.py'
+      - 'scripts/regions/KalosRoute17Trail.rb'
+      - 'scripts/regions/KalosFrostCavern.rb'
+      - 'scripts/regions/KalosFinalRoutes.rb'
+      - 'scripts/battle_polish/RegionalPolicy.rb'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kalos-r17-r22-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar geometria e eventos da fonte real, sem base privada
+        run: python -B -m unittest discover -s tests -p test_kalos_routes_17_22_source.py -v
+      - name: Testar guardas Ruby com simuladores descartáveis
+        run: |
+          ruby --version
+          ruby tests/kalos_routes_17_22_source_runtime.rb
+      - name: Registrar escopo e travas reais
+        run: |
+          cat >> "${GITHUB_STEP_SUMMARY}" <<'EOF'
+          ## Kalos R17/R22: verificações apenas de fonte
+          - R17: trecho a pé Dendemille ↔ Posto ↔ Trilha Baixa, condicionado ao resgate de Abomasnow. Neve profunda continua fechada; sem travessia para Anistar.
+          - R22: trilha seca e retorno ao pórtico. As três entradas de Waterfall convergem na mesma guarda, exercitada com simuladores; falta confirmar a água e as tags nativas 8/9 em base autorizada.
+          - Não houve execução do jogo, alocação de MapID, integração de campanha ou publicação. Aprovado offline não altera a barra de mapas jogáveis/testados no motor.
+          EOF
