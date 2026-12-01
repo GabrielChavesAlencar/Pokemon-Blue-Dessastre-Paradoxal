@@ -5,6 +5,9 @@ name: "Kalos R17 · trilha seca no motor"
     paths:
       - '.github/workflows/kalos-r17-native-dry.yml'
       - 'qa/kalos_r17_native/**'
+      - 'qa/kalos_opening/mixed_donor_compat.py'
+      - 'scripts/regions/kalos_opening_bundle.py'
+      - 'tests/test_kalos_full_opening_overlay.py'
       - 'scripts/regions/kalos_route17_trail.py'
       - 'scripts/regions/kalos_dendemille.py'
       - 'scripts/regions/KalosRoute17Trail.rb'
@@ -50,11 +53,14 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             qa/kalos_r17_native
+            qa/kalos_opening
             data/regions/kalos
             scripts/regions
             scripts/battle_polish
+            server
             tests
       - name: Preservar somente as entradas locais da checagem R17
+        id: qa_scope
         run: |
           $scopeSha = git -C scope rev-parse HEAD
           if ($LASTEXITCODE -ne 0 -or $scopeSha -ne $env:GITHUB_SHA) { throw 'Revisão das ferramentas não confere.' }
@@ -87,6 +93,17 @@ jobs:
           Copy-Item scope/scripts/regions/kalos_final_routes.py,scope/scripts/regions/kalos_route12_surf.py,scope/scripts/regions/KalosFinalRoutes.rb -Destination $qa
           Copy-Item scope/scripts/regions/kalos_opening_terrain.py,scope/scripts/regions/kalos_route17_trail.py -Destination $qa
           Copy-Item scope/scripts/regions/kalos_dendemille.py,scope/scripts/regions/KalosRoute17Trail.rb,scope/scripts/regions/KalosFrostCavern.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/check_full_opening.rb -Destination $qa
+          $source = Join-Path $qa 'opening-source'
+          foreach ($sub in @('qa/kalos_r17_native','qa/kalos_opening','data/regions','scripts','server','tests')) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $source $sub) | Out-Null
+          }
+          Copy-Item scope/scripts/regions (Join-Path $source 'scripts') -Recurse
+          Copy-Item scope/data/regions/kalos (Join-Path $source 'data/regions') -Recurse
+          Copy-Item scope/qa/kalos_r17_native/full_opening_overlay.py,scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/dry_overlay.py (Join-Path $source 'qa/kalos_r17_native')
+          Copy-Item scope/qa/kalos_opening/mixed_donor_compat.py (Join-Path $source 'qa/kalos_opening')
+          Copy-Item scope/server/ruby_marshal.py (Join-Path $source 'server')
+          Copy-Item scope/tests/test_kalos_full_opening_overlay.py (Join-Path $source 'tests')
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
@@ -165,6 +182,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
           foreach ($file in $injected) { Remove-Item -LiteralPath $file }
       - name: Verificar e finalizar instalação
+        id: installed
         run: |
           python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 76 $env:PRODUCT
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
@@ -308,3 +326,20 @@ jobs:
           python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --viola-item
           if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa de uso/recibo da MT.' }
           Add-Content $env:GITHUB_STEP_SUMMARY 'Apenas QA: fontes e catálogo compilado auditados; MT proposta ensinou Infestation de verdade, concedida uma vez, sem alterar a TM83 de Bulldoze.'
+      - name: Percorrer os 11 mapas da abertura de Kalos em um perfil descartável
+        if: ${{ !cancelled() && steps.qa_scope.outcome == 'success' && steps.installed.outcome == 'success' }}
+        run: |
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $source = Join-Path $qa 'opening-source'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-full-opening-overlay'
+          $env:PYTHONPATH = "$source;$source/scripts/regions;$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          python -B -m unittest discover -s (Join-Path $source 'tests') -p test_kalos_full_opening_overlay.py
+          if ($LASTEXITCODE -ne 0) { throw 'Contratos estruturais da abertura falharam.' }
+          ruby -c (Join-Path $qa 'check_full_opening.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Ensaio nativo da abertura inválido.' }
+          python -B (Join-Path $source 'qa/kalos_r17_native/full_opening_overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Os 11 mapas não puderam ser montados isoladamente.' }
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --full-opening
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou a travessia integral e a cura.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Kalos em um perfil descartável Windows: 11 mapas, 282 passos planejados sob a geometria verificada, 18 transferências nativas, inicial/carta, batente R02 fechado antes da entrega, Centro cura/registra checkpoint nativo e Ginásio/retorno. Sem seleção de região, viagem, blackout, save permanente ou publicação.'
