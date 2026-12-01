@@ -11,7 +11,8 @@ on:
       - 'tests/kalos_routes_17_22_source_runtime.rb'
       - 'tests/kalos_r17_detached_mount_contract.rb'
       - 'qa/kalos_r17/**'
-      - 'qa/kalos_r22/detached_palette_clone.py'
+      - 'qa/kalos_r22/**'
+      - 'tests/test_kalos_r22_authored_art.py'
       - 'tests/test_kalos_r22_detached_palette.py'
       - 'scripts/regions/kalos_route17_trail.py'
       - 'scripts/regions/kalos_final_routes.py'
@@ -45,6 +46,8 @@ jobs:
         run: ruby tests/kalos_r17_detached_mount_contract.rb
       - name: Testar clone isolado da paleta R22 com fixtures, sem baixar arte
         run: python -B -m unittest discover -s tests -p test_kalos_r22_detached_palette.py -v
+      - name: Verificar arte original da cascata, sem autorizar ativação
+        run: python -B -m unittest discover -s tests -p test_kalos_r22_authored_art.py -v
       - name: Registrar escopo e travas reais
         run: |
           cat >> "${GITHUB_STEP_SUMMARY}" <<'EOF'
