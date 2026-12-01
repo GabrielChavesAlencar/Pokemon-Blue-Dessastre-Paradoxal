@@ -14,7 +14,7 @@ from prepare_restore import Marshal, RubyString, dump
 MARKER = "KALOS_R17_TWO_NATIVE_DRY_TRANSFERS_OK:2"
 
 
-def run(base, overlay, *, dendemille=False, r22=False):
+def run(base, overlay, *, dendemille=False, r22=False, opening=False):
     if (os.name != "nt" or os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
         raise ValueError("Native test requires an isolated hosted Windows runner")
@@ -28,6 +28,11 @@ def run(base, overlay, *, dendemille=False, r22=False):
         scope = "kalos-r22-dry"
         marker_expected = "KALOS_R22_NATIVE_DRY_OK:2_TRANSFERS_1_DENIAL_CASCADE_SEALED"
         fixture_names = ("Map297.rxdata", "Map298.rxdata")
+    if opening:
+        assert not dendemille and not r22 and base.name == "BlueFontes"
+        scope = "kalos-opening-corridor"
+        marker_expected = "KALOS_OPENING_CONTIGUOUS_NATIVE_OK:3_MAPS_4_TRANSFERS_78_STEPS"
+        fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata")
     assert base.parent == overlay.parent == work and overlay.name == scope + "-overlay"
     copy = work / (scope + "-throwaway")
     assert not copy.exists()
@@ -42,6 +47,8 @@ def run(base, overlay, *, dendemille=False, r22=False):
     namespace = "Kalos Dendemille CI Fixture" if dendemille else "Kalos Dry R17 CI Fixture"
     if r22:
         namespace = "Kalos Dry R22 CI Fixture"
+    if opening:
+        namespace = "Kalos Opening Corridor CI Fixture"
     cfg.write_text(compiler_config(cfg.read_text(encoding="utf-8-sig"), namespace), encoding="utf8")
     assert save_namespace_valid(copy, namespace)
     write_compiler_ini(copy)
@@ -65,6 +72,8 @@ def run(base, overlay, *, dendemille=False, r22=False):
     check_name = "check_dendemille.rb" if dendemille else "check_dry_route.rb"
     if r22:
         check_name = "check_r22_dry.rb"
+    if opening:
+        check_name = "check_opening_corridor.rb"
     shutil.copyfile(Path(__file__).with_name(check_name), copy/"Data/kalos-r17-dry-qa.rb")
     for item in (work/"world-source-mesa").rglob("*.dll"):
         if item.parent.name.lower()=="x64" and not (copy/item.name).exists():
@@ -96,6 +105,7 @@ def run(base, overlay, *, dendemille=False, r22=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"]):
+    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"], ["--opening"]):
         raise SystemExit("Unsupported QA mode")
-    run(Path(sys.argv[1]), Path(sys.argv[2]), dendemille=sys.argv[3:] == ["--dendemille"], r22=sys.argv[3:] == ["--r22"])
+    run(Path(sys.argv[1]), Path(sys.argv[2]), dendemille=sys.argv[3:] == ["--dendemille"], r22=sys.argv[3:] == ["--r22"],
+        opening=sys.argv[3:] == ["--opening"])
