@@ -33,9 +33,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'A receita não é Flash isolado.' }
           ruby tests/test_kanto_flash_aide_scoped.rb
           if ($LASTEXITCODE -ne 0) { throw 'O evento ou a regra 113 não reconhece Flash.' }
+      - name: Priorizar o extrator nativo após o teste Ruby
+        shell: pwsh
+        run: |
+          $system = Join-Path $env:WINDIR 'System32'
+          $tar = Join-Path $system 'tar.exe'
+          if (-not (Test-Path -LiteralPath $tar -PathType Leaf)) { throw 'Tar do Windows não encontrado.' }
+          $kind = & $tar --version
+          if ($LASTEXITCODE -ne 0 -or $kind -notmatch 'bsdtar') { throw 'O extrator nativo não oferece suporte RAR.' }
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $system
       - name: Preparar o jogo original 113
         shell: pwsh
         run: |
+          $nativeTar = Join-Path $env:WINDIR 'System32/tar.exe'
+          if ((Get-Command tar.exe).Source -ne $nativeTar.Replace('/','\')) { throw 'O tar do Windows perdeu a prioridade.' }
           $root = Join-Path $env:RUNNER_TEMP 'BlueFlash'
           & {
             git fetch --no-tags origin refs/tags/android-source-world-113-f16709d
