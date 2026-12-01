@@ -30,6 +30,8 @@ DELTA = "blue-johto-windows-full-compiler-ab.json"
 KALOS_AUDIT = "blue-kalos-mixed-donor-compat.json"
 KALOS_STRUCTURE = "blue-kalos-mixed-688.json"
 KALOS_NATIVE = "blue-kalos-mixed-native-688.json"
+KALOS_WARP_IN = "Data/blue-mixed-kalos-opening.txt"
+KALOS_WARP_OUT = "Data/blue-mixed-kalos-opening-result.txt"
 KALOS_AUDIT_SHA = "bd4350cc657b26b8870e7b85c30eeaf5f5d790b1"
 PHASE = "Data/blue-mixed-native-stage.txt"
 REGIONS = ("KANTO", "HOENN", "JOHTO")
@@ -306,7 +308,7 @@ def run_engine(game, profile, token, *, compile_only, full_legacy=False):
             with log.open("xb") as stream:
                 process=subprocess.run([str(game/"Game.exe"),*(["debug"] if compile_only else [])],
                     cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=stream,
-                    stderr=subprocess.STDOUT,timeout=600 if compile_only else 240 if (game/WARP_INPUT).is_file() else 120,check=False)
+                    stderr=subprocess.STDOUT,timeout=600 if compile_only else 240 if any((game/p).is_file() for p in (WARP_INPUT,KALOS_WARP_IN)) else 120,check=False)
         except subprocess.TimeoutExpired as err:
             raise ValueError("Game.exe não terminou: "+label+engine.diagnostic(game,log)) from err
         REQUIRE(process.returncode==0,"Game.exe saiu com erro em "+label+engine.diagnostic(game,log))
@@ -537,7 +539,7 @@ def compare_full_compiler(game, runner, structural, payload, original_hashes, ex
                   native_executable_git_blob=exe_blob,
                   compared_counts={"baseline":len(original_hashes),
                                    "composed":len(original_hashes)+len(inserted_hashes)})
-    return result
+    return result, snapshots[-1]
 
 
 def audit_kalos_sources(scope, target, census, attestation):
@@ -599,7 +601,33 @@ def prove_kalos_layout(scope, target, census, attestation, runner):
     print("MIXED_KALOS_STRUCTURE: 688_MAPS_677_ORIGINALS_20_TRANSFERS_QA_ONLY",flush=True)
 
 
-def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto):
+def kalos_opening_wire(target,added,homes,infos,token):
+    # Decode the actual bound QA maps, not a list of public/production IDs.
+    names={infos[i].attrs["@name"]:i for i in added}
+    base=(b"Kalos QA - Quarto",b"Kalos QA - Casa (terreo)",b"Kalos QA - Vaniville",
+          b"Kalos QA - Rota 1 - Trilha de Vaniville")
+    REQUIRE(set(base)<=names.keys() and names[base[0]]==homes[0],"Elo inicial Kalos não confere.")
+    nodes=[names[label] for label in base]
+    graph={}
+    for src in sorted(added):
+        world=loads(mixed.READ(target,preflight.map_path(src))).attrs
+        for eid,event in world["@events"].items():
+            ev=event.attrs
+            page,=ev["@pages"]
+            door=page.attrs["@list"][0]
+            args=door.attrs["@parameters"]
+            REQUIRE(door.attrs["@code"]==201 and len(args)==6 and args[0]==0 and args[1] in added
+                    and page.attrs["@trigger"]==1 and (src,args[1]) not in graph,
+                    "Porta não é transferência direta de Kalos.")
+            graph[(src,args[1])]=(src,eid,ev["@x"],ev["@y"],*args[1:4])
+    REQUIRE(len(graph)==20,"Há diferença nas portas Kalos no snapshot criado.")
+    chain=nodes+list(reversed(nodes[:-1]))
+    rows=[graph[(a,b)] for a,b in zip(chain,chain[1:])]
+    return ("BLUE_MIXED_KALOS_OPENING_V1\n"+token+"\n"+
+            "".join(engine.wire_row(row)+"\n" for row in rows)).encode("ascii")
+
+
+def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,control=None):
     side=structural.parent/"kalos-map-inventory-only"
     side=preflight.checked_path(side,kind="directory")
     with tempfile.TemporaryDirectory(prefix=mixed.SCRATCH_PREFIX,dir=runner) as stage:
@@ -648,32 +676,58 @@ def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto):
         for rel in (*COMPILED_FILES,"Data/blue-official-validation.txt",MIGRATION_SCOPE):
             path=target/rel
             if path.is_file(): path.unlink()
-        print("MIXED_KALOS_688_PHASE: compile_PBS",flush=True)
-        run_engine(target,profile,token,compile_only=True)
+        added=set(paths)-set(before)
+        wire=kalos_opening_wire(target,added,homes,infos,token) if control else None
+        full=control is not None
+        print("MIXED_KALOS_688_PHASE: "+("compile_full" if full else "compile_PBS"),flush=True)
+        run_engine(target,profile,token,compile_only=True,full_legacy=full)
         REQUIRE(mixed.READ(target,engine.COMPILED,optional=True)==token.encode("ascii") and
-                mixed.READ(target,MIGRATION_SCOPE,optional=True)==token.encode("ascii"),
-                "Compilação PBS da camada Kalos não conferiu.")
-        for rel in IMMUTABLE_SUPPORT:
-            REQUIRE(digest_file(target/rel)==copied[rel],
-                    "Cópia 688 mudou eventos comuns ou sistema.")
-        REQUIRE(delta.snapshot(target)==wanted,"Compilador alterou algum dos 688 mapas da prova.")
+                mixed.READ(target,MIGRATION_SCOPE,optional=True)==(None if full else token.encode("ascii")),
+                "O escopo de compilação da camada Kalos não conferiu.")
+        after=delta.capture(target)
+        if full:
+            control_maps,control_support=control
+            REQUIRE(set(after[0])==set(wanted) and set(control_maps)==set(before) and
+                    all(after[0][i]==control_maps[i] for i in before),
+                    "Compilar com Kalos alterou algum dos 677 mapas anteriores além do controle.")
+            REQUIRE(all(after[1][rel]==control_support[rel] for rel in (*IMMUTABLE_SUPPORT,mixed.TILES)),
+                    "Kalos mudou sistema, eventos comuns ou tilesets após compilar.")
+            control_index=loads(control_support[mixed.INFOS])
+            full_index=loads(after[1][mixed.INFOS])
+            REQUIRE(all(full_index[i]==row for i,row in control_index.items()),
+                    "MapInfos do compilador mudou mapas já instalados.")
+            for rel,raw in {KALOS_WARP_IN:wire,"Data/blue-mixed-johto-player.rb":
+                             (ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes()}.items():
+                with (target/rel).open("xb") as stream:
+                    stream.write(raw)
+        else:
+            for rel in IMMUTABLE_SUPPORT:
+                REQUIRE(digest_file(target/rel)==copied[rel],"Cópia 688 mudou eventos comuns ou sistema.")
+            REQUIRE(after[0]==wanted,"Compilador alterou algum dos 688 mapas da prova.")
         try:
             run_engine(target,profile,token,compile_only=False)
             validate_report(mixed.READ(target,engine.RESULT,optional=True),rows,token)
+            if wire:
+                REQUIRE(mixed.READ(target,KALOS_WARP_OUT,optional=True)==wire.replace(
+                            b"BLUE_MIXED_KALOS_OPENING_V1",b"BLUE_MIXED_KALOS_OPENING_PROOF_V1",1),
+                        "Game.exe não confirmou as seis portas de Kalos após compilar.")
         except (ValueError,OSError) as exc:
             phase=mixed.READ(target,PHASE,optional=True) or b"none"
             raise ValueError(str(exc)+" Kalos native stage: "+phase.decode("ascii",errors="replace")[:52]) from exc
-        REQUIRE(delta.snapshot(target)==wanted and not any((profile/"saves").iterdir()),
+        REQUIRE(delta.capture(target)==after and not any((profile/"saves").iterdir()),
                 "A abertura conjunta mudou mapas ou registrou save.")
     with (runner/KALOS_NATIVE).open("x",encoding="utf-8") as stream:
         json.dump({"status":"WINDOWS_688_NATIVE_FOUR_STARTS_QA_ONLY",
                    "map_count":688,"regions_started":[r[0] for r in rows],
-                   "compiled_scope":"PBS and official verification, no legacy map migration",
+                   "compiled_scope":("full compiler including legacy map migration" if full else
+                                     "PBS and official verification, no legacy map migration"),
+                   "same_677_maps_as_full_control":full,"kalos_native_round_trip_doors":6 if full else 0,
                    "permanent_allocations":[],"can_install":False,"ready":False,
                    "cross_region_travel":False,"title_selection":False,"published":False,
                    "git_checkout":os.environ["BLUE_CENSUS_REVISION"]},stream,indent=2)
         stream.write("\n")
-    print("MIXED_KALOS_688_NATIVE: FOUR_REGIONAL_STARTS_QA_ONLY",flush=True)
+    print("MIXED_KALOS_688_NATIVE: "+("FOUR_STARTS_SIX_KALOS_DOORS_FULL_COMPILER_QA_ONLY" if full
+                                    else "FOUR_REGIONAL_STARTS_QA_ONLY"),flush=True)
 
 
 def main(argv=None):
@@ -709,13 +763,17 @@ def main(argv=None):
         def stage(structural,fresh,payload,hashes,kanto,hoenn,johto):
             result.append(boot(game,runner,before,exe_blob,structural,fresh,payload,hashes,kanto,hoenn,johto,
                                after_layout=after_layout if args.kalos_audit_dir else None))
-            if args.kalos_audit_dir:
-                boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto)
-                shutil.rmtree(structural.parent/"kalos-map-inventory-only")
+            # Release the 677-map PBS smoke copy before another full copy.
+            shutil.rmtree(structural.parent/"mixed-native-game")
+            control=None
             if args.full_compiler_ab:
-                # Free the exact anchor copy before either independent full compile.
-                shutil.rmtree(structural.parent/"mixed-native-game")
-                ab.append(compare_full_compiler(game,runner,structural,payload,hashes,exe_blob,kanto,hoenn,johto))
+                diff,control=compare_full_compiler(game,runner,structural,payload,hashes,exe_blob,kanto,hoenn,johto)
+                ab.append(diff)
+            if args.kalos_audit_dir:
+                REQUIRE(control is None or ab[0]["no_extra_native_migration_impact"],
+                        "Não avance a 688 se a integração de Johto mudou mapas do controle.")
+                boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,control)
+                shutil.rmtree(structural.parent/"kalos-map-inventory-only")
         mixed.trial(game,runner,census,after_proof=stage)
         REQUIRE(len(result)==1,"A montagem não chegou ao teste nativo.")
         REQUIRE(not args.kalos_audit_dir or len(kalos)==1,"Auditoria Kalos não chegou à montagem.")

@@ -226,6 +226,27 @@ STDOUT.write(result.join("\\n") + "\\n")
             with self.assertRaisesRegex(ValueError,"três quartos"):
                 native.validate_report(header+out,ROWS,TOKEN)
 
+    def test_kalos_walk_follows_named_six_door_edges_not_numeric_order(self):
+        from server.ruby_marshal import RubyObject as Obj
+        names=(b"Kalos QA - Quarto",b"Kalos QA - Casa (terreo)",b"Kalos QA - Vaniville",
+               b"Kalos QA - Rota 1 - Trilha de Vaniville")
+        mids=[12,17,14,13,16,15,18,19,20,21,22]
+        nodes={i:Obj("RPG::MapInfo",{"@name":names[n] if n<4 else str(n).encode()})
+               for n,i in enumerate(mids)}
+        data={}
+        for i,m in enumerate(mids):
+            events={}
+            for j,n in enumerate(([mids[i-1]] if i else [])+([mids[i+1]] if i+1<len(mids) else []),1):
+                op=Obj("RPG::EventCommand",{"@code":201,"@parameters":[0,n,1,2,2,0]})
+                pg=Obj("RPG::Event::Page",{"@list":[op],"@trigger":1})
+                events[j]=Obj("RPG::Event",{"@x":j+2,"@y":5,"@pages":[pg]})
+            data[f"Data/Map{m:03}.rxdata"]=Obj("RPG::Map",{"@events":events})
+        with patch.object(mixed,"READ",side_effect=lambda root,p:data[p]),patch.object(native,"loads",side_effect=lambda x:x):
+            wire=native.kalos_opening_wire(Path("fake"),set(mids),[mids[0]],nodes,TOKEN)
+            self.assertEqual([int(x.split(b",")[0]) for x in wire.splitlines()[2:]],[12,17,14,13,14,17])
+            with self.assertRaisesRegex(ValueError,"inicial Kalos"):
+                native.kalos_opening_wire(Path("fake"),set(mids),[mids[1]],nodes,TOKEN)
+
     def test_cli_never_accepts_workspace_on_non_windows(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),self.assertRaises(ValueError):
             mixed.this_windows_ci()

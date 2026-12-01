@@ -66,12 +66,12 @@ module MixedWorldNativeCheck
     scene.dispose if scene
   end
 
-  def self.new_bark_walk(token, start)
-    file = "Data/blue-mixed-new-bark.txt"
+  def self.disposable_walk(token, start, name, wire)
+    file = "Data/blue-mixed-#{name}.txt"
     return unless File.file?(file)
     lines = File.binread(file, 2048).split("\n", -1)
-    require!(lines.length == 9 && lines.pop == "" && lines.shift == "BLUE_MIXED_NEW_BARK_V1" &&
-             lines.shift == token, "contrato da caminhada de New Bark inválido")
+    require!(lines.length == 9 && lines.pop == "" && lines.shift == "BLUE_MIXED_#{wire}_V1" &&
+             lines.shift == token, "contrato da caminhada mista inválido")
     rows = lines.map do |line|
       fields = line.split(",", -1)
       require!(fields.length == 7 && fields.all? { |n| n.match?(/\A(?:0|[1-9][0-9]{0,3})\z/) },
@@ -80,10 +80,10 @@ module MixedWorldNativeCheck
     end
     load "Data/blue-mixed-johto-player.rb"
     _, mid, x, y = start
-    require!(rows[0][0] == mid && rows[-1][4] == mid, "trajeto não volta ao quarto New Bark")
+    require!(rows[0][0] == mid && rows[-1][4] == mid, "trajeto não volta ao quarto inicial")
     $data_system.start_map_id, $data_system.start_x, $data_system.start_y = mid, x, y
     if defined?(BlueRegionStart)
-      require!(BlueRegionStart.request_initial("DECADES"), "Novo Jogo de New Bark indisponível")
+      require!(BlueRegionStart.request_initial("DECADES"), "Novo Jogo misto indisponível")
     end
     Game.start_new
     scene = Scene_Map.new
@@ -93,18 +93,18 @@ module MixedWorldNativeCheck
     scene.updateSpritesets
     Graphics.update
     rows.each_with_index do |(source, event, ex, ey, dest, dx, dy), index|
-      File.binwrite(STAGE, "new_bark_door_#{index + 1}")
+      File.binwrite(STAGE, "#{name}_door_#{index + 1}")
       observed = JohtoOpeningNativeCheck.cross(scene, {
         "source" => source, "event" => event, "threshold" => [ex,ey],
         "destination" => dest, "arrival" => [dx,dy]
       })
       require!(observed.fetch("arrived") == [dest,dx,dy] && observed.fetch("steps") > 0,
-               "porta de New Bark sem caminhada real")
+               "porta sem caminhada real")
     end
     require!(JohtoOpeningNativeCheck.position[0] == mid && Dir.empty?(@saves),
              "trajeto não voltou ao quarto ou gravou save")
-    File.binwrite("Data/blue-mixed-new-bark-result.txt",
-                  (["BLUE_MIXED_NEW_BARK_PROOF_V1", token] + lines).join("\n") + "\n")
+    File.binwrite("Data/blue-mixed-#{name}-result.txt",
+                  (["BLUE_MIXED_#{wire}_PROOF_V1", token] + lines).join("\n") + "\n")
   ensure
     scene.dispose if scene
   end
@@ -115,7 +115,10 @@ module MixedWorldNativeCheck
     require!(rows.map { |r| r[1] }.uniq.length == rows.length, "duas regiões apontam para o mesmo mapa")
     begin
       observed = rows.map { |row| single_start(row) }
-      new_bark_walk(token, rows.fetch(2))
+      disposable_walk(token, rows.fetch(2), "new-bark", "NEW_BARK")
+      if rows.length==4
+        disposable_walk(token, rows.fetch(3), "kalos-opening", "KALOS_OPENING")
+      end
       lines = ["BLUE_MIXED_BOOT_PROOF_V1", token, *observed.map { |row| row.join(",") }]
       File.binwrite(result, lines.join("\n") + "\n")
     ensure
