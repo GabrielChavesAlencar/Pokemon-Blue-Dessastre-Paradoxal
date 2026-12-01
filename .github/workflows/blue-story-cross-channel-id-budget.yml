@@ -24,6 +24,9 @@ jobs:
     env:
       PYTHONUTF8: '1'
       GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
       BLUE_ANDROID_SOURCE: f16709dc4d4af8638933a2e93aa8e89ecafd8dd2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
