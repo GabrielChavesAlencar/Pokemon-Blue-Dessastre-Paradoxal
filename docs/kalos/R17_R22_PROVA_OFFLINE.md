@@ -13,4 +13,4 @@ Ação com permissões de leitura, sem secrets e sem baixar pacote de jogo. Disp
 - `python -B -m unittest discover -s tests -p test_kalos_routes_17_22_source.py -v`
 - `ruby tests/kalos_routes_17_22_source_runtime.rb`
 
-O primeiro comando passou 4 testes localmente usando as fontes exatas da revisão fixada. A execução Ruby é verificada no runner. Nenhum resultado desta ação prova movimento no Essentials, Windows, JoiPlay, campanha compartilhada ou disponibilidade de MapIDs. Um resultado verde fecha o recorte **OFFLINE**, não justifica aumentar a barra **jogável/testado** nem liberar a neve ou a cascata.
+O primeiro comando passou 4 testes localmente usando as fontes exatas da revisão fixada. O roteiro Ruby também passou localmente com Ruby 3.3.0, emitindo `KALOS_R17_R22_SOURCE_RUNTIME_OK` com os simuladores; a ação repete a checagem no runner. Nenhum resultado desta ação prova movimento no Essentials, Windows, JoiPlay, campanha compartilhada ou disponibilidade de MapIDs. Um resultado verde fecha o recorte **OFFLINE**, não justifica aumentar a barra **jogável/testado** nem liberar a neve ou a cascata.
