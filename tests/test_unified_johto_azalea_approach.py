@@ -9,6 +9,7 @@ from qa.unified_campaign import johto_azalea_approach_ci as a
 from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_r34_goldenrod as gold
 from qa.unified_campaign import johto_r34_daycare as day
+from qa.unified_campaign import johto_goldenrod_center as center
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -471,6 +472,52 @@ puts "native intro contract ok"
         self.assertEqual(actual.stdout.strip(),b"native intro contract ok")
         for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),day.config(T,[800,801,801])):
             self.assertNotEqual(invoke(bad).returncode,0)
+
+
+class GoldenrodCenterContract(unittest.TestCase):
+    def test_recovery_receipt_binds_real_checkpoint_health_and_both_transfers(self):
+        raw=("JOHTO_GOLDENROD_CENTER_RESULT_V1\n"+T+"\n801,31,39\n14,6,7,13\n"
+             "801,26,30,802,8,18\n802,8,12\n2,1,1,2,2,0,0,0\n802,8,12,8\n"
+             "802,8,19,801,26,31\n801,31,39\n40,40,0,0\n").encode()
+        proof=center.proof(raw,T,[800,801,802])
+        self.assertEqual(proof["native_healed_party_members"],2)
+        self.assertEqual(proof["native_restored_depleted_pp_members"],2)
+        self.assertTrue(proof["checkpoint_same_after_outdoor_return"])
+        for bad in (raw[:-1],raw.replace(b"2,1,1,2,2,0,0,0",b"2,1,1,2,2,0,0,1"),
+                    raw.replace(b"802,8,12,8",b"802,8,12,2"),
+                    raw.replace(b"801,26,31",b"801,26,30"),raw.replace(b"40,40,0,0",b"40,40,0,1")):
+            with self.assertRaises(source.SourceError):
+                center.proof(bad,T,[800,801,802])
+
+    def test_runtime_uses_stock_heal_and_real_action_button_not_manual_write(self):
+        src=(a.ci.ROOT/center.RUBY).read_text("utf-8")
+        self.assertIn(center.EVENT_SCRIPT,src)
+        self.assertIn("check_event_trigger_there([0])",src)
+        self.assertIn("before=recovery_counts($player.party)",src)
+        self.assertIn("healed=recovery_counts($player.party)",src)
+        self.assertIn("checkpoint==healed_checkpoint",src)
+        for bypass in ("def heal", "pokecenterMapId=", "reserve_transfer", "pbStartOver"):
+            self.assertNotIn(bypass,src)
+        self.assertEqual((center.NURSE,center.EXIT),((8,11),(8,19)))
+        self.assertFalse(center.SCOPE["daily_or_network_services_tested"])
+
+    def test_config_runs_real_ruby_decoder_and_harness_native_effect_wire(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe ainda usa o mesmo parser")
+        files=[a.ci.ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",a.ci.ROOT/center.RUBY]
+        driver=("script=ARGV.shift; ARGV.each { |f| load f }; STDIN.binmode; "
+                "c=JohtoGoldenrodCenterCheck; raise 'efeitowire' unless c::SCRIPT==script; "
+                "token,ids=c.decode_config(STDIN.read); puts token, ids.join(',')")
+        def run(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,center.EVENT_SCRIPT,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        valid=center.config(T,[800,801,999])
+        result=run(valid)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801,999"])
+        for bad in (valid[:-1],valid.replace(T.encode(),T.upper().encode()),center.config(T,[800,800,999])):
+            self.assertNotEqual(run(bad).returncode,0)
 
 
 if __name__=="__main__":
