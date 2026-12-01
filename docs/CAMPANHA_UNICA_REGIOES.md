@@ -43,3 +43,7 @@ Ainda precisamos do pacote verificado e do censo atual, além da verificação t
 5. **Aceite das duas plataformas.** Exercitar saída e retorno, batalhas, quedas, transições, idempotência do instalador, reabertura de save sintético e rollback. No Android, preservar fonte autorizada e atualizar incrementalmente com delta verificado. Não publicar ZIP privado, arte de terceiro, ROM nem saves. Publicar a versão unificada só depois de comprovar o recorte efetivo.
 
 [Registro central de IDs](MAPIDS_REGISTRO_CENTRAL.md) · [Perfis atuais](../scripts/windows/region_profiles.py)
+
+### Remapeamento tipado dos dados PBS de Johto
+
+A etapa de staging agora também cobre cabeçalhos `[MapID]` de metadados e `[MapID,versão]` de encontros. Em metadados, só `HealingSpot` e `DiveMap` podem conter referências tipadas reescritas; coordenadas, níveis, taxas, versões e textos permanecem intactos. Exige inventário explícito da contribuição isolada de Johto. Formatos desconhecidos, duplicatas e referências externas não autorizadas bloqueiam a transformação. Testado em exemplos do Essentials v21.1 (69 metadados e 19 tabelas preservados byte a byte no plano identidade). Não foi aplicado a uma instalação, pacote ou save.
