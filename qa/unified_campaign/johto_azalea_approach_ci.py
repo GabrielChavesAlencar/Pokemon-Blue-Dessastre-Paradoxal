@@ -25,6 +25,7 @@ from qa.unified_campaign import johto_slowpoke_well_trial as well
 from qa.unified_campaign import johto_well_story_gate as story
 from qa.unified_campaign import johto_well_rocket as rocket
 from qa.unified_campaign import johto_ilex_cut as ilex
+from qa.unified_campaign import johto_ilex_route34 as route34
 from server.ruby_marshal import loads, text
 
 REF="refs/heads/feature/johto-azalea-approach-qa"
@@ -35,6 +36,7 @@ RECEIPT="blue-johto-azalea-approach-receipt.json"
 CORE="Data/blue-johto-regional-core.rb"
 HARNESS="Data/blue-johto-azalea-approach.rb"
 ILEX_HARNESS="Data/blue-johto-ilex-cut.rb"
+ROUTE34_HARNESS="Data/blue-johto-ilex-route34.rb"
 MAIN_SHA256="6f9407566ec68b2101ebae1372d7ad1733057a26669ad52756774ae834deea2e"
 PLUGIN_CACHE="Data/PluginScripts.rxdata"
 PLUGIN_CACHE_BLOB="b3d777e59e766b6008cc1944873b39ca82fc5c27"
@@ -44,14 +46,15 @@ DATASETS={"map_connections.dat","map_metadata.dat"}
 LOCAL_PBS_CONNECTIONS="PBS/map_connections_johto_azalea_qa.txt"
 LOCAL_PBS_METADATA="PBS/map_metadata_johto_azalea_qa.txt"
 MAP_NAMES=("Route 33 Regional QA","Azalea Exterior Regional QA",
-           "Ilex Forest Regional QA","Ilex Gatehouse Regional QA")
-OUTDOORS=(True,True,True,False)
+           "Ilex Forest Regional QA","Ilex Gatehouse Regional QA",
+           "Route 34 Regional QA","Ilex North Gatehouse Regional QA")
+OUTDOORS=(True,True,True,False,True,False)
 PHASES={"MAIN_ENTERED","PLUGINS_LOADING","PLUGINS_READY","CONNECTIONS_COMPILING",
         "CONNECTIONS_READY","METADATA_COMPILING","METADATA_READY","REGIONAL_COMPILED",
         "NATIVE_INITIALIZING","NATIVE_WALK","NATIVE_RETURNED",
         "ROCKET_TYPES_COMPILING","ROCKET_TEAMS_COMPILING","ROCKET_TEAMS_READY",
-        "ILEX_GATE_WITHOUT_HIVE_OR_RIVAL","ILEX_GATE_WITH_HIVE_BUT_NO_RIVAL","ILEX_REAL_STORY_ACTORS",
-        "ILEX_NATIVE_HM01_RECEIPT","ILEX_PHYSICAL_RETURN_AZALEA"}
+        "R34_REAL_HM_REWARD","R34_NATIVE_REFUSAL_WITHOUT_LEARNED_CUT",
+        "R34_NATIVELY_TEACH_CUT","R34_PHYSICAL_GATE_AND_RETURN"}
 R33,AZALEA=(109,82)
 W_SW,EDGE_R,EDGE_A,WELL=(12,31),(0,35),(57,27),(49,20)
 LEGS=[16,15,15,16]
@@ -127,7 +130,7 @@ def build_payload(game,stage,author_rows,tools):
             tiles[:len(original_tiles)]==original_tiles and len(tiles)>len(original_tiles),
             "A prévia alterou índice de mapa/tiles nativo.")
     nominals={row["destination_id"] for row in m["maps"]}
-    qa=select_pair(o.native_claims(game,orig_info),nominals,count=4)
+    qa=select_pair(o.native_claims(game,orig_info),nominals,count=6)
     payload={o.TILES:tile_raw}
     info=dict(orig_info)
     stages=[]; map_hashes=[]
@@ -147,8 +150,18 @@ def build_payload(game,stage,author_rows,tools):
         map_hashes.append(o.sha(blob))
         payload[f"Data/Map{dispos:03d}.rxdata"]=blob
     legs=geometry_legs(*stages[:2],seam)
-    payload.update(ilex.mount(payload,info,qa,tools,author_rows))
-    REQUIRE(len(info)==len(orig_info)+4,"Índice efêmero não contém exatamente quatro mapas.")
+    payload.update(ilex.mount(payload,info,qa[:4],tools,author_rows))
+    route=[x for x in m["maps"] if x["source_id"]==route34.R34]
+    REQUIRE(len(route)==1 and route[0]["symbol"]=="JOHTO_ROUTE_34" and route[0]["events_imported"]==0,
+            "Rota 34 não está na prévia pinada de geometria.")
+    orig_route=route[0]["destination_id"]
+    info[qa[4]]=deepcopy(infos[orig_route])
+    info[qa[4]].attrs["@parent_id"]=0
+    route_raw=o.read(stage,f"Data/Map{orig_route:03d}.rxdata")
+    payload[f"Data/Map{qa[4]:03d}.rxdata"]=route_raw
+    map_hashes.append(o.sha(route_raw))
+    payload.update(route34.mount(payload,info,qa,tools))
+    REQUIRE(len(info)==len(orig_info)+6,"Índice efêmero não contém exatamente seis mapas.")
     payload[o.INFOS]=serialize(info)
     # Keep the original compact art required by the appended tiles definitions.
     art=set()
@@ -161,7 +174,7 @@ def build_payload(game,stage,author_rows,tools):
         payload[rel]=blob
     REQUIRE(len(art)==14,"Inventário de gráficos da geometria mudou.")
     system=loads(o.read(game,o.SYSTEM))
-    spawn=[qa[1],*ilex.HOME]
+    spawn=[qa[3],*ilex.G_EAST_LAND]
     expect={**system.attrs,**dict(zip(("@start_map_id","@start_x","@start_y"),spawn))}
     system.attrs.update(expect)
     payload[o.SYSTEM]=serialize(system,o.NATIVE_SYSTEM_CLASSES)
@@ -192,33 +205,33 @@ def regional_pbs(ids):
 
 def config(token,ids):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Token Azalea inválido.")
-    return ("JOHTO_ILEX_CUT_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
+    return ("JOHTO_ILEX_ROUTE34_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
 
 
 def proof(raw,token,scenario):
-    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Ilex inválido.")
+    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Ilex/Rota34 inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==15 and lines[:2]==["JOHTO_ILEX_CUT_RESULT_V1",token] and
+    REQUIRE(len(lines)==13 and lines[:2]==["JOHTO_ILEX_ROUTE34_RESULT_V1",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",x) for x in lines[2:]),
-            "Formato do recibo Ilex inválido.")
-    start,front,zero,badge,entry,wood,birds,rewards,bag,ret,back,finish,steps=[
+            "Formato do recibo Ilex/Rota34 inválido.")
+    start,bag,refused,learned,north,r34,marker,back,forest,finish,audit=[
         list(map(int,x.split(","))) for x in lines[2:]]
-    _,a,f,g=scenario["ids"]
+    _,_,f,south,r,g=scenario["ids"]
     def witness(row,steps):
         src,n,xy,dest,to,face=row
         return [src,n,*xy,dest,*to,face,steps]
-    expected=[witness(row,count) for row,count in zip(ilex.path_plan(scenario["ids"]),[8,1,2,8],strict=True)]
-    REQUIRE(start==scenario["spawn"] and [front,entry,ret,back]==expected and
-            zero==[g,1,7,0,0] and badge==[g,1,7,1,0] and wood==[f,24,71] and
-            birds==[1,0,0,1,1,1] and rewards==[0,0,1,0] and bag==[0,1,0,0] and
-            finish==[a,19,22] and len(steps)==1 and 140<=steps[0]<300,
-            "Motor não comprovou soleiras, bloqueios, ordem das aves e entrega real de uma HM01.")
-    return {"physical_gate_transfers":4,"ilex_denied_without_hive_and_rival":True,
-            "ilex_denied_with_hive_but_no_rival":True,"farfetchd_actions_in_order":[[1,False],[0,True],[1,True]],
-            "native_hm01_quantity_before_after":[0,1],"hm01_awarded_once_by_native_bag":True,
-            "reward_denied_without_birds_or_qa_marker":True,
-            "has_pokemon_with_cut":False,"carrying_hm01_alone_unblocks_cut":False,
-            "left_forest_toward_route34":False,"stock_autosave_counter":steps[0]}
+    expected=[witness(row,count) for row,count in zip(route34.path_plan(scenario["ids"]),[1,9,2,9],strict=True)]
+    REQUIRE(start==scenario["spawn"] and bag==[0,1] and
+            refused==[f,21,22,1,0] and learned==[f,21,23,1,1,1] and
+            [north,r34,back,forest]==expected and marker==[r,33,28] and
+            finish==[f,21,23] and audit==[308,300,g,8],
+            "Motor não comprovou HM nativa, ensino de Cut, caminho físico e autosave de QA.")
+    return {"physical_directional_transfers_north_gate":4,"hm01_quantity_before_after":[0,1],
+            "hm01_awarded_by_native_bag":True,"holding_hm_without_learned_cut_denied":True,
+            "native_teaching_via_hm01":True,"learner_species":"BULBASAUR",
+            "hive_and_cut_learned_needed_for_exit":True,"route34_paved_apron_waypoint":[33,28],
+            "return_to_ilex_confirmed":True,"native_walk_callbacks":308,
+            "synthetic_autosaves_only":1,"synthetic_autosave_at_step":300,"stock_autosave_counter":8}
 
 
 def safe_clone(where,game):
@@ -291,12 +304,13 @@ def regional_main(raw, compile_only, token):
   load "{HARNESS}"
   load "{rocket.PROBE}"
   load "{ILEX_HARNESS}"
+  load "{ROUTE34_HARNESS}"
   JohtoOpeningNativeCheck.isolate_save_directory
   Game.initialize
   raise "Language selector not supported by the headless fixture" if Settings::LANGUAGES.size > 1
   Game.set_up_system
   File.binwrite("{PHASE}", "NATIVE_WALK")
-  JohtoIlexCutCheck.run("{ci.CONFIG}", "{ci.RESULT}")
+  JohtoIlexRoute34Check.run("{ci.CONFIG}", "{ci.RESULT}")
   File.binwrite("{PHASE}", "NATIVE_RETURNED")
 '''
     suffix=f'''rescue Exception => error
@@ -440,7 +454,8 @@ def run():
                          CORE:o.read(ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
                          HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=24_000),
                          rocket.PROBE:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket0Check.rb",limit=24_000),
-                         ILEX_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexCutCheck.rb",limit=24_000)}.items():
+                         ILEX_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexCutCheck.rb",limit=24_000),
+                         ROUTE34_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoIlexRoute34Check.rb",limit=24_000)}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         # No Blue install, launcher, release or editor script is invoked.
@@ -458,31 +473,32 @@ def run():
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
-        print("JOHTO_AZALEA_QA_PHASE: prove_map_thresholds_ordered_ilex_actors_and_native_hm01",flush=True)
-        run_regional_engine(target,profile,token,compile_only=False,timeout=180)
+        print("JOHTO_AZALEA_QA_PHASE: prove_native_hm_cut_and_ilex_route34_roundtrip",flush=True)
+        run_regional_engine(target,profile,token,compile_only=False,timeout=245)
         REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
         witnessed=proof(o.read(target,ci.RESULT,limit=2000),token,scenario)
         REQUIRE(ci.digest_files(game)==before and
                 all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
-        result={"schema":8,"status":"WINDOWS_REGIONAL_JOHTO_ILEX_NATIVE_HM01_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":9,"status":"WINDOWS_REGIONAL_JOHTO_ILEX_CUT_ROUTE34_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
                 "author_geometry_sha256":source.SHA256,"regional_compile_only":sorted(DATASETS),
                 "compiled_connection_sha256":o.sha(raw),"source_maps_sha256":scenario["map_sha256"],
                 "staged_maps_sha256":scenario["staged_map_sha256"],
-                "source_topology_references":{ilex.HGSS_URL+path:sha for path,sha in ilex.HGSS.items()},
+                "source_topology_references":{ilex.HGSS_URL+path:sha for path,sha in route34.HGSS.items()},
                 **witnessed,"blue_or_windows_installer_run":False,"shared_world_run":False,
-                "authored_source_files_changed":False,"authored_terrain_changed":False,"new_qa_gatehouse_room":True,
+                "authored_source_files_changed":False,"authored_terrain_changed":False,"new_qa_gatehouse_rooms":2,
                 "farfetchd_dynamic_chase_tested":False,"production_ids":False,
                 "synthetic_prior_hive_previously_proven":True,"synthetic_prior_rival_not_previously_verified":True,
-                "rival_battle_tested":False,"cut_move_taught":False,"cut_obstacle_traversed":False,
+                "rival_battle_tested":False,"cut_obstacle_traversed":False,"authored_route34_door_is_not_prelinked":True,
+                "route34_full_progression_tested":False,
                 "woodcutter_uses_generic_placeholder":True,"native_asset_and_item_blobs":ilex.STOCK,
                 "story_runtime_blobs":{**{path:sha for path,(sha,_) in story.SOURCES.items()},
                                       ilex.GOLDENROD:ilex.GOLDENROD_BLOB},
-                "existing_saves_accessed":False,"saves_created":False,"published":False}
+                "existing_saves_accessed":False,"manual_save_written":False,"published":False}
         with receipt.open("x",encoding="utf-8") as f:
             json.dump(result,f,indent=2); f.write("\n")
         print(result["status"],flush=True)
