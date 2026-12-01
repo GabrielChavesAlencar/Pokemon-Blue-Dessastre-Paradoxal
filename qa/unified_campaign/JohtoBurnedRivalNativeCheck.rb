@@ -195,7 +195,7 @@ module JohtoBurnedRivalNativeCheck
     phase("BURNED_RIVAL_NATIVE_V0_BATTLE")
     flags["starter"]="CHIKORITA" # Native rival_version chooses the exact HGSS match.
     ally=Pokemon.new(:HAXORUS,100)
-    ally.ability_index=1
+    ally.ability_index=6 # Decades: hidden slot 4 + 2
     ally.moves.clear
     ally.learn_move(:DRAGONCLAW)
     $player.party.replace([ally])
