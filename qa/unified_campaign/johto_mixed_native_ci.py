@@ -389,12 +389,48 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
     }
 
 
-def compare_full_compiler(game, runner, structural, payload, original_hashes, exe_blob):
+def compare_authored_warps(payload,target):
+    def warp_facts(raw):
+        source=loads(raw)
+        events=mixed.mapping.attributes(source,"RPG::Map","overlay").get("@events")
+        REQUIRE(isinstance(events,dict),"Eventos Johto inválidos após compilação.")
+        out=[]
+        for event_id,event in events.items():
+            state=mixed.mapping.attributes(event,"RPG::Event","overlay")
+            for page in state["@pages"]:
+                page=page.attrs
+                ops=page["@list"]
+                for command in ops:
+                    op=command.attrs
+                    if op["@code"]==201:
+                        args=op["@parameters"]
+                        REQUIRE(len(args)==6 and all(type(n) is int for n in args)
+                                and args[0]==0,"Warp Johto passou a usar referência variável.")
+                        # Compiler may expand the command list (door animation) but
+                        # must not silently change input trigger, tile or arrival.
+                        out.append((event_id,state["@x"],state["@y"],page["@trigger"],*args[:5]))
+        return sorted(out)
+
+    total=0
+    for rel,raw in sorted(payload.items()):
+        if not mixed.native_overlay.FILE.fullmatch(Path(rel).name):
+            continue
+        before=warp_facts(raw)
+        after=warp_facts(mixed.READ(target,rel,limit=64_000_000))
+        REQUIRE(before==after,"Compilador completo alterou um dos warps Johto: "+rel)
+        total+=len(after)
+    REQUIRE(total==8,"Os oito warps de Johto não foram preservados.")
+    return total
+
+
+def compare_full_compiler(game, runner, structural, payload, original_hashes, exe_blob, kanto, hoenn, johto):
     """One full compile of each exact input, with all legacy migration intact."""
     inventory=file_inventory(game)
     inserted_hashes={int(m[1]):mixed.sha(raw) for rel,raw in payload.items()
                      if (m:=mixed.native_overlay.FILE.fullmatch(Path(rel).name))}
     snapshots=[]
+    starts=[]
+    warp_count=0
     for include_johto in (False,True):
         branch="composed" if include_johto else "baseline"
         with tempfile.TemporaryDirectory(prefix=mixed.SCRATCH_PREFIX,dir=runner) as sandbox:
@@ -409,6 +445,7 @@ def compare_full_compiler(game, runner, structural, payload, original_hashes, ex
             if include_johto:
                 apply_attested(structural,target,actual_payload,copied)
                 same_geometry(structural,target,original_hashes,actual_payload,copied)
+                starts=anchor_rows(game,target,kanto,hoenn,johto)
             token=secrets.token_hex(12)
             engine.configure(runner/engine.MESA,target,profile,token)
             (target/engine.PROBE).write_bytes((ROOT/"qa/unified_campaign/MixedWorldNativeCheck.rb").read_bytes())
@@ -424,9 +461,27 @@ def compare_full_compiler(game, runner, structural, payload, original_hashes, ex
             if include_johto:
                 connection_proof(target,actual_payload)
                 log_compiler_changes(game,target,actual_payload,original_hashes,copied)
-            snapshots.append(delta.capture(target))
+            snapshot=delta.capture(target)
+            snapshots.append(snapshot)
+            if include_johto:
+                warp_count=compare_authored_warps(payload,target)
+                print("MIXED_FULL_COMPILER_PHASE: boot_full_compiled_three_starts",flush=True)
+                with (target/engine.CONFIG).open("xb") as stream:
+                    stream.write(ascii_config(starts,token))
+                try:
+                    run_engine(target,profile,token,compile_only=False)
+                    validate_report(mixed.READ(target,engine.RESULT,optional=True),starts,token)
+                except (ValueError,OSError) as exc:
+                    phase=mixed.READ(target,PHASE,optional=True) or b"none"
+                    raise ValueError(str(exc)+" Full-compile native stage: "+phase.decode("ascii")[:48]) from exc
+                REQUIRE(delta.capture(target)==snapshot and not any((profile/"saves").iterdir()),
+                        "A abertura do mundo compilado mudou mapas ou gravou um save.")
     result=delta.compare_snapshots(*snapshots,original_hashes,inserted_hashes)
-    result.update(schema=1,status="WINDOWS_FULL_RMXP_COMPILER_AB_DIAGNOSTIC_NOT_INSTALLABLE",
+    result.update(schema=2,status="WINDOWS_FULL_RMXP_COMPILER_AB_DIAGNOSTIC_NOT_INSTALLABLE",
+                  full_compiler_native_starts=[r[0] for r in starts],
+                  full_compiler_native_start_count=len(starts),
+                  original_johto_warps_preserved_static=warp_count,
+                  exercised_johto_warps_in_mixed_engine=False,
                   github_commit=os.environ["BLUE_CENSUS_REVISION"],
                   github_run_id=os.environ["GITHUB_RUN_ID"],
                   native_executable_git_blob=exe_blob,
@@ -460,7 +515,7 @@ def main(argv=None):
             if args.full_compiler_ab:
                 # Free the exact anchor copy before either independent full compile.
                 shutil.rmtree(structural.parent/"mixed-native-game")
-                ab.append(compare_full_compiler(game,runner,structural,payload,hashes,exe_blob))
+                ab.append(compare_full_compiler(game,runner,structural,payload,hashes,exe_blob,kanto,hoenn,johto))
         mixed.trial(game,runner,census,after_proof=stage)
         REQUIRE(len(result)==1,"A montagem não chegou ao teste nativo.")
         with output.open("x",encoding="utf-8") as stream:

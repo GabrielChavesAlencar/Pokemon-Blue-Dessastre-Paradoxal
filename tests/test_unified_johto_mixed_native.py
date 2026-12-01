@@ -167,6 +167,26 @@ STDOUT.write(result.join("\\n") + "\\n")
                 with self.assertRaisesRegex(ValueError,"não comprovou"):
                     native.validate_report(bad,ROWS,TOKEN)
 
+
+    def test_full_warp_audit_allows_added_animation_but_rejects_changed_arrival(self):
+        from server.ruby_marshal import RubyObject as Obj
+        def candidate(target, animate=False, trigger=1):
+            transfer=Obj("RPG::EventCommand",{"@code":201,"@parameters":[0,target,6,7,2,0]})
+            animation=Obj("RPG::EventCommand",{"@code":209,"@parameters":[]})
+            ops=[animation,transfer] if animate else [transfer]
+            p=Obj("RPG::Event::Page",{"@trigger":trigger,"@list":ops})
+            event=Obj("RPG::Event",{"@x":1,"@y":2,"@pages":[p]})
+            return Obj("RPG::Map",{"@events":{n:event for n in range(1,9)}})
+        rel="Data/Map622.rxdata"
+        with (patch.object(mixed,"READ",return_value=b"compiled"),
+              patch.object(native,"loads",side_effect=[candidate(623),candidate(623,True)])):
+            self.assertEqual(native.compare_authored_warps({rel:b"source"},Path("tmp")),8)
+        for after in (candidate(624,True),candidate(623,True,0)):
+            with (patch.object(mixed,"READ",return_value=b"compiled"),
+                  patch.object(native,"loads",side_effect=[candidate(623),after]),
+                  self.assertRaisesRegex(ValueError,"alterou um")):
+                native.compare_authored_warps({rel:b"source"},Path("tmp"))
+
     def test_cli_never_accepts_workspace_on_non_windows(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),self.assertRaises(ValueError):
             mixed.this_windows_ci()
