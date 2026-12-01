@@ -219,6 +219,34 @@ class AndroidPinnedSourceUpdateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"fora de Kanto"):
                 local_delta(root,stage,old,kanto)
 
+    def test_extended_and_aliased_foreign_maps_remain_protected_by_k05(self):
+        for name in ("Data/Map1000.rxdata", "Data/Map10000.rxdata", "Data/map0609.rxdata"):
+            with self.subTest(name=name), TemporaryDirectory() as folder:
+                parent = Path(folder).resolve()
+                root, stage = parent/"installed", parent/"scratch"
+                foreign = root/name
+                foreign.parent.mkdir(parents=True)
+                foreign.write_bytes(b"foreign map")
+                old = {"files": {name: manifest_row(foreign)}}
+                kanto = {"maps": {"94": 609, "95": 1000, "96": 10000}, "installed_sha256": {}}
+                staged_map = stage/name
+                staged_map.parent.mkdir(parents=True)
+                with self.assertRaisesRegex(ValueError, "fora de Kanto"):
+                    local_delta(root, stage, old, kanto)
+                staged_map.write_bytes(b"changed map")
+                with self.assertRaisesRegex(ValueError, "fora de Kanto"):
+                    local_delta(root, stage, old, kanto)
+                staged_map.write_bytes(foreign.read_bytes())
+                for relative in K05_RUNTIME | K05_COMPILED:
+                    path = stage/relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"synthetic stage")
+                self.assertNotIn(name, local_delta(root, stage, old, kanto))
+                kanto["installed_sha256"][name] = "a" * 64
+                with self.assertRaisesRegex(ValueError, "Caminho não aceito"):
+                    local_delta(root, stage, old, kanto)
+                self.assertEqual(foreign.read_bytes(), b"foreign map")
+
     def test_final_contract_failure_rolls_back_before_revision_is_written(self):
         with TemporaryDirectory() as folder:
             parent=Path(folder).resolve()
