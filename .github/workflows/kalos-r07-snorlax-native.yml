@@ -7,6 +7,7 @@ name: "Kalos · Rota 7, Snorlax e ponte no motor"
       - 'qa/kalos_r07_native/**'
       - 'tests/test_kalos_r07_native.py'
       - 'tests/kalos_r07_authored_wild_identity.rb'
+      - 'tests/test_kalos_r07_canonical_blobs.py'
 permissions:
   contents: read
 concurrency:
@@ -43,6 +44,9 @@ jobs:
             data/regions/kalos
             tests
             server
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Preservar entradas QA fora dos checkouts
         run: |
           $scopeSha = git -C scope rev-parse HEAD
@@ -63,21 +67,28 @@ jobs:
           Copy-Item scope/qa/kalos_opening/mixed_donor_compat.py (Join-Path $source 'qa/kalos_opening')
           Copy-Item scope/server/ruby_marshal.py (Join-Path $source 'server')
           Copy-Item scope/tests/test_kalos_r04_native_overlay.py,scope/tests/test_kalos_r07_native.py (Join-Path $source 'tests')
-          Copy-Item scope/tests/kalos_r07_authored_wild_identity.rb (Join-Path $source 'tests')
+          Copy-Item scope/tests/kalos_r07_authored_wild_identity.rb,scope/tests/test_kalos_r07_canonical_blobs.py (Join-Path $source 'tests')
+          $canonical = Join-Path $source 'qa/kalos_r07_native/canonical_sources.py'
+          python -B $canonical qa (Join-Path $pwd.Path 'scope') $env:GITHUB_SHA $source
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível copiar os blobs Ruby exatos da revisão QA.' }
+          python -B -m unittest discover -s (Join-Path $source 'tests') -p test_kalos_r07_canonical_blobs.py
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato de leitura binária não passou.' }
           ruby (Join-Path $source 'tests/kalos_r07_authored_wild_identity.rb')
           if ($LASTEXITCODE -ne 0) { throw 'Contrato Ruby de identidade do candidato não passou.' }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Validar a revisão publicada exata
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PRODUCT"
+      - name: Materializar o Journey original em bytes do produto publicado
+        run: |
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r07-snorlax-tools/qa/kalos_r07_native'
+          python -B (Join-Path $qa 'canonical_sources.py') product $pwd.Path $env:PRODUCT $pwd.Path
+          if ($LASTEXITCODE -ne 0) { throw 'Journey não coincide com o blob da receita publicada.' }
       - name: Validar identidade da receita Android publicada
         shell: bash
         env:

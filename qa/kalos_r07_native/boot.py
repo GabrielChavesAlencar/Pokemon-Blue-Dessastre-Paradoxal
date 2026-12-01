@@ -51,7 +51,9 @@ def physical_maps(base):
 def exact(path,digest):
     need(path.is_file() and not path.is_symlink(),"Not a direct candidate input: "+str(path.name))
     raw=path.read_bytes()
-    need(sha256(raw).hexdigest()==digest,"Unexpected source checksum: "+str(path.name))
+    received=sha256(raw).hexdigest()
+    need(received==digest,f"Unexpected source checksum {path.name}: bytes={len(raw)} sha256={received} expected={digest}")
+    print(f"R07_NATIVE_INPUT_PIN {path.name} bytes={len(raw)} sha256={received}",flush=True)
     return raw
 
 

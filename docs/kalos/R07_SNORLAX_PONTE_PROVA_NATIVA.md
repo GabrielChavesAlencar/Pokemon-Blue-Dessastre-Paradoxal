@@ -71,3 +71,13 @@ Marcador B:
 Os dois marcadores têm significados diferentes. Mesmo se B passar,
 isso não libera nenhum mapa, save, portal de usuário, compilação Android
 ou lançamento. O candidato permanece em QA, fora dos arquivos de produto.
+
+O [primeiro A/B](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46632409840)
+não chegou à batalha: os dois caminhos pararam no checksum do
+`KalosRouteSeven.rb` copiado do checkout Windows. Os quatro objetos
+originais do Git foram reconferidos na API em formato binário. Agora
+o workflow valida o commit e a identidade do objeto, lê `git cat-file
+blob` em bytes, exige tamanho e SHA-256 e materializa os mesmos bytes
+no staging descartável. Não normaliza linhas nem altera os hashes.
+Também reconfere o SHA do Journey depois da instalação da cópia.
+Nenhum resultado novo de combate é atribuído à rodada que falhou.
