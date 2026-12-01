@@ -1,3 +1,4 @@
+import hashlib
 import os
 import shutil
 import subprocess
@@ -1183,6 +1184,37 @@ class SudowoodoPreflightContract(unittest.TestCase):
         for forbidden in ("def pbWildBattle", "WildBattle.start(", "WildBattle.start_core(",
                           "flags[CLEARED]=", "reserve_transfer","transfer_player","pbWarp","moveto("):
             self.assertNotIn(forbidden,src)
+
+    def test_sudowoodo_original_source_path_accepts_absolute_but_not_same_basename_elsewhere(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ensaio de source_location requer Ruby")
+        root=a.ci.ROOT
+        original=(root/"scripts/regions/JohtoGoldenrod.rb").read_bytes().replace(b"\r\n",b"\n")
+        git_blob=b"blob "+str(len(original)).encode("ascii")+b"\x00"+original
+        self.assertEqual(hashlib.sha1(git_blob).hexdigest(),a.ilex.GOLDENROD_BLOB)
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/sudo.RUBY)
+        driver=("ARGV.each { |f| load f }; "
+                "cb=BlueJohtoGoldenrod.method(:sudowoodo); puts cb.source_location.first; "
+                "JohtoR36SudowoodoPreflightCheck.original_callback!(cb)")
+        with tempfile.TemporaryDirectory() as temp:
+            cwd=Path(temp)
+            rel=Path(sudo.a.ilex.GOLDENROD_TARGET)
+            alternate=Path("Other")/rel.name
+            for p in (cwd/rel,cwd/alternate):
+                p.parent.mkdir(parents=True)
+                p.write_bytes(original)
+            def run(r):
+                return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files),r.as_posix()],
+                                      cwd=cwd,capture_output=True,check=False,timeout=20)
+            for r in (rel,cwd/rel):
+                result=run(r)
+                self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+            absolute=run(cwd/rel).stdout.decode().strip()
+            self.assertEqual(Path(absolute).resolve(),(cwd/rel).resolve())
+            rejected=run(cwd/alternate)
+            self.assertNotEqual(rejected.returncode,0)
+            self.assertIn(b"Callback",rejected.stderr)
 
     def test_sudowoodo_preflight_real_ruby_config(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

@@ -2,6 +2,7 @@
 module JohtoR36SudowoodoPreflightCheck
   O=JohtoOpeningNativeCheck
   PHASE="Data/blue-johto-azalea-phase.txt".freeze
+  ORIGINAL="Data/blue-johto-ilex-goldenrod.rb".freeze
   LF=10.chr.freeze
   ITEM=:SQUIRTBOTTLE
   SPRITE="Followers/SUDOWOODO".freeze
@@ -11,6 +12,13 @@ module JohtoR36SudowoodoPreflightCheck
 
   def self.need(ok,msg); O.require!(ok,"R36 Sudowoodo preflight QA: #{msg}"); end
   def self.phase(label); File.binwrite(PHASE,label); end
+
+  def self.original_callback!(callback)
+    origin=callback.source_location&.first
+    # RMXP may report the absolute D:/... path after loading a relative name.
+    # Compare canonical full paths, not basenames. The caller stages Git blob bytes.
+    need(origin && File.realpath(origin)==File.realpath(ORIGINAL),"Callback não veio do roteiro original na pasta de QA")
+  end
   def self.active?; @active==true; end
   def self.trials; @trials; end
   def self.messages; @messages; end
@@ -110,13 +118,13 @@ module JohtoR36SudowoodoPreflightCheck
          !defined?(BlueRegions) && !defined?(BlueJohtoGoldenrod) && !$DEBUG,
          "O ensaio não começa no oeste da R36 já comprovado")
     %w[registry regions pilot].each { |n| load "Data/blue-johto-well-#{n}.rb" }
-    load "Data/blue-johto-ilex-goldenrod.rb"
+    load ORIGINAL
     story=BlueJohtoGoldenrod
     music=EventHandlers.remove(:on_enter_map,:blue_johto_battle_music)
     need(music.is_a?(Proc) && File.basename(music.source_location[0])=="blue-johto-well-pilot.rb" &&
          !Object.ancestors.include?(BlueJohtoPilot::BattleMusic),"Música opcional fora da revisão")
     callback=story.method(:sudowoodo)
-    need(callback.source_location.first=="Data/blue-johto-ilex-goldenrod.rb","Não é o roteiro original")
+    original_callback!(callback)
     story.singleton_class.prepend(StoryWitness)
     BattleCreationHelperMethods.singleton_class.prepend(ObserveNoBattle)
     need(story.method(:sudowoodo).super_method==callback,"Testemunha não usa super")
