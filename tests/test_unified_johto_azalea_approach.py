@@ -368,16 +368,19 @@ class GoldenrodCorridorContract(unittest.TestCase):
 
 class DayCareIntroContract(unittest.TestCase):
     def test_daycare_receipt_requires_rejection_real_intro_repeat_and_back(self):
-        positive=("JOHTO_R34_DAYCARE_RESULT_V1\n"+T+"\n800,34,28\n26,5,6,1,5,6,25\n"
+        positive=("JOHTO_R34_DAYCARE_RESULT_V2\n"+T+"\n800,34,28\n26,5,6,1,5,6,25\n"
                   "800,35,9,802,3,11\n802,3,6\n0,0,0,1,1,1,1,0,1\n"
-                  "802,3,12,800,35,10\n802,3,6\n800,34,28\n74,74,0,0\n").encode()
+                  "802,3,12,800,35,10\n802,3,6\n800,34,28\n74,74,0,0\n0,74,0,0,0,0\n").encode()
         result=day.proof(positive,T,[800,801,802])
         self.assertTrue(result["native_daycare_intro_denied_without_ilex"])
         self.assertTrue(result["native_daycare_repeat_intro_after_reentry"])
         self.assertEqual(result["daycare_native_player_touch_transfers"],4)
+        self.assertEqual(result["native_empty_daycare_step_counter_before_after"],[0,74])
         for bad in (positive[:-1],positive.replace(b"0,0,0,1,1,1,1,0,1",b"1,0,0,1,1,1,1,1,1"),
                     positive.replace(b"802,3,12,800,35,10",b"802,3,12,800,35,9"),
-                    positive.replace(b"74,74,0,0",b"75,74,0,0")):
+                    positive.replace(b"74,74,0,0",b"75,74,0,0"),
+                    positive.replace(b"0,74,0,0,0,0",b"0,73,0,0,0,0"),
+                    positive.replace(b"0,74,0,0,0,0",b"0,74,0,1,0,0")):
             with self.assertRaises(source.SourceError):
                 day.proof(bad,T,[800,801,802])
 
@@ -397,6 +400,39 @@ class DayCareIntroContract(unittest.TestCase):
         self.assertNotIn('flags["route34_daycare_met"]=',script)
         self.assertNotIn("DayCare.deposit",script)
         self.assertNotIn("DayCare.withdraw",script)
+
+    def test_service_fingerprint_excludes_only_walking_clock_and_never_writes_fields(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe usa a mesma função com o DayCare nativo")
+        files=[a.ci.ROOT/"qa/unified_campaign"/"JohtoOpeningNativeCheck.rb",a.ci.ROOT/day.RUBY]
+        driver="""
+ARGV.each { |f| load f }
+probe=JohtoR34DayCareCheck
+class CareFixture
+  def initialize
+    @slots=[nil,nil]
+    @step_counter=0
+    @egg_generated=false
+  end
+  attr_accessor :step_counter,:egg_generated
+  attr_reader :slots
+end
+care=CareFixture.new
+original=probe.daycare_service_snapshot(care)
+care.step_counter=74
+raise 'timer not allowed' unless probe.daycare_service_snapshot(care)==original
+care.egg_generated=true
+raise 'egg not detected' unless probe.daycare_service_snapshot(care)!=original
+care.egg_generated=false
+care.slots[0]=true
+raise 'mutated slot not detected' unless probe.daycare_service_snapshot(care)!=original
+puts 'fingerprint ok'
+"""
+        result=subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                              capture_output=True,check=False,timeout=20)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.strip(),b"fingerprint ok")
 
     def test_daycare_wire_and_actual_pinned_intro_ruby_with_synthetic_state(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

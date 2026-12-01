@@ -172,18 +172,19 @@ def config(token,ids):
 def proof(raw,token,ids):
     REQUIRE(len(raw)<1200 and raw.endswith(b"\n"),"Recibo de Creche inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==11 and lines[:2]==["JOHTO_R34_DAYCARE_RESULT_V1",token] and
+    REQUIRE(len(lines)==12 and lines[:2]==["JOHTO_R34_DAYCARE_RESULT_V2",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:,(?:0|[1-9][0-9]{0,3}))*",s) for s in lines[2:]),
             "Wire de prova Creche inválido.")
     r,_,d=ids
     expect=[[r,*gold.APRON],LEGS,[r,*ENTRY,d,*LAND],[d,*STANCE],[0,0,0,1,1,1,1,0,1],
-            [d,*EXIT,r,*STREET],[d,*STANCE],[r,*gold.APRON],[STEPS,STEPS,0,0]]
+            [d,*EXIT,r,*STREET],[d,*STANCE],[r,*gold.APRON],[STEPS,STEPS,0,0],[0,STEPS,0,0,0,0]]
     REQUIRE([list(map(int,row.split(","))) for row in lines[2:]]==expect,
             "Motor não comprovou as duas visitas, recusa, introdução e repetição.")
     return {"physical_walk_legs":LEGS,"native_walk_callbacks":STEPS,"native_walk_stat_delta":STEPS,
             "daycare_native_player_touch_transfers":4,"daycare_native_lady_action_button_interactions":3,
             "native_daycare_intro_denied_without_ilex":True,"native_daycare_intro_granted_once":True,
-            "native_daycare_repeat_intro_after_reentry":True,"daycare_services_state_unchanged":True,
+            "native_daycare_repeat_intro_after_reentry":True,"daycare_services_state_unchanged_except_stock_walking_clock":True,
+            "native_empty_daycare_step_counter_before_after":[0,STEPS],
             "authored_outdoor_door_xy":list(ENTRY),"synthetic_autosaves":0}
 
 

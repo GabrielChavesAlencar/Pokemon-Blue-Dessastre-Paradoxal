@@ -45,6 +45,25 @@ module JohtoR34DayCareCheck
     row
   end
 
+  def self.native_daycare
+    care=$PokemonGlobal.day_care
+    need(care.is_a?(DayCare) && care.equal?($PokemonGlobal.instance_variable_get(:@day_care)),
+         "Day Care global não é o serviço nativo")
+    care
+  end
+
+  def self.daycare_service_snapshot(care)
+    # The native walking callback mutates exactly @step_counter even while
+    # empty. Compare all other state together (including empty slot contents).
+    fields=care.instance_variables.sort.reject { |key| key==:@step_counter }
+    Marshal.dump(fields.map { |key| [key,care.instance_variable_get(key)] })
+  end
+
+  def self.unchanged_dialogue_state(care)
+    [Marshal.dump(care),$stats.day_care_deposits,$stats.day_care_levels_gained,
+     $player.money,$player.badges.dup,$player.party.map(&:personalID),$bag.quantity(:HM01)]
+  end
+
   def self.talk(scene,room)
     at=[room,3,6]
     ev=$game_map.events.fetch(2)
@@ -53,6 +72,8 @@ module JohtoR34DayCareCheck
          ev.list.map(&:code)==[355,0] && ev.list.first.parameters==["BlueJohtoGoldenrod.day_care"] &&
          !ev.starting && !pbMapInterpreter.running?,"A senhora não é o evento físico revisado")
     old=@intros.size
+    care=native_daycare
+    native_before=unchanged_dialogue_state(care)
     $game_player.turn_generic(8)
     need($game_player.check_event_trigger_there([0]) && ev.starting,
          "Botão de ação não selecionou a senhora")
@@ -68,6 +89,8 @@ module JohtoR34DayCareCheck
     end
     need(O.position==at && @intros.size==old+1 && !ev.starting,
          "A ação física não disparou exatamente um diálogo")
+    need(native_daycare.equal?(care) && unchanged_dialogue_state(care)==native_before,
+         "A conversa alterou serviço da Creche, bolsa, grupo ou insígnias (tentativa #{old+1})")
     O.position
   end
 
@@ -97,7 +120,17 @@ module JohtoR34DayCareCheck
     $PokemonGlobal.blue_regions=region
     flags=BlueJohtoGoldenrod.progress
     need(flags.empty?,"Ensaio não começa com progresso vazio")
-    stock_daycare=Marshal.dump($PokemonGlobal.instance_variable_get(:@day_care))
+    care=native_daycare
+    first_daycare_step=care.step_counter
+    frozen_services=daycare_service_snapshot(care)
+    first_service_stats=[$stats.day_care_deposits,$stats.day_care_levels_gained]
+    need(first_daycare_step==0 && care.slots.size==DayCare::MAX_SLOTS && care.count==0 &&
+         care.slots.none?(&:filled?) && care.egg_generated==false && first_service_stats==[0,0],
+         "Serviço Day Care não inicia zerado e vazio")
+    native_step=DayCare.instance_method(:update_on_step_taken)
+    native_step_source=native_step.source_location
+    need(native_step_source==["[[MUI] Enhanced Pokemon UI] [002] Legacy Data.rb",84],
+         "Callback de passos da Creche não é o plugin Decades MUI pinado")
     badges=$player.badges.dup
     money=$player.money
     distance=$stats.distance_walked
@@ -144,19 +177,33 @@ module JohtoR34DayCareCheck
     legs << cross(scene,room,[3,12],route,[35,10],2)["steps"]
     legs << O.dry_walk(home)
     audit=O.autosave_audit
-    need(legs==[26,5,6,1,5,6,25] && O.position==home &&
-         [audit[:steps],audit[:walk],audit[:thresholds],audit[:bumps],audit[:landings]]==[74,74,[],[],[]] &&
-         $player.autosave_steps==74 && $stats.distance_walked-distance==74 &&
-         $game_system.save_count==audit[:save_count] && Dir.empty?(SaveData::SAVE_DIR) &&
-         $player.badges==badges && $player.party.empty? && $player.money==money && $bag.quantity(:HM01)==0 &&
-         Marshal.dump($PokemonGlobal.instance_variable_get(:@day_care))==stock_daycare &&
+    walk=[$player.autosave_steps,$stats.distance_walked-distance,*audit.values_at(:steps,:walk)]
+    saves=[$game_system.save_count-audit[:save_count],Dir.children(SaveData::SAVE_DIR).size]
+    need(legs==[26,5,6,1,5,6,25] && O.position==home,
+         "Deslocamento divergiu: trechos=#{legs.inspect} final=#{O.position.inspect}")
+    need(walk==[74,74,74,74] && [audit[:thresholds],audit[:bumps],audit[:landings]]==[[],[],[]] &&
+         saves==[0,0],"Passos/saves divergiram: passos=#{walk.inspect} saves=#{saves.inspect} " +
+         "thresholds/bumps/landings=#{audit.values_at(:thresholds,:bumps,:landings).map(&:size).inspect}")
+    need(native_daycare.equal?(care) && DayCare.instance_method(:update_on_step_taken)==native_step &&
+         care.step_counter==(first_daycare_step+audit[:steps])%256,
+         "Contador nativo da Creche: inicial=#{first_daycare_step} atual=#{care.step_counter} passos=#{audit[:steps]}")
+    service_stats=[$stats.day_care_deposits,$stats.day_care_levels_gained]
+    need(daycare_service_snapshot(care)==frozen_services && care.count==0 &&
+         care.slots.none?(&:filled?) && care.egg_generated==false && service_stats==first_service_stats,
+         "Serviço Day Care mudou além dos passos: preenchidos=#{care.count} ovo=#{care.egg_generated.inspect} " +
+         "depósitos/níveis=#{service_stats.inspect}")
+    held=$bag.quantity(:HM01)
+    need($player.badges==badges && $player.party.empty? && $player.money==money && held==0 &&
          flags=={"ilex_passed"=>true,"route34_daycare_met"=>true},
-         "Prova de passos/serviços alterou estado fora do diálogo")
+         "Estado adicional mudou: insígnias_intactas=#{$player.badges==badges} " +
+         "grupo=#{$player.party.size} dinheiro_intacto=#{$player.money==money} " +
+         "HM01=#{held} flags=#{flags.keys.sort.inspect}")
     values=@intros.flatten.map { |v| v ? 1 : 0 }
     data=[initial,legs,[*into["touched"],*into["arrived"]],first_stance,values,
           [*out["touched"],*out["arrived"]],repeat_stance,O.position,
-          [audit[:steps],$stats.distance_walked-distance,audit[:thresholds].size,Dir.children(SaveData::SAVE_DIR).size]]
-    File.binwrite(result,(["JOHTO_R34_DAYCARE_RESULT_V1",token]+data.map { |row| row.join(",") }).join(LF)+LF)
+          [audit[:steps],$stats.distance_walked-distance,audit[:thresholds].size,Dir.children(SaveData::SAVE_DIR).size],
+          [first_daycare_step,care.step_counter,care.count,care.egg_generated ? 1 : 0,*service_stats]]
+    File.binwrite(result,(["JOHTO_R34_DAYCARE_RESULT_V2",token]+data.map { |row| row.join(",") }).join(LF)+LF)
   ensure
     @active=false
     O.instance_variable_set(:@autosave_audit,nil)
