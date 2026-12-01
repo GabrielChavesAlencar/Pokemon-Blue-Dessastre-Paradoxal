@@ -575,8 +575,9 @@ def prove_kalos_layout(scope, target, census, attestation, runner):
         json.dump({"status":"WINDOWS_QA_PARTIAL_TYPED_AND_LEXICAL_REFERENCES",
                    "review_complete":False,"source_map_count":raw["indexed"],
                    "index_sha256":raw["index_sha256"],"known_targets":sorted(targets)},stream)
-    checker=preflight.checked_path(scope/"qa/kalos_opening/mixed_opening_binding.py",kind="file",maximum=32_000)
-    child=subprocess.run([sys.executable,"-B",str(checker),"--game",str(target),
+    preflight.checked_path(scope/"qa/kalos_opening/mixed_opening_binding.py",kind="file",maximum=32_000)
+    child=subprocess.run([sys.executable,"-B","-m","qa.kalos_opening.mixed_opening_binding",
+                          "--game",str(target),
                           "--census",str(census),"--structural-proof",str(attestation),
                           "--observed-references",str(refs)],
                          cwd=scope,stdin=subprocess.DEVNULL,capture_output=True,timeout=180,
