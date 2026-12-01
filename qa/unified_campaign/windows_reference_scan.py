@@ -11,6 +11,7 @@ from qa.unified_campaign.johto_mapping import (
     attributes, DYNAMIC_EVENT_CODES, map_id, RemapBlocked, SAFE_EVENT_CODES,
 )
 from server.ruby_marshal import loads
+from qa.unified_campaign.windows_native_references import native_layers
 
 MAX_CORPUS = 256_000_000
 
@@ -109,9 +110,10 @@ def collect(game):
                 if "@move_route" in obj:
                     moves(obj["@move_route"],label,unresolved)
                 part(obj.get("@list"),label,mark,unresolved)
-    # The full engine boundary remains closed. These layers are not covered by
-    # a direct-warp scan and must be collected/reviewed separately in staging.
-    for group in ("common_events", "pbs", "scripts_plugins", "save_policy"):
+    # Parsed binary/PBS layers are still partial: scripts are never executed
+    # and a baseline does not justify a decision about persistent save IDs.
+    layers = native_layers(game,part,mark,unresolved)
+    for group in ("runtime_scripts_plugins", "save_policy"):
         unresolved(group+"_unverified","target")
     _,after_paths,after=preflight.checked_inventory(game)
     if after!=before or after_paths.keys()!=maps.keys():
@@ -119,6 +121,7 @@ def collect(game):
     occupied=infos.keys() & maps.keys()
     return {"status":"PARTIAL_WINDOWS_REFERENCE_CENSUS","index_sha256":before,
             "indexed":len(infos),"physical":len(maps),"reference_counts":dict(count),
+            "analyzed_layers":layers,
             "typed_targets":{k:refs[k] for k in sorted(refs)},
             "missing_targets":sorted(refs.keys()-occupied),"unresolved_refs":opaque,
             "reference_review_complete":False,"allocations":[],"writes":0,
