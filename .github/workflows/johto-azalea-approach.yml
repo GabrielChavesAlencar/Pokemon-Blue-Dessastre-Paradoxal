@@ -1,0 +1,67 @@
+name: Johto regional - Rota 33 até exterior do Slowpoke Well
+
+on:
+  push:
+    branches: [feature/johto-azalea-approach-qa]
+    paths:
+      - '.github/workflows/johto-azalea-approach.yml'
+      - 'qa/unified_campaign/johto_azalea_approach_ci.py'
+      - 'qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb'
+      - 'tests/test_unified_johto_azalea_approach.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: johto-regional-azalea-approach
+  cancel-in-progress: false
+
+jobs:
+  johto-regional-native:
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
+      github.ref == 'refs/heads/feature/johto-azalea-approach-qa'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      BLUE_JOHTO_CI_REVISION: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: http.sslBackend
+      GIT_CONFIG_VALUE_0: openssl
+      GIT_CONFIG_KEY_1: core.longpaths
+      GIT_CONFIG_VALUE_1: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Contrato limitado a Johto
+        run: python -m unittest discover -s tests -p 'test_unified_johto_azalea_approach.py' -v
+      - name: Mesa Windows x64 pinado no runner descartável
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-johto-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-johto-mesa'
+          if ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $dest)) { throw 'Pasta/arquivo já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          $sha = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sha -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Ensaio regional em Game.exe descartável
+        run: python -m qa.unified_campaign.johto_azalea_approach_ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-azalea-approach-receipt.json
+          if-no-files-found: error
+          retention-days: 5
