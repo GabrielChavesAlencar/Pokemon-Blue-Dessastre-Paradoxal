@@ -26,11 +26,66 @@ test('competing targets/conditions are not guessed; excluded and missing forms s
   assert.deepEqual(projectSpecies('MISSING',99,model,details),{species:'MISSING',uncertain:false});
   assert.equal(evolutionBranches('EEVEE',model,details).length,3);
 });
-test('boss names, special types and historical or planned teams do not get a dynamic projection',()=>{
-  assert.equal(isDynamicTrainer({role:'trainer',name:'Anthony',trainerType:'BUGCATCHER'}),true);
-  for(const row of [{role:'gym'},{role:'trainer',name:'Luis (Rematch)'},{role:'trainer',trainerType:'ROCKETADMIN'},{role:'trainer',planning:true}])
+test('ordinary bosses evolve; only gym and league roster classes are fixed',()=>{
+  for(const row of [
+    {role:'trainer',name:'Anthony',trainerType:'BUGCATCHER'},
+    {role:'trainer',name:'Luis (Rematch)',trainerType:'BUGCATCHER'},
+    {role:'story',name:'Grunt (Cerulean)',trainerType:'BLUE_KANTO_ROCKET'},
+    {role:'story',trainerType:'ROCKETADMIN'},{role:'rival',trainerType:'RIVAL'},
+    {role:'master-trainer',trainerType:'TYPE_MASTER'}
+  ]) assert.equal(isDynamicTrainer(row),true);
+  for(const row of [{role:'gym'},{role:'elite'},{role:'champion'},{role:'trainer',planning:true},
+    {role:'trainer',trainerType:'BLUE_KANTO_LEADER_BROCK'},
+    {role:'story',trainerType:'BLUE_KANTO_ELITEFOUR_AGATHA'},
+    {role:'rival',trainerType:'BLUE_KANTO_CHAMPION'}])
     assert.equal(isDynamicTrainer(row),false);
 });
+test('Cerulean Rocket uses the actual Machop and Drowzee families after scaling',()=>{
+  const dex={species:{MACHOP:s([['MACHOKE','Level','28']]),
+    MACHOKE:s([['MACHAMP','Trade',''],['MACHAMP','Item','LINKINGCORD']]),MACHAMP:s(),
+    DROWZEE:s([['HYPNO','Level','26']]),HYPNO:s()}};
+  assert.deepEqual([30,31,32,33,35,45].map(level=>[
+    projectSpecies('MACHOP',level,model,dex).species,projectSpecies('DROWZEE',level,model,dex).species
+  ]),[['MACHOP','DROWZEE'],['MACHOP','HYPNO'],['MACHOP','HYPNO'],['MACHAMP','HYPNO'],
+      ['MACHAMP','HYPNO'],['MACHAMP','HYPNO']]);
+});
+test('Chefes renders Machamp and Hypno for the actual Kanto Rocket card at level 35 and 45',async()=>{
+  const {normalizeBattleCatalog}=await import('../scripts/battle-catalog.mjs');
+  const {battleCatalogPage}=await import('../src/assets/battle-catalog.js');
+  const {selectBattleTeamTab}=await import('../src/assets/battle-evolution.js');
+  const dex={species:{MACHOP:s([['MACHOKE','Level','28']]),
+    MACHOKE:s([['MACHAMP','Trade',''],['MACHAMP','Item','LINKINGCORD']]),MACHAMP:s(),
+    DROWZEE:s([['HYPNO','Level','26']]),HYPNO:s()}};
+  const viewModel={byId:new Map([['MACHOP',{id:'MACHOP',name:'Machop',number:66}],
+    ['DROWZEE',{id:'DROWZEE',name:'Drowzee',number:96}],['MACHAMP',{id:'MACHAMP',name:'Machamp',number:68}],
+    ['HYPNO',{id:'HYPNO',name:'Hypno',number:97}]])};
+  const catalog=normalizeBattleCatalog({
+    regular:{trainers:[]},story:{masters:[],bosses:[]},hoenn:{trainers:[]},johto:{trainers:[]},
+    kantoPower:{region:'KANTO',full_power_offset:100,teams:[]},
+    kanto:{locations:[{id:'kanto-cerulean-city',name:'Cerulean City'}],trainers:[{
+      id:'kanto-rocket-cerulean-house',name:'Grunt (Cerulean)',location:'kanto-cerulean-city',
+      role:'Equipe Rocket',leader:false,variants:[{starter:null,team:[{species:'MACHOP',level:17},{species:'DROWZEE',level:17}]}]
+    }]}
+  });
+  const html=battleCatalogPage(catalog,{url:'/chefes?regiao=kanto',kind:'boss',model:viewModel});
+  assert.match(html,/Grunt \(Cerulean\)/);
+  assert.match(html,/Machop[\s\S]*Drowzee/);
+  const id=html.match(/data-team-tabs="([^"]+)"/)[1];
+  const out=new Map(['base','nivel','evolucoes'].map(key=>[id+'-panel-'+key,{}]));
+  const tabs=['base','nivel','evolucoes'].map(key=>({dataset:{teamTab:key},active:false,
+    getAttribute(name){return name==='aria-controls'?id+'-panel-'+key:this.active;},
+    setAttribute(_,v){this.active=v==='true';},closest(){return root;}}));
+  const root={dataset:{teamTabs:id},isConnected:true,closest(){return null;},
+    querySelectorAll(){return tabs;},querySelector(q){return q.startsWith('#')?out.get(q.slice(1)):tabs.find(x=>x.active);}};
+  await selectBattleTeamTab(tabs[1],viewModel,async()=>dex);
+  const view=out.get(id+'-panel-nivel').innerHTML;
+  for (const level of [35,45]) {
+    assert.match(view,new RegExp('68\\.png[^>]*><strong>Machamp[\\s\\S]*?Nv\\. '+level));
+    assert.match(view,new RegExp('97\\.png[^>]*><strong>Hypno[\\s\\S]*?Nv\\. '+level));
+  }
+  assert.doesNotMatch(view,/time autoral deste confronto não evolui/);
+});
+
 test('two additional accessible tabs belong to each individual roster',()=>{
   const html=battleTeamTabs('existing',{team:[]});
   const other=battleTeamTabs('alternate',{team:[]});
