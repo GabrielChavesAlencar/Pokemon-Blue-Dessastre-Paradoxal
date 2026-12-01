@@ -20,6 +20,7 @@ from qa.unified_campaign import johto_author_new_bark as opening
 from qa.unified_campaign import johto_author_preview as preview
 from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_native_overlay as overlay
+from qa.unified_campaign import johto_route32_gatehouse as gatehouse
 from server.ruby_marshal import loads, text
 
 ROOT = preview.PROJECT
@@ -98,7 +99,7 @@ def atomic(path, raw):
         tmp.unlink(missing_ok=True)
 
 
-def patch_main(main, *, compile_only, token):
+def patch_main(main, *, compile_only, token, gatehouse_only=False):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token) is not None,"Token de CI inválido.")
     main=main.replace("\r\n","\n")
     anchors=("    PluginManager.runPlugins\n","    Compiler.main\n","    Game.set_up_system\n")
@@ -136,9 +137,12 @@ def patch_main(main, *, compile_only, token):
     File.binwrite("{COMPILED}", "{token}")
     exit
 ''')
+    boot = (f'load "{gatehouse.HARNESS}"\n      '
+            f'JohtoRoute32GatehouseNativeCheck.run("{CONFIG}", "{RESULT}")'
+            if gatehouse_only else f'JohtoOpeningNativeCheck.run("{CONFIG}", "{RESULT}")')
     return main.replace(compiler,"").replace(setup,setup+f'''
     begin
-      JohtoOpeningNativeCheck.run("{CONFIG}", "{RESULT}")
+      {boot}
     rescue Exception => error
       pbPrintException(error)
     end
@@ -146,20 +150,20 @@ def patch_main(main, *, compile_only, token):
 ''')
 
 
-def patch_runtime(raw, *, compile_only, token):
+def patch_runtime(raw, *, compile_only, token, gatehouse_only=False):
     from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
     rows=Marshal(raw).read()
     main=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Main"]
     REQUIRE(len(main)==1,"Main RMXP ausente ou duplicado.")
     body=zlib.decompress(main[0][2]).decode("utf-8")
-    main[0][2]=RubyString(zlib.compress(patch_main(body,compile_only=compile_only,token=token).encode("utf-8")))
+    main[0][2]=RubyString(zlib.compress(patch_main(body,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only).encode("utf-8")))
     return b"\x04\x08"+dump(rows)
 
 
-def run_engine(game, profile, token, *, compile_only, timeout):
+def run_engine(game, profile, token, *, compile_only, timeout, gatehouse_only=False):
     scripts=game/"Data/Scripts.rxdata"
     original=overlay.read(game,"Data/Scripts.rxdata")
-    patch=patch_runtime(original,compile_only=compile_only,token=token)
+    patch=patch_runtime(original,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only)
     profile=source.safe_cache(profile)
     app=profile/"appdata"; local=profile/"localappdata"
     app.mkdir(exist_ok=True); local.mkdir(exist_ok=True)
@@ -534,12 +538,12 @@ def pinned_falkner_lf(raw,path,digest):
     return lf
 
 
-def run():
+def run(*, gatehouse_only=False):
     runner=only_ci()
     checkout=run_git(ROOT,"rev-parse","HEAD")
     REQUIRE(re.fullmatch(r"[a-f0-9]{40}",checkout) and
             checkout==os.environ.get("BLUE_JOHTO_CI_REVISION"),"Checkout não corresponde ao SHA solicitado.")
-    output=runner/RECEIPT
+    output=runner/(gatehouse.RECEIPT if gatehouse_only else RECEIPT)
     REQUIRE(not output.exists() and not output.is_symlink(),"Recibo anterior já existe.")
     graphics=source.safe_cache(runner/MESA)
     REQUIRE(not (ROOT/"game").exists() and not (ROOT/"game").is_symlink()
@@ -566,16 +570,24 @@ def run():
         REQUIRE(verify_engine(game)==exe_blob,"Restaurador alterou o motor nativo.")
         pin_autosave_plugin(overlay.read(game,AUTOSAVE_PLUGIN,limit=64_000))
         payload, old, scenario=overlay.build(game,stage,pbs)
+        if gatehouse_only:
+            replacements, candidate=gatehouse.mount(payload,scenario,opening.gate.tools(ROOT))
+            REQUIRE(replacements.keys()=={overlay.SYSTEM,f'Data/Map{candidate["map"]:03d}.rxdata'}
+                    and replacements.keys() <= payload.keys(),"Escopo da mudança de R32 divergente.")
+            payload={**payload,**replacements}
         before=digest_files(game)
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
             ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata"))
         overlay.apply_to_copy(game,target,payload,old)
         configure(graphics,target,profile,token)
-        for rel, raw in {
-            **falkner_modules(ROOT),
-            PROBE:(ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes(),
-            CONFIG:engine_config(scenario,token),
-        }.items():
+        probe = {PROBE:overlay.read(ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000)}
+        if gatehouse_only:
+            probe.update({gatehouse.HARNESS:overlay.read(
+                ROOT,"qa/unified_campaign/JohtoRoute32GatehouseNativeCheck.rb",limit=12_000),
+                CONFIG:gatehouse.config(token,candidate)})
+        else:
+            probe.update({**falkner_modules(ROOT),CONFIG:engine_config(scenario,token)})
+        for rel, raw in probe.items():
             with (target/rel).open("xb") as f:
                 f.write(raw)
         # Discard a validation report inherited from the official repository;
@@ -595,6 +607,36 @@ def run():
         for rel, raw in payload.items():
             if rel.startswith("Data/") and overlay.read(target,rel,optional=True)!=raw:
                 atomic(target/rel,raw)
+        if gatehouse_only:
+            print("JOHTO_SMOKE_PHASE: native_route32_gatehouse_both_doors_and_main_trail",flush=True)
+            run_engine(target,profile,token,compile_only=False,timeout=120,gatehouse_only=True)
+            witnessed=gatehouse.proof(overlay.read(target,RESULT,limit=400),token,candidate)
+            REQUIRE(digest_files(game)==before and not (ROOT/"game").exists() and
+                    overlay.read(target,f'Data/Map{candidate["map"]:03d}.rxdata')==
+                    payload[f'Data/Map{candidate["map"]:03d}.rxdata'] and
+                    overlay.read(target,overlay.SYSTEM)==payload[overlay.SYSTEM],
+                    "O teste de R32 alterou a base ou candidato de QA durante a execução.")
+            receipt={
+                "schema":1,"status":"WINDOWS_R32_GATEHOUSE_PROBE_PASSED_NOT_RELEASE_APPROVED",
+                "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
+                "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+                "decades_commit":preview.BASE_REV,"native_executable_git_blob":exe_blob,
+                "scope":"two_same_map_touch_doors_route32_main_trail_and_return",
+                "compiled_connection_count":42,"compiled_connections_sha256":compiled,
+                "base_qa_map_sha256":candidate["base_qa_map_sha256"],
+                "candidate_qa_map_sha256":candidate["map_payload_sha256"],
+                "fence_layer_delta":[19,3,1,1009,0],
+                "previous_violet_return_event_preserved":candidate["original_events_preserved"]==1,
+                "source_data_base_untouched":True,"disposable_system_at_route32":True,
+                **witnessed,"badge_or_story_tested":False,"v12_violet_gate_not_retested":True,
+                "wild_encounters_or_items_tested":False,"existing_saves_accessed":False,"saves_generated":False,
+                "whiteport_or_union_cave_or_azalea_tested":False,"android_tested":False,
+                "production_ids":False,"published":False,"can_install":False,
+            }
+            with output.open("x",encoding="utf-8") as f:
+                json.dump(receipt,f,indent=2); f.write("\n")
+            print(receipt["status"],flush=True)
+            return
         print("JOHTO_SMOKE_PHASE: native_new_bark_saved_sprout_falkner_and_route32_gate",flush=True)
         run_engine(target,profile,token,compile_only=False,timeout=420)
         proof=engine_report(overlay.read(target,RESULT))
@@ -676,9 +718,11 @@ def run():
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--route32-gatehouse",action="store_true")
+    args=parser.parse_args()
     try:
-        run()
+        run(gatehouse_only=args.route32_gatehouse)
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError) as error:
         print("Johto smoke não completou pelo runner: "+str(error),file=sys.stderr)
         return 1
