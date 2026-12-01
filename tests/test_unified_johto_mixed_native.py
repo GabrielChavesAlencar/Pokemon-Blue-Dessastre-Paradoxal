@@ -264,6 +264,13 @@ STDOUT.write(result.join("\\n") + "\\n")
             with self.assertRaisesRegex(ValueError,"Inventário de saves"):
                 native.validated_synthetic_saves(root,root,rows,TOKEN)
 
+    def test_focused_mode_requires_kalos_scope_and_cannot_claim_ab(self):
+        import contextlib, io
+        for args in (["--focused-save"],["--focused-save","--full-compiler-ab"]):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                native.main(["--census","x","--structural-proof","y",*args])
+            self.assertEqual(error.exception.code,2)
+
     def test_cli_never_accepts_workspace_on_non_windows(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),self.assertRaises(ValueError):
             mixed.this_windows_ci()

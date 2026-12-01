@@ -643,7 +643,7 @@ def validated_synthetic_saves(target,profile,rows,token):
         preflight.checked_path(path,kind="file",maximum=67_108_864)
 
 
-def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,control=None):
+def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,control=None,*,focused_save=False):
     side=structural.parent/"kalos-map-inventory-only"
     side=preflight.checked_path(side,kind="directory")
     with tempfile.TemporaryDirectory(prefix=mixed.SCRATCH_PREFIX,dir=runner) as stage:
@@ -693,15 +693,15 @@ def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,contr
             path=target/rel
             if path.is_file(): path.unlink()
         added=set(paths)-set(before)
-        wire=kalos_opening_wire(target,added,homes,infos,token) if control else None
-        full=control is not None
+        full=control is not None or focused_save
+        wire=kalos_opening_wire(target,added,homes,infos,token) if full else None
         print("MIXED_KALOS_688_PHASE: "+("compile_full" if full else "compile_PBS"),flush=True)
         run_engine(target,profile,token,compile_only=True,full_legacy=full)
         REQUIRE(mixed.READ(target,engine.COMPILED,optional=True)==token.encode("ascii") and
                 mixed.READ(target,MIGRATION_SCOPE,optional=True)==(None if full else token.encode("ascii")),
                 "O escopo de compilação da camada Kalos não conferiu.")
         after=delta.capture(target)
-        if full:
+        if control is not None:
             control_maps,control_support=control
             REQUIRE(set(after[0])==set(wanted) and set(control_maps)==set(before) and
                     all(after[0][i]==control_maps[i] for i in before),
@@ -712,6 +712,8 @@ def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,contr
             full_index=loads(after[1][mixed.INFOS])
             REQUIRE(all(full_index[i]==row for i,row in control_index.items()),
                     "MapInfos do compilador mudou mapas já instalados.")
+        if full:
+            REQUIRE(set(after[0])==set(wanted),"Compilar alterou o conjunto de IDs da cópia mista.")
             for rel,raw in {KALOS_WARP_IN:wire,SYNTHETIC_SAVE_REQUEST:token.encode("ascii"),
                              "Data/blue-mixed-johto-player.rb":
                              (ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes()}.items():
@@ -740,7 +742,8 @@ def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,contr
                    "map_count":688,"regions_started":[r[0] for r in rows],
                    "compiled_scope":("full compiler including legacy map migration" if full else
                                      "PBS and official verification, no legacy map migration"),
-                   "same_677_maps_as_full_control":full,"kalos_native_round_trip_doors":6 if full else 0,
+                   "same_677_maps_as_full_control": True if control is not None else None,
+                   "focused_save_without_concurrent_control":focused_save,"kalos_native_round_trip_doors":6 if full else 0,
                    "synthetic_save_slots_reopened":4 if full else 0,"live_or_legacy_saves_accessed":False,
                    "legacy_save_migration_tested":False,
                    "menu_unverified_install_block_preserved":full,
@@ -758,9 +761,14 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--census",required=True,type=Path)
     p.add_argument("--structural-proof",required=True,type=Path)
-    p.add_argument("--full-compiler-ab",action="store_true")
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument("--full-compiler-ab",action="store_true")
+    mode.add_argument("--focused-save",action="store_true",
+                      help="Compile the exact disposable 688-map composition once; no A/B claim.")
     p.add_argument("--kalos-audit-dir",type=Path)
     args=p.parse_args(argv)
+    if args.focused_save and not args.kalos_audit_dir:
+        p.error("--focused-save requires --kalos-audit-dir")
     try:
         runner=mixed.this_windows_ci()
         game=preflight.checked_path(ROOT/"game",kind="directory")
@@ -785,6 +793,18 @@ def main(argv=None):
             prove_kalos_layout(args.kalos_audit_dir.resolve(),target,census,args.structural_proof.resolve(),runner)
             kalos.append(result)
         def stage(structural,fresh,payload,hashes,kanto,hoenn,johto):
+            if args.focused_save:
+                assert_attestation(before,fresh)
+                prepared=structural.parent/"mixed-native-game"
+                copied=copy_runtime(game,prepared,file_inventory(game))
+                apply_attested(structural,prepared,payload,copied)
+                same_geometry(structural,prepared,hashes,payload,copied)
+                after_layout(prepared)
+                same_geometry(structural,prepared,hashes,payload,copied)
+                shutil.rmtree(prepared)
+                boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,focused_save=True)
+                shutil.rmtree(structural.parent/"kalos-map-inventory-only")
+                return
             result.append(boot(game,runner,before,exe_blob,structural,fresh,payload,hashes,kanto,hoenn,johto,
                                after_layout=after_layout if args.kalos_audit_dir else None))
             # Release the 677-map PBS smoke copy before another full copy.
@@ -799,6 +819,10 @@ def main(argv=None):
                 boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,control)
                 shutil.rmtree(structural.parent/"kalos-map-inventory-only")
         mixed.trial(game,runner,census,after_proof=stage)
+        if args.focused_save:
+            REQUIRE(len(kalos)==1 and preflight.present(runner/KALOS_NATIVE),
+                    "A prova focada de save não chegou à cópia compilada.")
+            return 0
         REQUIRE(len(result)==1,"A montagem não chegou ao teste nativo.")
         REQUIRE(not args.kalos_audit_dir or len(kalos)==1,"Auditoria Kalos não chegou à montagem.")
         with output.open("x",encoding="utf-8") as stream:
