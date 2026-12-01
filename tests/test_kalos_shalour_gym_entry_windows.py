@@ -3,6 +3,7 @@ from collections import Counter
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -30,6 +31,8 @@ class WindowsShalourGymEntry(unittest.TestCase):
         self.assertIn(b"wins(local) == TRAINERS.length",raw)
         witness=c.read(ROOT,"qa/kalos_shalour_gym_entry_windows/check_shalour_gym_entry.rb")
         self.assertIn(c.PROOF.encode(),witness)
+        self.assertIn(b"flags[BlueKalosReflection::R11_DUO_WON]=true",witness)
+        self.assertNotIn(b"source::R11_DUO_WON",witness)
         self.assertNotRegex(witness,rb'flags\["shalour_(?:shun|dash|rolanda|kate)_won"\]\s*=(?!=)')
         workflow=c.read(ROOT,".github/workflows/kalos-shalour-gym-entry-windows-standalone.yml")
         self.assertNotRegex(workflow,rb"(?i)android|codex|upload-artifact|runs-on: self-hosted")
@@ -92,3 +95,31 @@ class WindowsShalourGymEntry(unittest.TestCase):
             self.assertFalse((game/"Data/blue-kalos-shalour-gym-ready.txt").exists())
             self.assertFalse((game/"PBS").exists())
             self.assertTrue(result.is_dir())
+
+
+    @unittest.skipUnless(os.getenv("KALOS_RUBY_BIN"),"optional exact local Ruby runtime")
+    def test_native_prior_checkpoint_uses_reflection_not_gym_constant(self):
+        qa=c.read(ROOT,"qa/kalos_shalour_gym_entry_windows/check_shalour_gym_entry.rb").decode("utf8")
+        reflection=c.ROOT/"scripts/regions/KalosReflection.rb"
+        tower=c.ROOT/"scripts/regions/KalosShalourTower.rb"
+        gym=c.ROOT/"scripts/regions/KalosShalourGym.rb"
+        exact_seed,=[line.strip() for line in qa.splitlines() if "R11_DUO_WON" in line]
+        probe=r"""
+ARGV.each { |path| load path }
+source=BlueKalosShalourGym
+raise "wrong target module contract" if source.const_defined?(:R11_DUO_WON,false)
+module BlueKalosGeosenge
+  def self.r11_open?; true; end
+  def self.flags; @flags ||= {}; end
+end
+flags=source.flags
+"""
+        probe+=exact_seed+chr(10)+r"""
+raise "exact Reflection receipt missing" unless flags=={BlueKalosReflection::R11_DUO_WON=>true}
+raise "Reflection receipt improperly opened gym" if source.gym_open? || source.arena_open?
+flags[BlueKalosShalourTower::RIVAL_WIN]=true
+raise "native Tower flag did not open only entry" unless source.gym_open? && !source.arena_open? && source.wins(flags)==0
+"""
+        result=subprocess.run([os.environ["KALOS_RUBY_BIN"],"--disable-gems","-",
+            str(reflection),str(tower),str(gym)],input=probe,text=True,capture_output=True,check=False)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)

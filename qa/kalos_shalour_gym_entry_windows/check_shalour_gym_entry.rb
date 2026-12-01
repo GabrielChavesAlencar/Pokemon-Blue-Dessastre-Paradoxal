@@ -65,7 +65,7 @@ module KalosShalourGymEntryWindowsProof
     flare=BlueKalosGeosenge::FLARE_KEYS
     flare.each { |key| flags[key]=true }
     flags["geosenge_korrina_won"]=true
-    flags[source::R11_DUO_WON]=true # Real native receipt from 46699144832.
+    flags[BlueKalosReflection::R11_DUO_WON]=true # Real native receipt from 46699144832.
     win=tower::RIVAL_WIN
     check(BlueKalosGeosenge.r11_open? && source.flags.equal?(flags) && !source.ready? &&
       !flags.key?(win) && !source.gym_open? && !source.arena_open? && source.wins(flags)==0,
