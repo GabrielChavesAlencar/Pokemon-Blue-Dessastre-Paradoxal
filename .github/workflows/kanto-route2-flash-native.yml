@@ -1,0 +1,91 @@
+name: "Kanto Route 2: Flash nativo isolado"
+'on':
+  push:
+    branches: [fix/kanto-route2-flash]
+    paths:
+      - '.github/workflows/kanto-route2-flash-native.yml'
+      - 'scripts/regions/KantoK04Field.rb'
+      - 'scripts/regions/k04_gameplay.py'
+      - 'scripts/regions/KantoK04NativeCheck.rb'
+      - 'scripts/battle_polish/RegionalPolicy.rb'
+permissions:
+  contents: read
+jobs:
+  native-k04:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: core.autocrlf
+      GIT_CONFIG_VALUE_1: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar o catálogo de prova histórico numa cópia descartável
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $historical='02732eadaedf49f3728755edb2bd2654ceae3897'
+          git fetch --depth 1 --no-tags origin $historical
+          if($LASTEXITCODE -ne 0){throw 'Catálogo K04 não disponível'}
+          git restore --source=$historical -- data/regions/kanto-source.json data/kanto-music-rules.json site/public/data/kanto.json
+          if($LASTEXITCODE -ne 0){throw 'Catálogo K04 inconsistente'}
+          python scripts/install_game.py --apply --skip-kanto
+          if($LASTEXITCODE -ne 0){throw 'Base de teste descartável indisponível'}
+          python scripts/regions/ensure_source.py
+          if($LASTEXITCODE -ne 0){throw 'Fonte FRLG verificada indisponível'}
+          python scripts/regions/pilot.py --output .blue-work/kanto-release-pilot
+          if($LASTEXITCODE -ne 0){throw 'Montagem isolada K04 rejeitada'}
+          python scripts/regions/qa_k04_migration.py --isolate-pilot
+          if($LASTEXITCODE -ne 0){throw 'Pasta de save sintético não isolada'}
+      - name: Testar MO, recuperação de recibo e iluminação no Game.exe original
+        run: |
+          $ProgressPreference='SilentlyContinue'
+          $ErrorActionPreference='Stop'
+          $candidate=(Resolve-Path '.blue-work/kanto-k04-gameplay').Path
+          $check="$candidate/Data/blue-kanto-k04-proof.txt"
+          $errorFile="$candidate/Data/blue-kanto-error.txt"
+          $mesa=Join-Path $env:RUNNER_TEMP 'kanto-flash-mesa.7z'
+          $driver=Join-Path $env:RUNNER_TEMP 'kanto-flash-mesa'
+          curl.exe --fail --location --max-time 180 --retry 2 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -o $mesa
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {throw 'Driver QA não autenticado'}
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if($LASTEXITCODE -ne 0){throw 'Extração de driver falhou'}
+          Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+            Where-Object { $_.FullName -match '[\/]x64[\/]' } |
+            ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $candidate }
+          if(-not (Test-Path "$candidate/opengl32.dll")) {throw 'Driver QA ausente'}
+          python scripts/regions/native_check.py $candidate --k04
+          if($LASTEXITCODE -ne 0){throw 'QA K04 não preparado'}
+          for($attempt=1;$attempt -le 2;$attempt++){
+            $stdout=".blue-work/kanto-flash-out-$attempt.txt"
+            $stderr=".blue-work/kanto-flash-err-$attempt.txt"
+            $proc=Start-Process -FilePath "$candidate/Game.exe" -WorkingDirectory $candidate -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            $null=$proc.Handle
+            if(-not $proc.WaitForExit(180000)){
+              Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue
+              throw 'Execução nativa excedeu o tempo'
+            }
+            if((Test-Path -LiteralPath $check) -or (Test-Path -LiteralPath $errorFile)){break}
+            if(-not ((Get-Content $stdout,$stderr -Raw -ErrorAction SilentlyContinue) -match '(?i)compil')){break}
+          }
+          if(!(Test-Path -LiteralPath $check -PathType Leaf) -or (Test-Path -LiteralPath $errorFile -PathType Leaf)){
+            Get-Content $stdout,$stderr,$errorFile,"$candidate/Data/blue-kanto-k04-stage.txt" -ErrorAction SilentlyContinue | Select-Object -Last 100
+            throw 'Sem prova nativa K04'
+          }
+          $proof=Get-Content -LiteralPath $check -Raw
+          if($proof -notmatch '"hm"\s*=>\s*"BLUE_KANTO_HM_FLASH"' -or $proof -notmatch '"native_effect"\s*=>\s*true') {throw 'O jogo não comprovou a MO Flash real e a luz'}
+          Write-Host 'KANTO_ROUTE2_FLASH_NATIVE_RECOVERY_OK'
+      - if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kanto-route2-flash-native-receipt
+          path: .blue-work/kanto-k04-gameplay/Data/blue-kanto-k04-proof.txt
+          if-no-files-found: error
