@@ -25,6 +25,7 @@ from qa.unified_campaign import johto_r36_sudowoodo_preflight as sudo
 from qa.unified_campaign import johto_r36_sudowoodo_native as sd_native
 from qa.unified_campaign import johto_r36_r37_native as gate37
 from qa.unified_campaign import johto_r37_ecruteak_native as ecr
+from qa.unified_campaign import johto_ecruteak_burned_vestibule as burned
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -1683,6 +1684,91 @@ puts "original guarded R37 and one-shot Ecruteak arrival intact"
                                capture_output=True,check=False,timeout=45)
         self.assertEqual(run.returncode,0,run.stderr.decode(errors="replace"))
         self.assertIn(b"one-shot Ecruteak arrival intact",run.stdout)
+
+
+class BurnedTowerVestibuleContract(unittest.TestCase):
+    def test_burned_vestibule_receipt_requires_block_before_city_intro_once_and_no_rival(self):
+        raw=chr(10).join(["JOHTO_ECR_BURNED_VESTIBULE_RESULT_V1",T,"800,37,61","40,1,1,1,1,1,1,2,40",
+                         "800,25,32,0","800,25,32,801,15,25","801,15,23","1,1,0,1","0,0,0,0",
+                         "801,15,26,800,25,33","800,37,61,88,88,0",""]).encode()
+        result=burned.proof(raw,T,[800,801])
+        self.assertEqual(result["native_player_touch_transfers"],2)
+        self.assertTrue(result["native_burned_tower_intro_on_first_touch_only"])
+        self.assertFalse(result["rival_or_beasts_triggered"])
+        for bad in (raw[:-1],raw.replace(b"800,25,32,0",b"800,25,32,1"),
+                    raw.replace(b"1,1,0,1",b"1,1,1,1"),raw.replace(b"0,0,0,0",b"1,0,0,0"),
+                    raw.replace(b"801,15,26,800,25,33",b"801,15,25,800,25,32")):
+            with self.assertRaises(source.SourceError):
+                burned.proof(bad,T,[800,801])
+
+    def test_burned_vestibule_no_regional_pbs_connection_or_b1f_metadata(self):
+        ids=[800,801]
+        self.assertEqual(set(burned.regional_pbs(ids)),{a.LOCAL_PBS_METADATA})
+        old=[[40,b"W",0,41,b"E",1]]
+        meta={10:object()}
+        new={k:RubyObject("GameData::MapMetadata",{"@real_name":name,"@outdoor_map":out})
+             for k,name,out in ((800,burned.SPEC[0][2],True),(801,burned.ROOM,False))}
+        burned.preserve_tables(old,old,meta,{**meta,**new},ids)
+        for extra in (old+[[800,b"S",10,117,b"N",0]],old+[[801,b"N",0,802,b"S",0]]):
+            with self.assertRaises(source.SourceError):
+                burned.preserve_tables(old,extra,meta,{**meta,**new},ids)
+        with self.assertRaises(source.SourceError):
+            burned.preserve_tables(old,old,meta,{**meta,**new,802:new[801]},ids)
+
+    def test_burned_vestibule_original_guard_and_intro_and_absent_backend_in_ruby(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Burned Tower original requer Ruby")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/burned.RUBY,root/gate37.ECR_REL)
+        for rel,blob in ((gate37.ECR_REL,gate37.ECR_BLOB),(ecr.RUBY,burned.V25_BLOB)):
+            raw=(root/rel).read_bytes().replace(bytes([13,10]),bytes([10]))
+            self.assertEqual(hashlib.sha1(b"blob "+str(len(raw)).encode()+bytes([0])+raw).hexdigest(),blob)
+        src=(root/burned.RUBY).read_text()
+        for k in ("intro_touch(8,room,true)","intro_touch(2,room,false)","interpret_without_transfer(ev)",
+                  "O.cross(scene,", "rival=story.tower_rival", "need(!ready && rival==false && beasts==false"):
+            self.assertIn(k,src)
+        for k in ("reserve_transfer","transfer_player","moveto(","through=","flags[TOWER]=","fog_earned?==true"):
+            self.assertNotIn(k,src)
+        driver="""
+ARGV.each { |f| load f }
+q=JohtoEcruteakBurnedVestibuleCheck
+b=BlueJohtoEcruteak
+intro=b.method(:burned_tower)
+rival=b.method(:tower_rival)
+b.singleton_class.prepend(q::StoryWitness)
+raise unless b.method(:burned_tower).super_method==intro && b.method(:tower_rival)==rival
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {"progress"=>{}}; end
+  def self.progress; regional_state.fetch("progress"); end
+end
+module BlueRegions
+  def self.local_achievements(*); ["PLAIN"]; end
+end
+class TrainerBattle
+  def self.start(*); raise "unreviewed battle must not start"; end
+end
+def _INTL(x); x; end
+q.instance_variable_set(:@active,true)
+[:intros,:messages].each { |x| q.instance_variable_set("@"+x.to_s,[]) }
+f=b.progress
+raise unless eval(q::GUARD)==false && b.burned_tower==false && f.empty?
+f["ecruteak_visited"]=true
+raise unless eval(q::GUARD)==true && b.burned_tower==true && b.burned_tower==false
+raise unless b.trainers_ready? == false && b.tower_rival==false && b.legendary_awakening==false
+raise unless q.intros==[[false,false],[true,true],[false,true]] &&
+             f=={"ecruteak_visited"=>true,"burned_tower_entered"=>true} &&
+             q.messages==["Burned Tower: ha sinais de antigos Pokemon lendarios por aqui.",
+                          "O combate do rival ainda nao esta instalado no piloto."]
+puts "original tower intro once and absent rival backend safely refused"
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            p=Path(temp)/"burned-vestibule-contract.rb"
+            p.write_text(driver,encoding="utf-8")
+            run=subprocess.run([ruby,"--disable-gems",str(p),*map(str,files)],cwd=temp,
+                               capture_output=True,check=False,timeout=45)
+        self.assertEqual(run.returncode,0,run.stderr.decode(errors="replace"))
+        self.assertIn(b"absent rival backend safely refused",run.stdout)
 
 
 if __name__=="__main__":
