@@ -315,9 +315,10 @@ def validate_runtime_proof(proof, scenario, token):
     # Both exact negative-border attempts must finish their stationary stock
     # bump separately, each with one observed native step callback.
     denied_bumps=len(scenario["route32"]["bypass"])
-    REQUIRE(isinstance(autos,list) and len(autos)==5 and all(type(v) is int for v in autos)
+    REQUIRE(isinstance(autos,list) and len(autos)==6 and all(type(v) is int for v in autos)
             and 0 < opening_steps < 300 and autos[0] in (0,opening_steps) and
-            600 <= steps < 900 and denied_bumps == autos[4] == 2 and autos[1] == steps+denied_bumps and
+            600 <= steps < 900 and denied_bumps == autos[4] == 2 and autos[5] == 1 and
+            autos[1] == steps + denied_bumps + autos[5] and
             autos[2:4] == [(autos[0]+autos[1])%300,(autos[0]+autos[1])//300] and autos[3] in (2,3),
             "Game.exe não comprovou a cadência observada dos autosaves sintéticos.")
 
@@ -467,7 +468,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 55 and lines[0] == "JOHTO_SMOKE_RESULT_V11"
+    REQUIRE(len(lines) == 55 and lines[0] == "JOHTO_SMOKE_RESULT_V12"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -490,7 +491,7 @@ def engine_report(raw):
                    "finish":row(lines[14],3), "walks":row(lines[15],2)},
             "r30":{"borders":[row(line,7) for line in lines[16:20]],
                    "reached":row(lines[20],3), "returned":row(lines[21],3), "walks":row(lines[22],6)},
-            "synthetic_autosaves":row(lines[23],5),
+            "synthetic_autosaves":row(lines[23],6),
             "violet":{"doors":[door_record(l) for l in lines[24:30]],
                       "borders":[row(l,7) for l in lines[30:32]],
                       "tower":row(lines[32],3),"returned":row(lines[33],3),"walks":row(lines[34],4)},
@@ -607,7 +608,7 @@ def run():
         gym=proof["gym"]
         combat=gym["combat"]
         passage=proof["route32"]
-        receipt={"schema":11,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        receipt={"schema":12,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
                  "native_executable_git_blob":exe_blob,
@@ -658,9 +659,10 @@ def run():
                  "synthetic_route_autosave":{"stock_cadence_steps":300,
                                              "stock_plugin_sha256":AUTOSAVE_SHA256,
                                              "opening_steps_inherited":proof["synthetic_autosaves"][0],
-                                             "route_steps":proof["synthetic_autosaves"][1]-proof["synthetic_autosaves"][4],
+                                             "route_steps":proof["synthetic_autosaves"][1]-sum(proof["synthetic_autosaves"][4:6]),
                                              "observed_native_step_callbacks":proof["synthetic_autosaves"][1],
                                              "stationary_border_bump_callbacks":proof["synthetic_autosaves"][4],
+                                             "zephyr_gate_landing_callbacks":proof["synthetic_autosaves"][5],
                                              "remaining_steps":proof["synthetic_autosaves"][2],
                                              "disposable_file_count":proof["synthetic_autosaves"][3],
                                              "stock_thresholds_seen":list(range(300,300*(1+proof["synthetic_autosaves"][3]),300)),

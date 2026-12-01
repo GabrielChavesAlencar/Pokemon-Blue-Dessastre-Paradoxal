@@ -247,6 +247,23 @@ STDOUT.write(result.join("\\n") + "\\n")
             with self.assertRaisesRegex(ValueError,"inicial Kalos"):
                 native.kalos_opening_wire(Path("fake"),set(mids),[mids[1]],nodes,TOKEN)
 
+    def test_synthetic_save_witness_requires_exact_four_new_names_and_nonce(self):
+        rows=ROWS+[("KALOS",18,2,1,14,9,51)]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"saves").mkdir()
+            (root/"Data").mkdir()
+            report=root/native.SYNTHETIC_SAVE_PROOF
+            report.write_bytes(("BLUE_MIXED_SYNTHETIC_SAVE_PROOF_V1\n"+TOKEN+"\nKANTO\nHOENN\nJOHTO\nKALOS\n").encode())
+            for row in rows:
+                (root/"saves"/f"Blue Mixed QA {row[0]}.rxdata").write_bytes(b"test")
+            native.validated_synthetic_saves(root,root,rows,TOKEN)
+            with self.assertRaisesRegex(ValueError,"prova nativa"):
+                native.validated_synthetic_saves(root,root,rows,"a"*24)
+            (root/"saves"/"Extra.rxdata").write_bytes(b"extra")
+            with self.assertRaisesRegex(ValueError,"Inventário de saves"):
+                native.validated_synthetic_saves(root,root,rows,TOKEN)
+
     def test_cli_never_accepts_workspace_on_non_windows(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),self.assertRaises(ValueError):
             mixed.this_windows_ci()

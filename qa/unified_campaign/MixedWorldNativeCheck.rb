@@ -109,6 +109,59 @@ module MixedWorldNativeCheck
     scene.dispose if scene
   end
 
+  def self.synthetic_save_matrix(token, rows)
+    require!(File.binread("Data/blue-mixed-verify-synthetic-saves.txt", 32) == token,
+             "Nonce do save sintético inválido.")
+    names = BlueKantoTitle.start_region_names
+    kalos = BlueKantoTitle::START_REGIONS.index { |entry| entry[0].start_with?("Kalos") }
+    johto = BlueKantoTitle::START_REGIONS.index { |entry| entry[1] == :johto }
+    require!(kalos && johto && names[kalos].include?("indispon") &&
+             names[johto].include?("instala") && !BlueRegionStart.request_initial("KALOS") &&
+             !BlueRegionStart.request_initial("JOHTO"),
+             "O menu liberou mapa sem um recibo regional de instalação.")
+    slots = {}
+    rows.each do |label, mid, x, y|
+      File.binwrite(STAGE, "save_synthetic_#{label.downcase}")
+      SaveData.mark_values_as_unloaded
+      $data_system.start_map_id, $data_system.start_x, $data_system.start_y = mid, x, y
+      require!(BlueRegionStart.request_initial("DECADES"), "Escopo sintético de início indisponível.")
+      Game.start_new
+      require!([$game_map.map_id, $game_player.x, $game_player.y] == [mid,x,y],
+               "Spawn regional antes do save sintético divergente.")
+      # The menu is deliberately not unlocked. Tag the known synthetic
+      # starting state so load can prove the four labels remain independent.
+      isolated = BlueRegions.new_state(label)
+      $PokemonGlobal.blue_regions = isolated
+      slot = "Blue Mixed QA #{label}"
+      path = File.expand_path(SaveData.get_full_path(slot))
+      require!(File.dirname(path).downcase == @saves.downcase &&
+               File.basename(path) == "#{slot}.rxdata" && !File.exist?(path) &&
+               !File.symlink?(path),"Slot sintético inválido ou já existente.")
+      require!(Game.save(slot),"O salvamento sintético não foi gravado.")
+      stat = File.lstat(path)
+      require!(stat.file? && !stat.symlink? && stat.nlink==1 &&
+               (1..67_108_864).cover?(stat.size),"Arquivo de save sintético inválido.")
+      slots[label]=[path,File.binread(path),isolated]
+    end
+    rows.reverse_each do |label, mid, x, y|
+      File.binwrite(STAGE, "reload_synthetic_#{label.downcase}")
+      path, raw, expected = slots.fetch(label)
+      saved = SaveData.read_from_file(path)
+      require!(saved.is_a?(Hash),"Slot sintético não retornou um save nativo.")
+      SaveData.mark_values_as_unloaded
+      Game.load(saved)
+      require!([$game_map.map_id,$game_player.x,$game_player.y] == [mid,x,y] &&
+               BlueRegions.snapshot == expected && expected["initial"]==label &&
+               expected["current"]==label && File.binread(path)==raw,
+               "Reabrir save misto perdeu localização, estado ou alterou o arquivo.")
+    end
+    require!(slots.values.all? { |path, raw, _| File.binread(path)==raw } &&
+             Dir.children(@saves).sort == slots.values.map{|row| File.basename(row[0])}.sort,
+             "Há saves extras na pasta descartável.")
+    File.binwrite("Data/blue-mixed-synthetic-saves-proof.txt",
+                  (["BLUE_MIXED_SYNTHETIC_SAVE_PROOF_V1",token] + rows.map{|r|r[0]}).join("\n")+"\n")
+  end
+
   def self.run(config_file, result)
     original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     token, rows = parse(config_file)
@@ -118,6 +171,9 @@ module MixedWorldNativeCheck
       disposable_walk(token, rows.fetch(2), "new-bark", "NEW_BARK")
       if rows.length==4
         disposable_walk(token, rows.fetch(3), "kalos-opening", "KALOS_OPENING")
+        if File.file?("Data/blue-mixed-verify-synthetic-saves.txt")
+          synthetic_save_matrix(token, rows)
+        end
       end
       lines = ["BLUE_MIXED_BOOT_PROOF_V1", token, *observed.map { |row| row.join(",") }]
       File.binwrite(result, lines.join("\n") + "\n")

@@ -32,6 +32,8 @@ KALOS_STRUCTURE = "blue-kalos-mixed-688.json"
 KALOS_NATIVE = "blue-kalos-mixed-native-688.json"
 KALOS_WARP_IN = "Data/blue-mixed-kalos-opening.txt"
 KALOS_WARP_OUT = "Data/blue-mixed-kalos-opening-result.txt"
+SYNTHETIC_SAVE_REQUEST = "Data/blue-mixed-verify-synthetic-saves.txt"
+SYNTHETIC_SAVE_PROOF = "Data/blue-mixed-synthetic-saves-proof.txt"
 KALOS_AUDIT_SHA = "bd4350cc657b26b8870e7b85c30eeaf5f5d790b1"
 PHASE = "Data/blue-mixed-native-stage.txt"
 REGIONS = ("KANTO", "HOENN", "JOHTO")
@@ -627,6 +629,20 @@ def kalos_opening_wire(target,added,homes,infos,token):
             "".join(engine.wire_row(row)+"\n" for row in rows)).encode("ascii")
 
 
+def validated_synthetic_saves(target,profile,rows,token):
+    labels=[r[0] for r in rows]
+    expected=("\n".join(["BLUE_MIXED_SYNTHETIC_SAVE_PROOF_V1",token,*labels])+"\n").encode("ascii")
+    REQUIRE(labels==list(REGIONS)+["KALOS"] and
+            mixed.READ(target,SYNTHETIC_SAVE_PROOF,optional=True)==expected,
+            "Não há prova nativa inédita de reabertura dos quatro saves sintéticos.")
+    root=preflight.checked_path(profile/"saves",kind="directory")
+    paths=sorted(root.iterdir())
+    REQUIRE([p.name for p in paths]==sorted(f"Blue Mixed QA {key}.rxdata" for key in labels),
+            "Inventário de saves escapou da pasta sintética.")
+    for path in paths:
+        preflight.checked_path(path,kind="file",maximum=67_108_864)
+
+
 def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,control=None):
     side=structural.parent/"kalos-map-inventory-only"
     side=preflight.checked_path(side,kind="directory")
@@ -696,7 +712,8 @@ def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,contr
             full_index=loads(after[1][mixed.INFOS])
             REQUIRE(all(full_index[i]==row for i,row in control_index.items()),
                     "MapInfos do compilador mudou mapas já instalados.")
-            for rel,raw in {KALOS_WARP_IN:wire,"Data/blue-mixed-johto-player.rb":
+            for rel,raw in {KALOS_WARP_IN:wire,SYNTHETIC_SAVE_REQUEST:token.encode("ascii"),
+                             "Data/blue-mixed-johto-player.rb":
                              (ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes()}.items():
                 with (target/rel).open("xb") as stream:
                     stream.write(raw)
@@ -711,10 +728,12 @@ def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,contr
                 REQUIRE(mixed.READ(target,KALOS_WARP_OUT,optional=True)==wire.replace(
                             b"BLUE_MIXED_KALOS_OPENING_V1",b"BLUE_MIXED_KALOS_OPENING_PROOF_V1",1),
                         "Game.exe não confirmou as seis portas de Kalos após compilar.")
+            if full:
+                validated_synthetic_saves(target,profile,rows,token)
         except (ValueError,OSError) as exc:
             phase=mixed.READ(target,PHASE,optional=True) or b"none"
             raise ValueError(str(exc)+" Kalos native stage: "+phase.decode("ascii",errors="replace")[:52]) from exc
-        REQUIRE(delta.capture(target)==after and not any((profile/"saves").iterdir()),
+        REQUIRE(delta.capture(target)==after and (full or not any((profile/"saves").iterdir())),
                 "A abertura conjunta mudou mapas ou registrou save.")
     with (runner/KALOS_NATIVE).open("x",encoding="utf-8") as stream:
         json.dump({"status":"WINDOWS_688_NATIVE_FOUR_STARTS_QA_ONLY",
@@ -722,10 +741,15 @@ def boot_kalos_688(game,runner,structural,payload,hashes,kanto,hoenn,johto,contr
                    "compiled_scope":("full compiler including legacy map migration" if full else
                                      "PBS and official verification, no legacy map migration"),
                    "same_677_maps_as_full_control":full,"kalos_native_round_trip_doors":6 if full else 0,
+                   "synthetic_save_slots_reopened":4 if full else 0,"live_or_legacy_saves_accessed":False,
+                   "legacy_save_migration_tested":False,
+                   "menu_unverified_install_block_preserved":full,
                    "permanent_allocations":[],"can_install":False,"ready":False,
                    "cross_region_travel":False,"title_selection":False,"published":False,
                    "git_checkout":os.environ["BLUE_CENSUS_REVISION"]},stream,indent=2)
         stream.write("\n")
+    if full:
+        print("MIXED_NATIVE_SYNTHETIC_SAVE_REOPEN: FOUR_REGIONS_QA_ONLY",flush=True)
     print("MIXED_KALOS_688_NATIVE: "+("FOUR_STARTS_SIX_KALOS_DOORS_FULL_COMPILER_QA_ONLY" if full
                                     else "FOUR_REGIONAL_STARTS_QA_ONLY"),flush=True)
 

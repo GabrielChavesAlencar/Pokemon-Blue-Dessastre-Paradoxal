@@ -286,7 +286,8 @@ module JohtoOpeningNativeCheck
     require!(!moves.empty? && !pbMapInterpreter.running?,"Johto QA: não andou até o gate")
     moves.each { |dir| step(dir); on_foot! }
     require!(position==[src,*t] && ev.starting,"Johto QA: chegada ao evento não acionou o gate")
-    _,lines=scene_stage(allowed ? "Route32 after badge" : "Route32 before badge") do
+    expected=allowed ? [dst,*a] : [src,*t]
+    update_gate = lambda do
       JohtoFalknerNativeBattleCheck.route_gate_dialogue do
         deadline=System.uptime+35
         loop do
@@ -298,7 +299,16 @@ module JohtoOpeningNativeCheck
         end
       end
     end
-    expected=allowed ? [dst,*a] : [src,*t]
+    _,lines=scene_stage(allowed ? "Route32 after badge" : "Route32 before badge") do
+      if allowed
+        # V11 observed the stock Game_Player update counting the automatic
+        # scripted transfer's arrival. Don't count it as walking or allow it
+        # on the denied gate, arbitrary position, or any 201 door.
+        measure_foot_action(:landing,expected,&update_gate)
+      else
+        update_gate.call
+      end
+    end
     require!(position==expected && !$game_temp.player_transferring &&
              (allowed ? lines.empty? && $game_player.direction==6 : lines.length==1),
              "Johto QA: passagem física ou recusa do gate divergiu")
@@ -343,8 +353,8 @@ module JohtoOpeningNativeCheck
   module StockStepTrace
     def trigger(event, *args)
       return super unless event == :on_player_step_taken && JohtoOpeningNativeCheck.autosave_audit
-      from=caller_locations(1,1).first
-      JohtoOpeningNativeCheck.trace_stock_step(from) { super }
+      from,caller=caller_locations(1,2)
+      JohtoOpeningNativeCheck.trace_stock_step(from,caller) { super }
     end
   end
 
@@ -368,9 +378,13 @@ module JohtoOpeningNativeCheck
     # The dispatched callback is the one that pbOnStepTaken calls nine
     # lines into the reviewed stock Essentials method (same VM script label).
     step_file, step_line=Object.instance_method(:pbOnStepTaken).source_location
-    require!(step_file && step_line, "Johto QA: pbOnStepTaken nativo não reconhecido")
-    @autosave_audit = {step_file: step_file, step_dispatch_line: step_line+9, start: start_count, steps: 0, thresholds: [], active: false, source: file,
-                       walk: 0, bumps: [], action: nil, scene_stage: "spawn",
+    player_file, player_line=Game_Player.instance_method(:update_event_triggering).source_location
+    require!(step_file && step_line && player_file && player_line,
+             "Johto QA: cadeia nativa de callback de passos não reconhecida")
+    @autosave_audit = {step_file: step_file, step_dispatch_line: step_line+9,
+                       player_file: player_file, player_dispatch_line: player_line+9,
+                       start: start_count, steps: 0, thresholds: [], active: false, source: file,
+                       walk: 0, bumps: [], landings: [], action: nil, scene_stage: "spawn",
                        save_count: $game_system.save_count}
     EventHandlers.singleton_class.prepend(StockStepTrace)
     Game.singleton_class.prepend(StockSaveTrace)
@@ -378,25 +392,28 @@ module JohtoOpeningNativeCheck
 
   # Account one native callback per real forward move. A blocked bump is an
   # explicit second kind of action: unchanged tile, +0 walk distance and +1
-  # stock bump statistic. No route-wide off-by-one or arbitrary extras.
+  # stock bump statistic. The gated arrival is a third kind: map changes but
+  # no distance or bump, with its own exact expected destination.
   def self.measure_foot_action(kind,tile)
     a=@autosave_audit
     return yield unless a
     start=position
     distance, bumps = $stats.distance_walked, $stats.bump_count
-    require!(!a[:action] && !$game_player.moving? && [:walk,:bump].include?(kind),
+    require!(!a[:action] && !$game_player.moving? && [:walk,:bump,:landing].include?(kind) &&
+             (kind!=:landing || (a[:scene_stage]=="Route32 after badge" &&
+                                 a[:landings].empty? && start[0]!=tile[0])),
              "Johto QA: ação a pé começou com outra animação ativa em #{start.inspect}")
     a[:action]={kind: kind,tile: tile,hits: 0}
     result=yield
-    need_stats=kind==:walk ? [distance+1,bumps] : [distance,bumps+1]
+    need_stats=[distance+(kind==:walk ? 1 : 0),bumps+(kind==:bump ? 1 : 0)]
     require!(!$game_player.moving? && position==tile &&
              (kind!=:bump || start==tile) && [$stats.distance_walked,$stats.bump_count]==need_stats &&
              a[:action][:hits]==1,
              "Johto QA: #{kind} em #{tile.inspect} não correspondeu ao callback/estatística nativa")
-    if kind==:bump
-      a[:bumps] << tile
-    else
-      a[:walk] += 1
+    case kind
+    when :bump then a[:bumps] << tile
+    when :landing then a[:landings] << tile
+    when :walk then a[:walk] += 1
     end
     result
   ensure
@@ -413,13 +430,15 @@ module JohtoOpeningNativeCheck
     a[:scene_stage]=original if a
   end
 
-  def self.trace_stock_step(from)
+  def self.trace_stock_step(from,caller)
     a = @autosave_audit
     action=a[:action]
     require!(action && action[:hits]==0 && position==action[:tile],
              "Johto QA: tick extra em #{a[:scene_stage]} #{position.inspect}, esperado #{action.inspect}")
     require!(from && from.base_label=="pbOnStepTaken" && from.path==a.fetch(:step_file) &&
-             from.lineno==a.fetch(:step_dispatch_line),
+             from.lineno==a.fetch(:step_dispatch_line) && caller &&
+             caller.base_label=="update_event_triggering" && caller.path==a.fetch(:player_file) &&
+             caller.lineno==a.fetch(:player_dispatch_line),
              "Johto QA: tick não veio de pbOnStepTaken nativo em #{a[:scene_stage]}")
     require!(!a.fetch(:active) && !$PokemonGlobal.ice_sliding &&
              ($player.autosave_steps || 0) == (a.fetch(:start)+a.fetch(:steps)) % AUTO_EVERY,
@@ -457,14 +476,15 @@ module JohtoOpeningNativeCheck
     result
   end
 
-  def self.verify_walk_autosave(manual_before, allowed_maps, steps, denied_tiles)
+  def self.verify_walk_autosave(manual_before, allowed_maps, steps, denied_tiles, landing)
     a = @autosave_audit
     start, native, witnessed = a.values_at(:start,:steps,:thresholds)
     ending = (start+native) % AUTO_EVERY
     count = (start+native) / AUTO_EVERY
-    bumps=a.fetch(:bumps)
+    bumps,landings=a.values_at(:bumps,:landings)
     require!(denied_tiles.length==2 && denied_tiles.uniq.length==2 && bumps==denied_tiles &&
-             (600...900).cover?(steps) && a.fetch(:walk)==steps && native==steps+bumps.length &&
+             landings==[landing] && (600...900).cover?(steps) && a.fetch(:walk)==steps &&
+             native==steps+bumps.length+landings.length &&
              [2,3].include?(count) &&
              $player.autosave_steps == ending && $game_system.save_count == a.fetch(:save_count)+count &&
              witnessed.map(&:first) == (1..count).map { |n| n*AUTO_EVERY },
@@ -484,7 +504,7 @@ module JohtoOpeningNativeCheck
                saved[:player]&.autosave_steps == 0 && saved[:game_system]&.save_count == a.fetch(:save_count)+i+1,
                "Johto QA: autosave sintético não contém o mapa/contador do callback observado")
     end
-    [start,native,ending,count,bumps.length]
+    [start,native,ending,count,bumps.length,landings.length]
   end
 
   def self.route_segment(config, r30, violet_config, sprout_config, gym_config,route32,opening_steps)
@@ -529,7 +549,9 @@ module JohtoOpeningNativeCheck
                passage.fetch("return").fetch("steps")
       maps = [spawn[0], city[0], *r30.map(&:first), v.fetch("tower")[0],
               tower.fetch("waypoint")[0], gym.fetch("waypoint")[0],passage.fetch("walk")[0]].uniq
-      autosaves = verify_walk_autosave(manual_before,maps,steps,route32.fetch("bypass"))
+      gate=route32.fetch("gate")
+      autosaves = verify_walk_autosave(manual_before,maps,steps,route32.fetch("bypass"),
+                                      [gate.fetch("destination"),*gate.fetch("arrival")])
       {"spawn" => spawn, "city" => reached_city, "finish" => position, "walks" => [town_steps, east_steps],
        "doors" => [out, back], "r30" => extension, "synthetic_autosaves" => autosaves}
     ensure
@@ -601,7 +623,7 @@ module JohtoOpeningNativeCheck
   end
 
   def self.write_proof(path, token, start, saved, doors, route)
-    rows = ["JOHTO_SMOKE_RESULT_V11", token, start.join(","), saved.join(",")]
+    rows = ["JOHTO_SMOKE_RESULT_V12", token, start.join(","), saved.join(",")]
     rows.concat((doors + route.fetch("doors")).map { |door| door_row(door) })
     rows.concat(route.values_at("spawn", "city", "finish", "walks").map { |pos| pos.join(",") })
     extension = route.fetch("r30")
