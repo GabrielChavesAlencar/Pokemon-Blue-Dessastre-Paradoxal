@@ -19,6 +19,7 @@ from kalos_opening_terrain import INDOOR
 import kalos_connecting as connection
 import kalos_ambrette as ambrette
 import kalos_glittering as glittering
+from runtime import ruby_literal
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -54,7 +55,10 @@ EDGES={edge for a,b in zip(VISITED,VISITED[1:]) for edge in ((a,b),(b,a))}
 SCOPE=tuple(sorted((*VISITED,CHECKPOINT)))
 START=(10,19)
 DIR={2:(0,1),4:(-1,0),6:(1,0),8:(0,-1)}
-RUNTIME=("KalosOpeningStory.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb")
+RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb",
+         "KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb")
+REGIONS_RUBY="scripts/battle_polish/Regions.rb"
+REGION_REGISTRY="site/public/data/regions.json"
 PROOF="KALOS_WINDOWS_STOCK_FOSSIL_OK:SAME_BAG_JAW_CAVE_TO_LAB_TYRUNT20_ONCE"
 SLOT=re.compile(r"Map([0-9]+)\.rxdata",re.I)
 PE=b"MZ"
@@ -88,6 +92,19 @@ def read(root,name):
 def git_raw(game,*args):
     return subprocess.run(["git","-C",str(game),*args],stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE,check=True).stdout
+
+
+def region_data(project):
+    # Only the real registry and its pure Ruby-literal formatter, not a
+    # regional install, menu activation, integration or any launch helper.
+    catalog=json.loads(read(project,REGION_REGISTRY).decode("utf-8-sig"))
+    kalos=catalog.get("regions",{}).get("KALOS",{})
+    need(catalog.get("version")==1 and "KALOS" in catalog.get("circuit",()) and
+         kalos.get("status")=="planned" and "BUG" in kalos.get("milestones",()),
+         "Actual regional registry no longer matches the isolated Kalos BUG proof")
+    return ("module BlueRegionData\n"
+            f"  REGISTRY = {ruby_literal(catalog)}\n"
+            "  DECADES_VERIFIED = false\nend\n").encode("ascii")
 
 
 def canonical_configs(game,revision=STOCK,expected=None):
@@ -379,6 +396,9 @@ def stage(game,archive,seven,unpack,result):
     for filename in RUNTIME:
         with (data/filename).open("xb") as f:
             f.write(read(ROOT,f"scripts/regions/{filename}"))
+    for filename,source in (("RegionsData.rb",region_data(ROOT)),("Regions.rb",read(ROOT,REGIONS_RUBY))):
+        with (data/filename).open("xb") as f:
+            f.write(source)
     with (data/"fossil-windows-qa.rb").open("xb") as f:
         f.write(read(HERE,"check_fossil.rb"))
     with (data/"fossil-windows-steps.txt").open("x",encoding="ascii",newline="\n") as f:

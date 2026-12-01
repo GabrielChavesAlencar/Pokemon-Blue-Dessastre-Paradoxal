@@ -24,6 +24,11 @@ class StockWindowsFossil(unittest.TestCase):
         for filename in w.RUNTIME:
             source=w.read(ROOT,f"scripts/regions/{filename}")
             self.assertIn(b"module BlueKalos",source)
+        self.assertIn(b"module BlueRegions",w.read(ROOT,w.REGIONS_RUBY))
+        regional=w.region_data(ROOT)
+        self.assertIn(b"module BlueRegionData",regional)
+        self.assertIn(b"DECADES_VERIFIED = false",regional)
+        self.assertIn(b'"KALOS"=>',regional)
         for ref in ("windows_sources.json","check_fossil.rb","launch.py"):
             self.assertTrue(w.read(S,ref))
         for a,b in w.EDGES:

@@ -6,6 +6,7 @@ module KalosFossilRoundtripWindowsProof
   MAPS=%w[CINTILANTE_GALERIA R09 AMBRETTE LAB_FOSSEIS AMBRETTE].freeze
   ACTIONS=%w[R X D L S].freeze
   WINS=%w[glittering_flare_entrance glittering_flare_lower glittering_flare_pair].freeze
+  EARLIER=%w[sycamore_won sycamore_partner r07_snorlax_result].freeze
 
   def self.check(ok,msg); raise "Kalos fossil roundtrip QA: #{msg}" unless ok; end
   def self.at; [$game_map.map_id,$game_player.x,$game_player.y]; end
@@ -89,18 +90,18 @@ module KalosFossilRoundtripWindowsProof
       events.map(&:first)==ACTIONS &&
       events.map { |_,r| [r[0],r[3]] }==[[ids["CINTILANTE_ESCAVACAO"],803]]*2+[[ids["LAB_FOSSEIS"],701]]*3,
       "wrong actual portals or encounters")
-    %w[KalosOpeningStory.rb KalosConnecting.rb KalosAmbrette.rb KalosGlittering.rb].each do |filename|
+    %w[RegionsData.rb Regions.rb KalosOpeningStory.rb KalosPostViola.rb KalosCamphrier.rb
+       KalosRouteSeven.rb KalosConnecting.rb KalosAmbrette.rb KalosGlittering.rb].each do |filename|
       load File.join(game,"Data",filename)
     end
     witness
     Game.start_new
     check(!Input.press?(Input::CTRL),"cannot bypass native passability")
     $game_system.encounter_disabled=true
-    # Stock Decades has no integration API. Draw only the source module's
-    # minimal state contract on this one temporary live object; never save it.
-    check(!$PokemonGlobal.respond_to?(:blue_regions),"unexpected preinstalled regional runtime")
-    $PokemonGlobal.singleton_class.attr_accessor(:blue_regions)
-    $PokemonGlobal.blue_regions={"version"=>1,"current"=>"KALOS"}
+    # Regions.rb supplies its real state model; no menu/install hook is called.
+    check($PokemonGlobal.respond_to?(:blue_regions) && $PokemonGlobal.blue_regions.nil?,
+      "fresh native regional metadata is missing or already initialized")
+    $PokemonGlobal.blue_regions=BlueRegions.new_state("KALOS")
     flags=BlueKalosOpening.flags
     @bag=$bag
     @player=$player
@@ -111,11 +112,9 @@ module KalosFossilRoundtripWindowsProof
     check(%i[JAWFOSSIL SAILFOSSIL].all? { |id| GameData::Item.try_get(id) } && GameData::Species.try_get(:TYRUNT) &&
       fossils==[0,0] && flags.empty? && $PokemonGlobal.partner.nil? && !BlueKalosGlittering.ready?,
       "invalid native initial bag, flags or readiness")
-    # These exact three wins already happened in hosted runs 46644514334 and
-    # 46653519637. No fossil, combat, partner, installation or readiness is seeded.
-    WINS.each { |key| flags[key]=true }
-    trace("ONLY_THREE_PREVIOUS_NATIVE_FLARE_WINS_SEEDED_FOSSIL_BAG_EMPTY")
-    check(BlueKalosGlittering.deep_open? && BlueKalosGlittering.flags.equal?(flags),"seeded wins did not open source state")
+    seed_story($PokemonGlobal.blue_regions,flags)
+    check(fossils==[0,0],"seeding prior story changed the native bag")
+    trace("FOSSIL_BAG_EMPTY_AFTER_PROVEN_EARLIER_STORY")
     $map_factory.setup(ids["CENTRO"])
     $game_player.moveto(7,5)
     pbSetPokemonCenter
@@ -156,8 +155,41 @@ module KalosFossilRoundtripWindowsProof
     end
     check(visits==5 && at==[ids["AMBRETTE"],18,8] && tyrunt && @party==[lead,tyrunt] && fossils==[0,0] &&
       native_checkpoint==checkpoint && !BlueKalosGlittering.ready? && $PokemonGlobal.partner.nil? &&
-      flags.keys.sort==(WINS+["glittering_fossil"]).sort,"return, receipt, party or unrelated story state wrong")
+      flags.keys.sort==(WINS+EARLIER+["glittering_fossil"]).sort &&
+      BlueRegions.local_achievements($PokemonGlobal.blue_regions,"KALOS")==["BUG"],
+      "return, receipt, party or unrelated story state wrong")
     File.write(File.join(root,"native-proof.txt"),MARKER)
+  end
+
+  def self.seed_story(state,flags)
+    # Only evidence already obtained on hosted native profiles. No bag item,
+    # victory action, partner, installer or readiness receipt is fabricated.
+    check(BlueKalosOpening.regional_state.equal?(state),"Kalos regional metadata is not the authoritative state")
+    check(!BlueKalosPostViola.r04_open? && BlueKalosCamphrier.flags.nil? &&
+      !BlueKalosRouteSeven.bridge_open? && BlueKalosGlittering.flags.nil?,
+      "progress appeared before seeding previously observed prerequisites")
+    check(BlueRegions.award(state,"KALOS","BUG"),"real regional registry rejected prior BUG")
+    check(BlueKalosPostViola.r04_open?,"BUG did not open the actual R04 predicate")
+    check(BlueKalosCamphrier.flags.equal?(flags) && !BlueKalosCamphrier.r05_open?,
+      "Camphrier prior-state chain is invalid or already unlocked")
+    trace("PRIOR_NATIVE_VIOLA_BUG_SEEDED_R04_OPEN")
+    flags["sycamore_won"]=true
+    flags["sycamore_partner"]="BULBASAUR"
+    check(BlueKalosCamphrier.r05_open?,"proved Sycamore win + Bulbasaur did not open R05")
+    check(BlueKalosRouteSeven.flags.equal?(flags) && !BlueKalosRouteSeven.bridge_open?,
+      "Route 7 prior-state chain is invalid or already unlocked")
+    trace("PRIOR_NATIVE_SYCAMORE_AND_GIFT_SEEDED_R05_OPEN")
+    flags["r07_snorlax_result"]="defeated"
+    check(BlueKalosRouteSeven.bridge_open?,"proved prior Route 7 encounter outcome did not open its bridge")
+    check(BlueKalosConnecting.flags.equal?(flags),"Connecting bypassed or did not accept the actual bridge predicate")
+    check(BlueKalosAmbrette.flags.equal?(flags),"Ambrette did not share the actual Connecting state")
+    check(BlueKalosGlittering.flags.equal?(flags),"Glittering did not share the actual Ambrette state")
+    check(!BlueKalosGlittering.deep_open?,"excavation opened before the proved first Flare win")
+    trace("PRIOR_NATIVE_R07_OUTCOME_SEEDED_ACTUAL_BRIDGE_AND_SHARED_FLAGS")
+    WINS.each { |key| flags[key]=true }
+    check(BlueKalosGlittering.deep_open?,"proved first Flare win did not open the excavation predicate")
+    check(!BlueKalosGlittering.ready? && !BlueKalosConnecting.ready?,"unrelated readiness appeared")
+    trace("THREE_PRIOR_NATIVE_FLARE_WINS_SEEDED_GAME_GATES_CONSISTENT")
   end
 
   def self.verify_action(op,flags,lead,tyrunt)
