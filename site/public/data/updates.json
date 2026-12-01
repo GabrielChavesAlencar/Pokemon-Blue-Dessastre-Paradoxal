@@ -2,15 +2,45 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "f16709dc4d4af8638933a2e93aa8e89ecafd8dd2",
+      "date": "2026-11-30T21:29:10-03:00",
+      "title": "Merge pull request #463 from GabrielChavesAlencar/fix/blue-story-regional-profiles",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "a580529b62d71e9b7a6cd6c5f551d9193a4c8df5",
+      "date": "2026-11-30T21:12:04-03:00",
+      "title": "Synchronize the standalone Unova auditor with the installer",
+      "category": "Novidades"
+    },
+    {
       "sha": "df146712b18f6ad100a99941f55d4b2eadc46dd7",
       "date": "2026-11-30T21:05:42-03:00",
       "title": "Separa o guia de batalhas por região",
       "category": "Documentação"
     },
     {
+      "sha": "1c78f9cec8f53097ff25b591feaca7202b8f9751",
+      "date": "2026-11-30T21:03:28-03:00",
+      "title": "Include campaign art in isolated region profiles",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "4ed1d123fc686ec99328b7f7162c6af58f529b14",
+      "date": "2026-11-30T20:57:15-03:00",
+      "title": "Open Kanto and Johto in independent Blue-Story profiles",
+      "category": "Melhorias"
+    },
+    {
       "sha": "1c105aefa6234f6d8a2ece8345e42a0f1d3a5f7a",
       "date": "2026-11-30T20:48:00-03:00",
       "title": "Exibe equipes de batalha com sprites e variações sem filtro geral",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "0c68650bb19c72723ac3029f73133e1ba37ae887",
+      "date": "2026-11-30T20:00:52-03:00",
+      "title": "Report the occupant of a reserved Kanto map ID",
       "category": "Melhorias"
     },
     {
