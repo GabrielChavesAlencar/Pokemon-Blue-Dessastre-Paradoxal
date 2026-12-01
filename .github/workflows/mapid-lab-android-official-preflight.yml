@@ -1,0 +1,80 @@
+name: "Blue MapID Lab W08b - preflight oficial JoiPlay sem instalar APK"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-android-official-preflight.yml'
+      - 'qa/mapid_lab/android_primary_fetch.ps1'
+      - 'qa/mapid_lab/android_apk_preflight.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w08b
+  cancel-in-progress: false
+jobs:
+  official-metadata:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 9
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Inspecionar somente os dois APKs oficiais, sem conta ou instalação
+        run: ./qa/mapid_lab/android_primary_fetch.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mapid-lab-w08b-apk-metadata
+          path: ${{ runner.temp }}/mapid-w08b-acquisition.json
+          if-no-files-found: error
+          retention-days: 14
+  runner-inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Registrar ferramentas e KVM sem iniciar ou baixar imagem Android
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, platform, re, stat, subprocess
+          from pathlib import Path
+          sdk=Path(os.getenv("ANDROID_SDK_ROOT") or os.environ["ANDROID_HOME"])
+          emu=sdk/"emulator"/"emulator"
+          adb=sdk/"platform-tools"/"adb"
+          kvm=Path("/dev/kvm")
+          def observed(exe,*args):
+              if not exe.is_file():
+                  return {"available":False}
+              try:
+                  attempt=subprocess.run([str(exe),*args],capture_output=True,
+                      text=True,timeout=12)
+                  return {"available":True,"exit_code":attempt.returncode,
+                           "kvm_usable_token":attempt.returncode==0 and bool(re.search(
+                              r"kvm(?: +\([^\r\n)]+\))? +is installed and usable",attempt.stdout,re.I))
+                          if "-accel-check" in args else None}
+              except (OSError,subprocess.TimeoutExpired):
+                  return {"available":True,"command_completed":False}
+          probe={"marker":"MAPID_W08B_HOST_TOOL_INVENTORY_ONLY","revision":os.environ["GITHUB_SHA"],
+                 "host_arch":platform.machine(),
+                 "kvm_character_device":kvm.exists() and stat.S_ISCHR(kvm.stat().st_mode),
+                 "kvm_rw_by_runner":os.access(kvm,os.R_OK|os.W_OK),
+                 "emulator_accel_check":observed(emu,"-accel-check"),"adb":observed(adb,"version"),
+                 "exact_sdk_image_candidate":"system-images;android-36.1;google_apis;x86_64",
+                 "candidate_image_preinstalled":(sdk/"system-images/android-36.1/google_apis/x86_64/source.properties").is_file(),
+                 "guest_booted":False,"guest_abi_measured":False,"apk_installed":False}
+          with (Path(os.environ["RUNNER_TEMP"])/"mapid-w08b-runner-inventory.json").open("x",encoding="utf-8") as f:
+              json.dump(probe,f,indent=2)
+              f.write("\n")
+          print(probe["marker"])
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w08b-runner-inventory
+          path: ${{ runner.temp }}/mapid-w08b-runner-inventory.json
+          if-no-files-found: error
+          retention-days: 14
