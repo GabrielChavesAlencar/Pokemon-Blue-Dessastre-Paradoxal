@@ -5,10 +5,13 @@ const stoneMethod=new Set(['Item','ItemMale','ItemFemale','ItemDay','ItemNight']
 const tradeMethod=new Set(['Trade','TradeMale','TradeFemale','TradeDay','TradeNight','TradeItem']);
 const friendshipMethod=new Set(['Happiness','HappinessMale','HappinessFemale','HappinessDay','HappinessNight']);
 const excluded=new Set(['Legendary','Mythical','UltraBeast','Paradox','Pending','DessastreParadoxal','Regional','RegionalForm','Convergent','Mega','Gigantamax']);
-const bossNames=new Set('Marigold Reva Keegan Quinn Luis Luna Galen Christopher Atlas Sophia Hermes Cethin Keiko Roho Belinda Gohar Eira Azure Danny'.split(' '));
+const scalableTeamRoles=new Set(['trainer','story','rival','master-trainer']);
+// A narrative boss, Rocket admin, rival or type master is not a League
+// opponent just because of a label on its trainer class.
+const fixedTrainerType=/^(?:BLUE_[A-Z0-9]+_)?(?:GYM_?LEADER|LEADER|ELITE(?:_?(?:FOUR|4))?|CHAMPION)(?:_|$)/;
 export function isDynamicTrainer(row){
-  return !row.planning&&row.role==='trainer'&&!bossNames.has(String(row.name??'').split(' (')[0])&&
-    !/LEADER|MASTER|BOSS|ELITE|CHAMPION|RIVAL|ADMIN/.test(row.trainerType??row.typeId??row.trainerClass??'');
+  const type=String(row.trainerType??row.typeId??row.trainerClass??'').toUpperCase();
+  return !row.planning&&scalableTeamRoles.has(row.role)&&!fixedTrainerType.test(type);
 }
 const conditions={Male:'macho',Female:'fêmea',Day:'de dia',Night:'à noite',Morning:'de manhã',Afternoon:'à tarde',Evening:'ao anoitecer'};
 const condition=method=>Object.keys(conditions).find(suffix=>method.endsWith(suffix));
