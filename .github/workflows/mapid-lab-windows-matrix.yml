@@ -1,0 +1,86 @@
+name: "Blue MapID Lab W07a - matriz diagnóstica de desempenho Windows"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-windows-matrix.yml'
+      - 'qa/mapid_lab/run_windows_matrix.py'
+      - 'qa/mapid_lab/windows_matrix.rb'
+      - 'qa/mapid_lab/test_windows_matrix.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w07a
+  cancel-in-progress: false
+jobs:
+  fixture:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir oráculos e estrutura do ensaio
+        run: |
+          ruby -c qa/mapid_lab/windows_matrix.rb
+          python3 -m unittest discover -s qa/mapid_lab -p 'test*py' -v
+      - name: Gerar fixture sintética já provada em W01
+        run: |
+          ruby qa/mapid_lab/fixture.rb "$RUNNER_TEMP/lab-a"
+          ruby qa/mapid_lab/fixture.rb "$RUNNER_TEMP/lab-b"
+          python3 qa/mapid_lab/verify_fixture.py "$RUNNER_TEMP/lab-a" "$RUNNER_TEMP/lab-b" "$RUNNER_TEMP/check.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-w07a-fixture-synthetic
+          path: ${{ runner.temp }}/lab-a/Data
+          retention-days: 1
+          if-no-files-found: error
+  windows:
+    needs: fixture
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: mapid-w07a-fixture-synthetic
+          path: ${{ runner.temp }}/lab-fixture
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-w07a-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Matriz comparável de seis processos nativos, três por faixa
+        run: |
+          python qa/mapid_lab/run_windows_matrix.py "$env:RUNNER_TEMP/blue-mapid-w07a-donor" "$env:RUNNER_TEMP/lab-fixture" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/mapid-w07a.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w07a-receipt
+          path: ${{ runner.temp }}/mapid-w07a.json
+          if-no-files-found: error
+          retention-days: 14

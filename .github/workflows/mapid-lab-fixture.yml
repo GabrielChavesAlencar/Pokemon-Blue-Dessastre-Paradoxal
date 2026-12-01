@@ -1,0 +1,35 @@
+name: "Blue MapID Lab W01 - mapas descartáveis"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-fixture.yml'
+      - 'qa/mapid_lab/fixture.rb'
+      - 'qa/mapid_lab/verify_fixture.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w01
+  cancel-in-progress: false
+jobs:
+  w01:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Provar serialização esparsa e portas de ida e volta
+        run: |
+          ruby qa/mapid_lab/fixture.rb "$RUNNER_TEMP/blue-mapid-w01-a"
+          ruby qa/mapid_lab/fixture.rb "$RUNNER_TEMP/blue-mapid-w01-b"
+          python3 qa/mapid_lab/verify_fixture.py "$RUNNER_TEMP/blue-mapid-w01-a" "$RUNNER_TEMP/blue-mapid-w01-b" "$RUNNER_TEMP/mapid-w01.json"
+      - name: Anexar somente o laudo
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w01
+          path: ${{ runner.temp }}/mapid-w01.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,132 @@
+"""Witness the unmodified title externally; not save or full W07 acceptance."""
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import sys
+import tempfile
+import time
+
+from crash_recovery import file_bytes, is_dir, no_link
+from stage_windows_native_title import ALIAS, MARKER, ORG, sha
+from stage_windows_native_launcher import INTRO_ASSETS
+from verify_windows_launcher import NAME, OWNER, OWNER_BYTES, SELECTORS
+from windows_boot import DONOR, SCRIPT_SHA, need
+from windows_owned_job import OwnedWindowsJob, windows_for
+from windows_title_evidence import ART_SHA256, ART_SIZE, ANCHORS, ForegroundTitle, MIN_MATCHES, MIN_PALETTE, TOLERANCE
+
+
+def output(path, doc):
+    with path.open("x",encoding="utf-8") as f:
+        json.dump(doc,f,indent=2)
+        f.write("\n")
+
+
+def run(install, receipt):
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_TEMP"),
+         "isolated hosted Windows title proof only")
+    runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    install,receipt=install.resolve(strict=True),receipt.absolute()
+    diagnostic=runner/"mapid-w07b2a-diagnostic.json"
+    need(install==runner/"w07b2a-install"/NAME and receipt==runner/"mapid-w07b2a.json" and
+         is_dir(install) and not os.path.lexists(receipt) and not os.path.lexists(diagnostic),"bad title proof paths")
+    runtime=install/"runtime"
+    launcher,engine=install/(NAME+".exe"),runtime/"Game.exe"
+    config=runtime/"mkxp.json"
+    scripts=runtime/"Data"/"Scripts.rxdata"
+    title=runtime/"Graphics"/"Titles"/"title.png"
+    stage=json.loads(file_bytes(install/"native-title-stage.json"))
+    native_config=file_bytes(config)
+    need(sha(file_bytes(engine))==stage["runtime"] and sha(native_config)==stage["configuration"] and
+         sha(file_bytes(scripts))==stage["original_scripts"]==SCRIPT_SHA and
+         sha(file_bytes(title))==stage["title_png"]==ART_SHA256 and
+         stage["intro_assets"]==INTRO_ASSETS and stage["org"]==ORG and stage["app"]==ALIAS and
+         stage["renderer"].get("opengl32.dll")==sha(file_bytes(runtime/"opengl32.dll")) and
+         file_bytes(install/OWNER)==OWNER_BYTES and
+         b'"dataPathApp": "QA-Native-Title"' in native_config and
+         not re.search(rb'^\s*"(preloadScript|debugMode|execName|gameFolder)"\s*:',native_config,re.M) and
+         not os.path.lexists(runtime/"BlueMapIDObserver.rb"),
+         "stock bootstrap or attestation input changed")
+    launcher_hash=sha(file_bytes(launcher))
+    need(launcher_hash!=stage["runtime"],"launcher must be a distinct executable")
+    roaming,local=(Path(os.environ[x]).resolve(strict=True) for x in ("APPDATA","LOCALAPPDATA"))
+    need(not os.path.lexists(roaming/ORG) and not os.path.lexists(local/ORG),"preexisting title Lab namespace")
+    app=local/ORG/ALIAS/"App"
+    save=roaming/ORG/ALIAS
+    scratch=Path(tempfile.mkdtemp(prefix="w07b2a-title-",dir=runner))
+    fake_legacy=scratch/"Blue-Story"
+    fake_legacy.mkdir()
+    sentinel=fake_legacy/"Game.rxdata"
+    unrelated=b"unrelated synthetic baseline save\0"+secrets.token_bytes(16)
+    sentinel.write_bytes(unrelated)
+    env={k:v for k,v in os.environ.items() if k not in SELECTORS and not any(
+        w in k.upper() for w in ("TOKEN","SECRET","PASSWORD"))}
+    env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    reader=ForegroundTitle(engine)
+    verified=[]
+    best=None
+    visible=[]
+    reason="owned native window did not prove the stock title"
+    with (scratch/"owned-launcher.log").open("xb") as log, OwnedWindowsJob() as job:
+        launcher_pid=job.start(launcher,fake_legacy,env,log,())
+        began=time.monotonic()
+        until=began+65
+        while time.monotonic()<until:
+            code=job.poll(270)
+            pids=job.pids()
+            if code is not None:
+                reason=f"launcher exited before title proof (status {code})"
+                break
+            seen=windows_for(pids)
+            if seen and len(visible)<10:
+                ident=tuple((w["pid"],w["type"],w["caption"]) for w in seen)
+                if ident not in {tuple((w["pid"],w["type"],w["caption"]) for w in rec) for rec in visible}:
+                    visible.append(seen)
+            if any(w["type"]=="dialog" for w in seen):
+                reason="owned launcher/runtime displayed a modal; no title proof"
+                break
+            hwnd,pid=reader.window(pids,launcher_pid)
+            if hwnd is None:
+                verified.clear()
+                continue
+            evidence=reader.sample(hwnd,pid)
+            evidence["elapsed_ms"]=round(1000*(time.monotonic()-began))
+            evidence["native_pid"]=pid
+            if best is None or evidence.get("matches",0)>=best.get("matches",0):
+                best=evidence
+            if not evidence.get("match"):
+                verified.clear()
+                continue
+            if verified and verified[-1]["native_pid"]!=pid:
+                verified.clear()
+            verified.append(evidence)
+            if len(verified)>=4 and verified[-1]["elapsed_ms"]-verified[0]["elapsed_ms"]>=900:
+                break
+        job.stop()
+    clean=all(is_dir(p) and file_bytes(p/OWNER)==OWNER_BYTES for p in (install,app,save))
+    clean=clean and file_bytes(sentinel)==unrelated and not any(p.suffix.lower()==".rxdata" for p in save.iterdir())
+    valid=len(verified)>=4 and verified[-1]["elapsed_ms"]-verified[0]["elapsed_ms"]>=900
+    if not valid or not clean:
+        details={"result":reason if not valid else "title matched but Lab root isolation did not",
+                 "best_sample":best,"owned_window_samples":visible,
+                 "passive_window_is_not_proof":True,"input_sent":False}
+        output(diagnostic,details)
+        raise RuntimeError("W07b2a not proved: "+json.dumps(details,ensure_ascii=True,separators=(",",":")))
+    need(sha(file_bytes(scripts))==SCRIPT_SHA and sha(file_bytes(config))==stage["configuration"],
+         "unmodified Main and app settings not preserved")
+    report={"marker":MARKER,"revision":os.environ["GITHUB_SHA"],"donor":DONOR,
+            "launcher_sha256":launcher_hash,"native_engine_sha256":stage["runtime"],
+            "unchanged_native_scripts":SCRIPT_SHA,"application_identity":{"org":ORG,"app":ALIAS},
+            "title_reference":{"sha256":ART_SHA256,"original_size":ART_SIZE,"anchors":len(ANCHORS),
+                               "minimum_match":MIN_MATCHES,"minimum_colors":MIN_PALETTE,"channel_tolerance":TOLERANCE},
+            "launcher_pid":launcher_pid,"samples":verified,
+            "no_preload_or_input":True,"save_slot_created":False,"unrelated_synthetic_fixture_unchanged":True,
+            "scope":"external visible stock title through a distinct launcher; no memory observer or native save/write proof"}
+    output(receipt,report)
+    print(MARKER)
+
+
+if __name__=="__main__":
+    need(len(sys.argv)==3,"expected only title-install path and receipt")
+    run(*(Path(i) for i in sys.argv[1:]))

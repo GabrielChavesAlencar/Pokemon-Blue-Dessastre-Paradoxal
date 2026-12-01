@@ -1,0 +1,42 @@
+name: "Blue MapID Lab W03 - cadastro e concorrência"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-registry.yml'
+      - 'qa/mapid_lab/registry.py'
+      - 'qa/mapid_lab/test_registry.py'
+      - 'qa/mapid_lab/extended_registry.json'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w03
+  cancel-in-progress: false
+jobs:
+  registry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Conferir o cadastro, a concorrência e a revisão anterior
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s qa/mapid_lab -p test_registry.py -v
+          file=qa/mapid_lab/extended_registry.json
+          [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && "$BEFORE" != 0000000000000000000000000000000000000000 ]]
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BEFORE"
+          fi
+          if git cat-file -e "$BEFORE:$file" 2>/dev/null; then
+            git show "$BEFORE:$file" > "$RUNNER_TEMP/mapid-registry-parent.json"
+            python3 qa/mapid_lab/registry.py audit "$file" --against "$RUNNER_TEMP/mapid-registry-parent.json"
+          else
+            python3 qa/mapid_lab/registry.py audit "$file"
+          fi
+          echo MAPID_W03_REGISTRY_OK

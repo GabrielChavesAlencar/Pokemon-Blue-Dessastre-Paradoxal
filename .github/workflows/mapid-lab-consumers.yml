@@ -1,0 +1,96 @@
+name: "Blue MapID Lab W04c - consumidor Windows e roundtrip RXDATA"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-consumers.yml'
+      - 'qa/mapid_lab/projection.py'
+      - 'qa/mapid_lab/test_projection.py'
+      - 'qa/mapid_lab/rekey_fixture.rb'
+      - 'qa/mapid_lab/check_roundtrip.py'
+      - 'qa/mapid_lab/projection_native.rb'
+      - 'qa/mapid_lab/run_projection_native.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w04
+  cancel-in-progress: false
+jobs:
+  consumers:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validar referências sem alterar o jogo
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_*.py' -v
+          echo MAPID_W04_TYPED_PROJECTION_OK
+      - name: Serializar RXDATA e reler com o parser do Studio
+        run: |
+          ruby -c qa/mapid_lab/rekey_fixture.rb
+          ruby -c qa/mapid_lab/projection_native.rb
+          python3 qa/mapid_lab/check_roundtrip.py "$RUNNER_TEMP/mapid-w04b.json" "$RUNNER_TEMP/blue-projection-native"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w04b-report
+          path: ${{ runner.temp }}/mapid-w04b.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-w04-verified-synthetic
+          path: ${{ runner.temp }}/blue-projection-native
+          if-no-files-found: error
+          retention-days: 1
+  windows:
+    needs: consumers
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: mapid-w04-verified-synthetic
+          path: ${{ runner.temp }}/lab-projection
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Game.exe usa RXDATA e conexão PBS projetados
+        run: |
+          python qa/mapid_lab/run_projection_native.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/lab-projection" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/mapid-w04c.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w04c-receipt
+          path: ${{ runner.temp }}/mapid-w04c.json
+          if-no-files-found: error
+          retention-days: 14
