@@ -55,3 +55,8 @@
 .battle-evolution-roster small,.battle-evolution-slots small { display:block; color:var(--muted); }
 .battle-evolution-species { display:inline-flex; gap:.4rem; align-items:center; vertical-align:middle; }
 .battle-evolution-species img { object-fit:contain; image-rendering:pixelated; }
+
+.battle-choices { margin:.3rem 0 .5rem; border-inline-start:2px solid #496389; padding-inline-start:.6rem; }
+.battle-choices ul { list-style:none; padding:0; margin:.25rem 0; }
+.battle-choices li + li { margin-top:.35rem; }
+.battle-choice-bonus { font-size:.75rem; color:#a8d8ff; }
