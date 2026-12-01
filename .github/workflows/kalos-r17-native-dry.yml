@@ -6,6 +6,9 @@ name: "Kalos R17 · trilha seca no motor"
       - '.github/workflows/kalos-r17-native-dry.yml'
       - 'qa/kalos_r17_native/**'
       - 'scripts/regions/kalos_route17_trail.py'
+      - 'scripts/regions/kalos_dendemille.py'
+      - 'scripts/regions/KalosRoute17Trail.rb'
+      - 'scripts/regions/KalosFrostCavern.rb'
       - 'scripts/regions/kalos_opening_terrain.py'
 permissions:
   contents: read
@@ -41,7 +44,9 @@ jobs:
           if (Test-Path -LiteralPath $qa) { throw 'Escopo local não está limpo.' }
           New-Item -ItemType Directory -Path $qa | Out-Null
           Copy-Item scope/qa/kalos_r17_native/dry_overlay.py,scope/qa/kalos_r17_native/boot_dry_route.py,scope/qa/kalos_r17_native/check_dry_route.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/dendemille_overlay.py,scope/qa/kalos_r17_native/check_dendemille.rb -Destination $qa
           Copy-Item scope/scripts/regions/kalos_opening_terrain.py,scope/scripts/regions/kalos_route17_trail.py -Destination $qa
+          Copy-Item scope/scripts/regions/kalos_dendemille.py,scope/scripts/regions/KalosRoute17Trail.rb,scope/scripts/regions/KalosFrostCavern.rb -Destination $qa
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
@@ -153,3 +158,16 @@ jobs:
           python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out
           if ($LASTEXITCODE -ne 0) { throw 'Execução não produziu prova nativa.' }
           Add-Content $env:GITHUB_STEP_SUMMARY 'Duas transferências nativas, Posto ↔ Trilha Baixa (copias temporárias), e barreira da neve fechada. Sem testes de campanha, montaria, save antigo, Android, IDs globais ou publicação.'
+      - name: Testar portão de Dendemille fechado, liberado e retorno no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $dry = Join-Path $env:RUNNER_TEMP 'kalos-r17-dry-overlay'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-r17-dendemille-overlay'
+          ruby -c (Join-Path $qa 'check_dendemille.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'dendemille_overlay.py') $env:BLUE_QA_ROOT $dry $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay Dendemille descartável não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --dendemille
+          if ($LASTEXITCODE -ne 0) { throw 'Nenhum recibo nativo do portão Dendemille.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Dendemille → Posto negado 3 vezes, liberado 1 vez e retorno livre no motor Windows. Pré-condições da Caverna do Gelo simuladas em memória; sem instalação, save ou liberação real.'
