@@ -18,6 +18,7 @@ from qa.unified_campaign import johto_goldenrod_gym as gym
 from qa.unified_campaign import johto_goldenrod_whitney as whit
 from qa.unified_campaign import johto_goldenrod_flower as flower
 from qa.unified_campaign import johto_goldenrod_r35 as r35
+from qa.unified_campaign import johto_national_park_south as park
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -1021,6 +1022,68 @@ class GoldenrodR35Contract(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
         self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801"])
         for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),r35.config(T,[800,800])):
+            self.assertNotEqual(run(bad).returncode,0)
+
+
+class NationalParkSouthContract(unittest.TestCase):
+    def test_exact_native_portaria_roundtrip_with_no_state(self):
+        raw=("JOHTO_PARK_SOUTH_RESULT_V1\n"+T+"\n800,16,19\n1,8,13,14,8\n"
+             "800,1,16,18,802,25,10,8\n802,2,25,2,801,32,80,8\n801,43,78\n"
+             "801,1,32,81,802,25,3,2\n802,1,25,11,800,16,19,2\n800,16,19,44,44,0,0\n").encode()
+        result=park.proof(raw,T,[800,801,802])
+        self.assertEqual(result["native_player_touch_transfers"],4)
+        self.assertTrue(result["national_park_fountain_path_reached"])
+        self.assertFalse(result["route36_direct_shortcut_compiled"])
+        for bad in (raw[:-1],raw.replace(b"802,25,10,8",b"802,25,11,8"),
+                    raw.replace(b"801,43,78",b"801,67,36"),raw.replace(b"44,44,0,0",b"44,44,0,1")):
+            with self.assertRaises(source.SourceError):
+                park.proof(bad,T,[800,801,802])
+
+    def test_no_connection_compilation_or_escape(self):
+        ids=[800,801,802]
+        self.assertEqual(set(park.regional_pbs(ids)),{a.LOCAL_PBS_METADATA})
+        old=[[10,b"W",0,11,b"E",1]]
+        meta={10:object()}
+        added={n:RubyObject("GameData::MapMetadata",{"@real_name":name,"@outdoor_map":outside})
+               for n,name,outside in zip(ids,(park.SPEC[0][2],park.SPEC[1][2],park.ROOM),(True,True,False))}
+        park.preserve_tables(old,old,meta,{**meta,**added},ids)
+        for changed in (old+[[800,b"N",26,803,b"S",0]],old+[[801,b"E",0,803,b"W",0]]):
+            with self.assertRaises(source.SourceError):
+                park.preserve_tables(old,changed,meta,{**meta,**added},ids)
+        before={"map_connections.dat":"original"}
+        after={**before,"map_metadata.dat":"new",Path(a.PHASE).name:"added",Path(a.ci.COMPILED).name:"added"}
+        a.compiler_changes(before,after,connection_count=0)
+        with self.assertRaises(source.SourceError):
+            a.compiler_changes(before,{**after,"map_connections.dat":"changed"},connection_count=0)
+        from unittest.mock import patch
+        with patch.object(a.o,"sha",return_value=a.MAIN_SHA256):
+            code=a.regional_main(b"original",True,T,metadata_count=3,connection_count=0)
+        self.assertNotIn(b"compile_connections",code)
+        self.assertNotIn(b"map_connections.dat",code)
+        self.assertIn(b"compile_map_metadata",code)
+
+    def test_authentic_paired_gate_thresholds_and_ruby_config(self):
+        self.assertEqual([x[2] for x in park.doors([800,801,802])],[(16,18),(25,2),(32,81),(25,11)])
+        src=(a.ci.ROOT/park.RUBY).read_text()
+        self.assertIn("O.cross(scene,",src)
+        self.assertIn("O.dry_walk([park,43,78])",src)
+        for forbidden in ("reserve_transfer","transfer_player","pbWarp","moveto(","pbReceiveItem(","O.cross_pbs("):
+            self.assertNotIn(forbidden,src)
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe usa o mesmo wire")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/park.RUBY)
+        driver=("ARGV.each { |f| load f }; STDIN.binmode; "
+                "token,ids=JohtoNationalParkSouthCheck.decode_config(STDIN.read); puts token, ids.join(',')")
+        def run(raw):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],
+                                  input=raw,capture_output=True,check=False,timeout=20)
+        wire=park.config(T,[800,801,802])
+        result=run(wire)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800,801,802"])
+        for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),park.config(T,[800,801,801])):
             self.assertNotEqual(run(bad).returncode,0)
 
 

@@ -213,24 +213,27 @@ def run(variant=None):
         for rel,blob in files.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
-        options={"metadata_count":len(ids),"native_script":(f'  load "{variant.HARNESS}"\n',variant.MODULE),
+        count=getattr(variant,"CONNECTION_COUNT",1)
+        options={"connection_count":count,"metadata_count":len(ids),"native_script":(f'  load "{variant.HARNESS}"\n',variant.MODULE),
                  "extra_phases":variant.PHASES}
         compile_datasets=getattr(variant,"EXTRA_DATASETS",())
         compile_markers=getattr(variant,"EXTRA_MARKERS",())
         if compile_datasets:
             options["compile_extra"]=variant.compile_stage()
-        print(f"JOHTO_R34_QA: compile_one_authored_connection_and_{len(ids)}_regional_metadata_rows",flush=True)
+        print(f"JOHTO_R34_QA: compile_{count}_authored_connections_and_{len(ids)}_regional_metadata_rows",flush=True)
         before_compile=a.ci.digest_files(target/"Data")
         a.run_regional_engine(target,profile,token,compile_only=True,timeout=100,**options)
         a_REQUIRE(a.o.read(target,a.ci.COMPILED,optional=True)==token.encode("ascii") and
                   a.o.read(target,a.PHASE,optional=True)==b"REGIONAL_COMPILED",
                   "Compilação sem recibo regional "+a.diagnostic(target,profile/"azalea-compile.log"))
-        a.compiler_changes(before_compile,a.ci.digest_files(target/"Data"),(*compile_datasets,*compile_markers))
+        a.compiler_changes(before_compile,a.ci.digest_files(target/"Data"),(*compile_datasets,*compile_markers),connection_count=count)
         compiled_hashes={rel:a.o.sha(a.o.read(target,"Data/"+rel)) for rel in compile_datasets}
         data=a.o.read(target,"Data/map_connections.dat")
         variant.preserve_tables(loads(a.o.read(game,"Data/map_connections.dat")),loads(data),
                         loads(a.o.read(game,"Data/map_metadata.dat")),
                         loads(a.o.read(target,"Data/map_metadata.dat")),ids)
+        if count==0:
+            a_REQUIRE(data==a.o.read(game,"Data/map_connections.dat"), "Tabela global de conexões mudou em QA apenas de portas.")
         for rel, blob in payload.items():
             if rel.startswith("Data/") and a.o.read(target,rel,optional=True)!=blob:
                 a.ci.atomic(target/rel,blob)
@@ -247,7 +250,7 @@ def run(variant=None):
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":a.preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":a.PLUGIN_CACHE_BLOB,
                 "author_geometry_sha256":a.source.SHA256,
-                "regional_compile_only":sorted(a.DATASETS|set(compile_datasets)),
+                "regional_compile_only":sorted((a.DATASETS if count else a.DATASETS-{"map_connections.dat"})|set(compile_datasets)),
                 "compiled_stage_dataset_sha256":compiled_hashes,
                 "compiled_connection_sha256":a.o.sha(data),"authored_connection":getattr(variant,"SOURCE_ROW",SOURCE_ROW),
                 "authored_approach_reachable_dry_border_x":widths,
