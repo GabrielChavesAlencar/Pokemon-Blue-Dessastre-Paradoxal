@@ -107,12 +107,17 @@ jobs:
           if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 72d36cb8449c3c66c64c64d295daab74e5df8911
+          path: kalos-audit-source
+          persist-credentials: false
       - name: Reproduzir estrutura exata, compilar e iniciar nos três quartos do mundo misto
         shell: pwsh
         run: |
           $proof = Join-Path $env:RUNNER_TEMP 'blue-original-census-proof/blue-installed-map-census.json'
           $mix = Join-Path $env:RUNNER_TEMP 'blue-prior-mixed-proof/blue-johto-windows-mixed-trial-receipt.json'
-          python -B -m qa.unified_campaign.johto_mixed_native_ci --census "$proof" --structural-proof "$mix" --full-compiler-ab
+          python -B -m qa.unified_campaign.johto_mixed_native_ci --census "$proof" --structural-proof "$mix" --full-compiler-ab --kalos-audit-dir (Join-Path $pwd.Path "kalos-audit-source")
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-windows-mixed-native-${{ github.run_id }}-${{ github.run_attempt }}
@@ -125,4 +130,12 @@ jobs:
           name: blue-windows-full-compiler-ab-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/blue-johto-windows-full-compiler-ab.json
           if-no-files-found: error
+          retention-days: 5
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blue-kalos-mixed-donor-compat-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-kalos-mixed-donor-compat.json
+          if-no-files-found: ignore
           retention-days: 5

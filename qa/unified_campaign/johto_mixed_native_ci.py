@@ -10,6 +10,7 @@ import re
 import secrets
 import shutil
 import stat
+import sys
 import subprocess
 import tempfile
 import zlib
@@ -26,6 +27,8 @@ RUN = "46575080308"
 PROOF_SHA = "ea6d59c74ed3ba067165aa379ed33b3cf6f722756c5509c91c7d26d3e56dccb7"
 RECEIPT = "blue-johto-windows-mixed-native-receipt.json"
 DELTA = "blue-johto-windows-full-compiler-ab.json"
+KALOS_AUDIT = "blue-kalos-mixed-donor-compat.json"
+KALOS_AUDIT_SHA = "72d36cb8449c3c66c64c64d295daab74e5df8911"
 PHASE = "Data/blue-mixed-native-stage.txt"
 REGIONS = ("KANTO", "HOENN", "JOHTO")
 COMPILED_FILES = ("Data/map_connections.dat", "Data/map_metadata.dat")
@@ -321,7 +324,7 @@ def connection_proof(target, payload):
     return mixed.sha(raw)
 
 
-def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kanto, hoenn, johto):
+def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kanto, hoenn, johto, *, after_layout=None):
     assert_attestation(pinned,fresh)
     profile=structural.parent/"profile"; profile.mkdir()
     target=structural.parent/"mixed-native-game"
@@ -331,6 +334,9 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
             "Executável copiado diverge do Decades.")
     apply_attested(structural,target,payload,copied)
     same_geometry(structural,target,hashes,payload,copied)
+    if after_layout:
+        after_layout(target)
+        same_geometry(structural,target,hashes,payload,copied)
     rows=anchor_rows(game,target,kanto,hoenn,johto)
     token=secrets.token_hex(12)
     graphics=runner/engine.MESA
@@ -532,11 +538,31 @@ def compare_full_compiler(game, runner, structural, payload, original_hashes, ex
     return result
 
 
+def audit_kalos_sources(scope, target, census, attestation):
+    scope=preflight.checked_path(scope,kind="directory")
+    REQUIRE(scope==ROOT/"kalos-audit-source" and engine.run_git(scope,"rev-parse","HEAD")==KALOS_AUDIT_SHA,
+            "A auditoria Kalos precisa do checkout revisado e separado.")
+    checker=preflight.checked_path(scope/"qa/kalos_opening/mixed_donor_compat.py",kind="file",maximum=32_000)
+    argv=[sys.executable,"-B",str(checker),"--game",str(target),"--census",str(census),
+          "--structural-proof",str(attestation)]
+    p=subprocess.run(argv,cwd=scope,stdin=subprocess.DEVNULL,capture_output=True,timeout=180,
+                     text=True,encoding="utf-8",check=False)
+    REQUIRE(p.returncode==0,"Auditoria Kalos sem alterar instalação bloqueada: "+p.stderr.strip()[-1400:])
+    proof=json.loads(p.stdout)
+    REQUIRE(proof.get("status")=="KALOS_OPENING_MIXED_DONOR_COMPATIBILITY_ONLY" and
+            proof.get("game_booted") is False and proof.get("can_install") is False and
+            proof.get("allocations")==[] and proof.get("mixed_maps")==677 and
+            len(proof.get("logical_maps",[]))==11 and proof.get("symbolic_ports")==20,
+            "Escopo retornado pela auditoria Kalos mudou.")
+    return {**proof,"kalos_checkout":KALOS_AUDIT_SHA,"mixed_checkout":os.environ["BLUE_CENSUS_REVISION"]}
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--census",required=True,type=Path)
     p.add_argument("--structural-proof",required=True,type=Path)
     p.add_argument("--full-compiler-ab",action="store_true")
+    p.add_argument("--kalos-audit-dir",type=Path)
     args=p.parse_args(argv)
     try:
         runner=mixed.this_windows_ci()
@@ -552,14 +578,24 @@ def main(argv=None):
         exe_blob=engine.verify_engine(game)
         result=[]
         ab=[]
+        kalos=[]
+        def after_layout(target):
+            result=audit_kalos_sources(args.kalos_audit_dir,target,census,args.structural_proof.resolve())
+            output=runner/KALOS_AUDIT
+            with output.open("x",encoding="utf-8") as stream:
+                json.dump(result,stream,indent=2); stream.write("\n")
+            print("MIXED_KALOS_DONOR_COMPATIBILITY: 11_MAPS_20_SYMBOLIC_PORTS_NO_IDS",flush=True)
+            kalos.append(result)
         def stage(structural,fresh,payload,hashes,kanto,hoenn,johto):
-            result.append(boot(game,runner,before,exe_blob,structural,fresh,payload,hashes,kanto,hoenn,johto))
+            result.append(boot(game,runner,before,exe_blob,structural,fresh,payload,hashes,kanto,hoenn,johto,
+                               after_layout=after_layout if args.kalos_audit_dir else None))
             if args.full_compiler_ab:
                 # Free the exact anchor copy before either independent full compile.
                 shutil.rmtree(structural.parent/"mixed-native-game")
                 ab.append(compare_full_compiler(game,runner,structural,payload,hashes,exe_blob,kanto,hoenn,johto))
         mixed.trial(game,runner,census,after_proof=stage)
         REQUIRE(len(result)==1,"A montagem não chegou ao teste nativo.")
+        REQUIRE(not args.kalos_audit_dir or len(kalos)==1,"Auditoria Kalos não chegou à montagem.")
         with output.open("x",encoding="utf-8") as stream:
             json.dump(result[0],stream,indent=2); stream.write("\n")
         print(result[0]["status"],flush=True)
