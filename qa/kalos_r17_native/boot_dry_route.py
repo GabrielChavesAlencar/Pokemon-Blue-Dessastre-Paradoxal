@@ -14,7 +14,7 @@ from prepare_restore import Marshal, RubyString, dump
 MARKER = "KALOS_R17_TWO_NATIVE_DRY_TRANSFERS_OK:2"
 
 
-def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=False, forest=False):
+def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=False, forest=False, santalune=False):
     if (os.name != "nt" or os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
         raise ValueError("Native test requires an isolated hosted Windows runner")
@@ -43,6 +43,11 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         scope = "kalos-forest-corridor"
         marker_expected = "KALOS_R02_FOREST_R03_NATIVE_OK:3_MAPS_4_TRANSFERS_158_STEPS_3_GRASS"
         fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata")
+    if santalune:
+        assert not any((dendemille, r22, opening, story, forest)) and base.name == "BlueFontes"
+        scope = "kalos-santalune-corridor"
+        marker_expected = "KALOS_R03_SANTALUNE_GYM_NATIVE_OK:3_MAPS_4_TRANSFERS_120_STEPS_2_CLOSED"
+        fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata")
     assert base.parent == overlay.parent == work and overlay.name == scope + "-overlay"
     copy = work / (scope + "-throwaway")
     assert not copy.exists()
@@ -63,6 +68,8 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         namespace = "Kalos Opening Story CI Fixture"
     if forest:
         namespace = "Kalos Forest Corridor CI Fixture"
+    if santalune:
+        namespace = "Kalos Santalune Gym CI Fixture"
     cfg.write_text(compiler_config(cfg.read_text(encoding="utf-8-sig"), namespace), encoding="utf8")
     assert save_namespace_valid(copy, namespace)
     write_compiler_ini(copy)
@@ -100,6 +107,8 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         check_name = "check_opening_story.rb"
     if forest:
         check_name = "check_forest_corridor.rb"
+    if santalune:
+        check_name = "check_santalune.rb"
     shutil.copyfile(Path(__file__).with_name(check_name), copy/"Data/kalos-r17-dry-qa.rb")
     for item in (work/"world-source-mesa").rglob("*.dll"):
         if item.parent.name.lower()=="x64" and not (copy/item.name).exists():
@@ -113,7 +122,7 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         with (profile/"engine.txt").open("wb") as log:
             try:
                 result = subprocess.run([str(copy/"Game.exe"), "debug"], cwd=copy, env=env,
-                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=150 if forest else 120)
+                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=150 if forest or santalune else 120)
                 code = result.returncode
             except subprocess.TimeoutExpired:
                 code = -1
@@ -134,8 +143,8 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
 
 
 if __name__ == "__main__":
-    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"], ["--opening"], ["--story"], ["--forest"]):
+    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"], ["--opening"], ["--story"], ["--forest"], ["--santalune"]):
         raise SystemExit("Unsupported QA mode")
     run(Path(sys.argv[1]), Path(sys.argv[2]), dendemille=sys.argv[3:] == ["--dendemille"], r22=sys.argv[3:] == ["--r22"],
         opening=sys.argv[3:] == ["--opening"], story=sys.argv[3:] == ["--story"],
-        forest=sys.argv[3:] == ["--forest"])
+        forest=sys.argv[3:] == ["--forest"], santalune=sys.argv[3:] == ["--santalune"])
