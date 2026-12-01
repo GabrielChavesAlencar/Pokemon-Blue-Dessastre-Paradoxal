@@ -24,7 +24,7 @@ concurrency:
 jobs:
   r17-detached-native:
     runs-on: windows-2022
-    timeout-minutes: 50
+    timeout-minutes: 55
     defaults:
       run:
         shell: pwsh
@@ -53,6 +53,7 @@ jobs:
           Copy-Item scope/qa/kalos_r17_native/dry_overlay.py,scope/qa/kalos_r17_native/boot_dry_route.py,scope/qa/kalos_r17_native/check_dry_route.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/dendemille_overlay.py,scope/qa/kalos_r17_native/check_dendemille.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/check_opening_corridor.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/forest_corridor_overlay.py,scope/qa/kalos_r17_native/check_forest_corridor.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/opening_story_overlay.py,scope/qa/kalos_r17_native/check_opening_story.rb -Destination $qa
           Copy-Item scope/scripts/regions/kalos_opening_story_events.py,scope/scripts/regions/KalosOpeningStory.rb -Destination $qa
           Copy-Item scope/data/regions/kalos/opening-original-layouts.json -Destination $qa
@@ -220,3 +221,15 @@ jobs:
           python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --story
           if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou NPCs, inicial e portão R02.' }
           Add-Content $env:GITHUB_STEP_SUMMARY 'NPCs no motor: inicial Chespin nível 5, carta recebida e entregue, dois bloqueios e ida e volta R2. Menu respondido pelo teste; cenas preparadas separadamente.'
+      - name: Percorrer Rota 2, Floresta de Santalune e Rota 3 no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-forest-corridor-overlay'
+          ruby -c (Join-Path $qa 'check_forest_corridor.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'forest_corridor_overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável da floresta não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --forest
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou caminhada, portais e grama normal no corredor.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Rota 2 ↔ Floresta ↔ Rota 3: 158 passos contínuos, 4 transferências, grama genuína em 3 mapas. Santalune e encontros não ativados.'
