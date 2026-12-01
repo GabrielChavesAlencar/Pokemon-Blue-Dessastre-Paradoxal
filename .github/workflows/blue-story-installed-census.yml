@@ -8,6 +8,8 @@ on:
       - 'qa/unified_campaign/windows_installed_census.py'
       - 'qa/unified_campaign/johto_windows_mixed_trial.py'
       - 'qa/unified_campaign/johto_mixed_native_ci.py'
+      - 'qa/unified_campaign/windows_rmxp_compile_delta.py'
+      - 'tests/test_unified_windows_rmxp_compile_delta.py'
       - 'qa/unified_campaign/MixedWorldNativeCheck.rb'
       - 'tests/test_unified_johto_mixed_native.py'
       - 'tests/test_unified_johto_windows_mixed_trial.py'
@@ -110,10 +112,17 @@ jobs:
         run: |
           $proof = Join-Path $env:RUNNER_TEMP 'blue-original-census-proof/blue-installed-map-census.json'
           $mix = Join-Path $env:RUNNER_TEMP 'blue-prior-mixed-proof/blue-johto-windows-mixed-trial-receipt.json'
-          python -B -m qa.unified_campaign.johto_mixed_native_ci --census "$proof" --structural-proof "$mix"
+          python -B -m qa.unified_campaign.johto_mixed_native_ci --census "$proof" --structural-proof "$mix" --full-compiler-ab
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-windows-mixed-native-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/blue-johto-windows-mixed-native-receipt.json
+          if-no-files-found: error
+          retention-days: 5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blue-windows-full-compiler-ab-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-windows-full-compiler-ab.json
           if-no-files-found: error
           retention-days: 5

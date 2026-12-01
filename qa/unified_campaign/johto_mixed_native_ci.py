@@ -11,11 +11,12 @@ import secrets
 import shutil
 import stat
 import subprocess
+import tempfile
 import zlib
 
 from qa.unified_campaign import johto_native_ci as engine
 from qa.unified_campaign import johto_windows_mixed_trial as mixed
-from qa.unified_campaign import preflight
+from qa.unified_campaign import preflight, windows_rmxp_compile_delta as delta
 from scripts.regions.hoenn_catalog import validate_manifest, verify_markers
 from server.ruby_marshal import RubyObject, loads
 
@@ -24,6 +25,7 @@ REQUIRE = mixed.REQUIRE
 RUN = "46575080308"
 PROOF_SHA = "ea6d59c74ed3ba067165aa379ed33b3cf6f722756c5509c91c7d26d3e56dccb7"
 RECEIPT = "blue-johto-windows-mixed-native-receipt.json"
+DELTA = "blue-johto-windows-full-compiler-ab.json"
 PHASE = "Data/blue-mixed-native-stage.txt"
 REGIONS = ("KANTO", "HOENN", "JOHTO")
 COMPILED_FILES = ("Data/map_connections.dat", "Data/map_metadata.dat")
@@ -254,7 +256,8 @@ def pbs_only_ruby(token):
 '''
 
 
-def patch_runtime(raw, *, compile_only, token):
+def patch_runtime(raw, *, compile_only, token, full_legacy=False):
+    REQUIRE(not full_legacy or compile_only,"A/B aceita migração completa somente na compilação.")
     # Reuse the compile guard already exercised in the isolated Johto smoke.
     from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
     rows=Marshal(raw).read()
@@ -265,7 +268,7 @@ def patch_runtime(raw, *, compile_only, token):
     REQUIRE("MixedWorldNativeCheck" not in body and body.count("JohtoOpeningNativeCheck.")==
             (1 if compile_only else 2),"Contrato de hook nativo mudou.")
     body=body.replace("JohtoOpeningNativeCheck.","MixedWorldNativeCheck.")
-    if compile_only:
+    if compile_only and not full_legacy:
         sections=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Compiler_MapsAndEvents"]
         REQUIRE(len(sections)==1,"Seção de migração RMXP ausente ou ambígua.")
         source=zlib.decompress(sections[0][2]).decode("utf-8").replace("\r\n","\n")
@@ -278,10 +281,10 @@ def patch_runtime(raw, *, compile_only, token):
     return b"\x04\x08"+dump(rows)
 
 
-def run_engine(game, profile, token, *, compile_only):
+def run_engine(game, profile, token, *, compile_only, full_legacy=False):
     scripts=game/"Data/Scripts.rxdata"
     original=mixed.READ(game,"Data/Scripts.rxdata")
-    patched=patch_runtime(original,compile_only=compile_only,token=token)
+    patched=patch_runtime(original,compile_only=compile_only,token=token,full_legacy=full_legacy)
     app,local=(profile/n for n in ("appdata","localappdata"))
     for folder in app,local:
         folder.mkdir(exist_ok=True)
@@ -386,10 +389,57 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
     }
 
 
+def compare_full_compiler(game, runner, structural, payload, original_hashes, exe_blob):
+    """One full compile of each exact input, with all legacy migration intact."""
+    inventory=file_inventory(game)
+    inserted_hashes={int(m[1]):mixed.sha(raw) for rel,raw in payload.items()
+                     if (m:=mixed.native_overlay.FILE.fullmatch(Path(rel).name))}
+    snapshots=[]
+    for include_johto in (False,True):
+        branch="composed" if include_johto else "baseline"
+        with tempfile.TemporaryDirectory(prefix=mixed.SCRATCH_PREFIX,dir=runner) as sandbox:
+            work=Path(sandbox)
+            target=work/"mixed-native-game"
+            profile=work/"profile"
+            profile.mkdir()
+            copied=copy_runtime(game,target,inventory)
+            REQUIRE(delta.snapshot(target)==original_hashes,
+                    "Origem A/B não corresponde aos mesmos mapas originais.")
+            actual_payload=payload if include_johto else {}
+            if include_johto:
+                apply_attested(structural,target,actual_payload,copied)
+                same_geometry(structural,target,original_hashes,actual_payload,copied)
+            token=secrets.token_hex(12)
+            engine.configure(runner/engine.MESA,target,profile,token)
+            (target/engine.PROBE).write_bytes((ROOT/"qa/unified_campaign/MixedWorldNativeCheck.rb").read_bytes())
+            for rel in (*COMPILED_FILES,"Data/blue-official-validation.txt",MIGRATION_SCOPE):
+                path=target/rel
+                if path.is_file(): path.unlink()
+            print(f"MIXED_FULL_COMPILER_PHASE: {branch}",flush=True)
+            run_engine(target,profile,token,compile_only=True,full_legacy=True)
+            REQUIRE(mixed.READ(target,engine.COMPILED,optional=True)==token.encode("ascii") and
+                    not preflight.present(target/MIGRATION_SCOPE),
+                    "O teste A/B não confirmou a compilação integral.")
+            REQUIRE(not any((profile/"saves").iterdir()),"A comparação A/B não deve gravar saves.")
+            if include_johto:
+                connection_proof(target,actual_payload)
+                log_compiler_changes(game,target,actual_payload,original_hashes,copied)
+            snapshots.append(delta.capture(target))
+    result=delta.compare_snapshots(*snapshots,original_hashes,inserted_hashes)
+    result.update(schema=1,status="WINDOWS_FULL_RMXP_COMPILER_AB_DIAGNOSTIC_NOT_INSTALLABLE",
+                  github_commit=os.environ["BLUE_CENSUS_REVISION"],
+                  github_run_id=os.environ["GITHUB_RUN_ID"],
+                  native_executable_git_blob=exe_blob,
+                  compared_counts={"baseline":len(original_hashes),
+                                   "composed":len(original_hashes)+len(inserted_hashes)})
+    return result
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--census",required=True,type=Path)
     p.add_argument("--structural-proof",required=True,type=Path)
+    p.add_argument("--full-compiler-ab",action="store_true")
     args=p.parse_args(argv)
     try:
         runner=mixed.this_windows_ci()
@@ -404,12 +454,23 @@ def main(argv=None):
         REQUIRE(not preflight.present(output),"Recibo misto anterior existe.")
         exe_blob=engine.verify_engine(game)
         result=[]
-        mixed.trial(game,runner,census,
-                    after_proof=lambda *args:result.append(boot(game,runner,before,exe_blob,*args)))
+        ab=[]
+        def stage(structural,fresh,payload,hashes,kanto,hoenn,johto):
+            result.append(boot(game,runner,before,exe_blob,structural,fresh,payload,hashes,kanto,hoenn,johto))
+            if args.full_compiler_ab:
+                # Free the exact anchor copy before either independent full compile.
+                shutil.rmtree(structural.parent/"mixed-native-game")
+                ab.append(compare_full_compiler(game,runner,structural,payload,hashes,exe_blob))
+        mixed.trial(game,runner,census,after_proof=stage)
         REQUIRE(len(result)==1,"A montagem não chegou ao teste nativo.")
         with output.open("x",encoding="utf-8") as stream:
             json.dump(result[0],stream,indent=2); stream.write("\n")
         print(result[0]["status"],flush=True)
+        if args.full_compiler_ab:
+            REQUIRE(len(ab)==1,"A/B não foi concluído.")
+            with (runner/DELTA).open("x",encoding="utf-8") as stream:
+                json.dump(ab[0],stream,indent=2); stream.write("\n")
+            print("MIXED_FULL_COMPILER_AB: "+json.dumps(ab[0],sort_keys=True),flush=True)
     except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as error:
         p.exit(2,"Prova mista bloqueada: "+str(error)+"\n")
     return 0
