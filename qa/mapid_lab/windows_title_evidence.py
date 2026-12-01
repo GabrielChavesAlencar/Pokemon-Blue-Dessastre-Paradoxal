@@ -122,6 +122,8 @@ class ForegroundTitle:
         self.map_oracle = map_oracle
         self.points = tuple(dict.fromkeys(ART_POINTS+oracle.points+(menu_oracle.points if menu_oracle else ())+
                                          (map_oracle.points if map_oracle else ())))
+        if not all(0 <= x < ART_SIZE[0] and 0 <= y < ART_SIZE[1] for x,y in self.points):
+            raise ValueError("visual oracle sample outside the reference client bounds")
         self.win = ctypes.WinDLL("User32", use_last_error=True)
         self.gdi = ctypes.WinDLL("Gdi32", use_last_error=True)
         self.kernel = ctypes.WinDLL("Kernel32", use_last_error=True)

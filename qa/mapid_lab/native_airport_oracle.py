@@ -126,6 +126,8 @@ class HighAirportOracle:
                         if not want or not all(colors[label] and different(want,colors[label]) for label in rivals):
                             continue
                         xy=(32*x+u-CAMERA[0],32*y+v-CAMERA[1])
+                        if not (0 <= xy[0] < 512 and 0 <= xy[1] < 384):
+                            continue
                         refs.append((xy,want))
                         for label in rivals:
                             rivals[label].append((xy,colors[label]))
