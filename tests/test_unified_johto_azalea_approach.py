@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from qa.unified_campaign import johto_azalea_approach_ci as a
 from qa.unified_campaign import johto_author_source as source
+from server.ruby_marshal import RubyObject
 
 T="c"*24
 REF="refs/heads/feature/johto-azalea-approach-qa"
@@ -67,7 +68,52 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertNotIn("workflow_dispatch",raw)
         self.assertNotIn("windows/source",raw)
         self.assertNotIn("install_game.py",raw)
-        self.assertIn(b"JohtoAzaleaApproachNativeCheck.run",a.BRIDGE)
+        self.assertNotIn("blue-story",raw.lower())
+
+    def test_exact_main_compile_only_calls_two_regional_native_functions(self):
+        vanilla=b"known test Main preimage"
+        with self.assertRaises(source.SourceError):
+            a.regional_main(vanilla,True,T)
+        with patch.object(a,"MAIN_SHA256",a.o.sha(vanilla)):
+            compile=a.regional_main(vanilla,True,T).decode()
+            game=a.regional_main(vanilla,False,T).decode()
+        for mode in (compile,game):
+            self.assertIn("$DEBUG = false",mode)
+            self.assertIn("PLUGINS_LOADING",mode)
+            self.assertIn("prepend(JohtoAzaleaNoModalPluginErrors)",mode)
+            self.assertNotIn("Compiler.main",mode)
+            self.assertIn("rescue Exception => error",mode)
+        self.assertEqual(compile.count("Compiler.send("),2)
+        self.assertIn(a.LOCAL_PBS_CONNECTIONS,compile)
+        self.assertIn(a.LOCAL_PBS_METADATA,compile)
+        self.assertNotIn("Game.initialize",compile)
+        self.assertIn("original_metadata.merge(local_metadata)",compile)
+        self.assertIn("JohtoAzaleaApproachNativeCheck.run",game)
+        self.assertNotIn("Compiler.send(",game)
+
+    def test_compilation_must_preserve_every_base_dataset_and_nonregional_row(self):
+        pre={"map_connections.dat":"old","map_metadata.dat":"old","species.dat":"old"}
+        post={**pre,"map_connections.dat":"new","map_metadata.dat":"new",
+              Path(a.ci.COMPILED).name:"token",Path(a.PHASE).name:"phase"}
+        a.compiler_changes(pre,post)
+        for changed in ({**post,"species.dat":"unexpected"},{**post,"misc.dat":"other"},
+                        {**post,"map_metadata.dat":"old"}):
+            with self.assertRaises(source.SourceError):
+                a.compiler_changes(pre,changed)
+        n=RubyObject("GameData::MapMetadata",{"@real_name":b"Existing"})
+        local={i:RubyObject("GameData::MapMetadata",{"@real_name":name.encode(),
+                  "@outdoor_map":True}) for i,name in zip((800,801),a.MAP_NAMES)}
+        base_rows=[[1,b"W",3,2,b"E",0]]
+        qa_rows=base_rows+[[800,b"W",8,801,b"E",0]]
+        a.preserve_native_tables(base_rows,qa_rows,{5:n},{5:n,**local},[800,801])
+        with self.assertRaises(source.SourceError):
+            a.preserve_native_tables(base_rows,qa_rows,{5:n},local,[800,801])
+        with self.assertRaises(source.SourceError):
+            a.preserve_native_tables(base_rows,qa_rows[1:],{5:n},{5:n,**local},[800,801])
+        pbs=a.regional_pbs([800,801])
+        self.assertEqual(pbs[a.LOCAL_PBS_CONNECTIONS],b"800,West,8,801,East,0\n")
+        self.assertIn(b"[801]\nName = Azalea Exterior Regional QA",pbs[a.LOCAL_PBS_METADATA])
+
 
 
 if __name__=="__main__":

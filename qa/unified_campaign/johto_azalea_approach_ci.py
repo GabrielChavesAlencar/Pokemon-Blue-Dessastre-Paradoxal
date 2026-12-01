@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 
 from qa.unified_campaign import johto_author_connections as c
 from qa.unified_campaign import johto_author_geometry as geometry
@@ -29,14 +30,18 @@ ORIGIN="https://github.com/HazyCrazy/Pokemon-Decades.git"
 RECEIPT="blue-johto-azalea-approach-receipt.json"
 CORE="Data/blue-johto-regional-core.rb"
 HARNESS="Data/blue-johto-azalea-approach.rb"
-BRIDGE=f'''load "{CORE}"
-load "{HARNESS}"
-module JohtoOpeningNativeCheck
-  def self.run(config_file, result_file)
-    JohtoAzaleaApproachNativeCheck.run(config_file, result_file)
-  end
-end
-'''.encode("ascii")
+MAIN_SHA256="6f9407566ec68b2101ebae1372d7ad1733057a26669ad52756774ae834deea2e"
+PLUGIN_CACHE="Data/PluginScripts.rxdata"
+PLUGIN_CACHE_BLOB="b3d777e59e766b6008cc1944873b39ca82fc5c27"
+SCRIPTS="Data/Scripts.rxdata"
+PHASE="Data/blue-johto-azalea-phase.txt"
+DATASETS={"map_connections.dat","map_metadata.dat"}
+LOCAL_PBS_CONNECTIONS="PBS/map_connections_johto_azalea_qa.txt"
+LOCAL_PBS_METADATA="PBS/map_metadata_johto_azalea_qa.txt"
+MAP_NAMES=("Route 33 Regional QA","Azalea Exterior Regional QA")
+PHASES={"MAIN_ENTERED","PLUGINS_LOADING","PLUGINS_READY","CONNECTIONS_COMPILING",
+        "CONNECTIONS_READY","METADATA_COMPILING","METADATA_READY","REGIONAL_COMPILED",
+        "NATIVE_INITIALIZING","NATIVE_WALK","NATIVE_RETURNED"}
 R33,AZALEA=(109,82)
 W_SW,EDGE_R,EDGE_A,WELL=(12,31),(0,35),(57,27),(49,20)
 LEGS=[16,15,15,16]
@@ -150,14 +155,12 @@ def build_payload(game,stage,author_rows,tools):
     system.attrs.update(expect)
     payload[o.SYSTEM]=serialize(system,o.NATIVE_SYSTEM_CLASSES)
     REQUIRE(loads(payload[o.SYSTEM]).attrs==expect,"System efêmero incompatível.")
-    def append(rel, extra):
+    # Satisfy the standard sandbox overlay guard using the original PBS bytes.
+    # The regional compiler consumes only two separate, freshly authored inputs.
+    for rel in (o.METADATA,o.CONNECTIONS):
         old=o.read(game,rel,optional=True) or b""
         old.decode("utf-8-sig")
-        return old+(b"\n" if old and not old.endswith(b"\n") else b"")+extra.encode("ascii")
-    names=("Route 33 Regional QA","Azalea Exterior Regional QA")
-    payload[o.METADATA]=append(o.METADATA,
-        "".join(f"\n[{mid:03d}]\nName = {name}\nOutdoor = true\n" for mid,name in zip(qa,names,strict=True)))
-    payload[o.CONNECTIONS]=append(o.CONNECTIONS,f"\n# Johto regional QA only\n{qa[0]},West,8,{qa[1]},East,0\n")
+        payload[rel]=old
     preimage={}
     fixed={o.INFOS,o.TILES,o.SYSTEM,o.CONNECTIONS,o.METADATA}
     for rel in payload:
@@ -165,6 +168,14 @@ def build_payload(game,stage,author_rows,tools):
         REQUIRE(blob is None or rel in fixed,"Mapa ou gráfico regional sobrescreveria a base.")
         preimage[rel]=o.sha(blob) if blob is not None else None
     return payload,preimage,{"ids":qa,"spawn":spawn,"steps":legs,"map_sha256":map_hashes}
+
+
+def regional_pbs(ids):
+    r,a=ids
+    return {LOCAL_PBS_CONNECTIONS:f"{r},West,8,{a},East,0\n".encode("ascii"),
+            LOCAL_PBS_METADATA:"".join(
+                f"[{n:03d}]\nName = {name}\nOutdoor = true\n"
+                for n,name in zip(ids,MAP_NAMES,strict=True)).encode("ascii")}
 
 
 def config(token,ids):
@@ -198,6 +209,150 @@ def safe_clone(where,game):
         subprocess.run(argv,cwd=where,timeout=300,stdin=subprocess.DEVNULL,check=True)
 
 
+def verify_cache(base):
+    pinned=ci.run_git(base,"rev-parse",f"{preview.BASE_REV}:{PLUGIN_CACHE}")
+    physical=ci.run_git(base,"hash-object","--no-filters",PLUGIN_CACHE)
+    REQUIRE(pinned==physical==PLUGIN_CACHE_BLOB,
+            "Cache de plugins nativos não corresponde ao blob oficial pinado.")
+
+
+def regional_main(raw, compile_only, token):
+    REQUIRE(o.sha(raw)==MAIN_SHA256 and re.fullmatch(r"[a-f0-9]{24}",token),
+            "Main Decades ou token de fase diverge da revisão regional.")
+    # Never enable DEBUG: PluginManager then consumes the checked-in cache,
+    # not an accidentally recompiled tree, and no native debug scene can hang.
+    # Only exception presentation is overridden in this disposable process.
+    prefix=f'''begin
+  $DEBUG = false
+  File.binwrite("{PHASE}", "MAIN_ENTERED")
+  MessageTypes.load_default_messages if File.file?("Data/messages_core.dat")
+  module JohtoAzaleaNoModalPluginErrors
+    def error(message)
+      raise RuntimeError, message
+    end
+    def pluginErrorMsg(name, script)
+      underlying = $!
+      raise underlying if underlying
+      raise RuntimeError, "Plugin failed: #{{name}} / #{{script}}"
+    end
+  end
+  PluginManager.singleton_class.prepend(JohtoAzaleaNoModalPluginErrors)
+  File.binwrite("{PHASE}", "PLUGINS_LOADING")
+  PluginManager.runPlugins
+  File.binwrite("{PHASE}", "PLUGINS_READY")
+'''
+    if compile_only:
+        body=f'''  original_connections = load_data("Data/map_connections.dat")
+  original_metadata = load_data("Data/map_metadata.dat")
+  File.binwrite("{PHASE}", "CONNECTIONS_COMPILING")
+  Compiler.send(:compile_connections, "{LOCAL_PBS_CONNECTIONS}")
+  local_connections = load_data("Data/map_connections.dat")
+  raise "Invalid regional connection batch" unless original_connections.is_a?(Array) &&
+                                                   local_connections.is_a?(Array) &&
+                                                   local_connections.length == 1
+  save_data(original_connections + local_connections, "Data/map_connections.dat")
+  File.binwrite("{PHASE}", "CONNECTIONS_READY")
+  File.binwrite("{PHASE}", "METADATA_COMPILING")
+  Compiler.send(:compile_map_metadata, "{LOCAL_PBS_METADATA}")
+  local_metadata = load_data("Data/map_metadata.dat")
+  raise "Invalid regional metadata batch" unless original_metadata.is_a?(Hash) &&
+                                                 local_metadata.is_a?(Hash) &&
+                                                 local_metadata.length == 2 &&
+                                                 (local_metadata.keys & original_metadata.keys).empty?
+  save_data(original_metadata.merge(local_metadata), "Data/map_metadata.dat")
+  File.binwrite("{PHASE}", "METADATA_READY")
+  File.binwrite("{ci.COMPILED}", "{token}")
+  File.binwrite("{PHASE}", "REGIONAL_COMPILED")
+'''
+    else:
+        body=f'''  File.binwrite("{PHASE}", "NATIVE_INITIALIZING")
+  load "{CORE}"
+  load "{HARNESS}"
+  JohtoOpeningNativeCheck.isolate_save_directory
+  Game.initialize
+  raise "Language selector not supported by the headless fixture" if Settings::LANGUAGES.size > 1
+  Game.set_up_system
+  File.binwrite("{PHASE}", "NATIVE_WALK")
+  JohtoAzaleaApproachNativeCheck.run("{ci.CONFIG}", "{ci.RESULT}")
+  File.binwrite("{PHASE}", "NATIVE_RETURNED")
+'''
+    suffix=f'''rescue Exception => error
+  report = [error.class, error.message, *Array(error.backtrace).first(14)].join("\\n")
+  File.binwrite("{ci.ERROR}", report)
+  warn report
+  exit! 1
+end
+exit
+'''
+    return (prefix+body+suffix).encode("utf-8")
+
+
+def patch_regional_runtime(stock, compile_only, token):
+    from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+    decoder=Marshal(stock)
+    rows=decoder.read()
+    main=[r for r in rows if isinstance(r,list) and len(r)==3 and r[1]==b"Main"]
+    REQUIRE(decoder.i==len(stock) and len(main)==1,"Main RMXP ausente ou ambíguo.")
+    source_body=zlib.decompress(main[0][2])
+    main[0][2]=RubyString(zlib.compress(regional_main(source_body,compile_only,token)))
+    return b"\x04\x08"+dump(rows)
+
+
+def diagnostic(target,log):
+    content=o.read(target,PHASE,optional=True,limit=128) or b""
+    label=content.decode("ascii",errors="replace")
+    marker=label if label in PHASES else "NO_RUBY_CHECKPOINT"
+    return f"JOHTO_AZALEA_GAME_PHASE={marker}"+ci.diagnostic(target,log)
+
+
+def run_regional_engine(target,profile,token,*,compile_only,timeout):
+    scripts=target/SCRIPTS
+    original=o.read(target,SCRIPTS)
+    patch=patch_regional_runtime(original,compile_only,token)
+    log=profile/("azalea-compile.log" if compile_only else "azalea-walk.log")
+    for rel in (ci.ERROR,PHASE):
+        if o.read(target,rel,optional=True) is not None:
+            (target/rel).unlink()
+    app=profile/"appdata"
+    local=profile/"localappdata"
+    app.mkdir(exist_ok=True); local.mkdir(exist_ok=True)
+    env={k:v for k,v in os.environ.items() if "TOKEN" not in k.upper() and "SECRET" not in k.upper()}
+    env.update(APPDATA=str(app),LOCALAPPDATA=str(local),USERPROFILE=str(profile),
+               BLUE_JOHTO_QA_PROFILE=str(profile),GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    ci.atomic(scripts,patch)
+    try:
+        with log.open("xb") as out:
+            finished=subprocess.run([str(target/"Game.exe")],cwd=target,env=env,timeout=timeout,
+                                    stdout=out,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,check=False)
+        if finished.returncode:
+            raise ValueError(f"Game.exe regional falhou ({finished.returncode}). "+diagnostic(target,log))
+    except subprocess.TimeoutExpired as failure:
+        raise ValueError(f"Game.exe regional excedeu {timeout}s. "+diagnostic(target,log)) from failure
+    finally:
+        ci.atomic(scripts,original)
+
+
+def compiler_changes(before,after):
+    changed={k for k in before.keys() | after.keys() if before.get(k)!=after.get(k)}
+    required={"map_connections.dat","map_metadata.dat",Path(ci.COMPILED).name,Path(PHASE).name}
+    REQUIRE(changed==required and all(n in after for n in required),
+            "Compilador regional não recriou exatamente as duas tabelas ou tocou outros dados: "+", ".join(sorted(changed)))
+
+
+def preserve_native_tables(original_rows,compiled_rows,original_meta,compiled_meta,ids):
+    compiled_seam(compiled_rows,ids)
+    REQUIRE(isinstance(original_rows,list) and compiled_rows[:-1]==original_rows,
+            "Compilação alterou as conexões anteriores da base.")
+    REQUIRE(isinstance(original_meta,dict) and isinstance(compiled_meta,dict) and
+            set(compiled_meta)-set(original_meta)==set(ids) and
+            all(compiled_meta.get(k)==v for k,v in original_meta.items()),
+            "Compilação alterou outros metadados da base.")
+    REQUIRE(all(text(compiled_meta[n].attrs["@real_name"])==name and
+                compiled_meta[n].attrs["@outdoor_map"] is True
+                for n,name in zip(ids,MAP_NAMES,strict=True)),
+            "Metadados das duas áreas regionais divergentes.")
+
+
 def run():
     runner=require_regional_environment()
     checkout=ci.run_git(ci.ROOT,"rev-parse","HEAD")
@@ -216,6 +371,7 @@ def run():
         print("JOHTO_AZALEA_QA_PHASE: pinned_decades_source_without_blue_install",flush=True)
         safe_clone(tmp,game)
         exe=ci.verify_engine(game)
+        verify_cache(game)
         ci.pin_autosave_plugin(o.read(game,ci.AUTOSAVE_PLUGIN,limit=64_000))
         preview.ensure_base(game)
         geometry.prepare(work)
@@ -227,33 +383,43 @@ def run():
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
             ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata","Auto *.rxdata"))
         o.apply_to_copy(game,target,payload,old)
+        for rel,blob in regional_pbs(scenario["ids"]).items():
+            with (target/rel).open("xb") as f:
+                f.write(blob)
         ci.configure(graphics,target,profile,token)
-        for rel,blob in {ci.PROBE:BRIDGE,ci.CONFIG:config(token,scenario["ids"]),
+        for rel,blob in {ci.CONFIG:config(token,scenario["ids"]),
                          CORE:o.read(ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
                          HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=12_000)}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         # No Blue install, launcher, release or editor script is invoked.
         print("JOHTO_AZALEA_QA_PHASE: compile_disposable_pinned_decades",flush=True)
-        ci.run_engine(target,profile,token,compile_only=True,timeout=360)
-        REQUIRE(o.read(target,ci.COMPILED,optional=True)==token.encode("ascii"),
-                "Compilação que não gerou recibo regional "+ci.diagnostic(target,profile/"compile.log"))
+        before_compile=ci.digest_files(target/"Data")
+        run_regional_engine(target,profile,token,compile_only=True,timeout=100)
+        REQUIRE(o.read(target,ci.COMPILED,optional=True)==token.encode("ascii") and
+                o.read(target,PHASE,optional=True)==b"REGIONAL_COMPILED",
+                "Compilação que não gerou recibo regional "+diagnostic(target,profile/"azalea-compile.log"))
+        compiler_changes(before_compile,ci.digest_files(target/"Data"))
         raw=o.read(target,"Data/map_connections.dat")
-        compiled_seam(loads(raw),scenario["ids"])
+        preserve_native_tables(loads(o.read(game,"Data/map_connections.dat")),loads(raw),
+                               loads(o.read(game,"Data/map_metadata.dat")),
+                               loads(o.read(target,"Data/map_metadata.dat")),scenario["ids"])
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
         print("JOHTO_AZALEA_QA_PHASE: walk_to_slowpoke_well_exterior_and_return",flush=True)
-        ci.run_engine(target,profile,token,compile_only=False,timeout=100)
+        run_regional_engine(target,profile,token,compile_only=False,timeout=100)
+        REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
         witnessed=proof(o.read(target,ci.RESULT,limit=400),token,scenario)
         REQUIRE(ci.digest_files(game)==before and
-                all(o.read(target,rel)==blob for rel,blob in payload.items() if rel.startswith("Data/")) and
+                all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
         result={"schema":1,"status":"WINDOWS_REGIONAL_JOHTO_AZALEA_APPROACH_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
-                "decades_game_exe_git_blob":exe,"author_geometry_sha256":source.SHA256,
+                "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
+                "author_geometry_sha256":source.SHA256,"regional_compile_only":sorted(DATASETS),
                 "compiled_connection_sha256":o.sha(raw),"source_maps_sha256":scenario["map_sha256"],
                 **witnessed,"blue_or_windows_installer_run":False,"shared_world_run":False,
                 "authored_maps_changed":False,"new_events":0,"production_ids":False,
