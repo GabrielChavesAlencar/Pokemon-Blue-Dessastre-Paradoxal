@@ -1,4 +1,4 @@
-# Native New Bark QA only. No test override of Game.save/load or map transfers.
+# Native New Bark and Route 29 QA only. No override of Game.save/load or map transfers.
 
 module JohtoOpeningNativeCheck
   DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
@@ -23,7 +23,19 @@ module JohtoOpeningNativeCheck
     [$game_map.map_id, $game_player.x, $game_player.y]
   end
 
-  def self.path_to(destination)
+  def self.dry_tile?(point)
+    terrain = $game_map.terrain_tag(*point)
+    !terrain.can_surf && !terrain.ledge && !terrain.ice &&
+      !terrain.waterfall && !terrain.waterfall_crest
+  end
+
+  def self.on_foot!
+    require!(!$PokemonGlobal.surfing && !$PokemonGlobal.diving && !$PokemonGlobal.bicycle &&
+             !$game_player.through && dry_tile?(position[1, 2]),
+             "Johto QA: a caminhada saiu de terra firme ou usou um modo especial")
+  end
+
+  def self.path_to(destination, dry: false)
     start = position[1, 2]
     forbidden = $game_map.events.values.map { |event| [event.x, event.y] } - [destination]
     queue = [start]
@@ -35,6 +47,7 @@ module JohtoOpeningNativeCheck
         point = [here[0] + dx, here[1] + dy]
         next if paths.key?(point) || forbidden.include?(point)
         next unless $game_map.valid?(*point) && $game_player.passable?(*here, direction)
+        next if dry && !dry_tile?(point)
         paths[point] = paths.fetch(here) + [direction]
         queue << point
       end
@@ -57,15 +70,16 @@ module JohtoOpeningNativeCheck
     end
   end
 
-  def self.cross(scene, row)
+  def self.cross(scene, row, dry: false)
     source, event_id, threshold, target, arrival =
       row.values_at("source", "event", "threshold", "destination", "arrival")
     require!(position[0] == source, "Johto QA: seção da jornada incorreta")
     ev = $game_map.events.fetch(event_id)
     require!(ev.trigger == 1 && [ev.x, ev.y] == threshold, "Johto QA: Player Touch errado")
-    moves = path_to(threshold)
+    on_foot! if dry
+    moves = path_to(threshold, dry: dry)
     require!(!moves.empty?, "Johto QA: chegada encima de outro gatilho")
-    moves.each { |dir| step(dir) }
+    moves.each { |dir| step(dir); on_foot! if dry }
     require!(ev.starting, "Johto QA: andar não acionou a porta")
     interpreter = pbMapInterpreter
     require!(!interpreter.running?, "Johto QA: interpretador já ocupado")
@@ -84,7 +98,56 @@ module JohtoOpeningNativeCheck
     interpreter.update
     require!(position == requested && !$game_temp.player_transferring,
              "Johto QA: transferência real não concluiu")
+    on_foot! if dry
     { "source" => source, "event" => event_id, "arrived" => requested, "steps" => moves.length }
+  end
+
+  def self.dry_walk(destination)
+    on_foot!
+    require!(position[0] == destination[0], "Johto QA: trecho seco no mapa errado")
+    moves = path_to(destination[1, 2], dry: true)
+    require!(!moves.empty?, "Johto QA: trecho seco não andou")
+    moves.each { |direction| step(direction); on_foot! }
+    require!(position == destination && !pbMapInterpreter.running?, "Johto QA: marco seco inválido")
+    moves.length
+  end
+
+  def self.start_new
+    # DECADES bypasses the public regional selection and follows QA System.
+    if defined?(BlueRegionStart)
+      require!(BlueRegionStart.request_initial("DECADES"), "Johto QA: início isolado indisponível")
+    end
+    Game.start_new
+  end
+
+  def self.route_segment(config)
+    spawn, city, rows = config.values_at("spawn", "city", "doors")
+    original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
+    original_saves = Dir.children(@qa_saves).sort
+    require!(!original_saves.empty?, "Johto QA: Novo Jogo da Rota 29 precedeu o teste de save")
+    begin
+      # Start a second synthetic New Game directly on the documented east road.
+      # Only this temporary System is overridden; both gates below are real events.
+      $data_system.start_map_id, $data_system.start_x, $data_system.start_y = spawn
+      start_new
+      require!(position == spawn, "Johto QA: início no lado leste da Rota 29 errado")
+      scene = Scene_Map.new
+      $scene = scene
+      scene.createSpritesets
+      Graphics.transition(0)
+      out = cross(scene, rows.fetch(0), dry: true)
+      town_steps = dry_walk(city)
+      reached_city = position
+      back = cross(scene, rows.fetch(1), dry: true)
+      east_steps = dry_walk(spawn)
+      require!(Dir.children(@qa_saves).sort == original_saves,
+               "Johto QA: o percurso da Rota 29 não deve criar save")
+      {"spawn" => spawn, "city" => reached_city, "finish" => position, "walks" => [town_steps, east_steps],
+       "doors" => [out, back]}
+    ensure
+      $data_system.start_map_id, $data_system.start_x, $data_system.start_y = original
+      scene.dispose if scene
+    end
   end
 
   def self.save_and_reload
@@ -116,24 +179,28 @@ module JohtoOpeningNativeCheck
   def self.read_config(path)
     raw = File.binread(path, 2048)
     lines = raw.split("\n", -1)
-    require!(lines.length == 10 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V1",
+    require!(lines.length == 14 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V2",
              "Johto QA: formato de entrada errado")
     token = lines.shift
     require!(token.match?(/\A[a-f0-9]{24}\z/), "Johto QA: token inválido")
     spawn = integers(lines.shift, 3)
+    route = integers(lines.shift, 3)
+    city = integers(lines.shift, 3)
     doors = lines.map do |line|
       map, event, x, y, target, nx, ny = integers(line, 7)
       { "source" => map, "event" => event, "threshold" => [x, y],
         "destination" => target, "arrival" => [nx, ny] }
     end
-    { "token" => token, "spawn" => spawn, "doors" => doors }
+    { "token" => token, "spawn" => spawn, "doors" => doors.take(6),
+      "r29" => { "spawn" => route, "city" => city, "doors" => doors.drop(6) } }
   end
 
-  def self.write_proof(path, token, start, saved, doors)
-    rows = ["JOHTO_SMOKE_RESULT_V1", token, start.join(","), saved.join(",")]
-    rows.concat(doors.map do |door|
+  def self.write_proof(path, token, start, saved, doors, route)
+    rows = ["JOHTO_SMOKE_RESULT_V2", token, start.join(","), saved.join(",")]
+    rows.concat((doors + route.fetch("doors")).map do |door|
       [door.fetch("source"), door.fetch("event"), *door.fetch("arrived"), door.fetch("steps")].join(",")
     end)
+    rows.concat(route.values_at("spawn", "city", "finish", "walks").map { |pos| pos.join(",") })
     File.binwrite(path, rows.join("\n") + "\n")
   end
 
@@ -142,11 +209,7 @@ module JohtoOpeningNativeCheck
     start = config.fetch("spawn")
     require!([$data_system.start_map_id, $data_system.start_x, $data_system.start_y] == start,
              "Johto QA: System.rxdata não aponta para o quarto")
-    # This harness tests the QA System start; it never enables the public Johto menu.
-    if defined?(BlueRegionStart)
-      require!(BlueRegionStart.request_initial("DECADES"), "Johto QA: início isolado indisponível")
-    end
-    Game.start_new
+    start_new
     require!(position == start, "Johto QA: Novo Jogo não iniciou no quarto")
     scene = Scene_Map.new
     $scene = scene
@@ -166,7 +229,10 @@ module JohtoOpeningNativeCheck
     end
     require!(position[0] == start[0] && doors.length == 6 && !saved.nil?,
              "Johto QA: volta ao quarto incompleta")
-    write_proof(proof_file, config.fetch("token"), start, saved, doors)
+    scene.dispose
+    scene = nil
+    route = route_segment(config.fetch("r29"))
+    write_proof(proof_file, config.fetch("token"), start, saved, doors, route)
   ensure
     scene.dispose if scene
   end

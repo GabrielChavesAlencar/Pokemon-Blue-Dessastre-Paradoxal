@@ -235,6 +235,10 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
     pairs={(x["source"],x["destination"]):x for x in doors}
     expected={(runtime[a],runtime[b]) for a,b in list(zip(JOURNEY,JOURNEY[1:]))+[(ROUTE,CITY),(CITY,ROUTE)]}
     REQUIRE(len(doors)==len(pairs)==8 and pairs.keys()==expected,"Grafo dos oito warps mudou.")
+    route_doors=[pairs[(runtime[ROUTE],runtime[CITY])], pairs[(runtime[CITY],runtime[ROUTE])]]
+    REQUIRE([(d["threshold"],d["arrival"]) for d in route_doors]==
+            [([13,12],[73,24]),([74,24],[14,12])],
+            "O posto da Rota 29 mudou desde a geometria auditada.")
     blocked={(d["source"],*d["threshold"]) for d in doors}
     for d in doors:
         ref=(d["destination"],*d["arrival"])
@@ -277,6 +281,8 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
                 "Destino de mapa ou gráfico de QA já existente.")
         expected_previous[rel]=sha(old) if old is not None else None
     scenario={"spawn":spawn, "doors":[pairs[(runtime[a],runtime[b])] for a,b in zip(JOURNEY,JOURNEY[1:])],
+              "r29":{"spawn":[runtime[ROUTE],83,14], "city":[runtime[CITY],52,24],
+                     "doors":route_doors},
               "map_ids":{k:runtime[k] for k in title}, "runtime_ids_only":True,
               "preserved_connections":len(pbs),"authored_warps":len(doors)}
     return payload,expected_previous,scenario

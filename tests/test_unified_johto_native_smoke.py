@@ -1,4 +1,5 @@
 import os
+import copy
 import shutil
 import subprocess
 from pathlib import Path
@@ -19,6 +20,19 @@ MAIN = """def main
 end
 """
 TOKEN = "d" * 24
+R29_CASE = {
+    "spawn": [890, 83, 14], "city": [891, 52, 24],
+    "doors": [
+        {"source": 890, "event": 1, "threshold": [13, 12], "destination": 891, "arrival": [73, 24]},
+        {"source": 891, "event": 1, "threshold": [74, 24], "destination": 890, "arrival": [14, 12]},
+    ],
+}
+
+
+def proof_rows(doors, steps):
+    return [{"source": d["source"], "event": d["event"],
+             "arrived": [d["destination"], *d["arrival"]], "steps": n}
+            for d,n in zip(doors,steps,strict=True)]
 
 
 class NativeSmokeTests(unittest.TestCase):
@@ -119,7 +133,7 @@ class NativeSmokeTests(unittest.TestCase):
             {"source": 800 + i, "event": 1, "threshold": [5, 4],
              "destination": 801 + i, "arrival": [2, 3]} for i in range(6)
         ]
-        scenario = {"spawn": [800, 6, 7], "doors": mock_doors}
+        scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE}
         program = """
 abort "json unexpectedly loaded" if defined?(JSON)
 c = JohtoOpeningNativeCheck.read_config(ARGV[0])
@@ -127,7 +141,13 @@ doors = c["doors"].map do |row|
   abort "threshold" unless row.fetch("threshold") == [5, 4]
   row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => 2)
 end
-JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors)
+r = c.fetch("r29")
+r["finish"] = r.fetch("spawn")
+r["walks"] = [21, 75]
+r["doors"] = r.fetch("doors").zip([76, 22]).map do |row, steps|
+  row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
+end
+JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
         with tempfile.TemporaryDirectory() as tmp:
             conf, proof = Path(tmp, "conf.txt"), Path(tmp, "proof.txt")
@@ -136,7 +156,9 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                             str(conf), str(proof)], check=True, timeout=10)
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
-            for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7")):
+            for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
+                             raw.replace(b"RESULT_V2", b"RESULT_V1"),
+                             raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
 
@@ -144,15 +166,87 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         spawn=[800,6,7]
         doors=[{"source":800+i,"event":1,"destination":801+i,"arrival":[2,3]} for i in range(6)]
         recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":3} for d in doors]
-        scenario={"spawn":spawn,"doors":doors}
+        scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE}
         proof={"boot":spawn,"doors":recorded,"token":TOKEN,"round_trip":True,
-               "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True}
+               "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True,
+               "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
+                       "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])}}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
+        broken = (
+            ("city", [891, 73, 24]),
+            ("finish", [890, 14, 12]),
+            ("walks", [20, 75]),
+            ("walks", [21, 76]),
+            ("doors", list(reversed(proof["r29"]["doors"]))),
+            ("doors", proof_rows(R29_CASE["doors"], [1, 22])),
+            ("doors", proof["r29"]["doors"][:1]),
+        )
+        for key,value in broken:
+            with self.subTest(key=key,value=value), self.assertRaisesRegex(source.SourceError, "Game.exe"):
+                tmp = copy.deepcopy(proof)
+                tmp["r29"][key] = value
+                ci.validate_runtime_proof(tmp,scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,TOKEN)
+
+    def test_ruby_dry_walk_rejects_water_and_existing_touch_tiles(self):
+        ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ruby not installed")
+        harness = Path(ci.ROOT, "qa/unified_campaign/JohtoOpeningNativeCheck.rb")
+        program = """
+class DryMap
+  attr_reader :events
+  def initialize
+    @events = {9 => Struct.new(:x, :y).new(2, 0)}
+  end
+  def map_id; 890; end
+  def valid?(x, y); (0..3).cover?(x) && (0..2).cover?(y); end
+  def terrain_tag(x, y)
+    Struct.new(:can_surf, :ledge, :ice, :waterfall, :waterfall_crest).new([x,y] == [1,0])
+  end
+end
+class DryPlayer
+  attr_reader :x, :y
+  def initialize; @x = @y = 0; end
+  def through; false; end
+  def passable?(*); true; end
+  def move_generic(dir, _)
+    dx, dy = JohtoOpeningNativeCheck::DIRS.fetch(dir)
+    @x += dx
+    @y += dy
+    abort "unsafe tile" if [[1,0],[2,0]].include?([@x,@y])
+  end
+  def update; end
+  def moving?; false; end
+end
+module Graphics
+  def self.update; end
+end
+module System
+  def self.uptime; 0; end
+end
+def pbMapInterpreter
+  Struct.new(:running?).new(false)
+end
+$game_map = DryMap.new
+$game_player = DryPlayer.new
+$PokemonGlobal = Struct.new(:bicycle, :surfing, :diving).new(false, false, false)
+abort "missing valid detour" unless JohtoOpeningNativeCheck.dry_walk([890,3,0]) == 5
+$PokemonGlobal.surfing = true
+begin
+  JohtoOpeningNativeCheck.dry_walk([890,0,0])
+rescue RuntimeError => e
+  abort e.to_s unless e.message.include?("modo especial")
+  exit 0
+end
+abort "accepted surf"
+"""
+        subprocess.run([ruby, "--disable-gems", "-r", str(harness), "-e", program],
+                       check=True, timeout=10)
 
 
 if __name__=="__main__":

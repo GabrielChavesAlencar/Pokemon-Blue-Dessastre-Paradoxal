@@ -242,7 +242,26 @@ def validate_runtime_proof(proof, scenario, token):
             and proof.get("isolated_save") is True
             and proof.get("saved_at")==[planned[2]["destination"],*planned[2]["arrival"]],
             "O Game.exe não registrou Novo Jogo, seis portas e save/abertura.")
-    for measured, door in zip(native,planned,strict=True):
+    validate_transfers(native, planned)
+    route, want = proof.get("r29",{}), scenario["r29"]
+    REQUIRE(route.get("spawn")==want["spawn"] and route.get("finish")==want["spawn"]
+            and route.get("city")==want["city"] and len(want["doors"])==2
+            and len(route.get("doors",[]))==2 and len(route.get("walks",[]))==2,
+            "Game.exe não registrou os dois lados e os dois marcos secos da Rota 29.")
+    validate_transfers(route["doors"], want["doors"])
+    outbound, inbound = want["doors"]
+    legs = [(want["spawn"][1:], outbound["threshold"], route["doors"][0]["steps"]),
+            (outbound["arrival"], want["city"][1:], route["walks"][0]),
+            (want["city"][1:], inbound["threshold"], route["doors"][1]["steps"]),
+            (inbound["arrival"], want["spawn"][1:], route["walks"][1])]
+    for a, b, steps in legs:
+        distance = sum(abs(x-y) for x,y in zip(a,b,strict=True))
+        REQUIRE(type(steps) is int and distance <= steps <= 500 and (steps-distance)%2==0
+                and distance>0, "Game.exe registrou um percurso seco impossível.")
+
+
+def validate_transfers(native, planned):
+    for measured, door in zip(native, planned, strict=True):
         REQUIRE(measured.get("source")==door["source"] and measured.get("event")==door["event"] and
                 measured.get("arrived")==[door["destination"],*door["arrival"]] and
                 type(measured.get("steps")) is int and measured["steps"]>0,
@@ -255,10 +274,13 @@ def wire_row(values):
 
 
 def engine_config(scenario, token):
-    REQUIRE(re.fullmatch(r"[0-9a-f]{24}", token) and len(scenario["doors"]) == 6,
+    route = scenario["r29"]
+    REQUIRE(re.fullmatch(r"[0-9a-f]{24}", token) and len(scenario["doors"]) == 6
+            and len(route["doors"]) == 2,
             "Configuração do smoke inválida.")
-    lines = ["JOHTO_SMOKE_CONFIG_V1", token, wire_row(scenario["spawn"])]
-    for door in scenario["doors"]:
+    lines = ["JOHTO_SMOKE_CONFIG_V2", token, wire_row(scenario["spawn"]),
+             wire_row(route["spawn"]), wire_row(route["city"])]
+    for door in [*scenario["doors"], *route["doors"]]:
         lines.append(wire_row([door["source"], door["event"], *door["threshold"],
                                door["destination"], *door["arrival"]]))
     return ("\n".join(lines) + "\n").encode("ascii")
@@ -268,7 +290,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 11 and lines[0] == "JOHTO_SMOKE_RESULT_V1"
+    REQUIRE(len(lines) == 17 and lines[0] == "JOHTO_SMOKE_RESULT_V2"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -276,11 +298,13 @@ def engine_report(raw):
                 "Linha de recibo nativo inválida.")
         return list(map(int, numbers))
     doors = []
-    for line in lines[4:-1]:
+    for line in lines[4:12]:
         source_id, event, target, x, y, steps = row(line, 6)
         doors.append({"source":source_id,"event":event,"arrived":[target, x, y],"steps":steps})
     return {"token":lines[1],"boot":row(lines[2],3),"saved_at":row(lines[3],3),
-            "doors":doors,"round_trip":True,"saved_and_reloaded":True,"isolated_save":True}
+            "doors":doors[:6],"round_trip":True,"saved_and_reloaded":True,"isolated_save":True,
+            "r29":{"doors":doors[6:], "spawn":row(lines[12],3), "city":row(lines[13],3),
+                   "finish":row(lines[14],3), "walks":row(lines[15],2)}}
 
 
 def run():
@@ -342,17 +366,25 @@ def run():
         for rel, raw in payload.items():
             if rel.startswith("Data/") and overlay.read(target,rel,optional=True)!=raw:
                 atomic(target/rel,raw)
-        print("JOHTO_SMOKE_PHASE: native_walk_and_save_reload",flush=True)
-        run_engine(target,profile,token,compile_only=False,timeout=180)
+        print("JOHTO_SMOKE_PHASE: native_new_bark_save_reload_and_r29_roundtrip",flush=True)
+        run_engine(target,profile,token,compile_only=False,timeout=240)
         proof=engine_report(overlay.read(target,RESULT))
         validate_runtime_proof(proof,scenario,token)
         REQUIRE(digest_files(game)==before and not (ROOT/"game").exists(),
                 "O smoke alterou a base de origem.")
-        receipt={"schema":1,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        route=proof["r29"]
+        receipt={"schema":2,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
-                 "native_executable_git_blob":exe_blob,"scope":"new_bark_doors_and_synthetic_save",
-                 "map_count":77,"native_warps_walked":6,"r29_gate_preserved_not_walked":True,
+                 "native_executable_git_blob":exe_blob,
+                 "scope":"new_bark_doors_and_synthetic_save_then_r29_cherrygrove_dry_round_trip",
+                 "map_count":77,"native_warps_walked":8,"new_bark_warps_walked":6,
+                 "r29_gate_preserved_not_walked":False,"r29_gate_warps_walked":2,
+                 "r29_round_trip":{
+                     "starts_on_r29_east_road":True,"cherrygrove_interior_reached":True,
+                     "returns_to_r29_east_road":True,"pbs_border_walked":False,
+                     "steps":{"east_to_gate":route["doors"][0]["steps"],"arrival_to_city":route["walks"][0],
+                              "city_to_gate":route["doors"][1]["steps"],"arrival_to_east":route["walks"][1]}},
                  "compiled_connection_count":42,"compiled_connections_sha256":compiled,
                  "synthetic_save_round_trip":True,"base_untouched":True,"production_ids":False,
                  "android_tested":False,"published":False,"can_install":False}
