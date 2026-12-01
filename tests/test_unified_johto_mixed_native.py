@@ -95,34 +95,38 @@ class MixedNativeTests(unittest.TestCase):
                                       {map_path:mixed.sha(b"native map")})
 
     def test_engine_main_patch_has_one_compile_and_no_save_api(self):
-        raw=b"\x04\x08"+dump([[1,RubyString(b"Main"),RubyString(zlib.compress(MAIN.encode()))]])
+        migration="module Compiler\n  def compile_trainer_events(_mustcompile)\n    raise 'rewrite'\n  end\nend\n"
+        raw=b"\x04\x08"+dump([[1,RubyString(b"Main"),RubyString(zlib.compress(MAIN.encode()))],
+            [2,RubyString(b"Compiler_MapsAndEvents"),RubyString(zlib.compress(migration.encode()))]])
         for compiling in (True,False):
             patched=native.patch_runtime(raw,compile_only=compiling,token=TOKEN)
-            body=zlib.decompress(Marshal(patched).read()[0][2]).decode()
+            rows=Marshal(patched).read()
+            body=zlib.decompress(rows[0][2]).decode()
+            compiler=zlib.decompress(rows[1][2]).decode()
             self.assertIn("MixedWorldNativeCheck.isolate_save_directory",body)
             self.assertNotIn("JohtoOpeningNativeCheck",body)
             self.assertNotIn("Game.save",body)
             self.assertEqual(body.count("Compiler.main\n"),1 if compiling else 0)
             if not compiling:
                 self.assertIn("MixedWorldNativeCheck.run",body)
+                self.assertEqual(compiler,migration)
             else:
                 self.assertIn("RESULT=PASS",body)
-                self.assertIn("define_method(:compile_trainer_events)",body)
-                self.assertIn("File::EXCL",body)
-            if not compiling:
-                self.assertNotIn("compile_trainer_events",body)
+                self.assertIn("File::EXCL",compiler)
+                self.assertIn("return nil",compiler)
+            self.assertNotIn("compile_trainer_events",body)
 
 
     def test_rmxp_migration_guard_is_ephemeral_exactly_once_and_narrow(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby: self.skipTest("Ruby not installed")
         harness=('''module Compiler
-  def self.compile_trainer_events(value)
+  def self.compile_trainer_events(_mustcompile)
+''' +native.pbs_only_ruby(TOKEN)+'''
     raise "migration ran"
   end
   def self.compile_pbs_files; :still_runs; end
 end
-''' +native.pbs_only_ruby(TOKEN)+'''
 abort unless Compiler.compile_pbs_files == :still_runs
 begin
   Compiler.compile_trainer_events(false)

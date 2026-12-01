@@ -242,20 +242,17 @@ def validate_report(raw, rows, token):
 
 def pbs_only_ruby(token):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Nonce inválido na compilação PBS QA.")
-    # Game-data compile and official verifier still execute; this disposable
-    # anchor test excludes legacy event migration and proves exact bytes.
-    return f'''    raise "Mixed QA: legacy migration API changed" unless Compiler.method(:compile_trainer_events).arity == 1
-    Compiler.singleton_class.prepend(Module.new do
-      define_method(:compile_trainer_events) do |must_compile|
-        raise "Mixed QA: unexpected legacy migration call" unless must_compile == true
-        File.open("{MIGRATION_SCOPE}", File::WRONLY | File::CREAT | File::EXCL) do |receipt|
-          receipt.binmode
-          receipt.write("{token}")
-        end
-        nil
-      end
-    end)
+    # Patch the pinned native legacy body, leaving all plugin wrappers intact.
+    # This only exists in the disposable executable copy and cannot mask any
+    # other writes, which the separate byte equality gate still checks.
+    return f'''    raise "Mixed QA: unexpected legacy migration call" unless _mustcompile == true
+    File.open("{MIGRATION_SCOPE}", File::WRONLY | File::CREAT | File::EXCL) do |receipt|
+      receipt.binmode
+      receipt.write("{token}")
+    end
+    return nil
 '''
+
 
 def patch_runtime(raw, *, compile_only, token):
     # Reuse the compile guard already exercised in the isolated Johto smoke.
@@ -269,10 +266,14 @@ def patch_runtime(raw, *, compile_only, token):
             (1 if compile_only else 2),"Contrato de hook nativo mudou.")
     body=body.replace("JohtoOpeningNativeCheck.","MixedWorldNativeCheck.")
     if compile_only:
-        anchor="    begin\n      Compiler.main\n"
-        REQUIRE(body.count(anchor)==1,"Ponto para limitar compilação PBS mudou.")
-        body=body.replace(anchor,pbs_only_ruby(token)+anchor)
-
+        sections=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Compiler_MapsAndEvents"]
+        REQUIRE(len(sections)==1,"Seção de migração RMXP ausente ou ambígua.")
+        source=zlib.decompress(sections[0][2]).decode("utf-8").replace("\r\n","\n")
+        anchor="  def compile_trainer_events(_mustcompile)\n"
+        REQUIRE(source.count(anchor)==1 and MIGRATION_SCOPE not in source,
+                "Método nativo de migração RMXP mudou.")
+        modified=source.replace(anchor,anchor+pbs_only_ruby(token))
+        sections[0][2]=RubyString(zlib.compress(modified.encode("utf-8")))
     section[0][2]=RubyString(zlib.compress(body.encode("utf-8")))
     return b"\x04\x08"+dump(rows)
 
