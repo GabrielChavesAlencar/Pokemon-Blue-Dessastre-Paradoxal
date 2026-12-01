@@ -1,4 +1,4 @@
-# Real native trainer combat. Only visual scene/player commands are automated.
+# Real trainer combat and the original battle scene; only inputs are automated.
 module KalosR17DryWindowsProof
   MARKER = "KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED"
   WITNESS = []
@@ -6,9 +6,10 @@ module KalosR17DryWindowsProof
   EXPECTED_FAMILIES = [[:SURSKIT,:MASQUERAIN],[:SCATTERBUG,:SPEWPA,:VIVILLON]].freeze
   SOURCE = []
 
-  class ViolaCommands < Battle::DebugSceneNoVisuals
+  module ViolaCommands
     def pbStartBattle(battle)
       super
+      KalosR17DryWindowsProof.need(battle.singleBattle?, "expected a single actual Viola battle")
       @opponents = battle.pbParty(1).compact
       members = Array(battle.opponent).map { |t| [t.trainer_type,t.name,t.version] }
       effective = @opponents.map { |p| [p.species,p.level,p.hp] }
@@ -21,11 +22,18 @@ module KalosR17DryWindowsProof
       } && battle.decision==0,"unexpected effective living party: #{effective.inspect}, decision #{battle.decision}")
       @choices = 0
     end
-    # Decades DBK calls these Battle::Scene visual hooks around native
-    # send-outs and moves. Stock DebugSceneNoVisuals has no sprite/doll.
-    # Never touch Substitute HP/effects, move execution, or battle choices.
-    def pbUpdateSubstituteSprite(_battler, _mode); nil; end
-    def pbAnimateSubstitute(_battler, _mode, _delay=false); nil; end
+    # End-of-battle paused text waits for a key. Use the native, timed
+    # message presentation instead; pass on any callback for its audio.
+    def pbDisplayPausedMessage(message, &finished)
+      pbDisplayMessage(message, false, &finished)
+    end
+
+    # Decline optional confirmations (e.g. switching after a faint). Never
+    # choose a specific option from an unmodelled plugin/UI prompt.
+    def pbDisplayConfirmMessage(_message); false; end
+    def pbShowCommands(_message, _choices, _default)
+      raise "Unexpected interactive battle prompt in the Viola single-battle fixture"
+    end
 
     def pbCommandMenu(*); return 0; end
     def pbFightMenu(idxBattler, _mega=false)
@@ -58,7 +66,14 @@ module KalosR17DryWindowsProof
 
   module SceneSelector
     def create_battle_scene
-      KalosR17DryWindowsProof.active ? ViolaCommands.new : super
+      scene = super
+      return scene unless KalosR17DryWindowsProof.active
+      required = [:pbUpdateSubstituteSprite,:pbAnimateSubstitute,:pbForceEndSpeech]
+      KalosR17DryWindowsProof.need(scene.is_a?(Battle::Scene) &&
+                                   required.all? { |m| scene.respond_to?(m,true) },
+                                   "original battle factory lacks installed visual callbacks")
+      KalosR17DryWindowsProof.step("LIVE_SCENE #{scene.class}")
+      scene.extend(ViolaCommands)
     end
   end
 

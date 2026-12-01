@@ -17,8 +17,10 @@ a identidade exata de Viola e Surskit 10 / Vivillon 12 antes da
 progressão. A luta usa o nível Inicial do projeto; as alterações de
 nível/evolução do motor continuam ativadas conforme a configuração
 da campanha. Só são aceitas espécies vivas da família de cada rival
-correto, sem desligar ou alterar as regras compartilhadas. A cena de depuração sem visuais do próprio Essentials
-somente informa comandos: escolher Lutar/Thunderbolt. O algoritmo real
+correto, sem desligar ou alterar as regras compartilhadas. A própria
+cena gráfica criada pelo motor recebe apenas entradas roteirizadas:
+escolher Lutar/Thunderbolt, recusar trocas opcionais e exibir diálogos
+pausados com a temporização nativa. O algoritmo real
 decide o acerto, dano, turnos, derrota e resultado; o recibo exige os
 oponentes inicialmente vivos, ambos a zero HP ao final, ≥2 movimentos
 registrados e decisão nativa 1. Não há substituto para TrainerBattle,
@@ -34,15 +36,14 @@ Não retargetar TM83 globalmente; uma solução futura precisa de um item
 regional autorizado (ou instância compatível verificada). Não se declara
 a TM pronta.
 
-No [ensaio de referência](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46592448708),
-o carregador confirmou a equipe autoral; a equipe efetiva observada foi
-Masquerain nível 70 (183 HP) e Vivillon nível 70 (199 HP), ainda com decisão
-0 antes da luta. A cena de depuração falhou ao chamar a apresentação
-do boneco de Substitute. Na [fonte DBK fixada](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Plugins/%5BDBK_009%5D%20Animated%20Pokemon%20System/%5B007%5D%20Substitute%20Doll.rb),
-os dois métodos chamados só mexem em sprites e animação; o motor
-mantém as chamadas de entrada, golpes, HP e resultado. O adaptador
-headless ignora somente a apresentação do boneco que não existe nessa
-cena; não intercepta efeitos ou TrainerBattle.
+Os [ensaios anteriores](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46594433522)
+confirmaram o elenco original e o efetivo, mas a cena sem visuais não
+oferecia as rotinas que os plugins exigem: boneco de Substitute no
+send-out e encerramento de fala no trigger legítimo de Intimidate.
+Em vez de substituir métodos do DBK, este teste mantém integralmente
+a cena que o produto criou, suas animações e seus métodos de troca de
+sprites e fala. Só estende uma instância da batalha de Viola; continua
+a não afirmar que o jogador validou a interface.
 
 A sintaxe, o Marshal do evento com doador oficial Kanto role 7 e a
 equivalência literal do PBS passaram localmente. O comprovante
