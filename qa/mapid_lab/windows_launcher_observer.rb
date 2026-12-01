@@ -1,0 +1,119 @@
+# W07b2 CI observer. No replacement Main, no SaveData path patches, and no
+# direct Game.start_new / Game.load calls. Inputs confirm the native menu's
+# first option, and native Game.save creates one synthetic slot after New Game.
+module BlueMapIDNativeObserver
+  OWNER = ".blue-mapid-lab-owner"
+  PROTOCOL = "blue-mapid-lab-launcher-v1\n"
+  ROOT = ENV.fetch("BLUE_MAPID_LAB_SAVE_DIR")
+  APP = ENV.fetch("BLUE_MAPID_LAB_APP_DIR")
+  INSTALL = ENV.fetch("BLUE_MAPID_LAB_INSTALL_DIR")
+  LAUNCHER = Integer(ENV.fetch("BLUE_MAPID_LAB_PARENT_PID"))
+
+  def self.require_true(test, note)
+    raise(note) unless test
+  end
+
+  def self.same_path(a,b)
+    File.realpath(a).downcase == File.realpath(b).downcase
+  end
+
+  def self.native_root
+    require_true(ENV["BLUE_MAPID_LAB_RUNTIME_KIND"] == "native-donor-observed", "unowned native test")
+    [ROOT, APP, INSTALL].each do |p|
+      owner = File.join(p, OWNER)
+      require_true(!File.symlink?(p) && File.file?(owner) && !File.symlink?(owner) &&
+                   File.binread(owner) == PROTOCOL, "unowned Lab root")
+    end
+    require_true(same_path(ROOT, System.data_directory), "native runtime resolved a different app identity")
+    require_true(same_path(Dir.pwd, File.join(INSTALL, "runtime")), "native runtime CWD not owned")
+  end
+
+  def self.diag(label)
+    File.binwrite(File.join(APP,"trace-#{LAUNCHER}.txt"),label+"\n")
+  end
+
+  def self.check_pause_entry
+    native_root
+    require_true(SaveData.const_defined?(:SAVE_DIR) && same_path(ROOT,SaveData::SAVE_DIR), "default SaveData path differs")
+    @slot_name = SaveData::MANUAL_SLOTS.fetch(0)
+    require_true(@slot_name == "File A", "pinned donor manual slot changed")
+    @slot = SaveData.get_full_path(@slot_name)
+    require_true(same_path(File.dirname(@slot),ROOT), "native slot escaped Lab root")
+    require_true(!File.symlink?(@slot), "redirected synthetic slot")
+    @old = File.file?(@slot) ? File.binread(@slot) : nil
+    require_true(!@old || @old.start_with?("\x04\x08".b), "unexpected native slot format")
+  end
+
+  def self.consume_confirm(site)
+    return false unless (@title_ready && site=="update") || (@menu_ready && site=="pbChoose")
+    if @menu_ready && site=="pbChoose"
+      @menu_ready = false
+      @menu_sent = true
+    else
+      @title_ready = false
+      @title_sent = true
+    end
+    true
+  end
+
+  module ConfirmationInput
+    def trigger?(button)
+      return true if button == Input::USE && BlueMapIDNativeObserver.consume_confirm(caller_locations(1,1).first.base_label)
+      super
+    end
+  end
+
+  def self.position
+    [$game_map.map_id, $game_player.x, $game_player.y]
+  end
+
+  def self.observe(action)
+    require_true(@title_sent && @menu_sent && @slot, "native title/menu confirmation missing")
+    require_true(($scene.is_a?(Scene_Map) && $game_map.width > 0 && position[0].is_a?(Integer) && position[0] > 0),
+                 "native field did not start")
+    if action == "create"
+      require_true(@old.nil? && !File.exist?(@slot), "not an empty synthetic slot")
+      $player.name = "Lab W07"
+      $player.money = 731
+      require_true(Game.save(@slot_name, safe: true) && File.file?(@slot) && File.size(@slot)>100,
+                   "native save command failed")
+    else
+      require_true(@old && @old == File.binread(@slot) && $player.name=="Lab W07" && $player.money==731,
+                   "native Continue did not restore the same synthetic bytes/state")
+    end
+    native_root
+    note = [action, LAUNCHER, Process.pid, File.realpath(System.data_directory), File.realpath(SaveData::SAVE_DIR),
+            File.basename(@slot), *position, $player.money].join("\n") + "\n"
+    dest = File.join(APP, "native-#{LAUNCHER}.txt")
+    File.open(dest, "wbx") { |f| f.write(note) }
+    exit
+  end
+
+  def self.on_trace(e)
+    case [e.event,e.method_id,e.defined_class.to_s]
+    when [:return,:open_title_screen,"IntroEventScene"]
+      diag("title")
+      @title_ready = true unless @title_sent
+    when [:call,:pbChoose,"PokemonLoad_Scene"]
+      check_pause_entry
+      diag("load_menu")
+      @menu_ready = true
+    end
+    if e.event == :return && defined?(Game) && e.self.equal?(Game)
+      case e.method_id
+      when :start_new then @branch="create"
+      when :load then @branch="reopen"
+      end
+    end
+    if e.event == :call && e.method_id == :main && @branch && defined?(Scene_Map) && e.self.is_a?(Scene_Map)
+      diag("native_field_"+@branch)
+      observe(@branch)
+    end
+  end
+
+  native_root
+  diag("native_preload")
+  Input.singleton_class.prepend(ConfirmationInput)
+  TRACE = TracePoint.new(:call,:return) { |e| on_trace(e) }
+  TRACE.enable
+end

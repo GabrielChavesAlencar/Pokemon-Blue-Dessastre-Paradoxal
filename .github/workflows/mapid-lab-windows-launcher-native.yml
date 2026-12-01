@@ -1,0 +1,89 @@
+name: "Blue MapID Lab W07b2 - título nativo, save e reabertura Windows"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-windows-launcher-native.yml'
+      - 'qa/mapid_lab/BlueMapIDLabLauncher.cs'
+      - 'qa/mapid_lab/windows_launcher_observer.rb'
+      - 'qa/mapid_lab/stage_windows_native_launcher.py'
+      - 'qa/mapid_lab/verify_windows_native_launcher.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w07b2
+  cancel-in-progress: false
+jobs:
+  native-launcher:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Baixar runtime original fixado, apenas no Windows descartável
+        run: |
+          $base = Join-Path $env:RUNNER_TEMP 'w07b2-install'
+          if (Test-Path -LiteralPath $base) { throw 'Pasta sintética já existe' }
+          $install = Join-Path $base 'Blue-MapID-Lab'
+          $game = Join-Path $install 'runtime'
+          New-Item -ItemType Directory -Path $install -Force | Out-Null
+          git init "$game"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$game" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$game" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Configurar identidade mkxp nativa e compilar o launcher separado
+        run: |
+          $base = Join-Path $env:RUNNER_TEMP 'w07b2-install'
+          $install = Join-Path $base 'Blue-MapID-Lab'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          python qa/mapid_lab/stage_windows_native_launcher.py "$install" "$mesa"
+          if ($LASTEXITCODE -ne 0) { throw 'Configuração nativa não foi preparada' }
+          $stage = Get-Content -LiteralPath (Join-Path $install 'native-stage.json') -Raw | ConvertFrom-Json
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (-not (Test-Path -LiteralPath $csc -PathType Leaf)) { throw 'Compilador Windows ausente' }
+          $sources = Join-Path $env:GITHUB_WORKSPACE 'qa\mapid_lab'
+          $launcherSource = (Resolve-Path -LiteralPath (Join-Path $sources 'BlueMapIDLabLauncher.cs')).Path
+          $launcherExe = Join-Path $install 'Blue-MapID-Lab.exe'
+          $identity = Join-Path $base 'LabPackage.cs'
+          @"
+          internal static class LabPackage {
+            internal const string RuntimeSha256 = "$($stage.runtime)";
+            internal const string RuntimeConfigSha256 = "$($stage.configuration)";
+            internal const string RuntimeKind = "native-donor-observed";
+            internal const string DataOrg = "Blue-MapID-Lab";
+            internal const string DataApp = "QA-Native-Isolated";
+          }
+          "@ | Set-Content -LiteralPath $identity -Encoding ascii
+          & $csc /nologo /target:exe /platform:x64 "/out:$launcherExe" "$launcherSource" "$identity"
+          if ($LASTEXITCODE -ne 0) { throw 'Executável Lab não compilou' }
+          [IO.File]::WriteAllText((Join-Path $install '.blue-mapid-lab-owner'), "blue-mapid-lab-launcher-v1`n", [Text.Encoding]::ASCII)
+      - name: Iniciar normalmente, criar save nativo, reiniciar e escolher Continuar
+        run: |
+          python qa/mapid_lab/verify_windows_native_launcher.py "$env:RUNNER_TEMP/w07b2-install/Blue-MapID-Lab" "$env:RUNNER_TEMP/mapid-w07b2.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Inicialização nativa e save isolados não comprovados' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w07b2-receipt
+          path: ${{ runner.temp }}/mapid-w07b2.json
+          if-no-files-found: error
+          retention-days: 14
