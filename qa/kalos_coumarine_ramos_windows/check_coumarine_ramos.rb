@@ -239,6 +239,8 @@ module KalosCoumarineRamosWindowsProof
     receiver=gym.method(:pbReceiveItem)
     check(receiver.owner==Object,"original stock reward receiver unavailable")
     @rewards=[]
+    @receipt_messages=[]
+    @receiving_reward=false
     gym.define_singleton_method(:pbReceiveItem) do |item,quantity=1|
       KalosCoumarineRamosWindowsProof.reward(receiver,item,quantity)
     end
@@ -286,17 +288,25 @@ module KalosCoumarineRamosWindowsProof
           end
           outcome=OUTCOMES.last
           check(LOADED.length==1 && OUTCOMES.length==1 && outcome[0,2]==[1,1] &&
-            outcome[2]>=3 && outcome[3..]==[[0,0,0],true] && gym.plant_open? &&
-            @rewards==[[:TM86,1,1,true]] && flags[WIN]==true && flags[REWARD]==true &&
-            @dialogue==[_INTL("Ramos: Vejamos como seus Pokémon cresceram nesta viagem."),
-                        _INTL("Ramos: A Insígnia Planta é sua!")],
-            "actual native Ramos KOs, Plant, or single Grass Knot claim missing")
+            outcome[2]>=3 && outcome[3..]==[[0,0,0],true],"missing native Ramos three-KO win: #{OUTCOMES.inspect}")
+          trace("COUMARINE_RAMOS_POST_BATTLE #{[gym.plant_open?,state["achievements"].fetch("KALOS"),flags[WIN],
+            flags[REWARD],$bag.quantity(:TM86),@rewards,@dialogue,@receipt_messages].inspect.dump}")
+          check(gym.plant_open? && flags[WIN]==true &&
+            state["achievements"]["KALOS"].count("PLANT")==1,"missing exact one-time regional Plant award")
+          check(@rewards==[[:TM86,1,1,true]] && flags[REWARD]==true && $bag.quantity(:TM86)==1,
+            "missing exact stock single TM86 claim")
+          check(@dialogue==[_INTL("Ramos: Vejamos como seus Pokémon cresceram nesta viagem."),
+                            _INTL("Ramos: A Insígnia Planta é sua!")],"wrong authored leader dialogue")
+          check(@receipt_messages.length==2 && @receipt_messages[0].start_with?("\\me[Machine get]") &&
+            @receipt_messages[0].include?(GameData::Move.get(:GRASSKNOT).name) &&
+            @receipt_messages[1].include?("<icon=bagPocket#{tm.pocket}>"),"wrong native Grass Knot acquisition/placement dialogue")
           expected_flags,expected_ach,expected_bag=won_flags,won_ach,won_bag
           trace("COUMARINE_RAMOS_NATIVE_THREE_KOS_PLANT_ONE_TM86")
         when "R"
           native_action(scene,row,"KALOS_LEADER_RAMOS","ramos")
           check(LOADED.length==1 && OUTCOMES.length==1 && @rewards==[[:TM86,1,1,true]] &&
-            @dialogue.length==2 && $bag.quantity(:TM86)==1,"repeat started fight or duplicated award")
+            @dialogue.length==2 && @receipt_messages.length==2 && $bag.quantity(:TM86)==1,
+            "repeat started fight or duplicated award/receipt dialogue")
           File.delete(marker)
           trace("COUMARINE_RAMOS_NATIVE_REPEAT_NO_REWARD")
         end
@@ -319,13 +329,19 @@ module KalosCoumarineRamosWindowsProof
     check(@mode=="F" && item==:TM86 && quantity==1 && @rewards.empty? &&
           $bag.quantity(:TM86)==0 && OUTCOMES.last&.first==1 && BlueKalosCoumarineGym.plant_open?,
           "early, wrong or repeated native original item delivery")
-    result=receiver.call(item,quantity)
+    check(!@receiving_reward && @receipt_messages.empty?,"duplicate or nested stock receipt")
+    @receiving_reward=true
+    begin
+      result=receiver.call(item,quantity)
+    ensure
+      @receiving_reward=false
+    end
     @rewards<<[item,quantity,$bag.quantity(:TM86),result]
     result
   end
 
   def self.record_message(text)
-    @dialogue << text
+    (@receiving_reward ? @receipt_messages : @dialogue) << text
   end
 
   def self.native_action(scene,row,name,callback,seconds=8)
