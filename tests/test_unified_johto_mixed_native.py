@@ -107,6 +107,40 @@ class MixedNativeTests(unittest.TestCase):
                 self.assertIn("MixedWorldNativeCheck.run",body)
             else:
                 self.assertIn("RESULT=PASS",body)
+                self.assertIn("define_method(:compile_trainer_events)",body)
+                self.assertIn("File::EXCL",body)
+            if not compiling:
+                self.assertNotIn("compile_trainer_events",body)
+
+
+    def test_rmxp_migration_guard_is_ephemeral_exactly_once_and_narrow(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby: self.skipTest("Ruby not installed")
+        harness=('''module Compiler
+  def self.compile_trainer_events(value)
+    raise "migration ran"
+  end
+  def self.compile_pbs_files; :still_runs; end
+end
+''' +native.pbs_only_ruby(TOKEN)+'''
+abort unless Compiler.compile_pbs_files == :still_runs
+begin
+  Compiler.compile_trainer_events(false)
+  abort "false accepted"
+rescue RuntimeError => err
+  abort unless err.message.include?("unexpected legacy")
+end
+Compiler.compile_trainer_events(true)
+begin
+  Compiler.compile_trainer_events(true)
+  abort "duplicate accepted"
+rescue Errno::EEXIST
+end
+''')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); (root/"Data").mkdir()
+            subprocess.run([ruby,"--disable-gems","-e",harness],cwd=root,check=True,timeout=10)
+            self.assertEqual((root/native.MIGRATION_SCOPE).read_bytes(),TOKEN.encode("ascii"))
 
     def test_require_three_exact_rows_and_nonce_via_actual_ruby_parser(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

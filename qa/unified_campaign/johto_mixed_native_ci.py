@@ -27,7 +27,8 @@ RECEIPT = "blue-johto-windows-mixed-native-receipt.json"
 PHASE = "Data/blue-mixed-native-stage.txt"
 REGIONS = ("KANTO", "HOENN", "JOHTO")
 COMPILED_FILES = ("Data/map_connections.dat", "Data/map_metadata.dat")
-NATIVE_STRUCTURAL_REPAIR = {mixed.INFOS, mixed.TILES}
+MIGRATION_SCOPE = "Data/blue-mixed-pbs-only.txt"
+IMMUTABLE_SUPPORT = ("Data/CommonEvents.rxdata","Data/System.rxdata")
 DENY_DIRS = {".git", ".blue-work", ".blue-backups", "backup", "backups", "profile",
              "profiles", "savedata", "save", "saves", "appdata", "localappdata"}
 SAVE_NAME = re.compile(r"(?i)(?:game(?:[ _-].*)?\.(?:rxdata|rvdata2?|sav|dat|bak)|"
@@ -176,7 +177,7 @@ def log_compiler_changes(before_root, target, payload, original_maps, copied):
             changed.append(("johto",rel,raw))
     print("MIXED_NATIVE_MAP_REWRITES: originals="+str(sum(kind=="original" for kind,_,_ in changed))+
           " johto="+str(sum(kind=="johto" for kind,_,_ in changed)),flush=True)
-    for kind,rel,raw in changed[:20]:
+    for kind,rel,raw in sorted(changed,key=lambda row: (row[0]!="johto",row[1]))[:20]:
         if raw is None: raw=mixed.READ(before_root,rel,limit=64_000_000)
         new=mixed.READ(target,rel,limit=64_000_000)
         print(f"MIXED_NATIVE_MAP_REWRITE: {kind} {rel} {mixed.sha(raw)} -> {mixed.sha(new)} {map_difference(raw,new)}",
@@ -187,12 +188,10 @@ def log_compiler_changes(before_root, target, payload, original_maps, copied):
             print(f"MIXED_NATIVE_SUPPORT_REWRITE: {rel}",flush=True)
 
 
-def same_geometry(structural, target, original_maps, payload, *, repair_indexes=False):
+def same_geometry(structural, target, original_maps, payload, copied):
     all_ids=set(original_maps)
     all_ids.update(int(m[1]) for rel in payload if (m:=mixed.native_overlay.FILE.fullmatch(Path(rel).name)))
     for rel, raw in payload.items():
-        if repair_indexes and rel in NATIVE_STRUCTURAL_REPAIR and mixed.READ(target,rel,optional=True)!=raw:
-            engine.atomic(target/rel,raw)
         REQUIRE(mixed.READ(target,rel,limit=64_000_000)==raw,
                 "A cópia nativa diverge do payload estrutural: "+rel)
     infos,paths,index=preflight.checked_inventory(target)
@@ -200,6 +199,10 @@ def same_geometry(structural, target, original_maps, payload, *, repair_indexes=
             index==preflight.digest(structural/mixed.INFOS),"MapInfos nativo mudou antes do boot.")
     REQUIRE({mid:preflight.digest(paths[mid]) for mid in original_maps}==original_maps,
             "Mapa nativo mudou antes ou durante o Game.exe.")
+    for rel in IMMUTABLE_SUPPORT:
+        REQUIRE(rel in copied and digest_file(target/rel)==copied[rel],
+                "Arquivo de eventos/sistema mudou durante a prova PBS: "+rel)
+
 
 
 def anchor_rows(game, target, kanto, hoenn, johto):
@@ -237,6 +240,23 @@ def validate_report(raw, rows, token):
     REQUIRE(raw==expected,"Game.exe não comprovou os três quartos nativos com o token atual.")
 
 
+def pbs_only_ruby(token):
+    REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Nonce inválido na compilação PBS QA.")
+    # Game-data compile and official verifier still execute; this disposable
+    # anchor test excludes legacy event migration and proves exact bytes.
+    return f'''    raise "Mixed QA: legacy migration API changed" unless Compiler.method(:compile_trainer_events).arity == 1
+    Compiler.singleton_class.prepend(Module.new do
+      define_method(:compile_trainer_events) do |must_compile|
+        raise "Mixed QA: unexpected legacy migration call" unless must_compile == true
+        File.open("{MIGRATION_SCOPE}", File::WRONLY | File::CREAT | File::EXCL) do |receipt|
+          receipt.binmode
+          receipt.write("{token}")
+        end
+        nil
+      end
+    end)
+'''
+
 def patch_runtime(raw, *, compile_only, token):
     # Reuse the compile guard already exercised in the isolated Johto smoke.
     from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
@@ -248,6 +268,11 @@ def patch_runtime(raw, *, compile_only, token):
     REQUIRE("MixedWorldNativeCheck" not in body and body.count("JohtoOpeningNativeCheck.")==
             (1 if compile_only else 2),"Contrato de hook nativo mudou.")
     body=body.replace("JohtoOpeningNativeCheck.","MixedWorldNativeCheck.")
+    if compile_only:
+        anchor="    begin\n      Compiler.main\n"
+        REQUIRE(body.count(anchor)==1,"Ponto para limitar compilação PBS mudou.")
+        body=body.replace(anchor,pbs_only_ruby(token)+anchor)
+
     section[0][2]=RubyString(zlib.compress(body.encode("utf-8")))
     return b"\x04\x08"+dump(rows)
 
@@ -299,7 +324,7 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
     REQUIRE(digest_file(target/"Game.exe")==copied["Game.exe"],
             "Executável copiado diverge do Decades.")
     apply_attested(structural,target,payload,copied)
-    same_geometry(structural,target,hashes,payload)
+    same_geometry(structural,target,hashes,payload,copied)
     rows=anchor_rows(game,target,kanto,hoenn,johto)
     token=secrets.token_hex(12)
     graphics=runner/engine.MESA
@@ -312,7 +337,7 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
             stream.write(raw)
     # Subsequent compilation must produce fresh proof in this copy. No compiler
     # inputs, production files or saves are touched outside the scratch folder.
-    for rel in (*COMPILED_FILES,"Data/blue-official-validation.txt"):
+    for rel in (*COMPILED_FILES,"Data/blue-official-validation.txt",MIGRATION_SCOPE):
         path=target/rel
         if path.is_file():
             path.unlink()
@@ -320,12 +345,14 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
     run_engine(target,profile,token,compile_only=True)
     REQUIRE(mixed.READ(target,engine.COMPILED,optional=True)==token.encode("ascii"),
             "Não há recibo inédito da compilação mista."+engine.diagnostic(target,profile/"compile.log"))
+    REQUIRE(mixed.READ(target,MIGRATION_SCOPE,optional=True)==token.encode("ascii"),
+            "O escopo PBS sem migração RMXP não foi confirmado.")
     conn=connection_proof(target,payload)
     meta=loads(mixed.READ(target,COMPILED_FILES[1]))
     REQUIRE(isinstance(meta,dict) and all(r[1] in meta for r in rows),
             "A compilação não produziu metadados para os três quartos.")
     log_compiler_changes(game,target,payload,hashes,copied)
-    same_geometry(structural,target,hashes,payload,repair_indexes=True)
+    same_geometry(structural,target,hashes,payload,copied)
     print("MIXED_NATIVE_PHASE: boot_three_receipted_anchors",flush=True)
     try:
         run_engine(target,profile,token,compile_only=False)
@@ -334,12 +361,12 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
         phase=mixed.READ(target,PHASE,optional=True)
         raise ValueError(str(exc)+" Etapa nativa: "+(phase or b"none").decode("ascii",errors="replace")[:48]) from exc
     REQUIRE(not any((profile/"saves").iterdir()),"O teste misto não deve gravar saves.")
-    same_geometry(structural,target,hashes,payload)
+    same_geometry(structural,target,hashes,payload,copied)
     after=file_inventory(game)
     REQUIRE(copied.keys()==after.keys() and all(digest_file(after[rel])==h for rel,h in copied.items()),
             "A instalação compartilhada de origem mudou durante o smoke.")
     return {
-        "schema":1,"status":"WINDOWS_MIXED_NATIVE_THREE_ANCHORS_PASSED_NOT_INSTALLABLE",
+        "schema":2,"status":"WINDOWS_MIXED_NATIVE_THREE_ANCHORS_PASSED_NOT_INSTALLABLE",
         "structural_run":RUN,"structural_receipt_sha256":PROOF_SHA,
         "github_commit":os.environ["BLUE_CENSUS_REVISION"],
         "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
@@ -350,7 +377,8 @@ def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kan
         "compiled_johto_connections":42,"compiled_connections_sha256":conn,
         "independent_native_anchor_loads":[{"region":r[0],"anchor":n,"xy":list(r[2:4])}
           for r,n in zip(rows,("Pallet Bedroom","Littleroot Bedroom","New Bark Bedroom"),strict=True)],
-        "new_games_without_save":True,"compiled_once":True,"tested_cross_world_travel":False,
+        "new_games_without_save":True,"compiled_once":True,"compiled_scope":"PBS and official verification",
+        "legacy_rmxp_event_migration_exercised":False,"all_maps_and_support_byte_preserved":True,"tested_cross_world_travel":False,
         "tested_title_selection":False,"android_tested":False,"native_playability_certified":False,
         "reference_review_complete":False,"published":False,"can_install":False,
         "safe_to_merge":False,"allocations":[],
