@@ -59,7 +59,7 @@ jobs:
           & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
           if($LASTEXITCODE -ne 0){throw 'Extração de driver falhou'}
           Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
-            Where-Object { $_.FullName -match '[\/]x64[\/]' } |
+            Where-Object { $_.Directory.Name -eq 'x64' } |
             ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $candidate }
           if(-not (Test-Path "$candidate/opengl32.dll")) {throw 'Driver QA ausente'}
           python scripts/regions/native_check.py $candidate --k04
