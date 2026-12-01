@@ -23,6 +23,7 @@ from qa.unified_campaign import johto_national_park_south as park
 from qa.unified_campaign import johto_national_park_east as east
 from qa.unified_campaign import johto_r36_sudowoodo_preflight as sudo
 from qa.unified_campaign import johto_r36_sudowoodo_native as sd_native
+from qa.unified_campaign import johto_r36_r37_native as gate37
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -1511,6 +1512,95 @@ puts "native step contract uses both stock permission and actual coordinates"
         for term in (b"@battle.decision=",b"moveto(",b'$game_self_switches[[r36,1,"A"]]=true',
                      b"def pbWildBattle",b"transfer_player",b"def pbRegisterMove"):
             self.assertNotIn(term,raw)
+
+
+class R36R37NativeContract(unittest.TestCase):
+    def test_r36_r37_receipt_demands_eight_blocked_directions_before_and_one_pair_after(self):
+        raw=(chr(10).join(["JOHTO_R36_R37_NATIVE_RESULT_V1",T,"800,18,9","40,1,1,1,12,12,1,38",
+                           "0,0,0,0,0,0,0,0","0,0,0,1,1,1","0,0,1,0,0,0,1,0",
+                           "800,28,0,8,801,28,22","801,28,12","801,28,22,2,800,28,0",
+                           "800,18,9,108,108,0",""])).encode()
+        result=gate37.proof(raw,T,[800,801])
+        self.assertEqual(result["native_map_factory_border_crossings"],2)
+        self.assertEqual(result["outbound_and_inbound_blocked_lane_count_before_clear"],4)
+        self.assertEqual(result["stock_pbs_only_tested_open_pair_x"],28)
+        self.assertEqual(result["additional_battles"],0)
+        for bad in (raw[:-1],raw.replace(b"0,0,0,0,0,0,0,0",b"0,0,1,0,0,0,0,0"),
+                    raw.replace(b"0,0,1,0,0,0,1,0",b"0,1,1,0,0,1,1,0"),
+                    raw.replace(b"800,28,0,8,801,28,22",b"800,29,0,8,801,29,22")):
+            with self.assertRaises(source.SourceError):
+                gate37.proof(bad,T,[800,801])
+
+    def test_r36_r37_only_native_original_seam_and_no_ecruteak_load(self):
+        ids=[800,801]
+        self.assertEqual(gate37.regional_pbs(ids)[a.LOCAL_PBS_CONNECTIONS],b"801,South,0,800,North,0"+bytes([10]))
+        old=[[40,b"W",0,41,b"E",1]]
+        row=[801,b"S",0,800,b"N",0]
+        meta={10:object()}
+        added={n:RubyObject("GameData::MapMetadata",{"@real_name":spec[2],"@outdoor_map":True})
+               for n,spec in zip(ids,gate37.SPEC)}
+        gate37.preserve_tables(old,old+[row],meta,{**meta,**added},ids)
+        for bad in (old+[[801,b"S",0,800,b"N",2]],old+[row,[84,b"S",10,801,b"N",0]],old+[row,[114,b"N",26,800,b"S",0]]):
+            with self.assertRaises(source.SourceError):
+                gate37.preserve_tables(old,bad,meta,{**meta,**added},ids)
+
+    def test_pinned_original_r36_callback_rejects_all_missing_inputs_without_fabricated_open(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ação original da R36 requer Ruby")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/gate37.RUBY,root/gate37.ECR_REL)
+        for rel,blob in ((gate37.ECR_REL,gate37.ECR_BLOB),(sd_native.RUBY,gate37.V23_BLOB)):
+            raw=(root/rel).read_bytes().replace(bytes([13,10]),bytes([10]))
+            self.assertEqual(hashlib.sha1(b"blob "+str(len(raw)).encode()+bytes([0])+raw).hexdigest(),blob)
+        src=(root/gate37.RUBY).read_text()
+        for k in ("factory.isPassableFromEdge?(x,-1)","factory.isPassable?(r36,x,0)",
+                  "$game_player.check_event_trigger_there([0])","O.cross_pbs(scene,a,b,8)","O.cross_pbs(scene,b,a,2)"):
+            self.assertIn(k,src)
+        for k in ("reserve_transfer","transfer_player","moveto(","through=","WildBattle.","flags[FLAG]="):
+            self.assertNotIn(k,src)
+        driver="""
+ARGV.each { |f| load f }
+q=JohtoR36R37NativeCheck
+b=BlueJohtoEcruteak
+orig=b.method(:route36)
+b.singleton_class.prepend(q::StoryWitness)
+raise unless b.method(:route36).super_method==orig
+module BlueRegions
+  def self.local_achievements(state,_); state.fetch("badges"); end
+end
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {"badges"=>[],"progress"=>{}}; end
+  def self.progress; regional_state.fetch("progress"); end
+end
+def _INTL(x); x; end
+q.instance_variable_set(:@active,true)
+q.instance_variable_set(:@answers,[])
+q.instance_variable_set(:@messages,[])
+state=BlueJohtoPilot.regional_state
+flags=b.progress
+requirements=["route35_visited","goldenrod_squirtbottle_received","route36_sudowoodo_cleared"]
+4.times do |missing|
+  state["badges"].replace(missing==0 ? [] : ["PLAIN"])
+  flags.clear
+  requirements.each_with_index { |key,index| flags[key]=true unless missing==index+1 }
+  prior=flags.dup
+  raise unless b.route36==false && flags==prior
+end
+state["badges"].replace(["PLAIN"])
+flags.replace(requirements.to_h { |key| [key,true] })
+raise unless b.route36==true && b.route36==false && flags["route36_opened"]==true
+raise unless q.answers==[[false,false,true],[false,false,true],[false,false,true],
+                        [false,false,false],[true,true,true],[false,true,true]]
+puts "original route36 guard all four requirements and one-shot intact"
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            p=Path(temp)/"r36-guard-contract.rb"
+            p.write_text(driver,encoding="utf-8")
+            run=subprocess.run([ruby,"--disable-gems",str(p),*map(str,files)],cwd=temp,
+                               capture_output=True,check=False,timeout=45)
+        self.assertEqual(run.returncode,0,run.stderr.decode(errors="replace"))
+        self.assertIn(b"one-shot intact",run.stdout)
 
 
 if __name__=="__main__":
