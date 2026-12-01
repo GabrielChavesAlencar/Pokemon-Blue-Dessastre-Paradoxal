@@ -64,12 +64,23 @@ jobs:
           if(-not (Test-Path "$candidate/opengl32.dll")) {throw 'Driver QA ausente'}
           python scripts/regions/native_check.py $candidate --k04
           if($LASTEXITCODE -ne 0){throw 'QA K04 não preparado'}
+          $profile=Join-Path $env:RUNNER_TEMP 'Kanto-Flash-Isolated-Profile'
+          if(Test-Path -LiteralPath $profile){throw 'Test profile already exists'}
+          New-Item -ItemType Directory -Path "$profile/Roaming","$profile/Local" | Out-Null
+          $env:APPDATA="$profile/Roaming"
+          $env:LOCALAPPDATA="$profile/Local"
+          $env:USERPROFILE=$profile
+          $env:HOME=$profile
+          $env:GALLIUM_DRIVER='llvmpipe'
+          $env:ALSOFT_DRIVERS='null'
           for($attempt=1;$attempt -le 2;$attempt++){
             $stdout=".blue-work/kanto-flash-out-$attempt.txt"
             $stderr=".blue-work/kanto-flash-err-$attempt.txt"
-            $proc=Start-Process -FilePath "$candidate/Game.exe" -WorkingDirectory $candidate -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            $proc=Start-Process -FilePath "$candidate/Game.exe" -WorkingDirectory $candidate -WindowStyle Normal -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
             $null=$proc.Handle
             if(-not $proc.WaitForExit(180000)){
+              $proc.Refresh()
+              Write-Host ("KANTO_FLASH_WINDOWS_ENGINE_WINDOW_OBSERVED=" + [bool]$proc.MainWindowHandle)
               Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue
               Get-Content $stdout,$stderr,$errorFile,"$candidate/Data/blue-kanto-k04-stage.txt","$candidate/errorlog.txt" -ErrorAction SilentlyContinue | Select-Object -Last 100
               throw 'Execução nativa excedeu o tempo'
