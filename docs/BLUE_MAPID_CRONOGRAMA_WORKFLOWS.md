@@ -1,6 +1,7 @@
 # MapIDs por região: cronograma de execução pelo GitHub Actions
 
 **Proposta isolada, 01/12/2026.** Base auditada: `ea3aaf9687a4cb08a98235b574dd4e0e39374b1a`. Viável como arquitetura; ainda não homologada no motor. Trabalhar num ramo separado, `feature/mapid-blocos-regionais`, sem alterar a campanha atual, os ramos de Kalos/Johto, a `main`, o Blue-Story ou o atualizador distribuído. Sem Codex, PC do jogador, saves pessoais ou publicação. O Android vem por último.
+O nome planejado do instalador experimental é `Blue-MapID-Lab.exe`; terá diretório de instalação, perfil, saves e identificadores próprios. Não reutiliza nem sobrescreve Blue-Story. W00 não gera executável.
 
 ## 1. Blocos propostos
 

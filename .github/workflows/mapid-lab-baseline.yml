@@ -1,0 +1,40 @@
+name: "Blue MapID Lab W00 - auditoria isolada"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-baseline.yml'
+      - 'qa/mapid_lab/baseline.py'
+      - 'qa/mapid_lab/inventory.rb'
+      - 'qa/mapid_lab/test_baseline.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w00
+  cancel-in-progress: false
+jobs:
+  w00:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Testar inventário esparso e casos negativos
+        run: |
+          python3 -m unittest discover -s qa/mapid_lab -p test_baseline.py -v
+          ruby -c qa/mapid_lab/inventory.rb
+      - name: Verificar base fixada e auditar limites legados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 qa/mapid_lab/baseline.py "$RUNNER_TEMP/mapid-w00.json"
+      - name: Anexar somente o laudo
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w00
+          path: ${{ runner.temp }}/mapid-w00.json
+          if-no-files-found: error
+          retention-days: 14
