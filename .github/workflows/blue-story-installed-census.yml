@@ -1,0 +1,65 @@
+name: Blue-Story Windows · censo da instalação real em QA
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/blue-story-installed-census.yml'
+      - 'qa/unified_campaign/windows_installed_census.py'
+      - 'tests/test_unified_windows_installed_census.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-windows-installed-census-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  installed-census:
+    if: github.event.number == 465 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/campanha-unica-preflight'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      BLUE_CENSUS_REVISION: ${{ github.event.pull_request.head.sha }}
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: http.sslBackend
+      GIT_CONFIG_VALUE_0: openssl
+      GIT_CONFIG_KEY_1: core.longpaths
+      GIT_CONFIG_VALUE_1: 'true'
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: 'null'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar comparação e bloqueios
+        run: python -B -m unittest discover -s tests -p 'test_unified_windows_installed_census.py' -v
+      - name: Baixar base oficial e fotografar IDs antes das camadas do projeto
+        shell: pwsh
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Pasta inicial não está vazia' }
+          if ((git rev-parse HEAD) -ne $env:BLUE_CENSUS_REVISION) { throw 'Checkout diverge da revisão' }
+          python -B -c 'from scripts.install_game import ROOT, ensure_base; ensure_base(ROOT, ROOT / "game")'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m qa.unified_campaign.windows_installed_census --baseline
+      - name: Executar receita compartilhada de Windows, sem abrir o save
+        shell: pwsh
+        run: |
+          python -B scripts/windows/region_profiles.py shared
+          if ($LASTEXITCODE -ne 0) {
+            $code = $LASTEXITCODE
+            if (Test-Path .blue-work/kanto-install.log) { Get-Content .blue-work/kanto-install.log -Tail 25 }
+            exit $code
+          }
+      - name: Comparar arquivos, recibos, MapInfos e referências sem alocar IDs
+        run: python -B -m qa.unified_campaign.windows_installed_census --installed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blue-windows-installed-map-census-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-installed-map-census.json
+          if-no-files-found: error
+          retention-days: 5
