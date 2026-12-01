@@ -23,6 +23,11 @@ REF="refs/heads/feature/johto-azalea-approach-qa"
 ROW=dict(from_id=109,from_edge="West",from_offset=8,to_id=82,to_edge="East",to_offset=0)
 
 
+def windows_source_bytes(data):
+    """Project source to CRLF without double-expanding a Windows checkout."""
+    return data.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")
+
+
 class AzaleaApproachContract(unittest.TestCase):
     def test_regional_guard_refuses_pr_main_and_shared_workflow(self):
         good={"GITHUB_EVENT_NAME":"push","GITHUB_REF":REF,
@@ -578,7 +583,7 @@ class GoldenrodBlackoutContract(unittest.TestCase):
     def test_only_blackout_harness_has_larger_bounded_regular_file_reader(self):
         real=(a.ci.ROOT/blackout.RUBY).read_bytes()
         self.assertEqual(gold.read_runtime_harness(blackout),real)
-        self.assertLessEqual(len(real.replace(bytes([10]),bytes([13,10]))),16_000)
+        self.assertLessEqual(len(windows_source_bytes(real)),16_000)
         with tempfile.TemporaryDirectory() as temp, patch.object(a.ci,"ROOT",Path(temp).resolve()):
             specific=a.ci.ROOT/blackout.RUBY
             other=a.ci.ROOT/center.RUBY
@@ -638,7 +643,7 @@ class GoldenrodRadioContract(unittest.TestCase):
         self.assertEqual((radio.ENTRY,radio.CLERK,radio.EXIT),((21,16),(13,12),(2,14)))
         self.assertFalse(radio.SCOPE["radio_card_or_pokegear_reward_tested_or_claimed"])
         self.assertFalse(radio.SCOPE["radio_tower_upper_floors_tested"])
-        self.assertLess(len(gold.read_runtime_harness(radio).replace(bytes([10]),bytes([13,10]))),12_000)
+        self.assertLess(len(windows_source_bytes(gold.read_runtime_harness(radio))),12_000)
         native=(a.ci.ROOT/radio.RUBY).read_text("utf-8")
         self.assertIn("check_event_trigger_there([0])",native)
         self.assertIn('["BlueJohtoGoldenrod.radio_quiz"]',native)
@@ -716,7 +721,7 @@ class GoldenrodGymGateContract(unittest.TestCase):
         self.assertEqual((gym.WHITNEY,gym.EXIT),((13,4),(6,25)))
         self.assertFalse(gym.SCOPE["whitney_roster_compiled_or_battled"])
         self.assertFalse(gym.SCOPE["plain_badge_granted_or_claimed"])
-        self.assertLess(len(gold.read_runtime_harness(gym).replace(bytes([10]),bytes([13,10]))),12_000)
+        self.assertLess(len(windows_source_bytes(gold.read_runtime_harness(gym))),12_000)
         code=(a.ci.ROOT/gym.RUBY).read_text()
         self.assertIn('event.list.first.parameters==[SCRIPT]',code)
         self.assertIn('check_event_trigger_there([0])',code)
@@ -817,13 +822,29 @@ class GoldenrodWhitneyContract(unittest.TestCase):
             with self.assertRaises(source.SourceError):
                 a.compiler_changes({},bad,(*whit.EXTRA_DATASETS,*whit.EXTRA_MARKERS))
 
+    def test_bounded_ruby_read_is_valid_for_both_checkout_styles(self):
+        actual=gold.read_runtime_harness(whit)
+        lf=actual.replace(b"\r\n",b"\n")
+        windows=windows_source_bytes(lf)
+        self.assertEqual(windows_source_bytes(windows),windows)
+        self.assertEqual(windows.count(b"\r\n"),lf.count(b"\n"))
+        with tempfile.TemporaryDirectory() as temp, patch.object(a.ci,"ROOT",Path(temp).resolve()):
+            path=a.ci.ROOT/whit.RUBY
+            path.parent.mkdir(parents=True)
+            for mode in (lf,windows):
+                path.write_bytes(mode)
+                self.assertEqual(gold.read_runtime_harness(whit),mode)
+            path.write_bytes(windows+b"a"*(12_001-len(windows)))
+            with self.assertRaises(source.SourceError):
+                gold.read_runtime_harness(whit)
+
     def test_config_and_actor_wire_use_real_ruby(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
             self.skipTest("Game.exe ainda verifica o mesmo Ruby")
         root=a.ci.ROOT
         asset=gold.read_runtime_harness(whit)
-        self.assertLessEqual(len(asset.replace(bytes([10]),bytes([13,10]))),12_000)
+        self.assertLessEqual(len(windows_source_bytes(asset)),12_000)
         files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/whit.RUBY)
         driver=("event=ARGV.shift; ARGV.each { |f| load f }; STDIN.binmode; "
                 "q=JohtoGoldenrodWhitneyCheck; raise unless event==q::SCRIPT; "
