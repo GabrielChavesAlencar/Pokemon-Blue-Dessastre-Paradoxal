@@ -47,3 +47,7 @@ Ainda precisamos do pacote verificado e do censo atual, além da verificação t
 ### Remapeamento tipado dos dados PBS de Johto
 
 A etapa de staging agora também cobre cabeçalhos `[MapID]` de metadados e `[MapID,versão]` de encontros. Em metadados, só `HealingSpot` e `DiveMap` podem conter referências tipadas reescritas; coordenadas, níveis, taxas, versões e textos permanecem intactos. Exige inventário explícito da contribuição isolada de Johto. Formatos desconhecidos, duplicatas e referências externas não autorizadas bloqueiam a transformação. Testado em exemplos do Essentials v21.1 (69 metadados e 19 tabelas preservados byte a byte no plano identidade). Não foi aplicado a uma instalação, pacote ou save.
+
+### Recibo de composição v1
+
+A proposta de Johto em staging agora pode ser vinculada ao SHA-256 do ZIP autorizado, ao inventário ocupado do alvo, aos hashes pré e pós-composição e ao mapeamento explícito de cada MapID de origem e destino. O recibo exige uma vaga comprovada para cada destino e bloqueia qualquer mudança nos bytes dos mapas ocupados, inclusive os usados como pontos de conexão. O resultado continua `staging_only`, sem autorização para publicar. Seus insumos ainda precisam ser coletados de uma cópia real das duas fontes; os testes sintéticos não atestam compilação, mapa jogável nem disponibilidade de uma faixa de IDs.
