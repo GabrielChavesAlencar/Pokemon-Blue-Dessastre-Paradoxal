@@ -1,13 +1,16 @@
 """Native Windows Echo/B1: source contracts and full scratch composition."""
 from collections import Counter
 import os
+import re
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
+import zlib
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"qa"/p) for p in ("kalos_reflection_b1_windows","kalos_r10_windows","kalos_fossil_windows")]
@@ -94,3 +97,71 @@ class WindowsReflectionB1(unittest.TestCase):
             self.assertFalse((game/"Data/blue-kalos-reflection-ready.txt").exists())
             self.assertFalse((game/"PBS").exists())
             self.assertTrue(result.is_dir())
+
+
+    @unittest.skipUnless(os.getenv("KALOS_EXACT_WINDOWS_STOCK") and os.getenv("KALOS_RUBY_BIN"),
+        "optional exact original stock Ruby receipt routine")
+    def test_stock_receive_bound_to_tierno_emits_three_messages_and_adds_once(self):
+        stock=Path(os.environ["KALOS_EXACT_WINDOWS_STOCK"])
+        scripts=c.loads(c.read(stock,"Data/Scripts.rxdata"))
+        overworld,=[zlib.decompress(row[2]).decode("utf-8").replace("\r\n","\n")
+                    for row in scripts if row[1]==b"Overworld"]
+        native=re.search(r"(?ms)^def pbReceiveItem\(item, quantity = 1\)\n.*?^end$",overworld)
+        self.assertIsNotNone(native)
+        qa=ROOT/"qa/kalos_reflection_b1_windows/check_reflection_b1.rb"
+        author=ROOT/"scripts/regions/KalosReflection.rb"
+        demo=r'''
+def _INTL(text,*values)
+  text.gsub(/\{(\d+)\}/) { values.fetch($1.to_i-1).to_s }
+end
+module GameData
+  module Item
+    Template=Struct.new(:id,:pocket,:move,:portion_name,:portion_name_plural) do
+      def is_key_item?; false; end
+      def is_machine?; true; end
+    end
+    TM70=Template.new(:TM70,9,:FLASH,"TM70","TM70s")
+    def self.get(id); raise "wrong item" unless id==:TM70; TM70; end
+    def self.try_get(id); get(id); end
+  end
+  module Move
+    def self.get(id)
+      raise "wrong move" unless id==:FLASH
+      Struct.new(:name).new("Flash")
+    end
+  end
+end
+module PokemonBag
+  def self.pocket_names; Array.new(9,"Machines"); end
+end
+class Bag
+  def initialize; @slots={}; end
+  def add(item,amount); @slots[item.id]=quantity(item.id)+amount; true; end
+  def quantity(id); @slots.fetch(id,0); end
+end
+$bag=Bag.new
+load ARGV.fetch(0)
+load ARGV.fetch(1)
+source=BlueKalosReflection
+def source.flags; @local ||= {}; end
+def source.ready?; true; end
+def source.pbMessage(value,*); (@messages||=[])<<value; end
+def source.messages; @messages; end
+real=source.method(:pbReceiveItem)
+raise "stock method or bound receiver drift" unless real.owner==Object && real.receiver.equal?(source)
+deliveries=[]
+source.define_singleton_method(:pbReceiveItem) do |item,amount=1|
+  result=real.call(item,amount)
+  deliveries<<[item,amount,$bag.quantity(item),result]
+  result
+end
+raise "author rejected native delivery" unless source.tierno
+raise "old dialogue-only assumption should be false" unless source.messages.length==3
+KalosReflectionB1WindowsProof.check_tierno_receipt(source.messages,deliveries,$bag.quantity(:TM70),
+  source.flags["reflection_tierno_flash"])
+raise "repeat activity altered reward state" if source.tierno || deliveries.length!=1 || source.messages.length!=3 ||
+  $bag.quantity(:TM70)!=1
+'''
+        result=subprocess.run([os.environ["KALOS_RUBY_BIN"],"--disable-gems","-",str(qa),str(author)],
+            input=native[0]+"\n"+demo,text=True,capture_output=True,check=False)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)

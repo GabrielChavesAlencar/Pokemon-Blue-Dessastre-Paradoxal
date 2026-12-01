@@ -13,6 +13,20 @@ module KalosReflectionB1WindowsProof
   def self.trace(s); File.open(@trace,"a") { |f| f.puts(s) }; end
   def self.mode; @mode; end
 
+  # Object#pbReceiveItem is bound to the same receiver, so the module
+  # witness sees the native machine and bag messages as well as Tierno.
+  def self.check_tierno_receipt(messages,deliveries,quantity,claimed)
+    check(deliveries==[[:TM70,1,1,true]] && quantity==1 && claimed==true,
+      "native Tierno reward mismatch deliveries=#{deliveries.inspect} qty=#{quantity.inspect} claimed=#{claimed.inspect}")
+    item=GameData::Item.get(:TM70)
+    guide=_INTL("Tierno: Os caminhos aqui se parecem. Flash pode ajudar nas cavernas escuras!")
+    machine="\\me[Machine get]"+_INTL("You obtained \\c[1]{1} {2}\\c[0]!",
+                                      item.portion_name,GameData::Move.get(item.move).name)+"\\wtnp[70]"
+    stored=_INTL("You put the {1} in\\nyour Bag's <icon=bagPocket{2}>\\c[1]{3}\\c[0] pocket.",
+                 item.portion_name,item.pocket,PokemonBag.pocket_names[item.pocket-1])
+    check(messages==[guide,machine,stored],"native Tierno dialogue mismatch #{messages.inspect}")
+  end
+
   def self.run
     work=File.realpath(ENV.fetch("RUNNER_TEMP"))
     root=File.realpath(ENV.fetch("KALOS_WINDOWS_REFLECTION_B1_RESULT"))
@@ -122,8 +136,8 @@ module KalosReflectionB1WindowsProof
         when "F"
           before=source.qa_messages.length
           native_action(scene,row)
-          check(DELIVERIES==[[:TM70,1,1,true]] && $bag.quantity(:TM70)==1 && flags[AWARD]==true &&
-            source.qa_messages.length==before+1,"native Tierno did not deliver exactly one TM70")
+          messages=source.qa_messages[before..]
+          check_tierno_receipt(messages,DELIVERIES,$bag.quantity(:TM70),flags[AWARD])
           trace("TIERNO_NATIVE_TM70_FLASH_ONCE")
         when "R"
           before=source.qa_messages.length
