@@ -1,0 +1,279 @@
+name: 'Kalos piloto: reconferir três IDs após Hoenn'
+'on':
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/kalos-ka02-piloto-integracao.yml
+permissions:
+  contents: read
+concurrency:
+  group: kalos-pilot-id-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventories:
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [android-sources, windows-campaign]
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: 'null'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      AUDIT_REF: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+      CHANNEL: ${{ matrix.channel }}
+    steps:
+      - name: Identificar revisão publicada e base da campanha
+        id: identity
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$CHANNEL" == android-sources ]]; then
+            tag="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' | grep -E '^android-source-world-[0-9]+-[a-f0-9]{7}$' | sort -t- -k4,4nr | sed -n '1p')"
+            if [[ -z "$tag" ]]; then
+              echo 'Nenhuma receita pública android-source-world encontrada na lista de releases.' >&2
+              exit 1
+            fi
+            echo "KALOS_PILOT_ANDROID_TAG_SELECTED:$tag"
+            release="${tag#android-source-world-}"
+            release="${release%%-*}"
+            revision="$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)"
+            expected="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .target_commitish)"
+            if ! [[ "$revision" =~ ^[a-f0-9]{40}$ && "$revision" == "$expected" && "$revision" == "${tag##*-}"* ]]; then
+              echo 'A revisão do release não corresponde ao commit da tag.' >&2
+              exit 1
+            fi
+            echo "ANDROID_RELEASE=$release" >> "$GITHUB_ENV"
+            echo "KALOS_PILOT_ANDROID_IDENTITY:$tag:$revision"
+          else
+            revision="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+            [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
+            echo "KALOS_PILOT_WINDOWS_INSTALLER_SOURCE:$revision"
+            git_merge_base_status="$(gh api "repos/$GITHUB_REPOSITORY/compare/3145586eeaa517a42de10f28071ce150a0659f41...${revision}" --jq .status)"
+            [[ "$git_merge_base_status" == identical || "$git_merge_base_status" == ahead ]]
+          fi
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "PRODUCT=$revision" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ steps.identity.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d530dce0e178f5e9a9fca306e883abd22b8d2abf
+          path: lex
+          persist-credentials: false
+          sparse-checkout: qa/kalos_mapids_transfer_lex.rb
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir checkouts fixados
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          test "$(git -C audit rev-parse HEAD)" = "$AUDIT_REF"
+          test "$(git -C lex rev-parse HEAD)" = d530dce0e178f5e9a9fca306e883abd22b8d2abf
+      - name: Preparar o jogo localmente com as fontes originais
+        if: matrix.channel == 'android-sources'
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:ANDROID_RELEASE $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        if: matrix.channel == 'android-sources'
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        if: matrix.channel == 'android-sources'
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:ANDROID_RELEASE $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:ANDROID_RELEASE $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+      - name: Montar a campanha Windows em checkout descartável
+        if: matrix.channel == 'windows-campaign'
+        run: |
+          python scripts/install_game.py --apply
+          if ($LASTEXITCODE -ne 0) { throw 'O instalador normal da campanha não concluiu. Não tratar como ID livre.' }
+          $root = Join-Path $pwd.Path 'game'
+          if (-not (Test-Path -LiteralPath (Join-Path $root 'Game.exe'))) { throw 'Campanha Windows não instalada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Cruzar índice, arquivos, transferências e zonas protegidas
+        run: |
+          @'
+          import hashlib, json, os, sys, urllib.request
+          from collections import Counter
+          from pathlib import Path
+
+          root=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          sys.path.insert(0,str((Path.cwd()/"audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import (
+              connection_ids, inspect_common_events, inspect_compiled_script_index,
+              inspect_map_scripts, loads, parse_map, protected, static_controls,
+          )
+          from audit_unova_a04_mapids import _bounded_file, scan_dir
+          from qa.kalos.ka00_baseline import read_markers, ownership
+
+          snapshot=scan_dir(root,os.environ["CHANNEL"],base=True)
+          assert snapshot["mapinfos_present"] and not snapshot["missing_map_file_ids"] and not snapshot["orphan_map_file_ids"]
+          physical={row["id"] for row in snapshot["maps"]}
+          index=set(snapshot["map_ids_occupied_or_declared"])
+          assert physical==index and len(physical)>=592
+          owners=ownership(read_markers(root,"decades-clean"),physical,index)
+          assert {"KANTO","HOENN"}<=set(owners["by_region"])
+          static,script,pbs=set(),set(),set()
+          counts,locators=Counter(),[]
+          typed_dynamic=0
+          for row in snapshot["maps"]:
+              raw=_bounded_file(root/"Data"/row["source_filename"])
+              parsed=parse_map(raw,row["id"])
+              static.update(parsed["static_destinations"])
+              typed_dynamic+=parsed["dynamic_transfer_commands"]
+              inspect_map_scripts(raw,row["id"],counts,script,locators)
+          inspect_common_events(_bounded_file(root/"Data/CommonEvents.rxdata"),counts,script,locators)
+          actual=_bounded_file(root/"Data/Scripts.rxdata")
+          inspect_compiled_script_index(actual,counts,script,locators)
+          for file in (root/"PBS").glob("map_connections*.txt"):
+              pbs.update(connection_ids(_bounded_file(file))[0])
+          fences=protected(static_controls()) | {3} | set(range(276,282))
+          candidates=sorted(set(range(1,442)) - (index|static|script|pbs|fences))
+          probes={297,298,299}
+          assert probes <= set(candidates), "A probe already has an indexed, physical, reserved or statically referenced owner"
+          url=("https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/"
+               "ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata")
+          with urllib.request.urlopen(url,timeout=30) as fd:
+              baseline=fd.read(1081747)
+          assert len(baseline)==1081746 and hashlib.sha256(baseline).hexdigest()=="45a274306e513d760670d6b01803d9b12d797ce97efb388bbde6f73c18a52bda"
+          a,b=loads(actual),loads(baseline)
+          base_locs=[]
+          inspect_compiled_script_index(baseline,Counter(),set(),base_locs)
+          def loc_key(row):
+              return tuple(row.get(k) for k in ("entry_ordinal_1_based","script_line_1_based","mode","category"))
+          matches={loc_key(row) for row in base_locs}
+          same=[]
+          for row in locators:
+              i=row.get("entry_ordinal_1_based")
+              if row.get("origin")=="compiled_script" and type(i) is int and 1<=i<=min(len(a),len(b)):
+                  if loc_key(row) in matches and a[i-1][2]==b[i-1][2]:
+                      same.append(i)
+          print("KALOS_PILOT_COMPILED_LOCATORS:"+json.dumps({"channel":os.environ["CHANNEL"],
+              "unresolved_count":counts["script_transfer_unresolved"],"legacy_byte_matches":len(same),
+              "typed_dynamic":typed_dynamic,
+              "site_categories":Counter((str(row.get("category")) for row in locators)),
+              "checked_probes":sorted(probes),
+              "ids_reserved":0}),flush=True)
+          assert len(same)==len(locators)==counts["script_transfer_unresolved"] and typed_dynamic==0, "Unresolved reference sites differ from the pinned base"
+          receipt={"channel":os.environ["CHANNEL"],"revision":os.environ["PRODUCT"],"indexed_maps":len(index),
+              "mapinfos_sha256":snapshot["mapinfos_sha256"],"static_shortlist_not_reserved":candidates,
+              "dynamic_transfers_not_resolved":typed_dynamic,"script_unresolved":counts["script_transfer_unresolved"],
+              "declared_plugin_review_pending":True,"ids_reserved":0}
+          print("KALOS_PILOT_MAPID_PREFLIGHT:"+json.dumps(receipt,separators=(",",":")),flush=True)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível provar o inventário deste canal.' }
+      - name: Triar referências nos plugins instalados sem executá-los
+        run: |
+          @'
+          require "json"
+          require File.expand_path("lex/qa/kalos_mapids_transfer_lex.rb")
+          root=File.realpath(ENV.fetch("BLUE_QA_ROOT"))
+          paths=Dir.glob(File.join(root,"Plugins","**","*.rb")).sort
+          abort "Unexpected plugin count" unless (1..2500).cover?(paths.length)
+          literals=[]
+          roles=Hash.new(0)
+          paths.each do |path|
+            abort "Unexpected plugin path or size" unless File.realpath(path).tr("\\","/").start_with?(root.tr("\\","/")+"/") &&
+              (1..1048576).cover?(File.size(path))
+            source=File.binread(path).force_encoding("UTF-8").scrub
+            dynamic=[]
+            summary=KalosTransferLex.summary(source,targets:literals,dynamic:dynamic)
+            abort "Incomplete lexical classification" unless dynamic.length==summary[:computed]
+            dynamic.each { |key| roles[key]+=1 }
+          end
+          collisions=literals.uniq & [297,298,299]
+          puts "KALOS_PILOT_PLUGIN_LEXICAL:"+JSON.generate({
+            channel:ENV.fetch("CHANNEL"),files:paths.length,collisions:collisions,
+            computed_roles:roles.sort.to_h,ids_reserved:0})
+          abort "A selected ID appears in a plugin destination" unless collisions.empty?
+          '@ | ruby -
+          if ($LASTEXITCODE -ne 0) { throw 'Referências nos plugins precisam de conciliação.' }
