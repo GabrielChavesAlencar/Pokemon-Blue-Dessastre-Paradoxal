@@ -78,6 +78,54 @@ module JohtoGoldenrodBlackoutCheck
     pokemon
   end
 
+  def self.settle_center_exit(scene,sidewalk)
+    a=O.autosave_audit
+    player=$game_player
+    last=player.instance_variable_get(:@last_update_time)
+    distance=$stats.distance_walked
+    bumps=$stats.bump_count
+    need($scene.equal?(scene) && O.position==sidewalk && !pbIsFaded? && Input.dir4==0 &&
+         !player.moving? && !player.jumping? && !$game_temp.player_transferring &&
+         !pbMapInterpreter.running? && !a[:action] && a[:steps]==14 && a[:walk]==14 &&
+         player.instance_variable_get(:@moved_this_frame)==true &&
+         player.instance_variable_get(:@moveto_happened)==true && last.is_a?(Numeric),
+         "A soleira nativa não deixou o frame de movimento anterior pendente nesta calçada")
+    # Battle intro uses the same stock pbUpdateSceneMap. If the previous
+    # door's last frame is >0.25s old, Game_Character#update returns before
+    # clearing @moved_this_frame but Game_Player still checks events. Make
+    # that precise case reproducible here instead of leaving it to runner
+    # scheduling or battle asset loading. Do not write any movement fields.
+    deadline=System.uptime+2
+    while System.uptime-last<=0.26
+      Graphics.update
+      need(System.uptime<deadline,"O relógio nativo não avançou")
+    end
+    O.scene_stage("Goldenrod exact outdoor door arrival frame") do
+      a[:action]={kind: :door_frame, tile: sidewalk, hits: 0}
+      pbUpdateSceneMap
+      need(a[:action][:hits]==1 && a[:steps]==15 && a[:walk]==14 &&
+           player.instance_variable_get(:@delta_t)>0.25 &&
+           player.instance_variable_get(:@last_update_time)>last &&
+           player.instance_variable_get(:@moved_this_frame)==true &&
+           O.position==sidewalk && ($player.autosave_steps||0)==15 &&
+           [$stats.distance_walked,$stats.bump_count]==[distance,bumps],
+           "Frame nativo atrasado não gerou exatamente uma chegada sem caminhada")
+    ensure
+      a[:action]=nil
+    end
+    # A normal subsequent frame must clear the stale marker before battle.
+    # No additional callback is authorized, here or during the actual battle.
+    O.scene_stage("Goldenrod frame after outdoor door arrival") do
+      pbUpdateSceneMap
+      need(player.instance_variable_get(:@moved_this_frame)==false &&
+           player.instance_variable_get(:@delta_t)<=0.25 &&
+           O.position==sidewalk && [a[:steps],a[:walk]]==[15,14] &&
+           [$stats.distance_walked,$stats.bump_count]==[distance,bumps],
+           "O frame seguinte não concluiu a chegada parada de Goldenrod")
+    end
+    [*sidewalk,1,0,0]
+  end
+
   def self.observe_end(decision,can_lose)
     need(active?,"Callback executado fora da batalha sintética")
     File.binwrite(PHASE,"GOLDENROD_BLACKOUT_END_CALLBACK")
@@ -123,6 +171,8 @@ module JohtoGoldenrodBlackoutCheck
     File.binwrite(PHASE,"GOLDENROD_BLACKOUT_RETURN_TO_SIDEWALK")
     legs << C.cross(scene,room,[8,19],city,[26,31],2)["steps"]
     outdoors=O.position
+    File.binwrite(PHASE,"GOLDENROD_BLACKOUT_NATIVE_EXIT_FRAME")
+    door_frame=settle_center_exit(scene,outdoors)
     foes=Array.new(2) { combatant(:RATICATE,60,:TACKLE) }
     need(outdoors==start && C.checkpoint==registered && C.recovery_counts($player.party)==[2,0,0,0] &&
          $player.able_pokemon_count==2 && !$game_temp.player_transferring &&
@@ -157,15 +207,15 @@ module JohtoGoldenrodBlackoutCheck
          "Blackout não voltou/curou/registrou todos os efeitos nativos: posição=#{current.inspect} recovered=#{after.inspect}")
     audit=O.autosave_audit
     movement=[audit[:steps],audit[:walk],$stats.distance_walked-distance,$player.autosave_steps]
-    need(legs==[1,6,7] && movement==[14,14,14,14] &&
+    need(legs==[1,6,7] && movement==[15,14,14,15] &&
          [audit[:thresholds],audit[:bumps],audit[:landings]]==[[],[],[]] &&
          [$game_system.save_count-audit[:save_count],Dir.children(SaveData::SAVE_DIR).size]==[0,0] &&
          $player.badges==badges && !defined?(BlueRegions) &&
          [WildBattle.method(:start),Object.instance_method(:pbStartOver),Scene_Map.instance_method(:transfer_player)]==handlers,
          "Passos, saves, insígnias ou handlers nativos fora do escopo: #{movement.inspect}")
-    data=[start,legs,registered,outdoors,status,@callbacks.first,current,[*after,black_delta,battle_delta,loss],
+    data=[start,legs,registered,outdoors,door_frame,status,@callbacks.first,current,[*after,black_delta,battle_delta,loss],
           [audit[:steps],$stats.distance_walked-distance,audit[:thresholds].size,Dir.children(SaveData::SAVE_DIR).size]]
-    File.binwrite(result,(["JOHTO_GOLDENROD_BLACKOUT_RESULT_V1",token]+data.map { |r| r.join(",") }).join(LF)+LF)
+    File.binwrite(result,(["JOHTO_GOLDENROD_BLACKOUT_RESULT_V2",token]+data.map { |r| r.join(",") }).join(LF)+LF)
   ensure
     @active=false
     EventHandlers.remove(:on_end_battle,OBSERVER) if observing
