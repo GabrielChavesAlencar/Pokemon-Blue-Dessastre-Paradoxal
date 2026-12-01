@@ -41,7 +41,7 @@ module KalosCoumarineRailWindowsProof
     check(rows.reject { |op,_| op=="W" }==[["T",[marina,23,8,2,8,lower,9,13,8]],["N",up],
           ["D",up],["U",up],["E",down],["T",[lower,9,13,1,2,marina,23,8,2]]] &&
           COUNTS.all? { |op,n| rows.count { |k,_| k==op }==n },"wrong native monorail itinerary")
-    %w[RegionsData.rb Regions.rb KalosOpeningStory.rb KalosCoumarineCoast.rb KalosCoumarineRail.rb].each { |f| load File.join(game,"Data",f) }
+    %w[RegionsData.rb Regions.rb KalosOpeningStory.rb KalosPostViola.rb KalosCamphrier.rb KalosRouteSeven.rb KalosConnecting.rb KalosAmbrette.rb KalosGlittering.rb KalosCyllage.rb KalosCyllageField.rb KalosGeosenge.rb KalosReflection.rb KalosRoute12Surf.rb KalosCoumarineCoast.rb KalosCoumarineRail.rb].each { |f| load File.join(game,"Data",f) }
     rail=BlueKalosCoumarineRail
     Game.start_new
     check(!Input.press?(Input::CTRL) && $PokemonGlobal.blue_regions.nil? && !rail.ready? &&
@@ -49,7 +49,19 @@ module KalosCoumarineRailWindowsProof
     $game_system.encounter_disabled=true
     state=$PokemonGlobal.blue_regions=BlueRegions.new_state("KALOS")
     flags=BlueKalosOpening.flags
-    check(flags && flags.empty? && rail.flags.equal?(flags),"could not initialize empty local story state")
+    check(flags && flags.empty? && rail.flags.nil?,"wrong fresh Coumarine checkpoint")
+    check(BlueRegions.award(state,"KALOS","BUG") && BlueKalosPostViola.r04_open?,"prior Viola checkpoint rejected")
+    flags.merge!("sycamore_won"=>true,"sycamore_partner"=>"BULBASAUR","r07_snorlax_result"=>"defeated")
+    check(BlueKalosCamphrier.r05_open? && BlueKalosRouteSeven.bridge_open?,"prior Sycamore/Route 7 checkpoint rejected")
+    %w[glittering_flare_entrance glittering_flare_lower glittering_flare_pair].each { |key| flags[key]=true }
+    flags["glittering_fossil"]="JAWFOSSIL"
+    check(BlueKalosCyllage.coast_open? && BlueRegions.award(state,"KALOS","CLIFF") && BlueKalosCyllageField.route_open?,"prior fossil/Cyllage checkpoint rejected")
+    BlueKalosGeosenge::FLARE_KEYS.each { |key| flags[key]=true }
+    flags["geosenge_korrina_won"]=true
+    surf=BlueKalosRoute12Surf
+    check(BlueKalosGeosenge.r11_open? && rail.flags.equal?(flags) && !surf.ready? && !surf.route_open?,"prior checkpoint did not expose native rail record or improperly opened Route 12")
+    flags_before=Marshal.dump(flags)
+    trace("COUMARINE_ONLY_PRIOR_VERIFIED_CHECKPOINT_RESTORED_NO_ROUTE_12")
     @prompts=[]
     check(rail.method(:pbConfirmMessage).owner==Object,"not the stock prompt receiver")
     rail.define_singleton_method(:pbConfirmMessage) { |text,*| KalosCoumarineRailWindowsProof.confirm(text) }
@@ -62,7 +74,7 @@ module KalosCoumarineRailWindowsProof
     begin
       $scene=scene; scene.send(:createSpritesets)
       rows.each do |op,row|
-        check(at==row[0,3] && flags.empty? && state.equal?($PokemonGlobal.blue_regions) &&
+        check(at==row[0,3] && Marshal.dump(flags)==flags_before && !surf.ready? && !surf.route_open? && state.equal?($PokemonGlobal.blue_regions) &&
           Marshal.dump($bag)==bag_before && Marshal.dump($player.party)==party_before,"unexpected checkpoint or story mutation")
         @mode=op
         case op
@@ -93,7 +105,7 @@ module KalosCoumarineRailWindowsProof
       rail.singleton_class.send(:remove_method,:pbConfirmMessage)
       scene.send(:disposeSpritesets); $scene=old
     end
-    check(at==[marina,17,12] && !rail.ready? && flags.empty? &&
+    check(at==[marina,17,12] && !rail.ready? && Marshal.dump(flags)==flags_before && !surf.ready? && !surf.route_open? &&
           Marshal.dump($bag)==bag_before && Marshal.dump($player.party)==party_before,"failed native roundtrip, cleanup, or isolation")
     File.write(File.join(root,"native-proof.txt"),MARKER)
   end

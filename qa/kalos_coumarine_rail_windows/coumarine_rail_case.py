@@ -7,7 +7,7 @@ import kalos_coumarine_rail as rail
 
 HERE=Path(__file__).resolve().parent
 ROOT=w.ROOT
-RUNTIME=("KalosOpeningStory.rb",coast.RUNTIME,rail.RUNTIME)
+RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb","KalosCyllage.rb","KalosCyllageField.rb","KalosGeosenge.rb","KalosReflection.rb","KalosRoute12Surf.rb",coast.RUNTIME,rail.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY
 SLOT=w.SLOT
 read,need,loads,serialize,ruby=w.read,w.need,w.loads,w.serialize,w.ruby
