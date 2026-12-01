@@ -141,9 +141,9 @@ module BlueCampaign
           copy.party=trainer.party.map do |original|
             pkmn=Marshal.load(Marshal.dump(original));pkmn.level=level;pkmn.calc_stats;pkmn.heal
             # Adjust species after the final 70% / 90% trainer level.
-            # Authored bosses/League/Champions retain their intended teams.
+            # Only authored Gym/League teams skip this evolution step.
             BlueEvolutionScaling.upgrade_trainer!(pkmn) if
-              defined?(BlueEvolutionScaling) && !BlueCampaign.boss?(trainer)
+              defined?(BlueEvolutionScaling) && !BlueEvolutionScaling.authored_trainer_team?(trainer)
             pkmn
           end
           copy
