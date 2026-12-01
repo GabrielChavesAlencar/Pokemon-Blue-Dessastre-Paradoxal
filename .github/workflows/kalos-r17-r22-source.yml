@@ -9,6 +9,8 @@ on:
       - '.github/workflows/kalos-r17-r22-source.yml'
       - 'tests/test_kalos_routes_17_22_source.py'
       - 'tests/kalos_routes_17_22_source_runtime.rb'
+      - 'tests/kalos_r17_detached_mount_contract.rb'
+      - 'qa/kalos_r17/**'
       - 'scripts/regions/kalos_route17_trail.py'
       - 'scripts/regions/kalos_final_routes.py'
       - 'scripts/regions/KalosRoute17Trail.rb'
@@ -37,6 +39,8 @@ jobs:
         run: |
           ruby --version
           ruby tests/kalos_routes_17_22_source_runtime.rb
+      - name: Conferir contrato isolado da montaria sem ativar a neve profunda
+        run: ruby tests/kalos_r17_detached_mount_contract.rb
       - name: Registrar escopo e travas reais
         run: |
           cat >> "${GITHUB_STEP_SUMMARY}" <<'EOF'
