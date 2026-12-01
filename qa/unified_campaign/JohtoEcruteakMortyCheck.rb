@@ -161,11 +161,20 @@ module JohtoEcruteakMortyCheck
     @armed=true
     confirm(scene,e,stance,true)
     @armed=false
+    actual_awards=BlueRegions.local_achievements(state,"JOHTO")
+    stats_delta=$stats.trainer_battles_won-wins
+    native_var=pbGet(1)
+    expected_flags=flags==base.merge(WIN=>true)
+    fog=story.fog_earned?
+    diag="engine=#{@outcomes.inspect} scenes=#{@scenes} returned=#{@results.inspect} " \
+         "messages=#{@messages.inspect} wins_delta=#{stats_delta.inspect} var1=#{native_var.inspect} " \
+         "flags_exact=#{expected_flags} fog=#{fog.inspect} region=#{actual_awards.inspect}"
+    need(@outcomes.size==1 && @scenes==1,"Esperado um combate nativo: #{diag}")
     b=@outcomes.fetch(0)
-    need(@outcomes.size==1 && @scenes==1 && b.take(6)==[1,1,0,0,0,0] && (4..9).cover?(b[6]) &&
-         @results==[[true,true,true]] && @messages==[AWARD_MSG] && $stats.trainer_battles_won==wins+1 &&
-         pbGet(1)==1 && flags==base.merge(WIN=>true) && story.fog_earned? &&
-         BlueRegions.local_achievements(state,"JOHTO")==awards+["FOG"],"Sem verdadeira vitória e Fog regional")
+    need(b.take(6)==[1,1,0,0,0,0] && (4..9).cover?(b[6]),"Decisão, HP ou ataques divergiram: #{diag}")
+    need(@results==[[true,true,true]] && @messages==[AWARD_MSG],"Roteiro Morty não entregou a única mensagem Fog: #{diag}")
+    need(stats_delta==1 && native_var==1,"Estatística ou variável de vitória nativa divergiu: #{diag}")
+    need(expected_flags && fog && actual_awards==awards+["FOG"],"Prêmio/registro regional divergiu: #{diag}")
     success=[*O.position,switches.size,@scenes,1]
 
     phase("ECRUTEAK_MORTY_FOG_ONCE_AND_RETURN")
