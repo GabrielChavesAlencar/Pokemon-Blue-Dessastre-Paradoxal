@@ -103,6 +103,7 @@ class MixedNativeTests(unittest.TestCase):
         script='''abort "unexpected JSON" if defined?(JSON)
 t, rows = MixedWorldNativeCheck.parse(ARGV[0])
 result = ["BLUE_MIXED_BOOT_PROOF_V1", t, *rows.map { |row| row.join(",") }]
+STDOUT.binmode
 STDOUT.write(result.join("\\n") + "\\n")
 '''
         with tempfile.TemporaryDirectory() as tmp:
@@ -111,7 +112,7 @@ STDOUT.write(result.join("\\n") + "\\n")
             out=subprocess.check_output([ruby,"--disable-gems","-r",str(harness),"-e",script,str(path)],
                                         timeout=10)
             native.validate_report(out,ROWS,TOKEN)
-            for bad in (out[:-1],out.replace(b"25,7",b"25,6"),out.replace(b"KANTO",b"JOHTO"),
+            for bad in (out[:-1],out.replace(b"\n",b"\r\n"),out.replace(b"25,7",b"25,6"),out.replace(b"KANTO",b"JOHTO"),
                         out.replace(TOKEN.encode(),b"a"*24)):
                 with self.assertRaisesRegex(ValueError,"não comprovou"):
                     native.validate_report(bad,ROWS,TOKEN)
