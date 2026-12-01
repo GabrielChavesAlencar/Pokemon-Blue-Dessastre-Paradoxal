@@ -33,12 +33,12 @@ def complete(sequence):
                  x["modular_title"]["animation_signature"]})>=2)
 
 
-def run(install, receipt, *, menu=False):
+def run(install, receipt, *, menu=False, continue_save=False):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_TEMP"),
          "isolated hosted Windows title proof only")
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     install,receipt=install.resolve(strict=True),receipt.absolute()
-    tag="mapid-w07b2b-menu" if menu else "mapid-w07b2a"
+    tag="mapid-w07b2c-continue" if continue_save else "mapid-w07b2b-menu" if menu else "mapid-w07b2a"
     diagnostic=runner/f"{tag}-diagnostic.json"
     previews={key:runner/f"{tag}-owned-{key}.png" for key in ("recognized","late","last")}
     need(install==runner/"w07b2a-install"/NAME and receipt==runner/f"{tag}.json" and
@@ -78,14 +78,23 @@ def run(install, receipt, *, menu=False):
         w in k.upper() for w in ("TOKEN","SECRET","PASSWORD"))}
     env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     oracle=ModularOracle.from_runtime(runtime)
-    menu_oracle=None
+    menu_oracle=map_oracle=fixture=None
     if menu:
         from windows_load_menu import EmptyMenuOracle, MARKER as MENU_MARKER, ART as MENU_ART, PLUGIN, PLUGIN_SHA, press_space
-        menu_oracle=EmptyMenuOracle.from_runtime(runtime)
-    reader=ForegroundTitle(engine,oracle,menu_oracle)
+        menu_oracle=EmptyMenuOracle.from_runtime(runtime,continue_mode=continue_save)
+    if continue_save:
+        from native_airport_oracle import AirportOracle, CAMERA, TILESET, TILESET_BLOB
+        from windows_continue_state import MARKER as CONTINUE_MARKER, MAP_SHA, check_slot, make_fixture, stage_fixture
+        map_oracle=AirportOracle.from_runtime(runtime)
+        native_slot,fixture=make_fixture(runtime,scratch,env,stage,secrets.token_hex(12))
+        stage_fixture(roaming,save,native_slot)
+    reader=ForegroundTitle(engine,oracle,menu_oracle,map_oracle)
     verified=[]
     input_proof=None
     input_attempt=None
+    select_attempt=None
+    select_proof=None
+    map_verified=[]
     menu_verified=[]
     best=None
     visible=[]
@@ -117,7 +126,7 @@ def run(install, receipt, *, menu=False):
                 break
             hwnd,pid=reader.window(pids,launcher_pid)
             if hwnd is None:
-                (menu_verified if input_proof else verified).clear()
+                (map_verified if select_proof else menu_verified if input_proof else verified).clear()
                 continue
             evidence=reader.sample(hwnd,pid)
             evidence["elapsed_ms"]=round(1000*(time.monotonic()-began))
@@ -131,7 +140,7 @@ def run(install, receipt, *, menu=False):
                 if len(timeline)<32 and (not timeline or timeline[-1]["scene"]!=scene):
                     timeline.append({"scene":scene,"elapsed_ms":evidence["elapsed_ms"]})
                 seen_splash2 = seen_splash2 or scene=="splash2"
-                rank={"splash1":1,"splash2":2,"title":3,"load_menu":4}.get(scene,0)
+                rank={"splash1":1,"splash2":2,"title":3,"load_menu":4,"checkpoint_map":5}.get(scene,0)
                 if rank>best_recognized_rank and reader.stash_preview("recognized",hwnd,pid):
                     best_recognized_rank=rank
                 if (scene=="unrecognized" and (seen_splash2 or evidence["elapsed_ms"]>22_000) and
@@ -139,15 +148,34 @@ def run(install, receipt, *, menu=False):
                     last_late_at=evidence["elapsed_ms"]
             if best is None or evidence.get("matches",0)>=best.get("matches",0):
                 best=evidence
+            if select_proof:
+                exact_map=evidence.get("scene")=="checkpoint_map" and evidence.get("checkpoint_map",{}).get("match")
+                if not exact_map or pid!=select_proof["owned_native_pid"] or hwnd!=title_window:
+                    map_verified.clear()
+                    continue
+                map_verified.append(evidence)
+                if len(map_verified)>=4 and map_verified[-1]["elapsed_ms"]-map_verified[0]["elapsed_ms"]>=900:
+                    break
+                continue
             if input_proof:
-                # Same engine process, same window, no other input or save.
+                # Same engine PID and window, selected Continue panel only.
                 exact_menu = evidence.get("scene")=="load_menu" and evidence.get("load_menu",{}).get("match")
                 if not exact_menu or pid!=input_proof["owned_native_pid"] or hwnd!=title_window:
                     menu_verified.clear()
                     continue
                 menu_verified.append(evidence)
                 if len(menu_verified)>=4 and menu_verified[-1]["elapsed_ms"]-menu_verified[0]["elapsed_ms"]>=900:
-                    break
+                    if not continue_save:
+                        break
+                    select_attempt=evidence["elapsed_ms"]
+                    try:
+                        select_proof=press_space(reader,job,launcher_pid,hwnd,pid,save,slot_sha=fixture["slot_sha256"])
+                    except (OSError,ValueError) as error:
+                        reason=str(error)
+                        break
+                    select_proof["after_ms"]=evidence["elapsed_ms"]
+                    reason="native Continue did not render the pinned Airport checkpoint after selection"
+                    until=time.monotonic()+35
                 continue
             if not evidence.get("match"):
                 verified.clear()
@@ -167,24 +195,38 @@ def run(install, receipt, *, menu=False):
                 title_window=hwnd
                 input_attempt=evidence["elapsed_ms"]
                 try:
-                    input_proof=press_space(reader,job,launcher_pid,hwnd,pid,save)
+                    input_proof=press_space(reader,job,launcher_pid,hwnd,pid,save,
+                                            slot_sha=fixture["slot_sha256"] if fixture else None)
                 except (OSError, ValueError) as error:
                     reason=str(error)
                     break
                 input_proof["after_ms"]=evidence["elapsed_ms"]
-                reason="one accepted physical Space did not prove the stock empty load menu"
+                reason=("one physical Space did not render the stock Continue menu" if continue_save else
+                        "one accepted physical Space did not prove the stock empty load menu")
                 until=time.monotonic()+30
         if last_foreground[0] is not None:
             reader.stash_preview("last",*last_foreground)
         job.stop()
     clean=all(is_dir(p) and file_bytes(p/OWNER)==OWNER_BYTES for p in (install,app,save))
-    clean=clean and file_bytes(sentinel)==unrelated and not any(p.suffix.lower()==".rxdata" for p in save.iterdir())
+    clean=clean and file_bytes(sentinel)==unrelated
+    if continue_save:
+        try:
+            check_slot(save,fixture["slot_sha256"])
+            clean=clean and fixture["generation_pid"]!=launcher_pid and (not select_proof or
+                        fixture["generation_pid"]!=select_proof["owned_native_pid"])
+            clean=clean and AirportOracle.from_runtime(runtime).groups==map_oracle.groups
+        except (OSError,ValueError):
+            clean=False
+    else:
+        clean=clean and not any(p.suffix.lower()==".rxdata" for p in save.iterdir())
     native_title=complete(verified)
     native_menu=bool(input_proof and len(menu_verified)>=4 and
                      menu_verified[-1]["elapsed_ms"]-menu_verified[0]["elapsed_ms"]>=900)
-    valid=native_title and (not menu or native_menu)
+    native_map=bool(select_proof and len(map_verified)>=4 and
+                     map_verified[-1]["elapsed_ms"]-map_verified[0]["elapsed_ms"]>=900)
+    valid=native_title and (not menu or native_menu) and (not continue_save or native_map)
     if menu:
-        verified_assets=menu_oracle.from_runtime(runtime)
+        verified_assets=menu_oracle.from_runtime(runtime,continue_mode=continue_save)
         need(verified_assets.groups==menu_oracle.groups,"native menu art changed while running")
     if not valid or not clean:
         for kind, preview in reader.preview_candidates.items():
@@ -200,7 +242,9 @@ def run(install, receipt, *, menu=False):
                                          "scene":p["class"],"method":p["method"]}
                                      for kind,p in reader.preview_candidates.items()},
                  "passive_window_is_not_proof":True,"input_attempt_after_ms":input_attempt,
-                 "input_sent":bool(input_proof),"native_empty_menu_samples":menu_verified}
+                 "input_sent":bool(input_proof),"native_menu_samples":menu_verified,
+                 "continue_attempt_after_ms":select_attempt,"continue_input_sent":bool(select_proof),
+                 "checkpoint_map_samples":map_verified}
         output(diagnostic,details)
         raise RuntimeError(tag+" not proved: "+json.dumps(details,ensure_ascii=True,separators=(",",":")))
     need(sha(file_bytes(scripts))==SCRIPT_SHA and sha(file_bytes(config))==stage["configuration"],
@@ -226,11 +270,19 @@ def run(install, receipt, *, menu=False):
                                  "samples":menu_verified},
                       continue_visible=False,
                       scope="stock no-arg title to empty native load menu; no Continue or native save/write/reload proof")
+    if continue_save:
+        report.update(marker=CONTINUE_MARKER,save_slot_created=True,continue_visible=True,fixture=fixture,
+                      slot_unchanged_after_cold_continue=True, continue_selection=select_proof,
+                      load_menu={**report["load_menu"],"expected":"stock selected 222px Continue/File A panel"},
+                      checkpoint={"map":32,"xy":[12,16],"camera":CAMERA,
+                                  "original_map_sha256":MAP_SHA,"original_tileset_git_blob":{TILESET:TILESET_BLOB},
+                                  "samples":map_verified},
+                      scope="normal desktop Continue of one genuine Lab-only synthetic slot on stock low Map032; no high-ID or W07 claim")
     output(receipt,report)
     print(report["marker"])
 
 
 if __name__=="__main__":
-    need(len(sys.argv)==3 or (len(sys.argv)==4 and sys.argv[3]=="--load-menu"),
-         "expected title-install path and receipt, optionally --load-menu")
-    run(*(Path(i) for i in sys.argv[1:3]),menu=len(sys.argv)==4)
+    need(len(sys.argv)==3 or (len(sys.argv)==4 and sys.argv[3] in ("--load-menu","--continue-save")),
+         "expected title-install path and receipt, optionally --load-menu or --continue-save")
+    run(*(Path(i) for i in sys.argv[1:3]),menu=len(sys.argv)==4,continue_save=sys.argv[3:]==["--continue-save"])

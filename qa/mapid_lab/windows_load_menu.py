@@ -1,4 +1,4 @@
-"""Read-only stock load-menu oracle and a single hosted, exact-owned Return."""
+"""Read-only stock load-menu oracle and a single hosted, exact-owned physical confirmation."""
 import ctypes
 from ctypes import wintypes
 import hashlib
@@ -23,7 +23,7 @@ ART = {
 
 class EmptyMenuOracle:
     """Pinned UI_Load: painted New Game and two other 46px rows at 32/80/128."""
-    def __init__(self, assets):
+    def __init__(self, assets, *, continue_mode=False):
         try:
             bg, panels = (rgba_rows(assets[path], dims) for path, (dims, _, _) in ART.items())
         except KeyError as error:
@@ -36,10 +36,18 @@ class EmptyMenuOracle:
         # Exact wallpaper and both sides of the frame; no menu text/menus
         # outside these bounded regions need to be captured.
         bg_coords = [(x, y) for y in range(4,384,16) for x in (12,28,468,484,500)]
-        bg_coords += [(x,y) for y in (26,79,127,175)
+        bg_coords += [(x,y) for y in ((26,254,303,351) if continue_mode else (26,79,127,175))
                       for x in (52,92,156,220,284,348,412,452)]
         groups["background_and_gaps"] = [((x,y),tuple(pixel(bg,x,y)[:3])) for x,y in bg_coords]
-        for label,y0,py0 in (("selected_new_game",32,490), ("plain_options",80,444), ("plain_third_row",128,444)):
+        regular=(("plain_new_game",256,444),("plain_options",304,444)) if continue_mode else (
+                 ("selected_new_game",32,490),("plain_options",80,444),("plain_third_row",128,444))
+        if continue_mode:
+            for label, ys in (("continue_top_edge",(1,2,4,6,9,10,11)),
+                              ("continue_bottom_edge",(209,211,213,215,217,219,220))):
+                groups[label]=[((48+dx,32+dy),tuple(source[:3])) for dy in ys
+                               for dx in range(4,408,4)
+                               if (source:=pixel(panels,dx,222+dy))[3]==255]
+        for label,y0,py0 in regular:
             anchors = []
             for dy in (1,2,4,6,11,16,23,30,36,40,42,44):
                 for dx in (3,7,13,18,25,47,78,106,151,192,247,308,347,365,377,389,398,404):
@@ -56,14 +64,14 @@ class EmptyMenuOracle:
         self.points = tuple(dict.fromkeys(xy for rows in groups.values() for xy,_ in rows))
 
     @classmethod
-    def from_runtime(cls,runtime):
+    def from_runtime(cls,runtime,*,continue_mode=False):
         raw = {path:file_bytes(runtime/path) for path in ART}
         need(all(blob_sha(raw[path])==blob and hashlib.sha256(raw[path]).hexdigest()==sha
                  for path,(_,blob,sha) in ART.items()), "native load menu art changed")
         source = file_bytes(runtime/PLUGIN)
         need(PLUGIN_SHA in {blob_sha(source),blob_sha(source.replace(b"\r\n",b"\n"))},
              "native load menu implementation changed")
-        return cls(raw)
+        return cls(raw,continue_mode=continue_mode)
 
     def score(self,frame):
         groups = {}
@@ -95,7 +103,7 @@ class InputPacket(ctypes.Structure):
     _fields_ = [("kind",wintypes.DWORD),("record",InputRecord)]
 
 
-def press_space(reader,job,launcher,hwnd,pid,save):
+def press_space(reader,job,launcher,hwnd,pid,save,*,slot_sha=None):
     """One physical Space at the exact foreground disposable native engine."""
     from verify_windows_launcher import OWNER, OWNER_BYTES
     from windows_owned_job import windows_for
@@ -107,9 +115,13 @@ def press_space(reader,job,launcher,hwnd,pid,save):
                 reader.win.GetForegroundWindow()==hwnd and reader.owner(hwnd)==pid and
                 not any(w["type"]=="dialog" for w in windows_for(pids)))
 
-    need(is_dir(save) and file_bytes(save/OWNER)==OWNER_BYTES and
-         not any(p.suffix.lower()==".rxdata" for p in save.iterdir()),
-         "not an empty owned Lab save namespace")
+    if slot_sha:
+        from windows_continue_state import check_slot
+        check_slot(save,slot_sha)
+    else:
+        need(is_dir(save) and file_bytes(save/OWNER)==OWNER_BYTES and
+             not any(p.suffix.lower()==".rxdata" for p in save.iterdir()),
+             "not an empty owned Lab save namespace")
     need(not any(os.path.lexists(root/f"keybindings.mkxp{major}")
                  for root in (save,reader.expected.parent) for major in (1,2,3)),
          "custom native bindings present; refusing to assume Space")
