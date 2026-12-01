@@ -196,10 +196,15 @@ module KalosCoumarineChaiseWindowsProof
     check(compiled==@expected && GameData::Trainer.try_get(:BLUE_KALOS_COUMARINE_RANGER_M,"Maurice").nil? &&
       GameData::Trainer.try_get(:BLUE_KALOS_RAMOS_LEADER,"Ramos").nil?,"wrong scoped first ranger roster: #{compiled.inspect}")
     lead=Pokemon.new(:MEWTWO,100)
+    check(lead.compatible_with_move?(:PSYSTRIKE),"stock Mewtwo is not natively compatible with Psystrike")
     lead.learn_move(:PSYSTRIKE)
-    check(lead.compatible_with_move?(:PSYSTRIKE) && lead.hasMove?(:PSYSTRIKE) &&
-      !BattleCreationHelperMethods.skip_battle?,"invalid real Chaise combat preflight")
+    check(lead.hasMove?(:PSYSTRIKE),"native learn_move did not leave Psystrike on the Chaise QA lead")
     $player.party.replace([lead])
+    able=$player.able_pokemon_count
+    skip_switch=$game_switches[97]
+    skips=BattleCreationHelperMethods.skip_battle?
+    check(able==1 && skip_switch!=true && skips==false,
+      "invalid native Chaise battle eligibility: able=#{able.inspect}, switch97=#{skip_switch.inspect}, skip=#{skips.inspect}")
     expected_flags=Marshal.dump(flags)
     won_flags=Marshal.dump(flags.merge(WIN=>true))
     latched_flags=Marshal.dump(flags.merge(WIN=>true,WEST=>true))
