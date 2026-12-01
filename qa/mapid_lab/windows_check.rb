@@ -11,24 +11,26 @@ module BlueMapIDWindowsQA
     orig = load_data("Data/MapInfos.rxdata")
     new_infos = load_data("BlueMapIDFixture/MapInfos.rxdata")
     need(new_infos.keys == IDS && (orig.keys & new_infos.keys).empty?, "map index collision")
-    donor = load_data(format("Data/Map%03d.rxdata", $data_system.start_map_id))
+    # The native spawn map is only the boot control. Its terrain is not a
+    # fixture blank. Stock Map022 has 469 bare cells with this passable floor.
+    donor = load_data("Data/Map022.rxdata")
     tileset = load_data("Data/Tilesets.rxdata").fetch(donor.tileset_id)
-    samples = []
+    floor = 384
+    need(donor.tileset_id == 27 && (tileset.passages[floor] & 15) == 0 &&
+         tileset.priorities[floor] == 0 && tileset.terrain_tags[floor] == 0, "donor floor changed")
+    observed = 0
     donor.height.times do |y|
       donor.width.times do |x|
-        tile = donor.data[x,y,0]
-        samples << tile if tile >= 384 && donor.data[x,y,1] == 0 && donor.data[x,y,2] == 0 &&
-                          (tileset.passages[tile] & 15) == 0 && tileset.priorities[tile] == 0
+        observed += 1 if donor.data[x,y,0] == floor && donor.data[x,y,1] == 0 && donor.data[x,y,2] == 0
       end
     end
-    floor = samples.group_by { |tile| tile }.max_by { |_, all| all.size }
-    need(floor, "no donor floor with free passage")
+    need(observed == 469, "donor floor usage changed: #{observed}")
     IDS.each do |id|
       file = format("Map%03d.rxdata", id)
       need(!File.exist?(File.join("Data", file)), "occupied #{file}")
       map = load_data(File.join("BlueMapIDFixture", file))
       map.tileset_id = donor.tileset_id
-      map.height.times { |y| map.width.times { |x| map.data[x,y,0] = floor[0] } }
+      map.height.times { |y| map.width.times { |x| map.data[x,y,0] = floor } }
       map.events.each_value { |e| e.pages[0].graphic.character_name = "Object_Cut" }
       save_data(map, File.join("Data", file))
     end
