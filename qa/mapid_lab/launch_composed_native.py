@@ -12,9 +12,9 @@ import sys
 from verify_fixture import loads
 from windows_boot import DONOR, need, patch
 
-MAPS = {276, 277, 278, 1000, 1001}
+MAPS = {276, 277, 278, 1000, 1001, 2000, 2001, 3000, 3001}
 DATA = {"Data/MapInfos.rxdata", "Data/Tilesets.rxdata"}
-SEAMS = "276,East,0,277,West,0\n1001,North,0,1000,South,0\n"
+SEAMS = "276,East,0,277,West,0\n1001,North,0,1000,South,0\n2000,North,0,2001,South,0\n3000,North,2,3001,South,0\n"
 
 
 def sha(p):
@@ -31,7 +31,7 @@ def run(stock, staged, w05b, mesa, receipt):
     need(subprocess.check_output(["git", "-C", str(stock), "rev-parse", "HEAD"], text=True).strip() == DONOR,
          "unexpected donor revision")
     proof = json.loads(w05b.read_text(encoding="utf-8"))
-    need(proof["marker"] == "MAPID_W05_GEOMETRY_COMPOSE_OK", "unverified source geometry")
+    need(proof["marker"] == "MAPID_W05_FOUR_REGION_STAGE_OK", "unverified source geometry")
     hashes = proof["staged"]["sha256"]
     original = {p: sha(p) for p in (stock / "Data").glob("Map*.rxdata") if re.fullmatch(r"Map[0-9]+\.rxdata", p.name)}
     need(len(original) == 207, "donor map inventory drift")
@@ -42,8 +42,8 @@ def run(stock, staged, w05b, mesa, receipt):
     need(set(new_index) - set(old_index) == MAPS and all(new_index[i] == r for i,r in old_index.items())
          and new_palette[:len(old_palette)] == old_palette, "legacy content rewritten")
     for rel, digest in hashes.items():
-        need(rel in DATA or re.fullmatch(r"Data/Map(?:276|277|278|1000|1001)\.rxdata", rel) or
-             re.fullmatch(r"Graphics/(?:Autotiles|Tilesets)/BlueLab_(?:kanto|johto)_[A-Za-z0-9 .()_-]+\.png", rel),
+        need(rel in DATA or re.fullmatch(r"Data/Map(?:276|277|278|1000|1001|2000|2001|3000|3001)\.rxdata", rel) or
+             re.fullmatch(r"Graphics/(?:Autotiles|Tilesets)/BlueLab_(?:kanto|johto|hoenn|sinnoh)_[A-Za-z0-9 .()_-]+\.png", rel),
              "wrong mount artifact")
         src, dst = staged / rel, stock / rel
         need(src.is_file() and not src.is_symlink() and sha(src) == digest, "mount digest mismatch")
@@ -81,9 +81,9 @@ def run(stock, staged, w05b, mesa, receipt):
         stage = profile / "stage.txt"
         raise RuntimeError(f"composed native test failed ({rc}): " +
                            (stage.read_text(errors="replace") if stage.is_file() else "no stage"))
-    need(witness.read_text() == nonce + ",276,277,276,1001,1000,1001,4", "wrong native terrain receipt")
+    need(witness.read_text() == nonce + ",276,277,276,1001,1000,1001,2000,2001,2000,3000,3001,3000,8", "wrong native terrain receipt")
     need(all(sha(p) == value for p,value in original.items()), "native run rewrote legacy map bytes")
-    result = {"marker":"MAPID_W05_NATIVE_TWO_REGION_GEOMETRY_OK", "scenarios":[[276,277,276],[1001,1000,1001]],
+    result = {"marker":"MAPID_W05_NATIVE_FOUR_REGION_TERRAIN_OK", "scenarios":[[276,277,276],[1001,1000,1001],[2000,2001,2000],[3000,3001,3000]],
               "original_maps_unchanged":len(original), "scope":"same disposable campaign, territory/seams only",
               "commit":os.environ["GITHUB_SHA"]}
     receipt.write_text(json.dumps(result,indent=2)+"\n")

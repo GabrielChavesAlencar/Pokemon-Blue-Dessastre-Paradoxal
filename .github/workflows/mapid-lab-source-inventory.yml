@@ -1,4 +1,4 @@
-name: "Blue MapID Lab W05d - composição nativa e amostras de Hoenn/Sinnoh"
+name: "Blue MapID Lab W05e - terreno nativo das quatro regiões"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -75,19 +75,19 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
-      - name: Abrir os cinco mapas compostos no Game.exe de QA
+      - name: Montar Hoenn e Sinnoh com as outras duas regiões
         run: |
-          python qa/mapid_lab/launch_composed_native.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/mapid-w05b-terrain" "$env:RUNNER_TEMP/mapid-w05b.json" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/mapid-w05c.json"
-      - name: Amostrar Hoenn e Sinnoh sem instalar ou republicar
+          python qa/mapid_lab/extra_sources.py "$env:RUNNER_TEMP/mapid-w05b-terrain" "$env:RUNNER_TEMP/mapid-w05b.json" "$env:RUNNER_TEMP/mapid-w05d-input" "$env:RUNNER_TEMP/mapid-w05e-stage.json" "$env:RUNNER_TEMP/mapid-w05e-terrain"
+          if ($LASTEXITCODE -ne 0) { throw 'As amostras adicionais não passaram' }
+      - name: Abrir e atravessar as quatro regiões no Game.exe de QA
         run: |
-          python qa/mapid_lab/extra_sources.py "$env:RUNNER_TEMP/mapid-w05b-terrain" "$env:RUNNER_TEMP/mapid-w05b.json" "$env:RUNNER_TEMP/mapid-w05d-input" "$env:RUNNER_TEMP/mapid-w05d.json"
-          if ($LASTEXITCODE -ne 0) { throw 'A análise extra não passou' }
+          python qa/mapid_lab/launch_composed_native.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/mapid-w05e-terrain" "$env:RUNNER_TEMP/mapid-w05e-stage.json" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/mapid-w05e-native.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-lab-w05c-reports
+          name: mapid-lab-w05e-reports
           path: |
             ${{ runner.temp }}/mapid-w05b.json
-            ${{ runner.temp }}/mapid-w05c.json
-            ${{ runner.temp }}/mapid-w05d.json
+            ${{ runner.temp }}/mapid-w05e-native.json
+            ${{ runner.temp }}/mapid-w05e-stage.json
           if-no-files-found: error
           retention-days: 14
