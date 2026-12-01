@@ -110,7 +110,7 @@ const panes=[['base','Equipe-base'],['nivel','Time por nível'],['evolucoes','Ev
 let sequence=0;
 export function clearBattleTeamTabs(){state.clear();}
 export function battleTeamTabs(base,context,settings={}){
-  const id='battle-team-tabs-'+(++sequence);
+  const id='battle-team-tabs-'+(settings.position??('single-'+(++sequence)));
   state.set(id,{context,modes:settings.modes??[],dynamic:settings.dynamic===true&&(settings.modes??[]).length>0,reference:settings.reference===true,playerLevel:settings.playerLevel,details:settings.details});
   return '<div class="battle-team-tabs" data-team-tabs="'+id+'"><div role="tablist" aria-label="Informações da equipe">'+
     panes.map(([key,title],i)=>'<button type="button" role="tab" id="'+id+'-'+key+'" aria-controls="'+id+'-panel-'+key+'" aria-selected="'+!i+'" tabindex="'+(i?-1:0)+'" data-team-tab="'+key+'">'+title+'</button>').join('')+'</div>'+

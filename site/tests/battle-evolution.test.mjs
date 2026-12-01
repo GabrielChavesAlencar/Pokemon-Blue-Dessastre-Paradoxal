@@ -40,3 +40,16 @@ test('two additional accessible tabs belong to each individual roster',()=>{
   assert.equal((html.match(/role="tabpanel"/g)||[]).length,3);
   assert.notEqual(html.match(/data-team-tabs="([^"]+)"/)[1],other.match(/data-team-tabs="([^"]+)"/)[1]);
 });
+
+test('battle catalogue output is deterministic and tab references unique within each render',async()=>{
+  const {battleCatalogPage}=await import('../src/assets/battle-catalog.js');
+  const set={label:'Primeiro time',team:[{species:'CATERPIE',level:7}],levelPolicy:'campaign'};
+  const row={name:'Anthony',region:'KANTO',origin:'kanto-pbs',role:'trainer',variants:[set,{...set,label:'Revanche'}]};
+  const catalog={notices:[],regions:[{id:'KANTO',name:'Kanto'}],rows:[row,{...row,name:'Doug'}]};
+  const first=battleCatalogPage(catalog,{url:'/treinadores?regiao=kanto',model});
+  const second=battleCatalogPage(catalog,{url:'/treinadores?regiao=kanto&difficulty=master&team=rematch',model});
+  assert.equal(first,second);
+  const ids=[...first.matchAll(/data-team-tabs="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(ids.length,4);
+  assert.equal(new Set(ids).size,4);
+});
