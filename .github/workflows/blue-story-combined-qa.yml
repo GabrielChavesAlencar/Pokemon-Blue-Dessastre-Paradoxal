@@ -1,0 +1,40 @@
+name: Blue-Story Windows · campanha combinada QA
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/blue-story-combined-qa.yml'
+      - 'qa/unified_campaign/**'
+      - 'tests/test_unified_*.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blue-story-combined-qa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  windows-isolated:
+    if: github.head_ref == 'feature/campanha-unica-preflight'
+    runs-on: windows-2022
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar censo, conflitos e preservação dos mapas em fixtures
+        run: python -B -m unittest discover -s tests -p 'test_unified_*.py' -v
+      - name: Regressão dos perfis Windows já publicados
+        run: python -B -m unittest discover -s tests -p 'test_blue_story_region_profiles.py' -v
+      - name: Compilar Blue-Story e executar somente o self-test do instalador
+        run: python -B scripts/windows/build.py
+      - name: Registrar evidência do executável compilado (sem publicar)
+        shell: pwsh
+        run: |
+          $binary = Get-Item dist/Blue-Story.exe -ErrorAction Stop
+          $sha = (Get-FileHash $binary.FullName -Algorithm SHA256).Hash
+          "Blue-Story.exe: ${sha} · self-test OK · QA sem ativação ou release." >> $env:GITHUB_STEP_SUMMARY
