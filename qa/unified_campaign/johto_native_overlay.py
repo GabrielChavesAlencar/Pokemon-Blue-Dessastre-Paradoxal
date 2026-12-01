@@ -14,6 +14,7 @@ from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_sprout_entry as sprout
 from qa.unified_campaign import johto_violet_corridor as violet
 from qa.unified_campaign import johto_violet_gym as gym
+from qa.unified_campaign import johto_route32_gate as route32
 from server.ruby_marshal import RubyObject, loads
 
 SYSTEM = "Data/System.rxdata"
@@ -280,6 +281,8 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
             "Sprite Falkner não corresponde ao Decades fixado.")
     gym_id=sprout.room_slot(observed|set(ids.values())|set(mapping.values())|{tower})
     gym_proof=gym.stage(payload,merged,runtime[HOME],runtime[violet.VIOLET],gym_id,event_tools,project,game)
+    gate_proof,pbs=route32.mount(payload,runtime,pbs,event_tools)
+    REQUIRE(len(pbs)==41,"Somente a borda que ignora Zephyr deve ficar suspensa.")
     def append(path,rows):
         existing=read(game,path,optional=True) or b""
         existing.decode("utf-8-sig")
@@ -288,9 +291,9 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
     payload[CONNECTIONS]=append(CONNECTIONS,[*pbs,violet_edge])
     title={BED:"New Bark - Bedroom",HOME:"New Bark - Home",TOWN:"New Bark Town",
            LAB:"Elm Laboratory",ROUTE:"Route 29",CITY:"Cherrygrove City",R30:"Route 30",R31:"Route 31",
-           violet.VIOLET:"Violet City"}
+           violet.VIOLET:"Violet City",route32.ROUTE:"Route 32"}
     payload[METADATA]=append(METADATA,[f"[{runtime[symbol]:03d}]\nName = {name}"+(
-        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31,violet.VIOLET} else "")
+        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31,violet.VIOLET,route32.ROUTE} else "")
         for symbol,name in title.items()]+[f"[{tower:03d}]\nName = Sprout Tower 1F",
                                            f"[{gym_id:03d}]\nName = Violet Gym"])
 
@@ -313,6 +316,7 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
               "violet":extension,
               "sprout":sprout_proof,
               "gym":gym_proof,
+              "route32":gate_proof,
               "map_ids":{k:runtime[k] for k in title}, "runtime_ids_only":True,
               "preserved_connections":len(pbs),"authored_warps":len(doors)}
     return payload,expected_previous,scenario

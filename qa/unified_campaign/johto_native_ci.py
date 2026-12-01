@@ -237,14 +237,21 @@ def compiled_connections(game, payload, scenario):
     REQUIRE(isinstance(rows,list) and all(isinstance(r,list) and len(r)==6 for r in rows),
             "Engine não produziu conexões no formato nativo.")
     seen=[r for r in rows if r[0] in candidates or r[3] in candidates]
-    REQUIRE(len(seen)==43 and all(r[0] in candidates and r[3] in candidates for r in seen),
-            "As 43 conexões devem ser internas: 42 da fonte e a candidata de Violet.")
+    REQUIRE(len(seen)==42 and all(r[0] in candidates and r[3] in candidates for r in seen),
+            "As 42 conexões devem ser internas: 41 da fonte e a candidata de Violet.")
+    ensure_no_route32_bypass(seen,scenario["route32"])
     confirm_route30_connections(seen, scenario["r30"])
     rid,vid=(scenario["violet"][n][0] for n in ("route_border","violet_border"))
     crossing=[(r[0],text(r[1]),r[2],r[3],text(r[4]),r[5]) for r in seen
               if {r[0],r[3]}=={rid,vid}]
     REQUIRE(crossing==[(vid,"E",6,rid,"W",0)],"A conexão candidata Rota 31/Violet não compilou corretamente.")
     return hashlib.sha256(raw).hexdigest()
+
+def ensure_no_route32_bypass(connections,plan):
+    gate=plan["gate"]
+    pair={gate["source"],gate["destination"]}
+    REQUIRE(not any({r[0],r[3]}==pair for r in connections),
+            "A conexão compilada direta Violet–R32 contorna a insígnia.")
 
 def confirm_route30_connections(rows, markers):
     a, b, _, c, _ = markers
@@ -291,23 +298,27 @@ def validate_runtime_proof(proof, scenario, token):
     REQUIRE(all(a[0]==b[0] for a,b in pairs),"Percurso seco mudou de mapa sem borda.")
     route_steps_valid([(a[1:],b[1:],n) for (a,b),n in zip(pairs,extension["walks"],strict=True)])
     steps=sum(n for _,_,n in legs)+sum(extension["walks"])+len(extension["borders"])
+    gate= scenario["route32"]["gate"]
+    ret= scenario["route32"]["return"]
     steps+=validate_violet(proof.get("violet",{}),scenario["violet"],r31_waypoint,
-                           scenario["sprout"]["outside"],scenario["gym"]["outside"])
+                           scenario["sprout"]["outside"],[ret["destination"],*ret["arrival"]])
     steps+=validate_sprout(proof.get("sprout",{}),scenario["sprout"],scenario["violet"]["tower"])
-    steps+=validate_gym(proof.get("gym",{}),scenario["gym"],scenario["sprout"]["outside"])
+    steps+=validate_gym(proof.get("gym",{}),scenario["gym"],[gate["source"],*gate["threshold"]])
+    steps+=validate_route32(proof.get("route32",{}),scenario["route32"],
+                            scenario["sprout"]["outside"],scenario["gym"]["outside"])
     REQUIRE(600<=steps<900 and type(proof.get("synthetic_autosaves")) is int and
             proof["synthetic_autosaves"]==2,
             "Game.exe não comprovou os dois autosaves sintéticos esperados depois de 600 passos.")
 
 
-def validate_violet(got,want,south,outside,gym_outside):
+def validate_violet(got,want,south,outside,return_r32):
     route,city,tower=(want[n] for n in ("route_border","violet_border","tower"))
     REQUIRE(got.get("borders")==[[*route,4,*city],[*city,6,*route]]
             and got.get("tower")==tower and got.get("returned")==south
             and len(got.get("walks",[]))==4 and len(got.get("doors",[]))==len(want["doors"])==6,
             "Game.exe não comprovou o corredor de ida/volta até a porta externa da Torre.")
     validate_transfers(got["doors"],want["doors"])
-    starts=[south,[south[0],*want["doors"][0]["arrival"]],city,gym_outside,route,
+    starts=[south,[south[0],*want["doors"][0]["arrival"]],city,return_r32,route,
             [route[0],*want["doors"][4]["arrival"]]]
     legs=[(a[1:],b["threshold"],d["steps"]) for a,b,d in
           zip(starts,want["doors"],got["doors"],strict=True)]
@@ -368,6 +379,28 @@ def validate_gym(got,want,previous):
     return sum(n for _,_,n in legs)
 
 
+def validate_route32(got,want,tower_outside,gym_outside):
+    gate,ret=want["gate"],want["return"]
+    threshold=[gate["source"],*gate["threshold"]]
+    arrive=[gate["destination"],*gate["arrival"]]
+    border1,border2=want["bypass"]
+    tries=got.get("bypass",[])
+    REQUIRE(len(tries)==2 and all(len(r)==4 for r in tries) and
+            [r[:3] for r in tries]==[border1,border2] and
+            all(len(got.get(k,[]))==4 for k in ("before","after","walk")) and
+            got["before"][:3]==threshold and got["after"][:3]==arrive and
+            got["walk"][:3]==want["waypoint"] and got.get("return"),
+            "Game.exe não comprovou dois bloqueios PBS e a passagem só depois de Zephyr.")
+    validate_transfers([got["return"]],[ret])
+    legs=[(tower_outside[1:],border1[1:],tries[0][3]),
+          (border1[1:],border2[1:],tries[1][3]),(border2[1:],threshold[1:],got["before"][3]),
+          (gym_outside[1:],threshold[1:],got["after"][3]),
+          (arrive[1:],want["waypoint"][1:],got["walk"][3]),
+          (want["waypoint"][1:],ret["threshold"],got["return"]["steps"])]
+    route_steps_valid(legs)
+    return sum(n for _,_,n in legs)
+
+
 def route_steps_valid(legs):
     for a, b, steps in legs:
         distance = sum(abs(x-y) for x,y in zip(a,b,strict=True))
@@ -393,7 +426,7 @@ def engine_config(scenario, token):
     REQUIRE(re.fullmatch(r"[0-9a-f]{24}", token) and len(scenario["doors"]) == 6
             and len(route["doors"]) == 2 and len(scenario["r30"])==5,
             "Configuração do smoke inválida.")
-    lines = ["JOHTO_SMOKE_CONFIG_V6", token, wire_row(scenario["spawn"]),
+    lines = ["JOHTO_SMOKE_CONFIG_V7", token, wire_row(scenario["spawn"]),
              wire_row(route["spawn"]), wire_row(route["city"])]
     def door_row(door):
         return wire_row([door["source"], door["event"], *door["threshold"],
@@ -412,6 +445,10 @@ def engine_config(scenario, token):
     REQUIRE(len(gym["doors"])==2,"Configuração do Ginásio sem retorno.")
     lines.extend(wire_row(gym[name]) for name in ("outside","inside"))
     lines.extend(door_row(d) for d in gym["doors"])
+    passage=scenario["route32"]
+    REQUIRE(len(passage["bypass"])==2,"O gate requer exatamente os dois passos de contorno auditados.")
+    lines.extend(door_row(passage[k]) for k in ("gate","return"))
+    lines.extend(wire_row(p) for p in [passage["waypoint"],*passage["bypass"]])
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
@@ -419,7 +456,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 49 and lines[0] == "JOHTO_SMOKE_RESULT_V8"
+    REQUIRE(len(lines) == 55 and lines[0] == "JOHTO_SMOKE_RESULT_V9"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -450,7 +487,9 @@ def engine_report(raw):
                       "waypoint":row(lines[37],3),"returned":row(lines[38],3),"walk_steps":row(lines[39],1)[0]},
             "gym":{"doors":[door_record(l) for l in lines[40:42]],"waypoint":row(lines[42],3),
                    "returned":row(lines[43],3),"walk_steps":row(lines[44],2),"profiles":row(lines[45],1)[0],
-                   "combat":combat}}
+                   "combat":combat},
+            "route32":{"bypass":[row(l,4) for l in lines[48:50]],"before":row(lines[50],4),
+                       "after":row(lines[51],4),"walk":row(lines[52],4),"return":door_record(lines[53])}}
 
 
 def falkner_modules(project):
@@ -535,7 +574,7 @@ def run():
         for rel, raw in payload.items():
             if rel.startswith("Data/") and overlay.read(target,rel,optional=True)!=raw:
                 atomic(target/rel,raw)
-        print("JOHTO_SMOKE_PHASE: native_new_bark_save_routes_sprout_1f_violet_gym_falkner",flush=True)
+        print("JOHTO_SMOKE_PHASE: native_new_bark_saved_sprout_falkner_and_route32_gate",flush=True)
         run_engine(target,profile,token,compile_only=False,timeout=420)
         proof=engine_report(overlay.read(target,RESULT))
         validate_runtime_proof(proof,scenario,token)
@@ -547,12 +586,13 @@ def run():
         tower=proof["sprout"]
         gym=proof["gym"]
         combat=gym["combat"]
-        receipt={"schema":8,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        passage=proof["route32"]
+        receipt={"schema":9,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
                  "native_executable_git_blob":exe_blob,
-                 "scope":"new_bark_save_routes_violet_sprout_1f_falkner_real_combat_and_zephyr",
-                 "map_count":79,"original_qa_map_count":77,"native_warps_walked":18,"new_bark_warps_walked":6,
+                 "scope":"new_bark_save_sprout_falkner_zephyr_route32_north_lane_return",
+                 "map_count":79,"original_qa_map_count":77,"native_warps_walked":19,"new_bark_warps_walked":6,
                  "r29_gate_preserved_not_walked":False,"r29_gate_warps_walked":2,
                  "r29_round_trip":{
                      "starts_on_r29_east_road":True,"cherrygrove_interior_reached":True,
@@ -586,7 +626,13 @@ def run():
                                     "native_badges_unchanged":True,"rock_smash_tool_is_separate":True,
                                     "starter_and_rival_fixture_only":True,"native_battles":combat["runs"],
                                     "loss_tested":False,"master_win_tested":combat["version"]==1}},
-                 "compiled_connection_count":43,"source_compiled_connections_count":42,
+                 "route32":{"old_pbs_direct_row_suspended_in_qa":True,
+                             "edge_steps_rejected_before_badge":len(passage["bypass"]),
+                             "authored_gate_refused_before_badge":True,"gate_opened_after_same_real_award":True,
+                             "north_lane_reached":passage["walk"][1:3],"north_lane_walk_steps":passage["walk"][3],
+                             "authored_return_to_violet":True,"full_route_or_azalea_tested":False},
+                 "compiled_connection_count":42,"source_compiled_connections_count":41,
+                 "original_authored_connection_count":42,"author_row_suspended_in_qa_count":1,
                  "candidate_compiled_connections_count":1,"compiled_connections_sha256":compiled,
                  "synthetic_save_round_trip":True,
                  "synthetic_route_autosave":{"stock_cadence_steps":300,"disposable_file_count":

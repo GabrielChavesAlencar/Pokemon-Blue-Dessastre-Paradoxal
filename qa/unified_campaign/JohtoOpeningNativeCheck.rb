@@ -139,7 +139,7 @@ module JohtoOpeningNativeCheck
     [*from, direction, *arrived]
   end
 
-  def self.route30_segment(scene, city, markers, violet_config, sprout_config, gym_config)
+  def self.route30_segment(scene, city, markers, violet_config, sprout_config, gym_config, route32)
     city_edge, r30_south, r30_north, r31_south, r31_waypoint = markers
     walks, borders = [], []
     walks << dry_walk(city_edge)
@@ -148,7 +148,7 @@ module JohtoOpeningNativeCheck
     borders << cross_pbs(scene, r30_north, r31_south, 8)
     walks << dry_walk(r31_waypoint)
     reached = position
-    violet = violet_segment(scene, r31_waypoint, violet_config, sprout_config, gym_config)
+    violet = violet_segment(scene, r31_waypoint, violet_config, sprout_config, gym_config, route32)
     walks << dry_walk(r31_south)
     borders << cross_pbs(scene, r31_south, r30_north, 2)
     walks << dry_walk(r30_south)
@@ -158,7 +158,7 @@ module JohtoOpeningNativeCheck
      "violet" => violet}
   end
 
-  def self.violet_segment(scene, south, config, sprout_config, gym_config)
+  def self.violet_segment(scene, south, config, sprout_config, gym_config, route32)
     route_border, violet_border, tower, gates =
       config.values_at("route_border", "violet_border", "tower", "doors")
     doors, walks, borders = [], [], []
@@ -170,14 +170,31 @@ module JohtoOpeningNativeCheck
     sprout = sprout_segment(scene, sprout_config)
     reached = sprout.fetch("doors").first.fetch("touched")
     require!(reached == tower, "Johto QA: porta real da Sprout Tower não foi usada")
-    gym = gym_segment(scene, gym_config)
+    load "Data/blue-johto-falkner-proof.rb"
+    gym, passage = JohtoFalknerNativeBattleCheck.with_johto_region_state do |state|
+      JohtoFalknerNativeBattleCheck.phase("ROUTE32_BEFORE_BADGE")
+      old = route32.fetch("bypass").map { |edge| deny_border(scene,edge) }
+      before = route32_gate(scene,route32.fetch("gate"),false)
+      gym_proof = gym_segment(scene,gym_config,state)
+      JohtoFalknerNativeBattleCheck.phase("ROUTE32_AFTER_BADGE")
+      require!(BlueRegions.local_achievements(state,"JOHTO")==["ZEPHYR"],
+               "Johto QA: gate não recebeu o badge real da mesma batalha")
+      after = route32_gate(scene,route32.fetch("gate"),true)
+      walk = dry_walk(route32.fetch("waypoint"))
+      reached_route = position
+      returned = cross(scene,route32.fetch("return"),dry: true)
+      require!($game_player.direction==2,"Johto QA: direção da volta original da Rota 32 mudou")
+      JohtoFalknerNativeBattleCheck.phase("ROUTE32_RETURNED")
+      [gym_proof,{"before"=>before,"after"=>after,"bypass"=>old,
+        "walk"=>[*reached_route,walk],"return"=>returned}]
+    end
     doors << cross(scene, gates.fetch(3), dry: true)
     walks << dry_walk(violet_border)
     borders << cross_pbs(scene, violet_border, route_border, 6)
     2.times { |i| doors << cross(scene, gates.fetch(i+4), dry: true) }
     walks << dry_walk(south)
     {"doors" => doors, "walks" => walks, "borders" => borders, "tower" => reached,
-     "returned" => position, "sprout" => sprout, "gym" => gym}
+     "returned" => position, "sprout" => sprout, "gym" => gym, "route32" => passage}
   end
 
   def self.sprout_segment(scene, config)
@@ -194,7 +211,7 @@ module JohtoOpeningNativeCheck
      "walk_steps" => steps}
   end
 
-  def self.gym_segment(scene, config)
+  def self.gym_segment(scene, config,state)
     enter, leave = config.fetch("doors")
     out = config.fetch("outside")
     approach = dry_walk(out)
@@ -215,12 +232,53 @@ module JohtoOpeningNativeCheck
                npc.party.all? { |p| !p.moves.empty? },
                "Johto QA: equipe nativa do Falkner não compilou a versão #{version}")
     end
-    load "Data/blue-johto-falkner-proof.rb"
-    combat=JohtoFalknerNativeBattleCheck.run(scene,falkner,waypoint,teams)
+    combat=JohtoFalknerNativeBattleCheck.run(scene,falkner,waypoint,teams,state)
     exited = cross(scene, leave, dry: true)
     require!(position == out, "Johto QA: saída do Ginásio não voltou à rua de Violet")
     {"doors"=>[entered,exited],"waypoint"=>waypoint,"returned"=>position,
      "walk_steps"=>[approach,interior],"profiles"=>teams.length,"combat"=>combat}
+  end
+
+  def self.deny_border(scene,edge)
+    n=dry_walk(edge)
+    require!(!$game_map.valid?(edge[1],edge[2]+1) && !$game_player.passable?(edge[1],edge[2],2),
+             "Johto QA: a borda PBS antiga ainda permite contornar Zephyr")
+    $game_player.move_generic(2,true)
+    scene.updateMaps
+    scene.updateSpritesets
+    Graphics.update
+    require!(position==edge && !$game_temp.player_transferring && !pbMapInterpreter.running?,
+             "Johto QA: tentativa de cruzar a costura antiga mudou de mapa")
+    [*position,n]
+  end
+
+  def self.route32_gate(scene,row,allowed)
+    src,n,t,dst,a=row.values_at("source","event","threshold","destination","arrival")
+    call="BlueJohtoPilot.violet_south_gate(#{dst}, #{a[0]}, #{a[1]}, 6)"
+    require!(position[0]==src && BlueJohtoViolet.badge_earned? == allowed && !$game_switches[96],
+             "Johto QA: estado de badge ou mapa incorreto no gate")
+    ev=$game_map.events.fetch(n)
+    require!([ev.x,ev.y]==t && ev.trigger==1 && ev.list.map(&:code)==[355,0] &&
+             ev.list.first.parameters==[call],"Johto QA: gate não é o handler existente")
+    moves=path_to(t,dry: true)
+    require!(!moves.empty? && !pbMapInterpreter.running?,"Johto QA: não andou até o gate")
+    moves.each { |dir| step(dir); on_foot! }
+    require!(position==[src,*t] && ev.starting,"Johto QA: chegada ao evento não acionou o gate")
+    _,lines=JohtoFalknerNativeBattleCheck.route_gate_dialogue do
+      deadline=System.uptime+35
+      loop do
+        Graphics.update
+        Input.update
+        scene.update
+        break if !ev.starting && !pbMapInterpreter.running?
+        require!(System.uptime < deadline,"Johto QA: gate de Violet não retornou")
+      end
+    end
+    expected=allowed ? [dst,*a] : [src,*t]
+    require!(position==expected && !$game_temp.player_transferring &&
+             (allowed ? lines.empty? && $game_player.direction==6 : lines.length==1),
+             "Johto QA: passagem física ou recusa do gate divergiu")
+    [*position,moves.length]
   end
 
   def self.start_new
@@ -275,7 +333,7 @@ module JohtoOpeningNativeCheck
     autos.length
   end
 
-  def self.route_segment(config, r30, violet_config, sprout_config, gym_config)
+  def self.route_segment(config, r30, violet_config, sprout_config, gym_config,route32)
     spawn, city, rows = config.values_at("spawn", "city", "doors")
     original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     manual_before = manual_before_walk
@@ -292,7 +350,7 @@ module JohtoOpeningNativeCheck
       out = cross(scene, rows.fetch(0), dry: true)
       town_steps = dry_walk(city)
       reached_city = position
-      extension = route30_segment(scene, city, r30, violet_config, sprout_config, gym_config)
+      extension = route30_segment(scene, city, r30, violet_config, sprout_config, gym_config,route32)
       back = cross(scene, rows.fetch(1), dry: true)
       east_steps = dry_walk(spawn)
       steps = out.fetch("steps") + town_steps + back.fetch("steps") + east_steps +
@@ -304,8 +362,12 @@ module JohtoOpeningNativeCheck
       steps += tower.fetch("doors").sum { |row| row.fetch("steps") } + tower.fetch("walk_steps")
       gym = v.fetch("gym")
       steps += gym.fetch("doors").sum { |row| row.fetch("steps") } + gym.fetch("walk_steps").sum
+      passage = v.fetch("route32")
+      steps += passage.fetch("bypass").sum(&:last) + passage.fetch("before").last +
+               passage.fetch("after").last + passage.fetch("walk").last +
+               passage.fetch("return").fetch("steps")
       maps = [spawn[0], city[0], *r30.map(&:first), v.fetch("tower")[0],
-              tower.fetch("waypoint")[0], gym.fetch("waypoint")[0]].uniq
+              tower.fetch("waypoint")[0], gym.fetch("waypoint")[0],passage.fetch("walk")[0]].uniq
       autosaves = verify_walk_autosave(manual_before, maps, steps)
       {"spawn" => spawn, "city" => reached_city, "finish" => position, "walks" => [town_steps, east_steps],
        "doors" => [out, back], "r30" => extension, "synthetic_autosaves" => autosaves}
@@ -344,7 +406,7 @@ module JohtoOpeningNativeCheck
   def self.read_config(path)
     raw = File.binread(path, 2048)
     lines = raw.split("\n", -1)
-    require!(lines.length == 36 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V6",
+    require!(lines.length == 41 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V7",
              "Johto QA: formato de entrada errado")
     token = lines.shift
     require!(token.match?(/\A[a-f0-9]{24}\z/), "Johto QA: token inválido")
@@ -360,7 +422,10 @@ module JohtoOpeningNativeCheck
       "sprout" => { "outside" => integers(lines[22], 3), "inside" => integers(lines[23], 3),
                     "doors" => lines[24,2].map { |line| door_from(line) } },
       "gym" => { "outside" => integers(lines[26], 3), "inside" => integers(lines[27], 3),
-                 "doors" => lines.drop(28).map { |line| door_from(line) } } }
+                 "doors" => lines[28,2].map { |line| door_from(line) } },
+      "route32" => { "gate" => door_from(lines[30]),"return" => door_from(lines[31]),
+                     "waypoint" => integers(lines[32],3),
+                     "bypass" => lines[33,2].map { |line| integers(line,3) } } }
   end
 
   def self.door_from(line)
@@ -374,7 +439,7 @@ module JohtoOpeningNativeCheck
   end
 
   def self.write_proof(path, token, start, saved, doors, route)
-    rows = ["JOHTO_SMOKE_RESULT_V8", token, start.join(","), saved.join(",")]
+    rows = ["JOHTO_SMOKE_RESULT_V9", token, start.join(","), saved.join(",")]
     rows.concat((doors + route.fetch("doors")).map { |door| door_row(door) })
     rows.concat(route.values_at("spawn", "city", "finish", "walks").map { |pos| pos.join(",") })
     extension = route.fetch("r30")
@@ -396,6 +461,10 @@ module JohtoOpeningNativeCheck
     combat = gym.fetch("combat")
     rows << combat.values_at("version","decision","choices","ko","awarded","refused","runs").join(",")
     rows << combat.fetch("foes").map { |species,lv| "#{species}:#{lv}" }.join(",")
+    passage=violet.fetch("route32")
+    rows.concat(passage.fetch("bypass").map { |row| row.join(",") })
+    rows.concat(passage.values_at("before","after","walk").map { |row| row.join(",") })
+    rows << door_row(passage.fetch("return"))
     File.binwrite(path, rows.join("\n") + "\n")
   end
 
@@ -427,7 +496,7 @@ module JohtoOpeningNativeCheck
     scene.dispose
     scene = nil
     route = route_segment(config.fetch("r29"), config.fetch("r30"), config.fetch("violet"),
-                          config.fetch("sprout"),config.fetch("gym"))
+                          config.fetch("sprout"),config.fetch("gym"),config.fetch("route32"))
     write_proof(proof_file, config.fetch("token"), start, saved, doors, route)
   ensure
     scene.dispose if scene

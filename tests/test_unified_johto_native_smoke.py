@@ -13,6 +13,7 @@ from qa.unified_campaign import johto_native_overlay as overlay
 from qa.unified_campaign import johto_violet_corridor as violet
 from qa.unified_campaign import johto_sprout_entry as sprout
 from qa.unified_campaign import johto_violet_gym as gym
+from qa.unified_campaign import johto_route32_gate as route32
 
 
 MAIN = """def main
@@ -49,7 +50,7 @@ def proof_rows(doors, steps):
 
 
 VIOLET_PROOF={
-    "doors":proof_rows(VIOLET_CASE["doors"],[33,26,6,33,6,26]),
+    "doors":proof_rows(VIOLET_CASE["doors"],[33,26,6,21,6,26]),
     "borders":[[893,0,32,4,894,69,38],[894,69,38,6,893,0,32]],
     "tower":VIOLET_CASE["tower"],"returned":R30_CASE[4],"walks":[5,41,5,32],
 }
@@ -66,9 +67,17 @@ GYM_CASE={
              {"source":896,"event":1,"threshold":[9,13],"destination":894,"arrival":[32,31]}],
 }
 GYM_PROOF={"doors":proof_rows(GYM_CASE["doors"],[1,8]),"waypoint":GYM_CASE["inside"],
-           "returned":GYM_CASE["outside"],"walk_steps":[19,7],"profiles":2,
+           "returned":GYM_CASE["outside"],"walk_steps":[23,7],"profiles":2,
            "combat":{"version":0,"decision":1,"choices":2,"ko":2,"awarded":1,"refused":2,"runs":1,
                      "foes":[("PIDGEY",9),("PIDGEOTTO",11)]}}
+R32_CASE={
+    "gate":{"source":894,"event":5,"threshold":[42,44],"destination":897,"arrival":[7,3]},
+    "return":{"source":897,"event":1,"threshold":[6,3],"destination":894,"arrival":[42,43]},
+    "waypoint":[897,12,5],"bypass":[[894,28,48],[894,29,48]],
+}
+R32_PROOF={"before":[894,42,44,41],"after":[897,7,3,23],"walk":[897,12,5,7],
+           "bypass":[[894,28,48,42],[894,29,48,1]],
+           "return":proof_rows([R32_CASE["return"]],[8])[0]}
 
 
 class NativeSmokeTests(unittest.TestCase):
@@ -187,7 +196,7 @@ class NativeSmokeTests(unittest.TestCase):
              "destination": 801 + i, "arrival": [2, 3]} for i in range(6)
         ]
         scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE,"r30":R30_CASE,
-                    "violet":VIOLET_CASE,"sprout":SPROUT_CASE,"gym":GYM_CASE}
+                    "violet":VIOLET_CASE,"sprout":SPROUT_CASE,"gym":GYM_CASE,"route32":R32_CASE}
         program = """
 abort "json unexpectedly loaded" if defined?(JSON)
 c = JohtoOpeningNativeCheck.read_config(ARGV[0])
@@ -208,7 +217,7 @@ r["synthetic_autosaves"] = 2
 v = c.fetch("violet")
 a, b = v.values_at("route_border", "violet_border")
 r["r30"]["violet"] = {
-  "doors" => v.fetch("doors").zip([33,26,6,33,6,26]).map do |row, steps|
+  "doors" => v.fetch("doors").zip([33,26,6,21,6,26]).map do |row, steps|
     row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
   end,
   "borders" => [[*a,4,*b],[*b,6,*a]], "tower" => v["tower"],
@@ -226,11 +235,18 @@ r["r30"]["violet"]["gym"] = {
   "doors" => g.fetch("doors").zip([1,8]).map do |row, steps|
     row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
   end,
-  "waypoint" => g["inside"], "returned" => g["outside"], "walk_steps" => [19,7], "profiles" => 2
+  "waypoint" => g["inside"], "returned" => g["outside"], "walk_steps" => [23,7], "profiles" => 2
 }
 r["r30"]["violet"]["gym"]["combat"] = {
   "version"=>0,"decision"=>1,"choices"=>2,"ko"=>2,"awarded"=>1,"refused"=>2,"runs"=>1,
   "foes"=>[["PIDGEY",9],["PIDGEOTTO",11]]
+}
+k = c.fetch("route32")
+d = k.fetch("return")
+r["r30"]["violet"]["route32"] = {
+  "before"=>[894,42,44,41], "after"=>[897,7,3,23],"walk"=>[*k.fetch("waypoint"),7],
+  "bypass"=>k.fetch("bypass").zip([42,1]).map { |tile,n| [*tile,n] },
+  "return"=>d.merge("arrived"=>[d.fetch("destination"),*d.fetch("arrival")],"steps"=>8)
 }
 JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
@@ -241,7 +257,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V8", b"RESULT_V7"),
+                             raw.replace(b"RESULT_V9", b"RESULT_V8"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -251,13 +267,13 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         doors=[{"source":800+i,"event":1,"destination":801+i,"arrival":[2,3]} for i in range(6)]
         recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":3} for d in doors]
         scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE,
-                  "violet":VIOLET_CASE,"sprout":SPROUT_CASE,"gym":GYM_CASE}
+                  "violet":VIOLET_CASE,"sprout":SPROUT_CASE,"gym":GYM_CASE,"route32":R32_CASE}
         proof={"boot":spawn,"doors":recorded,"token":TOKEN,"round_trip":True,
                "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True,
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
                        "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
                "r30":R30_PROOF,"violet":VIOLET_PROOF,"sprout":SPROUT_PROOF,"gym":GYM_PROOF,
-               "synthetic_autosaves":2}
+               "route32":R32_PROOF,"synthetic_autosaves":2}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -302,6 +318,10 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             with self.subTest(k=k),self.assertRaisesRegex(source.SourceError,"combate e Zephyr"):
                 combat={**GYM_PROOF["combat"],k:v}
                 ci.validate_runtime_proof({**proof,"gym":{**GYM_PROOF,"combat":combat}},scenario,TOKEN)
+        for k,v in (("before",[897,7,3,41]),("after",[894,42,44,23]),("walk",[897,13,5,7]),
+                    ("bypass",R32_PROOF["bypass"][:1]),("return",{})):
+            with self.subTest(k=k),self.assertRaisesRegex(source.SourceError,"dois bloqueios"):
+                ci.validate_runtime_proof({**proof,"route32":{**R32_PROOF,k:v}},scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
@@ -315,6 +335,19 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                         [[891,b"N",20,892,b"S",0],*rows[1:]]):
             with self.assertRaisesRegex(source.SourceError,"bordas compiladas"):
                 ci.confirm_route30_connections(changed,R30_CASE)
+
+    def test_violet_route32_only_exact_unrestricted_seam_is_suspended(self):
+        edge="894,South,0,897,North,0"
+        keep=["893,South,22,892,North,0","894,East,6,893,West,0","897,South,0,898,North,0"]
+        self.assertEqual(route32.bypass_row([keep[0],edge,*keep[1:]],894,897),keep)
+        for unexpected in (keep, [*keep,edge,edge],
+                           [*keep,"897,North,0,894,South,0"], [*keep,"894,South,1,897,North,0"]):
+            with self.assertRaisesRegex(ValueError,"não corresponde"):
+                route32.bypass_row(unexpected,894,897)
+        ci.ensure_no_route32_bypass([[894,b"E",6,893,b"W",0]],R32_CASE)
+        for bad in ([894,b"S",0,897,b"N",0],[897,b"N",0,894,b"S",0]):
+            with self.assertRaisesRegex(ValueError,"contorna"):
+                ci.ensure_no_route32_bypass([bad],R32_CASE)
 
     def test_sprout_uses_registered_own_blueprint_but_never_legacy_mapid(self):
         self.assertEqual(sprout.room_slot({677,678,800,801,802}),803)

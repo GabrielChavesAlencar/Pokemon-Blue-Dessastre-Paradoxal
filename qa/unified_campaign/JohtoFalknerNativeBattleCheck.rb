@@ -94,6 +94,43 @@ module JohtoFalknerNativeBattleCheck
   def self.lines; @lines; end
   def self.witness; @witness; end
 
+  module RouteGateDialogue
+    def pbMessage(text,*rest)
+      if JohtoFalknerNativeBattleCheck.gate_lines
+        JohtoFalknerNativeBattleCheck.gate_lines << text.to_s
+      else
+        super
+      end
+    end
+  end
+
+  def self.gate_lines; @gate_lines; end
+
+  def self.route_gate_dialogue
+    @gate_lines=[]
+    result=yield
+    [result,@gate_lines.dup]
+  ensure
+    @gate_lines=nil
+  end
+
+  def self.with_johto_region_state
+    need(defined?(BlueRegions) && defined?(BlueRegionData) && defined?(BlueRegionTravel) &&
+         !defined?(BlueJohtoPilot) && !defined?(BlueJohtoViolet),
+         "base não tem os módulos regionais reais ou já contém um piloto aberto")
+    load "Data/blue-johto-falkner-pilot-source.rb"
+    load "Data/blue-johto-falkner-violet-source.rb"
+    BlueJohtoPilot.singleton_class.prepend(RouteGateDialogue)
+    original=[$PokemonGlobal.blue_regions]
+    state=BlueRegions.new_state("JOHTO")
+    $PokemonGlobal.blue_regions=state
+    result=yield state
+    need($PokemonGlobal.blue_regions.equal?(state),"estado foi substituído entre gate e batalha")
+    result
+  ensure
+    $PokemonGlobal.blue_regions=original.first if original
+  end
+
   def self.interact(scene,event,armed_at)
     need(JohtoOpeningNativeCheck.position == armed_at && !pbMapInterpreter.running? && !event.starting,
          "interação não começou no piso em frente a Falkner")
@@ -117,27 +154,23 @@ module JohtoFalknerNativeBattleCheck
       BlueJohtoPilot.progress["violet_falkner_defeated"] != true
   end
 
-  def self.run(scene,event,armed_at,teams)
-    need(defined?(BlueRegions) && defined?(BlueRegionData) &&
-         defined?(BattleCreationHelperMethods) && defined?(TrainerBattle) &&
-         !defined?(BlueJohtoPilot) && !defined?(BlueJohtoViolet),
-         "base não tem os módulos reais ou já contém um piloto aberto")
-    load "Data/blue-johto-falkner-pilot-source.rb"
-    load "Data/blue-johto-falkner-violet-source.rb"
+  def self.run(scene,event,armed_at,teams,state)
+    need(defined?(BattleCreationHelperMethods) && defined?(TrainerBattle) &&
+         defined?(BlueJohtoPilot) && defined?(BlueJohtoViolet) &&
+         $PokemonGlobal.blue_regions.equal?(state),
+         "base não tem os módulos reais ou perdeu o estado unificado do ensaio")
     need(event.trigger==0 && event.list.map(&:code)==[355,0] &&
          event.list.first.parameters==[EXPECT_EVENT], "handler original ausente do evento")
     BattleCreationHelperMethods.singleton_class.prepend(SceneSelector)
     BlueJohtoViolet.singleton_class.prepend(Dialogue)
 
-    original = [$PokemonGlobal.blue_regions,$player.party.dup,$player.money,$player.badges.dup]
+    original = [$player.party.dup,$player.money,$player.badges.dup]
     marker = BlueJohtoViolet::READY_FILE
     marker_created=false
     @lines=[]; @witness=[]
     begin
       need(!File.exist?(marker) && !File.symlink?(marker),
            "marcador de prontidão já existe, recusando tocar no estado")
-      state = BlueRegions.new_state("JOHTO")
-      $PokemonGlobal.blue_regions=state
       flags=BlueJohtoPilot.progress
       need(flags.is_a?(Hash) && BlueRegions.field_access(state,"JOHTO","ROCK_SMASH",true)==:badge &&
            !$DEBUG && !Input.press?(Input::CTRL) && !$game_switches[97] && no_badge(state,0),
@@ -180,7 +213,7 @@ module JohtoFalknerNativeBattleCheck
            end_state[:hp].all? { |hp| hp==0 } && end_state[:not_awarded_in_battle],
            "vitória, KOs ou ordem de concessão não comprovados no combate nativo")
       need(BlueRegions.local_achievements(state,"JOHTO")==["ZEPHYR"] &&
-           flags["violet_falkner_defeated"]==true && $player.badges==original[3] &&
+           flags["violet_falkner_defeated"]==true && $player.badges==original[2] &&
            BlueRegions.field_access(state,"JOHTO","ROCK_SMASH",true)==:allowed &&
            BlueRegions.field_access(state,"JOHTO","ROCK_SMASH",false)==:tool,
            "Zephyr local, flags ou requisito separado de ferramenta divergiram")
@@ -197,10 +230,9 @@ module JohtoFalknerNativeBattleCheck
     ensure
       @active=false
       if original
-        $PokemonGlobal.blue_regions=original[0]
-        $player.party.replace(original[1])
-        $player.money=original[2]
-        $player.badges.replace(original[3])
+        $player.party.replace(original[0])
+        $player.money=original[1]
+        $player.badges.replace(original[2])
       end
       File.delete(marker) if marker_created && File.file?(marker)
     end
