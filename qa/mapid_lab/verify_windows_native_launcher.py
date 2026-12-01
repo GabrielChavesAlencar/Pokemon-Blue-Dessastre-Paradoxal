@@ -10,6 +10,7 @@ import time
 
 from crash_recovery import file_bytes, is_dir, no_link
 from stage_windows_native_launcher import APP, INTRO_ASSETS, MARKER, ORG
+from migration import atomic
 from verify_windows_launcher import NAME, OWNER, OWNER_BYTES, SELECTORS, sha
 from windows_boot import DONOR, SCRIPT_SHA, need
 from windows_owned_job import OwnedWindowsJob, windows_for
@@ -25,7 +26,9 @@ TRACE_LABELS = frozenset({
     "native_root_mismatch", "native_observer_guard_failed", "intro_initialize",
     "intro_splash", "title_rendering", "intro_transition_wrapper_call",
     "intro_transition_wrapper_return", "intro_transition_c_call", "intro_transition_c_return",
-    "stock_modal_api_enter", "stock_modal_api_return",
+    "stock_modal_api_enter", "stock_modal_api_return", "intro_source_transition",
+    "intro_source_event_allocate", "intro_source_event_main", "intro_source_freeze",
+    "intro_event_new_enter", "intro_event_new_return",
 })
 ERROR_CUES = (
     "script error", "syntaxerror", "runtimeerror", "typeerror", "nameerror",
@@ -67,11 +70,13 @@ def native_faults(app, pid):
     return result
 
 
-def diagnostics(out, stage, snapshot, faults, phase, report=None):
+def diagnostics(out, stage, snapshot, faults, phase, report=None, control=None):
     known = {
         "phase": phase, "observer_trace": stage, "owned_windows": snapshot, "native_exceptions": faults,
         "diagnostic_stderr_cues": [s for s in ERROR_CUES if s in out.lower()],
     }
+    if control is not None:
+        known["observer_free_stock_control"] = control
     if report is not None and not os.path.lexists(report):
         with report.open("x", encoding="utf-8") as f:
             json.dump(known, f, indent=2)
@@ -79,9 +84,83 @@ def diagnostics(out, stage, snapshot, faults, phase, report=None):
     return json.dumps(known, ensure_ascii=True, separators=(",", ":"))
 
 
+class NativeStall(RuntimeError):
+    def __init__(self, reason, output, observer_stage, snapshot, faults, phase):
+        super().__init__(reason)
+        self.output = output
+        self.observer_stage = observer_stage
+        self.snapshot = snapshot
+        self.faults = faults
+        self.phase = phase
+
+
+def native_dialogs(snapshots):
+    return {fingerprint for d in snapshots if d["type"] == "dialog"
+            for fingerprint in d.get("body_fingerprints", [])}
+
+
+def stock_control(game, config_hash, env, roaming, observed, scratch):
+    """One failure-only vendor control, not a way to pass the native gate.
+
+    Native Game.exe, same install/CWD/renderer and vanilla Main, but no preload
+    observer; app alias points at a second fresh native runner Lab namespace.
+    No buttons are sent and no save is read or created by the verifier.
+    """
+    fresh_alias = "QA-Native-Stock-Control"
+    target = roaming/ORG/fresh_alias
+    config = game/"mkxp.json"
+    original = file_bytes(config)
+    need(sha(original) == config_hash and is_dir(roaming/ORG) and
+         not os.path.lexists(target), "stock comparison must start in a fresh Lab app namespace")
+    app_key = f'"dataPathApp": "{APP}",'.encode("ascii")
+    probe_key = re.compile(rb'^    "preloadScript": \["BlueMapIDObserver\.rb"\],\r?\n', re.M)
+    need(original.count(app_key) == 1, "could not verify exact Lab application setting")
+    control = original.replace(app_key, f'"dataPathApp": "{fresh_alias}",'.encode("ascii"), 1)
+    control, removed = probe_key.subn(b"",control)
+    need(removed == 1, "could not verify exact Lab observer setting")
+    result = {"app_alias": fresh_alias, "observer": False, "timeout_seconds": 20,
+              "same_vendor_engine_and_working_directory": True,
+              "comparison_scope": "passive window/owned dialog only, not title selection or gameplay",
+              "owned_windows": [], "milliseconds_to_first_dialog": None, "process_exit": None}
+    all_windows, first_modal = set(), None
+    atomic(config, control)
+    try:
+        with (scratch/"stock-control.log").open("xb") as log, OwnedWindowsJob() as job:
+            pid=job.start(game/"Game.exe", game, env, log, ())
+            started=time.monotonic()
+            while True:
+                status=job.poll(300)
+                for row in windows_for(job.pids()):
+                    key=json.dumps(row, sort_keys=True)
+                    if key not in all_windows:
+                        all_windows.add(key)
+                        result["owned_windows"].append(row)
+                    if row["type"]=="dialog" and first_modal is None:
+                        first_modal=time.monotonic()
+                        result["milliseconds_to_first_dialog"]=round(1000*(first_modal-started))
+                now=time.monotonic()
+                if status is not None:
+                    result["process_exit"]=status
+                    if job.pids():
+                        job.stop()
+                    break
+                if now-started>=20 or (first_modal is not None and now-first_modal>=2):
+                    job.stop()
+                    break
+        fingerprints=native_dialogs(result["owned_windows"])
+        result["same_dialog_fingerprint_as_launcher"]=bool(fingerprints & native_dialogs(observed))
+        result["dialog_seen_without_observer"]=any(w["type"]=="dialog" for w in result["owned_windows"])
+        # No attempt to launch again inside an existing namespace, touch any
+        # legacy root, write to the native slot, or manufacture field success.
+    finally:
+        need(file_bytes(config)==control, "unexpected config change; no overwrite")
+        atomic(config,original)
+    return result
+
 def execute(launcher, cwd, env, log, *, app, phase, failure_receipt, args=(), timeout=150):
     deadline = time.monotonic()+timeout
     next_snapshot = 0
+    modal_seen_at = None
     observation, snapshot, error = "no observer trace", [], None
     sampled = set()
     with log.open("xb") as capture, OwnedWindowsJob() as job:
@@ -101,11 +180,20 @@ def execute(launcher, cwd, env, log, *, app, phase, failure_receipt, args=(), ti
             if now >= next_snapshot:
                 visible = windows_for(job.pids())
                 for row in visible:
+                    if row["type"] == "dialog" and modal_seen_at is None:
+                        modal_seen_at = now
                     tag = json.dumps(row, sort_keys=True)
                     if tag not in sampled:
                         sampled.add(tag)
                         snapshot.append(row)
                 next_snapshot = now+.7
+            if modal_seen_at is not None and now-modal_seen_at >= 7 and phase in ("create","reopen"):
+                # A persistent dialog was sampled repeatedly. It is not a title
+                # selection; do not click OK or treat it as a positive witness.
+                if any(w["type"] == "dialog" for w in windows_for(job.pids())):
+                    job.stop()
+                    error = "native startup blocked by a persistent dialog; exact launcher and descendant job reaped"
+                    break
             if now >= deadline:
                 job.stop()
                 error = "native startup/title timed out; exact launcher and descendant job reaped"
@@ -113,6 +201,8 @@ def execute(launcher, cwd, env, log, *, app, phase, failure_receipt, args=(), ti
     out = log.read_text(encoding="utf-8", errors="replace")[-8_000:]
     faults = native_faults(app, pid)
     if error:
+        if phase in ("create","reopen"):
+            raise NativeStall(error,out,observation,snapshot,faults,phase)
         raise RuntimeError(error+"; "+diagnostics(out, observation, snapshot, faults, phase, failure_receipt))
     return pid, rc, out.strip(), observation, snapshot, faults
 
@@ -166,8 +256,18 @@ def verify(root, receipt):
         controls[key] = "refused before creating Lab roots"
     first_bytes = None
     for phase in ("create","reopen"):
-        parent,rc,out,observation,snapshot,faults = execute(exe, wrong, env, lab/f"{phase}.log",
-                                                      app=app, phase=phase, failure_receipt=failure_receipt)
+        try:
+            parent,rc,out,observation,snapshot,faults = execute(exe, wrong, env, lab/f"{phase}.log",
+                                                          app=app, phase=phase, failure_receipt=failure_receipt)
+        except NativeStall as exc:
+            comparison = None
+            if phase == "create" and any(w["type"]=="dialog" for w in exc.snapshot):
+                try:
+                    comparison = stock_control(game, stage["configuration"], env, roaming, exc.snapshot, lab)
+                except (ValueError, RuntimeError, OSError):
+                    comparison = {"result":"observer-free comparison unavailable or failed its isolation guard"}
+            detail=diagnostics(exc.output,exc.observer_stage,exc.snapshot,exc.faults,phase,failure_receipt,comparison)
+            raise RuntimeError(str(exc)+"; "+detail) from None
         witness = app/f"native-{parent}.txt"
         if rc != 0 or not witness.is_file():
             detail = diagnostics(out, observation, snapshot, faults, phase, failure_receipt)

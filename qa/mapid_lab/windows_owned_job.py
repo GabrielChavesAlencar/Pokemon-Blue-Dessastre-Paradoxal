@@ -1,5 +1,6 @@
 """Explicit Windows ownership for one launcher and its own descendants."""
 import ctypes
+import hashlib
 from ctypes import wintypes
 import os
 import re
@@ -62,10 +63,17 @@ DIALOG_CUES = (
     "debug", "ruby", "rgss", "sdl", "gallium", "mesa", "llvmpipe", "font", "sound",
     "gpu", "graphics", "texture", "bitmap", "surface", "audio", "openal", "ogg",
     "message", "code", "press", "continue", "warning", "window", "restart", "quit",
+    "hanging", "hung", "not responding", "taking too long", "stuck", "responded",
+    "taking longer", "failed", "could not", "cannot", "attempt", "bad", "not defined",
+    "not found", "line", "would", "did not", "will now", "now stop", "force quit",
+    "expected", "problem", "unsupported", "unable", "interrupt", "open", "load",
 )
 DIALOG_PATTERNS = {
     "mkxp-ruby-exception-format": re.compile(r"script '[^'\r\n]{1,120}' line [0-9]{1,5}: [a-z0-9_:]+ occurred\.", re.I),
     "rgss-stuck-notice": re.compile(r"the rgss script seems to be stuck", re.I),
+    "rgss-script-hanging": re.compile(r"(?:script|rgss).{0,45}(?:hang(?:ing)?|hung|stuck|not responding|taking too long)", re.I|re.S),
+    "rgss-stock-hangup": re.compile(r"the script is taking too long\. the game will restart\.", re.I),
+    "script-reference-failure": re.compile(r"(?:script|scripts).{0,50}(?:not found|does not exist|failed to load|cannot be loaded)", re.I|re.S),
     "mkxp-missing-script-file": re.compile(r"no script file has been specified|unable to load scripts from", re.I),
     "ruby-initialization-failed": re.compile(r"an error occurred while initializing ruby", re.I),
 }
@@ -94,7 +102,7 @@ def windows_for(pids):
     out = set()
 
     def dialog_details(parent):
-        result, format_matches, observed = set(), set(), []
+        result, format_matches, observed, fingerprints = set(), set(), [], set()
         eligible = 0
 
         @proc
@@ -120,14 +128,15 @@ def windows_for(pids):
                 return True
             value = local.value
             observed.append((kind, "text" if value else "empty-text", min(len(value),len(local)-1)))
-            if kind != "button":
+            if kind != "button" and value:
                 text = value.lower()
+                fingerprints.add(hashlib.sha256(" ".join(text.split()).encode("utf-8", "replace")).hexdigest())
                 result.update(word for word in DIALOG_CUES if word in text)
                 format_matches.update(label for label,pattern in DIALOG_PATTERNS.items() if pattern.search(value))
             return True
 
         win.EnumChildWindows(parent, child, 0)
-        return tuple(sorted(result)), tuple(sorted(format_matches)), tuple(sorted(observed))
+        return tuple(sorted(result)), tuple(sorted(format_matches)), tuple(sorted(observed)), tuple(sorted(fingerprints))
 
     @proc
     def callback(hwnd, _):
@@ -139,16 +148,16 @@ def windows_for(pids):
             win.GetClassNameW(hwnd, klass, len(klass))
             category = "dialog" if klass.value == "#32770" else (
                 "SDL game window" if klass.value.upper().startswith("SDL") else "other window")
-            cues, formats, controls = dialog_details(hwnd) if category == "dialog" else ((),(),())
-            out.add((pid.value, category, sanitized(title.value), cues, formats, controls))
+            cues, formats, controls, fingerprints = dialog_details(hwnd) if category == "dialog" else ((),(),(),())
+            out.add((pid.value, category, sanitized(title.value), cues, formats, controls, fingerprints))
         return True
 
     win.EnumWindows(callback, 0)
     return [{"pid": p, "type": k, "caption": c, "message_cues": list(words),
-             "known_format": list(formats),
+             "known_format": list(formats), "body_fingerprints": list(fingerprints),
              "control_reads": [{"class":cls,"result":status,"text_length":length}
                                for cls,status,length in controls]}
-            for p,k,c,words,formats,controls in sorted(out)]
+            for p,k,c,words,formats,controls,fingerprints in sorted(out)]
 
 
 class OwnedWindowsJob:

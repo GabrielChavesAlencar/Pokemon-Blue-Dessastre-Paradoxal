@@ -88,13 +88,14 @@ module BlueMapIDNativeObserver
             File.basename(@slot), *position, $player.money].join("\n") + "\n"
     dest = File.join(APP, "native-#{LAUNCHER}.txt")
     File.open(dest, "wbx") { |f| f.write(note) }
+    @native_proof_written=true
     exit
   end
 
 
   EXCEPTIONS = %w[ArgumentError EOFError Errno::EACCES Errno::ENOENT IOError LoadError
                    MKXPError NameError NoMethodError RangeError RuntimeError SecurityError
-                   SyntaxError SystemCallError TypeError ZeroDivisionError].freeze
+                   SyntaxError SystemCallError SystemExit ThreadError TypeError ZeroDivisionError].freeze
   METHODS = %w[addImage addBitmap bitmap bitmap= initialize load_bitmap ensureBitmap
                 initialize_copy main open_splash close_splash open_title_screen
                 close_title_screen pictureWait render transition update trigger?
@@ -107,7 +108,7 @@ module BlueMapIDNativeObserver
   def self.intro_fault(e)
     return unless @intro_seen
     x=e.raised_exception
-    return if x.is_a?(SystemExit)
+    return if x.is_a?(SystemExit) && @native_proof_written
     cls=x.class.name
     cls="other_exception" unless EXCEPTIONS.include?(cls)
     method=e.method_id.to_s
@@ -144,7 +145,7 @@ module BlueMapIDNativeObserver
 
   def self.on_trace(e)
     return intro_fault(e) if e.event==:raise
-    if @intro_seen && !@intro_initialized && e.method_id==:transition &&
+    if @intro_seen && !@intro_initialized && [:transition,:transition_KGC_SpecialTransition].include?(e.method_id) &&
        defined?(Graphics) && e.self.equal?(Graphics)
       case e.event
       when :call then diag("intro_transition_wrapper_call")
@@ -157,6 +158,11 @@ module BlueMapIDNativeObserver
        [ :c_call, :c_return ].include?(e.event)
       diag(e.event==:c_call ? "stock_modal_api_enter" : "stock_modal_api_return")
     end
+    if @intro_seen && !@intro_initialized && [:call,:c_call,:c_return].include?(e.event) &&
+       e.method_id==:new && defined?(IntroEventScene) && e.self.equal?(IntroEventScene)
+      diag(e.event==:c_return ? "intro_event_new_return" : "intro_event_new_enter")
+    end
+    return if [:c_call,:c_return].include?(e.event)
     case [e.event,e.method_id,e.defined_class.to_s]
     when [:call,:mainFunctionDebug,"Object"]
       diag("stock_main")
@@ -165,8 +171,10 @@ module BlueMapIDNativeObserver
     when [:call,:main,"Scene_Intro"]
       @intro_seen=true
       diag("stock_intro")
+      STOCK_INTRO_LINES.enable
     when [:call,:initialize,"IntroEventScene"]
       @intro_initialized=true
+      STOCK_INTRO_LINES.disable
       diag("intro_initialize")
     when [:call,:open_splash,"IntroEventScene"]
       diag("intro_splash")
@@ -207,6 +215,14 @@ module BlueMapIDNativeObserver
   end
   diag("native_preload")
   Input.singleton_class.prepend(ConfirmationInput)
+  STOCK_INTRO_LINES = TracePoint.new(:line) do |e|
+    if e.method_id==:main && e.defined_class.to_s=="Scene_Intro" &&
+       ["Section320","UI_SplashesAndTitleScreen"].include?(e.path.to_s)
+      label={124=>"intro_source_transition",125=>"intro_source_event_allocate",
+             126=>"intro_source_event_main",127=>"intro_source_freeze"}[e.lineno]
+      diag(label) if label
+    end
+  end
   TRACE = TracePoint.new(:call,:return,:raise,:c_call,:c_return) { |e| on_trace(e) }
   TRACE.enable
 end
