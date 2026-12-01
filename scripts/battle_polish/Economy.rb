@@ -168,3 +168,10 @@ module BlueCampaign
     end
   end
 end
+
+# Decades changes the ordinary field Potion to 60 HP, while its battle
+# handler still restores 20. Override only this field item; the aliases
+# registered by the base keep their own handlers and amounts.
+ItemHandlers::UseOnPokemon.add(:POTION, proc { |_item, _qty, pkmn, scene|
+  next pbHPItem(pkmn, 20, scene)
+})

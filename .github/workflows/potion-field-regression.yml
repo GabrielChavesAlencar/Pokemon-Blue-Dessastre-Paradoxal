@@ -1,0 +1,28 @@
+name: "Poção comum - regressão fora de batalha"
+on:
+  push:
+    branches: [fix/ordinary-potion-field-healing]
+    paths:
+      - '.github/workflows/potion-field-regression.yml'
+      - 'scripts/battle_polish/Economy.rb'
+      - 'qa/potion/**'
+  pull_request:
+    paths:
+      - '.github/workflows/potion-field-regression.yml'
+      - 'scripts/battle_polish/Economy.rb'
+      - 'qa/potion/**'
+permissions:
+  contents: read
+jobs:
+  field-potion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reproduzir a falha original e provar a correção com a rotina do jogo
+        run: |
+          curl --fail --location --retry 2 --max-time 45 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' --output "$RUNNER_TEMP/decades-potion-scripts.rxdata"
+          python3 qa/potion/extract_native.py "$RUNNER_TEMP/decades-potion-scripts.rxdata" "$RUNNER_TEMP/potion-native.rb"
+          ruby qa/potion/check_field_potion.rb "$RUNNER_TEMP/potion-native.rb" "$PWD/scripts/battle_polish/Economy.rb"
