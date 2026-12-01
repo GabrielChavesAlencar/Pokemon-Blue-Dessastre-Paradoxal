@@ -1,0 +1,30 @@
+name: "Blue MapID Lab W06a - migrar e reverter dados descartáveis"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-synthetic-save.yml'
+      - 'qa/mapid_lab/migration.py'
+      - 'qa/mapid_lab/test_migration.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w06
+  cancel-in-progress: false
+jobs:
+  transaction:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 6
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercitar tradução e reversão sem ler saves reais
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p 'test_*.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Os controles de migração não passaram' }
+          Write-Output 'MAPID_W06_SYNTHETIC_TRANSACTION_OK'
