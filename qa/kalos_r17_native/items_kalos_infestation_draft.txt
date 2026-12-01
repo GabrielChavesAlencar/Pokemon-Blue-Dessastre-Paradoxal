@@ -1,0 +1,9 @@
+# QA ONLY: no global item allocation or shared TM83 substitution.
+[BLUE_KALOS_TM_INFESTATION]
+Name = MT83 de Kalos
+NamePlural = MT83 de Kalos
+Pocket = 9
+Price = 0
+FieldUse = TM
+Move = INFESTATION
+Description = Uma maquina reutilizavel de Kalos que ensina Infestation.

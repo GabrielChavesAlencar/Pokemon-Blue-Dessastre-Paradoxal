@@ -1,0 +1,70 @@
+name: "Kalos R22 · paleta nativa destacada"
+
+on:
+  push:
+    branches: [kalos-r17-r22-proof]
+    paths:
+      - '.github/workflows/kalos-r22-native-source.yml'
+      - 'qa/kalos_r22/**'
+      - 'scripts/regions/kalos_final_routes.py'
+      - 'scripts/regions/kalos_route12_surf.py'
+      - 'scripts/regions/kalos_opening_terrain.py'
+      - 'server/ruby_marshal.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kalos-r22-native-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detached-windows-source:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Buscar somente os oito arquivos fixados da fonte pública
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, os
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import urlopen
+
+          manifest = json.loads(Path("qa/kalos_r22/decades-r22-waterfall-source.json").read_bytes())
+          revision = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
+          assert manifest["revision"] == revision
+          targets = {
+              "Data/MapInfos.rxdata", "Data/Tilesets.rxdata",
+              "Graphics/Tilesets/Outside.png", "Graphics/Autotiles/Sea.png",
+              "Graphics/Autotiles/Sea without shore.png", "Graphics/Autotiles/Waterfall crest.png",
+              "Graphics/Autotiles/Waterfall.png", "Graphics/Autotiles/Waterfall bottom.png",
+          }
+          assert set(manifest["files"]) == targets
+          root = Path(os.environ["RUNNER_TEMP"]) / "decades-r22-source"
+          for name in sorted(targets):
+              expected = manifest["files"][name]
+              assert 0 < expected["bytes"] <= 32_000_000
+              url = "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/" + revision + "/" + quote(name)
+              with urlopen(url, timeout=20) as response:
+                  data = response.read(expected["bytes"] + 1)
+              assert len(data) == expected["bytes"] and hashlib.sha256(data).hexdigest() == expected["sha256"], name
+              path = root / name
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(data)
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reproduzir o resultado da paleta, sem iniciar o jogo
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:RUNNER_TEMP "decades-r22-source"
+          python -B qa/kalos_r22/native_waterfall_probe.py --data-game "$source" --art-game "$source"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Add-Content $env:GITHUB_STEP_SUMMARY @'
+          ## R22: paleta de referência, sem instalação
+          A #2 atendeu aos predicados de Waterfall do gerador; a #25 permaneceu fechada. Esta ação verifica arquivos e composição em memória apenas. Não verifica o mapa-doador de Kanto, não usa Game.exe nem confirma jogabilidade.
+          '@

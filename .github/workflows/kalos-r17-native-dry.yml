@@ -1,0 +1,345 @@
+name: "Kalos R17 · trilha seca no motor"
+'on':
+  push:
+    branches: [kalos-r17-r22-proof]
+    paths:
+      - '.github/workflows/kalos-r17-native-dry.yml'
+      - 'qa/kalos_r17_native/**'
+      - 'qa/kalos_opening/mixed_donor_compat.py'
+      - 'scripts/regions/kalos_opening_bundle.py'
+      - 'tests/test_kalos_full_opening_overlay.py'
+      - 'scripts/regions/kalos_route17_trail.py'
+      - 'scripts/regions/kalos_dendemille.py'
+      - 'scripts/regions/KalosRoute17Trail.rb'
+      - 'scripts/regions/KalosFrostCavern.rb'
+      - 'scripts/regions/kalos_final_routes.py'
+      - 'scripts/regions/kalos_route12_surf.py'
+      - 'scripts/regions/KalosFinalRoutes.rb'
+      - 'scripts/regions/kalos_opening_terrain.py'
+      - 'scripts/regions/kalos_opening_story_events.py'
+      - 'scripts/regions/KalosOpeningStory.rb'
+      - 'scripts/regions/KalosOpeningBattle.rb'
+      - 'scripts/regions/kalos_opening_battle_data.py'
+      - 'scripts/battle_polish/Story.rb'
+      - 'scripts/battle_polish/Campaign.rb'
+      - 'tests/kalos_authored_gym_policy.rb'
+      - 'tests/kalos_infestation_reward_draft.rb'
+      - 'data/regions/kalos/opening-original-layouts.json'
+permissions:
+  contents: read
+concurrency:
+  group: kalos-r17-native-dry-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  r17-detached-native:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: scope
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            qa/kalos_r17_native
+            qa/kalos_opening
+            data/regions/kalos
+            scripts/regions
+            scripts/battle_polish
+            server
+            tests
+      - name: Preservar somente as entradas locais da checagem R17
+        id: qa_scope
+        run: |
+          $scopeSha = git -C scope rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $scopeSha -ne $env:GITHUB_SHA) { throw 'Revisão das ferramentas não confere.' }
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          if (Test-Path -LiteralPath $qa) { throw 'Escopo local não está limpo.' }
+          New-Item -ItemType Directory -Path $qa | Out-Null
+          Copy-Item scope/qa/kalos_r17_native/dry_overlay.py,scope/qa/kalos_r17_native/boot_dry_route.py,scope/qa/kalos_r17_native/check_dry_route.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/dendemille_overlay.py,scope/qa/kalos_r17_native/check_dendemille.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/check_opening_corridor.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/viola_policy_trial.py -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/viola_item_trial.py,scope/qa/kalos_r17_native/items_kalos_infestation_draft.txt,scope/qa/kalos_r17_native/KalosInfestationRewardDraft.rb -Destination $qa
+          Copy-Item scope/scripts/battle_polish/Story.rb (Join-Path $qa 'policy-Story.rb')
+          Copy-Item scope/scripts/battle_polish/Campaign.rb (Join-Path $qa 'policy-Campaign.rb')
+          ruby -c scope/scripts/battle_polish/Story.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Story.rb inválido.' }
+          ruby -c scope/scripts/battle_polish/Campaign.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Campaign.rb inválido.' }
+          ruby scope/tests/kalos_authored_gym_policy.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Política Kalos não passou no contrato Ruby.' }
+          ruby scope/tests/kalos_infestation_reward_draft.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Política isolada da MT não passou nos testes Ruby.' }
+          Copy-Item scope/qa/kalos_r17_native/viola_overlay.py,scope/qa/kalos_r17_native/check_viola_battle.rb -Destination $qa
+          Copy-Item scope/scripts/regions/KalosOpeningBattle.rb,scope/scripts/regions/kalos_opening_battle_data.py -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/santalune_overlay.py,scope/qa/kalos_r17_native/check_santalune.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/forest_corridor_overlay.py,scope/qa/kalos_r17_native/check_forest_corridor.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/opening_story_overlay.py,scope/qa/kalos_r17_native/check_opening_story.rb -Destination $qa
+          Copy-Item scope/scripts/regions/kalos_opening_story_events.py,scope/scripts/regions/KalosOpeningStory.rb -Destination $qa
+          Copy-Item scope/data/regions/kalos/opening-original-layouts.json -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/r22_dry_overlay.py,scope/qa/kalos_r17_native/check_r22_dry.rb -Destination $qa
+          Copy-Item scope/scripts/regions/kalos_final_routes.py,scope/scripts/regions/kalos_route12_surf.py,scope/scripts/regions/KalosFinalRoutes.rb -Destination $qa
+          Copy-Item scope/scripts/regions/kalos_opening_terrain.py,scope/scripts/regions/kalos_route17_trail.py -Destination $qa
+          Copy-Item scope/scripts/regions/kalos_dendemille.py,scope/scripts/regions/KalosRoute17Trail.rb,scope/scripts/regions/KalosFrostCavern.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/check_full_opening.rb -Destination $qa
+          $source = Join-Path $qa 'opening-source'
+          foreach ($sub in @('qa/kalos_r17_native','qa/kalos_opening','data/regions','scripts','server','tests')) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $source $sub) | Out-Null
+          }
+          Copy-Item scope/scripts/regions (Join-Path $source 'scripts') -Recurse
+          Copy-Item scope/data/regions/kalos (Join-Path $source 'data/regions') -Recurse
+          Copy-Item scope/qa/kalos_r17_native/full_opening_overlay.py,scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/dry_overlay.py (Join-Path $source 'qa/kalos_r17_native')
+          Copy-Item scope/qa/kalos_opening/mixed_donor_compat.py (Join-Path $source 'qa/kalos_opening')
+          Copy-Item scope/server/ruby_marshal.py (Join-Path $source 'server')
+          Copy-Item scope/tests/test_kalos_full_opening_overlay.py (Join-Path $source 'tests')
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar os dois checkouts fixados
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - name: Validar identidade da receita Android publicada
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/tags/android-source-world-76-e53a9b9
+          test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
+          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-76-e53a9b9 --jq .target_commitish)"
+          test "$tag" = "$PRODUCT"
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root 76 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        id: installed
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 76 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+      - name: Testar duas transferências secas reais e a parede de neve na cópia privada
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-r17-dry-overlay'
+          ruby -c (Join-Path $qa 'check_dry_route.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'dry_overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Execução não produziu prova nativa.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Duas transferências nativas, Posto ↔ Trilha Baixa (copias temporárias), e barreira da neve fechada. Sem testes de campanha, montaria, save antigo, Android, IDs globais ou publicação.'
+      - name: Testar portão de Dendemille fechado, liberado e retorno no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $dry = Join-Path $env:RUNNER_TEMP 'kalos-r17-dry-overlay'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-r17-dendemille-overlay'
+          ruby -c (Join-Path $qa 'check_dendemille.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'dendemille_overlay.py') $env:BLUE_QA_ROOT $dry $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay Dendemille descartável não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --dendemille
+          if ($LASTEXITCODE -ne 0) { throw 'Nenhum recibo nativo do portão Dendemille.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Dendemille → Posto negado 3 vezes, liberado 1 vez e retorno livre no motor Windows. Pré-condições da Caverna do Gelo simuladas em memória; sem instalação, save ou liberação real.'
+      - name: Testar via seca do Pórtico à margem da R22 e retorno com cascata fechada
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-r22-dry-overlay'
+          ruby -c (Join-Path $qa 'check_r22_dry.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'r22_dry_overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay R22 descartável não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --r22
+          if ($LASTEXITCODE -ne 0) { throw 'Nenhum recibo nativo do Pórtico e R22.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Pórtico ↔ R22 seca no motor Windows; portão fechado testado, passos reais até a margem e tentativa bloqueada. Waterfall, Santalune e caverna não ativados.'
+      - name: Percorrer Vaniville, Rota 1 e praça de Aquacorde no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-opening-corridor-overlay'
+          ruby -c (Join-Path $qa 'check_opening_corridor.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'opening_corridor_overlay.py') $env:BLUE_QA_ROOT $out (Join-Path $qa 'opening-original-layouts.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável da abertura não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --opening
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou a ida e volta no corredor inicial.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Vaniville ↔ Rota 1 ↔ praça de Aquacorde: 78 passos contínuos, 4 transferências com direções originais; só cópia descartável.'
+      - name: Testar inicial, carta e portão de Rota 2 no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-opening-story-overlay'
+          ruby -c (Join-Path $qa 'check_opening_story.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'opening_story_overlay.py') $env:BLUE_QA_ROOT $out (Join-Path $qa 'opening-original-layouts.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável da carta/inicial não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --story
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou NPCs, inicial e portão R02.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'NPCs no motor: inicial Chespin nível 5, carta recebida e entregue, dois bloqueios e ida e volta R2. Menu respondido pelo teste; cenas preparadas separadamente.'
+      - name: Percorrer Rota 2, Floresta de Santalune e Rota 3 no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-forest-corridor-overlay'
+          ruby -c (Join-Path $qa 'check_forest_corridor.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'forest_corridor_overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável da floresta não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --forest
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou caminhada, portais e grama normal no corredor.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Rota 2 ↔ Floresta ↔ Rota 3: 158 passos contínuos, 4 transferências, grama genuína em 3 mapas. Santalune e encontros não ativados.'
+      - name: Percorrer Rota 3, Santalune e Ginásio no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-santalune-corridor-overlay'
+          ruby -c (Join-Path $qa 'check_santalune.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'santalune_overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável de Santalune não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --santalune
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou a entrada de Santalune e Ginásio.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Rota 3 ↔ Santalune ↔ Ginásio: 120 passos, 4 transferências, saídas R04/R22 fechadas. Sem prova de lutas ou da Insígnia.'
+      - name: Batalhar com Viola usando o motor e verificar a Insígnia
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $prior = Join-Path $env:RUNNER_TEMP 'kalos-santalune-corridor-overlay'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-viola-battle-overlay'
+          ruby -c (Join-Path $qa 'check_viola_battle.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'viola_overlay.py') $env:BLUE_QA_ROOT $prior $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável de Viola não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --viola
+          if ($LASTEXITCODE -ne 0) { throw 'Sem batalha/Insígnia nativa de Viola.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Viola: treinador/PBS nativos, dois oponentes derrotados pelo motor, Bug concedida uma vez. O TM83 de Bulldoze não foi entregue; sem testes de interface ou publicação.'
+      - name: Verificar no motor a política corrigida da equipe de Viola
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $baseline = Join-Path $env:RUNNER_TEMP 'kalos-viola-battle-overlay'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-viola-policy-overlay'
+          python -B (Join-Path $qa 'viola_policy_trial.py') $baseline $out
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível separar a segunda prova Viola.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --viola-policy
+          if ($LASTEXITCODE -ne 0) { throw 'Nova política não comprovada no motor.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Cópia independente com os dois scripts corrigidos: mantém Surskit/Vivillon, nível dinâmico, Bug uma vez e TM83 intacta. Sem publicação.'
+      - name: Auditar itens e verificar o rascunho Kalos da MT Infestation
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $prior = Join-Path $env:RUNNER_TEMP 'kalos-viola-policy-overlay'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-viola-item-overlay'
+          ruby -c (Join-Path $qa 'KalosInfestationRewardDraft.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe do rascunho inválida.' }
+          python -B (Join-Path $qa 'viola_item_trial.py') $env:BLUE_QA_ROOT $prior $out $qa
+          if ($LASTEXITCODE -ne 0) { throw 'Conflito na auditoria de itens; nada foi montado.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --viola-item
+          if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa de uso/recibo da MT.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Apenas QA: fontes e catálogo compilado auditados; MT proposta ensinou Infestation de verdade, concedida uma vez, sem alterar a TM83 de Bulldoze.'
+      - name: Percorrer os 11 mapas da abertura de Kalos em um perfil descartável
+        if: ${{ !cancelled() && steps.qa_scope.outcome == 'success' && steps.installed.outcome == 'success' }}
+        run: |
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $source = Join-Path $qa 'opening-source'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-full-opening-overlay'
+          $env:PYTHONPATH = "$source;$source/scripts/regions;$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          python -B -m unittest discover -s (Join-Path $source 'tests') -p test_kalos_full_opening_overlay.py
+          if ($LASTEXITCODE -ne 0) { throw 'Contratos estruturais da abertura falharam.' }
+          ruby -c (Join-Path $qa 'check_full_opening.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Ensaio nativo da abertura inválido.' }
+          python -B (Join-Path $source 'qa/kalos_r17_native/full_opening_overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Os 11 mapas não puderam ser montados isoladamente.' }
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --full-opening
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou a travessia integral e a cura.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Kalos em um perfil descartável Windows: 11 mapas, 282 passos planejados sob a geometria verificada, 18 transferências nativas, inicial/carta, batente R02 fechado antes da entrega, Centro cura/registra checkpoint nativo e Ginásio/retorno. Sem seleção de região, viagem, blackout, save permanente ou publicação.'

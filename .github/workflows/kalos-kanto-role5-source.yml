@@ -1,0 +1,71 @@
+name: "Kalos R22 · doador Kanto Role 5"
+
+on:
+  push:
+    branches: [kalos-r17-r22-proof]
+    paths:
+      - '.github/workflows/kalos-kanto-role5-source.yml'
+      - 'qa/kalos_kanto_donor/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kalos-kanto-role5-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-author-source-only:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 36509037be9502f8bc25b3f72f249745618f0888
+          path: windows-recipe-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/regions/kanto-source.json
+            /data/regions/k06-services-release.json
+            /scripts/regions/stage.py
+            /scripts/regions/ensure_source.py
+            /scripts/windows/region_profiles.py
+      - name: Conferir a receita Windows e obter só a fonte original verificada
+        shell: pwsh
+        run: |
+          $manifest = Get-Content -Raw qa/kalos_kanto_donor/role5-author-source.json | ConvertFrom-Json
+          $input = Join-Path $env:RUNNER_TEMP 'kalos-frlg-source'
+          if (Test-Path -LiteralPath $input) { throw 'A pasta temporária já existe.' }
+          $official = 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t'
+          $ref = '36509037be9502f8bc25b3f72f249745618f0888'
+          if ($manifest.windows_recipe.revision -ne $ref -or (git -C windows-recipe-reference rev-parse HEAD) -ne $ref) { throw 'Revisão Windows diferente.' }
+          foreach ($e in $manifest.windows_recipe.git_blobs.PSObject.Properties) {
+            if ((git -C windows-recipe-reference rev-parse "${ref}:$($e.Name)") -ne $e.Value) { throw "Blob oficial diferente: $($e.Name)" }
+          }
+          $recipe = Get-Content -Raw windows-recipe-reference/data/regions/kanto-source.json | ConvertFrom-Json
+          $stage = Get-Content -Raw windows-recipe-reference/data/regions/k06-services-release.json | ConvertFrom-Json
+          if ($recipe.sha256 -ne $manifest.archive.sha256 -or $stage.stage -ne 'K06_CELADON_SERVICES') { throw 'Receita ou estágio incorreto.' }
+          if ($manifest.archive.url -ne $official -or $manifest.archive.size -ne 155411292) { throw 'Fonte do autor não confere.' }
+          New-Item -ItemType Directory -Path $input | Out-Null
+          $archive = Join-Path $input 'FRLG.rar'
+          & curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 420 --max-filesize 155411292 $official --output $archive
+          if ($LASTEXITCODE -ne 0 -or (Get-Item -LiteralPath $archive).Length -ne 155411292 -or (Get-FileHash -LiteralPath $archive).Hash.ToLowerInvariant() -ne $recipe.sha256) {
+            throw 'O download oficial não produziu os bytes verificados. R22 continua fechada.'
+          }
+          $source = Join-Path $input 'members'
+          $names = @(
+            'Essentials FRLG/Data/Map005.rxdata', 'Essentials FRLG/Data/MapInfos.rxdata', 'Essentials FRLG/Data/Tilesets.rxdata',
+            'Essentials FRLG/Graphics/Tilesets/Outside.png',
+            'Essentials FRLG/Graphics/Autotiles/Sea.png', 'Essentials FRLG/Graphics/Autotiles/Sea without shore.png'
+          )
+          $seven = Join-Path $env:ProgramFiles '7-Zip\7z.exe'
+          & $seven x $archive "-o$source" -y @names | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível extrair os seis arquivos auditados.' }
+          $donor = Join-Path $source 'Essentials FRLG'
+          python -B qa/kalos_kanto_donor/probe_role5.py --donor "$donor"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Role 5 verificado na fonte oficial Kanto: sem tags 8/9 para cascata, piscina nativa presente. Não houve instalação/execução, aprovação de IDs ou ativação; R22 permanece selada.'

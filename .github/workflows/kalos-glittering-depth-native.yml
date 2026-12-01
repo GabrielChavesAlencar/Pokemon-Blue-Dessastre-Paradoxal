@@ -1,0 +1,195 @@
+name: "Kalos · equipe Flare em dupla e fóssil na Caverna Cintilante"
+'on':
+  push:
+    branches: [kalos-r17-r22-proof]
+    paths:
+      - '.github/workflows/kalos-glittering-depth-native.yml'
+      - 'qa/kalos_glittering_depth_native/**'
+      - 'scripts/regions/kalos_glittering.py'
+      - 'scripts/regions/KalosGlittering.rb'
+      - 'tests/test_kalos_glittering_depth_native.py'
+      - 'tests/kalos_glittering_partner_registration.rb'
+permissions:
+  contents: read
+concurrency:
+  group: kalos-glittering-depth-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  glittering-depth-hosted:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: scope
+          persist-credentials: false
+          sparse-checkout: |
+            qa/kalos_glittering_depth_native
+            qa/kalos_glittering_entrance_native
+            qa/kalos_connecting_native
+            qa/kalos_ambrette_native
+            qa/kalos_r05_native
+            qa/kalos_r07_native
+            qa/kalos_r04_native
+            qa/kalos_r17_native
+            qa/kalos_opening
+            scripts/regions
+            data/regions/kalos
+            tests
+            server
+      - name: Preservar entradas QA fora dos checkouts
+        run: |
+          $scopeSha = git -C scope rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $scopeSha -ne $env:GITHUB_SHA) { throw 'Revisão das ferramentas não confere.' }
+          $source = Join-Path $env:RUNNER_TEMP 'kalos-glittering-depth-tools'
+          if (Test-Path -LiteralPath $source) { throw 'Ferramentas antigas no runner.' }
+          foreach ($sub in @('qa/kalos_r17_native','qa/kalos_opening','data/regions','scripts','server','tests')) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $source $sub) | Out-Null
+          }
+          Copy-Item scope/qa/kalos_glittering_depth_native (Join-Path $source 'qa') -Recurse
+          New-Item -ItemType Directory -Path (Join-Path $source 'qa/kalos_glittering_entrance_native') | Out-Null
+          Copy-Item scope/qa/kalos_glittering_entrance_native/overlay.py (Join-Path $source 'qa/kalos_glittering_entrance_native')
+          New-Item -ItemType Directory -Path (Join-Path $source 'qa/kalos_connecting_native') | Out-Null
+          Copy-Item scope/qa/kalos_connecting_native/overlay.py,scope/qa/kalos_connecting_native/check_cave.rb (Join-Path $source 'qa/kalos_connecting_native')
+          New-Item -ItemType Directory -Path (Join-Path $source 'qa/kalos_ambrette_native') | Out-Null
+          Copy-Item scope/qa/kalos_ambrette_native/overlay.py (Join-Path $source 'qa/kalos_ambrette_native')
+          New-Item -ItemType Directory -Path (Join-Path $source 'qa/kalos_r05_native') | Out-Null
+          Copy-Item scope/qa/kalos_r05_native/overlay.py (Join-Path $source 'qa/kalos_r05_native')
+          New-Item -ItemType Directory -Path (Join-Path $source 'qa/kalos_r07_native') | Out-Null
+          Copy-Item scope/qa/kalos_r07_native/overlay.py (Join-Path $source 'qa/kalos_r07_native')
+          New-Item -ItemType Directory -Path (Join-Path $source 'qa/kalos_r04_native') | Out-Null
+          Copy-Item scope/qa/kalos_r04_native/overlay.py (Join-Path $source 'qa/kalos_r04_native')
+          Copy-Item scope/scripts/regions (Join-Path $source 'scripts') -Recurse
+          Copy-Item scope/data/regions/kalos (Join-Path $source 'data/regions') -Recurse
+          Copy-Item scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/dry_overlay.py (Join-Path $source 'qa/kalos_r17_native')
+          Copy-Item scope/qa/kalos_opening/mixed_donor_compat.py (Join-Path $source 'qa/kalos_opening')
+          Copy-Item scope/server/ruby_marshal.py (Join-Path $source 'server')
+          Copy-Item scope/tests/test_kalos_r04_native_overlay.py,scope/tests/test_kalos_glittering_depth_native.py,scope/tests/kalos_glittering_partner_registration.rb (Join-Path $source 'tests')
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar a revisão publicada exata
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+      - name: Validar identidade da receita Android publicada
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/tags/android-source-world-76-e53a9b9
+          test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
+          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-76-e53a9b9 --jq .target_commitish)"
+          test "$tag" = "$PRODUCT"
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root 76 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 76 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+      - name: Provar escavação, combate em dupla e obtenção do fóssil
+        run: |
+          $source = Join-Path $env:RUNNER_TEMP 'kalos-glittering-depth-tools'
+          $qa = Join-Path $source 'qa/kalos_glittering_depth_native'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-glittering-depth-native-overlay'
+          $env:PYTHONPATH = "$source;$source/scripts/regions;$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          ruby -c (Join-Path $qa 'check_depth.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          ruby (Join-Path $source 'tests/kalos_glittering_partner_registration.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Compatibilidade dos contratos de parceiro falhou.' }
+          python -B -m unittest discover -s (Join-Path $source 'tests') -p test_kalos_glittering_depth_native.py
+          if ($LASTEXITCODE -ne 0) { throw 'Estrutura autoral da Caverna Cintilante falhou.' }
+          python -B (Join-Path $qa 'overlay.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay e autenticação doador Mt. Moon bloqueados.' }
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          python -B (Join-Path $qa 'boot.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa das lutas/fóssil da Caverna Cintilante; veja o estágio.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'QA isolada: entrada já validada como precondição, luta inferior e dupla nativa com aliado; cientista entrega um único fóssil pela Bolsa nativa. Sem publicação.'

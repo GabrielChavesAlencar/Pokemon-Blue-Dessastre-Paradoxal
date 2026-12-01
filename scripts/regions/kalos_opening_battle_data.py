@@ -51,7 +51,7 @@ VIOLA = (
 VIOLA_EVENT = (211, (11, 2))
 
 
-def pbs_fragments(base, ids):
+def trainer_pbs_fragments(base):
     pokemon, moves = catalogue(base, "pokemon"), catalogue(base, "moves")
     registered_types = catalogue(base, "trainer_types")
     required_types = {"BLUE_KALOS_OPENING_TRAINER", "BLUE_KALOS_VIOLA"}
@@ -64,13 +64,6 @@ def pbs_fragments(base, ids):
     if roster_species - pokemon or needed_moves - moves:
         raise ValueError(f"PBS incompleto: espécies {sorted(roster_species - pokemon)}; "
                          f"golpes {sorted(needed_moves - moves)}")
-    encounter_lines = []
-    for area, slots in ENCOUNTERS.items():
-        if sum(row[0] for row in slots) != 100:
-            raise ValueError(f"Pesos incorretos: {area}")
-        encounter_lines.extend((f"[{ids[area]:03d}]", "Land,25"))
-        encounter_lines.extend("    " + ",".join(map(str, row)) for row in slots)
-        encounter_lines.append("")
     trainer_lines = []
     for rows in TRAINERS.values():
         for _, _, name, party in rows:
@@ -91,11 +84,22 @@ def pbs_fragments(base, ids):
         "Gender = Female\nSkillLevel = 100\n"
     )
     return {
-        "PBS/encounters_kalos_opening.txt": ("\n".join(encounter_lines) + "\n").encode(),
         "PBS/trainers_kalos_opening.txt": ("\n".join(trainer_lines) + "\n").encode(),
         "PBS/trainer_types_kalos_opening.txt": types.encode(),
         "KalosOpeningBattle.rb": Path(__file__).with_name("KalosOpeningBattle.rb").read_bytes(),
     }
+
+
+def pbs_fragments(base, ids):
+    trainer = trainer_pbs_fragments(base)
+    encounter_lines = []
+    for area, slots in ENCOUNTERS.items():
+        if sum(row[0] for row in slots) != 100:
+            raise ValueError(f"Pesos incorretos: {area}")
+        encounter_lines.extend((f"[{ids[area]:03d}]", "Land,25"))
+        encounter_lines.extend("    " + ",".join(map(str, row)) for row in slots)
+        encounter_lines.append("")
+    return {"PBS/encounters_kalos_opening.txt": ("\n".join(encounter_lines) + "\n").encode()} | trainer
 
 
 def bind_battles(obj, area, walkable, ports, marker):

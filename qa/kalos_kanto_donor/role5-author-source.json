@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "windows_recipe": {
+    "revision": "36509037be9502f8bc25b3f72f249745618f0888",
+    "flags": "K06_CELADON_SERVICES",
+    "also_verified_same_recipe_files_release": "10f306c8855339cf3e721b3d0e28b9419948ca23",
+    "git_blobs": {
+      "data/regions/kanto-source.json": "1b73b3924a77103106b9a9e0a3c2e2fa1b1a27e0",
+      "scripts/regions/stage.py": "c2d77180f3bfaaaaff81e219297a7598aa2ec362",
+      "scripts/regions/ensure_source.py": "f1db96abecddc843cdbc61069c4cab187cc2d8b7",
+      "scripts/windows/region_profiles.py": "f798ae7dca8c1e7e4c58c2ac46e55fe54814517e",
+      "data/regions/k06-services-release.json": "f897d1abdd426327283794d7dffefc0d2757154d"
+    }
+  },
+  "archive": {
+    "url": "https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t",
+    "sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+    "size": 155411292
+  },
+  "files": {
+    "Data/Map005.rxdata": {
+      "sha256": "66f03a32f49bab65fc2d753e2b039c271d9cc3a5d02b4a7a1a790217ff804e0b",
+      "size": 24837
+    },
+    "Data/MapInfos.rxdata": {
+      "sha256": "68d03d656e1cde28590b2476d787cd8f6572b8629f487b38338f2fbbdf3b31c7",
+      "size": 10978
+    },
+    "Data/Tilesets.rxdata": {
+      "sha256": "580cf7c888cd318c7e87e595fd215ba09923306ecbf3abe103660c32e1d66c14",
+      "size": 138751
+    },
+    "Graphics/Tilesets/Outside.png": {
+      "sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+      "size": 329549
+    },
+    "Graphics/Autotiles/Sea.png": {
+      "sha256": "abedadfe35d9d8bea6b3f46a076297c9b42ebd5a68fcc28703b13397d3478da0",
+      "size": 7447
+    },
+    "Graphics/Autotiles/Sea without shore.png": {
+      "sha256": "1372e0609a2377b1248d0774a77ff61d938d2667e885384aadc9e52ac0899645",
+      "size": 2250
+    }
+  },
+  "expected_source": {
+    "palette_index": 1,
+    "graphic": "Outside",
+    "art_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+    "art_size_px": [
+      256,
+      16064
+    ],
+    "map_size": [
+      50,
+      20
+    ],
+    "table_sha256": {
+      "terrain_tags": "a4bccaa361437546042ada2f95e4ada614c50c60f024f558b5155dd3ba1727e9",
+      "passages": "fba350b07b115503e7a5854d01a91e465d8a64bea88e2a5a8863ca63db1da12c",
+      "priorities": "573b6c86b6e50f949799793fe35ce164d375be4758b53b42e508fa3e15c5f693"
+    },
+    "waterfall_tag_counts": {
+      "8": 0,
+      "9": 0
+    },
+    "waterfall": {
+      "status": "SEALED_NO_NATIVE_WATERFALL_TAGS"
+    },
+    "pool": {
+      "tile": 1072,
+      "terrain_tag": 6,
+      "required_native_vehicle": "SURF"
+    }
+  }
+}

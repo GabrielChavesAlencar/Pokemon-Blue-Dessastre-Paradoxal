@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "source": "HazyCrazy/Pokemon-Decades",
+  "revision": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "maps_indexed": 207,
+  "tileset_slots": 28,
+  "files": {
+    "Data/MapInfos.rxdata": {
+      "sha256": "cfc4878d93b9ad81d3c4ba574de51d433a09757e36685e1c26cf125439380343",
+      "bytes": 10343
+    },
+    "Data/Tilesets.rxdata": {
+      "sha256": "a5f590c673f011be5854db206b4d54dfd08d541ee2cebed064bacd9537be7be8",
+      "bytes": 339391
+    },
+    "Graphics/Autotiles/Sea without shore.png": {
+      "sha256": "1372e0609a2377b1248d0774a77ff61d938d2667e885384aadc9e52ac0899645",
+      "bytes": 2250,
+      "size_px": [
+        768,
+        128
+      ]
+    },
+    "Graphics/Autotiles/Sea.png": {
+      "sha256": "eba13110ebfae98f8b411a5ed59f7bd7a541f75097a7accc5acd18182c6cc6cd",
+      "bytes": 10647,
+      "size_px": [
+        768,
+        128
+      ]
+    },
+    "Graphics/Autotiles/Waterfall bottom.png": {
+      "sha256": "48884e1dae11afd2a88cd1c03ca7541f3c6c8aaf442ac521efcb2de3db8635ac",
+      "bytes": 151,
+      "size_px": [
+        128,
+        32
+      ]
+    },
+    "Graphics/Autotiles/Waterfall crest.png": {
+      "sha256": "8711e1904d326f4a25d0a387359f1c7ddd8ac22c2fd019ea8c2503452c21614d",
+      "bytes": 197,
+      "size_px": [
+        128,
+        32
+      ]
+    },
+    "Graphics/Autotiles/Waterfall.png": {
+      "sha256": "9f0c96aa69ac5703db5cc3768ad2e260dd92b60950c214fe714b2b3c157ab302",
+      "bytes": 260,
+      "size_px": [
+        128,
+        32
+      ]
+    },
+    "Graphics/Tilesets/Outside.png": {
+      "sha256": "32904423aacfdfdf4600d7659b15f1f757df8926636f0f59265cf909dc1738ab",
+      "bytes": 874993,
+      "size_px": [
+        256,
+        32928
+      ]
+    }
+  },
+  "full_map_set_sha256": "dad8b91e01260bf572340ced035cb2aedd305ba1ba45ecc523934ff64a0179ed",
+  "maps_using_selected_tilesets": {
+    "2": 0,
+    "6": 0,
+    "25": 148
+  },
+  "palette_tiles": {
+    "2": {
+      "editor_name": "Outside waterfall",
+      "base_graphic": "Outside",
+      "terrain_passage_priority": {
+        "48": [
+          7,
+          15,
+          0
+        ],
+        "96": [
+          7,
+          15,
+          0
+        ],
+        "240": [
+          9,
+          15,
+          0
+        ],
+        "288": [
+          8,
+          15,
+          0
+        ],
+        "336": [
+          8,
+          15,
+          0
+        ],
+        "385": [
+          0,
+          0,
+          0
+        ],
+        "401": [
+          0,
+          0,
+          0
+        ],
+        "808": [
+          0,
+          15,
+          0
+        ],
+        "809": [
+          0,
+          15,
+          0
+        ],
+        "1072": [
+          6,
+          15,
+          0
+        ]
+      },
+      "autotile_slots": {
+        "48": "Sea",
+        "96": "Sea without shore",
+        "240": "Waterfall crest",
+        "288": "Waterfall",
+        "336": "Waterfall bottom"
+      }
+    },
+    "6": {
+      "editor_name": "Caves",
+      "base_graphic": "Caves",
+      "terrain_passage_priority": {
+        "240": [
+          9,
+          15,
+          0
+        ],
+        "288": [
+          8,
+          15,
+          0
+        ],
+        "336": [
+          8,
+          15,
+          0
+        ]
+      },
+      "autotile_slots": {
+        "240": "Waterfall crest",
+        "288": "Waterfall",
+        "336": "Waterfall bottom"
+      }
+    },
+    "25": {
+      "editor_name": "Outside",
+      "base_graphic": "Outside",
+      "terrain_passage_priority": {
+        "48": [
+          8,
+          0,
+          0
+        ],
+        "240": [
+          22,
+          64,
+          0
+        ],
+        "288": [
+          7,
+          15,
+          0
+        ]
+      },
+      "autotile_slots": {
+        "48": "Waterfall2",
+        "240": "Tall Grass Flowers 2",
+        "288": "water2"
+      }
+    }
+  },
+  "expected_layout": {
+    "2": {
+      "status": "NATIVE_WATERFALL",
+      "body_terrain_tag": 8,
+      "crest_terrain_tag": 9,
+      "body_tile": 288,
+      "crest_tile": 240,
+      "pool": {
+        "tile": 1072,
+        "terrain_tag": 6,
+        "required_native_vehicle": "SURF"
+      },
+      "safe_return": [
+        17,
+        16
+      ]
+    },
+    "25": {
+      "status": "SEALED_NO_NATIVE_WATERFALL_TAGS"
+    }
+  }
+}

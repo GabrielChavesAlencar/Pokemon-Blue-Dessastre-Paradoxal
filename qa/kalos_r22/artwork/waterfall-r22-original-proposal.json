@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "project": "Dessastre Paradoxal",
+  "area": "R22",
+  "provenance": "NEW_ORIGINAL_CODE_AUTHORED_PIXELS_NO_EXTERNAL_INPUT",
+  "status": "ART_PROPOSAL_REVIEW_PENDING",
+  "source": "qa/kalos_r22/authored_waterfall_art.py",
+  "external_assets_used": [],
+  "artwork": {
+    "body": {
+      "file": "waterfall-r22-body-proposal.png",
+      "sha256": "2d6dc7cfadccf387f948e7872fbfe17ac640f101f6c6eed33ad1ef97b56eb0e8",
+      "size_px": [
+        32,
+        32
+      ],
+      "format": "static RGBA"
+    },
+    "crest": {
+      "file": "waterfall-r22-crest-proposal.png",
+      "sha256": "84ab1de9f17f4f6e652b871a489e93e53e0eeb36a7638ed892d064f0f13fa9ee",
+      "size_px": [
+        32,
+        32
+      ],
+      "format": "static RGBA"
+    }
+  },
+  "owner_approval": false,
+  "may_install": false,
+  "may_publish": false,
+  "native_gameplay_verified": false
+}
