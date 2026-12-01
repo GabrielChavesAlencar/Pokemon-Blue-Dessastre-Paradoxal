@@ -73,6 +73,33 @@ class CeladonSourceReceiptsTest(unittest.TestCase):
             self.assertEqual((copy/SAVE).read_bytes(), sentinel.read_bytes())
             self.assertEqual(list((copy/SAVE).parent.iterdir()), [copy/SAVE])
 
+    def test_windows_overlay_copies_runtime_inputs_without_the_inactive_mod_backup(self):
+        with TemporaryDirectory() as folder:
+            baseline, target = Path(folder)/"installed", Path(folder)/"overlay"
+            expected = {
+                "Data/Map604.rxdata": b"unrelated protected map",
+                "PBS/map_connections_kanto.txt": b"connections",
+                "Graphics/Tilesets/FRLG_Preview_Example.png": b"tileset",
+                "Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb": b"plugin",
+                "Game.ini": b"configuration",
+                "mkxp.json": b"{}",
+            }
+            files = expected | {
+                "[0] Mods (Use if you are RetroNC and want Vanilla Gen 9)/Basic Vanilla Gen 9 Patch/"
+                "[0] Unmodded PBS Backup/PBS/Gen 9 backup/Gen 9 Content (Standalone)/readme.txt": b"inactive",
+                "File A.rxdata": b"synthetic save kept in its source folder",
+                "Game.exe": b"not launched by the Windows overlay",
+            }
+            for relative, raw in files.items():
+                path = baseline/relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+            copy_celadon_fixture(baseline, target, synthetic=False)
+            actual = {path.relative_to(target).as_posix(): path.read_bytes()
+                      for path in target.rglob("*") if path.is_file()}
+            self.assertEqual(actual, expected)
+            self.assertEqual((baseline/"File A.rxdata").read_bytes(), files["File A.rxdata"])
+
     def test_vending_records_pure_numeric_money_operands(self):
         out = vending_controls({"commands":[
             {"code":111,"parameters":[7,200,0],"indent":2},

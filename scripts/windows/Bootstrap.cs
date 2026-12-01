@@ -23,6 +23,8 @@ internal static class Bootstrap {
     static string Root,LogPath,RequestedProfile="shared"; static Action<string> Status=delegate {};
     static readonly object LogLock=new object();
     static readonly JavaScriptSerializer Json=new JavaScriptSerializer { MaxJsonLength=4000000 };
+    const string VerificationRequest="Data/blue-verify-request.txt";
+    const string VerificationReport="Data/blue-official-validation.txt";
     static Dictionary<string,object> Manifest;
     static int Main(string[] args) {
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
@@ -122,10 +124,21 @@ internal static class Bootstrap {
                                     if(!JohtoReady())throw new Exception("Johto não instalada: "+JohtoReason());
                                 }
                             }
-                            title.Text="Tudo pronto. Abrindo o jogo...";
-                            string game=GameDirectory(profile);var process=Process.Start(new ProcessStartInfo(Path.Combine(game,"Game.exe")){WorkingDirectory=game,UseShellExecute=true});
+                            string game=GameDirectory(profile);
+                            bool verify=!Hub && File.Exists(Path.Combine(game,VerificationRequest));
+                            string previousReport=verify?OfficialReportStamp(game):null;
+                            title.Text=verify?"Compilando e verificando o jogo...":"Tudo pronto. Abrindo o jogo...";
                             form.WindowState=FormWindowState.Minimized;
-                            await Task.Run(delegate { process.WaitForExit(); });form.Close();
+                            int exitCode=await RunGame(game);
+                            if(verify) {
+                                if(!FreshOfficialPass(game,previousReport,exitCode))
+                                    throw new Exception("A verificação nativa não terminou com sucesso. Relatório: "+
+                                                        Path.Combine(game,VerificationReport));
+                                Say("Verificação nativa concluída. Abrindo o jogo compilado.");
+                                int launchExitCode=await RunGame(game);
+                                if(launchExitCode!=0)throw new Exception("O jogo encerrou com código "+launchExitCode+".");
+                            }
+                            form.Close();
                         } catch(Exception error) {
                             bar.Style=ProgressBarStyle.Continuous;
                             title.Text=Hub?"A instalacao precisa de atencao":"A instalacao nao terminou";
@@ -161,6 +174,28 @@ internal static class Bootstrap {
         for(int i=0;i<3 && folder!=null;i++,folder=Path.GetDirectoryName(folder.TrimEnd(Path.DirectorySeparatorChar)))
             if(File.Exists(Path.Combine(folder,"scripts","install_game.py")) && Directory.Exists(Path.Combine(folder,"game")))return folder;
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PokemonBlueDessastreParadoxal");
+    }
+    static async Task<int> RunGame(string game) {
+        using(var process=Process.Start(new ProcessStartInfo(Path.Combine(game,"Game.exe")) {
+            WorkingDirectory=game, UseShellExecute=true
+        })) {
+            if(process==null)throw new Exception("O Windows não abriu o Game.exe.");
+            await Task.Run(delegate { process.WaitForExit(); });
+            return process.ExitCode;
+        }
+    }
+    static string OfficialReportStamp(string game) {
+        var file=new FileInfo(Path.Combine(game,VerificationReport));
+        if(!file.Exists || file.Length==0 || file.Length>65536)return null;
+        return file.LastWriteTimeUtc.Ticks+"-"+Hash(file.FullName);
+    }
+    static bool FreshOfficialPass(string game,string previousReport,int exitCode) {
+        if(exitCode!=0 || File.Exists(Path.Combine(game,VerificationRequest)))return false;
+        string current=OfficialReportStamp(game);
+        if(current==null || current==previousReport)return false;
+        var results=Array.FindAll(File.ReadAllLines(Path.Combine(game,VerificationReport),Encoding.UTF8),
+                                  delegate(string line) { return line.StartsWith("RESULT=",StringComparison.Ordinal); });
+        return results.Length==1 && results[0]=="RESULT=PASS";
     }
     static void Say(string text) { lock(LogLock)File.AppendAllText(LogPath,DateTime.Now.ToString("s")+" | "+text+Environment.NewLine);Status(text); }
     static WebClient Client() { var client=new WebClient();client.Headers[HttpRequestHeader.UserAgent]="PokemonBlueLauncher/1.0";return client; }
@@ -491,6 +526,21 @@ internal static class Bootstrap {
         if(!File.Exists(Path.Combine(stage,"scripts","demo.py")) || Directory.Exists(Path.Combine(stage,"game")))throw new Exception("Protected-file test failed.");
         bool rejected=false;try { SafePath(stage,"../escape"); }catch { rejected=true; }if(!rejected)throw new Exception("Traversal test failed.");
         if(Quote("a b")!="\"a b\"")throw new Exception("Argument quoting test failed.");
-        File.WriteAllText(report,Json.Serialize(new { ok=true,mode=Hub?"hub":"story",protectedGame=true,traversalRejected=true }));
+        Directory.CreateDirectory(Path.Combine(stage,"Data"));
+        string receipt=Path.Combine(stage,VerificationReport),request=Path.Combine(stage,VerificationRequest);
+        if(FreshOfficialPass(stage,null,0))throw new Exception("Missing verification was accepted.");
+        File.WriteAllText(receipt,"RESULT=PASS\n");
+        string previous=OfficialReportStamp(stage);
+        File.WriteAllText(request,"verify");
+        if(FreshOfficialPass(stage,null,0))throw new Exception("Pending verification was accepted.");
+        File.Delete(request);
+        if(FreshOfficialPass(stage,previous,0) || FreshOfficialPass(stage,null,1))
+            throw new Exception("Stale or failed verification was accepted.");
+        File.WriteAllText(receipt,"RESULT=PASS\nRESULT=FAIL\n");
+        if(FreshOfficialPass(stage,previous,0))throw new Exception("Ambiguous verification was accepted.");
+        File.WriteAllText(receipt,"PASS | native compile\nRESULT=PASS\n");
+        if(!FreshOfficialPass(stage,previous,0))throw new Exception("Fresh verification was rejected.");
+        File.WriteAllText(report,Json.Serialize(new { ok=true,mode=Hub?"hub":"story",protectedGame=true,traversalRejected=true,
+                                                      verifiedFirstBoot=true }));
     }
 }

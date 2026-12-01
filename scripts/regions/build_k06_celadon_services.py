@@ -197,16 +197,20 @@ def reward_anchors(report, items, species):
 
 
 def copy_celadon_fixture(baseline, target, *, synthetic=True):
-    # Bulk copy never imports any saves. Carry only the byte-exact sentinel
-    # from stage_ci so the verifier can detect an accidental write to it.
+    # The Windows installer stages only inputs consumed by the overlay. The
+    # pinned base also ships a nested, inactive mods backup outside this scope.
+    # The full CI fixture still needs its engine and byte-exact save sentinel.
+    windows_inputs = {"data", "graphics", "pbs", "plugins", "game.ini", "mkxp.json"}
     sentinel = baseline / SAVE
     expected = b"test save marker; not actual game data"
     if synthetic and (sentinel.is_symlink() or sentinel.read_bytes() != expected):
         raise ValueError("K06 fixture is missing the exact synthetic save sentinel")
     def ignore_saved_data(folder, names):
+        directory = Path(folder)
         patterns = ("game_*.rxdata", "game.rxdata", "*.sav", "*.rxsave", "save*", "backups")
         return [name for name in names if any(fnmatchcase(name.casefold(), p) for p in patterns)
-                or (Path(folder)/name).is_symlink()]
+                or (not synthetic and directory == baseline and name.casefold() not in windows_inputs)
+                or (directory/name).is_symlink()]
 
     shutil.copytree(baseline, target, ignore=ignore_saved_data)
     if synthetic:
