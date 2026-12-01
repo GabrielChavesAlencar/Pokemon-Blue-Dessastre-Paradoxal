@@ -13,6 +13,8 @@ name: "Kalos R17 · trilha seca no motor"
       - 'scripts/regions/kalos_route12_surf.py'
       - 'scripts/regions/KalosFinalRoutes.rb'
       - 'scripts/regions/kalos_opening_terrain.py'
+      - 'scripts/regions/kalos_opening_story_events.py'
+      - 'scripts/regions/KalosOpeningStory.rb'
       - 'data/regions/kalos/opening-original-layouts.json'
 permissions:
   contents: read
@@ -22,7 +24,7 @@ concurrency:
 jobs:
   r17-detached-native:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 50
     defaults:
       run:
         shell: pwsh
@@ -51,6 +53,8 @@ jobs:
           Copy-Item scope/qa/kalos_r17_native/dry_overlay.py,scope/qa/kalos_r17_native/boot_dry_route.py,scope/qa/kalos_r17_native/check_dry_route.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/dendemille_overlay.py,scope/qa/kalos_r17_native/check_dendemille.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/check_opening_corridor.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/opening_story_overlay.py,scope/qa/kalos_r17_native/check_opening_story.rb -Destination $qa
+          Copy-Item scope/scripts/regions/kalos_opening_story_events.py,scope/scripts/regions/KalosOpeningStory.rb -Destination $qa
           Copy-Item scope/data/regions/kalos/opening-original-layouts.json -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/r22_dry_overlay.py,scope/qa/kalos_r17_native/check_r22_dry.rb -Destination $qa
           Copy-Item scope/scripts/regions/kalos_final_routes.py,scope/scripts/regions/kalos_route12_surf.py,scope/scripts/regions/KalosFinalRoutes.rb -Destination $qa
@@ -204,3 +208,15 @@ jobs:
           python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --opening
           if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou a ida e volta no corredor inicial.' }
           Add-Content $env:GITHUB_STEP_SUMMARY 'Vaniville ↔ Rota 1 ↔ praça de Aquacorde: 78 passos contínuos, 4 transferências com direções originais; só cópia descartável.'
+      - name: Testar inicial, carta e portão de Rota 2 no motor
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-opening-story-overlay'
+          ruby -c (Join-Path $qa 'check_opening_story.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'opening_story_overlay.py') $env:BLUE_QA_ROOT $out (Join-Path $qa 'opening-original-layouts.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável da carta/inicial não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --story
+          if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou NPCs, inicial e portão R02.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'NPCs no motor: inicial Chespin nível 5, carta recebida e entregue, dois bloqueios e ida e volta R2. Menu respondido pelo teste; cenas preparadas separadamente.'
