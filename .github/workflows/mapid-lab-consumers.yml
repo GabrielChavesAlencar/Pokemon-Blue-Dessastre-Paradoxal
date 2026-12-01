@@ -1,0 +1,27 @@
+name: "Blue MapID Lab W04a - referências e formatos"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-consumers.yml'
+      - 'qa/mapid_lab/projection.py'
+      - 'qa/mapid_lab/test_projection.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w04
+  cancel-in-progress: false
+jobs:
+  consumers:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validar referências sem alterar o jogo
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_*.py' -v
+          echo MAPID_W04_TYPED_PROJECTION_OK
