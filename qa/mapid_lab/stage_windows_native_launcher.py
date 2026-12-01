@@ -9,6 +9,7 @@ import sys
 
 from crash_recovery import file_bytes, is_dir, no_link
 from windows_boot import DONOR, SCRIPT_SHA, need
+from server.ruby_marshal import loads, text
 
 
 ORG = "Blue-MapID-Lab"
@@ -18,6 +19,32 @@ MARKER = "MAPID_W07B2_WINDOWS_NORMAL_NATIVE_STARTUP_SAVE_OK"
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
+
+
+
+# Exact five assets referenced by the pinned donor Scene_Intro UI and System
+# title BGM. A missing checkout file is distinct from a native decoder fault.
+INTRO_ASSETS = {
+    "Graphics/Titles/splash1.png": "fc0a8e2d7a52ada9abb5c6a02efd877592591c5d",
+    "Graphics/Titles/splash2.png": "6515080bf03ca5445e7818a4a2060401d8c4ce4c",
+    "Graphics/Titles/title.png": "5724f3156a1e5fe4a9420864cdcc4559b0759872",
+    "Graphics/Titles/start.png": "94e6410ab09f9aaaf38128f813fb3677e59f6038",
+    "Audio/BGM/Title.ogg": "1f7e8360e3c242e3d31d1afa9a30ced26ec8ae1a",
+}
+
+
+def intro_preflight(game):
+    system = loads(file_bytes(game/"Data"/"System.rxdata")).attrs
+    need(text(system["@title_bgm"].attrs["@name"]) == "Title", "pinned title audio changed")
+    result = {}
+    for relative, expected in INTRO_ASSETS.items():
+        data = file_bytes(game/relative)
+        header = b"\x89PNG\r\n\x1a\n" if relative.endswith(".png") else b"OggS"
+        need(data.startswith(header), f"pinned intro media container invalid: {relative}")
+        found = hashlib.sha1(f"blob {len(data)}\0".encode("ascii")+data).hexdigest()
+        need(found == expected, f"pinned intro media bytes differ: {relative}")
+        result[relative] = found
+    return result
 
 
 def configuration(source):
@@ -51,6 +78,7 @@ def stage(install, mesa):
     need(not os.path.lexists(observer), "observer path already occupied")
     need(sha(file_bytes(game/"Data"/"Scripts.rxdata")) == SCRIPT_SHA, "cannot use patched game Main for W07b2")
     need(not os.path.lexists(install/"Blue-MapID-Lab.exe"), "launcher path already occupied")
+    intro = intro_preflight(game)
     config.write_text(configuration(file_bytes(config).decode("utf-8-sig")), encoding="utf-8", newline="\n")
     observer.write_bytes(Path(__file__).with_name("windows_launcher_observer.rb").read_bytes())
     for name in ("opengl32.dll", "libglapi.dll", "libgallium_wgl.dll"):
@@ -59,10 +87,11 @@ def stage(install, mesa):
             (game/name).write_bytes(src.read_bytes())
     need((game/"opengl32.dll").is_file(), "verified renderer missing")
     result = {"runtime": sha(file_bytes(game/"Game.exe")), "configuration": sha(file_bytes(config)),
-              "unchanged_native_scripts": SCRIPT_SHA, "observer": sha(file_bytes(observer))}
+              "unchanged_native_scripts": SCRIPT_SHA, "observer": sha(file_bytes(observer)),
+              "verified_stock_intro_assets": intro}
     with (install/"native-stage.json").open("x", encoding="utf-8") as receipt:
         json.dump(result, receipt)
-    print("W07b2 stage prepared; native startup is not yet proved")
+    print("W07b2 stage prepared with all 5 original intro assets; native startup is not yet proved")
 
 
 if __name__ == "__main__":

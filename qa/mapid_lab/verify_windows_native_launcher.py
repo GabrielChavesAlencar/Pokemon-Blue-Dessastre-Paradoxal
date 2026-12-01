@@ -2,13 +2,14 @@
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import sys
 import tempfile
 import time
 
 from crash_recovery import file_bytes, is_dir, no_link
-from stage_windows_native_launcher import APP, MARKER, ORG
+from stage_windows_native_launcher import APP, INTRO_ASSETS, MARKER, ORG
 from verify_windows_launcher import NAME, OWNER, OWNER_BYTES, SELECTORS, sha
 from windows_boot import DONOR, SCRIPT_SHA, need
 from windows_owned_job import OwnedWindowsJob, windows_for
@@ -21,7 +22,8 @@ TRACE_LABELS = frozenset({
     "observer_active", "native_preload", "stock_main", "stock_system", "stock_intro",
     "title", "title_confirm", "stock_load_screen", "load_menu", "menu_confirm",
     "game_create", "game_reopen", "native_field_create", "native_field_reopen",
-    "native_root_mismatch", "native_observer_guard_failed",
+    "native_root_mismatch", "native_observer_guard_failed", "intro_initialize",
+    "intro_splash", "title_rendering",
 })
 ERROR_CUES = (
     "script error", "syntaxerror", "runtimeerror", "typeerror", "nameerror",
@@ -40,9 +42,32 @@ def trace_label(app, pid):
     return text if text in TRACE_LABELS else "unrecognized observer trace"
 
 
-def diagnostics(out, stage, snapshot, phase, report=None):
+FAULT_SCHEMA = re.compile(
+    r"(?P<exception>[A-Za-z_][A-Za-z_:]{0,30})\|(?P<section>other|[0-9]{1,4})\|"
+    r"(?P<line>[0-9]{1,5})\|(?P<method>[A-Za-z_][A-Za-z_?=]{0,29})\|"
+    r"(?P<cue>argument_count|undefined_method|undefined_constant|file_not_found|"
+    r"asset_decode|audio|graphics|unexpected_value|unclassified)\|"
+    r"(?P<asset>none|(?:splash[12]|title_background|title_prompt|title_audio)"
+    r"(?:\+(?:splash[12]|title_background|title_prompt|title_audio))*)"
+)
+
+
+def native_faults(app, pid):
+    p = app/f"fault-{pid}.txt"
+    if not p.is_file() or not no_link(p) or p.stat().st_size > 3_000:
+        return []
+    lines = file_bytes(p).decode("ascii", errors="replace").splitlines()
+    result = []
+    for line in lines[:10]:
+        m = FAULT_SCHEMA.fullmatch(line)
+        if m:
+            result.append(m.groupdict())
+    return result
+
+
+def diagnostics(out, stage, snapshot, faults, phase, report=None):
     known = {
-        "phase": phase, "observer_trace": stage, "owned_windows": snapshot,
+        "phase": phase, "observer_trace": stage, "owned_windows": snapshot, "native_exceptions": faults,
         "diagnostic_stderr_cues": [s for s in ERROR_CUES if s in out.lower()],
     }
     if report is not None and not os.path.lexists(report):
@@ -74,7 +99,7 @@ def execute(launcher, cwd, env, log, *, app, phase, failure_receipt, args=(), ti
             if now >= next_snapshot:
                 visible = windows_for(job.pids())
                 for row in visible:
-                    tag = (row["pid"], row["type"], row["caption"])
+                    tag = (row["pid"], row["type"], row["caption"], tuple(row["message_cues"]))
                     if tag not in sampled:
                         sampled.add(tag)
                         snapshot.append(row)
@@ -84,9 +109,10 @@ def execute(launcher, cwd, env, log, *, app, phase, failure_receipt, args=(), ti
                 error = "native startup/title timed out; exact launcher and descendant job reaped"
                 break
     out = log.read_text(encoding="utf-8", errors="replace")[-8_000:]
+    faults = native_faults(app, pid)
     if error:
-        raise RuntimeError(error+"; "+diagnostics(out, observation, snapshot, phase, failure_receipt))
-    return pid, rc, out.strip(), observation, snapshot
+        raise RuntimeError(error+"; "+diagnostics(out, observation, snapshot, faults, phase, failure_receipt))
+    return pid, rc, out.strip(), observation, snapshot, faults
 
 
 def verify(root, receipt):
@@ -110,6 +136,7 @@ def verify(root, receipt):
          sha(file_bytes(scripts)) == stage["unchanged_native_scripts"] == SCRIPT_SHA and
          sha(file_bytes(game/"mkxp.json")) == stage["configuration"] and
          sha(file_bytes(game/"BlueMapIDObserver.rb")) == stage["observer"] and
+         stage["verified_stock_intro_assets"] == INTRO_ASSETS and
          file_bytes(install/OWNER) == OWNER_BYTES, "not the pinned normal runtime package")
     env = {k:v for k,v in os.environ.items() if k not in SELECTORS and not any(
         label in k.upper() for label in ("TOKEN", "SECRET", "PASSWORD"))}
@@ -129,7 +156,7 @@ def verify(root, receipt):
         ("requested_save_directory",{"BLUE_MAPID_LAB_SAVE_DIR":str(wrong)},"caller attempted"),
         ("spoofed_roaming_account",{"APPDATA":str(wrong)},"mixed Windows profile"),
     )):
-        _,rc,out,_,_ = execute(exe, wrong, {**env,**corrupt}, lab/f"reject-{i}.log", timeout=30,
+        _,rc,out,_,_,_ = execute(exe, wrong, {**env,**corrupt}, lab/f"reject-{i}.log", timeout=30,
                                app=app, phase=key, failure_receipt=failure_receipt)
         need(rc==17 and out.startswith("BLUE_MAPID_LAB_REFUSED:") and reason in out and
              file_bytes(sent)==unrelated and not os.path.lexists(roaming/ORG) and
@@ -137,11 +164,11 @@ def verify(root, receipt):
         controls[key] = "refused before creating Lab roots"
     first_bytes = None
     for phase in ("create","reopen"):
-        parent,rc,out,observation,snapshot = execute(exe, wrong, env, lab/f"{phase}.log",
+        parent,rc,out,observation,snapshot,faults = execute(exe, wrong, env, lab/f"{phase}.log",
                                                       app=app, phase=phase, failure_receipt=failure_receipt)
         witness = app/f"native-{parent}.txt"
         if rc != 0 or not witness.is_file():
-            detail = diagnostics(out, observation, snapshot, phase, failure_receipt)
+            detail = diagnostics(out, observation, snapshot, faults, phase, failure_receipt)
             raise RuntimeError(f"normal {phase} did not reach native field (status={rc}): {detail}")
         pieces = file_bytes(witness).decode("utf-8").splitlines()
         need(len(pieces)==10 and pieces[0]==phase and pieces[1]==str(parent) and
@@ -169,6 +196,7 @@ def verify(root, receipt):
         "marker": MARKER, "revision": os.environ["GITHUB_SHA"], "donor": DONOR,
         "windows_launcher_sha256": exe_hash, "native_engine_sha256": native_hash,
         "unchanged_native_scripts": SCRIPT_SHA, "mkxp_configuration_sha256": stage["configuration"],
+        "verified_stock_intro_assets": list(INTRO_ASSETS),
         "official_app_identity": {"org":ORG, "app":APP, "save_slot":SLOT},
         "runs": records, "controls": controls,
         "scope": "real donor engine startup in newly reserved hosted Windows Lab AppData namespace",

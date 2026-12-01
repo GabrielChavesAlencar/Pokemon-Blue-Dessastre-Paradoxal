@@ -91,14 +91,73 @@ module BlueMapIDNativeObserver
     exit
   end
 
+
+  EXCEPTIONS = %w[ArgumentError EOFError Errno::EACCES Errno::ENOENT IOError LoadError
+                   MKXPError NameError NoMethodError RangeError RuntimeError SecurityError
+                   SyntaxError SystemCallError TypeError ZeroDivisionError].freeze
+  METHODS = %w[addImage addBitmap bitmap bitmap= initialize load_bitmap ensureBitmap
+                initialize_copy main open_splash close_splash open_title_screen
+                close_title_screen pictureWait render transition update trigger?
+                consume_confirm pbResolveBitmap pbBGMPlay pbResolveAudioFile
+                bgm_play pbStartLoadScreen pbChoose].freeze
+  REFS = {"graphics/titles/splash1"=>"splash1","graphics/titles/splash2"=>"splash2",
+          "graphics/titles/title"=>"title_background","graphics/titles/start"=>"title_prompt",
+          "audio/bgm/title"=>"title_audio"}.freeze
+
+  def self.intro_fault(e)
+    return unless @intro_seen
+    x=e.raised_exception
+    return if x.is_a?(SystemExit)
+    cls=x.class.name
+    cls="other_exception" unless EXCEPTIONS.include?(cls)
+    method=e.method_id.to_s
+    method="other_method" unless METHODS.include?(method)
+    # MKXP labels compiled Ruby scripts SectionNNN. Preserve the numerical
+    # section and source line only, never an arbitrary path or exception text.
+    section=(e.path.to_s[/\ASection([0-9]{1,4})\z/,1] || "other")
+    line=e.lineno.to_i
+    line=0 unless line.between?(1,99_999)
+    message=x.message.to_s.byteslice(0,4096).scrub.downcase
+    cue=case message
+        when /wrong number of arguments/ then "argument_count"
+        when /undefined method/ then "undefined_method"
+        when /uninitialized constant/ then "undefined_constant"
+        when /could not (open|find)|no such file|file not found|cannot open|does not exist/ then "file_not_found"
+        when /unable to (load|decode)|failed to (load|decode)|error loading/ then "asset_decode"
+        when /audio|openal|sound|\.ogg/ then "audio"
+        when /opengl|renderer|texture|bitmap|surface|framebuffer/ then "graphics"
+        when /unexpected|syntax error/ then "unexpected_value"
+        else "unclassified"
+        end
+    refs=REFS.values_at(*REFS.keys.select { |k| message.tr("\\","/").include?(k) })
+    ref=refs.empty? ? "none" : refs.join("+")
+    record=[cls,section,line,method,cue,ref].join("|")
+    @faults ||= []
+    return if @faults.include?(record) || @faults.size>=10
+    @faults << record
+    dest=File.join(APP,"fault-#{LAUNCHER}.txt")
+    File.binwrite(dest,@faults.join("\n")+"\n")
+  rescue StandardError
+    # A trace listener may not replace the actual native exception.
+    nil
+  end
+
   def self.on_trace(e)
+    return intro_fault(e) if e.event==:raise
     case [e.event,e.method_id,e.defined_class.to_s]
     when [:call,:mainFunctionDebug,"Object"]
       diag("stock_main")
     when [:return,:set_up_system,"#<Class:Game>"]
       diag("stock_system")
     when [:call,:main,"Scene_Intro"]
+      @intro_seen=true
       diag("stock_intro")
+    when [:call,:initialize,"IntroEventScene"]
+      diag("intro_initialize")
+    when [:call,:open_splash,"IntroEventScene"]
+      diag("intro_splash")
+    when [:call,:open_title_screen,"IntroEventScene"]
+      diag("title_rendering")
     when [:call,:pbStartLoadScreen,"PokemonLoadScreen"]
       diag("stock_load_screen")
     when [:return,:open_title_screen,"IntroEventScene"]
@@ -134,6 +193,6 @@ module BlueMapIDNativeObserver
   end
   diag("native_preload")
   Input.singleton_class.prepend(ConfirmationInput)
-  TRACE = TracePoint.new(:call,:return) { |e| on_trace(e) }
+  TRACE = TracePoint.new(:call,:return,:raise) { |e| on_trace(e) }
   TRACE.enable
 end

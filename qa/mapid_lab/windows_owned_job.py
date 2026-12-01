@@ -52,6 +52,14 @@ def sanitized(text):
     return "other titled window" if token else "untitled window"
 
 
+DIALOG_CUES = (
+    "failed to load", "script syntax", "cannot load", "no such file", "missing",
+    "exception", "syntaxerror", "runtimeerror", "nameerror", "typeerror",
+    "loaderror", "renderer", "opengl", "directx", "compiler", "invalid",
+    "different app identity", "path differs", "pluginerror", "script error",
+)
+
+
 def windows_for(pids):
     """Only ask about top-level windows belonging to the exact private job."""
     win = ctypes.WinDLL("User32", use_last_error=True)
@@ -66,7 +74,39 @@ def windows_for(pids):
     win.GetClassNameW.restype = ctypes.c_int
     win.IsWindowVisible.argtypes = (wintypes.HWND,)
     win.IsWindowVisible.restype = wintypes.BOOL
+    win.EnumChildWindows.argtypes = (wintypes.HWND, proc, wintypes.LPARAM)
+    win.EnumChildWindows.restype = wintypes.BOOL
+    win.SendMessageTimeoutW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
+                                       wintypes.UINT, wintypes.UINT, ctypes.POINTER(ctypes.c_size_t))
+    win.SendMessageTimeoutW.restype = wintypes.LPARAM
     out = set()
+
+    def dialog_cues(parent):
+        result = set()
+        sampled = 0
+
+        @proc
+        def child(hwnd, _):
+            nonlocal sampled
+            if sampled >= 4:
+                return False
+            pid = wintypes.DWORD()
+            win.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            klass = ctypes.create_unicode_buffer(80)
+            win.GetClassNameW(hwnd, klass, len(klass))
+            if pid.value in pids and klass.value.lower() == "static":
+                sampled += 1
+                local = ctypes.create_unicode_buffer(512)
+                ignored = ctypes.c_size_t()
+                ok = win.SendMessageTimeoutW(hwnd, 0x000D, len(local), ctypes.addressof(local),
+                                             0x0002, 100, ctypes.byref(ignored))  # WM_GETTEXT, abort on hung
+                if ok:
+                    text = local.value.lower()
+                    result.update(word for word in DIALOG_CUES if word in text)
+            return True
+
+        win.EnumChildWindows(parent, child, 0)
+        return tuple(sorted(result))
 
     @proc
     def callback(hwnd, _):
@@ -78,11 +118,13 @@ def windows_for(pids):
             win.GetClassNameW(hwnd, klass, len(klass))
             category = "dialog" if klass.value == "#32770" else (
                 "SDL game window" if klass.value.upper().startswith("SDL") else "other window")
-            out.add((pid.value, category, sanitized(title.value)))
+            cues = dialog_cues(hwnd) if category == "dialog" else ()
+            out.add((pid.value, category, sanitized(title.value), cues))
         return True
 
     win.EnumWindows(callback, 0)
-    return [{"pid": p, "type": k, "caption": c} for p,k,c in sorted(out)]
+    return [{"pid": p, "type": k, "caption": c, "message_cues": list(words)}
+            for p,k,c,words in sorted(out)]
 
 
 class OwnedWindowsJob:
