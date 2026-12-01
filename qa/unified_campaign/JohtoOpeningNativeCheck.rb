@@ -370,7 +370,9 @@ module JohtoOpeningNativeCheck
 
   def self.begin_autosave_audit(start_count)
     method = Game.method(:auto_save)
-    file, line = method.source_location
+    # A prior isolated New Game can leave this exact QA observer installed.
+    method = method.super_method if method.owner.equal?(StockSaveTrace)
+    file, line = method&.source_location
     require!(SaveData::AUTO_SLOTS == AUTO_SLOTS && file && line == 564 &&
              File.basename(file).end_with?("Auto Multi Save.rb") &&
              (0...AUTO_EVERY).cover?(start_count) && !@autosave_audit,
