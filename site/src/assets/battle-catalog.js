@@ -149,29 +149,43 @@ function pageUrl(path,region,page){
   if(page>1)query.set('page',page);
   return path+(query.size?'?'+query:'');
 }
+const regionOrder=['KANTO','JOHTO','HOENN','SINNOH','UNOVA','KALOS','ALOLA','GALAR','PALDEA','HISUI','DECADES'];
+const sinnohGuide={trainer:'/sinnoh?aba=treinadores',boss:'/sinnoh?aba=ginasios',league:'/sinnoh?aba=liga'};
+
+function battleRegionNav(path,regionNames,current){
+  const known=regionOrder.filter(id=>regionNames.has(id));
+  const ordered=[...known,...[...regionNames.keys()].filter(id=>!known.includes(id))];
+  return '<nav class="battle-region-nav" aria-label="Regiões do guia de batalhas">'+ordered.map(id=>
+    '<a href="'+esc(pageUrl(path,id,1))+'"'+(id===current?' aria-current="page"':'')+'>'+esc(regionNames.get(id))+'</a>'
+  ).join('')+'</nav>';
+}
+
 export function battleCatalogPage(data,{url,kind='trainer',model}={}){
   if(!Object.hasOwn(paths,kind))kind='trainer';
   const q=params(url),action=paths[kind];
   const requested=(q.get('regiao')||q.get('region')||'').trim().toUpperCase();
-  const regionNames=new Map([...data.regions,...data.notices].map(x=>[x.id,x.name]));
-  // Explicit links from region guides still work. Retired filter parameters
-  // (search, category, difficulty, team and opponent level) never hide teams.
-  const region=regionNames.has(requested)?requested:'';
+  const regionNames=new Map([...data.notices,...data.regions].map(x=>[x.id,x.name]));
+  // Old region links remain valid. Other legacy filter parameters do not hide teams.
+  const region=regionNames.has(requested)?requested:
+    regionOrder.find(id=>regionNames.has(id)&&battleCatalogRows(data,kind,id).length)??regionNames.keys().next().value??'KANTO';
   const playerLevel=level(q.get('player'));
   const rows=battleCatalogRows(data,kind,region);
+  const regionName=regionNames.get(region)??region;
   const pages=Math.max(1,Math.ceil(rows.length/perPage));
   const wanted=/^[0-9]{1,5}$/.test(q.get('page')??'')?Number(q.get('page')):1;
   const page=Math.min(pages,Math.max(1,wanted));
   const pagination=pages>1?'<nav aria-label="Páginas de equipes" class="battle-pagination">'+
     (page>1?'<a class="button" href="'+esc(pageUrl(action,region,page-1))+'">← Anterior</a>':'')+
     '<span>Página '+page+' de '+pages+'</span>'+(page<pages?'<a class="button" href="'+esc(pageUrl(action,region,page+1))+'">Próxima →</a>':'')+'</nav>':'';
-  const notices=data.notices.filter(n=>!region||n.id===region);
-  const pending=notices.length?'<aside class="section battle-catalog-notices"><h2>Regiões com equipes pendentes de catálogo</h2><ul>'+
-    notices.map(n=>'<li><a href="'+esc(n.href)+'">'+esc(n.name)+'</a> · '+esc(n.reason)+'</li>').join('')+'</ul></aside>':'';
-  return '<div class="container story-container battle-catalog"><div class="section"><span class="eyebrow">Guia de batalhas</span><h1>'+titles[kind]+'</h1>'+
-    '<p>Abra os times para ver as escalações documentadas, as revanches e as dificuldades aplicáveis.</p>'+
-    '<p class="data-note">Quando a fonte confirma a regra da campanha, a estimativa usa 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>'+
-    '<p>'+rows.length+' '+(rows.length===1?'adversário':'adversários')+' no catálogo'+(region?' de '+esc(regionNames.get(region)):'')+'.</p></div>'+
-    (rows.length?'<div class="battle-catalog-grid">'+rows.slice((page-1)*perPage,page*perPage).map(r=>card(r,playerLevel,regionNames,model)).join('')+'</div>':
-      '<p class="data-note">Ainda não há equipes documentadas nesta seção.</p>')+pagination+pending+'</div>';
+  const notice=data.notices.find(n=>n.id===region);
+  const guide=region==='SINNOH'?sinnohGuide[kind]:notice?.href;
+  const empty='<div class="panel battle-region-empty"><p>'+esc(notice?.reason??'Ainda não há equipes documentadas nesta seção desta região.')+'</p>'+
+    (guide?'<a class="text-link" href="'+esc(guide)+'">'+(region==='SINNOH'?'Consultar o guia de Sinnoh':'Ver referências da região')+' ↗</a>':'')+'</div>';
+  return '<div class="container story-container battle-catalog"><header class="section"><span class="eyebrow">Guia de batalhas</span><h1>'+titles[kind]+'</h1>'+
+    '<p>Escolha uma região para ver as equipes, revanches e dificuldades documentadas.</p>'+
+    battleRegionNav(action,regionNames,region)+'</header><section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
+    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2><p class="data-note">'+rows.length+' '+(rows.length===1?'adversário':'adversários')+' no catálogo</p></div>'+
+    (rows.length?'<p class="data-note battle-region-note">Quando a fonte confirma a regra da campanha, a estimativa usa 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>'+
+      '<div class="battle-catalog-grid">'+rows.slice((page-1)*perPage,page*perPage).map(r=>card(r,playerLevel,regionNames,model)).join('')+'</div>':empty)+
+    pagination+'</section></div>';
 }

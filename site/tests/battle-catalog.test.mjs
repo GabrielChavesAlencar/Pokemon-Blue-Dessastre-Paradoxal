@@ -82,7 +82,7 @@ test('changing one card recalculates both level tiers without changing variants'
 });
 test('catalog fetch recovers from failures and escapes data',async()=>{
   const data={...catalog,rows:[{...catalog.rows[0],name:'<script>'}]};
-  const html=battleCatalogPage(data,{url:'/treinadores',model});
+  const html=battleCatalogPage(data,{url:'/treinadores?regiao=decades',model});
   assert.doesNotMatch(html,/<script>/);
   assert.match(html,/&lt;script&gt;/);
   let calls=0;
@@ -91,4 +91,27 @@ test('catalog fetch recovers from failures and escapes data',async()=>{
   assert.equal((await loadBattleCatalog(fetcher)).rows.length,catalog.rows.length);
   await loadBattleCatalog(fetcher);
   assert.equal(calls,2);
+});
+
+test('each battle route separates regions, selects one and preserves regional paging',()=>{
+  for(const [kind,path] of [['trainer','/treinadores'],['boss','/chefes'],['league','/liga']]){
+    const kanto=battleCatalogPage(catalog,{url:path,kind,model});
+    assert.match(kanto,/aria-current="page">Kanto<\/a>/);
+    assert.match(kanto,/id="battle-region-heading">Kanto<\/h2>/);
+    for(const region of ['johto','hoenn','sinnoh','unova','kalos','decades'])
+      assert.ok(kanto.includes('href="'+path+'?regiao='+region+'"'));
+    assert.doesNotMatch(kanto,/<form|class="battle-filters"/);
+    const hoenn=battleCatalogPage(catalog,{url:path+'?regiao=hoenn',kind,model});
+    assert.match(hoenn,/aria-current="page">Hoenn<\/a>/);
+    assert.match(hoenn,/id="battle-region-heading">Hoenn<\/h2>/);
+    assert.doesNotMatch(hoenn,/>Brock<|>Lorelei</);
+    const sinnoh=battleCatalogPage(catalog,{url:path+'?regiao=sinnoh',kind,model});
+    const tab={trainer:'treinadores',boss:'ginasios',league:'liga'}[kind];
+    assert.ok(sinnoh.includes('href="/sinnoh?aba='+tab+'"'));
+    assert.match(sinnoh,/id="battle-region-heading">Sinnoh<\/h2>/);
+    assert.doesNotMatch(sinnoh,/class="panel battle-catalog-card"/);
+  }
+  const page=battleCatalogPage(catalog,{url:'/treinadores?region=DECADES&page=2',model});
+  assert.match(page,/href="\/treinadores\?regiao=decades&amp;page=3"/);
+  assert.match(page,/aria-current="page">Decades<\/a>/);
 });
