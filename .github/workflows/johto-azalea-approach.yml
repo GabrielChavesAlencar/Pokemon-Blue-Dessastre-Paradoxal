@@ -1,4 +1,4 @@
-name: "Johto regional - quiz nativo no 1F da Torre de Rádio"
+name: "Johto regional - porta do Ginásio de Goldenrod e travas de Whitney"
 
 on:
   push:
@@ -10,7 +10,8 @@ on:
       - 'qa/unified_campaign/johto_goldenrod_center.py'
       - 'qa/unified_campaign/JohtoGoldenrodCenterCheck.rb'
       - 'qa/unified_campaign/johto_goldenrod_radio.py'
-      - 'qa/unified_campaign/JohtoGoldenrodRadioCheck.rb'
+      - 'qa/unified_campaign/johto_goldenrod_gym.py'
+      - 'qa/unified_campaign/JohtoGoldenrodGymCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
       - 'qa/unified_campaign/johto-author-geometry-v1.json'
@@ -69,7 +70,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_goldenrod_radio
+        run: python -m qa.unified_campaign.johto_goldenrod_gym
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}

@@ -14,6 +14,7 @@ from qa.unified_campaign import johto_r34_daycare as day
 from qa.unified_campaign import johto_goldenrod_center as center
 from qa.unified_campaign import johto_goldenrod_blackout as blackout
 from qa.unified_campaign import johto_goldenrod_radio as radio
+from qa.unified_campaign import johto_goldenrod_gym as gym
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -691,6 +692,95 @@ puts "exact Radio Ruby quiz result"
         self.assertEqual(out.stdout.strip(),b"exact Radio Ruby quiz result")
         for malformed in (real[:-1],real.replace(T.encode(),T.upper().encode()),radio.config(T,[800,801,801])):
             self.assertNotEqual(invoke(malformed).returncode,0)
+
+
+class GoldenrodGymGateContract(unittest.TestCase):
+    def test_gym_receipt_requires_each_prerequisite_and_never_a_false_plain(self):
+        raw=("JOHTO_GOLDENROD_GYM_RESULT_V1\n"+T+"\n801,21,17\n27,26,27,26\n"
+             "801,38,9,802,6,24\n802,13,5\n0,0,0,6,0,0,5,0,0,3,0,0,7,1,0\n0,0,0\n"
+             "802,6,25,801,38,10\n801,21,17\n106,106,0,0\n").encode()
+        result=gym.proof(raw,T,[800,801,802])
+        self.assertTrue(result["hive_ilex_quiz_required_independently"])
+        self.assertTrue(result["plain_before_actual_battle_rejected"])
+        self.assertEqual(result["native_battle_invocations"],0)
+        for bad in (raw[:-1],raw.replace(b"6,0,0,5,0,0",b"6,1,0,5,0,0"),
+                    raw.replace(b"7,1,0",b"7,1,1"),
+                    raw.replace(b"\n0,0,0\n",b"\n0,1,0\n"),
+                    raw.replace(b"802,6,25,801,38,10",b"802,6,25,801,38,9"),
+                    raw.replace(b"106,106,0,0",b"106,106,0,1")):
+            with self.assertRaises(source.SourceError):
+                gym.proof(bad,T,[800,801,802])
+
+    def test_gym_binding_uses_pinned_original_guards_not_battle_or_badge_award(self):
+        self.assertEqual((gym.WHITNEY,gym.EXIT),((13,4),(6,25)))
+        self.assertFalse(gym.SCOPE["whitney_roster_compiled_or_battled"])
+        self.assertFalse(gym.SCOPE["plain_badge_granted_or_claimed"])
+        self.assertLess(len(gold.read_runtime_harness(gym).replace(bytes([10]),bytes([13,10]))),12_000)
+        code=(a.ci.ROOT/gym.RUBY).read_text()
+        self.assertIn('event.list.first.parameters==[SCRIPT]',code)
+        self.assertIn('check_event_trigger_there([0])',code)
+        self.assertIn('claim=BlueJohtoGoldenrod.whitney_badge',code)
+        self.assertIn('method(:whitney).super_method==authored',code)
+        self.assertIn('[0,6,5,3,7].each',code)
+        self.assertNotIn('award(state,"JOHTO","PLAIN")',code)
+        self.assertNotIn('flags["goldenrod_whitney_won"]=',code)
+
+    def test_same_ruby_handler_requires_hive_ilex_quiz_and_roster(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Game.exe ainda executa o mesmo Ruby original")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/gym.RUBY,root/a.ilex.GOLDENROD)
+        driver="""
+event=ARGV.shift
+ARGV.each { |f| load f }
+class Profile
+  attr_accessor :blue_regions
+end
+$PokemonGlobal=Profile.new
+module BlueRegions
+  def self.new_state(region); {"current"=>region,"badges"=>[]}; end
+  def self.local_achievements(state,_); state.fetch("badges"); end
+  def self.award(state,_,badge); state.fetch("badges") << badge; true; end
+end
+module BlueJohtoPilot
+  def self.regional_state; $PokemonGlobal.blue_regions; end
+  def self.progress; regional_state["flags"] ||= {}; end
+end
+class TrainerBattle
+  def self.start(*); abort "test cannot fake battle"; end
+end
+def _INTL(text); text; end
+q=JohtoGoldenrodGymCheck
+b=BlueJohtoGoldenrod
+q.decode_config(STDIN.read)
+raise unless event==q::SCRIPT
+b.singleton_class.prepend(q::Witness)
+q.instance_variable_set(:@active,true)
+q.instance_variable_set(:@results,[])
+[0,6,5,3,7].each do |mask|
+  _,prior=q.fixture(mask)
+  q.instance_variable_set(:@messages,[])
+  q.instance_variable_set(:@readiness,[])
+  raise unless eval(event)==false && b.progress==prior
+  raise unless q.messages==[mask==7 ? q::NO_TEAM : q::BLOCK]
+  raise unless q.readiness==(mask==7 ? [false] : [])
+end
+q.instance_variable_set(:@messages,[])
+raise unless b.whitney_badge==false && !b.plain_earned? && q.messages==[q::NO_PLAIN]
+raise unless q.results==[false]*5
+puts "original Whitney conditions verified"
+"""
+        wire=gym.config(T,[800,801,802])
+        with tempfile.TemporaryDirectory() as temp:
+            def run(raw):
+                return subprocess.run([ruby,"--disable-gems","-e",driver,gym.EVENT_SCRIPT,*map(str,files)],
+                                      cwd=temp,input=raw,capture_output=True,check=False,timeout=20)
+            result=run(wire)
+            self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+            self.assertEqual(result.stdout.strip(),b"original Whitney conditions verified")
+            for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),gym.config(T,[800,800,802])):
+                self.assertNotEqual(run(bad).returncode,0)
 
 
 if __name__=="__main__":
