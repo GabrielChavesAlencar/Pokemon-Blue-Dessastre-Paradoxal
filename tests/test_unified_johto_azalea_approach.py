@@ -46,26 +46,29 @@ class AzaleaApproachContract(unittest.TestCase):
         with self.assertRaises(source.SourceError):
             a.select_pair(set(range(800,999)),set())
 
-    def test_proof_requires_two_native_wins_and_no_progress_loss_after_blackout(self):
+    def test_proof_requires_proton_clear_only_after_three_real_wins_and_reentry(self):
         cfg={"ids":[800,801,802,803],"spawn":[801,24,20]}
-        raw=("JOHTO_WELL_ROCKET1_RESULT_V1\n"+T+
-             "\n801,24,20\n803,34,19,0,0\n803,34,28,0,1,2,1,0,0\n"
-             "801,24,20,1,2,1,1,1,3\n803,34,28,1,2,0\n"
-             "803,34,19,1,1,3,2,0,0,0\n803,34,19,2,3,0\n801,49,21\n204\n").encode()
+        raw=("JOHTO_WELL_PROTON_RESULT_V1\n"+T+
+             "\n801,24,20\n803,27,11,0,0,0\n803,34,28,0,1,2,1,0,0\n"
+             "803,27,11,1,1,0\n803,34,19,1,1,3,2,0,0,0\n"
+             "803,27,11,2,1,2,2,0,0,1\n803,27,11,3,1,0\n801,49,21\n270\n").encode()
         out=a.proof(raw,T,cfg)
-        self.assertEqual(out["genuine_battle_decisions"],[1,2,1])
-        self.assertEqual(out["battle_grunt_versions"],[0,1,1])
+        self.assertEqual(out["genuine_battle_decisions"],[1,1,1])
         self.assertEqual(out["grunts_battled"],[0,1])
-        self.assertTrue(out["real_first_grunt_win_not_seeded"])
-        self.assertEqual(out["real_grunt_wins_after_second_loss_and_reentry"],[0])
-        self.assertEqual(out["real_grunt_wins_after_second_win_and_reentry"],[0,1])
-        self.assertEqual(out["grunts_duplicate_denied_without_rebattle"],[0,1])
-        for one,two in ((b"34,19,0,0",b"34,19,1,0"),
-                        (b"801,24,20,1,2,1,1,1,3",b"801,24,20,1,2,1,2,1,3"),
+        self.assertEqual(out["proton_source_hgss_id"],486)
+        self.assertEqual(out["proton_native_roster"],[["ZUBAT",8],["KOFFING",12]])
+        self.assertEqual(out["proton_action_denied_with_grunt_wins"],[0,1])
+        self.assertFalse(out["prior_grunt_wins_seeded"])
+        self.assertTrue(out["mission_cleared_by_proton_victory_only"])
+        self.assertTrue(out["clear_retained_after_physical_reentry"])
+        self.assertTrue(out["proton_duplicate_denied_without_rebattle"])
+        for one,two in ((b"27,11,0,0,0",b"27,11,1,0,0"),
+                        (b"27,11,1,1,0",b"27,11,1,1,1"),
                         (b"34,28,0,1,2,1,0,0",b"34,28,0,1,2,1,0,2"),
-                        (b"34,19,1,1,3,2,0,0,0",b"34,19,1,1,3,2,0,0,1"),
-                        (b"34,19,2,3,0",b"34,19,1,3,0"),
-                        (b"204\n",b"300\n")):
+                        (b"27,11,2,1,2,2,0,0,1",b"27,11,2,1,2,2,0,9,1"),
+                        (b"27,11,2,1,2,2,0,0,1",b"27,11,2,1,2,2,0,0,0"),
+                        (b"27,11,3,1,0",b"27,11,4,1,0"),
+                        (b"270\n",b"300\n")):
             with self.assertRaises(source.SourceError):
                 a.proof(raw.replace(one,two),T,cfg)
 
@@ -90,6 +93,25 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertNotIn("TrainerBattle.start",code) # invoked only by pinned JohtoAzalea
         self.assertNotIn("battle.decision =",code)
         self.assertNotIn('flags["slowpoke_grunts"]=',code.replace('==',' eq '))
+
+    def test_proton_pbs_and_story_are_source_bound_and_not_forced(self):
+        pbs=a.rocket.trainers_pbs(proton=True).decode()
+        self.assertEqual(pbs.split("[BLUE_JOHTO_ROCKET_PROTON,Proton,0]")[1],
+                         "\nPokemon = ZUBAT,8\nPokemon = KOFFING,12\n")
+        self.assertEqual(a.proton.PROTON_EVENT,"BlueJohtoAzalea.rocket_executive")
+        self.assertEqual(a.proton.SOURCE_BLOB,"e602ecb6369ad3710a639962e460e763aa4c3a3d")
+        code=(a.ci.ROOT/"qa/unified_campaign/JohtoWellProtonCheck.rb").read_text("utf-8")
+        self.assertIn("answer=super",code)
+        self.assertIn("battle.decision==0",code)
+        self.assertIn("R0.keep_stock_battle_audio",code)
+        self.assertNotIn('flags["slowpoke_well_cleared"]=',code.replace('==',' eq '))
+        self.assertNotIn('flags["slowpoke_grunts"]=',code.replace('==',' eq '))
+        self.assertNotIn("TrainerBattle.start",code)
+        native=a.rocket.compile_native_into_existing(proton=True)
+        self.assertIn("rocket_trainers.length==3",native)
+        self.assertIn("[:BLUE_JOHTO_ROCKET_PROTON,\"Proton\",0]",native)
+        self.assertIn("[[:ZUBAT,8,nil],[:KOFFING,12,nil]]",native)
+        self.assertIn("Marshal.dump(value)==Marshal.dump(readback.fetch(key))",native)
 
     def test_loss_diagnostics_keep_event_message_and_bounded_original_cause(self):
         vanilla=b"known test Main preimage"
@@ -169,7 +191,7 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertIn(a.LOCAL_PBS_METADATA,compile)
         self.assertNotIn("Game.initialize",compile)
         self.assertIn("original_metadata.merge(local_metadata)",compile)
-        self.assertIn("JohtoWellRocket1Check.run",game)
+        self.assertIn("JohtoWellProtonCheck.run",game)
         self.assertNotIn("Compiler.send(",game)
 
     def test_compilation_must_preserve_every_base_dataset_and_nonregional_row(self):

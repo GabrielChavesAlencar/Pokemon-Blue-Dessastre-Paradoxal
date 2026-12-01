@@ -24,6 +24,7 @@ from qa.unified_campaign import johto_route32_south_audit as g
 from qa.unified_campaign import johto_slowpoke_well_trial as well
 from qa.unified_campaign import johto_well_story_gate as story
 from qa.unified_campaign import johto_well_rocket as rocket
+from qa.unified_campaign import johto_well_proton as proton
 from server.ruby_marshal import loads, text
 
 REF="refs/heads/feature/johto-azalea-approach-qa"
@@ -33,7 +34,7 @@ ORIGIN="https://github.com/HazyCrazy/Pokemon-Decades.git"
 RECEIPT="blue-johto-azalea-approach-receipt.json"
 CORE="Data/blue-johto-regional-core.rb"
 HARNESS="Data/blue-johto-azalea-approach.rb"
-ROCKET1_HARNESS="Data/blue-johto-well-rocket1.rb"
+PROTON_HARNESS="Data/blue-johto-well-proton.rb"
 MAIN_SHA256="6f9407566ec68b2101ebae1372d7ad1733057a26669ad52756774ae834deea2e"
 PLUGIN_CACHE="Data/PluginScripts.rxdata"
 PLUGIN_CACHE_BLOB="b3d777e59e766b6008cc1944873b39ca82fc5c27"
@@ -49,8 +50,8 @@ PHASES={"MAIN_ENTERED","PLUGINS_LOADING","PLUGINS_READY","CONNECTIONS_COMPILING"
         "CONNECTIONS_READY","METADATA_COMPILING","METADATA_READY","REGIONAL_COMPILED",
         "NATIVE_INITIALIZING","NATIVE_WALK","NATIVE_RETURNED",
         "ROCKET_TYPES_COMPILING","ROCKET_TEAMS_COMPILING","ROCKET_TEAMS_READY",
-        "ROCKET1_ORDER_BLOCK","ROCKET1_REAL_FIRST_WIN","ROCKET1_REAL_SECOND_LOSS",
-        "ROCKET1_BLACKOUT_REENTRY","ROCKET1_REAL_SECOND_WIN","ROCKET1_BOTH_WINS_REENTRY"}
+        "PROTON_BLOCKS_WITH_NO_GRUNT_WINS","PROTON_REAL_GRUNT0_WIN","PROTON_BLOCKS_WITH_ONE_GRUNT_WIN",
+        "PROTON_REAL_GRUNT1_WIN","PROTON_NATIVE_EXECUTIVE_WIN","PROTON_CLEAR_REENTRY"}
 R33,AZALEA=(109,82)
 W_SW,EDGE_R,EDGE_A,WELL=(12,31),(0,35),(57,27),(49,20)
 LEGS=[16,15,15,16]
@@ -153,6 +154,7 @@ def build_payload(game,stage,author_rows,tools):
     payload.update(changes)
     payload.update(story.stage_on_town(payload,qa,tools))
     payload.update(rocket.stage_rockets(payload,qa,tools))
+    payload.update(proton.stage_proton(payload,qa,tools))
     # Keep the original compact art required by the appended tiles definitions.
     art=set()
     for f in (stage/"Graphics").rglob("*.png"):
@@ -195,32 +197,32 @@ def regional_pbs(ids):
 
 def config(token,ids):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Token Azalea inválido.")
-    return ("JOHTO_WELL_ROCKET1_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
+    return ("JOHTO_WELL_PROTON_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
 
 
 def proof(raw,token,scenario):
-    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Rocket inválido.")
+    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Proton inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==11 and lines[:2]==["JOHTO_WELL_ROCKET1_RESULT_V1",token] and
+    REQUIRE(len(lines)==11 and lines[:2]==["JOHTO_WELL_PROTON_RESULT_V1",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",x) for x in lines[2:]),
-            "Formato do recibo Rocket inválido.")
+            "Formato do recibo Proton inválido.")
     _,a,_,b=scenario["ids"]
-    spawn,order,win0,loss1,kept,win1,after,finish,steps=[
+    spawn,zero,first,one,second,won,again,finish,steps=[
         list(map(int,x.split(","))) for x in lines[2:]]
-    REQUIRE(spawn==scenario["spawn"] and order==[b,34,19,0,0] and
-            len(win0)==9 and win0[:5]==[b,34,28,0,1] and 1<=win0[5]<=24 and win0[6:]==[1,0,0] and
-            len(loss1)==9 and loss1[:5]==[a,24,20,1,2] and 1<=loss1[5]<=24 and loss1[6:]==[1,1,3] and
-            kept==[b,34,28,1,2,0] and len(win1)==10 and win1[:5]==[b,34,19,1,1] and
-            1<=win1[5]<=24 and win1[6:]==[2,0,0,0] and after==[b,34,19,2,3,0] and
-            finish==[a,49,21] and len(steps)==1 and 150<=steps[0]<300,
-            "Motor não comprovou ordem, primeira vitória, derrota/retorno e segunda vitória.")
+    REQUIRE(spawn==scenario["spawn"] and zero==[b,27,11,0,0,0] and
+            len(first)==9 and first[:5]==[b,34,28,0,1] and 1<=first[5]<=24 and first[6:]==[1,0,0] and
+            one==[b,27,11,1,1,0] and len(second)==10 and second[:5]==[b,34,19,1,1] and
+            1<=second[5]<=24 and second[6:]==[2,0,0,0] and
+            len(won)==10 and won[:5]==[b,27,11,2,1] and 1<=won[5]<=24 and
+            won[6:]==[2,0,0,1] and again==[b,27,11,3,1,0] and
+            finish==[a,49,21] and len(steps)==1 and 240<=steps[0]<300,
+            "Motor não comprovou os dois bloqueios, as três vitórias e a missão ainda limpa após retorno.")
     return {"grunt_identity_source_hgss_ids":[101,12],"grunts_registered":2,"grunts_battled":[0,1],
-            "grunt1_order_denial_before_first_win":True,"genuine_battle_decisions":[1,2,1],
-            "battle_grunt_versions":[0,1,1],"blackout_to_synthetic_checkpoint":True,
-            "real_first_grunt_win_not_seeded":True,"real_grunt_wins_after_second_loss_and_reentry":[0],
-            "real_grunt_wins_after_second_win_and_reentry":[0,1],
-            "grunts_duplicate_denied_without_rebattle":[0,1],
-            "battle_move_choices":[win0[5],loss1[5],win1[5]],"stock_autosave_counter":steps[0]}
+            "proton_source_hgss_id":proton.PROTON_HGSS_ID,"proton_native_roster":[["ZUBAT",8],["KOFFING",12]],
+            "proton_action_denied_with_grunt_wins":[0,1],"genuine_battle_decisions":[1,1,1],
+            "battle_choices":[first[5],second[5],won[5]],"prior_grunt_wins_seeded":False,
+            "mission_cleared_by_proton_victory_only":True,"clear_retained_after_physical_reentry":True,
+            "proton_duplicate_denied_without_rebattle":True,"stock_autosave_counter":steps[0]}
 
 
 def safe_clone(where,game):
@@ -284,7 +286,7 @@ def regional_main(raw, compile_only, token):
                                                  (local_metadata.keys & original_metadata.keys).empty?
   save_data(original_metadata.merge(local_metadata), "Data/map_metadata.dat")
   File.binwrite("{PHASE}", "METADATA_READY")
-{rocket.compile_native_into_existing()}  File.binwrite("{ci.COMPILED}", "{token}")
+{rocket.compile_native_into_existing(proton=True)}  File.binwrite("{ci.COMPILED}", "{token}")
   File.binwrite("{PHASE}", "REGIONAL_COMPILED")
 '''
     else:
@@ -292,13 +294,13 @@ def regional_main(raw, compile_only, token):
   load "{CORE}"
   load "{HARNESS}"
   load "{rocket.PROBE}"
-  load "{ROCKET1_HARNESS}"
+  load "{PROTON_HARNESS}"
   JohtoOpeningNativeCheck.isolate_save_directory
   Game.initialize
   raise "Language selector not supported by the headless fixture" if Settings::LANGUAGES.size > 1
   Game.set_up_system
   File.binwrite("{PHASE}", "NATIVE_WALK")
-  JohtoWellRocket1Check.run("{ci.CONFIG}", "{ci.RESULT}")
+  JohtoWellProtonCheck.run("{ci.CONFIG}", "{ci.RESULT}")
   File.binwrite("{PHASE}", "NATIVE_RETURNED")
 '''
     suffix=f'''rescue Exception => error
@@ -421,7 +423,8 @@ def run():
         verify_cache(game)
         story.verify_kurt_sprite(game,ci.run_git,preview.BASE_REV)
         regional_story=story.checked_story(ci.ROOT,ci.run_git)
-        rocket_types=rocket.exact_native_sources(game,ci.run_git,preview.BASE_REV)
+        rocket_types=rocket.exact_native_sources(game,ci.run_git,preview.BASE_REV,proton=True)
+        proton.verify_art(game,ci.run_git,preview.BASE_REV)
         ci.pin_autosave_plugin(o.read(game,ci.AUTOSAVE_PLUGIN,limit=64_000))
         preview.ensure_base(game)
         extracted=geometry.prepare(work)
@@ -438,7 +441,9 @@ def run():
             ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata","Auto *.rxdata"))
         o.apply_to_copy(game,target,payload,old)
         for rel,blob in {**regional_pbs(scenario["ids"]),rocket.TYPES:rocket_types,
-                             rocket.TRAINERS:rocket.trainers_pbs(),rocket.QA_BATTLE_ART:o.read(game,rocket.BATTLE_ART),
+                             rocket.TRAINERS:rocket.trainers_pbs(proton=True),
+                             rocket.QA_BATTLE_ART:o.read(game,rocket.BATTLE_ART),
+                             proton.TARGET_BATTLE:o.read(game,proton.BATTLE_PLACEHOLDER),
                              rocket.READY:rocket.READY_VALUE.encode("ascii")}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
@@ -447,7 +452,7 @@ def run():
                          CORE:o.read(ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
                          HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=24_000),
                          rocket.PROBE:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket0Check.rb",limit=24_000),
-                         ROCKET1_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket1Check.rb",limit=24_000)}.items():
+                         PROTON_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellProtonCheck.rb",limit=24_000)}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         # No Blue install, launcher, release or editor script is invoked.
@@ -465,15 +470,15 @@ def run():
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
-        print("JOHTO_AZALEA_QA_PHASE: prove_two_real_rocket_wins_and_second_rocket_blackout",flush=True)
-        run_regional_engine(target,profile,token,compile_only=False,timeout=280)
+        print("JOHTO_AZALEA_QA_PHASE: prove_proton_guards_three_real_battles_and_mission_clear",flush=True)
+        run_regional_engine(target,profile,token,compile_only=False,timeout=300)
         REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
         witnessed=proof(o.read(target,ci.RESULT,limit=2000),token,scenario)
         REQUIRE(ci.digest_files(game)==before and
                 all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
-        result={"schema":5,"status":"WINDOWS_REGIONAL_JOHTO_SLOWPOKE_ROCKET1_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":6,"status":"WINDOWS_REGIONAL_JOHTO_SLOWPOKE_PROTON_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
@@ -482,7 +487,7 @@ def run():
                 "staged_maps_sha256":scenario["staged_map_sha256"],
                 "source_topology_references":{well.ZONE_URL+path:sha for path,sha in well.ZONE_BLOBS.items()},
                 **witnessed,"blue_or_windows_installer_run":False,"shared_world_run":False,
-                "authored_source_files_changed":False,"terrain_changed":False,"new_qa_transfer_events":4,"new_qa_story_actors":3,
+                "authored_source_files_changed":False,"terrain_changed":False,"new_qa_transfer_events":4,"new_qa_story_actors":4,
                 "production_ids":False,"union_cave_retested":False,"slowpoke_well_b1f_entered":True,
                 "story_callback_called":True,"story_flags_seeded":False,"story_guard_v3_reused":True,
                 "synthetic_zephyr_prerequisite_only":True,"falkner_battle_replayed":False,
@@ -490,8 +495,12 @@ def run():
                 "kurt_hgss_source":{story.HGSS_KURT_URL:story.HGSS_KURT_BLOB},
                 "kurt_native_sprite_blob":story.SPRITE_BLOB,
                 "story_runtime_blobs":{path:sha for path,(sha,_) in story.SOURCES.items()},
-                "b2f_entered":False,"rocket_battles_tested":True,"loss_and_blackout_tested":True,
-                "grunt1_battle_tested":True,"proton_battle_tested":False,"mission_cleared":False,
+                "b2f_entered":False,"rocket_battles_tested":True,"loss_and_blackout_retested":False,
+                "grunt1_battle_tested":True,"proton_battle_tested":True,"mission_cleared_in_disposable_qa":True,
+                "proton_battle_portrait_is_generic_qa_placeholder":True,
+                "proton_field_sprite_native_blob":proton.FIELD_BLOB,"proton_battle_portrait_blob":proton.BATTLE_BLOB,
+                "proton_hgss_script":{proton.SOURCE_SCRIPT:proton.SOURCE_BLOB},
+                "hgss_cutscenes_or_third_grunt_reproduced":False,
                 "rocket_primary_source_blobs":rocket.HGSS,"rocket_native_art_blobs":rocket.ART,
                 "native_base_battle_audio":True,"optional_blue_music_hook_loaded":False,
                 "compiled_native_trainers_sha256":{name:o.sha(o.read(target,"Data/"+name))
