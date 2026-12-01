@@ -10,7 +10,9 @@ module KalosShalourTowerWindowsProof
     [:ABSOL,28,:SUPERLUCK,%i[BITE SLASH QUICKATTACK]],
     [:BRAIXEN,30,:BLAZE,%i[PSYBEAM FIRESPIN]]
   ].freeze
-  ATTACKS={MEOWSTIC: :SHADOWBALL,ABSOL: :AURASPHERE,BRAIXEN: :EARTHPOWER}.freeze
+  # Pinned Decades has NORMAL/PSYCHIC Meowstic (both authored forms), so
+  # the previous Shadow Ball was type-immune and spent the entire action cap.
+  ATTACKS={MEOWSTIC: :CRUNCH,ABSOL: :AURASPHERE,BRAIXEN: :EARTHPOWER}.freeze
   LOADED=[]
   OUTCOMES=[]
 
@@ -108,9 +110,14 @@ module KalosShalourTowerWindowsProof
         live.first.hp>0,"native fight command must target the single active living rival battler")
       foe=live.first
       attack=ATTACKS.fetch(foe.species)
+      types=foe.pbTypes(true)
+      move_type=GameData::Move.get(attack).type
+      modifier=Effectiveness.calculate(move_type,*types)
+      KalosShalourTowerWindowsProof.check(modifier>0,
+        "QA input #{attack}/#{move_type} is type-immune against active #{foe.species}/#{types.inspect}")
       pick=@battle.battlers[idx].moves.index { |m| m && m.id==attack }
       @actions+=1
-      KalosShalourTowerWindowsProof.trace("TOWER_NATIVE_MOVE idx=#{idx} target=#{foe.species} hp=#{foe.hp} attack=#{attack} slot=#{pick.inspect}")
+      KalosShalourTowerWindowsProof.trace("TOWER_NATIVE_MOVE idx=#{idx} target=#{foe.species} types=#{types.inspect} hp=#{foe.hp} attack=#{attack} type=#{move_type} mult=#{modifier} slot=#{pick.inspect}")
       KalosShalourTowerWindowsProof.check(pick && @actions<=16,"invalid or repeated native Tower rival command")
       chosen=yield(pick)
       KalosShalourTowerWindowsProof.check(chosen,"native Tower scene rejected #{attack} for #{foe.species}")
@@ -208,7 +215,10 @@ module KalosShalourTowerWindowsProof
     lead=Pokemon.new(:MEWTWO,100)
     ATTACKS.values.each { |move| lead.learn_move(move) }
     $player.party<<lead
-    check(ATTACKS.values.all? { |move| lead.hasMove?(move) } && $PokemonGlobal.partner.nil? &&
+    crunch=GameData::Move.get(:CRUNCH)
+    check(crunch.type==:DARK && crunch.category==0 &&
+      ATTACKS.values.all? { |move| lead.compatible_with_move?(move) && lead.hasMove?(move) } &&
+      $PokemonGlobal.partner.nil? &&
       $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?,"invalid native battle preflight")
     native_badges=$player.badges.dup
     achievements=Marshal.dump(state["achievements"])

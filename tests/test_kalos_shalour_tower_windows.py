@@ -155,13 +155,30 @@ load ARGV.fetch(0)
 probe=KalosShalourTowerWindowsProof
 def probe.trace(x); (@lines ||= [])<<x; end
 def probe.lines; @lines; end
-Mon=Struct.new(:species,:hp)
+Mon=Struct.new(:species,:hp) do
+  def pbTypes(*); [:DARK]; end
+end
 Att=Struct.new(:id)
 Combatant=Struct.new(:moves)
+module GameData
+  class Move
+    def self.get(id)
+      raise "wrong QA move id" unless id==:AURASPHERE
+      Struct.new(:type).new(:FIGHTING)
+    end
+  end
+end
+module Effectiveness
+  def self.calculate(attack,*defense)
+    raise "wrong type target" unless attack==:FIGHTING && defense==[:DARK]
+    @immune ? 0 : 2
+  end
+  def self.immune=(value); @immune=value; end
+end
 class NativeField
   attr_reader :battlers
   def initialize
-    @battlers=[Combatant.new([Att.new(:SHADOWBALL),Att.new(:AURASPHERE),Att.new(:EARTHPOWER)])]
+    @battlers=[Combatant.new([Att.new(:CRUNCH),Att.new(:AURASPHERE),Att.new(:EARTHPOWER)])]
   end
   def allOtherSideBattlers(i); raise "wrong input scope" unless i==0; [Mon.new(:ABSOL,95)]; end
   def pbOwnedByPlayer?(i); i==0; end
@@ -176,6 +193,13 @@ chosen=[]
 raise "native present target not accepted" unless scene.pbFightMenu(0) { |slot| chosen<<slot; true }
 raise "selected based on party position, or no native callback" unless chosen==[1]
 raise "missing command registration trace" unless probe.lines.last=="TOWER_NATIVE_MOVE_REGISTERED"
+Effectiveness.immune=true
+begin
+  scene.pbFightMenu(0) { raise "immune move registered" }
+  raise "accepted an immune QA input"
+rescue RuntimeError=>error
+  raise unless error.message.include?("type-immune against active ABSOL")
+end
 PBDebug.singleton_class.prepend(probe::FaultWitness)
 probe.instance_variable_set(:@mode,"W")
 PBDebug.logonerr { raise "normal stock handling" }
@@ -193,3 +217,40 @@ raise "native modal fired during scoped QA" unless PBDebug.notices.length==1
         result=subprocess.run([os.environ["KALOS_RUBY_BIN"],"--disable-gems","-",str(qa)],
             input=source+"\nmodule PBDebug\n"+actual[0]+"\nend\n"+demo,text=True,capture_output=True,check=False)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
+
+    @unittest.skipUnless(all(os.getenv(key) for key in ("KALOS_EXACT_WINDOWS_SPECIES_DB",
+        "KALOS_EXACT_WINDOWS_MOVE_DB","KALOS_EXACT_WINDOWS_TYPE_DB")),
+        "optional exact pinned Decades species/moves/types data")
+    def test_original_meowstic_type_immunity_and_legal_physical_crunch(self):
+        pins={
+            "KALOS_EXACT_WINDOWS_SPECIES_DB":"ee2e2fe4380a1d07ae63d44aa03e4d40ea1c5f2d",
+            "KALOS_EXACT_WINDOWS_MOVE_DB":"698261511dcc72b5403c39da2e9bea0d57d58ebc",
+            "KALOS_EXACT_WINDOWS_TYPE_DB":"257465d84b9aecb0302b1d03c47e2a71a3b9036f",
+        }
+        records=[]
+        for env,pin in pins.items():
+            original=Path(os.environ[env]).read_bytes()
+            self.assertEqual(c.w.git_blob(original),pin)
+            records.append(c.loads(original))
+        species,moves,types=records
+        def multiplier(move,foe):
+            attack=moves[move].attrs["@type"]
+            result=1.0
+            for form_type in species[foe].attrs["@types"]:
+                target=types[form_type].attrs
+                if attack in target["@immunities"]:
+                    return 0.0
+                if attack in target["@weaknesses"]:
+                    result*=2
+                elif attack in target["@resistances"]:
+                    result/=2
+            return result
+        for foe in ("MEOWSTIC","MEOWSTIC_1"):
+            self.assertEqual(species[foe].attrs["@types"],["NORMAL","PSYCHIC"])
+            self.assertEqual(multiplier("SHADOWBALL",foe),0.0)
+            self.assertEqual(multiplier("CRUNCH",foe),2.0)
+        self.assertEqual(multiplier("AURASPHERE","ABSOL"),2.0)
+        self.assertEqual(multiplier("EARTHPOWER","BRAIXEN"),2.0)
+        self.assertEqual((moves["CRUNCH"].attrs["@type"],moves["CRUNCH"].attrs["@category"]),("DARK",0))
+        self.assertTrue({"CRUNCH","AURASPHERE","EARTHPOWER"}<=set(species["MEWTWO"].attrs["@egg_moves"]))
