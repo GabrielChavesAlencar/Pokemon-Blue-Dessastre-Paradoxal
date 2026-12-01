@@ -1,0 +1,39 @@
+# Campanha única do Blue: montagem e migração
+
+**Objetivo:** um jogo e um fluxo de viagem compartilhado para as regiões com conteúdo comprovado, sem juntar saves de perfis diferentes nem sobrescrever mapas. O seletor de perfis segue como recuperação enquanto a composição não passar pelas verificações. A pesquisa do portal não conta como implementação da campanha.
+
+Base de análise: [revisão pós-PR 463](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/tree/d241b60edd7e1281b12abecf41b42d4e0453c354).
+
+## Inventário inicial
+
+| Região | O que já existe | O que falta para a campanha única |
+|---|---|---|
+| Decades | Jogo-base e Cherryhill como chegada do transporte. | Preservar arquivos, saves, conexões, início e retorno. |
+| Kanto | Fonte FRLG, instalador e catálogo de até 182 mapas. | Reusar os IDs publicados: Celadon 276–279, Rock Tunnel 604–608, Lavender/Torre 609–621. |
+| Hoenn | Integrador opcional, fontes fixadas e zona 700–999 protegida. | Conferir os recibos reais e preservar toda a zona, não apenas os mapas usados hoje. |
+| Johto | Prévia privada com 100 posições previstas em 600–699, não aceite nativo integral. | Conciliar IDs com Kanto e inspecionar pacote e grafo de referências. O PR 463 comprovou especificamente a posse de Johto do MapID 604 no exemplar reportado. |
+| Sinnoh | Piloto isolado de 9 mapas; outro fluxo compartilhado de 144 mapas construível localmente com fontes privadas verificadas. | Confirmar o perfil compartilhado, seu recorte de IDs 452–595, provas de retorno e compatibilidade no Windows/JoiPlay. Não misturar os dois pilotos. |
+| Unova | Corredor descartável de 7 mapas para QA no Windows (276–282). | Os IDs 276–279 coincidem com Celadon. A proposta anterior 518–599 também coincide em 78 IDs com Sinnoh. Nova reserva só após censo e aceite. |
+| Kalos | Corredor simbólico autoral e mecânicas em ramos de trabalho. | Não há pacote de mapas nativos confirmado nesta base. Montar e verificar o trecho antes de expor destino. |
+
+## Fase 1: preflight sem efeitos
+
+Em uma **cópia de teste**, sem iniciar jogo ou instalador:
+
+```powershell
+py -3 -B scripts/windows/unified_campaign_preflight.py --game "D:\staging\game"
+```
+
+A auditoria compara índice e arquivos físicos, distingue ocupação sem prova de dono, registra contratos sobrepostos e não procura nem reserva o “primeiro ID livre”. O relatório não é recibo de instalação e não lê saves. Nem um relatório sem órfãos habilita automaticamente o transporte ou a integração.
+
+**Colisões declaradas principais:** Kanto × Johto 604–621 (18 posições); Kanto × piloto de Unova 276–279 (4); Sinnoh × proposta histórica de Unova 518–595 (78). São comparações entre contratos; confirme a ocupação real em cada perfil. Um slot ausente do índice e do disco ainda pode estar reservado ou referenciado.
+
+## Próximas fases de código e verificação
+
+1. **Fechar referências de Johto em staging.** Verificar o pacote privado OFFLINE12 pelo SHA esperado e a licença aplicável. Conservar original, slot legado e símbolo em campos diferentes. Classificar transferências, pais de MapInfos, conexões PBS, descanso/respawn, encontros, common events, scripts e caminhos dinâmicos. Bloquear referência sem interpretação e não executar código de doadores para obtê-la.
+2. **Montar a convivência de Kanto, Johto e Hoenn.** Manter os IDs publicados e preservar o namespace de Hoenn. Para instalações combinadas novas, remapear somente o que for necessário em Johto, com matriz explícita e comprovada. Não deslocar mapa do usuário só porque coincidiu o número. Para uma instalação que já usa Johto legado, aceite separado da migração de saves/referências, com recuperação e teste de reabertura. Não trocar arquivos reais entre perfis.
+3. **Transação e gate de viagem.** Revalidar hashes sob lock, preparar overlay fora do jogo ativo, aplicar com recibo e rollback e só declarar pronto depois da compilação/teste. A prontidão de transporte deve ser verificada por região, sem abrir destinos não montados nem depender de Kanto para liberar outros destinos comprovados. Conservar NPC, percurso reverso, início regional e progresso.
+4. **Adicionar Sinnoh, Unova e Kalos somente por trecho comprovado.** Respeitar fontes privadas, reservas concorrentes e conflitos acima. Não promover a apresentação do portal ou um teste sintético a pacote jogável. IDs de quatro dígitos não são opção autorizada sem prova em editor, Windows, JoiPlay e atualização.
+5. **Aceite das duas plataformas.** Exercitar saída e retorno, batalhas, quedas, transições, idempotência do instalador, reabertura de save sintético e rollback. No Android, preservar fonte autorizada e atualizar incrementalmente com delta verificado. Não publicar ZIP privado, arte de terceiro, ROM nem saves. Publicar a versão unificada só depois de comprovar o recorte efetivo.
+
+[Registro central de IDs](MAPIDS_REGISTRO_CENTRAL.md) · [Perfis atuais](../scripts/windows/region_profiles.py)
