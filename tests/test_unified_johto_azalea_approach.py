@@ -26,6 +26,7 @@ from qa.unified_campaign import johto_r36_sudowoodo_native as sd_native
 from qa.unified_campaign import johto_r36_r37_native as gate37
 from qa.unified_campaign import johto_r37_ecruteak_native as ecr
 from qa.unified_campaign import johto_ecruteak_burned_vestibule as burned
+from qa.unified_campaign import johto_burned_rival_native as silver
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -1769,6 +1770,94 @@ puts "original tower intro once and absent rival backend safely refused"
                                capture_output=True,check=False,timeout=45)
         self.assertEqual(run.returncode,0,run.stderr.decode(errors="replace"))
         self.assertIn(b"absent rival backend safely refused",run.stdout)
+
+
+class BurnedTowerSilverContract(unittest.TestCase):
+    def test_burned_rival_receipt_requires_v0_real_ko_all_four_and_no_duplicate(self):
+        raw=chr(10).join(["JOHTO_BURNED_RIVAL_RESULT_V1",T,"801,15,23","16,19","801,23,15","0,1,2",
+                         "0,0,0,0,1,1,0,1","1,1,0,0,0,0,4",
+                         "801,15,26,800,25,33","35,35,1,0,0",""]).encode()
+        proof=silver.proof(raw,T,[800,801])
+        self.assertEqual(proof["physical_native_battle_version"],0)
+        self.assertEqual(proof["native_rival_team_final_hp"],[0,0,0,0])
+        self.assertFalse(proof["beasts_awakened"])
+        for bad in (raw[:-1],raw.replace(b"0,1,2",b"0,1,1"),
+                    raw.replace(b"1,1,0,0,0,0,4",b"1,1,0,0,1,0,4"),
+                    raw.replace(b"35,35,1,0,0",b"35,35,2,0,1")):
+            with self.assertRaises(source.SourceError):
+                silver.proof(bad,T,[800,801])
+
+    def test_burned_rival_compiler_prepares_three_exact_version_keys_before_readiness(self):
+        self.assertEqual(silver.TEAM_INDEXES,(267,270,263))
+        self.assertEqual([t[-1][0] for t in silver.TEAMS],["QUILAVA","CROCONAW","BAYLEEF"])
+        pbs=silver.pbs().decode()
+        for i,end in enumerate(("QUILAVA","CROCONAW","BAYLEEF")):
+            lines=pbs.split(f"[{silver.TYPE},Rival,{i}]"+chr(10),1)[1].split("[",1)[0]
+            self.assertIn(f"Pokemon = {end},22",lines)
+            self.assertEqual(lines.count("Pokemon = "),4)
+            self.assertEqual(lines.count("Moves = "),4)
+            self.assertNotIn("AbilityIndex",lines)
+        plan=silver.compile_stage()
+        self.assertLess(plan.index('local_types.keys'),plan.index('trainers.keys'))
+        self.assertLess(plan.index('tr.pokemon.map'),plan.index('File.binwrite("'+silver.READY+'"'))
+        self.assertIn("Marshal.dump(val)==Marshal.dump(compiled.fetch(key))",plan)
+
+    def test_burned_rival_same_original_callback_no_forged_battle_or_beasts(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Rival de Burned Tower requer Ruby")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/silver.RUBY,root/gate37.ECR_REL)
+        raw=(root/silver.RUBY).read_bytes().replace(bytes([13,10]),bytes([10]))
+        self.assertLessEqual(len(raw.replace(bytes([10]),bytes([13,10]))),12_000)
+        for k in (b".check_event_trigger_there([0])",b"O.cross(scene,",b"tr.version",b"p.hp==p.totalhp",
+                  b"@battle.decision",b"$stats.trainer_battles_won==wins+1"):
+            self.assertIn(k,raw)
+        for k in (b"transfer_player",b"moveto(",b"@battle.decision=",b"flags[WIN]=",b"story.legendary_awakening"):
+            self.assertNotIn(k,raw)
+        driver="""
+ARGV.each { |f| load f }
+q=JohtoBurnedRivalNativeCheck
+b=BlueJohtoEcruteak
+original=b.method(:tower_rival)
+b.singleton_class.prepend(q::StoryWitness)
+raise unless b.method(:tower_rival).super_method==original
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {"progress"=>{},"badges"=>[]}; end
+  def self.progress; regional_state.fetch("progress"); end
+  def self.starter; progress["starter"]; end
+  def self.rival_version; 0; end
+end
+module BlueRegions
+  def self.local_achievements(state,_); state.fetch("badges"); end
+end
+class TrainerBattle
+  def self.start(*); raise "backend must refuse before actual battle"; end
+end
+def _INTL(x); x; end
+q.instance_variable_set(:@active,true)
+[:results,:messages].each { |x| q.instance_variable_set("@"+x.to_s,[]) }
+f=b.progress
+raise unless b.tower_rival==false && f.empty?
+f["burned_tower_entered"]=true
+f["starter"]="CHIKORITA"
+File.binwrite(b::READY_FILE,b::READY_VALUE)
+raise unless b.tower_rival==false && q.messages.empty?
+BlueJohtoPilot.regional_state["badges"] << "PLAIN"
+f.delete("starter")
+raise unless b.tower_rival==false && q.messages==["O combate do rival ainda nao esta instalado no piloto."]
+raise unless q.results==[[false,false]]*3 && !f.key?("burned_tower_rival_defeated") &&
+             !f.key?("burned_tower_beasts_awakened")
+puts "actual rival guard refuses before native prerequisites"
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            p=Path(temp)/"burned-rival-contract.rb"
+            (p.parent/"Data").mkdir()
+            p.write_text(driver,encoding="utf-8")
+            run=subprocess.run([ruby,"--disable-gems",str(p),*map(str,files)],cwd=temp,
+                               capture_output=True,check=False,timeout=45)
+        self.assertEqual(run.returncode,0,run.stderr.decode(errors="replace"))
+        self.assertIn(b"actual rival guard refuses",run.stdout)
 
 
 if __name__=="__main__":
