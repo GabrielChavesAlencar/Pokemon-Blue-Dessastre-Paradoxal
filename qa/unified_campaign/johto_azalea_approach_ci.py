@@ -1,4 +1,4 @@
-"""Two-map regional Azalea approach; never invokes a Blue/Windows installer."""
+"""Four-map regional Slowpoke Well proposal; never invokes a Blue/Windows installer."""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -21,6 +21,7 @@ from qa.unified_campaign import johto_author_new_bark as opening
 from qa.unified_campaign import johto_native_overlay as o
 from qa.unified_campaign import johto_native_ci as ci
 from qa.unified_campaign import johto_route32_south_audit as g
+from qa.unified_campaign import johto_slowpoke_well_trial as well
 from server.ruby_marshal import loads, text
 
 REF="refs/heads/feature/johto-azalea-approach-qa"
@@ -38,7 +39,9 @@ PHASE="Data/blue-johto-azalea-phase.txt"
 DATASETS={"map_connections.dat","map_metadata.dat"}
 LOCAL_PBS_CONNECTIONS="PBS/map_connections_johto_azalea_qa.txt"
 LOCAL_PBS_METADATA="PBS/map_metadata_johto_azalea_qa.txt"
-MAP_NAMES=("Route 33 Regional QA","Azalea Exterior Regional QA")
+MAP_NAMES=("Route 33 Regional QA","Azalea Exterior Regional QA",
+           "Slowpoke Well Entrance Regional QA","Slowpoke Well B1F Regional QA")
+OUTDOORS=(True,True,False,False)
 PHASES={"MAIN_ENTERED","PLUGINS_LOADING","PLUGINS_READY","CONNECTIONS_COMPILING",
         "CONNECTIONS_READY","METADATA_COMPILING","METADATA_READY","REGIONAL_COMPILED",
         "NATIVE_INITIALIZING","NATIVE_WALK","NATIVE_RETURNED"}
@@ -84,25 +87,26 @@ def geometry_legs(routes, towns, seam):
 
 
 def compiled_seam(rows,ids):
-    a,b=ids
+    a,b=ids[:2]
     REQUIRE(isinstance(rows,list) and all(isinstance(r,list) and len(r)==6 for r in rows),
             "Conexões compiladas não são nativas.")
     actual=[(r[0],text(r[1]),r[2],r[3],text(r[4]),r[5])
-            for r in rows if {r[0],r[3]} & {a,b}]
+            for r in rows if {r[0],r[3]} & set(ids)]
     REQUIRE(actual==[(a,"W",8,b,"E",0)],"Borda compilada divergente, extra ou externa.")
 
 
-def select_pair(observed, nominals):
+def select_pair(observed, nominals, count=2):
     free=[n for n in range(800,1000) if n not in observed and n not in nominals]
-    REQUIRE(len(free)>=2,"Sem par efêmero sem colisão.")
-    return free[:2]
+    REQUIRE(len(free)>=count,"Sem slots efêmeros sem colisão.")
+    return free[:count]
 
 
 def build_payload(game,stage,author_rows,tools):
     _,_,_,_,serialize,_=tools
     seam=exact_author_seam(author_rows)
     m=json.loads(o.read(stage,"johto-stage.json",limit=500_000))
-    expected={R33:"JOHTO_ROUTE_33",AZALEA:"JOHTO_AZALEA_TOWN"}
+    expected={R33:"JOHTO_ROUTE_33",AZALEA:"JOHTO_AZALEA_TOWN",
+              well.CHAMBER:"JOHTO_SLOWPOKE_WELL",well.B1F:"JOHTO_SLOWPOKE_WELL_1BF"}
     sel={x["source_id"]:x for x in m["maps"] if x["source_id"] in expected}
     REQUIRE(m["status"]=="GEOMETRY_PREVIEW_ONLY" and m["can_install"] is False and
             m["source_archive_sha256"]==source.SHA256 and sel.keys()==expected.keys() and
@@ -117,11 +121,11 @@ def build_payload(game,stage,author_rows,tools):
             tiles[:len(original_tiles)]==original_tiles and len(tiles)>len(original_tiles),
             "A prévia alterou índice de mapa/tiles nativo.")
     nominals={row["destination_id"] for row in m["maps"]}
-    qa=select_pair(o.native_claims(game,orig_info),nominals)
+    qa=select_pair(o.native_claims(game,orig_info),nominals,count=len(expected))
     payload={o.TILES:tile_raw}
     info=dict(orig_info)
     stages=[]; map_hashes=[]
-    for donor_id, dispos in zip((R33,AZALEA),qa,strict=True):
+    for donor_id, dispos in zip(expected,qa,strict=True):
         old=sel[donor_id]["destination_id"]
         row=deepcopy(infos[old])
         row.attrs["@parent_id"]=0
@@ -136,9 +140,11 @@ def build_payload(game,stage,author_rows,tools):
         stages.append(g.Ground(world,tiles))
         map_hashes.append(o.sha(blob))
         payload[f"Data/Map{dispos:03d}.rxdata"]=blob
-    REQUIRE(len(info)==len(orig_info)+2,"Índice efêmero contém mais do que dois mapas.")
+    REQUIRE(len(info)==len(orig_info)+4,"Índice efêmero não contém exatamente quatro mapas.")
     payload[o.INFOS]=serialize(info)
-    legs=geometry_legs(*stages,seam)
+    legs=geometry_legs(*stages[:2],seam)
+    changes=well.mount(payload,qa,tools,author_rows)
+    payload.update(changes)
     # Keep the original compact art required by the appended tiles definitions.
     art=set()
     for f in (stage/"Graphics").rglob("*.png"):
@@ -167,37 +173,44 @@ def build_payload(game,stage,author_rows,tools):
         blob=o.read(game,rel,optional=True)
         REQUIRE(blob is None or rel in fixed,"Mapa ou gráfico regional sobrescreveria a base.")
         preimage[rel]=o.sha(blob) if blob is not None else None
-    return payload,preimage,{"ids":qa,"spawn":spawn,"steps":legs,"map_sha256":map_hashes}
+    return payload,preimage,{"ids":qa,"spawn":spawn,"former_approach_steps":legs,"map_sha256":map_hashes,
+                          "staged_map_sha256":[o.sha(payload[f"Data/Map{mid:03d}.rxdata"]) for mid in qa]}
 
 
 def regional_pbs(ids):
-    r,a=ids
+    r,a=ids[:2]
     return {LOCAL_PBS_CONNECTIONS:f"{r},West,8,{a},East,0\n".encode("ascii"),
             LOCAL_PBS_METADATA:"".join(
-                f"[{n:03d}]\nName = {name}\nOutdoor = true\n"
-                for n,name in zip(ids,MAP_NAMES,strict=True)).encode("ascii")}
+                f"[{n:03d}]\nName = {name}\nOutdoor = {str(outdoor).lower()}\n"
+                for n,name,outdoor in zip(ids,MAP_NAMES,OUTDOORS,strict=True)).encode("ascii")}
 
 
 def config(token,ids):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Token Azalea inválido.")
-    return ("JOHTO_AZALEA_APPROACH_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
+    return ("JOHTO_SLOWPOKE_WELL_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
 
 
 def proof(raw,token,scenario):
-    REQUIRE(len(raw)<400 and raw.endswith(b"\n"),"Recibo Azalea inválido.")
+    REQUIRE(len(raw)<1000 and raw.endswith(b"\n"),"Recibo do Poço inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==9 and lines[:2]==["JOHTO_AZALEA_APPROACH_RESULT_V1",token] and
-            all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",s) for s in lines[2:]),
-            "Formato do recibo Azalea inválido.")
-    r,a=scenario["ids"]
-    start,left,well,right,finish,legs,ticks=[list(map(int,x.split(","))) for x in lines[2:]]
+    REQUIRE(len(lines)==18 and lines[:2]==["JOHTO_SLOWPOKE_WELL_RESULT_V1",token] and
+            all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",x) for x in lines[2:]),
+            "Formato do recibo do Poço inválido.")
+    r,a,_,b=scenario["ids"]
+    start,left,*trials,right,finish,legs,ticks=[list(map(int,x.split(","))) for x in lines[2:]]
+    plan=well.door_plan(scenario["ids"])
+    def path_rows(first):
+        rows=[[src,e,*xy,dst,*arr,face,steps] for (src,e,xy,dst,arr,face),steps in
+              zip(plan,[first,14,4,14],strict=True)]
+        return rows[:2]+[[b,*well.B1F_WAYPOINT]]+rows[2:]
     REQUIRE(start==finish==scenario["spawn"] and left==[r,*EDGE_R,4,a,*EDGE_A] and
-            right==[a,*EDGE_A,6,r,*EDGE_R] and well==[a,*WELL] and
-            legs==scenario["steps"]==LEGS and ticks==[64],
-            "Motor não comprovou borda inferior, a escada exterior e a rota seca de volta.")
+            right==[a,*EDGE_A,6,r,*EDGE_R] and trials==path_rows(15)+path_rows(1) and
+            legs==well.CIRCUIT_STEPS and ticks==[well.TOTAL_NATIVE_STEPS],
+            "Motor não comprovou duas entradas/saídas, dois marcos B1F e a volta seca.")
     return {"real_directional_border_crossings":2,"slowpoke_well_exterior_apron":[49,20],
-            "route33_west_approach":[12,31],"azalea_round_trip_dry_walk_steps":legs,
-            "total_native_step_callbacks":64}
+            "route33_west_approach":[12,31],"first_floor_landmark":list(well.B1F_WAYPOINT),
+            "physical_touch_transfers":8,"complete_well_round_trips":2,
+            "azalea_round_trip_dry_walk_steps":legs,"total_native_step_callbacks":ticks[0]}
 
 
 def safe_clone(where,game):
@@ -257,7 +270,7 @@ def regional_main(raw, compile_only, token):
   local_metadata = load_data("Data/map_metadata.dat")
   raise "Invalid regional metadata batch" unless original_metadata.is_a?(Hash) &&
                                                  local_metadata.is_a?(Hash) &&
-                                                 local_metadata.length == 2 &&
+                                                 local_metadata.length == {len(MAP_NAMES)} &&
                                                  (local_metadata.keys & original_metadata.keys).empty?
   save_data(original_metadata.merge(local_metadata), "Data/map_metadata.dat")
   File.binwrite("{PHASE}", "METADATA_READY")
@@ -348,8 +361,8 @@ def preserve_native_tables(original_rows,compiled_rows,original_meta,compiled_me
             all(compiled_meta.get(k)==v for k,v in original_meta.items()),
             "Compilação alterou outros metadados da base.")
     REQUIRE(all(text(compiled_meta[n].attrs["@real_name"])==name and
-                compiled_meta[n].attrs["@outdoor_map"] is True
-                for n,name in zip(ids,MAP_NAMES,strict=True)),
+                compiled_meta[n].attrs["@outdoor_map"] is outdoor
+                for n,name,outdoor in zip(ids,MAP_NAMES,OUTDOORS,strict=True)),
             "Metadados das duas áreas regionais divergentes.")
 
 
@@ -374,10 +387,14 @@ def run():
         verify_cache(game)
         ci.pin_autosave_plugin(o.read(game,ci.AUTOSAVE_PLUGIN,limit=64_000))
         preview.ensure_base(game)
-        geometry.prepare(work)
+        extracted=geometry.prepare(work)
         stage=preview.prepare_preview(tmp)
         archive=source.cached(work/source.CACHE_NAME)
-        author=c.authored_graph(geometry.tar_reader(archive,[c.MEMBER]))["connections"]
+        raw=c.authored_graph(geometry.tar_reader(archive,[c.MEMBER]))
+        author=raw["connections"]
+        REQUIRE(all(o.sha(o.read(extracted,f"Data/Map{n:03d}.rxdata"))==fingerprint
+                    for n,fingerprint in well.SOURCE_WELL_ARCHIVE_MAP_SHA.items()),
+                "Arquivos originais de entrada/B1F fora da revisão auditada.")
         payload,old,scenario=build_payload(game,stage,author,opening.gate.tools(ci.ROOT))
         before=ci.digest_files(game)
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
@@ -407,23 +424,27 @@ def run():
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
-        print("JOHTO_AZALEA_QA_PHASE: walk_to_slowpoke_well_exterior_and_return",flush=True)
+        print("JOHTO_AZALEA_QA_PHASE: walk_into_slowpoke_well_b1f_twice_and_return",flush=True)
         run_regional_engine(target,profile,token,compile_only=False,timeout=100)
         REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
-        witnessed=proof(o.read(target,ci.RESULT,limit=400),token,scenario)
+        witnessed=proof(o.read(target,ci.RESULT,limit=1000),token,scenario)
         REQUIRE(ci.digest_files(game)==before and
                 all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
-        result={"schema":1,"status":"WINDOWS_REGIONAL_JOHTO_AZALEA_APPROACH_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":2,"status":"WINDOWS_REGIONAL_JOHTO_SLOWPOKE_WELL_GEOMETRY_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
                 "author_geometry_sha256":source.SHA256,"regional_compile_only":sorted(DATASETS),
                 "compiled_connection_sha256":o.sha(raw),"source_maps_sha256":scenario["map_sha256"],
+                "staged_maps_sha256":scenario["staged_map_sha256"],
+                "source_topology_references":{well.ZONE_URL+path:sha for path,sha in well.ZONE_BLOBS.items()},
                 **witnessed,"blue_or_windows_installer_run":False,"shared_world_run":False,
-                "authored_maps_changed":False,"new_events":0,"production_ids":False,
-                "union_cave_retested":False,"slowpoke_well_entered":False,"story_or_battles_tested":False,
+                "authored_source_files_changed":False,"terrain_changed":False,"new_qa_transfer_events":4,
+                "production_ids":False,"union_cave_retested":False,"slowpoke_well_b1f_entered":True,
+                "story_callback_called":False,"story_flags_seeded":False,"story_guard_verified":False,
+                "b2f_entered":False,"story_or_battles_tested":False,
                 "existing_saves_accessed":False,"saves_created":False,"published":False}
         with receipt.open("x",encoding="utf-8") as f:
             json.dump(result,f,indent=2); f.write("\n")

@@ -46,18 +46,44 @@ class AzaleaApproachContract(unittest.TestCase):
         with self.assertRaises(source.SourceError):
             a.select_pair(set(range(800,999)),set())
 
-    def test_witness_is_native_dry_there_back_at_real_lower_tiles(self):
-        cfg={"ids":[800,801],"spawn":[800,12,31],"steps":a.LEGS}
-        raw=("JOHTO_AZALEA_APPROACH_RESULT_V1\n"+T+
-             "\n800,12,31\n800,0,35,4,801,57,27\n801,49,20\n"
-             "801,57,27,6,800,0,35\n800,12,31\n16,15,15,16\n64\n").encode()
+    def test_witness_is_two_native_round_trips_and_the_real_lower_border(self):
+        cfg={"ids":[800,801,802,803],"spawn":[800,12,31]}
+        raw=("JOHTO_SLOWPOKE_WELL_RESULT_V1\n"+T+
+             "\n800,12,31\n800,0,35,4,801,57,27\n"
+             "801,1,49,20,802,23,14,2,15\n802,1,15,16,803,34,30,8,14\n803,33,28\n"
+             "803,1,34,31,802,15,17,2,4\n802,2,23,13,801,49,21,2,14\n"
+             "801,1,49,20,802,23,14,2,1\n802,1,15,16,803,34,30,8,14\n803,33,28\n"
+             "803,1,34,31,802,15,17,2,4\n802,2,23,13,801,49,21,2,14\n"
+             "801,57,27,6,800,0,35\n800,12,31\n16,15,14,3,4,14,1,14,3,4,14,14,16\n134\n").encode()
         out=a.proof(raw,T,cfg)
         self.assertEqual(out["slowpoke_well_exterior_apron"],[49,20])
-        self.assertEqual(out["total_native_step_callbacks"],64)
+        self.assertEqual(out["first_floor_landmark"],[33,28])
+        self.assertEqual(out["physical_touch_transfers"],8)
+        self.assertEqual(out["complete_well_round_trips"],2)
+        self.assertEqual(out["total_native_step_callbacks"],134)
         for one,two in ((b"49,20",b"49,19"),(b"57,27",b"57,7"),(b"35,4",b"35,8"),
-                        (b"16,15,15,16",b"15,16,16,15"),(b"64\n",b"63\n")):
+                        (b"803,33,28",b"803,19,24"),(b"23,14,2,1\n",b"23,14,2,15\n"),
+                        (b"134\n",b"132\n")):
             with self.assertRaises(source.SourceError):
                 a.proof(raw.replace(one,two),T,cfg)
+
+    def test_well_proposal_is_explicit_and_never_invents_story(self):
+        w=a.well
+        self.assertEqual(len(w.ZONE_BLOBS),3)
+        self.assertEqual(w.TOTAL_NATIVE_STEPS,134)
+        ids=[800,801,802,803]
+        plan=w.door_plan(ids)
+        self.assertEqual([(p[0],p[3]) for p in plan],[(801,802),(802,803),(803,802),(802,801)])
+        self.assertTrue(all((p[3],p[4]) not in {(r[0],r[2]) for r in plan} for p in plan))
+        w.exact_edges([ROW])
+        with self.assertRaises(source.SourceError):
+            w.exact_edges([ROW,{"from_id":82,"to_id":90}])
+        harness=(a.ci.ROOT/"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb").read_text("utf-8")
+        self.assertIn("!defined?(BlueJohtoAzalea)",harness)
+        self.assertNotIn("well_entrance",harness)
+        self.assertNotIn("earned?(",harness)
+        self.assertNotIn("azalea_well_entered",harness)
+        self.assertIn("[201,0]",harness)
 
     def test_new_workflow_has_no_installer_or_other_branch_trigger(self):
         raw=(a.ci.ROOT/a.WORKFLOW).read_text("utf-8")
@@ -102,17 +128,20 @@ class AzaleaApproachContract(unittest.TestCase):
                 a.compiler_changes(pre,changed)
         n=RubyObject("GameData::MapMetadata",{"@real_name":b"Existing"})
         local={i:RubyObject("GameData::MapMetadata",{"@real_name":name.encode(),
-                  "@outdoor_map":True}) for i,name in zip((800,801),a.MAP_NAMES)}
+                  "@outdoor_map":outdoor}) for i,name,outdoor in zip((800,801,802,803),a.MAP_NAMES,a.OUTDOORS,strict=True)}
         base_rows=[[1,b"W",3,2,b"E",0]]
         qa_rows=base_rows+[[800,b"W",8,801,b"E",0]]
-        a.preserve_native_tables(base_rows,qa_rows,{5:n},{5:n,**local},[800,801])
+        a.preserve_native_tables(base_rows,qa_rows,{5:n},{5:n,**local},[800,801,802,803])
         with self.assertRaises(source.SourceError):
-            a.preserve_native_tables(base_rows,qa_rows,{5:n},local,[800,801])
+            a.preserve_native_tables(base_rows,qa_rows,{5:n},local,[800,801,802,803])
         with self.assertRaises(source.SourceError):
-            a.preserve_native_tables(base_rows,qa_rows[1:],{5:n},{5:n,**local},[800,801])
-        pbs=a.regional_pbs([800,801])
+            a.preserve_native_tables(base_rows,qa_rows[1:],{5:n},{5:n,**local},[800,801,802,803])
+        pbs=a.regional_pbs([800,801,802,803])
         self.assertEqual(pbs[a.LOCAL_PBS_CONNECTIONS],b"800,West,8,801,East,0\n")
-        self.assertIn(b"[801]\nName = Azalea Exterior Regional QA",pbs[a.LOCAL_PBS_METADATA])
+        self.assertIn(b"[801]\nName = Azalea Exterior Regional QA\nOutdoor = true",pbs[a.LOCAL_PBS_METADATA])
+        self.assertIn(b"[803]\nName = Slowpoke Well B1F Regional QA\nOutdoor = false",pbs[a.LOCAL_PBS_METADATA])
+        with self.assertRaises(source.SourceError):
+            a.compiled_seam(qa_rows+[[803,b"N",0,82,b"S",0]],[800,801,802,803])
 
 
 

@@ -1,4 +1,4 @@
-name: Johto regional - Rota 33 até exterior do Slowpoke Well
+name: Johto regional - Rota 33 até B1F do Slowpoke Well (geometria QA)
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/johto-azalea-approach.yml'
       - 'qa/unified_campaign/johto_azalea_approach_ci.py'
+      - 'qa/unified_campaign/johto_slowpoke_well_trial.py'
       - 'qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb'
       - 'tests/test_unified_johto_azalea_approach.py'
 
