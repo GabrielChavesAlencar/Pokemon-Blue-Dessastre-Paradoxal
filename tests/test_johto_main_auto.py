@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -11,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts/regions"))
 MODULE = ROOT / "scripts/regions/auto_integrate_johto.py"
 SPEC = importlib.util.spec_from_file_location("auto_integrate_johto_test", MODULE)
 mod = importlib.util.module_from_spec(SPEC)
@@ -22,6 +25,8 @@ class AutoJohtoTests(unittest.TestCase):
         self.work = tempfile.TemporaryDirectory()
         self.addCleanup(self.work.cleanup)
         self.project = Path(self.work.name)
+        self.enterContext(patch.object(Path, "home", return_value=self.project))
+        self.enterContext(patch.dict(os.environ, {"USERPROFILE": str(self.project)}))
         self.game = self.project / "game"
         self.game.mkdir()
 
@@ -131,7 +136,7 @@ class AutoJohtoTests(unittest.TestCase):
         self.assertIn("scripts/regions/auto_integrate_johto.py", installer)
         self.assertGreater(installer.index("auto_integrate_johto.py"),
                            installer.index("auto_integrate_hoenn.py"))
-        self.assertIn("if not skip_kanto:", installer)
+        self.assertIn("if not skip_kanto and isolated_region != 'kanto':", installer)
         self.assertNotIn('"status": "VERIFIED_PLAYABLE"', (ROOT / "scripts/regions/auto_integrate_johto.py").read_text("utf-8"))
 
 
