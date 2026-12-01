@@ -1,0 +1,320 @@
+"""Source-built native Johto smoke, GitHub-hosted Windows runner only."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import zlib
+
+from qa.unified_campaign import johto_author_geometry as geometry
+from qa.unified_campaign import johto_author_new_bark as opening
+from qa.unified_campaign import johto_author_preview as preview
+from qa.unified_campaign import johto_author_source as source
+from qa.unified_campaign import johto_native_overlay as overlay
+from server.ruby_marshal import loads
+
+ROOT = preview.PROJECT
+PROBE = "Data/blue-johto-native-check.rb"
+CONFIG = "Data/blue-johto-native-config.json"
+RESULT = "Data/blue-johto-native-result.json"
+ERROR = "Data/blue-johto-native-error.txt"
+COMPILED = "Data/blue-johto-native-compiled.txt"
+RECEIPT = "blue-johto-opening-windows-receipt.json"
+MESA = "blue-johto-mesa"
+PROFILE = "profile"
+REQUIRE = opening.require
+# Installer downloads public Jan/Gen9 prerequisites via the existing pinned
+# restore.py. No third-party CI action needs write tokens or private bundles.
+
+
+def only_ci():
+    e = os.environ
+    REQUIRE(os.name=="nt" and e.get("GITHUB_ACTIONS")=="true" and
+            e.get("RUNNER_ENVIRONMENT")=="github-hosted" and
+            e.get("RUNNER_OS")=="Windows" and e.get("RUNNER_ARCH")=="X64" and
+            bool(e.get("RUNNER_TEMP")) and bool(e.get("GITHUB_WORKSPACE")) and
+            ROOT==Path(e["GITHUB_WORKSPACE"]).resolve(),
+            "Execução nativa exige runner Windows x64 hospedado pelo GitHub; nenhum PC local.")
+    return source.safe_cache(Path(e["RUNNER_TEMP"]))
+
+
+def run_git(game, *args):
+    return subprocess.check_output(["git","-C",str(game),*args],
+                                   text=True,timeout=35,stdin=subprocess.DEVNULL).strip()
+
+
+def verify_engine(game):
+    REQUIRE(run_git(game,"rev-parse","HEAD")==preview.BASE_REV,"Commit público Decades inesperado.")
+    tree=run_git(game,"rev-parse",f"{preview.BASE_REV}:Game.exe")
+    digest=run_git(game,"hash-object","Game.exe")
+    REQUIRE(re.fullmatch(r"[a-f0-9]{40}",tree) and digest==tree,
+            "Game.exe não corresponde ao commit Decades fixado.")
+    for file in ("Game.ini","mkxp.json","Data/Scripts.rxdata",overlay.SYSTEM,
+                 overlay.INFOS,overlay.TILES,"PBS/pokemon.txt"):
+        REQUIRE(bool(overlay.read(game,file)),"Base incompleta: "+file)
+    return tree
+
+
+def digest_files(root):
+    out={}
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        dirs[:]=[n for n in dirs if n!=".git"]
+        p=Path(directory)
+        for entry in [p/n for n in dirs+files]:
+            info=entry.lstat()
+            REQUIRE(not stat.S_ISLNK(info.st_mode) and not getattr(info,"st_file_attributes",0)&0x400,
+                    "A base oficial ou cópia contém link indireto.")
+        for n in files:
+            f=p/n
+            with f.open("rb") as stream:
+                out[f.relative_to(root).as_posix()]=hashlib.file_digest(stream,"sha256").hexdigest()
+    return out
+
+
+def atomic(path, raw):
+    with tempfile.NamedTemporaryFile(dir=path.parent,prefix=".johto-smoke-",delete=False) as f:
+        tmp=Path(f.name); f.write(raw)
+    try:
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def patch_main(main, *, compile_only, token):
+    REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token) is not None,"Token de CI inválido.")
+    main=main.replace("\r\n","\n")
+    anchors=("    PluginManager.runPlugins\n","    Compiler.main\n","    Game.set_up_system\n")
+    REQUIRE(all(main.count(mark)==1 for mark in anchors) and [main.index(mark) for mark in anchors]==
+            sorted(main.index(mark) for mark in anchors) and PROBE not in main,
+            "Main de Essentials não corresponde à receita nativa revisada.")
+    plugins, compiler, setup = anchors
+    errors='''    Object.send(:define_method, :pbPrintException) do |error|
+      report = [error.class, error.message, *Array(error.backtrace).first(14)].join("\\n")
+      File.binwrite("'''+ERROR+'''", report)
+      warn report
+      exit! 1
+    end
+'''
+    main=main.replace(plugins,("    $DEBUG = true\n" if compile_only else "")+errors+plugins+f'''
+    load "{PROBE}"
+    JohtoOpeningNativeCheck.isolate_save_directory
+''')
+    if compile_only:
+        return main.replace(compiler,compiler+f'''    raise "Johto QA: conexões não compiladas" unless File.file?("Data/map_connections.dat")
+    File.binwrite("{COMPILED}", "{token}")
+    exit
+''')
+    return main.replace(compiler,"").replace(setup,setup+f'''
+    begin
+      JohtoOpeningNativeCheck.run("{CONFIG}", "{RESULT}")
+    rescue Exception => error
+      pbPrintException(error)
+    end
+    exit
+''')
+
+
+def patch_runtime(raw, *, compile_only, token):
+    from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+    rows=Marshal(raw).read()
+    main=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Main"]
+    REQUIRE(len(main)==1,"Main RMXP ausente ou duplicado.")
+    body=zlib.decompress(main[0][2]).decode("utf-8")
+    main[0][2]=RubyString(zlib.compress(patch_main(body,compile_only=compile_only,token=token).encode("utf-8")))
+    return b"\x04\x08"+dump(rows)
+
+
+def run_engine(game, profile, token, *, compile_only, timeout):
+    scripts=game/"Data/Scripts.rxdata"
+    original=overlay.read(game,"Data/Scripts.rxdata")
+    patch=patch_runtime(original,compile_only=compile_only,token=token)
+    profile=source.safe_cache(profile)
+    app=profile/"appdata"; local=profile/"localappdata"
+    app.mkdir(exist_ok=True); local.mkdir(exist_ok=True)
+    env={k:v for k,v in os.environ.items() if "TOKEN" not in k.upper() and "SECRET" not in k.upper()}
+    env.update(APPDATA=str(app), LOCALAPPDATA=str(local), USERPROFILE=str(profile),
+               BLUE_JOHTO_QA_PROFILE=str(profile), GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+    phase="compile" if compile_only else "smoke"
+    log=profile/f"{phase}.log"
+    atomic(scripts,patch)
+    try:
+        with log.open("xb") as output:
+            result=subprocess.run([str(game/"Game.exe"),*(["debug"] if compile_only else [])],
+                         cwd=game,env=env,check=False,timeout=timeout,stdout=output,
+                         stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL)
+        if result.returncode:
+            raise ValueError(f"Game.exe falhou em {phase} ({result.returncode}). "+diagnostic(game,log))
+    except subprocess.TimeoutExpired as error:
+        raise ValueError(f"Game.exe excedeu {timeout}s em {phase}. "+diagnostic(game,log)) from error
+    finally:
+        atomic(scripts,original)
+
+
+def diagnostic(game, log):
+    for file in (game/ERROR,game/"errorlog.txt",log):
+        if file.is_file() and not file.is_symlink():
+            with file.open("rb") as f:
+                f.seek(max(0,file.stat().st_size-3200))
+                msg=f.read().decode("utf-8",errors="replace").strip()
+                if msg:
+                    return "\n"+msg
+    return ""
+
+
+def jsonc(raw):
+    # mkxp's generated file can contain line comments and trailing commas.
+    string_or_comment = r'"(?:[^"\\]|\\.)*"|//[^\r\n]*'
+    raw = re.sub(string_or_comment,lambda m:"" if m[0].startswith("//") else m[0],raw)
+    stripped = re.sub(r'"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])',
+                      lambda m:"" if m[0]=="," else m[0],raw)
+    values=json.loads(stripped)
+    REQUIRE(isinstance(values,dict),"mkxp.json não é um objeto.")
+    return values
+
+
+def configure(graphics, game, profile, token):
+    mkxp=game/"mkxp.json"
+    values=jsonc(overlay.read(game,"mkxp.json").decode("utf-8-sig"))
+    REQUIRE(not any("save" in k.casefold() or "userdata" in k.casefold() for k in values),
+            "mkxp tem caminho próprio de save; smoke recusado.")
+    values.update(dataPathApp="BlueJohtoOpeningQA-"+token, dataPathOrg="BlueStoryQA",
+                  windowTitle="Blue New Bark Windows QA")
+    atomic(mkxp,(json.dumps(values,indent=2)+"\n").encode("utf-8"))
+    selected={}
+    for p in graphics.rglob("*.dll"):
+        if p.parent.name.lower()!="x64":
+            continue
+        data=overlay.read(graphics,p.relative_to(graphics).as_posix(),limit=200_000_000)
+        REQUIRE(p.name.casefold() not in selected and data.startswith(b"MZ"),"Driver CI inválido.")
+        selected[p.name.casefold()]=(p.name,data)
+    REQUIRE("opengl32.dll" in selected,"Mesa x64 pinada não contém opengl32.dll.")
+    for name,data in selected.values():
+        dest=game/name
+        if dest.exists():
+            REQUIRE(overlay.read(game,name)==data,"Driver colide com DLL oficial: "+name)
+        else:
+            with dest.open("xb") as f:
+                f.write(data)
+    (profile/"saves").mkdir()
+
+
+def compiled_connections(game, payload):
+    raw=overlay.read(game,"Data/map_connections.dat")
+    rows=loads(raw)
+    candidates={int(m[1]) for path in payload if (m:=overlay.FILE.fullmatch(Path(path).name))}
+    REQUIRE(isinstance(rows,list) and all(isinstance(r,list) and len(r)==6 for r in rows),
+            "Engine não produziu conexões no formato nativo.")
+    seen=[r for r in rows if r[0] in candidates or r[3] in candidates]
+    REQUIRE(len(seen)==42 and all(r[0] in candidates and r[3] in candidates for r in seen),
+            "Conexões compiladas cruzam o mapa de QA ou não preservam 42 fontes.")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def validate_runtime_proof(proof, scenario, token):
+    native=proof.get("doors",[])
+    planned=scenario.get("doors",[])
+    REQUIRE(proof.get("token")==token and proof.get("boot")==scenario["spawn"] and
+            isinstance(native,list) and len(native)==len(planned)==6
+            and proof.get("round_trip") is True and proof.get("saved_and_reloaded") is True
+            and proof.get("isolated_save") is True
+            and proof.get("saved_at")==[planned[2]["destination"],*planned[2]["arrival"]],
+            "O Game.exe não registrou Novo Jogo, seis portas e save/abertura.")
+    for measured, door in zip(native,planned,strict=True):
+        REQUIRE(measured.get("source")==door["source"] and measured.get("event")==door["event"] and
+                measured.get("arrived")==[door["destination"],*door["arrival"]] and
+                type(measured.get("steps")) is int and measured["steps"]>0,
+                "Game.exe não percorreu a transferência esperada.")
+
+
+def run():
+    runner=only_ci()
+    checkout=run_git(ROOT,"rev-parse","HEAD")
+    REQUIRE(re.fullmatch(r"[a-f0-9]{40}",checkout) and
+            checkout==os.environ.get("BLUE_JOHTO_CI_REVISION"),"Checkout não corresponde ao SHA solicitado.")
+    output=runner/RECEIPT
+    REQUIRE(not output.exists() and not output.is_symlink(),"Recibo anterior já existe.")
+    graphics=source.safe_cache(runner/MESA)
+    REQUIRE(not (ROOT/"game").exists() and not (ROOT/"game").is_symlink()
+            and not (ROOT/".blue-work").exists(),"Use checkout limpo, sem cópias ou caches anteriores.")
+    from scripts import install_game
+    REQUIRE(install_game.BASE_COMMIT==preview.BASE_REV and
+            install_game.BASE_URL=="https://github.com/HazyCrazy/Pokemon-Decades.git",
+            "Receita do Decades mudou desde a auditoria.")
+    token=secrets.token_hex(12)
+    with tempfile.TemporaryDirectory(prefix="blue-johto-native-",dir=runner) as tmp:
+        sandbox=Path(tmp); game=sandbox/"game"; work=sandbox/".blue-work"
+        target=sandbox/"native-game"; profile=sandbox/PROFILE
+        profile.mkdir(); work.mkdir()
+        print("JOHTO_SMOKE_PHASE: official_decades",flush=True)
+        install_game.ensure_base(ROOT,game)
+        exe_blob=verify_engine(game)
+        print("JOHTO_SMOKE_PHASE: published_author_geometry",flush=True)
+        geometry.prepare(work)
+        preview.prepare_preview(sandbox)
+        stage, _=opening.prepare(sandbox)
+        pbs=opening.canonical_pbs(sandbox,ROOT)
+        print("JOHTO_SMOKE_PHASE: official_blue_source_recipe",flush=True)
+        install_game.install(ROOT,game,skip_kanto=True,install_windows_editor=False)
+        REQUIRE(verify_engine(game)==exe_blob,"Restaurador alterou o motor nativo.")
+        payload, old, scenario=overlay.build(game,stage,pbs)
+        before=digest_files(game)
+        shutil.copytree(game,target,ignore=shutil.ignore_patterns(
+            ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata"))
+        overlay.apply_to_copy(game,target,payload,old)
+        configure(graphics,target,profile,token)
+        for rel, raw in {
+            PROBE:(ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb").read_bytes(),
+            CONFIG:(json.dumps({**scenario,"token":token})+"\n").encode("ascii"),
+        }.items():
+            with (target/rel).open("xb") as f:
+                f.write(raw)
+        print("JOHTO_SMOKE_PHASE: compile_windows_game_exe",flush=True)
+        run_engine(target,profile,token,compile_only=True,timeout=360)
+        REQUIRE(overlay.read(target,COMPILED).decode("ascii")==token,
+                "Sem recibo inédito da compilação no Game.exe.")
+        compiled=compiled_connections(target,payload)
+        # Essentials can regenerate RMXP editor metadata. Never boot using
+        # compiler-rewritten event map data instead of the audited overlay.
+        for rel, raw in payload.items():
+            if rel.startswith("Data/") and overlay.read(target,rel,optional=True)!=raw:
+                atomic(target/rel,raw)
+        print("JOHTO_SMOKE_PHASE: native_walk_and_save_reload",flush=True)
+        run_engine(target,profile,token,compile_only=False,timeout=180)
+        proof=json.loads(overlay.read(target,RESULT))
+        validate_runtime_proof(proof,scenario,token)
+        REQUIRE(digest_files(game)==before and not (ROOT/"game").exists(),
+                "O smoke alterou a base de origem.")
+        receipt={"schema":1,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+                 "github_commit":checkout,"decades_commit":preview.BASE_REV,
+                 "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+                 "native_executable_git_blob":exe_blob,"scope":"new_bark_doors_and_synthetic_save",
+                 "map_count":77,"native_warps_walked":6,"r29_gate_preserved_not_walked":True,
+                 "compiled_connection_count":42,"compiled_connections_sha256":compiled,
+                 "synthetic_save_round_trip":True,"base_untouched":True,"production_ids":False,
+                 "android_tested":False,"published":False,"can_install":False}
+        with output.open("x",encoding="utf-8") as f:
+            json.dump(receipt,f,indent=2); f.write("\n")
+        print(receipt["status"],flush=True)
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    try:
+        run()
+    except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError) as error:
+        print("Johto smoke não completou pelo runner: "+str(error),file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__=="__main__":
+    raise SystemExit(main())
