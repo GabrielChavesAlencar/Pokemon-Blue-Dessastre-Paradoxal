@@ -30,6 +30,18 @@ module BlueStory
   # without BST/base-power caps. The explicitly selected Full Power rematch
   # restores those limits; ordinary trainers and Decades remain unchanged.
   REGIONAL_BOSS_TYPE = /\A(?:BLUE_[A-Z0-9]+_)?(?:LEADER|ELITE|ELITEFOUR|CHAMPION)(?:_|\z)/.freeze
+  # Existing exact PBS identities in the eight authored Kalos Gym scripts.
+  # The distinct BLUE_KALOS_KORRINA_ROUTE encounter is not a Gym.
+  KALOS_AUTHORED_GYM_TYPES = %w[
+    BLUE_KALOS_VIOLA BLUE_KALOS_GRANT BLUE_KALOS_SHALOUR_LEADER
+    BLUE_KALOS_RAMOS_LEADER BLUE_KALOS_PRISM_LEADER BLUE_KALOS_VALERIE_LEADER
+    BLUE_KALOS_OLYMPIA_LEADER BLUE_KALOS_WULFRIC_LEADER
+  ].freeze
+
+  def self.kalos_authored_gym_type?(type)
+    current_region == "KALOS" && KALOS_AUTHORED_GYM_TYPES.include?(type.to_s)
+  end
+
   def self.current_region
     return "DECADES" unless $PokemonGlobal && $PokemonGlobal.respond_to?(:blue_regions)
     state = $PokemonGlobal.blue_regions
@@ -39,7 +51,7 @@ module BlueStory
     return false if current_region == "DECADES" || @full_power_context
     Array(trainers).any? { |trainer|
       trainer && trainer.respond_to?(:trainer_type) &&
-        REGIONAL_BOSS_TYPE.match?(trainer.trainer_type.to_s)
+        (REGIONAL_BOSS_TYPE.match?(trainer.trainer_type.to_s) || kalos_authored_gym_type?(trainer.trainer_type))
     }
   end
   def self.with_regional_full_power

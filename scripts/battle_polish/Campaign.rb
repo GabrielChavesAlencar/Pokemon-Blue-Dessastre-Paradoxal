@@ -37,6 +37,8 @@ module BlueCampaign
     $PokemonGlobal.blue_campaign_departure=false
   end
   def self.boss?(trainer)
+    return true if defined?(BlueStory) && BlueStory.respond_to?(:kalos_authored_gym_type?) &&
+                   BlueStory.kalos_authored_gym_type?(trainer.trainer_type)
     BOSSES.include?(trainer.name.split(' (').first) || trainer.trainer_type.to_s.match?(/LEADER|MASTER|BOSS|ELITE|CHAMPION|RIVAL|ADMIN/)
   end
   def self.master?

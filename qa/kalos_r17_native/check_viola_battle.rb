@@ -1,6 +1,7 @@
 # Real trainer combat and the original battle scene; only inputs are automated.
 module KalosR17DryWindowsProof
   MARKER = "KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED"
+  POLICY_MARKER = "KALOS_VIOLA_GYM_POLICY_NATIVE_OK:AUTHORED_SPECIES_BUG_ONCE_TM83_UNCHANGED"
   WITNESS = []
   AUTHORED = [[:SURSKIT,10],[:VIVILLON,12]].freeze
   EXPECTED_FAMILIES = [[:SURSKIT,:MASQUERAIN],[:SCATTERBUG,:SPEWPA,:VIVILLON]].freeze
@@ -20,6 +21,11 @@ module KalosR17DryWindowsProof
       KalosR17DryWindowsProof.need(@opponents.size==2 && @opponents.each_with_index.all? { |p,i|
         EXPECTED_FAMILIES.fetch(i).include?(p.species) && p.hp>0
       } && battle.decision==0,"unexpected effective living party: #{effective.inspect}, decision #{battle.decision}")
+      if KalosR17DryWindowsProof.policy?
+        KalosR17DryWindowsProof.need(effective.map { |species,level,_hp| [species,level] }==
+                                     [[:SURSKIT,70],[:VIVILLON,70]],
+                                     "leader species changed or the native dynamic level policy drifted")
+      end
       @choices = 0
     end
     # End-of-battle paused text waits for a key. Use the native, timed
@@ -78,6 +84,25 @@ module KalosR17DryWindowsProof
   end
 
   def self.active; @active==true; end
+  def self.policy?; @policy==true; end
+
+  def self.check_loaded_policy
+    plugins = load_data("Data/PluginScripts.rxdata")
+    matches = plugins.select { |row| row[0]=="Blue Battle Presentation and Story" }
+    need(matches.size==1,"unexpected native compiled Blue plugin")
+    files=matches.first[2]
+    sources={"Story.rb"=>BlueStory.method(:kalos_authored_gym_type?),
+             "Campaign.rb"=>BlueCampaign.method(:boss?)}
+    sources.each do |key,method|
+      rows=files.select { |name,_| File.basename(name.tr("\\","/"))==key }
+      need(rows.size==1 && method.source_location.first.end_with?("] "+key),
+           "patched implementation was not loaded by native PluginManager: #{key}")
+      path=File.join("Plugins","ZZZZ Blue Story and Presentation",key)
+      need(Zlib::Inflate.inflate(rows.first[1])==File.binread(path),
+           "compiled source and actual installed copy disagree: #{key}")
+    end
+    step("NATIVE_POLICY_LOADED Story.rb,Campaign.rb")
+  end
   def self.need(ok,why)
     raise "Viola native fixture: #{why}" unless ok
   end
@@ -88,9 +113,12 @@ module KalosR17DryWindowsProof
 
   def self.run
     root=File.realpath(ENV.fetch("KALOS_R17_DRY_OVERLAY"))
-    need(File.basename(root)=="kalos-viola-battle-overlay" && !defined?(BlueKalosOpeningBattle),"wrong test profile")
+    @policy=File.basename(root)=="kalos-viola-policy-overlay"
+    need((policy? || File.basename(root)=="kalos-viola-battle-overlay") &&
+         !defined?(BlueKalosOpeningBattle),"wrong test profile")
     @trace=File.join(root,"stage-proof.txt")
     step("BOOT_DATA")
+    check_loaded_policy if policy?
     load File.join(root,"KalosOpeningStory.rb")
     load File.join(root,"KalosOpeningBattle.rb")
     def BlueKalosOpeningBattle.pbMessage(*); nil; end
@@ -115,6 +143,14 @@ module KalosR17DryWindowsProof
     prior_tm=$bag.quantity(:TM83)
     state=BlueRegions.new_state("KALOS")
     $PokemonGlobal.blue_regions=state
+    if policy?
+      native=pbLoadTrainer(:BLUE_KALOS_VIOLA,"Viola",0)
+      need(native && BlueCampaign.boss?(native) && BlueStory.regional_first_boss?([native]),
+           "real compiled Viola type isn't recognized by both new policies")
+      BlueStory.with_regional_full_power do
+        need(!BlueStory.regional_first_boss?([native]),"Full Power exemption changed")
+      end
+    end
     flags=BlueKalosOpening.flags
     flags["letter_delivered"]=true
     $player.party.clear
@@ -146,7 +182,7 @@ module KalosR17DryWindowsProof
          "repeat duplicated reward or bypassed the TM identity check")
     File.delete(marker)
     step("COMPLETE")
-    File.write(File.join(root,"native-proof.txt"),MARKER)
+    File.write(File.join(root,"native-proof.txt"),policy? ? POLICY_MARKER : MARKER)
   end
 
   def self.action
