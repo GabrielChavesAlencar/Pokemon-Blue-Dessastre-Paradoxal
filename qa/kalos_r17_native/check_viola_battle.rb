@@ -21,6 +21,12 @@ module KalosR17DryWindowsProof
       } && battle.decision==0,"unexpected effective living party: #{effective.inspect}, decision #{battle.decision}")
       @choices = 0
     end
+    # Decades DBK calls these Battle::Scene visual hooks around native
+    # send-outs and moves. Stock DebugSceneNoVisuals has no sprite/doll.
+    # Never touch Substitute HP/effects, move execution, or battle choices.
+    def pbUpdateSubstituteSprite(_battler, _mode); nil; end
+    def pbAnimateSubstitute(_battler, _mode, _delay=false); nil; end
+
     def pbCommandMenu(*); return 0; end
     def pbFightMenu(idxBattler, _mega=false)
       move = @battle.battlers[idxBattler].moves.index { |m| m && m.id==:THUNDERBOLT }

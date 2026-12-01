@@ -34,6 +34,16 @@ Não retargetar TM83 globalmente; uma solução futura precisa de um item
 regional autorizado (ou instância compatível verificada). Não se declara
 a TM pronta.
 
+No [ensaio de referência](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46592448708),
+o carregador confirmou a equipe autoral; a equipe efetiva observada foi
+Masquerain nível 70 (183 HP) e Vivillon nível 70 (199 HP), ainda com decisão
+0 antes da luta. A cena de depuração falhou ao chamar a apresentação
+do boneco de Substitute. Na [fonte DBK fixada](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Plugins/%5BDBK_009%5D%20Animated%20Pokemon%20System/%5B007%5D%20Substitute%20Doll.rb),
+os dois métodos chamados só mexem em sprites e animação; o motor
+mantém as chamadas de entrada, golpes, HP e resultado. O adaptador
+headless ignora somente a apresentação do boneco que não existe nessa
+cena; não intercepta efeitos ou TrainerBattle.
+
 A sintaxe, o Marshal do evento com doador oficial Kanto role 7 e a
 equivalência literal do PBS passaram localmente. O comprovante
 `KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED`
