@@ -1,232 +1,73 @@
-name: Android pelas fontes originais
-
+name: "Android pelas fontes originais: HM Flash"
 on:
-  pull_request:
-    paths:
-      - 'scripts/**'
-      - 'data/**'
-      - 'tests/test_android_world_sources.py'
-      - 'docs/ANDROID_INSTALACAO_PELAS_FONTES.md'
-      - '.github/workflows/android-world-source-bootstrap.yml'
   push:
-    branches: [main]
-    paths:
-      - 'scripts/**'
-      - 'server/**'
-      - 'assets/**'
-      - 'data/**'
-      - 'tests/test_android_world_sources.py'
-      - 'docs/ANDROID_INSTALACAO_PELAS_FONTES.md'
-      - '.github/workflows/android-world-source-bootstrap.yml'
-  workflow_dispatch:
+    branches: [fix/android-route2-flash-official]
+    paths: ['.github/workflows/android-world-source-bootstrap.yml']
 
 permissions:
   contents: read
+concurrency:
+  group: android-world-source-official-only-flash
+  cancel-in-progress: false
 
 jobs:
-  posix:
+  publish:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/fix/android-route2-flash-official'
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Simular ENOSYS do Termux e concluir transação sem cópia
-        run: |
-          python -m unittest discover -s tests -p test_android_source_update.py -v
-          python -m unittest discover -s tests -p test_android_world_fast_update.py -v
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 35
-    env:
-      PYTHONUTF8: '1'
-      GALLIUM_DRIVER: llvmpipe
-      ALSOFT_DRIVERS: 'null'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Verificar o ZIP e os contratos
-        run: |
-          python -m unittest discover -s tests -p test_android_world_sources.py
-          if ($LASTEXITCODE -ne 0) { throw 'Falha nos testes do instalador pela fonte.' }
-          python -m unittest discover -s tests -p test_android_source_update.py
-          if ($LASTEXITCODE -ne 0) { throw 'Regressão no atualizador pela fonte.' }
-          python -m unittest discover -s tests -p test_android_world_fast_update.py
-          if ($LASTEXITCODE -ne 0) { throw 'Regressão na atualização Android sem cópia.' }
-      - name: Preparar o jogo localmente com as fontes originais
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
-          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
-          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
-      - name: Compilar no Game.exe com perfil isolado
-        run: |
-          $ProgressPreference = 'SilentlyContinue'
-          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
-          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
-          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
-            throw 'A soma do Mesa não confere.'
-          }
-          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
-          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
-          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
-          $injected = @(
-            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
-              Where-Object { $_.Directory.Name -eq 'x64' } |
-              ForEach-Object {
-                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
-                if (-not (Test-Path -LiteralPath $destination)) {
-                  Copy-Item -LiteralPath $_.FullName -Destination $destination
-                  $destination
-                }
-              }
-          )
-          @'
-          import os
-          from pathlib import Path
-          import subprocess
-
-          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
-          profile = stage.parent / "native-qa-profile"
-          profile.mkdir()
-          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
-          proof = stage / "Data/blue-android-compiled.txt"
-          phase = stage / "Data/blue-android-stage.txt"
-          error = stage / "Data/blue-android-error.txt"
-          for attempt in range(1, 4):
-              log_file = profile / f"engine-{attempt}.txt"
-              with log_file.open("wb") as log:
-                  try:
-                      result = subprocess.run([str(stage / "Game.exe")], cwd=stage, env=env,
-                                              stdin=subprocess.DEVNULL, stdout=log,
-                                              stderr=subprocess.STDOUT, timeout=300)
-                      print(f"Game.exe, tentativa {attempt}, saída {result.returncode}.", flush=True)
-                  except subprocess.TimeoutExpired:
-                      print(f"Tempo limite do Game.exe na tentativa {attempt}.", flush=True)
-              if proof.is_file():
-                  break
-              if error.is_file():
-                  report = error.read_text("utf8", errors="replace")
-                  print(report[-5000:])
-                  if not report.startswith("SystemStackError"):
-                      break
-                  error.unlink()
-          if not proof.is_file():
-              for file in (*profile.glob("engine-*.txt"), *profile.rglob("errorlog.txt"),
-                           phase, stage / "errorlog.txt"):
-                  if file.is_file():
-                      print(file.read_text("utf8", errors="replace")[-5000:])
-              raise SystemExit("Game.exe não produziu o recibo de compilação.")
-          '@ | python -
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
-          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
-      - name: Verificar e finalizar instalação
-        run: |
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
-          @'
-          import os
-          from pathlib import Path
-          from scripts.android.package import verify_regions
-          from scripts.android.world_source_update import current_install
-          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
-
-          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
-          assert current_install(root)["revision"] == os.environ["GITHUB_SHA"]
-          kanto, hoenn = verify_regions(root, allow_celadon=True)
-          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
-          if (Path("data") / "regions" / "k06-services-release.json").is_file():
-              assert kanto["maps"] == 182
-              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
-              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
-          assert (root/"ATUALIZAR-ANDROID.py").is_file()
-          '@ | python -
-          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
-          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
-
-      - name: Verificar delta sem cópia no cache gerado pelo motor
-        run: |
-          @'
-          import json
-          import os
-          from pathlib import Path
-          from scripts.android import package
-          from scripts.android import world_source_fast as fast
-          from scripts.android import world_source_update as world
-
-          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
-          installed = world.current_install(root)
-          if installed["source_update"].get("fast_profile") != fast.FAST_PROFILE:
-              raise SystemExit("Publicação bloqueada: a instalação não anunciou o perfil sem cópia obrigatório.")
-          fast.verify_target(Path.cwd(), installed["revision"])
-          cache = (root / fast.CACHE).read_bytes()
-          old = (root / fast.RUNTIME).read_bytes()
-          mobile = (root / fast.MOBILE).read_bytes()
-          test_source = old + b"\n# NATIVE_FAST_DELTA_SMOKE\n"
-          changed = fast.replace_cache(cache, old, test_source, mobile)
-          assert changed != cache
-          package.compiled_region(changed, "KantoPilot.rb", test_source)
-          package.compiled_mobile(changed, mobile)
-          restored = fast.replace_cache(changed, test_source, old, mobile)
-          package.compiled_region(restored, "KantoPilot.rb", old)
-          assert (root / fast.RUNTIME).read_bytes() == old and (root / fast.CACHE).read_bytes() == cache
-          print("ANDROID_NATIVE_CACHE_FAST_ROUNDTRIP_OK")
-          protected = "Plugins/Auto Multi Save/Auto Multi Save.rb"
-          assert protected in installed["immutable"] and protected not in installed["files"]
-          native_before = fast.row((root / protected).read_bytes())
-          old_print, same_print = fast.payload_fingerprints(root, installed["files"], installed["immutable"], old)
-          assert old_print == same_print == package.fingerprint(root)
-          # Re-label only the disposable native install as the known 95
-          # predecessor, which has the identical compiled Kanto payload.
-          # Do not invent a new release number for the same revision.
-          target_sha = installed["revision"]
-          target_release = installed["source_update"]["release"]
-          previous_sha = fast.BASES[95]
-          build = root / fast.BUILD
-          build_bytes = build.read_bytes()
-          assert build_bytes.count(target_sha.encode("ascii")) == 1
-          prior_build = build_bytes.replace(target_sha.encode("ascii"), previous_sha.encode("ascii"))
-          build.write_bytes(prior_build)
-          previous = {**installed, "revision": previous_sha,
-                      "files": {**installed["files"], fast.BUILD: fast.row(prior_build)},
-                      "source_update": {"mode": fast.MODE, "release": 95, "recipe_revision": previous_sha}}
-          (root / fast.MARKER).write_text(json.dumps(previous), encoding="utf8")
-          count, size = fast.no_copy_update(root, Path.cwd(), target_release, target_sha, previous)
-          after = world.current_install(root)
-          assert after["source_update"]["release"] == target_release and after["revision"] == target_sha
-          assert after["immutable"] == installed["immutable"]
-          assert fast.row((root / protected).read_bytes()) == native_before
-          assert not root.with_name(root.name + "-Compilar-Fontes").exists()
-          assert 0 <= count <= 2 and 0 <= size < 32000
-          print("ANDROID_NATIVE_PROTECTED_PLUGIN_DELTA_OK")
-          '@ | python -
-          if ($LASTEXITCODE -ne 0) { throw 'Cache nativo incompatível com o delta sem cópia.' }
-
-  publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [posix, windows]
-    runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERIFIED_SHA: '2b6de5c731124db2d52ec0f041dd17701d43da32'
+      VERIFIED_RUN: '46766556607'
+      VERIFIED_JOB: '143068692390'
+      BASE_SHA: 'f16709dc4d4af8638933a2e93aa8e89ecafd8dd2'
     steps:
-      - uses: actions/checkout@v4
-      - name: Publicar o instalador e seu checksum
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.VERIFIED_SHA }}
+          persist-credentials: false
+      - name: Publicar somente código do atualizador Flash já verificado
         shell: bash
         run: |
-          tag="android-source-world-$GITHUB_RUN_NUMBER-${GITHUB_SHA:0:7}"
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$VERIFIED_SHA" ]]
+          [[ "$GITHUB_WORKFLOW_REF" == "$GH_REPO/.github/workflows/android-world-source-bootstrap.yml@refs/heads/fix/android-route2-flash-official" ]]
+          [[ "$GITHUB_RUN_NUMBER" =~ ^[0-9]+$ && "$GITHUB_RUN_NUMBER" -gt 113 ]]
+          info="$(gh api "repos/$GH_REPO/actions/runs/$VERIFIED_RUN" --jq '[.head_sha,.conclusion,.head_branch,(.path | split("@")[0])] | @tsv')"
+          [[ "$info" == "$(printf '%s\tsuccess\tfix/android-route2-flash-official\t.github/workflows/android-route2-flash-official.yml' "$VERIFIED_SHA")" ]]
+          job="$(gh api "repos/$GH_REPO/actions/runs/$VERIFIED_RUN/jobs" --jq '.jobs[] | select(.name=="native-forward" and .conclusion=="success") | .id')"
+          [[ "$job" == "$VERIFIED_JOB" ]]
+          gh api --allow-escape-sequences "repos/$GH_REPO/actions/jobs/$VERIFIED_JOB/logs" > "$RUNNER_TEMP/flash-proof.log"
+          grep -Eq '^[0-9T:.Z-]+Z KANTO_ANDROID_FLASH_OFFICIAL_FORWARD_NATIVE_PASS[[:space:]]*$' "$RUNNER_TEMP/flash-proof.log"
+          rm "$RUNNER_TEMP/flash-proof.log"
+          python -c 'from pathlib import Path; import os; from scripts.android.world_source_flash import verify_target; verify_target(Path.cwd(),os.environ["VERIFIED_SHA"])'
           zip="$RUNNER_TEMP/Blue-Android-Instalador-Fontes.zip"
           python3 scripts/android/build_source_bootstrap.py --output "$zip"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            exit 0
-          fi
-          gh release create "$tag" "$zip" "$zip.sha256" \
-            --target "$GITHUB_SHA" --latest=false --prerelease \
-            --title "Android pelas fontes originais ($GITHUB_RUN_NUMBER)" \
-            --notes "Extraia e execute ATUALIZAR-ANDROID.py no Termux. O ZIP contém o atualizador e o guia. A receita baixa Decades, Kanto e Hoenn das fontes originais. Compilação verificada no Windows."
+          test -s "$zip" && test -s "$zip.sha256"
+          tag="android-source-world-$GITHUB_RUN_NUMBER-${VERIFIED_SHA:0:7}"
+          export TAG="$tag"
+          git ls-remote --refs --tags "https://github.com/$GH_REPO.git" 'refs/tags/android-source-world-*' > "$RUNNER_TEMP/official-tags.txt"
+          python - <<'PY'
+          import os,re
+          from pathlib import Path
+          refs={}
+          for row in (Path(os.environ["RUNNER_TEMP"])/"official-tags.txt").read_text().splitlines():
+              sha,ref=row.split()
+              m=re.fullmatch(r"refs/tags/android-source-world-([1-9][0-9]*)-([a-f0-9]{7})",ref)
+              assert m and re.fullmatch(r"[a-f0-9]{40}",sha) and m[2]==sha[:7]
+              ver=int(m[1])
+              assert ver not in refs
+              refs[ver]=sha
+          assert max(refs)==113 and refs[113]==os.environ["BASE_SHA"], "Canal oficial mudou; não publicar no automático"
+          assert int(os.environ["GITHUB_RUN_NUMBER"]) not in refs
+          PY
+          notes="$RUNNER_TEMP/flash-release.md"
+          printf '%s\n' 'Apenas a correção do HM Flash entregue pelo ajudante da Rota 2. Não substitui Waterfall, não altera Blue-Story e não redistribui arquivos do jogo.' 'Para instalações pela fonte, feche o JoiPlay e execute o atualizador normal no Termux com --sem-copia. As versões muito antigas podem passar antes pela versão oficial 113 e pedir nova execução.' 'Se você instalou a prévia separada de Surge/Poção, reverta essa prévia com a ferramenta original antes de atualizar; o atualizador não altera a instalação nesse caso.' > "$notes"
+          gh release create "$tag" "$zip" "$zip.sha256" --repo "$GH_REPO" --target "$VERIFIED_SHA" --latest=false --prerelease --title "Android pelas fontes: correção do HM Flash ($GITHUB_RUN_NUMBER)" --notes-file "$notes"
+          [[ "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" == "$VERIFIED_SHA" ]]
+          gh release view "$tag" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq '[.isDraft,.isPrerelease,([.assets[].name]|sort),.url]'
+          echo "KANTO_ANDROID_FLASH_OFFICIAL_PUBLISHED $tag $VERIFIED_SHA"
