@@ -20,7 +20,7 @@ from qa.unified_campaign import johto_author_new_bark as opening
 from qa.unified_campaign import johto_author_preview as preview
 from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_native_overlay as overlay
-from server.ruby_marshal import loads
+from server.ruby_marshal import loads, text
 
 ROOT = preview.PROJECT
 PROBE = "Data/blue-johto-native-check.rb"
@@ -221,7 +221,7 @@ def configure(graphics, game, profile, token):
     (profile/"saves").mkdir()
 
 
-def compiled_connections(game, payload):
+def compiled_connections(game, payload, scenario):
     raw=overlay.read(game,"Data/map_connections.dat")
     rows=loads(raw)
     candidates={int(m[1]) for path in payload if (m:=overlay.FILE.fullmatch(Path(path).name))}
@@ -230,7 +230,17 @@ def compiled_connections(game, payload):
     seen=[r for r in rows if r[0] in candidates or r[3] in candidates]
     REQUIRE(len(seen)==42 and all(r[0] in candidates and r[3] in candidates for r in seen),
             "Conexões compiladas cruzam o mapa de QA ou não preservam 42 fontes.")
+    confirm_route30_connections(seen, scenario["r30"])
     return hashlib.sha256(raw).hexdigest()
+
+def confirm_route30_connections(rows, markers):
+    a, b, _, c, _ = markers
+    required={a[0],b[0],c[0]}
+    points=[(r[0],text(r[1]),r[2],r[3],text(r[4]),r[5]) for r in rows
+            if r[0] in required and r[3] in required]
+    REQUIRE(len(points)==2 and set(points)=={
+        (a[0],"N",21,b[0],"S",0), (c[0],"S",22,b[0],"N",0)},
+        "As duas bordas compiladas Cherrygrove–R30–R31 divergem da fonte.")
 
 
 def validate_runtime_proof(proof, scenario, token):
@@ -254,6 +264,22 @@ def validate_runtime_proof(proof, scenario, token):
             (outbound["arrival"], want["city"][1:], route["walks"][0]),
             (want["city"][1:], inbound["threshold"], route["doors"][1]["steps"]),
             (inbound["arrival"], want["spawn"][1:], route["walks"][1])]
+    route_steps_valid(legs)
+    c_entrance, r30_south, r30_north, r31_south, r31_waypoint = scenario["r30"]
+    extension=proof.get("r30",{})
+    REQUIRE(extension.get("borders")==[
+        [*c_entrance,8,*r30_south], [*r30_north,8,*r31_south],
+        [*r31_south,2,*r30_north], [*r30_south,2,*c_entrance]]
+        and extension.get("reached")==r31_waypoint and extension.get("returned")==want["city"]
+        and len(extension.get("walks",[]))==6, "Game.exe não comprovou as quatro passagens PBS ou o marco R31.")
+    stations=[want["city"],c_entrance,r30_south,r30_north,r31_south,r31_waypoint]
+    pairs=[(stations[i],stations[i+1]) for i in (0,2,4)]
+    pairs += [(b,a) for a,b in reversed(pairs)]
+    REQUIRE(all(a[0]==b[0] for a,b in pairs),"Percurso seco mudou de mapa sem borda.")
+    route_steps_valid([(a[1:],b[1:],n) for (a,b),n in zip(pairs,extension["walks"],strict=True)])
+
+
+def route_steps_valid(legs):
     for a, b, steps in legs:
         distance = sum(abs(x-y) for x,y in zip(a,b,strict=True))
         REQUIRE(type(steps) is int and distance <= steps <= 500 and (steps-distance)%2==0
@@ -276,13 +302,14 @@ def wire_row(values):
 def engine_config(scenario, token):
     route = scenario["r29"]
     REQUIRE(re.fullmatch(r"[0-9a-f]{24}", token) and len(scenario["doors"]) == 6
-            and len(route["doors"]) == 2,
+            and len(route["doors"]) == 2 and len(scenario["r30"])==5,
             "Configuração do smoke inválida.")
-    lines = ["JOHTO_SMOKE_CONFIG_V2", token, wire_row(scenario["spawn"]),
+    lines = ["JOHTO_SMOKE_CONFIG_V3", token, wire_row(scenario["spawn"]),
              wire_row(route["spawn"]), wire_row(route["city"])]
     for door in [*scenario["doors"], *route["doors"]]:
         lines.append(wire_row([door["source"], door["event"], *door["threshold"],
                                door["destination"], *door["arrival"]]))
+    lines.extend(wire_row(marker) for marker in scenario["r30"])
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
@@ -290,7 +317,7 @@ def engine_report(raw):
     REQUIRE(isinstance(raw, bytes) and len(raw) <= 2048 and raw.endswith(b"\n"),
             "Recibo nativo ausente, truncado ou maior que o esperado.")
     lines = raw.decode("ascii").split("\n")
-    REQUIRE(len(lines) == 17 and lines[0] == "JOHTO_SMOKE_RESULT_V2"
+    REQUIRE(len(lines) == 24 and lines[0] == "JOHTO_SMOKE_RESULT_V3"
             and re.fullmatch(r"[a-f0-9]{24}", lines[1]), "Formato de recibo nativo inválido.")
     def row(line, count):
         numbers = line.split(",")
@@ -304,7 +331,9 @@ def engine_report(raw):
     return {"token":lines[1],"boot":row(lines[2],3),"saved_at":row(lines[3],3),
             "doors":doors[:6],"round_trip":True,"saved_and_reloaded":True,"isolated_save":True,
             "r29":{"doors":doors[6:], "spawn":row(lines[12],3), "city":row(lines[13],3),
-                   "finish":row(lines[14],3), "walks":row(lines[15],2)}}
+                   "finish":row(lines[14],3), "walks":row(lines[15],2)},
+            "r30":{"borders":[row(line,7) for line in lines[16:20]],
+                   "reached":row(lines[20],3), "returned":row(lines[21],3), "walks":row(lines[22],6)}}
 
 
 def run():
@@ -360,31 +389,38 @@ def run():
         REQUIRE(marker is not None and marker.decode("ascii")==token,
                 "Sem recibo inédito da compilação no Game.exe."+
                 diagnostic(target,profile/"compile.log"))
-        compiled=compiled_connections(target,payload)
+        compiled=compiled_connections(target,payload,scenario)
         # Essentials can regenerate RMXP editor metadata. Never boot using
         # compiler-rewritten event map data instead of the audited overlay.
         for rel, raw in payload.items():
             if rel.startswith("Data/") and overlay.read(target,rel,optional=True)!=raw:
                 atomic(target/rel,raw)
-        print("JOHTO_SMOKE_PHASE: native_new_bark_save_reload_and_r29_roundtrip",flush=True)
-        run_engine(target,profile,token,compile_only=False,timeout=240)
+        print("JOHTO_SMOKE_PHASE: native_new_bark_save_reload_r29_and_r30_r31_roundtrip",flush=True)
+        run_engine(target,profile,token,compile_only=False,timeout=420)
         proof=engine_report(overlay.read(target,RESULT))
         validate_runtime_proof(proof,scenario,token)
         REQUIRE(digest_files(game)==before and not (ROOT/"game").exists(),
                 "O smoke alterou a base de origem.")
         route=proof["r29"]
-        receipt={"schema":2,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
+        extension=proof["r30"]
+        receipt={"schema":3,"status":"WINDOWS_OPENING_SMOKE_PASSED_NOT_RELEASE_APPROVED",
                  "github_commit":checkout,"decades_commit":preview.BASE_REV,
                  "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
                  "native_executable_git_blob":exe_blob,
-                 "scope":"new_bark_doors_and_synthetic_save_then_r29_cherrygrove_dry_round_trip",
+                 "scope":"new_bark_save_r29_cherrygrove_r30_r31_dry_round_trip",
                  "map_count":77,"native_warps_walked":8,"new_bark_warps_walked":6,
                  "r29_gate_preserved_not_walked":False,"r29_gate_warps_walked":2,
                  "r29_round_trip":{
                      "starts_on_r29_east_road":True,"cherrygrove_interior_reached":True,
-                     "returns_to_r29_east_road":True,"pbs_border_walked":False,
+                     "returns_to_r29_east_road":True,"r29_gate_uses_pbs":False,
                      "steps":{"east_to_gate":route["doors"][0]["steps"],"arrival_to_city":route["walks"][0],
                               "city_to_gate":route["doors"][1]["steps"],"arrival_to_east":route["walks"][1]}},
+                 "r30_round_trip":{
+                     "border_crossings":4,"walked_to_r31_south_waypoint":True,"returned_to_cherrygrove":True,
+                     "encounters_or_story_tested":False,"steps":dict(zip(
+                         ("city_to_north","r30_south_to_north","r31_south_to_waypoint",
+                          "r31_waypoint_to_south","r30_north_to_south","city_north_to_interior"),
+                         extension["walks"],strict=True))},
                  "compiled_connection_count":42,"compiled_connections_sha256":compiled,
                  "synthetic_save_round_trip":True,"base_untouched":True,"production_ids":False,
                  "android_tested":False,"published":False,"can_install":False}

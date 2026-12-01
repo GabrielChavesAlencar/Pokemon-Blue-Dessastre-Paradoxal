@@ -1,4 +1,4 @@
-# Native New Bark and Route 29 QA only. No override of Game.save/load or map transfers.
+# Native New Bark and Route 29–31 QA only. No override of saves or map transfers.
 
 module JohtoOpeningNativeCheck
   DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
@@ -112,6 +112,44 @@ module JohtoOpeningNativeCheck
     moves.length
   end
 
+  def self.cross_pbs(scene, from, to, direction)
+    on_foot!
+    dx, dy = DIRS.fetch(direction)
+    x, y = from[1, 2]
+    require!(position == from && from[0] != to[0] && !$game_map.valid?(x+dx, y+dy) &&
+             !$game_switches[96] && !$game_temp.player_transferring && !pbMapInterpreter.running?,
+             "Johto QA: borda PBS não alcançada a pé: #{from.inspect}")
+    require!($game_player.passable?(x, y, direction), "Johto QA: passagem PBS bloqueada: #{from.inspect}")
+    step(direction)
+    # Game_Map#update inside the normal scene loop invokes the factory. No
+    # map setup, event transfer, moveto or computed arrival is injected here.
+    scene.updateMaps
+    scene.updateSpritesets
+    Graphics.update
+    arrived = position
+    require!(arrived == to && !$game_temp.player_transferring && !pbMapInterpreter.running?,
+             "Johto QA: borda PBS chegou em #{arrived.inspect}, esperava #{to.inspect}")
+    on_foot!
+    [*from, direction, *arrived]
+  end
+
+  def self.route30_segment(scene, city, markers)
+    city_edge, r30_south, r30_north, r31_south, r31_waypoint = markers
+    walks, borders = [], []
+    walks << dry_walk(city_edge)
+    borders << cross_pbs(scene, city_edge, r30_south, 8)
+    walks << dry_walk(r30_north)
+    borders << cross_pbs(scene, r30_north, r31_south, 8)
+    walks << dry_walk(r31_waypoint)
+    reached = position
+    walks << dry_walk(r31_south)
+    borders << cross_pbs(scene, r31_south, r30_north, 2)
+    walks << dry_walk(r30_south)
+    borders << cross_pbs(scene, r30_south, city_edge, 2)
+    walks << dry_walk(city)
+    {"walks" => walks, "borders" => borders, "reached" => reached, "returned" => position}
+  end
+
   def self.start_new
     # DECADES bypasses the public regional selection and follows QA System.
     if defined?(BlueRegionStart)
@@ -120,7 +158,7 @@ module JohtoOpeningNativeCheck
     Game.start_new
   end
 
-  def self.route_segment(config)
+  def self.route_segment(config, r30)
     spawn, city, rows = config.values_at("spawn", "city", "doors")
     original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     original_saves = Dir.children(@qa_saves).sort
@@ -138,12 +176,13 @@ module JohtoOpeningNativeCheck
       out = cross(scene, rows.fetch(0), dry: true)
       town_steps = dry_walk(city)
       reached_city = position
+      extension = route30_segment(scene, city, r30)
       back = cross(scene, rows.fetch(1), dry: true)
       east_steps = dry_walk(spawn)
       require!(Dir.children(@qa_saves).sort == original_saves,
                "Johto QA: o percurso da Rota 29 não deve criar save")
       {"spawn" => spawn, "city" => reached_city, "finish" => position, "walks" => [town_steps, east_steps],
-       "doors" => [out, back]}
+       "doors" => [out, back], "r30" => extension}
     ensure
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = original
       scene.dispose if scene
@@ -179,28 +218,32 @@ module JohtoOpeningNativeCheck
   def self.read_config(path)
     raw = File.binread(path, 2048)
     lines = raw.split("\n", -1)
-    require!(lines.length == 14 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V2",
+    require!(lines.length == 19 && lines.pop == "" && lines.shift == "JOHTO_SMOKE_CONFIG_V3",
              "Johto QA: formato de entrada errado")
     token = lines.shift
     require!(token.match?(/\A[a-f0-9]{24}\z/), "Johto QA: token inválido")
     spawn = integers(lines.shift, 3)
     route = integers(lines.shift, 3)
     city = integers(lines.shift, 3)
-    doors = lines.map do |line|
+    doors = lines.take(8).map do |line|
       map, event, x, y, target, nx, ny = integers(line, 7)
       { "source" => map, "event" => event, "threshold" => [x, y],
         "destination" => target, "arrival" => [nx, ny] }
     end
     { "token" => token, "spawn" => spawn, "doors" => doors.take(6),
-      "r29" => { "spawn" => route, "city" => city, "doors" => doors.drop(6) } }
+      "r29" => { "spawn" => route, "city" => city, "doors" => doors.drop(6) },
+      "r30" => lines.drop(8).map { |line| integers(line, 3) } }
   end
 
   def self.write_proof(path, token, start, saved, doors, route)
-    rows = ["JOHTO_SMOKE_RESULT_V2", token, start.join(","), saved.join(",")]
+    rows = ["JOHTO_SMOKE_RESULT_V3", token, start.join(","), saved.join(",")]
     rows.concat((doors + route.fetch("doors")).map do |door|
       [door.fetch("source"), door.fetch("event"), *door.fetch("arrived"), door.fetch("steps")].join(",")
     end)
     rows.concat(route.values_at("spawn", "city", "finish", "walks").map { |pos| pos.join(",") })
+    extension = route.fetch("r30")
+    rows.concat(extension.fetch("borders").map { |fields| fields.join(",") })
+    rows.concat(extension.values_at("reached", "returned", "walks").map { |fields| fields.join(",") })
     File.binwrite(path, rows.join("\n") + "\n")
   end
 
@@ -231,7 +274,7 @@ module JohtoOpeningNativeCheck
              "Johto QA: volta ao quarto incompleta")
     scene.dispose
     scene = nil
-    route = route_segment(config.fetch("r29"))
+    route = route_segment(config.fetch("r29"), config.fetch("r30"))
     write_proof(proof_file, config.fetch("token"), start, saved, doors, route)
   ensure
     scene.dispose if scene

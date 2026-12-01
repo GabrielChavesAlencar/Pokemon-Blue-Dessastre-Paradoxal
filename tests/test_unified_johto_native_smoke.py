@@ -27,6 +27,10 @@ R29_CASE = {
         {"source": 891, "event": 1, "threshold": [74, 24], "destination": 890, "arrival": [14, 12]},
     ],
 }
+R30_CASE = [[891,44,0], [892,23,60], [892,22,0], [893,44,62], [893,44,59]]
+R30_BORDERS = [[*R30_CASE[a],d,*R30_CASE[b]] for a,d,b in [(0,8,1),(2,8,3),(3,2,2),(1,2,0)]]
+R30_PROOF={"walks":[32,101,3,3,101,32],"borders":R30_BORDERS,
+           "reached":R30_CASE[4],"returned":R29_CASE["city"]}
 
 
 def proof_rows(doors, steps):
@@ -133,7 +137,7 @@ class NativeSmokeTests(unittest.TestCase):
             {"source": 800 + i, "event": 1, "threshold": [5, 4],
              "destination": 801 + i, "arrival": [2, 3]} for i in range(6)
         ]
-        scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE}
+        scenario = {"spawn": [800, 6, 7], "doors": mock_doors, "r29": R29_CASE,"r30":R30_CASE}
         program = """
 abort "json unexpectedly loaded" if defined?(JSON)
 c = JohtoOpeningNativeCheck.read_config(ARGV[0])
@@ -147,6 +151,9 @@ r["walks"] = [21, 75]
 r["doors"] = r.fetch("doors").zip([76, 22]).map do |row, steps|
   row.merge("arrived" => [row.fetch("destination"), *row.fetch("arrival")], "steps" => steps)
 end
+m = c.fetch("r30")
+r["r30"] = {"walks" => [32,101,3,3,101,32], "reached" => m.fetch(4), "returned" => r["city"],
+            "borders" => [[0,8,1],[2,8,3],[3,2,2],[1,2,0]].map { |i,d,j| [*m[i],d,*m[j]] }}
 JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["arrived"], doors, r)
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -157,7 +164,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
-                             raw.replace(b"RESULT_V2", b"RESULT_V1"),
+                             raw.replace(b"RESULT_V3", b"RESULT_V2"),
                              raw.replace(b"890,1,891,73,24,76\n", b"")):
                 with self.assertRaises(source.SourceError):
                     ci.engine_report(tampered)
@@ -166,11 +173,12 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         spawn=[800,6,7]
         doors=[{"source":800+i,"event":1,"destination":801+i,"arrival":[2,3]} for i in range(6)]
         recorded=[{"source":d["source"],"event":1,"arrived":[d["destination"],2,3],"steps":3} for d in doors]
-        scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE}
+        scenario={"spawn":spawn,"doors":doors,"r29":R29_CASE,"r30":R30_CASE}
         proof={"boot":spawn,"doors":recorded,"token":TOKEN,"round_trip":True,
                "saved_and_reloaded":True,"saved_at":[803,2,3],"isolated_save":True,
                "r29": {"spawn": R29_CASE["spawn"], "city": R29_CASE["city"], "finish": R29_CASE["spawn"],
-                       "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])}}
+                       "walks": [21,75], "doors": proof_rows(R29_CASE["doors"],[76,22])},
+               "r30":R30_PROOF}
         ci.validate_runtime_proof(proof,scenario,TOKEN)
         broken = (
             ("city", [891, 73, 24]),
@@ -186,11 +194,28 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
                 tmp = copy.deepcopy(proof)
                 tmp["r29"][key] = value
                 ci.validate_runtime_proof(tmp,scenario,TOKEN)
+        broken_r30=(
+            ("reached",[893,44,62]), ("returned",[891,44,0]),
+            ("walks",[32,60,3,3,101,32]), ("borders",R30_BORDERS[:-1]),
+            ("borders",[[891,44,0,2,892,23,60],*R30_BORDERS[1:]]),
+        )
+        for key,value in broken_r30:
+            with self.subTest(key=key,value=value), self.assertRaisesRegex(source.SourceError,"Game.exe"):
+                tmp=copy.deepcopy(proof); tmp["r30"][key]=value
+                ci.validate_runtime_proof(tmp,scenario,TOKEN)
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,"different token")
         proof["doors"][2]["steps"]=0
         with self.assertRaises(source.SourceError):
             ci.validate_runtime_proof(proof,scenario,TOKEN)
+
+    def test_require_both_exact_authored_compiled_connections(self):
+        rows=[[891,b"N",21,892,b"S",0],[893,b"S",22,892,b"N",0],[893,b"E",0,895,b"W",2]]
+        ci.confirm_route30_connections(rows,R30_CASE)
+        for changed in (rows[1:], [*rows,[891,b"N",21,892,b"S",0]],
+                        [[891,b"N",20,892,b"S",0],*rows[1:]]):
+            with self.assertRaisesRegex(source.SourceError,"bordas compiladas"):
+                ci.confirm_route30_connections(changed,R30_CASE)
 
     def test_ruby_dry_walk_rejects_water_and_existing_touch_tiles(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")

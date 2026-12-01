@@ -30,6 +30,7 @@ NATIVE_SYSTEM_CLASSES = {"RPG::System","RPG::System::Words","RPG::System::TestBa
 REQUIRE = opening.require
 BED, HOME, TOWN, LAB = "JOHTO_NEW_BARK_PLAYER_HOME_2F", "JOHTO_NEW_BARK_PLAYER_HOME_1F", "JOHTO_NEW_BARK_TOWN", "JOHTO_NEW_BARK_ELM_LAB"
 ROUTE, CITY = "JOHTO_ROUTE_29", "JOHTO_CHERRYGROVE_CITY"
+R30, R31 = "JOHTO_ROUTE_30", "JOHTO_ROUTE_31"
 JOURNEY = (BED, HOME, TOWN, LAB, TOWN, HOME, BED)
 
 
@@ -256,7 +257,9 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
         REQUIRE(int(a) in mapping and int(b) in mapping,"Borda escapa da prévia.")
         pbs.append(f"{mapping[int(a)]},{d},{x},{mapping[int(b)]},{e},{y}")
     REQUIRE(len(pbs)==len(set(pbs))==42 and
-            f"{runtime[TOWN]},West,13,{runtime[ROUTE]},East,0" in pbs,
+            {f"{runtime[TOWN]},West,13,{runtime[ROUTE]},East,0",
+             f"{runtime[CITY]},North,21,{runtime[R30]},South,0",
+             f"{runtime[R31]},South,22,{runtime[R30]},North,0"}<=set(pbs),
             "Inventário do PBS de prévia mudou.")
     def append(path,rows):
         existing=read(game,path,optional=True) or b""
@@ -265,9 +268,9 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
             "# Johto Windows QA only\n"+"\n".join(rows)+"\n").encode("utf-8")
     payload[CONNECTIONS]=append(CONNECTIONS,pbs)
     title={BED:"New Bark - Bedroom",HOME:"New Bark - Home",TOWN:"New Bark Town",
-           LAB:"Elm Laboratory",ROUTE:"Route 29",CITY:"Cherrygrove City"}
+           LAB:"Elm Laboratory",ROUTE:"Route 29",CITY:"Cherrygrove City",R30:"Route 30",R31:"Route 31"}
     payload[METADATA]=append(METADATA,[f"[{runtime[symbol]:03d}]\nName = {name}"+(
-        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY} else "") for symbol,name in title.items()])
+        "\nOutdoor = true" if symbol in {TOWN,ROUTE,CITY,R30,R31} else "") for symbol,name in title.items()])
 
     system=loads(read(game,SYSTEM))
     spawn=[runtime[BED],6,7]
@@ -283,6 +286,8 @@ def build(game, stage, source_pbs, *, project=preview.PROJECT):
     scenario={"spawn":spawn, "doors":[pairs[(runtime[a],runtime[b])] for a,b in zip(JOURNEY,JOURNEY[1:])],
               "r29":{"spawn":[runtime[ROUTE],83,14], "city":[runtime[CITY],52,24],
                      "doors":route_doors},
+              "r30":[[runtime[CITY],44,0],[runtime[R30],23,60],[runtime[R30],22,0],
+                     [runtime[R31],44,62],[runtime[R31],44,59]],
               "map_ids":{k:runtime[k] for k in title}, "runtime_ids_only":True,
               "preserved_connections":len(pbs),"authored_warps":len(doors)}
     return payload,expected_previous,scenario
