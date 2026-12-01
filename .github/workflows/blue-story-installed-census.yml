@@ -1,0 +1,143 @@
+name: Blue-Story Windows · censo da instalação real em QA
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/blue-story-installed-census.yml'
+      - 'qa/unified_campaign/windows_installed_census.py'
+      - 'qa/unified_campaign/johto_windows_mixed_trial.py'
+      - 'qa/unified_campaign/johto_mixed_native_ci.py'
+      - 'qa/unified_campaign/windows_rmxp_compile_delta.py'
+      - 'tests/test_unified_windows_rmxp_compile_delta.py'
+      - 'qa/unified_campaign/MixedWorldNativeCheck.rb'
+      - 'tests/test_unified_johto_mixed_native.py'
+      - 'tests/test_unified_johto_windows_mixed_trial.py'
+      - 'qa/unified_campaign/windows_event_script_triage.py'
+      - 'qa/unified_campaign/windows_reference_scan.py'
+      - 'qa/unified_campaign/windows_ruby_lex.rb'
+      - 'tests/test_unified_windows_installed_census.py'
+      - 'tests/test_unified_windows_event_script_triage.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: blue-windows-installed-census-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  installed-census:
+    if: github.event.number == 465 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/campanha-unica-preflight'
+    runs-on: windows-2022
+    timeout-minutes: 42
+    env:
+      BLUE_CENSUS_REVISION: ${{ github.event.pull_request.head.sha }}
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: http.sslBackend
+      GIT_CONFIG_VALUE_0: openssl
+      GIT_CONFIG_KEY_1: core.longpaths
+      GIT_CONFIG_VALUE_1: 'true'
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: 'null'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar comparação e bloqueios
+        shell: pwsh
+        run: |
+          ruby -r ripper -e "puts RUBY_VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s tests -p 'test_unified_windows_*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s tests -p 'test_unified_johto_windows_mixed_trial.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s tests -p 'test_unified_johto_mixed_native.py' -v
+      - name: Baixar base oficial e fotografar IDs antes das camadas do projeto
+        shell: pwsh
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Pasta inicial não está vazia' }
+          if ((git rev-parse HEAD) -ne $env:BLUE_CENSUS_REVISION) { throw 'Checkout diverge da revisão' }
+          python -B -c 'from scripts.install_game import ROOT, ensure_base; ensure_base(ROOT, ROOT / "game")'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m qa.unified_campaign.windows_installed_census --baseline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m qa.unified_campaign.johto_windows_mixed_trial --capture-clean
+      - name: Executar receita compartilhada de Windows, sem abrir o save
+        shell: pwsh
+        run: |
+          python -B scripts/windows/region_profiles.py shared
+          if ($LASTEXITCODE -ne 0) {
+            $code = $LASTEXITCODE
+            if (Test-Path .blue-work/kanto-install.log) { Get-Content .blue-work/kanto-install.log -Tail 25 }
+            exit $code
+          }
+      - name: Comparar arquivos, recibos, MapInfos e referências sem alocar IDs
+        run: python -B -m qa.unified_campaign.windows_installed_census --installed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blue-windows-installed-map-census-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-installed-map-census.json
+          if-no-files-found: error
+          retention-days: 5
+      - name: Recuperar somente os dois JSON com provas anteriores
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP 'blue-original-census-proof'
+          gh run download 46569589869 --repo "$env:GITHUB_REPOSITORY" --name blue-windows-installed-map-census-46569589869-1 --dir "$evidence"
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível recuperar o censo fixado.' }
+          $mixed = Join-Path $env:RUNNER_TEMP 'blue-prior-mixed-proof'
+          gh run download 46575080308 --repo "$env:GITHUB_REPOSITORY" --name blue-johto-windows-mixed-trial-46575080308-1 --dir "$mixed"
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível recuperar a prova estrutural fixada.' }
+      - name: Preparar Mesa x64 para o Game.exe descartável
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-johto-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-johto-mesa'
+          if ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $dest)) { throw 'Caminho Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: bd4350cc657b26b8870e7b85c30eeaf5f5d790b1
+          path: kalos-audit-source
+          persist-credentials: false
+      - name: Compilar uma vez a cópia mista e diagnosticar os quatro saves sintéticos
+        shell: pwsh
+        run: |
+          $proof = Join-Path $env:RUNNER_TEMP 'blue-original-census-proof/blue-installed-map-census.json'
+          $mix = Join-Path $env:RUNNER_TEMP 'blue-prior-mixed-proof/blue-johto-windows-mixed-trial-receipt.json'
+          python -B -m qa.unified_campaign.johto_mixed_native_ci --census "$proof" --structural-proof "$mix" --focused-save --kalos-audit-dir (Join-Path $pwd.Path "kalos-audit-source")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blue-kalos-mixed-donor-compat-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-kalos-mixed-donor-compat.json
+          if-no-files-found: ignore
+          retention-days: 5
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blue-kalos-mixed-688-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-kalos-mixed-688.json
+          if-no-files-found: ignore
+          retention-days: 5
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blue-kalos-mixed-native-688-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-kalos-mixed-native-688.json
+          if-no-files-found: ignore
+          retention-days: 5

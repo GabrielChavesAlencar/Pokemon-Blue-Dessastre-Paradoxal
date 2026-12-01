@@ -1,0 +1,136 @@
+name: Johto New Bark - smoke nativo Windows sem publicação
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [labeled]
+    paths:
+      - '.github/workflows/johto-opening-windows-smoke.yml'
+      - 'qa/unified_campaign/johto_native_overlay.py'
+      - 'qa/unified_campaign/johto_native_ci.py'
+      - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
+      - 'qa/unified_campaign/JohtoRoute32GatehouseNativeCheck.rb'
+      - 'qa/unified_campaign/JohtoRoute32CoastCheck.rb'
+      - 'qa/unified_campaign/JohtoUnionCaveTrialCheck.rb'
+      - 'qa/unified_campaign/johto_union_cave_trial.py'
+      - 'tests/test_unified_johto_union_cave_trial.py'
+      - 'qa/unified_campaign/johto_route32_coast.py'
+      - 'tests/test_unified_johto_route32_coast.py'
+      - 'qa/unified_campaign/johto_route32_gatehouse.py'
+      - 'qa/unified_campaign/johto_route32_south_audit.py'
+      - 'tests/test_unified_johto_route32_gatehouse.py'
+      - 'tests/test_unified_johto_native_smoke.py'
+      - 'qa/unified_campaign/johto_author_geometry.py'
+      - 'tests/test_unified_johto_windows_archive.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blue-johto-opening-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  new-bark-windows:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.action == 'labeled' &&
+       github.event.number == 465 &&
+       (github.event.label.name == 'johto-native-smoke' ||
+        github.event.label.name == 'johto-route32-gatehouse-smoke' ||
+        github.event.label.name == 'johto-route32-coast-smoke' ||
+        github.event.label.name == 'johto-union-cave-trial') &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'feature/campanha-unica-preflight')
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      BLUE_JOHTO_CI_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: http.sslBackend
+      GIT_CONFIG_VALUE_0: openssl
+      GIT_CONFIG_KEY_1: core.longpaths
+      GIT_CONFIG_VALUE_1: 'true'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testes de contrato, sem fazer download
+        run: |
+          python -m unittest discover -s tests -p 'test_unified_johto_native_smoke.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato do smoke falhou' }
+          python -m unittest discover -s tests -p 'test_unified_johto_windows_archive.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato de extração falhou' }
+          python -m unittest discover -s tests -p 'test_unified_johto_route32_gatehouse.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato do posto R32 falhou' }
+          python -m unittest discover -s tests -p 'test_unified_johto_route32_coast.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato do litoral R32 falhou' }
+          python -m unittest discover -s tests -p 'test_unified_johto_union_cave_trial.py' -v
+      - name: Driver Mesa Windows x64 pinado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-johto-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-johto-mesa'
+          if ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $dest)) { throw 'Pasta/arquivo já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          $sha = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sha -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Construir pelas fontes, compilar e andar no Game.exe descartável
+        if: >-
+          github.event.label.name != 'johto-route32-gatehouse-smoke' &&
+          github.event.label.name != 'johto-route32-coast-smoke' &&
+          github.event.label.name != 'johto-union-cave-trial'
+        run: python -m qa.unified_campaign.johto_native_ci
+      - name: Ensaio independente de duas portas da Rota 32
+        if: github.event.label.name == 'johto-route32-gatehouse-smoke'
+        run: python -m qa.unified_campaign.johto_native_ci --route32-gatehouse
+      - name: Andar até a boca exterior da caverna no litoral do doador
+        if: github.event.label.name == 'johto-route32-coast-smoke'
+        run: python -m qa.unified_campaign.johto_native_ci --route32-coast
+      - name: Ensaio proposto das duas passagens de Union Cave 1F
+        if: github.event.label.name == 'johto-union-cave-trial'
+        run: python -m qa.unified_campaign.johto_native_ci --union-cave-trial
+      - uses: actions/upload-artifact@v4
+        if: >-
+          github.event.label.name != 'johto-route32-gatehouse-smoke' &&
+          github.event.label.name != 'johto-route32-coast-smoke' &&
+          github.event.label.name != 'johto-union-cave-trial'
+        with:
+          name: blue-johto-windows-smoke-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-opening-windows-receipt.json
+          if-no-files-found: error
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        if: github.event.label.name == 'johto-route32-gatehouse-smoke'
+        with:
+          name: blue-johto-route32-gatehouse-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-route32-gatehouse-windows-receipt.json
+          if-no-files-found: error
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        if: github.event.label.name == 'johto-route32-coast-smoke'
+        with:
+          name: blue-johto-route32-coast-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-route32-coast-windows-receipt.json
+          if-no-files-found: error
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        if: github.event.label.name == 'johto-union-cave-trial'
+        with:
+          name: blue-johto-union-cave-trial-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-union-cave-trial-windows-receipt.json
+          if-no-files-found: error
+          retention-days: 5

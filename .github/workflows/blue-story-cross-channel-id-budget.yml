@@ -1,0 +1,70 @@
+name: Blue-Story · comparar espaço de IDs Windows e Android em QA
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/blue-story-cross-channel-id-budget.yml'
+      - 'qa/unified_campaign/cross_channel_id_budget.py'
+      - 'tests/test_unified_cross_channel_id_budget.py'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: blue-cross-channel-id-budget-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  source-census:
+    if: github.event.number == 465 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/campanha-unica-preflight'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      BLUE_ANDROID_SOURCE: f16709dc4d4af8638933a2e93aa8e89ecafd8dd2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Checar contrato de censo sem alocar IDs
+        run: python -B -m unittest discover -s tests -p 'test_unified_cross_channel_id_budget.py' -v
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f16709dc4d4af8638933a2e93aa8e89ecafd8dd2
+          path: android-source-pinned
+          persist-credentials: false
+      - name: Preparar fontes da versão Android 113 sem iniciar compilador
+        working-directory: android-source-pinned
+        run: |
+          if ((git rev-parse HEAD) -ne $env:BLUE_ANDROID_SOURCE) { throw 'Receita Android inesperada.' }
+          $target = Join-Path $env:RUNNER_TEMP 'blue-android-censo-113'
+          if ((Test-Path $target) -or (Test-Path "$target-Compilar-Fontes")) { throw 'Alvo descartável não está vazio.' }
+          python -B scripts/android/world_source_update.py $target 113 $env:BLUE_ANDROID_SOURCE
+          if ($LASTEXITCODE -ne 0 -or (Test-Path $target)) { throw 'A fonte não parou antes da compilação.' }
+      - name: Comparar mapa físico e índice dos dois canais sem executar o jogo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $payload = Join-Path $env:RUNNER_TEMP 'pinned-windows-census'
+          gh run download 46585071706 --repo "$env:GITHUB_REPOSITORY" --name blue-windows-installed-map-census-46585071706-1 --dir "$payload"
+          if ($LASTEXITCODE -ne 0) { throw 'Censo Windows fixado não recuperado.' }
+          Remove-Item Env:GH_TOKEN
+          $win = Join-Path $payload 'blue-installed-map-census.json'
+          $android = Join-Path $env:RUNNER_TEMP 'blue-android-censo-113-Compilar-Fontes/game'
+          python -B -m qa.unified_campaign.cross_channel_id_budget --windows-census "$win" --android-source-game "$android"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blue-cross-channel-map-id-budget-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-cross-channel-budget.json
+          if-no-files-found: error
+          retention-days: 5
