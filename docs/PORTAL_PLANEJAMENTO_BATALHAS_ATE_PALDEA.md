@@ -54,3 +54,9 @@ As ligações dos arquivos originais e a evidência adicional de local aparecem 
 ## Reprocessar a pesquisa
 
 O script [export-planned-battles.py](../site/scripts/export-planned-battles.py) recebe arrays JSON de encontros revisados, com região, nome, área (quando identificada), papel, edição, link, equipe opcional e identificador/contexto da fonte. Gera os arquivos `site/public/data/planned-battles-*.json`. Os dados são carregados por região para não transferir todas as fichas a cada visita. Não execute código dos dumps para renderizar a página; use somente dados normalizados e validados. Uma referência com time dinâmico/ausente fica sem equipe em vez de exibir membros inventados.
+
+## Equipes por nível e evoluções
+
+Cada equipe (inclusive as revanches com dados) tem três abas: **Equipe-base**, **Time por nível** e **Evoluções**. O nível informado pertence à ficha; não filtra adversários. Para equipes comuns com escala confirmada, os três primeiros modos usam 70% do maior nível sem ovos, e Master usa 90%, arredondados para baixo com mínimo 1. As mudanças partem sempre da equipe-base. Exemplo da ficha de Anthony: Caterpie → Metapod no nível inimigo 12, e → Butterfree no 15.
+
+A projeção segue [Campaign.rb](../scripts/battle_polish/Campaign.rb) e [EvolutionScaling.rb](../scripts/battle_polish/EvolutionScaling.rb): evolução por nível natural +5, item simples 30, troca 40 e amizade 45. O guia mostra o limite no adversário e o nível equivalente do jogador, que pode não ser atingível num modo. Esta prévia não presume horário ou gênero nem escolhe quando mais de um destino está elegível, e não simula reforços Master, substituições por limites de atributos nem ajustes adicionais. Chefes, rivais e Liga mantêm a escalação autoral. Para equipes externas, as evoluções disponíveis vêm da Pokédex do portal como referência, não como previsão para o Blue ou promessa da edição original.

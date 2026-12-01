@@ -1,3 +1,4 @@
+import {battleTeamTabs,isDynamicTrainer} from './battle-evolution.js';
 import {plannedRowsFor} from './battle-planning.js';
 import {esc,pokemonPath,sprite} from './utils.js';
 import {futureSprite} from './future-eevee.js';
@@ -70,7 +71,7 @@ function projectedLabel(percent,raw){
   const v=projectedBattleLevel(percent,raw);
   return v===null?percent+'% do seu maior nível':'Nv. '+v+' · '+percent+'%';
 }
-function team(variant,index,playerLevel,model){
+function team(variant,index,playerLevel,model,row){
   const levels=variant.team.map(p=>p.level);
   const min=Math.min(...levels),max=Math.max(...levels),range=min===max?String(min):min+'–'+max;
   const modes=applicableDifficulties(variant);
@@ -80,7 +81,7 @@ function team(variant,index,playerLevel,model){
     'Níveis da fonte; não há escala por dificuldade confirmada para este perfil.';
   return '<details class="battle-team"'+(index===0?' open':'')+'><summary>'+esc(variant.label)+
     '<span>'+(variant.levelPolicy==='historical-reference'?'Nível na referência ':'Nível-base ')+esc(range)+(variant.sourceGame?' · '+esc(variant.sourceGame):'')+'</span></summary>'+
-    '<p class="data-note">'+esc(roster)+'</p><ul class="battle-party">'+variant.team.map(p=>pokemonCard(p,model)).join('')+'</ul>'+
+    battleTeamTabs('<p class="data-note">'+esc(roster)+'</p><ul class="battle-party">'+variant.team.map(p=>pokemonCard(p,model)).join('')+'</ul>',variant,{modes,playerLevel,dynamic:isDynamicTrainer(row),reference:variant.levelPolicy==='historical-reference'})+
     (modes.length?'<dl class="battle-modes" aria-label="Nível previsto por dificuldade">'+modes.map(m=>
       '<div><dt>'+m.label+'</dt><dd data-battle-percent="'+m.percent+'">'+esc(projectedLabel(m.percent,playerLevel))+'</dd></div>').join('')+'</dl>':'')+
     (variant.source?'<p class="data-note">'+[variant.area,variant.match,variant.note].filter(Boolean).map(esc).join(' · ')+
@@ -97,7 +98,7 @@ function card(row,playerLevel,regionNames,model){
   if(row.planning){
     return '<article class="panel battle-catalog-card battle-card-planned"><div class="battle-card-title"><h3>'+title+
       '</h3><span class="battle-not-implemented">Não implementado</span></div><p>'+esc(terms.join(' · '))+'</p>'+
-      (row.variants.length?row.variants.map((v,index)=>team(v,index,null,model)).join(''):
+      (row.variants.length?row.variants.map((v,index)=>team(v,index,null,model,row)).join(''):
        '<p class="data-note">Equipe ainda não verificada na fonte. '+esc(row.sourceGame)+'</p>'+
        (row.note?'<p class="data-note">'+esc(row.note)+'</p>':'')+
        '<a class="text-link" href="'+esc(row.source)+'" target="_blank" rel="noopener noreferrer">Conferir fonte ↗</a>')+
@@ -112,8 +113,8 @@ function card(row,playerLevel,regionNames,model){
         esc(previewHref(row.href,d.id,playerLevel))+'">'+d.label+' ↗</a>').join('')+'</div></details>':'';
   return '<article class="panel battle-catalog-card"><h2>'+title+'</h2><p>'+esc(terms.join(' · '))+'</p>'+
     '<p class="data-note">'+esc(originLabels[row.origin]??row.origin)+'</p>'+
-    (scales?'<details class="battle-simulation"><summary>Calcular níveis desta ficha</summary><label>Maior nível da sua equipe (sem ovos) <input type="number" min="1" max="100" step="1" inputmode="numeric" data-battle-player value="'+esc(playerLevel??'')+'" aria-label="'+esc('Maior nível da equipe contra '+row.name)+'"></label><p class="data-note">Só muda a estimativa de nível. Nenhum time é ocultado.</p></details>':'')+
-    row.variants.map((v,index)=>team(v,index,playerLevel,model)).join('')+estimate+rematch+'</article>';
+    (scales?'<details class="battle-simulation"><summary>Calcular níveis desta ficha</summary><label>Maior nível da sua equipe (sem ovos) <input type="number" min="1" max="100" step="1" inputmode="numeric" data-battle-player value="'+esc(playerLevel??'')+'" aria-label="'+esc('Maior nível da equipe contra '+row.name)+'"></label><p class="data-note">Atualiza a aba Time por nível desta ficha, sem ocultar outros times.</p></details>':'')+
+    row.variants.map((v,index)=>team(v,index,playerLevel,model,row)).join('')+estimate+rematch+'</article>';
 }
 const estimateState=new WeakMap();
 function showRegularEstimate(root,model,data,trainer,details){

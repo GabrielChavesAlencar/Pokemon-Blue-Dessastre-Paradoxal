@@ -1,3 +1,4 @@
+import {clearBattleTeamTabs,selectBattleTeamTab,refreshBattleTeamLevel} from './battle-evolution.js';
 import {loadBattlePlanning} from './battle-planning.js';
 import {loadBattleCatalog,battleCatalogPage,battleCatalogRegion,updateBattleLevel,openBattleEstimate} from './battle-catalog.js';
 import {loadImplementationStatus,implementationStatusPage} from './implementation-status.js';
@@ -51,6 +52,7 @@ function addRegionPicker(route){
 }
 
 async function render(scroll=false){
+  clearBattleTeamTabs();
   const id=++renderId;const url=new URL(location.href);const parts=url.pathname.split('/').filter(Boolean);const section=parts[0]??'home';const route=section==='pokedex'&&parts[1]?'pokemon':section;
   const identity=[route,parts[1],url.searchParams.get('regiao'),url.searchParams.get('visao')].join('/');
   if(main.dataset.identity!==identity){state=initial();if(['paradox','future'].includes(url.searchParams.get('grupo')))state.group=url.searchParams.get('grupo');if(url.searchParams.get('pokemon'))state.locationQ=model?.byId.get(url.searchParams.get('pokemon'))?.name??url.searchParams.get('pokemon');state.form=url.searchParams.get('forma')??'';state.generation=url.searchParams.get('geracao')??'';}
@@ -234,6 +236,7 @@ document.addEventListener('click',event=>{
   event.preventDefault();navigate(url.pathname+url.search+url.hash);
 });
 main.addEventListener('click',event=>{
+  const tab=event.target.closest('[data-team-tab]');if(tab){selectBattleTeamTab(tab,model,loadDetails);return;}
   const favorite=event.target.closest('[data-favorite]');if(favorite){
     const id=favorite.dataset.favorite;const active=!favorites.has(id);if(active)favorites.add(id);else favorites.delete(id);
     try{localStorage.setItem('blue:favorites',JSON.stringify([...favorites]));}catch{}
@@ -248,7 +251,7 @@ main.addEventListener('click',event=>{
   const reset=event.target.closest('[data-reset]');if(reset){state=initial();render(false);}
 });
 main.addEventListener('input',event=>{
-  const input=event.target;if(input.matches?.('[data-battle-player]')){updateBattleLevel(input);return;}
+  const input=event.target;if(input.matches?.('[data-battle-player]')){updateBattleLevel(input);const card=input.closest('.battle-catalog-card');if(card)refreshBattleTeamLevel(card,model);return;}
   if(!input.dataset.search)return;
   if(input.dataset.search==='dex'){state.q=input.value;state.limit=24;}
   else if(input.dataset.search==='locations'){state.locationQ=input.value;state.locationLimit=12;}
@@ -256,6 +259,15 @@ main.addEventListener('input',event=>{
   else if(input.dataset.search==='trainers'){state.trainerQ=input.value;state.trainerLimit=24;}
   else{state.moveQ=input.value;state.moveLimit=40;}
   updateResults();
+});
+main.addEventListener('keydown',event=>{
+  const button=event.target.closest('[data-team-tab]');
+  if(!button||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  const tabs=[...button.parentElement.querySelectorAll('[data-team-tab]')],i=tabs.indexOf(button);
+  const index=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length;
+  event.preventDefault();
+  tabs[index].focus();
+  selectBattleTeamTab(tabs[index],model,loadDetails);
 });
 function updateTrainerLevel(value){const url=new URL(location.href);url.searchParams.set('nivel',String(Math.min(100,Math.max(1,Math.trunc(Number(value))||50))));history.replaceState({},'',url);render(false);}
 main.addEventListener('keydown',event=>{if(event.target.dataset.select==='trainerLevel'&&event.key==='Enter'){event.preventDefault();updateTrainerLevel(event.target.value);}});

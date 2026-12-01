@@ -1,3 +1,4 @@
+import {battleTeamTabs,isDynamicTrainer} from './battle-evolution.js';
 import {esc,icon,sprite,normalize} from './utils.js';
 import {teamPokemon} from './story.js';
 import {futureSprite} from './future-eevee.js';
@@ -149,7 +150,7 @@ export function regularDetail(model,data,trainer,variant,details,highest=50){
     (trainer.plannedIronSpecies?'<p class="future-notice"><strong>Paradoxo futuro planejado para o Master:</strong> '+esc(model.byId.get(trainer.plannedIronSpecies)?.name||trainer.plannedIronSpecies)+'. '+esc(trainer.plannedIronReason||'')+' Esta inclusão é exclusiva da prévia do site e não altera o PBS nem as batalhas do Game.exe.</p>':'')+
     '<p class="data-note">Prévia: maior nível do jogador '+clampLevel(highest)+' → equipe no nível '+outcome.level+' ('+outcome.difficulty.percent+'%). '+
     (mode.id==='master'?'Master pode completar times menores até 4 Pokémon com cobertura de tipos.':'Os limites de BST e golpes são aplicados pela engine durante a batalha.')+'</p>'+
-    '<div class="story-pokemon-grid">'+outcome.team.map(p=>teamPokemon(p,model,details)).join('')+'</div>'+
+    battleTeamTabs('<div class="story-pokemon-grid">'+outcome.team.map(p=>teamPokemon(p,model,details)).join('')+'</div>',trainer,{modes:[outcome.difficulty],dynamic:isDynamicTrainer({role:'trainer',...trainer}),playerLevel:highest,details})+
     (support?'<p class="data-note"><strong>Reforço Master estimado:</strong> '+support+' Pokémon calculado(s) pela regra de cobertura a partir da Pokédex; confira a composição final no jogo.</p>':'')+
     '<div class="story-honesty"><strong>Dados de origem e limitações</strong><p>'+esc(sourceNote)+'</p><p>O PBS original registra '+trainer.team.length+' Pokémon para este treinador; não há quatro arquivos de equipes separados por dificuldade. As versões acima são prévias das regras da campanha, não times independentes confirmados.</p><a href="'+esc(data.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir PBS original '+icon('arrow')+'</a></div></div>';
 }
