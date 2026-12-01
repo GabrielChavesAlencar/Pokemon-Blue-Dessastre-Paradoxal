@@ -6,7 +6,11 @@ on:
     paths:
       - '.github/workflows/blue-story-installed-census.yml'
       - 'qa/unified_campaign/windows_installed_census.py'
+      - 'qa/unified_campaign/windows_event_script_triage.py'
+      - 'qa/unified_campaign/windows_reference_scan.py'
+      - 'qa/unified_campaign/windows_ruby_lex.rb'
       - 'tests/test_unified_windows_installed_census.py'
+      - 'tests/test_unified_windows_event_script_triage.py'
 permissions:
   contents: read
 concurrency:
@@ -37,7 +41,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Testar comparação e bloqueios
-        run: python -B -m unittest discover -s tests -p 'test_unified_windows_installed_census.py' -v
+        shell: pwsh
+        run: |
+          ruby -r ripper -e "puts RUBY_VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s tests -p 'test_unified_windows_*.py' -v
       - name: Baixar base oficial e fotografar IDs antes das camadas do projeto
         shell: pwsh
         run: |

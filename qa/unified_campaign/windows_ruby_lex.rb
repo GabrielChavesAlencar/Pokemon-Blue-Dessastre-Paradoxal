@@ -7,6 +7,7 @@ CALLS = %w[pbWarpToMap pbTransferPlayer pbTeleportToMap].freeze
 SIMPLE_END = [",", ")", ";"].freeze
 
 def next_number(tokens, offset)
+  offset += 1 while tokens[offset]&.[](1) == :on_ignored_nl
   type, value = tokens[offset]&.values_at(1, 2)
   return nil unless type == :on_int && value.match?(/\A[1-9][0-9]{0,2}\z/)
   following = tokens[offset + 1]

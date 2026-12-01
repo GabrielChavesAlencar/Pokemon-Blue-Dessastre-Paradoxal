@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from qa.unified_campaign import preflight, windows_reference_scan
+from qa.unified_campaign.windows_event_script_triage import Triage
 
 
 def inventory(game):
@@ -82,8 +83,10 @@ def main():
         before = preflight.strict_json(baseline)
         before["map_sha256"] = {int(k): v for k, v in before["map_sha256"].items()}
         owners = preflight.scan(game)
-        refs = windows_reference_scan.collect(game)
+        triage = Triage()
+        refs = windows_reference_scan.collect(game, inspect_commands=triage.page)
         report = summarize(before, inventory(game), owners, refs, revision)
+        report["event_script_triage"] = triage.report()
         with (temp / "blue-installed-map-census.json").open("x", encoding="utf-8") as target:
             json.dump(report, target, indent=2)
         print(f"Censo: {len(report['indexed'])} IDs em disco; {len(report['kanto_owned_ids'])} com recibo Kanto; nenhuma alocação.")

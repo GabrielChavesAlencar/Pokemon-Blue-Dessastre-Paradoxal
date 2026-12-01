@@ -67,7 +67,7 @@ def moves(route,where,unresolved):
         move(op,where,unresolved)
 
 
-def collect(game):
+def collect(game, *, inspect_commands=None):
     """Inventory only, never read save files, eval Ruby, or judge slots free."""
     game=preflight.checked_path(game,kind="directory")
     infos,maps,before=preflight.checked_inventory(game)
@@ -85,6 +85,10 @@ def collect(game):
         item["count"]+=1
         if len(item["samples"])<4:
             item["samples"].append(where)
+    def inspect(commands, where, record, opaque):
+        part(commands,where,record,opaque)
+        if inspect_commands is not None:
+            inspect_commands(commands,where)
     for mid,info in infos.items():
         where=f"MapInfos/{mid}"
         prev=attributes(info,"RPG::MapInfo",where).get("@parent_id")
@@ -109,10 +113,10 @@ def collect(game):
                 obj=attributes(page,"RPG::Event::Page",label)
                 if "@move_route" in obj:
                     moves(obj["@move_route"],label,unresolved)
-                part(obj.get("@list"),label,mark,unresolved)
+                inspect(obj.get("@list"),label,mark,unresolved)
     # Parsed binary/PBS layers are still partial: scripts are never executed
     # and a baseline does not justify a decision about persistent save IDs.
-    layers = native_layers(game,part,mark,unresolved)
+    layers = native_layers(game,inspect,mark,unresolved)
     for group in ("runtime_scripts_plugins", "save_policy"):
         unresolved(group+"_unverified","target")
     _,after_paths,after=preflight.checked_inventory(game)
