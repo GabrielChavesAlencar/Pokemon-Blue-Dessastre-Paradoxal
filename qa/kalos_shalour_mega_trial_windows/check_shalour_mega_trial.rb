@@ -277,7 +277,7 @@ module KalosShalourMegaTrialWindowsProof
       proof.check(proof.mode=="F" && trainer.equal?($player) &&
         trainer.party.equal?(proof.original_party) && Marshal.dump(trainer.party)==party_before &&
         loan.species==:LUCARIO && loan.level==32 && loan.item_id==:MEGAITE &&
-        loan.form==0 && loan.moves.map(&:id)==source::MOVES && !loan.shiny,
+        loan.form==0 && loan.moves.map(&:id)==source::MOVES && !loan.shiny?,
         "wrong original team/held stone or detached loan scope")
       proof.instance_variable_set(:@active_loan,loan)
       begin

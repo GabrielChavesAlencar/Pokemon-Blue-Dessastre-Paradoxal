@@ -293,3 +293,35 @@ raise "exception branch did not restore" unless $fixture_trainer.party.equal?(or
                 str(c.ROOT/f"scripts/regions/{c.mega.RUNTIME}"),str(patch)],
                 input=chr(10).join((native,demo)),text=True,capture_output=True,check=False)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
+    @unittest.skipUnless(os.getenv("KALOS_EXACT_WINDOWS_STOCK") and os.getenv("KALOS_RUBY_BIN"),
+        "optional exact stock native Pokemon setters and query")
+    def test_story_loan_shiny_witness_uses_actual_native_boolean_api(self):
+        stock=Path(os.environ["KALOS_EXACT_WINDOWS_STOCK"])
+        scripts=c.loads(c.read(stock,"Data/Scripts.rxdata"))
+        native,=[zlib.decompress(raw).decode("utf-8").replace("\r\n","\n") for _,name,raw in scripts
+                 if name==b"Pokemon"]
+        writer=re.search(r"(?m)^  attr_writer[ \t]+:shiny$",native).group()
+        getter=re.search(r"(?ms)^  def shiny\?\n.*?^  end$",native).group()
+        self.assertNotRegex(native,r"(?m)^  def shiny(?: |\(|$)")
+        raw=c.read(c.ROOT,f"scripts/regions/{c.mega.RUNTIME}")
+        self.assertIn(b"mon.shiny = false",c.detached_trial_candidate(raw))
+        witness=c.read(ROOT,"qa/kalos_shalour_mega_trial_windows/check_shalour_mega_trial.rb").decode("utf8")
+        exact_check=re.search(r"&& (!loan\.shiny\??),",witness).group(1)
+        demo=r"""
+loan=Pokemon.new
+loan.shiny=false
+begin
+  loan.shiny
+  raise "former witness unexpectedly accepted native Pokemon"
+rescue NoMethodError=>error
+  raise unless error.name==:shiny
+end
+raise "native non-shiny loan was rejected" unless eval(ARGV.fetch(0))
+loan.shiny=true
+raise "native shiny loan was incorrectly accepted" if eval(ARGV.fetch(0))
+"""
+        source=chr(10).join(("class Pokemon",writer,getter,"end",demo))
+        result=subprocess.run([os.environ["KALOS_RUBY_BIN"],"--disable-gems","-",exact_check],
+                              input=source,text=True,capture_output=True,check=False)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
