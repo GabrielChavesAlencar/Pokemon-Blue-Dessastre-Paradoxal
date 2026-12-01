@@ -28,6 +28,12 @@ As ferramentas estão em `qa/unified_campaign/`, fora do código distribuído pe
 
 **Colisões declaradas principais:** Kanto × Johto 604–621 (18 posições); Kanto × piloto de Unova 276–279 (4); Sinnoh × proposta histórica de Unova 518–595 (78). São comparações entre contratos; confirme a ocupação real em cada perfil. Um slot ausente do índice e do disco ainda pode estar reservado ou referenciado.
 
+## Fase 2 inicial: referências tipadas no staging
+
+O módulo `qa/unified_campaign/johto_mapping.py` recebe um plano explícito e injetivo, nunca escolhe destinos. Na contribuição isolada de Johto, atualiza em memória as chaves/pais de MapInfos, o destino de transferência direta RMXP 201 e as duas extremidades de conexões PBS. Preserva coordenadas, IDs de evento, comentários e conexões externas autorizadas. A operação inteira recusa comandos dinâmicos, scripts e destinos não demonstrados. Não serializa para o jogo nem aplica um plano real.
+
+Ainda precisamos do pacote verificado e do censo atual, além da verificação tipada de metadados, plugins, eventos comuns e referências a saves. Não passe a tabela PBS combinada ou a pasta ativa ao módulo: o mesmo número pode pertencer a duas regiões.
+
 ## Próximas fases de código e verificação
 
 1. **Fechar referências de Johto em staging.** Verificar o pacote privado OFFLINE12 pelo SHA esperado e a licença aplicável. Conservar original, slot legado e símbolo em campos diferentes. Classificar transferências, pais de MapInfos, conexões PBS, descanso/respawn, encontros, common events, scripts e caminhos dinâmicos. Bloquear referência sem interpretação e não executar código de doadores para obtê-la.
