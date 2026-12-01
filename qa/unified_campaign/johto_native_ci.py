@@ -109,7 +109,21 @@ def patch_main(main, *, compile_only, token):
     JohtoOpeningNativeCheck.isolate_save_directory
 ''')
     if compile_only:
-        return main.replace(compiler,compiler+f'''    raise "Johto QA: conexões não compiladas" unless File.file?("Data/map_connections.dat")
+        return main.replace(compiler, f'''    begin
+      Compiler.main
+    rescue SystemExit => finished
+      # Official Blue verification intentionally terminates at Compiler.main.
+      # Only accept that path after its fresh proof and successful status.
+      proof = "Data/blue-official-validation.txt"
+      raise unless finished.success? && File.file?(proof)
+      report = File.binread(proof, 64000)
+      unless report.lines.any? {{ |line| line.strip == "RESULT=PASS" }}
+        detail = report.lines.find {{ |line| line.start_with?("RESULT=") }}
+        raise "Johto QA: verificação oficial não passou: #{{detail.to_s.strip}}"
+      end
+      raise "Johto QA: verificador oficial não concluiu" if File.file?("Data/blue-verify-request.txt")
+    end
+    raise "Johto QA: conexões não compiladas" unless File.file?("Data/map_connections.dat")
     File.binwrite("{COMPILED}", "{token}")
     exit
 ''')
@@ -311,10 +325,17 @@ def run():
         }.items():
             with (target/rel).open("xb") as f:
                 f.write(raw)
+        # Discard a validation report inherited from the official repository;
+        # its request is preserved so the compiler runs the official checks.
+        old_report = target/"Data/blue-official-validation.txt"
+        if old_report.is_file():
+            old_report.unlink()
         print("JOHTO_SMOKE_PHASE: compile_windows_game_exe",flush=True)
         run_engine(target,profile,token,compile_only=True,timeout=360)
-        REQUIRE(overlay.read(target,COMPILED).decode("ascii")==token,
-                "Sem recibo inédito da compilação no Game.exe.")
+        marker = overlay.read(target,COMPILED,optional=True)
+        REQUIRE(marker is not None and marker.decode("ascii")==token,
+                "Sem recibo inédito da compilação no Game.exe."+
+                diagnostic(target,profile/"compile.log"))
         compiled=compiled_connections(target,payload)
         # Essentials can regenerate RMXP editor metadata. Never boot using
         # compiler-rewritten event map data instead of the audited overlay.

@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/blue-story-installed-census.yml'
       - 'qa/unified_campaign/windows_installed_census.py'
+      - 'qa/unified_campaign/johto_windows_mixed_trial.py'
+      - 'tests/test_unified_johto_windows_mixed_trial.py'
       - 'qa/unified_campaign/windows_event_script_triage.py'
       - 'qa/unified_campaign/windows_reference_scan.py'
       - 'qa/unified_campaign/windows_ruby_lex.rb'
@@ -13,6 +15,7 @@ on:
       - 'tests/test_unified_windows_event_script_triage.py'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: blue-windows-installed-census-${{ github.event.pull_request.number }}
   cancel-in-progress: false
@@ -46,6 +49,8 @@ jobs:
           ruby -r ripper -e "puts RUBY_VERSION"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m unittest discover -s tests -p 'test_unified_windows_*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s tests -p 'test_unified_johto_windows_mixed_trial.py' -v
       - name: Baixar base oficial e fotografar IDs antes das camadas do projeto
         shell: pwsh
         run: |
@@ -54,6 +59,8 @@ jobs:
           python -B -c 'from scripts.install_game import ROOT, ensure_base; ensure_base(ROOT, ROOT / "game")'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m qa.unified_campaign.windows_installed_census --baseline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m qa.unified_campaign.johto_windows_mixed_trial --capture-clean
       - name: Executar receita compartilhada de Windows, sem abrir o save
         shell: pwsh
         run: |
@@ -69,5 +76,24 @@ jobs:
         with:
           name: blue-windows-installed-map-census-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/blue-installed-map-census.json
+          if-no-files-found: error
+          retention-days: 5
+      - name: Recuperar somente JSON da prova anterior
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP 'blue-original-census-proof'
+          gh run download 46569589869 --repo "$env:GITHUB_REPOSITORY" --name blue-windows-installed-map-census-46569589869-1 --dir "$evidence"
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível recuperar o censo anterior. Exige revisão do novo censo; não substitua por prova não verificada.' }
+      - name: Ensaio estrutural 600 mapas preservados + 77 de Johto, sem motor
+        shell: pwsh
+        run: |
+          $proof = Join-Path $env:RUNNER_TEMP 'blue-original-census-proof/blue-installed-map-census.json'
+          python -B -m qa.unified_campaign.johto_windows_mixed_trial --trial "$proof"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blue-johto-windows-mixed-trial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/blue-johto-windows-mixed-trial-receipt.json
           if-no-files-found: error
           retention-days: 5
