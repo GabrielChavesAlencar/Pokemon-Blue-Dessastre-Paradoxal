@@ -1,3 +1,4 @@
+import {battleTeamTabs} from './battle-evolution.js';
 import {esc,icon,sprite,types,normalize,pokemonPath} from './utils.js';
 import {futureSprite} from './future-eevee.js';
 
@@ -131,6 +132,6 @@ export function trainerDetail(model,trainer,variantId,details,playerLevel=50){
    (master?difficultyGuide():'')+
    '<div class="trainer-choice"><div><h2>Equipe do treinador</h2><p>'+(master?'Full Doubles · 6 Pokémon · dupla':'Referência do Pokémon Decades original')+'</p></div><label class="select-field"><span>'+(master?'Dificuldade':'Versão')+'</span><select data-select="trainerVariant" aria-label="Escolher variante da equipe">'+all.map(v=>'<option value="'+esc(v.id)+'" '+(v.id===chosen?.id?'selected':'')+'>'+esc(v.label)+' · '+v.team.length+' Pokémon</option>').join('')+'</select></label>'+(master?'<label class="select-field trainer-level"><span>Maior nível da sua equipe</span><input type="number" data-select="trainerLevel" aria-label="Maior nível da sua equipe" min="1" max="100" step="1" value="'+highest+'"/><small>Enter ou clique fora para calcular</small></label>':'')+'</div>'+
    (master&&level?'<p class="data-note">Prévia: maior nível do jogador '+highest+' → líderes no nível '+level+'. Os golpes abaixo são recalculados para esse nível; o nível do arquivo PBS não é fixo.</p>':'')+
-   (chosen?'<div class="story-pokemon-grid">'+team.map(p=>teamPokemon(p,model,details)).join('')+'</div>':'<p class="data-note">Esta equipe ainda não possui dados exportados.</p>')+
+   (chosen?battleTeamTabs('<div class="story-pokemon-grid">'+team.map(p=>teamPokemon(p,model,details)).join('')+'</div>',chosen,{modes:chosen.levelPercent?[{label:chosen.label,percent:chosen.levelPercent}]:[],playerLevel:highest,details}):'<p class="data-note">Esta equipe ainda não possui dados exportados.</p>')+
    '<div class="story-honesty"><strong>Origem e atualização</strong><p>'+(master?'Quatro equipes exportadas da engine instalada do Blue, usando os mesmos adaptadores de espécies e golpes da campanha. A simulação de nível segue a regra do jogo.':chosen?.origin==='blue-pbs'?'Equipe sincronizada a partir do PBS local do Blue Studio. Publique uma nova exportação quando a configuração mudar.':'Equipe extraída do PBS original do Decades. Itens, Pokémon, golpes e níveis podem ter sido modificados no Blue; exporte os dados locais para substituir esta referência.')+'</p>'+iconLink(srcRef,'Conferir arquivo original')+'</div></div>';
 }

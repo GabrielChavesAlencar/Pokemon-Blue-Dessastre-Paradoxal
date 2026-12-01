@@ -1,0 +1,78 @@
+const supported=new Set(['KANTO','JOHTO','HOENN','SINNOH','UNOVA','KALOS','ALOLA','GALAR','HISUI','PALDEA']);
+const roles=new Set(['trainer','gym','elite','champion','rival','story']);
+const cache=new WeakMap();
+const isLink=s=>typeof s==='string'&&/^https:\/\/[a-z0-9.-]+(?:[/?#]|$)/i.test(s);
+export function decodeBattlePlanning(data,region){
+  if(data?.schema!==1||data.region!==region||!Array.isArray(data.sources)||!Array.isArray(data.rows))
+    throw Error('battle-references-invalid');
+  const sources=data.sources.map(s=>{
+    if(!Array.isArray(s)||typeof s[0]!=='string'||!isLink(s[1]))throw Error('battle-reference-source-invalid');
+    return s;
+  });
+  const records=data.rows.map((r,i)=>{
+    if(!Array.isArray(r)||typeof r[0]!=='string'||!r[0]||typeof r[1]!=='string'||!roles.has(r[2])||
+       !Number.isInteger(r[3])||!sources[r[3]]||!Array.isArray(r[4]))
+      throw Error('battle-reference-row-invalid');
+    const [name,area,role,sourceId,slots,variant,roleLabel,note,match,proof]=r;
+    const [sourceGame,source]=sources[sourceId];
+    const team=slots.map(p=>{
+      if(!Array.isArray(p)||typeof p[0]!=='string'||!p[0]||
+        !Number.isInteger(p[1])||p[1]<1||p[1]>100)throw Error('battle-reference-roster-invalid');
+      return {species:p[0],level:p[1],formLabel:p[2]||'',dex:p[3]||null,reference:true};
+    });
+    return {id:'future-'+region.toLowerCase()+'-'+i,region,name,area,role,
+      roleLabel:roleLabel||'',origin:'official-game-reference',planning:true,source,sourceGame,
+      note:note||'',match:match||'',variants:team.length?[{label:variant||'Equipe da edição de referência',
+      levelPolicy:'historical-reference',team,sourceGame,source,area,note:note||'',match:match||'',proof:isLink(proof)?proof:null}]:[]};
+  });
+  return {records,error:false};
+}
+export async function loadBattlePlanning(region,fetcher=fetch){
+  if(!supported.has(region))return {records:[],error:false};
+  if(!cache.has(fetcher))cache.set(fetcher,new Map());
+  const m=cache.get(fetcher);
+  if(!m.has(region)){
+    const request=(async()=>{
+      const res=await fetcher('/data/planned-battles-'+region.toLowerCase()+'.json');
+      if(!res.ok)throw Error('battle-reference-unavailable');
+      return decodeBattlePlanning(await res.json(),region);
+    })().catch(()=>{m.delete(region);return {records:[],error:true};});
+    m.set(region,request);
+  }
+  return m.get(region);
+}
+const key=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function nkey(p){
+  return key(String(p).replace(/♀/g,'FE').replace(/♂/g,'MA'));
+}
+const teamKey=(v)=>v.team.map(p=>nkey(p.species)+':'+p.level).join(',');
+const reportRole=(role,kind)=>kind==='trainer'?role==='trainer':
+  kind==='boss'?['gym','rival','story'].includes(role):
+  ['elite','champion'].includes(role);
+export function plannedRowsFor(native,planning,kind,region){
+  const nativeBy=new Map();
+  for(const row of native.filter(r=>r.region===region)){
+    const id=row.role+':'+key(row.name);
+    if(!nativeBy.has(id))nativeBy.set(id,[]);
+    nativeBy.get(id).push(row);
+  }
+  const eligible=(planning?.records??[]).filter(row=>{
+    if(row.region!==region||!reportRole(row.role,kind))return false;
+    const hits=nativeBy.get(row.role+':'+key(row.name))??[];
+    return !hits.some(n=>row.variants.some(v=>n.variants.some(k=>teamKey(k)===teamKey(v)) &&
+        (row.role!=='trainer'||key(n.area)===key(row.area)||!key(row.area)||/^Local n[aã]o identificado/i.test(row.area))));
+  });
+  const groups=new Map();
+  for(const row of eligible){
+    // Named lead opponents can have many versions/encounters. Never combine
+    // separate ordinary NPCs by the same display name without a verified area.
+    const named=['gym','elite','champion','rival'].includes(row.role)||
+      (row.role==='story'&&!/grunt|recruit|recruta|membro|member/i.test(row.name));
+    const id=named?row.role+':'+key(row.name):row.id;
+    const existing=groups.get(id);
+    if(!existing){groups.set(id,{...row,variants:[...row.variants]});continue;}
+    if(row.area!==existing.area)existing.area='';
+    existing.variants.push(...row.variants);
+  }
+  return [...groups.values()];
+}
