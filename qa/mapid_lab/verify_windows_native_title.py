@@ -80,7 +80,7 @@ def run(install, receipt, *, menu=False):
     oracle=ModularOracle.from_runtime(runtime)
     menu_oracle=None
     if menu:
-        from windows_load_menu import EmptyMenuOracle, MARKER as MENU_MARKER, ART as MENU_ART, PLUGIN, PLUGIN_SHA, press_return
+        from windows_load_menu import EmptyMenuOracle, MARKER as MENU_MARKER, ART as MENU_ART, PLUGIN, PLUGIN_SHA, press_space
         menu_oracle=EmptyMenuOracle.from_runtime(runtime)
     reader=ForegroundTitle(engine,oracle,menu_oracle)
     verified=[]
@@ -167,12 +167,12 @@ def run(install, receipt, *, menu=False):
                 title_window=hwnd
                 input_attempt=evidence["elapsed_ms"]
                 try:
-                    input_proof=press_return(reader,job,launcher_pid,hwnd,pid,save)
-                except RuntimeError as error:
+                    input_proof=press_space(reader,job,launcher_pid,hwnd,pid,save)
+                except (OSError, ValueError) as error:
                     reason=str(error)
                     break
                 input_proof["after_ms"]=evidence["elapsed_ms"]
-                reason="one accepted Return did not prove the stock empty load menu"
+                reason="one accepted physical Space did not prove the stock empty load menu"
                 until=time.monotonic()+30
         if last_foreground[0] is not None:
             reader.stash_preview("last",*last_foreground)

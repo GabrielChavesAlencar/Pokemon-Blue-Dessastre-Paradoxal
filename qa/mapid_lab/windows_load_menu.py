@@ -2,6 +2,7 @@
 import ctypes
 from ctypes import wintypes
 import hashlib
+import os
 import time
 
 from crash_recovery import file_bytes, is_dir
@@ -94,8 +95,8 @@ class InputPacket(ctypes.Structure):
     _fields_ = [("kind",wintypes.DWORD),("record",InputRecord)]
 
 
-def press_return(reader,job,launcher,hwnd,pid,save):
-    """One normal key at an exact foreground, fresh disposable native engine."""
+def press_space(reader,job,launcher,hwnd,pid,save):
+    """One physical Space at the exact foreground disposable native engine."""
     from verify_windows_launcher import OWNER, OWNER_BYTES
     from windows_owned_job import windows_for
 
@@ -109,28 +110,50 @@ def press_return(reader,job,launcher,hwnd,pid,save):
     need(is_dir(save) and file_bytes(save/OWNER)==OWNER_BYTES and
          not any(p.suffix.lower()==".rxdata" for p in save.iterdir()),
          "not an empty owned Lab save namespace")
+    need(not any(os.path.lexists(root/f"keybindings.mkxp{major}")
+                 for root in (save,reader.expected.parent) for major in (1,2,3)),
+         "custom native bindings present; refusing to assume Space")
+
     win = reader.win
     win.SendInput.argtypes = (wintypes.UINT,ctypes.POINTER(InputPacket),ctypes.c_int)
     win.SendInput.restype = wintypes.UINT
     win.GetAsyncKeyState.argtypes = (ctypes.c_int,)
     win.GetAsyncKeyState.restype = wintypes.SHORT
     need(ctypes.sizeof(InputPacket)==40, "unexpected native Windows INPUT layout")
-    need(owns_target() and not any(win.GetAsyncKeyState(k)&0x8000 for k in (0x0D,0x10,0x11,0x12,0x5B,0x5C)),
-         "foreground or modifier state changed before one synthetic Return")
+    vk_space,physical_scan,key_scancode,key_up=0x20,0x39,8,2
+    need(owns_target() and not any(win.GetAsyncKeyState(k)&0x8000
+                                   for k in (vk_space,0x10,0x11,0x12,0x5B,0x5C)),
+         "foreground or modifier state changed before physical Space")
 
     def send(flags):
-        record=InputPacket(1,InputRecord(keyboard=KeyboardRecord(0x0D,0,flags,0,0)))
+        record=InputPacket(1,InputRecord(keyboard=KeyboardRecord(0,physical_scan,key_scancode|flags,0,0)))
         return win.SendInput(1,ctypes.byref(record),ctypes.sizeof(record))==1
 
-    need(owns_target() and send(0), "native Return down refused")
-    held_on_target = False
+    # MKXP maps SDL_SCANCODE_SPACE to Input::C regardless of RGSS version.
+    # Use physical scancode transport and require the OS to observe the
+    # key down during the hold; SendInput success alone is not delivery.
+    need(owns_target() and send(0), "physical Space down refused")
+    held_on_target=True
+    down_seen=False
     try:
-        time.sleep(.12)
-        held_on_target = owns_target()
+        hold_until=time.monotonic()+.320
+        while time.monotonic()<hold_until:
+            held_on_target=owns_target()
+            if not held_on_target:
+                break
+            down_seen |= bool(win.GetAsyncKeyState(vk_space)&0x8000)
+            time.sleep(.015)
     finally:
-        # Always neutralize the single synthetic key if the runner desktop
-        # focus changes; never re-focus a window or send further keydowns.
-        released = send(2)
-    need(released and held_on_target and owns_target(),"native Return was not confined to the same foreground child")
-    return {"key":"Return","count":1,"owned_native_pid":pid,"down_and_up_accepted":True,
-            "foreground_unchanged":True}
+        # Neutralize the single key even on focus loss, but never refocus
+        # a window, press another key, or count a changed focus as proof.
+        released=send(key_up)
+    release_until=time.monotonic()+.120
+    while (released and owns_target() and win.GetAsyncKeyState(vk_space)&0x8000 and
+           time.monotonic()<release_until):
+        time.sleep(.01)
+    need(released and held_on_target and down_seen and owns_target() and
+         not win.GetAsyncKeyState(vk_space)&0x8000,
+         "physical Space was not observed held and released on the same foreground Lab child")
+    return {"key":"Space","scancode":physical_scan,"count":1,"owned_native_pid":pid,
+            "hold_target_ms":320,"os_key_down_observed":True,"down_and_up_accepted":True,
+            "os_key_released_observed":True,"foreground_unchanged":True}
