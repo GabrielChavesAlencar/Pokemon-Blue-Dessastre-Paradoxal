@@ -1,7 +1,7 @@
 """Diagnose Windows Kanto/Johto MapID overlap, without writing or reserving IDs.
 
 Run from a project checkout against an explicit disposable game copy:
-    python -B scripts/windows/unified_campaign_preflight.py --game C:/path/game
+    python -B qa/unified_campaign/preflight.py --game C:/path/game
 No result authorizes a remap or certifies native gameplay.
 """
 from __future__ import annotations

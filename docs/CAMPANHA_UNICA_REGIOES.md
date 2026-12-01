@@ -18,13 +18,13 @@ Base de análise: [revisão pós-PR 463](https://github.com/GabrielChavesAlencar
 
 ## Fase 1: preflight sem efeitos
 
-Em uma **cópia de teste**, sem iniciar jogo ou instalador:
+Em uma **cópia de teste**, com Python 3.11 ou superior, sem iniciar jogo ou instalador:
 
 ```powershell
-py -3 -B scripts/windows/unified_campaign_preflight.py --game "D:\staging\game"
+py -3 -B qa/unified_campaign/preflight.py --game "D:\staging\game"
 ```
 
-A auditoria compara índice e arquivos físicos, distingue ocupação sem prova de dono, registra contratos sobrepostos e não procura nem reserva o “primeiro ID livre”. O relatório não é recibo de instalação e não lê saves. Nem um relatório sem órfãos habilita automaticamente o transporte ou a integração.
+As ferramentas estão em `qa/unified_campaign/`, fora do código distribuído pelos atualizadores. O diagnóstico sai em JSON e retorna código 2 para indicar que a migração permanece bloqueada. A auditoria compara índice e arquivos físicos, distingue ocupação sem prova de dono, registra contratos sobrepostos e não procura nem reserva o “primeiro ID livre”. O relatório não é recibo de instalação e não lê saves. Nem um relatório sem órfãos habilita automaticamente o transporte ou a integração.
 
 **Colisões declaradas principais:** Kanto × Johto 604–621 (18 posições); Kanto × piloto de Unova 276–279 (4); Sinnoh × proposta histórica de Unova 518–595 (78). São comparações entre contratos; confirme a ocupação real em cada perfil. Um slot ausente do índice e do disco ainda pode estar reservado ou referenciado.
 

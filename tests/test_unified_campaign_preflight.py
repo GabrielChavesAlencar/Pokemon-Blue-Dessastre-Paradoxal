@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.windows import unified_campaign_preflight as preflight
+from qa.unified_campaign import preflight
 from server.ruby_marshal import RubyObject, integer
 
 
