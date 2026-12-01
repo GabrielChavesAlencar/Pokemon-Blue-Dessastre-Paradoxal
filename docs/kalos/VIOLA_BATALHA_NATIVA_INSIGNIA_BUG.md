@@ -12,8 +12,12 @@ payload oficial autoral somente na instância descartável.
 A ação física do NPC em (11,3) deve ser recusada sem o marcador
 de prontidão. Com requisitos anteriores dados em memória e
 um Pikachu de teste nível 100, o evento [real](../../scripts/regions/KalosOpeningBattle.rb)
-deve iniciar TrainerBattle (Surskit 10 e Vivillon 12 nos PBS
-compilados). A cena de depuração sem visuais do próprio Essentials
+deve iniciar TrainerBattle. O testemunho do carregador nativo exige
+a identidade exata de Viola e Surskit 10 / Vivillon 12 antes da
+progressão. A luta usa o nível Inicial do projeto; as alterações de
+nível/evolução do motor continuam ativadas conforme a configuração
+da campanha. Só são aceitas espécies vivas da família de cada rival
+correto, sem desligar ou alterar as regras compartilhadas. A cena de depuração sem visuais do próprio Essentials
 somente informa comandos: escolher Lutar/Thunderbolt. O algoritmo real
 decide o acerto, dano, turnos, derrota e resultado; o recibo exige os
 oponentes inicialmente vivos, ambos a zero HP ao final, ≥2 movimentos

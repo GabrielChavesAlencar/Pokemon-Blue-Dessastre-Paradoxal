@@ -150,6 +150,11 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
             raise RuntimeError("Native proof aborted inside the isolated runtime")
         if code == 0 and proof.is_file() and proof.read_text("ascii") == marker_expected:
             assert all(sha256((base/"Data"/n).read_bytes()).digest()==h for n,h in before.items())
+            if viola:
+                trace = (overlay/"stage-proof.txt").read_text("ascii")
+                for line in trace.splitlines():
+                    if line.startswith(("NATIVE_SOURCE ", "EFFECTIVE_PARTY ", "COMBAT_END ")):
+                        print(line, flush=True)
             print(marker_expected, flush=True)
             return
     raise RuntimeError("No accepted R17 native movement receipt")

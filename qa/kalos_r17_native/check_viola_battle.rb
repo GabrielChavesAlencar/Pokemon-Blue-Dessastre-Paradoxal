@@ -2,14 +2,23 @@
 module KalosR17DryWindowsProof
   MARKER = "KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED"
   WITNESS = []
+  AUTHORED = [[:SURSKIT,10],[:VIVILLON,12]].freeze
+  EXPECTED_FAMILIES = [[:SURSKIT,:MASQUERAIN],[:SCATTERBUG,:SPEWPA,:VIVILLON]].freeze
+  SOURCE = []
 
   class ViolaCommands < Battle::DebugSceneNoVisuals
     def pbStartBattle(battle)
       super
       @opponents = battle.pbParty(1).compact
-      KalosR17DryWindowsProof.need(@opponents.map(&:species)==[:SURSKIT,:VIVILLON] &&
-                                   @opponents.all? { |p| p.hp>0 } && battle.decision==0,
-                                   "battle did not start with Viola's living native foes")
+      members = Array(battle.opponent).map { |t| [t.trainer_type,t.name,t.version] }
+      effective = @opponents.map { |p| [p.species,p.level,p.hp] }
+      KalosR17DryWindowsProof.step("EFFECTIVE_PARTY #{effective.inspect} DECISION=#{battle.decision}")
+      native_sources = [[:BLUE_KALOS_VIOLA,"Viola",0]]
+      KalosR17DryWindowsProof.need(SOURCE==[[native_sources,AUTHORED]] && members==native_sources,
+                                   "actual trainer differs from compiled authored source: #{members.inspect}")
+      KalosR17DryWindowsProof.need(@opponents.size==2 && @opponents.each_with_index.all? { |p,i|
+        EXPECTED_FAMILIES.fetch(i).include?(p.species) && p.hp>0
+      } && battle.decision==0,"unexpected effective living party: #{effective.inspect}, decision #{battle.decision}")
       @choices = 0
     end
     def pbCommandMenu(*); return 0; end
@@ -19,8 +28,25 @@ module KalosR17DryWindowsProof
                                   "native engine rejected the legitimate selected move")
     end
     def pbEndBattle(result)
-      WITNESS << [result,@battle.decision,@choices,@opponents.map(&:hp)]
+      evidence = [result,@battle.decision,@choices,@opponents.map(&:hp)]
+      WITNESS << evidence
+      KalosR17DryWindowsProof.step("COMBAT_END #{evidence.inspect}")
       super
+    end
+  end
+
+  # Observe the actual native loader before campaign scaling. The returned
+  # party/objects are untouched, and evolution/BST policies still run.
+  module AuthoredFoeObserver
+    def generate_foes(*args)
+      teams,items,party,starts = result = super
+      if KalosR17DryWindowsProof.active
+        details = [teams.map { |t| [t.trainer_type,t.name,t.version] },
+                   party.map { |p| [p.species,p.level] }]
+        SOURCE << details
+        KalosR17DryWindowsProof.step("NATIVE_SOURCE #{details.inspect}")
+      end
+      result
     end
   end
 
@@ -61,7 +87,7 @@ module KalosR17DryWindowsProof
       Compiler.send("compile_#{key}",*files)
     end
     data=GameData::Trainer.get(:BLUE_KALOS_VIOLA,"Viola",0)
-    need(data.pokemon.map { |mon| [mon[:species],mon[:level]] }==[[:SURSKIT,10],[:VIVILLON,12]],
+    need(data.pokemon.map { |mon| [mon[:species],mon[:level]] }==AUTHORED,
          "native compiled roster changed")
     item=GameData::Item.try_get(:TM83)
     need(item && item.move==:BULLDOZE,"shared TM83 no longer matches the reviewed installed edition")
@@ -75,12 +101,14 @@ module KalosR17DryWindowsProof
     attacker.learn_move(:THUNDERBOLT)
     $player.party << attacker
     need(BlueKalosOpening.route2_open? && BlueKalosOpeningBattle.can_fight?,"real battle preconditions absent")
+    need(BlueStory.stage==0,"expected new-campaign difficulty (Inicial)")
+    TrainerBattle.singleton_class.prepend(AuthoredFoeObserver)
     BattleCreationHelperMethods.singleton_class.prepend(SceneSelector)
     marker=BlueKalosOpeningBattle::READY_FILE
     need(!File.exist?(marker),"candidate already mounted a real ready marker")
     step("UNREADY_NPC")
     action
-    need(WITNESS.empty? && BlueRegions.local_achievements(state,"KALOS").empty?,
+    need(WITNESS.empty? && SOURCE.empty? && BlueRegions.local_achievements(state,"KALOS").empty?,
          "unready battle awarded the badge")
     File.write(marker,BlueKalosOpeningBattle::READY_VALUE)
     step("ACTUAL_COMBAT")
@@ -92,7 +120,7 @@ module KalosR17DryWindowsProof
          $bag.quantity(:TM83)==prior_tm,"BUG or shared TM83 refusal missing")
     step("REPEAT_WITHOUT_DUPLICATION")
     action
-    need(WITNESS.length==1 && BlueRegions.local_achievements(state,"KALOS")==["BUG"] &&
+    need(WITNESS.length==1 && SOURCE.length==1 && BlueRegions.local_achievements(state,"KALOS")==["BUG"] &&
          flags["viola_tm83_received"]!=true && $bag.quantity(:TM83)==prior_tm,
          "repeat duplicated reward or bypassed the TM identity check")
     File.delete(marker)
