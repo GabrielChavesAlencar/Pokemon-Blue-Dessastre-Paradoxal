@@ -15,6 +15,8 @@ name: "Kalos R17 · trilha seca no motor"
       - 'scripts/regions/kalos_opening_terrain.py'
       - 'scripts/regions/kalos_opening_story_events.py'
       - 'scripts/regions/KalosOpeningStory.rb'
+      - 'scripts/regions/KalosOpeningBattle.rb'
+      - 'scripts/regions/kalos_opening_battle_data.py'
       - 'data/regions/kalos/opening-original-layouts.json'
 permissions:
   contents: read
@@ -24,7 +26,7 @@ concurrency:
 jobs:
   r17-detached-native:
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 65
     defaults:
       run:
         shell: pwsh
@@ -53,6 +55,8 @@ jobs:
           Copy-Item scope/qa/kalos_r17_native/dry_overlay.py,scope/qa/kalos_r17_native/boot_dry_route.py,scope/qa/kalos_r17_native/check_dry_route.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/dendemille_overlay.py,scope/qa/kalos_r17_native/check_dendemille.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/check_opening_corridor.rb -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/viola_overlay.py,scope/qa/kalos_r17_native/check_viola_battle.rb -Destination $qa
+          Copy-Item scope/scripts/regions/KalosOpeningBattle.rb,scope/scripts/regions/kalos_opening_battle_data.py -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/santalune_overlay.py,scope/qa/kalos_r17_native/check_santalune.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/forest_corridor_overlay.py,scope/qa/kalos_r17_native/check_forest_corridor.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/opening_story_overlay.py,scope/qa/kalos_r17_native/check_opening_story.rb -Destination $qa
@@ -246,3 +250,16 @@ jobs:
           python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --santalune
           if ($LASTEXITCODE -ne 0) { throw 'Motor não confirmou a entrada de Santalune e Ginásio.' }
           Add-Content $env:GITHUB_STEP_SUMMARY 'Rota 3 ↔ Santalune ↔ Ginásio: 120 passos, 4 transferências, saídas R04/R22 fechadas. Sem prova de lutas ou da Insígnia.'
+      - name: Batalhar com Viola usando o motor e verificar a Insígnia
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $prior = Join-Path $env:RUNNER_TEMP 'kalos-santalune-corridor-overlay'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-viola-battle-overlay'
+          ruby -c (Join-Path $qa 'check_viola_battle.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe Ruby inválida.' }
+          python -B (Join-Path $qa 'viola_overlay.py') $env:BLUE_QA_ROOT $prior $out
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável de Viola não construído.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --viola
+          if ($LASTEXITCODE -ne 0) { throw 'Sem batalha/Insígnia nativa de Viola.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Viola: treinador/PBS nativos, dois oponentes derrotados pelo motor, Bug concedida uma vez. O TM83 de Bulldoze não foi entregue; sem testes de interface ou publicação.'

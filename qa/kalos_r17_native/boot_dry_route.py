@@ -14,7 +14,7 @@ from prepare_restore import Marshal, RubyString, dump
 MARKER = "KALOS_R17_TWO_NATIVE_DRY_TRANSFERS_OK:2"
 
 
-def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=False, forest=False, santalune=False):
+def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=False, forest=False, santalune=False, viola=False):
     if (os.name != "nt" or os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
         raise ValueError("Native test requires an isolated hosted Windows runner")
@@ -48,6 +48,11 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         scope = "kalos-santalune-corridor"
         marker_expected = "KALOS_R03_SANTALUNE_GYM_NATIVE_OK:3_MAPS_4_TRANSFERS_120_STEPS_2_CLOSED"
         fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata")
+    if viola:
+        assert not any((dendemille, r22, opening, story, forest, santalune)) and base.name == "BlueFontes"
+        scope = "kalos-viola-battle"
+        marker_expected = "KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED"
+        fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata")
     assert base.parent == overlay.parent == work and overlay.name == scope + "-overlay"
     copy = work / (scope + "-throwaway")
     assert not copy.exists()
@@ -57,6 +62,10 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         assert not (copy/"Data"/name).exists()
         shutil.copyfile(overlay/name, copy/"Data"/name)
     shutil.copyfile(overlay/"MapInfos.rxdata", copy/"Data/MapInfos.rxdata")
+    if viola:
+        for name in ("trainers_kalos_opening.txt", "trainer_types_kalos_opening.txt"):
+            assert not (copy/"PBS"/name).exists()
+            shutil.copyfile(overlay/"PBS"/name, copy/"PBS"/name)
     assert all(sha256((copy/"Data"/n).read_bytes()).digest()==h for n,h in before.items() if n!="MapInfos.rxdata")
     cfg = copy/"mkxp.json"
     namespace = "Kalos Dendemille CI Fixture" if dendemille else "Kalos Dry R17 CI Fixture"
@@ -70,6 +79,8 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         namespace = "Kalos Forest Corridor CI Fixture"
     if santalune:
         namespace = "Kalos Santalune Gym CI Fixture"
+    if viola:
+        namespace = "Kalos Viola Battle CI Fixture"
     cfg.write_text(compiler_config(cfg.read_text(encoding="utf-8-sig"), namespace), encoding="utf8")
     assert save_namespace_valid(copy, namespace)
     write_compiler_ini(copy)
@@ -109,6 +120,8 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         check_name = "check_forest_corridor.rb"
     if santalune:
         check_name = "check_santalune.rb"
+    if viola:
+        check_name = "check_viola_battle.rb"
     shutil.copyfile(Path(__file__).with_name(check_name), copy/"Data/kalos-r17-dry-qa.rb")
     for item in (work/"world-source-mesa").rglob("*.dll"):
         if item.parent.name.lower()=="x64" and not (copy/item.name).exists():
@@ -122,7 +135,7 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         with (profile/"engine.txt").open("wb") as log:
             try:
                 result = subprocess.run([str(copy/"Game.exe"), "debug"], cwd=copy, env=env,
-                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=150 if forest or santalune else 120)
+                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=200 if viola else (150 if forest or santalune else 120))
                 code = result.returncode
             except subprocess.TimeoutExpired:
                 code = -1
@@ -131,7 +144,7 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         print(f"Native dry fixture attempt {attempt}: exit={code}; proof={proof.exists()}; error={err.exists()}", flush=True)
         if err.exists():
             trace = overlay/"stage-proof.txt"
-            if story and trace.is_file():
+            if (story or viola) and trace.is_file():
                 print("Story stages: " + " > ".join(trace.read_text("ascii").splitlines()[-12:]), flush=True)
             print(err.read_text(encoding="utf-8", errors="replace")[:10000], flush=True)
             raise RuntimeError("Native proof aborted inside the isolated runtime")
@@ -143,8 +156,9 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
 
 
 if __name__ == "__main__":
-    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"], ["--opening"], ["--story"], ["--forest"], ["--santalune"]):
+    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"], ["--opening"], ["--story"], ["--forest"], ["--santalune"], ["--viola"]):
         raise SystemExit("Unsupported QA mode")
     run(Path(sys.argv[1]), Path(sys.argv[2]), dendemille=sys.argv[3:] == ["--dendemille"], r22=sys.argv[3:] == ["--r22"],
         opening=sys.argv[3:] == ["--opening"], story=sys.argv[3:] == ["--story"],
-        forest=sys.argv[3:] == ["--forest"], santalune=sys.argv[3:] == ["--santalune"])
+        forest=sys.argv[3:] == ["--forest"], santalune=sys.argv[3:] == ["--santalune"],
+        viola=sys.argv[3:] == ["--viola"])

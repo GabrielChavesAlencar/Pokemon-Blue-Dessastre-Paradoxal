@@ -1,0 +1,37 @@
+# Batalha nativa de Viola e Insígnia Bug (QA Windows isolado)
+
+O passo reutiliza o comprovante do mapa do Ginásio de Santalune e
+monta o evento autoral 211, em (11,2), com os
+[trainers originais da abertura](../../scripts/regions/kalos_opening_battle_data.py).
+A inclusão separada de trainer PBS não gera tabela de encontros nem
+precisa atribuir ID: os bytes produzidos pelo construtor completo
+permanecem idênticos. Jogo principal, outros mapas e receita não mudam.
+O motor compila TrainerTypes e Trainers com fontes existentes +
+payload oficial autoral somente na instância descartável.
+
+A ação física do NPC em (11,3) deve ser recusada sem o marcador
+de prontidão. Com requisitos anteriores dados em memória e
+um Pikachu de teste nível 100, o evento [real](../../scripts/regions/KalosOpeningBattle.rb)
+deve iniciar TrainerBattle (Surskit 10 e Vivillon 12 nos PBS
+compilados). A cena de depuração sem visuais do próprio Essentials
+somente informa comandos: escolher Lutar/Thunderbolt. O algoritmo real
+decide o acerto, dano, turnos, derrota e resultado; o recibo exige os
+oponentes inicialmente vivos, ambos a zero HP ao final, ≥2 movimentos
+registrados e decisão nativa 1. Não há substituto para TrainerBattle,
+resultado sintético de vitória, alteração de HP do adversário ou
+desvio Ctrl/debug. A condição de progresso deve conceder Bug uma vez.
+Repetir a ação não pode repetir luta ou insígnia.
+
+O [PBS da edição Decades fixada](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS/items.txt)
+define TM83 como Bulldoze. O teste exige confirmação no registro
+compilado da cópia, não só no texto. A rotina correta de Viola deve
+recusá-la como prêmio de Infestation e não marcar o presente.
+Não retargetar TM83 globalmente; uma solução futura precisa de um item
+regional autorizado (ou instância compatível verificada). Não se declara
+a TM pronta.
+
+A sintaxe, o Marshal do evento com doador oficial Kanto role 7 e a
+equivalência literal do PBS passaram localmente. O comprovante
+`KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED`
+depende do Game.exe em Actions. Não testa o equilíbrio, interface,
+Áudio, R04, seletores de campanha, Android, saves ou publicação.

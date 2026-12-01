@@ -1,0 +1,130 @@
+# Real native trainer combat. Only visual scene/player commands are automated.
+module KalosR17DryWindowsProof
+  MARKER = "KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED"
+  WITNESS = []
+
+  class ViolaCommands < Battle::DebugSceneNoVisuals
+    def pbStartBattle(battle)
+      super
+      @opponents = battle.pbParty(1).compact
+      KalosR17DryWindowsProof.need(@opponents.map(&:species)==[:SURSKIT,:VIVILLON] &&
+                                   @opponents.all? { |p| p.hp>0 } && battle.decision==0,
+                                   "battle did not start with Viola's living native foes")
+      @choices = 0
+    end
+    def pbCommandMenu(*); return 0; end
+    def pbFightMenu(idxBattler, _mega=false)
+      move = @battle.battlers[idxBattler].moves.index { |m| m && m.id==:THUNDERBOLT }
+      KalosR17DryWindowsProof.need(move && (@choices+=1)<=12 && (yield move),
+                                  "native engine rejected the legitimate selected move")
+    end
+    def pbEndBattle(result)
+      WITNESS << [result,@battle.decision,@choices,@opponents.map(&:hp)]
+      super
+    end
+  end
+
+  module SceneSelector
+    def create_battle_scene
+      KalosR17DryWindowsProof.active ? ViolaCommands.new : super
+    end
+  end
+
+  def self.active; @active==true; end
+  def self.need(ok,why)
+    raise "Viola native fixture: #{why}" unless ok
+  end
+
+  def self.step(label)
+    File.open(@trace,"a") { |f| f.puts(label) }
+  end
+
+  def self.run
+    root=File.realpath(ENV.fetch("KALOS_R17_DRY_OVERLAY"))
+    need(File.basename(root)=="kalos-viola-battle-overlay" && !defined?(BlueKalosOpeningBattle),"wrong test profile")
+    @trace=File.join(root,"stage-proof.txt")
+    step("BOOT_DATA")
+    load File.join(root,"KalosOpeningStory.rb")
+    load File.join(root,"KalosOpeningBattle.rb")
+    def BlueKalosOpeningBattle.pbMessage(*); nil; end
+    SaveData.initialize_bootup_values
+    need(BlueRegionStart.request_initial("DECADES"),"neutral original game start absent")
+    Game.start_new
+    need(!Input.press?(Input::CTRL),"native debug battle bypass forbidden")
+    step("COMPILE_AUTHORED_PBS")
+    # Only data needed by the trainer; all base fragments are included so
+    # numeric order and definitions stay native, in this scratch process only.
+    %w[trainer_types trainers].each do |key|
+      files=Dir.glob("PBS/#{key}{,_*}.txt").select { |p| File.file?(p) && !File.symlink?(p) }.sort
+      need(files.include?("PBS/#{key}.txt") &&
+           files.include?("PBS/#{key}_kalos_opening.txt"),"actual base/author PBS missing")
+      Compiler.send("compile_#{key}",*files)
+    end
+    data=GameData::Trainer.get(:BLUE_KALOS_VIOLA,"Viola",0)
+    need(data.pokemon.map { |mon| [mon[:species],mon[:level]] }==[[:SURSKIT,10],[:VIVILLON,12]],
+         "native compiled roster changed")
+    item=GameData::Item.try_get(:TM83)
+    need(item && item.move==:BULLDOZE,"shared TM83 no longer matches the reviewed installed edition")
+    prior_tm=$bag.quantity(:TM83)
+    state=BlueRegions.new_state("KALOS")
+    $PokemonGlobal.blue_regions=state
+    flags=BlueKalosOpening.flags
+    flags["letter_delivered"]=true
+    $player.party.clear
+    attacker=Pokemon.new(:PIKACHU,100)
+    attacker.learn_move(:THUNDERBOLT)
+    $player.party << attacker
+    need(BlueKalosOpening.route2_open? && BlueKalosOpeningBattle.can_fight?,"real battle preconditions absent")
+    BattleCreationHelperMethods.singleton_class.prepend(SceneSelector)
+    marker=BlueKalosOpeningBattle::READY_FILE
+    need(!File.exist?(marker),"candidate already mounted a real ready marker")
+    step("UNREADY_NPC")
+    action
+    need(WITNESS.empty? && BlueRegions.local_achievements(state,"KALOS").empty?,
+         "unready battle awarded the badge")
+    File.write(marker,BlueKalosOpeningBattle::READY_VALUE)
+    step("ACTUAL_COMBAT")
+    action
+    need(WITNESS.length==1 && WITNESS[0][0,2]==[1,1] &&
+         WITNESS[0][2]>=2 && WITNESS[0][3]==[0,0],"genuine native battle did not defeat both opponents")
+    need(BlueRegions.local_achievements(state,"KALOS")==["BUG"] &&
+         flags["viola_defeated"]==true && flags["viola_tm83_received"]!=true &&
+         $bag.quantity(:TM83)==prior_tm,"BUG or shared TM83 refusal missing")
+    step("REPEAT_WITHOUT_DUPLICATION")
+    action
+    need(WITNESS.length==1 && BlueRegions.local_achievements(state,"KALOS")==["BUG"] &&
+         flags["viola_tm83_received"]!=true && $bag.quantity(:TM83)==prior_tm,
+         "repeat duplicated reward or bypassed the TM identity check")
+    File.delete(marker)
+    step("COMPLETE")
+    File.write(File.join(root,"native-proof.txt"),MARKER)
+  end
+
+  def self.action
+    $map_factory.setup(299) unless $game_map.map_id==299
+    $game_player.moveto(11,3)
+    $game_map.events.each_value(&:clear_starting)
+    $game_player.turn_generic(8)
+    e=$game_map.events[211]
+    need(e && [e.x,e.y,e.trigger]==[11,2,0],"authored event 211 absent")
+    scene,old=Scene_Map.new,$scene
+    begin
+      $scene=scene
+      scene.send(:createSpritesets)
+      @active=true
+      need($game_player.check_event_trigger_there([0]) && e.starting,"could not use Viola NPC")
+      stop=System.uptime+80
+      loop do
+        Graphics.update
+        Input.update
+        scene.update
+        break if !e.starting && !$game_system.map_interpreter.running?
+        need(System.uptime<stop,"battle/NPC did not return")
+      end
+    ensure
+      @active=false
+      scene.send(:disposeSpritesets)
+      $scene=old
+    end
+  end
+end
