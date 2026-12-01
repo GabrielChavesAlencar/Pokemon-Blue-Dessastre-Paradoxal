@@ -32,6 +32,10 @@ LEGS = [35,7,7,35]
 STEPS = sum(LEGS) + 2
 HARNESS = "Data/blue-johto-r34-goldenrod.rb"
 RUBY = "qa/unified_campaign/JohtoR34GoldenrodCheck.rb"
+MODULE = "JohtoR34GoldenrodCheck"
+SCHEMA = 11
+STATUS = "WINDOWS_REGIONAL_JOHTO_R34_GOLDENROD_PASSED_NOT_RELEASE_APPROVED"
+SCOPE = {"day_care_or_city_story_tested":False}
 PRIOR = {"r34_apron":{"run":46653668757,"commit":"8c1bf10f74d457acd8010a2a93ea744c2260bba8"},
          "ilex_tree":{"run":46656922134,"commit":"bf66efeb521a6144c19d8636b772715929144574"}}
 PHASES = ("R34_APRON_INTACT", "R34_WALK_NORTH", "R34_ENTER_GOLDENROD", "GOLDENROD_SOUTH_WAYPOINT",
@@ -160,7 +164,10 @@ def proof(raw,token,ids):
             "new_warps":0,"synthetic_prior_story_flags":0,"goldenrod_accessed_on_foot":True}
 
 
-def run():
+def run(variant=None):
+    # Each stage supplies only its local payload/config/proof. Keep the same
+    # exact-clone, changed-files, compiler and runner safety checks.
+    variant = variant or sys.modules[__name__]
     runner=a.require_regional_environment()
     checkout=a.ci.run_git(a.ci.ROOT,"rev-parse","HEAD")
     a_REQUIRE(re.fullmatch(r"[0-9a-f]{40}",checkout) and
@@ -184,21 +191,22 @@ def run():
         stage=a.preview.prepare_preview(tmp)
         archive=a.source.cached(work/a.source.CACHE_NAME)
         rows=a.c.authored_graph(a.geometry.tar_reader(archive,[a.c.MEMBER]))["connections"]
-        payload,preimages,ids,widths=mount(game,stage,rows,a.opening.gate.tools(a.ci.ROOT)[4])
+        payload,preimages,ids,widths=variant.mount(game,stage,rows,a.opening.gate.tools(a.ci.ROOT)[4])
         before=a.ci.digest_files(game)
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
             ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata","Auto *.rxdata"))
         a.o.apply_to_copy(game,target,payload,preimages)
         a.ci.configure(graphics,target,profile,token)
-        files={**regional_pbs(ids),a.ci.CONFIG:config(token,ids),
+        files={**variant.regional_pbs(ids),a.ci.CONFIG:variant.config(token,ids),
                a.CORE:a.o.read(a.ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
-               HARNESS:a.o.read(a.ci.ROOT,RUBY,limit=12_000)}
+               variant.HARNESS:a.o.read(a.ci.ROOT,variant.RUBY,limit=12_000),
+               **(variant.additional_files(game) if variant is not sys.modules[__name__] else {})}
         for rel,blob in files.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
-        options={"metadata_count":len(SPEC),"native_script":(f'  load "{HARNESS}"\n',"JohtoR34GoldenrodCheck"),
-                 "extra_phases":PHASES}
-        print("JOHTO_R34_GOLDENROD: compile_one_regional_connection_and_two_map_metadata_rows",flush=True)
+        options={"metadata_count":len(ids),"native_script":(f'  load "{variant.HARNESS}"\n',variant.MODULE),
+                 "extra_phases":variant.PHASES}
+        print(f"JOHTO_R34_QA: compile_one_authored_connection_and_{len(ids)}_regional_metadata_rows",flush=True)
         before_compile=a.ci.digest_files(target/"Data")
         a.run_regional_engine(target,profile,token,compile_only=True,timeout=100,**options)
         a_REQUIRE(a.o.read(target,a.ci.COMPILED,optional=True)==token.encode("ascii") and
@@ -206,32 +214,34 @@ def run():
                   "Compilação sem recibo regional "+a.diagnostic(target,profile/"azalea-compile.log"))
         a.compiler_changes(before_compile,a.ci.digest_files(target/"Data"))
         data=a.o.read(target,"Data/map_connections.dat")
-        preserve_tables(loads(a.o.read(game,"Data/map_connections.dat")),loads(data),
+        variant.preserve_tables(loads(a.o.read(game,"Data/map_connections.dat")),loads(data),
                         loads(a.o.read(game,"Data/map_metadata.dat")),
                         loads(a.o.read(target,"Data/map_metadata.dat")),ids)
         for rel, blob in payload.items():
             if rel.startswith("Data/") and a.o.read(target,rel,optional=True)!=blob:
                 a.ci.atomic(target/rel,blob)
-        print("JOHTO_R34_GOLDENROD: native_walk_to_goldenrod_south_road_and_back",flush=True)
+        print(f"JOHTO_R34_QA: native_transit_{variant.MODULE}",flush=True)
         a.run_regional_engine(target,profile,token,compile_only=False,timeout=130,**options)
         a_REQUIRE(a.o.read(target,a.PHASE,optional=True)==b"NATIVE_RETURNED","Ensaio regional incompleto.")
-        witnessed=proof(a.o.read(target,a.ci.RESULT,limit=1000),token,ids)
+        witnessed=variant.proof(a.o.read(target,a.ci.RESULT,limit=2000),token,ids)
         a_REQUIRE(a.ci.digest_files(game)==before and all(a.o.read(target,rel)==blob for rel,blob in payload.items())
                   and not (a.ci.ROOT/"game").exists() and not (a.ci.ROOT/".blue-work").exists(),
                   "Origem, checkout ou geometria testada mudaram.")
-        result={"schema":11,"status":"WINDOWS_REGIONAL_JOHTO_R34_GOLDENROD_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":variant.SCHEMA,"status":variant.STATUS,
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":a.preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":a.PLUGIN_CACHE_BLOB,
                 "author_geometry_sha256":a.source.SHA256,"regional_compile_only":sorted(a.DATASETS),
                 "compiled_connection_sha256":a.o.sha(data),"authored_connection":SOURCE_ROW,
                 "authored_approach_reachable_dry_border_x":widths,
-                "translated_map_and_terrain_hashes":{spec[1]:{"map":spec[-1],"terrain":spec[-2]} for spec in SPEC},
-                "prior_receipts_context_only":PRIOR,**witnessed,"prior_ilex_not_replayed":True,
-                "route34_started_on_previously_verified_apron":True,"day_care_or_city_story_tested":False,
+                "unmodified_preview_map_and_terrain_hashes":{spec[1]:{"map":spec[-1],"terrain":spec[-2]} for spec in SPEC},
+                "staged_map_sha256":[a.o.sha(payload[f"Data/Map{id:03d}.rxdata"]) for id in ids],
+                "prior_receipts_context_only":variant.PRIOR,**witnessed,"prior_ilex_not_replayed":True,
+                "route34_started_on_previously_verified_apron":True,
                 "entire_route_or_city_validated":False,"blue_or_windows_installer_run":False,"shared_world_run":False,
                 "authored_source_files_changed":False,"authored_terrain_changed":False,"production_ids":False,
-                "existing_saves_accessed":False,"manual_save_written":False,"published":False}
+                "existing_saves_accessed":False,"manual_save_written":False,"published":False,
+                **variant.SCOPE}
         with receipt.open("x",encoding="utf-8") as f:
             json.dump(result,f,indent=2); f.write("\n")
         print(result["status"],flush=True)

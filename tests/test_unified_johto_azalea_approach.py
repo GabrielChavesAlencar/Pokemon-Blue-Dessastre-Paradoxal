@@ -8,6 +8,7 @@ from unittest.mock import patch
 from qa.unified_campaign import johto_azalea_approach_ci as a
 from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_r34_goldenrod as gold
+from qa.unified_campaign import johto_r34_daycare as day
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -363,6 +364,77 @@ class GoldenrodCorridorContract(unittest.TestCase):
         self.assertIn("O.cross_pbs(scene,c_edge,r_edge,2)",src)
         for bypass in ("moveto(","reserve_transfer","transfer_player","pbWarp", "award("):
             self.assertNotIn(bypass,src)
+
+
+class DayCareIntroContract(unittest.TestCase):
+    def test_daycare_receipt_requires_rejection_real_intro_repeat_and_back(self):
+        positive=("JOHTO_R34_DAYCARE_RESULT_V1\n"+T+"\n800,34,28\n26,5,6,1,5,6,25\n"
+                  "800,35,9,802,3,11\n802,3,6\n0,0,0,1,1,1,1,0,1\n"
+                  "802,3,12,800,35,10\n802,3,6\n800,34,28\n74,74,0,0\n").encode()
+        result=day.proof(positive,T,[800,801,802])
+        self.assertTrue(result["native_daycare_intro_denied_without_ilex"])
+        self.assertTrue(result["native_daycare_repeat_intro_after_reentry"])
+        self.assertEqual(result["daycare_native_player_touch_transfers"],4)
+        for bad in (positive[:-1],positive.replace(b"0,0,0,1,1,1,1,0,1",b"1,0,0,1,1,1,1,1,1"),
+                    positive.replace(b"802,3,12,800,35,10",b"802,3,12,800,35,9"),
+                    positive.replace(b"74,74,0,0",b"75,74,0,0")):
+            with self.assertRaises(source.SourceError):
+                day.proof(bad,T,[800,801,802])
+
+    def test_anchor_evidence_and_no_breeding_only_action(self):
+        self.assertEqual(day.ENTRY,(35,9))
+        self.assertEqual((day.LADY,day.EXIT),((3,5),(3,12)))
+        self.assertEqual(day.ORIGINS["files/fielddata/eventdata/zone_event/302_R34R0101.json"],
+                         "da228d85ea1b2610d201a47b276486e8402d0d13")
+        self.assertEqual(day.PRIOR["ilex_passed"]["run"],46653668757)
+        self.assertIn("Outdoor = false",day.regional_pbs([800,801,802])[a.LOCAL_PBS_METADATA].decode())
+        self.assertFalse(day.SCOPE["daycare_services_or_breeding_tested"])
+        script=(a.ci.ROOT/day.RUBY).read_text("utf-8")
+        self.assertIn("super_method==original",script)
+        self.assertIn("check_event_trigger_there([0])",script)
+        self.assertIn("first_stance=talk(scene,room)",script)
+        self.assertIn('flags["ilex_passed"]=true',script)
+        self.assertNotIn('flags["route34_daycare_met"]=',script)
+        self.assertNotIn("DayCare.deposit",script)
+        self.assertNotIn("DayCare.withdraw",script)
+
+    def test_daycare_wire_and_actual_pinned_intro_ruby_with_synthetic_state(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("O Game.exe usa o mesmo wire e a função original com o botão físico")
+        assets=(a.ci.ROOT/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",a.ci.ROOT/day.RUBY,
+                a.ci.ROOT/a.ilex.GOLDENROD)
+        driver="""
+ARGV.each { |f| load f }
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {}; end
+  def self.progress; regional_state; end
+end
+def _INTL(message); message; end
+probe=JohtoR34DayCareCheck
+probe.decode_config(STDIN.read)
+original=BlueJohtoGoldenrod.method(:day_care)
+BlueJohtoGoldenrod.singleton_class.prepend(probe::StoryWitness)
+raise unless BlueJohtoGoldenrod.method(:day_care).super_method==original
+probe.instance_variable_set(:@active,true)
+probe.instance_variable_set(:@messages,[])
+probe.instance_variable_set(:@intros,[])
+raise unless BlueJohtoGoldenrod.day_care==false && BlueJohtoPilot.progress.empty?
+BlueJohtoPilot.progress['ilex_passed']=true
+raise unless BlueJohtoGoldenrod.day_care==true && BlueJohtoGoldenrod.day_care==false
+raise unless probe.intros==[[false,false,false],[true,true,true],[true,false,true]]
+raise unless probe.messages.length==2
+puts "native intro contract ok"
+"""
+        wire=day.config(T,[800,801,802])
+        def invoke(msg):
+            return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,assets)],
+                                  input=msg,capture_output=True,check=False,timeout=20)
+        actual=invoke(wire)
+        self.assertEqual(actual.returncode,0,actual.stderr.decode(errors="replace"))
+        self.assertEqual(actual.stdout.strip(),b"native intro contract ok")
+        for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),day.config(T,[800,801,801])):
+            self.assertNotEqual(invoke(bad).returncode,0)
 
 
 if __name__=="__main__":
