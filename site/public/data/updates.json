@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "c7930c993f51a0f1db7a4e54d9a1a4509f88fb7f",
+      "date": "2026-11-30T23:14:01-03:00",
+      "title": "Exibe sprites e evoluções de referência em Time por nível",
+      "category": "Melhorias"
+    },
+    {
       "sha": "cb54bb8d9534c3e0587dba6bfa4a3c50b3a7671f",
       "date": "2026-11-30T22:49:52-03:00",
       "title": "Exibe evoluções ramificadas nas fichas de combate",
