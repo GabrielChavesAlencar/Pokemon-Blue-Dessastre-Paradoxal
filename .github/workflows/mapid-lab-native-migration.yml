@@ -1,4 +1,4 @@
-name: "Blue MapID Lab W06b - save nativo de demonstração e reversão"
+name: "Blue MapID Lab W06b/W06c - save nativo, reversão e interrupção"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -6,6 +6,10 @@ on:
       - '.github/workflows/mapid-lab-native-migration.yml'
       - 'qa/mapid_lab/native_migration.rb'
       - 'qa/mapid_lab/run_native_migration.py'
+      - 'qa/mapid_lab/migration.py'
+      - 'qa/mapid_lab/crash_recovery.py'
+      - 'qa/mapid_lab/run_native_crash_recovery.py'
+      - 'qa/mapid_lab/test_crash_recovery.py'
 permissions:
   contents: read
 concurrency:
@@ -20,6 +24,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Ensaiar o processo filho e controles de recuperação em Linux
+        run: python3 -m unittest discover -s qa/mapid_lab -p 'test*py' -v
       - name: Gerar fixture sintética já provada em W01
         run: |
           ruby qa/mapid_lab/fixture.rb "$RUNNER_TEMP/lab-a"
@@ -77,5 +83,14 @@ jobs:
         with:
           name: mapid-lab-w06b-receipt
           path: ${{ runner.temp }}/mapid-w06b.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Interromper e recuperar processos filhos usando os bytes nativos W06b
+        run: |
+          python qa/mapid_lab/run_native_crash_recovery.py "$env:RUNNER_TEMP/mapid-w06c.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w06c-receipt
+          path: ${{ runner.temp }}/mapid-w06c.json
           if-no-files-found: error
           retention-days: 14

@@ -85,22 +85,32 @@ def atomic(p, value):
 
 
 @contextmanager
-def locked(root):
+def locked(root, *, lease=None):
     root = safe_folder(root)
     lock = root/"transaction.lock"
     try:
         lock.mkdir()
     except FileExistsError as exc:
         raise RegistryError("synthetic transaction already locked") from exc
+    lease_file = lock/"owner.json"
     try:
+        if lease is not None:
+            atomic(lease_file, lease)
         yield root
     finally:
+        if lease is not None:
+            if lease_file.exists():
+                need(plain(lease_file).read_bytes() == lease, "unexpected synthetic lock owner")
+                lease_file.unlink()
         lock.rmdir()
 
 
-def install(root, expected_old, replacement, failpoint=lambda phase: None, *, name="synthetic.save"):
+def install(root, expected_old, replacement, failpoint=lambda phase: None, *, name="synthetic.save", _lab_lease=None):
     need(name in ("synthetic.save",NATIVE_SLOT), "not a fixed lab slot")
-    with locked(root) as d:
+    if _lab_lease is not None:
+        need(name == NATIVE_SLOT and Path(root).name.startswith("mapid-w06-model-abrupt-") and
+             isinstance(_lab_lease, bytes), "leases restricted to the W06c native Lab slot")
+    with locked(root, lease=_lab_lease) as d:
         slot = plain(d/name)
         installed = slot.read_bytes()
         need(digest(installed) == expected_old,"save changed; leave bytes untouched")
@@ -109,6 +119,8 @@ def install(root, expected_old, replacement, failpoint=lambda phase: None, *, na
         need(not back.exists() and not journal.exists(), "pending or retained backup: no overwrite")
         need(installed!=replacement,"migration has no changes")
         atomic(back,installed)
+        if _lab_lease is not None:
+            failpoint("before_journal")
         journal_data = json.dumps({"schema":VERSION,"before":digest(installed),"after":digest(replacement)},sort_keys=True).encode()
         atomic(journal,journal_data)
         failpoint("before_publish")
