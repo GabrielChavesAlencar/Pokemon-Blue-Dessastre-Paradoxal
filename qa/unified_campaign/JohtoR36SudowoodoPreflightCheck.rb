@@ -31,7 +31,9 @@ module JohtoR36SudowoodoPreflightCheck
     def sudowoodo
       q=JohtoR36SudowoodoPreflightCheck
       return super unless q.active?
-      input=[plain_earned?,progress[RECEIVED]==true,$bag.has?(ITEM),marker?(SUDOWOODO_READY,SUDOWOODO_READY_VALUE)]
+      story=BlueJohtoGoldenrod
+      ready=marker?(story::SUDOWOODO_READY,story::SUDOWOODO_READY_VALUE)
+      input=[plain_earned?,progress[RECEIVED]==true,$bag.has?(ITEM),ready]
       value=super
       q.trials << [*input,value==true]
       value

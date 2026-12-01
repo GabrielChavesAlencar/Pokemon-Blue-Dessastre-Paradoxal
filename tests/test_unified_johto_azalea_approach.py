@@ -1216,6 +1216,85 @@ class SudowoodoPreflightContract(unittest.TestCase):
             self.assertNotEqual(rejected.returncode,0)
             self.assertIn(b"Callback",rejected.stderr)
 
+    def test_sudowoodo_real_ruby_witness_executes_pinned_guard_all_four_cases(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Gating preflight da R36 requer Ruby")
+        root=a.ci.ROOT
+        source_bytes=(root/a.ilex.GOLDENROD).read_bytes().replace(b"\r\n",b"\n")
+        git_blob=b"blob "+str(len(source_bytes)).encode("ascii")+b"\x00"+source_bytes
+        self.assertEqual(hashlib.sha1(git_blob).hexdigest(),a.ilex.GOLDENROD_BLOB)
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/sudo.RUBY)
+        driver="""
+ARGV.each { |f| load f }
+q=JohtoR36SudowoodoPreflightCheck
+b=BlueJohtoGoldenrod
+original=b.method(:sudowoodo)
+q.original_callback!(original)
+b.singleton_class.prepend(q::StoryWitness)
+raise unless b.method(:sudowoodo).super_method==original
+
+# Fixture supplies only host storage/inventory and catalogs; calls below
+# execute the pinned original flower and tree handlers via real Ruby.
+module BlueRegions
+  def self.local_achievements(state,_); state.fetch("badges"); end
+end
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {"badges"=>[],"progress"=>{}}; end
+  def self.progress; regional_state.fetch("progress"); end
+end
+class FixtureBag
+  attr_reader :qty
+  def initialize; @qty=0; end
+  def has?(item); item==:SQUIRTBOTTLE && @qty>0; end
+  def receive(item,n); raise unless item==:SQUIRTBOTTLE && n==1; @qty+=n; true; end
+end
+$bag=FixtureBag.new
+module GameData
+  class Species
+    def self.exists?(s); s==:SUDOWOODO; end
+  end
+  class Item
+    def self.exists?(x); x==:SQUIRTBOTTLE; end
+  end
+end
+class WildBattle
+  def self.start_core(*); raise "battle must not start"; end
+end
+def pbReceiveItem(item,n=1); $bag.receive(item,n); end
+def _INTL(string); string; end
+q.instance_variable_set(:@active,true)
+q.instance_variable_set(:@trials,[])
+q.instance_variable_set(:@messages,[])
+raise unless b.sudowoodo==false && b.progress.empty? && q.messages.empty?
+BlueJohtoPilot.regional_state["badges"] << "PLAIN"
+raise unless b.sudowoodo==false && b.progress.empty? && q.messages.empty?
+File.binwrite(b::FLOWER_READY,b::FLOWER_READY_VALUE)
+raise unless b.flower_shop && $bag.qty==1 && b.progress=={"goldenrod_squirtbottle_received"=>true}
+File.unlink(b::FLOWER_READY)
+q.messages.clear
+raise unless b.sudowoodo==false && q.messages==[q::REFUSAL]
+File.binwrite(b::SUDOWOODO_READY,b::SUDOWOODO_READY_VALUE)
+q.messages.clear
+raise unless b.sudowoodo==false && q.messages==[q::REFUSAL]
+raise unless q.trials==[[false,false,false,false,false],[true,false,false,false,false],
+                       [true,true,true,false,false],[true,true,true,true,false]]
+raise unless b.progress=={"goldenrod_squirtbottle_received"=>true} && $bag.qty==1
+puts "actual pinned Sudowoodo and story witness gating"
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            cwd=Path(temp)
+            rel=Path(a.ilex.GOLDENROD_TARGET)
+            scripted=cwd/rel
+            scripted.parent.mkdir(parents=True)
+            scripted.write_bytes(source_bytes)
+            test_script=cwd/"run-witness-contract.rb"
+            test_script.write_text(driver,encoding="utf-8")
+            result=subprocess.run([ruby,"--disable-gems",str(test_script),*map(str,files),rel.as_posix()],
+                                  cwd=cwd,capture_output=True,check=False,timeout=45)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.strip(),b"actual pinned Sudowoodo and story witness gating")
+
     def test_sudowoodo_preflight_real_ruby_config(self):
         ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
         if not ruby:
