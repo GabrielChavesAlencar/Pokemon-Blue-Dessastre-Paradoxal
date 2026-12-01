@@ -1,4 +1,4 @@
-name: Johto regional - Rota 33 até Kurt, Zephyr e reentrada no Slowpoke Well
+name: Johto regional - Rota 33 até Slowpoke Well: primeiro Rocket real
 
 on:
   push:
@@ -8,6 +8,8 @@ on:
       - 'qa/unified_campaign/johto_azalea_approach_ci.py'
       - 'qa/unified_campaign/johto_slowpoke_well_trial.py'
       - 'qa/unified_campaign/johto_well_story_gate.py'
+      - 'qa/unified_campaign/johto_well_rocket.py'
+      - 'qa/unified_campaign/JohtoWellRocket0Check.rb'
       - 'qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb'
       - 'tests/test_unified_johto_azalea_approach.py'
 

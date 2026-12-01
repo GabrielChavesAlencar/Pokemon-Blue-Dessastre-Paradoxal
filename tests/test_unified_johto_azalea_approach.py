@@ -46,31 +46,42 @@ class AzaleaApproachContract(unittest.TestCase):
         with self.assertRaises(source.SourceError):
             a.select_pair(set(range(800,999)),set())
 
-    def test_witness_proves_missing_both_individually_kurt_and_try_again(self):
-        cfg={"ids":[800,801,802,803],"spawn":[800,12,31]}
-        raw=("JOHTO_SLOWPOKE_WELL_STORY_RESULT_V1\n"+T+
-             "\n800,12,31\n800,0,35,4,801,57,27\n"
-             "801,49,20,0,0\n801,49,20,1,0\n801,49,20,0,1\n"
-             "801,1,49,20,802,23,14,2,1\n802,1,15,16,803,34,30,8,14\n803,33,28\n"
-             "803,1,34,31,802,15,17,2,4\n802,2,23,13,801,49,21,2,14\n"
-             "801,1,49,20,802,23,14,2,1\n802,1,15,16,803,34,30,8,14\n803,33,28\n"
-             "803,1,34,31,802,15,17,2,4\n802,2,23,13,801,49,21,2,14\n"
-             "801,57,27,6,800,0,35\n800,12,31\n16,40,29,1,1,29,29,1,1,14,3,4,14,1,14,3,4,14,14,16\n250\n"
-             "0,1,1,0,3,0,1\n").encode()
+    def test_proof_requires_native_loss_win_and_unmodified_first_victory_on_reentry(self):
+        cfg={"ids":[800,801,802,803],"spawn":[801,24,20]}
+        raw=("JOHTO_WELL_ROCKET0_RESULT_V1\n"+T+
+             "\n801,24,20\n803,34,19,0,0\n801,24,20,2,1,0,1\n"
+             "803,34,28,1,2,1,0,0\n803,34,28,1,2,0\n801,49,21\n159\n").encode()
         out=a.proof(raw,T,cfg)
-        self.assertEqual(out["complete_well_round_trips"],2)
-        self.assertEqual(out["physical_touch_transfers"],8)
-        self.assertEqual(out["total_native_step_callbacks"],250)
-        self.assertEqual(out["missing_prerequisite_denials"],["both","kurt","zephyr"])
-        self.assertEqual(out["real_kurt_action_button_results"],[False,True])
-        self.assertEqual(out["real_first_visit_callback_results"],[True,False])
-        self.assertFalse(out["rocket_cleared"])
-        for one,two in ((b"49,20",b"49,19"),(b"57,27",b"57,7"),(b"35,4",b"35,8"),
-                        (b"803,33,28",b"803,19,24"),(b"801,49,20,0,1",b"801,49,20,1,1"),
-                        (b"250\n",b"248\n"),(b"0,1,1,0,3,0,1",b"0,1,1,1,3,0,1"),
-                        (b"0,1,1,0,3,0,1",b"0,1,1,0,3,1,1")):
+        self.assertEqual(out["genuine_battle_decisions"],[2,1])
+        self.assertEqual(out["grunts_battled"],[0])
+        self.assertEqual(out["real_grunt_wins_after_loss"],[])
+        self.assertEqual(out["real_grunt_wins_after_retry_and_reentry"],[0])
+        self.assertTrue(out["grunt1_order_denial_before_first_win"])
+        self.assertTrue(out["grunt0_duplicate_denied_without_new_battle"])
+        for one,two in ((b"34,19,0,0",b"34,19,1,0"),(b"801,24,20,2,1,0,1",b"801,24,20,2,1,1,1"),
+                        (b"34,28,1,2,1,0,0",b"34,28,1,2,1,0,3"),
+                        (b"34,28,1,2,0",b"34,28,1,3,0"),
+                        (b"159\n",b"300\n")):
             with self.assertRaises(source.SourceError):
                 a.proof(raw.replace(one,two),T,cfg)
+
+    def test_rocket_teams_and_battle_not_forced(self):
+        self.assertEqual(a.rocket.ROSTERS,([("RATTATA",9),("RATTATA",9)],
+                                         [("RATTATA",7),("ZUBAT",9),("ZUBAT",9)]))
+        pbs=a.rocket.trainers_pbs().decode()
+        self.assertIn("[BLUE_JOHTO_ROCKET_GRUNT,Rocket,0]",pbs)
+        self.assertIn("[BLUE_JOHTO_ROCKET_GRUNT,Rocket,1]",pbs)
+        self.assertNotIn("PROTON",pbs)
+        self.assertEqual(pbs.count("AbilityIndex = 1"),3)
+        code=(a.ci.ROOT/"qa/unified_campaign/JohtoWellRocket0Check.rb").read_text("utf-8")
+        self.assertIn("battle.decision==0",code)
+        self.assertIn("scene.extend(Commands)",code)
+        self.assertIn("pbSetPokemonCenter",code)
+        self.assertIn("SPLASH",code)
+        self.assertIn("THUNDERBOLT",code)
+        self.assertNotIn("TrainerBattle.start",code) # invoked only by pinned JohtoAzalea
+        self.assertNotIn("battle.decision =",code)
+        self.assertNotIn('flags["slowpoke_grunts"]=',code.replace('==',' eq '))
 
     def test_qa_binding_has_separate_existing_story_handlers_and_stock_guard(self):
         w=a.well
@@ -125,17 +136,18 @@ class AzaleaApproachContract(unittest.TestCase):
             self.assertIn("prepend(JohtoAzaleaNoModalPluginErrors)",mode)
             self.assertNotIn("Compiler.main",mode)
             self.assertIn("rescue Exception => error",mode)
-        self.assertEqual(compile.count("Compiler.send("),2)
+        self.assertEqual(compile.count("Compiler.send("),4)
         self.assertIn(a.LOCAL_PBS_CONNECTIONS,compile)
         self.assertIn(a.LOCAL_PBS_METADATA,compile)
         self.assertNotIn("Game.initialize",compile)
         self.assertIn("original_metadata.merge(local_metadata)",compile)
-        self.assertIn("JohtoAzaleaApproachNativeCheck.run",game)
+        self.assertIn("JohtoWellRocket0Check.run",game)
         self.assertNotIn("Compiler.send(",game)
 
     def test_compilation_must_preserve_every_base_dataset_and_nonregional_row(self):
-        pre={"map_connections.dat":"old","map_metadata.dat":"old","species.dat":"old"}
-        post={**pre,"map_connections.dat":"new","map_metadata.dat":"new",
+        pre={"map_connections.dat":"old","map_metadata.dat":"old","species.dat":"old",
+             "trainers.dat":"old","trainer_types.dat":"old"}
+        post={**pre,"map_connections.dat":"new","map_metadata.dat":"new","trainers.dat":"new","trainer_types.dat":"new",
               Path(a.ci.COMPILED).name:"token",Path(a.PHASE).name:"phase"}
         a.compiler_changes(pre,post)
         for changed in ({**post,"species.dat":"unexpected"},{**post,"misc.dat":"other"},
