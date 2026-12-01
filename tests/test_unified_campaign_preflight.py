@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+from dataclasses import replace
 import hashlib
 import io
 import json
@@ -11,6 +12,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from qa.unified_campaign import preflight
+from qa.unified_campaign.johto_mapping import RemapBlocked
+from qa.unified_campaign.legacy_save_arrival import Arrival, SlotOrigin, plan_arrival
 from server.ruby_marshal import RubyObject, integer
 
 
@@ -163,6 +166,64 @@ class UnifiedCampaignPreflightTests(unittest.TestCase):
         report = preflight.scan(self.game)
         self.assertIn("AMBIGUOUS_RECEIPT_OWNERSHIP", report["blocking_reasons"])
         self.assertEqual(self.rows(report)[604]["ownership"], "conflicting_receipt_evidence")
+
+    def test_legacy_slot_keeps_kanto_position_with_old_and_staged_receipts(self):
+        self.native_index({604: "Rota 9"})
+        self.native_map(604)
+        self.kanto_receipt(real_hash_ids=(604,))
+        before = self.snapshot()
+        slot = b"synthetic old slot 604,1,1,2"
+        point = (604, 1, 1, 2)
+        revision = "a" * 40
+        old = SlotOrigin(sha(slot), revision, before[str(Path("Data/MapInfos.rxdata"))],
+                         before[str(Path(preflight.KANTO_RECEIPT))],
+                         before[str(Path(preflight.map_path(604)))], "Kanto", "ROUTE_9", point)
+        dest = Arrival("Kanto", "ROUTE_9", old.map_sha256, point)
+        kwargs = dict(revision=revision, slot_bytes=slot, position=point, origin=old, verify_passable=lambda _: True)
+        self.assertEqual(plan_arrival(self.game, self.game, arrival=dest, **kwargs), point)
+        with self.assertRaisesRegex(RemapBlocked, "protected_kanto_save_position"):
+            plan_arrival(self.game, self.game, arrival=replace(dest, point=(604, 1, 2, 2)), **kwargs)
+        self.assertEqual(before, self.snapshot())
+
+    def test_legacy_slot_requires_provenance_and_a_verified_johto_destination(self):
+        self.native_index({604: "[Johto preview] Synthetic origin"})
+        self.native_map(604)
+        self.johto_receipt(real_hash_ids=(604,))
+        source = self.game
+        origin_files = self.snapshot()
+        self.game = source.parent / "staged-fixture"
+        (self.game / "Data").mkdir(parents=True)
+        self.native_index({390: "Synthetic destination"})
+        staged_map = self.native_map(390)
+        staged_before = self.snapshot()
+        slot = b"synthetic old slot 604,1,1,2"
+        revision = "b" * 40
+        old = SlotOrigin(sha(slot), revision, origin_files[str(Path("Data/MapInfos.rxdata"))],
+                         origin_files[str(Path(preflight.JOHTO_RECEIPT))],
+                         origin_files[str(Path(preflight.map_path(604)))], "Johto", "QA_SAME_ROOM", (604, 1, 1, 2))
+        dest = Arrival("Johto", old.symbol, sha(staged_map.read_bytes()), (390, 2, 1, 2))
+        kwargs = dict(revision=revision, slot_bytes=slot, position=(604, 1, 1, 2), origin=old,
+                      arrival=dest, verify_passable=lambda arrival: arrival == dest)
+        self.assertEqual(plan_arrival(source, self.game, **kwargs), dest.point)
+        self.assertEqual(plan_arrival(source, self.game, **kwargs), dest.point)
+        cases = (
+            (dict(origin=None), "unverified_legacy_slot_origin"),
+            (dict(slot_bytes=b"other synthetic slot"), "unverified_legacy_slot_origin"),
+            (dict(position=(604, 2, 1, 2)), "unverified_legacy_slot_origin"),
+            (dict(origin=replace(old, index_sha256="c" * 64)), "unverified_legacy_map_owner"),
+            (dict(origin=replace(old, receipt_sha256="c" * 64)), "legacy_profile_evidence_changed"),
+            (dict(arrival=replace(dest, symbol="WRONG_ROOM")), "unverified_destination_identity"),
+            (dict(arrival=replace(dest, point=(621, 2, 1, 2))), "protected_destination"),
+            (dict(arrival=replace(dest, map_sha256="c" * 64)), "unverified_destination_map"),
+            (dict(arrival=replace(dest, point=(390, 3, 1, 2))), "destination_arrival_not_passable"),
+            (dict(verify_passable=lambda _: False), "destination_arrival_not_passable"),
+        )
+        for change, reason in cases:
+            with self.subTest(reason=reason), self.assertRaisesRegex(RemapBlocked, reason):
+                plan_arrival(source, self.game, **(kwargs | change))
+        self.assertEqual(staged_before, self.snapshot())
+        self.game = source
+        self.assertEqual(origin_files, self.snapshot())
 
     def test_missing_or_invalid_native_index_and_unsafe_paths(self):
         with self.assertRaises(FileNotFoundError):
