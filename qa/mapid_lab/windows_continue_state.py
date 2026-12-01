@@ -32,7 +32,7 @@ def check_slot(save, expected=None):
         need(sha(file_bytes(save/SLOT))==expected,"synthetic native slot changed")
 
 
-def make_fixture(runtime, scratch, env, stage, nonce):
+def make_fixture(runtime, scratch, env, stage, nonce, *, overlay=None):
     need(is_dir(scratch) and scratch.parent==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
          scratch.name.startswith("w07b2a-title-"),"outside runner synthetic scratch")
     donor=scratch/"fixture-runtime"
@@ -50,6 +50,9 @@ def make_fixture(runtime, scratch, env, stage, nonce):
     need(sha(file_bytes(engine))==stage["runtime"] and sha(file_bytes(stock))==SCRIPT_SHA and
          PLUGIN_SHA in {blob_sha(plugin),blob_sha(plugin.replace(b"\r\n",b"\n"))} and
          sha(file_bytes(donor/MAP))==sha(file_bytes(runtime/MAP))==MAP_SHA,"unaligned native generator donor")
+    target=1000 if overlay else 32
+    if overlay:
+        overlay.mount(donor,disk=False)
     for dll, expected in stage["renderer"].items():
         need(dll in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"),"unknown renderer file")
         data=file_bytes(runtime/dll)
@@ -61,6 +64,7 @@ def make_fixture(runtime, scratch, env, stage, nonce):
     (donor/"mkxp.json").write_text(change,encoding="utf-8",newline="\n")
     stock.write_bytes(patch(file_bytes(stock),file_bytes(Path(__file__).with_name("native_continue_fixture.rb"))))
     generated_env={**env,"BLUE_MAPID_FIXTURE_ROOT":str(profile),"BLUE_MAPID_FIXTURE_NONCE":nonce,
+                   "BLUE_MAPID_FIXTURE_MAP":str(target),
                    "APPDATA":str(profile/"appdata"),"LOCALAPPDATA":str(profile/"localappdata"),
                    "USERPROFILE":str(profile)}
     with (profile/"generator.log").open("xb") as log, OwnedWindowsJob() as job:
@@ -70,7 +74,8 @@ def make_fixture(runtime, scratch, env, stage, nonce):
             job.stop()
         need(status==0 and not job.pids(),"native file fixture generation did not exit cleanly")
     receipt=file_bytes(profile/"generated.txt").decode("ascii").split(",")
-    need(receipt==[nonce,"File A","32","12","16","Lab"+nonce[:4],"HAWLUCHA","21"],
+    need(receipt==[nonce,"File A",str(target),"12","16","Lab"+nonce[:4],"HAWLUCHA","21",
+                   "serialized-A" if overlay else "original"],
          "generator receipt not from leased same-revision native run")
     folder=profile/"saves"
     native=folder/SLOT
@@ -78,8 +83,11 @@ def make_fixture(runtime, scratch, env, stage, nonce):
          256<=native.stat().st_size<=4_000_000,"unexpected generated file")
     data=file_bytes(native)
     need(data[:2]==b"\x04\x08","invalid native save signature")
+    if overlay:
+        overlay.verify(donor,disk=False)
     return data,{"generation_pid":pid,"slot_sha256":sha(data),"slot":SLOT,
-                 "map":32,"xy":[12,16],"party":[["HAWLUCHA",21]],"generated_with":"native Game.save safe=true"}
+                 "map":target,"xy":[12,16],"party":[["HAWLUCHA",21]],"generated_with":"native Game.save safe=true",
+                 "serialized_map_variant":receipt[-1]}
 
 
 def stage_fixture(roaming,save,data):

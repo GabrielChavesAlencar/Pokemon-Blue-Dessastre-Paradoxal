@@ -33,12 +33,13 @@ def complete(sequence):
                  x["modular_title"]["animation_signature"]})>=2)
 
 
-def run(install, receipt, *, menu=False, continue_save=False):
+def run(install, receipt, *, menu=False, continue_save=False, high_continue=False):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_TEMP"),
          "isolated hosted Windows title proof only")
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     install,receipt=install.resolve(strict=True),receipt.absolute()
-    tag="mapid-w07b2c-continue" if continue_save else "mapid-w07b2b-menu" if menu else "mapid-w07b2a"
+    tag=("mapid-w07b2d-high-continue" if high_continue else "mapid-w07b2c-continue" if continue_save else
+         "mapid-w07b2b-menu" if menu else "mapid-w07b2a")
     diagnostic=runner/f"{tag}-diagnostic.json"
     previews={key:runner/f"{tag}-owned-{key}.png" for key in ("recognized","late","last")}
     need(install==runner/"w07b2a-install"/NAME and receipt==runner/f"{tag}.json" and
@@ -78,15 +79,22 @@ def run(install, receipt, *, menu=False, continue_save=False):
         w in k.upper() for w in ("TOKEN","SECRET","PASSWORD"))}
     env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     oracle=ModularOracle.from_runtime(runtime)
-    menu_oracle=map_oracle=fixture=None
+    menu_oracle=map_oracle=fixture=overlay=None
     if menu:
         from windows_load_menu import EmptyMenuOracle, MARKER as MENU_MARKER, ART as MENU_ART, PLUGIN, PLUGIN_SHA, press_space
         menu_oracle=EmptyMenuOracle.from_runtime(runtime,continue_mode=continue_save)
     if continue_save:
-        from native_airport_oracle import AirportOracle, CAMERA, TILESET, TILESET_BLOB
+        from native_airport_oracle import AirportOracle, HighAirportOracle, CAMERA, TILESET, TILESET_BLOB
         from windows_continue_state import MARKER as CONTINUE_MARKER, MAP_SHA, check_slot, make_fixture, stage_fixture
-        map_oracle=AirportOracle.from_runtime(runtime)
-        native_slot,fixture=make_fixture(runtime,scratch,env,stage,secrets.token_hex(12))
+        if high_continue:
+            from high_continue_overlay import Overlay, MAP_ID as HIGH_ID
+            overlay=Overlay.from_runtime(runtime)
+        native_slot,fixture=make_fixture(runtime,scratch,env,stage,secrets.token_hex(12),overlay=overlay)
+        if overlay:
+            overlay.mount(runtime,disk=True)
+            map_oracle=HighAirportOracle.from_runtime(runtime,overlay)
+        else:
+            map_oracle=AirportOracle.from_runtime(runtime)
         stage_fixture(roaming,save,native_slot)
     reader=ForegroundTitle(engine,oracle,menu_oracle,map_oracle)
     verified=[]
@@ -214,7 +222,12 @@ def run(install, receipt, *, menu=False, continue_save=False):
             check_slot(save,fixture["slot_sha256"])
             clean=clean and fixture["generation_pid"]!=launcher_pid and (not select_proof or
                         fixture["generation_pid"]!=select_proof["owned_native_pid"])
-            clean=clean and AirportOracle.from_runtime(runtime).groups==map_oracle.groups
+            if overlay:
+                overlay.verify(runtime,disk=True)
+                verified_map_oracle=HighAirportOracle.from_runtime(runtime,overlay)
+            else:
+                verified_map_oracle=AirportOracle.from_runtime(runtime)
+            clean=clean and verified_map_oracle.groups==map_oracle.groups
         except (OSError,ValueError):
             clean=False
     else:
@@ -278,11 +291,21 @@ def run(install, receipt, *, menu=False, continue_save=False):
                                   "original_map_sha256":MAP_SHA,"original_tileset_git_blob":{TILESET:TILESET_BLOB},
                                   "samples":map_verified},
                       scope="normal desktop Continue of one genuine Lab-only synthetic slot on stock low Map032; no high-ID or W07 claim")
+    if high_continue:
+        report.update(marker="MAPID_W07B2D_WINDOWS_NATIVE_HIGH_COLD_CONTINUE_OK", lab_profile=overlay.facts(),
+                      checkpoint={"map":HIGH_ID,"xy":[12,16],"camera":CAMERA,
+                                  "original_control_map_sha256":MAP_SHA, "original_tileset_git_blob":{TILESET:TILESET_BLOB},
+                                  "negative_images":["original low 32","serialized high A"],
+                                  "mandatory_disk_only_regions":list(map_oracle.witness),
+                                  "samples":map_verified},
+                      scope="normal desktop true File A on Map1000, accepts only the on-disk B checkpoint; no production or Android proof")
     output(receipt,report)
     print(report["marker"])
 
 
 if __name__=="__main__":
-    need(len(sys.argv)==3 or (len(sys.argv)==4 and sys.argv[3] in ("--load-menu","--continue-save")),
-         "expected title-install path and receipt, optionally --load-menu or --continue-save")
-    run(*(Path(i) for i in sys.argv[1:3]),menu=len(sys.argv)==4,continue_save=sys.argv[3:]==["--continue-save"])
+    mode=sys.argv[3:]
+    need(mode in ([],["--load-menu"],["--continue-save"],["--continue-high"]) and len(sys.argv)>=3,
+         "expected title-install path and receipt, optionally --load-menu, --continue-save or --continue-high")
+    run(*(Path(i) for i in sys.argv[1:3]),menu=bool(mode),
+        continue_save=mode in (["--continue-save"],["--continue-high"]),high_continue=mode==["--continue-high"])

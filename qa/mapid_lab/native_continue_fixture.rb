@@ -17,23 +17,38 @@ module BlueMapIDContinueFixture
     Game.set_up_system
     start=[$data_system.start_map_id,$data_system.start_x,$data_system.start_y]
     need(start==[1,9,7],"donor boot checkpoint changed")
-    $data_system.start_map_id,$data_system.start_x,$data_system.start_y=[32,12,16]
+    target=Integer(ENV.fetch("BLUE_MAPID_FIXTURE_MAP"))
+    need([32,1000].include?(target),"unexpected disposable checkpoint")
+    if target==1000
+      info=load_data("Data/MapInfos.rxdata")
+      need(info[1000]&.name=="Blue MapID Lab 1000" && !info[0] && !info[999] &&
+           File.file?("Data/Map1000.rxdata"),"missing exact additive high profile")
+      native=load_data("Data/Map1000.rxdata")
+      need(native.data[6,13,0]==904 && native.data[19,14,0]==904,"generator is not running witness A")
+    end
+    $data_system.start_map_id,$data_system.start_x,$data_system.start_y=[target,12,16]
     Game.start_new
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=start
     $player.name="Lab#{nonce[0,4]}"
     $player.party << Pokemon.new(:HAWLUCHA,21)
-    need($bag.add(:POTION,2) && [$game_map.map_id,$game_player.x,$game_player.y]==[32,12,16] &&
+    need($bag.add(:POTION,2) && [$game_map.map_id,$game_player.x,$game_player.y]==[target,12,16] &&
          $game_map.passable?(12,16,2,$game_player),"wrong original map checkpoint")
     slot=SaveData.get_full_path("File A")
     need(!File.exist?(slot) && Game.save("File A",safe:true),"native File A generation failed")
     data=SaveData.read_from_file(slot)
     trainer=data[:player]
     player=data[:game_player]
-    need(SaveData.valid?(data) && data[:map_factory].map.map_id==32 &&
+    need(SaveData.valid?(data) && data[:map_factory].map.map_id==target &&
          [player.x,player.y]==[12,16] && trainer.name=="Lab#{nonce[0,4]}" && trainer.save_slot=="File A" &&
          trainer.party.length==1 && trainer.party[0].species==:HAWLUCHA && trainer.party[0].level==21,
          "generated native slot did not round trip")
-    File.binwrite(File.join(root,"generated.txt"),[nonce,"File A",32,12,16,trainer.name,"HAWLUCHA",21].join(","))
+    need(data[:global_metadata].safesave,"native slot lost safe reload flag")
+    if target==1000
+      saved_map=data[:map_factory].map.data
+      need(saved_map[6,13,0]==904 && saved_map[19,14,0]==904,"serialized slot lost A witness")
+    end
+    marker=(target==1000 ? "serialized-A" : "original")
+    File.binwrite(File.join(root,"generated.txt"),[nonce,"File A",target,12,16,trainer.name,"HAWLUCHA",21,marker].join(","))
   end
 end
 

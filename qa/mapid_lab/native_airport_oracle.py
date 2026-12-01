@@ -86,3 +86,73 @@ class AirportOracle:
             gs[label]={"match":len(good)>=len(entries)*.92 and colors>=7,
                        "anchors":len(entries),"matched":len(good),"colors":colors}
         return {"groups":gs,"match":all(g["match"] for g in gs.values())}
+
+
+class HighAirportOracle:
+    """Accept only exact disk-B witness; blank low map and serialized A are controls."""
+    def __init__(self, raw_map, art, overlay):
+        from high_continue_overlay import CELLS
+        self.low=AirportOracle(raw_map,art)
+        png=rgba_rows(art,TILESET_SIZE)
+        all_witness_cells={xy for cells in CELLS.values() for xy in cells}
+        self.static={name:[(xy,rgb) for xy,rgb in points
+                           if ((xy[0]+CAMERA[0])//32,(xy[1]+CAMERA[1])//32) not in all_witness_cells]
+                     for name,points in self.low.groups.items()}
+        need(all(len(v)>=25 for v in self.static.values()),"not enough unchanged room geometry")
+        self.witness={}
+        self.controls={}
+        actual={label:table(loads(b).attrs["@data"],(24,26,3))
+                for label,b in (("disk-B",overlay.disk),("serialized-A",overlay.serialized),("low-32",raw_map))}
+
+        def tile_rgb(tile,u,v):
+            n=tile-384
+            xx,yy=n%8*32+u,n//8*32+v
+            px=png[yy][4*xx:4*xx+4]
+            return tuple(px[:3]) if px[3]==255 else None
+
+        def different(a,b):
+            return max(abs(x-y) for x,y in zip(a,b))>=22
+
+        for zone,cells in CELLS.items():
+            refs=[]
+            rivals={"serialized-A":[],"low-32":[]}
+            for (x,y),(a,b) in cells.items():
+                ids={label:t[y*24+x] for label,t in actual.items()}
+                need(ids=={"disk-B":b,"serialized-A":a,"low-32":472},"wrong saved/disk witness bytes")
+                for v in (4,9,14,19,24,29):
+                    for u in (5,10,15,20,25):
+                        colors={label:tile_rgb(n,u,v) for label,n in ids.items()}
+                        want=colors["disk-B"]
+                        if not want or not all(colors[label] and different(want,colors[label]) for label in rivals):
+                            continue
+                        xy=(32*x+u-CAMERA[0],32*y+v-CAMERA[1])
+                        refs.append((xy,want))
+                        for label in rivals:
+                            rivals[label].append((xy,colors[label]))
+            need(len(refs)>=30 and len({rgb for _,rgb in refs})>=5,
+                 "missing independent disk-only witness colors")
+            self.witness[zone]=refs
+            self.controls[zone]=rivals
+        self.groups={**self.static,**self.witness}
+        self.points=tuple(dict.fromkeys(xy for g in self.groups.values() for xy,_ in g))
+
+    @classmethod
+    def from_runtime(cls,runtime,overlay):
+        overlay.verify(runtime,disk=True)
+        ts=loads(file_bytes(runtime/"Data/Tilesets.rxdata"))[26].attrs
+        need(text(ts["@tileset_name"])=="Inside" and not ts["@fog_name"] and not ts["@panorama_name"],
+             "original tileset mapping or lighting layers changed")
+        return cls(file_bytes(runtime/MAP),file_bytes(runtime/TILESET),overlay)
+
+    def score(self,frame):
+        def count(refs):
+            return sum(frame.get(xy) is not None and max(abs(a-b) for a,b in zip(rgb,frame[xy]))<=8
+                       for xy,rgb in refs)
+        groups={}
+        for label,refs in self.groups.items():
+            good=count(refs)
+            rivals={name:count(ref) for name,ref in self.controls.get(label,{}).items()}
+            passed=good>=len(refs)*(.96 if rivals else .92)
+            passed=passed and all(n<=len(refs)*.03 for n in rivals.values())
+            groups[label]={"match":passed,"anchors":len(refs),"matched":good,"negative_control_matches":rivals}
+        return {"groups":groups,"match":all(x["match"] for x in groups.values())}
