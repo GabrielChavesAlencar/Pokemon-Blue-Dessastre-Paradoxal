@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "df146712b18f6ad100a99941f55d4b2eadc46dd7",
+      "date": "2026-11-30T21:05:42-03:00",
+      "title": "Separa o guia de batalhas por região",
+      "category": "Documentação"
+    },
+    {
       "sha": "1c105aefa6234f6d8a2ece8345e42a0f1d3a5f7a",
       "date": "2026-11-30T20:48:00-03:00",
       "title": "Exibe equipes de batalha com sprites e variações sem filtro geral",
