@@ -22,6 +22,7 @@ from qa.unified_campaign import johto_author_source as source
 from qa.unified_campaign import johto_native_overlay as overlay
 from qa.unified_campaign import johto_route32_gatehouse as gatehouse
 from qa.unified_campaign import johto_route32_coast as coast
+from qa.unified_campaign import johto_union_cave_trial as union
 from server.ruby_marshal import loads, text
 
 ROOT = preview.PROJECT
@@ -100,8 +101,8 @@ def atomic(path, raw):
         tmp.unlink(missing_ok=True)
 
 
-def patch_main(main, *, compile_only, token, gatehouse_only=False, coast_only=False):
-    REQUIRE(not (gatehouse_only and coast_only) and re.fullmatch(r"[a-f0-9]{24}",token) is not None,
+def patch_main(main, *, compile_only, token, gatehouse_only=False, coast_only=False, union_only=False):
+    REQUIRE(sum((gatehouse_only,coast_only,union_only)) <= 1 and re.fullmatch(r"[a-f0-9]{24}",token) is not None,
             "Token ou modo de CI inválido.")
     main=main.replace("\r\n","\n")
     anchors=("    PluginManager.runPlugins\n","    Compiler.main\n","    Game.set_up_system\n")
@@ -141,6 +142,8 @@ def patch_main(main, *, compile_only, token, gatehouse_only=False, coast_only=Fa
 ''')
     if gatehouse_only:
         boot=f'load "{gatehouse.HARNESS}"\n      JohtoRoute32GatehouseNativeCheck.run("{CONFIG}", "{RESULT}")'
+    elif union_only:
+        boot=f'load "{union.HARNESS}"\n      JohtoUnionCaveTrialCheck.run("{CONFIG}", "{RESULT}")'
     elif coast_only:
         boot=f'load "{coast.HARNESS}"\n      JohtoRoute32CoastCheck.run("{CONFIG}", "{RESULT}")'
     else:
@@ -155,20 +158,20 @@ def patch_main(main, *, compile_only, token, gatehouse_only=False, coast_only=Fa
 ''')
 
 
-def patch_runtime(raw, *, compile_only, token, gatehouse_only=False, coast_only=False):
+def patch_runtime(raw, *, compile_only, token, gatehouse_only=False, coast_only=False, union_only=False):
     from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
     rows=Marshal(raw).read()
     main=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Main"]
     REQUIRE(len(main)==1,"Main RMXP ausente ou duplicado.")
     body=zlib.decompress(main[0][2]).decode("utf-8")
-    main[0][2]=RubyString(zlib.compress(patch_main(body,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only,coast_only=coast_only).encode("utf-8")))
+    main[0][2]=RubyString(zlib.compress(patch_main(body,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only,coast_only=coast_only,union_only=union_only).encode("utf-8")))
     return b"\x04\x08"+dump(rows)
 
 
-def run_engine(game, profile, token, *, compile_only, timeout, gatehouse_only=False, coast_only=False):
+def run_engine(game, profile, token, *, compile_only, timeout, gatehouse_only=False, coast_only=False, union_only=False):
     scripts=game/"Data/Scripts.rxdata"
     original=overlay.read(game,"Data/Scripts.rxdata")
-    patch=patch_runtime(original,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only,coast_only=coast_only)
+    patch=patch_runtime(original,compile_only=compile_only,token=token,gatehouse_only=gatehouse_only,coast_only=coast_only,union_only=union_only)
     profile=source.safe_cache(profile)
     app=profile/"appdata"; local=profile/"localappdata"
     app.mkdir(exist_ok=True); local.mkdir(exist_ok=True)
@@ -543,13 +546,13 @@ def pinned_falkner_lf(raw,path,digest):
     return lf
 
 
-def run(*, gatehouse_only=False, coast_only=False):
+def run(*, gatehouse_only=False, coast_only=False, union_only=False):
     runner=only_ci()
     checkout=run_git(ROOT,"rev-parse","HEAD")
     REQUIRE(re.fullmatch(r"[a-f0-9]{40}",checkout) and
             checkout==os.environ.get("BLUE_JOHTO_CI_REVISION"),"Checkout não corresponde ao SHA solicitado.")
-    REQUIRE(not (gatehouse_only and coast_only),"Selecione somente um ensaio Johto.")
-    output=runner/(coast.RECEIPT if coast_only else gatehouse.RECEIPT if gatehouse_only else RECEIPT)
+    REQUIRE(sum((gatehouse_only,coast_only,union_only)) <= 1,"Selecione somente um ensaio Johto.")
+    output=runner/(union.RECEIPT if union_only else coast.RECEIPT if coast_only else gatehouse.RECEIPT if gatehouse_only else RECEIPT)
     REQUIRE(not output.exists() and not output.is_symlink(),"Recibo anterior já existe.")
     graphics=source.safe_cache(runner/MESA)
     REQUIRE(not (ROOT/"game").exists() and not (ROOT/"game").is_symlink()
@@ -586,6 +589,12 @@ def run(*, gatehouse_only=False, coast_only=False):
             REQUIRE(replacements.keys()=={overlay.SYSTEM} and overlay.SYSTEM in payload,
                     "Apenas System efêmero pode mudar para o ensaio de costura.")
             payload={**payload,**replacements}
+        if union_only:
+            replacements,candidate=union.mount(payload,scenario,opening.gate.tools(ROOT))
+            wanted={overlay.SYSTEM,*[f"Data/Map{mid:03d}.rxdata" for mid in candidate["ids"]]}
+            REQUIRE(replacements.keys()==wanted and wanted <= payload.keys(),
+                    "Apenas as duas cópias de mapa e System efêmero podem receber a proposta.")
+            payload={**payload,**replacements}
         before=digest_files(game)
         shutil.copytree(game,target,ignore=shutil.ignore_patterns(
             ".git",".blue-backups","saves","Game.rxdata","Game_*.rxdata","Save*.rxdata"))
@@ -600,6 +609,10 @@ def run(*, gatehouse_only=False, coast_only=False):
             probe.update({coast.HARNESS:overlay.read(
                 ROOT,"qa/unified_campaign/JohtoRoute32CoastCheck.rb",limit=12_000),
                 CONFIG:coast.config(token,candidate)})
+        elif union_only:
+            probe.update({union.HARNESS:overlay.read(
+                ROOT,"qa/unified_campaign/JohtoUnionCaveTrialCheck.rb",limit=12_000),
+                CONFIG:union.config(token,candidate)})
         else:
             probe.update({**falkner_modules(ROOT),CONFIG:engine_config(scenario,token)})
         for rel, raw in probe.items():
@@ -619,6 +632,10 @@ def run(*, gatehouse_only=False, coast_only=False):
         compiled=compiled_connections(target,payload,scenario)
         if coast_only:
             coast.compiled_rows(loads(overlay.read(target,"Data/map_connections.dat")),candidate["ids"])
+        if union_only:
+            rows=loads(overlay.read(target,"Data/map_connections.dat"))
+            REQUIRE(not any(candidate["ids"][1] in (r[0],r[3]) for r in rows),
+                    "Union Cave recebeu uma aresta PBS fora da proposta de quatro portas.")
         # Essentials can regenerate RMXP editor metadata. Never boot using
         # compiler-rewritten event map data instead of the audited overlay.
         for rel, raw in payload.items():
@@ -676,6 +693,35 @@ def run(*, gatehouse_only=False, coast_only=False):
                 **witnessed,"union_cave_entry_or_interior_tested":False,"azalea_tested":False,
                 "canon_or_production_route_approved":False,"story_badges_or_encounters_tested":False,
                 "existing_saves_accessed":False,"saves_generated":False,"android_tested":False,
+                "production_ids":False,"published":False,"can_install":False,
+            }
+            with output.open("x",encoding="utf-8") as f:
+                json.dump(receipt,f,indent=2); f.write("\n")
+            print(receipt["status"],flush=True)
+            return
+        if union_only:
+            print("JOHTO_SMOKE_PHASE: native_union_cave_1f_proposed_pairs_round_trip",flush=True)
+            run_engine(target,profile,token,compile_only=False,timeout=190,union_only=True)
+            witnessed=union.proof(overlay.read(target,RESULT,limit=600),token,candidate)
+            REQUIRE(digest_files(game)==before and not (ROOT/"game").exists()
+                    and all(overlay.read(target,rel)==blob for rel,blob in replacements.items()),
+                    "O ensaio Union Cave alterou a base ou as duas cópias auditadas.")
+            receipt={
+                "schema":1,"status":"WINDOWS_UNION_CAVE_1F_PROPOSED_PAIRS_PROBE_PASSED_NOT_RELEASE_APPROVED",
+                "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
+                "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+                "decades_commit":preview.BASE_REV,"native_executable_git_blob":exe_blob,
+                "scope":"round_trip_four_touch_events_two_proposed_mouth_pairs_union_cave_1f",
+                "geometry_source_sha256":source.SHA256,"hgss_orientation_reference":union.HGSS_URL,
+                "hgss_orientation_reference_git_blob":union.HGSS_BLOB,
+                "donor_warp_assignments_present":False,"qa_pairing_proposal_only":True,
+                "compiled_connection_count":42,"compiled_connections_sha256":compiled,
+                "unchanged_r33_and_cave_tiles_sha256":candidate["ground_data_sha256"],
+                "preimage_qa_maps_sha256":candidate["before_sha256"],"paired_qa_maps_sha256":candidate["after_sha256"],
+                "source_data_base_untouched":True,
+                **witnessed,"coast_retested":False,"basements_r33_azalea_seam_tested":False,
+                "story_badges_or_encounters_tested":False,"existing_saves_accessed":False,
+                "saves_generated":False,"android_tested":False,
                 "production_ids":False,"published":False,"can_install":False,
             }
             with output.open("x",encoding="utf-8") as f:
@@ -767,9 +813,11 @@ def main():
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument("--route32-gatehouse",action="store_true")
     modes.add_argument("--route32-coast",action="store_true")
+    modes.add_argument("--union-cave-trial",action="store_true")
     args=parser.parse_args()
     try:
-        run(gatehouse_only=args.route32_gatehouse,coast_only=args.route32_coast)
+        run(gatehouse_only=args.route32_gatehouse,coast_only=args.route32_coast,
+            union_only=args.union_cave_trial)
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError) as error:
         print("Johto smoke não completou pelo runner: "+str(error),file=sys.stderr)
         return 1
