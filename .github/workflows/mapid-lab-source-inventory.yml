@@ -1,10 +1,11 @@
-name: "Blue MapID Lab W05a - fontes originais de Kanto e Johto"
+name: "Blue MapID Lab W05b - composição isolada de terreno Kanto e Johto"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
     paths:
       - '.github/workflows/mapid-lab-source-inventory.yml'
       - 'qa/mapid_lab/compose_audit.py'
+      - 'qa/mapid_lab/geometry_compose.py'
 permissions:
   contents: read
 concurrency:
@@ -35,7 +36,7 @@ jobs:
           if ((Test-Path $archive) -or (Test-Path $target)) { throw 'Pasta de QA já existe' }
           curl.exe --fail --location --max-time 240 --retry 2 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' --output $archive
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683') { throw 'Arquivo de Kanto não corresponde à fonte fixada' }
-          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$target" 'Essentials FRLG/Data/MapInfos.rxdata' 'Essentials FRLG/Data/Map086.rxdata' 'Essentials FRLG/Data/Map087.rxdata' 'Essentials FRLG/Data/Map088.rxdata' -y -bd
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$target" 'Essentials FRLG/Data/MapInfos.rxdata' 'Essentials FRLG/Data/Map086.rxdata' 'Essentials FRLG/Data/Map087.rxdata' 'Essentials FRLG/Data/Map088.rxdata' 'Essentials FRLG/Data/Tilesets.rxdata' 'Essentials FRLG/Graphics/Tilesets/Outside.png' 'Essentials FRLG/Graphics/Tilesets/Poke Centre interior.png' 'Essentials FRLG/Graphics/Autotiles/Sea.png' 'Essentials FRLG/Graphics/Autotiles/Sea without shore.png' 'Essentials FRLG/Graphics/Autotiles/Sea deep.png' 'Essentials FRLG/Graphics/Autotiles/Sand shore.png' 'Essentials FRLG/Graphics/Autotiles/Flowers1.png' 'Essentials FRLG/Graphics/Autotiles/Water rock.png' 'Essentials FRLG/Graphics/Autotiles/Fountain1.png' -y -bd
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair apenas dados autorizados' }
           $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
           $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
@@ -47,13 +48,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Fonte Johto original indisponível' }
           $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
           if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
-          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" 'Remastered Kanto Johto Map Pack/Data/MapInfos.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map083.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map113.rxdata' -y -bd
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" 'Remastered Kanto Johto Map Pack/Data/MapInfos.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map083.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map113.rxdata' 'Remastered Kanto Johto Map Pack/Data/Tilesets.rxdata' 'Remastered Kanto Johto Map Pack/Graphics/Tilesets/JohtoCompactExterior.png' 'Remastered Kanto Johto Map Pack/Graphics/Autotiles/TFJ_Waterfall.png' 'Remastered Kanto Johto Map Pack/Graphics/Autotiles/Sand.png' 'Remastered Kanto Johto Map Pack/Graphics/Autotiles/STILL.png' 'Remastered Kanto Johto Map Pack/Graphics/Autotiles/NOANIMSEA.png' 'Remastered Kanto Johto Map Pack/Graphics/Autotiles/HGSS Sea.png' 'Remastered Kanto Johto Map Pack/Graphics/Autotiles/Lake.png' -y -bd
           if ($LASTEXITCODE -ne 0) { throw 'Falha na extração de dados Johto' }
-          python qa/mapid_lab/compose_audit.py "$target/Essentials FRLG" "$archive" "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/mapid-w05a.json"
-          if ($LASTEXITCODE -ne 0) { throw 'Inventário isolado não passou' }
+          python qa/mapid_lab/compose_audit.py "$target/Essentials FRLG" "$archive" "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/mapid-w05b.json" "$env:RUNNER_TEMP/mapid-w05b-terrain"
+          if ($LASTEXITCODE -ne 0) { throw 'Composição isolada não passou' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-lab-w05a-report
-          path: ${{ runner.temp }}/mapid-w05a.json
+          name: mapid-lab-w05b-report
+          path: ${{ runner.temp }}/mapid-w05b.json
           if-no-files-found: error
           retention-days: 14

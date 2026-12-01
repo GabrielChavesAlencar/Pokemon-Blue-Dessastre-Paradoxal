@@ -41,10 +41,11 @@ def read_donor():
     require(not tree.get("truncated") and tree["sha"] == directory["sha"], "donor tree mismatch")
     data = {r["path"]: r["sha"] for r in tree["tree"] if r["type"] == "blob"}
     map_paths = {k:v for k,v in data.items() if re.fullmatch(r"Map[0-9]+\.rxdata", k)}
-    idx = loads(binary(data["MapInfos.rxdata"]))
+    info_raw = binary(data["MapInfos.rxdata"])
+    idx = loads(info_raw)
     require(len(idx) == len(map_paths) == 207 and max(idx) == 275 and
             {map_file(i) for i in idx} == set(map_paths), "stock source changed")
-    return idx
+    return idx, info_raw, data["Tilesets.rxdata"]
 
 
 def summarize(raw):
@@ -87,14 +88,14 @@ def plan_dry_run(samples, donor_idx):
     return {"index": index, "registry": state, "samples": samples}
 
 
-def main(root, archive, johto, johto_archive, receipt):
+def main(root, archive, johto, johto_archive, receipt, output=None):
     require(archive.stat().st_size == 155411292 and sha(archive.read_bytes()) == KANTO_ARCHIVE_SHA256,
             "Kanto archive differs from pinned source")
     ki = loads((root / "Data/MapInfos.rxdata").read_bytes())
     require(johto_archive.stat().st_size == 8_330_075 and sha(johto_archive.read_bytes()) == JOHTO_ARCHIVE_SHA256,
             "Johto archive differs from pinned author source")
     ji = loads((johto / "Data/MapInfos.rxdata").read_bytes())
-    donor_idx = read_donor()
+    donor_idx, donor_info, tileset_blob = read_donor()
     samples = []
     for rowset, ids, region, revision in ((KANTO,ki,"kanto",KANTO_CONTRACT),(JOHTO,ji,"johto",JOHTO_PROOF)):
         for source_id, expected_name, stable in rowset:
@@ -110,6 +111,18 @@ def main(root, archive, johto, johto_archive, receipt):
     result.update(marker="MAPID_W05_SOURCE_INVENTORY_OK", donor_maps_untouched=len(donor_idx), johto_archive_sha256=JOHTO_ARCHIVE_SHA256,
                   prior_johto_route_proof=JOHTO_PROOF, kanto_archive_sha256=KANTO_ARCHIVE_SHA256,
                   scope="exact five source maps, read-only planning; no map was installed or played")
+    if output is not None:
+        from geometry_compose import compose
+        import tempfile
+        tile_bytes = binary(tileset_blob)
+        first = compose({"kanto":root,"johto":johto}, result, donor_info, tile_bytes, output)
+        with tempfile.TemporaryDirectory(prefix="mapid_w05_replay_") as tmp:
+            replay = compose({"kanto":root,"johto":johto}, result, donor_info, tile_bytes, Path(tmp)/"replay")
+        require(first == replay, "real composed output is not byte deterministic")
+        result["staged"] = {k:v for k,v in first.items() if k != "contents"}
+        result["staged"]["sha256"] = {name:sha(raw) for name,raw in first["contents"].items()}
+        result.update(marker="MAPID_W05_GEOMETRY_COMPOSE_OK",
+                      scope="five exact terrain files with isolated palettes; story events not imported")
     receipt.write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     print(result["marker"])
 
