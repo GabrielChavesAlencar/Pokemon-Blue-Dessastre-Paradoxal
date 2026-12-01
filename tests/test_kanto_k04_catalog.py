@@ -34,3 +34,20 @@ class PublicationCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not at its reserved map ID 604"):
             allocate_kanto_ids(wanted, {1,300,302,898}, {**old, 86:898})
         self.assertEqual(allocate_kanto_ids(wanted, set(forward.values()) | {898}, forward), forward)
+
+    def test_reserved_collision_reports_catalogue_and_disk_independently(self):
+        from scripts.regions.audit import allocate_kanto_ids
+        from server.ruby_marshal import RubyObject
+
+        catalogue = {604: RubyObject("RPG::MapInfo", {"@name": b"[Johto preview] Goldenrod City"})}
+        files = {604: Path("Data/Map604.rxdata")}
+        for infos, maps, expected in (
+            (catalogue, files, "MapInfos: '[Johto preview] Goldenrod City', file: Map604.rxdata"),
+            (catalogue, {}, "MapInfos: '[Johto preview] Goldenrod City', file: absent"),
+            ({}, files, "MapInfos: absent, file: Map604.rxdata"),
+        ):
+            with self.subTest(infos=bool(infos), files=bool(maps)):
+                with self.assertRaises(ValueError) as caught:
+                    allocate_kanto_ids({86}, infos.keys() | maps.keys(), destination=(infos, maps))
+                self.assertEqual(str(caught.exception),
+                                 f"Kanto reserved map ID 604 is already occupied (Kanto source 86, {expected})")

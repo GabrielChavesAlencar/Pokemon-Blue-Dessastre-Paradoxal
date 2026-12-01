@@ -184,7 +184,7 @@ def check_decades(game, registry):
                                   if badge != ending["badge"] and badges[badge] == {source}]}
 
 
-def allocate_kanto_ids(wanted, occupied, existing=None):
+def allocate_kanto_ids(wanted, occupied, existing=None, *, destination=None):
     """Retain every installed source/destination pair; allocate only new IDs."""
     existing = dict(existing or {})
     if (not existing.keys() <= set(wanted) or
@@ -206,7 +206,14 @@ def allocate_kanto_ids(wanted, occupied, existing=None):
             if existing[sid] != mid:
                 raise ValueError(f"Kanto source {sid} is not at its reserved map ID {mid}")
         elif mid in occupied:
-            raise ValueError(f"Kanto reserved map ID {mid} is already occupied")
+            message = f"Kanto reserved map ID {mid} is already occupied"
+            if destination is not None:
+                infos, files = destination
+                name = text(getattr(infos.get(mid), "attrs", {}).get("@name"))
+                catalogue = repr(name) if mid in infos else "absent"
+                filename = files[mid].name if mid in files else "absent"
+                message += f" (Kanto source {sid}, MapInfos: {catalogue}, file: {filename})"
+            raise ValueError(message)
     blocked = set(owned.values())
     free = (mid for mid in range(max(300, max(occupied, default=0) + 1), 1000)
             if mid not in reserved and mid not in blocked)
@@ -230,7 +237,8 @@ def map_plan(source, game, manifest, existing=None):
     # remains reserved and is restored by the transactional installer.
     if existing and not set(existing.values()) <= dest_infos.keys():
         raise ValueError("Existing Kanto map missing from registry")
-    ids = allocate_kanto_ids(wanted, dest_infos.keys() | dest_files.keys(), existing)
+    ids = allocate_kanto_ids(wanted, dest_infos.keys() | dest_files.keys(), existing,
+                            destination=(dest_infos, dest_files))
     tilesets = load(source / "Data/Tilesets.rxdata")
     metadata = (source / "PBS/map_metadata.txt").read_text(encoding="utf-8-sig")
     metadata_rows = {int(n): block for n, block in re.findall(r"(?ms)^\[(\d+)\]([^\[]*)", metadata)}

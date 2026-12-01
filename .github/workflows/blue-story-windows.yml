@@ -123,6 +123,8 @@ jobs:
         run: python -m unittest discover -s tests -p test_blue_story_github_cli.py -v
       - name: Testar escolha do piloto Sinnoh no Blue-Story e isolamento de saves
         run: python -m unittest discover -s tests -p test_blue_story_sinnoh_menu.py -v
+      - name: Testar os perfis regionais e a separação dos saves
+        run: python -m unittest discover -s tests -p test_blue_story_region_profiles.py -v
       - name: Testar Sinnoh no instalador compartilhado sem tocar nos saves
         run: python -m unittest discover -s tests -p test_sinnoh_shared_install.py -v
       - name: Validar inventario F03 e bloqueios de MapIDs
