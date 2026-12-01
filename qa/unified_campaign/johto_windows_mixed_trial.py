@@ -386,7 +386,7 @@ def capture_clean(game, runner):
     return output
 
 
-def trial(game, runner, census_file):
+def trial(game, runner, census_file, *, after_proof=None):
     require_session(game,runner)
     REQUIRE(census_file.is_relative_to(runner),"Censo fora do runner.")
     census=read_census(census_file)
@@ -401,9 +401,10 @@ def trial(game, runner, census_file):
     with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX,dir=runner) as tmp:
         original_edges=opening.canonical_pbs(donor,ROOT).encode("utf-8")
         payload,details=prepare_payload(game,donor/"game",stage,original_edges,base_infos,plan)
-        after,new_hashes=write_tree(game,Path(tmp)/"structural-world",base_infos,paths,hashes,
+        structural=Path(tmp)/"structural-world"
+        after,new_hashes=write_tree(game,structural,base_infos,paths,hashes,
                                     payload,protected,set(plan.old_to_target.values()))
-        return {
+        record = {
             "schema":1,"status":"WINDOWS_SHARED_MIXED_STRUCTURAL_TRIAL_NOT_INSTALLABLE",
             "census_run":CENSUS_RUN,"census_revision":CENSUS_REVISION,"census_sha256":CENSUS_SHA,
             "index_before_sha256":SHARED_INDEX_SHA,"index_after_sha256":after,
@@ -425,6 +426,10 @@ def trial(game, runner, census_file):
             "can_install":False,"safe_to_merge":False,"allocations":[],
             "scratch_tree_discarded":True,**details,
         }
+        if after_proof is not None:
+            after_proof(structural,record,payload,hashes,kanto,hoenn,
+                        plan.old_to_target[ids[native_overlay.BED]])
+        return record
 
 
 def main(argv=None):

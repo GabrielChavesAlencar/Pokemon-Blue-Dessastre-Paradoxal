@@ -1,0 +1,326 @@
+"""Three isolated Game.exe anchor boots in the exact attested shared Windows QA overlay."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import zlib
+
+from qa.unified_campaign import johto_native_ci as engine
+from qa.unified_campaign import johto_windows_mixed_trial as mixed
+from qa.unified_campaign import preflight
+from scripts.regions.hoenn_catalog import validate_manifest, verify_markers
+from server.ruby_marshal import RubyObject, loads
+
+ROOT = mixed.ROOT
+REQUIRE = mixed.REQUIRE
+RUN = "46575080308"
+PROOF_SHA = "ea6d59c74ed3ba067165aa379ed33b3cf6f722756c5509c91c7d26d3e56dccb7"
+RECEIPT = "blue-johto-windows-mixed-native-receipt.json"
+PHASE = "Data/blue-mixed-native-stage.txt"
+REGIONS = ("KANTO", "HOENN", "JOHTO")
+COMPILED_FILES = ("Data/map_connections.dat", "Data/map_metadata.dat")
+NATIVE_STRUCTURAL_REPAIR = {mixed.INFOS, mixed.TILES}
+DENY_DIRS = {".git", ".blue-work", ".blue-backups", "backup", "backups", "profile",
+             "profiles", "savedata", "save", "saves", "appdata", "localappdata"}
+SAVE_NAME = re.compile(r"(?i)(?:game(?:[ _-].*)?\.(?:rxdata|rvdata2?|sav|dat|bak)|"
+                       r"save(?:file|data)?[^/]*\.(?:rxdata|rvdata2?|sav|dat|bak)|"
+                       r".*\.(?:sav|save)(?:\.bak)?)\Z")
+
+
+def read_attestation(path, runner):
+    path = preflight.checked_path(path, kind="file", maximum=32_000)
+    REQUIRE(path.is_relative_to(runner) and preflight.digest(path)==PROOF_SHA,
+            "Recibo não é o ensaio estrutural fixado #"+RUN+".")
+    record=preflight.strict_json(path)
+    REQUIRE(preflight.digest(path)==PROOF_SHA and record.get("schema")==1 and
+            record.get("status")=="WINDOWS_SHARED_MIXED_STRUCTURAL_TRIAL_NOT_INSTALLABLE" and
+            record.get("snapshot_maps")==600 and record.get("result_map_count")==677 and
+            record.get("kanto_maps_receipt_verified")==182 and record.get("hoenn_maps_receipt_verified")==211 and
+            record.get("index_before_sha256")==mixed.SHARED_INDEX_SHA and
+            record.get("engine_booted") is False and record.get("reference_review_complete") is False and
+            record.get("safe_to_merge") is False and record.get("can_install") is False and
+            record.get("allocations")==[],
+            "Recibo estrutural difere do recorte revisado.")
+    return record
+
+
+def assert_attestation(pinned, fresh):
+    if fresh != pinned:
+        differences=sorted(k for k in (fresh.keys() | pinned.keys()) if fresh.get(k)!=pinned.get(k) or
+                           (k in fresh)!=(k in pinned))
+        raise ValueError("Ensaio estrutural não reproduziu #"+RUN+": "+",".join(differences))
+
+
+def file_inventory(root):
+    """Excludes saves before opening/lstat-ing files; rejects indirect runtime paths."""
+    preflight.checked_path(root,kind="directory")
+    found={}
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        base=Path(directory)
+        dirs[:]=sorted(n for n in dirs if n.casefold() not in DENY_DIRS and not SAVE_NAME.fullmatch(n))
+        for n in dirs:
+            preflight.checked_path(base/n,kind="directory")
+        for n in sorted(files):
+            if n.casefold() in DENY_DIRS or SAVE_NAME.fullmatch(n):
+                continue
+            f=base/n
+            info=f.lstat()
+            REQUIRE(stat.S_ISREG(info.st_mode) and info.st_nlink==1 and
+                    not getattr(info,"st_file_attributes",0)&0x400,
+                    "Arquivo indireto na receita compartilhada: "+f.relative_to(root).as_posix())
+            rel=f.relative_to(root).as_posix()
+            REQUIRE(rel.casefold() not in found,"Receita mistura grafias de caminho.")
+            found[rel.casefold()] = (rel, f)
+    return {rel:p for rel,p in found.values()}
+
+
+def digest_file(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream,"sha256").hexdigest()
+
+
+def copy_runtime(base, target, files):
+    REQUIRE(not preflight.present(target) and target.name=="mixed-native-game" and
+            target.parent.name.startswith(mixed.SCRATCH_PREFIX) and base!=target,
+            "O motor só pode receber cópia descartável separada.")
+    REQUIRE({"Game.exe","mkxp.json","Game.ini","Data/Scripts.rxdata"}<=files.keys(),
+            "Base oficial não contém todos os arquivos do motor.")
+    target.mkdir()
+    original={}
+    for rel,p in sorted(files.items()):
+        dest=target/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        digest=hashlib.sha256()
+        with p.open("rb") as inp, dest.open("xb") as out:
+            while part:=inp.read(1024*1024):
+                out.write(part)
+                digest.update(part)
+        original[rel]=digest.hexdigest()
+        st=p.stat()
+        os.utime(dest,ns=(st.st_atime_ns,st.st_mtime_ns))
+    return original
+
+
+def apply_attested(structural, target, payload, copied):
+    for rel, raw in sorted(payload.items()):
+        staged=mixed.READ(structural,rel,limit=64_000_000)
+        REQUIRE(staged==raw,"Snapshot e payload divergem: "+rel)
+        dest=target/rel
+        if rel in copied:
+            REQUIRE(rel in {mixed.INFOS,mixed.TILES,mixed.CONNECTIONS} and
+                    digest_file(dest)==copied[rel],"Camada mista tomaria arquivo existente: "+rel)
+            engine.atomic(dest,staged)
+        else:
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            with dest.open("xb") as stream:
+                stream.write(staged)
+
+
+def same_geometry(structural, target, original_maps, payload, *, repair_indexes=False):
+    all_ids=set(original_maps)
+    all_ids.update(int(m[1]) for rel in payload if (m:=mixed.native_overlay.FILE.fullmatch(Path(rel).name)))
+    for rel, raw in payload.items():
+        if repair_indexes and rel in NATIVE_STRUCTURAL_REPAIR and mixed.READ(target,rel,optional=True)!=raw:
+            engine.atomic(target/rel,raw)
+        REQUIRE(mixed.READ(target,rel,limit=64_000_000)==raw,
+                "A cópia nativa diverge do payload estrutural: "+rel)
+    infos,paths,index=preflight.checked_inventory(target)
+    REQUIRE(set(infos)==set(paths)==all_ids and
+            index==preflight.digest(structural/mixed.INFOS),"MapInfos nativo mudou antes do boot.")
+    REQUIRE({mid:preflight.digest(paths[mid]) for mid in original_maps}==original_maps,
+            "Mapa nativo mudou antes ou durante o Game.exe.")
+
+
+def anchor_rows(game, target, kanto, hoenn, johto):
+    k=preflight.strict_json(game/preflight.KANTO_RECEIPT)
+    h=preflight.strict_json(game/mixed.HOENN_PROOF)
+    km=k["maps"]["7"]
+    hoenn_catalog=validate_manifest(h)
+    hm=hoenn_catalog[8]
+    verify_markers(lambda rel:mixed.READ(game,rel),h)
+    REQUIRE(mixed.READ(game,"Data/blue-kanto-start.txt").strip()==
+            f"BLUE_KANTO_START_V1,KANTO,{km},25,7".encode("ascii") and
+            km in kanto and hm in hoenn and johto in mixed.CANDIDATES and
+            johto not in kanto|hoenn, "Os quartos não pertencem aos recibos esperados.")
+    rows=[]
+    for region,mid,x,y in (("KANTO",km,25,7),("HOENN",hm,25,6),("JOHTO",johto,6,7)):
+        world=loads(mixed.READ(target,preflight.map_path(mid)))
+        REQUIRE(isinstance(world,RubyObject) and world.name=="RPG::Map","Quarto não é um mapa RMXP.")
+        w,h,t=(world.attrs[k] for k in ("@width","@height","@tileset_id"))
+        REQUIRE(all(type(n) is int and 0<n<=9999 for n in (w,h,t)) and 0<=x<w and 0<=y<h,
+                "Coordenadas do quarto estão fora do mapa.")
+        rows.append((region,mid,x,y,w,h,t))
+    return rows
+
+
+def ascii_config(rows, token):
+    REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token) and tuple(r[0] for r in rows)==REGIONS,
+            "Configuração nativa não contém as regiões esperadas.")
+    lines=["BLUE_MIXED_BOOT_CONFIG_V1",token]
+    lines.extend(r[0]+","+engine.wire_row(r[1:]) for r in rows)
+    return ("\n".join(lines)+"\n").encode("ascii")
+
+
+def validate_report(raw, rows, token):
+    expected=ascii_config(rows,token).replace(b"BLUE_MIXED_BOOT_CONFIG_V1",b"BLUE_MIXED_BOOT_PROOF_V1",1)
+    REQUIRE(raw==expected,"Game.exe não comprovou os três quartos nativos com o token atual.")
+
+
+def patch_runtime(raw, *, compile_only, token):
+    # Reuse the compile guard already exercised in the isolated Johto smoke.
+    from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+    rows=Marshal(raw).read()
+    section=[r for r in rows if isinstance(r,list) and len(r)>=3 and r[1]==b"Main"]
+    REQUIRE(len(section)==1,"Main RMXP ausente ou duplicado.")
+    original=zlib.decompress(section[0][2]).decode("utf-8")
+    body=engine.patch_main(original,compile_only=compile_only,token=token)
+    REQUIRE("MixedWorldNativeCheck" not in body and body.count("JohtoOpeningNativeCheck.")==
+            (1 if compile_only else 2),"Contrato de hook nativo mudou.")
+    body=body.replace("JohtoOpeningNativeCheck.","MixedWorldNativeCheck.")
+    section[0][2]=RubyString(zlib.compress(body.encode("utf-8")))
+    return b"\x04\x08"+dump(rows)
+
+
+def run_engine(game, profile, token, *, compile_only):
+    scripts=game/"Data/Scripts.rxdata"
+    original=mixed.READ(game,"Data/Scripts.rxdata")
+    patched=patch_runtime(original,compile_only=compile_only,token=token)
+    app,local=(profile/n for n in ("appdata","localappdata"))
+    for folder in app,local:
+        folder.mkdir(exist_ok=True)
+    env={k:v for k,v in os.environ.items() if not any(s in k.upper() for s in ("TOKEN","SECRET"))}
+    env.update(APPDATA=str(app),LOCALAPPDATA=str(local),USERPROFILE=str(profile),
+               BLUE_JOHTO_QA_PROFILE=str(profile),GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    label="compile" if compile_only else "smoke"
+    log=profile/(label+".log")
+    engine.atomic(scripts,patched)
+    try:
+        try:
+            with log.open("xb") as stream:
+                process=subprocess.run([str(game/"Game.exe"),*(["debug"] if compile_only else [])],
+                    cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=stream,
+                    stderr=subprocess.STDOUT,timeout=600 if compile_only else 120,check=False)
+        except subprocess.TimeoutExpired as err:
+            raise ValueError("Game.exe não terminou: "+label+engine.diagnostic(game,log)) from err
+        REQUIRE(process.returncode==0,"Game.exe saiu com erro em "+label+engine.diagnostic(game,log))
+    finally:
+        engine.atomic(scripts,original)
+
+
+def connection_proof(target, payload):
+    raw=mixed.READ(target,COMPILED_FILES[0])
+    rows=loads(raw)
+    REQUIRE(isinstance(rows,list) and all(isinstance(r,list) and len(r)==6 for r in rows),
+            "Conexões compiladas estão no formato errado.")
+    ids={int(m[1]) for rel in payload if (m:=mixed.native_overlay.FILE.fullmatch(Path(rel).name))}
+    edges=[r for r in rows if r[0] in ids or r[3] in ids]
+    REQUIRE(len(edges)==42 and all(r[0] in ids and r[3] in ids for r in edges),
+            "As 42 conexões compiladas da prévia não são internas.")
+    return mixed.sha(raw)
+
+
+def boot(game, runner, pinned, exe_blob, structural, fresh, payload, hashes, kanto, hoenn, johto):
+    assert_attestation(pinned,fresh)
+    profile=structural.parent/"profile"; profile.mkdir()
+    target=structural.parent/"mixed-native-game"
+    files=file_inventory(game)
+    copied=copy_runtime(game,target,files)
+    REQUIRE(digest_file(target/"Game.exe")==copied["Game.exe"],
+            "Executável copiado diverge do Decades.")
+    apply_attested(structural,target,payload,copied)
+    same_geometry(structural,target,hashes,payload)
+    rows=anchor_rows(game,target,kanto,hoenn,johto)
+    token=secrets.token_hex(12)
+    graphics=runner/engine.MESA
+    engine.configure(graphics,target,profile,token)
+    for rel, raw in {
+        engine.PROBE:(ROOT/"qa/unified_campaign/MixedWorldNativeCheck.rb").read_bytes(),
+        engine.CONFIG:ascii_config(rows,token),
+    }.items():
+        with (target/rel).open("xb") as stream:
+            stream.write(raw)
+    # Subsequent compilation must produce fresh proof in this copy. No compiler
+    # inputs, production files or saves are touched outside the scratch folder.
+    for rel in (*COMPILED_FILES,"Data/blue-official-validation.txt"):
+        path=target/rel
+        if path.is_file():
+            path.unlink()
+    print("MIXED_NATIVE_PHASE: compile_shared_copy",flush=True)
+    run_engine(target,profile,token,compile_only=True)
+    REQUIRE(mixed.READ(target,engine.COMPILED,optional=True)==token.encode("ascii"),
+            "Não há recibo inédito da compilação mista."+engine.diagnostic(target,profile/"compile.log"))
+    conn=connection_proof(target,payload)
+    meta=loads(mixed.READ(target,COMPILED_FILES[1]))
+    REQUIRE(isinstance(meta,dict) and all(r[1] in meta for r in rows),
+            "A compilação não produziu metadados para os três quartos.")
+    same_geometry(structural,target,hashes,payload,repair_indexes=True)
+    print("MIXED_NATIVE_PHASE: boot_three_receipted_anchors",flush=True)
+    try:
+        run_engine(target,profile,token,compile_only=False)
+        validate_report(mixed.READ(target,engine.RESULT,optional=True),rows,token)
+    except (ValueError,OSError) as exc:
+        phase=mixed.READ(target,PHASE,optional=True)
+        raise ValueError(str(exc)+" Etapa nativa: "+(phase or b"none").decode("ascii",errors="replace")[:48]) from exc
+    REQUIRE(not any((profile/"saves").iterdir()),"O teste misto não deve gravar saves.")
+    same_geometry(structural,target,hashes,payload)
+    after=file_inventory(game)
+    REQUIRE(copied.keys()==after.keys() and all(digest_file(after[rel])==h for rel,h in copied.items()),
+            "A instalação compartilhada de origem mudou durante o smoke.")
+    return {
+        "schema":1,"status":"WINDOWS_MIXED_NATIVE_THREE_ANCHORS_PASSED_NOT_INSTALLABLE",
+        "structural_run":RUN,"structural_receipt_sha256":PROOF_SHA,
+        "github_commit":os.environ["BLUE_CENSUS_REVISION"],
+        "github_run_id":os.environ["GITHUB_RUN_ID"],"github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+        "native_executable_git_blob":exe_blob,"decades_commit":fresh["decades_commit"],
+        "johto_candidate_payload_sha256":fresh["johto_candidate_payload_sha256"],
+        "index_sha256":fresh["index_after_sha256"],"map_count":677,
+        "unchanged_origins":{"native":600,"kanto":182,"hoenn":211},"johto_added":77,
+        "compiled_johto_connections":42,"compiled_connections_sha256":conn,
+        "independent_native_anchor_loads":[{"region":r[0],"anchor":n,"xy":list(r[2:4])}
+          for r,n in zip(rows,("Pallet Bedroom","Littleroot Bedroom","New Bark Bedroom"),strict=True)],
+        "new_games_without_save":True,"compiled_once":True,"tested_cross_world_travel":False,
+        "tested_title_selection":False,"android_tested":False,"native_playability_certified":False,
+        "reference_review_complete":False,"published":False,"can_install":False,
+        "safe_to_merge":False,"allocations":[],
+    }
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--census",required=True,type=Path)
+    p.add_argument("--structural-proof",required=True,type=Path)
+    args=p.parse_args(argv)
+    try:
+        runner=mixed.this_windows_ci()
+        game=preflight.checked_path(ROOT/"game",kind="directory")
+        revision=engine.run_git(ROOT,"rev-parse","HEAD")
+        REQUIRE(re.fullmatch(r"[a-f0-9]{40}",revision) and revision==os.environ["BLUE_CENSUS_REVISION"],
+                "O checkout não corresponde à revisão solicitada.")
+        before=read_attestation(args.structural_proof,runner)
+        census=preflight.checked_path(args.census,kind="file",maximum=preflight.MAX_JSON)
+        REQUIRE(census.is_relative_to(runner),"Censo precisa estar no runner.")
+        output=runner/RECEIPT
+        REQUIRE(not preflight.present(output),"Recibo misto anterior existe.")
+        exe_blob=engine.verify_engine(game)
+        result=[]
+        mixed.trial(game,runner,census,
+                    after_proof=lambda *args:result.append(boot(game,runner,before,exe_blob,*args)))
+        REQUIRE(len(result)==1,"A montagem não chegou ao teste nativo.")
+        with output.open("x",encoding="utf-8") as stream:
+            json.dump(result[0],stream,indent=2); stream.write("\n")
+        print(result[0]["status"],flush=True)
+    except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as error:
+        p.exit(2,"Prova mista bloqueada: "+str(error)+"\n")
+    return 0
+
+
+if __name__=="__main__":
+    raise SystemExit(main())

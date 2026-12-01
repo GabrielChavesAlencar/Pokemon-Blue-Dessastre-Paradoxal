@@ -1,0 +1,125 @@
+import inspect
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+import zlib
+
+from qa.unified_campaign import johto_mixed_native_ci as native
+from qa.unified_campaign import johto_windows_mixed_trial as mixed
+from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+
+ROWS = [("KANTO",250,25,7,40,12,26),("HOENN",700,25,6,40,13,27),("JOHTO",695,6,7,14,11,51)]
+TOKEN = "e" * 24
+MAIN = """def main
+    PluginManager.runPlugins
+    Compiler.main
+    Game.set_up_system
+end
+"""
+
+
+class MixedNativeTests(unittest.TestCase):
+    def test_attestation_exact_bytes_and_fresh_receipt_parity(self):
+        record={"schema":1,"status":"WINDOWS_SHARED_MIXED_STRUCTURAL_TRIAL_NOT_INSTALLABLE",
+                "snapshot_maps":600,"result_map_count":677,"kanto_maps_receipt_verified":182,
+                "hoenn_maps_receipt_verified":211,"index_before_sha256":mixed.SHARED_INDEX_SHA,
+                "engine_booted":False,"reference_review_complete":False,"safe_to_merge":False,
+                "can_install":False,"allocations":[]}
+        raw=json.dumps(record).encode("utf8")
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); leaf=root/"receipt.json"; leaf.write_bytes(raw)
+            with patch.object(native,"PROOF_SHA",mixed.sha(raw)):
+                att=native.read_attestation(leaf,root)
+                native.assert_attestation(att,record.copy())
+                for bad in ({"result_map_count":676},{"new_unknown":None},{"allocations":[622]}):
+                    with self.assertRaisesRegex(ValueError,"não reproduziu"):
+                        native.assert_attestation(att,{**record,**bad})
+                leaf.write_bytes(raw+b"\n")
+                with self.assertRaisesRegex(ValueError,"não é o ensaio"):
+                    native.read_attestation(leaf,root)
+        self.assertEqual(inspect.signature(mixed.trial).parameters["after_proof"].default,None)
+
+    def test_copy_never_reads_saves_or_follows_links(self):
+        with tempfile.TemporaryDirectory(prefix=mixed.SCRATCH_PREFIX) as tmp:
+            root=Path(tmp); base=root/"game"; out=root/"mixed-native-game"
+            (base/"Data").mkdir(parents=True)
+            required=("Game.exe","Game.ini","mkxp.json","Data/Scripts.rxdata")
+            for rel in (*required,"Game.rxdata","Data/Save_1.rxdata","old.sav","Save_2.dat"):
+                (base/rel).write_bytes(b"test-"+rel.encode())
+            if os.name != "nt":
+                (base/"SaveData").symlink_to(root/"external-save-location",target_is_directory=True)
+                (base/"Data/Save_9.rxdata").symlink_to(root/"external-save")
+                (base/"Data/External.rxdata").symlink_to(root/"external")
+                with self.assertRaisesRegex(ValueError,"indireto"):
+                    native.file_inventory(base)
+                (base/"Data/External.rxdata").unlink()
+            paths=native.file_inventory(base)
+            self.assertEqual(set(paths),set(required))
+            copied=native.copy_runtime(base,out,paths)
+            self.assertEqual(set(copied),set(required))
+            self.assertEqual(copied["Game.exe"],native.digest_file(out/"Game.exe"))
+            self.assertFalse((out/"Data/Save_1.rxdata").exists())
+
+    def test_apply_uses_structural_bytes_and_no_native_map_overwrite(self):
+        with tempfile.TemporaryDirectory(prefix=mixed.SCRATCH_PREFIX) as tmp:
+            root=Path(tmp); structure=root/"structural-world"; out=root/"mixed-native-game"
+            for d in (structure,out): (d/"Data").mkdir(parents=True)
+            rel=mixed.INFOS
+            (structure/rel).write_bytes(b"original mixed bytes")
+            (out/rel).write_bytes(b"native preimage")
+            with self.assertRaisesRegex(ValueError,"divergem"):
+                native.apply_attested(structure,out,{rel:b"tampered"},{})
+            native.apply_attested(structure,out,{rel:b"original mixed bytes"},
+                                  {rel:mixed.sha(b"native preimage")})
+            map_path="Data/Map695.rxdata"
+            for d in (structure,out): (d/map_path).write_bytes(b"native map")
+            with self.assertRaisesRegex(ValueError,"arquivo existente"):
+                native.apply_attested(structure,out,{map_path:b"native map"},
+                                      {map_path:mixed.sha(b"native map")})
+
+    def test_engine_main_patch_has_one_compile_and_no_save_api(self):
+        raw=b"\x04\x08"+dump([[1,RubyString(b"Main"),RubyString(zlib.compress(MAIN.encode()))]])
+        for compiling in (True,False):
+            patched=native.patch_runtime(raw,compile_only=compiling,token=TOKEN)
+            body=zlib.decompress(Marshal(patched).read()[0][2]).decode()
+            self.assertIn("MixedWorldNativeCheck.isolate_save_directory",body)
+            self.assertNotIn("JohtoOpeningNativeCheck",body)
+            self.assertNotIn("Game.save",body)
+            self.assertEqual(body.count("Compiler.main\n"),1 if compiling else 0)
+            if not compiling:
+                self.assertIn("MixedWorldNativeCheck.run",body)
+            else:
+                self.assertIn("RESULT=PASS",body)
+
+    def test_require_three_exact_rows_and_nonce_via_actual_ruby_parser(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby: self.skipTest("Ruby not installed")
+        harness=Path(native.ROOT,"qa/unified_campaign/MixedWorldNativeCheck.rb")
+        script='''abort "unexpected JSON" if defined?(JSON)
+t, rows = MixedWorldNativeCheck.parse(ARGV[0])
+result = ["BLUE_MIXED_BOOT_PROOF_V1", t, *rows.map { |row| row.join(",") }]
+STDOUT.write(result.join("\\n") + "\\n")
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"conf.txt"
+            path.write_bytes(native.ascii_config(ROWS,TOKEN))
+            out=subprocess.check_output([ruby,"--disable-gems","-r",str(harness),"-e",script,str(path)],
+                                        timeout=10)
+            native.validate_report(out,ROWS,TOKEN)
+            for bad in (out[:-1],out.replace(b"25,7",b"25,6"),out.replace(b"KANTO",b"JOHTO"),
+                        out.replace(TOKEN.encode(),b"a"*24)):
+                with self.assertRaisesRegex(ValueError,"não comprovou"):
+                    native.validate_report(bad,ROWS,TOKEN)
+
+    def test_cli_never_accepts_workspace_on_non_windows(self):
+        with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),self.assertRaises(ValueError):
+            mixed.this_windows_ci()
+
+
+if __name__=="__main__":
+    unittest.main()
