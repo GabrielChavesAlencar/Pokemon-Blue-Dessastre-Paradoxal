@@ -28,7 +28,8 @@ PROOF_SHA = "ea6d59c74ed3ba067165aa379ed33b3cf6f722756c5509c91c7d26d3e56dccb7"
 RECEIPT = "blue-johto-windows-mixed-native-receipt.json"
 DELTA = "blue-johto-windows-full-compiler-ab.json"
 KALOS_AUDIT = "blue-kalos-mixed-donor-compat.json"
-KALOS_AUDIT_SHA = "72d36cb8449c3c66c64c64d295daab74e5df8911"
+KALOS_STRUCTURE = "blue-kalos-mixed-688.json"
+KALOS_AUDIT_SHA = "0d48083898be5c9870d2433b4d04ddc21049885a"
 PHASE = "Data/blue-mixed-native-stage.txt"
 REGIONS = ("KANTO", "HOENN", "JOHTO")
 COMPILED_FILES = ("Data/map_connections.dat", "Data/map_metadata.dat")
@@ -557,6 +558,45 @@ def audit_kalos_sources(scope, target, census, attestation):
     return {**proof,"kalos_checkout":KALOS_AUDIT_SHA,"mixed_checkout":os.environ["BLUE_CENSUS_REVISION"]}
 
 
+def prove_kalos_layout(scope, target, census, attestation, runner):
+    from qa.unified_campaign import windows_reference_scan
+    from qa.unified_campaign.windows_event_script_triage import Triage
+    triage=Triage()
+    raw=windows_reference_scan.collect(target,inspect_commands=triage.page)
+    lex=triage.report()
+    REQUIRE(raw["indexed"]==raw["physical"]==677 and not lex["unread"],
+            "O inventário parcial de referências não cobriu a cópia mista.")
+    categories=("recognized_literal_targets","loose_decimal_leads_622_699")
+    targets={*raw["typed_targets"]}
+    for key in categories:
+        targets.update(int(mid) for mid in lex[key])
+    refs=target.parent/"mixed-partial-references.json"
+    with refs.open("x",encoding="utf-8") as stream:
+        json.dump({"status":"WINDOWS_QA_PARTIAL_TYPED_AND_LEXICAL_REFERENCES",
+                   "review_complete":False,"source_map_count":raw["indexed"],
+                   "index_sha256":raw["index_sha256"],"known_targets":sorted(targets)},stream)
+    checker=preflight.checked_path(scope/"qa/kalos_opening/mixed_opening_binding.py",kind="file",maximum=32_000)
+    child=subprocess.run([sys.executable,"-B",str(checker),"--game",str(target),
+                          "--census",str(census),"--structural-proof",str(attestation),
+                          "--observed-references",str(refs)],
+                         cwd=scope,stdin=subprocess.DEVNULL,capture_output=True,timeout=180,
+                         text=True,encoding="utf-8",check=False)
+    REQUIRE(child.returncode==0,"Montagem física Kalos de QA bloqueada: "+child.stderr.strip()[-1400:])
+    proof=json.loads(child.stdout)
+    REQUIRE(proof.get("status")=="WINDOWS_KALOS_11_MAP_OVERLAY_QA_ONLY" and
+            proof.get("base_map_count")==677 and proof.get("result_count")==688 and
+            proof.get("verified_typed_transfers")==20 and
+            proof.get("original_677_map_files_preserved") is True and
+            proof.get("reference_review_complete") is False and
+            proof.get("can_install") is False and proof.get("allocations")==[],
+            "O ensaio físico Kalos retornou outra evidência.")
+    with (runner/KALOS_STRUCTURE).open("x",encoding="utf-8") as stream:
+        json.dump({**proof,"kalos_checkout":KALOS_AUDIT_SHA,
+                   "mixed_checkout":os.environ["BLUE_CENSUS_REVISION"]},stream,indent=2)
+        stream.write("\n")
+    print("MIXED_KALOS_STRUCTURE: 688_MAPS_677_ORIGINALS_20_TRANSFERS_QA_ONLY",flush=True)
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--census",required=True,type=Path)
@@ -585,6 +625,7 @@ def main(argv=None):
             with output.open("x",encoding="utf-8") as stream:
                 json.dump(result,stream,indent=2); stream.write("\n")
             print("MIXED_KALOS_DONOR_COMPATIBILITY: 11_MAPS_20_SYMBOLIC_PORTS_NO_IDS",flush=True)
+            prove_kalos_layout(args.kalos_audit_dir.resolve(),target,census,args.structural_proof.resolve(),runner)
             kalos.append(result)
         def stage(structural,fresh,payload,hashes,kanto,hoenn,johto):
             result.append(boot(game,runner,before,exe_blob,structural,fresh,payload,hashes,kanto,hoenn,johto,

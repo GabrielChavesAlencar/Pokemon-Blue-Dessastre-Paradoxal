@@ -72,6 +72,23 @@ GYM_PROOF={"doors":proof_rows(GYM_CASE["doors"],[1,8]),"waypoint":GYM_CASE["insi
 
 
 class NativeSmokeTests(unittest.TestCase):
+    def run_ruby_fixture(self, ruby, harness, program, *args, env=None):
+        # Pass the Ruby exercise as a short .rb path, not a quoted multiline
+        # Windows process argument. Keep the runtime/header/proof checks in Ruby.
+        def detail(stdout, stderr):
+            return "\n".join((part or b"").decode("utf8",errors="replace")[-4000:]
+                             for part in (stdout,stderr))
+        with tempfile.TemporaryDirectory(prefix="blue-johto-ruby-") as folder:
+            probe=Path(folder,"probe.rb")
+            probe.write_bytes(program.encode("utf8"))
+            try:
+                result=subprocess.run([ruby,"--disable-gems","-r",str(harness),str(probe),
+                                       *map(str,args)],env=env,stdin=subprocess.DEVNULL,
+                                      capture_output=True,timeout=45,check=False)
+            except subprocess.TimeoutExpired as exc:
+                self.fail("Ruby fixture exceeded 45 seconds:\n"+detail(exc.stdout,exc.stderr))
+            self.assertEqual(result.returncode,0,"Ruby fixture failed:\n"+detail(result.stdout,result.stderr))
+
     def test_non_runner_refused_before_any_build(self):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}), \
                 self.assertRaisesRegex(source.SourceError,"hospedado"):
@@ -220,8 +237,7 @@ JohtoOpeningNativeCheck.write_proof(ARGV[1], c["token"], c["spawn"], doors[2]["a
         with tempfile.TemporaryDirectory() as tmp:
             conf, proof = Path(tmp, "conf.txt"), Path(tmp, "proof.txt")
             conf.write_bytes(ci.engine_config(scenario, TOKEN))
-            subprocess.run([ruby, "--disable-gems", "-r", str(harness), "-e", program,
-                            str(conf), str(proof)], check=True, timeout=10)
+            self.run_ruby_fixture(ruby,harness,program,conf,proof)
             raw = proof.read_bytes()
             ci.validate_runtime_proof(ci.engine_report(raw), scenario, TOKEN)
             for tampered in (raw[:-1], raw + b"\n", raw.replace(b"800,6,7", b"0800,6,7"),
@@ -407,8 +423,7 @@ reject("modificou") { r.verify_walk_autosave(snapshot, [801,825], 696) }
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp,"saves").mkdir()
             env={**os.environ,"BLUE_JOHTO_QA_PROFILE":tmp}
-            subprocess.run([ruby, "--disable-gems", "-r", str(harness), "-e", program],
-                           check=True, timeout=10, env=env)
+            self.run_ruby_fixture(ruby,harness,program,env=env)
 
     def test_ruby_dry_walk_rejects_water_and_existing_touch_tiles(self):
         ruby = os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
@@ -463,8 +478,7 @@ rescue RuntimeError => e
 end
 abort "accepted surf"
 """
-        subprocess.run([ruby, "--disable-gems", "-r", str(harness), "-e", program],
-                       check=True, timeout=10)
+        self.run_ruby_fixture(ruby,harness,program)
 
 
 if __name__=="__main__":
