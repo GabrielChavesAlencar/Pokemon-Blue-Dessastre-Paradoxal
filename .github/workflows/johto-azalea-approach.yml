@@ -1,4 +1,4 @@
-name: "Johto regional - batalha nativa de Whitney e Plain depois da vitória"
+name: "Johto regional - Squirt Bottle nativa na Floricultura de Goldenrod"
 
 on:
   push:
@@ -11,8 +11,8 @@ on:
       - 'qa/unified_campaign/JohtoGoldenrodCenterCheck.rb'
       - 'qa/unified_campaign/johto_goldenrod_radio.py'
       - 'qa/unified_campaign/johto_goldenrod_gym.py'
-      - 'qa/unified_campaign/johto_goldenrod_whitney.py'
-      - 'qa/unified_campaign/JohtoGoldenrodWhitneyCheck.rb'
+      - 'qa/unified_campaign/johto_goldenrod_flower.py'
+      - 'qa/unified_campaign/JohtoGoldenrodFlowerCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
       - 'qa/unified_campaign/johto-author-geometry-v1.json'
@@ -71,7 +71,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_goldenrod_whitney
+        run: python -m qa.unified_campaign.johto_goldenrod_flower
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}

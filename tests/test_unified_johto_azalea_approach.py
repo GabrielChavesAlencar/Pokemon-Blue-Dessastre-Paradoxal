@@ -16,6 +16,7 @@ from qa.unified_campaign import johto_goldenrod_blackout as blackout
 from qa.unified_campaign import johto_goldenrod_radio as radio
 from qa.unified_campaign import johto_goldenrod_gym as gym
 from qa.unified_campaign import johto_goldenrod_whitney as whit
+from qa.unified_campaign import johto_goldenrod_flower as flower
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -865,6 +866,106 @@ class GoldenrodWhitneyContract(unittest.TestCase):
         for bypass in ('award(state,"JOHTO","PLAIN")','flags["goldenrod_whitney_won"]=',
                        'flags["goldenrod_plain_claimed"]=','.hp=','.decision='):
             self.assertNotIn(bypass,txt.replace("=="," eq "))
+
+
+class GoldenrodFlowerContract(unittest.TestCase):
+    def test_flower_receipt_requires_no_bypass_and_exact_single_bag_transition(self):
+        raw=("JOHTO_GOLDENROD_FLOWER_RESULT_V1\n"+T+"\n801,38,10\n8,4,5,1,4,5,7\n"
+             "801,43,7,802,5,8\n802,3,6\n0,1,0,0,0,1,0,0,0,0,1,1,1,1,1,1,1,0,1,1\n"
+             "1,0,1,1\n802,5,9,801,43,8\n802,3,6\n801,38,10\n34,34,0,0\n").encode()
+        out=flower.proof(raw,T,[800,801,802])
+        self.assertEqual(out["squirtbottle_quantity_after"],[0,0,1,1])
+        self.assertTrue(out["native_squirtbottle_denied_without_plain_even_if_ready"])
+        self.assertTrue(out["native_squirtbottle_revisit_no_duplicate"])
+        for bad in (raw[:-1],raw.replace(b"0,1,0,0,0",b"0,1,1,0,1"),
+                    raw.replace(b"\n1,0,1,1\n",b"\n1,0,2,1\n"),
+                    raw.replace(b"802,5,9,801,43,8",b"802,5,9,801,43,7"),
+                    raw.replace(b"34,34,0,0",b"34,34,0,1")):
+            with self.assertRaises(source.SourceError):
+                flower.proof(bad,T,[800,801,802])
+
+    def test_uses_only_native_verified_key_item_and_canonical_flower_offsets(self):
+        self.assertEqual((flower.ENTRY,flower.FLORIST,flower.EXIT),((43,7),(3,5),(5,9)))
+        self.assertFalse(flower.SCOPE["sudowoodo_watering_battle_or_capture_tested"])
+        self.assertLessEqual(len(windows_source_bytes(gold.read_runtime_harness(flower))),12_000)
+        good={"@id":"SQUIRTBOTTLE","@pocket":8,"@price":0,"@field_use":0,"@battle_use":0,
+              "@flags":[b"KeyItem"],"@consumable":False}
+        for edits in ({},{"@pocket":1},{"@flags":[]},{"@field_use":1},{"@consumable":True}):
+            row=RubyObject("GameData::Item",{**good,**edits})
+            with patch.object(flower,"loads",return_value={"SQUIRTBOTTLE":row}):
+                if edits:
+                    with self.assertRaises(source.SourceError):
+                        flower.verify_item(b"native")
+                else:
+                    self.assertEqual(flower.verify_item(b"native"),row)
+        src=(a.ci.ROOT/flower.RUBY).read_text()
+        self.assertIn("value=super(item,quantity)",src)
+        self.assertIn("check_event_trigger_there([0])",src)
+        self.assertNotIn("$bag.add",src)
+        self.assertNotIn('flags["goldenrod_squirtbottle_received"]=',src)
+
+    def test_ruby_wire_and_pinned_flower_handler_fail_closed_then_grant_once(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Game.exe usa o mesmo wire e callbacks")
+        root=a.ci.ROOT
+        files=(root/"qa/unified_campaign/JohtoOpeningNativeCheck.rb",root/flower.RUBY,root/a.ilex.GOLDENROD)
+        driver="""
+ARGV.each { |f| load f }
+class BlueFixtureBag
+  attr_reader :qty
+  def initialize; @qty=0; end
+  def quantity(_); @qty; end
+  def give(n); @qty+=n; true; end
+end
+$bag=BlueFixtureBag.new
+module BlueRegions
+  def self.local_achievements(state,_); state.fetch("badges"); end
+end
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {"badges"=>[],"progress"=>{}}; end
+  def self.progress; regional_state.fetch("progress"); end
+end
+module GameData
+  class Item
+    def self.exists?(item); item==:SQUIRTBOTTLE; end
+  end
+end
+def pbReceiveItem(item,n=1)
+  raise unless item==:SQUIRTBOTTLE
+  $bag.give(n)
+end
+def _INTL(x); x; end
+q=JohtoGoldenrodFlowerCheck
+q.decode_config(STDIN.read)
+b=BlueJohtoGoldenrod
+orig=b.method(:flower_shop)
+b.singleton_class.prepend(q::StoryWitness)
+raise unless b.method(:flower_shop).super_method==orig
+q.instance_variable_set(:@active,true)
+[:records,:receives,:messages].each { |key| q.instance_variable_set("@"+key.to_s,[]) }
+Dir.mkdir("Data")
+File.binwrite(b::FLOWER_READY,b::FLOWER_READY_VALUE)
+raise unless b.flower_shop==false && b.progress.empty?
+File.unlink(b::FLOWER_READY)
+BlueJohtoPilot.regional_state["badges"] << "PLAIN"
+raise unless b.flower_shop==false && b.progress.empty?
+File.binwrite(b::FLOWER_READY,b::FLOWER_READY_VALUE)
+raise unless b.flower_shop==true && b.flower_shop==false && $bag.qty==1 && q.receives==[[1,0,1,1]]
+raise unless q.records==[[false,true,false,false,0],[true,false,false,false,0],
+                         [true,true,true,true,1],[true,true,false,true,1]]
+puts 'actual regional flower gating'
+"""
+        wire=flower.config(T,[800,801,802])
+        def run(raw):
+            with tempfile.TemporaryDirectory() as temp:
+                return subprocess.run([ruby,"--disable-gems","-e",driver,*map(str,files)],cwd=temp,
+                                      input=raw,capture_output=True,check=False,timeout=20)
+        result=run(wire)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.strip(),b"actual regional flower gating")
+        for broken in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),flower.config(T,[800,801,801])):
+            self.assertNotEqual(run(broken).returncode,0)
 
 
 if __name__=="__main__":
