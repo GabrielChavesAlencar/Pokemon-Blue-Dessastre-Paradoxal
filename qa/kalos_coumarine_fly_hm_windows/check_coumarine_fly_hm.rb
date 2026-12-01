@@ -65,7 +65,8 @@ module KalosCoumarineFlyHmWindowsProof
           hm.consumable==false && rail.fly_item?(:HM02) && !rail.fly_item?(:HMFLY) &&
           $bag.quantity(:HM02)==0,"stock Fly HM identity or bag differs")
     snapshot=Marshal.dump(flags)
-    received_flags=Marshal.dump(flags.merge(tower::TRIAL_WIN=>true,rail::FLY_KEY=>"HM02"))
+    # The authored receipt stores the Symbol ID via to_s (US-ASCII, not a UTF-8 literal).
+    received_flags=Marshal.dump(flags.merge(tower::TRIAL_WIN=>true,rail::FLY_KEY=>hm.id.to_s))
     badges=Marshal.dump(state["achievements"]); native_badges=$player.badges.dup
     party=Marshal.dump($player.party); bag=Marshal.dump($bag)
     preview=Marshal.load(bag)
@@ -106,11 +107,16 @@ module KalosCoumarineFlyHmWindowsProof
           native_action(scene,row)
           check(@dialogue==[_INTL("Sycamore: Esta é a MO de Fly. Para voar fora de batalha, ensine o golpe a um Pokémon e conquiste a Insígnia Planta de Ramos.")],
                 "wrong authored HM dialogue")
-          check(@receipts==[[:HM02,1,1,true]] && @messages.length==2 &&
-            @messages[0].start_with?("\\me[Machine get]") && @messages[0].include?(GameData::Move.get(:FLY).name) &&
-            @messages[1].include?("<icon=bagPocket#{hm.pocket}>") && flags[rail::FLY_KEY]=="HM02" &&
-            $bag.quantity(:HM02)==1 && Marshal.dump($bag)==won_bag && Marshal.dump(flags)==received_flags,
-            "wrong stock one-HM claim: #{[@receipts,@messages,flags[rail::FLY_KEY],$bag.quantity(:HM02)].inspect}")
+          token=flags[rail::FLY_KEY]
+          qty=$bag.quantity(:HM02)
+          bag_ok=Marshal.dump($bag)==won_bag
+          flags_ok=Marshal.dump(flags)==received_flags
+          trace("COUMARINE_NATIVE_HM02_DETAIL #{[@receipts,qty,bag_ok,token,token&.encoding&.name,flags_ok].inspect.dump}")
+          check(@receipts==[[:HM02,1,1,true]] && qty==1 && bag_ok,"wrong exact stock one-HM02 inventory")
+          check(@messages.length==2 && @messages[0].start_with?("\\me[Machine get]") &&
+            @messages[0].include?(GameData::Move.get(:FLY).name) &&
+            @messages[1].include?("<icon=bagPocket#{hm.pocket}>"),"wrong original machine receipt dialogue")
+          check(token==hm.id.to_s && flags_ok,"wrong authored HM02 flag or unrelated story mutation")
           snapshot=received_flags; bag=won_bag
           trace("COUMARINE_NATIVE_SYCAMORE_HM02_FLY_ONCE")
         when "R"
