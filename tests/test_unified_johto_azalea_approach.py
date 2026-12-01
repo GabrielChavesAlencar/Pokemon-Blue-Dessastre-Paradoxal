@@ -118,7 +118,9 @@ class AzaleaApproachContract(unittest.TestCase):
     def test_teaching_and_gates_keep_real_prerequisites_and_stock_item(self):
         self.assertEqual(a.route34.R34,113)
         self.assertEqual(a.ilex.STOCK[a.ilex.ITEMS],"a95f40c9ae7e7b6616d2b2de181946a4f46fa42c")
-        self.assertIn("$player.get_pokemon_with_move(:CUT)",a.route34.COND)
+        self.assertIn("pkmn.hasMove?(:CUT)",a.route34.COND)
+        self.assertNotIn("get_pokemon_with_move",a.route34.COND)
+        self.assertNotIn("get_pokemon_with_move",a.route34.CALL)
         self.assertNotIn("forest_exit",a.route34.COND)
         code=(a.ci.ROOT/"qa/unified_campaign/JohtoIlexRoute34Check.rb").read_text("utf-8")
         self.assertIn("pbUseItemOnPokemon(:HM01,pokemon,scene)",code)
@@ -129,6 +131,32 @@ class AzaleaApproachContract(unittest.TestCase):
         self.assertNotIn("pbCut",code)
         self.assertNotIn("pbSmashEvent",code)
         self.assertNotIn('flags["ilex_passed"]=',code.replace('==',' eq '))
+
+    def test_native_ruby_gate_considers_learned_move_not_broader_stock_skill(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Ruby standalone ausente; prova do Game.exe chama o mesmo vínculo")
+        names=("JohtoOpeningNativeCheck.rb","JohtoAzaleaApproachNativeCheck.rb",
+               "JohtoWellRocket0Check.rb","JohtoIlexCutCheck.rb","JohtoIlexRoute34Check.rb")
+        files=[a.ci.ROOT/"qa/unified_campaign"/name for name in names]
+        driver=(
+            "cond, call = ARGV.shift(2); ARGV.each { |file| load file }; "
+            "m=JohtoIlexRoute34Check; raise 'wire differs' unless m::CONDITION==cond && m::EXIT_CALL==call; "
+            "module BlueJohtoGoldenrod; def self.progress; {'ilex_cut_rewarded'=>true}; end; "
+            "def self.forest_exit(ready); ready; end; end; "
+            "module BlueJohtoAzalea; def self.cut_allowed?(ready); ready; end; end; "
+            "class Learner; attr_accessor :known; def hasMove?(_); @known==true; end; end; "
+            "class Probe; attr_reader :pokemon_party; "
+            "def initialize(learner); @pokemon_party=[learner]; end; "
+            "def get_pokemon_with_move(_); @pokemon_party.first; end; end; "
+            "learner=Learner.new; $player=Probe.new(learner); "
+            "raise 'innate accepted' unless $player.get_pokemon_with_move(:CUT) && !eval(cond) && !eval(call); "
+            "learner.known=true; raise 'learned blocked' unless eval(cond) && eval(call); puts 'ok'"
+        )
+        result=subprocess.run([ruby,"--disable-gems","-e",driver,a.route34.COND,a.route34.CALL,
+                               *map(str,files)],capture_output=True,check=False,timeout=20)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertEqual(result.stdout.strip(),b"ok")
 
     def test_loss_diagnostics_keep_event_message_and_bounded_original_cause(self):
         vanilla=b"known test Main preimage"

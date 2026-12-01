@@ -16,9 +16,12 @@ F_DOOR,F_ARRIVE=(21,22),(21,23)
 G_SOUTH,G_S_ARRIVE=(5,12),(5,11)
 G_NORTH,G_N_ARRIVE=(5,2),(5,3)
 R_APRON,R_ARRIVE,R_MARK=(34,29),(34,28),(33,28)
+# This proposed regional gate witnesses learning the actual HM. Stock MUI
+# intentionally treats a compatible species as a field-skill user elsewhere.
+LEARNED_CUT='$player.pokemon_party.any? { |pkmn| pkmn.hasMove?(:CUT) }'
 COND=('BlueJohtoGoldenrod.progress.fetch("ilex_cut_rewarded", false) == true && '
-      'BlueJohtoAzalea.cut_allowed?(!!$player.get_pokemon_with_move(:CUT))')
-CALL="BlueJohtoGoldenrod.forest_exit(!!$player.get_pokemon_with_move(:CUT))"
+      f'BlueJohtoAzalea.cut_allowed?({LEARNED_CUT})')
+CALL=f"BlueJohtoGoldenrod.forest_exit({LEARNED_CUT})"
 
 
 def path_plan(ids):

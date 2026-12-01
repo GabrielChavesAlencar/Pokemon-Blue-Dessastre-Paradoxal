@@ -6,8 +6,13 @@ module JohtoIlexRoute34Check
   R=JohtoWellRocket0Check
   LF=10.chr.freeze
   PHASE="Data/blue-johto-azalea-phase.txt".freeze
-  CONDITION='BlueJohtoGoldenrod.progress.fetch("ilex_cut_rewarded", false) == true && BlueJohtoAzalea.cut_allowed?(!!$player.get_pokemon_with_move(:CUT))'.freeze
-  EXIT_CALL="BlueJohtoGoldenrod.forest_exit(!!$player.get_pokemon_with_move(:CUT))".freeze
+  # Ilex candidate-only proof: obtain and learn the HM. Keep MUI's global
+  # compatibility-based field skills intact and use actual learned moves here.
+  LEARNED_CUT='$player.pokemon_party.any? { |pkmn| pkmn.hasMove?(:CUT) }'.freeze
+  CONDITION=('BlueJohtoGoldenrod.progress.fetch("ilex_cut_rewarded", false) == true && ' +
+      "BlueJohtoAzalea.cut_allowed?(#{LEARNED_CUT})").freeze
+  EXIT_CALL="BlueJohtoGoldenrod.forest_exit(#{LEARNED_CUT})".freeze
+
 
   def self.need(ok,msg); O.require!(ok,"Ilex R34 QA: #{msg}"); end
   def self.active?; @active==true; end
@@ -82,6 +87,18 @@ module JohtoIlexRoute34Check
       "A porta não verifica a HM e a ferramenta de verdade")
   end
 
+  def self.learned_cut_user
+    $player.pokemon_party.find { |pokemon| pokemon.hasMove?(:CUT) }
+  end
+
+  def self.cut_state(pokemon)
+    holder=$player.get_pokemon_with_move(:CUT)
+    "species=#{pokemon.species}, moves=#{pokemon.moves.map(&:id).join(',')}, " +
+      "compatible=#{pokemon.compatible_with_move?(:CUT)}, " +
+      "stock_field_skill=#{holder ? holder.species : 'none'}, " +
+      "learned=#{pokemon.hasMove?(:CUT)}"
+  end
+
   def self.teach(pokemon,scene)
     need($bag.quantity(:HM01)==1 && GameData::Item.get(:HM01).move==:CUT &&
       pokemon.compatible_with_move?(:CUT) && !pokemon.hasMove?(:CUT) && pokemon.numMoves<4,
@@ -121,7 +138,11 @@ module JohtoIlexRoute34Check
     flags["azalea_rival_defeated"]=true
     learner=Pokemon.new(:BULBASAUR,5)
     $player.party.replace([learner])
-    need(!$player.get_pokemon_with_move(:CUT),"Pokémon de QA não pode começar sabendo Cut")
+    # Reproduce the exact distinction that blocked previous V9: Decades'
+    # MUI skill lookup sees compatibility BEFORE a battle move is taught.
+    need(learner.compatible_with_move?(:CUT) && learner.species_data.has_skill?(:CUT) &&
+      $player.get_pokemon_with_move(:CUT).equal?(learner) && !learned_cut_user,
+      "Compatibilidade nativa não equivale a Cut aprendido: #{cut_state(learner)}")
     scene=Scene_Map.new
     $scene=scene
     scene.createSpritesets
@@ -155,15 +176,18 @@ module JohtoIlexRoute34Check
     denied.each { |d| O.step(d); O.on_foot! }
     need(ev.starting && O.position==[f,21,22],"A saída não iniciou o evento nativo")
     G.finish_event(scene,ev,[f,21,22])
-    need(@traces[:exits]==[[false,false]] && !flags.key?("ilex_passed") &&
-      BlueRegions.field_access(state,"JOHTO","CUT",false)==:tool,"Possuir a HM, sem saber Cut, liberou a rota")
+    need(@traces[:exits]==[[false,false]] && !flags.key?("ilex_passed") && !learned_cut_user &&
+      $player.get_pokemon_with_move(:CUT).equal?(learner) &&
+      BlueRegions.field_access(state,"JOHTO","CUT",!!learned_cut_user)==:tool,
+      "HM/compatibilidade sem Cut aprendido abriu a porta QA: #{cut_state(learner)}")
     refused=[*O.position,$bag.quantity(:HM01),0]
     need(O.dry_walk([f,21,23])==1,"Reaproximação do posto norte divergiu")
 
     File.binwrite(PHASE,"R34_NATIVELY_TEACH_CUT")
     teach(learner,scene)
-    need($player.get_pokemon_with_move(:CUT).equal?(learner) &&
-      BlueJohtoAzalea.cut_allowed?(true) && !flags.key?("ilex_passed"),"Aprender Cut não foi observado")
+    need(learned_cut_user.equal?(learner) && $player.get_pokemon_with_move(:CUT).equal?(learner) &&
+      BlueJohtoAzalea.cut_allowed?(!!learned_cut_user) && !flags.key?("ilex_passed"),
+      "Aprender Cut não foi observado: #{cut_state(learner)}")
     learned=[*O.position,1,1,1]
     File.binwrite(PHASE,"R34_PHYSICAL_GATE_AND_RETURN")
     check_exit($game_map.events.fetch(5),gate)
