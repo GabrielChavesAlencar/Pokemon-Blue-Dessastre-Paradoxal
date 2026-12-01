@@ -1,4 +1,4 @@
-name: "Johto regional - despertar das feras em prova B1F isolada"
+name: "Johto regional - vestíbulo do ginásio de Ecruteak"
 
 on:
   push:
@@ -35,6 +35,8 @@ on:
       - 'qa/unified_campaign/JohtoBurnedB1FLandingCheck.rb'
       - 'qa/unified_campaign/johto_burned_b1f_awakening.py'
       - 'qa/unified_campaign/JohtoBurnedB1FAwakeningCheck.rb'
+      - 'qa/unified_campaign/johto_ecruteak_gym_vestibule.py'
+      - 'qa/unified_campaign/JohtoEcruteakGymVestibuleCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
       - 'qa/unified_campaign/johto-author-geometry-v1.json'
@@ -93,7 +95,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_burned_b1f_awakening
+        run: python -m qa.unified_campaign.johto_ecruteak_gym_vestibule
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
