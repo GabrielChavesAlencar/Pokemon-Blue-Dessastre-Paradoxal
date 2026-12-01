@@ -169,7 +169,9 @@ def read_runtime_harness(variant):
     # The staged blackout probe needs extra bounded scene/target diagnostics.
     # This exact path has 13,837 pinned bytes (also fits Windows CRLF); no
     # other scenario, native runtime, asset or archive receives a larger cap.
-    limit=16_000 if rel=="qa/unified_campaign/JohtoGoldenrodBlackoutCheck.rb" else 12_000
+    limits={"qa/unified_campaign/JohtoGoldenrodBlackoutCheck.rb":16_000,
+            "qa/unified_campaign/JohtoR36SudowoodoNativeCheck.rb":14_000}
+    limit=limits.get(rel,12_000)
     return a.o.read(a.ci.ROOT,rel,limit=limit)
 
 

@@ -22,6 +22,7 @@ from qa.unified_campaign import johto_goldenrod_r35 as r35
 from qa.unified_campaign import johto_national_park_south as park
 from qa.unified_campaign import johto_national_park_east as east
 from qa.unified_campaign import johto_r36_sudowoodo_preflight as sudo
+from qa.unified_campaign import johto_r36_sudowoodo_native as sd_native
 from server.ruby_marshal import RubyObject
 
 T="c"*24
@@ -1312,6 +1313,128 @@ puts "actual pinned Sudowoodo and story witness gating"
         self.assertEqual(result.stdout.splitlines(),[T.encode(),b"800"])
         for bad in (wire[:-1],wire.replace(T.encode(),T.upper().encode()),sudo.config(T,[799])):
             self.assertNotEqual(run(bad).returncode,0)
+
+
+class SudowoodoNativeContract(unittest.TestCase):
+    def test_sudowoodo_native_receipt_rejects_flee_loss_as_win_or_false_capture(self):
+        raw=(chr(10).join(["JOHTO_R36_SUDOWOODO_NATIVE_RESULT_V1",T,"800,18,9","25,2,2,25",
+                           "0,0,0,0","0,0,0,0","3,3,0,0","2,2,0,1","1,1,1,0","0,0,0,0,1",
+                           "800,37,9,1,1","800,18,9,54,54,0,1",""])).encode()
+        receipt=sd_native.proof(raw,T,[800])
+        self.assertEqual(receipt["native_sudowoodo_battle_decisions"],[3,2,1])
+        self.assertFalse(receipt["native_capture"])
+        self.assertEqual(receipt["native_steps_through_unblocked_lane"],4)
+        for bad in (raw[:-1],raw.replace(b"3,3,0,0",b"1,1,1,0"),raw.replace(b"2,2,0,1",b"1,1,1,0"),
+                    raw.replace(b"1,1,1,0",b"4,4,1,0"),raw.replace(b"0,0,0,0,1",b"0,0,1,0,1")):
+            with self.assertRaises(source.SourceError):
+                sd_native.proof(bad,T,[800])
+
+    def test_sudowoodo_candidate_adapter_guard_and_stock_numeric_semantics_are_local_only(self):
+        ruby=os.environ.get("BLUE_QA_RUBY") or shutil.which("ruby")
+        if not ruby:
+            self.skipTest("Semântica do adaptador é Ruby")
+        root=a.ci.ROOT
+        files=(root/a.ilex.GOLDENROD,root/sd_native.ADAPTER)
+        for path,sha in zip(files,(a.ilex.GOLDENROD_BLOB,sd_native.ADAPTER_BLOB)):
+            raw=path.read_bytes().replace(b"\r\n",b"\n")
+            self.assertEqual(hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest(),sha)
+        driver="""
+ARGV.each { |f| load f }
+b=BlueJohtoGoldenrod
+module BlueRegions
+  def self.local_achievements(state,_); state.fetch("badges"); end
+end
+module BlueJohtoPilot
+  def self.regional_state; @state ||= {"badges"=>[],"progress"=>{}}; end
+  def self.progress; regional_state.fetch("progress"); end
+end
+module GameData
+  class Species
+    def self.exists?(id); id==:SUDOWOODO; end
+  end
+end
+class FixtureBag
+  attr_accessor :has
+  def has?(item); has && item==:SQUIRTBOTTLE; end
+end
+class FixturePlayer
+  attr_accessor :able_pokemon_count
+end
+module BattleCreationHelperMethods
+  def self.skip_battle?; $skip; end
+end
+class WildBattle
+  def self.start(*); raise "Boolean API is forbidden"; end
+  def self.start_core(*args); $calls << args; $decision; end
+end
+def pbMessage(*); nil; end
+def _INTL(x); x; end
+
+$bag=FixtureBag.new
+$player=FixturePlayer.new
+$player.able_pokemon_count=1
+$skip=false
+$calls=[]
+stock=WildBattle.method(:start_core)
+callback=b.method(:sudowoodo)
+bridge=BlueJohtoR36SudowoodoNative
+raise unless bridge.install!(Module.new)==false && bridge.install!(b)==true && bridge.install!(b)==false
+raise if (Object.private_method_defined?(:pbWildBattle) || Object.method_defined?(:pbWildBattle))
+raise unless b.singleton_class.private_method_defined?(:pbWildBattle) && b.method(:sudowoodo)==callback
+raise if b.send(:pbWildBattle,:PIKACHU,20) || b.send(:pbWildBattle,:SUDOWOODO,21) ||
+         b.send(:pbWildBattle,:SUDOWOODO,20.0)
+flag="goldenrod_squirtbottle_received"
+clear="route36_sudowoodo_cleared"
+state=BlueJohtoPilot.regional_state
+flags=b.progress
+$decision=1
+raise unless b.sudowoodo==false
+state["badges"] << "PLAIN"
+raise unless b.sudowoodo==false
+flags[flag]=true
+$bag.has=true
+raise unless b.sudowoodo==false
+File.binwrite(b::SUDOWOODO_READY,b::SUDOWOODO_READY_VALUE)
+$bag.has=false
+raise unless b.sudowoodo==false
+$bag.has=true
+$player.able_pokemon_count=0
+raise unless b.sudowoodo==false
+$player.able_pokemon_count=1
+$skip=true
+raise unless b.sudowoodo==false && $calls.empty? && !flags.key?(clear)
+$skip=false
+[0,2,3,5,6,nil,true,1.0,4.0].each do |decision|
+  $decision=decision
+  raise unless b.sudowoodo==false && !flags.key?(clear)
+end
+[1,4].each do |decision|
+  $decision=decision
+  raise unless b.sudowoodo==true && flags.delete(clear)==true
+end
+raise unless $calls==Array.new(11,[:SUDOWOODO,20]) && WildBattle.method(:start_core)==stock
+puts "regional-only adapter; rejected false wins, recognized numeric KO/capture"
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            cwd=Path(temp)
+            (cwd/"Data").mkdir()
+            script=cwd/"outcome-contract.rb"
+            script.write_text(driver,encoding="utf-8")
+            result=subprocess.run([ruby,"--disable-gems",str(script),*map(str,files)],cwd=cwd,
+                                  capture_output=True,check=False,timeout=45)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors="replace"))
+        self.assertIn(b"regional-only adapter",result.stdout)
+
+    def test_sudowoodo_native_harness_uses_stock_controls_in_bounded_exact_file(self):
+        raw=(a.ci.ROOT/sd_native.RUBY).read_bytes()
+        self.assertLessEqual(len(raw.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")),14_000)
+        for term in (b"def pbStartBattle",b"def pbEndBattle",b"battle.wildBattle?",b"q.mode==:run ? 3 : 0",
+                     b"@battle.decision",b'open?(map)==expected',b'$game_switches[97]=original_skip',
+                     b'$game_temp.battle_rules.merge!(original_rules)',b"O.dry_walk(far)"):
+            self.assertIn(term,raw)
+        for term in (b"@battle.decision=",b"moveto(",b'$game_self_switches[[r36,1,"A"]]=true',
+                     b"def pbWildBattle",b"transfer_player",b"def pbRegisterMove"):
+            self.assertNotIn(term,raw)
 
 
 if __name__=="__main__":
