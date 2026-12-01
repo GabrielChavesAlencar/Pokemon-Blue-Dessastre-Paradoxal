@@ -4,6 +4,7 @@ from copy import deepcopy
 import hashlib
 import io
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -25,12 +26,16 @@ def serial_csv(rows):
     return out.getvalue()
 
 
-def main(destination):
+def main(destination, native_bundle=None):
     with tempfile.TemporaryDirectory(prefix="mapid-w04-rxdata-") as working:
         src, dst = Path(working) / "src", Path(working) / "dst"
         subprocess.run(["ruby", HERE / "fixture.rb", src], check=True)
         original = check(src)
         state = empty()
+        if native_bundle is not None:
+            # Keep the pinned donor's whole legacy low-ID span out of the
+            # synthetic lab allocation; the first Kanto candidate becomes 276.
+            state["quarantine"] = {str(n): "w00:stock_low_range" for n in range(1,276)}
         pairs = []
         for source_id, owner in zip(IDS, OWNERS, strict=True):
             key = f"{owner}:fixture"
@@ -76,7 +81,7 @@ def main(destination):
         connection = plan.reference({"role": "connection", "profile": PROFILE, "revision": REV,
                                      "value": [999, "E", 0, 1000, "W", 0]})
         pbs_output = serial_csv([connection])
-        require(next(csv.reader(io.StringIO(pbs_output))) == ["1","E","0","1000","W","0"],
+        require(next(csv.reader(io.StringIO(pbs_output))) == [str(mapping[999]),"E","0","1000","W","0"],
                 "wrong PBS output")
         payload = {"marker":"MAPID_W04_RXDATA_ROUNDTRIP_OK",
                    "scope":"authored fixture: real RXDATA and typed PBS export, not runtime compilers",
@@ -84,9 +89,13 @@ def main(destination):
                    "pbs_connection": pbs_output,
                    "output_sha256": {f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                                      for f in sorted((dst / "Data").iterdir())}}
+        if native_bundle is not None:
+            native_bundle.mkdir()
+            shutil.copytree(dst / "Data", native_bundle / "Data")
+            (native_bundle / "connections.txt").write_text(pbs_output, encoding="ascii")
         destination.write_text(json.dumps(payload, indent=2) + "\n")
         print(payload["marker"])
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) == 3 else None)
