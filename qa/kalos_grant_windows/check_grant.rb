@@ -131,8 +131,7 @@ module KalosGrantWindowsProof
     $player.party<<lead
     check($PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty? &&
       !BattleCreationHelperMethods.skip_battle?,"invalid native combat preflight")
-    check(!$bag.has?(:TM39) && GameData::Item.get(:TM39).move==:ROCKTOMB &&
-      GameData::Item.get(:TM39).is_TM?,"stock TM39 is not the exact authored Rock Tomb reward")
+    verify_stock_rock_tomb!
     %w[trainer_types trainers].each do |kind|
       paths=Dir.glob("PBS/#{kind}{,_*}.txt").select { |p| File.file?(p) && !File.symlink?(p) }.sort
       check(paths.include?("PBS/#{kind}.txt") && paths.include?("PBS/#{kind}_kalos_cyllage.txt"),"native Grant sources missing")
@@ -198,6 +197,26 @@ module KalosGrantWindowsProof
       flags.keys.sort==(PRIOR+WINS+%w[cyllage_grant_won cyllage_tm39_received]).sort,
       "wrong return, unrelated native progression or failed cleanup")
     File.write(File.join(root,"native-proof.txt"),MARKER)
+  end
+
+  def self.verify_stock_rock_tomb!
+    item=GameData::Item.try_get(:TM39)
+    check(item,"pinned stock reward ID TM39 is missing")
+    move=GameData::Move.try_get(item.move) if item.move
+    icon=GameData::Item.icon_filename(item.id)
+    resolved=pbResolveBitmap(icon)
+    qty=$bag.quantity(:TM39)
+    trace("GRANT_STOCK_REWARD id=#{item.id.inspect} move=#{item.move.inspect} type=#{move&.type.inspect} "+
+      "field_use=#{item.field_use.inspect} machine=#{item.is_machine?.inspect} tm=#{item.is_TM?.inspect} "+
+      "tr=#{item.is_TR?.inspect} consumable=#{item.consumable.inspect} bag=#{qty} icon=#{icon.inspect} resolved=#{resolved.inspect}")
+    check(qty==0,"reward must not be preloaded")
+    check(item.id==:TM39 && item.move==:ROCKTOMB && move && move.id==:ROCKTOMB && move.type==:ROCK,
+      "stock TM39 is not the authored Rock Tomb association")
+    # The pinned Decades item is ID :TM39 with the native consumable TR
+    # field behavior (5), not the reusable TM class (3). Do not change it.
+    check(item.field_use==5 && item.is_machine? && item.is_TR? && !item.is_TM? && item.consumable==true,
+      "stock TM39 machine classification drifted from the original compiled item")
+    check(icon=="Graphics/Items/machine_tr_ROCK" && resolved,"missing original native Rock TR sprite")
   end
 
   def self.install_dialog_witness

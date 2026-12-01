@@ -80,4 +80,6 @@ class WindowsGrant(unittest.TestCase):
         if items:
             raw=Path(items).read_bytes()
             self.assertEqual(g.w.git_blob(raw),g.w.GIT_BLOBS["Data/items.dat"])
-            self.assertEqual(g.loads(raw)["TM39"].attrs["@move"],"ROCKTOMB")
+            native=g.loads(raw)["TM39"].attrs
+            self.assertEqual((native["@id"],native["@move"],native["@field_use"],native["@consumable"]),
+                ("TM39","ROCKTOMB",5,True))
