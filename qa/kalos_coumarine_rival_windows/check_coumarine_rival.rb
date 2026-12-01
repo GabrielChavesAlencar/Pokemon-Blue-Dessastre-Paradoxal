@@ -192,7 +192,7 @@ module KalosCoumarineRivalWindowsProof
     female=$player.female?
     @identity=female ? [:BLUE_KALOS_COUMARINE_RIVAL_M,"Calem",0] : [:BLUE_KALOS_COUMARINE_RIVAL_F,"Serena",0]
     @expected=PARTY.each_with_index.map do |(species,level,ability,moves),i|
-      [species,level,(i==0 && !female ? 1 : 0),(i<2 && !female ? 1 : 0),ability,moves]
+      [species,level,(i==0 && !female ? 1 : 0),(i==0 && !female ? 1 : 0),ability,moves]
     end
     compiled=GameData::Trainer.get(*@identity).pokemon.map do |mon|
       [mon[:species],mon[:level],mon[:form] || 0,mon[:gender],mon[:ability],mon[:moves]]
