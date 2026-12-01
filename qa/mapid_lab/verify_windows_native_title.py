@@ -30,9 +30,9 @@ def run(install, receipt):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     install,receipt=install.resolve(strict=True),receipt.absolute()
     diagnostic=runner/"mapid-w07b2a-diagnostic.json"
-    private_preview=runner/"mapid-w07b2a-owned-client.png"
+    previews={key:runner/f"mapid-w07b2a-owned-{key}.png" for key in ("recognized","late","last")}
     need(install==runner/"w07b2a-install"/NAME and receipt==runner/"mapid-w07b2a.json" and
-         is_dir(install) and not any(os.path.lexists(p) for p in (receipt,diagnostic,private_preview)),
+         is_dir(install) and not any(os.path.lexists(p) for p in (receipt,diagnostic,*previews.values())),
          "bad title proof paths")
     runtime=install/"runtime"
     launcher,engine=install/(NAME+".exe"),runtime/"Game.exe"
@@ -71,8 +71,12 @@ def run(install, receipt):
     best=None
     visible=[]
     counts={}
-    input_actions=[]
-    splash_state=None
+    timeline=[]
+    latest=None
+    last_foreground=(None,None)
+    last_late_at=0
+    seen_splash2=False
+    best_recognized_rank=0
     reason="owned native window did not prove the stock title"
     with (scratch/"owned-launcher.log").open("xb") as log, OwnedWindowsJob() as job:
         launcher_pid=job.start(launcher,fake_legacy,env,log,())
@@ -95,60 +99,52 @@ def run(install, receipt):
             hwnd,pid=reader.window(pids,launcher_pid)
             if hwnd is None:
                 verified.clear()
-                splash_state=None
                 continue
             evidence=reader.sample(hwnd,pid)
             evidence["elapsed_ms"]=round(1000*(time.monotonic()-began))
             evidence["native_pid"]=pid
             for method,sample in evidence.get("captured_methods",{}).items():
                 counts.setdefault(method,Counter())[sample["scene"]]+=1
+            if evidence.get("captured_methods"):
+                latest=evidence
+                last_foreground=(hwnd,pid)
+                scene=evidence["scene"]
+                if len(timeline)<32 and (not timeline or timeline[-1]["scene"]!=scene):
+                    timeline.append({"scene":scene,"elapsed_ms":evidence["elapsed_ms"]})
+                seen_splash2 = seen_splash2 or scene=="splash2"
+                rank={"splash1":1,"splash2":2,"title":3}.get(scene,0)
+                if rank>best_recognized_rank and reader.stash_preview("recognized",hwnd,pid):
+                    best_recognized_rank=rank
+                if (scene=="unrecognized" and (seen_splash2 or evidence["elapsed_ms"]>22_000) and
+                    evidence["elapsed_ms"]-last_late_at>=10_000 and reader.stash_preview("late",hwnd,pid)):
+                    last_late_at=evidence["elapsed_ms"]
             if best is None or evidence.get("matches",0)>=best.get("matches",0):
                 best=evidence
             if not evidence.get("match"):
                 verified.clear()
-                scene=evidence.get("scene")
-                if scene in ("splash1","splash2"):
-                    token=(pid,hwnd,scene)
-                    now=time.monotonic()
-                    if splash_state is None or splash_state[0]!=token:
-                        splash_state=(token,now,1)
-                    else:
-                        splash_state=(token,splash_state[1],splash_state[2]+1)
-                    age=now-splash_state[1]
-                    if age>=6 and splash_state[2]>=6 and not any(a["splash"]==scene for a in input_actions):
-                        need(pid in job.pids(), "splash PID stopped belonging to the exact owned launcher job")
-                        try:
-                            reader.confirm_owned_foreground(hwnd,pid)
-                        except RuntimeError as e:
-                            reason=str(e)
-                            break
-                        input_actions.append({"splash":scene,"native_pid":pid,"key":"Z scan code",
-                                              "stationary_splash_ms":round(age*1000),
-                                              "confirmed_at_ms":evidence["elapsed_ms"]})
-                        splash_state=None
-                else:
-                    splash_state=None
                 continue
-            splash_state=None
             if verified and verified[-1]["native_pid"]!=pid:
                 verified.clear()
             verified.append(evidence)
             if len(verified)>=4 and verified[-1]["elapsed_ms"]-verified[0]["elapsed_ms"]>=900:
                 break
+        if last_foreground[0] is not None:
+            reader.stash_preview("last",*last_foreground)
         job.stop()
     clean=all(is_dir(p) and file_bytes(p/OWNER)==OWNER_BYTES for p in (install,app,save))
     clean=clean and file_bytes(sentinel)==unrelated and not any(p.suffix.lower()==".rxdata" for p in save.iterdir())
     valid=len(verified)>=4 and verified[-1]["elapsed_ms"]-verified[0]["elapsed_ms"]>=900
     if not valid or not clean:
-        if reader.private_preview is not None:
-            with private_preview.open("xb") as f:
-                f.write(reader.private_preview)
+        for kind, preview in reader.preview_candidates.items():
+            with previews[kind].open("xb") as f:
+                f.write(preview["png"])
         details={"result":reason if not valid else "title matched but Lab root isolation did not",
-                 "best_sample":best,"owned_window_samples":visible,
-                 "capture_classifications_by_method":counts,
-                 "private_preview":"64x48 quantized owned client only" if reader.private_preview else None,
-                 "passive_window_is_not_proof":True,"input_sent":bool(input_actions),
-                 "stock_splash_confirmations":input_actions}
+                 "best_sample":best,"final_sample":latest,"owned_window_samples":visible,
+                 "capture_classifications_by_method":counts,"observed_scene_transitions":timeline,
+                 "private_previews":{kind:{"basis":"64x48 quantized exact-owned client only",
+                                         "scene":p["class"],"method":p["method"]}
+                                     for kind,p in reader.preview_candidates.items()},
+                 "passive_window_is_not_proof":True,"input_sent":False}
         output(diagnostic,details)
         raise RuntimeError("W07b2a not proved: "+json.dumps(details,ensure_ascii=True,separators=(",",":")))
     need(sha(file_bytes(scripts))==SCRIPT_SHA and sha(file_bytes(config))==stage["configuration"],
@@ -159,8 +155,8 @@ def run(install, receipt):
             "title_reference":{"sha256":ART_SHA256,"original_size":ART_SIZE,"anchors":len(ANCHORS),
                                "minimum_match":MIN_MATCHES,"minimum_colors":MIN_PALETTE,"channel_tolerance":TOLERANCE},
             "launcher_pid":launcher_pid,"samples":verified,
-            "no_preload":True,"capture_classifications_by_method":counts,
-            "stock_splash_confirmations":input_actions,"save_slot_created":False,"unrelated_synthetic_fixture_unchanged":True,
+            "no_preload":True,"capture_classifications_by_method":counts,"observed_scene_transitions":timeline,
+            "input_sent":False,"save_slot_created":False,"unrelated_synthetic_fixture_unchanged":True,
             "scope":"external visible stock title through a distinct launcher; no memory observer or native save/write proof"}
     output(receipt,report)
     print(MARKER)

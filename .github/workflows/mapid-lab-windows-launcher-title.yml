@@ -93,6 +93,8 @@ jobs:
           name: mapid-lab-w07b2a-sanitized-diagnostic
           path: |
             ${{ runner.temp }}/mapid-w07b2a-diagnostic.json
-            ${{ runner.temp }}/mapid-w07b2a-owned-client.png
+            ${{ runner.temp }}/mapid-w07b2a-owned-recognized.png
+            ${{ runner.temp }}/mapid-w07b2a-owned-late.png
+            ${{ runner.temp }}/mapid-w07b2a-owned-last.png
           if-no-files-found: ignore
           retention-days: 7

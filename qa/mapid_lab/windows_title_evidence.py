@@ -52,8 +52,17 @@ SPLASHES = {
                 (176,62),(394,178),(232,107),(363,96),(160,244),(430,244)),
 }
 DARK_BORDER = ((12,12),(498,12),(12,368),(498,368),(250,12),(250,368))
+# Stock title uses start.png at y=322. These points are diagnostic only;
+# none participates in the unchanged background proof.
+PROMPT = (
+    (169,323,248),(340,330,192),(268,323,248),(218,330,192),(318,323,248),
+    (290,330,192),(233,324,248),(195,326,216),(176,329,192),(244,329,192),
+    (302,326,216),(210,323,248),(339,324,248),(265,330,192),(315,330,192),
+    (283,325,248),(329,327,216),(188,323,248),(295,323,248),
+)
+PROMPT_BLACK = ((10,324),(150,324),(226,325),(246,327),(274,326),(307,326),(360,329),(490,329),(250,331))
 ART_POINTS = tuple((x,y) for x,y,*_ in ANCHORS) + tuple(
-    p for points in SPLASHES.values() for p in points) + DARK_BORDER
+    p for points in SPLASHES.values() for p in points) + DARK_BORDER + tuple((x,y) for x,y,_ in PROMPT) + PROMPT_BLACK
 
 
 def classify(values):
@@ -68,7 +77,10 @@ def classify(values):
                       "match":lit>=16 and contrast>=16 and border==len(DARK_BORDER)}
     pairs=[label for label, s in known.items() if s["match"]]
     visible=[v for v in values.values() if v is not None]
-    return {"title":exact,"splashes":known,
+    white=sum(values.get((x,y)) is not None and max(abs(c-v) for c in values[(x,y)])<=8 for x,y,v in PROMPT)
+    black=sum(values.get(xy) is not None and max(values[xy])<=8 for xy in PROMPT_BLACK)
+    return {"title":exact,"splashes":known,"prompt":{"text_samples":white,"black_samples":black,
+                                                     "exact":white==len(PROMPT) and black==len(PROMPT_BLACK)},
             "scene":"title" if exact["match"] else pairs[0] if len(pairs)==1 else
                     "blank" if visible and all(max(v)<=14 for v in visible) else
                     "unrecognized" if visible else "unavailable",
@@ -96,28 +108,6 @@ class BitmapInfo(ctypes.Structure):
     _fields_=[("head",BitmapInfoHeader),("unused_pixel",wintypes.DWORD)]
 
 
-class MouseInput(ctypes.Structure):
-    _fields_=[("dx",wintypes.LONG),("dy",wintypes.LONG),("mouseData",wintypes.DWORD),
-              ("flags",wintypes.DWORD),("time",wintypes.DWORD),("extra",ctypes.c_size_t)]
-
-
-class KeyboardInput(ctypes.Structure):
-    _fields_=[("virtual",wintypes.WORD),("scan",wintypes.WORD),("flags",wintypes.DWORD),
-              ("time",wintypes.DWORD),("extra",ctypes.c_size_t)]
-
-
-class HardwareInput(ctypes.Structure):
-    _fields_=[("msg",wintypes.DWORD),("p1",wintypes.WORD),("p2",wintypes.WORD)]
-
-
-class InputKind(ctypes.Union):
-    _fields_=[("mouse",MouseInput),("keyboard",KeyboardInput),("hardware",HardwareInput)]
-
-
-class Input(ctypes.Structure):
-    _fields_=[("kind",wintypes.DWORD),("u",InputKind)]
-
-
 class ForegroundTitle:
     """Read sampled pixels only after confirming exact visible native HWND/process."""
 
@@ -127,8 +117,8 @@ class ForegroundTitle:
         self.gdi = ctypes.WinDLL("Gdi32", use_last_error=True)
         self.kernel = ctypes.WinDLL("Kernel32", use_last_error=True)
         self.dwm = ctypes.WinDLL("Dwmapi", use_last_error=True)
-        self.private_preview = None
-        self._preview_rank = -1
+        self.preview_candidates = {}
+        self._last_capture = {}
         h, b, d = wintypes.HWND, wintypes.BOOL, wintypes.DWORD
         self.enum_type = ctypes.WINFUNCTYPE(b,h,wintypes.LPARAM)
         for api, names in ((self.win, {
@@ -143,8 +133,6 @@ class ForegroundTitle:
             "WindowFromPoint": ((wintypes.POINT,),h),
             "GetDC": ((h,),wintypes.HDC),
             "ReleaseDC": ((h,wintypes.HDC),ctypes.c_int),
-            "MapVirtualKeyW": ((wintypes.UINT,wintypes.UINT),wintypes.UINT),
-            "SendInput": ((wintypes.UINT,ctypes.POINTER(Input),ctypes.c_int),wintypes.UINT),
         }), (self.gdi, {
             "GetPixel": ((wintypes.HDC,ctypes.c_int,ctypes.c_int),d),
             "CreateCompatibleDC": ((wintypes.HDC,),wintypes.HDC),
@@ -213,13 +201,12 @@ class ForegroundTitle:
         finally:
             self.win.ReleaseDC(dc_owner,dc)
 
-    def capture(self, hwnd, w, h, left, top):
-        # DWM synchronizes composition before a bulk screen BitBlt; unlike
-        # GetPixel(this HWND DC) it reads the actual visible desktop surface.
-        sync=self.dwm.DwmFlush()==0
-        screen=self.win.GetDC(None)
+    def capture(self, dc_owner, w, h, left, top, *, layered):
+        # Paired bulk blits allow comparable reads of one animation period.
+        # No GDI pixel-by-pixel fallback unless a bulk method is unavailable.
+        screen=self.win.GetDC(dc_owner)
         if not screen:
-            return None, sync
+            return None
         mem=dib=old=None
         try:
             mem=self.gdi.CreateCompatibleDC(screen)
@@ -232,13 +219,14 @@ class ForegroundTitle:
             info.head.bits=32
             dib=self.gdi.CreateDIBSection(screen,ctypes.byref(info),0,ctypes.byref(address),None,0)
             if not mem or not dib or not address.value:
-                return None,sync
+                return None
             old=self.gdi.SelectObject(mem,dib)
             if not old or old==ctypes.c_void_p(-1).value:
-                return None,sync
-            if not self.gdi.BitBlt(mem,0,0,w,h,screen,left,top,0x40CC0020):
-                return None,sync
-            return ctypes.string_at(address,w*h*4),sync
+                return None
+            flags=0x40CC0020 if layered else 0x00CC0020
+            if not self.gdi.BitBlt(mem,0,0,w,h,screen,left,top,flags):
+                return None
+            return ctypes.string_at(address,w*h*4)
         finally:
             if old and old!=ctypes.c_void_p(-1).value:
                 self.gdi.SelectObject(mem,old)
@@ -246,38 +234,38 @@ class ForegroundTitle:
                 self.gdi.DeleteObject(dib)
             if mem:
                 self.gdi.DeleteDC(mem)
-            self.win.ReleaseDC(None,screen)
+            self.win.ReleaseDC(dc_owner,screen)
 
     @staticmethod
     def dib_pixel(raw,w,x,y):
         p=4*(y*w+x)
         return raw[p+2],raw[p+1],raw[p]
 
-    def confirm_owned_foreground(self, hwnd,pid):
-        # A physical scan-code event, not a script/method invocation. This is
-        # called only when a pinned exact splash is held for multiple seconds.
-        if self.win.GetForegroundWindow()!=hwnd or self.owner(hwnd)!=pid or not self.native_game(pid):
-            raise RuntimeError("owned game lost foreground before the splash confirmation")
-        scan=self.win.MapVirtualKeyW(0x5A,0)  # Z: stock Essentials USE
-        if not scan:
-            raise RuntimeError("Windows did not resolve the engine Use key")
-        packet=Input()
-        packet.kind=1
-        packet.u.keyboard=KeyboardInput(0,scan,0x0008,0,0)
-        if self.win.SendInput(1,ctypes.byref(packet),ctypes.sizeof(packet))!=1:
-            raise RuntimeError("Windows rejected initial foreground splash key")
-        stayed=True
-        try:
-            time.sleep(.09)
-            stayed=self.win.GetForegroundWindow()==hwnd and self.owner(hwnd)==pid
-        finally:
-            packet.u.keyboard.flags=0x0008|0x0002  # release even on a failed foreground guard
-            if self.win.SendInput(1,ctypes.byref(packet),ctypes.sizeof(packet))!=1:
-                raise RuntimeError("Windows rejected owned splash key release")
-        if not stayed:
-            raise RuntimeError("owned game lost foreground during splash confirmation")
+    def stash_preview(self, key, hwnd, pid):
+        captured=self._last_capture
+        if (not captured or captured["hwnd"]!=hwnd or captured["pid"]!=pid or
+            self.win.GetForegroundWindow()!=hwnd or self.owner(hwnd)!=pid):
+            return False
+        w,h,x0,y0=(captured[k] for k in ("w","h","x0","y0"))
+        raw=captured["raw"]
+        picture=[]
+        for iy in range(48):
+            row=bytearray()
+            for ix in range(64):
+                x,y=(2*ix+1)*w//128,(2*iy+1)*h//96
+                color=(0,0,0)
+                if self.owner(self.win.WindowFromPoint(wintypes.POINT(x0+x,y0+y)))==pid:
+                    color=self.dib_pixel(raw,w,x,y)
+                row.extend((v//16)*16 for v in color)
+            picture.append(bytes(row))
+        if self.win.GetForegroundWindow()!=hwnd or self.owner(hwnd)!=pid:
+            return False
+        self.preview_candidates[key]={"png":small_png(picture),
+                                      "class":captured["scene"],"method":captured["source"]}
+        return True
 
     def sample(self, hwnd, pid):
+        self._last_capture={}
         rect=wintypes.RECT()
         if self.win.GetForegroundWindow()!=hwnd or self.owner(hwnd)!=pid:
             return {"status":"owned SDL window not foreground"}
@@ -293,36 +281,37 @@ class ForegroundTitle:
         global_=[(x+origin.x,y+origin.y) for x,y in relative]
         if not all(self.owner(self.win.WindowFromPoint(wintypes.POINT(x,y)))==pid for x,y in global_):
             return {"status":"owned client partly obscured", "width":w, "height":h}
-        candidates={}
-        for name,points in (("window_client_dc",relative),("desktop_dc_getpixel",global_)):
-            candidates[name]=classify(dict(zip(ART_POINTS,self.pixels(hwnd,points,name!="window_client_dc"))))
-        raw,dwm=self.capture(hwnd,w,h,origin.x,origin.y)
-        if raw:
-            candidates["owned_desktop_bitblt"] = classify(
-                dict(zip(ART_POINTS,(self.dib_pixel(raw,w,x,y) for x,y in relative))))
+        began=time.perf_counter_ns()
+        dwm=self.dwm.DwmFlush()==0
+        whole, times={},{}
+        for name, dc_owner, x0, y0, layered in (
+                ("owned_window_bitblt",hwnd,0,0,False),
+                ("owned_desktop_bitblt",None,origin.x,origin.y,True)):
+            before=time.perf_counter_ns()
+            buf=self.capture(dc_owner,w,h,x0,y0,layered=layered)
+            times[name]=round((time.perf_counter_ns()-before)/1_000_000,3)
+            if buf:
+                whole[name]=buf
+        candidates={key:classify(dict(zip(ART_POINTS,
+                                  (self.dib_pixel(buf,w,x,y) for x,y in relative))))
+                    for key,buf in whole.items()}
+        for bulk, fallback, coords in (("owned_window_bitblt","window_client_dc",relative),
+                                       ("owned_desktop_bitblt","desktop_dc_getpixel",global_)):
+            if bulk not in whole:
+                candidates[fallback]=classify(dict(zip(ART_POINTS,self.pixels(hwnd,coords,fallback.startswith("desktop")))))
         if self.win.GetForegroundWindow()!=hwnd or self.owner(hwnd)!=pid:
             return {"status":"foreground changed during capture"}
         priority={"title":5,"splash1":4,"splash2":4,"unrecognized":3,"blank":2,"unavailable":1}
         method=max(candidates,key=lambda n:(priority[candidates[n]["scene"]],candidates[n]["title"]["matches"]))
         result=candidates[method]
         classified={row["scene"] for row in candidates.values() if row["scene"] in ("title","splash1","splash2")}
-        # It is a genuine diagnostic change, not proof based on active SDL alone.
-        if raw and self._preview_rank < priority[candidates["owned_desktop_bitblt"]["scene"]]:
-            picture=[]
-            for iy in range(48):
-                row=bytearray()
-                for ix in range(64):
-                    x,y=(2*ix+1)*w//128,(2*iy+1)*h//96
-                    color=(0,0,0)
-                    if self.owner(self.win.WindowFromPoint(wintypes.POINT(origin.x+x,origin.y+y)))==pid:
-                        color=self.dib_pixel(raw,w,x,y)
-                    # Low-resolution, quantized title content only, with no
-                    # window borders, desktop or user data. Never upload raw.
-                    row.extend((v//16)*16 for v in color)
-                picture.append(bytes(row))
-            if self.win.GetForegroundWindow()==hwnd and self.owner(hwnd)==pid:
-                self.private_preview=small_png(picture)
-                self._preview_rank=priority[candidates["owned_desktop_bitblt"]["scene"]]
+        if whole:
+            # Pick the source with most useful exact evidence, or if both are
+            # unknown use the owned client surface by deterministic insertion.
+            full=max(whole,key=lambda n:(priority[candidates[n]["scene"]],candidates[n]["title"]["matches"]))
+            self._last_capture={"raw":whole[full],"hwnd":hwnd,"pid":pid,"w":w,"h":h,"x0":origin.x,"y0":origin.y,
+                                "scene":candidates[full]["scene"],"source":full}
         return {"status":"samples available","method":method,"width":w,"height":h,"dwm_flush":dwm,
+                "capture_ms":times,"total_capture_ms":round((time.perf_counter_ns()-began)/1_000_000,3),
                 "captured_methods":candidates,"scene":result["scene"] if len(classified)<=1 else "capture_disagreement",
                 **result["title"],"match":result["scene"]=="title" and len(classified)==1}
