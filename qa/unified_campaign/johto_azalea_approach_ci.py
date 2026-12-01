@@ -33,6 +33,7 @@ ORIGIN="https://github.com/HazyCrazy/Pokemon-Decades.git"
 RECEIPT="blue-johto-azalea-approach-receipt.json"
 CORE="Data/blue-johto-regional-core.rb"
 HARNESS="Data/blue-johto-azalea-approach.rb"
+ROCKET1_HARNESS="Data/blue-johto-well-rocket1.rb"
 MAIN_SHA256="6f9407566ec68b2101ebae1372d7ad1733057a26669ad52756774ae834deea2e"
 PLUGIN_CACHE="Data/PluginScripts.rxdata"
 PLUGIN_CACHE_BLOB="b3d777e59e766b6008cc1944873b39ca82fc5c27"
@@ -48,7 +49,8 @@ PHASES={"MAIN_ENTERED","PLUGINS_LOADING","PLUGINS_READY","CONNECTIONS_COMPILING"
         "CONNECTIONS_READY","METADATA_COMPILING","METADATA_READY","REGIONAL_COMPILED",
         "NATIVE_INITIALIZING","NATIVE_WALK","NATIVE_RETURNED",
         "ROCKET_TYPES_COMPILING","ROCKET_TEAMS_COMPILING","ROCKET_TEAMS_READY",
-        "ROCKET_ORDER_BLOCK","ROCKET_NATIVE_LOSS","ROCKET_NATIVE_RETRY","ROCKET_REENTRY_CHECK"}
+        "ROCKET1_ORDER_BLOCK","ROCKET1_REAL_FIRST_WIN","ROCKET1_REAL_SECOND_LOSS",
+        "ROCKET1_BLACKOUT_REENTRY","ROCKET1_REAL_SECOND_WIN","ROCKET1_BOTH_WINS_REENTRY"}
 R33,AZALEA=(109,82)
 W_SW,EDGE_R,EDGE_A,WELL=(12,31),(0,35),(57,27),(49,20)
 LEGS=[16,15,15,16]
@@ -193,28 +195,32 @@ def regional_pbs(ids):
 
 def config(token,ids):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Token Azalea inválido.")
-    return ("JOHTO_WELL_ROCKET0_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
+    return ("JOHTO_WELL_ROCKET1_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
 
 
 def proof(raw,token,scenario):
     REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo Rocket inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==9 and lines[:2]==["JOHTO_WELL_ROCKET0_RESULT_V1",token] and
+    REQUIRE(len(lines)==11 and lines[:2]==["JOHTO_WELL_ROCKET1_RESULT_V1",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",x) for x in lines[2:]),
             "Formato do recibo Rocket inválido.")
     _,a,_,b=scenario["ids"]
-    spawn,order,loss,win,again,finish,steps=[list(map(int,x.split(","))) for x in lines[2:]]
+    spawn,order,win0,loss1,kept,win1,after,finish,steps=[
+        list(map(int,x.split(","))) for x in lines[2:]]
     REQUIRE(spawn==scenario["spawn"] and order==[b,34,19,0,0] and
-            loss[:4]==[a,24,20,2] and 1<=loss[4]<=24 and loss[5:]==[0,1] and
-            win[:4]==[b,34,28,1] and 1<=win[4]<=24 and win[5:]==[1,0,0] and
-            again==[b,34,28,1,2,0] and finish==[a,49,21] and len(steps)==1 and 80<=steps[0]<300,
-            "Motor não comprovou ordem, derrota, vitória, retorno e vitória preservada.")
-    return {"grunt_identity_source_hgss_ids":[101,12],"grunts_registered":2,"grunts_battled":[0],
-            "grunt1_order_denial_before_first_win":True,"genuine_battle_decisions":[2,1],
-            "blackout_to_synthetic_checkpoint":True,"reentries_after_blackout_and_win":True,
-            "real_grunt_wins_after_loss":[],"real_grunt_wins_after_retry_and_reentry":[0],
-            "grunt0_duplicate_denied_without_new_battle":True,
-            "loss_move_choices":loss[4],"win_move_choices":win[4],"stock_autosave_counter":steps[0]}
+            len(win0)==9 and win0[:5]==[b,34,28,0,1] and 1<=win0[5]<=24 and win0[6:]==[1,0,0] and
+            len(loss1)==9 and loss1[:5]==[a,24,20,1,2] and 1<=loss1[5]<=24 and loss1[6:]==[1,1,3] and
+            kept==[b,34,28,1,2,0] and len(win1)==10 and win1[:5]==[b,34,19,1,1] and
+            1<=win1[5]<=24 and win1[6:]==[2,0,0,0] and after==[b,34,19,2,3,0] and
+            finish==[a,49,21] and len(steps)==1 and 150<=steps[0]<300,
+            "Motor não comprovou ordem, primeira vitória, derrota/retorno e segunda vitória.")
+    return {"grunt_identity_source_hgss_ids":[101,12],"grunts_registered":2,"grunts_battled":[0,1],
+            "grunt1_order_denial_before_first_win":True,"genuine_battle_decisions":[1,2,1],
+            "battle_grunt_versions":[0,1,1],"blackout_to_synthetic_checkpoint":True,
+            "real_first_grunt_win_not_seeded":True,"real_grunt_wins_after_second_loss_and_reentry":[0],
+            "real_grunt_wins_after_second_win_and_reentry":[0,1],
+            "grunts_duplicate_denied_without_rebattle":[0,1],
+            "battle_move_choices":[win0[5],loss1[5],win1[5]],"stock_autosave_counter":steps[0]}
 
 
 def safe_clone(where,game):
@@ -286,12 +292,13 @@ def regional_main(raw, compile_only, token):
   load "{CORE}"
   load "{HARNESS}"
   load "{rocket.PROBE}"
+  load "{ROCKET1_HARNESS}"
   JohtoOpeningNativeCheck.isolate_save_directory
   Game.initialize
   raise "Language selector not supported by the headless fixture" if Settings::LANGUAGES.size > 1
   Game.set_up_system
   File.binwrite("{PHASE}", "NATIVE_WALK")
-  JohtoWellRocket0Check.run("{ci.CONFIG}", "{ci.RESULT}")
+  JohtoWellRocket1Check.run("{ci.CONFIG}", "{ci.RESULT}")
   File.binwrite("{PHASE}", "NATIVE_RETURNED")
 '''
     suffix=f'''rescue Exception => error
@@ -439,7 +446,8 @@ def run():
         for rel,blob in {**regional_story,ci.CONFIG:config(token,scenario["ids"]),
                          CORE:o.read(ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
                          HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=24_000),
-                         rocket.PROBE:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket0Check.rb",limit=24_000)}.items():
+                         rocket.PROBE:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket0Check.rb",limit=24_000),
+                         ROCKET1_HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoWellRocket1Check.rb",limit=24_000)}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         # No Blue install, launcher, release or editor script is invoked.
@@ -457,15 +465,15 @@ def run():
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
-        print("JOHTO_AZALEA_QA_PHASE: prove_first_rocket_order_loss_retry_and_persistence",flush=True)
-        run_regional_engine(target,profile,token,compile_only=False,timeout=260)
+        print("JOHTO_AZALEA_QA_PHASE: prove_two_real_rocket_wins_and_second_rocket_blackout",flush=True)
+        run_regional_engine(target,profile,token,compile_only=False,timeout=280)
         REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
         witnessed=proof(o.read(target,ci.RESULT,limit=2000),token,scenario)
         REQUIRE(ci.digest_files(game)==before and
                 all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
-        result={"schema":4,"status":"WINDOWS_REGIONAL_JOHTO_SLOWPOKE_ROCKET0_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":5,"status":"WINDOWS_REGIONAL_JOHTO_SLOWPOKE_ROCKET1_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
@@ -483,7 +491,7 @@ def run():
                 "kurt_native_sprite_blob":story.SPRITE_BLOB,
                 "story_runtime_blobs":{path:sha for path,(sha,_) in story.SOURCES.items()},
                 "b2f_entered":False,"rocket_battles_tested":True,"loss_and_blackout_tested":True,
-                "grunt1_battle_tested":False,"proton_battle_tested":False,"mission_cleared":False,
+                "grunt1_battle_tested":True,"proton_battle_tested":False,"mission_cleared":False,
                 "rocket_primary_source_blobs":rocket.HGSS,"rocket_native_art_blobs":rocket.ART,
                 "native_base_battle_audio":True,"optional_blue_music_hook_loaded":False,
                 "compiled_native_trainers_sha256":{name:o.sha(o.read(target,"Data/"+name))

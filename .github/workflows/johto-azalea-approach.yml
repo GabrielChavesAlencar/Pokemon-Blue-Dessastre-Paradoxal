@@ -10,6 +10,7 @@ on:
       - 'qa/unified_campaign/johto_well_story_gate.py'
       - 'qa/unified_campaign/johto_well_rocket.py'
       - 'qa/unified_campaign/JohtoWellRocket0Check.rb'
+      - 'qa/unified_campaign/JohtoWellRocket1Check.rb'
       - 'qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb'
       - 'tests/test_unified_johto_azalea_approach.py'
 
