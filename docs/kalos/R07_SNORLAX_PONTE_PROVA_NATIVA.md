@@ -20,19 +20,54 @@ duas travessias e três tentativas bloqueadas**.
   não forja vitória, captura ou abertura. O marker de montagem é
   escrito e apagado apenas na cópia descartável, depois de confirmar
   as dependências nativas do encontro.
-- A ação no guardião nativo chama `WildBattle.start_core`. O ensaio
-  verifica o Snorlax autoral nível 15, Sitrus Berry e os quatro golpes
-  de fonte. As decisões vêm do motor: o botão Fugir gera resultado
-  nativo 3 e mantém Snorlax disponível; a segunda batalha usa o
-  golpe Flying Press da equipe de QA e só abre a ponte depois do
-  resultado 1, com HP adversário zerado. O código não escreve esses
-  resultados, HP ou flags. Nova ação após a vitória não repete o encontro.
+- A ação no guardião nativo chama `WildBattle.start_core`. O
+  [primeiro ensaio](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46628411381)
+  chegou com Snorlax autoral nível 15, Sitrus Berry e os quatro golpes
+  de fonte, mas reprovou a validação estrita de espécie da arena.
+  A restauração de
+  [Journey e53a9b9](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75/scripts/battle_polish/Journey.rb)
+  aplica o teto inicial de BST 350 também a encontros pré-construídos,
+  seleciona a substituição, escala o nível a 45% do maior Pokémon
+  da equipe e recalcula os golpes naturais. Nenhuma das regras foi
+  desligada no diagnóstico. O teste agora exige e informa exatamente
+  a espécie, forma, nível 45, item, golpes, side sizes, decisão e HP do
+  adversário efetivo, antes e depois da inicialização do render.
+- Com esse **adversário ajustado**, a prova propõe verificar que
+  resultado nativo 3 (fuga) não abre a ponte e resultado 1 com HP
+  zerado abre uma vez. Não se atribui essa luta a um Snorlax efetivo.
+  Uma correção de identidade do encontro é uma etapa independente.
 - Caminha fisicamente para oeste e retorna para leste. O letreiro
   autoral está presente e a futura caverna continua bloqueada, com
   colisão nativa e coordenadas inalteradas.
 
 Marcador esperado no Game.exe:
-`KALOS_R07_SNORLAX_NATIVE_OK:ESCAPE_DENIED_KO_ONCE_BRIDGE_ROUNDTRIP_CAVE_SEALED`.
+`KALOS_R07_BRIDGE_POLICY_QA_OK:ESCAPE_DENIED_EFFECTIVE_FOE_KO_ROUNDTRIP_CAVE_SEALED`.
 Não atesta captura, perda, Creche, Château, Caverna, plantações, Android,
 integração de usuário, saves, IDs finais ou release. O teste estrutural
 local não substitui a nova prova de execução.
+
+## Comparação A/B sem mexer na versão publicada
+
+A mesma preparação da receita roda uma vez. A prova A lê Journey e
+o script regional originais, verificados por SHA, e não permite chamar
+o substituto de Snorlax. A prova B usa um perfil e uma cópia novos, com
+a mesma geometria e o candidato em `qa/kalos_r07_native/identity_candidate`.
+Apenas Journey é trocado no plugin da cópia e seu cache é recompilado;
+o script de evento candidato é carregado localmente. Cada prova valida
+os resultados reais de fuga/derrota e as duas travessias, sem escrever
+resultado artificial. A prova B espera a espécie **Snorlax**, mantendo
+o nível 45 calculado pelo motor, os golpes naturais e Sitrus Berry.
+
+A exceção de B exige o **mesmo objeto** criado pelo evento 501 enquanto
+seu guardião real está na frente do jogador, com mesmo mapa, ator, temp,
+estado Kalos, flauta e regras nativas de corrida. Deixa de valer após
+resultado/erro. Um Snorlax diferente, outro selvagem ou outro mapa ainda
+segue o comportamento comum, inclusive substituição por BST. A regra
+geral de nível, movimentos, cura e cálculo de stats é a mesma.
+O contrato Ruby verifica esses casos negativos e limpeza após exceção.
+
+Marcador B:
+`KALOS_R07_AUTHORED_IDENTITY_QA_OK:SNORLAX_L45_ESCAPE_DENIED_KO_ROUNDTRIP_CAVE_SEALED`.
+Os dois marcadores têm significados diferentes. Mesmo se B passar,
+isso não libera nenhum mapa, save, portal de usuário, compilação Android
+ou lançamento. O candidato permanece em QA, fora dos arquivos de produto.

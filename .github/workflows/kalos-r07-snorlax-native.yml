@@ -6,6 +6,7 @@ name: "Kalos · Rota 7, Snorlax e ponte no motor"
       - '.github/workflows/kalos-r07-snorlax-native.yml'
       - 'qa/kalos_r07_native/**'
       - 'tests/test_kalos_r07_native.py'
+      - 'tests/kalos_r07_authored_wild_identity.rb'
 permissions:
   contents: read
 concurrency:
@@ -62,6 +63,9 @@ jobs:
           Copy-Item scope/qa/kalos_opening/mixed_donor_compat.py (Join-Path $source 'qa/kalos_opening')
           Copy-Item scope/server/ruby_marshal.py (Join-Path $source 'server')
           Copy-Item scope/tests/test_kalos_r04_native_overlay.py,scope/tests/test_kalos_r07_native.py (Join-Path $source 'tests')
+          Copy-Item scope/tests/kalos_r07_authored_wild_identity.rb (Join-Path $source 'tests')
+          ruby (Join-Path $source 'tests/kalos_r07_authored_wild_identity.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato Ruby de identidade do candidato não passou.' }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: e53a9b9f2ec1b9c222133f79efc2a7e525b4cb75
@@ -160,7 +164,8 @@ jobs:
           assert (root/"ATUALIZAR-ANDROID.py").is_file()
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
-      - name: Testar fuga, vitória sobre Snorlax e ida e volta da ponte
+      - name: Preparar a mesma geometria e eventos para as duas provas
+        id: r07_overlay
         run: |
           $source = Join-Path $env:RUNNER_TEMP 'kalos-r07-snorlax-tools'
           $qa = Join-Path $source 'qa/kalos_r07_native'
@@ -172,7 +177,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Estrutura autoral de Rota 7 falhou.' }
           python -B (Join-Path $qa 'overlay.py') $env:BLUE_QA_ROOT $out
           if ($LASTEXITCODE -ne 0) { throw 'Overlay descartável de Snorlax bloqueado.' }
+      - name: A · observar a regra original e testar fuga, derrota e ponte
+        run: |
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r07-snorlax-tools/qa/kalos_r07_native'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-r07-snorlax-overlay'
           $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
           python -B (Join-Path $qa 'boot.py') $env:BLUE_QA_ROOT $out
           if ($LASTEXITCODE -ne 0) { throw 'Sem recibo nativo de fuga/vitória e travessia física; veja o estágio.' }
-          Add-Content $env:GITHUB_STEP_SUMMARY 'QA isolada: três recusas de travessia; fugiu de Snorlax sem abrir ponte, derrotou pelo motor sem duplicar encontro, atravessou e voltou; caverna permanece selada. Sem captura/áreas posteriores ou publicação.'
+          Add-Content $env:GITHUB_STEP_SUMMARY 'QA isolada: evento pede Snorlax, mas política Inicial substitui espécie e escala nível/golpes; fuga do adversário efetivo não abre, derrota nativa abre uma vez, travessia/retorno e caverna selada. Não atesta luta contra Snorlax em si, captura ou publicação.'
+      - name: B · testar Snorlax preservado com nível ajustado no candidato QA
+        if: ${{ !cancelled() && steps.r07_overlay.outcome == 'success' }}
+        run: |
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r07-snorlax-tools/qa/kalos_r07_native'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-r07-snorlax-overlay'
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          python -B (Join-Path $qa 'boot.py') $env:BLUE_QA_ROOT $out --identity
+          if ($LASTEXITCODE -ne 0) { throw 'Candidato não comprovou Snorlax ajustado e ponte no motor.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Candidato somente QA preservou a espécie Snorlax, nível 45 ainda dinâmico, golpes naturais; fuga não abre, derrota abre uma vez e travessia/volta mantêm caverna selada. Nenhuma alteração no jogo publicado.'

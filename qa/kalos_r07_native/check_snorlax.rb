@@ -1,10 +1,12 @@
 # Hosted isolated actual WildBattle and authored Route 7 keeper/portal.
 module KalosSnorlaxWindowsProof
-  MARKER="KALOS_R07_SNORLAX_NATIVE_OK:ESCAPE_DENIED_KO_ONCE_BRIDGE_ROUNDTRIP_CAVE_SEALED"
+  MARKER="KALOS_R07_BRIDGE_POLICY_QA_OK:ESCAPE_DENIED_EFFECTIVE_FOE_KO_ROUNDTRIP_CAVE_SEALED"
+  FIXED_MARKER="KALOS_R07_AUTHORED_IDENTITY_QA_OK:SNORLAX_L45_ESCAPE_DENIED_KO_ROUNDTRIP_CAVE_SEALED"
   ARITY={"W"=>4,"T"=>9,"D"=>5,"A"=>5,"B"=>4}.freeze
   COUNTS={"W"=>116,"T"=>2,"D"=>3,"A"=>8,"B"=>1}.freeze
   DIR={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   DESTS=%w[R07_OESTE R07_LESTE].freeze
+  PROJECTIONS=[]
   NATIVE_ARGS=[]
   NATIVE_RESULTS=[]
   SCENES=[]
@@ -13,6 +15,42 @@ module KalosSnorlaxWindowsProof
   def self.at; [$game_map.map_id,$game_player.x,$game_player.y]; end
   def self.mode; @mode; end
   def self.keeper_action?; @keeper_action==true; end
+  def self.fix?; @identity_fix==true; end
+  def self.verify_compiled_candidate
+    plugins=load_data("Data/PluginScripts.rxdata")
+    records=plugins.select { |row| row[0]=="Blue Battle Presentation and Story" }
+    check(records.length==1 && Battle.ancestors.include?(BlueJourney::WildTeams),"native BlueJourney plugin not installed")
+    script=records.first[2].select { |name,_| File.basename(name.tr("\\","/"))=="Journey.rb" }
+    actual=File.binread("Plugins/ZZZZ Blue Story and Presentation/Journey.rb")
+    check(script.length==1 && Zlib::Inflate.inflate(script.first[1])==actual &&
+          BlueJourney::WildTeams.instance_method(:initialize).source_location.first.end_with?("] Journey.rb"),
+          "installed candidate isn't the source loaded by PluginManager")
+    trace("NATIVE_CANDIDATE_JOURNEY_LOADED")
+  end
+
+  def self.predict_published_early_wild(source)
+    check(BlueCampaign.active? && BlueStory.enabled? && BlueStory.stage==0 &&
+      BlueStory.cap==350 && BlueCampaign.wild_level==45,"pinned Early Story wild policy/lead changed")
+    source_data=source.species_data
+    check(source_data.species==:SNORLAX && BlueStory.bst(source_data)>350,
+      "official Snorlax is expected outside the initial wild BST cap")
+    if fix?
+      check(BlueKalosRouteSeven.respond_to?(:owns_authored_foe?) && BlueKalosRouteSeven.owns_authored_foe?(source),
+        "candidate scope did not authenticate the actual keeper and exact opponent")
+      pick=source_data
+    else
+      pick=BlueStory.replacement(source_data,350)
+      check(pick.species!=:SNORLAX && BlueStory.bst(pick)<=350,"stock selection no longer replaces the named foe")
+    end
+    level_moves=pick.moves.select { |lv,_| lv<=45 }.map(&:last).reverse.uniq.reverse.last(Pokemon::MAX_MOVES)
+    [pick.species,pick.form,45,source.item_id,level_moves]
+  end
+
+  def self.runtime_wild_snapshot(battle)
+    foes=battle.pbParty(1).compact
+    values=foes.map { |p| [p.species,p.form,p.level,p.item_id,p.moves.map(&:id),p.hp,p.totalhp] }
+    [battle.wildBattle?,battle.pbSideSize(0),battle.pbSideSize(1),battle.decision,values]
+  end
 
   module NativeOutcome
     def start_core(*args)
@@ -27,7 +65,9 @@ module KalosSnorlaxWindowsProof
         $game_temp.battle_rules["canRun"]==true && $game_temp.battle_rules["outcomeVar"] == -1 &&
         !BattleCreationHelperMethods.skip_battle?,"wrong native Snorlax or battle rules")
       NATIVE_ARGS << [mode,raw]
+      PROJECTIONS << KalosSnorlaxWindowsProof.predict_published_early_wild(foe)
       KalosSnorlaxWindowsProof.trace("NATIVE_SNORLAX_AUTHORED #{mode} #{raw.inspect}")
+      KalosSnorlaxWindowsProof.trace("PUBLISHED_EARLY_WILD_POLICY_EXPECTED #{mode} #{PROJECTIONS.last.inspect} cap=350")
       result=super
       NATIVE_RESULTS << result
       KalosSnorlaxWindowsProof.trace("NATIVE_WILD_RESULT #{mode}=#{result}")
@@ -48,14 +88,19 @@ module KalosSnorlaxWindowsProof
 
   module SceneInput
     def pbStartBattle(battle)
+      confirmed=KalosSnorlaxWindowsProof.runtime_wild_snapshot(battle)
+      KalosSnorlaxWindowsProof.trace("EFFECTIVE_WILD_BEFORE_SCENE #{confirmed.inspect}")
       super
+      actual=KalosSnorlaxWindowsProof.runtime_wild_snapshot(battle)
+      KalosSnorlaxWindowsProof.trace("EFFECTIVE_WILD_AFTER_SCENE #{actual.inspect}")
       @probe=KalosSnorlaxWindowsProof.mode
       @wild=battle.pbParty(1).compact
       @commands=0
       @moves=0
-      KalosSnorlaxWindowsProof.check(battle.wildBattle? && battle.singleBattle? && battle.decision==0 &&
-        @wild.length==1 && @wild.first.species==:SNORLAX && @wild.first.hp>0,"wrong live wild encounter")
-      KalosSnorlaxWindowsProof.trace("EFFECTIVE_WILD_SNORLAX #{@wild.first.level} hp=#{@wild.first.hp}")
+      KalosSnorlaxWindowsProof.check(confirmed==actual && actual[0,4]==[true,1,1,0] &&
+        actual[4].length==1 && actual[4][0][0,5]==PROJECTIONS.last &&
+        @wild.first.hp>0 && @wild.first.hp==@wild.first.totalhp,
+        "effective native wild shape/identity/moves does not match the published early policy")
     end
     def pbCommandMenu(*)
       @commands+=1
@@ -80,9 +125,11 @@ module KalosSnorlaxWindowsProof
 
   def self.run
     root=File.realpath(ENV.fetch("KALOS_R07_OVERLAY"))
-    check(File.basename(root)=="kalos-r07-snorlax-overlay" && !defined?(BlueKalosRouteSeven),"wrong native scope")
+    @identity_fix=File.basename(root)=="kalos-r07-snorlax-identity-overlay"
+    check((fix? || File.basename(root)=="kalos-r07-snorlax-overlay") && !defined?(BlueKalosRouteSeven),"wrong native scope")
     @trace=File.join(root,"stages.txt")
-    trace("BOOT")
+    trace("BOOT_"+(fix? ? "IDENTITY_CANDIDATE" : "PUBLISHED_STOCK"))
+    verify_compiled_candidate if fix?
     manifest=BlueSinnohQA.parse_json(File.binread(File.join(root,"manifest.qa.json")))
     ids=manifest.fetch("ids")
     check(ids.length==21 && ids.values.uniq.length==21 && manifest["steps"]==COUNTS && manifest["transfers"]==DESTS &&
@@ -191,19 +238,19 @@ module KalosSnorlaxWindowsProof
               witness[0,3]==[:escape,3,3] && witness[3]>=1 && witness[4]==0 && witness[5]>0 &&
               !flags.key?("r07_snorlax_result") && !BlueKalosRouteSeven.bridge_open? &&
               $game_temp.battle_rules.empty?,"real escape settled incorrectly or unlocked bridge")
-            trace("REAL_ESCAPE_DOES_NOT_CLEAR_SNORLAX")
+            trace("REAL_ESCAPE_EFFECTIVE_FOE_DOES_NOT_CLEAR_BRIDGE")
           when 5
             witness=SCENES.last
             check(NATIVE_RESULTS==[3,1] && NATIVE_ARGS.length==2 && SCENES.length==2 &&
               witness[0,3]==[:fight,1,1] && witness[4]>=1 && witness[5]==0 &&
               flags["r07_snorlax_result"]=="defeated" && BlueKalosRouteSeven.bridge_open? &&
               $game_temp.battle_rules.empty?,"native KO did not clear bridge")
-            trace("REAL_SNORLAX_KO_OPENS_BRIDGE")
+            trace("REAL_EFFECTIVE_FOE_KO_OPENS_BRIDGE")
           when 6
             check(NATIVE_RESULTS==[3,1] && NATIVE_ARGS.length==2 && SCENES.length==2 &&
               BlueKalosRouteSeven.fixture_prompts.length==3 &&
               flags["r07_snorlax_result"]=="defeated","repeat keeper duplicated encounter")
-            trace("KO_RECEIPT_PREVENTS_REENCOUNTER")
+            trace("EFFECTIVE_FOE_KO_RECEIPT_PREVENTS_REENCOUNTER")
           when 7
             check(BlueKalosRouteSeven.fixture_messages.length==before_messages+1,
               "authored west sign not triggered")
@@ -219,7 +266,7 @@ module KalosSnorlaxWindowsProof
     end
     check(n==8 && visits==2 && denials==3 && flags["r07_snorlax_result"]=="defeated" &&
       at==[ids["R07_LESTE"],1,9] && !File.exist?(marker),"wrong native end/return")
-    File.write(File.join(root,"native-proof.txt"),MARKER)
+    File.write(File.join(root,"native-proof.txt"),fix? ? FIXED_MARKER : MARKER)
   end
   def self.frame(scene); Graphics.update; Input.update; scene.update; end
   def self.walk(scene,map,x,y,d)
