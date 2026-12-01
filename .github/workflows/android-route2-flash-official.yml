@@ -1,0 +1,187 @@
+name: Android Flash pelo canal oficial, QA sem publicação
+
+on:
+  push:
+    branches: [fix/android-route2-flash-official]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-forward:
+    runs-on: windows-2022
+    timeout-minutes: 65
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: 'null'
+      BASE: f16709dc4d4af8638933a2e93aa8e89ecafd8dd2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+      - name: Confirmar o escopo da receita e o uso do HM no motor original
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; from scripts.android.world_source_flash import verify_target; import os; verify_target(Path.cwd(), os.environ['GITHUB_SHA'])"
+          if ($LASTEXITCODE -ne 0) { throw 'A receita não é Flash isolado.' }
+          ruby tests/test_kanto_flash_aide_scoped.rb
+          if ($LASTEXITCODE -ne 0) { throw 'O evento ou a regra 113 não reconhece Flash.' }
+      - name: Preparar o jogo original 113
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFlash'
+          & {
+            git fetch --no-tags origin refs/tags/android-source-world-113-f16709d
+            if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD).Trim() -ne $env:BASE) { throw 'Versão oficial 113 não confere.' }
+            $recipe = Join-Path $env:RUNNER_TEMP 'BlueRecipe113'
+            git worktree add --detach $recipe $env:BASE
+            if ($LASTEXITCODE -ne 0) { throw 'Receita 113 indisponível.' }
+            $version = 113
+            $revision = $env:BASE
+            & python (Join-Path $recipe 'scripts/android/world_source_update.py') $root $version $revision
+            if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'Falha na preparação nativa.' }
+            "BLUE_RECIPE=$recipe" >> $env:GITHUB_ENV
+          }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+          "BLUE_ANDROID_113=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          phase = stage / "Data/blue-android-stage.txt"
+          error = stage / "Data/blue-android-error.txt"
+          for attempt in range(1, 4):
+              log_file = profile / f"engine-{attempt}.txt"
+              with log_file.open("wb") as log:
+                  try:
+                      result = subprocess.run([str(stage / "Game.exe")], cwd=stage, env=env,
+                                              stdin=subprocess.DEVNULL, stdout=log,
+                                              stderr=subprocess.STDOUT, timeout=300)
+                      print(f"Game.exe, tentativa {attempt}, saída {result.returncode}.", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Tempo limite do Game.exe na tentativa {attempt}.", flush=True)
+              if proof.is_file():
+                  break
+              if error.is_file():
+                  report = error.read_text("utf8", errors="replace")
+                  print(report[-5000:])
+                  if not report.startswith("SystemStackError"):
+                      break
+                  error.unlink()
+          if not proof.is_file():
+              for file in (*profile.glob("engine-*.txt"), *profile.rglob("errorlog.txt"),
+                           phase, stage / "errorlog.txt"):
+                  if file.is_file():
+                      print(file.read_text("utf8", errors="replace")[-5000:])
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar o 113 e preparar Flash em outra instalação isolada
+        shell: pwsh
+        run: |
+          & python (Join-Path $env:BLUE_RECIPE 'scripts/android/world_source_update.py') $env:BLUE_ANDROID_113 113 $env:BASE
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $env:BLUE_ANDROID_113)) { throw 'Falha na instalação 113.' }
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFlashCandidate'
+          python scripts/android/world_source_update.py $root 114 $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'Falha na preparação Flash.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+          "BLUE_ANDROID_FLASH=$root" >> $env:GITHUB_ENV
+      - name: Compilar Flash com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          phase = stage / "Data/blue-android-stage.txt"
+          error = stage / "Data/blue-android-error.txt"
+          for attempt in range(1, 4):
+              log_file = profile / f"engine-{attempt}.txt"
+              with log_file.open("wb") as log:
+                  try:
+                      result = subprocess.run([str(stage / "Game.exe")], cwd=stage, env=env,
+                                              stdin=subprocess.DEVNULL, stdout=log,
+                                              stderr=subprocess.STDOUT, timeout=300)
+                      print(f"Game.exe, tentativa {attempt}, saída {result.returncode}.", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Tempo limite do Game.exe na tentativa {attempt}.", flush=True)
+              if proof.is_file():
+                  break
+              if error.is_file():
+                  report = error.read_text("utf8", errors="replace")
+                  print(report[-5000:])
+                  if not report.startswith("SystemStackError"):
+                      break
+                  error.unlink()
+          if not proof.is_file():
+              for file in (*profile.glob("engine-*.txt"), *profile.rglob("errorlog.txt"),
+                           phase, stage / "errorlog.txt"):
+                  if file.is_file():
+                      print(file.read_text("utf8", errors="replace")[-5000:])
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Comparar compilação nova e atualização oficial sem cópia, com recusa segura de prévia ativa
+        shell: pwsh
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_ANDROID_FLASH 114 $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $env:BLUE_ANDROID_FLASH)) { throw 'Falha na instalação Flash.' }
+          python -c "import runpy; runpy.run_path('tests/android_flash_native_forward.py', run_name='__main__')"
+          if ($LASTEXITCODE -ne 0) { throw 'Flash incremental não passou a comparação nativa.' }

@@ -13,8 +13,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts/regions")]
 
-from scripts.android import package
+from scripts.android import package, world_source_flash as flash
 from scripts.android.build_manifest import installed_manifest
+from scripts.android import source_bootstrap as launcher
 from scripts.android.source_bootstrap import INSTALLER, SHA
 from scripts.android.source_update import (
     RECOVERY_FILE, atomic_file, compiler_config, recover_under_lock, recovery_plan, update_lock,
@@ -138,11 +139,16 @@ def prepare(root, holder, identity, previous):
         raise ValueError("A cópia de compilação é somente para uma instalação nova.")
     if holder.exists():
         raise ValueError(f"Pasta de compilação já existe: {holder}. Preserve seus arquivos e verifique a tentativa anterior.")
+    flash_release = identity["release"] >= flash.FIRST
+    if flash_release:
+        flash.verify_target(ROOT, identity["revision"])
     holder.mkdir()
     game = holder / "game"
     game.mkdir()
     try:
         assemble(root, game, previous)
+        if flash_release:
+            flash.prepare_fresh_source(game)
         for name in ("mkxp.json", "Game.ini"):
             shutil.copyfile(game / name, holder / name)
         config = compiler_config((holder / "mkxp.json").read_text("utf-8-sig"),
@@ -178,14 +184,17 @@ def finish(root, holder, identity, previous):
     planned = json.loads(installed_manifest("multiregion", identity["revision"], source_inventory(game)))
     planned["source_update"] = {"mode": MODE, "release": identity["release"],
                                 "recipe_revision": identity["revision"]}
-    try:
-        verify_target(ROOT, identity["revision"])
-    except (ValueError, OSError, subprocess.SubprocessError):
-        # A fresh install is still allowed for new runtime revisions.
-        # It is marked for fast follow-ups only when the delta is audited.
-        pass
+    if identity["release"] >= flash.FIRST:
+        flash.verify_target(ROOT, identity["revision"])
+        planned["source_update"]["fast_profile"] = flash.PROFILE
+        flash.verify_current_flash(game, planned)
     else:
-        planned["source_update"]["fast_profile"] = FAST_PROFILE
+        try:
+            verify_target(ROOT, identity["revision"])
+        except (ValueError, OSError, subprocess.SubprocessError):
+            pass
+        else:
+            planned["source_update"]["fast_profile"] = FAST_PROFILE
     if root.exists() or root.is_symlink():
         raise ValueError("A pasta de destino passou a existir durante a montagem.")
     if any(_save_file(path.relative_to(game)) for path in game.rglob("*")):
@@ -207,33 +216,78 @@ def clear_finished_workspace(holder):
     shutil.rmtree(holder)
 
 
+def bridge_recipe(root):
+    """Use the already published, exact 113 code, never a target-dependent fallback."""
+    release = 113
+    revision = flash.BASES[release]
+    refs = launcher.git("ls-remote", "--refs", "--tags", launcher.REMOTE,
+                        f"refs/tags/android-source-world-{release}-{revision[:7]}")
+    if launcher.release_revisions(refs).get(release) != revision:
+        raise ValueError("Não foi possível verificar a receita 113 para a atualização anterior.")
+    identity = flash.fast.digest(str(root).encode("utf8"))[:24]
+    parent = (Path.home() / ".cache/pokemon-blue-android/fontes" / identity).resolve()
+    return launcher.recipe_checkout(parent, revision)
+
+
+def apply_legacy_bridge(root):
+    recipe = bridge_recipe(root)
+    revision = flash.BASES[113]
+    subprocess.run([sys.executable, str(recipe / "scripts/android/world_source_update.py"),
+                    str(root), "113", revision], cwd=recipe, check=True)
+    current = current_install(root)
+    if not current or current["source_update"]["release"] != 113 or current["revision"] != revision:
+        raise ValueError("A atualização anterior 113 não foi concluída.")
+    print("Versão anterior atualizada para 113. Execute o atualizador novamente para receber Flash.")
+
+
 def workflow(root, release, revision):
     root = root.absolute()
     if root.resolve() != root or not root.parent.is_dir() or root == ROOT or root.is_relative_to(ROOT):
         raise ValueError("Selecione uma pasta no armazenamento do jogo, separada da receita.")
     holder = root.with_name(root.name + "-Compilar-Fontes")
     previous = current_install(root)
-    if previous and (root / RECOVERY_FILE).exists():
-        with update_lock(root):
-            pending = recovery_plan(root)
-            if pending:
-                if pending.get("baseline") == FAST_JOURNAL:
-                    if not pending["rows"].keys() <= FAST_WRITABLE:
-                        raise ValueError("O recibo rápido inclui arquivos fora do delta auditado.")
-                    backup = backup_base(root)
-                else:
-                    if holder.resolve() != holder:
-                        raise ValueError("Pasta de compilação indireta.")
-                    backup = holder / "backup"
-                recover_under_lock(root, backup, pending)
-        previous = current_install(root)
+    if previous:
+        # Refuse independent preview before taking a lock or performing
+        # recovery: its original tool is solely responsible for its writes.
+        flash.refuse_independent_preview(previous)
+        recovery = root / RECOVERY_FILE
+        if recovery.exists() or recovery.is_symlink():
+            flash.refuse_independent_preview(previous, recovery_plan(root))
+            with update_lock(root):
+                pending = recovery_plan(root)
+                if pending:
+                    flash.refuse_independent_preview(current_install(root), pending)
+                    baseline = pending.get("baseline")
+                    if baseline in (FAST_JOURNAL, flash.JOURNAL):
+                        allowed = FAST_WRITABLE if baseline == FAST_JOURNAL else flash.WRITABLE
+                        if not pending["rows"].keys() <= allowed:
+                            raise ValueError("O recibo rápido inclui arquivos fora do delta auditado.")
+                        backup = backup_base(root)
+                    else:
+                        if holder.resolve() != holder:
+                            raise ValueError("Conclua a operação original antes de prosseguir.")
+                        backup = holder / "backup"
+                    recover_under_lock(root, backup, pending)
+            previous = current_install(root)
+    if previous:
+        flash.refuse_independent_preview(previous)
     if previous and previous["source_update"]["release"] >= release:
         if previous["source_update"]["release"] == release and previous["revision"] == revision:
+            if release >= flash.FIRST:
+                flash.verify_target(ROOT, revision)
+                flash.verify_current_flash(root, previous)
             print("O jogo já está atualizado:", revision)
             return
         raise ValueError("A receita disponível é anterior à instalação ou tem uma identidade diferente.")
     if previous:
-        count, size = no_copy_update(root, ROOT, release, revision, previous)
+        if release >= flash.FIRST:
+            if flash.needs_legacy_bridge(root, previous):
+                flash.verify_target(ROOT, revision)
+                apply_legacy_bridge(root)
+                return
+            count, size = flash.no_copy_update(root, ROOT, release, revision, previous)
+        else:
+            count, size = no_copy_update(root, ROOT, release, revision, previous)
         print(f"Atualização rápida verificada: {count} arquivos ({size:,} bytes), sem copiar o jogo.")
         print(f"Instalação verificada: {root / 'Game.exe'}")
         return

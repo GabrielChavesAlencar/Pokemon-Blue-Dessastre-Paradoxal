@@ -76,7 +76,11 @@ def main(argv=None):
     parser.add_argument("--update", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--sem-copia", action="store_true",
                         help="Exigir atualização incremental da instalação existente.")
+    parser.add_argument("--versao", type=int,
+                        help="Selecionar uma receita publicada, por exemplo 113 antes de Flash.")
     args = parser.parse_args(argv)
+    if args.versao is not None and (not args.sem_copia or args.versao < 1):
+        raise ValueError("--versao requer um número positivo e --sem-copia.")
     launcher = Path(__file__).resolve()
     root = (args.game_dir or installed_root(launcher.parent)).expanduser().absolute()
     if root != root.resolve():
@@ -90,7 +94,7 @@ def main(argv=None):
         raise ValueError("A atualização sem cópia requer um jogo já instalado pelas fontes.")
     if not args.sem_copia and (pending.is_symlink() or pending.resolve() != pending):
         raise ValueError("Recibo de compilação indireto.")
-    if not args.sem_copia and pending.is_file():
+    elif not args.sem_copia and pending.is_file():
         state = json.loads(pending.read_text("utf8"))
         release, revision = state["release"], state["revision"]
         if type(release) is not int or release < 1 or not SHA.fullmatch(revision):
@@ -103,7 +107,9 @@ def main(argv=None):
     else:
         releases = release_revisions(git("ls-remote", "--refs", "--tags", REMOTE,
                                          "refs/tags/android-source-world-*"))
-        release = max(releases)
+        release = max(releases) if args.versao is None else args.versao
+        if release not in releases:
+            raise ValueError("Essa versão não consta nas receitas publicadas.")
         revision = releases[release]
     identity = hashlib.sha256(str(root).encode("utf8")).hexdigest()[:24]
     cache = (Path.home() / ".cache/pokemon-blue-android/fontes" / identity).resolve()
