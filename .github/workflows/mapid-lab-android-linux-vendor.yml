@@ -1,0 +1,30 @@
+name: "Blue MapID Lab W08b Linux - procedência oficial do cliente de download"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-android-linux-vendor.yml'
+      - 'qa/mapid_lab/android_linux_vendor_preflight.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w08b-linux-vendor
+  cancel-in-progress: false
+jobs:
+  vendor-provenance:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar metadados assinados e binários oficiais sem executar o pacote
+        run: python3 qa/mapid_lab/android_linux_vendor_preflight.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mapid-lab-w08b-linux-vendor-provenance
+          path: ${{ runner.temp }}/mapid-w08b-linux-vendor-provenance.json
+          if-no-files-found: error
+          retention-days: 14
