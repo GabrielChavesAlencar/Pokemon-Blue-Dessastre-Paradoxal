@@ -1,4 +1,4 @@
-name: "Blue MapID Lab W05c - composição nativa de terreno Kanto e Johto"
+name: "Blue MapID Lab W05d - composição nativa e amostras de Hoenn/Sinnoh"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -8,6 +8,7 @@ on:
       - 'qa/mapid_lab/geometry_compose.py'
       - 'qa/mapid_lab/composed_native.rb'
       - 'qa/mapid_lab/launch_composed_native.py'
+      - 'qa/mapid_lab/extra_sources.py'
 permissions:
   contents: read
 concurrency:
@@ -17,7 +18,7 @@ jobs:
   inventory:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
     runs-on: windows-2022
-    timeout-minutes: 22
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
@@ -77,11 +78,16 @@ jobs:
       - name: Abrir os cinco mapas compostos no Game.exe de QA
         run: |
           python qa/mapid_lab/launch_composed_native.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/mapid-w05b-terrain" "$env:RUNNER_TEMP/mapid-w05b.json" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/mapid-w05c.json"
+      - name: Amostrar Hoenn e Sinnoh sem instalar ou republicar
+        run: |
+          python qa/mapid_lab/extra_sources.py "$env:RUNNER_TEMP/mapid-w05b-terrain" "$env:RUNNER_TEMP/mapid-w05b.json" "$env:RUNNER_TEMP/mapid-w05d-input" "$env:RUNNER_TEMP/mapid-w05d.json"
+          if ($LASTEXITCODE -ne 0) { throw 'A análise extra não passou' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mapid-lab-w05c-reports
           path: |
             ${{ runner.temp }}/mapid-w05b.json
             ${{ runner.temp }}/mapid-w05c.json
+            ${{ runner.temp }}/mapid-w05d.json
           if-no-files-found: error
           retention-days: 14
