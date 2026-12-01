@@ -170,6 +170,10 @@ def opening_layouts(post_viola=False, camphrier=False, route_seven=False, connec
         raise ValueError("Os tres mapas de origem nao conferem.")
     for name, layout in original.items():
         layout["kanto_map_role"] = "5" if name == "VANIVILLE" else "7"
+        # Legacy exterior layout did not serialize an optional spawn.
+        # Normalize before checking ports and writing the detached manifest;
+        # an existing start (Quarto) is preserved, not inferred.
+        layout.setdefault("new_game_spawn", None)
     original["VANIVILLE"]["links"]["R01"].pop("enabled", None)
     result = original | opening_extension()
     if post_viola or camphrier or route_seven:
