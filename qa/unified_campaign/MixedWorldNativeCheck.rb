@@ -141,7 +141,7 @@ module MixedWorldNativeCheck
       stat = File.lstat(path)
       require!(stat.file? && !stat.symlink? && stat.nlink==1 &&
                (1..67_108_864).cover?(stat.size),"Arquivo de save sintético inválido.")
-      slots[label]=[path,File.binread(path),isolated]
+      slots[label]=[path,File.binread(path),Marshal.load(Marshal.dump(isolated))]
     end
     rows.reverse_each do |label, mid, x, y|
       File.binwrite(STAGE, "reload_synthetic_#{label.downcase}")
@@ -150,10 +150,17 @@ module MixedWorldNativeCheck
       require!(saved.is_a?(Hash),"Slot sintético não retornou um save nativo.")
       SaveData.mark_values_as_unloaded
       Game.load(saved)
-      require!([$game_map.map_id,$game_player.x,$game_player.y] == [mid,x,y] &&
-               BlueRegions.snapshot == expected && expected["initial"]==label &&
-               expected["current"]==label && File.binread(path)==raw,
-               "Reabrir save misto perdeu localização, estado ou alterou o arquivo.")
+      actual_location=[$game_map.map_id,$game_player.x,$game_player.y]
+      observed=BlueRegions.snapshot
+      require!(actual_location==[mid,x,y],
+               "#{label}: posição esperada #{[mid,x,y].inspect}; observada #{actual_location.inspect}")
+      require!(File.binread(path)==raw, "#{label}: reabrir alterou os bytes do arquivo.")
+      require!(observed.is_a?(Hash) && observed["initial"]==label && observed["current"]==label,
+               "#{label}: estado regional após reload #{observed && observed.values_at('initial','current').inspect}")
+      changed=(observed.keys|expected.keys).select { |key| observed[key]!=expected[key] }.sort
+      require!(changed.empty?,
+               "#{label}: estado sintético mudou nos campos #{changed.inspect}; " +
+               "antes #{expected.slice(*changed).inspect}; depois #{observed.slice(*changed).inspect}")
     end
     require!(slots.values.all? { |path, raw, _| File.binread(path)==raw } &&
              Dir.children(@saves).sort == slots.values.map{|row| File.basename(row[0])}.sort,
