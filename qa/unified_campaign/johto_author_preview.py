@@ -25,6 +25,7 @@ BASE_MAP_LIST_SHA = "cb6cb32496dbb36923901cdcdb8f88a52c10bdb776451ffebfc3f6a85dc
 BASE_MAP_PATTERN = re.compile(r"Map[0-9]+\.rxdata\Z", re.IGNORECASE)
 UNSELECTED = tuple([*range(1,79),153])
 PREVIEW = "johto-author-preview-v1"
+RECEIPT = PREVIEW + "-receipt.json"
 
 
 def checked_file(path, dig, size=None, *, max_size=2_000_000):
@@ -91,7 +92,8 @@ def prepare_preview(root, *, project=PROJECT, build=legacy_tools):
     donor = source.safe_cache(work / geometry.REVISION)
     archive = source.cached(work / source.CACHE_NAME)
     target = work / PREVIEW
-    if target.exists() or target.is_symlink():
+    receipt = work / RECEIPT
+    if target.exists() or target.is_symlink() or receipt.exists() or receipt.is_symlink():
         raise source.SourceError("A saída da prévia já existe; nenhuma substituição foi feita.")
     for rel, (count, dig) in geometry.reviewed().items():
         checked_file(donor / rel, dig, count)
@@ -120,7 +122,7 @@ def prepare_preview(root, *, project=PROJECT, build=legacy_tools):
         ensure_base(game)
         # All historical preview IDs remain sandbox-only; they are not a
         # claim against Kanto's or another installed region's reserved maps.
-        (tmp/"preview"/"author-preview-receipt.json").write_text(json.dumps({
+        (tmp/"receipt.json").write_text(json.dumps({
             "schema":1,"source_revision":geometry.REVISION,"decades_commit":BASE_REV,
             "native_index_hashes":BASE_HASHES,"native_maps_sha256":BASE_MAP_LIST_SHA,
             "sandbox_preview_ids_only":True,
@@ -130,6 +132,8 @@ def prepare_preview(root, *, project=PROJECT, build=legacy_tools):
         try:
             for item in (tmp/"preview").iterdir():
                 item.rename(target/item.name)
+            with receipt.open("x",encoding="utf-8") as handle:
+                handle.write((tmp/"receipt.json").read_text("utf-8"))
         except BaseException:
             shutil.rmtree(target)
             raise
