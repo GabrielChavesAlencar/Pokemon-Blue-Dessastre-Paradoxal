@@ -22,6 +22,7 @@ from qa.unified_campaign import johto_native_overlay as o
 from qa.unified_campaign import johto_native_ci as ci
 from qa.unified_campaign import johto_route32_south_audit as g
 from qa.unified_campaign import johto_slowpoke_well_trial as well
+from qa.unified_campaign import johto_well_story_gate as story
 from server.ruby_marshal import loads, text
 
 REF="refs/heads/feature/johto-azalea-approach-qa"
@@ -145,6 +146,7 @@ def build_payload(game,stage,author_rows,tools):
     legs=geometry_legs(*stages[:2],seam)
     changes=well.mount(payload,qa,tools,author_rows)
     payload.update(changes)
+    payload.update(story.stage_on_town(payload,qa,tools))
     # Keep the original compact art required by the appended tiles definitions.
     art=set()
     for f in (stage/"Graphics").rglob("*.png"):
@@ -187,29 +189,33 @@ def regional_pbs(ids):
 
 def config(token,ids):
     REQUIRE(re.fullmatch(r"[a-f0-9]{24}",token),"Token Azalea inválido.")
-    return ("JOHTO_SLOWPOKE_WELL_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
+    return ("JOHTO_SLOWPOKE_WELL_STORY_CONFIG_V1\n"+token+"\n"+",".join(map(str,ids))+"\n").encode("ascii")
 
 
 def proof(raw,token,scenario):
-    REQUIRE(len(raw)<1000 and raw.endswith(b"\n"),"Recibo do Poço inválido.")
+    REQUIRE(len(raw)<2000 and raw.endswith(b"\n"),"Recibo do Poço inválido.")
     lines=raw.decode("ascii").splitlines()
-    REQUIRE(len(lines)==18 and lines[:2]==["JOHTO_SLOWPOKE_WELL_RESULT_V1",token] and
+    REQUIRE(len(lines)==22 and lines[:2]==["JOHTO_SLOWPOKE_WELL_STORY_RESULT_V1",token] and
             all(re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:,(?:0|[1-9][0-9]{0,4}))*",x) for x in lines[2:]),
             "Formato do recibo do Poço inválido.")
     r,a,_,b=scenario["ids"]
-    start,left,*trials,right,finish,legs,ticks=[list(map(int,x.split(","))) for x in lines[2:]]
+    start,left,*trials,right,finish,legs,ticks,story_state=[list(map(int,x.split(","))) for x in lines[2:]]
     plan=well.door_plan(scenario["ids"])
-    def path_rows(first):
+    def path_rows():
         rows=[[src,e,*xy,dst,*arr,face,steps] for (src,e,xy,dst,arr,face),steps in
-              zip(plan,[first,14,4,14],strict=True)]
+              zip(plan,[1,14,4,14],strict=True)]
         return rows[:2]+[[b,*well.B1F_WAYPOINT]]+rows[2:]
+    denial_rows=[[a,*well.WELL_TRIGGER,*missing] for missing in ([0,0],[1,0],[0,1])]
     REQUIRE(start==finish==scenario["spawn"] and left==[r,*EDGE_R,4,a,*EDGE_A] and
-            right==[a,*EDGE_A,6,r,*EDGE_R] and trials==path_rows(15)+path_rows(1) and
-            legs==well.CIRCUIT_STEPS and ticks==[well.TOTAL_NATIVE_STEPS],
-            "Motor não comprovou duas entradas/saídas, dois marcos B1F e a volta seca.")
+            right==[a,*EDGE_A,6,r,*EDGE_R] and trials==denial_rows+path_rows()*2 and
+            story_state==[0,1,1,0,3,0,1] and legs==story.WALKS and ticks==[story.NATIVE_STEPS],
+            "Motor não comprovou três bloqueios, Kurt, visita/reentrada e a volta seca.")
     return {"real_directional_border_crossings":2,"slowpoke_well_exterior_apron":[49,20],
             "route33_west_approach":[12,31],"first_floor_landmark":list(well.B1F_WAYPOINT),
             "physical_touch_transfers":8,"complete_well_round_trips":2,
+            "missing_prerequisite_denials":["both","kurt","zephyr"],
+            "real_kurt_action_button_results":[False,True],
+            "real_first_visit_callback_results":[True,False],"rocket_cleared":False,
             "azalea_round_trip_dry_walk_steps":legs,"total_native_step_callbacks":ticks[0]}
 
 
@@ -385,6 +391,8 @@ def run():
         safe_clone(tmp,game)
         exe=ci.verify_engine(game)
         verify_cache(game)
+        story.verify_kurt_sprite(game,ci.run_git,preview.BASE_REV)
+        regional_story=story.checked_story(ci.ROOT,ci.run_git)
         ci.pin_autosave_plugin(o.read(game,ci.AUTOSAVE_PLUGIN,limit=64_000))
         preview.ensure_base(game)
         extracted=geometry.prepare(work)
@@ -404,9 +412,9 @@ def run():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         ci.configure(graphics,target,profile,token)
-        for rel,blob in {ci.CONFIG:config(token,scenario["ids"]),
+        for rel,blob in {**regional_story,ci.CONFIG:config(token,scenario["ids"]),
                          CORE:o.read(ci.ROOT,"qa/unified_campaign/JohtoOpeningNativeCheck.rb",limit=48_000),
-                         HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=12_000)}.items():
+                         HARNESS:o.read(ci.ROOT,"qa/unified_campaign/JohtoAzaleaApproachNativeCheck.rb",limit=24_000)}.items():
             with (target/rel).open("xb") as f:
                 f.write(blob)
         # No Blue install, launcher, release or editor script is invoked.
@@ -424,15 +432,15 @@ def run():
         for rel, blob in payload.items():
             if rel.startswith("Data/") and o.read(target,rel,optional=True)!=blob:
                 ci.atomic(target/rel,blob)
-        print("JOHTO_AZALEA_QA_PHASE: walk_into_slowpoke_well_b1f_twice_and_return",flush=True)
-        run_regional_engine(target,profile,token,compile_only=False,timeout=100)
+        print("JOHTO_AZALEA_QA_PHASE: prove_zephyr_kurt_gate_then_reenter_uncleared",flush=True)
+        run_regional_engine(target,profile,token,compile_only=False,timeout=180)
         REQUIRE(o.read(target,PHASE,optional=True)==b"NATIVE_RETURNED","Execução regional incompleta.")
-        witnessed=proof(o.read(target,ci.RESULT,limit=1000),token,scenario)
+        witnessed=proof(o.read(target,ci.RESULT,limit=2000),token,scenario)
         REQUIRE(ci.digest_files(game)==before and
                 all(o.read(target,rel)==blob for rel,blob in payload.items()) and
                 not (ci.ROOT/"game").exists() and not (ci.ROOT/".blue-work").exists(),
                 "Origem, checkout ou a geometria testada mudaram.")
-        result={"schema":2,"status":"WINDOWS_REGIONAL_JOHTO_SLOWPOKE_WELL_GEOMETRY_PASSED_NOT_RELEASE_APPROVED",
+        result={"schema":3,"status":"WINDOWS_REGIONAL_JOHTO_SLOWPOKE_WELL_STORY_GATE_PASSED_NOT_RELEASE_APPROVED",
                 "github_commit":checkout,"github_run_id":os.environ["GITHUB_RUN_ID"],
                 "github_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"decades_commit":preview.BASE_REV,
                 "decades_game_exe_git_blob":exe,"pinned_decades_plugin_cache_git_blob":PLUGIN_CACHE_BLOB,
@@ -441,10 +449,15 @@ def run():
                 "staged_maps_sha256":scenario["staged_map_sha256"],
                 "source_topology_references":{well.ZONE_URL+path:sha for path,sha in well.ZONE_BLOBS.items()},
                 **witnessed,"blue_or_windows_installer_run":False,"shared_world_run":False,
-                "authored_source_files_changed":False,"terrain_changed":False,"new_qa_transfer_events":4,
+                "authored_source_files_changed":False,"terrain_changed":False,"new_qa_transfer_events":4,"new_qa_story_actors":1,
                 "production_ids":False,"union_cave_retested":False,"slowpoke_well_b1f_entered":True,
-                "story_callback_called":False,"story_flags_seeded":False,"story_guard_verified":False,
-                "b2f_entered":False,"story_or_battles_tested":False,
+                "story_callback_called":True,"story_flags_seeded":False,"story_guard_verified":True,
+                "synthetic_zephyr_prerequisite_only":True,"falkner_battle_replayed":False,
+                "guard_binding_is_proposed_qa_only":True,"kurt_fixture_at_proposed_exterior_facade":True,
+                "kurt_hgss_source":{story.HGSS_KURT_URL:story.HGSS_KURT_BLOB},
+                "kurt_native_sprite_blob":story.SPRITE_BLOB,
+                "story_runtime_blobs":{path:sha for path,(sha,_) in story.SOURCES.items()},
+                "b2f_entered":False,"rocket_battles_tested":False,"loss_or_blackout_tested":False,
                 "existing_saves_accessed":False,"saves_created":False,"published":False}
         with receipt.open("x",encoding="utf-8") as f:
             json.dump(result,f,indent=2); f.write("\n")
