@@ -1,0 +1,63 @@
+name: "Blue MapID Lab W07b1 - executável independente e isolamento Windows"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-windows-launcher-fixture.yml'
+      - 'qa/mapid_lab/BlueMapIDLabLauncher.cs'
+      - 'qa/mapid_lab/BlueMapIDLabFixtureRuntime.cs'
+      - 'qa/mapid_lab/verify_windows_launcher.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w07b1
+  cancel-in-progress: false
+jobs:
+  fixture-launcher:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compilar os dois executáveis distintos apenas no runner descartável
+        run: |
+          $base = Join-Path $env:RUNNER_TEMP 'w07b1-install'
+          if (Test-Path -LiteralPath $base) { throw 'Pasta sintética já existe' }
+          $install = Join-Path $base 'Blue-MapID-Lab'
+          $runtime = Join-Path $install 'runtime'
+          New-Item -ItemType Directory -Path $runtime -Force | Out-Null
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (-not (Test-Path -LiteralPath $csc -PathType Leaf)) { throw 'Compilador Windows ausente' }
+          & $csc /nologo /target:exe /platform:x64 "/out:$runtime/Game.exe" qa/mapid_lab/BlueMapIDLabFixtureRuntime.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Runtime de prova não compilou' }
+          $sha = (Get-FileHash -LiteralPath "$runtime/Game.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $identity = Join-Path $base 'LabPackage.cs'
+          @"
+          internal static class LabPackage {
+            internal const string RuntimeSha256 = "$sha";
+            internal const string RuntimeConfigSha256 = "";
+            internal const string RuntimeKind = "compiled-fixture";
+            internal const string DataOrg = "Blue-MapID-Lab-W07b1";
+            internal const string DataApp = "QA-Synthetic-Fixture";
+          }
+          "@ | Set-Content -LiteralPath $identity -Encoding ascii
+          & $csc /nologo /target:exe /platform:x64 "/out:$install/Blue-MapID-Lab.exe" qa/mapid_lab/BlueMapIDLabLauncher.cs "$identity"
+          if ($LASTEXITCODE -ne 0) { throw 'Executável Lab não compilou' }
+          [IO.File]::WriteAllText((Join-Path $install '.blue-mapid-lab-owner'), "blue-mapid-lab-launcher-v1`n", [Text.Encoding]::ASCII)
+      - name: Iniciar pelo executável normal, conferir save sintético e recusa de caminhos misturados
+        run: |
+          python qa/mapid_lab/verify_windows_launcher.py "$env:RUNNER_TEMP/w07b1-install/Blue-MapID-Lab" "$env:RUNNER_TEMP/mapid-w07b1.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Isolamento do executável Lab não comprovado' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w07b1-receipt
+          path: ${{ runner.temp }}/mapid-w07b1.json
+          if-no-files-found: error
+          retention-days: 14
