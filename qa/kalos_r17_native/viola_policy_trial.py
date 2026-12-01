@@ -60,7 +60,7 @@ def prepare(old,new):
 
 
 def install_in_scratch(work,copy,qa):
-    need(copy.parent==work and copy.name=="kalos-viola-policy-throwaway" and
+    need(copy.parent==work and copy.name in ("kalos-viola-policy-throwaway","kalos-viola-item-throwaway") and
          qa.parent==work and qa.name=="kalos-r17-native-dry-tools" and
          copy.resolve(strict=True)==copy and qa.resolve(strict=True)==qa,
          "Policy installer is only for the isolated hosted clone")

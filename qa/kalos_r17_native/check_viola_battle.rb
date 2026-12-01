@@ -2,6 +2,8 @@
 module KalosR17DryWindowsProof
   MARKER = "KALOS_VIOLA_NATIVE_BATTLE_OK:2_FOES_BUG_ONCE_TM83_REFUSED"
   POLICY_MARKER = "KALOS_VIOLA_GYM_POLICY_NATIVE_OK:AUTHORED_SPECIES_BUG_ONCE_TM83_UNCHANGED"
+  ITEM_MARKER = "KALOS_VIOLA_INFESTATION_NATIVE_OK:ONCE_TAUGHT_SHARED_TM83_UNCHANGED"
+  ITEM = :BLUE_KALOS_TM_INFESTATION
   WITNESS = []
   AUTHORED = [[:SURSKIT,10],[:VIVILLON,12]].freeze
   EXPECTED_FAMILIES = [[:SURSKIT,:MASQUERAIN],[:SCATTERBUG,:SPEWPA,:VIVILLON]].freeze
@@ -85,6 +87,65 @@ module KalosR17DryWindowsProof
 
   def self.active; @active==true; end
   def self.policy?; @policy==true; end
+  def self.item_trial?; @item_trial==true; end
+
+  def self.install_test_reward(root)
+    step("AUDIT_INSTALLED_COMPILED_ITEMS")
+    original=GameData::Item::DATA.transform_values { |entry| Marshal.dump(entry) }
+    existing=[]
+    GameData::Item.each { |entry| existing << entry.id if entry.is_machine? && entry.move==:INFESTATION }
+    tm83=GameData::Item.try_get(:TM83)
+    need(tm83 && tm83.move==:BULLDOZE && tm83.pocket==9 && existing.empty? && !original.key?(ITEM),
+         "existing compatible machine or slot does not match the audited recipe: #{existing.inspect}")
+    step("COMPILED_ITEM_AUDIT #{original.length} original items, no Infestation machine")
+    target="PBS/items_kalos_infestation_draft.txt"
+    need(!File.exist?(target)&&!File.symlink?(target),"draft output not fresh")
+    File.binwrite(target,File.binread(File.join(root,"items_kalos_infestation_draft.txt")))
+    item_files=Dir.glob("PBS/items{,_*}.txt").select { |p| File.file?(p) && !File.symlink?(p) }.sort
+    need(item_files.include?("PBS/items.txt") && item_files.include?(target),"real native item's PBS missing")
+    step("COMPILE_DRAFT_WITH_ALL_ITEM_SOURCES")
+    Compiler.send(:compile_items,*item_files)
+    current=GameData::Item::DATA.transform_values { |entry| Marshal.dump(entry) }
+    missing=original.keys-current.keys
+    changes=original.keys.select { |k| current[k]!=original[k] }
+    need(missing.empty? && changes.empty? && (current.keys-original.keys)==[ITEM],
+         "item compile changed protected data: missing #{missing.first(6).inspect}; changed #{changes.first(6).inspect}")
+    record=GameData::Item.get(ITEM)
+    need(record.is_TM? && record.move==:INFESTATION && record.pocket==tm83.pocket &&
+         !record.consumed_after_use? && GameData::Item.get(:TM83).move==:BULLDOZE,
+         "draft not an actual reusable Infestation machine or shared TM83 changed")
+    load File.join(root,"KalosInfestationRewardDraft.rb")
+    BlueKalosOpeningBattle.singleton_class.prepend(KalosInfestationRewardDraft)
+    path=KalosInfestationRewardDraft::READY_FILE
+    need(!File.exist?(path) && !File.symlink?(path),"draft reward marker occupied")
+    File.write(path,KalosInfestationRewardDraft::READY_VALUE)
+    step("NATIVE_ITEM_COMPILED #{ITEM}")
+  end
+
+  def self.use_test_tm
+    step("TEACH_BY_NATIVE_ITEM_HANDLER")
+    ids=[:SURSKIT,:VIVILLON,:SHUCKLE,:BUTTERFREE,:VENONAT]
+    GameData::Species.each { |s| ids << s.species if s.form==0 && s.tutor_moves.include?(:INFESTATION) }
+    student=nil
+    ids.uniq.each do |species|
+      next unless GameData::Species.exists?(species)
+      mon=Pokemon.new(species,1)
+      next unless mon.compatible_with_move?(:INFESTATION) && !mon.hasMove?(:INFESTATION) &&
+                  mon.numMoves<Pokemon::MAX_MOVES
+      student=mon
+      break
+    end
+    need(student,"No actual compatible native student without Infestation")
+    dialog=Object.new
+    def dialog.pbMessage(*); nil; end
+    def dialog.pbConfirmMessage(*); true; end
+    scene=Object.new
+    def scene.pbUpdate; end
+    need($bag.quantity(ITEM)==1 && dialog.send(:pbUseItemOnPokemon,ITEM,student,scene)==true &&
+         student.hasMove?(:INFESTATION) && $bag.quantity(ITEM)==1,
+         "native reusable TM did not teach a real compatible Pokemon")
+    step("NATIVE_TM_TAUGHT #{student.species} INFESTATION")
+  end
 
   def self.check_loaded_policy
     plugins = load_data("Data/PluginScripts.rxdata")
@@ -113,7 +174,8 @@ module KalosR17DryWindowsProof
 
   def self.run
     root=File.realpath(ENV.fetch("KALOS_R17_DRY_OVERLAY"))
-    @policy=File.basename(root)=="kalos-viola-policy-overlay"
+    @item_trial=File.basename(root)=="kalos-viola-item-overlay"
+    @policy=item_trial? || File.basename(root)=="kalos-viola-policy-overlay"
     need((policy? || File.basename(root)=="kalos-viola-battle-overlay") &&
          !defined?(BlueKalosOpeningBattle),"wrong test profile")
     @trace=File.join(root,"stage-proof.txt")
@@ -141,6 +203,7 @@ module KalosR17DryWindowsProof
     item=GameData::Item.try_get(:TM83)
     need(item && item.move==:BULLDOZE,"shared TM83 no longer matches the reviewed installed edition")
     prior_tm=$bag.quantity(:TM83)
+    install_test_reward(root) if item_trial?
     state=BlueRegions.new_state("KALOS")
     $PokemonGlobal.blue_regions=state
     if policy?
@@ -165,24 +228,30 @@ module KalosR17DryWindowsProof
     need(!File.exist?(marker),"candidate already mounted a real ready marker")
     step("UNREADY_NPC")
     action
-    need(WITNESS.empty? && SOURCE.empty? && BlueRegions.local_achievements(state,"KALOS").empty?,
-         "unready battle awarded the badge")
+    need(WITNESS.empty? && SOURCE.empty? && BlueRegions.local_achievements(state,"KALOS").empty? &&
+         (!item_trial? || $bag.quantity(ITEM)==0),
+         "unready battle awarded badge or TM")
     File.write(marker,BlueKalosOpeningBattle::READY_VALUE)
     step("ACTUAL_COMBAT")
     action
     need(WITNESS.length==1 && WITNESS[0][0,2]==[1,1] &&
          WITNESS[0][2]>=2 && WITNESS[0][3]==[0,0],"genuine native battle did not defeat both opponents")
+    got_reward = lambda { item_trial? ? flags["viola_tm83_received"]==true && $bag.quantity(ITEM)==1 :
+                                      flags["viola_tm83_received"]!=true }
     need(BlueRegions.local_achievements(state,"KALOS")==["BUG"] &&
-         flags["viola_defeated"]==true && flags["viola_tm83_received"]!=true &&
-         $bag.quantity(:TM83)==prior_tm,"BUG or shared TM83 refusal missing")
+         flags["viola_defeated"]==true && got_reward.call &&
+         $bag.quantity(:TM83)==prior_tm && GameData::Item.get(:TM83).move==:BULLDOZE,
+         "BUG, scoped reward, or preservation of shared TM83 failed")
+    use_test_tm if item_trial?
     step("REPEAT_WITHOUT_DUPLICATION")
     action
     need(WITNESS.length==1 && SOURCE.length==1 && BlueRegions.local_achievements(state,"KALOS")==["BUG"] &&
-         flags["viola_tm83_received"]!=true && $bag.quantity(:TM83)==prior_tm,
+         got_reward.call && $bag.quantity(:TM83)==prior_tm,
          "repeat duplicated reward or bypassed the TM identity check")
     File.delete(marker)
+    File.delete(KalosInfestationRewardDraft::READY_FILE) if item_trial?
     step("COMPLETE")
-    File.write(File.join(root,"native-proof.txt"),policy? ? POLICY_MARKER : MARKER)
+    File.write(File.join(root,"native-proof.txt"),item_trial? ? ITEM_MARKER : (policy? ? POLICY_MARKER : MARKER))
   end
 
   def self.action

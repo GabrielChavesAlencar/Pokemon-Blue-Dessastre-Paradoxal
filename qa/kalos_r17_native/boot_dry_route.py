@@ -14,7 +14,7 @@ from prepare_restore import Marshal, RubyString, dump
 MARKER = "KALOS_R17_TWO_NATIVE_DRY_TRANSFERS_OK:2"
 
 
-def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=False, forest=False, santalune=False, viola=False, viola_policy=False):
+def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=False, forest=False, santalune=False, viola=False, viola_policy=False, viola_item=False):
     if (os.name != "nt" or os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
         raise ValueError("Native test requires an isolated hosted Windows runner")
@@ -58,13 +58,19 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         scope = "kalos-viola-policy"
         marker_expected = "KALOS_VIOLA_GYM_POLICY_NATIVE_OK:AUTHORED_SPECIES_BUG_ONCE_TM83_UNCHANGED"
         fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata")
-    viola_scene = viola or viola_policy
+    if viola_item:
+        assert not any((dendemille, r22, opening, story, forest, santalune, viola, viola_policy)) and base.name == "BlueFontes"
+        scope = "kalos-viola-item"
+        marker_expected = "KALOS_VIOLA_INFESTATION_NATIVE_OK:ONCE_TAUGHT_SHARED_TM83_UNCHANGED"
+        fixture_names = ("Map297.rxdata", "Map298.rxdata", "Map299.rxdata")
+    policy_scene = viola_policy or viola_item
+    viola_scene = viola or policy_scene
     assert base.parent == overlay.parent == work and overlay.name == scope + "-overlay"
     copy = work / (scope + "-throwaway")
     assert not copy.exists()
     before = {p.name: sha256(p.read_bytes()).digest() for p in (base/"Data").glob("Map*.rxdata")}
     shutil.copytree(base, copy)
-    if viola_policy:
+    if policy_scene:
         from viola_policy_trial import install_in_scratch
         install_in_scratch(work, copy, Path(__file__).resolve().parent)
     for name in fixture_names:
@@ -92,6 +98,8 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         namespace = "Kalos Viola Battle CI Fixture"
     if viola_policy:
         namespace = "Kalos Viola Gym Policy CI Fixture"
+    if viola_item:
+        namespace = "Kalos Viola Infestation QA Fixture"
     cfg.write_text(compiler_config(cfg.read_text(encoding="utf-8-sig"), namespace), encoding="utf8")
     assert save_namespace_valid(copy, namespace)
     write_compiler_ini(copy)
@@ -146,7 +154,7 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
         with (profile/"engine.txt").open("wb") as log:
             try:
                 result = subprocess.run([str(copy/"Game.exe"), "debug"], cwd=copy, env=env,
-                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=230 if viola_policy else (200 if viola else (150 if forest or santalune else 120)))
+                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=260 if viola_item else (230 if viola_policy else (200 if viola else (150 if forest or santalune else 120))))
                 code = result.returncode
             except subprocess.TimeoutExpired:
                 code = -1
@@ -164,11 +172,12 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
             if viola_scene:
                 trace = (overlay/"stage-proof.txt").read_text("ascii")
                 for line in trace.splitlines():
-                    if line.startswith(("NATIVE_SOURCE ", "EFFECTIVE_PARTY ", "COMBAT_END ", "NATIVE_POLICY_LOADED")):
+                    if line.startswith(("NATIVE_SOURCE ", "EFFECTIVE_PARTY ", "COMBAT_END ", "NATIVE_POLICY_LOADED",
+                                        "COMPILED_ITEM_AUDIT ", "NATIVE_ITEM_COMPILED ", "NATIVE_TM_TAUGHT ")):
                         print(line, flush=True)
             print(marker_expected, flush=True)
             return
-    if viola_policy:
+    if policy_scene:
         logs = work / f"{scope}-profile-2" / "engine.txt"
         if logs.is_file():
             print("Viola policy engine tail:", logs.read_bytes()[-4500:].decode("utf-8",errors="replace"), flush=True)
@@ -176,9 +185,10 @@ def run(base, overlay, *, dendemille=False, r22=False, opening=False, story=Fals
 
 
 if __name__ == "__main__":
-    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"], ["--opening"], ["--story"], ["--forest"], ["--santalune"], ["--viola"], ["--viola-policy"]):
+    if sys.argv[3:] not in ([], ["--dendemille"], ["--r22"], ["--opening"], ["--story"], ["--forest"], ["--santalune"], ["--viola"], ["--viola-policy"], ["--viola-item"]):
         raise SystemExit("Unsupported QA mode")
     run(Path(sys.argv[1]), Path(sys.argv[2]), dendemille=sys.argv[3:] == ["--dendemille"], r22=sys.argv[3:] == ["--r22"],
         opening=sys.argv[3:] == ["--opening"], story=sys.argv[3:] == ["--story"],
         forest=sys.argv[3:] == ["--forest"], santalune=sys.argv[3:] == ["--santalune"],
-        viola=sys.argv[3:] == ["--viola"], viola_policy=sys.argv[3:] == ["--viola-policy"])
+        viola=sys.argv[3:] == ["--viola"], viola_policy=sys.argv[3:] == ["--viola-policy"],
+        viola_item=sys.argv[3:] == ["--viola-item"])

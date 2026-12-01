@@ -20,6 +20,7 @@ name: "Kalos R17 · trilha seca no motor"
       - 'scripts/battle_polish/Story.rb'
       - 'scripts/battle_polish/Campaign.rb'
       - 'tests/kalos_authored_gym_policy.rb'
+      - 'tests/kalos_infestation_reward_draft.rb'
       - 'data/regions/kalos/opening-original-layouts.json'
 permissions:
   contents: read
@@ -29,7 +30,7 @@ concurrency:
 jobs:
   r17-detached-native:
     runs-on: windows-2022
-    timeout-minutes: 70
+    timeout-minutes: 75
     defaults:
       run:
         shell: pwsh
@@ -61,6 +62,7 @@ jobs:
           Copy-Item scope/qa/kalos_r17_native/dendemille_overlay.py,scope/qa/kalos_r17_native/check_dendemille.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/opening_corridor_overlay.py,scope/qa/kalos_r17_native/check_opening_corridor.rb -Destination $qa
           Copy-Item scope/qa/kalos_r17_native/viola_policy_trial.py -Destination $qa
+          Copy-Item scope/qa/kalos_r17_native/viola_item_trial.py,scope/qa/kalos_r17_native/items_kalos_infestation_draft.txt,scope/qa/kalos_r17_native/KalosInfestationRewardDraft.rb -Destination $qa
           Copy-Item scope/scripts/battle_polish/Story.rb (Join-Path $qa 'policy-Story.rb')
           Copy-Item scope/scripts/battle_polish/Campaign.rb (Join-Path $qa 'policy-Campaign.rb')
           ruby -c scope/scripts/battle_polish/Story.rb
@@ -288,3 +290,18 @@ jobs:
           python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --viola-policy
           if ($LASTEXITCODE -ne 0) { throw 'Nova política não comprovada no motor.' }
           Add-Content $env:GITHUB_STEP_SUMMARY 'Cópia independente com os dois scripts corrigidos: mantém Surskit/Vivillon, nível dinâmico, Bug uma vez e TM83 intacta. Sem publicação.'
+      - name: Auditar itens e verificar o rascunho Kalos da MT Infestation
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          ruby scope/tests/kalos_infestation_reward_draft.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Política isolada da MT não passou nos testes Ruby.' }
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-r17-native-dry-tools'
+          $prior = Join-Path $env:RUNNER_TEMP 'kalos-viola-policy-overlay'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-viola-item-overlay'
+          ruby -c (Join-Path $qa 'KalosInfestationRewardDraft.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe do rascunho inválida.' }
+          python -B (Join-Path $qa 'viola_item_trial.py') $env:BLUE_QA_ROOT $prior $out $qa
+          if ($LASTEXITCODE -ne 0) { throw 'Conflito na auditoria de itens; nada foi montado.' }
+          python -B (Join-Path $qa 'boot_dry_route.py') $env:BLUE_QA_ROOT $out --viola-item
+          if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa de uso/recibo da MT.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Apenas QA: fontes e catálogo compilado auditados; MT proposta ensinou Infestation de verdade, concedida uma vez, sem alterar a TM83 de Bulldoze.'
