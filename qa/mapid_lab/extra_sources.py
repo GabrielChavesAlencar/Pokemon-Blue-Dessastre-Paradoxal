@@ -81,7 +81,7 @@ def add_sinnoh(archive, stage, plan):
     tiles_file = stage/"Data/Tilesets.rxdata"
     infos = loads(info_file.read_bytes())
     palettes = loads(tiles_file.read_bytes())
-    old_count, old_palettes = len(infos), deepcopy(palettes)
+    old_count, old_palettes = len(infos), copy.deepcopy(palettes)
     with verified_archive(archive,"maps") as z:
         pref = MAP_ROOT
         source_idx = loads(member(z, pref+"Data/MapInfos.rxdata"))
