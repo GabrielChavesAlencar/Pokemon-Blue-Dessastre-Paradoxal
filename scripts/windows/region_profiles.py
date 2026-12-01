@@ -93,12 +93,9 @@ def sync_project(project, target):
     stamp = target / SOURCE_STAMP
     if stamp.is_file() and stamp.read_text(encoding="ascii") == revision:
         return
-    for component in ("assets", "data", "scripts", "server", "site/public/data"):
+    for component in ("assets", "data", "scripts", "server", "site/assets", "site/public/assets", "site/public/data"):
         shutil.copytree(project / component, target / component, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("__pycache__"))
-    (target / "site/assets").mkdir(parents=True, exist_ok=True)
-    for name in ("fan-extras.tar.gz", "fan-pokemon.tar.gz"):
-        shutil.copy2(project / "site/assets" / name, target / "site/assets" / name)
     stamp.parent.mkdir(parents=True, exist_ok=True)
     stamp.write_text(revision, encoding="ascii")
 

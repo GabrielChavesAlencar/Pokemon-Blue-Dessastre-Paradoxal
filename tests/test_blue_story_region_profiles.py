@@ -46,6 +46,18 @@ class RegionalProfilesTests(unittest.TestCase):
                 profiles.prepare_local(self.project, self.project, "kanto")
             install.assert_not_called()
 
+    def test_profile_source_copy_includes_assets_needed_by_campaign_preparation(self):
+        for relative in ("assets", "data", "scripts", "server", "site/assets", "site/public/data",
+                         "site/public/assets/future-eevee", profiles.WORK):
+            (self.project / relative).mkdir(parents=True, exist_ok=True)
+        (self.project / profiles.WORK / "launcher-revision.txt").write_text("a" * 40, encoding="ascii")
+        asset = Path("site/public/assets/future-eevee/sprites-atlas.png")
+        (self.project / asset).write_bytes(b"fixture")
+        target = profiles.profile_root(self.project, "kanto")
+        profiles.sync_project(self.project, target)
+        self.assertEqual((target / asset).read_bytes(), b"fixture")
+        self.assertFalse((target / "game").exists())
+
     def test_profiles_use_distinct_save_names_and_repeat_without_rewriting(self):
         kanto, johto = (profiles.profile_root(self.project, region) for region in profiles.CHOICES)
         identities = []

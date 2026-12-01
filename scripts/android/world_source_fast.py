@@ -51,7 +51,7 @@ APPROVED_WINDOWS_MIGRATION_TREES = {
 # Accept the reviewed pair together, without exempting either path from checks.
 WINDOWS_PROFILE_SCOPES = {
     (("100644", "blob", "d811923e0283debfd0d0f1a9721a879dc5af37d4"),
-     ("040000", "tree", "641b75e6986351c75c44a44d72875c12a321b290")):
+     ("040000", "tree", "9d8fc3f1de092269cdd93d0baa600e155116dcc8")):
     (("100644", "blob", "9ce07b3bea912f817164e4c0b77f0036a4d5bbf2"),
      ("040000", "tree", "98b053220583b4a4f7eeeb78f9b13f43d5e5afe3")),
 }
