@@ -13,6 +13,7 @@ from projection import Source
 from registry import RegistryError
 
 VERSION = "blue-mapid-lab-w06a"
+NATIVE_SLOT = "Blue MapID Lab Synthetic.rxdata"
 POINTS = {"current": "region-start", "healing": "respawn", "dive": "dive", "fly": "fly"}
 
 
@@ -97,9 +98,10 @@ def locked(root):
         lock.rmdir()
 
 
-def install(root, expected_old, replacement, failpoint=lambda phase: None):
+def install(root, expected_old, replacement, failpoint=lambda phase: None, *, name="synthetic.save"):
+    need(name in ("synthetic.save",NATIVE_SLOT), "not a fixed lab slot")
     with locked(root) as d:
-        slot = plain(d/"synthetic.save")
+        slot = plain(d/name)
         installed = slot.read_bytes()
         need(digest(installed) == expected_old,"save changed; leave bytes untouched")
         back = plain(d/"synthetic.backup", True)
@@ -116,9 +118,10 @@ def install(root, expected_old, replacement, failpoint=lambda phase: None):
         return "installed"
 
 
-def rollback(root):
+def rollback(root, *, name="synthetic.save"):
+    need(name in ("synthetic.save",NATIVE_SLOT), "not a fixed lab slot")
     with locked(root) as d:
-        slot, back, journal = (plain(d/name) for name in ("synthetic.save","synthetic.backup","synthetic.journal"))
+        slot, back, journal = (plain(d/name) for name in (name,"synthetic.backup","synthetic.journal"))
         original = back.read_bytes()
         claim = json.loads(journal.read_bytes())
         need(claim["schema"] == VERSION and digest(original) == claim["before"],"invalid rollback backup")
