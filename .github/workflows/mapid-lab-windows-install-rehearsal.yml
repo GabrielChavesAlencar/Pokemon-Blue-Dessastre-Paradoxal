@@ -1,0 +1,92 @@
+name: "Blue MapID Lab W09a - instalar do zero e abrir mapa alto no Windows"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-windows-install-rehearsal.yml'
+      - 'qa/mapid_lab/windows_install_rehearsal.py'
+      - 'qa/mapid_lab/test_install_rehearsal.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w09a
+  cancel-in-progress: false
+jobs:
+  isolated-windows-install:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercitar limites rápidos da instalação descartável
+        run: python -m unittest discover -s qa/mapid_lab -p 'test_install_rehearsal.py' -v
+      - name: Obter fontes públicas fixadas em pasta separada da instalação
+        run: |
+          $source = Join-Path $env:RUNNER_TEMP 'w09-source'
+          $target = Join-Path $env:RUNNER_TEMP 'w07b2a-install'
+          if ((Test-Path -LiteralPath $source) -or (Test-Path -LiteralPath $target)) { throw 'Raiz do ensaio já existe' }
+          $candidate = Join-Path $source 'Blue-MapID-Lab'
+          $runtime = Join-Path $candidate 'runtime'
+          New-Item -ItemType Directory -Path $candidate | Out-Null
+          git init "$runtime"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$runtime" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$runtime" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $mesa)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$mesa" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Preparar candidato do launcher do Lab, ainda sem instalação
+        run: |
+          python qa/mapid_lab/windows_install_rehearsal.py prepare
+          if ($LASTEXITCODE -ne 0) { throw 'Candidato original não foi preparado' }
+          $source = Join-Path $env:RUNNER_TEMP 'w09-source'
+          $candidate = Join-Path $source 'Blue-MapID-Lab'
+          $stage = Get-Content -LiteralPath (Join-Path $candidate 'native-title-stage.json') -Raw | ConvertFrom-Json
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (-not (Test-Path -LiteralPath $csc -PathType Leaf)) { throw 'Compilador Windows ausente' }
+          $launcher = (Resolve-Path -LiteralPath 'qa/mapid_lab/BlueMapIDLabLauncher.cs').Path
+          $launcherExe = Join-Path $candidate 'Blue-MapID-Lab.exe'
+          $identity = Join-Path $source 'LabPackage.cs'
+          @"
+          internal static class LabPackage {
+            internal const string RuntimeSha256 = "$($stage.runtime)";
+            internal const string RuntimeConfigSha256 = "$($stage.configuration)";
+            internal const string RuntimeKind = "native-donor-stock-title";
+            internal const string DataOrg = "Blue-MapID-Lab";
+            internal const string DataApp = "QA-Native-Title";
+          }
+          "@ | Set-Content -LiteralPath $identity -Encoding ascii
+          & $csc /nologo /target:exe /platform:x64 "/out:$launcherExe" "$launcher" "$identity"
+          if ($LASTEXITCODE -ne 0) { throw 'Executável de ensaio não compilou' }
+          [IO.File]::WriteAllText((Join-Path $candidate '.blue-mapid-lab-owner'), "blue-mapid-lab-launcher-v1`n", [Text.Encoding]::ASCII)
+      - name: Instalar do zero, rejeitar caminhos misturados e recuperar interrupção
+        run: |
+          python qa/mapid_lab/windows_install_rehearsal.py install
+          if ($LASTEXITCODE -ne 0) { throw 'Instalação descartável não comprovada' }
+      - name: Continue pela instalação efetiva e prova da leitura do mapa alto
+        run: |
+          python qa/mapid_lab/verify_windows_native_title.py "$env:RUNNER_TEMP/w07b2a-install/Blue-MapID-Lab" "$env:RUNNER_TEMP/mapid-w07b2d-high-continue.json" --continue-high
+          if ($LASTEXITCODE -ne 0) { throw 'Continue nativo no mapa alto não comprovado' }
+          python qa/mapid_lab/windows_install_rehearsal.py verify
+          if ($LASTEXITCODE -ne 0) { throw 'Recibo combinado recusado' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-w09a-windows-install-json-only
+          path: ${{ runner.temp }}/mapid-w09a-windows-install.json
+          if-no-files-found: error
+          retention-days: 14
