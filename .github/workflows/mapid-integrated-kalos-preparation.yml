@@ -1,0 +1,56 @@
+name: "MapID - preparar as 20 portas iniciais de Kalos"
+on:
+  push:
+    branches: [feature/mapid-windows-integrado]
+    paths:
+      - '.github/workflows/mapid-integrated-kalos-preparation.yml'
+      - 'qa/mapid_lab/integrated_kalos_preparation.py'
+      - 'qa/mapid_lab/kalos_lab_windows_opening_doors.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-kalos-klr04
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-windows-integrado'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Baixar o arquivo original de paletas FRLG
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-kalos-frlg.rar'
+          if (Test-Path $archive) { throw 'Arquivo de origem já existe' }
+          $src = (Get-Content 'kalos-provenance/qa/kalos_fossil_windows/windows_sources.json' -Raw | ConvertFrom-Json).frlg_archive
+          curl.exe --fail --location --retry 3 --max-time 180 $src.url --output $archive
+          if ($LASTEXITCODE -ne 0) { throw 'Download oficial FRLG falhou' }
+          if ((Get-Item $archive).Length -ne $src.size -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $src.sha256) { throw 'Arquivo FRLG não corresponde à fonte fixada' }
+      - name: Validar as portas autorais sem iniciar o jogo
+        run: python qa/mapid_lab/integrated_kalos_preparation.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/blue-mapid-kalos-frlg.rar" "kalos-provenance" "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-kalos-prep.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-integrated-kalos-preparation-receipt
+          path: ${{ runner.temp }}/blue-mapid-kalos-prep.json
+          if-no-files-found: error
+          retention-days: 14

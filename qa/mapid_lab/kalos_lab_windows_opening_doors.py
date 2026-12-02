@@ -23,22 +23,15 @@ def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def run(stock, archive, mesa, source, seven, receipt):
-    runner = Path(os.environ["RUNNER_TEMP"]).resolve()
-    stock = stock.resolve(strict=True)
-    source = source.resolve(strict=True)
-    need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
-         stock.parent == runner and stock.name == "blue-mapid-donor" and not receipt.exists(),
-         "not isolated Windows QA")
-    for repo, pin in ((stock, DONOR), (source, "20205a1ef79766b783b72add9989741ad46c3888")):
-        need(subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip() == pin,
-             "unexpected immutable source revision")
+def stage(stock, source, verified, staged):
+    """Project the 20 authored opening doors, without running Game.exe."""
+    need(subprocess.check_output(["git","-C",str(source),"rev-parse","HEAD"],text=True).strip()
+         == "20205a1ef79766b783b72add9989741ad46c3888","wrong Kalos source commit")
     sys.path[:0] = [str(source/"qa"/"kalos_fossil_windows"),str(source/"scripts"/"regions"),str(source)]
     import standalone
     import kalos_opening_bundle as bundle
     need(all(Path(m.__file__).resolve().is_relative_to(source) for m in (standalone,bundle)),
          "source imports escaped the pinned checkout")
-    verified = standalone.extract(archive,runner/"blue-mapid-klr04-frlg",seven)
     sheets,graphics,tiles = standalone.palettes(verified,loads((stock/"Data/Tilesets.rxdata").read_bytes()))
     candidate = json.loads(Path(__file__).with_name("kalos_lab_candidate.json").read_text(encoding="utf-8"))
     need(candidate["source"] == "20205a1ef79766b783b72add9989741ad46c3888","wrong candidate pin")
@@ -63,7 +56,6 @@ def run(stock, archive, mesa, source, seven, receipt):
     journey = [ids[n] for n in route]
     need(len(journey)==21 and set(zip(route,route[1:]))==expected,"incomplete opening itinerary")
     doors = []
-    staged=runner/"blue-mapid-klr04-terrain"
     staged.mkdir()
     arts=dict(graphics)
     need(all(ART.fullmatch(rel) for rel in arts),"unexpected external graphic")
@@ -112,6 +104,25 @@ def run(stock, archive, mesa, source, seven, receipt):
         with path.open("xb") as f:
             f.write(data)
     hashes={rel:sha(staged/rel) for rel in arts}
+    return hashes, cfg
+
+
+def run(stock, archive, mesa, source, seven, receipt):
+    runner = Path(os.environ["RUNNER_TEMP"]).resolve()
+    stock = stock.resolve(strict=True)
+    source = source.resolve(strict=True)
+    need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
+         stock.parent == runner and stock.name == "blue-mapid-donor" and not receipt.exists(),
+         "not isolated Windows QA")
+    for repo, pin in ((stock, DONOR), (source, "20205a1ef79766b783b72add9989741ad46c3888")):
+        need(subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip() == pin,
+             "unexpected immutable source revision")
+    from kalos_lab_windows_terrains import standalone_source
+    verified = standalone_source(archive,runner/"blue-mapid-klr04-frlg",seven,source)
+    staged=runner/"blue-mapid-klr04-terrain"
+    hashes,cfg=stage(stock,source,verified,staged)
+    journey=cfg["journey"]
+    doors=cfg["doors"]
     original = {p: sha(p) for p in (stock / "Data").glob("Map*.rxdata") if re.fullmatch(r"Map[0-9]+\.rxdata", p.name)}
     need(len(original) == 207, "donor map inventory drift")
     old_index = loads((stock / "Data/MapInfos.rxdata").read_bytes())
