@@ -229,21 +229,40 @@ def run(game,prior,mesa,receipt,extended=False):
         changes=[n for n,d in mounted.items() if sha256(read_map_data(game,n)).hexdigest()!=d]
         if changes:
             print("IB03_NATIVE_DIFF_PATHS", json.dumps(sorted(changes)), flush=True)
-        need(set(changes)<=CONTROL, "mounted map or graphics bytes changed during native probe: "+repr(changes))
+        unova={"Data/Map%d.rxdata"%n for n in range(4000,4007)}
+        need(set(changes)<=CONTROL|unova, "unexpected bytes changed during native probe: "+repr(changes))
+        failures={}
         for name in sorted(changes):
             before=loads(read_map_data(stage,name))
             after=loads(read_map_data(game,name))
-            if isinstance(before,dict) and isinstance(after,dict):
-                detail=sorted(k for k in before.keys()|after.keys() if before.get(k)!=after.get(k))[:20]
+            if before==after:
+                controls_reencoded.append(name)
+                continue
+            if hasattr(before,"attrs") and hasattr(after,"attrs"):
+                detail=sorted(k for k in before.attrs.keys()|after.attrs.keys()
+                              if before.attrs.get(k)!=after.attrs.get(k))
+                if "@tileset_id" in detail:
+                    detail.append(f"palette:{before.attrs['@tileset_id']}=>{after.attrs['@tileset_id']}")
+                if "@events" in detail:
+                    events_before,events_after=before.attrs["@events"],after.attrs["@events"]
+                    detail.append(f"event ids:{sorted(events_before)}=>{sorted(events_after)}")
+                failures[name]=detail
+            elif isinstance(before,dict) and isinstance(after,dict):
+                failures[name]=[len(before),len(after),sorted(
+                    k for k in before.keys()|after.keys() if before.get(k)!=after.get(k))[:20]]
             elif isinstance(before,list) and isinstance(after,list):
-                detail=[i for i,(a,b) in enumerate(zip(before,after)) if a!=b][:20]
+                changed=[i for i,(v,w) in enumerate(zip(before,after)) if v!=w]
+                fields={i: sorted(k for k in before[i].attrs.keys()|after[i].attrs.keys()
+                                 if before[i].attrs.get(k)!=after[i].attrs.get(k))
+                        for i in changed[:20] if hasattr(before[i],"attrs") and hasattr(after[i],"attrs")}
+                failures[name]=[len(before),len(after),changed[:20],fields]
             else:
-                detail=[]
-            need(before==after, f"native control data {name} changed (prior={len(before)}, now={len(after)}, sample={detail})")
-            controls_reencoded.append(name)
-
+                failures[name]="unexpected types"
+        if failures:
+            print("IB03_NATIVE_TYPED_DIFFERENCES",json.dumps(failures,sort_keys=True),flush=True)
+        need(not failures,"native rewrites changed decoded map/palette data")
     receipt.write_text(json.dumps({"marker":result_marker,"maps_indexed":total,"stock_unchanged":207,
-        "native_map_loads":len(index),"ordered_native_index":index,"control_tables_reencoded_without_data_changes":controls_reencoded,
+        "native_map_loads":len(index),"ordered_native_index":index,"files_reencoded_without_data_changes":controls_reencoded,
         "same_process":True,"native_roundtrips":[[348,352,348],[1001,1000,1001]],
         "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
         "published":False},indent=2)+"\n",encoding="utf8")
