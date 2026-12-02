@@ -79,3 +79,6 @@ Registre aqui os novos mapas validados e os conflitos físicos confirmados, com 
 
 **Evidências:** [KA00](kalos/KA00_BASELINE_EXECUCAO.md) · [KA02 histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/410) · [KA02 atual](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/416) · [Sinnoh/Unova histórico](MAPIDS_DECADES_SINNOH_UNOVA_2026-11-17.md) · [Contrato Johto](../data/regions/johto-stage12-package-contract.json) · [Roadmap Kanto e Sevii](KANTO_ROADMAP_PUBLICACAO_WINDOWS_ANDROID.md).
 
+## MapID Lab: proposta isolada de Kanto
+
+Consulte o [remapeamento de Kanto](BLUE_MAPID_KANTO_REMAP.md) e sua tabela candidata. Ela é uma projeção do laboratório, não uma segunda fonte de IDs legados, não coloca novos IDs em produção e não muda a tabela acima. Não usar esses números para resolver donos de saves legados.

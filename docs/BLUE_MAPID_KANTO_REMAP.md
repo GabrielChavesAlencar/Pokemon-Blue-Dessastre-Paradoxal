@@ -9,3 +9,7 @@ KR01 reproduz a tabela nos mapas reais e inventaria índice, transferências, co
 KR02: projetar os mapas sanitizados do overlay de Kanto em artefato separado: reescrever destinos tipados em eventos, PBS e índice; resolver distintamente pais meramente organizacionais, limites externos e constantes nos scripts do jogo. Bloquear montagem se alguma referência ativa ficar ambígua. Disponibilizar somente laudos; nenhuma gravação na instalação do jogador.
 
 KR03: validar portas, conexões, entrada e retorno com o jogo em runner isolado, e migração de saves de teste com origem comprovada, recusando perfis misturados. Próximas regiões seguem o mesmo contrato em seus blocos, começando por Johto. Android e Blue-Story continuam fora desta fase; nenhuma faixa nova foi aprovada na versão publicada.
+
+### KR02a: arquivos de geometria
+
+Em um diretório descartável novo, KR02a gera 178 arquivos com os nomes de IDs candidatos e um novo MapInfos. A geometria e a referência de tileset do doador são conferidas após escrever e reler cada arquivo; eventos, encontros e áudio não são montados. O índice do segundo passo é autônomo: 70 parentes organizacionais de fora da escolha ficam explicitamente na raiz do índice *de geometria*, não no jogo. Nenhum arquivo Decades é reescrito e somente o recibo JSON vai para o GitHub. O próximo passo é compor com os tilesets e o overlay sanitizado Kanto, projetar e fechar referências ativas; esta prova de geometria não torna um mapa jogável.

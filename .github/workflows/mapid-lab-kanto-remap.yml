@@ -1,10 +1,12 @@
-name: "Blue MapID Lab KR01 - projeção de Kanto"
+name: "Blue MapID Lab KR01/KR02a - IDs e geometria de Kanto"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
     paths:
       - '.github/workflows/mapid-lab-kanto-remap.yml'
       - 'qa/mapid_lab/kanto_remap_audit.py'
+      - 'qa/mapid_lab/kanto_remap_geometry.py'
+      - 'qa/mapid_lab/test_kanto_remap_geometry.py'
       - 'qa/mapid_lab/kanto_remap_candidate.json'
       - 'qa/mapid_lab/test_kanto_remap_audit.py'
 permissions:
@@ -32,7 +34,7 @@ jobs:
           python-version: '3.12'
       - name: Rodar testes de projeção e inventário
         run: |
-          python -m unittest discover -s qa/mapid_lab -p test_kanto_remap_audit.py -v
+          python -m unittest discover -s qa/mapid_lab -p "test_kanto_remap_*.py" -v
           if ($LASTEXITCODE -ne 0) { throw 'Regressão da projeção.' }
       - name: Reconciliar a fonte FRLG com o censo oficial fixado de Decades
         env:
@@ -52,10 +54,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível extrair apenas os dados autorais.' }
           python qa/mapid_lab/kanto_remap_audit.py "$src/Essentials FRLG" $archive $stock $report
           if ($LASTEXITCODE -ne 0) { throw 'A projeção não conferiu com os mapas reais.' }
-      - name: Anexar somente o laudo de IDs
+      - name: Remapear arquivos de geometria e índice no diretório isolado
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr01-frlg.rar'
+          $src = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr01-inert'
+          $audit = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr01-kanto.json'
+          $output = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr02a-geometry'
+          $report = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr02a-kanto.json'
+          python qa/mapid_lab/kanto_remap_geometry.py "$src/Essentials FRLG" $archive $audit $output $report
+          if ($LASTEXITCODE -ne 0) { throw 'Arquivos de geometria não conferem no estágio isolado.' }
+      - name: Anexar somente os laudos de IDs e geometria
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-lab-kr01-kanto
-          path: ${{ runner.temp }}/blue-mapid-kr01-kanto.json
+          name: mapid-lab-kr01-kr02a-kanto
+          path: |
+            ${{ runner.temp }}/blue-mapid-kr01-kanto.json
+            ${{ runner.temp }}/blue-mapid-kr02a-kanto.json
           if-no-files-found: error
           retention-days: 14
