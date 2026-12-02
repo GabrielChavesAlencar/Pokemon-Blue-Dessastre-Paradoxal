@@ -33,7 +33,16 @@ def render_gate(source, expected):
     need(source[i:].count(loc)==1,"cannot bind exact remapped registry to the scoped Kanto gate")
     checks=loc+'''    return nil unless ENV["BLUE_MAPID_KR04D_NONCE"].to_s.match?(/\\A[0-9a-f]{24}\\z/) && raw.match?(/"lab_only"\\s*:\\s*true/) && expected_count == 182
     return nil unless pairs.to_h.transform_values(&:to_i) == '''+ruby_map(expected)+'\n'
-    return source[:i]+source[i:].replace(loc,checks,1)
+    source=source[:i]+source[i:].replace(loc,checks,1)
+    j=source.index("\n  def self.kanto_integrated?",i)
+    gate=source[i:j].splitlines(keepends=True)
+    labels={n:line.strip() for n,line in enumerate(gate) if "return nil" in line}
+    for n in labels:
+        old=gate[n]
+        probe=f'(File.binwrite("Data/blue-mapid-kr04d-gate.txt", "{n}"); return nil)'
+        gate[n]=old.replace("return nil",probe,1)
+    tagged=source[:i]+"".join(gate)+source[j:]
+    return tagged, labels
 
 def inject(raw):
     obj=Marshal(raw);rows=obj.read()
@@ -47,6 +56,21 @@ def inject(raw):
 '''+calls+'''
       nonce=ENV.fetch("BLUE_MAPID_KR04D_NONCE")
       raise "native reindexed fixture environment absent" unless nonce.match?(/\\A[0-9a-f]{24}\\z/)
+      spawn=BlueRegionStart.kanto_spawn
+      compact=BlueRegionStart.kanto_compact_maps(spawn)
+      integrated=BlueRegionStart.kanto_integrated?
+      needed=["Data/MapInfos.rxdata","Data/Tilesets.rxdata","PBS/encounters_kanto.txt",
+        "PBS/trainers_kanto.txt","PBS/trainer_types_kanto.txt","PBS/map_metadata_kanto.txt",
+        "PBS/map_connections_kanto.txt","Data/blue-kanto-locale.dat","Data/blue-kanto-npc-dialogues.dat",
+        "Data/blue-kanto-pewter-route3-gate.txt","Data/blue-kanto-pewter-mom-sprite.txt",
+        "Data/blue-kanto-viridian-route2-line.txt","Data/blue-kanto-silph-floors.txt",
+        "Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb"]
+      missing=needed.reject { |name| File.file?(name) }
+      unless compact && compact.size==182 && integrated
+        source=BlueRegionStart.method(:kanto_compact_maps).source_location
+        condition=(File.binread("Data/blue-mapid-kr04d-gate.txt") if File.file?("Data/blue-mapid-kr04d-gate.txt"))
+        raise "runtime K06 gate status: spawn=#{spawn.inspect} compact=#{compact&.size.inspect} integrated=#{integrated.inspect} missing=#{missing.inspect} source=#{source.inspect} failed_label=#{condition.inspect}"
+      end
       KantoK06CeladonNativeCheck.run
       ids = [125,126,127,128].map { |sid| BlueKantoPilot.kanto_map_id(sid) }
       raise "wrong Celadon runtime indices" unless ids == [598,599,74,75]
@@ -86,7 +110,8 @@ def run(game,prior,mesa,receipt):
     source=(ROOT/"scripts/battle_polish/RegionStart.rb").read_text(encoding="utf-8-sig")
     actual_src=(game/REGION).read_text(encoding="utf-8-sig")
     need(actual_src==source,"runtime's stock RegionStart bytes do not match repository")
-    (game/REGION).write_text(render_gate(source,expected),encoding="utf8")
+    ruby,labels=render_gate(source,expected)
+    (game/REGION).write_text(ruby,encoding="utf8")
     for f in FILES:
         target=game/"Data"/f
         need(not target.exists(),"native fixture already staged")
@@ -119,7 +144,12 @@ def run(game,prior,mesa,receipt):
                 proc.kill();proc.wait();status="timeout"
         tail=log.read_text(encoding="utf8",errors="replace")[-6000:]
         if error.exists():
-            raise RuntimeError(error.read_text(encoding="utf8",errors="replace")[-9000:])
+            detail=error.read_text(encoding="utf8",errors="replace")[-9000:]
+            gate=game/"Data/blue-mapid-kr04d-gate.txt"
+            if gate.is_file():
+                mark=int(gate.read_text(encoding="ascii"))
+                detail+="\nExact readiness condition: "+labels.get(mark,"unknown guard")
+            raise RuntimeError(detail)
         if proof.exists():
             need(status==0 and official.is_file() and proof.read_text(encoding="ascii")==
                  f"{nonce},{MARKER},598,599,74,75","native Celadon receipt mismatch")
