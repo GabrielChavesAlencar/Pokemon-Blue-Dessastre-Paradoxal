@@ -110,8 +110,16 @@ module BlueMapIDComposedQA
       File.binwrite(File.join(profile,"stage.txt"),"walking #{from}->#{to}")
       cross(scene,edges.fetch([from,to]))
     end
-    require!(witnessed.size==20 && witnessed.map { |row| row.fetch("steps") }.all? { |n| n>0 } &&
-      journey.uniq.sort==ids && position[0]==5000 && Dir.empty?(saves),"Kalos geometry walkthrough incomplete")
+    require!(witnessed.size==20 && witnessed.map { |row| row.fetch("steps") }.all? { |n| n>0 },
+             "Kalos did not walk each transfer")
+    require!(journey.uniq.sort==ids && position[0]==5000,"Kalos did not return after covering all maps")
+    # The bundled autosave plugin may run during this long native walk.
+    # Strictly identify it; no manual or personal save is loaded or accepted.
+    outputs=Dir.children(saves).sort
+    require!(outputs.all? { |n| n.match?(/\AAuto [1-9]\d*\.(rxdata|sav)(\.bak|\.backup)?\z/i) &&
+      File.file?(File.join(saves,n)) && !File.symlink?(File.join(saves,n)) },
+      "Unexpected disposable save output #{outputs.inspect}")
+    File.binwrite(File.join(profile,"autosaves.txt"),outputs.join("\n"))
     File.binwrite(File.join(profile,"terrain.txt"),
       ([ENV.fetch("BLUE_MAPID_NONCE")] + journey + witnessed.map { |r| r.fetch("steps") }).join(","))
   ensure

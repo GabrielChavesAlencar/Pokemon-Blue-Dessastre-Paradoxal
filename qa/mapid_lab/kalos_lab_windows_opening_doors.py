@@ -159,13 +159,19 @@ def run(stock, archive, mesa, source, seven, receipt):
     need(proof[:22]==[nonce,*map(str,journey)] and len(proof)==42
          and all(v.isdecimal() and int(v)>0 for v in proof[22:]),"native traversal witness mismatch")
     steps=sum(map(int,proof[22:]))
-    need(not list((profile/"saves").iterdir()) and all(sha(p)==v for p,v in original.items()) and
+    auto_rows=sorted((profile/"saves").iterdir())
+    autos=[x.name for x in auto_rows]
+    need(autos==(profile/"autosaves.txt").read_text().splitlines() and
+         all(x.is_file() and not x.is_symlink() and x.stat().st_size>100 and
+             re.fullmatch(r"Auto [1-9]\d*\.(?:rxdata|sav)(?:\.bak|\.backup)?",x.name,re.I) for x in auto_rows),
+         "unexpected disposable save output: "+repr(autos))
+    need(all(sha(p)==v for p,v in original.items()) and
          all(sha(stock/rel)==digest for rel,digest in hashes.items()),
-         "native stage changed a map/file or created a save")
+         "native stage changed a protected map or staged file")
     result={"marker":MARKER, "loaded_ids":sorted(IDS),"authored_terrains_loaded":11,
             "stock_maps_unchanged":len(original), "campaign_events_tested":False,
             "native_transfers":20,"native_steps":steps,
-            "save_created":False,"commit":os.environ["GITHUB_SHA"]}
+            "manual_save_created":False,"disposable_autosaves":autos,"commit":os.environ["GITHUB_SHA"]}
     with receipt.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2)
         f.write("\n")
