@@ -1,4 +1,4 @@
-name: "Johto regional - Escada entre o primeiro e segundo andar do Farol"
+name: "Johto regional - Escada entre o segundo e terceiro andar do Farol"
 
 on:
   push:
@@ -92,6 +92,8 @@ on:
       - 'qa/unified_campaign/JohtoOlivineLighthouse1FCleanCheck.rb'
       - 'qa/unified_campaign/johto_olivine_lighthouse_2f_clean.py'
       - 'qa/unified_campaign/JohtoOlivineLighthouse2FCleanCheck.rb'
+      - 'qa/unified_campaign/johto_olivine_lighthouse_3f_clean.py'
+      - 'qa/unified_campaign/JohtoOlivineLighthouse3FCleanCheck.rb'
       - 'qa/unified_campaign/JohtoRoute40R41WetCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
@@ -151,7 +153,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_olivine_lighthouse_2f_clean
+        run: python -m qa.unified_campaign.johto_olivine_lighthouse_3f_clean
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
