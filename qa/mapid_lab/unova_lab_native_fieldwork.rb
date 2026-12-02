@@ -246,10 +246,10 @@ begin
   raise "incorrect ranges" unless config.fetch("map_ids").values.sort==(4000..4006).to_a
   File.binwrite(File.join(profile,"stage.txt"),"compiling stock Encounter PBS for Rota 1")
   existing=GameData::Encounter::DATA.dup
-  raise "original Rota 1 ID occupied" if GameData::Encounter.try_get(4004,0)
+  raise "original Rota 1 ID occupied" if existing.key?(:"4004_0")
   Compiler.send(:compile_encounters,"PBS/encounters_blue_mapid_ur03.txt")
   new_data=GameData::Encounter::DATA.dup
-  raise "unexpected compiler scopes" unless new_data.size==1 && GameData::Encounter.try_get(4004,0) &&
+  raise "unexpected compiler scopes" unless new_data.keys==[:"4004_0"] && GameData::Encounter.get(4004,0) &&
       (existing.keys & new_data.keys).empty?
   GameData::Encounter::DATA.replace(existing.merge(new_data))
   GameData::Encounter.save
