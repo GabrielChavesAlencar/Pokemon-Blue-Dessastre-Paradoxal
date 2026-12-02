@@ -1,4 +1,4 @@
-name: "Johto regional - Chegadas nativas da Rota 39 e de Olivine"
+name: "Johto regional - Início da Rota 40 após Surf nativo"
 
 on:
   push:
@@ -80,6 +80,8 @@ on:
       - 'qa/unified_campaign/JohtoCianwoodGymColdCheck.rb'
       - 'qa/unified_campaign/johto_r39_olivine_story.py'
       - 'qa/unified_campaign/JohtoR39OlivineStoryCheck.rb'
+      - 'qa/unified_campaign/johto_r40_story_surf.py'
+      - 'qa/unified_campaign/JohtoRoute40StorySurfCheck.rb'
       - 'qa/unified_campaign/JohtoRoute40R41WetCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
@@ -139,7 +141,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_r39_olivine_story
+        run: python -m qa.unified_campaign.johto_r40_story_surf
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
