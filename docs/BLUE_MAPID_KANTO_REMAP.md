@@ -17,3 +17,9 @@ Em um diretório descartável novo, KR02a gera 178 arquivos com os nomes de IDs 
 ### KR02b: índice e portas do overlay sanitizado
 
 O runner recria apenas o piloto limpo de 178 mapas, pela receita normal do projeto, separado de Decades. KR02b vincula IDs legados do piloto, IDs de origem e IDs candidatos sem usar o número como identidade. Confere que o índice Decades e os arquivos esperados batem. Para comandos RGSS 201 diretos, produz o destino remapeado com as mesmas coordenadas, direção e transição. Comandos com variáveis, autoria não resolvida e callbacks entram na lista de revisão. A saída é somente um laudo com os endereços de referência, não um overlay que possa ser iniciado com referências incompletas. Os próximos passos incluem PBS, início regional, respawn e consumidores Ruby.
+
+### KR02c: consumidores de IDs
+
+Na mesma preparação do piloto de KR02b, o runner projeta cabeçalhos de encontros (preserva o sufixo), metadados, lados e offsets das conexões, HealingSpot/DiveMap quando houver, local inicial de System e do registro Kanto e destinos de viagem/Silph. A lista de assinaturas Ruby é pequena e explícita: apenas os argumentos de MapID de callbacks gerados e reconhecidos são projetados; não se troca números soltos. Outros scripts e arquivos ainda não auditados não são liberados para uso.
+
+Controles mínimos do futuro ensaio de save: Celadon de um perfil legado com ID 276 deve continuar em Celadon, e a segunda execução não pode migrar o perfil novo de novo. O ID 604 só vira Rota 9/347 quando o recibo comprova a identidade Kanto. Perfis Johto ou não identificados devem ser recusados sem gravar. Conferir também self-switch de evento e retorno/respawn; não usar save de jogador.

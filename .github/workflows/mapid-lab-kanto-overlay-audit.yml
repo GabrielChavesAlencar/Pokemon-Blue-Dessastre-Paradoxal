@@ -1,10 +1,12 @@
-name: "Blue MapID Lab KR02b - referências do overlay Kanto"
+name: "Blue MapID Lab KR02b/KR02c - referências do overlay Kanto"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
     paths:
       - '.github/workflows/mapid-lab-kanto-overlay-audit.yml'
       - 'qa/mapid_lab/kanto_overlay_projection.py'
+      - 'qa/mapid_lab/kanto_runtime_projection.py'
+      - 'qa/mapid_lab/test_kanto_runtime_projection.py'
       - 'qa/mapid_lab/test_kanto_overlay_projection.py'
 permissions:
   contents: read
@@ -39,6 +41,8 @@ jobs:
         run: |
           python -m unittest discover -s qa/mapid_lab -p test_kanto_overlay_projection.py -v
           if ($LASTEXITCODE -ne 0) { throw 'Regressão do remapeamento.' }
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_runtime_projection.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão em consumidor PBS ou Ruby.' }
       - name: Construir Base Decades e piloto Kanto descartáveis
         run: |
           if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
@@ -54,10 +58,16 @@ jobs:
         run: |
           python qa/mapid_lab/kanto_overlay_projection.py game .blue-work/kanto-mapid-legacy-pilot "$env:RUNNER_TEMP/blue-mapid-kr02b-kanto.json"
           if ($LASTEXITCODE -ne 0) { throw 'A projeção tipada do piloto não conferiu.' }
-      - name: Anexar somente a lista auditada de referências
+      - name: Projetar referências de PBS, pontos de viagem, início e callbacks tipados
+        run: |
+          python qa/mapid_lab/kanto_runtime_projection.py game .blue-work/kanto-mapid-legacy-pilot "$env:RUNNER_TEMP/blue-mapid-kr02b-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr02c-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Campos PBS e runtime não conferiram.' }
+      - name: Anexar somente as listas auditadas de referências
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-lab-kr02b-kanto
-          path: ${{ runner.temp }}/blue-mapid-kr02b-kanto.json
+          name: mapid-lab-kr02b-kr02c-kanto
+          path: |
+            ${{ runner.temp }}/blue-mapid-kr02b-kanto.json
+            ${{ runner.temp }}/blue-mapid-kr02c-kanto.json
           if-no-files-found: error
           retention-days: 14
