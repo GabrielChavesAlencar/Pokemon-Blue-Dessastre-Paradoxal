@@ -16,7 +16,9 @@ Pikachu e Cancelar. A entrada controlada seleciona Pikachu (índice original
 apenas a ficha autoral de Finnian: Dedenne macho, nível 34, sem sobrescrever
 habilidade ou movimentos do estoque. O motor precisa derrubar o oponente
 de verdade e concluir a batalha; só então a rotina original marca a
-primeira estação. Repetir a interação não deve acionar outra luta. A
+primeira estação. O próprio motor paga 1.088 Pokédolares (nível 34 ×
+valor-base 32) uma única vez. Repetir a interação não deve acionar outra
+luta ou duplicar o pagamento. A
 volta usa a porta física original. Nenhum treino da segunda estação,
 arena, Clemont, insígnia, táxi, Rota 12 ou publicação neste escopo.
 

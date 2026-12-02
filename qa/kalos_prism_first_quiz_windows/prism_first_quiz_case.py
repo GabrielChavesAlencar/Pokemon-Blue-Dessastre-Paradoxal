@@ -12,7 +12,7 @@ import kalos_prism_tower as tower
 
 ROOT=w.ROOT
 HARNESS="qa/kalos_prism_first_quiz_windows/check_prism_first_quiz.rb"
-HARNESS_BLOB="c5e318da4f453eec8eaaddc97f057261827612a7"
+HARNESS_BLOB="e3bcc7a72eee85345609e8c419c58e83233c2193"
 RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb","KalosCyllage.rb","KalosCyllageField.rb","KalosGeosenge.rb","KalosReflection.rb","KalosRoute12Surf.rb",coast.RUNTIME,rail.RUNTIME,"KalosCoumarineGym.rb",r13.RUNTIME,power.RUNTIME,gen.RUNTIME,north.RUNTIME,tower.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY
 SLOT=w.SLOT

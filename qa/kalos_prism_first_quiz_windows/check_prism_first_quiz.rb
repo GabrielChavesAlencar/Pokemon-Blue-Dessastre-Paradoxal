@@ -8,7 +8,7 @@ module KalosPrismFirstQuizWindowsProof
   def self.trace(s); File.open(@trace,"a") { |f| f.puts(s) }; end
   EXPECTED_KEYS={ "F"=>:finnian }.freeze
   ATTACKS={DEDENNE: :PSYSTRIKE}.freeze
-  LOADED=[]; OUTCOMES=[]
+  LOADED=[]; OUTCOMES=[]; PAYOUT_MESSAGES=[]
 
   def self.mode; @mode; end
   def self.expected; @expected; end
@@ -90,6 +90,7 @@ module KalosPrismFirstQuizWindowsProof
     end
     def pbDisplayMessage(text,*args,&block)
       KalosPrismFirstQuizWindowsProof.trace("PRISM_MESSAGE_START #{text.to_s.dump}")
+      PAYOUT_MESSAGES<<text if text==_INTL("You got ${1} for winning!",1_088.to_s_formatted)
       answer=super
       KalosPrismFirstQuizWindowsProof.trace("PRISM_MESSAGE_DONE")
       answer
@@ -205,6 +206,8 @@ module KalosPrismFirstQuizWindowsProof
       GameData::Trainer.try_get(:BLUE_KALOS_PRISM_STAR,"Estel",0).nil? &&
       GameData::Trainer.try_get(:BLUE_KALOS_PRISM_LEADER,"Clemont",0).nil?,
       "expected only exact authored Finnian, with real stock defaults: #{authored.inspect}")
+    battle_pay=GameData::TrainerType.get(@identity.first).base_money * authored.first.fetch(:level)
+    check(battle_pay==1_088,"original Finnian battle payout changed: #{battle_pay.inspect}")
     lead=Pokemon.new(:MEWTWO,100)
     check(lead.hasMove?(:PSYSTRIKE) && GameData::Move.get(:PSYSTRIKE).type==:PSYCHIC,"native stock battle input unavailable")
     $player.party.replace([lead])
@@ -215,7 +218,7 @@ module KalosPrismFirstQuizWindowsProof
     snapshot=Marshal.dump(flags)
     first_key=tower.key(0)
     won=Marshal.dump(flags.merge(first_key=>true))
-    bag=Marshal.dump($bag); badges=$player.badges.dup; achievements=Marshal.dump(state["achievements"]); money=$player.money
+    bag=Marshal.dump($bag); badges=$player.badges.dup; achievements=Marshal.dump(state["achievements"]); money=$player.money; money_stat=$stats.battle_money_gained
     @completed=0; @dialogue=[]; @answers=0
     check(tower.method(:pbMessage).owner==Object,"stock dialogue receiver unavailable")
     tower.define_singleton_method(:pbMessage) { |text,*args| KalosPrismFirstQuizWindowsProof.record(text,*args) }
@@ -240,20 +243,26 @@ module KalosPrismFirstQuizWindowsProof
       trace("KALOS_NATIVE_PRISM_QUIZ_TRANSMISSION_RECEIPT_RESTORED_NOT_REPLAYED")
       rows.each do |op,row|
         @mode=op
-        check(at==row[0,3] && state.equal?($PokemonGlobal.blue_regions) && north.state.equal?(state) &&
-          tower.flags.equal?(flags) && Marshal.dump(flags)==snapshot && power.ready? && gen.ready? && north.ready? &&
-          tower.ready? && gen.combat_complete? && gen.power_online? && north.north_open? &&
-          tower.entry_open? && !tower.arena_open? && !tower.voltage_open? && fly_disabled?(route) &&
-          !defined?(BlueKalosLumioseCabBindings) && !route.ready? && !surf.ready? && !surf.route_open? &&
-          $player.badges==badges && $player.money==money && Marshal.dump(state["achievements"])==achievements &&
-          Marshal.dump($bag)==bag && $player.party==[lead] && $PokemonGlobal.partner.nil? &&
-          $game_temp.battle_rules.empty?,"unexpected local map, items, money or gym progression")
+        invariants={
+          map: at==row[0,3], identity: state.equal?($PokemonGlobal.blue_regions) && north.state.equal?(state) && tower.flags.equal?(flags),
+          flags: Marshal.dump(flags)==snapshot, ready: power.ready? && gen.ready? && north.ready? && tower.ready?,
+          power: gen.combat_complete? && gen.power_online? && north.north_open? && tower.entry_open?,
+          future: !tower.arena_open? && !tower.voltage_open? && fly_disabled?(route) &&
+            !defined?(BlueKalosLumioseCabBindings) && !route.ready? && !surf.ready? && !surf.route_open?,
+          badge: $player.badges==badges && Marshal.dump(state["achievements"])==achievements,
+          native_payout: $player.money==money+@completed*battle_pay && $stats.battle_money_gained==money_stat+@completed*battle_pay,
+          inventory: Marshal.dump($bag)==bag, party: $player.party==[lead],
+          battle_cleanup: $PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty?
+        }
+        invalid=invariants.reject { |_,ok| ok }.keys
+        check(invalid.empty?,"op=#{op} at=#{at.inspect} expected=#{row[0,3].inspect} failed=#{invalid.inspect} " +
+          "cash=#{$player.money-money} battle_cash=#{$stats.battle_money_gained-money_stat} completed=#{@completed}")
         case op
         when "W"; walk(scene,*row)
         when "O"
           check(!$game_map.events.key?(2) && !flags.key?(first_key),"arena mounted or first station precleared")
           native_action(scene,row,"KALOS_PRISM_BONNIE_TWO","quiz(1)")
-          check(@answers==0 && LOADED.empty? && OUTCOMES.empty? && @dialogue==[order_message] &&
+          check(@answers==0 && LOADED.empty? && OUTCOMES.empty? && PAYOUT_MESSAGES.empty? && @dialogue==[order_message] &&
             Marshal.dump(flags)==snapshot,"authored preceding-station refusal missing")
           trace("KALOS_NATIVE_PRISM_STATION_TWO_DENIED_BEFORE_STATION_ONE")
         when "F"
@@ -262,14 +271,18 @@ module KalosPrismFirstQuizWindowsProof
           result=OUTCOMES.last
           check(@answers==1 && LOADED.length==1 && OUTCOMES.length==1 && result[0,2]==[1,1] &&
             result[2]>=1 && result[3..]==[[0],true] && flags[first_key]==true && Marshal.dump(flags)==won &&
-            !tower.arena_open? && @dialogue==[order_message,question,victory],
-            "first true native KO, selected answer, exact clear, or no later progress witness missing")
+            !tower.arena_open? && @dialogue==[order_message,question,victory] &&
+            $player.money==money+battle_pay && $stats.battle_money_gained==money_stat+battle_pay && PAYOUT_MESSAGES.length==1,
+            "first native KO, clear or single original payout missing: battle=#{result.inspect} answers=#{@answers} " +
+            "cash=#{$player.money-money} battle_cash=#{$stats.battle_money_gained-money_stat} payout_messages=#{PAYOUT_MESSAGES.length}")
           snapshot=won; @completed=1
           trace("KALOS_NATIVE_PRISM_FIRST_CORRECT_FINNIAN_DEDENNE_KO")
         when "R"
           native_action(scene,row,"KALOS_PRISM_BONNIE_ONE","quiz(0)")
           check(@answers==1 && LOADED.length==1 && OUTCOMES.length==1 && @dialogue==[order_message,question,victory] &&
-            Marshal.dump(flags)==won && !tower.arena_open?,"completed station replayed or advanced later station")
+            Marshal.dump(flags)==won && !tower.arena_open? && $player.money==money+battle_pay &&
+            $stats.battle_money_gained==money_stat+battle_pay && PAYOUT_MESSAGES.length==1,
+            "completed station replayed, advanced later station or paid twice")
         when "T"
           if row[5]==quiz
             gate(row,"TORRE_PRISMA_QUIZ",quiz,14,23,8)
@@ -292,7 +305,8 @@ module KalosPrismFirstQuizWindowsProof
     check(visits==[quiz,foyer] && at==[foyer,9,13] && !north.ready? && !north.north_open? &&
           !tower.ready? && !tower.entry_open? && !tower.arena_open? && !gen.ready? && !power.ready? &&
           fly_disabled?(route) && Marshal.dump($bag)==bag && Marshal.dump(flags)==won &&
-          $player.money==money && $player.badges==badges && Marshal.dump(state["achievements"])==achievements,
+          $player.money==money+battle_pay && $stats.battle_money_gained==money_stat+battle_pay && PAYOUT_MESSAGES.length==1 &&
+          $player.badges==badges && Marshal.dump(state["achievements"])==achievements,
           "failed native foyer return or cleanup")
     File.write(File.join(root,"native-proof.txt"),MARKER)
   end
