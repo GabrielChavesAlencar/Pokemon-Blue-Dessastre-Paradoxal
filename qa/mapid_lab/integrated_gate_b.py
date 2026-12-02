@@ -43,13 +43,14 @@ def new_ids(infos, stock, incoming, ids):
          "incoming map index differs from the exact stock-plus-owner projection")
 
 
-def merge(stock_info, stock_pal, infos, palettes, occupied_files, files, region, root, hashes, ids, art):
+def merge(stock_info, stock_pal, infos, palettes, occupied_files, files, region, root, hashes, ids, art,
+          *, extra_files=(), audit_events=None, serialization_classes=None):
     incoming = loads(verified(root, "Data/MapInfos.rxdata", hashes["Data/MapInfos.rxdata"]))
     source_pal = loads(verified(root, "Data/Tilesets.rxdata", hashes["Data/Tilesets.rxdata"]))
     new_ids(infos, stock_info, incoming, ids)
     need(source_pal[:len(stock_pal)] == stock_pal, region + ": stock palettes changed")
     worlds = {"Data/" + map_file(i) for i in ids}
-    need(worlds <= hashes.keys() and all(art.fullmatch(n) for n in hashes.keys()-CONTROL-worlds),
+    need(worlds <= hashes.keys() and all(art.fullmatch(n) or n in extra_files for n in hashes.keys()-CONTROL-worlds),
          region + ": unexpected file outside owned maps and palette graphics")
     incoming_files = dict(checked(root, hashes))
     for rel in incoming_files:
@@ -63,8 +64,11 @@ def merge(stock_info, stock_pal, infos, palettes, occupied_files, files, region,
         rel = "Data/" + map_file(n)
         obj = loads(incoming_files[rel])
         attrs = obj.attrs
-        need(not attrs["@events"] and not attrs["@encounter_list"],
-             region + ": unreviewed executable events or encounters at " + str(n))
+        need(not attrs["@encounter_list"], region + ": unreviewed legacy encounter list at " + str(n))
+        if audit_events:
+            audit_events(n, attrs["@events"])
+        else:
+            need(not attrs["@events"], region + ": unreviewed executable events at " + str(n))
         slot = palette_id(source_pal, attrs["@tileset_id"])
         if slot < len(stock_pal):
             new = slot
@@ -85,7 +89,7 @@ def merge(stock_info, stock_pal, infos, palettes, occupied_files, files, region,
                 palettes.append(row)
             new = remap[slot]
         attrs["@tileset_id"] = new
-        packed = serialize(obj)
+        packed = serialize(obj, serialization_classes) if serialization_classes else serialize(obj)
         need(loads(packed).attrs == attrs and palettes[new].attrs["@terrain_tags"] ==
              source_pal[slot].attrs["@terrain_tags"], region + ": map/palette serialization drift")
         files[rel] = packed
@@ -97,7 +101,7 @@ def merge(stock_info, stock_pal, infos, palettes, occupied_files, files, region,
     return remap
 
 
-def run(tmp):
+def run(tmp, provenance=None):
     need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
          os.getenv("GITHUB_REF") == "refs/heads/feature/mapid-windows-integrado" and
          tmp.resolve() == Path(os.environ["RUNNER_TEMP"]).resolve(), "not the isolated Gate B runner")
@@ -149,11 +153,21 @@ def run(tmp):
     for n in base:
         rel = "Data/" + map_file(n)
         need(read_map_data(stock, rel) == read_map_data(kanto, rel), "stock physical map changed: " + rel)
+    if provenance is not None:
+        from integrated_gate_b_regions import finish
+        once_titles = deepcopy(infos)
+        once_palettes = deepcopy(palettes)
+        evidence = finish(tmp, provenance, stock, base, base_pal, infos, palettes, occupied, files)
+        need(len(infos)==990 and all(infos[n]==v for n,v in once_titles.items()) and
+             palettes[:len(once_palettes)]==once_palettes,"first lot changed during completion")
+        need(not kept_a & {n.casefold() for n in files}, "Gate A physical ownership changed")
+    else:
+        evidence = None
     files["Data/MapInfos.rxdata"] = serialize(infos)
     files["Data/Tilesets.rxdata"] = serialize(palettes)
     need(loads(files["Data/MapInfos.rxdata"]) == infos and loads(files["Data/Tilesets.rxdata"]) == palettes,
          "joined control table roundtrip failed")
-    stage = tmp / "blue-mapid-ib01-stage"
+    stage = tmp / ("blue-mapid-ib02-stage" if evidence else "blue-mapid-ib01-stage")
     stage.mkdir()
     for name, raw in files.items():
         file = stage / name
@@ -164,10 +178,17 @@ def run(tmp):
               "hoenn":211, "sinnoh":144, "native_terrain_loads":0, "new_transfers":0,
               "unmounted":["Unova","Kalos"], "hoenn_palette_slots":h_pal, "sinnoh_palette_slots":s_pal,
               "staged_sha256":{p:sha(raw) for p, raw in files.items()}}
-    with (tmp/"blue-mapid-ib01.json").open("x",encoding="utf-8") as f:
+    if evidence:
+        result.update(evidence, maps_indexed=990, unmounted=[])
+    marker, name = (result["marker"],"ib02") if evidence else (MARKER,"ib01")
+    with (tmp/("blue-mapid-"+name+".json")).open("x",encoding="utf-8") as f:
         json.dump(result, f, indent=2)
-    print(MARKER, "maps=818 stock=207 prior=463 hoenn=211 sinnoh=144 native=0")
+    print(marker, f"maps={len(infos)} stock=207 prior=463 hoenn=211 sinnoh=144"
+          + (" unova=7 kalos=165" if evidence else "") + " native=0")
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    # When this module is executed as __main__, share the same definitions
+    # with the optional completion lot.
+    sys.modules["integrated_gate_b"] = sys.modules[__name__]
+    run(*(Path(a).resolve(strict=True) for a in sys.argv[1:]))

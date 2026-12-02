@@ -1,4 +1,4 @@
-name: "Blue MapID IB01 - montagem de Hoenn e Sinnoh com Kanto e Johto"
+name: "Blue MapID IB02 - montar 990 IDs das seis regiões"
 on:
   push:
     branches: [feature/mapid-windows-integrado]
@@ -7,6 +7,7 @@ on:
       - 'qa/mapid_lab/integrated_gate_a.py'
       - 'qa/mapid_lab/integrated_gate_a_native.*'
       - 'qa/mapid_lab/integrated_gate_b*.py'
+      - 'qa/mapid_lab/kalos_lab_windows_terrains.py'
 permissions:
   contents: read
 concurrency:
@@ -32,6 +33,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -93,13 +99,13 @@ jobs:
         run: python qa/mapid_lab/hoenn_lab_generated_stage.py "$env:RUNNER_TEMP/blue-mapid-hr06-stage" "$env:RUNNER_TEMP/blue-mapid-hr06-stage.json"
       - name: Remontar os 144 terrenos de Sinnoh com as fontes fixadas
         run: python qa/mapid_lab/sinnoh_lab_authored_stage.py "$env:RUNNER_TEMP/mapid-sinnoh-sr02" "$env:RUNNER_TEMP/blue-mapid-sr05-stage.json"
-      - name: Verificar a composição de 818 IDs sem sobrescrever Kanto, Johto ou Decades
-        run: python qa/mapid_lab/integrated_gate_b.py "$env:RUNNER_TEMP"
+      - name: Compor os 990 IDs e auditar as referências instaladas
+        run: python qa/mapid_lab/integrated_gate_b.py "$env:RUNNER_TEMP" "kalos-provenance"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-ib01-reports-only
+          name: mapid-ib02-reports-only
           path: |
             ${{ runner.temp }}/blue-mapid-ia01.json
-            ${{ runner.temp }}/blue-mapid-ib01.json
+            ${{ runner.temp }}/blue-mapid-ib02.json
           if-no-files-found: error
           retention-days: 14
