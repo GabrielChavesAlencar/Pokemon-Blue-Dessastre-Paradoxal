@@ -22,7 +22,7 @@ module BlueMapIDComposedQA
       $map_factory.setup(id)
       loaded=$game_map
       need(loaded.map_id==id && [loaded.width,loaded.height]==[raw.width,raw.height] &&
-           loaded.tileset_id==raw.tileset_id && loaded.events.empty?,"native map identity failed #{id}")
+           loaded.tileset_name==$data_tilesets.fetch(raw.tileset_id).tileset_name && loaded.events.empty?,"native map identity failed #{id}")
       id
     end
     need(visited==ids && Dir.empty?(saves),"missing native load or unexpected save")

@@ -41,7 +41,12 @@ def inspect_source(rows):
     for r in rows:
         path = ROOT / r["builder"]
         source = path.read_bytes()
-        require(gitblob(source) == r["builder_blob"], "generator bytes changed")
+        if gitblob(source) != r["builder_blob"] and sys.platform == "win32":
+            # Hosted Windows checkout may write CRLF for a text blob stored
+            # as LF. Normalize only this sanctioned text conversion, then
+            # enforce the same exact blob digest used on Linux.
+            source = source.replace(b"\r\n", b"\n")
+        require(gitblob(source) == r["builder_blob"], "generator bytes changed: " + r["builder"])
         fn = {n.name:n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef)}
         require(r["function"] in fn, "missing generator function")
         modules[path.name] = fn

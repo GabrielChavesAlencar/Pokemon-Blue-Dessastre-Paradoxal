@@ -6,6 +6,7 @@ on:
       - '.github/workflows/mapid-lab-hoenn-windows-211.yml'
       - 'qa/mapid_lab/hoenn_lab_windows_211.py'
       - 'qa/mapid_lab/hoenn_lab_native_211.rb'
+      - 'qa/mapid_lab/hoenn_lab_generated_stage.py'
 permissions:
   contents: read
 concurrency:
