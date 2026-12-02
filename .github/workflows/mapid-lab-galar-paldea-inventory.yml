@@ -1,0 +1,26 @@
+name: "Blue MapID Lab - reservas de referência de Galar e Paldea"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-galar-paldea-inventory.yml'
+      - 'qa/mapid_lab/galar_lab_candidate.json'
+      - 'qa/mapid_lab/paldea_lab_candidate.json'
+      - 'qa/mapid_lab/planned_regions_lab_projection.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        owner: [galar, paldea]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 qa/mapid_lab/planned_regions_lab_projection.py ${{ matrix.owner }}

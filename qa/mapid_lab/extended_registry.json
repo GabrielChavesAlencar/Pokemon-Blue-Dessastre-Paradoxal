@@ -9200,6 +9200,2238 @@
           "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
         ]
       ]
+    },
+    "galar:swsh:postwick": {
+      "owner": "galar",
+      "id": 7000,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:wedgehurst": {
+      "owner": "galar",
+      "id": 7001,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:motostoke": {
+      "owner": "galar",
+      "id": 7002,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:turffield": {
+      "owner": "galar",
+      "id": 7003,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:hulbury": {
+      "owner": "galar",
+      "id": 7004,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:hammerlocke": {
+      "owner": "galar",
+      "id": 7005,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:stow_on_side": {
+      "owner": "galar",
+      "id": 7006,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:ballonlea": {
+      "owner": "galar",
+      "id": 7007,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:circhester": {
+      "owner": "galar",
+      "id": 7008,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:spikemuth": {
+      "owner": "galar",
+      "id": 7009,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:wyndon": {
+      "owner": "galar",
+      "id": 7010,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_01": {
+      "owner": "galar",
+      "id": 7011,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_02": {
+      "owner": "galar",
+      "id": 7012,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_03": {
+      "owner": "galar",
+      "id": 7013,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_04": {
+      "owner": "galar",
+      "id": 7014,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_05": {
+      "owner": "galar",
+      "id": 7015,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_06": {
+      "owner": "galar",
+      "id": 7016,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_07": {
+      "owner": "galar",
+      "id": 7017,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_08": {
+      "owner": "galar",
+      "id": 7018,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_09": {
+      "owner": "galar",
+      "id": 7019,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_10": {
+      "owner": "galar",
+      "id": 7020,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:player_home": {
+      "owner": "galar",
+      "id": 7021,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:slumbering_weald": {
+      "owner": "galar",
+      "id": 7022,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:wedgehurst_station": {
+      "owner": "galar",
+      "id": 7023,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:sonia_lab": {
+      "owner": "galar",
+      "id": 7024,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:professor_magnolia_home": {
+      "owner": "galar",
+      "id": 7025,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:galar_mine": {
+      "owner": "galar",
+      "id": 7026,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:galar_mine_2": {
+      "owner": "galar",
+      "id": 7027,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:motostoke_outskirts": {
+      "owner": "galar",
+      "id": 7028,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:glimwood_tangle": {
+      "owner": "galar",
+      "id": 7029,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:route_9_tunnel": {
+      "owner": "galar",
+      "id": 7030,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:circhester_bay": {
+      "owner": "galar",
+      "id": 7031,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:outer_spikemuth": {
+      "owner": "galar",
+      "id": 7032,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:white_hill_station": {
+      "owner": "galar",
+      "id": 7033,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:hammerlocke_vault": {
+      "owner": "galar",
+      "id": 7034,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:energy_plant": {
+      "owner": "galar",
+      "id": 7035,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:wyndon_stadium": {
+      "owner": "galar",
+      "id": 7036,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:rose_battle_tower": {
+      "owner": "galar",
+      "id": 7037,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:meetup_spot": {
+      "owner": "galar",
+      "id": 7038,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:rolling_fields": {
+      "owner": "galar",
+      "id": 7039,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:dappled_grove": {
+      "owner": "galar",
+      "id": 7040,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:watchtower_ruins": {
+      "owner": "galar",
+      "id": 7041,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:east_lake_axewell": {
+      "owner": "galar",
+      "id": 7042,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:west_lake_axewell": {
+      "owner": "galar",
+      "id": 7043,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:axews_eye": {
+      "owner": "galar",
+      "id": 7044,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:south_lake_miloch": {
+      "owner": "galar",
+      "id": 7045,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:giants_seat": {
+      "owner": "galar",
+      "id": 7046,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:north_lake_miloch": {
+      "owner": "galar",
+      "id": 7047,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:motostoke_riverbank": {
+      "owner": "galar",
+      "id": 7048,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:bridge_field": {
+      "owner": "galar",
+      "id": 7049,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:stony_wilderness": {
+      "owner": "galar",
+      "id": 7050,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:dusty_bowl": {
+      "owner": "galar",
+      "id": 7051,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:giants_mirror": {
+      "owner": "galar",
+      "id": 7052,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:giants_cap": {
+      "owner": "galar",
+      "id": 7053,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:lake_of_outrage": {
+      "owner": "galar",
+      "id": 7054,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:hammerlocke_hills": {
+      "owner": "galar",
+      "id": 7055,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:master_dojo": {
+      "owner": "galar",
+      "id": 7056,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:armor_station": {
+      "owner": "galar",
+      "id": 7057,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:fields_of_honor": {
+      "owner": "galar",
+      "id": 7058,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:soothing_wetlands": {
+      "owner": "galar",
+      "id": 7059,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:forest_of_focus": {
+      "owner": "galar",
+      "id": 7060,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:challenge_beach": {
+      "owner": "galar",
+      "id": 7061,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:tower_of_waters": {
+      "owner": "galar",
+      "id": 7062,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:brawlers_cave": {
+      "owner": "galar",
+      "id": 7063,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:training_lowlands": {
+      "owner": "galar",
+      "id": 7064,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:challenge_road": {
+      "owner": "galar",
+      "id": 7065,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:tower_of_darkness": {
+      "owner": "galar",
+      "id": 7066,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:courageous_cavern": {
+      "owner": "galar",
+      "id": 7067,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:loop_lagoon": {
+      "owner": "galar",
+      "id": 7068,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:warm_up_tunnel": {
+      "owner": "galar",
+      "id": 7069,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:potbottom_desert": {
+      "owner": "galar",
+      "id": 7070,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:workout_sea": {
+      "owner": "galar",
+      "id": 7071,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:stepping_stone_sea": {
+      "owner": "galar",
+      "id": 7072,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:insular_sea": {
+      "owner": "galar",
+      "id": 7073,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:honeycalm_sea": {
+      "owner": "galar",
+      "id": 7074,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:honeycalm_island": {
+      "owner": "galar",
+      "id": 7075,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:freezington": {
+      "owner": "galar",
+      "id": 7076,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:frostpoint_field": {
+      "owner": "galar",
+      "id": 7077,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:giants_bed": {
+      "owner": "galar",
+      "id": 7078,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:old_cemetery": {
+      "owner": "galar",
+      "id": 7079,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:snowslide_slope": {
+      "owner": "galar",
+      "id": 7080,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:tunnel_to_the_top": {
+      "owner": "galar",
+      "id": 7081,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:path_to_the_peak": {
+      "owner": "galar",
+      "id": 7082,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:crown_shrine": {
+      "owner": "galar",
+      "id": 7083,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:crown_tundra_station": {
+      "owner": "galar",
+      "id": 7084,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:slippery_slope": {
+      "owner": "galar",
+      "id": 7085,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:max_lair": {
+      "owner": "galar",
+      "id": 7086,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:giants_foot": {
+      "owner": "galar",
+      "id": 7087,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:roaring_sea_caves": {
+      "owner": "galar",
+      "id": 7088,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:frigid_sea": {
+      "owner": "galar",
+      "id": 7089,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:three_point_pass": {
+      "owner": "galar",
+      "id": 7090,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:ballimere_lake": {
+      "owner": "galar",
+      "id": 7091,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:lakeside_cave": {
+      "owner": "galar",
+      "id": 7092,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:dyna_tree_hill": {
+      "owner": "galar",
+      "id": 7093,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:rock_peak_ruins": {
+      "owner": "galar",
+      "id": 7094,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:iron_ruins": {
+      "owner": "galar",
+      "id": 7095,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:iceberg_ruins": {
+      "owner": "galar",
+      "id": 7096,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "galar:swsh:split_decision_ruins": {
+      "owner": "galar",
+      "id": 7097,
+      "state": "reserved",
+      "evidence": "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:a08d7a25f9574a206556b867e2c89e88b94bfb62"
+        ]
+      ]
+    },
+    "paldea:sv:cabo_poco": {
+      "owner": "paldea",
+      "id": 8000,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:los_platos": {
+      "owner": "paldea",
+      "id": 8001,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:mesagoza": {
+      "owner": "paldea",
+      "id": 8002,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:cortondo": {
+      "owner": "paldea",
+      "id": 8003,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:artazon": {
+      "owner": "paldea",
+      "id": 8004,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:levincia": {
+      "owner": "paldea",
+      "id": 8005,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:cascarrafa": {
+      "owner": "paldea",
+      "id": 8006,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:porto_marinada": {
+      "owner": "paldea",
+      "id": 8007,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:zapapico": {
+      "owner": "paldea",
+      "id": 8008,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:medali": {
+      "owner": "paldea",
+      "id": 8009,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:alfornada": {
+      "owner": "paldea",
+      "id": 8010,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:montenevera": {
+      "owner": "paldea",
+      "id": 8011,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_01": {
+      "owner": "paldea",
+      "id": 8012,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_02": {
+      "owner": "paldea",
+      "id": 8013,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_03": {
+      "owner": "paldea",
+      "id": 8014,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_04": {
+      "owner": "paldea",
+      "id": 8015,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_05": {
+      "owner": "paldea",
+      "id": 8016,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_06": {
+      "owner": "paldea",
+      "id": 8017,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_07": {
+      "owner": "paldea",
+      "id": 8018,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_08": {
+      "owner": "paldea",
+      "id": 8019,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_09": {
+      "owner": "paldea",
+      "id": 8020,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_10": {
+      "owner": "paldea",
+      "id": 8021,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_11": {
+      "owner": "paldea",
+      "id": 8022,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_12": {
+      "owner": "paldea",
+      "id": 8023,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_13": {
+      "owner": "paldea",
+      "id": 8024,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_14": {
+      "owner": "paldea",
+      "id": 8025,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:province_15": {
+      "owner": "paldea",
+      "id": 8026,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:player_home": {
+      "owner": "paldea",
+      "id": 8027,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:poco_path": {
+      "owner": "paldea",
+      "id": 8028,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:inlet_grotto": {
+      "owner": "paldea",
+      "id": 8029,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:initial_lighthouse": {
+      "owner": "paldea",
+      "id": 8030,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:academy": {
+      "owner": "paldea",
+      "id": 8031,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:alfornada_cavern": {
+      "owner": "paldea",
+      "id": 8032,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:pokemon_league": {
+      "owner": "paldea",
+      "id": 8033,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:asado_desert": {
+      "owner": "paldea",
+      "id": 8034,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:colonnade_hollow": {
+      "owner": "paldea",
+      "id": 8035,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:casseroya_lake": {
+      "owner": "paldea",
+      "id": 8036,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:socarrat_trail": {
+      "owner": "paldea",
+      "id": 8037,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:tagtree_thicket": {
+      "owner": "paldea",
+      "id": 8038,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:dalizapa_passage": {
+      "owner": "paldea",
+      "id": 8039,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:glaseado_mountain": {
+      "owner": "paldea",
+      "id": 8040,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:glaseado_gym": {
+      "owner": "paldea",
+      "id": 8041,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:south_paldean_sea": {
+      "owner": "paldea",
+      "id": 8042,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:west_paldean_sea": {
+      "owner": "paldea",
+      "id": 8043,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:east_paldean_sea": {
+      "owner": "paldea",
+      "id": 8044,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:north_paldean_sea": {
+      "owner": "paldea",
+      "id": 8045,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:grasswither_shrine": {
+      "owner": "paldea",
+      "id": 8046,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:icerend_shrine": {
+      "owner": "paldea",
+      "id": 8047,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:groundblight_shrine": {
+      "owner": "paldea",
+      "id": 8048,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:firescourge_shrine": {
+      "owner": "paldea",
+      "id": 8049,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:zero_gate": {
+      "owner": "paldea",
+      "id": 8050,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:area_zero_descent": {
+      "owner": "paldea",
+      "id": 8051,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:research_station_1": {
+      "owner": "paldea",
+      "id": 8052,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:research_station_2": {
+      "owner": "paldea",
+      "id": 8053,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:research_station_3": {
+      "owner": "paldea",
+      "id": 8054,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:research_station_4": {
+      "owner": "paldea",
+      "id": 8055,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:zero_lab": {
+      "owner": "paldea",
+      "id": 8056,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:area_zero_underdepths": {
+      "owner": "paldea",
+      "id": 8057,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:segin_base": {
+      "owner": "paldea",
+      "id": 8058,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:schedar_base": {
+      "owner": "paldea",
+      "id": 8059,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:navi_base": {
+      "owner": "paldea",
+      "id": 8060,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:ruchbah_base": {
+      "owner": "paldea",
+      "id": 8061,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:caph_base": {
+      "owner": "paldea",
+      "id": 8062,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:mossui_town": {
+      "owner": "paldea",
+      "id": 8063,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:kitakami_road": {
+      "owner": "paldea",
+      "id": 8064,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:apple_hills": {
+      "owner": "paldea",
+      "id": 8065,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:wistful_fields": {
+      "owner": "paldea",
+      "id": 8066,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:mossfell_confluence": {
+      "owner": "paldea",
+      "id": 8067,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:fellhorn_gorge": {
+      "owner": "paldea",
+      "id": 8068,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:paradise_barrens": {
+      "owner": "paldea",
+      "id": 8069,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:kitakami_wilds": {
+      "owner": "paldea",
+      "id": 8070,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:timeless_woods": {
+      "owner": "paldea",
+      "id": 8071,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:chilling_waterhead": {
+      "owner": "paldea",
+      "id": 8072,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:kitakami_hall": {
+      "owner": "paldea",
+      "id": 8073,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:revelers_road": {
+      "owner": "paldea",
+      "id": 8074,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:loyalty_plaza": {
+      "owner": "paldea",
+      "id": 8075,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:oni_mountain": {
+      "owner": "paldea",
+      "id": 8076,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:onis_maw": {
+      "owner": "paldea",
+      "id": 8077,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:dreaded_den": {
+      "owner": "paldea",
+      "id": 8078,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:infernal_pass": {
+      "owner": "paldea",
+      "id": 8079,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:crystal_pool": {
+      "owner": "paldea",
+      "id": 8080,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:blueberry_academy": {
+      "owner": "paldea",
+      "id": 8081,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:savanna_biome": {
+      "owner": "paldea",
+      "id": 8082,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:coastal_biome": {
+      "owner": "paldea",
+      "id": 8083,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:canyon_biome": {
+      "owner": "paldea",
+      "id": 8084,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:polar_biome": {
+      "owner": "paldea",
+      "id": 8085,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:central_plaza": {
+      "owner": "paldea",
+      "id": 8086,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
+    },
+    "paldea:sv:chargestone_cavern": {
+      "owner": "paldea",
+      "id": 8087,
+      "state": "reserved",
+      "evidence": "regional:plan:6c9b3468ac42caf02382892f4627459843caf731",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
+        ]
+      ]
     }
   },
   "quarantine": {}

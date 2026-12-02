@@ -140,3 +140,13 @@ O [ensaio KLR05 no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blu
 O [cadastro candidato AP01](../qa/mapid_lab/alola_lab_candidate.json) separa **94 referências** em 6000–6093: 10 cidades/vilas, 17 rotas e 67 áreas/interiores documentados a partir do [plano USUM](ALOLA_AD02_INVENTARIO_E_PROGRESSAO.md). São reservas sem geometria homologada ou montada, não mapas jogáveis. Donos dos pacotes, terreno e posições ainda requerem evidências; as fontes bloqueadas de [AD01](ALOLA_AD01_FONTES_E_DIREITOS.md) não foram importadas.
 
 A casa inicial e Iki são mapas distintos. Os arredores de Hau'oli (Rota 1) podem usar a mesma identidade para visita regional e escolha de inicial, mas com posições e eventos distintos a verificar. Docas e estações de Mantine Surf são papéis locais; chegar pelo agente não autoriza o percurso das ilhas. O futuro teste deve conferir ida e volta do visitante sem reiniciar a introdução e os bloqueios na primeira tentativa de transporte local.
+
+A auditoria [AP01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46932806171) confirmou as 94 reservas e os 9 papéis, ainda sem posições nem mapas carregados.
+
+## Galar e Paldea no ramo isolado MapID Lab
+
+O [cadastro candidato de Galar](../qa/mapid_lab/galar_lab_candidate.json) registra **98 referências** em 7000–7097: 11 núcleos urbanos, 10 rotas e 77 áreas nomeadas, incluindo âncoras das expansões conforme [GD02](GALAR_GD02_INVENTARIO_E_PROGRESSAO.md). Rose Tower/Battle Tower é uma identidade em fases diferentes. Postwick, início da história, trem e transporte regional têm papéis separados sem coordenadas presumidas.
+
+O [cadastro candidato de Paldea](../qa/mapid_lab/paldea_lab_candidate.json) registra **88 referências** em 8000–8087: 12 cidades/vilas, 15 áreas de províncias e 61 áreas nomeadas, incluindo as expansões de [PD02](PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md). Não são rotas numeradas fictícias. O acesso regional não abre a Área Zero nem as chegadas aos DLCs. A academia tem uma identidade, não uma cópia por edição.
+
+Em ambas: **zero terreno montado**, sem aliases, sem alegação de campanha ou migração testada. A geometria original segue separada, no estilo dos tilesets de Kanto; nenhum candidato externo bloqueado foi importado.
