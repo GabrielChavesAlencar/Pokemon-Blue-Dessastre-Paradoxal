@@ -215,8 +215,14 @@ def run(stock,mesa,receipt):
     need(re.fullmatch(r"File A\.(?:rxdata|sav)",name,re.I) is not None,"unexpected engine save name: "+repr(name))
     slot=profile/"saves"/name
     names=sorted(x.name for x in slot.parent.iterdir())
+    # The stock Auto Multi Save plugin can create its own slot in this
+    # initially empty, disposable profile. This is not the slot we reload.
+    ext=Path(name).suffix
+    allowed={base+suffix for base in (name,"Auto 1"+ext) for suffix in ("",".bak",".backup")}
+    need(all(x.is_file() and not x.is_symlink() and x.stat().st_size>100 for x in slot.parent.iterdir()),
+         "unexpected file type in disposable save directory")
     need(slot.is_file() and not slot.is_symlink() and slot.stat().st_size>100 and
-         names==proof["save_names"] and set(names)<={name,name+".bak",name+".backup"},
+         names==proof["save_names"] and set(names)<=allowed,
          "unexpected disposable save output: "+repr(names))
     need(proof["windows_game_exe"] is True and proof["visited_map_ids"]==cfg["ids"] and len(proof["doors"])==12 and
          proof["saved_and_reloaded_at"][0]==4006 and proof["route_blocked_without_partner"] is True and
