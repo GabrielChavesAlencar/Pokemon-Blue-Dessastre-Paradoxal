@@ -21,9 +21,9 @@ module BlueMapIDComposedQA
       !$game_temp.player_transferring,"native joined geography expected #{to}, saw #{position}")
   end
   def self.pair(a,b,d,back)
-    if $scene.respond_to?(:dispose)
-      $scene.dispose
-    end
+    # Kanto's seam harness disposes its own spritesets and restores the
+    # bootstrap scene. The latter has no initialized DexNav resources.
+    # Game.start_new replaces it; only this pair creates Johto spritesets.
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y = a
     Game.start_new
     need(position == a && !$game_player.through && !$DEBUG,"geometry QA start drift")
