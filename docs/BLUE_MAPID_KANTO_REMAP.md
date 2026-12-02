@@ -37,3 +37,7 @@ Isso não lê arquivos de save do jogo nem prova Continue no motor. Próximos co
 ### KR03b: um slot real e descartável, Restaurante de Celadon
 
 Ensaio Windows de escopo reduzido. Usa terreno e tilesets originais de Pallet e do Restaurante de Celadon, sem os eventos originais. Quatro processos do executável criam um save antigo no restaurante 276, migram para o restaurante 598, reabrem 598 de disco quando 276 realmente contém Pallet e, após rollback, reabrem os bytes antigos no restaurante 276. O observador altera somente o slot descartável e acrescenta um evento-testemunha no arquivo 598 após gravar a primeira versão do save. O teste usa a rotina nativa de leitura, não o menu Continuar e não o overlay completo. Não redistribui mapas nem saves.
+
+### KR04a: construir o piloto K05 no endereço candidato
+
+Nesta fase o construtor sanitizado do Kanto recebe os novos endereços antes de gerar mapas, eventos e PBS. É uma opção exclusiva do processo Windows no laboratório: os defaults das ferramentas originais e o Kanto instalado não mudam. Valida os contratos dos construtores K04/K05, a inspeção estrutural completa do piloto, cada arquivo/identidade, o índice original de Decades e que nenhuma transferência literal ficou sem dono. Não é substituição global de números. Nada é lançado, e ainda não entra a extensão de quatro interiores K06 nesta construção.
