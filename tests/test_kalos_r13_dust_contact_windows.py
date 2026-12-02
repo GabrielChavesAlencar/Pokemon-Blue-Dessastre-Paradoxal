@@ -73,3 +73,12 @@ class R13DustContactProof(unittest.TestCase):
         contacts=set().union(*(chase(start,mound,11) for mound in spawns))
         self.assertEqual(max(n for n,_ in contacts),3)
         self.assertEqual(max(d(pos,(12,9)) for _,pos in contacts),4)
+
+    def test_walk_budget_excludes_only_observed_native_battle_time(self):
+        source=c.native_harness().decode("utf-8")
+        self.assertIn("answer=super\n      KalosR13DustContactWindowsProof.record_result(answer,System.uptime-started)",source)
+        self.assertIn("elapsed>0 && elapsed<=100",source)
+        self.assertIn("elapsed=System.uptime-started-(@native_battle_seconds-native_before)",source)
+        self.assertIn("check(elapsed<3",source)
+        self.assertIn("@return_code==3 && @commands==1",source)
+        self.assertIn("KALOS_NATIVE_R13_DUST_SCENE_END",source)

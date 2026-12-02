@@ -8,7 +8,7 @@ import kalos_route13_fly as r13
 import kalos_r13_dust as dust
 
 HARNESS='qa/kalos_r13_dust_contact_windows/check_r13_dust_contact.rb'
-HARNESS_BLOB="d116f4d8546580734322fc4fffeba4fe6e6e9521"
+HARNESS_BLOB="84bf7f7b3bb8695a8b4dfe0080c74157b023f490"
 ROOT=w.ROOT
 RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb","KalosCyllage.rb","KalosCyllageField.rb","KalosGeosenge.rb","KalosReflection.rb","KalosRoute12Surf.rb",coast.RUNTIME,rail.RUNTIME,"KalosCoumarineGym.rb",r13.RUNTIME,"KalosPowerPlant.rb",dust.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY

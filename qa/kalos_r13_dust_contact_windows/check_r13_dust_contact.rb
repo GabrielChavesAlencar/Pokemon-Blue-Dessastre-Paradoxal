@@ -31,8 +31,9 @@ module KalosR13DustContactWindowsProof
     def start_core(*args)
       return super unless KalosR13DustContactWindowsProof.active?
       KalosR13DustContactWindowsProof.accept_roll(args)
+      started=System.uptime
       answer=super
-      KalosR13DustContactWindowsProof.record_result(answer)
+      KalosR13DustContactWindowsProof.record_result(answer,System.uptime-started)
       answer
     end
   end
@@ -86,16 +87,21 @@ module KalosR13DustContactWindowsProof
   def self.run_command
     @commands+=1
     check(@commands==1,"Run did not escape after one real selected command")
+    trace("KALOS_NATIVE_R13_DUST_RUN_COMMAND")
   end
 
   def self.record_finish(result,battle,foes)
     check(@battle_end.nil? && foes.length==1,"wrong native battle scene termination")
     @battle_end=[result,battle.decision,[foes.first.species,foes.first.level],foes.first.hp]
+    trace("KALOS_NATIVE_R13_DUST_SCENE_END #{@battle_end.inspect}")
   end
 
-  def self.record_result(answer)
-    check(@return_code.nil? && answer.is_a?(Integer),"unexpected native WildBattle return")
+  def self.record_result(answer,elapsed)
+    check(@return_code.nil? && answer.is_a?(Integer) && elapsed>0 && elapsed<=100,
+      "unexpected or over-budget native WildBattle return #{answer.inspect} / #{elapsed}s")
+    @native_battle_seconds+=elapsed
     @return_code=answer
+    trace("KALOS_NATIVE_R13_DUST_WILD_RETURN #{answer} seconds=#{elapsed.round(3)}")
   end
 
   def self.nearest_step(scene,map,target,in_zone)
@@ -183,7 +189,7 @@ module KalosR13DustContactWindowsProof
       !Input.press?(Input::CTRL) && $game_switches[97]!=true,
       "native airborne controlled lead cannot initiate a real wild battle")
     @lead=lead
-    @active=false; @selected=nil; @battle_end=nil; @return_code=nil; @commands=0
+    @active=false; @selected=nil; @battle_end=nil; @return_code=nil; @commands=0; @native_battle_seconds=0.0
     WildBattle.singleton_class.prepend(WildWitness)
     BattleCreationHelperMethods.singleton_class.prepend(VisualWitness)
     PBDebug.singleton_class.prepend(FaultWitness)
@@ -299,10 +305,14 @@ module KalosR13DustContactWindowsProof
     dx,dy=DIR.fetch(d)
     check($game_player.passable?(x,y,d),"authored step blocked at #{map}/#{x},#{y}")
     $game_player.move_generic(d,true)
-    due=System.uptime+3
+    started=System.uptime
+    native_before=@native_battle_seconds
     while $game_player.moving? || $game_player.jumping?
       frame(scene)
-      check(System.uptime<due,"footstep stalled")
+      # The contact frame synchronously runs the real wild battle/animations.
+      # Exclude only its measured elapsed interval from the movement budget.
+      elapsed=System.uptime-started-(@native_battle_seconds-native_before)
+      check(elapsed<3,"footstep stalled map=#{map} from=#{[x,y].inspect} to=#{at.inspect} elapsed=#{elapsed.round(3)} result=#{@return_code.inspect}")
     end
     check(at==[map,x+dx,y+dy],"ordinary footstep landed elsewhere")
   end
