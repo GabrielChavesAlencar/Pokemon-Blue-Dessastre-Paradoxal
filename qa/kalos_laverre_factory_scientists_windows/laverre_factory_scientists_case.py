@@ -16,7 +16,7 @@ import kalos_ball_factory as factory
 
 ROOT=w.ROOT
 HARNESS="qa/kalos_laverre_factory_scientists_windows/check_laverre_factory_scientists.rb"
-HARNESS_BLOB="dfcc05fe151b413d8fafbea6a5c002ec832b37f3"
+HARNESS_BLOB="a50393734be319351753fe930dfc749cb28999f7"
 RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb","KalosCyllage.rb","KalosCyllageField.rb","KalosGeosenge.rb","KalosReflection.rb","KalosRoute12Surf.rb",coast.RUNTIME,rail.RUNTIME,"KalosCoumarineGym.rb",r13.RUNTIME,power.RUNTIME,gen.RUNTIME,north.RUNTIME,tower.RUNTIME,trail.RUNTIME,services.RUNTIME,gym.RUNTIME,factory.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY
 SLOT=w.SLOT

@@ -35,7 +35,7 @@ class LaverreFactoryScientistsProof(unittest.TestCase):
     def test_exact_sparse_native_harness_preserves_isolation_guards(self):
         harness=c.native_harness()
         for part in [b"module KalosLaverreFactoryScientistsWindowsProof",b"def self.fly_disabled?(route)",
-                     b"BlueKalosBallFactory.#{scope}_blocked",b"def self.verify_direct",b"module LoaderWitness",b"module SceneWitness",b"factory.office_open?"]:
+                     b"BlueKalosBallFactory.#{scope}_blocked",b"def self.verify_direct",b"module LoaderWitness",b"module SceneWitness",b"def pbUpdate(cw=nil)",b"cw.resume",b"factory.office_open?"]:
             self.assertIn(part,harness)
         self.assertIn(c.PROOF.encode("ascii"),harness)
 

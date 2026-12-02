@@ -6,6 +6,7 @@ name: "Kalos · Fábrica de Poké Bolas · cientistas (comparação isolada)"
       - '.github/workflows/kalos-laverre-factory-scientists-windows-standalone.yml'
       - 'qa/kalos_laverre_factory_scientists_windows/**'
       - 'tests/test_kalos_laverre_factory_scientists_windows.py'
+      - 'tests/kalos_laverre_factory_scientists_message_window.rb'
 permissions:
   contents: read
 concurrency:
@@ -43,6 +44,7 @@ jobs:
             /site/public/data/regions.json
             /server/ruby_marshal.py
             /tests/test_kalos_laverre_factory_scientists_windows.py
+            /tests/kalos_laverre_factory_scientists_message_window.rb
             /data/regions/kalos/opening-original-layouts.json
       - uses: actions/setup-python@v5
         with:
@@ -52,6 +54,8 @@ jobs:
           $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions"
           ruby -c qa/kalos_laverre_factory_scientists_windows/check_laverre_factory_scientists.rb
           if ($LASTEXITCODE -ne 0) { throw 'Sintaxe da sonda inválida.' }
+          ruby tests/kalos_laverre_factory_scientists_message_window.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Contrato da página nativa em QA falhou.' }
           python -B -m unittest discover -s tests -p test_kalos_laverre_factory_scientists_windows.py
           if ($LASTEXITCODE -ne 0) { throw 'Teste estrutural isolado falhou.' }
           $here = git rev-parse HEAD

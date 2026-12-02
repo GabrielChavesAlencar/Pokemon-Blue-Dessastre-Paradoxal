@@ -11,6 +11,7 @@ module KalosLaverreFactoryScientistsWindowsProof
   ATTACKS={MANECTRIC: :EARTHPOWER, LIEPARD: :AURASPHERE}.freeze
   ALLY=[:BLUE_KALOS_FACTORY_ALLY_F,"Serena",0].freeze
   REGISTRATIONS=[]
+  INTRO_ACKS=[]
   LOADED=[]; OUTCOMES=[]; PAYOUT_MESSAGES=[]
 
   def self.mode; @mode; end
@@ -103,12 +104,45 @@ module KalosLaverreFactoryScientistsWindowsProof
       KalosLaverreFactoryScientistsWindowsProof.trace("LAVERRE_FACTORY_SCIENTISTS_SEND_OUT_DONE")
       answer
     end
+    # Stock auto-close does not run until the real Window_AdvancedTextPokemon
+    # finishes printing. A wrapped page keeps it busy until Use/Back resumes it.
+    # Acknowledge only actual pauses of this scene's current native message.
+    def pbUpdate(cw=nil)
+      result=super
+      scope=@qa_message_scope
+      return result unless scope && cw && cw.equal?(scope.fetch(:window))
+      KalosLaverreFactoryScientistsWindowsProof.check(System.uptime<scope.fetch(:deadline),
+        "native battle message failed to finish inside its page budget: #{scope.fetch(:text).dump}")
+      return result unless cw.pausing?
+      scope[:ack]+=1
+      KalosLaverreFactoryScientistsWindowsProof.check(scope.fetch(:ack)<=4 && cw.busy?,
+        "invalid or repeated native battle message page pause")
+      position=cw.position
+      pbPlayDecisionSE
+      cw.resume
+      KalosLaverreFactoryScientistsWindowsProof.check(!cw.pausing?,"native battle message pause did not resume")
+      KalosLaverreFactoryScientistsWindowsProof.trace("LAVERRE_FACTORY_SCIENTISTS_PAGE_ACK #{scope.fetch(:ack)} pos=#{position}")
+      result
+    end
     def pbDisplayMessage(text,*args,&block)
       KalosLaverreFactoryScientistsWindowsProof.trace("LAVERRE_FACTORY_SCIENTISTS_MESSAGE_START #{text.to_s.dump}")
       PAYOUT_MESSAGES<<text if text.start_with?("You got $", "You picked up $")
+      prior=@qa_message_scope
+      window=@sprites.fetch("messageWindow")
+      KalosLaverreFactoryScientistsWindowsProof.check(prior.nil? && window.is_a?(Window_AdvancedTextPokemon) &&
+        %i[pausing? busy? position resume].all? { |method| window.respond_to?(method) },
+        "unexpected native battle message window or nested scope")
+      scope={window:window,text:text,deadline:System.uptime+18,ack:0}
+      @qa_message_scope=scope
       answer=super
+      if text.include?("Serena sent out Meowstic!") && text.include?("Go! Mewtwo!")
+        INTRO_ACKS << scope.fetch(:ack)
+        KalosLaverreFactoryScientistsWindowsProof.trace("LAVERRE_FACTORY_SCIENTISTS_PLAYER_INTRO_DONE page_acks=#{scope.fetch(:ack)}")
+      end
       KalosLaverreFactoryScientistsWindowsProof.trace("LAVERRE_FACTORY_SCIENTISTS_MESSAGE_DONE")
       answer
+    ensure
+      @qa_message_scope=prior
     end
     def pbDisplayPausedMessage(text,&block); pbDisplayMessage(text,false,&block); end
     def pbDisplayConfirmMessage(*); false; end
@@ -335,7 +369,7 @@ module KalosLaverreFactoryScientistsWindowsProof
           native_action(scene,row,"KALOS_FACTORY_FLARE_CELOSIA","battle(:celosia)",125)
           result=OUTCOMES.last; total=11_480
           check(@confirm==[offer,offer] && @dialogue==[later] && LOADED.length==1 &&
-            OUTCOMES.length==1 && REGISTRATIONS.length==1 && result[0,2]==[1,1] && result[2]>=1 &&
+            OUTCOMES.length==1 && REGISTRATIONS.length==1 && INTRO_ACKS.length==1 && INTRO_ACKS.first>0 && result[0,2]==[1,1] && result[2]>=1 &&
             result[3..]==[[0,0],true] && Marshal.dump(flags)==phases[1] && factory.combat_complete? && !factory.factory_safe? &&
             $PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty? &&
             $player.money==money+total && $stats.battle_money_gained==money_stat+total &&
