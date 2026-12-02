@@ -1,4 +1,5 @@
 import hashlib
+from inspect import signature
 import json
 import os
 from pathlib import Path
@@ -42,9 +43,13 @@ def run(stock, archive, mesa, source, seven, receipt):
     candidate = json.loads(Path(__file__).with_name("kalos_lab_candidate.json").read_text(encoding="utf-8"))
     need(candidate["source"] == "20205a1ef79766b783b72add9989741ad46c3888","wrong candidate pin")
     entries = [r for r in candidate["maps"] if r["opening"]]
-    layouts = bundle.opening_layouts()
-    need(set(layouts)=={r["symbol"] for r in entries} and {r["id"] for r in entries}==IDS
-         and len(entries)==len(IDS),"opening layout scope drift")
+    opening = bundle.opening_layouts()
+    # Use the same fully enabled layout source as the inventory. Later authored
+    # geometry updates (such as Santalune) can change tiles even in the opener.
+    catalog = bundle.opening_layouts(**dict.fromkeys(signature(bundle.opening_layouts).parameters, True))
+    need(set(opening)=={r["symbol"] for r in entries} and set(opening)<=set(catalog)
+         and {r["id"] for r in entries}==IDS and len(entries)==len(IDS),"opening layout scope drift")
+    layouts = {symbol:catalog[symbol] for symbol in opening}
     staged=runner/"blue-mapid-klr03-terrain"
     staged.mkdir()
     arts=dict(graphics)
