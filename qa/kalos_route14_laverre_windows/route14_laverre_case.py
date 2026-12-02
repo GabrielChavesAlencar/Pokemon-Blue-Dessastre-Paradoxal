@@ -14,7 +14,7 @@ import kalos_laverre_trail as trail
 
 ROOT=w.ROOT
 HARNESS="qa/kalos_route14_laverre_windows/check_route14_laverre.rb"
-HARNESS_BLOB="6eeebfe4b7dc75b42d907045621ceb3252de9227"
+HARNESS_BLOB="bc8cf239523db8f98c3e8526ec4e02a9467a8229"
 RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb","KalosCyllage.rb","KalosCyllageField.rb","KalosGeosenge.rb","KalosReflection.rb","KalosRoute12Surf.rb",coast.RUNTIME,rail.RUNTIME,"KalosCoumarineGym.rb",r13.RUNTIME,power.RUNTIME,gen.RUNTIME,north.RUNTIME,tower.RUNTIME,trail.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY
 SLOT=w.SLOT

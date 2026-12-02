@@ -163,6 +163,12 @@ module KalosRoute14LaverreWindowsProof
     @dialogue << text
   end
 
+  def self.fly_disabled?(route)
+    !defined?(BlueRegionalPolicy) && !defined?(BlueKalosFlyBindings) &&
+      !File.exist?(route::POLICY_FILE) && !File.symlink?(route::POLICY_FILE) &&
+      !route.policy_enabled? && route.field_result==:unavailable
+  end
+
   def self.verify_direct(row,target,dest,tx,ty,facing)
     e=event(row,1)
     check(e.name=="Kalos Portal #{target}" && e.list.map { |c| [c.code,c.indent,c.parameters] }==
