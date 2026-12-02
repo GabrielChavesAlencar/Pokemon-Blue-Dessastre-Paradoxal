@@ -1,4 +1,4 @@
-name: "Johto regional - Surf entre Rota 41 e o cais original de Cianwood"
+name: "Johto regional - Caminhada ao Centro Pokémon de Cianwood e cura em QA"
 
 on:
   push:
@@ -74,6 +74,8 @@ on:
       - 'qa/unified_campaign/johto_r40_r41_wet.py'
       - 'qa/unified_campaign/johto_cianwood_r41_dock.py'
       - 'qa/unified_campaign/JohtoCianwoodR41DockCheck.rb'
+      - 'qa/unified_campaign/johto_cianwood_center_native.py'
+      - 'qa/unified_campaign/JohtoCianwoodCenterNativeCheck.rb'
       - 'qa/unified_campaign/JohtoRoute40R41WetCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
@@ -133,7 +135,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_cianwood_r41_dock
+        run: python -m qa.unified_campaign.johto_cianwood_center_native
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
