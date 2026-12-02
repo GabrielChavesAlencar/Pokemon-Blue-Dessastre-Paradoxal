@@ -24,7 +24,7 @@ from integrated_gate_a import MARKER as COMPOSED, CONTROL, read_map_data
 from verify_fixture import loads
 from hoenn_lab_inventory import DIVE, HEADER, fetch as fetch_hoenn, read_entries as hoenn_entries
 
-def inject(raw, extended, hoenn):
+def inject(raw, extended, hoenn, unova):
     obj=Marshal(raw);rows=obj.read()
     main=[r for r in rows if r[1]==b"Main"]
     need(obj.i==len(raw) and len(main)==1,"unexpected scripts archive")
@@ -34,6 +34,8 @@ def inject(raw, extended, hoenn):
     fixtures = FILES + (("blue-mapid-ib03.rb",) if extended else ())
     if hoenn:
         fixtures += ("blue-mapid-ib04-hoenn.rb",)
+    if unova:
+        fixtures += ("blue-mapid-ib04-unova-helpers.rb","blue-mapid-ib04-unova.rb")
     calls='\n'.join(f'      load "Data/{f}"' for f in fixtures)
     body='''    begin
 '''+calls+'''
@@ -57,6 +59,7 @@ def inject(raw, extended, hoenn):
       BlueMapIDComposedQA.run
       all = defined?(BlueMapIDIntegratedLoads) ? BlueMapIDIntegratedLoads.run : nil
       dive = defined?(BlueMapIDIntegratedHoenn) ? BlueMapIDIntegratedHoenn.run : nil
+      opening = defined?(BlueMapIDIntegratedUnova) ? BlueMapIDIntegratedUnova.run : nil
       total = all ? all.size : 463
       proof = ["#{nonce}", "'''+(B_MARKER if extended else MARKER)+'''", total, 348, 352, 348, 1001, 1000, 1001]
       if all
@@ -65,6 +68,7 @@ def inject(raw, extended, hoenn):
                   "Data/blue-mapid-ib03-door-cues.rxdata")
       end
       proof.concat(dive) if dive
+      proof.concat(opening) if opening
       File.binwrite("Data/blue-mapid-ia02-native.txt", proof.join(","))
       puts proof[1]
     rescue Exception => error
@@ -211,7 +215,29 @@ def stage_hoenn(game, runner):
     with (game/"Data/blue-mapid-ib04-hoenn.rb").open("xb") as f:
         f.write((ROOT/"qa/mapid_lab/integrated_gate_b_hoenn.rb").read_bytes())
 
-def run(game,prior,mesa,receipt,extended=False,hoenn=False):
+U_MARKER="MAPID_INTEGRATED_IB04_UNOVA_OPENING_12_NATIVE_LEGS_OK"
+U_PROOF=(12,7,1,1)
+
+def stage_unova_witness(game, runner):
+    stage=runner/"blue-mapid-ib02-stage"
+    proof=json.loads((runner/"blue-mapid-ib02.json").read_text(encoding="utf8"))
+    for source,target in (("Data/blue-mapid-ur03-config.dat","blue-mapid-ur03-config.dat"),
+                          ("Data/blue-mapid-ur03-story.rb","blue-mapid-ur03-story.rb"),
+                          ("PBS/encounters_blue_mapid_ur03.txt","blue-mapid-ib04-unova-encounters.txt")):
+        raw=read_map_data(stage,source)
+        need(sha256(raw).hexdigest()==proof["staged_sha256"][source],"Unova witness source not verified")
+        with (game/"Data"/target).open("xb") as f:
+            f.write(raw)
+    original=(ROOT/"qa/mapid_lab/unova_lab_native_fieldwork.rb").read_text(encoding="utf8")
+    stop=original.index("  def self.reload_here")
+    helpers=original[:stop].replace("module BlueMapIDComposedQA","module BlueMapIDUnovaWalk",1)+"end\n"
+    with (game/"Data/blue-mapid-ib04-unova-helpers.rb").open("x",encoding="utf8") as f:
+        f.write(helpers)
+    with (game/"Data/blue-mapid-ib04-unova.rb").open("xb") as f:
+        f.write((ROOT/"qa/mapid_lab/integrated_gate_b_unova.rb").read_bytes())
+
+
+def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve()
     game=game.resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==
@@ -224,6 +250,8 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False):
     result_marker=B_MARKER if extended else MARKER
     if hoenn:
         stage_hoenn(game,runner)
+    if unova:
+        stage_unova_witness(game,runner)
     total=990 if extended else 463
     c=json.loads((ROOT/"qa/mapid_lab/kanto_remap_candidate.json").read_text(encoding="utf8"))
     expected={r["source_id"]:r["candidate_id"] for r in c["maps"].values()}
@@ -263,7 +291,7 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False):
     if extended:
         with (game/"Data/blue-mapid-ib03.rb").open("xb") as f:
             f.write((ROOT/"qa/mapid_lab/integrated_gate_b_native.rb").read_bytes())
-    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended,hoenn))
+    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended,hoenn,unova))
     for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         p=mesa/"x64"/f
         if p.is_file():
@@ -300,6 +328,8 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False):
             expected=[nonce,result_marker,total,348,352,348,1001,1000,1001,*index]
             if hoenn:
                 expected.extend(H_PROOF)
+            if unova:
+                expected.extend(U_PROOF)
             witness=",".join(map(str,expected))
             need(status==0 and proof.read_text(encoding="ascii")==witness,"native receipt mismatch")
             break
@@ -368,12 +398,18 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False):
         "unova_standard_door_effects":compiled_doors,
         "same_process":True,"native_roundtrips":[[348,352,348],[1001,1000,1001]],
         "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
-        "hoenn_dive":list(H_PROOF) if hoenn else None,"published":False},indent=2)+"\n",encoding="utf8")
+        "hoenn_dive":list(H_PROOF) if hoenn else None,
+        "unova_opening":{"legs":12,"maps":7,"cold_gate":True,"native_encounter_table":True} if unova else None,
+        "published":False},indent=2)+"\n",encoding="utf8")
     print(result_marker,f"maps={total} stock=207 native_loads={len(index)} Kanto=348/352/348 Johto=1001/1000/1001")
     if hoenn:
         print(H_MARKER,"2002/2003/2002 xy=10,3")
+    if unova:
+        print(U_MARKER,"legs=12 maps=7 cold_gate=1 native_encounter_table=1")
 
 if __name__=="__main__":
     extra=sys.argv[5:]
-    need(extra in ([],["--all-990"],["--all-990","--hoenn-dive"]),"unrecognized proof scope")
-    run(*(Path(x) for x in sys.argv[1:5]),extended=bool(extra),hoenn="--hoenn-dive" in extra)
+    need(extra in ([],["--all-990"],["--all-990","--hoenn-dive"],
+         ["--all-990","--hoenn-dive","--unova-opening"]),"unrecognized proof scope")
+    run(*(Path(x) for x in sys.argv[1:5]),extended=bool(extra),hoenn="--hoenn-dive" in extra,
+        unova="--unova-opening" in extra)
