@@ -39,6 +39,37 @@ module JohtoLakeStillWaterCheck
       "Recusa StillWater nativa #{code} divergiu")
   end
 
+  def self.runtime_setup(r)
+    stock=Object.instance_method(:pbSurf)
+    native=Object.instance_method(:__followingpkmn__pbSurf)
+    badge=Object.instance_method(:pbCheckHiddenMoveBadge)
+    w,b,h=[stock,native,badge].map(&:source_location)
+    need([stock,native,badge].all? { |m| m.owner==Object } &&
+      stock.parameters==[[:rest,:args]] && w==["[Following Pokemon EX] Field Moves.rb",6] &&
+      native.parameters.empty? && native.original_name==:pbSurf && h && b==[h[0],h[1]+634],
+      "Surf instalado ou alias stock divergiu")
+    {city:r,native_surf:stock,active:true,gate:[],prompts:{surf:[],teach:[]},picks:[]}.each do |key,value|
+      Q.instance_variable_set("@#{key}",value)
+    end
+    Object.prepend(Q::ScopedInput)
+    PokemonSummary_Scene.prepend(Q::TeachingSelection)
+    badge
+  end
+
+  def self.decode(raw)
+    ls=raw.split(LF,-1)
+    need(ls.size==4 && ls[0]=="JOHTO_LAKE_STILLWATER_CONFIG_V1" && ls[3]=="" &&
+         ls[1].bytesize==24 && ls[1].delete("0123456789abcdef").empty?,"Wire inválido")
+    ids=O.integers(ls[2],1)
+    need((800...1000).cover?(ids[0]),"Mapa fora de QA")
+    [ls[1],ids[0]]
+  end
+
+  def self.water?(xy)
+    tag=$game_map.terrain_tag(*xy)
+    $game_map.valid?(*xy) && tag.id==:StillWater && tag.id_number==6 && tag.can_surf_freely
+  end
+
   def self.navigate(id,points,dirs)
     need(points.length==dirs.length,"Corredor incompleto")
     points.zip(dirs).each do |xy,d|
