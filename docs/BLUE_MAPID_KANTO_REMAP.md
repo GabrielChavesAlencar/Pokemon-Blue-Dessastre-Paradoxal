@@ -41,3 +41,7 @@ Ensaio Windows de escopo reduzido. Usa terreno e tilesets originais de Pallet e 
 ### KR04a: construir o piloto K05 no endereço candidato
 
 Nesta fase o construtor sanitizado do Kanto recebe os novos endereços antes de gerar mapas, eventos e PBS. É uma opção exclusiva do processo Windows no laboratório: os defaults das ferramentas originais e o Kanto instalado não mudam. Valida os contratos dos construtores K04/K05, a inspeção estrutural completa do piloto, cada arquivo/identidade, o índice original de Decades e que nenhuma transferência literal ficou sem dono. Não é substituição global de números. Nada é lançado, e ainda não entra a extensão de quatro interiores K06 nesta construção.
+
+### KR04b: compilação e travessia nativa no piloto reindexado
+
+No mesmo processo de CI que monta os 178 mapas, a engine recompila o piloto com os IDs candidatos. O ensaio confere Pallet/casa inicial, Rota 9/10 e Lavender/Centro no registro nativo. Usa os controles nativos do ensaio K05 para cruzar e voltar pela divisa Rota 10 (348) ↔ Lavender (352) e passar pelas duas portas cidade ↔ Centro (353). Não valida o jogo inteiro, a extensão K06 ou o menu Continuar.
