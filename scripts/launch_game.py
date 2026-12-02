@@ -18,6 +18,7 @@ def prepare(project,game):
     lab.install(project,game)
     target=game/'Data/Scripts.rxdata';rows=Marshal(target.read_bytes()).read()
     marker='# BLUE_CAMPAIGN_COMPILE_REQUEST'
+    completion='# BLUE_CAMPAIGN_COMPILE_COMPLETE'
     local_sinnoh=(game/'Data/blue-sinnoh-shared-local.txt').is_file()
     protection='# BLUE_CAMPAIGN_PRESERVE_SINNOH_MAPS'
     changed=False
@@ -28,8 +29,13 @@ def prepare(project,game):
         if marker not in updated:
             needle='PluginManager.runPlugins'
             if updated.count(needle)!=1:raise ValueError('Bootstrap Main nao reconhecido.')
-            prefix="if File.file?('Data/blue-compile-request.txt') "+marker+"\n      $DEBUG = true\n      File.delete('Data/blue-compile-request.txt')\n    end\n    "
+            prefix="if File.file?('Data/blue-compile-request.txt') "+marker+"\n      $DEBUG = true\n    end\n    "
             updated=updated.replace(needle,prefix+needle)
+        elif completion not in updated:
+            old_delete="\n      File.delete('Data/blue-compile-request.txt')"
+            if updated.count(old_delete)!=1:
+                raise ValueError('Pedido de compilacao anterior nao reconhecido.')
+            updated=updated.replace(old_delete,'')
         if local_sinnoh and protection not in updated:
             needle='    Compiler.main'
             if updated.count(needle)!=1:raise ValueError('Compilador da campanha nao reconhecido.')
@@ -43,6 +49,25 @@ def prepare(project,game):
       blue_campaign_compile.call
     end {protection}'''
             updated=updated.replace(needle,guard)
+        if completion not in updated:
+            if protection in updated:
+                before, after = '    blue_campaign_compile = proc do', '    end ' + protection
+            else:
+                before = after = '    Compiler.main'
+            if updated.count(before) != 1 or updated.count(after) != 1:
+                raise ValueError('Compilador da campanha nao reconhecido.')
+            # Repair older interrupted installs whose request was already consumed.
+            recovery_check = '''    if File.directory?('PBS') && !File.file?('Data/blue-compile-request.txt')
+      outputs = GameData.get_all_data_filenames + %w[map_connections.dat regional_dexes.dat trainer_lists.dat].map { |file| [file, true] }
+      if outputs.any? { |file, required| required && !File.file?('Data/' + file) }
+        File.binwrite('Data/blue-compile-request.txt', 'compile')
+        $DEBUG = true
+      end
+    end
+'''
+            acknowledge = "\n    File.delete('Data/blue-compile-request.txt') if File.file?('Data/blue-compile-request.txt') " + completion
+            updated = updated.replace(before, recovery_check + before, 1)
+            updated = updated.replace(after, after + acknowledge, 1)
         if updated==code:break
         row[2]=RubyString(zlib.compress(updated.encode('utf8')))
         from datetime import datetime,timezone
@@ -54,12 +79,13 @@ def prepare(project,game):
     needs_plugins=any(p.stat().st_mtime>stamp for p in (game/'Plugins').rglob('*') if p.is_file() and p.suffix in ('.rb','.txt'))
     data=game/'Data/species.dat';data_stamp=data.stat().st_mtime if data.is_file() else 0
     needs_pbs=any(p.stat().st_mtime>data_stamp for p in (game/'PBS').glob('*.txt'))
+    compile_request=game/'Data/blue-compile-request.txt'
     if changed or needs_plugins or needs_pbs:
-        (game/'Data/blue-compile-request.txt').write_text('compile',encoding='ascii')
+        compile_request.write_text('compile',encoding='ascii')
     # Opening the campaign explicitly cancels a pending, unconsumed lab request.
     request=game/'Data/blue-battle-lab-request.txt'
     if request.is_file():request.unlink()
-    return {'compileRequested':changed or needs_plugins or needs_pbs,'game':str(game/'Game.exe')}
+    return {'compileRequested':compile_request.is_file(),'game':str(game/'Game.exe')}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--game-dir',type=Path,default=ROOT/'game');parser.add_argument('--prepare-only',action='store_true');args=parser.parse_args()

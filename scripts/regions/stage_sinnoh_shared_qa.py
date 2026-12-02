@@ -64,6 +64,7 @@ def compile_boot_script(source, token):
   {needle}
       GameData::Trainer.load
       GameData::Item.load
+      File.delete("Data/blue-compile-request.txt") if File.file?("Data/blue-compile-request.txt")
       raise "Sinnoh: missing compiled shared runtime or Barry teams" unless BlueSinnohSharedEvents.ready?
       Object.constants.grep(/\\ABlueSinnoh/).each do |name|
         handler = Object.const_get(name)

@@ -1,4 +1,4 @@
-import importlib.util,json,shutil,sys,tempfile,unittest,zlib
+import importlib.util,json,shutil,subprocess,sys,tempfile,unittest,zlib
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,7 +14,7 @@ class InstallationTests(unittest.TestCase):
         for name in ['launch.py',*lab.PLUGIN_FILES]:shutil.copy2(ROOT/'scripts/battle_lab'/name,source/name)
         game=root/'game';(game/'Data').mkdir(parents=True);(game/'PBS').mkdir()
         (game/'Game.exe').write_bytes(b'synthetic exe');(game/'PBS/pokemon.txt').write_text('[PIKACHU]')
-        rows=[[1,RubyString(b'Other'),RubyString(zlib.compress(b'original script'))],[2,RubyString(b'Main'),RubyString(zlib.compress(b'PluginManager.runPlugins\nCompiler.main'))]]
+        rows=[[1,RubyString(b'Other'),RubyString(zlib.compress(b'original script'))],[2,RubyString(b'Main'),RubyString(zlib.compress(b'    PluginManager.runPlugins\n    Compiler.main'))]]
         (game/'Data/Scripts.rxdata').write_bytes(b'\x04\x08'+dump(rows))
         return game
     def test_campaign_launch_from_zip_has_no_root_git_dependency_or_lab_request(self):
@@ -30,6 +30,86 @@ class InstallationTests(unittest.TestCase):
             code=zlib.decompress(rows[1][2]).decode();self.assertEqual(code.count('# BLUE_CAMPAIGN_COMPILE_REQUEST'),1)
             self.assertIn("File.delete('Data/blue-compile-request.txt')",code)
             self.assertFalse((root/'.git').exists())
+    @unittest.skipUnless(shutil.which("ruby"), "Ruby is required for the boot regression")
+    def test_interrupted_native_compile_is_rearmed_until_it_finishes(self):
+        ruby = """
+module PluginManager
+  def self.runPlugins
+  end
+end
+module GameData
+  def self.get_all_data_filenames
+    [["species_metrics.dat", true]]
+  end
+end
+module Compiler
+  def self.main
+    return unless $DEBUG
+    abort "compile request missing" unless File.file?('Data/blue-compile-request.txt')
+    File.binwrite("Data/species.dat", "partial data")
+    exit 57 if ARGV.include?("interrupt")
+    %w[species_metrics.dat map_connections.dat regional_dexes.dat trainer_lists.dat].each do |file|
+      File.binwrite("Data/" + file, "compiled")
+    end
+  end
+end
+module BlueSinnohSharedEvents
+  def self.preserve_authored_maps
+    yield
+  ensure
+    abort "map protection lost its request" if $DEBUG && !File.file?('Data/blue-compile-request.txt')
+  end
+end
+"""
+        legacy_request = """    if File.file?('Data/blue-compile-request.txt') # BLUE_CAMPAIGN_COMPILE_REQUEST
+      $DEBUG = true
+      File.delete('Data/blue-compile-request.txt')
+    end
+    PluginManager.runPlugins
+"""
+        protected_compiler = """    blue_campaign_compile = proc do
+    Compiler.main
+    end
+    if defined?(BlueSinnohSharedEvents)
+      BlueSinnohSharedEvents.preserve_authored_maps(&blue_campaign_compile)
+    else
+      blue_campaign_compile.call
+    end # BLUE_CAMPAIGN_PRESERVE_SINNOH_MAPS
+"""
+        for sinnoh, compiler in ((False, "    Compiler.main\n"), (True, protected_compiler)):
+            with self.subTest(sinnoh=sinnoh), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                game = self.fixture(root)
+                target = game / "Data/Scripts.rxdata"
+                request = game / "Data/blue-compile-request.txt"
+                if sinnoh:
+                    (game / "Data/blue-sinnoh-shared-local.txt").write_bytes(b"local fixture")
+                main = RubyString(zlib.compress((legacy_request + compiler).encode()))
+                target.write_bytes(b"\x04\x08" + dump([[1, RubyString(b"Main"), main]]))
+                campaign.prepare(root, game)
+                first = target.read_bytes()
+                self.assertTrue(campaign.prepare(root, game)["compileRequested"])
+                self.assertEqual(target.read_bytes(), first)
+                code = zlib.decompress(Marshal(first).read()[0][2]).decode()
+                script = game / "compile_fixture.rb"
+                script.write_text(ruby + code, encoding="utf-8")
+
+                # An older interrupted boot left partial species data and had
+                # already consumed its request. The new boot must recreate it.
+                request.unlink()
+                (game / "Data/species.dat").write_bytes(b"partial data")
+                interrupted = subprocess.run(["ruby", str(script), "interrupt"], cwd=game, capture_output=True, timeout=20)
+                self.assertEqual(interrupted.returncode, 57, interrupted.stderr.decode())
+                self.assertTrue(request.is_file())
+                self.assertFalse((game / "Data/species_metrics.dat").exists())
+                completed = subprocess.run(["ruby", str(script)], cwd=game, capture_output=True, timeout=20)
+                self.assertEqual(completed.returncode, 0, completed.stderr.decode())
+                self.assertFalse(request.exists())
+                self.assertEqual((game / "Data/species_metrics.dat").read_bytes(), b"compiled")
+                reopened = subprocess.run(["ruby", str(script), "interrupt"], cwd=game, capture_output=True, timeout=20)
+                self.assertEqual(reopened.returncode, 0, reopened.stderr.decode())
+                self.assertFalse(request.exists())
+
     def test_resume_skips_completed_official_restore_and_refreshes_own_plugins(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);game=self.fixture(root)
