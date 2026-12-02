@@ -1,0 +1,9 @@
+# Kalos · Cientistas da Fábrica (QA Windows isolado)
+
+Base `0d669bd0be9396bbe2b1dd4ca3e563b54d444f5a`, com os quatro recrutas e a [administradora](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46838677603) comprovados anteriormente. O perfil descartável restaura apenas esses recibos e a escolha inicial de Chespin verificada no [teste de abertura](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46581648432). Não repete combates nem pagamentos anteriores.
+
+O evento original de Celosia (#3402, 7,6) tem nome `KALOS_FACTORY_FLARE_CELOSIA`, mas o script original procura `FLARE_CELOSIA`. Bryony (#3403, 17,6) tem o mesmo conflito de prefixo. O teste confirma a falha de contato da versão fonte, sem batalha ou progressão. Em seguida carrega uma adaptação só no perfil descartável: aceita os dois nomes exatos da autoria e valida a tupla nativa de parceiro (quatro campos no motor base, ou cinco com itens no Deluxe Battle Kit fixado; ID do treinador gerado, não versão PBS), inclusive equipe; captura o registro síncrono antes da validação e limpa só o próprio registro.
+
+A adaptação não altera a composição oficial: com Chespin e avatar masculino, Serena (versão 0) traz Meowstic fêmea forma 1 e Absol nível 37, além de Delphox nível 39. O evento deve permitir recusar antes da batalha, depois iniciar uma dupla nativa 2×2 em que a IA controla Serena e o motor decide os dois nocautes contra Manectric 41 e Liepard 41, com um pagamento total de ₽11.480. Confere as duas vitórias e o recibo Serena:0, limpeza de parceira/regras e nenhum replay. Sem falar com presidente, restaurar produção ou entregar itens. Sem alteração do fonte autoral, publicação ou saves reais.
+
+Marcador esperado: `KALOS_WINDOWS_LAVERRE_FACTORY_SCIENTISTS_NATIVE_OK:ORIGINAL_CONTACT_MISMATCH_ISOLATED_FIX_REAL_SERENA_AND_TWO_SCIENTIST_KOS_CLEANUP_RETURN`.
