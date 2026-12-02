@@ -1,4 +1,4 @@
-name: "Johto regional - Desembarque e progresso de Cianwood"
+name: "Johto regional - Correção experimental da escada do Farol de Olivine"
 
 on:
   push:
@@ -86,6 +86,8 @@ on:
       - 'qa/unified_campaign/JohtoRoute41StorySurfCheck.rb'
       - 'qa/unified_campaign/johto_cianwood_story_arrival.py'
       - 'qa/unified_campaign/JohtoCianwoodStoryArrivalCheck.rb'
+      - 'qa/unified_campaign/johto_olivine_lighthouse_stair.py'
+      - 'qa/unified_campaign/JohtoOlivineLighthouseStairCheck.rb'
       - 'qa/unified_campaign/JohtoRoute40R41WetCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
@@ -145,7 +147,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_cianwood_story_arrival
+        run: python -m qa.unified_campaign.johto_olivine_lighthouse_stair
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
