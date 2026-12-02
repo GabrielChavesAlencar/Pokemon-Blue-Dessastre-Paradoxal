@@ -127,8 +127,16 @@ O [ensaio UR03d no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blu
 
 ## Kalos no ramo isolado MapID Lab
 
-O [inventário KLR01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46922742248) contou **165 mapas com geometria autoral** e estilos dos tilesets de Kanto (papéis 5, 7 e 36) na fonte imutável `20205a1ef79766b783b72add9989741ad46c3888`. A [tabela candidata](../qa/mapid_lab/kalos_lab_candidate.json) reserva **5000–5164**, começando pelos 11 mapas da abertura (5000–5010, do quarto ao ginásio de Santalune). As reservas não são instalação: nenhum mapa de Kalos está montado neste perfil. Não há aliases dos antigos IDs de prévia, lançamento ou migração de saves.
+O [inventário KLR01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46922742248) contou **165 mapas com geometria autoral** e estilos dos tilesets de Kanto (papéis 5, 7 e 36) na fonte imutável `20205a1ef79766b783b72add9989741ad46c3888`. A [tabela candidata](../qa/mapid_lab/kalos_lab_candidate.json) reserva **5000–5164**, começando pelos 11 mapas da abertura (5000–5010, do quarto ao ginásio de Santalune). As reservas não são instalação. Ao fim do inventário, nenhum mapa de Kalos estava montado neste perfil. Não há aliases dos antigos IDs de prévia, lançamento ou migração de saves.
 
 O [ensaio KLR03b](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46926923283) carregou no Game.exe os 11 terrenos da abertura (5000–5010), incluindo Santalune na geometria registrada. Os 207 mapas da base ficaram intactos. O recibo é apenas de montagem e carregamento: sem travessias, campanha ou save.
 
 O [ensaio KLR04b](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46929352403) percorreu **338 passos e 20 passagens nativas** entre os 11 mapas, do quarto ao Centro Pokémon e ao ginásio de Santalune, e voltou ao quarto. O teste isolou a conectividade, sem validar condições de campanha, save manual ou migração.
+
+O [ensaio KLR05 no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46930896865) carregou os **165/165 terrenos** candidatos, com zero pendentes e 207 mapas da base intactos. Esse lote não testou travessias; o recibo separado KLR04b prova apenas as 20 da abertura. Não há validação integral de campanha, instalador ou Android.
+
+## Alola no ramo isolado MapID Lab
+
+O [cadastro candidato AP01](../qa/mapid_lab/alola_lab_candidate.json) separa **94 referências** em 6000–6093: 10 cidades/vilas, 17 rotas e 67 áreas/interiores documentados a partir do [plano USUM](ALOLA_AD02_INVENTARIO_E_PROGRESSAO.md). São reservas sem geometria homologada ou montada, não mapas jogáveis. Donos dos pacotes, terreno e posições ainda requerem evidências; as fontes bloqueadas de [AD01](ALOLA_AD01_FONTES_E_DIREITOS.md) não foram importadas.
+
+A casa inicial e Iki são mapas distintos. Os arredores de Hau'oli (Rota 1) podem usar a mesma identidade para visita regional e escolha de inicial, mas com posições e eventos distintos a verificar. Docas e estações de Mantine Surf são papéis locais; chegar pelo agente não autoriza o percurso das ilhas. O futuro teste deve conferir ida e volta do visitante sem reiniciar a introdução e os bloqueios na primeira tentativa de transporte local.

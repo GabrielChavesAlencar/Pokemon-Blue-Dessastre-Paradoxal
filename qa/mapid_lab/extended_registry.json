@@ -8072,6 +8072,1134 @@
           "klr01:authored:33dd82f65eee8070b5a4678f987da100f4ee5c71aff74afe0547cbd0568ab768"
         ]
       ]
+    },
+    "alola:usum:iki_town": {
+      "owner": "alola",
+      "id": 6000,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:hauoli_city": {
+      "owner": "alola",
+      "id": 6001,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:heahea_city": {
+      "owner": "alola",
+      "id": 6002,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:paniola_town": {
+      "owner": "alola",
+      "id": 6003,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:royal_avenue": {
+      "owner": "alola",
+      "id": 6004,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:konikoni_city": {
+      "owner": "alola",
+      "id": 6005,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:malie_city": {
+      "owner": "alola",
+      "id": 6006,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:tapu_village": {
+      "owner": "alola",
+      "id": 6007,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:po_town": {
+      "owner": "alola",
+      "id": 6008,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:seafolk_village": {
+      "owner": "alola",
+      "id": 6009,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_01": {
+      "owner": "alola",
+      "id": 6010,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_02": {
+      "owner": "alola",
+      "id": 6011,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_03": {
+      "owner": "alola",
+      "id": 6012,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_04": {
+      "owner": "alola",
+      "id": 6013,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_05": {
+      "owner": "alola",
+      "id": 6014,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_06": {
+      "owner": "alola",
+      "id": 6015,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_07": {
+      "owner": "alola",
+      "id": 6016,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_08": {
+      "owner": "alola",
+      "id": 6017,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_09": {
+      "owner": "alola",
+      "id": 6018,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_10": {
+      "owner": "alola",
+      "id": 6019,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_11": {
+      "owner": "alola",
+      "id": 6020,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_12": {
+      "owner": "alola",
+      "id": 6021,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_13": {
+      "owner": "alola",
+      "id": 6022,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_14": {
+      "owner": "alola",
+      "id": 6023,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_15": {
+      "owner": "alola",
+      "id": 6024,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_16": {
+      "owner": "alola",
+      "id": 6025,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:route_17": {
+      "owner": "alola",
+      "id": 6026,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:player_home": {
+      "owner": "alola",
+      "id": 6027,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:mahalo_trail": {
+      "owner": "alola",
+      "id": 6028,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ruins_of_conflict": {
+      "owner": "alola",
+      "id": 6029,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:trainers_school": {
+      "owner": "alola",
+      "id": 6030,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:professor_lab": {
+      "owner": "alola",
+      "id": 6031,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:verdant_cavern": {
+      "owner": "alola",
+      "id": 6032,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:hauoli_cemetery": {
+      "owner": "alola",
+      "id": 6033,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:berry_fields": {
+      "owner": "alola",
+      "id": 6034,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:big_wave_beach": {
+      "owner": "alola",
+      "id": 6035,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:melemele_meadow": {
+      "owner": "alola",
+      "id": 6036,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:seaward_cave": {
+      "owner": "alola",
+      "id": 6037,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:kalae_bay": {
+      "owner": "alola",
+      "id": 6038,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:melemele_sea": {
+      "owner": "alola",
+      "id": 6039,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ten_carat_hill": {
+      "owner": "alola",
+      "id": 6040,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:heahea_beach": {
+      "owner": "alola",
+      "id": 6041,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:pikachu_valley": {
+      "owner": "alola",
+      "id": 6042,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:paniola_ranch": {
+      "owner": "alola",
+      "id": 6043,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:pokemon_nursery": {
+      "owner": "alola",
+      "id": 6044,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:brooklet_hill": {
+      "owner": "alola",
+      "id": 6045,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:wela_volcano_park": {
+      "owner": "alola",
+      "id": 6046,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:dividing_peak_tunnel": {
+      "owner": "alola",
+      "id": 6047,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:lush_jungle": {
+      "owner": "alola",
+      "id": 6048,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:fossil_restoration_center": {
+      "owner": "alola",
+      "id": 6049,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:digletts_tunnel": {
+      "owner": "alola",
+      "id": 6050,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:memorial_hill": {
+      "owner": "alola",
+      "id": 6051,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:akala_outskirts": {
+      "owner": "alola",
+      "id": 6052,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ruins_of_life": {
+      "owner": "alola",
+      "id": 6053,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:hano_grand_resort": {
+      "owner": "alola",
+      "id": 6054,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:hano_beach": {
+      "owner": "alola",
+      "id": 6055,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:battle_royal_dome": {
+      "owner": "alola",
+      "id": 6056,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:malie_garden": {
+      "owner": "alola",
+      "id": 6057,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:outer_cape": {
+      "owner": "alola",
+      "id": 6058,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:mount_hokulani": {
+      "owner": "alola",
+      "id": 6059,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:hokulani_observatory": {
+      "owner": "alola",
+      "id": 6060,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:blush_mountain": {
+      "owner": "alola",
+      "id": 6061,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:geothermal_power_plant": {
+      "owner": "alola",
+      "id": 6062,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ulaula_beach": {
+      "owner": "alola",
+      "id": 6063,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:haina_desert": {
+      "owner": "alola",
+      "id": 6064,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ruins_of_abundance": {
+      "owner": "alola",
+      "id": 6065,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:abandoned_thrifty_megamart": {
+      "owner": "alola",
+      "id": 6066,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:aether_house": {
+      "owner": "alola",
+      "id": 6067,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ulaula_meadow": {
+      "owner": "alola",
+      "id": 6068,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:version_lake": {
+      "owner": "alola",
+      "id": 6069,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:shady_house": {
+      "owner": "alola",
+      "id": 6070,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:mount_lanakila": {
+      "owner": "alola",
+      "id": 6071,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:pokemon_league": {
+      "owner": "alola",
+      "id": 6072,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_beach": {
+      "owner": "alola",
+      "id": 6073,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_wilds": {
+      "owner": "alola",
+      "id": 6074,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ancient_poni_path": {
+      "owner": "alola",
+      "id": 6075,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_breaker_coast": {
+      "owner": "alola",
+      "id": 6076,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ruins_of_hope": {
+      "owner": "alola",
+      "id": 6077,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:exeggutor_island": {
+      "owner": "alola",
+      "id": 6078,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:vast_poni_canyon": {
+      "owner": "alola",
+      "id": 6079,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:version_altar": {
+      "owner": "alola",
+      "id": 6080,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_grove": {
+      "owner": "alola",
+      "id": 6081,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_plains": {
+      "owner": "alola",
+      "id": 6082,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_meadow": {
+      "owner": "alola",
+      "id": 6083,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:resolution_cave": {
+      "owner": "alola",
+      "id": 6084,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_coast": {
+      "owner": "alola",
+      "id": 6085,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:poni_gauntlet": {
+      "owner": "alola",
+      "id": 6086,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:battle_tree": {
+      "owner": "alola",
+      "id": 6087,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:aether_paradise_docks": {
+      "owner": "alola",
+      "id": 6088,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:aether_paradise_conservation": {
+      "owner": "alola",
+      "id": 6089,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:aether_paradise_labs": {
+      "owner": "alola",
+      "id": 6090,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:aether_paradise_mansion": {
+      "owner": "alola",
+      "id": 6091,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:ultra_megalopolis": {
+      "owner": "alola",
+      "id": 6092,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
+    },
+    "alola:usum:megalo_tower": {
+      "owner": "alola",
+      "id": 6093,
+      "state": "reserved",
+      "evidence": "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75",
+      "history": [
+        [
+          "reserved",
+          "ap01:ad02:1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+        ]
+      ]
     }
   },
   "quarantine": {}

@@ -1,0 +1,817 @@
+{
+  "schema": "blue-mapid-alola-usum-candidate-v1",
+  "plan": {
+    "path": "docs/ALOLA_AD02_INVENTARIO_E_PROGRESSAO.md",
+    "blob": "1a11c12beab3e7702ce9b6c10f6960e5791c7a75"
+  },
+  "maps": [
+    {
+      "key": "alola:usum:iki_town",
+      "name": "Iki Town",
+      "area": "melemele",
+      "source_code": "C01",
+      "id": 6000,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:hauoli_city",
+      "name": "Hau'oli City",
+      "area": "melemele",
+      "source_code": "C02",
+      "id": 6001,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:heahea_city",
+      "name": "Heahea City",
+      "area": "akala",
+      "source_code": "C03",
+      "id": 6002,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:paniola_town",
+      "name": "Paniola Town",
+      "area": "akala",
+      "source_code": "C04",
+      "id": 6003,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:royal_avenue",
+      "name": "Royal Avenue",
+      "area": "akala",
+      "source_code": "C05",
+      "id": 6004,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:konikoni_city",
+      "name": "Konikoni City",
+      "area": "akala",
+      "source_code": "C06",
+      "id": 6005,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:malie_city",
+      "name": "Malie City",
+      "area": "ulaula",
+      "source_code": "C07",
+      "id": 6006,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:tapu_village",
+      "name": "Tapu Village",
+      "area": "ulaula",
+      "source_code": "C08",
+      "id": 6007,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:po_town",
+      "name": "Po Town",
+      "area": "ulaula",
+      "source_code": "C09",
+      "id": 6008,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:seafolk_village",
+      "name": "Seafolk Village",
+      "area": "poni",
+      "source_code": "C10",
+      "id": 6009,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_01",
+      "name": "Rota 1",
+      "area": "melemele",
+      "source_code": "R01",
+      "id": 6010,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_02",
+      "name": "Rota 2",
+      "area": "melemele",
+      "source_code": "R02",
+      "id": 6011,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_03",
+      "name": "Rota 3",
+      "area": "melemele",
+      "source_code": "R03",
+      "id": 6012,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_04",
+      "name": "Rota 4",
+      "area": "akala",
+      "source_code": "R04",
+      "id": 6013,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_05",
+      "name": "Rota 5",
+      "area": "akala",
+      "source_code": "R05",
+      "id": 6014,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_06",
+      "name": "Rota 6",
+      "area": "akala",
+      "source_code": "R06",
+      "id": 6015,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_07",
+      "name": "Rota 7",
+      "area": "akala",
+      "source_code": "R07",
+      "id": 6016,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_08",
+      "name": "Rota 8",
+      "area": "akala",
+      "source_code": "R08",
+      "id": 6017,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_09",
+      "name": "Rota 9",
+      "area": "akala",
+      "source_code": "R09",
+      "id": 6018,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_10",
+      "name": "Rota 10",
+      "area": "ulaula",
+      "source_code": "R10",
+      "id": 6019,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_11",
+      "name": "Rota 11",
+      "area": "ulaula",
+      "source_code": "R11",
+      "id": 6020,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_12",
+      "name": "Rota 12",
+      "area": "ulaula",
+      "source_code": "R12",
+      "id": 6021,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_13",
+      "name": "Rota 13",
+      "area": "ulaula",
+      "source_code": "R13",
+      "id": 6022,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_14",
+      "name": "Rota 14",
+      "area": "ulaula",
+      "source_code": "R14",
+      "id": 6023,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_15",
+      "name": "Rota 15",
+      "area": "ulaula",
+      "source_code": "R15",
+      "id": 6024,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_16",
+      "name": "Rota 16",
+      "area": "ulaula",
+      "source_code": "R16",
+      "id": 6025,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:route_17",
+      "name": "Rota 17",
+      "area": "ulaula",
+      "source_code": "R17",
+      "id": 6026,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:player_home",
+      "name": "Casa inicial",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6027,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:mahalo_trail",
+      "name": "Mahalo Trail",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6028,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ruins_of_conflict",
+      "name": "Ruins of Conflict",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6029,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:trainers_school",
+      "name": "Escola de Treinadores",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6030,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:professor_lab",
+      "name": "Laboratório do Professor",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6031,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:verdant_cavern",
+      "name": "Verdant Cavern",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6032,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:hauoli_cemetery",
+      "name": "Hau'oli Cemetery",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6033,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:berry_fields",
+      "name": "Berry Fields",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6034,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:big_wave_beach",
+      "name": "Big Wave Beach",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6035,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:melemele_meadow",
+      "name": "Melemele Meadow",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6036,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:seaward_cave",
+      "name": "Seaward Cave",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6037,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:kalae_bay",
+      "name": "Kala'e Bay",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6038,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:melemele_sea",
+      "name": "Melemele Sea",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6039,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ten_carat_hill",
+      "name": "Ten Carat Hill",
+      "area": "melemele",
+      "source_code": "AD02_AREAS",
+      "id": 6040,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:heahea_beach",
+      "name": "Heahea Beach",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6041,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:pikachu_valley",
+      "name": "Pikachu Valley",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6042,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:paniola_ranch",
+      "name": "Paniola Ranch",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6043,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:pokemon_nursery",
+      "name": "Pokémon Nursery",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6044,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:brooklet_hill",
+      "name": "Brooklet Hill",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6045,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:wela_volcano_park",
+      "name": "Wela Volcano Park",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6046,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:dividing_peak_tunnel",
+      "name": "Dividing Peak Tunnel",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6047,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:lush_jungle",
+      "name": "Lush Jungle",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6048,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:fossil_restoration_center",
+      "name": "Fossil Restoration Center",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6049,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:digletts_tunnel",
+      "name": "Diglett's Tunnel",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6050,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:memorial_hill",
+      "name": "Memorial Hill",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6051,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:akala_outskirts",
+      "name": "Akala Outskirts",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6052,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ruins_of_life",
+      "name": "Ruins of Life",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6053,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:hano_grand_resort",
+      "name": "Hano Grand Resort",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6054,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:hano_beach",
+      "name": "Hano Beach",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6055,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:battle_royal_dome",
+      "name": "Battle Royal Dome",
+      "area": "akala",
+      "source_code": "AD02_AREAS",
+      "id": 6056,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:malie_garden",
+      "name": "Malie Garden",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6057,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:outer_cape",
+      "name": "Outer Cape",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6058,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:mount_hokulani",
+      "name": "Mount Hokulani",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6059,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:hokulani_observatory",
+      "name": "Hokulani Observatory",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6060,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:blush_mountain",
+      "name": "Blush Mountain",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6061,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:geothermal_power_plant",
+      "name": "Geothermal Power Plant",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6062,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ulaula_beach",
+      "name": "Ula'ula Beach",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6063,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:haina_desert",
+      "name": "Haina Desert",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6064,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ruins_of_abundance",
+      "name": "Ruins of Abundance",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6065,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:abandoned_thrifty_megamart",
+      "name": "Thrifty Megamart abandonado",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6066,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:aether_house",
+      "name": "Aether House",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6067,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ulaula_meadow",
+      "name": "Ula'ula Meadow",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6068,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:version_lake",
+      "name": "Lago Sunne/Moone",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6069,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:shady_house",
+      "name": "Shady House",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6070,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:mount_lanakila",
+      "name": "Mount Lanakila",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6071,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:pokemon_league",
+      "name": "Liga Pokémon",
+      "area": "ulaula",
+      "source_code": "AD02_AREAS",
+      "id": 6072,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_beach",
+      "name": "Poni Beach",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6073,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_wilds",
+      "name": "Poni Wilds",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6074,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ancient_poni_path",
+      "name": "Ancient Poni Path",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6075,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_breaker_coast",
+      "name": "Poni Breaker Coast",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6076,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ruins_of_hope",
+      "name": "Ruins of Hope",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6077,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:exeggutor_island",
+      "name": "Exeggutor Island",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6078,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:vast_poni_canyon",
+      "name": "Vast Poni Canyon",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6079,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:version_altar",
+      "name": "Altar Sunne/Moone",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6080,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_grove",
+      "name": "Poni Grove",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6081,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_plains",
+      "name": "Poni Plains",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6082,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_meadow",
+      "name": "Poni Meadow",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6083,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:resolution_cave",
+      "name": "Resolution Cave",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6084,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_coast",
+      "name": "Poni Coast",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6085,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:poni_gauntlet",
+      "name": "Poni Gauntlet",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6086,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:battle_tree",
+      "name": "Battle Tree",
+      "area": "poni",
+      "source_code": "AD02_AREAS",
+      "id": 6087,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:aether_paradise_docks",
+      "name": "Aether Paradise: docas",
+      "area": "external",
+      "source_code": "AD02_AREAS",
+      "id": 6088,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:aether_paradise_conservation",
+      "name": "Aether Paradise: conservação",
+      "area": "external",
+      "source_code": "AD02_AREAS",
+      "id": 6089,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:aether_paradise_labs",
+      "name": "Aether Paradise: laboratórios",
+      "area": "external",
+      "source_code": "AD02_AREAS",
+      "id": 6090,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:aether_paradise_mansion",
+      "name": "Aether Paradise: mansão",
+      "area": "external",
+      "source_code": "AD02_AREAS",
+      "id": 6091,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:ultra_megalopolis",
+      "name": "Ultra Megalopolis",
+      "area": "external",
+      "source_code": "AD02_AREAS",
+      "id": 6092,
+      "state": "reference_only"
+    },
+    {
+      "key": "alola:usum:megalo_tower",
+      "name": "Megalo Tower",
+      "area": "external",
+      "source_code": "AD02_AREAS",
+      "id": 6093,
+      "state": "reference_only"
+    }
+  ],
+  "roles": [
+    {
+      "role": "new_game_start",
+      "map": "alola:usum:player_home",
+      "scope": "story",
+      "position": null
+    },
+    {
+      "role": "regional_agent_arrival",
+      "map": "alola:usum:route_01",
+      "scope": "regional",
+      "position": null
+    },
+    {
+      "role": "route_01_starter_choice",
+      "map": "alola:usum:route_01",
+      "scope": "story",
+      "position": null
+    },
+    {
+      "role": "hauoli_boat",
+      "map": "alola:usum:hauoli_city",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "seafolk_boat",
+      "map": "alola:usum:seafolk_village",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "big_wave_mantine",
+      "map": "alola:usum:big_wave_beach",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "heahea_mantine",
+      "map": "alola:usum:heahea_beach",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "ulaula_mantine",
+      "map": "alola:usum:ulaula_beach",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "poni_mantine",
+      "map": "alola:usum:poni_beach",
+      "scope": "local",
+      "position": null
+    }
+  ]
+}
