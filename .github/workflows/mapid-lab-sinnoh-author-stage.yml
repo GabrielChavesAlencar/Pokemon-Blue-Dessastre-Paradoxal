@@ -1,0 +1,35 @@
+name: "Blue MapID Lab SR03 - montar 128 terrenos da fonte original de Sinnoh"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-sinnoh-author-stage.yml'
+      - 'qa/mapid_lab/sinnoh_lab_author_stage.py'
+      - 'qa/mapid_lab/sinnoh_lab_candidate.json'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-sinnoh-sr03
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Montar terrenos sem misturar fontes, eventos ou saves
+        run: python qa/mapid_lab/sinnoh_lab_author_stage.py "$env:RUNNER_TEMP/mapid-sinnoh-sr02" "$env:RUNNER_TEMP/blue-mapid-sr03.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-sinnoh-sr03-report-only
+          path: ${{ runner.temp }}/blue-mapid-sr03.json
+          if-no-files-found: error
+          retention-days: 14
