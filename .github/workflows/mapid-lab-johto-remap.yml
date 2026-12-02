@@ -33,8 +33,13 @@ jobs:
             if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
           }
           New-Item -ItemType Directory $johtoCache | Out-Null
-          python -m qa.unified_campaign.johto_author_source --cache $johtoCache
-          if ($LASTEXITCODE -ne 0) { throw 'Fonte Johto original indisponível' }
+          $downloaded = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            python -m qa.unified_campaign.johto_author_source --cache $johtoCache
+            if ($LASTEXITCODE -eq 0) { $downloaded = $true; break }
+            if ($attempt -lt 3) { Start-Sleep -Seconds (5 * $attempt) }
+          }
+          if (-not $downloaded) { throw 'Fonte Johto original indisponível após 3 tentativas' }
           $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
           if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
           & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" 'Remastered Kanto Johto Map Pack/Data/MapInfos.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map083.rxdata' 'Remastered Kanto Johto Map Pack/Data/Map113.rxdata' -y -bd

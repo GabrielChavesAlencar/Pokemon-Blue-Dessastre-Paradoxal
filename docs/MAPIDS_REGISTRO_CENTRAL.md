@@ -150,3 +150,22 @@ O [cadastro candidato de Galar](../qa/mapid_lab/galar_lab_candidate.json) regist
 O [cadastro candidato de Paldea](../qa/mapid_lab/paldea_lab_candidate.json) registra **88 referências** em 8000–8087: 12 cidades/vilas, 15 áreas de províncias e 61 áreas nomeadas, incluindo as expansões de [PD02](PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md). Não são rotas numeradas fictícias. O acesso regional não abre a Área Zero nem as chegadas aos DLCs. A academia tem uma identidade, não uma cópia por edição.
 
 Em ambas: **zero terreno montado**, sem aliases, sem alegação de campanha ou migração testada. A geometria original segue separada, no estilo dos tilesets de Kanto; nenhum candidato externo bloqueado foi importado.
+
+Os dois catálogos passaram na [auditoria conjunta GR01/PR01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46933381502). A [regressão geral W03](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46933381453) confirmou que não sobrepõem IDs já cadastrados.
+
+## Resumo do remapeamento isolado (02/12/2026)
+
+| Região | Identidades remapeadas no laboratório | Apenas referência (sem terreno montado) | Evidência |
+|---|---:|---:|---|
+| Kanto | 182 | 0 | [KR04d](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46866022833): candidato compilado, com 35 de prévia; travessias selecionadas e menu Continuar testados separadamente. |
+| Johto | 74 | 0 | [JR06b](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46880453721): terrenos carregados; 42 conexões compiladas, duas divisas testadas. Não inclui todo o pacote privado. |
+| Hoenn | 211 | 0 | [HR06](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46897579392): todos carregados; Dive da Rota 124 em ensaio separado. |
+| Sinnoh | 144 | 0 | [SR05](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46908928894): todos carregados; sem campanha ou travessias nesse teste. |
+| Unova | 7 | 71 | [UR03d](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46920805860): passagens e missão de abertura, duas opções de encontro e reabertura de save descartável. |
+| Kalos | 165 | 0 | [KLR05](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46930896865): todos carregados; 20 passagens da abertura em KLR04b. |
+| Alola | 0 | 94 | AP01: plano verificado, sem terreno montado. |
+| Galar | 0 | 98 | GR01: plano verificado, sem terreno montado. |
+| Paldea | 0 | 88 | PR01: plano verificado, sem terreno montado. |
+| **Total** | **783** | **351** | **1.134 identidades de laboratório**, não são 1.134 mapas jogáveis. |
+
+Kanto mantém seus candidatos no arquivo de projeção específico ligado acima; as outras oito regiões compartilham o cadastro esparso. A tabela resume provas **isoladas por região**, não uma montagem conjunta. O resultado não autoriza mudanças no instalador, Android, saves existentes ou publicação. As referências sem geometria exigem arquivos de fonte verificada ou mapas autorais. Carregar um terreno não equivale a validar suas conexões, eventos ou campanha.
