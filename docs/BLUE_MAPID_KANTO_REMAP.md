@@ -1,0 +1,11 @@
+# MapID Lab: remapeamento de Kanto
+
+KR01 começa pelo [catálogo real de Kanto](../data/regions/kanto-source.json), não pelo nome ou número de um arquivo encontrado em uma instalação antiga. O censo usa o FRLG 1.1 fixado pelo SHA-256 do projeto e os 207 mapas originais da revisão Decades `ff6091b23603b3298ad72a7584b02a51e1d01c0e`. Não importa arquivos de jogo, saves ou assets.
+
+A [tabela candidata](../qa/mapid_lab/kanto_remap_candidate.json) contém 178 identidades, incluindo 35 em prévia. A base original tem ID máximo 275. A proposta desta cópia isolada usa 276–451 e 596–597, sem usar 452–595 (Sinnoh), 600–699 (Johto) ou 700–999 (Hoenn). Exemplo: a Rota 9 da fonte 086 passa a candidata 347 e Lavender da fonte 093 a candidata 352. Pallet 276 **não** é uma substituição segura no jogo instalado: 276 já tem significados em perfis legados de Kanto/Unova. Migração exige recibo exato do perfil e não pode inferir identidade pelo número. Restam dois endereços no subconjunto provisório; não é o limite da faixa completa de Kanto.
+
+KR01 reproduz a tabela nos mapas reais e inventaria índice, transferências, conexões, encontros, metadados e respawn. Referências que saem do catálogo e comandos não tipados entram no laudo; não são liberados nem descartados automaticamente. O laudo não inclui código de scripts autorais nem arquivos de jogo. Contagem de referência autoral não equivale à contagem no overlay sanitizado.
+
+KR02: projetar os mapas sanitizados do overlay de Kanto em artefato separado: reescrever destinos tipados em eventos, PBS e índice; resolver distintamente pais meramente organizacionais, limites externos e constantes nos scripts do jogo. Bloquear montagem se alguma referência ativa ficar ambígua. Disponibilizar somente laudos; nenhuma gravação na instalação do jogador.
+
+KR03: validar portas, conexões, entrada e retorno com o jogo em runner isolado, e migração de saves de teste com origem comprovada, recusando perfis misturados. Próximas regiões seguem o mesmo contrato em seus blocos, começando por Johto. Android e Blue-Story continuam fora desta fase; nenhuma faixa nova foi aprovada na versão publicada.

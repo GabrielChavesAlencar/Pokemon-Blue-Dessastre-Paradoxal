@@ -1,0 +1,61 @@
+name: "Blue MapID Lab KR01 - projeção de Kanto"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-kanto-remap.yml'
+      - 'qa/mapid_lab/kanto_remap_audit.py'
+      - 'qa/mapid_lab/kanto_remap_candidate.json'
+      - 'qa/mapid_lab/test_kanto_remap_audit.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-kanto-remap
+  cancel-in-progress: false
+jobs:
+  kanto-projection:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 16
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rodar testes de projeção e inventário
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_remap_audit.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão da projeção.' }
+      - name: Reconciliar a fonte FRLG com o censo oficial fixado de Decades
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr01-frlg.rar'
+          $src = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr01-inert'
+          $stock = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr01-stock.json'
+          $report = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr01-kanto.json'
+          foreach ($p in @($archive,$src,$stock,$report)) { if (Test-Path -LiteralPath $p) { throw "Pasta de QA já existe: $p" } }
+          python qa/mapid_lab/baseline.py $stock
+          if ($LASTEXITCODE -ne 0) { throw 'Censo fixado da base indisponível.' }
+          curl.exe --fail --location --max-time 240 --retry 2 --retry-max-time 420 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' --output $archive
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683') { throw 'A fonte não corresponde ao SHA-256 fixado.' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$src" 'Essentials FRLG/Data/Map*.rxdata' 'Essentials FRLG/PBS/encounters.txt' 'Essentials FRLG/PBS/map_metadata.txt' 'Essentials FRLG/PBS/map_connections.txt' -bd -y
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível extrair apenas os dados autorais.' }
+          python qa/mapid_lab/kanto_remap_audit.py "$src/Essentials FRLG" $archive $stock $report
+          if ($LASTEXITCODE -ne 0) { throw 'A projeção não conferiu com os mapas reais.' }
+      - name: Anexar somente o laudo de IDs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-kr01-kanto
+          path: ${{ runner.temp }}/blue-mapid-kr01-kanto.json
+          if-no-files-found: error
+          retention-days: 14

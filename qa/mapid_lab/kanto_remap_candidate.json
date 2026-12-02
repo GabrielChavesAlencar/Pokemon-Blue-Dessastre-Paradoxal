@@ -1,0 +1,898 @@
+{
+  "schema": "blue-mapid-kanto-candidate-v1",
+  "status": "proposed-not-mounted",
+  "archive_sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+  "decades_commit": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "maps": {
+    "kanto:frlg:pallet_town": {
+      "source_id": 5,
+      "candidate_id": 276,
+      "preview_only": false
+    },
+    "kanto:frlg:oak_lab": {
+      "source_id": 6,
+      "candidate_id": 277,
+      "preview_only": false
+    },
+    "kanto:frlg:player_home": {
+      "source_id": 7,
+      "candidate_id": 278,
+      "preview_only": false
+    },
+    "kanto:frlg:rivals_house": {
+      "source_id": 8,
+      "candidate_id": 279,
+      "preview_only": false
+    },
+    "kanto:frlg:route_1": {
+      "source_id": 9,
+      "candidate_id": 280,
+      "preview_only": false
+    },
+    "kanto:frlg:viridian_city": {
+      "source_id": 10,
+      "candidate_id": 281,
+      "preview_only": false
+    },
+    "kanto:frlg:viridian_center": {
+      "source_id": 11,
+      "candidate_id": 282,
+      "preview_only": false
+    },
+    "kanto:frlg:viridian_mart": {
+      "source_id": 12,
+      "candidate_id": 283,
+      "preview_only": false
+    },
+    "kanto:frlg:viridian_gym": {
+      "source_id": 13,
+      "candidate_id": 284,
+      "preview_only": false
+    },
+    "kanto:frlg:viridian_house_north": {
+      "source_id": 14,
+      "candidate_id": 285,
+      "preview_only": false
+    },
+    "kanto:frlg:viridian_house_south": {
+      "source_id": 15,
+      "candidate_id": 286,
+      "preview_only": false
+    },
+    "kanto:frlg:route_22": {
+      "source_id": 16,
+      "candidate_id": 287,
+      "preview_only": false
+    },
+    "kanto:frlg:indigo_gate": {
+      "source_id": 17,
+      "candidate_id": 288,
+      "preview_only": false
+    },
+    "kanto:frlg:route_2": {
+      "source_id": 18,
+      "candidate_id": 289,
+      "preview_only": false
+    },
+    "kanto:frlg:forest_gate_south": {
+      "source_id": 19,
+      "candidate_id": 290,
+      "preview_only": false
+    },
+    "kanto:frlg:forest_gate_north": {
+      "source_id": 20,
+      "candidate_id": 291,
+      "preview_only": false
+    },
+    "kanto:frlg:route2_secret_gatehouse": {
+      "source_id": 21,
+      "candidate_id": 292,
+      "preview_only": false
+    },
+    "kanto:frlg:route2_hidden_house": {
+      "source_id": 22,
+      "candidate_id": 293,
+      "preview_only": false
+    },
+    "kanto:frlg:diglett_entrance_route_2": {
+      "source_id": 23,
+      "candidate_id": 294,
+      "preview_only": false
+    },
+    "kanto:frlg:viridian_forest": {
+      "source_id": 24,
+      "candidate_id": 295,
+      "preview_only": false
+    },
+    "kanto:frlg:pewter_city": {
+      "source_id": 25,
+      "candidate_id": 296,
+      "preview_only": false
+    },
+    "kanto:frlg:pewter_center": {
+      "source_id": 26,
+      "candidate_id": 297,
+      "preview_only": false
+    },
+    "kanto:frlg:pewter_mart": {
+      "source_id": 27,
+      "candidate_id": 298,
+      "preview_only": false
+    },
+    "kanto:frlg:pewter_gym": {
+      "source_id": 28,
+      "candidate_id": 299,
+      "preview_only": false
+    },
+    "kanto:frlg:pewter_museum": {
+      "source_id": 29,
+      "candidate_id": 300,
+      "preview_only": false
+    },
+    "kanto:frlg:pewter_house_north": {
+      "source_id": 30,
+      "candidate_id": 301,
+      "preview_only": false
+    },
+    "kanto:frlg:pewter_house_south": {
+      "source_id": 31,
+      "candidate_id": 302,
+      "preview_only": false
+    },
+    "kanto:frlg:route_3": {
+      "source_id": 32,
+      "candidate_id": 303,
+      "preview_only": false
+    },
+    "kanto:frlg:route_4": {
+      "source_id": 33,
+      "candidate_id": 304,
+      "preview_only": false
+    },
+    "kanto:frlg:mt_moon_center": {
+      "source_id": 34,
+      "candidate_id": 305,
+      "preview_only": false
+    },
+    "kanto:frlg:mt_moon_1f": {
+      "source_id": 36,
+      "candidate_id": 306,
+      "preview_only": false
+    },
+    "kanto:frlg:mt_moon_b1f": {
+      "source_id": 37,
+      "candidate_id": 307,
+      "preview_only": false
+    },
+    "kanto:frlg:mt_moon_b2f": {
+      "source_id": 38,
+      "candidate_id": 308,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_city": {
+      "source_id": 39,
+      "candidate_id": 309,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_center": {
+      "source_id": 40,
+      "candidate_id": 310,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_mart": {
+      "source_id": 41,
+      "candidate_id": 311,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_gym": {
+      "source_id": 42,
+      "candidate_id": 312,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_bike_shop": {
+      "source_id": 43,
+      "candidate_id": 313,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_house_a": {
+      "source_id": 44,
+      "candidate_id": 314,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_house_b": {
+      "source_id": 45,
+      "candidate_id": 315,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_house_c": {
+      "source_id": 46,
+      "candidate_id": 316,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_house_d": {
+      "source_id": 47,
+      "candidate_id": 317,
+      "preview_only": false
+    },
+    "kanto:frlg:cerulean_ransacked_house": {
+      "source_id": 48,
+      "candidate_id": 318,
+      "preview_only": false
+    },
+    "kanto:frlg:route_24": {
+      "source_id": 53,
+      "candidate_id": 319,
+      "preview_only": false
+    },
+    "kanto:frlg:route_25": {
+      "source_id": 54,
+      "candidate_id": 320,
+      "preview_only": false
+    },
+    "kanto:frlg:bill_cottage": {
+      "source_id": 55,
+      "candidate_id": 321,
+      "preview_only": false
+    },
+    "kanto:frlg:route_5": {
+      "source_id": 56,
+      "candidate_id": 322,
+      "preview_only": false
+    },
+    "kanto:frlg:saffron_gate_north": {
+      "source_id": 57,
+      "candidate_id": 323,
+      "preview_only": true
+    },
+    "kanto:frlg:day_care": {
+      "source_id": 58,
+      "candidate_id": 324,
+      "preview_only": false
+    },
+    "kanto:frlg:underground_north": {
+      "source_id": 59,
+      "candidate_id": 325,
+      "preview_only": false
+    },
+    "kanto:frlg:underground_tunnel": {
+      "source_id": 60,
+      "candidate_id": 326,
+      "preview_only": false
+    },
+    "kanto:frlg:route_6": {
+      "source_id": 61,
+      "candidate_id": 327,
+      "preview_only": false
+    },
+    "kanto:frlg:saffron_gate_south": {
+      "source_id": 62,
+      "candidate_id": 328,
+      "preview_only": true
+    },
+    "kanto:frlg:underground_south": {
+      "source_id": 63,
+      "candidate_id": 329,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_city": {
+      "source_id": 64,
+      "candidate_id": 330,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_center": {
+      "source_id": 65,
+      "candidate_id": 331,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_mart": {
+      "source_id": 66,
+      "candidate_id": 332,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_gym": {
+      "source_id": 67,
+      "candidate_id": 333,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_fan_club": {
+      "source_id": 68,
+      "candidate_id": 334,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_house_a": {
+      "source_id": 69,
+      "candidate_id": 335,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_house_b": {
+      "source_id": 70,
+      "candidate_id": 336,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_fisherman_house": {
+      "source_id": 71,
+      "candidate_id": 337,
+      "preview_only": false
+    },
+    "kanto:frlg:vermilion_harbor": {
+      "source_id": 72,
+      "candidate_id": 338,
+      "preview_only": false
+    },
+    "kanto:frlg:ss_anne_1f": {
+      "source_id": 74,
+      "candidate_id": 339,
+      "preview_only": false
+    },
+    "kanto:frlg:ss_anne_2f": {
+      "source_id": 75,
+      "candidate_id": 340,
+      "preview_only": false
+    },
+    "kanto:frlg:ss_anne_captain": {
+      "source_id": 76,
+      "candidate_id": 341,
+      "preview_only": false
+    },
+    "kanto:frlg:ss_anne_b1f": {
+      "source_id": 77,
+      "candidate_id": 342,
+      "preview_only": false
+    },
+    "kanto:frlg:ss_anne_deck": {
+      "source_id": 78,
+      "candidate_id": 343,
+      "preview_only": false
+    },
+    "kanto:frlg:route_11": {
+      "source_id": 79,
+      "candidate_id": 344,
+      "preview_only": false
+    },
+    "kanto:frlg:diglett_entrance_route_11": {
+      "source_id": 81,
+      "candidate_id": 345,
+      "preview_only": false
+    },
+    "kanto:frlg:diglett_tunnel": {
+      "source_id": 82,
+      "candidate_id": 346,
+      "preview_only": false
+    },
+    "kanto:frlg:route_9": {
+      "source_id": 86,
+      "candidate_id": 347,
+      "preview_only": false
+    },
+    "kanto:frlg:route_10": {
+      "source_id": 87,
+      "candidate_id": 348,
+      "preview_only": false
+    },
+    "kanto:frlg:rock_tunnel_center": {
+      "source_id": 88,
+      "candidate_id": 349,
+      "preview_only": false
+    },
+    "kanto:frlg:rock_tunnel_1f": {
+      "source_id": 90,
+      "candidate_id": 350,
+      "preview_only": false
+    },
+    "kanto:frlg:rock_tunnel_b1f": {
+      "source_id": 91,
+      "candidate_id": 351,
+      "preview_only": false
+    },
+    "kanto:frlg:lavender_town": {
+      "source_id": 93,
+      "candidate_id": 352,
+      "preview_only": false
+    },
+    "kanto:frlg:lavender_center": {
+      "source_id": 94,
+      "candidate_id": 353,
+      "preview_only": false
+    },
+    "kanto:frlg:lavender_mart": {
+      "source_id": 95,
+      "candidate_id": 354,
+      "preview_only": false
+    },
+    "kanto:frlg:lavender_house": {
+      "source_id": 96,
+      "candidate_id": 355,
+      "preview_only": false
+    },
+    "kanto:frlg:lavender_name_rater": {
+      "source_id": 97,
+      "candidate_id": 356,
+      "preview_only": false
+    },
+    "kanto:frlg:lavender_fuji_house": {
+      "source_id": 98,
+      "candidate_id": 357,
+      "preview_only": false
+    },
+    "kanto:frlg:pokemon_tower_1f": {
+      "source_id": 100,
+      "candidate_id": 358,
+      "preview_only": false
+    },
+    "kanto:frlg:pokemon_tower_2f": {
+      "source_id": 101,
+      "candidate_id": 359,
+      "preview_only": false
+    },
+    "kanto:frlg:pokemon_tower_3f": {
+      "source_id": 102,
+      "candidate_id": 360,
+      "preview_only": false
+    },
+    "kanto:frlg:pokemon_tower_4f": {
+      "source_id": 103,
+      "candidate_id": 361,
+      "preview_only": false
+    },
+    "kanto:frlg:pokemon_tower_5f": {
+      "source_id": 104,
+      "candidate_id": 362,
+      "preview_only": false
+    },
+    "kanto:frlg:pokemon_tower_6f": {
+      "source_id": 105,
+      "candidate_id": 363,
+      "preview_only": false
+    },
+    "kanto:frlg:pokemon_tower_7f": {
+      "source_id": 106,
+      "candidate_id": 364,
+      "preview_only": false
+    },
+    "kanto:frlg:route_8": {
+      "source_id": 107,
+      "candidate_id": 365,
+      "preview_only": true
+    },
+    "kanto:frlg:saffron_gate_east": {
+      "source_id": 108,
+      "candidate_id": 366,
+      "preview_only": true
+    },
+    "kanto:frlg:underground_route8_east": {
+      "source_id": 109,
+      "candidate_id": 367,
+      "preview_only": true
+    },
+    "kanto:frlg:underground_route8_tunnel": {
+      "source_id": 110,
+      "candidate_id": 368,
+      "preview_only": true
+    },
+    "kanto:frlg:route_7": {
+      "source_id": 111,
+      "candidate_id": 369,
+      "preview_only": true
+    },
+    "kanto:frlg:saffron_gate_west": {
+      "source_id": 112,
+      "candidate_id": 370,
+      "preview_only": true
+    },
+    "kanto:frlg:underground_route7_west": {
+      "source_id": 113,
+      "candidate_id": 371,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_city": {
+      "source_id": 114,
+      "candidate_id": 372,
+      "preview_only": false
+    },
+    "kanto:frlg:celadon_center": {
+      "source_id": 115,
+      "candidate_id": 373,
+      "preview_only": false
+    },
+    "kanto:frlg:celadon_dept_1f": {
+      "source_id": 117,
+      "candidate_id": 374,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_dept_2f": {
+      "source_id": 118,
+      "candidate_id": 375,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_dept_3f": {
+      "source_id": 119,
+      "candidate_id": 376,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_dept_4f": {
+      "source_id": 120,
+      "candidate_id": 377,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_dept_5f": {
+      "source_id": 121,
+      "candidate_id": 378,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_dept_roof": {
+      "source_id": 122,
+      "candidate_id": 379,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_dept_elevator": {
+      "source_id": 123,
+      "candidate_id": 380,
+      "preview_only": true
+    },
+    "kanto:frlg:celadon_gym": {
+      "source_id": 124,
+      "candidate_id": 381,
+      "preview_only": false
+    },
+    "kanto:frlg:route_18_fuchsia": {
+      "source_id": 141,
+      "candidate_id": 382,
+      "preview_only": true
+    },
+    "kanto:frlg:route_18_gate": {
+      "source_id": 142,
+      "candidate_id": 383,
+      "preview_only": true
+    },
+    "kanto:frlg:route_18_cycling": {
+      "source_id": 143,
+      "candidate_id": 384,
+      "preview_only": true
+    },
+    "kanto:frlg:fuchsia_city": {
+      "source_id": 144,
+      "candidate_id": 385,
+      "preview_only": false
+    },
+    "kanto:frlg:fuchsia_center": {
+      "source_id": 145,
+      "candidate_id": 386,
+      "preview_only": false
+    },
+    "kanto:frlg:fuchsia_mart": {
+      "source_id": 146,
+      "candidate_id": 387,
+      "preview_only": false
+    },
+    "kanto:frlg:fuchsia_gym": {
+      "source_id": 147,
+      "candidate_id": 388,
+      "preview_only": false
+    },
+    "kanto:frlg:fuchsia_warden_house": {
+      "source_id": 152,
+      "candidate_id": 389,
+      "preview_only": false
+    },
+    "kanto:frlg:fuchsia_safari_gate": {
+      "source_id": 153,
+      "candidate_id": 390,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_south": {
+      "source_id": 155,
+      "candidate_id": 391,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_rest_south": {
+      "source_id": 156,
+      "candidate_id": 392,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_east": {
+      "source_id": 157,
+      "candidate_id": 393,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_rest_east": {
+      "source_id": 158,
+      "candidate_id": 394,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_north": {
+      "source_id": 159,
+      "candidate_id": 395,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_rest_north": {
+      "source_id": 160,
+      "candidate_id": 396,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_west": {
+      "source_id": 161,
+      "candidate_id": 397,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_rest_west": {
+      "source_id": 162,
+      "candidate_id": 398,
+      "preview_only": false
+    },
+    "kanto:frlg:safari_secret_house": {
+      "source_id": 163,
+      "candidate_id": 399,
+      "preview_only": false
+    },
+    "kanto:frlg:route_15": {
+      "source_id": 164,
+      "candidate_id": 400,
+      "preview_only": true
+    },
+    "kanto:frlg:route_15_gate": {
+      "source_id": 165,
+      "candidate_id": 401,
+      "preview_only": true
+    },
+    "kanto:frlg:saffron_city": {
+      "source_id": 168,
+      "candidate_id": 402,
+      "preview_only": false
+    },
+    "kanto:frlg:saffron_center": {
+      "source_id": 169,
+      "candidate_id": 403,
+      "preview_only": false
+    },
+    "kanto:frlg:saffron_mart": {
+      "source_id": 170,
+      "candidate_id": 404,
+      "preview_only": false
+    },
+    "kanto:frlg:saffron_gym": {
+      "source_id": 171,
+      "candidate_id": 405,
+      "preview_only": false
+    },
+    "kanto:frlg:saffron_dojo": {
+      "source_id": 172,
+      "candidate_id": 406,
+      "preview_only": false
+    },
+    "kanto:frlg:saffron_trainer_fan_club": {
+      "source_id": 173,
+      "candidate_id": 407,
+      "preview_only": true
+    },
+    "kanto:frlg:saffron_house_a": {
+      "source_id": 174,
+      "candidate_id": 408,
+      "preview_only": true
+    },
+    "kanto:frlg:saffron_house_b": {
+      "source_id": 175,
+      "candidate_id": 409,
+      "preview_only": true
+    },
+    "kanto:frlg:saffron_house_c": {
+      "source_id": 176,
+      "candidate_id": 410,
+      "preview_only": true
+    },
+    "kanto:frlg:silph_lobby": {
+      "source_id": 177,
+      "candidate_id": 411,
+      "preview_only": true
+    },
+    "kanto:frlg:silph_1f": {
+      "source_id": 178,
+      "candidate_id": 412,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_2f": {
+      "source_id": 179,
+      "candidate_id": 413,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_3f": {
+      "source_id": 180,
+      "candidate_id": 414,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_4f": {
+      "source_id": 181,
+      "candidate_id": 415,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_5f": {
+      "source_id": 182,
+      "candidate_id": 416,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_6f": {
+      "source_id": 183,
+      "candidate_id": 417,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_7f": {
+      "source_id": 184,
+      "candidate_id": 418,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_8f": {
+      "source_id": 185,
+      "candidate_id": 419,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_9f": {
+      "source_id": 186,
+      "candidate_id": 420,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_10f": {
+      "source_id": 187,
+      "candidate_id": 421,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_11f": {
+      "source_id": 188,
+      "candidate_id": 422,
+      "preview_only": false
+    },
+    "kanto:frlg:silph_elevator": {
+      "source_id": 189,
+      "candidate_id": 423,
+      "preview_only": false
+    },
+    "kanto:frlg:route_19": {
+      "source_id": 190,
+      "candidate_id": 424,
+      "preview_only": true
+    },
+    "kanto:frlg:route_20": {
+      "source_id": 191,
+      "candidate_id": 425,
+      "preview_only": true
+    },
+    "kanto:frlg:seafoam_1f": {
+      "source_id": 193,
+      "candidate_id": 426,
+      "preview_only": true
+    },
+    "kanto:frlg:seafoam_b1f": {
+      "source_id": 194,
+      "candidate_id": 427,
+      "preview_only": true
+    },
+    "kanto:frlg:seafoam_b2f": {
+      "source_id": 195,
+      "candidate_id": 428,
+      "preview_only": true
+    },
+    "kanto:frlg:seafoam_b3f": {
+      "source_id": 196,
+      "candidate_id": 429,
+      "preview_only": true
+    },
+    "kanto:frlg:seafoam_b4f": {
+      "source_id": 197,
+      "candidate_id": 430,
+      "preview_only": true
+    },
+    "kanto:frlg:route_21": {
+      "source_id": 198,
+      "candidate_id": 431,
+      "preview_only": true
+    },
+    "kanto:frlg:cinnabar_island": {
+      "source_id": 199,
+      "candidate_id": 432,
+      "preview_only": false
+    },
+    "kanto:frlg:cinnabar_center": {
+      "source_id": 200,
+      "candidate_id": 433,
+      "preview_only": false
+    },
+    "kanto:frlg:cinnabar_mart": {
+      "source_id": 201,
+      "candidate_id": 434,
+      "preview_only": false
+    },
+    "kanto:frlg:cinnabar_gym": {
+      "source_id": 202,
+      "candidate_id": 435,
+      "preview_only": false
+    },
+    "kanto:frlg:cinnabar_lab": {
+      "source_id": 203,
+      "candidate_id": 436,
+      "preview_only": false
+    },
+    "kanto:frlg:mansion_1f": {
+      "source_id": 205,
+      "candidate_id": 437,
+      "preview_only": false
+    },
+    "kanto:frlg:mansion_2f": {
+      "source_id": 206,
+      "candidate_id": 438,
+      "preview_only": false
+    },
+    "kanto:frlg:mansion_3f": {
+      "source_id": 207,
+      "candidate_id": 439,
+      "preview_only": false
+    },
+    "kanto:frlg:mansion_b1f": {
+      "source_id": 208,
+      "candidate_id": 440,
+      "preview_only": false
+    },
+    "kanto:frlg:route_23": {
+      "source_id": 209,
+      "candidate_id": 441,
+      "preview_only": false
+    },
+    "kanto:frlg:victory_road_hub": {
+      "source_id": 210,
+      "candidate_id": 442,
+      "preview_only": true
+    },
+    "kanto:frlg:victory_road_1f": {
+      "source_id": 211,
+      "candidate_id": 443,
+      "preview_only": false
+    },
+    "kanto:frlg:victory_road_2f": {
+      "source_id": 212,
+      "candidate_id": 444,
+      "preview_only": false
+    },
+    "kanto:frlg:victory_road_3f": {
+      "source_id": 213,
+      "candidate_id": 445,
+      "preview_only": false
+    },
+    "kanto:frlg:indigo_plateau": {
+      "source_id": 214,
+      "candidate_id": 446,
+      "preview_only": false
+    },
+    "kanto:frlg:indigo_lobby": {
+      "source_id": 215,
+      "candidate_id": 447,
+      "preview_only": false
+    },
+    "kanto:frlg:elite_lorelei_room": {
+      "source_id": 216,
+      "candidate_id": 448,
+      "preview_only": false
+    },
+    "kanto:frlg:elite_bruno_room": {
+      "source_id": 217,
+      "candidate_id": 449,
+      "preview_only": false
+    },
+    "kanto:frlg:elite_agatha_room": {
+      "source_id": 218,
+      "candidate_id": 450,
+      "preview_only": false
+    },
+    "kanto:frlg:elite_lance_room": {
+      "source_id": 219,
+      "candidate_id": 451,
+      "preview_only": false
+    },
+    "kanto:frlg:champion_hall": {
+      "source_id": 220,
+      "candidate_id": 596,
+      "preview_only": false
+    },
+    "kanto:frlg:hall_of_fame": {
+      "source_id": 221,
+      "candidate_id": 597,
+      "preview_only": false
+    }
+  }
+}
