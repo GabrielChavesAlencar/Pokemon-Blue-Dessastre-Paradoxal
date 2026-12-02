@@ -49,3 +49,7 @@ No mesmo processo de CI que monta os 178 mapas, a engine recompila o piloto com 
 ### KR04c: incorporar Celadon no candidato de 182
 
 O construtor autorizado de K06 aplica os eventos originais à passagem já existente entre Lavender e Celadon, sem criar atalho para Saffron. O ensaio inspeciona os sete mapas do corredor, as duas conexões, e entrega a etapa seguinte ao construtor de interiores com os quatro novos IDs do cadastro único. Não se copia save real e o recibo de construção é exclusivo do laboratório. O teste exige 182 mapas no candidato estrutural, 207 mapas originais preservados e nenhuma transferência literal sem dono. Compilação, navegação nativa e menu de save ficam para os testes seguintes.
+
+### KR04d: compilar os 182 e provar Celadon
+
+O primeiro KR04c chegou à etapa de isolar o save e parou porque o construtor tinha colocado a identidade de save própria do piloto. A correção aceita **somente** a identidade desse piloto temporário e passa para o espaço descartável K06. Não altera diretamente jogos instalados. O ensaio usa o gate original de Kanto, com uma cópia de laboratório que exige todos os 182 pares do cadastro candidato, recibo de laboratório e ambiente descartável. A mesma sonda K06 original verifica portas, escadas, elevador, presentes e bloqueio de Saffron. Não publica installer, não usa PC nem save real.

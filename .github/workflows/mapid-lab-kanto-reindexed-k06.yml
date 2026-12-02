@@ -1,10 +1,11 @@
-name: "Blue MapID Lab KR04c - Celadon no piloto de 182 Kanto"
+name: "Blue MapID Lab KR04c/KR04d - Celadon no piloto de 182 Kanto"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
     paths:
       - '.github/workflows/mapid-lab-kanto-reindexed-k06.yml'
       - 'qa/mapid_lab/kanto_reindexed_k06.py'
+      - 'qa/mapid_lab/kanto_reindexed_k06_native.py'
 permissions:
   contents: read
 concurrency:
@@ -55,10 +56,26 @@ jobs:
         run: |
           python qa/mapid_lab/kanto_reindexed_k06.py ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json"
           if ($LASTEXITCODE -ne 0) { throw 'A montagem isolada K06 não conferiu.' }
-      - name: Anexar apenas recibo estrutural
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr04b-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr04b-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Compilar e exercitar os serviços originais de Celadon nos IDs candidatos
+        run: |
+          python qa/mapid_lab/kanto_reindexed_k06_native.py .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04b-mesa" "$env:RUNNER_TEMP/blue-mapid-kr04d-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa de Celadon.' }
+      - name: Anexar apenas recibos de verificação
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-lab-kr04c-kanto
-          path: ${{ runner.temp }}/blue-mapid-kr04c-kanto.json
+          name: mapid-lab-kr04c-kr04d-kanto
+          path: |
+            ${{ runner.temp }}/blue-mapid-kr04c-kanto.json
+            ${{ runner.temp }}/blue-mapid-kr04d-kanto.json
           if-no-files-found: error
           retention-days: 14

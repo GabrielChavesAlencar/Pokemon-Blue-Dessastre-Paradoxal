@@ -67,7 +67,7 @@ def run(source,game,target,prior,receipt):
     sys.path.insert(0,str(ROOT/"scripts/regions"))
     import audit_k06_rocket, audit_k06_celadon_services, build_k06_approach as approach
     import build_k06_celadon_services as services, k06_approach_migration as migration
-    from qa_k04_migration import isolated_config,save_namespace_valid
+    from qa_k04_migration import ISOLATED_ORG,isolated_config,jsonc,save_namespace_valid
     from pilot import EVENT_CLASSES,write_map
     from audit import inventory,load
     oldinfos,files=inventory(game)
@@ -102,7 +102,14 @@ def run(source,game,target,prior,receipt):
     with sentinel.open("xb") as s:
         s.write(b"test save marker; not actual game data")
     cfg=game/"mkxp.json"
-    cfg.write_text(isolated_config(cfg.read_text(encoding="utf-8-sig"),migration.CI_PROFILE),encoding="utf8")
+    config=jsonc(cfg.read_text(encoding="utf-8-sig"))
+    pilot_doc=json.loads((game/"Kanto pilot.json").read_text(encoding="utf8"))
+    need(pilot_doc["save_app"]==config.get("dataPathApp")=="Kanto Piloto" and
+         pilot_doc["save_org"]==config.get("dataPathOrg")==ISOLATED_ORG,
+         "unexpected source profile; cannot assign a new QA save namespace")
+    config.pop("dataPathApp")
+    config.pop("dataPathOrg")
+    cfg.write_text(isolated_config(json.dumps(config),migration.CI_PROFILE),encoding="utf8")
     need(save_namespace_valid(game,migration.CI_PROFILE),"isolated profile refused")
     service_report=audit_k06_celadon_services.summarize(source,kdoc)
     legacy_slots=services.CANDIDATES
