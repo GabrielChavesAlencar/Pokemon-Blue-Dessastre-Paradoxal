@@ -45,3 +45,7 @@ Nesta fase o construtor sanitizado do Kanto recebe os novos endereços antes de 
 ### KR04b: compilação e travessia nativa no piloto reindexado
 
 No mesmo processo de CI que monta os 178 mapas, a engine recompila o piloto com os IDs candidatos. O ensaio confere Pallet/casa inicial, Rota 9/10 e Lavender/Centro no registro nativo. Usa os controles nativos do ensaio K05 para cruzar e voltar pela divisa Rota 10 (348) ↔ Lavender (352) e passar pelas duas portas cidade ↔ Centro (353). Não valida o jogo inteiro, a extensão K06 ou o menu Continuar.
+
+### KR04c: incorporar Celadon no candidato de 182
+
+O construtor autorizado de K06 aplica os eventos originais à passagem já existente entre Lavender e Celadon, sem criar atalho para Saffron. O ensaio inspeciona os sete mapas do corredor, as duas conexões, e entrega a etapa seguinte ao construtor de interiores com os quatro novos IDs do cadastro único. Não se copia save real e o recibo de construção é exclusivo do laboratório. O teste exige 182 mapas no candidato estrutural, 207 mapas originais preservados e nenhuma transferência literal sem dono. Compilação, navegação nativa e menu de save ficam para os testes seguintes.

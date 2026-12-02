@@ -1,0 +1,64 @@
+name: "Blue MapID Lab KR04c - Celadon no piloto de 182 Kanto"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-kanto-reindexed-k06.yml'
+      - 'qa/mapid_lab/kanto_reindexed_k06.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-kanto-reindexed-k06
+  cancel-in-progress: false
+jobs:
+  kanto-overlay:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar alocação explícita de IDs no piloto
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      - name: Construir Base Decades e piloto Kanto descartáveis
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'A base fixada de QA não pôde ser preparada.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
+          python scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+      - name: Reconstruir os mapas com o cadastro candidato, em outra pasta
+        run: |
+          python qa/mapid_lab/kanto_reindexed_build.py game ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem verificação estrutural completa do candidato.' }
+      - name: Acrescentar o corredor K06 e os quatro interiores de Celadon
+        run: |
+          python qa/mapid_lab/kanto_reindexed_k06.py ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'A montagem isolada K06 não conferiu.' }
+      - name: Anexar apenas recibo estrutural
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-kr04c-kanto
+          path: ${{ runner.temp }}/blue-mapid-kr04c-kanto.json
+          if-no-files-found: error
+          retention-days: 14
