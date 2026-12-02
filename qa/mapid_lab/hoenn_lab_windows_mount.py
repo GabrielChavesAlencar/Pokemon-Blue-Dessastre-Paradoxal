@@ -65,24 +65,43 @@ def run(stock, staged, jr02, mesa, receipt):
     env.update(BLUE_MAPID_PROFILE=str(profile), BLUE_MAPID_NONCE=nonce,
                APPDATA=str(profile/"appdata"), LOCALAPPDATA=str(profile/"localappdata"),
                USERPROFILE=str(profile), GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
-    with (profile/"run.log").open("xb") as log:
-        try:
-            rc = subprocess.run([str(stock/"Game.exe")], cwd=stock, env=env, stdin=subprocess.DEVNULL,
-                                stdout=log, stderr=subprocess.STDOUT, timeout=110, check=False).returncode
-        except subprocess.TimeoutExpired:
-            rc = "timeout"
-    witness = profile / "terrain.txt"
-    if rc != 0 or not witness.is_file():
-        stage = profile / "stage.txt"
-        raise RuntimeError(f"composed native test failed ({rc}): " +
-                           (stage.read_text(errors="replace") if stage.is_file() else "no stage"))
-    need(witness.read_text() == nonce + ",2000,2001,2000,2002,2003", "wrong native terrain receipt")
+    xy=proof["dive_point"]
+    need(proof["dive_cells"]==136 and len(xy)==2 and all(type(x) is int and x>=0 for x in xy),
+         "not a certified Route124 point")
+    metadata=stock/"Data/blue-lab-hr03-metadata.txt"
+    with metadata.open("x",encoding="ascii") as fd:
+        fd.write("[2002]\nName = Route 124 [QA]\nDiveMap = 2003\n[2003]\nName = Route 124 Underwater [QA]\n")
+    xy_text=",".join(map(str,xy))
+    env["BLUE_MAPID_HOENN_HR03_POINT"]=xy_text
+    def launch(mode,filename,suffix):
+        with (profile/(mode+".log")).open("xb") as log:
+            try:
+                rc=subprocess.run([str(stock/"Game.exe")],cwd=stock,env=dict(env,BLUE_MAPID_HOENN_HR03_MODE=mode),
+                                  stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,
+                                  timeout=160,check=False).returncode
+            except subprocess.TimeoutExpired:
+                rc="timeout"
+        proof_file=profile/filename
+        failed=profile/"stage.txt"
+        if rc!=0 or not proof_file.is_file():
+            raise RuntimeError(f"Hoenn {mode} failed ({rc}): "+
+                               (failed.read_text(errors="replace") if failed.is_file() else "no stage"))
+        need(proof_file.read_text()==nonce+suffix,"wrong native Route124 witness")
+
+    launch("seed","terrain.txt",",2000,2001,2000,2002,2003,"+xy_text+",1")
+    slot=profile/"saves/File A.rxdata"
+    need(slot.is_file() and not slot.is_symlink(),"missing anonymous save")
+    before=sha(slot)
+    launch("reload","surface.txt",",2002,"+xy_text+",1")
+    need(sha(slot)==before and list(slot.parent.iterdir())==[slot],"cold reload changed synthetic save")
     need(all(sha(p) == value for p,value in original.items()), "native run rewrote legacy map bytes")
     result = {"marker":"MAPID_HOENN_HR02B_NATIVE_2000_2003_TERRAIN_OK", "scenarios":[[2000,2001,2000]],"dive_maps_loaded":[2002,2003],
-              "original_maps_unchanged":len(original), "scope":"native terrain and one walk pair, no Dive behavior, migration or campaign",
+              "original_maps_unchanged":len(original), "scope":"stock native terrain, Dive, cold reload and resurfacing; not Hoenn story gating or legacy migration",
+              "dive":{"from":2002,"to":2003,"point":xy,"cold_save_unchanged":True},
               "commit":os.environ["GITHUB_SHA"]}
     receipt.write_text(json.dumps(result,indent=2)+"\n")
     print(result["marker"])
+    print("MAPID_HOENN_HR03_DIVE_124_COLD_RELOAD_SURFACE_OK")
 
 
 if __name__ == "__main__":

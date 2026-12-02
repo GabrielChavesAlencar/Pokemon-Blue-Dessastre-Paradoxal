@@ -1,4 +1,4 @@
-name: "Blue MapID Lab HR02b - quatro terrenos de Hoenn no Windows"
+name: "Blue MapID Lab HR03 - Dive da Rota 124 e save no Windows"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -45,7 +45,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Montar quatro terrenos do autor com IDs 2000–2003
         run: python qa/mapid_lab/hoenn_lab_package.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/blue-mapid-hr02b-author" "$env:RUNNER_TEMP/blue-mapid-hr02b-stage" "$env:RUNNER_TEMP/blue-mapid-hr02b-package.json"
-      - name: Testar Littleroot e Rota 101 e carregar os dois terrenos da Rota 124
+      - name: Testar os quatro terrenos e Dive com reabertura em outro processo
         run: python qa/mapid_lab/hoenn_lab_windows_mount.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/blue-mapid-hr02b-stage" "$env:RUNNER_TEMP/blue-mapid-hr02b-package.json" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/blue-mapid-hr02b-native.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

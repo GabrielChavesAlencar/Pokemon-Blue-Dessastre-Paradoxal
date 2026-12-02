@@ -96,6 +96,16 @@ def main(stock,source,stage,report):
     proof={"marker":VERSION,"revision":REV,"tree":TREE,"seam":SEAM,"dive_model":[2002,2003],
            "dive_compiled":False,"sha256":hashes}
     verify(stage,proof)
+    # Reuse the production geometry predicate only; keep legacy runtime untouched.
+    sys.path.insert(0,str(QA.parents[1]))
+    from hoenn_h14_dive import dive_cells
+    worlds=[loads((stage/f"Data/{map_file(n)}").read_bytes()) for n in (2002,2003)]
+    palettes=loads((stage/"Data/Tilesets.rxdata").read_bytes())
+    valid=dive_cells(*worlds,palettes,144)
+    point=min(valid,key=lambda xy:(xy[1],xy[0]))
+    proof["dive_cells"]=len(valid)
+    proof["dive_point"]=list(point)
+    print("HR03 source-authentic Dive cells:",len(valid),"selected:",point)
     with report.open("x",encoding="utf-8") as f:
         json.dump(proof,f,indent=2,sort_keys=True)
         f.write("\n")
