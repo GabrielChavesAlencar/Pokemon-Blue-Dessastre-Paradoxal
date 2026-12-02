@@ -894,5 +894,32 @@
       "candidate_id": 597,
       "preview_only": false
     }
+  },
+  "supplements": {
+    "k06_celadon_services": {
+      "status": "proposed-not-mounted",
+      "maps": {
+        "kanto:frlg:celadon_diner": {
+          "source_id": 125,
+          "legacy_k06_only_id": 276,
+          "candidate_id": 598
+        },
+        "kanto:frlg:celadon_hotel": {
+          "source_id": 126,
+          "legacy_k06_only_id": 277,
+          "candidate_id": 599
+        },
+        "kanto:frlg:celadon_house": {
+          "source_id": 127,
+          "legacy_k06_only_id": 278,
+          "candidate_id": 74
+        },
+        "kanto:frlg:celadon_mansion": {
+          "source_id": 128,
+          "legacy_k06_only_id": 279,
+          "candidate_id": 75
+        }
+      }
+    }
   }
 }

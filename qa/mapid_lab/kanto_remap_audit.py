@@ -160,7 +160,7 @@ def main():
                "archive_sha256":report["kanto_source_digest"],"decades_commit":report["base_revision"],
                "maps":{r["stable_key"]:{"source_id":r["source_id"],"candidate_id":r["map_id"],
                                        "preview_only":r["preview_only"]} for r in report["maps"]}}
-    need(locked==candidate,"Projeção não coincide com a tabela candidata revisada")
+    need({k:v for k,v in locked.items() if k!="supplements"}==candidate,"Projeção não coincide com a tabela candidata revisada")
     with a.output.open("x",encoding="utf-8") as f:
         json.dump(report,f,ensure_ascii=False,indent=2,sort_keys=True)
         f.write("\n")
