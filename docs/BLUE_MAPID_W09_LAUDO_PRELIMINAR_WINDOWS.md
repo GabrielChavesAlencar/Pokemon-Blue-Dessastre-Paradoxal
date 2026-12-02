@@ -1,6 +1,6 @@
-# Blue MapID Lab · W09 preliminar (Windows)
+# Blue MapID Lab · W09 · Laudo do piloto Windows
 
-**Escopo:** ramo experimental `feature/mapid-blocos-regionais`, revisão auditada `62ad85ed4805d6c82e29a1ab940e6786da9cd346`. **Windows: evidência nativa de laboratório; não é homologação de instalação em cliente. Android: validação nativa dispensada pelo responsável, sem aprovação. O W09 multiplataforma original continua em aberto.** Nenhum merge, binário distribuível, atualização do Blue-Story ou publicação integra este laudo.
+**Escopo:** ramo experimental `feature/mapid-blocos-regionais`, revisão auditada `62ad85ed4805d6c82e29a1ab940e6786da9cd346`. **Windows: instalação isolada e execução nativa verificadas no laboratório; não é homologação de instalação em cliente. Android: validação nativa dispensada pelo responsável, sem aprovação. O W09 multiplataforma original continua em aberto.** Nenhum merge, binário distribuível, atualização do Blue-Story ou publicação integra este laudo.
 
 ## O que passou
 
@@ -19,10 +19,14 @@ Na matriz diagnóstica, as medianas legado → estendido foram: abertura **4,107
 
 W08 fica registrado separadamente: o [delta estático](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46749853670) passou em fixture; as [duas fontes oficiais](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46768409049) foram verificadas; a [última tentativa de infraestrutura](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46781204208) parou antes do boot. Não houve jogo executado em JoiPlay e não existe aprovação Android.
 
-## Próximo passo Windows e limites
+## W09a concluído · Instalação isolada no Windows
 
-1. **Ensaio de instalação limpa no CI Windows:** instalar em raiz exclusiva e inicialmente vazia, com manifesto de hashes/dono, recusar destino preexistente ou inseguro, provar recuperação de preparação interrompida e abrir o mesmo cenário nativo acima de 999. Guardar apenas recibo JSON; não gerar pacote para distribuição. É uma prova distinta do launcher W07.
-2. **Antes de uma futura instalação em cliente:** validar o artefato exato, os caminhos de instalação/app/save sem sobrepor o legado e preservação/rollback em perfil autorizado. Não migrar save que só informa um ID disputado (por exemplo, 604): preservar o original e abrir no perfil legado, a menos que haja prova da instalação/revisão de origem. Parar diante de hash ou destino desconhecido.
-3. **Antes de migrar regiões inteiras:** revisar mapas e eventos reais, pontes entre regiões, dados globais, destinos dinâmicos e saves; manter versão e tabela explícita por origem. A base compartilhada não foi renumerada em massa. Fora das amostras de Kanto, Johto, Hoenn e Sinnoh, não há campanhas regionais compostas e homologadas neste laudo. Limite 10000 é de ensaio, não garantia de produção ou do editor original.
+A [execução W09a](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46795072197) da revisão `48ab6e488d9076d219f0728403b81ea1ee40a39d` confirmou a instalação limpa dos **31.193 arquivos** do manifesto em pasta exclusiva no Windows hospedado. Recusou um destino já ocupado e uma junção para fora da instalação sem alterar a pasta vizinha. Após uma interrupção controlada, removeu apenas a preparação reconhecida e instalou novamente com o mesmo manifesto (`d585a3105f6109a48de432fc30fbed06f43045a3a00f882d5ea1651b49e27801`).
+
+Pelo menu real do executável instalado, **Continue abriu o mapa 1000 em (12,16)** e mostrou duas regiões visuais exclusivas dos dados no disco. O save sintético ficou intacto; a instalação não continha metadados Git antes nem depois da abertura. O checkout público fixado foi usado à parte, só para gerar o save sintético. [Recibo JSON](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46795072197/artifacts/15564096323) com ZIP verificado por SHA-256 `ecfba9dc6d9ebfd77f8124c2c74ba64632df8417d779bc8290406ddff3905982`. A prova Windows solicitada está concluída; nenhum artefato instalável foi publicado.
+
+## Limites e decisões futuras
+1. **Antes de uma futura instalação em cliente:** validar o artefato exato, os caminhos de instalação/app/save sem sobrepor o legado e preservação/rollback em perfil autorizado. Não migrar save que só informa um ID disputado (por exemplo, 604): preservar o original e abrir no perfil legado, a menos que haja prova da instalação/revisão de origem. Parar diante de hash ou destino desconhecido.
+2. **Antes de migrar regiões inteiras:** revisar mapas e eventos reais, pontes entre regiões, dados globais, destinos dinâmicos e saves; manter versão e tabela explícita por origem. A base compartilhada não foi renumerada em massa. Fora das amostras de Kanto, Johto, Hoenn e Sinnoh, não há campanhas regionais compostas e homologadas neste laudo. Limite 10000 é de ensaio, não garantia de produção ou do editor original.
 
 A reversão do piloto consiste em abandonar a instalação descartável e manter o perfil legado intacto. Se houver migração futura autorizada, só restaurar a cópia com SHA conhecido e identidade comprovada; nunca sobrescrever arquivos desconhecidos. Publicação, merge e homologação multiplataforma são decisões separadas.
