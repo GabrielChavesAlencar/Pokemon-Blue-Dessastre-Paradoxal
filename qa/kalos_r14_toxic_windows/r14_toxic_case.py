@@ -91,7 +91,7 @@ def check_toxic_registry(raw):
 
 HOOK=r"""    begin
       load "Data/r14-toxic-windows-qa.rb"
-      KalosR14TrainersWindowsProof.run
+      KalosR14ToxicWindowsProof.run
     rescue Exception => e
       errors = []
       cursor = e

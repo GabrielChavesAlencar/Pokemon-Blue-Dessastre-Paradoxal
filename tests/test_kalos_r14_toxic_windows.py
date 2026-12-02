@@ -40,3 +40,11 @@ class R14ToxicProof(unittest.TestCase):
             self.assertIn(snippet,content)
         self.assertNotIn("KalosBallFactory.rb",c.RUNTIME)
         self.assertNotIn(b"compile_items",content)
+
+    def test_boot_hook_matches_loaded_ruby_module(self):
+        source=c.native_harness().decode("utf-8")
+        self.assertIn('load "Data/r14-toxic-windows-qa.rb"',c.HOOK)
+        boot_calls=[line.strip() for line in c.HOOK.splitlines() if line.strip().endswith(".run")]
+        declarations=[line.split()[1] for line in source.splitlines() if line.startswith("module ")]
+        self.assertEqual(declarations,["KalosR14ToxicWindowsProof"])
+        self.assertEqual(boot_calls,[name+".run" for name in declarations])
