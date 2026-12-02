@@ -99,8 +99,12 @@ jobs:
       - name: Compor um único índice e uma única tabela de paletas em QA
         run: python qa/mapid_lab/integrated_gate_a.py "$env:RUNNER_TEMP"
       - name: Remontar os 211 terrenos de Hoenn com as fontes fixadas
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python qa/mapid_lab/hoenn_lab_generated_stage.py "$env:RUNNER_TEMP/blue-mapid-hr06-stage" "$env:RUNNER_TEMP/blue-mapid-hr06-stage.json"
       - name: Remontar os 144 terrenos de Sinnoh com as fontes fixadas
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python qa/mapid_lab/sinnoh_lab_authored_stage.py "$env:RUNNER_TEMP/mapid-sinnoh-sr02" "$env:RUNNER_TEMP/blue-mapid-sr05-stage.json"
       - name: Compor os 990 IDs e auditar as referências instaladas
         run: python qa/mapid_lab/integrated_gate_b.py "$env:RUNNER_TEMP" "kalos-provenance"
