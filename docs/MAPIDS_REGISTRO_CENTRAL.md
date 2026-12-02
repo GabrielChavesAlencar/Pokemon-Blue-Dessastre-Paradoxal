@@ -128,3 +128,5 @@ O [ensaio UR03d no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blu
 ## Kalos no ramo isolado MapID Lab
 
 O [inventário KLR01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46922742248) contou **165 mapas com geometria autoral** e estilos dos tilesets de Kanto (papéis 5, 7 e 36) na fonte imutável `20205a1ef79766b783b72add9989741ad46c3888`. A [tabela candidata](../qa/mapid_lab/kalos_lab_candidate.json) reserva **5000–5164**, começando pelos 11 mapas da abertura (5000–5010, do quarto ao ginásio de Santalune). As reservas não são instalação: nenhum mapa de Kalos está montado neste perfil. Não há aliases dos antigos IDs de prévia, lançamento ou migração de saves.
+
+O [ensaio KLR03b](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46926923283) carregou no Game.exe os 11 terrenos da abertura (5000–5010), incluindo Santalune na geometria registrada. Os 207 mapas da base ficaram intactos. O recibo é apenas de montagem e carregamento: sem travessias, campanha ou save.
