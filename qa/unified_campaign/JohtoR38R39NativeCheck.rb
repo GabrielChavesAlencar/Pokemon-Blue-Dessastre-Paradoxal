@@ -7,6 +7,12 @@ module JohtoR38R39NativeCheck
   def self.need(ok,msg); O.require!(ok,"R38/R39 QA: #{msg}"); end
   def self.phase(msg); File.binwrite(PHASE,msg); end
 
+  def self.stock_world?
+    !defined?(BlueRegions) && !defined?(BlueJohtoOlivineCianwood) && $PokemonGlobal &&
+      !$PokemonGlobal.respond_to?(:blue_regions,true) && !$PokemonGlobal.respond_to?(:blue_regions=,true) &&
+      !$PokemonGlobal.instance_variable_defined?(:@blue_regions)
+  end
+
   def self.decode(raw)
     lines=raw.split(LF,-1)
     need(lines.size==4 && lines[0]=="JOHTO_R38_R39_CONFIG_V1" && lines[3]=="" &&
@@ -34,7 +40,7 @@ module JohtoR38R39NativeCheck
     factory=$map_factory
     map(r38,"Route 38 Regional QA",[98,39],factory)
     need(O.position==home && Dir.empty?(SaveData::SAVE_DIR) && $player.party.empty? &&
-      $PokemonGlobal.blue_regions.nil? && ($player.autosave_steps||0)==0 &&
+      stock_world? && ($player.autosave_steps||0)==0 &&
       !$game_switches[96] && !$game_switches[97],"A primeira partida não estava limpa")
     badges=$player.badges.dup
     switches=Marshal.dump($game_switches)
@@ -74,7 +80,7 @@ module JohtoR38R39NativeCheck
       $player.autosave_steps==68 && $stats.distance_walked-distance==68 && $stats.bump_count==bumps &&
       $game_system.save_count==audit[:save_count] && Dir.empty?(SaveData::SAVE_DIR) &&
       $player.badges==badges && Marshal.dump($bag)==bag && Marshal.dump($game_switches)==switches &&
-      $player.party.empty? && $PokemonGlobal.blue_regions.nil? && !$game_temp.player_transferring &&
+      $player.party.empty? && stock_world? && !$game_temp.player_transferring &&
       factory.method(:setCurrentMap).source_location==native && !pbMapInterpreter.running?,
       "Passos, retorno ou isolamento divergiram: pernas=#{legs.inspect}, contador=#{$player.autosave_steps}")
     O.on_foot!
