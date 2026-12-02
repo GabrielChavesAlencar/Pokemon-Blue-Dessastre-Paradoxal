@@ -125,6 +125,36 @@ def extend(game,tmp):
     return index, expected
 
 
+def event_paths(left,right,path="@events"):
+    if left==right:
+        return []
+    if type(left) is not type(right):
+        return [(path,type(left).__name__,type(right).__name__)]
+    if hasattr(left,"attrs") and hasattr(right,"attrs") and left.name==right.name:
+        return event_paths(left.attrs,right.attrs,path+"<"+left.name+">")
+    if isinstance(left,dict):
+        result=[]
+        for k in sorted(left.keys()|right.keys(),key=str):
+            name=f"{path}[{k}]"
+            if k not in left or k not in right:
+                v=left[k] if k in left else right[k]
+                def describe(item):
+                    from server.ruby_marshal import RubyObject
+                    if isinstance(item,RubyObject):
+                        return f"{item.name}:{sorted(item.attrs)}"
+                    return repr(item)[:300]
+                result.append((name,describe(v) if k in left else "<absent>",describe(v) if k in right else "<absent>"))
+            else:
+                result.extend(event_paths(left[k],right[k],name))
+        return result
+    if isinstance(left,list):
+        result=[] if len(left)==len(right) else [(path+".length",len(left),len(right))]
+        for n,(x,y) in enumerate(zip(left,right)):
+            result.extend(event_paths(x,y,f"{path}[{n}]"))
+        return result
+    return [(path,repr(left)[:220],repr(right)[:220])]
+
+
 def run(game,prior,mesa,receipt,extended=False):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve()
     game=game.resolve(strict=True)
@@ -245,7 +275,8 @@ def run(game,prior,mesa,receipt,extended=False):
                     detail.append(f"palette:{before.attrs['@tileset_id']}=>{after.attrs['@tileset_id']}")
                 if "@events" in detail:
                     events_before,events_after=before.attrs["@events"],after.attrs["@events"]
-                    detail.append(f"event ids:{sorted(events_before)}=>{sorted(events_after)}")
+                    diff=event_paths(events_before,events_after)
+                    detail.append({"change_count":len(diff),"event_diffs":diff[:30]})
                 failures[name]=detail
             elif isinstance(before,dict) and isinstance(after,dict):
                 failures[name]=[len(before),len(after),sorted(
