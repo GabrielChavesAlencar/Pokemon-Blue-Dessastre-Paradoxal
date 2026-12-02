@@ -1,4 +1,4 @@
-name: "Johto regional - Passagem nativa da Rota 39 a Olivine"
+name: "Johto regional - Cura e checkpoint no Centro Pokémon de Olivine"
 
 on:
   push:
@@ -59,6 +59,8 @@ on:
       - 'qa/unified_campaign/JohtoR38R39NativeCheck.rb'
       - 'qa/unified_campaign/johto_r39_olivine_native.py'
       - 'qa/unified_campaign/JohtoR39OlivineNativeCheck.rb'
+      - 'qa/unified_campaign/johto_olivine_center_native.py'
+      - 'qa/unified_campaign/JohtoOlivineCenterNativeCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
       - 'qa/unified_campaign/johto-author-geometry-v1.json'
@@ -117,7 +119,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_r39_olivine_native
+        run: python -m qa.unified_campaign.johto_olivine_center_native
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
