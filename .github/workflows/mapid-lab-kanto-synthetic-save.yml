@@ -1,0 +1,29 @@
+name: "Blue MapID Lab KR03a - saves sintéticos Kanto"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-kanto-synthetic-save.yml'
+      - 'qa/mapid_lab/kanto_synthetic_save.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-kanto-synthetic-save
+  cancel-in-progress: false
+jobs:
+  synthetic-slot:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provar identidade por perfil e rollback em slots sintéticos
+        run: python qa/mapid_lab/kanto_synthetic_save.py

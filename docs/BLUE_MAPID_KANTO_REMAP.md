@@ -27,3 +27,9 @@ Controles mínimos do futuro ensaio de save: Celadon de um perfil legado com ID 
 ### KR02d: conteúdo legado de Celadon fora do piloto de 178
 
 A seção `supplements` da mesma tabela cadastra quatro interiores já existentes no K06: restaurante (fonte 125, legado 276, candidato 598), hotel (126, 277, 599), casa (127, 278, 74), mansão (128, 279, 75). Os endereços 74/75 são lacunas confirmadas do Decades **na revisão fixada**; não são seguros em um perfil desconhecido. Os outros dois eram as lacunas restantes no subconjunto provisório 276–451 e 596–599. Nenhum dos 178 destinos iniciais mudou. Confere as cinco portas originais em Celadon e pelo menos um retorno para cada interior usando os mapas reais. Não se presume que todo 276 legado seja o restaurante nem se monta conteúdo K06 neste ensaio. Censo candidato: 182, dos quais 35 em prévia; ainda não é contagem de mapas jogáveis.
+
+### KR03a: migração sintética por dono
+
+O modelo executa dois saves anônimos e inexistentes fora do teste. Com o recibo K06 exato, o restaurante legado 276 vai para 598 com coordenadas e self-switch preservados, sem virar Pallet. Com o recibo K04, Rota 9 antiga 604 vira 347. O ponto de cura 606 vira 349. Johto, recibo ausente ou incompatível preservam o slot byte a byte. Uma segunda execução não reaplica a troca; interrupções antes e depois da gravação permitem restaurar os bytes originais.
+
+Isso não lê arquivos de save do jogo nem prova Continue no motor. Próximos controles: montar mapas com consumidores ativos completos, reabrir saves sintéticos reais no Windows e confirmar posição via leitura em disco.
