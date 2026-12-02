@@ -1,0 +1,48 @@
+name: "Blue MapID Lab W08b - par público Debian 13 e preflight Android x86_64"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-android-debian-public-pair.yml'
+      - 'qa/mapid_lab/android_debian_public_pair.py'
+      - 'qa/mapid_lab/android_sdk36_kvm_preflight.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w08b-debian-public-pair
+  cancel-in-progress: false
+jobs:
+  debian-official-pair:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Obter e verificar par oficial em scratch, sem instalar
+        run: python3 qa/mapid_lab/android_debian_public_pair.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mapid-lab-w08b-debian-public-pair
+          path: ${{ runner.temp }}/mapid-w08b-debian-public-pair.json
+          if-no-files-found: error
+          retention-days: 14
+  android36-kvm-readiness:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar catálogo oficial e KVM sem baixar imagem ou inicializar
+        run: python3 qa/mapid_lab/android_sdk36_kvm_preflight.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mapid-lab-w08b-android36-kvm
+          path: ${{ runner.temp }}/mapid-w08b-android36-kvm.json
+          if-no-files-found: error
+          retention-days: 14
