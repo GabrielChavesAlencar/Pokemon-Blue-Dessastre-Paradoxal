@@ -82,3 +82,7 @@ Registre aqui os novos mapas validados e os conflitos físicos confirmados, com 
 ## MapID Lab: proposta isolada de Kanto
 
 Consulte o [remapeamento de Kanto](BLUE_MAPID_KANTO_REMAP.md) e sua tabela candidata. Ela é uma projeção do laboratório, não uma segunda fonte de IDs legados, não coloca novos IDs em produção e não muda a tabela acima. Não usar esses números para resolver donos de saves legados.
+
+## Johto no ramo isolado MapID Lab
+
+O [cadastro do laboratório](../qa/mapid_lab/extended_registry.json) reserva **1000 para Goldenrod** (mapa 083 do autor) e **1001 para a Rota 34** (113). São as duas primeiras reservas do bloco 1000–1999 no laboratório, não uma liberação no jogo oficial. O [ensaio JR01](../.github/workflows/mapid-lab-johto-remap.yml) verifica a fonte fixa e a separação do candidato de Kanto; não instala nem migra saves. Não deduzir destino a partir do 604 legado. Os 74 terrenos catalogados, os 82 mapas da etapa privada e os 100 mapas da prévia instalada são inventários distintos.

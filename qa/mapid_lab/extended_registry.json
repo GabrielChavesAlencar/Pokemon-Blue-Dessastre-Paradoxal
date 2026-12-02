@@ -1,5 +1,30 @@
 {
   "schema": "blue-mapid-lab-extended-v1",
-  "maps": {},
+  "maps": {
+    "johto:goldenrod": {
+      "owner": "johto",
+      "id": 1000,
+      "state": "reserved",
+      "evidence": "jr01:prior-w05e-46677081865",
+      "history": [
+        [
+          "reserved",
+          "jr01:prior-w05e-46677081865"
+        ]
+      ]
+    },
+    "johto:route_34": {
+      "owner": "johto",
+      "id": 1001,
+      "state": "reserved",
+      "evidence": "jr01:prior-w05e-46677081865",
+      "history": [
+        [
+          "reserved",
+          "jr01:prior-w05e-46677081865"
+        ]
+      ]
+    }
+  },
   "quarantine": {}
 }
