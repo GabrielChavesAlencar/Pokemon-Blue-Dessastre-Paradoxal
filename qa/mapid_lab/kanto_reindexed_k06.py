@@ -50,8 +50,7 @@ def verify_approach(game,mapping,api,compiled=False):
 
 def run(source,game,target,prior,receipt):
     work=(ROOT/".blue-work").resolve()
-    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==
-         "refs/heads/feature/mapid-blocos-regionais","disposable hosted Windows only")
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-blocos-regionais", "refs/heads/feature/mapid-windows-integrado"),"disposable hosted Windows only")
     game=game.resolve(strict=True)
     target=target.resolve()
     need(game==work/"kanto-mapid-reindexed-178" and target==work/"kanto-mapid-reindexed-182" and not target.exists()

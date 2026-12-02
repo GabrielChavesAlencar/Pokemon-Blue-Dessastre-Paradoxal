@@ -1,0 +1,95 @@
+name: "Blue MapID IA01 - composição Kanto + Johto (463 mapas)"
+on:
+  push:
+    branches: [feature/mapid-windows-integrado]
+    paths:
+      - '.github/workflows/mapid-windows-integrado.yml'
+      - 'qa/mapid_lab/integrated_gate_a.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-windows-integrado
+  cancel-in-progress: false
+jobs:
+  kanto-overlay:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-windows-integrado'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar alocação explícita de IDs no piloto
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      - name: Construir Base Decades e piloto Kanto descartáveis
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'A base fixada de QA não pôde ser preparada.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
+          python scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+      - name: Reconstruir os mapas com o cadastro candidato, em outra pasta
+        run: |
+          python qa/mapid_lab/kanto_reindexed_build.py game ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem verificação estrutural completa do candidato.' }
+      - name: Acrescentar o corredor K06 e os quatro interiores de Celadon
+        run: |
+          python qa/mapid_lab/kanto_reindexed_k06.py ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'A montagem isolada K06 não conferiu.' }
+      - name: Ler apenas índice e mapas de terreno do arquivo fixado
+        shell: pwsh
+        run: |
+          $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
+          $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
+          foreach ($p in @($johtoCache,$johtoTarget)) {
+            if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
+          }
+          New-Item -ItemType Directory $johtoCache | Out-Null
+          python -m qa.unified_campaign.johto_author_source --cache $johtoCache
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte Johto original indisponível' }
+          $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
+          if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
+          $prefix = 'Remastered Kanto Johto Map Pack/Data'
+          $members = @("$prefix/MapInfos.rxdata") + (79..152 | ForEach-Object { "$prefix/Map{0:D3}.rxdata" -f $_ })
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" @members -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na leitura dos mapas de terreno de Johto' }
+          python qa/mapid_lab/johto_lab_census.py "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/blue-mapid-jr03.json"
+          if ($LASTEXITCODE -ne 0) { throw 'O censo de Johto falhou' }
+      - name: Validar a projeção dos 74 terrenos e as duas ocupações comprovadas
+        run: python qa/mapid_lab/johto_lab_projection.py "$env:RUNNER_TEMP/blue-mapid-jr03.json" "$env:RUNNER_TEMP/blue-mapid-jr04.json"
+      - name: Montar geometria original e conferir a integridade dos 74 terrenos
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python qa/mapid_lab/johto_lab_compose.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr04.json" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json"
+      - name: Projetar só as 42 conexões do arquivo autoral
+        run: |
+          python qa/mapid_lab/johto_lab_connections.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json" "$env:RUNNER_TEMP/blue-mapid-jr06a-connections.txt" "$env:RUNNER_TEMP/blue-mapid-jr06a.json"
+      - name: Compor um único índice e uma única tabela de paletas em QA
+        run: python qa/mapid_lab/integrated_gate_a.py "$env:RUNNER_TEMP"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-ia01-report-only
+          path: ${{ runner.temp }}/blue-mapid-ia01.json
+          if-no-files-found: error
+          retention-days: 14

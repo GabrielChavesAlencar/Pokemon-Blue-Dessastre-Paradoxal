@@ -28,8 +28,7 @@ def pinned_allocate(mapping, wanted, occupied, existing=None, *, destination=Non
 
 def run(base,source,out,receipt):
     work=(ROOT/".blue-work").resolve()
-    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==
-         "refs/heads/feature/mapid-blocos-regionais","dedicated Windows MapID Lab only")
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-blocos-regionais", "refs/heads/feature/mapid-windows-integrado"),"dedicated Windows MapID Lab only")
     need(base.resolve()==(ROOT/"game").resolve() and source.resolve().is_relative_to(work) and
          out.resolve()==work/"kanto-mapid-reindexed-178" and not os.path.lexists(out) and
          receipt.resolve().parent==Path(os.environ["RUNNER_TEMP"]).resolve() and not receipt.exists(),
