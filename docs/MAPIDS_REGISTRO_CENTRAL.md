@@ -94,3 +94,5 @@ O [save descartável JR07](https://github.com/GabrielChavesAlencar/Pokemon-Blue-
 ## Hoenn no ramo isolado MapID Lab
 
 Reservas do [cadastro](../qa/mapid_lab/extended_registry.json): **2000 Littleroot** (fonte 007), **2001 Rota 101** (101), **2002 Rota 124 superfície** (144), **2003 Rota 124 submersa** (257). Reserva não significa mapa montado. O [inventário HR01](../.github/workflows/mapid-lab-hoenn-inventory.yml) trata os 373 registros do índice do autor, os 205 arquivos de mapas permitidos na árvore de instalação e a contagem instalada de cada perfil como conjuntos distintos. 818 e 910 descrevem apenas o perfil legado de referência; não inferir uma migração por esses números.
+
+A [tabela candidata de Hoenn](../qa/mapid_lab/hoenn_lab_candidate.json) separa **205 mapas da fonte fixa** e **6 gerados pelo jogo** no bloco 2000–2210. Os IDs 2000–2003 mantêm o [ensaio nativo com Dive da Rota 124](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46890414826). A reserva dos demais ainda não prova instalação, cobertura de eventos, migração de saves ou jogabilidade.

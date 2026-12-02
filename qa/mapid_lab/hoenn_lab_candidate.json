@@ -1,0 +1,1703 @@
+{
+  "schema": "blue-mapid-hoenn-candidate-v1",
+  "author_revision": "c59233bdbaac4fbfeca6aa01c7f05be628da2a92",
+  "catalog_revision": 9,
+  "generated_project_revision": "a447b4bc4a8ac50d7886329ef2bc9dd63f1b3f27",
+  "legacy_aliases": [],
+  "maps": [
+    {
+      "source_id": 7,
+      "id": 2000,
+      "stable": "hoenn:littleroot",
+      "origin": "author",
+      "blob": "6f24d9618b6c112354a240384f05d3eecfaaac9a",
+      "size": 93802
+    },
+    {
+      "source_id": 8,
+      "id": 2004,
+      "stable": "hoenn:author:map_008",
+      "origin": "author",
+      "blob": "a982a8417da95a8a960135b603d406210b15913b",
+      "size": 117499
+    },
+    {
+      "source_id": 11,
+      "id": 2005,
+      "stable": "hoenn:author:map_011",
+      "origin": "author",
+      "blob": "01d333e9e74deba4eda1b5051ee596d7b040f225",
+      "size": 62065
+    },
+    {
+      "source_id": 12,
+      "id": 2006,
+      "stable": "hoenn:author:map_012",
+      "origin": "author",
+      "blob": "f91ae94ffd1043a31c67d3c8dd23664e70f81b90",
+      "size": 24787
+    },
+    {
+      "source_id": 13,
+      "id": 2007,
+      "stable": "hoenn:author:map_013",
+      "origin": "author",
+      "blob": "b7b4135c8db258988bd006bab29e2701f881cc30",
+      "size": 14909
+    },
+    {
+      "source_id": 14,
+      "id": 2008,
+      "stable": "hoenn:author:map_014",
+      "origin": "author",
+      "blob": "40a1ae99f74a3dea2dabc9d2cb1901467db5d610",
+      "size": 6685
+    },
+    {
+      "source_id": 15,
+      "id": 2009,
+      "stable": "hoenn:author:map_015",
+      "origin": "author",
+      "blob": "019abf8ae9c67aaa0bc27f129e1363b1fa2c8587",
+      "size": 7704
+    },
+    {
+      "source_id": 16,
+      "id": 2010,
+      "stable": "hoenn:author:map_016",
+      "origin": "author",
+      "blob": "5d02e2994edfcbe4f941e54769f3cba3f8bcfea0",
+      "size": 54284
+    },
+    {
+      "source_id": 17,
+      "id": 2011,
+      "stable": "hoenn:author:map_017",
+      "origin": "author",
+      "blob": "33cf4ae6947575c0e43a26d5b8a62c5dd2811eba",
+      "size": 17494
+    },
+    {
+      "source_id": 18,
+      "id": 2012,
+      "stable": "hoenn:author:map_018",
+      "origin": "author",
+      "blob": "4c303affede258beb85d4aff676c68cdc58f3821",
+      "size": 7053
+    },
+    {
+      "source_id": 19,
+      "id": 2013,
+      "stable": "hoenn:author:map_019",
+      "origin": "author",
+      "blob": "b33e1e1d6d3d2760a2dbe85a3930f486f78d152e",
+      "size": 16595
+    },
+    {
+      "source_id": 20,
+      "id": 2014,
+      "stable": "hoenn:author:map_020",
+      "origin": "author",
+      "blob": "10d0074f3735897abcb2a649ede9c9016270e646",
+      "size": 170737
+    },
+    {
+      "source_id": 21,
+      "id": 2015,
+      "stable": "hoenn:author:map_021",
+      "origin": "author",
+      "blob": "1690776e95799c45c904ee07ed00d0116753c996",
+      "size": 117277
+    },
+    {
+      "source_id": 22,
+      "id": 2016,
+      "stable": "hoenn:author:map_022",
+      "origin": "author",
+      "blob": "9770e117e6635e6822c44d7d5f1d4baa4e4f5607",
+      "size": 15517
+    },
+    {
+      "source_id": 23,
+      "id": 2017,
+      "stable": "hoenn:author:map_023",
+      "origin": "author",
+      "blob": "fb4b2cf11d3dca1580a70cfc3c31615eb4472929",
+      "size": 7080
+    },
+    {
+      "source_id": 24,
+      "id": 2018,
+      "stable": "hoenn:author:map_024",
+      "origin": "author",
+      "blob": "64bc6d3845a6ea68f3d5ff4a0a50873741936adf",
+      "size": 61080
+    },
+    {
+      "source_id": 25,
+      "id": 2019,
+      "stable": "hoenn:author:map_025",
+      "origin": "author",
+      "blob": "3a91724ac2216d0ea7d77a0706acb8caff7bd857",
+      "size": 15467
+    },
+    {
+      "source_id": 26,
+      "id": 2020,
+      "stable": "hoenn:author:map_026",
+      "origin": "author",
+      "blob": "d6a77d79f817745a813d9f30af09289f44539ec5",
+      "size": 76633
+    },
+    {
+      "source_id": 27,
+      "id": 2021,
+      "stable": "hoenn:author:map_027",
+      "origin": "author",
+      "blob": "82aeae011b5c9dfe2e9d1e2d8e29328bad80026c",
+      "size": 18184
+    },
+    {
+      "source_id": 28,
+      "id": 2022,
+      "stable": "hoenn:author:map_028",
+      "origin": "author",
+      "blob": "eb3129d5b1d7ddb31d055558b2a07b959f0bbc13",
+      "size": 26991
+    },
+    {
+      "source_id": 29,
+      "id": 2023,
+      "stable": "hoenn:author:map_029",
+      "origin": "author",
+      "blob": "fda075b0d0624c93f148565b31afe08205a187bd",
+      "size": 15077
+    },
+    {
+      "source_id": 30,
+      "id": 2024,
+      "stable": "hoenn:author:map_030",
+      "origin": "author",
+      "blob": "c53d7b9251c52aa8dd6cc968ba720612acbd4c29",
+      "size": 27964
+    },
+    {
+      "source_id": 31,
+      "id": 2025,
+      "stable": "hoenn:author:map_031",
+      "origin": "author",
+      "blob": "52dbd17cbdca1d80edd8d0d7e6ff9be74fa53e7d",
+      "size": 22253
+    },
+    {
+      "source_id": 32,
+      "id": 2026,
+      "stable": "hoenn:author:map_032",
+      "origin": "author",
+      "blob": "f81dec47b1ab5da1d69a6f7f5ebe33533c284780",
+      "size": 88648
+    },
+    {
+      "source_id": 33,
+      "id": 2027,
+      "stable": "hoenn:author:map_033",
+      "origin": "author",
+      "blob": "f8e66982109c065f099f854d357de4ba2f12b4ec",
+      "size": 64468
+    },
+    {
+      "source_id": 34,
+      "id": 2028,
+      "stable": "hoenn:author:map_034",
+      "origin": "author",
+      "blob": "aee37639a92c379747c3ca539da0593b9041eaea",
+      "size": 15156
+    },
+    {
+      "source_id": 35,
+      "id": 2029,
+      "stable": "hoenn:author:map_035",
+      "origin": "author",
+      "blob": "39400ea514ca2055f41680112127f525ebe8c401",
+      "size": 6027
+    },
+    {
+      "source_id": 36,
+      "id": 2030,
+      "stable": "hoenn:author:map_036",
+      "origin": "author",
+      "blob": "3bd43b2a18e6d41d04018a4876e3b0eec9df68f2",
+      "size": 16723
+    },
+    {
+      "source_id": 37,
+      "id": 2031,
+      "stable": "hoenn:author:map_037",
+      "origin": "author",
+      "blob": "669df4ce0160c98b4f9a7d4112276dc3612d5938",
+      "size": 15530
+    },
+    {
+      "source_id": 38,
+      "id": 2032,
+      "stable": "hoenn:author:map_038",
+      "origin": "author",
+      "blob": "90e2a070670ff9fdc65d05ae586a1bff059db334",
+      "size": 16516
+    },
+    {
+      "source_id": 39,
+      "id": 2033,
+      "stable": "hoenn:author:map_039",
+      "origin": "author",
+      "blob": "a46a21e69df3f1037faa5d622d3357fb969ab844",
+      "size": 41758
+    },
+    {
+      "source_id": 40,
+      "id": 2034,
+      "stable": "hoenn:author:map_040",
+      "origin": "author",
+      "blob": "05bd8faa8c6895e8ae6f207e890b80bb15472b5d",
+      "size": 9607
+    },
+    {
+      "source_id": 41,
+      "id": 2035,
+      "stable": "hoenn:author:map_041",
+      "origin": "author",
+      "blob": "1f1a485fcaab760a38c61bdf9a7073cb2f83f367",
+      "size": 40443
+    },
+    {
+      "source_id": 42,
+      "id": 2036,
+      "stable": "hoenn:author:map_042",
+      "origin": "author",
+      "blob": "6fe11cc1f784b45c5aa8c4f8038ffa134e7c6cb5",
+      "size": 15736
+    },
+    {
+      "source_id": 43,
+      "id": 2037,
+      "stable": "hoenn:author:map_043",
+      "origin": "author",
+      "blob": "49c3a079ec56a50838e2951be471df0ee878365d",
+      "size": 6093
+    },
+    {
+      "source_id": 44,
+      "id": 2038,
+      "stable": "hoenn:author:map_044",
+      "origin": "author",
+      "blob": "9cfac825f0292b0b4e98d3b26734ba8a8c19e93f",
+      "size": 10301
+    },
+    {
+      "source_id": 45,
+      "id": 2039,
+      "stable": "hoenn:author:map_045",
+      "origin": "author",
+      "blob": "73bb501ab8cad6b499b574293d06248fce67b8ee",
+      "size": 14504
+    },
+    {
+      "source_id": 46,
+      "id": 2040,
+      "stable": "hoenn:author:map_046",
+      "origin": "author",
+      "blob": "608877ee9c9ca5fb77746c175033006cf254c58d",
+      "size": 20825
+    },
+    {
+      "source_id": 47,
+      "id": 2041,
+      "stable": "hoenn:author:map_047",
+      "origin": "author",
+      "blob": "d1d2796c9476fdf9829904886a568c0ab0fd6c38",
+      "size": 26704
+    },
+    {
+      "source_id": 48,
+      "id": 2042,
+      "stable": "hoenn:author:map_048",
+      "origin": "author",
+      "blob": "36616d2469eff7169605ad7c14e75813326af2a2",
+      "size": 26087
+    },
+    {
+      "source_id": 49,
+      "id": 2043,
+      "stable": "hoenn:author:map_049",
+      "origin": "author",
+      "blob": "89f10ac86a394dd191c405ac7766f74096ea8465",
+      "size": 16407
+    },
+    {
+      "source_id": 50,
+      "id": 2044,
+      "stable": "hoenn:author:map_050",
+      "origin": "author",
+      "blob": "1d80f19c9e29880648af6eeed68ed74bbe28fd5f",
+      "size": 6407
+    },
+    {
+      "source_id": 51,
+      "id": 2045,
+      "stable": "hoenn:author:map_051",
+      "origin": "author",
+      "blob": "31d60aa2d9ebd28190a49d83f1b8d600ba73973a",
+      "size": 18205
+    },
+    {
+      "source_id": 52,
+      "id": 2046,
+      "stable": "hoenn:author:map_052",
+      "origin": "author",
+      "blob": "40d44739313ec11726c3ee5a06dad4f96d37b59f",
+      "size": 10542
+    },
+    {
+      "source_id": 53,
+      "id": 2047,
+      "stable": "hoenn:author:map_053",
+      "origin": "author",
+      "blob": "226c3e139d22062da19b859fdad59e780b36c516",
+      "size": 21190
+    },
+    {
+      "source_id": 54,
+      "id": 2048,
+      "stable": "hoenn:author:map_054",
+      "origin": "author",
+      "blob": "5e52c15c9e9eb42e8e3903fee688537479305089",
+      "size": 17006
+    },
+    {
+      "source_id": 55,
+      "id": 2049,
+      "stable": "hoenn:author:map_055",
+      "origin": "author",
+      "blob": "635f07a7fcb863fe4853414b3c3db15c25308694",
+      "size": 8090
+    },
+    {
+      "source_id": 56,
+      "id": 2050,
+      "stable": "hoenn:author:map_056",
+      "origin": "author",
+      "blob": "fc000620bdcdb68f8d4001e8476d8fcc2520023a",
+      "size": 18336
+    },
+    {
+      "source_id": 57,
+      "id": 2051,
+      "stable": "hoenn:author:map_057",
+      "origin": "author",
+      "blob": "69e5a68ac6c8ebfc1dde1e11516cd153d7037892",
+      "size": 9504
+    },
+    {
+      "source_id": 58,
+      "id": 2052,
+      "stable": "hoenn:author:map_058",
+      "origin": "author",
+      "blob": "cc794875b6b7198f7d589c6963493584db22dcab",
+      "size": 41096
+    },
+    {
+      "source_id": 59,
+      "id": 2053,
+      "stable": "hoenn:author:map_059",
+      "origin": "author",
+      "blob": "45ce67d9b8285a1a5485905d657010a58ffe7c14",
+      "size": 15927
+    },
+    {
+      "source_id": 60,
+      "id": 2054,
+      "stable": "hoenn:author:map_060",
+      "origin": "author",
+      "blob": "29d0d2f5d9968a1ae3f935f5f4e6366559615136",
+      "size": 5995
+    },
+    {
+      "source_id": 61,
+      "id": 2055,
+      "stable": "hoenn:author:map_061",
+      "origin": "author",
+      "blob": "6af7e80d8b340d88104bf652d0cea0079a6d5304",
+      "size": 6355
+    },
+    {
+      "source_id": 62,
+      "id": 2056,
+      "stable": "hoenn:author:map_062",
+      "origin": "author",
+      "blob": "a13c05f0463c4ba8b71da43af78249bb43c33f1b",
+      "size": 5528
+    },
+    {
+      "source_id": 63,
+      "id": 2057,
+      "stable": "hoenn:author:map_063",
+      "origin": "author",
+      "blob": "bde4ef404ab5885103e920873745ec51101e2f90",
+      "size": 168201
+    },
+    {
+      "source_id": 64,
+      "id": 2058,
+      "stable": "hoenn:author:map_064",
+      "origin": "author",
+      "blob": "f68fcf66c03b8d2c27d18a8b14bce21855579b56",
+      "size": 30603
+    },
+    {
+      "source_id": 65,
+      "id": 2059,
+      "stable": "hoenn:author:map_065",
+      "origin": "author",
+      "blob": "0ed2085098974468bbcc6d49e8bac880e0d99151",
+      "size": 15586
+    },
+    {
+      "source_id": 66,
+      "id": 2060,
+      "stable": "hoenn:author:map_066",
+      "origin": "author",
+      "blob": "e8c5f82b0126a4cd615b948565b4c18f342d55bd",
+      "size": 6332
+    },
+    {
+      "source_id": 67,
+      "id": 2061,
+      "stable": "hoenn:author:map_067",
+      "origin": "author",
+      "blob": "7fcc33c051a3aab76abc434353628aadb56b635a",
+      "size": 31792
+    },
+    {
+      "source_id": 68,
+      "id": 2062,
+      "stable": "hoenn:author:map_068",
+      "origin": "author",
+      "blob": "c9606cf545c5c6418a6f751d76e0f0a92a91e351",
+      "size": 24775
+    },
+    {
+      "source_id": 69,
+      "id": 2063,
+      "stable": "hoenn:author:map_069",
+      "origin": "author",
+      "blob": "73bbacea3f5f2347759b61a2fb2604f752ec1d60",
+      "size": 89488
+    },
+    {
+      "source_id": 70,
+      "id": 2064,
+      "stable": "hoenn:author:map_070",
+      "origin": "author",
+      "blob": "33e5dcc039a37d7041bb68dba4b4bc17270b5b31",
+      "size": 25235
+    },
+    {
+      "source_id": 71,
+      "id": 2065,
+      "stable": "hoenn:author:map_071",
+      "origin": "author",
+      "blob": "8d954d1e79225dbff42ae4c02058372d0d4e49f3",
+      "size": 15587
+    },
+    {
+      "source_id": 72,
+      "id": 2066,
+      "stable": "hoenn:author:map_072",
+      "origin": "author",
+      "blob": "72d9d7dfc11e07c29d084629338c8265ea0c5bf2",
+      "size": 88741
+    },
+    {
+      "source_id": 73,
+      "id": 2067,
+      "stable": "hoenn:author:map_073",
+      "origin": "author",
+      "blob": "8519697ca77e852e4a474b0b8c80baffe7053581",
+      "size": 50690
+    },
+    {
+      "source_id": 74,
+      "id": 2068,
+      "stable": "hoenn:author:map_074",
+      "origin": "author",
+      "blob": "2979dd34027320a1e15e2f3eb5440ee0f64a448e",
+      "size": 30645
+    },
+    {
+      "source_id": 75,
+      "id": 2069,
+      "stable": "hoenn:author:map_075",
+      "origin": "author",
+      "blob": "d00e678f4b9b0b54f1eb12097f74780f8ec331e0",
+      "size": 82507
+    },
+    {
+      "source_id": 76,
+      "id": 2070,
+      "stable": "hoenn:author:map_076",
+      "origin": "author",
+      "blob": "97a7f01e13309e434e683ec0a6012e079a4568ef",
+      "size": 153010
+    },
+    {
+      "source_id": 77,
+      "id": 2071,
+      "stable": "hoenn:author:map_077",
+      "origin": "author",
+      "blob": "51fafb4455d0771f18d8e1da9849750aa6985413",
+      "size": 14812
+    },
+    {
+      "source_id": 78,
+      "id": 2072,
+      "stable": "hoenn:author:map_078",
+      "origin": "author",
+      "blob": "fddbed9be22356bca7766963e84be43b1e58794b",
+      "size": 6595
+    },
+    {
+      "source_id": 79,
+      "id": 2073,
+      "stable": "hoenn:author:map_079",
+      "origin": "author",
+      "blob": "03fd7e344793bf893b1ca6572a39e78b66f29968",
+      "size": 39302
+    },
+    {
+      "source_id": 80,
+      "id": 2074,
+      "stable": "hoenn:author:map_080",
+      "origin": "author",
+      "blob": "537c92aafe43687cf898a4599749e9ff023c1521",
+      "size": 7644
+    },
+    {
+      "source_id": 81,
+      "id": 2075,
+      "stable": "hoenn:author:map_081",
+      "origin": "author",
+      "blob": "1efc2c4e5b30f4d225920b63b06a1c87634edcc8",
+      "size": 163940
+    },
+    {
+      "source_id": 82,
+      "id": 2076,
+      "stable": "hoenn:author:map_082",
+      "origin": "author",
+      "blob": "2a0798771a01949c81a0b1a6fa09c12fcc4eafce",
+      "size": 173516
+    },
+    {
+      "source_id": 83,
+      "id": 2077,
+      "stable": "hoenn:author:map_083",
+      "origin": "author",
+      "blob": "46dea5547badf3b3ea5e7382566bfc4b366ac891",
+      "size": 115859
+    },
+    {
+      "source_id": 84,
+      "id": 2078,
+      "stable": "hoenn:author:map_084",
+      "origin": "author",
+      "blob": "6858f81b8981aee35fc89b3d3ee3fd7e1b700036",
+      "size": 18397
+    },
+    {
+      "source_id": 85,
+      "id": 2079,
+      "stable": "hoenn:author:map_085",
+      "origin": "author",
+      "blob": "e03e5db31426f152ce287106bf059e174b3a8bdf",
+      "size": 7485
+    },
+    {
+      "source_id": 86,
+      "id": 2080,
+      "stable": "hoenn:author:map_086",
+      "origin": "author",
+      "blob": "e3da0ad986fa27daa7c16999864b4fc9a929e323",
+      "size": 44812
+    },
+    {
+      "source_id": 87,
+      "id": 2081,
+      "stable": "hoenn:author:map_087",
+      "origin": "author",
+      "blob": "b42989eb428dcfd04dc0c70139951504e8bb9966",
+      "size": 114047
+    },
+    {
+      "source_id": 88,
+      "id": 2082,
+      "stable": "hoenn:author:map_088",
+      "origin": "author",
+      "blob": "e3f58621f59909f8ee092d3062fef280a8ae72fe",
+      "size": 100104
+    },
+    {
+      "source_id": 89,
+      "id": 2083,
+      "stable": "hoenn:author:map_089",
+      "origin": "author",
+      "blob": "01b39e3530818085fa5695033ce8e2ce90db05e2",
+      "size": 16816
+    },
+    {
+      "source_id": 90,
+      "id": 2084,
+      "stable": "hoenn:author:map_090",
+      "origin": "author",
+      "blob": "6937f6aa6818ef1712cbd8308924119d479207b7",
+      "size": 31444
+    },
+    {
+      "source_id": 91,
+      "id": 2085,
+      "stable": "hoenn:author:map_091",
+      "origin": "author",
+      "blob": "1aa46f094251a2a3d84a85c48623e737f0581a72",
+      "size": 15816
+    },
+    {
+      "source_id": 92,
+      "id": 2086,
+      "stable": "hoenn:author:map_092",
+      "origin": "author",
+      "blob": "7c4c938799996ff79ac903f196b1ee0f537df85e",
+      "size": 16425
+    },
+    {
+      "source_id": 93,
+      "id": 2087,
+      "stable": "hoenn:author:map_093",
+      "origin": "author",
+      "blob": "00c527b32d378144fbbfb44757db2f8be8d940d0",
+      "size": 39264
+    },
+    {
+      "source_id": 94,
+      "id": 2088,
+      "stable": "hoenn:author:map_094",
+      "origin": "author",
+      "blob": "598f3e046bd29e8e2284b8403c7b3b7c3344bcfe",
+      "size": 11030
+    },
+    {
+      "source_id": 95,
+      "id": 2089,
+      "stable": "hoenn:author:map_095",
+      "origin": "author",
+      "blob": "de206eed1667a9ddb4850826a08358bc31855c13",
+      "size": 10730
+    },
+    {
+      "source_id": 96,
+      "id": 2090,
+      "stable": "hoenn:author:map_096",
+      "origin": "author",
+      "blob": "ca61f276c3ad3fcd9741056c2292882f38f8c0f7",
+      "size": 10656
+    },
+    {
+      "source_id": 97,
+      "id": 2091,
+      "stable": "hoenn:author:map_097",
+      "origin": "author",
+      "blob": "0797cb92f2aecd513a51a6721c58a59db1aec9ed",
+      "size": 11018
+    },
+    {
+      "source_id": 98,
+      "id": 2092,
+      "stable": "hoenn:author:map_098",
+      "origin": "author",
+      "blob": "f6524e3c38d4088d9149809227ee156ef74aabfa",
+      "size": 35270
+    },
+    {
+      "source_id": 99,
+      "id": 2093,
+      "stable": "hoenn:author:map_099",
+      "origin": "author",
+      "blob": "a644c46c1476b4c90b18215190b93ea12edc64de",
+      "size": 25994
+    },
+    {
+      "source_id": 100,
+      "id": 2094,
+      "stable": "hoenn:author:map_100",
+      "origin": "author",
+      "blob": "a71594a61aa067cfef9bf366c909cdeb735ddc3f",
+      "size": 26906
+    },
+    {
+      "source_id": 101,
+      "id": 2001,
+      "stable": "hoenn:route_101",
+      "origin": "author",
+      "blob": "75d9fdef4a4d5cc7e3e7315697397b7dc0c36107",
+      "size": 16652
+    },
+    {
+      "source_id": 102,
+      "id": 2095,
+      "stable": "hoenn:author:map_102",
+      "origin": "author",
+      "blob": "c83a539db54836c71411926da78d29516b33503a",
+      "size": 15740
+    },
+    {
+      "source_id": 103,
+      "id": 2096,
+      "stable": "hoenn:author:map_103",
+      "origin": "author",
+      "blob": "b677624eb9bdc63a77421f8aea7d632a471d0e64",
+      "size": 52138
+    },
+    {
+      "source_id": 104,
+      "id": 2097,
+      "stable": "hoenn:author:map_104",
+      "origin": "author",
+      "blob": "670e8473c128dfb46842f80bd97dab8501126a06",
+      "size": 124855
+    },
+    {
+      "source_id": 105,
+      "id": 2098,
+      "stable": "hoenn:author:map_105",
+      "origin": "author",
+      "blob": "878966cef00ce3b378e2cf1fa677eeb65a0c29e4",
+      "size": 10868
+    },
+    {
+      "source_id": 106,
+      "id": 2099,
+      "stable": "hoenn:author:map_106",
+      "origin": "author",
+      "blob": "f3bba9eeb4d59ae9285fddde6e478f2ec5676d51",
+      "size": 10334
+    },
+    {
+      "source_id": 107,
+      "id": 2100,
+      "stable": "hoenn:author:map_107",
+      "origin": "author",
+      "blob": "0998634e2bcd27534e9b5d61bcf13a1e231640d6",
+      "size": 119941
+    },
+    {
+      "source_id": 108,
+      "id": 2101,
+      "stable": "hoenn:author:map_108",
+      "origin": "author",
+      "blob": "7302251cc0d2346a30b6a9ab283d5dd9b3bd1e61",
+      "size": 35846
+    },
+    {
+      "source_id": 109,
+      "id": 2102,
+      "stable": "hoenn:author:map_109",
+      "origin": "author",
+      "blob": "f894c28fc9f72fe71ff21b9aa276943ec49e2641",
+      "size": 19443
+    },
+    {
+      "source_id": 110,
+      "id": 2103,
+      "stable": "hoenn:author:map_110",
+      "origin": "author",
+      "blob": "7b909f9a5baa1f424954340ebd9e7d2f63698bce",
+      "size": 17288
+    },
+    {
+      "source_id": 111,
+      "id": 2104,
+      "stable": "hoenn:author:map_111",
+      "origin": "author",
+      "blob": "43452126394091befe7d0f8a4dd27c3cc84ab810",
+      "size": 47723
+    },
+    {
+      "source_id": 112,
+      "id": 2105,
+      "stable": "hoenn:author:map_112",
+      "origin": "author",
+      "blob": "492eae1b90055364f7c994317f6da6716aa32603",
+      "size": 8744
+    },
+    {
+      "source_id": 113,
+      "id": 2106,
+      "stable": "hoenn:author:map_113",
+      "origin": "author",
+      "blob": "905493bd1ff152e2c7a3fae04000281af1cd069a",
+      "size": 77772
+    },
+    {
+      "source_id": 114,
+      "id": 2107,
+      "stable": "hoenn:author:map_114",
+      "origin": "author",
+      "blob": "4e34e909e249de02f2ad5a37b77f4495b55ff840",
+      "size": 57477
+    },
+    {
+      "source_id": 115,
+      "id": 2108,
+      "stable": "hoenn:author:map_115",
+      "origin": "author",
+      "blob": "354d2002dfbbd2812853e1a91e048514faf2e321",
+      "size": 8935
+    },
+    {
+      "source_id": 117,
+      "id": 2109,
+      "stable": "hoenn:author:map_117",
+      "origin": "author",
+      "blob": "e019f71a1cc099d0a7b7202d8957ce56d4b5c74a",
+      "size": 177239
+    },
+    {
+      "source_id": 118,
+      "id": 2110,
+      "stable": "hoenn:author:map_118",
+      "origin": "author",
+      "blob": "24d03139f79f033ce3637f944c8a6a16356a6cf0",
+      "size": 7384
+    },
+    {
+      "source_id": 120,
+      "id": 2111,
+      "stable": "hoenn:author:map_120",
+      "origin": "author",
+      "blob": "c67f6b921ff1b78080a615ff22ea69d89f508a39",
+      "size": 5338
+    },
+    {
+      "source_id": 121,
+      "id": 2112,
+      "stable": "hoenn:author:map_121",
+      "origin": "author",
+      "blob": "c393dba067bbec263dd9ad79144bb929f97cd31e",
+      "size": 39184
+    },
+    {
+      "source_id": 122,
+      "id": 2113,
+      "stable": "hoenn:author:map_122",
+      "origin": "author",
+      "blob": "585e4b894278491b37cb172221c63c2f8e45e217",
+      "size": 6053
+    },
+    {
+      "source_id": 123,
+      "id": 2114,
+      "stable": "hoenn:author:map_123",
+      "origin": "author",
+      "blob": "05a17139380f000c2fbeec329a668f306b85ec55",
+      "size": 44992
+    },
+    {
+      "source_id": 124,
+      "id": 2115,
+      "stable": "hoenn:author:map_124",
+      "origin": "author",
+      "blob": "a3ebe4d7c369334bc30f8fa76cdec5551883655f",
+      "size": 9729
+    },
+    {
+      "source_id": 125,
+      "id": 2116,
+      "stable": "hoenn:author:map_125",
+      "origin": "author",
+      "blob": "8d1f569884b516365ea7c098f76d730ff5e4ff7b",
+      "size": 62227
+    },
+    {
+      "source_id": 126,
+      "id": 2117,
+      "stable": "hoenn:author:map_126",
+      "origin": "author",
+      "blob": "6d2966299ab51f4835e68f29ed6e5f96789879b5",
+      "size": 5686
+    },
+    {
+      "source_id": 128,
+      "id": 2118,
+      "stable": "hoenn:author:map_128",
+      "origin": "author",
+      "blob": "42c37f503c9ef69d58cfa23cf3832a2f32095ded",
+      "size": 8543
+    },
+    {
+      "source_id": 129,
+      "id": 2119,
+      "stable": "hoenn:author:map_129",
+      "origin": "author",
+      "blob": "bfa792c139e921d0aba8cbf289e0b73967ad225d",
+      "size": 52687
+    },
+    {
+      "source_id": 130,
+      "id": 2120,
+      "stable": "hoenn:author:map_130",
+      "origin": "author",
+      "blob": "d65a4ce464fd6d854cb7606959c8f5fa9277119f",
+      "size": 57812
+    },
+    {
+      "source_id": 131,
+      "id": 2121,
+      "stable": "hoenn:author:map_131",
+      "origin": "author",
+      "blob": "3127994cd1890e791c8892e053e807e8cde0aa13",
+      "size": 5586
+    },
+    {
+      "source_id": 132,
+      "id": 2122,
+      "stable": "hoenn:author:map_132",
+      "origin": "author",
+      "blob": "a178b7884474a9a41591140500ecc40b597485a9",
+      "size": 47660
+    },
+    {
+      "source_id": 133,
+      "id": 2123,
+      "stable": "hoenn:author:map_133",
+      "origin": "author",
+      "blob": "b56917b69094f87ff29ba5b1a5ee71d59498f5b2",
+      "size": 10809
+    },
+    {
+      "source_id": 134,
+      "id": 2124,
+      "stable": "hoenn:author:map_134",
+      "origin": "author",
+      "blob": "7b005e473d7469b4d8565ecef6acaf7859ced9d7",
+      "size": 53636
+    },
+    {
+      "source_id": 135,
+      "id": 2125,
+      "stable": "hoenn:author:map_135",
+      "origin": "author",
+      "blob": "965300cd26cdfadf9b541a1f05464ccad95832e8",
+      "size": 103386
+    },
+    {
+      "source_id": 136,
+      "id": 2126,
+      "stable": "hoenn:author:map_136",
+      "origin": "author",
+      "blob": "15a469062b4dce06011e78ccacc3df430585c366",
+      "size": 6137
+    },
+    {
+      "source_id": 137,
+      "id": 2127,
+      "stable": "hoenn:author:map_137",
+      "origin": "author",
+      "blob": "e1fcc19bd2c90753b6a26cf1a74384aa203cf25c",
+      "size": 34407
+    },
+    {
+      "source_id": 138,
+      "id": 2128,
+      "stable": "hoenn:author:map_138",
+      "origin": "author",
+      "blob": "c44059ea485c7a5ed84f1519ac3078cd1950f264",
+      "size": 102015
+    },
+    {
+      "source_id": 139,
+      "id": 2129,
+      "stable": "hoenn:author:map_139",
+      "origin": "author",
+      "blob": "4613aff1413a73ec8bff886b39788bad4f3b974b",
+      "size": 44642
+    },
+    {
+      "source_id": 140,
+      "id": 2130,
+      "stable": "hoenn:generated:map_140",
+      "origin": "generated",
+      "builder": "scripts/regions/hoenn_h12_pyre.py",
+      "function": "overlay",
+      "builder_blob": "e4e0894eeed66499777a9bf868348ac28850bd46"
+    },
+    {
+      "source_id": 141,
+      "id": 2131,
+      "stable": "hoenn:author:map_141",
+      "origin": "author",
+      "blob": "6c6c089ba5c3e64bceb6e1c49f6b5a8bc4c39299",
+      "size": 11262
+    },
+    {
+      "source_id": 142,
+      "id": 2132,
+      "stable": "hoenn:generated:map_142",
+      "origin": "generated",
+      "builder": "scripts/regions/hoenn_h12_pyre.py",
+      "function": "overlay",
+      "builder_blob": "e4e0894eeed66499777a9bf868348ac28850bd46"
+    },
+    {
+      "source_id": 144,
+      "id": 2002,
+      "stable": "hoenn:route_124_surface",
+      "origin": "author",
+      "blob": "9e9350387039fc10e7c5ca593465cee23db96b5b",
+      "size": 65077
+    },
+    {
+      "source_id": 146,
+      "id": 2133,
+      "stable": "hoenn:author:map_146",
+      "origin": "author",
+      "blob": "cac7aad7575f33368610eeaae6dc5f06f73a25a2",
+      "size": 141197
+    },
+    {
+      "source_id": 147,
+      "id": 2134,
+      "stable": "hoenn:author:map_147",
+      "origin": "author",
+      "blob": "c541ca517ee532c872943eee7aca5270e3fa4224",
+      "size": 51953
+    },
+    {
+      "source_id": 148,
+      "id": 2135,
+      "stable": "hoenn:author:map_148",
+      "origin": "author",
+      "blob": "851b8df4870d7d9431a829f719fb99f1295ef666",
+      "size": 216112
+    },
+    {
+      "source_id": 149,
+      "id": 2136,
+      "stable": "hoenn:author:map_149",
+      "origin": "author",
+      "blob": "6f1f18f859c0b830eda1cddb3ac52f9a75b9992a",
+      "size": 57077
+    },
+    {
+      "source_id": 150,
+      "id": 2137,
+      "stable": "hoenn:author:map_150",
+      "origin": "author",
+      "blob": "f28ec86bbb52f3bd7b83d6adacded21e1cff73a1",
+      "size": 100592
+    },
+    {
+      "source_id": 151,
+      "id": 2138,
+      "stable": "hoenn:author:map_151",
+      "origin": "author",
+      "blob": "7f9b04739d81504eb0c419065e0191f3ed60f86f",
+      "size": 95127
+    },
+    {
+      "source_id": 152,
+      "id": 2139,
+      "stable": "hoenn:author:map_152",
+      "origin": "author",
+      "blob": "2104675b77ad1af001e14c298860b54173871b3a",
+      "size": 62620
+    },
+    {
+      "source_id": 153,
+      "id": 2140,
+      "stable": "hoenn:author:map_153",
+      "origin": "author",
+      "blob": "18221074f512bb84c3ddd82f0baecd3a64f55841",
+      "size": 29264
+    },
+    {
+      "source_id": 154,
+      "id": 2141,
+      "stable": "hoenn:author:map_154",
+      "origin": "author",
+      "blob": "ac1860d2ceb14d611b98fe6261a53c36c5eb0a80",
+      "size": 28394
+    },
+    {
+      "source_id": 155,
+      "id": 2142,
+      "stable": "hoenn:author:map_155",
+      "origin": "author",
+      "blob": "32a6cb38985446b5bc11280caca1561e37017474",
+      "size": 41651
+    },
+    {
+      "source_id": 156,
+      "id": 2143,
+      "stable": "hoenn:author:map_156",
+      "origin": "author",
+      "blob": "fe9d830d111be6662ee27004a5d18005bfdc53cd",
+      "size": 48967
+    },
+    {
+      "source_id": 157,
+      "id": 2144,
+      "stable": "hoenn:author:map_157",
+      "origin": "author",
+      "blob": "2ce25354d487281a59fdf52df2c9b9dd608cc2b2",
+      "size": 34575
+    },
+    {
+      "source_id": 159,
+      "id": 2145,
+      "stable": "hoenn:author:map_159",
+      "origin": "author",
+      "blob": "42f380395fbdd7b6b42edbcafcc60e7b7248e2e3",
+      "size": 11515
+    },
+    {
+      "source_id": 160,
+      "id": 2146,
+      "stable": "hoenn:author:map_160",
+      "origin": "author",
+      "blob": "5d7bc12161081eda3f28b201c6552461c005fe47",
+      "size": 78955
+    },
+    {
+      "source_id": 161,
+      "id": 2147,
+      "stable": "hoenn:author:map_161",
+      "origin": "author",
+      "blob": "cba78ce8e676703b0022184043efe6d7b0ac9274",
+      "size": 17744
+    },
+    {
+      "source_id": 162,
+      "id": 2148,
+      "stable": "hoenn:author:map_162",
+      "origin": "author",
+      "blob": "e59507f1af6485c68a412003536b32ea5a81ca32",
+      "size": 25260
+    },
+    {
+      "source_id": 164,
+      "id": 2149,
+      "stable": "hoenn:generated:map_164",
+      "origin": "generated",
+      "builder": "scripts/regions/hoenn_h14_dive.py",
+      "function": "ship_overlay",
+      "builder_blob": "64ea56f9429be9c125fedfe8bfc590e9405ebad7"
+    },
+    {
+      "source_id": 177,
+      "id": 2150,
+      "stable": "hoenn:author:map_177",
+      "origin": "author",
+      "blob": "f7d50c875057f1dd424af35a6345c9bcdadfc6a3",
+      "size": 17241
+    },
+    {
+      "source_id": 178,
+      "id": 2151,
+      "stable": "hoenn:author:map_178",
+      "origin": "author",
+      "blob": "a4f596c9da1894da8fd8c4c0303400c9ca0340b1",
+      "size": 45597
+    },
+    {
+      "source_id": 179,
+      "id": 2152,
+      "stable": "hoenn:author:map_179",
+      "origin": "author",
+      "blob": "02134b93c4edf6704eb7e903a64f96389d87581d",
+      "size": 6069
+    },
+    {
+      "source_id": 180,
+      "id": 2153,
+      "stable": "hoenn:author:map_180",
+      "origin": "author",
+      "blob": "efecdb3cafebe6117793df7a79cada07228667e7",
+      "size": 28857
+    },
+    {
+      "source_id": 182,
+      "id": 2154,
+      "stable": "hoenn:author:map_182",
+      "origin": "author",
+      "blob": "f15e9e51926246e8c10f2831168d6a590cd430ac",
+      "size": 20346
+    },
+    {
+      "source_id": 183,
+      "id": 2155,
+      "stable": "hoenn:author:map_183",
+      "origin": "author",
+      "blob": "ed2d210c5ecef03c09e606af7f4420cedbfd6fa4",
+      "size": 19186
+    },
+    {
+      "source_id": 184,
+      "id": 2156,
+      "stable": "hoenn:author:map_184",
+      "origin": "author",
+      "blob": "d35ac428e895b8de78d1ef69a0e6af515d72554c",
+      "size": 17650
+    },
+    {
+      "source_id": 185,
+      "id": 2157,
+      "stable": "hoenn:author:map_185",
+      "origin": "author",
+      "blob": "9f56b2ca5f68e1d22d17b6f7d6b7801070d64701",
+      "size": 7227
+    },
+    {
+      "source_id": 186,
+      "id": 2158,
+      "stable": "hoenn:author:map_186",
+      "origin": "author",
+      "blob": "fb9d8b39bf5740dcf71201a57fde6dd16f396379",
+      "size": 13478
+    },
+    {
+      "source_id": 187,
+      "id": 2159,
+      "stable": "hoenn:author:map_187",
+      "origin": "author",
+      "blob": "07d238ab23370f56d40b8abc3e6708838fd7e422",
+      "size": 8330
+    },
+    {
+      "source_id": 188,
+      "id": 2160,
+      "stable": "hoenn:author:map_188",
+      "origin": "author",
+      "blob": "d8c9d97dbc82bf94303e2c77106aa39767c0f7f1",
+      "size": 9319
+    },
+    {
+      "source_id": 189,
+      "id": 2161,
+      "stable": "hoenn:author:map_189",
+      "origin": "author",
+      "blob": "3ae50ddfcaa2ce879420ec1f2227670f7a0c5c17",
+      "size": 24816
+    },
+    {
+      "source_id": 191,
+      "id": 2162,
+      "stable": "hoenn:author:map_191",
+      "origin": "author",
+      "blob": "8b4e545113ae7fea38faf9f0ee60bed3e0f323aa",
+      "size": 36473
+    },
+    {
+      "source_id": 192,
+      "id": 2163,
+      "stable": "hoenn:author:map_192",
+      "origin": "author",
+      "blob": "b11158fc22d588aa39293dd8f5e2f22c5030b24c",
+      "size": 39874
+    },
+    {
+      "source_id": 196,
+      "id": 2164,
+      "stable": "hoenn:generated:map_196",
+      "origin": "generated",
+      "builder": "scripts/regions/hoenn_h11_routes.py",
+      "function": "build_slab",
+      "builder_blob": "1746a6a19705cab8c1c1e0c1931963d3c237fbdd"
+    },
+    {
+      "source_id": 206,
+      "id": 2165,
+      "stable": "hoenn:author:map_206",
+      "origin": "author",
+      "blob": "39f3893cec1b8a45075a629137c0aaf99b2997ff",
+      "size": 9539
+    },
+    {
+      "source_id": 207,
+      "id": 2166,
+      "stable": "hoenn:author:map_207",
+      "origin": "author",
+      "blob": "91dd7b968839e5c6504f105c13ae2ba6df8dbc13",
+      "size": 13193
+    },
+    {
+      "source_id": 208,
+      "id": 2167,
+      "stable": "hoenn:author:map_208",
+      "origin": "author",
+      "blob": "7f80a57ce78788cc0da0b3effc33f5eff8f25b76",
+      "size": 12390
+    },
+    {
+      "source_id": 209,
+      "id": 2168,
+      "stable": "hoenn:author:map_209",
+      "origin": "author",
+      "blob": "0a58749ed278c0fa951a4ecd4b1b03d77b3dc107",
+      "size": 7601
+    },
+    {
+      "source_id": 210,
+      "id": 2169,
+      "stable": "hoenn:author:map_210",
+      "origin": "author",
+      "blob": "829c77cfa35d4c7d4e271172ed9ad1f24ce17477",
+      "size": 7650
+    },
+    {
+      "source_id": 211,
+      "id": 2170,
+      "stable": "hoenn:author:map_211",
+      "origin": "author",
+      "blob": "2ee8d7d8279256de999876e191d4ac6fd5b9e524",
+      "size": 9252
+    },
+    {
+      "source_id": 212,
+      "id": 2171,
+      "stable": "hoenn:author:map_212",
+      "origin": "author",
+      "blob": "56ea5e5d0657af6e07f643a001a6e3e44027400b",
+      "size": 17876
+    },
+    {
+      "source_id": 213,
+      "id": 2172,
+      "stable": "hoenn:author:map_213",
+      "origin": "author",
+      "blob": "86bf365ef73832f2f3350b4db0eef0dda8e6647b",
+      "size": 41641
+    },
+    {
+      "source_id": 215,
+      "id": 2173,
+      "stable": "hoenn:author:map_215",
+      "origin": "author",
+      "blob": "a02d19c5aeff5783b8a0d796671dc0f6d793e65b",
+      "size": 18485
+    },
+    {
+      "source_id": 216,
+      "id": 2174,
+      "stable": "hoenn:author:map_216",
+      "origin": "author",
+      "blob": "6bfaed59b1210d15fd5d6a363885b790a7d407a4",
+      "size": 239293
+    },
+    {
+      "source_id": 217,
+      "id": 2175,
+      "stable": "hoenn:author:map_217",
+      "origin": "author",
+      "blob": "8f477c1fbb852a17a31cac5b797d0fc0518c94d2",
+      "size": 59891
+    },
+    {
+      "source_id": 227,
+      "id": 2176,
+      "stable": "hoenn:author:map_227",
+      "origin": "author",
+      "blob": "f9fdc5475f245c72250c33bb34ab1297263708f1",
+      "size": 13758
+    },
+    {
+      "source_id": 228,
+      "id": 2177,
+      "stable": "hoenn:author:map_228",
+      "origin": "author",
+      "blob": "054f76ff9d1864c6209f97cf9f7d06b3c9b4df1c",
+      "size": 10589
+    },
+    {
+      "source_id": 229,
+      "id": 2178,
+      "stable": "hoenn:author:map_229",
+      "origin": "author",
+      "blob": "40e96e531e932aa35ac2a8f6bfb1c7cd7c600d6b",
+      "size": 9697
+    },
+    {
+      "source_id": 230,
+      "id": 2179,
+      "stable": "hoenn:author:map_230",
+      "origin": "author",
+      "blob": "a0f1249df9f8b3671aa5c612955f86fd5b883f0e",
+      "size": 12124
+    },
+    {
+      "source_id": 231,
+      "id": 2180,
+      "stable": "hoenn:author:map_231",
+      "origin": "author",
+      "blob": "2a5070a6877c9f1ff3d2e647b1766f96bae2b230",
+      "size": 10830
+    },
+    {
+      "source_id": 232,
+      "id": 2181,
+      "stable": "hoenn:author:map_232",
+      "origin": "author",
+      "blob": "bd4cef84b1237e9e672becd65d177f4cc7a4e304",
+      "size": 10163
+    },
+    {
+      "source_id": 233,
+      "id": 2182,
+      "stable": "hoenn:author:map_233",
+      "origin": "author",
+      "blob": "800c98f4226f276c7970dcaff9bb5927ad680e29",
+      "size": 10251
+    },
+    {
+      "source_id": 234,
+      "id": 2183,
+      "stable": "hoenn:author:map_234",
+      "origin": "author",
+      "blob": "919ffb9ae3a8ac0da439032f5ed42a9bd19e237e",
+      "size": 9637
+    },
+    {
+      "source_id": 235,
+      "id": 2184,
+      "stable": "hoenn:author:map_235",
+      "origin": "author",
+      "blob": "34e32b5a7027c4550d4ffd012ddddc2edf13e628",
+      "size": 8449
+    },
+    {
+      "source_id": 236,
+      "id": 2185,
+      "stable": "hoenn:author:map_236",
+      "origin": "author",
+      "blob": "68cb9bb1ec25ae8b3d148a7a37c567cea1cbe869",
+      "size": 28367
+    },
+    {
+      "source_id": 238,
+      "id": 2186,
+      "stable": "hoenn:author:map_238",
+      "origin": "author",
+      "blob": "06c5bef8e06176e8b5bb6218fb64c67b8e9eabd8",
+      "size": 5955
+    },
+    {
+      "source_id": 239,
+      "id": 2187,
+      "stable": "hoenn:author:map_239",
+      "origin": "author",
+      "blob": "bb2f8bffe00bd05c958711d3caf03e40389fffcf",
+      "size": 5555
+    },
+    {
+      "source_id": 240,
+      "id": 2188,
+      "stable": "hoenn:author:map_240",
+      "origin": "author",
+      "blob": "40c79487314ca43651b3a111bb1d013f303dcfa4",
+      "size": 8449
+    },
+    {
+      "source_id": 241,
+      "id": 2189,
+      "stable": "hoenn:author:map_241",
+      "origin": "author",
+      "blob": "533e26d98178acb50d3d247e1a11eb86c27e3610",
+      "size": 13942
+    },
+    {
+      "source_id": 242,
+      "id": 2190,
+      "stable": "hoenn:author:map_242",
+      "origin": "author",
+      "blob": "2227d570576b8db477164faf51601cfd26e96195",
+      "size": 6445
+    },
+    {
+      "source_id": 243,
+      "id": 2191,
+      "stable": "hoenn:author:map_243",
+      "origin": "author",
+      "blob": "ab125589b71db29676dd1553f9493ca8e0593ae5",
+      "size": 12424
+    },
+    {
+      "source_id": 244,
+      "id": 2192,
+      "stable": "hoenn:author:map_244",
+      "origin": "author",
+      "blob": "6bd802ade752345d39f84d6c1985239ff56a0c1f",
+      "size": 53740
+    },
+    {
+      "source_id": 245,
+      "id": 2193,
+      "stable": "hoenn:author:map_245",
+      "origin": "author",
+      "blob": "be374c99680850f3da4df9e585796e1f9af26eb5",
+      "size": 14869
+    },
+    {
+      "source_id": 246,
+      "id": 2194,
+      "stable": "hoenn:author:map_246",
+      "origin": "author",
+      "blob": "44425f4630bdce7b658d76075473947c5c6eac2f",
+      "size": 56986
+    },
+    {
+      "source_id": 247,
+      "id": 2195,
+      "stable": "hoenn:author:map_247",
+      "origin": "author",
+      "blob": "161d7f4c6034a8180ad6ee37f776ec73500bc688",
+      "size": 12581
+    },
+    {
+      "source_id": 248,
+      "id": 2196,
+      "stable": "hoenn:author:map_248",
+      "origin": "author",
+      "blob": "a5b5f9bf31d12fa51257a9ab7ec818a3577db277",
+      "size": 59717
+    },
+    {
+      "source_id": 250,
+      "id": 2197,
+      "stable": "hoenn:author:map_250",
+      "origin": "author",
+      "blob": "81666ad26577ff2904c5510561417a25181cef15",
+      "size": 43287
+    },
+    {
+      "source_id": 251,
+      "id": 2198,
+      "stable": "hoenn:author:map_251",
+      "origin": "author",
+      "blob": "91fc19645d5b943ec33e36a73f359cfa2383a19b",
+      "size": 28259
+    },
+    {
+      "source_id": 252,
+      "id": 2199,
+      "stable": "hoenn:author:map_252",
+      "origin": "author",
+      "blob": "d4107e6fce229dec619a06de9e787274e72ca81b",
+      "size": 23361
+    },
+    {
+      "source_id": 255,
+      "id": 2200,
+      "stable": "hoenn:author:map_255",
+      "origin": "author",
+      "blob": "6e439575ffab5d8b18b5d96a2de6deab2e54e0a7",
+      "size": 34043
+    },
+    {
+      "source_id": 256,
+      "id": 2201,
+      "stable": "hoenn:generated:map_256",
+      "origin": "generated",
+      "builder": "scripts/regions/hoenn_h14_dive.py",
+      "function": "route105_overlay",
+      "builder_blob": "64ea56f9429be9c125fedfe8bfc590e9405ebad7"
+    },
+    {
+      "source_id": 257,
+      "id": 2003,
+      "stable": "hoenn:route_124_bottom",
+      "origin": "author",
+      "blob": "40231f77c236c335081482b633651dc29529e897",
+      "size": 42709
+    },
+    {
+      "source_id": 258,
+      "id": 2202,
+      "stable": "hoenn:author:map_258",
+      "origin": "author",
+      "blob": "913550dddd075a83ea4a52506ca2e35351ef51ff",
+      "size": 88844
+    },
+    {
+      "source_id": 259,
+      "id": 2203,
+      "stable": "hoenn:author:map_259",
+      "origin": "author",
+      "blob": "8c4a78027652382b0a30d8a9dd6f605da09fa526",
+      "size": 44314
+    },
+    {
+      "source_id": 260,
+      "id": 2204,
+      "stable": "hoenn:author:map_260",
+      "origin": "author",
+      "blob": "7f8e3df32a82a78a40033b44bc605b77a1294d24",
+      "size": 183087
+    },
+    {
+      "source_id": 261,
+      "id": 2205,
+      "stable": "hoenn:author:map_261",
+      "origin": "author",
+      "blob": "4c56a049878219dbe2afe4bfd4e78b79846f1e38",
+      "size": 89741
+    },
+    {
+      "source_id": 262,
+      "id": 2206,
+      "stable": "hoenn:author:map_262",
+      "origin": "author",
+      "blob": "8c82d61d0e6166adf7b00eac0aa844eca40d4cfa",
+      "size": 79241
+    },
+    {
+      "source_id": 263,
+      "id": 2207,
+      "stable": "hoenn:author:map_263",
+      "origin": "author",
+      "blob": "890a35b120836393d6b2c7301234ca3112e3ff47",
+      "size": 31355
+    },
+    {
+      "source_id": 264,
+      "id": 2208,
+      "stable": "hoenn:generated:map_264",
+      "origin": "generated",
+      "builder": "scripts/regions/hoenn_h14_dive.py",
+      "function": "ship_overlay",
+      "builder_blob": "64ea56f9429be9c125fedfe8bfc590e9405ebad7"
+    },
+    {
+      "source_id": 266,
+      "id": 2209,
+      "stable": "hoenn:author:map_266",
+      "origin": "author",
+      "blob": "6b5418d159ca0d712d5434c7251a866fb8510bc3",
+      "size": 12352
+    },
+    {
+      "source_id": 322,
+      "id": 2210,
+      "stable": "hoenn:author:map_322",
+      "origin": "author",
+      "blob": "dbe538a2eda3bcf5047f941f4a9b0413d1acc167",
+      "size": 24161
+    }
+  ]
+}
