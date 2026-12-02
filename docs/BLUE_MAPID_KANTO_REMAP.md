@@ -53,3 +53,7 @@ O construtor autorizado de K06 aplica os eventos originais à passagem já exist
 ### KR04d: compilar os 182 e provar Celadon
 
 O primeiro KR04c chegou à etapa de isolar o save e parou porque o construtor tinha colocado a identidade de save própria do piloto. A correção aceita **somente** a identidade desse piloto temporário e passa para o espaço descartável K06. Não altera diretamente jogos instalados. O ensaio usa o gate original de Kanto, com uma cópia de laboratório que exige todos os 182 pares do cadastro candidato, recibo de laboratório e ambiente descartável. A mesma sonda K06 original verifica portas, escadas, elevador, presentes e bloqueio de Saffron. Não publica installer, não usa PC nem save real.
+
+### KR05a: Continuar em um save descartável no candidato de 182
+
+Em dois processos novos, o primeiro cria `File A` no Restaurante de Celadon (598). Acrescenta, depois de gravar o save, um evento testemunha só no arquivo em disco. O segundo entra no menu de carregamento original do Windows e espera uma tecla Espaço física, dirigida exclusivamente à janela do executável de teste. A rotina original seleciona o slot, abre o mapa 598 e confirma a testemunha em disco sem modificar os bytes do save. Este teste começa no menu de carregamento (não verifica a animação de título nem a instalação pública). A migração dos bytes legados foi ensaiada separadamente em KR03b.

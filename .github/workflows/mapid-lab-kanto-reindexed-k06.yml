@@ -1,4 +1,4 @@
-name: "Blue MapID Lab KR04c/KR04d - Celadon no piloto de 182 Kanto"
+name: "Blue MapID Lab KR04c/KR04d/KR05a - Celadon e Continuar"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -6,6 +6,8 @@ on:
       - '.github/workflows/mapid-lab-kanto-reindexed-k06.yml'
       - 'qa/mapid_lab/kanto_reindexed_k06.py'
       - 'qa/mapid_lab/kanto_reindexed_k06_native.py'
+      - 'qa/mapid_lab/kanto_reindexed_continue.py'
+      - 'qa/mapid_lab/kanto_reindexed_continue.rb'
 permissions:
   contents: read
 concurrency:
@@ -70,6 +72,12 @@ jobs:
         run: |
           python qa/mapid_lab/kanto_reindexed_k06_native.py .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04b-mesa" "$env:RUNNER_TEMP/blue-mapid-kr04d-kanto.json"
           if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa de Celadon.' }
+      - name: Usar Continuar no menu original em novo processo
+        run: |
+          ruby -c qa/mapid_lab/kanto_reindexed_continue.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Sonda do menu inválida.' }
+          python qa/mapid_lab/kanto_reindexed_continue.py .blue-work/kanto-mapid-reindexed-182 game "$env:RUNNER_TEMP/blue-mapid-kr04d-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr05a-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem recibo de Continuar no mapa remapeado.' }
       - name: Anexar apenas recibos de verificação
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -77,5 +85,6 @@ jobs:
           path: |
             ${{ runner.temp }}/blue-mapid-kr04c-kanto.json
             ${{ runner.temp }}/blue-mapid-kr04d-kanto.json
+            ${{ runner.temp }}/blue-mapid-kr05a-kanto.json
           if-no-files-found: error
           retention-days: 14
