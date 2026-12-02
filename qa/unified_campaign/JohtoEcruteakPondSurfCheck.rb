@@ -152,10 +152,14 @@ module JohtoEcruteakPondSurfCheck
     %w[registry regions pilot].each { |n| load "Data/blue-johto-well-#{n}.rb" }
     load STORY
     stock=Object.instance_method(:pbSurf)
+    native=Object.instance_method(:__followingpkmn__pbSurf)
     badge=Object.instance_method(:pbCheckHiddenMoveBadge)
-    need(stock.owner==Object && badge.owner==Object && stock.parameters.empty? &&
-       stock.source_location[0]==badge.source_location[0] && stock.source_location[1]-badge.source_location[1]==634,
-       "pbSurf não é o método pinado de Overworld_FieldMoves")
+    w,b,h=[stock,native,badge].map(&:source_location)
+    need([stock,native,badge].all? { |m| m.owner==Object } &&
+       stock.parameters==[[:rest,:args]] && w==["[Following Pokemon EX] Field Moves.rb",6] &&
+       native.parameters.empty? && native.original_name==:pbSurf &&
+       h && b==[h[0],h[1]+634],
+       "Surf instalado ou alias stock divergiu: #{[w,b,h].inspect}")
     @native_surf=stock
     Object.prepend(ScopedInput)
     PokemonSummary_Scene.prepend(TeachingSelection)
