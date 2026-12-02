@@ -1,10 +1,11 @@
-name: "Blue MapID IA01 - composição Kanto + Johto (463 mapas)"
+name: "Blue MapID IA02 - travessias nativas Kanto e Johto"
 on:
   push:
     branches: [feature/mapid-windows-integrado]
     paths:
       - '.github/workflows/mapid-windows-integrado.yml'
       - 'qa/mapid_lab/integrated_gate_a.py'
+      - 'qa/mapid_lab/integrated_gate_a_native.*'
 permissions:
   contents: read
 concurrency:
@@ -87,9 +88,27 @@ jobs:
           python qa/mapid_lab/johto_lab_connections.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json" "$env:RUNNER_TEMP/blue-mapid-jr06a-connections.txt" "$env:RUNNER_TEMP/blue-mapid-jr06a.json"
       - name: Compor um único índice e uma única tabela de paletas em QA
         run: python qa/mapid_lab/integrated_gate_a.py "$env:RUNNER_TEMP"
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr04b-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr04b-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Percorrer as duas regiões no mesmo motor Windows isolado
+        run: |
+          ruby -c qa/mapid_lab/integrated_gate_a_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Sonda nativa inválida.' }
+          python qa/mapid_lab/integrated_gate_a_native.py .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04b-mesa" "$env:RUNNER_TEMP/blue-mapid-ia02.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Travessias integradas não confirmadas.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-ia01-report-only
-          path: ${{ runner.temp }}/blue-mapid-ia01.json
+          name: mapid-ia02-reports-only
+          path: |
+            ${{ runner.temp }}/blue-mapid-ia01.json
+            ${{ runner.temp }}/blue-mapid-ia02.json
           if-no-files-found: error
           retention-days: 14

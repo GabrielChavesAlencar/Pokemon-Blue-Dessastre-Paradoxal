@@ -1,0 +1,182 @@
+"""Gate A native traversal of Kanto and Johto on GitHub-hosted Windows only."""
+import json
+from hashlib import sha256
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+import zlib
+from kanto_remap_audit import ROOT,need
+from kanto_reindexed_k06 import MARKER as STRUCTURE
+from scripts.official_rules.prepare_restore import Marshal,RubyString,dump
+
+MARKER="MAPID_INTEGRATED_IA02_NATIVE_KANTO_JOHTO_SAME_PROCESS_OK"
+REGION=Path("Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb")
+FILES=("KantoNativeCheck.rb","KantoK03ENativeCheck.rb","KantoK05CityNativeCheck.rb", "blue-mapid-ia02.rb")
+from kanto_reindexed_k06_native import render_gate
+from integrated_gate_a import MARKER as COMPOSED, CONTROL, read_map_data
+
+def inject(raw):
+    obj=Marshal(raw);rows=obj.read()
+    main=[r for r in rows if r[1]==b"Main"]
+    need(obj.i==len(raw) and len(main)==1,"unexpected scripts archive")
+    script=zlib.decompress(main[0][2]).decode("utf8")
+    point="    Game.set_up_system"
+    need(script.count(point)==1,"cannot inject scoped fixture after native compiler")
+    calls='\n'.join(f'      load "Data/{f}"' for f in FILES)
+    body='''    begin
+'''+calls+'''
+      nonce=ENV.fetch("BLUE_MAPID_KR04D_NONCE")
+      raise "native reindexed fixture environment absent" unless nonce.match?(/\\A[0-9a-f]{24}\\z/)
+      spawn=BlueRegionStart.kanto_spawn
+      compact=BlueRegionStart.kanto_compact_maps(spawn)
+      integrated=BlueRegionStart.kanto_integrated?
+      needed=["Data/MapInfos.rxdata","Data/Tilesets.rxdata","PBS/encounters_kanto.txt",
+        "PBS/trainers_kanto.txt","PBS/trainer_types_kanto.txt","PBS/map_metadata_kanto.txt",
+        "PBS/map_connections_kanto.txt","Data/blue-kanto-locale.dat","Data/blue-kanto-npc-dialogues.dat",
+        "Data/blue-kanto-pewter-route3-gate.txt","Data/blue-kanto-pewter-mom-sprite.txt",
+        "Data/blue-kanto-viridian-route2-line.txt","Data/blue-kanto-silph-floors.txt",
+        "Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb"]
+      missing=needed.reject { |name| File.file?(name) }
+      unless compact && compact.size==182 && integrated
+        source=BlueRegionStart.method(:kanto_compact_maps).source_location
+        condition=(File.binread("Data/blue-mapid-kr04d-gate.txt") if File.file?("Data/blue-mapid-kr04d-gate.txt"))
+        raise "runtime K06 gate status: spawn=#{spawn.inspect} compact=#{compact&.size.inspect} integrated=#{integrated.inspect} missing=#{missing.inspect} source=#{source.inspect} failed_label=#{condition.inspect}"
+      end
+      BlueMapIDComposedQA.run
+      File.binwrite("Data/blue-mapid-ia02-native.txt", "#{nonce},'''+MARKER+''',463,348,352,348,1001,1000,1001")
+      puts "'''+MARKER+'''"
+    rescue Exception => error
+      File.write("Data/blue-mapid-ia02-native-error.txt", error.full_message)
+      exit! 1
+    end
+    exit
+'''
+    main[0][2]=RubyString(zlib.compress(script.replace(point,body+point).encode("utf8")))
+    return b"\x04\x08"+dump(rows)
+
+def compose(game,tmp):
+    doc=json.loads((tmp/"blue-mapid-ia01.json").read_text(encoding="utf8"))
+    need(doc["marker"]==COMPOSED and doc["maps"]==463 and doc["johto_audited_connections"]==42,
+         "missing verified composition")
+    stage=tmp/"blue-mapid-ia01-stage"
+    files=doc["staged_sha256"]
+    need(set(files)=={p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file() or p.is_symlink()},
+         "composition file inventory drift")
+    for rel,digest in files.items():
+        raw=read_map_data(stage,rel)
+        dest=game/rel
+        need(sha256(raw).hexdigest()==digest and dest.resolve().is_relative_to(game) and not dest.is_symlink()
+             and (dest.is_file() if rel in CONTROL else not os.path.lexists(dest)),
+             "composition file digest or ownership mismatch: "+rel)
+        dest.parent.mkdir(exist_ok=True,parents=True)
+        with dest.open("wb" if rel in CONTROL else "xb") as f:
+            f.write(raw)
+    edges=json.loads((tmp/"blue-mapid-jr06a.json").read_text(encoding="utf8"))
+    rows=(tmp/"blue-mapid-jr06a-connections.txt").read_bytes()
+    need(sha256(rows).hexdigest()==edges["extended_pbs_sha256"],"Johto graph digest drift")
+    with (game/"Data/blue-mapid-ia02-johto-connections.txt").open("xb") as f:
+        f.write(rows)
+
+def run(game,prior,mesa,receipt):
+    runner=Path(os.environ["RUNNER_TEMP"]).resolve()
+    game=game.resolve(strict=True)
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==
+         "refs/heads/feature/mapid-windows-integrado" and game==(ROOT/".blue-work/kanto-mapid-reindexed-182").resolve()
+         and receipt.resolve().parent==runner and not receipt.exists(),"invalid Lab runtime root")
+    st=json.loads(prior.read_text(encoding="utf8"))
+    need(st["marker"]==STRUCTURE and st["total_candidate_maps"]==182,"missing isolated K06 structure receipt")
+    compose(game,runner)
+    c=json.loads((ROOT/"qa/mapid_lab/kanto_remap_candidate.json").read_text(encoding="utf8"))
+    expected={r["source_id"]:r["candidate_id"] for r in c["maps"].values()}
+    expected.update({r["source_id"]:r["candidate_id"] for r in c["supplements"]["k06_celadon_services"]["maps"].values()})
+    install=game/"Data/blue-kanto-install.json"
+    marker=json.loads(install.read_text(encoding="utf8"))
+    actual={int(sid):v for sid,v in marker["maps"].items()}
+    need(expected==actual and marker["lab_only"] is True and marker["content_stage"]=="K06_CELADON_SERVICES_CI",
+         "missing exact Lab stage marker")
+    # Switch the disposable copy to integrated mode, preserving the pilot
+    # manifest separately. The runtime marker still binds to all exact IDs.
+    pilot=game/"Kanto pilot.json"; saved=game/"lab-pilot-predecessor.json"
+    need(pilot.is_file() and not saved.exists(),"invalid pilot-to-integrated test input")
+    # Normal install_kanto.manifest uses this exact generated locale as
+    # Data/blue-kanto-locale.dat. A standalone pilot only has the source name.
+    locale_src=game/"Data/blue-pt-br.dat"
+    locale_dest=game/"Data/blue-kanto-locale.dat"
+    need(locale_src.is_file() and not locale_src.is_symlink() and not os.path.lexists(locale_dest),
+         "expected integrated locale source missing or target occupied")
+    locale_raw=locale_src.read_bytes()
+    need(locale_raw[:2]==b"\x04\x08" and len(locale_raw)>64,"generated locale is not valid Ruby data")
+    with locale_dest.open("xb") as f:
+        f.write(locale_raw)
+    need(locale_dest.read_bytes()==locale_raw,"generated Kanto locale copy differs")
+    pilot.rename(saved)
+    install.write_text(json.dumps({"schema":1,"source":"Essentials FRLG 21.1",**marker}),encoding="utf8")
+    source=(ROOT/"scripts/battle_polish/RegionStart.rb").read_text(encoding="utf-8-sig")
+    actual_src=(game/REGION).read_text(encoding="utf-8-sig")
+    need(actual_src==source,"runtime's stock RegionStart bytes do not match repository")
+    ruby,labels=render_gate(source,expected)
+    (game/REGION).write_text(ruby,encoding="utf8")
+    for f in FILES:
+        target=game/"Data"/f
+        need(not target.exists(),"native fixture already staged")
+        src = ROOT/"qa/mapid_lab/integrated_gate_a_native.rb" if f=="blue-mapid-ia02.rb" else ROOT/"scripts/regions"/f
+        target.write_bytes(src.read_bytes())
+    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes()))
+    for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+        p=mesa/"x64"/f
+        if p.is_file():
+            shutil.copy2(p,game/f)
+    need((game/"opengl32.dll").is_file(),"missing verified Mesa")
+    profile=runner/"blue-mapid-ia02-profile";profile.mkdir()
+    for p in ("appdata","local","home"):
+        (profile/p).mkdir()
+    nonce=secrets.token_hex(12)
+    env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET"))}
+    env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
+        BLUE_MAPID_KR04D_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    proof=game/"Data/blue-mapid-ia02-native.txt"
+    error=game/"Data/blue-mapid-ia02-native-error.txt"
+    trace=game/"Data/blue-kanto-k05-city-stage.txt"
+    need(not any(x.exists() for x in (proof,error,trace)),"stale proof")
+    for i in (1,2):
+        log=profile/f"game-{i}.log"
+        with log.open("xb") as f:
+            proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT)
+            try:
+                status=proc.wait(timeout=180)
+            except subprocess.TimeoutExpired:
+                proc.kill();proc.wait();status="timeout"
+        tail=log.read_text(encoding="utf8",errors="replace")[-6000:]
+        if error.exists():
+            detail=error.read_text(encoding="utf8",errors="replace")[-9000:]
+            gate=game/"Data/blue-mapid-kr04d-gate.txt"
+            if gate.is_file():
+                mark=int(gate.read_text(encoding="ascii"))
+                detail+="\nExact readiness condition: "+labels.get(mark,"unknown guard")
+            raise RuntimeError(detail)
+        if proof.exists():
+            need(status==0 and proof.read_text(encoding="ascii")==
+                 f"{nonce},{MARKER},463,348,352,348,1001,1000,1001","native Gate A receipt mismatch")
+            break
+        if i==2 or status!=0:
+            raise RuntimeError(f"no same-process native receipt ({status})\n"+tail+
+                 (trace.read_text(encoding="utf8",errors="replace")[-4000:] if trace.exists() else ""))
+    need((game/"Data/PluginScripts.rxdata").is_file() and not (game/"Data/blue-compile-request.txt").exists(),
+         "native compiler marker remains pending")
+    stock=ROOT/"game/Data"
+    base_maps=[p for p in stock.glob("Map[0-9]*.rxdata")]
+    need(len(base_maps)==207 and all(sha256(p.read_bytes()).digest()==sha256((game/"Data"/p.name).read_bytes()).digest()
+        for p in base_maps),"original map bytes differ after native exercise")
+    need(not any(p.name.lower().startswith(("game", "file ")) for p in profile.rglob("*.rxdata")),
+         "unexpected personal or test save in Gate A")
+    receipt.write_text(json.dumps({"marker":MARKER,"maps_indexed":463,"stock_unchanged":207,
+        "same_process":True,"native_roundtrips":[[348,352,348],[1001,1000,1001]],
+        "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
+        "published":False},indent=2)+"\n",encoding="utf8")
+    print(MARKER,"maps=463 stock=207 Kanto=348/352/348 Johto=1001/1000/1001")
+
+if __name__=="__main__":
+    run(*(Path(x) for x in sys.argv[1:]))
