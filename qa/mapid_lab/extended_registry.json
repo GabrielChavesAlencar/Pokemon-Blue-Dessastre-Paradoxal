@@ -3428,6 +3428,1734 @@
           "hr04:author:dbe538a2eda3bcf5047f941f4a9b0413d1acc167"
         ]
       ]
+    },
+    "sinnoh:shared:player_bedroom": {
+      "owner": "sinnoh",
+      "id": 3000,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:player_house_1f": {
+      "owner": "sinnoh",
+      "id": 3001,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:twinleaf_town": {
+      "owner": "sinnoh",
+      "id": 3002,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:barry_house": {
+      "owner": "sinnoh",
+      "id": 3003,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_201": {
+      "owner": "sinnoh",
+      "id": 3004,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:lake_verity": {
+      "owner": "sinnoh",
+      "id": 3005,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:sandgem_town": {
+      "owner": "sinnoh",
+      "id": 3006,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:professor_rowan_laboratory": {
+      "owner": "sinnoh",
+      "id": 3007,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_202": {
+      "owner": "sinnoh",
+      "id": 3008,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:verity_lakefront": {
+      "owner": "sinnoh",
+      "id": 3009,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:oreburgh_city": {
+      "owner": "sinnoh",
+      "id": 3010,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:celestic_town": {
+      "owner": "sinnoh",
+      "id": 3011,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:solaceon_town": {
+      "owner": "sinnoh",
+      "id": 3012,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:eterna_city": {
+      "owner": "sinnoh",
+      "id": 3013,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:floaroma_town": {
+      "owner": "sinnoh",
+      "id": 3014,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:jubilife_city": {
+      "owner": "sinnoh",
+      "id": 3015,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:canalave_city": {
+      "owner": "sinnoh",
+      "id": 3016,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:hearthome_city": {
+      "owner": "sinnoh",
+      "id": 3017,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:snowpoint_city": {
+      "owner": "sinnoh",
+      "id": 3018,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:veilstone_city": {
+      "owner": "sinnoh",
+      "id": 3019,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:pastoria_city": {
+      "owner": "sinnoh",
+      "id": 3020,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:sunyshore_city": {
+      "owner": "sinnoh",
+      "id": 3021,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_203": {
+      "owner": "sinnoh",
+      "id": 3022,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_204": {
+      "owner": "sinnoh",
+      "id": 3023,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_205": {
+      "owner": "sinnoh",
+      "id": 3024,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_205_segment_2": {
+      "owner": "sinnoh",
+      "id": 3025,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_206": {
+      "owner": "sinnoh",
+      "id": 3026,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_207": {
+      "owner": "sinnoh",
+      "id": 3027,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_208": {
+      "owner": "sinnoh",
+      "id": 3028,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_209": {
+      "owner": "sinnoh",
+      "id": 3029,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_210": {
+      "owner": "sinnoh",
+      "id": 3030,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_210_segment_2": {
+      "owner": "sinnoh",
+      "id": 3031,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_211": {
+      "owner": "sinnoh",
+      "id": 3032,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_212": {
+      "owner": "sinnoh",
+      "id": 3033,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_212_segment_2": {
+      "owner": "sinnoh",
+      "id": 3034,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_213": {
+      "owner": "sinnoh",
+      "id": 3035,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_214": {
+      "owner": "sinnoh",
+      "id": 3036,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_215": {
+      "owner": "sinnoh",
+      "id": 3037,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_216": {
+      "owner": "sinnoh",
+      "id": 3038,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_217": {
+      "owner": "sinnoh",
+      "id": 3039,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_218": {
+      "owner": "sinnoh",
+      "id": 3040,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_219": {
+      "owner": "sinnoh",
+      "id": 3041,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_220": {
+      "owner": "sinnoh",
+      "id": 3042,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_221": {
+      "owner": "sinnoh",
+      "id": 3043,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_222": {
+      "owner": "sinnoh",
+      "id": 3044,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_223": {
+      "owner": "sinnoh",
+      "id": 3045,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_224": {
+      "owner": "sinnoh",
+      "id": 3046,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_224_segment_2": {
+      "owner": "sinnoh",
+      "id": 3047,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_225": {
+      "owner": "sinnoh",
+      "id": 3048,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_225_segment_2": {
+      "owner": "sinnoh",
+      "id": 3049,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_226": {
+      "owner": "sinnoh",
+      "id": 3050,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_227": {
+      "owner": "sinnoh",
+      "id": 3051,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_228": {
+      "owner": "sinnoh",
+      "id": 3052,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_228_segment_2": {
+      "owner": "sinnoh",
+      "id": 3053,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_229": {
+      "owner": "sinnoh",
+      "id": 3054,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:route_230": {
+      "owner": "sinnoh",
+      "id": 3055,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:oreburgh_mine": {
+      "owner": "sinnoh",
+      "id": 3056,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:oreburgh_gate": {
+      "owner": "sinnoh",
+      "id": 3057,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:mt_coronet_west_approach": {
+      "owner": "sinnoh",
+      "id": 3058,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:solaceon_ruins": {
+      "owner": "sinnoh",
+      "id": 3059,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:eterna_forest": {
+      "owner": "sinnoh",
+      "id": 3060,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:eterna_forest_source_093": {
+      "owner": "sinnoh",
+      "id": 3061,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:floaroma_meadow": {
+      "owner": "sinnoh",
+      "id": 3062,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:mt_coronet_source_117": {
+      "owner": "sinnoh",
+      "id": 3063,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:mt_coronet_interior_routes": {
+      "owner": "sinnoh",
+      "id": 3064,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:ravaged_path": {
+      "owner": "sinnoh",
+      "id": 3065,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:stark_mountain": {
+      "owner": "sinnoh",
+      "id": 3066,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:stark_mountain_source_153": {
+      "owner": "sinnoh",
+      "id": 3067,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:acuity_lakefront": {
+      "owner": "sinnoh",
+      "id": 3068,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:lake_acuity": {
+      "owner": "sinnoh",
+      "id": 3069,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:acuity_cavern": {
+      "owner": "sinnoh",
+      "id": 3070,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:snowpoint_temple": {
+      "owner": "sinnoh",
+      "id": 3071,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:mt_coronet_source_174": {
+      "owner": "sinnoh",
+      "id": 3072,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:mt_coronet_source_182": {
+      "owner": "sinnoh",
+      "id": 3073,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:mt_coronet_source_183": {
+      "owner": "sinnoh",
+      "id": 3074,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:mt_coronet_source_184": {
+      "owner": "sinnoh",
+      "id": 3075,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:wayward_cave": {
+      "owner": "sinnoh",
+      "id": 3076,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:wayward_cave_source_190": {
+      "owner": "sinnoh",
+      "id": 3077,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:verity_cavern": {
+      "owner": "sinnoh",
+      "id": 3078,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:maniac_tunnel": {
+      "owner": "sinnoh",
+      "id": 3079,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:spring_path": {
+      "owner": "sinnoh",
+      "id": 3080,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:sendoff_spring": {
+      "owner": "sinnoh",
+      "id": 3081,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:turnback_cave": {
+      "owner": "sinnoh",
+      "id": 3082,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:turnback_cave_source_211": {
+      "owner": "sinnoh",
+      "id": 3083,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:turnback_cave_source_212": {
+      "owner": "sinnoh",
+      "id": 3084,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:turnback_cave_source_213": {
+      "owner": "sinnoh",
+      "id": 3085,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:valor_lakefront": {
+      "owner": "sinnoh",
+      "id": 3086,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:lake_valor": {
+      "owner": "sinnoh",
+      "id": 3087,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:lake_valor_source_216": {
+      "owner": "sinnoh",
+      "id": 3088,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:valor_cavern": {
+      "owner": "sinnoh",
+      "id": 3089,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:great_marsh": {
+      "owner": "sinnoh",
+      "id": 3090,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_032": {
+      "owner": "sinnoh",
+      "id": 3091,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_043": {
+      "owner": "sinnoh",
+      "id": 3092,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_048": {
+      "owner": "sinnoh",
+      "id": 3093,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_081": {
+      "owner": "sinnoh",
+      "id": 3094,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_086": {
+      "owner": "sinnoh",
+      "id": 3095,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_087": {
+      "owner": "sinnoh",
+      "id": 3096,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_088": {
+      "owner": "sinnoh",
+      "id": 3097,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_097": {
+      "owner": "sinnoh",
+      "id": 3098,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_107": {
+      "owner": "sinnoh",
+      "id": 3099,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_115": {
+      "owner": "sinnoh",
+      "id": 3100,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_120": {
+      "owner": "sinnoh",
+      "id": 3101,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_124": {
+      "owner": "sinnoh",
+      "id": 3102,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_125": {
+      "owner": "sinnoh",
+      "id": 3103,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_129": {
+      "owner": "sinnoh",
+      "id": 3104,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_130": {
+      "owner": "sinnoh",
+      "id": 3105,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_131": {
+      "owner": "sinnoh",
+      "id": 3106,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_132": {
+      "owner": "sinnoh",
+      "id": 3107,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_133": {
+      "owner": "sinnoh",
+      "id": 3108,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_134": {
+      "owner": "sinnoh",
+      "id": 3109,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_135": {
+      "owner": "sinnoh",
+      "id": 3110,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_136": {
+      "owner": "sinnoh",
+      "id": 3111,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_137": {
+      "owner": "sinnoh",
+      "id": 3112,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_138": {
+      "owner": "sinnoh",
+      "id": 3113,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_143": {
+      "owner": "sinnoh",
+      "id": 3114,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_148": {
+      "owner": "sinnoh",
+      "id": 3115,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_149": {
+      "owner": "sinnoh",
+      "id": 3116,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_158": {
+      "owner": "sinnoh",
+      "id": 3117,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_167": {
+      "owner": "sinnoh",
+      "id": 3118,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_168": {
+      "owner": "sinnoh",
+      "id": 3119,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_169": {
+      "owner": "sinnoh",
+      "id": 3120,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_170": {
+      "owner": "sinnoh",
+      "id": 3121,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_171": {
+      "owner": "sinnoh",
+      "id": 3122,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_172": {
+      "owner": "sinnoh",
+      "id": 3123,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_187": {
+      "owner": "sinnoh",
+      "id": 3124,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_188": {
+      "owner": "sinnoh",
+      "id": 3125,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:f07_interior_220": {
+      "owner": "sinnoh",
+      "id": 3126,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:resort_area": {
+      "owner": "sinnoh",
+      "id": 3127,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:cycling_road": {
+      "owner": "sinnoh",
+      "id": 3128,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:survival_area": {
+      "owner": "sinnoh",
+      "id": 3129,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:fight_area": {
+      "owner": "sinnoh",
+      "id": 3130,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:oreburgh_gym": {
+      "owner": "sinnoh",
+      "id": 3131,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:eterna_gym": {
+      "owner": "sinnoh",
+      "id": 3132,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:hearthome_gym": {
+      "owner": "sinnoh",
+      "id": 3133,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:veilstone_gym": {
+      "owner": "sinnoh",
+      "id": 3134,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:pastoria_gym": {
+      "owner": "sinnoh",
+      "id": 3135,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:canalave_gym": {
+      "owner": "sinnoh",
+      "id": 3136,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:snowpoint_gym": {
+      "owner": "sinnoh",
+      "id": 3137,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:sunyshore_gym": {
+      "owner": "sinnoh",
+      "id": 3138,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:valley_windworks": {
+      "owner": "sinnoh",
+      "id": 3139,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:galactic_eterna_1f": {
+      "owner": "sinnoh",
+      "id": 3140,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:galactic_eterna_2f": {
+      "owner": "sinnoh",
+      "id": 3141,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:galactic_eterna_3f": {
+      "owner": "sinnoh",
+      "id": 3142,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
+    },
+    "sinnoh:shared:galactic_eterna_4f": {
+      "owner": "sinnoh",
+      "id": 3143,
+      "state": "reserved",
+      "evidence": "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+      "history": [
+        [
+          "reserved",
+          "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
+        ]
+      ]
     }
   },
   "quarantine": {}

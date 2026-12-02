@@ -98,3 +98,9 @@ Reservas do [cadastro](../qa/mapid_lab/extended_registry.json): **2000 Littleroo
 A [tabela candidata de Hoenn](../qa/mapid_lab/hoenn_lab_candidate.json) separa **205 mapas da fonte fixa** e **6 gerados pelo jogo** no bloco 2000–2210. Os IDs 2000–2003 mantêm o [ensaio nativo com Dive da Rota 124](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46890414826). A reserva dos demais ainda não prova instalação, cobertura de eventos, migração de saves ou jogabilidade.
 
 O [ensaio HR05b](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46896059728) montou os **211 terrenos** em diretório descartável, usando 205 originais e 6 gerados pelos construtores fixados. Os 207 mapas originais da base permaneceram intactos; os eventos dos construtores e da fonte não foram importados. Este resultado não comprova a campanha, os vínculos de Dive fora do ensaio HR03 ou a migração de saves reais.
+
+O [ensaio nativo HR06](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46897579392) carregou os 211 terrenos no motor Windows, com dimensão, identidade e tileset correspondentes aos arquivos montados. A execução não criou saves e preservou os 207 mapas da base. A campanha não foi validada por esse lote.
+
+## Sinnoh no ramo isolado MapID Lab
+
+A [tabela candidata](../qa/mapid_lab/sinnoh_lab_candidate.json) reserva **3000–3143** para os 144 símbolos do [mapeamento compartilhado documentado](../data/regions/sinnoh-shared-mapids.json). Os números 452–595 identificam entradas naquele documento, não um save ou instalação do usuário. Nenhuma migração numérica foi criada; 518–595 também constam de uma proposta antiga de Unova. Pendem conferência dos bytes e fontes do candidato real, montagem e teste no motor.

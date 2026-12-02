@@ -1,0 +1,877 @@
+{
+  "schema": "blue-mapid-sinnoh-shared-candidate-v1",
+  "reference": {
+    "path": "data/regions/sinnoh-shared-mapids.json",
+    "revision": "6edd8ee6f0182d57da79be39be4b4ec9951f3224",
+    "git_blob": "6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf",
+    "kind": "documented_shared_candidate_not_installed_profile"
+  },
+  "maps": [
+    {
+      "symbol": "SINNOH_PLAYER_BEDROOM",
+      "reference_index": 452,
+      "mapid": 3000,
+      "key": "sinnoh:shared:player_bedroom"
+    },
+    {
+      "symbol": "SINNOH_PLAYER_HOUSE_1F",
+      "reference_index": 453,
+      "mapid": 3001,
+      "key": "sinnoh:shared:player_house_1f"
+    },
+    {
+      "symbol": "SINNOH_TWINLEAF_TOWN",
+      "reference_index": 454,
+      "mapid": 3002,
+      "key": "sinnoh:shared:twinleaf_town"
+    },
+    {
+      "symbol": "SINNOH_BARRY_HOUSE",
+      "reference_index": 455,
+      "mapid": 3003,
+      "key": "sinnoh:shared:barry_house"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_201",
+      "reference_index": 456,
+      "mapid": 3004,
+      "key": "sinnoh:shared:route_201"
+    },
+    {
+      "symbol": "SINNOH_LAKE_VERITY",
+      "reference_index": 457,
+      "mapid": 3005,
+      "key": "sinnoh:shared:lake_verity"
+    },
+    {
+      "symbol": "SINNOH_SANDGEM_TOWN",
+      "reference_index": 458,
+      "mapid": 3006,
+      "key": "sinnoh:shared:sandgem_town"
+    },
+    {
+      "symbol": "SINNOH_PROFESSOR_ROWAN_LABORATORY",
+      "reference_index": 459,
+      "mapid": 3007,
+      "key": "sinnoh:shared:professor_rowan_laboratory"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_202",
+      "reference_index": 460,
+      "mapid": 3008,
+      "key": "sinnoh:shared:route_202"
+    },
+    {
+      "symbol": "SINNOH_VERITY_LAKEFRONT",
+      "reference_index": 461,
+      "mapid": 3009,
+      "key": "sinnoh:shared:verity_lakefront"
+    },
+    {
+      "symbol": "SINNOH_OREBURGH_CITY",
+      "reference_index": 462,
+      "mapid": 3010,
+      "key": "sinnoh:shared:oreburgh_city"
+    },
+    {
+      "symbol": "SINNOH_CELESTIC_TOWN",
+      "reference_index": 463,
+      "mapid": 3011,
+      "key": "sinnoh:shared:celestic_town"
+    },
+    {
+      "symbol": "SINNOH_SOLACEON_TOWN",
+      "reference_index": 464,
+      "mapid": 3012,
+      "key": "sinnoh:shared:solaceon_town"
+    },
+    {
+      "symbol": "SINNOH_ETERNA_CITY",
+      "reference_index": 465,
+      "mapid": 3013,
+      "key": "sinnoh:shared:eterna_city"
+    },
+    {
+      "symbol": "SINNOH_FLOAROMA_TOWN",
+      "reference_index": 466,
+      "mapid": 3014,
+      "key": "sinnoh:shared:floaroma_town"
+    },
+    {
+      "symbol": "SINNOH_JUBILIFE_CITY",
+      "reference_index": 467,
+      "mapid": 3015,
+      "key": "sinnoh:shared:jubilife_city"
+    },
+    {
+      "symbol": "SINNOH_CANALAVE_CITY",
+      "reference_index": 468,
+      "mapid": 3016,
+      "key": "sinnoh:shared:canalave_city"
+    },
+    {
+      "symbol": "SINNOH_HEARTHOME_CITY",
+      "reference_index": 469,
+      "mapid": 3017,
+      "key": "sinnoh:shared:hearthome_city"
+    },
+    {
+      "symbol": "SINNOH_SNOWPOINT_CITY",
+      "reference_index": 470,
+      "mapid": 3018,
+      "key": "sinnoh:shared:snowpoint_city"
+    },
+    {
+      "symbol": "SINNOH_VEILSTONE_CITY",
+      "reference_index": 471,
+      "mapid": 3019,
+      "key": "sinnoh:shared:veilstone_city"
+    },
+    {
+      "symbol": "SINNOH_PASTORIA_CITY",
+      "reference_index": 472,
+      "mapid": 3020,
+      "key": "sinnoh:shared:pastoria_city"
+    },
+    {
+      "symbol": "SINNOH_SUNYSHORE_CITY",
+      "reference_index": 473,
+      "mapid": 3021,
+      "key": "sinnoh:shared:sunyshore_city"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_203",
+      "reference_index": 474,
+      "mapid": 3022,
+      "key": "sinnoh:shared:route_203"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_204",
+      "reference_index": 475,
+      "mapid": 3023,
+      "key": "sinnoh:shared:route_204"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_205",
+      "reference_index": 476,
+      "mapid": 3024,
+      "key": "sinnoh:shared:route_205"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_205_SEGMENT_2",
+      "reference_index": 477,
+      "mapid": 3025,
+      "key": "sinnoh:shared:route_205_segment_2"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_206",
+      "reference_index": 478,
+      "mapid": 3026,
+      "key": "sinnoh:shared:route_206"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_207",
+      "reference_index": 479,
+      "mapid": 3027,
+      "key": "sinnoh:shared:route_207"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_208",
+      "reference_index": 480,
+      "mapid": 3028,
+      "key": "sinnoh:shared:route_208"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_209",
+      "reference_index": 481,
+      "mapid": 3029,
+      "key": "sinnoh:shared:route_209"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_210",
+      "reference_index": 482,
+      "mapid": 3030,
+      "key": "sinnoh:shared:route_210"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_210_SEGMENT_2",
+      "reference_index": 483,
+      "mapid": 3031,
+      "key": "sinnoh:shared:route_210_segment_2"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_211",
+      "reference_index": 484,
+      "mapid": 3032,
+      "key": "sinnoh:shared:route_211"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_212",
+      "reference_index": 485,
+      "mapid": 3033,
+      "key": "sinnoh:shared:route_212"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_212_SEGMENT_2",
+      "reference_index": 486,
+      "mapid": 3034,
+      "key": "sinnoh:shared:route_212_segment_2"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_213",
+      "reference_index": 487,
+      "mapid": 3035,
+      "key": "sinnoh:shared:route_213"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_214",
+      "reference_index": 488,
+      "mapid": 3036,
+      "key": "sinnoh:shared:route_214"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_215",
+      "reference_index": 489,
+      "mapid": 3037,
+      "key": "sinnoh:shared:route_215"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_216",
+      "reference_index": 490,
+      "mapid": 3038,
+      "key": "sinnoh:shared:route_216"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_217",
+      "reference_index": 491,
+      "mapid": 3039,
+      "key": "sinnoh:shared:route_217"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_218",
+      "reference_index": 492,
+      "mapid": 3040,
+      "key": "sinnoh:shared:route_218"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_219",
+      "reference_index": 493,
+      "mapid": 3041,
+      "key": "sinnoh:shared:route_219"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_220",
+      "reference_index": 494,
+      "mapid": 3042,
+      "key": "sinnoh:shared:route_220"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_221",
+      "reference_index": 495,
+      "mapid": 3043,
+      "key": "sinnoh:shared:route_221"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_222",
+      "reference_index": 496,
+      "mapid": 3044,
+      "key": "sinnoh:shared:route_222"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_223",
+      "reference_index": 497,
+      "mapid": 3045,
+      "key": "sinnoh:shared:route_223"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_224",
+      "reference_index": 498,
+      "mapid": 3046,
+      "key": "sinnoh:shared:route_224"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_224_SEGMENT_2",
+      "reference_index": 499,
+      "mapid": 3047,
+      "key": "sinnoh:shared:route_224_segment_2"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_225",
+      "reference_index": 500,
+      "mapid": 3048,
+      "key": "sinnoh:shared:route_225"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_225_SEGMENT_2",
+      "reference_index": 501,
+      "mapid": 3049,
+      "key": "sinnoh:shared:route_225_segment_2"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_226",
+      "reference_index": 502,
+      "mapid": 3050,
+      "key": "sinnoh:shared:route_226"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_227",
+      "reference_index": 503,
+      "mapid": 3051,
+      "key": "sinnoh:shared:route_227"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_228",
+      "reference_index": 504,
+      "mapid": 3052,
+      "key": "sinnoh:shared:route_228"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_228_SEGMENT_2",
+      "reference_index": 505,
+      "mapid": 3053,
+      "key": "sinnoh:shared:route_228_segment_2"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_229",
+      "reference_index": 506,
+      "mapid": 3054,
+      "key": "sinnoh:shared:route_229"
+    },
+    {
+      "symbol": "SINNOH_ROUTE_230",
+      "reference_index": 507,
+      "mapid": 3055,
+      "key": "sinnoh:shared:route_230"
+    },
+    {
+      "symbol": "SINNOH_OREBURGH_MINE",
+      "reference_index": 508,
+      "mapid": 3056,
+      "key": "sinnoh:shared:oreburgh_mine"
+    },
+    {
+      "symbol": "SINNOH_OREBURGH_GATE",
+      "reference_index": 509,
+      "mapid": 3057,
+      "key": "sinnoh:shared:oreburgh_gate"
+    },
+    {
+      "symbol": "SINNOH_MT_CORONET_WEST_APPROACH",
+      "reference_index": 510,
+      "mapid": 3058,
+      "key": "sinnoh:shared:mt_coronet_west_approach"
+    },
+    {
+      "symbol": "SINNOH_SOLACEON_RUINS",
+      "reference_index": 511,
+      "mapid": 3059,
+      "key": "sinnoh:shared:solaceon_ruins"
+    },
+    {
+      "symbol": "SINNOH_ETERNA_FOREST",
+      "reference_index": 512,
+      "mapid": 3060,
+      "key": "sinnoh:shared:eterna_forest"
+    },
+    {
+      "symbol": "SINNOH_ETERNA_FOREST_SOURCE_093",
+      "reference_index": 513,
+      "mapid": 3061,
+      "key": "sinnoh:shared:eterna_forest_source_093"
+    },
+    {
+      "symbol": "SINNOH_FLOAROMA_MEADOW",
+      "reference_index": 514,
+      "mapid": 3062,
+      "key": "sinnoh:shared:floaroma_meadow"
+    },
+    {
+      "symbol": "SINNOH_MT_CORONET_SOURCE_117",
+      "reference_index": 515,
+      "mapid": 3063,
+      "key": "sinnoh:shared:mt_coronet_source_117"
+    },
+    {
+      "symbol": "SINNOH_MT_CORONET_INTERIOR_ROUTES",
+      "reference_index": 516,
+      "mapid": 3064,
+      "key": "sinnoh:shared:mt_coronet_interior_routes"
+    },
+    {
+      "symbol": "SINNOH_RAVAGED_PATH",
+      "reference_index": 517,
+      "mapid": 3065,
+      "key": "sinnoh:shared:ravaged_path"
+    },
+    {
+      "symbol": "SINNOH_STARK_MOUNTAIN",
+      "reference_index": 518,
+      "mapid": 3066,
+      "key": "sinnoh:shared:stark_mountain"
+    },
+    {
+      "symbol": "SINNOH_STARK_MOUNTAIN_SOURCE_153",
+      "reference_index": 519,
+      "mapid": 3067,
+      "key": "sinnoh:shared:stark_mountain_source_153"
+    },
+    {
+      "symbol": "SINNOH_ACUITY_LAKEFRONT",
+      "reference_index": 520,
+      "mapid": 3068,
+      "key": "sinnoh:shared:acuity_lakefront"
+    },
+    {
+      "symbol": "SINNOH_LAKE_ACUITY",
+      "reference_index": 521,
+      "mapid": 3069,
+      "key": "sinnoh:shared:lake_acuity"
+    },
+    {
+      "symbol": "SINNOH_ACUITY_CAVERN",
+      "reference_index": 522,
+      "mapid": 3070,
+      "key": "sinnoh:shared:acuity_cavern"
+    },
+    {
+      "symbol": "SINNOH_SNOWPOINT_TEMPLE",
+      "reference_index": 523,
+      "mapid": 3071,
+      "key": "sinnoh:shared:snowpoint_temple"
+    },
+    {
+      "symbol": "SINNOH_MT_CORONET_SOURCE_174",
+      "reference_index": 524,
+      "mapid": 3072,
+      "key": "sinnoh:shared:mt_coronet_source_174"
+    },
+    {
+      "symbol": "SINNOH_MT_CORONET_SOURCE_182",
+      "reference_index": 525,
+      "mapid": 3073,
+      "key": "sinnoh:shared:mt_coronet_source_182"
+    },
+    {
+      "symbol": "SINNOH_MT_CORONET_SOURCE_183",
+      "reference_index": 526,
+      "mapid": 3074,
+      "key": "sinnoh:shared:mt_coronet_source_183"
+    },
+    {
+      "symbol": "SINNOH_MT_CORONET_SOURCE_184",
+      "reference_index": 527,
+      "mapid": 3075,
+      "key": "sinnoh:shared:mt_coronet_source_184"
+    },
+    {
+      "symbol": "SINNOH_WAYWARD_CAVE",
+      "reference_index": 528,
+      "mapid": 3076,
+      "key": "sinnoh:shared:wayward_cave"
+    },
+    {
+      "symbol": "SINNOH_WAYWARD_CAVE_SOURCE_190",
+      "reference_index": 529,
+      "mapid": 3077,
+      "key": "sinnoh:shared:wayward_cave_source_190"
+    },
+    {
+      "symbol": "SINNOH_VERITY_CAVERN",
+      "reference_index": 530,
+      "mapid": 3078,
+      "key": "sinnoh:shared:verity_cavern"
+    },
+    {
+      "symbol": "SINNOH_MANIAC_TUNNEL",
+      "reference_index": 531,
+      "mapid": 3079,
+      "key": "sinnoh:shared:maniac_tunnel"
+    },
+    {
+      "symbol": "SINNOH_SPRING_PATH",
+      "reference_index": 532,
+      "mapid": 3080,
+      "key": "sinnoh:shared:spring_path"
+    },
+    {
+      "symbol": "SINNOH_SENDOFF_SPRING",
+      "reference_index": 533,
+      "mapid": 3081,
+      "key": "sinnoh:shared:sendoff_spring"
+    },
+    {
+      "symbol": "SINNOH_TURNBACK_CAVE",
+      "reference_index": 534,
+      "mapid": 3082,
+      "key": "sinnoh:shared:turnback_cave"
+    },
+    {
+      "symbol": "SINNOH_TURNBACK_CAVE_SOURCE_211",
+      "reference_index": 535,
+      "mapid": 3083,
+      "key": "sinnoh:shared:turnback_cave_source_211"
+    },
+    {
+      "symbol": "SINNOH_TURNBACK_CAVE_SOURCE_212",
+      "reference_index": 536,
+      "mapid": 3084,
+      "key": "sinnoh:shared:turnback_cave_source_212"
+    },
+    {
+      "symbol": "SINNOH_TURNBACK_CAVE_SOURCE_213",
+      "reference_index": 537,
+      "mapid": 3085,
+      "key": "sinnoh:shared:turnback_cave_source_213"
+    },
+    {
+      "symbol": "SINNOH_VALOR_LAKEFRONT",
+      "reference_index": 538,
+      "mapid": 3086,
+      "key": "sinnoh:shared:valor_lakefront"
+    },
+    {
+      "symbol": "SINNOH_LAKE_VALOR",
+      "reference_index": 539,
+      "mapid": 3087,
+      "key": "sinnoh:shared:lake_valor"
+    },
+    {
+      "symbol": "SINNOH_LAKE_VALOR_SOURCE_216",
+      "reference_index": 540,
+      "mapid": 3088,
+      "key": "sinnoh:shared:lake_valor_source_216"
+    },
+    {
+      "symbol": "SINNOH_VALOR_CAVERN",
+      "reference_index": 541,
+      "mapid": 3089,
+      "key": "sinnoh:shared:valor_cavern"
+    },
+    {
+      "symbol": "SINNOH_GREAT_MARSH",
+      "reference_index": 542,
+      "mapid": 3090,
+      "key": "sinnoh:shared:great_marsh"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_032",
+      "reference_index": 543,
+      "mapid": 3091,
+      "key": "sinnoh:shared:f07_interior_032"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_043",
+      "reference_index": 544,
+      "mapid": 3092,
+      "key": "sinnoh:shared:f07_interior_043"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_048",
+      "reference_index": 545,
+      "mapid": 3093,
+      "key": "sinnoh:shared:f07_interior_048"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_081",
+      "reference_index": 546,
+      "mapid": 3094,
+      "key": "sinnoh:shared:f07_interior_081"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_086",
+      "reference_index": 547,
+      "mapid": 3095,
+      "key": "sinnoh:shared:f07_interior_086"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_087",
+      "reference_index": 548,
+      "mapid": 3096,
+      "key": "sinnoh:shared:f07_interior_087"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_088",
+      "reference_index": 549,
+      "mapid": 3097,
+      "key": "sinnoh:shared:f07_interior_088"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_097",
+      "reference_index": 550,
+      "mapid": 3098,
+      "key": "sinnoh:shared:f07_interior_097"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_107",
+      "reference_index": 551,
+      "mapid": 3099,
+      "key": "sinnoh:shared:f07_interior_107"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_115",
+      "reference_index": 552,
+      "mapid": 3100,
+      "key": "sinnoh:shared:f07_interior_115"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_120",
+      "reference_index": 553,
+      "mapid": 3101,
+      "key": "sinnoh:shared:f07_interior_120"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_124",
+      "reference_index": 554,
+      "mapid": 3102,
+      "key": "sinnoh:shared:f07_interior_124"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_125",
+      "reference_index": 555,
+      "mapid": 3103,
+      "key": "sinnoh:shared:f07_interior_125"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_129",
+      "reference_index": 556,
+      "mapid": 3104,
+      "key": "sinnoh:shared:f07_interior_129"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_130",
+      "reference_index": 557,
+      "mapid": 3105,
+      "key": "sinnoh:shared:f07_interior_130"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_131",
+      "reference_index": 558,
+      "mapid": 3106,
+      "key": "sinnoh:shared:f07_interior_131"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_132",
+      "reference_index": 559,
+      "mapid": 3107,
+      "key": "sinnoh:shared:f07_interior_132"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_133",
+      "reference_index": 560,
+      "mapid": 3108,
+      "key": "sinnoh:shared:f07_interior_133"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_134",
+      "reference_index": 561,
+      "mapid": 3109,
+      "key": "sinnoh:shared:f07_interior_134"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_135",
+      "reference_index": 562,
+      "mapid": 3110,
+      "key": "sinnoh:shared:f07_interior_135"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_136",
+      "reference_index": 563,
+      "mapid": 3111,
+      "key": "sinnoh:shared:f07_interior_136"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_137",
+      "reference_index": 564,
+      "mapid": 3112,
+      "key": "sinnoh:shared:f07_interior_137"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_138",
+      "reference_index": 565,
+      "mapid": 3113,
+      "key": "sinnoh:shared:f07_interior_138"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_143",
+      "reference_index": 566,
+      "mapid": 3114,
+      "key": "sinnoh:shared:f07_interior_143"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_148",
+      "reference_index": 567,
+      "mapid": 3115,
+      "key": "sinnoh:shared:f07_interior_148"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_149",
+      "reference_index": 568,
+      "mapid": 3116,
+      "key": "sinnoh:shared:f07_interior_149"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_158",
+      "reference_index": 569,
+      "mapid": 3117,
+      "key": "sinnoh:shared:f07_interior_158"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_167",
+      "reference_index": 570,
+      "mapid": 3118,
+      "key": "sinnoh:shared:f07_interior_167"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_168",
+      "reference_index": 571,
+      "mapid": 3119,
+      "key": "sinnoh:shared:f07_interior_168"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_169",
+      "reference_index": 572,
+      "mapid": 3120,
+      "key": "sinnoh:shared:f07_interior_169"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_170",
+      "reference_index": 573,
+      "mapid": 3121,
+      "key": "sinnoh:shared:f07_interior_170"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_171",
+      "reference_index": 574,
+      "mapid": 3122,
+      "key": "sinnoh:shared:f07_interior_171"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_172",
+      "reference_index": 575,
+      "mapid": 3123,
+      "key": "sinnoh:shared:f07_interior_172"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_187",
+      "reference_index": 576,
+      "mapid": 3124,
+      "key": "sinnoh:shared:f07_interior_187"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_188",
+      "reference_index": 577,
+      "mapid": 3125,
+      "key": "sinnoh:shared:f07_interior_188"
+    },
+    {
+      "symbol": "SINNOH_F07_INTERIOR_220",
+      "reference_index": 578,
+      "mapid": 3126,
+      "key": "sinnoh:shared:f07_interior_220"
+    },
+    {
+      "symbol": "SINNOH_RESORT_AREA",
+      "reference_index": 579,
+      "mapid": 3127,
+      "key": "sinnoh:shared:resort_area"
+    },
+    {
+      "symbol": "SINNOH_CYCLING_ROAD",
+      "reference_index": 580,
+      "mapid": 3128,
+      "key": "sinnoh:shared:cycling_road"
+    },
+    {
+      "symbol": "SINNOH_SURVIVAL_AREA",
+      "reference_index": 581,
+      "mapid": 3129,
+      "key": "sinnoh:shared:survival_area"
+    },
+    {
+      "symbol": "SINNOH_FIGHT_AREA",
+      "reference_index": 582,
+      "mapid": 3130,
+      "key": "sinnoh:shared:fight_area"
+    },
+    {
+      "symbol": "SINNOH_OREBURGH_GYM",
+      "reference_index": 583,
+      "mapid": 3131,
+      "key": "sinnoh:shared:oreburgh_gym"
+    },
+    {
+      "symbol": "SINNOH_ETERNA_GYM",
+      "reference_index": 584,
+      "mapid": 3132,
+      "key": "sinnoh:shared:eterna_gym"
+    },
+    {
+      "symbol": "SINNOH_HEARTHOME_GYM",
+      "reference_index": 585,
+      "mapid": 3133,
+      "key": "sinnoh:shared:hearthome_gym"
+    },
+    {
+      "symbol": "SINNOH_VEILSTONE_GYM",
+      "reference_index": 586,
+      "mapid": 3134,
+      "key": "sinnoh:shared:veilstone_gym"
+    },
+    {
+      "symbol": "SINNOH_PASTORIA_GYM",
+      "reference_index": 587,
+      "mapid": 3135,
+      "key": "sinnoh:shared:pastoria_gym"
+    },
+    {
+      "symbol": "SINNOH_CANALAVE_GYM",
+      "reference_index": 588,
+      "mapid": 3136,
+      "key": "sinnoh:shared:canalave_gym"
+    },
+    {
+      "symbol": "SINNOH_SNOWPOINT_GYM",
+      "reference_index": 589,
+      "mapid": 3137,
+      "key": "sinnoh:shared:snowpoint_gym"
+    },
+    {
+      "symbol": "SINNOH_SUNYSHORE_GYM",
+      "reference_index": 590,
+      "mapid": 3138,
+      "key": "sinnoh:shared:sunyshore_gym"
+    },
+    {
+      "symbol": "SINNOH_VALLEY_WINDWORKS",
+      "reference_index": 591,
+      "mapid": 3139,
+      "key": "sinnoh:shared:valley_windworks"
+    },
+    {
+      "symbol": "SINNOH_GALACTIC_ETERNA_1F",
+      "reference_index": 592,
+      "mapid": 3140,
+      "key": "sinnoh:shared:galactic_eterna_1f"
+    },
+    {
+      "symbol": "SINNOH_GALACTIC_ETERNA_2F",
+      "reference_index": 593,
+      "mapid": 3141,
+      "key": "sinnoh:shared:galactic_eterna_2f"
+    },
+    {
+      "symbol": "SINNOH_GALACTIC_ETERNA_3F",
+      "reference_index": 594,
+      "mapid": 3142,
+      "key": "sinnoh:shared:galactic_eterna_3f"
+    },
+    {
+      "symbol": "SINNOH_GALACTIC_ETERNA_4F",
+      "reference_index": 595,
+      "mapid": 3143,
+      "key": "sinnoh:shared:galactic_eterna_4f"
+    }
+  ],
+  "legacy_aliases": [],
+  "allow_save_migration": false
+}
