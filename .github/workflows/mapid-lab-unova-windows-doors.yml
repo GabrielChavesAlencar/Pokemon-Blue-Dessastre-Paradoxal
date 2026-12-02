@@ -1,0 +1,52 @@
+name: "Blue MapID Lab UR02 - abertura de Unova e 12 portas reais no Windows"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-unova-windows-doors.yml'
+      - 'qa/mapid_lab/unova_lab_windows_doors.py'
+      - 'qa/mapid_lab/unova_lab_native_doors.rb'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-unova-ur02
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Testar o caminho completo de ida e volta nos novos IDs
+        run: python qa/mapid_lab/unova_lab_windows_doors.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/blue-mapid-ur02-native.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-unova-ur02-report-only
+          path: ${{ runner.temp }}/blue-mapid-ur02-native.json
+          if-no-files-found: error
+          retention-days: 14

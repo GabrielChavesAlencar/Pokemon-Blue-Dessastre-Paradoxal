@@ -118,3 +118,5 @@ O [ensaio nativo SR05](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dess
 ## Unova no ramo isolado MapID Lab
 
 A [tabela candidata](../qa/mapid_lab/unova_lab_candidate.json) separa **7 mapas autorais da abertura** (4000–4006) de **71 referências sem arquivo confirmado** (4007–4077). O ensaio nativo anterior usou 276–282 apenas num ambiente descartável e não autoriza aliases para esses números. A faixa histórica 518–599 também não é alias nem autorização de instalação.
+
+A [auditoria UR01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46910283011) confirmou as 78 reservas e executou o gerador dos sete mapas da abertura sem montá-los. A [prova anterior](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46086512056) foi em outro perfil, com IDs 276–282; não é prova do remapeamento.
