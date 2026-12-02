@@ -105,6 +105,17 @@ def run(game,prior,mesa,receipt):
     # manifest separately. The runtime marker still binds to all exact IDs.
     pilot=game/"Kanto pilot.json"; saved=game/"lab-pilot-predecessor.json"
     need(pilot.is_file() and not saved.exists(),"invalid pilot-to-integrated test input")
+    # Normal install_kanto.manifest uses this exact generated locale as
+    # Data/blue-kanto-locale.dat. A standalone pilot only has the source name.
+    locale_src=game/"Data/blue-pt-br.dat"
+    locale_dest=game/"Data/blue-kanto-locale.dat"
+    need(locale_src.is_file() and not locale_src.is_symlink() and not os.path.lexists(locale_dest),
+         "expected integrated locale source missing or target occupied")
+    locale_raw=locale_src.read_bytes()
+    need(locale_raw[:2]==b"\x04\x08" and len(locale_raw)>64,"generated locale is not valid Ruby data")
+    with locale_dest.open("xb") as f:
+        f.write(locale_raw)
+    need(locale_dest.read_bytes()==locale_raw,"generated Kanto locale copy differs")
     pilot.rename(saved)
     install.write_text(json.dumps({"schema":1,"source":"Essentials FRLG 21.1",**marker}),encoding="utf8")
     source=(ROOT/"scripts/battle_polish/RegionStart.rb").read_text(encoding="utf-8-sig")
