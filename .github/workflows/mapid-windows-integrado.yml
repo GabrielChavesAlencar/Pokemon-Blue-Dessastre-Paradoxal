@@ -1,4 +1,4 @@
-name: "Blue MapID IB04u - abertura de Unova no build com 990 mapas"
+name: "Blue MapID IB04k - projetar as 20 portas de Kalos"
 on:
   push:
     branches: [feature/mapid-windows-integrado]
@@ -11,6 +11,8 @@ on:
       - 'qa/mapid_lab/integrated_gate_b_hoenn.rb'
       - 'qa/mapid_lab/integrated_gate_b_unova.rb'
       - 'qa/mapid_lab/kalos_lab_windows_terrains.py'
+      - 'qa/mapid_lab/integrated_kalos_opening_preflight.py'
+      - 'qa/mapid_lab/kalos_lab_windows_opening_doors.py'
 permissions:
   contents: read
 concurrency:
@@ -114,6 +116,8 @@ jobs:
         run: python qa/mapid_lab/sinnoh_lab_authored_stage.py "$env:RUNNER_TEMP/mapid-sinnoh-sr02" "$env:RUNNER_TEMP/blue-mapid-sr05-stage.json"
       - name: Compor os 990 IDs e auditar as referências instaladas
         run: python qa/mapid_lab/integrated_gate_b.py "$env:RUNNER_TEMP" "kalos-provenance"
+      - name: Conferir as 20 portas de Kalos sobre a composição de 990 mapas
+        run: python qa/mapid_lab/integrated_kalos_opening_preflight.py "$env:RUNNER_TEMP" "kalos-provenance"
       - name: Preparar Mesa verificado para Game.exe no runner
         run: |
           $ProgressPreference = 'SilentlyContinue'
@@ -138,10 +142,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Travessias integradas não confirmadas.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mapid-ib04-unova-reports-only
+          name: mapid-ib04k-preflight-and-baseline-reports-only
           path: |
             ${{ runner.temp }}/blue-mapid-ia01.json
             ${{ runner.temp }}/blue-mapid-ib02.json
+            ${{ runner.temp }}/blue-mapid-ib04k-preflight.json
             ${{ runner.temp }}/blue-mapid-ib04-unova.json
           if-no-files-found: error
           retention-days: 14
