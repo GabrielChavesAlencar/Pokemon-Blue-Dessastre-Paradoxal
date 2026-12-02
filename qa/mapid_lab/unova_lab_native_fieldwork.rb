@@ -140,7 +140,7 @@ module BlueMapIDComposedQA
   def self.reload_here
     before = position
     slot = "File A"
-    require!(Game.save(slot), "Game.save não completou o save de QA")
+    require!(Game.save(slot,safe:true), "Game.save não completou o save de QA")
     path = SaveData.get_full_path(slot)
     saved = SaveData.read_from_file(path)
     require!(saved.is_a?(Hash), "Save do motor fora do formato esperado")
@@ -255,6 +255,10 @@ begin
   GameData::Encounter.save
   File.binwrite(File.join(profile,"stage.txt"),"native quest, Route 1 encounter and disposable save/reload")
   result=BlueMapIDComposedQA.run(config)
+  slot=File.realpath(SaveData.get_full_path("File A"))
+  raise "save escaped the owned slot directory" unless File.dirname(slot).downcase==saves.downcase
+  result["save_slot_basename"]=File.basename(slot)
+  result["save_names"]=Dir.children(saves).sort
   proof=File.join(profile,"native-result.dat")
   File.binwrite(proof,Marshal.dump(result))
   File.binwrite(File.join(profile,"terrain.txt"),ENV.fetch("BLUE_MAPID_NONCE"))

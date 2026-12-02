@@ -211,8 +211,13 @@ def run(stock,mesa,receipt):
             return {extract(k):extract(x) for k,x in v.items()}
         return v
     proof=extract(loads((profile/"native-result.dat").read_bytes()))
-    slot=profile/"saves/File A.rxdata"
-    need(slot.is_file() and slot.stat().st_size>100 and list(slot.parent.iterdir())==[slot],"wrong disposable file")
+    name=proof["save_slot_basename"]
+    need(re.fullmatch(r"File A\.(?:rxdata|sav)",name,re.I) is not None,"unexpected engine save name: "+repr(name))
+    slot=profile/"saves"/name
+    names=sorted(x.name for x in slot.parent.iterdir())
+    need(slot.is_file() and not slot.is_symlink() and slot.stat().st_size>100 and
+         names==proof["save_names"] and set(names)<={name,name+".bak",name+".backup"},
+         "unexpected disposable save output: "+repr(names))
     need(proof["windows_game_exe"] is True and proof["visited_map_ids"]==cfg["ids"] and len(proof["doors"])==12 and
          proof["saved_and_reloaded_at"][0]==4006 and proof["route_blocked_without_partner"] is True and
          proof["fieldwork"]=={"partner":"SNIVY","reading":True,"reported":True} and
