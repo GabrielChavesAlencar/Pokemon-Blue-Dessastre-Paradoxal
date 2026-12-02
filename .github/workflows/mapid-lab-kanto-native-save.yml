@@ -1,0 +1,77 @@
+name: "Blue MapID Lab KR03b - Diner nativo no Windows"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-kanto-native-save.yml'
+      - 'qa/mapid_lab/kanto_celadon_native.py'
+      - 'qa/mapid_lab/kanto_celadon_native.rb'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-kr03b
+  cancel-in-progress: false
+jobs:
+  native-celadon:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir sintaxe do observador e controles sintéticos
+        run: |
+          ruby -c qa/mapid_lab/kanto_celadon_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador inválido.' }
+          python qa/mapid_lab/kanto_synthetic_save.py
+          if ($LASTEXITCODE -ne 0) { throw 'Falhou o controle sintético.' }
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Extrair somente Diner e Pallet da fonte fixada
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr03b-frlg.rar'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr03b-author'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Escopo descartável já existe.' }
+          curl.exe --fail --location --max-time 240 --retry 2 --retry-max-time 420 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' --output $archive
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683') { throw 'Fonte FRLG divergiu.' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" 'Essentials FRLG/Data/Map005.rxdata' 'Essentials FRLG/Data/Map125.rxdata' 'Essentials FRLG/Data/MapInfos.rxdata' 'Essentials FRLG/Data/Tilesets.rxdata' 'Essentials FRLG/Graphics/Tilesets/Interior general.png' 'Essentials FRLG/Graphics/Tilesets/Outside.png' 'Essentials FRLG/Graphics/Autotiles/Fountain2.png' 'Essentials FRLG/Graphics/Autotiles/Sea.png' 'Essentials FRLG/Graphics/Autotiles/Sea without shore.png' 'Essentials FRLG/Graphics/Autotiles/Sea deep.png' 'Essentials FRLG/Graphics/Autotiles/Sand shore.png' 'Essentials FRLG/Graphics/Autotiles/Flowers1.png' 'Essentials FRLG/Graphics/Autotiles/Water rock.png' 'Essentials FRLG/Graphics/Autotiles/Fountain1.png' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração isolada de arte.' }
+      - name: Diner antigo, migração, reabertura desde disco e rollback
+        run: |
+          python qa/mapid_lab/kanto_celadon_native.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/blue-mapid-kr03b-author/Essentials FRLG" "$env:RUNNER_TEMP/blue-mapid-kr03b-frlg.rar" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/blue-mapid-kr03b.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa do slot descartável.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: blue-mapid-kr03b-receipt
+          path: ${{ runner.temp }}/blue-mapid-kr03b.json
+          if-no-files-found: error
+          retention-days: 14

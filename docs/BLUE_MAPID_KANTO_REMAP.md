@@ -33,3 +33,7 @@ A seção `supplements` da mesma tabela cadastra quatro interiores já existente
 O modelo executa dois saves anônimos e inexistentes fora do teste. Com o recibo K06 exato, o restaurante legado 276 vai para 598 com coordenadas e self-switch preservados, sem virar Pallet. Com o recibo K04, Rota 9 antiga 604 vira 347. O ponto de cura 606 vira 349. Johto, recibo ausente ou incompatível preservam o slot byte a byte. Uma segunda execução não reaplica a troca; interrupções antes e depois da gravação permitem restaurar os bytes originais.
 
 Isso não lê arquivos de save do jogo nem prova Continue no motor. Próximos controles: montar mapas com consumidores ativos completos, reabrir saves sintéticos reais no Windows e confirmar posição via leitura em disco.
+
+### KR03b: um slot real e descartável, Restaurante de Celadon
+
+Ensaio Windows de escopo reduzido. Usa terreno e tilesets originais de Pallet e do Restaurante de Celadon, sem os eventos originais. Quatro processos do executável criam um save antigo no restaurante 276, migram para o restaurante 598, reabrem 598 de disco quando 276 realmente contém Pallet e, após rollback, reabrem os bytes antigos no restaurante 276. O observador altera somente o slot descartável e acrescenta um evento-testemunha no arquivo 598 após gravar a primeira versão do save. O teste usa a rotina nativa de leitura, não o menu Continuar e não o overlay completo. Não redistribui mapas nem saves.
