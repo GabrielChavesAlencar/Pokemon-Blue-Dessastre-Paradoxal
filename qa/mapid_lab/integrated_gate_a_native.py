@@ -223,10 +223,27 @@ def run(game,prior,mesa,receipt,extended=False):
         for p in base_maps),"original map bytes differ after native exercise")
     need(not any(p.name.lower().startswith(("game", "file ")) for p in profile.rglob("*.rxdata")),
          "unexpected personal or test save in Gate A")
-    need(not extended or all(sha256(read_map_data(game,n)).hexdigest()==d for n,d in mounted.items()),
-         "mounted Gate B bytes changed during the native probe")
+    controls_reencoded=[]
+    if extended:
+        stage=runner/"blue-mapid-ib02-stage"
+        changes=[n for n,d in mounted.items() if sha256(read_map_data(game,n)).hexdigest()!=d]
+        if changes:
+            print("IB03_NATIVE_DIFF_PATHS", json.dumps(sorted(changes)), flush=True)
+        need(set(changes)<=CONTROL, "mounted map or graphics bytes changed during native probe: "+repr(changes))
+        for name in sorted(changes):
+            before=loads(read_map_data(stage,name))
+            after=loads(read_map_data(game,name))
+            if isinstance(before,dict) and isinstance(after,dict):
+                detail=sorted(k for k in before.keys()|after.keys() if before.get(k)!=after.get(k))[:20]
+            elif isinstance(before,list) and isinstance(after,list):
+                detail=[i for i,(a,b) in enumerate(zip(before,after)) if a!=b][:20]
+            else:
+                detail=[]
+            need(before==after, f"native control data {name} changed (prior={len(before)}, now={len(after)}, sample={detail})")
+            controls_reencoded.append(name)
+
     receipt.write_text(json.dumps({"marker":result_marker,"maps_indexed":total,"stock_unchanged":207,
-        "native_map_loads":len(index),"ordered_native_index":index,
+        "native_map_loads":len(index),"ordered_native_index":index,"control_tables_reencoded_without_data_changes":controls_reencoded,
         "same_process":True,"native_roundtrips":[[348,352,348],[1001,1000,1001]],
         "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
         "published":False},indent=2)+"\n",encoding="utf8")
