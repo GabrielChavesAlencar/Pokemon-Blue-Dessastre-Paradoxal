@@ -1,4 +1,4 @@
-name: "Johto regional - Batalha da Jasmine e Insígnia Mineral"
+name: "Johto regional - Portaria de Ecruteak para a Rota 42"
 
 on:
   push:
@@ -112,9 +112,8 @@ on:
       - 'qa/unified_campaign/JohtoOlivineAmpharosCureCheck.rb'
       - 'qa/unified_campaign/johto_cianwood_waterfall.py'
       - 'qa/unified_campaign/JohtoCianwoodWaterfallCheck.rb'
-      - 'qa/unified_campaign/johto_olivine_jasmine_battle.py'
-      - 'qa/unified_campaign/JohtoOlivineJasmineBattleCheck.rb'
-      - 'qa/unified_campaign/JohtoOlivineJasmineBattleScene.rb'
+      - 'qa/unified_campaign/johto_ecruteak_r42_gate.py'
+      - 'qa/unified_campaign/JohtoEcruteakR42GateCheck.rb'
       - 'qa/unified_campaign/JohtoRoute40R41WetCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
@@ -174,7 +173,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_olivine_jasmine_battle
+        run: python -m qa.unified_campaign.johto_ecruteak_r42_gate
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
