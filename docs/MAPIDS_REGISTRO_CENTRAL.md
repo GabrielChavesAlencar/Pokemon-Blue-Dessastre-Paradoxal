@@ -122,3 +122,9 @@ A [tabela candidata](../qa/mapid_lab/unova_lab_candidate.json) separa **7 mapas 
 A [auditoria UR01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46910283011) confirmou as 78 reservas e executou o gerador dos sete mapas da abertura sem montá-los. A [prova anterior](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46086512056) foi em outro perfil, com IDs 276–282; não é prova do remapeamento.
 
 O [ensaio UR02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46911902556) andou 249 passos nas 12 transferências de ida e volta da abertura, efetivamente usando os MapIDs 4000–4006. A missão, encontros e save ainda não fazem parte desse recibo.
+
+O [ensaio UR03d no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46920805860) validou os sete mapas e as 12 passagens, o bloqueio antes de receber o parceiro, a missão do canal, as duas opções do encontro nativo da Rota 1 e a reabertura do save descartável do Centro de Accumula (4006) no mesmo processo. O teste não migrou save legado, não instalou em produção e não montou as outras 71 referências.
+
+## Kalos no ramo isolado MapID Lab
+
+O [inventário KLR01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46922742248) contou **165 mapas com geometria autoral** e estilos dos tilesets de Kanto (papéis 5, 7 e 36) na fonte imutável `20205a1ef79766b783b72add9989741ad46c3888`. A [tabela candidata](../qa/mapid_lab/kalos_lab_candidate.json) reserva **5000–5164**, começando pelos 11 mapas da abertura (5000–5010, do quarto ao ginásio de Santalune). As reservas não são instalação: nenhum mapa de Kalos está montado neste perfil. Não há aliases dos antigos IDs de prévia, lançamento ou migração de saves.

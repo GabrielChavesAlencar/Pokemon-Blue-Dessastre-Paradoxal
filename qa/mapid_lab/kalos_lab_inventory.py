@@ -53,5 +53,22 @@ def main(root, out):
     for s in stats:
         print("KALOS_LAYOUT", s["symbol"], s["width"], s["height"], s["palette_role"], s["geometry_sha256"])
 
+    from registry import validate, reserve
+    here = Path(__file__).resolve().parent
+    registered = json.loads((here / "extended_registry.json").read_text(encoding="utf-8"))
+    candidate = json.loads((here / "kalos_lab_candidate.json").read_text(encoding="utf-8"))
+    need(candidate["source"] == SOURCE, "candidate source differs")
+    validate(registered)
+    expected = dict(registered, maps={k:v for k,v in registered["maps"].items() if v["owner"] != "kalos"})
+    projected = []
+    for item in stats:
+        key = "kalos:xy:" + item["symbol"].lower()
+        number = reserve(expected, key, "klr01:authored:" + item["geometry_sha256"])
+        projected.append(dict(item, key=key, id=number))
+    need(len(projected) == 165 and [m["id"] for m in projected] == list(range(5000,5165)),
+         "Kalos reservations no longer occupy the exact established block")
+    need(candidate["maps"] == projected and expected == registered, "canonical reservation or geometry mismatch")
+    print("MAPID_KALOS_KLR02_165_AUTHORED_COLLISION_FREE_RESERVATIONS_OK", "reserved=165 opening=11 mounted=0")
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]))

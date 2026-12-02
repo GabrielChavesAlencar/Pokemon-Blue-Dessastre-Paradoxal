@@ -6092,6 +6092,1986 @@
           "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
         ]
       ]
+    },
+    "kalos:xy:quarto": {
+      "owner": "kalos",
+      "id": 5000,
+      "state": "reserved",
+      "evidence": "klr01:authored:6f9ac421748f8e52f9070b2d6776a49ea5a435d17c643354f8dbacf54e9e853c",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:6f9ac421748f8e52f9070b2d6776a49ea5a435d17c643354f8dbacf54e9e853c"
+        ]
+      ]
+    },
+    "kalos:xy:terreo": {
+      "owner": "kalos",
+      "id": 5001,
+      "state": "reserved",
+      "evidence": "klr01:authored:a9ddac64228c42dde68217157813c53049cc1b2281b8f5ffedba295e1d9734a8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a9ddac64228c42dde68217157813c53049cc1b2281b8f5ffedba295e1d9734a8"
+        ]
+      ]
+    },
+    "kalos:xy:vaniville": {
+      "owner": "kalos",
+      "id": 5002,
+      "state": "reserved",
+      "evidence": "klr01:authored:0cf89873a34bdb844965ea2b8b9a9f5c0ec01a0c422b4a5b89b97840445d52fb",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:0cf89873a34bdb844965ea2b8b9a9f5c0ec01a0c422b4a5b89b97840445d52fb"
+        ]
+      ]
+    },
+    "kalos:xy:r01": {
+      "owner": "kalos",
+      "id": 5003,
+      "state": "reserved",
+      "evidence": "klr01:authored:9bb642b8d25e5bad79ec32c0d52c6f02eaf96fbed37ae0544376a18a9a727691",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:9bb642b8d25e5bad79ec32c0d52c6f02eaf96fbed37ae0544376a18a9a727691"
+        ]
+      ]
+    },
+    "kalos:xy:aquacorde": {
+      "owner": "kalos",
+      "id": 5004,
+      "state": "reserved",
+      "evidence": "klr01:authored:a4f4cadfce4e4a1cab29fa8642ae75c8d67a4353427cf38446f3fec778ad5b10",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a4f4cadfce4e4a1cab29fa8642ae75c8d67a4353427cf38446f3fec778ad5b10"
+        ]
+      ]
+    },
+    "kalos:xy:r02": {
+      "owner": "kalos",
+      "id": 5005,
+      "state": "reserved",
+      "evidence": "klr01:authored:b5b8efd20f83f6835b59f4be6ec7a363dcfa0384d8cd2d8f9c39a9f8599472f1",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:b5b8efd20f83f6835b59f4be6ec7a363dcfa0384d8cd2d8f9c39a9f8599472f1"
+        ]
+      ]
+    },
+    "kalos:xy:floresta": {
+      "owner": "kalos",
+      "id": 5006,
+      "state": "reserved",
+      "evidence": "klr01:authored:12db16d29c193174bd6dc401b95bce38a35ba162ac08704019513f5554918bd4",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:12db16d29c193174bd6dc401b95bce38a35ba162ac08704019513f5554918bd4"
+        ]
+      ]
+    },
+    "kalos:xy:r03": {
+      "owner": "kalos",
+      "id": 5007,
+      "state": "reserved",
+      "evidence": "klr01:authored:cfac8ea9cf62be733f837c024a02334e908e65755ba6e63942145af0c0e53596",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:cfac8ea9cf62be733f837c024a02334e908e65755ba6e63942145af0c0e53596"
+        ]
+      ]
+    },
+    "kalos:xy:santalune": {
+      "owner": "kalos",
+      "id": 5008,
+      "state": "reserved",
+      "evidence": "klr01:authored:3c4be1dcf8d6defdcef08c465f1f5d1e69cbbe9e3f8268c3851a5755eb1f30c7",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3c4be1dcf8d6defdcef08c465f1f5d1e69cbbe9e3f8268c3851a5755eb1f30c7"
+        ]
+      ]
+    },
+    "kalos:xy:centro": {
+      "owner": "kalos",
+      "id": 5009,
+      "state": "reserved",
+      "evidence": "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc"
+        ]
+      ]
+    },
+    "kalos:xy:ginasio": {
+      "owner": "kalos",
+      "id": 5010,
+      "state": "reserved",
+      "evidence": "klr01:authored:8c880eeff3d0c2767e859297c288007adce0802a5cd4558e01c0ad32cee416d6",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:8c880eeff3d0c2767e859297c288007adce0802a5cd4558e01c0ad32cee416d6"
+        ]
+      ]
+    },
+    "kalos:xy:ambrette": {
+      "owner": "kalos",
+      "id": 5011,
+      "state": "reserved",
+      "evidence": "klr01:authored:06092d2603b42e4d299bb96bd20982f81b6a2f66e7cfd3ef8013bf255ff89df2",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:06092d2603b42e4d299bb96bd20982f81b6a2f66e7cfd3ef8013bf255ff89df2"
+        ]
+      ]
+    },
+    "kalos:xy:anistar": {
+      "owner": "kalos",
+      "id": 5012,
+      "state": "reserved",
+      "evidence": "klr01:authored:ab84fc49d1e40365ec108d365fb2eebd11ff2621b782448bdf9cc805db59ea77",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:ab84fc49d1e40365ec108d365fb2eebd11ff2621b782448bdf9cc805db59ea77"
+        ]
+      ]
+    },
+    "kalos:xy:anistar_ginasio": {
+      "owner": "kalos",
+      "id": 5013,
+      "state": "reserved",
+      "evidence": "klr01:authored:42a15ef2a44b39352c2f5a4d8cf712a7f248bbb5addb8380be37ca764c4107cf",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:42a15ef2a44b39352c2f5a4d8cf712a7f248bbb5addb8380be37ca764c4107cf"
+        ]
+      ]
+    },
+    "kalos:xy:anistar_olympia": {
+      "owner": "kalos",
+      "id": 5014,
+      "state": "reserved",
+      "evidence": "klr01:authored:262fafb4a530b7d161a54b148d273371b531b14a777ee1fb0b13f048acc6e5e8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:262fafb4a530b7d161a54b148d273371b531b14a777ee1fb0b13f048acc6e5e8"
+        ]
+      ]
+    },
+    "kalos:xy:anistar_relogio": {
+      "owner": "kalos",
+      "id": 5015,
+      "state": "reserved",
+      "evidence": "klr01:authored:21becdc919739eb879980ed4c37e38bf30cd30513212c5435fba24a37c6f2a3d",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:21becdc919739eb879980ed4c37e38bf30cd30513212c5435fba24a37c6f2a3d"
+        ]
+      ]
+    },
+    "kalos:xy:aquario_ambrette": {
+      "owner": "kalos",
+      "id": 5016,
+      "state": "reserved",
+      "evidence": "klr01:authored:a390348de3692efe9b91c10daef7e7ae0b6850d0d8294cabc7d3c31f4ec0c18a",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a390348de3692efe9b91c10daef7e7ae0b6850d0d8294cabc7d3c31f4ec0c18a"
+        ]
+      ]
+    },
+    "kalos:xy:arena_shalour": {
+      "owner": "kalos",
+      "id": 5017,
+      "state": "reserved",
+      "evidence": "klr01:authored:d8fe559b3c9859045e0d129bb4079d5d11c2a9de0800df55b4b3745291d0d044",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d8fe559b3c9859045e0d129bb4079d5d11c2a9de0800df55b4b3745291d0d044"
+        ]
+      ]
+    },
+    "kalos:xy:azure_baia": {
+      "owner": "kalos",
+      "id": 5018,
+      "state": "reserved",
+      "evidence": "klr01:authored:329b618dc5545e4b8072deabe9163c95a2741128b2d094a4bdc27bbfaa7e826a",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:329b618dc5545e4b8072deabe9163c95a2741128b2d094a4bdc27bbfaa7e826a"
+        ]
+      ]
+    },
+    "kalos:xy:azure_estreito": {
+      "owner": "kalos",
+      "id": 5019,
+      "state": "reserved",
+      "evidence": "klr01:authored:44ca36b4fd080d303dd3ab6ec950ae4ed8355879f2fad86db7d624866f016702",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:44ca36b4fd080d303dd3ab6ec950ae4ed8355879f2fad86db7d624866f016702"
+        ]
+      ]
+    },
+    "kalos:xy:battle_chateau": {
+      "owner": "kalos",
+      "id": 5020,
+      "state": "reserved",
+      "evidence": "klr01:authored:1ce7307481b9e305e5a4fd79cf820987f79e536c4067d4506724280be204259d",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:1ce7307481b9e305e5a4fd79cf820987f79e536c4067d4506724280be204259d"
+        ]
+      ]
+    },
+    "kalos:xy:cafe_lysandre": {
+      "owner": "kalos",
+      "id": 5021,
+      "state": "reserved",
+      "evidence": "klr01:authored:80fd3acfa30757eeaab5ff37c860cbd1e33fad903493f8566553c4fe2efd2713",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:80fd3acfa30757eeaab5ff37c860cbd1e33fad903493f8566553c4fe2efd2713"
+        ]
+      ]
+    },
+    "kalos:xy:camphrier": {
+      "owner": "kalos",
+      "id": 5022,
+      "state": "reserved",
+      "evidence": "klr01:authored:8095cdb88a1280d7bc23e9513bc87c674022cf8fccb8cced43c5ea040dfba3fd",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:8095cdb88a1280d7bc23e9513bc87c674022cf8fccb8cced43c5ea040dfba3fd"
+        ]
+      ]
+    },
+    "kalos:xy:campos_berries": {
+      "owner": "kalos",
+      "id": 5023,
+      "state": "reserved",
+      "evidence": "klr01:authored:69cef4190957e7182c14f005b84414202d87b70f6ecf99217b1d0b95b89c06bf",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:69cef4190957e7182c14f005b84414202d87b70f6ecf99217b1d0b95b89c06bf"
+        ]
+      ]
+    },
+    "kalos:xy:casa_golpes_dendemille": {
+      "owner": "kalos",
+      "id": 5024,
+      "state": "reserved",
+      "evidence": "klr01:authored:8d672f482be169cf60e304b6c10b880afd8996bddbdc08f63ac3cf87eb161390",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:8d672f482be169cf60e304b6c10b880afd8996bddbdc08f63ac3cf87eb161390"
+        ]
+      ]
+    },
+    "kalos:xy:caverna_conexao": {
+      "owner": "kalos",
+      "id": 5025,
+      "state": "reserved",
+      "evidence": "klr01:authored:f157f21d950f8ce956a6cf6e27b0db3d50ed0fbb20da96df22f34dc23fd52e48",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:f157f21d950f8ce956a6cf6e27b0db3d50ed0fbb20da96df22f34dc23fd52e48"
+        ]
+      ]
+    },
+    "kalos:xy:centro_cyllage": {
+      "owner": "kalos",
+      "id": 5026,
+      "state": "reserved",
+      "evidence": "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc"
+        ]
+      ]
+    },
+    "kalos:xy:centro_geosenge": {
+      "owner": "kalos",
+      "id": 5027,
+      "state": "reserved",
+      "evidence": "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc"
+        ]
+      ]
+    },
+    "kalos:xy:centro_lumiose_norte": {
+      "owner": "kalos",
+      "id": 5028,
+      "state": "reserved",
+      "evidence": "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc"
+        ]
+      ]
+    },
+    "kalos:xy:centro_pokemon_anistar": {
+      "owner": "kalos",
+      "id": 5029,
+      "state": "reserved",
+      "evidence": "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd"
+        ]
+      ]
+    },
+    "kalos:xy:centro_pokemon_couriway": {
+      "owner": "kalos",
+      "id": 5030,
+      "state": "reserved",
+      "evidence": "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd"
+        ]
+      ]
+    },
+    "kalos:xy:centro_pokemon_dendemille": {
+      "owner": "kalos",
+      "id": 5031,
+      "state": "reserved",
+      "evidence": "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd"
+        ]
+      ]
+    },
+    "kalos:xy:centro_pokemon_laverre": {
+      "owner": "kalos",
+      "id": 5032,
+      "state": "reserved",
+      "evidence": "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd"
+        ]
+      ]
+    },
+    "kalos:xy:centro_pokemon_snowbelle": {
+      "owner": "kalos",
+      "id": 5033,
+      "state": "reserved",
+      "evidence": "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd"
+        ]
+      ]
+    },
+    "kalos:xy:centro_shalour": {
+      "owner": "kalos",
+      "id": 5034,
+      "state": "reserved",
+      "evidence": "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc"
+        ]
+      ]
+    },
+    "kalos:xy:cintilante_escavacao": {
+      "owner": "kalos",
+      "id": 5035,
+      "state": "reserved",
+      "evidence": "klr01:authored:3375b1df87234b0bc18afb41125d0b7f2dbaa891c80294617d1facf7847a07bb",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3375b1df87234b0bc18afb41125d0b7f2dbaa891c80294617d1facf7847a07bb"
+        ]
+      ]
+    },
+    "kalos:xy:cintilante_galeria": {
+      "owner": "kalos",
+      "id": 5036,
+      "state": "reserved",
+      "evidence": "klr01:authored:d80bb85b0f39f3a1b528642231486bebfb528ca60d5725f6063822158b20a104",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d80bb85b0f39f3a1b528642231486bebfb528ca60d5725f6063822158b20a104"
+        ]
+      ]
+    },
+    "kalos:xy:coumarine_alta": {
+      "owner": "kalos",
+      "id": 5037,
+      "state": "reserved",
+      "evidence": "klr01:authored:2794b2c05d5ad932b85bfa0e90557beef5db6b3fadb8209ef53029b30ce4e415",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2794b2c05d5ad932b85bfa0e90557beef5db6b3fadb8209ef53029b30ce4e415"
+        ]
+      ]
+    },
+    "kalos:xy:coumarine_centro": {
+      "owner": "kalos",
+      "id": 5038,
+      "state": "reserved",
+      "evidence": "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc"
+        ]
+      ]
+    },
+    "kalos:xy:coumarine_copa": {
+      "owner": "kalos",
+      "id": 5039,
+      "state": "reserved",
+      "evidence": "klr01:authored:1b7c992dfb92420412f5bfe4baf9a229575cff29c2626b499df62e3631dc35e1",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:1b7c992dfb92420412f5bfe4baf9a229575cff29c2626b499df62e3631dc35e1"
+        ]
+      ]
+    },
+    "kalos:xy:coumarine_estacao_alta": {
+      "owner": "kalos",
+      "id": 5040,
+      "state": "reserved",
+      "evidence": "klr01:authored:e070f48d20ce2391ce95d5b704292c0a73f21e6d6e1ec3e49de3a1aa23002131",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e070f48d20ce2391ce95d5b704292c0a73f21e6d6e1ec3e49de3a1aa23002131"
+        ]
+      ]
+    },
+    "kalos:xy:coumarine_estacao_marina": {
+      "owner": "kalos",
+      "id": 5041,
+      "state": "reserved",
+      "evidence": "klr01:authored:4d97f977dbee9b4eb4882420ccf56a177aa8f0e572d02e7d0117683facadc1ea",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:4d97f977dbee9b4eb4882420ccf56a177aa8f0e572d02e7d0117683facadc1ea"
+        ]
+      ]
+    },
+    "kalos:xy:coumarine_marina": {
+      "owner": "kalos",
+      "id": 5042,
+      "state": "reserved",
+      "evidence": "klr01:authored:3b0181dea673957fab64bd7dc351b87d9b485cbfe9a402804bc6c70a847d82a4",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3b0181dea673957fab64bd7dc351b87d9b485cbfe9a402804bc6c70a847d82a4"
+        ]
+      ]
+    },
+    "kalos:xy:couriway": {
+      "owner": "kalos",
+      "id": 5043,
+      "state": "reserved",
+      "evidence": "klr01:authored:004178e1ad3316da4e16296ec37bb22362ffd1a13d06a3ca8320734ca2cd25c8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:004178e1ad3316da4e16296ec37bb22362ffd1a13d06a3ca8320734ca2cd25c8"
+        ]
+      ]
+    },
+    "kalos:xy:creche_r07": {
+      "owner": "kalos",
+      "id": 5044,
+      "state": "reserved",
+      "evidence": "klr01:authored:3ecd07321c299f7403a63f4bb154def44db78a2de6c669cb684c0c97fe60a6f8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3ecd07321c299f7403a63f4bb154def44db78a2de6c669cb684c0c97fe60a6f8"
+        ]
+      ]
+    },
+    "kalos:xy:cyllage": {
+      "owner": "kalos",
+      "id": 5045,
+      "state": "reserved",
+      "evidence": "klr01:authored:2691abdc055c4844a50975be4ef76879f8f3ccf5dfd53cf30056af6743329893",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2691abdc055c4844a50975be4ef76879f8f3ccf5dfd53cf30056af6743329893"
+        ]
+      ]
+    },
+    "kalos:xy:dendemille": {
+      "owner": "kalos",
+      "id": 5046,
+      "state": "reserved",
+      "evidence": "klr01:authored:b8404bcafb78becb19a5d0979e5bb4c79a853910332b0493a7d11d1aa101df40",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:b8404bcafb78becb19a5d0979e5bb4c79a853910332b0493a7d11d1aa101df40"
+        ]
+      ]
+    },
+    "kalos:xy:estacao_kiloude_tmv": {
+      "owner": "kalos",
+      "id": 5047,
+      "state": "reserved",
+      "evidence": "klr01:authored:2e7dedd43bff2dec2a01ca1f91cb21bd26569ece436655eb943c5b9249a9acb1",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2e7dedd43bff2dec2a01ca1f91cb21bd26569ece436655eb943c5b9249a9acb1"
+        ]
+      ]
+    },
+    "kalos:xy:estacao_lumiose_tmv_isolada": {
+      "owner": "kalos",
+      "id": 5048,
+      "state": "reserved",
+      "evidence": "klr01:authored:f2ef9c9b5b80343491b2a401b42eef740b29a4e0b7f117dac43130c698df4124",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:f2ef9c9b5b80343491b2a401b42eef740b29a4e0b7f117dac43130c698df4124"
+        ]
+      ]
+    },
+    "kalos:xy:fabrica_pokebolas_comando": {
+      "owner": "kalos",
+      "id": 5049,
+      "state": "reserved",
+      "evidence": "klr01:authored:9d0d9d9fda5b4aa9ebc67f03d59f901e12fe16b7845639c5139e195afea14439",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:9d0d9d9fda5b4aa9ebc67f03d59f901e12fe16b7845639c5139e195afea14439"
+        ]
+      ]
+    },
+    "kalos:xy:fabrica_pokebolas_patio": {
+      "owner": "kalos",
+      "id": 5050,
+      "state": "reserved",
+      "evidence": "klr01:authored:904375cd99e3795a266a5a41fc6637aaf7316f2fb45a10d1c9badca67789b8e1",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:904375cd99e3795a266a5a41fc6637aaf7316f2fb45a10d1c9badca67789b8e1"
+        ]
+      ]
+    },
+    "kalos:xy:fabrica_pokebolas_producao": {
+      "owner": "kalos",
+      "id": 5051,
+      "state": "reserved",
+      "evidence": "klr01:authored:a4ad773a8c307abab8fc9c57bd9e35ebe649d49f00f1dadbccd2741d41ad2ff0",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a4ad773a8c307abab8fc9c57bd9e35ebe649d49f00f1dadbccd2741d41ad2ff0"
+        ]
+      ]
+    },
+    "kalos:xy:frost_entrada": {
+      "owner": "kalos",
+      "id": 5052,
+      "state": "reserved",
+      "evidence": "klr01:authored:99f49b3a01bf295abf22af988b37095bd2a5b627c3321738612dee7d151a59aa",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:99f49b3a01bf295abf22af988b37095bd2a5b627c3321738612dee7d151a59aa"
+        ]
+      ]
+    },
+    "kalos:xy:frost_gelo": {
+      "owner": "kalos",
+      "id": 5053,
+      "state": "reserved",
+      "evidence": "klr01:authored:26e882fcdc04d83778a6cec3480ddfddb5f9e48db6c4da838519c1293ca47360",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:26e882fcdc04d83778a6cec3480ddfddb5f9e48db6c4da838519c1293ca47360"
+        ]
+      ]
+    },
+    "kalos:xy:frost_refugio": {
+      "owner": "kalos",
+      "id": 5054,
+      "state": "reserved",
+      "evidence": "klr01:authored:0c9a367c429743005fa7126b225db7574704b326a1d930be711f320229d83fef",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:0c9a367c429743005fa7126b225db7574704b326a1d930be711f320229d83fef"
+        ]
+      ]
+    },
+    "kalos:xy:geosenge": {
+      "owner": "kalos",
+      "id": 5055,
+      "state": "reserved",
+      "evidence": "klr01:authored:23f7a72db0447768868c90b1dbb061619d24e707c6ec58292aa02309b460ce9f",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:23f7a72db0447768868c90b1dbb061619d24e707c6ec58292aa02309b460ce9f"
+        ]
+      ]
+    },
+    "kalos:xy:ginasio_coumarine": {
+      "owner": "kalos",
+      "id": 5056,
+      "state": "reserved",
+      "evidence": "klr01:authored:14ab6cd383436f5adb80af6c2c39b9dd586ea66ebf383259ffb3e7b4b4b4d1b5",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:14ab6cd383436f5adb80af6c2c39b9dd586ea66ebf383259ffb3e7b4b4b4d1b5"
+        ]
+      ]
+    },
+    "kalos:xy:ginasio_cyllage": {
+      "owner": "kalos",
+      "id": 5057,
+      "state": "reserved",
+      "evidence": "klr01:authored:3b278b39dbc0ff8f970f6ac89679a79bc57aaa4785fba8d827d2b1af3ba07ece",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3b278b39dbc0ff8f970f6ac89679a79bc57aaa4785fba8d827d2b1af3ba07ece"
+        ]
+      ]
+    },
+    "kalos:xy:ginasio_shalour": {
+      "owner": "kalos",
+      "id": 5058,
+      "state": "reserved",
+      "evidence": "klr01:authored:e48f42f1bc967840e43b80575be42f09ff5aa446d5b0fe6a1dc1d1f354717dfb",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e48f42f1bc967840e43b80575be42f09ff5aa446d5b0fe6a1dc1d1f354717dfb"
+        ]
+      ]
+    },
+    "kalos:xy:gruta_desconhecida": {
+      "owner": "kalos",
+      "id": 5059,
+      "state": "reserved",
+      "evidence": "klr01:authored:f1843593a4f3baa2d901b4674a9e3063fe978f4d2115c30b800acfadcbdfa4c1",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:f1843593a4f3baa2d901b4674a9e3063fe978f4d2115c30b800acfadcbdfa4c1"
+        ]
+      ]
+    },
+    "kalos:xy:gruta_do_espirito": {
+      "owner": "kalos",
+      "id": 5060,
+      "state": "reserved",
+      "evidence": "klr01:authored:a4b972b086b97e766ed59fe3146a4bdd61cf22145708968c21683a5013d7408d",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a4b972b086b97e766ed59fe3146a4bdd61cf22145708968c21683a5013d7408d"
+        ]
+      ]
+    },
+    "kalos:xy:hq_flare_entrada": {
+      "owner": "kalos",
+      "id": 5061,
+      "state": "reserved",
+      "evidence": "klr01:authored:2b369b5830ef1abf7b754c1fa75420c4a194adff391375df3f5e4e908e78c961",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2b369b5830ef1abf7b754c1fa75420c4a194adff391375df3f5e4e908e78c961"
+        ]
+      ]
+    },
+    "kalos:xy:hq_flare_perimetro": {
+      "owner": "kalos",
+      "id": 5062,
+      "state": "reserved",
+      "evidence": "klr01:authored:e9e90e008b9b288f7414e68b6ede41f8c9845df70253e8c0ef619f133ef78ca4",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e9e90e008b9b288f7414e68b6ede41f8c9845df70253e8c0ef619f133ef78ca4"
+        ]
+      ]
+    },
+    "kalos:xy:hq_flare_saida_servico": {
+      "owner": "kalos",
+      "id": 5063,
+      "state": "reserved",
+      "evidence": "klr01:authored:0dbcc984a3f675301922935ca79945fff0fe07a6605344232bc230814ad457c8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:0dbcc984a3f675301922935ca79945fff0fe07a6605344232bc230814ad457c8"
+        ]
+      ]
+    },
+    "kalos:xy:kiloude_lago_norte": {
+      "owner": "kalos",
+      "id": 5064,
+      "state": "reserved",
+      "evidence": "klr01:authored:6ce86894084b743b9fed13c03c614b5b20b1298435b0db317f78790ce70f354b",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:6ce86894084b743b9fed13c03c614b5b20b1298435b0db317f78790ce70f354b"
+        ]
+      ]
+    },
+    "kalos:xy:kiloude_maison_saguao": {
+      "owner": "kalos",
+      "id": 5065,
+      "state": "reserved",
+      "evidence": "klr01:authored:2776ecbbbc5ad21e6bb886a277398a144e3f6a396e7c70a01861054f9e3f2044",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2776ecbbbc5ad21e6bb886a277398a144e3f6a396e7c70a01861054f9e3f2044"
+        ]
+      ]
+    },
+    "kalos:xy:kiloude_maison_singles": {
+      "owner": "kalos",
+      "id": 5066,
+      "state": "reserved",
+      "evidence": "klr01:authored:6d8a087381938b214ab0809cbf9882f2c9ffaaae8a73eafcc17e40820afd53b8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:6d8a087381938b214ab0809cbf9882f2c9ffaaae8a73eafcc17e40820afd53b8"
+        ]
+      ]
+    },
+    "kalos:xy:kiloude_praca": {
+      "owner": "kalos",
+      "id": 5067,
+      "state": "reserved",
+      "evidence": "klr01:authored:077ca254d30dbbce23f280168aa2df17e1f239a6724a661f7726d6a9ebf62026",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:077ca254d30dbbce23f280168aa2df17e1f239a6724a661f7726d6a9ebf62026"
+        ]
+      ]
+    },
+    "kalos:xy:kiloude_safari_observacao": {
+      "owner": "kalos",
+      "id": 5068,
+      "state": "reserved",
+      "evidence": "klr01:authored:17c8a4996cd339965ae8933e6e53407d0237c83fd8fbc60bb6893d1eb1eb8f56",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:17c8a4996cd339965ae8933e6e53407d0237c83fd8fbc60bb6893d1eb1eb8f56"
+        ]
+      ]
+    },
+    "kalos:xy:kiloude_safari_recepcao": {
+      "owner": "kalos",
+      "id": 5069,
+      "state": "reserved",
+      "evidence": "klr01:authored:acedb3e3b24ee28e942b98e0241a89275434f76167359e1b41dab1e48b6ecdba",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:acedb3e3b24ee28e942b98e0241a89275434f76167359e1b41dab1e48b6ecdba"
+        ]
+      ]
+    },
+    "kalos:xy:lab_fosseis": {
+      "owner": "kalos",
+      "id": 5070,
+      "state": "reserved",
+      "evidence": "klr01:authored:3ecd07321c299f7403a63f4bb154def44db78a2de6c669cb684c0c97fe60a6f8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3ecd07321c299f7403a63f4bb154def44db78a2de6c669cb684c0c97fe60a6f8"
+        ]
+      ]
+    },
+    "kalos:xy:lab_sycamore": {
+      "owner": "kalos",
+      "id": 5071,
+      "state": "reserved",
+      "evidence": "klr01:authored:d02151d9060e41d94fa1e765af525c009c86890c66ff0574fb43b9c167a2abd4",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d02151d9060e41d94fa1e765af525c009c86890c66ff0574fb43b9c167a2abd4"
+        ]
+      ]
+    },
+    "kalos:xy:laverre_ala_leste": {
+      "owner": "kalos",
+      "id": 5072,
+      "state": "reserved",
+      "evidence": "klr01:authored:4075965af735d6a866efaf7799cf3779ea4e3cc05453c37448c0595f43aa5125",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:4075965af735d6a866efaf7799cf3779ea4e3cc05453c37448c0595f43aa5125"
+        ]
+      ]
+    },
+    "kalos:xy:laverre_ala_oeste": {
+      "owner": "kalos",
+      "id": 5073,
+      "state": "reserved",
+      "evidence": "klr01:authored:f67ae5b9156099db9d1b253fc7a3f5eae2d65bb1fbbf017a689ff85c74a68241",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:f67ae5b9156099db9d1b253fc7a3f5eae2d65bb1fbbf017a689ff85c74a68241"
+        ]
+      ]
+    },
+    "kalos:xy:laverre_centro": {
+      "owner": "kalos",
+      "id": 5074,
+      "state": "reserved",
+      "evidence": "klr01:authored:17f1ac63e05758ae9e72311ea5afb5c49b8878f972fd058d0bccbac47b7d3623",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:17f1ac63e05758ae9e72311ea5afb5c49b8878f972fd058d0bccbac47b7d3623"
+        ]
+      ]
+    },
+    "kalos:xy:laverre_clube": {
+      "owner": "kalos",
+      "id": 5075,
+      "state": "reserved",
+      "evidence": "klr01:authored:9cc4628e927759ba625c9bdd3f28bfd6e82a90f1bd3d415da314de2a0ab559d2",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:9cc4628e927759ba625c9bdd3f28bfd6e82a90f1bd3d415da314de2a0ab559d2"
+        ]
+      ]
+    },
+    "kalos:xy:laverre_entrada": {
+      "owner": "kalos",
+      "id": 5076,
+      "state": "reserved",
+      "evidence": "klr01:authored:07b6ccce4c1673616863265fbf29965d26fd8d723c348642f553e25088d458aa",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:07b6ccce4c1673616863265fbf29965d26fd8d723c348642f553e25088d458aa"
+        ]
+      ]
+    },
+    "kalos:xy:laverre_ginasio": {
+      "owner": "kalos",
+      "id": 5077,
+      "state": "reserved",
+      "evidence": "klr01:authored:608a1f27e65eb318ab58969ce29c52aad40c5c1b1596fcb0337a8e42f62f781d",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:608a1f27e65eb318ab58969ce29c52aad40c5c1b1596fcb0337a8e42f62f781d"
+        ]
+      ]
+    },
+    "kalos:xy:laverre_valerie": {
+      "owner": "kalos",
+      "id": 5078,
+      "state": "reserved",
+      "evidence": "klr01:authored:87993b16936277660c703f5ff7061d751a0c7ef28813af94c6676a647cc0b31a",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:87993b16936277660c703f5ff7061d751a0c7ef28813af94c6676a647cc0b31a"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_az": {
+      "owner": "kalos",
+      "id": 5079,
+      "state": "reserved",
+      "evidence": "klr01:authored:d58fc4dbf7f730c893c393b7f9df6555fed3e0705e803dd7fafe4a1c178a0568",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d58fc4dbf7f730c893c393b7f9df6555fed3e0705e803dd7fafe4a1c178a0568"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_diantha": {
+      "owner": "kalos",
+      "id": 5080,
+      "state": "reserved",
+      "evidence": "klr01:authored:c17fb63724c2889c78f69589659533e8a05abef27d8fe23adcbb4ee4edd865eb",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:c17fb63724c2889c78f69589659533e8a05abef27d8fe23adcbb4ee4edd865eb"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_drasna": {
+      "owner": "kalos",
+      "id": 5081,
+      "state": "reserved",
+      "evidence": "klr01:authored:51c14a6945bf44361c1793700b3e60c59676dc049728984cbc4002e0d37b2da0",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:51c14a6945bf44361c1793700b3e60c59676dc049728984cbc4002e0d37b2da0"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_hall": {
+      "owner": "kalos",
+      "id": 5082,
+      "state": "reserved",
+      "evidence": "klr01:authored:ce21b5d7d6f972844c2754d5ea17d9b263ded97e489aa9069fde6455841b6a6b",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:ce21b5d7d6f972844c2754d5ea17d9b263ded97e489aa9069fde6455841b6a6b"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_malva": {
+      "owner": "kalos",
+      "id": 5083,
+      "state": "reserved",
+      "evidence": "klr01:authored:b15b8b6a98da6d7ca0b4f116612b6bbab7ac3ebbb7905097dec82ac8bb15f9fe",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:b15b8b6a98da6d7ca0b4f116612b6bbab7ac3ebbb7905097dec82ac8bb15f9fe"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_memorial": {
+      "owner": "kalos",
+      "id": 5084,
+      "state": "reserved",
+      "evidence": "klr01:authored:5396ad66a77dca2273094304c6cd1834fb1768388c72bc76f6fbf54830cc6ad7",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:5396ad66a77dca2273094304c6cd1834fb1768388c72bc76f6fbf54830cc6ad7"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_siebold": {
+      "owner": "kalos",
+      "id": 5085,
+      "state": "reserved",
+      "evidence": "klr01:authored:7e01872b9e14be0cd83be1ca6ffa85faa9876baa3d6fa2f9a12892c7664316de",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:7e01872b9e14be0cd83be1ca6ffa85faa9876baa3d6fa2f9a12892c7664316de"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_vestibulo": {
+      "owner": "kalos",
+      "id": 5086,
+      "state": "reserved",
+      "evidence": "klr01:authored:382b986d4dd4cbab2fb8597b4e145f9ef85e34a817cbfb8a64bd3a66701a51f7",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:382b986d4dd4cbab2fb8597b4e145f9ef85e34a817cbfb8a64bd3a66701a51f7"
+        ]
+      ]
+    },
+    "kalos:xy:liga_kalos_wikstrom": {
+      "owner": "kalos",
+      "id": 5087,
+      "state": "reserved",
+      "evidence": "klr01:authored:76489eee166e6d4bfc58e18044f3e8a47a3eb63016ad9fd721b1fe8f5e3b9509",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:76489eee166e6d4bfc58e18044f3e8a47a3eb63016ad9fd721b1fe8f5e3b9509"
+        ]
+      ]
+    },
+    "kalos:xy:loja_bicicleta": {
+      "owner": "kalos",
+      "id": 5088,
+      "state": "reserved",
+      "evidence": "klr01:authored:003d6500e027983cfc0433f81cfc8ff8b97f39b3ab63870a44992de52bbd15ab",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:003d6500e027983cfc0433f81cfc8ff8b97f39b3ab63870a44992de52bbd15ab"
+        ]
+      ]
+    },
+    "kalos:xy:looker_centro": {
+      "owner": "kalos",
+      "id": 5089,
+      "state": "reserved",
+      "evidence": "klr01:authored:4b2ac4aec4f4057938ddb8e3e5d11bc0a0b03bc0e855a6a0c79b9837989b795a",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:4b2ac4aec4f4057938ddb8e3e5d11bc0a0b03bc0e855a6a0c79b9837989b795a"
+        ]
+      ]
+    },
+    "kalos:xy:looker_herborista": {
+      "owner": "kalos",
+      "id": 5090,
+      "state": "reserved",
+      "evidence": "klr01:authored:d676ad4d1027b19fb41afb7ec4d691dc8d3962c3f34b2d01a432bb066578b278",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d676ad4d1027b19fb41afb7ec4d691dc8d3962c3f34b2d01a432bb066578b278"
+        ]
+      ]
+    },
+    "kalos:xy:looker_hotel": {
+      "owner": "kalos",
+      "id": 5091,
+      "state": "reserved",
+      "evidence": "klr01:authored:eae65a4c5ec4bcddf78ac30538d813d918aedd4dab30cb9669689f34d222bf40",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:eae65a4c5ec4bcddf78ac30538d813d918aedd4dab30cb9669689f34d222bf40"
+        ]
+      ]
+    },
+    "kalos:xy:looker_museu": {
+      "owner": "kalos",
+      "id": 5092,
+      "state": "reserved",
+      "evidence": "klr01:authored:c026ec2bbe50514f6a4fcf7326d8c9c08b39f743421d41a3f8a9a6cd0e619882",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:c026ec2bbe50514f6a4fcf7326d8c9c08b39f743421d41a3f8a9a6cd0e619882"
+        ]
+      ]
+    },
+    "kalos:xy:looker_torre": {
+      "owner": "kalos",
+      "id": 5093,
+      "state": "reserved",
+      "evidence": "klr01:authored:41705b5f87fa6404c9c236dfee45609a4fade4e90f411f0fb4ac5a98af3433c1",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:41705b5f87fa6404c9c236dfee45609a4fade4e90f411f0fb4ac5a98af3433c1"
+        ]
+      ]
+    },
+    "kalos:xy:lost_hotel_norte": {
+      "owner": "kalos",
+      "id": 5094,
+      "state": "reserved",
+      "evidence": "klr01:authored:cbdd65744d185c60c9c38f45516de29f09cb48a356a5526e0ab4217ef6a45a76",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:cbdd65744d185c60c9c38f45516de29f09cb48a356a5526e0ab4217ef6a45a76"
+        ]
+      ]
+    },
+    "kalos:xy:lost_hotel_sul": {
+      "owner": "kalos",
+      "id": 5095,
+      "state": "reserved",
+      "evidence": "klr01:authored:48c2e18426b67ec4dd8820839bc763f35ff61c53c1edac6a73b2e4fa04a3b311",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:48c2e18426b67ec4dd8820839bc763f35ff61c53c1edac6a73b2e4fa04a3b311"
+        ]
+      ]
+    },
+    "kalos:xy:lumiose_looker_escritorio": {
+      "owner": "kalos",
+      "id": 5096,
+      "state": "reserved",
+      "evidence": "klr01:authored:6717398192ee93512526508a01a4d751825eaf48b4beb283cfa47ee959b15427",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:6717398192ee93512526508a01a4d751825eaf48b4beb283cfa47ee959b15427"
+        ]
+      ]
+    },
+    "kalos:xy:lumiose_norte": {
+      "owner": "kalos",
+      "id": 5097,
+      "state": "reserved",
+      "evidence": "klr01:authored:872614c009fc9e8212ee086bbc772aa6bab40ab5f5cfaec5a961f719072ef6e5",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:872614c009fc9e8212ee086bbc772aa6bab40ab5f5cfaec5a961f719072ef6e5"
+        ]
+      ]
+    },
+    "kalos:xy:lumiose_rouge_isolada": {
+      "owner": "kalos",
+      "id": 5098,
+      "state": "reserved",
+      "evidence": "klr01:authored:fd4f27e1f699fb09a7f34b2c28c29dff007948e497121dd37fdb6c8d025decc6",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:fd4f27e1f699fb09a7f34b2c28c29dff007948e497121dd37fdb6c8d025decc6"
+        ]
+      ]
+    },
+    "kalos:xy:lumiose_sul": {
+      "owner": "kalos",
+      "id": 5099,
+      "state": "reserved",
+      "evidence": "klr01:authored:80f0295f421fd7b7d191067a15b7446c47c994b1a4e95b3ab9399698e221a7b7",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:80f0295f421fd7b7d191067a15b7446c47c994b1a4e95b3ab9399698e221a7b7"
+        ]
+      ]
+    },
+    "kalos:xy:lysandre_ala_leste": {
+      "owner": "kalos",
+      "id": 5100,
+      "state": "reserved",
+      "evidence": "klr01:authored:b04cf019135140b8fe2a45d8092f932e39d39f84a74488e01f89fdd87b67b6ac",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:b04cf019135140b8fe2a45d8092f932e39d39f84a74488e01f89fdd87b67b6ac"
+        ]
+      ]
+    },
+    "kalos:xy:lysandre_ala_oeste": {
+      "owner": "kalos",
+      "id": 5101,
+      "state": "reserved",
+      "evidence": "klr01:authored:cf9e0bddc7f489345001586b2a5b0408254b1c8e57b7f2f08f713db3641ad5b4",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:cf9e0bddc7f489345001586b2a5b0408254b1c8e57b7f2f08f713db3641ad5b4"
+        ]
+      ]
+    },
+    "kalos:xy:lysandre_b1": {
+      "owner": "kalos",
+      "id": 5102,
+      "state": "reserved",
+      "evidence": "klr01:authored:aba73a6af4ace694a9229e21c17b4babe225bfa0a356d5477f1701ff1747116d",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:aba73a6af4ace694a9229e21c17b4babe225bfa0a356d5477f1701ff1747116d"
+        ]
+      ]
+    },
+    "kalos:xy:lysandre_b2": {
+      "owner": "kalos",
+      "id": 5103,
+      "state": "reserved",
+      "evidence": "klr01:authored:54db641bddf14a42902c9d1c42d197790e8779df70edbdce0a883cd3abcb468e",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:54db641bddf14a42902c9d1c42d197790e8779df70edbdce0a883cd3abcb468e"
+        ]
+      ]
+    },
+    "kalos:xy:lysandre_b3": {
+      "owner": "kalos",
+      "id": 5104,
+      "state": "reserved",
+      "evidence": "klr01:authored:2b97ccfc7a590d52ce16f492757d0143edfbc06c86230264113ce90964319f1a",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2b97ccfc7a590d52ce16f492757d0143edfbc06c86230264113ce90964319f1a"
+        ]
+      ]
+    },
+    "kalos:xy:lysandre_recepcao": {
+      "owner": "kalos",
+      "id": 5105,
+      "state": "reserved",
+      "evidence": "klr01:authored:3737241679a42b46c3159b8101f7d025305320d1ec81c977f1c6e33fd81df8b6",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3737241679a42b46c3159b8101f7d025305320d1ec81c977f1c6e33fd81df8b6"
+        ]
+      ]
+    },
+    "kalos:xy:parfum_jardim": {
+      "owner": "kalos",
+      "id": 5106,
+      "state": "reserved",
+      "evidence": "klr01:authored:933b3a49ccefd5ffb96845b82f57ac215c9763cc878310b7897ef93352f023d0",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:933b3a49ccefd5ffb96845b82f57ac215c9763cc878310b7897ef93352f023d0"
+        ]
+      ]
+    },
+    "kalos:xy:portao_montanha": {
+      "owner": "kalos",
+      "id": 5107,
+      "state": "reserved",
+      "evidence": "klr01:authored:daef215b999c7c96a5a56607c71f80faad39791061463cc2018f83be17ac21ba",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:daef215b999c7c96a5a56607c71f80faad39791061463cc2018f83be17ac21ba"
+        ]
+      ]
+    },
+    "kalos:xy:portico_r21_r22": {
+      "owner": "kalos",
+      "id": 5108,
+      "state": "reserved",
+      "evidence": "klr01:authored:6b9c72f86e0171e2bd35cc4bd1cc6ab760c205b9ae156c74d33611053801d4f3",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:6b9c72f86e0171e2bd35cc4bd1cc6ab760c205b9ae156c74d33611053801d4f3"
+        ]
+      ]
+    },
+    "kalos:xy:r04": {
+      "owner": "kalos",
+      "id": 5109,
+      "state": "reserved",
+      "evidence": "klr01:authored:2f5c9b7c412e9b3ee22698d079d626d5ac92b4981d524c1e81b1fb8322ce4910",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2f5c9b7c412e9b3ee22698d079d626d5ac92b4981d524c1e81b1fb8322ce4910"
+        ]
+      ]
+    },
+    "kalos:xy:r05": {
+      "owner": "kalos",
+      "id": 5110,
+      "state": "reserved",
+      "evidence": "klr01:authored:e156f731953c22ca5b269708c98f4e6a890d44abfffcb7baa7c836e826de19cf",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e156f731953c22ca5b269708c98f4e6a890d44abfffcb7baa7c836e826de19cf"
+        ]
+      ]
+    },
+    "kalos:xy:r06": {
+      "owner": "kalos",
+      "id": 5111,
+      "state": "reserved",
+      "evidence": "klr01:authored:2f3541f46ddcb26b4684b02cc9e887aacbe98369c02517848243d383074ff0e9",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:2f3541f46ddcb26b4684b02cc9e887aacbe98369c02517848243d383074ff0e9"
+        ]
+      ]
+    },
+    "kalos:xy:r07_leste": {
+      "owner": "kalos",
+      "id": 5112,
+      "state": "reserved",
+      "evidence": "klr01:authored:56b46b66dfd0b730b74efc859ee5732d3c5fc774660af7aaa90799d00af262db",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:56b46b66dfd0b730b74efc859ee5732d3c5fc774660af7aaa90799d00af262db"
+        ]
+      ]
+    },
+    "kalos:xy:r07_oeste": {
+      "owner": "kalos",
+      "id": 5113,
+      "state": "reserved",
+      "evidence": "klr01:authored:407b759015d0663c7f68659a44d91c9cdcd3f7a1a9d2152759d897131d749dcc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:407b759015d0663c7f68659a44d91c9cdcd3f7a1a9d2152759d897131d749dcc"
+        ]
+      ]
+    },
+    "kalos:xy:r08_alta": {
+      "owner": "kalos",
+      "id": 5114,
+      "state": "reserved",
+      "evidence": "klr01:authored:f8c022121f37d834486c1402835eb83b4ba8cddc2410bdf70138609deeed8999",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:f8c022121f37d834486c1402835eb83b4ba8cddc2410bdf70138609deeed8999"
+        ]
+      ]
+    },
+    "kalos:xy:r08_baixa": {
+      "owner": "kalos",
+      "id": 5115,
+      "state": "reserved",
+      "evidence": "klr01:authored:36c4286cacb76862c59b05da8506556716c863e06b4e49d6fd2d976783849090",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:36c4286cacb76862c59b05da8506556716c863e06b4e49d6fd2d976783849090"
+        ]
+      ]
+    },
+    "kalos:xy:r09": {
+      "owner": "kalos",
+      "id": 5116,
+      "state": "reserved",
+      "evidence": "klr01:authored:5ad7bab355ddc79f3c41ddce73694f549599f781638e30a168e89f15be74e144",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:5ad7bab355ddc79f3c41ddce73694f549599f781638e30a168e89f15be74e144"
+        ]
+      ]
+    },
+    "kalos:xy:r10": {
+      "owner": "kalos",
+      "id": 5117,
+      "state": "reserved",
+      "evidence": "klr01:authored:e8565b4b4f9d810ffaaef31752f1dcf6db7297ec4c32328632e4447ec2ecfc0d",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e8565b4b4f9d810ffaaef31752f1dcf6db7297ec4c32328632e4447ec2ecfc0d"
+        ]
+      ]
+    },
+    "kalos:xy:r11": {
+      "owner": "kalos",
+      "id": 5118,
+      "state": "reserved",
+      "evidence": "klr01:authored:669d9b3cdc622fb4cd361748976929343fc1d815fbe539df640bf6f675497af8",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:669d9b3cdc622fb4cd361748976929343fc1d815fbe539df640bf6f675497af8"
+        ]
+      ]
+    },
+    "kalos:xy:r12_leste": {
+      "owner": "kalos",
+      "id": 5119,
+      "state": "reserved",
+      "evidence": "klr01:authored:cd2f614ca4d5120230cb67e0595908ed5b8d0fbe9dd64173ef5c202e20299858",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:cd2f614ca4d5120230cb67e0595908ed5b8d0fbe9dd64173ef5c202e20299858"
+        ]
+      ]
+    },
+    "kalos:xy:r12_oeste": {
+      "owner": "kalos",
+      "id": 5120,
+      "state": "reserved",
+      "evidence": "klr01:authored:4b185bd2513c2438599dbacf140f5eda6c5a5e5753d47b0e050585ce27bc051e",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:4b185bd2513c2438599dbacf140f5eda6c5a5e5753d47b0e050585ce27bc051e"
+        ]
+      ]
+    },
+    "kalos:xy:r13_norte": {
+      "owner": "kalos",
+      "id": 5121,
+      "state": "reserved",
+      "evidence": "klr01:authored:708afe77513ad9b8c31393157d4fdf831ef27f6b8a94f611aefa95c7728041fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:708afe77513ad9b8c31393157d4fdf831ef27f6b8a94f611aefa95c7728041fc"
+        ]
+      ]
+    },
+    "kalos:xy:r13_sul": {
+      "owner": "kalos",
+      "id": 5122,
+      "state": "reserved",
+      "evidence": "klr01:authored:e8a650f0c2fabe64ca15b87ef930019f3d8aedb35661b4d5c59022ce8602b27b",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e8a650f0c2fabe64ca15b87ef930019f3d8aedb35661b4d5c59022ce8602b27b"
+        ]
+      ]
+    },
+    "kalos:xy:r14": {
+      "owner": "kalos",
+      "id": 5123,
+      "state": "reserved",
+      "evidence": "klr01:authored:caf3f819abc40098050c0525069a9b2faa0c98ee305d81a09a9f687540e3af69",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:caf3f819abc40098050c0525069a9b2faa0c98ee305d81a09a9f687540e3af69"
+        ]
+      ]
+    },
+    "kalos:xy:r15": {
+      "owner": "kalos",
+      "id": 5124,
+      "state": "reserved",
+      "evidence": "klr01:authored:33137b6a08f4f70fd4b1320f4c519bde234dbb5168e84ed287b3d99d04617c04",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:33137b6a08f4f70fd4b1320f4c519bde234dbb5168e84ed287b3d99d04617c04"
+        ]
+      ]
+    },
+    "kalos:xy:r16": {
+      "owner": "kalos",
+      "id": 5125,
+      "state": "reserved",
+      "evidence": "klr01:authored:14a6e61fcadbfcfbb5ea3126b2597572b021c1bd264ddc10cfcd68d43765c77f",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:14a6e61fcadbfcfbb5ea3126b2597572b021c1bd264ddc10cfcd68d43765c77f"
+        ]
+      ]
+    },
+    "kalos:xy:r17_portao": {
+      "owner": "kalos",
+      "id": 5126,
+      "state": "reserved",
+      "evidence": "klr01:authored:9242b72e18f809b95c51f6913922118e2e7a9e56337d0a7533c4958d212ab8ad",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:9242b72e18f809b95c51f6913922118e2e7a9e56337d0a7533c4958d212ab8ad"
+        ]
+      ]
+    },
+    "kalos:xy:r17_trilha_baixa": {
+      "owner": "kalos",
+      "id": 5127,
+      "state": "reserved",
+      "evidence": "klr01:authored:10a82a2f8e866b2d5f700756dd5c781cc37529e72d404e14c110d952d4b92733",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:10a82a2f8e866b2d5f700756dd5c781cc37529e72d404e14c110d952d4b92733"
+        ]
+      ]
+    },
+    "kalos:xy:r18": {
+      "owner": "kalos",
+      "id": 5128,
+      "state": "reserved",
+      "evidence": "klr01:authored:e54ced663d1a2e347f062d1af6c06769f59d3a5fe390df284e9b0bd52d2d88d5",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e54ced663d1a2e347f062d1af6c06769f59d3a5fe390df284e9b0bd52d2d88d5"
+        ]
+      ]
+    },
+    "kalos:xy:r19": {
+      "owner": "kalos",
+      "id": 5129,
+      "state": "reserved",
+      "evidence": "klr01:authored:3dd50aaaf266a8c9e2924e3fd151398c84f95ba01f05c45fc0aa0e07d69f5e21",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3dd50aaaf266a8c9e2924e3fd151398c84f95ba01f05c45fc0aa0e07d69f5e21"
+        ]
+      ]
+    },
+    "kalos:xy:r20": {
+      "owner": "kalos",
+      "id": 5130,
+      "state": "reserved",
+      "evidence": "klr01:authored:0eaee82a8739b52c680521e09c754810f9d465e5bc88648717d481f48f3bf824",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:0eaee82a8739b52c680521e09c754810f9d465e5bc88648717d481f48f3bf824"
+        ]
+      ]
+    },
+    "kalos:xy:r21": {
+      "owner": "kalos",
+      "id": 5131,
+      "state": "reserved",
+      "evidence": "klr01:authored:083a1d258b8c58e2243806f57a55e9d3daaf94c8e072ea6b68867e97a9c90ad1",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:083a1d258b8c58e2243806f57a55e9d3daaf94c8e072ea6b68867e97a9c90ad1"
+        ]
+      ]
+    },
+    "kalos:xy:r22": {
+      "owner": "kalos",
+      "id": 5132,
+      "state": "reserved",
+      "evidence": "klr01:authored:db6c3c60df5d4e9084deca3023ac5c28b85378bde034729a09983219870cd558",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:db6c3c60df5d4e9084deca3023ac5c28b85378bde034729a09983219870cd558"
+        ]
+      ]
+    },
+    "kalos:xy:rancho_baa": {
+      "owner": "kalos",
+      "id": 5133,
+      "state": "reserved",
+      "evidence": "klr01:authored:d4fe399dde3438e6acbe4501dde5be6bf54563cfaba9822d0fa751d2a0ba5d50",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d4fe399dde3438e6acbe4501dde5be6bf54563cfaba9822d0fa751d2a0ba5d50"
+        ]
+      ]
+    },
+    "kalos:xy:rancho_baa_sede": {
+      "owner": "kalos",
+      "id": 5134,
+      "state": "reserved",
+      "evidence": "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc"
+        ]
+      ]
+    },
+    "kalos:xy:reflexos_b1": {
+      "owner": "kalos",
+      "id": 5135,
+      "state": "reserved",
+      "evidence": "klr01:authored:a2af8cf2f6e8c6cb3802f9c57cbd96e48b53b74696b974eb665afd06439298ab",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a2af8cf2f6e8c6cb3802f9c57cbd96e48b53b74696b974eb665afd06439298ab"
+        ]
+      ]
+    },
+    "kalos:xy:reflexos_b2": {
+      "owner": "kalos",
+      "id": 5136,
+      "state": "reserved",
+      "evidence": "klr01:authored:3fb9efedfc8c851e98ec40696d12d42ede46db842f66ca5f42c598ffb036b9d0",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3fb9efedfc8c851e98ec40696d12d42ede46db842f66ca5f42c598ffb036b9d0"
+        ]
+      ]
+    },
+    "kalos:xy:reflexos_entrada": {
+      "owner": "kalos",
+      "id": 5137,
+      "state": "reserved",
+      "evidence": "klr01:authored:1214e9cac9e709f184e2f6359ee534d4650d126e92706b3167c7a7979f380014",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:1214e9cac9e709f184e2f6359ee534d4650d126e92706b3167c7a7979f380014"
+        ]
+      ]
+    },
+    "kalos:xy:reflexos_saida": {
+      "owner": "kalos",
+      "id": 5138,
+      "state": "reserved",
+      "evidence": "klr01:authored:05e7f1afedcc898e38b7cc57f9f0d02c3d291449c6eb1bca0df0d953704ddb39",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:05e7f1afedcc898e38b7cc57f9f0d02c3d291449c6eb1bca0df0d953704ddb39"
+        ]
+      ]
+    },
+    "kalos:xy:shabboneau": {
+      "owner": "kalos",
+      "id": 5139,
+      "state": "reserved",
+      "evidence": "klr01:authored:218de3353d0f97b2d429b35b427951e0b10a5555e3b3c89e744a29a310bdc9b7",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:218de3353d0f97b2d429b35b427951e0b10a5555e3b3c89e744a29a310bdc9b7"
+        ]
+      ]
+    },
+    "kalos:xy:shalour": {
+      "owner": "kalos",
+      "id": 5140,
+      "state": "reserved",
+      "evidence": "klr01:authored:35e55edd88830ff12d0070c798a9d0a4d8815234d8e99c08c65fe8374489b8aa",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:35e55edd88830ff12d0070c798a9d0a4d8815234d8e99c08c65fe8374489b8aa"
+        ]
+      ]
+    },
+    "kalos:xy:shalour_calcada_torre": {
+      "owner": "kalos",
+      "id": 5141,
+      "state": "reserved",
+      "evidence": "klr01:authored:3c861e48cdd18e71debbd315171c20661df5748cf8c55ceb7df4cdfba3e5aeae",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:3c861e48cdd18e71debbd315171c20661df5748cf8c55ceb7df4cdfba3e5aeae"
+        ]
+      ]
+    },
+    "kalos:xy:snowbelle": {
+      "owner": "kalos",
+      "id": 5142,
+      "state": "reserved",
+      "evidence": "klr01:authored:d37b0e66b42ea7055444eaee2447fee87c37f845c6f30fc4e314a96e5beb2d78",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d37b0e66b42ea7055444eaee2447fee87c37f845c6f30fc4e314a96e5beb2d78"
+        ]
+      ]
+    },
+    "kalos:xy:snowbelle_ala_leste": {
+      "owner": "kalos",
+      "id": 5143,
+      "state": "reserved",
+      "evidence": "klr01:authored:5a5a6aa334d16a874081ff3e0498e57119f017186552d0a5f8bdf88d610b9a0f",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:5a5a6aa334d16a874081ff3e0498e57119f017186552d0a5f8bdf88d610b9a0f"
+        ]
+      ]
+    },
+    "kalos:xy:snowbelle_ala_oeste": {
+      "owner": "kalos",
+      "id": 5144,
+      "state": "reserved",
+      "evidence": "klr01:authored:c29162596a3153c00cc077137d73b22c023d820ab136e2205743c87b6047c919",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:c29162596a3153c00cc077137d73b22c023d820ab136e2205743c87b6047c919"
+        ]
+      ]
+    },
+    "kalos:xy:snowbelle_ginasio": {
+      "owner": "kalos",
+      "id": 5145,
+      "state": "reserved",
+      "evidence": "klr01:authored:d1754c47016bbe2de344fecf2bf9ef01d139fe2edf0ab08fdc8681a045a91526",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:d1754c47016bbe2de344fecf2bf9ef01d139fe2edf0ab08fdc8681a045a91526"
+        ]
+      ]
+    },
+    "kalos:xy:snowbelle_wulfric": {
+      "owner": "kalos",
+      "id": 5146,
+      "state": "reserved",
+      "evidence": "klr01:authored:87993b16936277660c703f5ff7061d751a0c7ef28813af94c6676a647cc0b31a",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:87993b16936277660c703f5ff7061d751a0c7ef28813af94c6676a647cc0b31a"
+        ]
+      ]
+    },
+    "kalos:xy:terminus_entrada": {
+      "owner": "kalos",
+      "id": 5147,
+      "state": "reserved",
+      "evidence": "klr01:authored:46108d0cdf9b67eff3165cd781ab5c110e3bfa837ef891bfc5e40369aba9949d",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:46108d0cdf9b67eff3165cd781ab5c110e3bfa837ef891bfc5e40369aba9949d"
+        ]
+      ]
+    },
+    "kalos:xy:terminus_galeria": {
+      "owner": "kalos",
+      "id": 5148,
+      "state": "reserved",
+      "evidence": "klr01:authored:697b14cec00dc8c2e858d556fc51f5eff49ceecb40670e639193c447f54b5df7",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:697b14cec00dc8c2e858d556fc51f5eff49ceecb40670e639193c447f54b5df7"
+        ]
+      ]
+    },
+    "kalos:xy:terminus_zygarde": {
+      "owner": "kalos",
+      "id": 5149,
+      "state": "reserved",
+      "evidence": "klr01:authored:e3053d7f561346c46b76cbfa8924835540997fc526250db313f939a6388fd973",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e3053d7f561346c46b76cbfa8924835540997fc526250db313f939a6388fd973"
+        ]
+      ]
+    },
+    "kalos:xy:torre_mestra_superior": {
+      "owner": "kalos",
+      "id": 5150,
+      "state": "reserved",
+      "evidence": "klr01:authored:898e4913c4d5448d61c54d6358d03e366f82147dc12aca50ec7d581397fcc2c7",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:898e4913c4d5448d61c54d6358d03e366f82147dc12aca50ec7d581397fcc2c7"
+        ]
+      ]
+    },
+    "kalos:xy:torre_mestra_terraco": {
+      "owner": "kalos",
+      "id": 5151,
+      "state": "reserved",
+      "evidence": "klr01:authored:640a77b7beaeefff05b5b4e52894107fd3f6595fc9422caedb31cc4312db7a20",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:640a77b7beaeefff05b5b4e52894107fd3f6595fc9422caedb31cc4312db7a20"
+        ]
+      ]
+    },
+    "kalos:xy:torre_mestra_terreo": {
+      "owner": "kalos",
+      "id": 5152,
+      "state": "reserved",
+      "evidence": "klr01:authored:11c7f261c4af87c4383a6003e35f1e49312b2705406ebeeff245bd39accdc064",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:11c7f261c4af87c4383a6003e35f1e49312b2705406ebeeff245bd39accdc064"
+        ]
+      ]
+    },
+    "kalos:xy:torre_prisma_arena": {
+      "owner": "kalos",
+      "id": 5153,
+      "state": "reserved",
+      "evidence": "klr01:authored:252bccdef357fd0fa97346517b30a7acd1cb6227175066523d194589bebd09e6",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:252bccdef357fd0fa97346517b30a7acd1cb6227175066523d194589bebd09e6"
+        ]
+      ]
+    },
+    "kalos:xy:torre_prisma_entrada": {
+      "owner": "kalos",
+      "id": 5154,
+      "state": "reserved",
+      "evidence": "klr01:authored:04b95855a3bcaf4423155afc98f95132a5bdc7adf4f9a0fad75b2f2dfd82954f",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:04b95855a3bcaf4423155afc98f95132a5bdc7adf4f9a0fad75b2f2dfd82954f"
+        ]
+      ]
+    },
+    "kalos:xy:torre_prisma_quiz": {
+      "owner": "kalos",
+      "id": 5155,
+      "state": "reserved",
+      "evidence": "klr01:authored:5e5a95d6e7b4e0e9135af97f454d49528cd6d1adce0cb4e385a3ac0d3d66559c",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:5e5a95d6e7b4e0e9135af97f454d49528cd6d1adce0cb4e385a3ac0d3d66559c"
+        ]
+      ]
+    },
+    "kalos:xy:usina_comando": {
+      "owner": "kalos",
+      "id": 5156,
+      "state": "reserved",
+      "evidence": "klr01:authored:b9285aed7d8e21517970e6b7694c556aa9ddd8d2f41b62c9d75c4a7c4672a86b",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:b9285aed7d8e21517970e6b7694c556aa9ddd8d2f41b62c9d75c4a7c4672a86b"
+        ]
+      ]
+    },
+    "kalos:xy:usina_corredor": {
+      "owner": "kalos",
+      "id": 5157,
+      "state": "reserved",
+      "evidence": "klr01:authored:e8bceb6ea40a114d154b5280088287503c3c15c0c31096adacf2e7c4599769e2",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:e8bceb6ea40a114d154b5280088287503c3c15c0c31096adacf2e7c4599769e2"
+        ]
+      ]
+    },
+    "kalos:xy:usina_entrada": {
+      "owner": "kalos",
+      "id": 5158,
+      "state": "reserved",
+      "evidence": "klr01:authored:cc213ad6c89501d575d13042fff91a99cff32c9894001221255de3f4562ba583",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:cc213ad6c89501d575d13042fff91a99cff32c9894001221255de3f4562ba583"
+        ]
+      ]
+    },
+    "kalos:xy:usina_gerador": {
+      "owner": "kalos",
+      "id": 5159,
+      "state": "reserved",
+      "evidence": "klr01:authored:a716c4ff2e1faaf70bc1b462816edfdfb328da2cd09af56bb5572f6d5f4f8929",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:a716c4ff2e1faaf70bc1b462816edfdfb328da2cd09af56bb5572f6d5f4f8929"
+        ]
+      ]
+    },
+    "kalos:xy:vila_pokemon": {
+      "owner": "kalos",
+      "id": 5160,
+      "state": "reserved",
+      "evidence": "klr01:authored:86486908d40081dee3a61f4400066ca1167a13e327de6d8040dd54fb6c100621",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:86486908d40081dee3a61f4400066ca1167a13e327de6d8040dd54fb6c100621"
+        ]
+      ]
+    },
+    "kalos:xy:vitoria_entrada": {
+      "owner": "kalos",
+      "id": 5161,
+      "state": "reserved",
+      "evidence": "klr01:authored:868d0bdeb128811f248430d6185c7efaee7f218813dc2c0e7525cc3e1f606d25",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:868d0bdeb128811f248430d6185c7efaee7f218813dc2c0e7525cc3e1f606d25"
+        ]
+      ]
+    },
+    "kalos:xy:vitoria_galeria_alta": {
+      "owner": "kalos",
+      "id": 5162,
+      "state": "reserved",
+      "evidence": "klr01:authored:55c9081f2c7c73ad1758a4abdfc0db3929e52b0d925a900480d6539badff5449",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:55c9081f2c7c73ad1758a4abdfc0db3929e52b0d925a900480d6539badff5449"
+        ]
+      ]
+    },
+    "kalos:xy:vitoria_mirante": {
+      "owner": "kalos",
+      "id": 5163,
+      "state": "reserved",
+      "evidence": "klr01:authored:0c7a95762e3d3c1aca1600c8e02a739199539559e3a74cb200247e93f2c06f4e",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:0c7a95762e3d3c1aca1600c8e02a739199539559e3a74cb200247e93f2c06f4e"
+        ]
+      ]
+    },
+    "kalos:xy:vitoria_ruinas": {
+      "owner": "kalos",
+      "id": 5164,
+      "state": "reserved",
+      "evidence": "klr01:authored:33dd82f65eee8070b5a4678f987da100f4ee5c71aff74afe0547cbd0568ab768",
+      "history": [
+        [
+          "reserved",
+          "klr01:authored:33dd82f65eee8070b5a4678f987da100f4ee5c71aff74afe0547cbd0568ab768"
+        ]
+      ]
     }
   },
   "quarantine": {}

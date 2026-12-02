@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/mapid-lab-kalos-inventory.yml'
       - 'qa/mapid_lab/kalos_lab_inventory.py'
+      - 'qa/mapid_lab/kalos_lab_candidate.json'
   workflow_dispatch:
 permissions:
   contents: read

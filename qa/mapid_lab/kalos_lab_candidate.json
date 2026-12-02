@@ -1,0 +1,1657 @@
+{
+  "schema": "blue-mapid-kalos-xy-candidate-v1",
+  "source": "20205a1ef79766b783b72add9989741ad46c3888",
+  "inventory_run": 46922742248,
+  "maps": [
+    {
+      "symbol": "QUARTO",
+      "width": 9,
+      "height": 6,
+      "palette_role": "7",
+      "geometry_sha256": "6f9ac421748f8e52f9070b2d6776a49ea5a435d17c643354f8dbacf54e9e853c",
+      "key": "kalos:xy:quarto",
+      "id": 5000,
+      "opening": true
+    },
+    {
+      "symbol": "TERREO",
+      "width": 11,
+      "height": 7,
+      "palette_role": "7",
+      "geometry_sha256": "a9ddac64228c42dde68217157813c53049cc1b2281b8f5ffedba295e1d9734a8",
+      "key": "kalos:xy:terreo",
+      "id": 5001,
+      "opening": true
+    },
+    {
+      "symbol": "VANIVILLE",
+      "width": 19,
+      "height": 14,
+      "palette_role": "5",
+      "geometry_sha256": "0cf89873a34bdb844965ea2b8b9a9f5c0ec01a0c422b4a5b89b97840445d52fb",
+      "key": "kalos:xy:vaniville",
+      "id": 5002,
+      "opening": true
+    },
+    {
+      "symbol": "R01",
+      "width": 19,
+      "height": 13,
+      "palette_role": "5",
+      "geometry_sha256": "9bb642b8d25e5bad79ec32c0d52c6f02eaf96fbed37ae0544376a18a9a727691",
+      "key": "kalos:xy:r01",
+      "id": 5003,
+      "opening": true
+    },
+    {
+      "symbol": "AQUACORDE",
+      "width": 27,
+      "height": 21,
+      "palette_role": "5",
+      "geometry_sha256": "a4f4cadfce4e4a1cab29fa8642ae75c8d67a4353427cf38446f3fec778ad5b10",
+      "key": "kalos:xy:aquacorde",
+      "id": 5004,
+      "opening": true
+    },
+    {
+      "symbol": "R02",
+      "width": 23,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "b5b8efd20f83f6835b59f4be6ec7a363dcfa0384d8cd2d8f9c39a9f8599472f1",
+      "key": "kalos:xy:r02",
+      "id": 5005,
+      "opening": true
+    },
+    {
+      "symbol": "FLORESTA",
+      "width": 31,
+      "height": 29,
+      "palette_role": "5",
+      "geometry_sha256": "12db16d29c193174bd6dc401b95bce38a35ba162ac08704019513f5554918bd4",
+      "key": "kalos:xy:floresta",
+      "id": 5006,
+      "opening": true
+    },
+    {
+      "symbol": "R03",
+      "width": 25,
+      "height": 20,
+      "palette_role": "5",
+      "geometry_sha256": "cfac8ea9cf62be733f837c024a02334e908e65755ba6e63942145af0c0e53596",
+      "key": "kalos:xy:r03",
+      "id": 5007,
+      "opening": true
+    },
+    {
+      "symbol": "SANTALUNE",
+      "width": 33,
+      "height": 24,
+      "palette_role": "5",
+      "geometry_sha256": "3c4be1dcf8d6defdcef08c465f1f5d1e69cbbe9e3f8268c3851a5755eb1f30c7",
+      "key": "kalos:xy:santalune",
+      "id": 5008,
+      "opening": true
+    },
+    {
+      "symbol": "CENTRO",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "key": "kalos:xy:centro",
+      "id": 5009,
+      "opening": true
+    },
+    {
+      "symbol": "GINASIO",
+      "width": 23,
+      "height": 20,
+      "palette_role": "7",
+      "geometry_sha256": "8c880eeff3d0c2767e859297c288007adce0802a5cd4558e01c0ad32cee416d6",
+      "key": "kalos:xy:ginasio",
+      "id": 5010,
+      "opening": true
+    },
+    {
+      "symbol": "AMBRETTE",
+      "width": 35,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "06092d2603b42e4d299bb96bd20982f81b6a2f66e7cfd3ef8013bf255ff89df2",
+      "key": "kalos:xy:ambrette",
+      "id": 5011,
+      "opening": false
+    },
+    {
+      "symbol": "ANISTAR",
+      "width": 35,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "ab84fc49d1e40365ec108d365fb2eebd11ff2621b782448bdf9cc805db59ea77",
+      "key": "kalos:xy:anistar",
+      "id": 5012,
+      "opening": false
+    },
+    {
+      "symbol": "ANISTAR_GINASIO",
+      "width": 27,
+      "height": 19,
+      "palette_role": "7",
+      "geometry_sha256": "42a15ef2a44b39352c2f5a4d8cf712a7f248bbb5addb8380be37ca764c4107cf",
+      "key": "kalos:xy:anistar_ginasio",
+      "id": 5013,
+      "opening": false
+    },
+    {
+      "symbol": "ANISTAR_OLYMPIA",
+      "width": 21,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "262fafb4a530b7d161a54b148d273371b531b14a777ee1fb0b13f048acc6e5e8",
+      "key": "kalos:xy:anistar_olympia",
+      "id": 5014,
+      "opening": false
+    },
+    {
+      "symbol": "ANISTAR_RELOGIO",
+      "width": 31,
+      "height": 22,
+      "palette_role": "5",
+      "geometry_sha256": "21becdc919739eb879980ed4c37e38bf30cd30513212c5435fba24a37c6f2a3d",
+      "key": "kalos:xy:anistar_relogio",
+      "id": 5015,
+      "opening": false
+    },
+    {
+      "symbol": "AQUARIO_AMBRETTE",
+      "width": 21,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "a390348de3692efe9b91c10daef7e7ae0b6850d0d8294cabc7d3c31f4ec0c18a",
+      "key": "kalos:xy:aquario_ambrette",
+      "id": 5016,
+      "opening": false
+    },
+    {
+      "symbol": "ARENA_SHALOUR",
+      "width": 19,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "d8fe559b3c9859045e0d129bb4079d5d11c2a9de0800df55b4b3745291d0d044",
+      "key": "kalos:xy:arena_shalour",
+      "id": 5017,
+      "opening": false
+    },
+    {
+      "symbol": "AZURE_BAIA",
+      "width": 33,
+      "height": 22,
+      "palette_role": "5",
+      "geometry_sha256": "329b618dc5545e4b8072deabe9163c95a2741128b2d094a4bdc27bbfaa7e826a",
+      "key": "kalos:xy:azure_baia",
+      "id": 5018,
+      "opening": false
+    },
+    {
+      "symbol": "AZURE_ESTREITO",
+      "width": 27,
+      "height": 22,
+      "palette_role": "5",
+      "geometry_sha256": "44ca36b4fd080d303dd3ab6ec950ae4ed8355879f2fad86db7d624866f016702",
+      "key": "kalos:xy:azure_estreito",
+      "id": 5019,
+      "opening": false
+    },
+    {
+      "symbol": "BATTLE_CHATEAU",
+      "width": 19,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "1ce7307481b9e305e5a4fd79cf820987f79e536c4067d4506724280be204259d",
+      "key": "kalos:xy:battle_chateau",
+      "id": 5020,
+      "opening": false
+    },
+    {
+      "symbol": "CAFE_LYSANDRE",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "80fd3acfa30757eeaab5ff37c860cbd1e33fad903493f8566553c4fe2efd2713",
+      "key": "kalos:xy:cafe_lysandre",
+      "id": 5021,
+      "opening": false
+    },
+    {
+      "symbol": "CAMPHRIER",
+      "width": 33,
+      "height": 22,
+      "palette_role": "5",
+      "geometry_sha256": "8095cdb88a1280d7bc23e9513bc87c674022cf8fccb8cced43c5ea040dfba3fd",
+      "key": "kalos:xy:camphrier",
+      "id": 5022,
+      "opening": false
+    },
+    {
+      "symbol": "CAMPOS_BERRIES",
+      "width": 23,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "69cef4190957e7182c14f005b84414202d87b70f6ecf99217b1d0b95b89c06bf",
+      "key": "kalos:xy:campos_berries",
+      "id": 5023,
+      "opening": false
+    },
+    {
+      "symbol": "CASA_GOLPES_DENDEMILLE",
+      "width": 17,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "8d672f482be169cf60e304b6c10b880afd8996bddbdc08f63ac3cf87eb161390",
+      "key": "kalos:xy:casa_golpes_dendemille",
+      "id": 5024,
+      "opening": false
+    },
+    {
+      "symbol": "CAVERNA_CONEXAO",
+      "width": 29,
+      "height": 19,
+      "palette_role": "36",
+      "geometry_sha256": "f157f21d950f8ce956a6cf6e27b0db3d50ed0fbb20da96df22f34dc23fd52e48",
+      "key": "kalos:xy:caverna_conexao",
+      "id": 5025,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_CYLLAGE",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "key": "kalos:xy:centro_cyllage",
+      "id": 5026,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_GEOSENGE",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "key": "kalos:xy:centro_geosenge",
+      "id": 5027,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_LUMIOSE_NORTE",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "key": "kalos:xy:centro_lumiose_norte",
+      "id": 5028,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_POKEMON_ANISTAR",
+      "width": 19,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "key": "kalos:xy:centro_pokemon_anistar",
+      "id": 5029,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_POKEMON_COURIWAY",
+      "width": 19,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "key": "kalos:xy:centro_pokemon_couriway",
+      "id": 5030,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_POKEMON_DENDEMILLE",
+      "width": 19,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "key": "kalos:xy:centro_pokemon_dendemille",
+      "id": 5031,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_POKEMON_LAVERRE",
+      "width": 19,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "key": "kalos:xy:centro_pokemon_laverre",
+      "id": 5032,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_POKEMON_SNOWBELLE",
+      "width": 19,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "a038db4dddae8844f77c7b2cbb20314aecfd091e425ca281355ea961606fb3dd",
+      "key": "kalos:xy:centro_pokemon_snowbelle",
+      "id": 5033,
+      "opening": false
+    },
+    {
+      "symbol": "CENTRO_SHALOUR",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "key": "kalos:xy:centro_shalour",
+      "id": 5034,
+      "opening": false
+    },
+    {
+      "symbol": "CINTILANTE_ESCAVACAO",
+      "width": 29,
+      "height": 21,
+      "palette_role": "36",
+      "geometry_sha256": "3375b1df87234b0bc18afb41125d0b7f2dbaa891c80294617d1facf7847a07bb",
+      "key": "kalos:xy:cintilante_escavacao",
+      "id": 5035,
+      "opening": false
+    },
+    {
+      "symbol": "CINTILANTE_GALERIA",
+      "width": 31,
+      "height": 23,
+      "palette_role": "36",
+      "geometry_sha256": "d80bb85b0f39f3a1b528642231486bebfb528ca60d5725f6063822158b20a104",
+      "key": "kalos:xy:cintilante_galeria",
+      "id": 5036,
+      "opening": false
+    },
+    {
+      "symbol": "COUMARINE_ALTA",
+      "width": 35,
+      "height": 24,
+      "palette_role": "5",
+      "geometry_sha256": "2794b2c05d5ad932b85bfa0e90557beef5db6b3fadb8209ef53029b30ce4e415",
+      "key": "kalos:xy:coumarine_alta",
+      "id": 5037,
+      "opening": false
+    },
+    {
+      "symbol": "COUMARINE_CENTRO",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "key": "kalos:xy:coumarine_centro",
+      "id": 5038,
+      "opening": false
+    },
+    {
+      "symbol": "COUMARINE_COPA",
+      "width": 25,
+      "height": 17,
+      "palette_role": "5",
+      "geometry_sha256": "1b7c992dfb92420412f5bfe4baf9a229575cff29c2626b499df62e3631dc35e1",
+      "key": "kalos:xy:coumarine_copa",
+      "id": 5039,
+      "opening": false
+    },
+    {
+      "symbol": "COUMARINE_ESTACAO_ALTA",
+      "width": 17,
+      "height": 13,
+      "palette_role": "7",
+      "geometry_sha256": "e070f48d20ce2391ce95d5b704292c0a73f21e6d6e1ec3e49de3a1aa23002131",
+      "key": "kalos:xy:coumarine_estacao_alta",
+      "id": 5040,
+      "opening": false
+    },
+    {
+      "symbol": "COUMARINE_ESTACAO_MARINA",
+      "width": 19,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "4d97f977dbee9b4eb4882420ccf56a177aa8f0e572d02e7d0117683facadc1ea",
+      "key": "kalos:xy:coumarine_estacao_marina",
+      "id": 5041,
+      "opening": false
+    },
+    {
+      "symbol": "COUMARINE_MARINA",
+      "width": 31,
+      "height": 21,
+      "palette_role": "5",
+      "geometry_sha256": "3b0181dea673957fab64bd7dc351b87d9b485cbfe9a402804bc6c70a847d82a4",
+      "key": "kalos:xy:coumarine_marina",
+      "id": 5042,
+      "opening": false
+    },
+    {
+      "symbol": "COURIWAY",
+      "width": 35,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "004178e1ad3316da4e16296ec37bb22362ffd1a13d06a3ca8320734ca2cd25c8",
+      "key": "kalos:xy:couriway",
+      "id": 5043,
+      "opening": false
+    },
+    {
+      "symbol": "CRECHE_R07",
+      "width": 17,
+      "height": 13,
+      "palette_role": "7",
+      "geometry_sha256": "3ecd07321c299f7403a63f4bb154def44db78a2de6c669cb684c0c97fe60a6f8",
+      "key": "kalos:xy:creche_r07",
+      "id": 5044,
+      "opening": false
+    },
+    {
+      "symbol": "CYLLAGE",
+      "width": 37,
+      "height": 27,
+      "palette_role": "5",
+      "geometry_sha256": "2691abdc055c4844a50975be4ef76879f8f3ccf5dfd53cf30056af6743329893",
+      "key": "kalos:xy:cyllage",
+      "id": 5045,
+      "opening": false
+    },
+    {
+      "symbol": "DENDEMILLE",
+      "width": 35,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "b8404bcafb78becb19a5d0979e5bb4c79a853910332b0493a7d11d1aa101df40",
+      "key": "kalos:xy:dendemille",
+      "id": 5046,
+      "opening": false
+    },
+    {
+      "symbol": "ESTACAO_KILOUDE_TMV",
+      "width": 25,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "2e7dedd43bff2dec2a01ca1f91cb21bd26569ece436655eb943c5b9249a9acb1",
+      "key": "kalos:xy:estacao_kiloude_tmv",
+      "id": 5047,
+      "opening": false
+    },
+    {
+      "symbol": "ESTACAO_LUMIOSE_TMV_ISOLADA",
+      "width": 27,
+      "height": 18,
+      "palette_role": "7",
+      "geometry_sha256": "f2ef9c9b5b80343491b2a401b42eef740b29a4e0b7f117dac43130c698df4124",
+      "key": "kalos:xy:estacao_lumiose_tmv_isolada",
+      "id": 5048,
+      "opening": false
+    },
+    {
+      "symbol": "FABRICA_POKEBOLAS_COMANDO",
+      "width": 25,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "9d0d9d9fda5b4aa9ebc67f03d59f901e12fe16b7845639c5139e195afea14439",
+      "key": "kalos:xy:fabrica_pokebolas_comando",
+      "id": 5049,
+      "opening": false
+    },
+    {
+      "symbol": "FABRICA_POKEBOLAS_PATIO",
+      "width": 29,
+      "height": 20,
+      "palette_role": "5",
+      "geometry_sha256": "904375cd99e3795a266a5a41fc6637aaf7316f2fb45a10d1c9badca67789b8e1",
+      "key": "kalos:xy:fabrica_pokebolas_patio",
+      "id": 5050,
+      "opening": false
+    },
+    {
+      "symbol": "FABRICA_POKEBOLAS_PRODUCAO",
+      "width": 31,
+      "height": 21,
+      "palette_role": "7",
+      "geometry_sha256": "a4ad773a8c307abab8fc9c57bd9e35ebe649d49f00f1dadbccd2741d41ad2ff0",
+      "key": "kalos:xy:fabrica_pokebolas_producao",
+      "id": 5051,
+      "opening": false
+    },
+    {
+      "symbol": "FROST_ENTRADA",
+      "width": 27,
+      "height": 21,
+      "palette_role": "36",
+      "geometry_sha256": "99f49b3a01bf295abf22af988b37095bd2a5b627c3321738612dee7d151a59aa",
+      "key": "kalos:xy:frost_entrada",
+      "id": 5052,
+      "opening": false
+    },
+    {
+      "symbol": "FROST_GELO",
+      "width": 29,
+      "height": 22,
+      "palette_role": "7",
+      "geometry_sha256": "26e882fcdc04d83778a6cec3480ddfddb5f9e48db6c4da838519c1293ca47360",
+      "key": "kalos:xy:frost_gelo",
+      "id": 5053,
+      "opening": false
+    },
+    {
+      "symbol": "FROST_REFUGIO",
+      "width": 25,
+      "height": 17,
+      "palette_role": "36",
+      "geometry_sha256": "0c9a367c429743005fa7126b225db7574704b326a1d930be711f320229d83fef",
+      "key": "kalos:xy:frost_refugio",
+      "id": 5054,
+      "opening": false
+    },
+    {
+      "symbol": "GEOSENGE",
+      "width": 33,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "23f7a72db0447768868c90b1dbb061619d24e707c6ec58292aa02309b460ce9f",
+      "key": "kalos:xy:geosenge",
+      "id": 5055,
+      "opening": false
+    },
+    {
+      "symbol": "GINASIO_COUMARINE",
+      "width": 29,
+      "height": 24,
+      "palette_role": "7",
+      "geometry_sha256": "14ab6cd383436f5adb80af6c2c39b9dd586ea66ebf383259ffb3e7b4b4b4d1b5",
+      "key": "kalos:xy:ginasio_coumarine",
+      "id": 5056,
+      "opening": false
+    },
+    {
+      "symbol": "GINASIO_CYLLAGE",
+      "width": 25,
+      "height": 23,
+      "palette_role": "36",
+      "geometry_sha256": "3b278b39dbc0ff8f970f6ac89679a79bc57aaa4785fba8d827d2b1af3ba07ece",
+      "key": "kalos:xy:ginasio_cyllage",
+      "id": 5057,
+      "opening": false
+    },
+    {
+      "symbol": "GINASIO_SHALOUR",
+      "width": 29,
+      "height": 24,
+      "palette_role": "7",
+      "geometry_sha256": "e48f42f1bc967840e43b80575be42f09ff5aa446d5b0fe6a1dc1d1f354717dfb",
+      "key": "kalos:xy:ginasio_shalour",
+      "id": 5058,
+      "opening": false
+    },
+    {
+      "symbol": "GRUTA_DESCONHECIDA",
+      "width": 25,
+      "height": 18,
+      "palette_role": "36",
+      "geometry_sha256": "f1843593a4f3baa2d901b4674a9e3063fe978f4d2115c30b800acfadcbdfa4c1",
+      "key": "kalos:xy:gruta_desconhecida",
+      "id": 5059,
+      "opening": false
+    },
+    {
+      "symbol": "GRUTA_DO_ESPIRITO",
+      "width": 25,
+      "height": 19,
+      "palette_role": "36",
+      "geometry_sha256": "a4b972b086b97e766ed59fe3146a4bdd61cf22145708968c21683a5013d7408d",
+      "key": "kalos:xy:gruta_do_espirito",
+      "id": 5060,
+      "opening": false
+    },
+    {
+      "symbol": "HQ_FLARE_ENTRADA",
+      "width": 27,
+      "height": 20,
+      "palette_role": "7",
+      "geometry_sha256": "2b369b5830ef1abf7b754c1fa75420c4a194adff391375df3f5e4e908e78c961",
+      "key": "kalos:xy:hq_flare_entrada",
+      "id": 5061,
+      "opening": false
+    },
+    {
+      "symbol": "HQ_FLARE_PERIMETRO",
+      "width": 25,
+      "height": 18,
+      "palette_role": "7",
+      "geometry_sha256": "e9e90e008b9b288f7414e68b6ede41f8c9845df70253e8c0ef619f133ef78ca4",
+      "key": "kalos:xy:hq_flare_perimetro",
+      "id": 5062,
+      "opening": false
+    },
+    {
+      "symbol": "HQ_FLARE_SAIDA_SERVICO",
+      "width": 21,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "0dbcc984a3f675301922935ca79945fff0fe07a6605344232bc230814ad457c8",
+      "key": "kalos:xy:hq_flare_saida_servico",
+      "id": 5063,
+      "opening": false
+    },
+    {
+      "symbol": "KILOUDE_LAGO_NORTE",
+      "width": 23,
+      "height": 18,
+      "palette_role": "5",
+      "geometry_sha256": "6ce86894084b743b9fed13c03c614b5b20b1298435b0db317f78790ce70f354b",
+      "key": "kalos:xy:kiloude_lago_norte",
+      "id": 5064,
+      "opening": false
+    },
+    {
+      "symbol": "KILOUDE_MAISON_SAGUAO",
+      "width": 23,
+      "height": 16,
+      "palette_role": "7",
+      "geometry_sha256": "2776ecbbbc5ad21e6bb886a277398a144e3f6a396e7c70a01861054f9e3f2044",
+      "key": "kalos:xy:kiloude_maison_saguao",
+      "id": 5065,
+      "opening": false
+    },
+    {
+      "symbol": "KILOUDE_MAISON_SINGLES",
+      "width": 25,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "6d8a087381938b214ab0809cbf9882f2c9ffaaae8a73eafcc17e40820afd53b8",
+      "key": "kalos:xy:kiloude_maison_singles",
+      "id": 5066,
+      "opening": false
+    },
+    {
+      "symbol": "KILOUDE_PRACA",
+      "width": 33,
+      "height": 24,
+      "palette_role": "5",
+      "geometry_sha256": "077ca254d30dbbce23f280168aa2df17e1f239a6724a661f7726d6a9ebf62026",
+      "key": "kalos:xy:kiloude_praca",
+      "id": 5067,
+      "opening": false
+    },
+    {
+      "symbol": "KILOUDE_SAFARI_OBSERVACAO",
+      "width": 25,
+      "height": 17,
+      "palette_role": "5",
+      "geometry_sha256": "17c8a4996cd339965ae8933e6e53407d0237c83fd8fbc60bb6893d1eb1eb8f56",
+      "key": "kalos:xy:kiloude_safari_observacao",
+      "id": 5068,
+      "opening": false
+    },
+    {
+      "symbol": "KILOUDE_SAFARI_RECEPCAO",
+      "width": 19,
+      "height": 13,
+      "palette_role": "7",
+      "geometry_sha256": "acedb3e3b24ee28e942b98e0241a89275434f76167359e1b41dab1e48b6ecdba",
+      "key": "kalos:xy:kiloude_safari_recepcao",
+      "id": 5069,
+      "opening": false
+    },
+    {
+      "symbol": "LAB_FOSSEIS",
+      "width": 17,
+      "height": 13,
+      "palette_role": "7",
+      "geometry_sha256": "3ecd07321c299f7403a63f4bb154def44db78a2de6c669cb684c0c97fe60a6f8",
+      "key": "kalos:xy:lab_fosseis",
+      "id": 5070,
+      "opening": false
+    },
+    {
+      "symbol": "LAB_SYCAMORE",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "d02151d9060e41d94fa1e765af525c009c86890c66ff0574fb43b9c167a2abd4",
+      "key": "kalos:xy:lab_sycamore",
+      "id": 5071,
+      "opening": false
+    },
+    {
+      "symbol": "LAVERRE_ALA_LESTE",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "4075965af735d6a866efaf7799cf3779ea4e3cc05453c37448c0595f43aa5125",
+      "key": "kalos:xy:laverre_ala_leste",
+      "id": 5072,
+      "opening": false
+    },
+    {
+      "symbol": "LAVERRE_ALA_OESTE",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "f67ae5b9156099db9d1b253fc7a3f5eae2d65bb1fbbf017a689ff85c74a68241",
+      "key": "kalos:xy:laverre_ala_oeste",
+      "id": 5073,
+      "opening": false
+    },
+    {
+      "symbol": "LAVERRE_CENTRO",
+      "width": 35,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "17f1ac63e05758ae9e72311ea5afb5c49b8878f972fd058d0bccbac47b7d3623",
+      "key": "kalos:xy:laverre_centro",
+      "id": 5074,
+      "opening": false
+    },
+    {
+      "symbol": "LAVERRE_CLUBE",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "9cc4628e927759ba625c9bdd3f28bfd6e82a90f1bd3d415da314de2a0ab559d2",
+      "key": "kalos:xy:laverre_clube",
+      "id": 5075,
+      "opening": false
+    },
+    {
+      "symbol": "LAVERRE_ENTRADA",
+      "width": 25,
+      "height": 18,
+      "palette_role": "5",
+      "geometry_sha256": "07b6ccce4c1673616863265fbf29965d26fd8d723c348642f553e25088d458aa",
+      "key": "kalos:xy:laverre_entrada",
+      "id": 5076,
+      "opening": false
+    },
+    {
+      "symbol": "LAVERRE_GINASIO",
+      "width": 21,
+      "height": 16,
+      "palette_role": "7",
+      "geometry_sha256": "608a1f27e65eb318ab58969ce29c52aad40c5c1b1596fcb0337a8e42f62f781d",
+      "key": "kalos:xy:laverre_ginasio",
+      "id": 5077,
+      "opening": false
+    },
+    {
+      "symbol": "LAVERRE_VALERIE",
+      "width": 21,
+      "height": 16,
+      "palette_role": "7",
+      "geometry_sha256": "87993b16936277660c703f5ff7061d751a0c7ef28813af94c6676a647cc0b31a",
+      "key": "kalos:xy:laverre_valerie",
+      "id": 5078,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_AZ",
+      "width": 27,
+      "height": 18,
+      "palette_role": "7",
+      "geometry_sha256": "d58fc4dbf7f730c893c393b7f9df6555fed3e0705e803dd7fafe4a1c178a0568",
+      "key": "kalos:xy:liga_kalos_az",
+      "id": 5079,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_DIANTHA",
+      "width": 23,
+      "height": 19,
+      "palette_role": "7",
+      "geometry_sha256": "c17fb63724c2889c78f69589659533e8a05abef27d8fe23adcbb4ee4edd865eb",
+      "key": "kalos:xy:liga_kalos_diantha",
+      "id": 5080,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_DRASNA",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "51c14a6945bf44361c1793700b3e60c59676dc049728984cbc4002e0d37b2da0",
+      "key": "kalos:xy:liga_kalos_drasna",
+      "id": 5081,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_HALL",
+      "width": 23,
+      "height": 18,
+      "palette_role": "7",
+      "geometry_sha256": "ce21b5d7d6f972844c2754d5ea17d9b263ded97e489aa9069fde6455841b6a6b",
+      "key": "kalos:xy:liga_kalos_hall",
+      "id": 5082,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_MALVA",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "b15b8b6a98da6d7ca0b4f116612b6bbab7ac3ebbb7905097dec82ac8bb15f9fe",
+      "key": "kalos:xy:liga_kalos_malva",
+      "id": 5083,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_MEMORIAL",
+      "width": 19,
+      "height": 13,
+      "palette_role": "7",
+      "geometry_sha256": "5396ad66a77dca2273094304c6cd1834fb1768388c72bc76f6fbf54830cc6ad7",
+      "key": "kalos:xy:liga_kalos_memorial",
+      "id": 5084,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_SIEBOLD",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "7e01872b9e14be0cd83be1ca6ffa85faa9876baa3d6fa2f9a12892c7664316de",
+      "key": "kalos:xy:liga_kalos_siebold",
+      "id": 5085,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_VESTIBULO",
+      "width": 29,
+      "height": 20,
+      "palette_role": "7",
+      "geometry_sha256": "382b986d4dd4cbab2fb8597b4e145f9ef85e34a817cbfb8a64bd3a66701a51f7",
+      "key": "kalos:xy:liga_kalos_vestibulo",
+      "id": 5086,
+      "opening": false
+    },
+    {
+      "symbol": "LIGA_KALOS_WIKSTROM",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "76489eee166e6d4bfc58e18044f3e8a47a3eb63016ad9fd721b1fe8f5e3b9509",
+      "key": "kalos:xy:liga_kalos_wikstrom",
+      "id": 5087,
+      "opening": false
+    },
+    {
+      "symbol": "LOJA_BICICLETA",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "003d6500e027983cfc0433f81cfc8ff8b97f39b3ab63870a44992de52bbd15ab",
+      "key": "kalos:xy:loja_bicicleta",
+      "id": 5088,
+      "opening": false
+    },
+    {
+      "symbol": "LOOKER_CENTRO",
+      "width": 17,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "4b2ac4aec4f4057938ddb8e3e5d11bc0a0b03bc0e855a6a0c79b9837989b795a",
+      "key": "kalos:xy:looker_centro",
+      "id": 5089,
+      "opening": false
+    },
+    {
+      "symbol": "LOOKER_HERBORISTA",
+      "width": 17,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "d676ad4d1027b19fb41afb7ec4d691dc8d3962c3f34b2d01a432bb066578b278",
+      "key": "kalos:xy:looker_herborista",
+      "id": 5090,
+      "opening": false
+    },
+    {
+      "symbol": "LOOKER_HOTEL",
+      "width": 17,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "eae65a4c5ec4bcddf78ac30538d813d918aedd4dab30cb9669689f34d222bf40",
+      "key": "kalos:xy:looker_hotel",
+      "id": 5091,
+      "opening": false
+    },
+    {
+      "symbol": "LOOKER_MUSEU",
+      "width": 17,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "c026ec2bbe50514f6a4fcf7326d8c9c08b39f743421d41a3f8a9a6cd0e619882",
+      "key": "kalos:xy:looker_museu",
+      "id": 5092,
+      "opening": false
+    },
+    {
+      "symbol": "LOOKER_TORRE",
+      "width": 17,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "41705b5f87fa6404c9c236dfee45609a4fade4e90f411f0fb4ac5a98af3433c1",
+      "key": "kalos:xy:looker_torre",
+      "id": 5093,
+      "opening": false
+    },
+    {
+      "symbol": "LOST_HOTEL_NORTE",
+      "width": 25,
+      "height": 19,
+      "palette_role": "7",
+      "geometry_sha256": "cbdd65744d185c60c9c38f45516de29f09cb48a356a5526e0ab4217ef6a45a76",
+      "key": "kalos:xy:lost_hotel_norte",
+      "id": 5094,
+      "opening": false
+    },
+    {
+      "symbol": "LOST_HOTEL_SUL",
+      "width": 23,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "48c2e18426b67ec4dd8820839bc763f35ff61c53c1edac6a73b2e4fa04a3b311",
+      "key": "kalos:xy:lost_hotel_sul",
+      "id": 5095,
+      "opening": false
+    },
+    {
+      "symbol": "LUMIOSE_LOOKER_ESCRITORIO",
+      "width": 19,
+      "height": 14,
+      "palette_role": "7",
+      "geometry_sha256": "6717398192ee93512526508a01a4d751825eaf48b4beb283cfa47ee959b15427",
+      "key": "kalos:xy:lumiose_looker_escritorio",
+      "id": 5096,
+      "opening": false
+    },
+    {
+      "symbol": "LUMIOSE_NORTE",
+      "width": 41,
+      "height": 29,
+      "palette_role": "5",
+      "geometry_sha256": "872614c009fc9e8212ee086bbc772aa6bab40ab5f5cfaec5a961f719072ef6e5",
+      "key": "kalos:xy:lumiose_norte",
+      "id": 5097,
+      "opening": false
+    },
+    {
+      "symbol": "LUMIOSE_ROUGE_ISOLADA",
+      "width": 29,
+      "height": 20,
+      "palette_role": "5",
+      "geometry_sha256": "fd4f27e1f699fb09a7f34b2c28c29dff007948e497121dd37fdb6c8d025decc6",
+      "key": "kalos:xy:lumiose_rouge_isolada",
+      "id": 5098,
+      "opening": false
+    },
+    {
+      "symbol": "LUMIOSE_SUL",
+      "width": 43,
+      "height": 31,
+      "palette_role": "5",
+      "geometry_sha256": "80f0295f421fd7b7d191067a15b7446c47c994b1a4e95b3ab9399698e221a7b7",
+      "key": "kalos:xy:lumiose_sul",
+      "id": 5099,
+      "opening": false
+    },
+    {
+      "symbol": "LYSANDRE_ALA_LESTE",
+      "width": 25,
+      "height": 19,
+      "palette_role": "7",
+      "geometry_sha256": "b04cf019135140b8fe2a45d8092f932e39d39f84a74488e01f89fdd87b67b6ac",
+      "key": "kalos:xy:lysandre_ala_leste",
+      "id": 5100,
+      "opening": false
+    },
+    {
+      "symbol": "LYSANDRE_ALA_OESTE",
+      "width": 23,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "cf9e0bddc7f489345001586b2a5b0408254b1c8e57b7f2f08f713db3641ad5b4",
+      "key": "kalos:xy:lysandre_ala_oeste",
+      "id": 5101,
+      "opening": false
+    },
+    {
+      "symbol": "LYSANDRE_B1",
+      "width": 27,
+      "height": 21,
+      "palette_role": "7",
+      "geometry_sha256": "aba73a6af4ace694a9229e21c17b4babe225bfa0a356d5477f1701ff1747116d",
+      "key": "kalos:xy:lysandre_b1",
+      "id": 5102,
+      "opening": false
+    },
+    {
+      "symbol": "LYSANDRE_B2",
+      "width": 25,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "54db641bddf14a42902c9d1c42d197790e8779df70edbdce0a883cd3abcb468e",
+      "key": "kalos:xy:lysandre_b2",
+      "id": 5103,
+      "opening": false
+    },
+    {
+      "symbol": "LYSANDRE_B3",
+      "width": 25,
+      "height": 18,
+      "palette_role": "7",
+      "geometry_sha256": "2b97ccfc7a590d52ce16f492757d0143edfbc06c86230264113ce90964319f1a",
+      "key": "kalos:xy:lysandre_b3",
+      "id": 5104,
+      "opening": false
+    },
+    {
+      "symbol": "LYSANDRE_RECEPCAO",
+      "width": 25,
+      "height": 19,
+      "palette_role": "7",
+      "geometry_sha256": "3737241679a42b46c3159b8101f7d025305320d1ec81c977f1c6e33fd81df8b6",
+      "key": "kalos:xy:lysandre_recepcao",
+      "id": 5105,
+      "opening": false
+    },
+    {
+      "symbol": "PARFUM_JARDIM",
+      "width": 31,
+      "height": 29,
+      "palette_role": "5",
+      "geometry_sha256": "933b3a49ccefd5ffb96845b82f57ac215c9763cc878310b7897ef93352f023d0",
+      "key": "kalos:xy:parfum_jardim",
+      "id": 5106,
+      "opening": false
+    },
+    {
+      "symbol": "PORTAO_MONTANHA",
+      "width": 15,
+      "height": 12,
+      "palette_role": "7",
+      "geometry_sha256": "daef215b999c7c96a5a56607c71f80faad39791061463cc2018f83be17ac21ba",
+      "key": "kalos:xy:portao_montanha",
+      "id": 5107,
+      "opening": false
+    },
+    {
+      "symbol": "PORTICO_R21_R22",
+      "width": 23,
+      "height": 17,
+      "palette_role": "5",
+      "geometry_sha256": "6b9c72f86e0171e2bd35cc4bd1cc6ab760c205b9ae156c74d33611053801d4f3",
+      "key": "kalos:xy:portico_r21_r22",
+      "id": 5108,
+      "opening": false
+    },
+    {
+      "symbol": "R04",
+      "width": 31,
+      "height": 33,
+      "palette_role": "5",
+      "geometry_sha256": "2f5c9b7c412e9b3ee22698d079d626d5ac92b4981d524c1e81b1fb8322ce4910",
+      "key": "kalos:xy:r04",
+      "id": 5109,
+      "opening": false
+    },
+    {
+      "symbol": "R05",
+      "width": 35,
+      "height": 24,
+      "palette_role": "5",
+      "geometry_sha256": "e156f731953c22ca5b269708c98f4e6a890d44abfffcb7baa7c836e826de19cf",
+      "key": "kalos:xy:r05",
+      "id": 5110,
+      "opening": false
+    },
+    {
+      "symbol": "R06",
+      "width": 19,
+      "height": 24,
+      "palette_role": "5",
+      "geometry_sha256": "2f3541f46ddcb26b4684b02cc9e887aacbe98369c02517848243d383074ff0e9",
+      "key": "kalos:xy:r06",
+      "id": 5111,
+      "opening": false
+    },
+    {
+      "symbol": "R07_LESTE",
+      "width": 21,
+      "height": 17,
+      "palette_role": "5",
+      "geometry_sha256": "56b46b66dfd0b730b74efc859ee5732d3c5fc774660af7aaa90799d00af262db",
+      "key": "kalos:xy:r07_leste",
+      "id": 5112,
+      "opening": false
+    },
+    {
+      "symbol": "R07_OESTE",
+      "width": 37,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "407b759015d0663c7f68659a44d91c9cdcd3f7a1a9d2152759d897131d749dcc",
+      "key": "kalos:xy:r07_oeste",
+      "id": 5113,
+      "opening": false
+    },
+    {
+      "symbol": "R08_ALTA",
+      "width": 25,
+      "height": 19,
+      "palette_role": "5",
+      "geometry_sha256": "f8c022121f37d834486c1402835eb83b4ba8cddc2410bdf70138609deeed8999",
+      "key": "kalos:xy:r08_alta",
+      "id": 5114,
+      "opening": false
+    },
+    {
+      "symbol": "R08_BAIXA",
+      "width": 23,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "36c4286cacb76862c59b05da8506556716c863e06b4e49d6fd2d976783849090",
+      "key": "kalos:xy:r08_baixa",
+      "id": 5115,
+      "opening": false
+    },
+    {
+      "symbol": "R09",
+      "width": 35,
+      "height": 26,
+      "palette_role": "5",
+      "geometry_sha256": "5ad7bab355ddc79f3c41ddce73694f549599f781638e30a168e89f15be74e144",
+      "key": "kalos:xy:r09",
+      "id": 5116,
+      "opening": false
+    },
+    {
+      "symbol": "R10",
+      "width": 35,
+      "height": 27,
+      "palette_role": "5",
+      "geometry_sha256": "e8565b4b4f9d810ffaaef31752f1dcf6db7297ec4c32328632e4447ec2ecfc0d",
+      "key": "kalos:xy:r10",
+      "id": 5117,
+      "opening": false
+    },
+    {
+      "symbol": "R11",
+      "width": 31,
+      "height": 21,
+      "palette_role": "5",
+      "geometry_sha256": "669d9b3cdc622fb4cd361748976929343fc1d815fbe539df640bf6f675497af8",
+      "key": "kalos:xy:r11",
+      "id": 5118,
+      "opening": false
+    },
+    {
+      "symbol": "R12_LESTE",
+      "width": 35,
+      "height": 22,
+      "palette_role": "5",
+      "geometry_sha256": "cd2f614ca4d5120230cb67e0595908ed5b8d0fbe9dd64173ef5c202e20299858",
+      "key": "kalos:xy:r12_leste",
+      "id": 5119,
+      "opening": false
+    },
+    {
+      "symbol": "R12_OESTE",
+      "width": 31,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "4b185bd2513c2438599dbacf140f5eda6c5a5e5753d47b0e050585ce27bc051e",
+      "key": "kalos:xy:r12_oeste",
+      "id": 5120,
+      "opening": false
+    },
+    {
+      "symbol": "R13_NORTE",
+      "width": 31,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "708afe77513ad9b8c31393157d4fdf831ef27f6b8a94f611aefa95c7728041fc",
+      "key": "kalos:xy:r13_norte",
+      "id": 5121,
+      "opening": false
+    },
+    {
+      "symbol": "R13_SUL",
+      "width": 31,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "e8a650f0c2fabe64ca15b87ef930019f3d8aedb35661b4d5c59022ce8602b27b",
+      "key": "kalos:xy:r13_sul",
+      "id": 5122,
+      "opening": false
+    },
+    {
+      "symbol": "R14",
+      "width": 37,
+      "height": 29,
+      "palette_role": "5",
+      "geometry_sha256": "caf3f819abc40098050c0525069a9b2faa0c98ee305d81a09a9f687540e3af69",
+      "key": "kalos:xy:r14",
+      "id": 5123,
+      "opening": false
+    },
+    {
+      "symbol": "R15",
+      "width": 37,
+      "height": 27,
+      "palette_role": "5",
+      "geometry_sha256": "33137b6a08f4f70fd4b1320f4c519bde234dbb5168e84ed287b3d99d04617c04",
+      "key": "kalos:xy:r15",
+      "id": 5124,
+      "opening": false
+    },
+    {
+      "symbol": "R16",
+      "width": 29,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "14a6e61fcadbfcfbb5ea3126b2597572b021c1bd264ddc10cfcd68d43765c77f",
+      "key": "kalos:xy:r16",
+      "id": 5125,
+      "opening": false
+    },
+    {
+      "symbol": "R17_PORTAO",
+      "width": 25,
+      "height": 19,
+      "palette_role": "5",
+      "geometry_sha256": "9242b72e18f809b95c51f6913922118e2e7a9e56337d0a7533c4958d212ab8ad",
+      "key": "kalos:xy:r17_portao",
+      "id": 5126,
+      "opening": false
+    },
+    {
+      "symbol": "R17_TRILHA_BAIXA",
+      "width": 35,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "10a82a2f8e866b2d5f700756dd5c781cc37529e72d404e14c110d952d4b92733",
+      "key": "kalos:xy:r17_trilha_baixa",
+      "id": 5127,
+      "opening": false
+    },
+    {
+      "symbol": "R18",
+      "width": 37,
+      "height": 27,
+      "palette_role": "5",
+      "geometry_sha256": "e54ced663d1a2e347f062d1af6c06769f59d3a5fe390df284e9b0bd52d2d88d5",
+      "key": "kalos:xy:r18",
+      "id": 5128,
+      "opening": false
+    },
+    {
+      "symbol": "R19",
+      "width": 37,
+      "height": 27,
+      "palette_role": "5",
+      "geometry_sha256": "3dd50aaaf266a8c9e2924e3fd151398c84f95ba01f05c45fc0aa0e07d69f5e21",
+      "key": "kalos:xy:r19",
+      "id": 5129,
+      "opening": false
+    },
+    {
+      "symbol": "R20",
+      "width": 35,
+      "height": 29,
+      "palette_role": "5",
+      "geometry_sha256": "0eaee82a8739b52c680521e09c754810f9d465e5bc88648717d481f48f3bf824",
+      "key": "kalos:xy:r20",
+      "id": 5130,
+      "opening": false
+    },
+    {
+      "symbol": "R21",
+      "width": 35,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "083a1d258b8c58e2243806f57a55e9d3daaf94c8e072ea6b68867e97a9c90ad1",
+      "key": "kalos:xy:r21",
+      "id": 5131,
+      "opening": false
+    },
+    {
+      "symbol": "R22",
+      "width": 33,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "db6c3c60df5d4e9084deca3023ac5c28b85378bde034729a09983219870cd558",
+      "key": "kalos:xy:r22",
+      "id": 5132,
+      "opening": false
+    },
+    {
+      "symbol": "RANCHO_BAA",
+      "width": 27,
+      "height": 20,
+      "palette_role": "5",
+      "geometry_sha256": "d4fe399dde3438e6acbe4501dde5be6bf54563cfaba9822d0fa751d2a0ba5d50",
+      "key": "kalos:xy:rancho_baa",
+      "id": 5133,
+      "opening": false
+    },
+    {
+      "symbol": "RANCHO_BAA_SEDE",
+      "width": 15,
+      "height": 11,
+      "palette_role": "7",
+      "geometry_sha256": "e908a76947628caef49e5fd8d3c6f4b8d585018c424ca3e0324b349207cae3fc",
+      "key": "kalos:xy:rancho_baa_sede",
+      "id": 5134,
+      "opening": false
+    },
+    {
+      "symbol": "REFLEXOS_B1",
+      "width": 32,
+      "height": 23,
+      "palette_role": "36",
+      "geometry_sha256": "a2af8cf2f6e8c6cb3802f9c57cbd96e48b53b74696b974eb665afd06439298ab",
+      "key": "kalos:xy:reflexos_b1",
+      "id": 5135,
+      "opening": false
+    },
+    {
+      "symbol": "REFLEXOS_B2",
+      "width": 25,
+      "height": 19,
+      "palette_role": "36",
+      "geometry_sha256": "3fb9efedfc8c851e98ec40696d12d42ede46db842f66ca5f42c598ffb036b9d0",
+      "key": "kalos:xy:reflexos_b2",
+      "id": 5136,
+      "opening": false
+    },
+    {
+      "symbol": "REFLEXOS_ENTRADA",
+      "width": 31,
+      "height": 23,
+      "palette_role": "36",
+      "geometry_sha256": "1214e9cac9e709f184e2f6359ee534d4650d126e92706b3167c7a7979f380014",
+      "key": "kalos:xy:reflexos_entrada",
+      "id": 5137,
+      "opening": false
+    },
+    {
+      "symbol": "REFLEXOS_SAIDA",
+      "width": 25,
+      "height": 17,
+      "palette_role": "36",
+      "geometry_sha256": "05e7f1afedcc898e38b7cc57f9f0d02c3d291449c6eb1bca0df0d953704ddb39",
+      "key": "kalos:xy:reflexos_saida",
+      "id": 5138,
+      "opening": false
+    },
+    {
+      "symbol": "SHABBONEAU",
+      "width": 19,
+      "height": 13,
+      "palette_role": "7",
+      "geometry_sha256": "218de3353d0f97b2d429b35b427951e0b10a5555e3b3c89e744a29a310bdc9b7",
+      "key": "kalos:xy:shabboneau",
+      "id": 5139,
+      "opening": false
+    },
+    {
+      "symbol": "SHALOUR",
+      "width": 37,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "35e55edd88830ff12d0070c798a9d0a4d8815234d8e99c08c65fe8374489b8aa",
+      "key": "kalos:xy:shalour",
+      "id": 5140,
+      "opening": false
+    },
+    {
+      "symbol": "SHALOUR_CALCADA_TORRE",
+      "width": 25,
+      "height": 21,
+      "palette_role": "5",
+      "geometry_sha256": "3c861e48cdd18e71debbd315171c20661df5748cf8c55ceb7df4cdfba3e5aeae",
+      "key": "kalos:xy:shalour_calcada_torre",
+      "id": 5141,
+      "opening": false
+    },
+    {
+      "symbol": "SNOWBELLE",
+      "width": 37,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "d37b0e66b42ea7055444eaee2447fee87c37f845c6f30fc4e314a96e5beb2d78",
+      "key": "kalos:xy:snowbelle",
+      "id": 5142,
+      "opening": false
+    },
+    {
+      "symbol": "SNOWBELLE_ALA_LESTE",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "5a5a6aa334d16a874081ff3e0498e57119f017186552d0a5f8bdf88d610b9a0f",
+      "key": "kalos:xy:snowbelle_ala_leste",
+      "id": 5143,
+      "opening": false
+    },
+    {
+      "symbol": "SNOWBELLE_ALA_OESTE",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "c29162596a3153c00cc077137d73b22c023d820ab136e2205743c87b6047c919",
+      "key": "kalos:xy:snowbelle_ala_oeste",
+      "id": 5144,
+      "opening": false
+    },
+    {
+      "symbol": "SNOWBELLE_GINASIO",
+      "width": 27,
+      "height": 20,
+      "palette_role": "7",
+      "geometry_sha256": "d1754c47016bbe2de344fecf2bf9ef01d139fe2edf0ab08fdc8681a045a91526",
+      "key": "kalos:xy:snowbelle_ginasio",
+      "id": 5145,
+      "opening": false
+    },
+    {
+      "symbol": "SNOWBELLE_WULFRIC",
+      "width": 21,
+      "height": 16,
+      "palette_role": "7",
+      "geometry_sha256": "87993b16936277660c703f5ff7061d751a0c7ef28813af94c6676a647cc0b31a",
+      "key": "kalos:xy:snowbelle_wulfric",
+      "id": 5146,
+      "opening": false
+    },
+    {
+      "symbol": "TERMINUS_ENTRADA",
+      "width": 23,
+      "height": 18,
+      "palette_role": "36",
+      "geometry_sha256": "46108d0cdf9b67eff3165cd781ab5c110e3bfa837ef891bfc5e40369aba9949d",
+      "key": "kalos:xy:terminus_entrada",
+      "id": 5147,
+      "opening": false
+    },
+    {
+      "symbol": "TERMINUS_GALERIA",
+      "width": 29,
+      "height": 23,
+      "palette_role": "36",
+      "geometry_sha256": "697b14cec00dc8c2e858d556fc51f5eff49ceecb40670e639193c447f54b5df7",
+      "key": "kalos:xy:terminus_galeria",
+      "id": 5148,
+      "opening": false
+    },
+    {
+      "symbol": "TERMINUS_ZYGARDE",
+      "width": 27,
+      "height": 19,
+      "palette_role": "36",
+      "geometry_sha256": "e3053d7f561346c46b76cbfa8924835540997fc526250db313f939a6388fd973",
+      "key": "kalos:xy:terminus_zygarde",
+      "id": 5149,
+      "opening": false
+    },
+    {
+      "symbol": "TORRE_MESTRA_SUPERIOR",
+      "width": 25,
+      "height": 20,
+      "palette_role": "7",
+      "geometry_sha256": "898e4913c4d5448d61c54d6358d03e366f82147dc12aca50ec7d581397fcc2c7",
+      "key": "kalos:xy:torre_mestra_superior",
+      "id": 5150,
+      "opening": false
+    },
+    {
+      "symbol": "TORRE_MESTRA_TERRACO",
+      "width": 25,
+      "height": 17,
+      "palette_role": "5",
+      "geometry_sha256": "640a77b7beaeefff05b5b4e52894107fd3f6595fc9422caedb31cc4312db7a20",
+      "key": "kalos:xy:torre_mestra_terraco",
+      "id": 5151,
+      "opening": false
+    },
+    {
+      "symbol": "TORRE_MESTRA_TERREO",
+      "width": 29,
+      "height": 24,
+      "palette_role": "7",
+      "geometry_sha256": "11c7f261c4af87c4383a6003e35f1e49312b2705406ebeeff245bd39accdc064",
+      "key": "kalos:xy:torre_mestra_terreo",
+      "id": 5152,
+      "opening": false
+    },
+    {
+      "symbol": "TORRE_PRISMA_ARENA",
+      "width": 21,
+      "height": 17,
+      "palette_role": "7",
+      "geometry_sha256": "252bccdef357fd0fa97346517b30a7acd1cb6227175066523d194589bebd09e6",
+      "key": "kalos:xy:torre_prisma_arena",
+      "id": 5153,
+      "opening": false
+    },
+    {
+      "symbol": "TORRE_PRISMA_ENTRADA",
+      "width": 19,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "04b95855a3bcaf4423155afc98f95132a5bdc7adf4f9a0fad75b2f2dfd82954f",
+      "key": "kalos:xy:torre_prisma_entrada",
+      "id": 5154,
+      "opening": false
+    },
+    {
+      "symbol": "TORRE_PRISMA_QUIZ",
+      "width": 30,
+      "height": 25,
+      "palette_role": "7",
+      "geometry_sha256": "5e5a95d6e7b4e0e9135af97f454d49528cd6d1adce0cb4e385a3ac0d3d66559c",
+      "key": "kalos:xy:torre_prisma_quiz",
+      "id": 5155,
+      "opening": false
+    },
+    {
+      "symbol": "USINA_COMANDO",
+      "width": 25,
+      "height": 20,
+      "palette_role": "7",
+      "geometry_sha256": "b9285aed7d8e21517970e6b7694c556aa9ddd8d2f41b62c9d75c4a7c4672a86b",
+      "key": "kalos:xy:usina_comando",
+      "id": 5156,
+      "opening": false
+    },
+    {
+      "symbol": "USINA_CORREDOR",
+      "width": 25,
+      "height": 19,
+      "palette_role": "7",
+      "geometry_sha256": "e8bceb6ea40a114d154b5280088287503c3c15c0c31096adacf2e7c4599769e2",
+      "key": "kalos:xy:usina_corredor",
+      "id": 5157,
+      "opening": false
+    },
+    {
+      "symbol": "USINA_ENTRADA",
+      "width": 19,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "cc213ad6c89501d575d13042fff91a99cff32c9894001221255de3f4562ba583",
+      "key": "kalos:xy:usina_entrada",
+      "id": 5158,
+      "opening": false
+    },
+    {
+      "symbol": "USINA_GERADOR",
+      "width": 33,
+      "height": 24,
+      "palette_role": "7",
+      "geometry_sha256": "a716c4ff2e1faaf70bc1b462816edfdfb328da2cd09af56bb5572f6d5f4f8929",
+      "key": "kalos:xy:usina_gerador",
+      "id": 5159,
+      "opening": false
+    },
+    {
+      "symbol": "VILA_POKEMON",
+      "width": 35,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "86486908d40081dee3a61f4400066ca1167a13e327de6d8040dd54fb6c100621",
+      "key": "kalos:xy:vila_pokemon",
+      "id": 5160,
+      "opening": false
+    },
+    {
+      "symbol": "VITORIA_ENTRADA",
+      "width": 29,
+      "height": 23,
+      "palette_role": "36",
+      "geometry_sha256": "868d0bdeb128811f248430d6185c7efaee7f218813dc2c0e7525cc3e1f606d25",
+      "key": "kalos:xy:vitoria_entrada",
+      "id": 5161,
+      "opening": false
+    },
+    {
+      "symbol": "VITORIA_GALERIA_ALTA",
+      "width": 31,
+      "height": 21,
+      "palette_role": "36",
+      "geometry_sha256": "55c9081f2c7c73ad1758a4abdfc0db3929e52b0d925a900480d6539badff5449",
+      "key": "kalos:xy:vitoria_galeria_alta",
+      "id": 5162,
+      "opening": false
+    },
+    {
+      "symbol": "VITORIA_MIRANTE",
+      "width": 27,
+      "height": 17,
+      "palette_role": "5",
+      "geometry_sha256": "0c7a95762e3d3c1aca1600c8e02a739199539559e3a74cb200247e93f2c06f4e",
+      "key": "kalos:xy:vitoria_mirante",
+      "id": 5163,
+      "opening": false
+    },
+    {
+      "symbol": "VITORIA_RUINAS",
+      "width": 35,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "33dd82f65eee8070b5a4678f987da100f4ee5c71aff74afe0547cbd0568ab768",
+      "key": "kalos:xy:vitoria_ruinas",
+      "id": 5164,
+      "opening": false
+    }
+  ]
+}
