@@ -9,6 +9,29 @@ module KalosR13DustContactWindowsProof
   def self.trace(s); File.open(@trace,"a") { |f| f.puts(s) }; end
   def self.read(dust,key); dust.instance_variable_get(key); end
 
+  # Diagnostic only. Keep the exact post-battle party assertion until a
+  # pinned stock cause and its one permitted effect are demonstrated.
+  def self.party_delta(expected_bytes)
+    expected=Marshal.load(expected_bytes)
+    current=$player.party
+    return "party_count=#{expected.size}->#{current.size}" unless expected.size==current.size
+    expected.zip(current).map do |before,after|
+      keys=before.instance_variables | after.instance_variables
+      diff=keys.filter_map do |key|
+        old=before.instance_variable_get(key); new=after.instance_variable_get(key)
+        before_exists=before.instance_variable_defined?(key)
+        after_exists=after.instance_variable_defined?(key)
+        next if before_exists==after_exists && Marshal.dump(old)==Marshal.dump(new)
+        describe=->(value,exists) do
+          next "unset" unless exists
+          [NilClass,TrueClass,FalseClass,Integer,Symbol].any? { |kind| value.is_a?(kind) } ? value.inspect : value.class.to_s
+        end
+        "#{key}=#{describe.call(old,before_exists)}->#{describe.call(new,after_exists)}"
+      end
+      "#{before.species}/#{after.species}:#{diff.join(',')}"
+    end.join(";")
+  end
+
   def self.active?; @active; end
   def self.selected; @selected; end
 
@@ -208,12 +231,26 @@ module KalosR13DustContactWindowsProof
         "original scoped dust hook installation failed or leaked to Coumarine")
       trace("KALOS_NATIVE_R13_DUST_PRIOR_PLANT_RECEIPT_RESTORED_NOT_REPLAYED")
       steps.each do |op,row|
-        check(at==row[0,3] && $scene.equal?(scene) && $PokemonGlobal.blue_regions.equal?(state) &&
-          state.eql?(state_copy) && $player.badges==badges && Marshal.dump($bag)==bag && Marshal.dump($player.party)==party &&
-          $player.money==money && $game_screen.weather_type==weather && $bag.quantity(:BURNHEAL)==burn &&
-          $PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty? && !power.ready? &&
-          power.crisis_phase==:power_cut && fly_disabled?(route) && !surf.route_open?,
-          "op=#{op} unexpected map, inventory, weather or policy state actual=#{at.inspect}")
+        guards={
+          map: at==row[0,3], scene: $scene.equal?(scene), same_story: $PokemonGlobal.blue_regions.equal?(state),
+          story: state.eql?(state_copy), badges: $player.badges==badges,
+          bag: Marshal.dump($bag)==bag, party: Marshal.dump($player.party)==party,
+          money: $player.money==money, weather: $game_screen.weather_type==weather,
+          burn_heal: $bag.quantity(:BURNHEAL)==burn, partner: $PokemonGlobal.partner.nil?,
+          rules: $game_temp.battle_rules.empty?, power_ready: !power.ready?, power_phase: power.crisis_phase==:power_cut,
+          unrelated_fly: fly_disabled?(route), unrelated_surf: !surf.route_open?
+        }
+        failed=guards.reject { |_,ok| ok }.keys
+        unless failed.empty?
+          detail={
+            current_scene: $scene.class.to_s, same_scene: $scene.equal?(scene),
+            party_delta: failed.include?(:party) ? party_delta(party) : nil,
+            current_weather: $game_screen.weather_type, expected_weather: weather,
+            battle_rule_keys: $game_temp.battle_rules.keys, post_flee: @return_code
+          }
+          trace("KALOS_NATIVE_R13_DUST_GUARD_DIFF #{detail.inspect.dump}")
+        end
+        check(failed.empty?,"op=#{op} failed=#{failed.inspect} expected=#{row[0,3].inspect} actual=#{at.inspect}")
         case op
         when "T"
           gate(row,north) if row==enter

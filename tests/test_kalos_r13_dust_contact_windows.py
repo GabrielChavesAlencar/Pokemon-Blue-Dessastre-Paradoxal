@@ -82,3 +82,13 @@ class R13DustContactProof(unittest.TestCase):
         self.assertIn("check(elapsed<3",source)
         self.assertIn("@return_code==3 && @commands==1",source)
         self.assertIn("KALOS_NATIVE_R13_DUST_SCENE_END",source)
+
+    def test_post_flee_witness_names_exact_guard_failures_without_waiving_party_bytes(self):
+        source=c.native_harness().decode("utf-8")
+        for token in ("party: Marshal.dump($player.party)==party",
+                      "story: state.eql?(state_copy)",
+                      "post_flee: @return_code",
+                      "failed=guards.reject { |_,ok| ok }.keys",
+                      "party_delta: failed.include?(:party) ? party_delta(party) : nil",
+                      "check(failed.empty?"):
+            self.assertIn(token,source)
