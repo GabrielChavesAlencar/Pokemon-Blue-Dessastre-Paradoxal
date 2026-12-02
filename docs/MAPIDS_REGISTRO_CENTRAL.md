@@ -110,3 +110,5 @@ A [auditoria SR01 das reservas](https://github.com/GabrielChavesAlencar/Pokemon-
 A [auditoria SR02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46902621014) verificou o arquivo original fixado: **128 mapas vêm dele**; **16 são autorais** (quatro interiores iniciais, oito ginásios e quatro andares do prédio de Eterna). Uma prova de procedência não equivale a montagem ou execução.
 
 O [ensaio SR03](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46904772038) montou os 128 terrenos originais com a paleta compactada, preservando as células, colisões, prioridades e tipos de terreno. O stock de 207 mapas foi preservado e nenhum evento foi portado por esse teste.
+
+A [montagem SR04](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46906656010) acrescentou os 16 terrenos autorais e manteve os 128 originais. São **144 terrenos montados** no total, com eventos, conexões e migração de save fora do escopo desse ensaio.
