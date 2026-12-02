@@ -49,6 +49,7 @@ jobs:
         run: |
           python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
           if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      # Retomar IB04u após a verificação SHA-256 da fonte oficial de Johto (46991763056).
       - name: Ler apenas índice e mapas de terreno do arquivo fixado
         shell: pwsh
         run: |
