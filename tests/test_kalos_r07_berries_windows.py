@@ -34,3 +34,11 @@ class R07BerriesProof(unittest.TestCase):
     def test_no_additional_payload(self):
         self.assertEqual(set(c.RUNTIME),{"KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb",
                                         "KalosRouteSeven.rb","KalosRiverServices.rb"})
+
+    def test_walk_compares_deep_story_contents_and_names_each_guard(self):
+        source=c.native_harness().decode("utf-8")
+        self.assertIn("baseline=Marshal.load(Marshal.dump(flags))",source)
+        self.assertIn("story_contents: flags.eql?(baseline)",source)
+        self.assertIn("failed=guards.reject { |_,ok| ok }.keys",source)
+        self.assertIn('witness={"seed"=>"ORANBERRY","planted_at"=>soil.fetch("planted_at"),"waterings"=>0,"last_watered"=>nil}',source)
+        self.assertNotIn("Marshal.dump(flags)==",source)

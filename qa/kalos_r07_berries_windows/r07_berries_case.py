@@ -7,7 +7,7 @@ import kalos_river_services as river
 
 ROOT=w.ROOT
 HARNESS="qa/kalos_r07_berries_windows/check_r07_berries.rb"
-HARNESS_BLOB="cb2333cf2e41bc2a0d13182bd32f8798188018fe"
+HARNESS_BLOB="7001e5bf959865acb69ddb826924994b255cd51b"
 RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb",bridge.RUNTIME,river.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY
 SLOT=w.SLOT

@@ -83,7 +83,9 @@ module KalosR07BerriesWindowsProof
     river.define_singleton_method(:pbMessage) { |text,*params| KalosR07BerriesWindowsProof.dialogue(text,params) }
     @messages=[]
     key1="r07_seed_gift_ORANBERRY"; key2="r07_seed_gift_PECHABERRY"
-    baseline=flags.dup; expected=Marshal.dump(baseline)
+    # Persisted story is a typed hash, not a byte format. Ruby number.to_s keys
+    # can be ASCII-compatible with literal UTF-8 yet marshal to different bytes.
+    baseline=Marshal.load(Marshal.dump(flags))
     quantities=[0,0]; visits=[]; planted=false
     $map_factory.setup(west); $game_player.moveto(35,11)
     scene,old=Scene_Map.new,$scene
@@ -91,12 +93,21 @@ module KalosR07BerriesWindowsProof
       $scene=scene; scene.send(:createSpritesets)
       rows.each do |op,row|
         @op=op
-        check(at==row[0,3] && river.flags.equal?(flags) && Marshal.dump(flags)==expected &&
-          bridge.bridge_open? && !bridge.ready? && $scene.equal?(scene) &&
-          Marshal.dump(state["achievements"])==ach && $player.badges==badges && Marshal.dump($player.party)==party &&
-          bag_matches?(bag,*quantities) && $player.money==money && $stats.battle_money_gained==money_stat &&
-          $PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty? && !flags.key?(river::CARE),
-          "unexpected map, seeds, flag, scope or party on op=#{op} expected=#{row[0,3].inspect} actual=#{at.inspect}")
+        guards={
+          map: at==row[0,3],
+          same_record: river.flags.equal?(flags),
+          story_contents: flags.eql?(baseline),
+          bridge: bridge.bridge_open? && !bridge.ready?,
+          scene: $scene.equal?(scene),
+          badges: Marshal.dump(state["achievements"])==ach && $player.badges==badges,
+          party: Marshal.dump($player.party)==party,
+          seeds: bag_matches?(bag,*quantities),
+          economy: $player.money==money && $stats.battle_money_gained==money_stat,
+          battle: $PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty?,
+          no_daycare: !flags.key?(river::CARE)
+        }
+        failed=guards.reject { |_,ok| ok }.keys
+        check(failed.empty?,"op=#{op} failed=#{failed.inspect} expected=#{row[0,3].inspect} actual=#{at.inspect}")
         case op
         when "W"; walk(scene,*row)
         when "T"
@@ -117,8 +128,7 @@ module KalosR07BerriesWindowsProof
             check(@messages.length==1 && @messages.none? { |msg,_| item_names.any? { |n| msg==_INTL("Você recebeu cinco {1}.",n) } },
               "repeat duplicated native seed gift")
           end
-          expected=Marshal.dump(baseline)
-          check(Marshal.dump(flags)==expected && bag_matches?(bag,*quantities),
+          check(flags.eql?(baseline) && bag_matches?(bag,*quantities),
             "actual original seed gift quantity or receipt wrong")
         when "C","P"
           @messages.clear
@@ -135,11 +145,11 @@ module KalosR07BerriesWindowsProof
               soil["seed"]=="ORANBERRY" && soil["planted_at"].is_a?(Integer) && soil["planted_at"].between?(lower,upper) &&
               soil["waterings"]==0 && soil["last_watered"].nil? && @messages.last.first==_INTL("A semente foi plantada."),
               "original plot did not record native one-unit Oran plant")
-            baseline=baseline.merge(river::PLOTS=>{"1"=>soil.dup})
+            witness={"seed"=>"ORANBERRY","planted_at"=>soil.fetch("planted_at"),"waterings"=>0,"last_watered"=>nil}
+            baseline=baseline.merge(river::PLOTS=>{"1"=>witness})
             quantities=[4,5]; planted=true
           end
-          expected=Marshal.dump(baseline)
-          check(flags==baseline && bag_matches?(bag,*quantities),"native plot changed an unrelated flag/item")
+          check(flags.eql?(baseline) && bag_matches?(bag,*quantities),"native plot changed an unrelated flag/item")
         end
       end
     ensure
@@ -147,7 +157,7 @@ module KalosR07BerriesWindowsProof
       scene.send(:disposeSpritesets); $scene=old
     end
     check(planted && visits==[field,west] && at==[west,35,11] && bag_matches?(bag,4,5) &&
-      flags==baseline && !bridge.ready? && !flags.key?(river::CARE),"native return or planting witness incomplete")
+      flags.eql?(baseline) && !bridge.ready? && !flags.key?(river::CARE),"native return or planting witness incomplete")
     File.write(File.join(root,"native-proof.txt"),MARKER)
   end
 
