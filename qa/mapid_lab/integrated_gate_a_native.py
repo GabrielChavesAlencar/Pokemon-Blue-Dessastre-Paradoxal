@@ -22,8 +22,9 @@ FILES=("KantoNativeCheck.rb","KantoK03ENativeCheck.rb","KantoK05CityNativeCheck.
 from kanto_reindexed_k06_native import render_gate
 from integrated_gate_a import MARKER as COMPOSED, CONTROL, read_map_data
 from verify_fixture import loads
+from hoenn_lab_inventory import DIVE, HEADER, fetch as fetch_hoenn, read_entries as hoenn_entries
 
-def inject(raw, extended):
+def inject(raw, extended, hoenn):
     obj=Marshal(raw);rows=obj.read()
     main=[r for r in rows if r[1]==b"Main"]
     need(obj.i==len(raw) and len(main)==1,"unexpected scripts archive")
@@ -31,6 +32,8 @@ def inject(raw, extended):
     point="    Game.set_up_system"
     need(script.count(point)==1,"cannot inject scoped fixture after native compiler")
     fixtures = FILES + (("blue-mapid-ib03.rb",) if extended else ())
+    if hoenn:
+        fixtures += ("blue-mapid-ib04-hoenn.rb",)
     calls='\n'.join(f'      load "Data/{f}"' for f in fixtures)
     body='''    begin
 '''+calls+'''
@@ -53,6 +56,7 @@ def inject(raw, extended):
       end
       BlueMapIDComposedQA.run
       all = defined?(BlueMapIDIntegratedLoads) ? BlueMapIDIntegratedLoads.run : nil
+      dive = defined?(BlueMapIDIntegratedHoenn) ? BlueMapIDIntegratedHoenn.run : nil
       total = all ? all.size : 463
       proof = ["#{nonce}", "'''+(B_MARKER if extended else MARKER)+'''", total, 348, 352, 348, 1001, 1000, 1001]
       if all
@@ -60,6 +64,7 @@ def inject(raw, extended):
         save_data([RPG::AudioFile.new("Exit Door",80,100),Tone.new(-255,-255,-255),Tone.new(0,0,0)],
                   "Data/blue-mapid-ib03-door-cues.rxdata")
       end
+      proof.concat(dive) if dive
       File.binwrite("Data/blue-mapid-ia02-native.txt", proof.join(","))
       puts proof[1]
     rescue Exception => error
@@ -186,7 +191,27 @@ def verify_compiled_unova_doors(before,after,cues):
     return compiled if expected==after else None
 
 
-def run(game,prior,mesa,receipt,extended=False):
+H_MARKER="MAPID_INTEGRATED_IB04_HOENN_DIVE_124_NATIVE_ROUNDTRIP_OK"
+H_PROOF=(2002,2003,2002,10,3)
+
+def stage_hoenn(game, runner):
+    ledger,_=hoenn_entries()
+    raw=fetch_hoenn("PBS/map_metadata.txt",ledger)
+    rows=HEADER.split(raw)
+    ids=list(map(int,rows[1::2]))
+    need(len(ids)==len(set(ids)),"duplicate Hoenn metadata sections")
+    official=dict(zip(ids,rows[2::2],strict=True))
+    need(DIVE.findall(official[144])==[b"257"] and 257 in official,"original Route 124 Dive relationship differs")
+    candidate=json.loads((ROOT/"qa/mapid_lab/hoenn_lab_candidate.json").read_text(encoding="utf8"))
+    owner={r["source_id"]:r["id"] for r in candidate["maps"] if r["origin"]=="author"}
+    need((owner[144],owner[257])==(2002,2003),"Hoenn Dive candidate IDs differ")
+    target=game/"Data/blue-mapid-ib04-hoenn-metadata.txt"
+    with target.open("x",encoding="ascii",newline="\n") as f:
+        f.write("[2002]\nName = Route 124 [QA]\nDiveMap = 2003\n[2003]\nName = Route 124 Underwater [QA]\n")
+    with (game/"Data/blue-mapid-ib04-hoenn.rb").open("xb") as f:
+        f.write((ROOT/"qa/mapid_lab/integrated_gate_b_hoenn.rb").read_bytes())
+
+def run(game,prior,mesa,receipt,extended=False,hoenn=False):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve()
     game=game.resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==
@@ -197,6 +222,8 @@ def run(game,prior,mesa,receipt,extended=False):
     compose(game,runner)
     index, mounted = extend(game,runner) if extended else ([],{})
     result_marker=B_MARKER if extended else MARKER
+    if hoenn:
+        stage_hoenn(game,runner)
     total=990 if extended else 463
     c=json.loads((ROOT/"qa/mapid_lab/kanto_remap_candidate.json").read_text(encoding="utf8"))
     expected={r["source_id"]:r["candidate_id"] for r in c["maps"].values()}
@@ -236,7 +263,7 @@ def run(game,prior,mesa,receipt,extended=False):
     if extended:
         with (game/"Data/blue-mapid-ib03.rb").open("xb") as f:
             f.write((ROOT/"qa/mapid_lab/integrated_gate_b_native.rb").read_bytes())
-    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended))
+    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended,hoenn))
     for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         p=mesa/"x64"/f
         if p.is_file():
@@ -270,7 +297,10 @@ def run(game,prior,mesa,receipt,extended=False):
                 detail+="\nExact readiness condition: "+labels.get(mark,"unknown guard")
             raise RuntimeError(detail)
         if proof.exists():
-            witness=",".join(map(str,[nonce,result_marker,total,348,352,348,1001,1000,1001,*index]))
+            expected=[nonce,result_marker,total,348,352,348,1001,1000,1001,*index]
+            if hoenn:
+                expected.extend(H_PROOF)
+            witness=",".join(map(str,expected))
             need(status==0 and proof.read_text(encoding="ascii")==witness,"native receipt mismatch")
             break
         if i==2 or status!=0:
@@ -338,10 +368,12 @@ def run(game,prior,mesa,receipt,extended=False):
         "unova_standard_door_effects":compiled_doors,
         "same_process":True,"native_roundtrips":[[348,352,348],[1001,1000,1001]],
         "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
-        "published":False},indent=2)+"\n",encoding="utf8")
+        "hoenn_dive":list(H_PROOF) if hoenn else None,"published":False},indent=2)+"\n",encoding="utf8")
     print(result_marker,f"maps={total} stock=207 native_loads={len(index)} Kanto=348/352/348 Johto=1001/1000/1001")
+    if hoenn:
+        print(H_MARKER,"2002/2003/2002 xy=10,3")
 
 if __name__=="__main__":
     extra=sys.argv[5:]
-    need(extra in ([],["--all-990"]),"unrecognized proof scope")
-    run(*(Path(x) for x in sys.argv[1:5]),extended=bool(extra))
+    need(extra in ([],["--all-990"],["--all-990","--hoenn-dive"]),"unrecognized proof scope")
+    run(*(Path(x) for x in sys.argv[1:5]),extended=bool(extra),hoenn="--hoenn-dive" in extra)
