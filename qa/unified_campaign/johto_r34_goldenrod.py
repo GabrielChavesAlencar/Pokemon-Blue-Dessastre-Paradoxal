@@ -228,7 +228,8 @@ def run(variant=None):
         a_REQUIRE(a.o.read(target,a.ci.COMPILED,optional=True)==token.encode("ascii") and
                   a.o.read(target,a.PHASE,optional=True)==b"REGIONAL_COMPILED",
                   "Compilação sem recibo regional "+a.diagnostic(target,profile/"azalea-compile.log"))
-        a.compiler_changes(before_compile,a.ci.digest_files(target/"Data"),(*compile_datasets,*compile_markers),connection_count=count)
+        a.compiler_changes(before_compile,a.ci.digest_files(target/"Data"),(*compile_datasets,*compile_markers),
+                           connection_count=count,native_script=options["native_script"])
         compiled_hashes={rel:a.o.sha(a.o.read(target,"Data/"+rel)) for rel in compile_datasets}
         data=a.o.read(target,"Data/map_connections.dat")
         variant.preserve_tables(loads(a.o.read(game,"Data/map_connections.dat")),loads(data),

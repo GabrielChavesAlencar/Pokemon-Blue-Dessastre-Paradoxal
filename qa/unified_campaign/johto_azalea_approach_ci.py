@@ -47,6 +47,7 @@ PHASE="Data/blue-johto-azalea-phase.txt"
 DATASETS={"map_connections.dat","map_metadata.dat"}
 LOCAL_PBS_CONNECTIONS="PBS/map_connections_johto_azalea_qa.txt"
 LOCAL_PBS_METADATA="PBS/map_metadata_johto_azalea_qa.txt"
+TWO_CONNECTION_PROBE=('  load "Data/blue-johto-r39-olivine-story.rb"\n',"JohtoR39OlivineStoryCheck")
 MAP_NAMES=("Route 33 Regional QA","Azalea Exterior Regional QA",
            "Ilex Forest Regional QA","Ilex Gatehouse Regional QA",
            "Route 34 Regional QA","Ilex North Gatehouse Regional QA")
@@ -246,9 +247,16 @@ def verify_cache(base):
             "Cache de plugins nativos não corresponde ao blob oficial pinado.")
 
 
+def regional_connection_allowed(count,native_script):
+    return type(count) is int and (count in (0,1) or
+                                   (count==2 and native_script==TWO_CONNECTION_PROBE))
+
+
 def regional_main(raw, compile_only, token, *, metadata_count=len(MAP_NAMES), native_script=None, compile_extra="", connection_count=1):
-    REQUIRE(o.sha(raw)==MAIN_SHA256 and re.fullmatch(r"[a-f0-9]{24}",token) and connection_count in (0,1),
+    REQUIRE(o.sha(raw)==MAIN_SHA256 and re.fullmatch(r"[a-f0-9]{24}",token),
             "Main Decades ou token de fase diverge da revisão regional.")
+    REQUIRE(regional_connection_allowed(connection_count,native_script),
+            "Lote regional de conexões não é permitido nesta prova.")
     # Never enable DEBUG: PluginManager then consumes the checked-in cache,
     # not an accidentally recompiled tree, and no native debug scene can hang.
     # Only exception presentation is overridden in this disposable process.
@@ -278,10 +286,10 @@ def regional_main(raw, compile_only, token, *, metadata_count=len(MAP_NAMES), na
   local_connections = load_data("Data/map_connections.dat")
   raise "Invalid regional connection batch" unless original_connections.is_a?(Array) &&
                                                    local_connections.is_a?(Array) &&
-                                                   local_connections.length == 1
+                                                   local_connections.length == {connection_count}
   save_data(original_connections + local_connections, "Data/map_connections.dat")
   File.binwrite("{PHASE}", "CONNECTIONS_READY")
-''' if connection_count==1 else ""
+''' if connection_count else ""
         body=connections+f'''  original_metadata = load_data("Data/map_metadata.dat")
   File.binwrite("{PHASE}", "METADATA_COMPILING")
   Compiler.send(:compile_map_metadata, "{LOCAL_PBS_METADATA}")
@@ -390,8 +398,8 @@ def run_regional_engine(target,profile,token,*,compile_only,timeout,extra_phases
         ci.atomic(scripts,original)
 
 
-def compiler_changes(before,after,extra_files=(),*,connection_count=1):
-    REQUIRE(connection_count in (0,1),"Lote regional de conexões inválido.")
+def compiler_changes(before,after,extra_files=(),*,connection_count=1,native_script=None):
+    REQUIRE(regional_connection_allowed(connection_count,native_script),"Lote regional de conexões inválido.")
     changed={k for k in before.keys() | after.keys() if before.get(k)!=after.get(k)}
     datasets=DATASETS if connection_count else DATASETS-{"map_connections.dat"}
     required=datasets|{Path(ci.COMPILED).name,Path(PHASE).name}|set(extra_files)
