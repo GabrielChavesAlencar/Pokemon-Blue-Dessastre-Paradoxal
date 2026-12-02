@@ -1,0 +1,48 @@
+name: "Blue MapID Lab JR03 - censo de terrenos de Johto"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-johto-census.yml'
+      - 'qa/mapid_lab/johto_lab_census.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-johto-remap-jr03
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Ler apenas índice e mapas de terreno do arquivo fixado
+        shell: pwsh
+        run: |
+          $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
+          $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
+          foreach ($p in @($johtoCache,$johtoTarget)) {
+            if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
+          }
+          New-Item -ItemType Directory $johtoCache | Out-Null
+          python -m qa.unified_campaign.johto_author_source --cache $johtoCache
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte Johto original indisponível' }
+          $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
+          if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
+          $prefix = 'Remastered Kanto Johto Map Pack/Data'
+          $members = @("$prefix/MapInfos.rxdata") + (79..152 | ForEach-Object { "$prefix/Map{0:D3}.rxdata" -f $_ })
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" @members -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na leitura dos mapas de terreno de Johto' }
+          python qa/mapid_lab/johto_lab_census.py "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/blue-mapid-jr03.json"
+          if ($LASTEXITCODE -ne 0) { throw 'O censo de Johto falhou' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-johto-jr03-inert-census
+          path: ${{ runner.temp }}/blue-mapid-jr03.json
+          if-no-files-found: error
+          retention-days: 14
