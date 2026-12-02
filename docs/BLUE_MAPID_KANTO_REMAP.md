@@ -13,3 +13,7 @@ KR03: validar portas, conexões, entrada e retorno com o jogo em runner isolado,
 ### KR02a: arquivos de geometria
 
 Em um diretório descartável novo, KR02a gera 178 arquivos com os nomes de IDs candidatos e um novo MapInfos. A geometria e a referência de tileset do doador são conferidas após escrever e reler cada arquivo; eventos, encontros e áudio não são montados. O índice do segundo passo é autônomo: 70 parentes organizacionais de fora da escolha ficam explicitamente na raiz do índice *de geometria*, não no jogo. Nenhum arquivo Decades é reescrito e somente o recibo JSON vai para o GitHub. O próximo passo é compor com os tilesets e o overlay sanitizado Kanto, projetar e fechar referências ativas; esta prova de geometria não torna um mapa jogável.
+
+### KR02b: índice e portas do overlay sanitizado
+
+O runner recria apenas o piloto limpo de 178 mapas, pela receita normal do projeto, separado de Decades. KR02b vincula IDs legados do piloto, IDs de origem e IDs candidatos sem usar o número como identidade. Confere que o índice Decades e os arquivos esperados batem. Para comandos RGSS 201 diretos, produz o destino remapeado com as mesmas coordenadas, direção e transição. Comandos com variáveis, autoria não resolvida e callbacks entram na lista de revisão. A saída é somente um laudo com os endereços de referência, não um overlay que possa ser iniciado com referências incompletas. Os próximos passos incluem PBS, início regional, respawn e consumidores Ruby.

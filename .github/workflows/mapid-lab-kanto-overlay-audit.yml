@@ -1,0 +1,63 @@
+name: "Blue MapID Lab KR02b - referências do overlay Kanto"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-kanto-overlay-audit.yml'
+      - 'qa/mapid_lab/kanto_overlay_projection.py'
+      - 'qa/mapid_lab/test_kanto_overlay_projection.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-kanto-overlay-audit
+  cancel-in-progress: false
+jobs:
+  kanto-overlay:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar resolução explícita de referências
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_overlay_projection.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão do remapeamento.' }
+      - name: Construir Base Decades e piloto Kanto descartáveis
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'A base fixada de QA não pôde ser preparada.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
+          python scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+          python scripts/regions/pilot.py --output .blue-work/kanto-mapid-legacy-pilot
+          if ($LASTEXITCODE -ne 0) { throw 'Construtor sanitizado Kanto não concluiu.' }
+      - name: Projetar IDs de índice e transferências diretas sem abrir o jogo
+        run: |
+          python qa/mapid_lab/kanto_overlay_projection.py game .blue-work/kanto-mapid-legacy-pilot "$env:RUNNER_TEMP/blue-mapid-kr02b-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'A projeção tipada do piloto não conferiu.' }
+      - name: Anexar somente a lista auditada de referências
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-kr02b-kanto
+          path: ${{ runner.temp }}/blue-mapid-kr02b-kanto.json
+          if-no-files-found: error
+          retention-days: 14
