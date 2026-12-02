@@ -55,7 +55,11 @@ def inject(raw, extended):
       all = defined?(BlueMapIDIntegratedLoads) ? BlueMapIDIntegratedLoads.run : nil
       total = all ? all.size : 463
       proof = ["#{nonce}", "'''+(B_MARKER if extended else MARKER)+'''", total, 348, 352, 348, 1001, 1000, 1001]
-      proof.concat(all) if all
+      if all
+        proof.concat(all)
+        save_data([RPG::AudioFile.new("Exit Door",80,100),Tone.new(-255,-255,-255),Tone.new(0,0,0)],
+                  "Data/blue-mapid-ib03-door-cues.rxdata")
+      end
       File.binwrite("Data/blue-mapid-ia02-native.txt", proof.join(","))
       puts proof[1]
     rescue Exception => error
@@ -153,6 +157,33 @@ def event_paths(left,right,path="@events"):
             result.extend(event_paths(x,y,f"{path}[{n}]"))
         return result
     return [(path,repr(left)[:220],repr(right)[:220])]
+
+
+def verify_compiled_unova_doors(before,after,cues):
+    from copy import deepcopy
+    from server.ruby_marshal import RubyObject
+    expected=deepcopy(before)
+    sound,dark,clear=cues
+    cmd=lambda code,indent,params: RubyObject("RPG::EventCommand",
+         {"@code":code,"@indent":indent,"@parameters":params})
+    compiled=[]
+    for eid,event in expected.attrs["@events"].items():
+        for page in event.attrs["@pages"]:
+            original=page.attrs["@list"]
+            if [entry.attrs["@code"] for entry in original]!=[201,0]:
+                # Guarded transfers and story scripts must stay byte-content
+                # identical, not be absorbed into an animation tolerance.
+                continue
+            transfer,stop=original
+            params=transfer.attrs["@parameters"]
+            need(len(params)==6 and params[0]==0 and 4000<=params[1]<=4006 and params[5]==0,
+                 "unreviewed original Unova transfer")
+            params[5]=1  # Engine uses explicit fade instead of native fade.
+            indent=transfer.attrs["@indent"]
+            page.attrs["@list"]=[cmd(250,indent,[sound]),cmd(223,indent,[dark,6]),
+                                 cmd(106,indent,[8]),transfer,cmd(223,indent,[clear,6]),stop]
+            compiled.append(eid)
+    return compiled if expected==after else None
 
 
 def run(game,prior,mesa,receipt,extended=False):
@@ -254,7 +285,9 @@ def run(game,prior,mesa,receipt,extended=False):
     need(not any(p.name.lower().startswith(("game", "file ")) for p in profile.rglob("*.rxdata")),
          "unexpected personal or test save in Gate A")
     controls_reencoded=[]
+    compiled_doors={}
     if extended:
+        cues=loads(read_map_data(game,"Data/blue-mapid-ib03-door-cues.rxdata"))
         stage=runner/"blue-mapid-ib02-stage"
         changes=[n for n,d in mounted.items() if sha256(read_map_data(game,n)).hexdigest()!=d]
         if changes:
@@ -268,6 +301,11 @@ def run(game,prior,mesa,receipt,extended=False):
             if before==after:
                 controls_reencoded.append(name)
                 continue
+            if name in unova and getattr(before,"name",None)==getattr(after,"name",None)=="RPG::Map":
+                doors=verify_compiled_unova_doors(before,after,cues)
+                if doors:
+                    compiled_doors[name]=doors
+                    continue
             if hasattr(before,"attrs") and hasattr(after,"attrs"):
                 detail=sorted(k for k in before.attrs.keys()|after.attrs.keys()
                               if before.attrs.get(k)!=after.attrs.get(k))
@@ -292,8 +330,12 @@ def run(game,prior,mesa,receipt,extended=False):
         if failures:
             print("IB03_NATIVE_TYPED_DIFFERENCES",json.dumps(failures,sort_keys=True),flush=True)
         need(not failures,"native rewrites changed decoded map/palette data")
+        need(set(compiled_doors)==unova and sum(map(len,compiled_doors.values()))==11,
+             "expected exactly the 11 standard compiled door effects")
+        print("IB03_APPROVED_NATIVE_DOOR_EFFECTS",json.dumps(compiled_doors,sort_keys=True))
     receipt.write_text(json.dumps({"marker":result_marker,"maps_indexed":total,"stock_unchanged":207,
         "native_map_loads":len(index),"ordered_native_index":index,"files_reencoded_without_data_changes":controls_reencoded,
+        "unova_standard_door_effects":compiled_doors,
         "same_process":True,"native_roundtrips":[[348,352,348],[1001,1000,1001]],
         "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
         "published":False},indent=2)+"\n",encoding="utf8")
