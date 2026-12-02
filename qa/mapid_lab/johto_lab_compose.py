@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 from compose_audit import JOHTO_ARCHIVE_SHA256, binary, read_donor, sha
-from geometry_compose import ASSET_NAME, compose
+from geometry_compose import ASSET_NAME, compose, serialize
 from johto_lab_projection import MARKER as PROJECTION
 from projection import map_file, parse_map_file
 from verify_fixture import loads, require, text
@@ -73,7 +73,26 @@ def main(tool, archive, source, jr04, output, report):
     plan = {"samples":[{"region":"johto","source_id":r["source_id"],"lab_id":r["id"]} for r in rows]}
     result = compose({"johto":source},plan,stock_index_bytes,stock_palettes,output)
     contents = result.pop("contents")
-    final_index = loads((output/"Data/MapInfos.rxdata").read_bytes())
+    # Geometry composition uses a flat terrain staging index by default. The
+    # JR04 model owns the full author hierarchy in this isolated candidate.
+    # Only candidate metadata is reparented; original stock stays unchanged.
+    index_file = output/"Data/MapInfos.rxdata"
+    final_index = loads(index_file.read_bytes())
+    parent_by_id = {int(n):record["parent_id"] for n,record in proof["index_model"].items()}
+    require(set(parent_by_id)==targets and
+            all(type(parent) is int and (parent==0 or parent in targets) for parent in parent_by_id.values()),
+            "unowned projected map parent")
+    for child in sorted(targets):
+        seen=set()
+        n=child
+        while n:
+            require(n not in seen,"projected hierarchy cycle")
+            seen.add(n)
+            n=parent_by_id[n]
+        final_index[child].attrs["@parent_id"]=parent_by_id[child]
+    contents["Data/MapInfos.rxdata"]=serialize(final_index)
+    index_file.write_bytes(contents["Data/MapInfos.rxdata"])
+    final_index=loads(index_file.read_bytes())
     old_palettes = loads(stock_palettes)
     final_palettes = loads((output/"Data/Tilesets.rxdata").read_bytes())
     require(set(final_index)==set(old_index)|targets and all(final_index[k]==v for k,v in old_index.items()) and
@@ -104,12 +123,13 @@ def main(tool, archive, source, jr04, output, report):
     report_data = {"marker":MARKER,"author_sha256":JOHTO_ARCHIVE_SHA256,"reindexed":74,
                    "native_previously_verified":2,"stock_original_index_entries":207,
                    "palettes":sorted(palette_ids),"art_count":len(art),"legacy_aliases":[],
-                   "events_in_stage":0,"sha256_files":{p:sha(raw) for p,raw in contents.items()},
+                   "events_in_stage":0,"non_root_projected_maps":sum(n!=0 for n in parent_by_id.values()),
+                   "sha256_files":{p:sha(raw) for p,raw in contents.items()},
                    "maps":exact,"engine_tested_in_run":False}
     with report.open("x",encoding="utf-8") as f:
         json.dump(report_data,f,indent=2,sort_keys=True)
         f.write("\n")
-    print(MARKER,"staged=74 native_previously_verified=2 base_index_preserved=207")
+    print(MARKER,"staged=74 native_previously_verified=2 base_index_preserved=207", "projected_parents="+str(sum(n!=0 for n in parent_by_id.values())))
 
 
 if __name__ == "__main__":
