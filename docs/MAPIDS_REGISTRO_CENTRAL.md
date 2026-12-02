@@ -104,3 +104,5 @@ O [ensaio nativo HR06](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dess
 ## Sinnoh no ramo isolado MapID Lab
 
 A [tabela candidata](../qa/mapid_lab/sinnoh_lab_candidate.json) reserva **3000–3143** para os 144 símbolos do [mapeamento compartilhado documentado](../data/regions/sinnoh-shared-mapids.json). Os números 452–595 identificam entradas naquele documento, não um save ou instalação do usuário. Nenhuma migração numérica foi criada; 518–595 também constam de uma proposta antiga de Unova. Pendem conferência dos bytes e fontes do candidato real, montagem e teste no motor.
+
+A [auditoria SR01 das reservas](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46900363713) passou junto com as regressões do cadastro e de Johto. Isso ancora a tabela documental, não um mapa executado.
