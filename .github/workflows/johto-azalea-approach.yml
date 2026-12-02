@@ -1,4 +1,4 @@
-name: "Johto regional - Poção Secreta da farmácia de Cianwood"
+name: "Johto regional - Volta a Olivine com a Poção Secreta"
 
 on:
   push:
@@ -106,6 +106,8 @@ on:
       - 'qa/unified_campaign/JohtoCianwoodPharmacyCheck.rb'
       - 'qa/unified_campaign/johto_cianwood_medicine.py'
       - 'qa/unified_campaign/JohtoCianwoodMedicineCheck.rb'
+      - 'qa/unified_campaign/johto_cianwood_return.py'
+      - 'qa/unified_campaign/JohtoCianwoodReturnCheck.rb'
       - 'qa/unified_campaign/JohtoRoute40R41WetCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
@@ -165,7 +167,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_cianwood_medicine
+        run: python -m qa.unified_campaign.johto_cianwood_return
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}

@@ -48,6 +48,7 @@ DATASETS={"map_connections.dat","map_metadata.dat"}
 LOCAL_PBS_CONNECTIONS="PBS/map_connections_johto_azalea_qa.txt"
 LOCAL_PBS_METADATA="PBS/map_metadata_johto_azalea_qa.txt"
 TWO_CONNECTION_PROBE=('  load "Data/blue-johto-r39-olivine-story.rb"\n',"JohtoR39OlivineStoryCheck")
+THREE_CONNECTION_PROBE=('  load "Data/blue-johto-cianwood-return.rb"\n',"JohtoCianwoodReturnCheck")
 MAP_NAMES=("Route 33 Regional QA","Azalea Exterior Regional QA",
            "Ilex Forest Regional QA","Ilex Gatehouse Regional QA",
            "Route 34 Regional QA","Ilex North Gatehouse Regional QA")
@@ -249,7 +250,8 @@ def verify_cache(base):
 
 def regional_connection_allowed(count,native_script):
     return type(count) is int and (count in (0,1) or
-                                   (count==2 and native_script==TWO_CONNECTION_PROBE))
+                                   (count==2 and native_script==TWO_CONNECTION_PROBE) or
+                                   (count==3 and native_script==THREE_CONNECTION_PROBE))
 
 
 def regional_main(raw, compile_only, token, *, metadata_count=len(MAP_NAMES), native_script=None, compile_extra="", connection_count=1):
