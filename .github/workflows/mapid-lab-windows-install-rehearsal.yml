@@ -6,6 +6,8 @@ on:
       - '.github/workflows/mapid-lab-windows-install-rehearsal.yml'
       - 'qa/mapid_lab/windows_install_rehearsal.py'
       - 'qa/mapid_lab/test_install_rehearsal.py'
+      - 'qa/mapid_lab/windows_install_fixture_source.py'
+      - 'qa/mapid_lab/test_install_fixture_source.py'
 permissions:
   contents: read
 concurrency:
@@ -27,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Exercitar limites rápidos da instalação descartável
-        run: python -m unittest discover -s qa/mapid_lab -p 'test_install_rehearsal.py' -v
+        run: python -m unittest discover -s qa/mapid_lab -p 'test_install*.py' -v
       - name: Obter fontes públicas fixadas em pasta separada da instalação
         run: |
           $source = Join-Path $env:RUNNER_TEMP 'w09-source'
@@ -80,7 +82,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Instalação descartável não comprovada' }
       - name: Continue pela instalação efetiva e prova da leitura do mapa alto
         run: |
-          python qa/mapid_lab/verify_windows_native_title.py "$env:RUNNER_TEMP/w07b2a-install/Blue-MapID-Lab" "$env:RUNNER_TEMP/mapid-w07b2d-high-continue.json" --continue-high
+          python qa/mapid_lab/verify_windows_native_title.py "$env:RUNNER_TEMP/w07b2a-install/Blue-MapID-Lab" "$env:RUNNER_TEMP/mapid-w07b2d-high-continue.json" --continue-high --w09-fixture-source
           if ($LASTEXITCODE -ne 0) { throw 'Continue nativo no mapa alto não comprovado' }
           python qa/mapid_lab/windows_install_rehearsal.py verify
           if ($LASTEXITCODE -ne 0) { throw 'Recibo combinado recusado' }

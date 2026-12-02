@@ -33,7 +33,7 @@ def complete(sequence):
                  x["modular_title"]["animation_signature"]})>=2)
 
 
-def run(install, receipt, *, menu=False, continue_save=False, high_continue=False):
+def run(install, receipt, *, menu=False, continue_save=False, high_continue=False, w09_fixture_source=False):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_TEMP"),
          "isolated hosted Windows title proof only")
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
@@ -46,6 +46,8 @@ def run(install, receipt, *, menu=False, continue_save=False, high_continue=Fals
          is_dir(install) and not any(os.path.lexists(p) for p in (receipt,diagnostic,*previews.values())),
          "bad title proof paths")
     runtime=install/"runtime"
+    if w09_fixture_source:
+        need(high_continue and menu and continue_save,"W09 source is limited to the native high Continue path")
     launcher,engine=install/(NAME+".exe"),runtime/"Game.exe"
     config=runtime/"mkxp.json"
     scripts=runtime/"Data"/"Scripts.rxdata"
@@ -89,7 +91,8 @@ def run(install, receipt, *, menu=False, continue_save=False, high_continue=Fals
         if high_continue:
             from high_continue_overlay import Overlay, MAP_ID as HIGH_ID
             overlay=Overlay.from_runtime(runtime)
-        native_slot,fixture=make_fixture(runtime,scratch,env,stage,secrets.token_hex(12),overlay=overlay)
+        native_slot,fixture=make_fixture(runtime,scratch,env,stage,secrets.token_hex(12),overlay=overlay,
+                                         w09_source=w09_fixture_source)
         if overlay:
             overlay.mount(runtime,disk=True)
             map_oracle=HighAirportOracle.from_runtime(runtime,overlay)
@@ -305,7 +308,11 @@ def run(install, receipt, *, menu=False, continue_save=False, high_continue=Fals
 
 if __name__=="__main__":
     mode=sys.argv[3:]
+    w09_mode=mode==["--continue-high","--w09-fixture-source"]
+    if w09_mode:
+        mode=["--continue-high"]
     need(mode in ([],["--load-menu"],["--continue-save"],["--continue-high"]) and len(sys.argv)>=3,
          "expected title-install path and receipt, optionally --load-menu, --continue-save or --continue-high")
     run(*(Path(i) for i in sys.argv[1:3]),menu=bool(mode),
-        continue_save=mode in (["--continue-save"],["--continue-high"]),high_continue=mode==["--continue-high"])
+        continue_save=mode in (["--continue-save"],["--continue-high"]),high_continue=mode==["--continue-high"],
+        w09_fixture_source=w09_mode)

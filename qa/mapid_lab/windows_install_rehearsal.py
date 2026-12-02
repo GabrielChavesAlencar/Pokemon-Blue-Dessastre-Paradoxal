@@ -300,13 +300,16 @@ def verify():
             and cp["negative_images"]==["original low 32","serialized high A"]
             and cp["mandatory_disk_only_regions"]==["left_disk_only","right_disk_only"]
             and native["slot_unchanged_after_cold_continue"] is True
+            and native["fixture"]["repository_origin"]=="pinned_preinstall_checkout"
+            and not exists(base/NAME/"runtime/.git")
             and native["application_identity"]=={"org":NAME,"app":"QA-Native-Title"},
             "installed_native_high_continue_receipt_mismatch")
     require((base/"foreign"/"untouched.bin").read_bytes()==b"outside the installation",
             "native_run_touched_foreign_neighbor")
     report.update({"status":MARKER,"native_runtime_receipt":HIGH,"native_checkpoint":{"map":1000,"xy":[12,16],
         "source":"two non-alias disk-only regions","negative_controls":cp["negative_images"]},
-        "synthetic_slot_preserved":True,"scope":"hosted Windows installation rehearsal; no customer machine or publication"})
+        "synthetic_slot_preserved":True,"fixture_repository":"pinned_preinstall_checkout",
+        "installed_runtime_git_metadata_absent_after_native_launch":True,"scope":"hosted Windows installation rehearsal; no customer machine or publication"})
     exclusive_json(root/"mapid-w09a-windows-install.json",report)
     print(MARKER)
 

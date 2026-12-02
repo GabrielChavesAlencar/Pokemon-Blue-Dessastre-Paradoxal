@@ -32,14 +32,23 @@ def check_slot(save, expected=None):
         need(sha(file_bytes(save/SLOT))==expected,"synthetic native slot changed")
 
 
-def make_fixture(runtime, scratch, env, stage, nonce, *, overlay=None):
+def make_fixture(runtime, scratch, env, stage, nonce, *, overlay=None, w09_source=False):
     need(is_dir(scratch) and scratch.parent==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
          scratch.name.startswith("w07b2a-title-"),"outside runner synthetic scratch")
     donor=scratch/"fixture-runtime"
     profile=scratch/"fixture-profile"
-    subprocess.run(["git","-C",str(runtime),"-c","core.longpaths=true","worktree","add",
+    # Only the Git worktree source switches. All renderer/config/map data used
+    # below still comes from the original runtime argument (the true install).
+    repository=runtime
+    git_options={}
+    if w09_source:
+        from windows_install_fixture_source import checkout_for_w09, clean_git_env
+        need(overlay is not None,"W09 fixture repository needs native high overlay")
+        repository=checkout_for_w09(runtime,DONOR)
+        git_options["env"]=clean_git_env()
+    subprocess.run(["git","-C",str(repository),"-c","core.longpaths=true","worktree","add",
                     "--detach",str(donor),DONOR],check=True,timeout=240,
-                   stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+                   stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT,**git_options)
     profile.mkdir()
     for name in ("saves","appdata","localappdata"):
         (profile/name).mkdir()
@@ -87,7 +96,8 @@ def make_fixture(runtime, scratch, env, stage, nonce, *, overlay=None):
         overlay.verify(donor,disk=False)
     return data,{"generation_pid":pid,"slot_sha256":sha(data),"slot":SLOT,
                  "map":target,"xy":[12,16],"party":[["HAWLUCHA",21]],"generated_with":"native Game.save safe=true",
-                 "serialized_map_variant":receipt[-1]}
+                 "serialized_map_variant":receipt[-1],
+                 **({"repository_origin":"pinned_preinstall_checkout"} if w09_source else {})}
 
 
 def stage_fixture(roaming,save,data):
