@@ -9,8 +9,8 @@ module KalosR13DustContactWindowsProof
   def self.trace(s); File.open(@trace,"a") { |f| f.puts(s) }; end
   def self.read(dust,key); dust.instance_variable_get(key); end
 
-  # Diagnostic only. Keep the exact post-battle party assertion until a
-  # pinned stock cause and its one permitted effect are demonstrated.
+  # Diagnostic only. A failed whole-party byte comparison still reports
+  # which fields differ, including any unexpected change to stock legacy data.
   def self.party_delta(expected_bytes)
     expected=Marshal.load(expected_bytes)
     current=$player.party
@@ -30,6 +30,27 @@ module KalosR13DustContactWindowsProof
       end
       "#{before.species}/#{after.species}:#{diff.join(',')}"
     end.join(";")
+  end
+
+  # Stock Pokemon accessors lazily cache these native values. The pinned
+  # Enhanced Pokemon UI Legacy Data wrapper counts one successful pbRun.
+  # Read the live getters without assigning them; model only the expected
+  # successful native retreat on an independent copy of the initial party.
+  def self.prepare_party_snapshots(lead)
+    check($player.party.size==1 && $player.party.first.equal?(lead),"stock lead snapshot identity changed")
+    lead.gender
+    lead.shiny?
+    lead.super_shiny?
+    lead.ability_index
+    lead.ability_id
+    legacy=lead.legacy_data
+    check(legacy.is_a?(Hash) && legacy[:retreat_count]==0,"fresh stock retreat counter missing")
+    before=Marshal.dump($player.party)
+    detached=Marshal.load(before)
+    check(!detached.first.equal?(lead) && !detached.first.legacy_data.equal?(legacy),"expected party is not detached")
+    detached.first.legacy_data[:retreat_count]+=1
+    check(legacy[:retreat_count]==0,"expected-flee snapshot changed the live stock counter")
+    [before,Marshal.dump(detached)]
   end
 
   def self.active?; @active; end
@@ -217,7 +238,8 @@ module KalosR13DustContactWindowsProof
     BattleCreationHelperMethods.singleton_class.prepend(VisualWitness)
     PBDebug.singleton_class.prepend(FaultWitness)
     state_copy=Marshal.load(Marshal.dump(state)); badges=$player.badges.dup
-    bag=Marshal.dump($bag); party=Marshal.dump($player.party); money=$player.money
+    bag=Marshal.dump($bag); money=$player.money
+    party_before,party_after_flee=prepare_party_snapshots(lead)
     burn=$bag.quantity(:BURNHEAL); weather=$game_screen.weather_type
     mark=dust::READY_FILE
     check(!File.exist?(mark) && !File.symlink?(mark),"dust marker already present")
@@ -231,6 +253,7 @@ module KalosR13DustContactWindowsProof
         "original scoped dust hook installation failed or leaked to Coumarine")
       trace("KALOS_NATIVE_R13_DUST_PRIOR_PLANT_RECEIPT_RESTORED_NOT_REPLAYED")
       steps.each do |op,row|
+        party=(@return_code==3 ? party_after_flee : party_before)
         guards={
           map: at==row[0,3], scene: $scene.equal?(scene), same_story: $PokemonGlobal.blue_regions.equal?(state),
           story: state.eql?(state_copy), badges: $player.badges==badges,
@@ -295,7 +318,9 @@ module KalosR13DustContactWindowsProof
             @battle_end && @battle_end[0,3]==[3,3,@selected] && @battle_end[3]>0 &&
             !read(dust,:@mound) && !read(dust,:@pending) && rendered.disposed? && bitmap.disposed?,
             "no real single flee with one authored living wild foe: #{@battle_end.inspect}/#{@return_code.inspect}")
-          trace("KALOS_NATIVE_R13_DUST_TRUE_CONTACT #{chase_moves} STEPS #{@selected.inspect} FLED_NATIVE_3")
+          check(lead.legacy_data[:retreat_count]==1 && Marshal.dump($player.party)==party_after_flee,
+            "stock successful flee must update only its retreat counter: #{party_delta(party_after_flee)}")
+          trace("KALOS_NATIVE_R13_DUST_TRUE_CONTACT #{chase_moves} STEPS #{@selected.inspect} FLED_NATIVE_3 LEGACY_RETREAT_PLUS_ONE")
           return_moves=0
           while at[1,2]!=[12,9]
             check(return_moves<4,"native point of contact not within four dry exit steps")
@@ -315,7 +340,8 @@ module KalosR13DustContactWindowsProof
       File.delete(mark) if File.file?(mark) && !File.symlink?(mark)
       scene.send(:disposeSpritesets); $scene=old
     end
-    check(state.eql?(state_copy) && !dust.ready? && !route.ready? &&
+    check(state.eql?(state_copy) && Marshal.dump($player.party)==party_after_flee &&
+      !dust.ready? && !route.ready? &&
       !defined?(BlueKalosPowerGenerator) && !defined?(BlueKalosBallFactory),
       "unexpected readiness or nonlocal progression after disposal")
     File.write(File.join(root,"native-proof.txt"),MARKER)

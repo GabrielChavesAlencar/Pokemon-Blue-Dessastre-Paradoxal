@@ -92,3 +92,13 @@ class R13DustContactProof(unittest.TestCase):
                       "party_delta: failed.include?(:party) ? party_delta(party) : nil",
                       "check(failed.empty?"):
             self.assertIn(token,source)
+
+    def test_native_flee_party_snapshot_allows_only_one_stock_retreat(self):
+        source=c.native_harness().decode("utf-8")
+        for token in ("lead.gender", "lead.shiny?", "lead.super_shiny?", "lead.ability_index", "lead.ability_id",
+                      "detached=Marshal.load(before)",
+                      "detached.first.legacy_data[:retreat_count]+=1",
+                      "party=(@return_code==3 ? party_after_flee : party_before)",
+                      "Marshal.dump($player.party)==party_after_flee"):
+            self.assertIn(token,source)
+        self.assertNotIn("lead.legacy_data[:retreat_count]+=",source)
