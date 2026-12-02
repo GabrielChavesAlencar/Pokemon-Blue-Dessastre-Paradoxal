@@ -51,8 +51,9 @@ module KantoReindexedContinue
            "fresh native menu must observe only File A")
       native=PokemonLoadScreen.instance_method(:pbStartLoadScreen).source_location
       choose=PokemonLoad_Scene.instance_method(:pbChoose).source_location
+      puts "KR05A menu provenance: start=#{native.inspect} choose=#{choose.inspect}"
       need(native && choose && [native,choose].all? { |loc| loc[0].include?("Auto Multi Save") },
-           "expected stock native menu and choice routine, not an injected command")
+           "unexpected native menu provenance: start=#{native.inspect} choose=#{choose.inspect}")
       PokemonLoad_Scene.prepend(MenuObserver)
       $scene=Scene_DebugIntro.new
       $scene.main
