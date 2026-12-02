@@ -26,10 +26,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verificar o ZIP oficial e classificar as 144 origens
-        run: python qa/mapid_lab/sinnoh_lab_provenance.py "$RUNNER_TEMP/blue-mapid-sr01.json"
+        run: python qa/mapid_lab/sinnoh_lab_provenance.py "$env:RUNNER_TEMP/mapid-sinnoh-sr02" "$env:RUNNER_TEMP/blue-mapid-sr02.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mapid-sinnoh-sr02-report-only
-          path: ${{ runner.temp }}/blue-mapid-sr01.json
+          path: ${{ runner.temp }}/blue-mapid-sr02.json
           if-no-files-found: error
           retention-days: 14
