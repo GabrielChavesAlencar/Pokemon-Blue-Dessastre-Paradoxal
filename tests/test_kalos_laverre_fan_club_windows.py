@@ -24,7 +24,8 @@ class LaverreFanClubProof(unittest.TestCase):
 
     def test_sparse_native_harness_has_original_bound_service_and_guards(self):
         harness=c.native_harness()
-        for part in [b"module KalosLaverreFanClubWindowsProof",b"def self.effort_total(pokemon)",
+        for part in [b"module KalosLaverreFanClubWindowsProof",b"def self.effort_total(pokemon)",b"Pokemon::EV_LIMIT==512",
+                     b"Pokemon::EV_STAT_LIMIT==256",b"base_evs.merge(HP:256,DEFENSE:252,SPEED:amount-508)",
                      b"def self.fly_disabled?(route)",b"BlueKalosLaverreServices.#{handler}",
                      b"native_action(scene,row,\"KALOS_LAVERRE_EFFORT\",\"effort_ribbon\")"]:
             self.assertIn(part,harness)

@@ -14,7 +14,7 @@ import kalos_laverre_services as services
 
 ROOT=w.ROOT
 HARNESS="qa/kalos_laverre_fan_club_windows/check_laverre_fan_club.rb"
-HARNESS_BLOB="838894379483d8f0a81671a554607aaf4e4ecf2d"
+HARNESS_BLOB="ebe6bc281fc9b949403ddc97ac18f48c0e785aaf"
 RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb","KalosCyllage.rb","KalosCyllageField.rb","KalosGeosenge.rb","KalosReflection.rb","KalosRoute12Surf.rb",coast.RUNTIME,rail.RUNTIME,"KalosCoumarineGym.rb",r13.RUNTIME,power.RUNTIME,gen.RUNTIME,north.RUNTIME,tower.RUNTIME,trail.RUNTIME,services.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY
 SLOT=w.SLOT
@@ -24,7 +24,7 @@ compiled_map_refs,region_data=w.compiled_map_refs,w.region_data
 PLAZA,DISTRICT,CLUB="LAVERRE_ENTRADA","LAVERRE_CENTRO","LAVERRE_CLUBE"
 SCOPE=(PLAZA,DISTRICT,CLUB)
 START=(12,16)
-PROOF="KALOS_WINDOWS_LAVERRE_FAN_CLUB_NATIVE_OK:PHYSICAL_FAN_CLUB_509_REFUSED_510_NATIVE_EFFORT_ONCE_RETURN"
+PROOF="KALOS_WINDOWS_LAVERRE_FAN_CLUB_NATIVE_OK:PHYSICAL_FAN_CLUB_509_510_511_REFUSED_512_NATIVE_EFFORT_ONCE_RETURN"
 DIR={(0,1):2,(-1,0):4,(1,0):6,(0,-1):8}
 
 def aliases(index,files,reserved):
@@ -88,12 +88,12 @@ def geometry(sheets,ids):
     portal("T",DISTRICT)
     portal("T",CLUB)
     move((7,5))
-    for op in ("D","A","R"):
+    for op in ("D","M","B","A","R"):
         rows.append((op,ids[area],*at,3201,8))
     portal("T",DISTRICT)
     portal("T",PLAZA)
     move(START)
-    need(dict(Counter(row[0] for row in rows))==dict(W=92,T=4,D=1,A=1,R=1),"Exact native club trajectory changed")
+    need(dict(Counter(row[0] for row in rows))==dict(W=92,T=4,D=1,M=1,B=1,A=1,R=1),"Exact native club trajectory changed")
     return maps,rows
 
 HOOK=r"""    begin
@@ -152,6 +152,8 @@ def stage(game,archive,seven,unpack,result):
          "Incorrect anonymous Windows scratch roots")
     canonical_configs(game)
     checked_stock(game)
+    need(w.sha(read(game,"Data/PluginScripts.rxdata"))=="3b41c20bf000fe6103af8bdd6ae929a74698858ff3c080aa305c99b8a5db7d7a",
+         "Exact mixed EV allocator plugin archive changed")
     need(w.git_blob(read(game,"Data/ribbons.dat"))=="3b91dedc0fa7cfd2a283d1ae8b4ff70e896f6792",
          "Stock EFFORT ribbon catalogue changed")
     pins={

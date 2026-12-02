@@ -1,7 +1,7 @@
 # Original Laverre plaza, physical Fan Club and native Effort Ribbon.
 module KalosLaverreFanClubWindowsProof
-  MARKER="KALOS_WINDOWS_LAVERRE_FAN_CLUB_NATIVE_OK:PHYSICAL_FAN_CLUB_509_REFUSED_510_NATIVE_EFFORT_ONCE_RETURN"
-  COUNTS={"W"=>92,"T"=>4,"D"=>1,"A"=>1,"R"=>1}.freeze
+  MARKER="KALOS_WINDOWS_LAVERRE_FAN_CLUB_NATIVE_OK:PHYSICAL_FAN_CLUB_509_510_511_REFUSED_512_NATIVE_EFFORT_ONCE_RETURN"
+  COUNTS={"W"=>92,"T"=>4,"D"=>1,"M"=>1,"B"=>1,"A"=>1,"R"=>1}.freeze
   KEYS=%w[LAVERRE_ENTRADA LAVERRE_CENTRO LAVERRE_CLUBE].freeze
   def self.check(ok,msg); raise "Kalos Laverre Fan Club QA: #{msg}" unless ok; end
   def self.at; [$game_map.map_id,$game_player.x,$game_player.y]; end
@@ -24,7 +24,7 @@ module KalosLaverreFanClubWindowsProof
     plaza,district,club=ids.values_at(*KEYS)
     rows=File.readlines("Data/laverre-fan-club-windows-steps.txt",chomp:true).map do |line|
       op,*row=line.split(",")
-      check(COUNTS.key?(op) && row.length=={"W"=>4,"T"=>9,"D"=>5,"A"=>5,"R"=>5}.fetch(op),"malformed native itinerary")
+      check(COUNTS.key?(op) && row.length=={"W"=>4,"T"=>9,"D"=>5,"M"=>5,"B"=>5,"A"=>5,"R"=>5}.fetch(op),"malformed native itinerary")
       ints=row.map { |s| Integer(s,10) }
       check(ids.value?(ints[0]) && (op!="T" || ids.value?(ints[5])),"out-of-scope map")
       [op,ints]
@@ -34,7 +34,7 @@ module KalosLaverreFanClubWindowsProof
     giver=[club,7,5,3201,8]
     club_exit=[club,7,9,1,2,district,7,8,2]
     district_exit=[district,17,23,1,2,plaza,12,1,2]
-    check(rows.reject { |op,_| op=="W" }==[["T",plaza_to_district],["T",club_entry],["D",giver],["A",giver],["R",giver],
+    check(rows.reject { |op,_| op=="W" }==[["T",plaza_to_district],["T",club_entry],["D",giver],["M",giver],["B",giver],["A",giver],["R",giver],
       ["T",club_exit],["T",district_exit]] && COUNTS.all? { |op,n| rows.count { |k,_| k==op }==n },
       "wrong authored Laverre Fan Club itinerary")
     %w[RegionsData.rb Regions.rb KalosOpeningStory.rb KalosPostViola.rb KalosCamphrier.rb KalosRouteSeven.rb KalosConnecting.rb KalosAmbrette.rb KalosGlittering.rb KalosCyllage.rb KalosCyllageField.rb KalosGeosenge.rb KalosReflection.rb KalosRoute12Surf.rb KalosCoumarineCoast.rb KalosCoumarineRail.rb KalosCoumarineGym.rb KalosRoute13Fly.rb KalosPowerPlant.rb KalosPowerGenerator.rb KalosLumioseNorth.rb KalosPrismTower.rb KalosLaverreTrail.rb KalosLaverreServices.rb].each { |f| load File.join(game,"Data",f) }
@@ -92,15 +92,26 @@ module KalosLaverreFanClubWindowsProof
     ribbon=GameData::Ribbon.try_get(:EFFORT)
     stats=[]
     GameData::Stat.each_main { |stat| stats << stat.id }
-    check(ribbon && ribbon.id==:EFFORT && ribbon.name==_INTL("Effort Ribbon") && Pokemon::EV_LIMIT==510 && Pokemon::EV_STAT_LIMIT==252 &&
-      stats.length==6 && %i[HP ATTACK DEFENSE].all? { |key| stats.include?(key) } &&
-      lead.ribbons.empty? && reserve.ribbons.empty? && lead.ev.values.all?(&:zero?) &&
-      !lead.egg? && $player.able_pokemon_count==2,"stock ribbon or anonymous native party unavailable")
-    lead.ev[:HP]=252; lead.ev[:ATTACK]=252; lead.ev[:DEFENSE]=5
-    lead.calc_stats
-    low=Marshal.dump(lead.ev)
-    high=Marshal.dump(lead.ev.merge(DEFENSE:6))
-    phase=0
+    telemetry={ribbon: ribbon&.id, real_name: ribbon&.real_name, icon: ribbon&.icon_position,
+      total_cap: Pokemon::EV_LIMIT, stat_cap: Pokemon::EV_STAT_LIMIT, purist: Settings::PURIST_MODE,
+      stats: stats, lead_initial_ev: lead.ev, able: $player.able_pokemon_count,
+      lead_ribbons: lead.ribbons, reserve_ribbons: reserve.ribbons}
+    trace("KALOS_NATIVE_LAVERRE_FAN_CLUB_STOCK_PREFLIGHT #{telemetry.inspect}")
+    check(ribbon && ribbon.id==:EFFORT && ribbon.real_name=="Effort Ribbon" && ribbon.icon_position==72,
+      "exact compiled EFFORT receipt unavailable")
+    check(Pokemon::EV_LIMIT==512 && Pokemon::EV_STAT_LIMIT==256 &&
+      Pokemon.instance_method(:calc_stats).source_location.first.include?("Fundamentals.rb") &&
+      stats.length==6 && %i[HP DEFENSE SPEED ATTACK SPECIAL_ATTACK].all? { |key| stats.include?(key) },
+      "exact mixed-EV engine policy not active")
+    check(lead.ribbons.empty? && reserve.ribbons.empty? && lead.ev.values.all?(&:zero?) &&
+      !lead.egg? && $player.able_pokemon_count==2,"native disposable party not eligible for threshold fixture")
+    # Decades mirrors Special Attack to Attack outside Purist mode. Leave both
+    # at zero, and use HP/Defense/Speed so calc_stats preserves the exact total.
+    base_evs=lead.ev.dup
+    expected_evs=(509..512).to_h { |amount| [amount,base_evs.merge(HP:256,DEFENSE:252,SPEED:amount-508)] }
+    evs=509
+    set_effort_fixture(lead,expected_evs.fetch(evs),evs)
+    awarded=false
     scope_ids=[lead.personalID,reserve.personalID]
     untouched_reserve=Marshal.dump(reserve)
     bag=Marshal.dump($bag); badges=$player.badges.dup; money=$player.money; money_stat=$stats.battle_money_gained
@@ -138,8 +149,7 @@ module KalosLaverreFanClubWindowsProof
             !route.ready? && !surf.ready? && !surf.route_open?,
           inventory: Marshal.dump($bag)==bag, party: $player.party==[lead,reserve] &&
             [lead.personalID,reserve.personalID]==scope_ids && Marshal.dump(reserve)==untouched_reserve &&
-            Marshal.dump(lead.ev)==(phase==0 ? low : high) &&
-            lead.ribbons==(phase==2 ? [:EFFORT] : []) && effort_total(lead)==(phase==0 ? 509 : 510),
+            lead.ev==expected_evs.fetch(evs) && lead.ribbons==(awarded ? [:EFFORT] : []) && effort_total(lead)==evs,
           payout: $player.money==money && $stats.battle_money_gained==money_stat,
           battle: $scene.equal?(scene) && $PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty?
         }
@@ -147,28 +157,30 @@ module KalosLaverreFanClubWindowsProof
         check(invalid.empty?,"op=#{op} at=#{at.inspect} expected=#{row[0,3].inspect} failed=#{invalid.inspect}")
         case op
         when "W"; walk(scene,*row)
-        when "D"
+        when "D","M","B"
+          claimed={"D"=>509,"M"=>510,"B"=>511}.fetch(op)
           check(visits==[district,club] && $game_map.events.keys.sort==[1,3201] &&
-            @dialogue.empty? && !lead.hasRibbon?(:EFFORT) && effort_total(lead)==509 &&
-            lead.ev.values.max==Pokemon::EV_STAT_LIMIT,"invalid original ribbon denial fixture")
+            @dialogue==Array.new(claimed-509,denied) && !lead.hasRibbon?(:EFFORT) &&
+            evs==claimed && effort_total(lead)==claimed && lead.ev.values.max==Pokemon::EV_STAT_LIMIT,
+            "invalid original ribbon rejection fixture at #{claimed}")
           native_action(scene,row,"KALOS_LAVERRE_EFFORT","effort_ribbon")
-          check(@dialogue==[denied] && !lead.hasRibbon?(:EFFORT) && lead.ribbons.empty? &&
-            Marshal.dump(lead.ev)==low && Marshal.dump(flags)==snapshot,"509 EV must refuse without a ribbon")
-          trace("KALOS_NATIVE_LAVERRE_FAN_CLUB_509_EV_NO_RIBBON")
-          lead.ev[:DEFENSE]=6 # Change only the anonymous eligibility fixture; does not simulate earning EV.
-          lead.calc_stats
-          check(effort_total(lead)==Pokemon::EV_LIMIT && Marshal.dump(lead.ev)==high,"stock 510 EV threshold not reached")
-          phase=1
+          check(@dialogue==Array.new(claimed-508,denied) && !lead.hasRibbon?(:EFFORT) && lead.ribbons.empty? &&
+            lead.ev==expected_evs.fetch(claimed) && Marshal.dump(flags)==snapshot && Marshal.dump($bag)==bag,
+            "#{claimed} EV must refuse without a ribbon")
+          trace("KALOS_NATIVE_LAVERRE_FAN_CLUB_#{claimed}_EV_NO_RIBBON")
+          evs=claimed+1
+          set_effort_fixture(lead,expected_evs.fetch(evs),evs)
         when "A"
           native_action(scene,row,"KALOS_LAVERRE_EFFORT","effort_ribbon")
-          check(phase==1 && @dialogue==[denied,award] && lead.hasRibbon?(:EFFORT) && lead.ribbons==[:EFFORT] &&
-            !reserve.hasRibbon?(:EFFORT) && Marshal.dump(lead.ev)==high && Marshal.dump(flags)==snapshot &&
-            Marshal.dump($bag)==bag,"no exact stock ribbon on the lead, or unrelated effect")
-          phase=2
-          trace("KALOS_NATIVE_LAVERRE_FAN_CLUB_510_EV_REAL_EFFORT_ON_LEAD_ONLY")
+          check(evs==512 && !awarded && @dialogue==[denied,denied,denied,award] &&
+            lead.hasRibbon?(:EFFORT) && lead.ribbons==[:EFFORT] && !reserve.hasRibbon?(:EFFORT) &&
+            lead.ev==expected_evs.fetch(evs) && Marshal.dump(flags)==snapshot && Marshal.dump($bag)==bag,
+            "no exact stock ribbon on the lead at native 512 EV, or unrelated effect")
+          awarded=true
+          trace("KALOS_NATIVE_LAVERRE_FAN_CLUB_512_EV_REAL_EFFORT_ON_LEAD_ONLY")
         when "R"
           native_action(scene,row,"KALOS_LAVERRE_EFFORT","effort_ribbon")
-          check(phase==2 && @dialogue==[denied,award,repeat] && lead.ribbons==[:EFFORT] &&
+          check(awarded && @dialogue==[denied,denied,denied,award,repeat] && lead.ribbons==[:EFFORT] &&
             !reserve.hasRibbon?(:EFFORT) && Marshal.dump(flags)==snapshot &&
             $player.money==money && $stats.battle_money_gained==money_stat,"duplicate ribbon or reward on original repeat")
         when "T"
@@ -182,7 +194,7 @@ module KalosLaverreFanClubWindowsProof
           transfer(scene,row); visits<<$game_map.map_id
         end
       end
-      check(@dialogue==[denied,award,repeat] && phase==2 && lead.ribbons==[:EFFORT] &&
+      check(@dialogue==[denied,denied,denied,award,repeat] && awarded && lead.ribbons==[:EFFORT] &&
         Marshal.dump(reserve)==untouched_reserve && Marshal.dump(flags)==snapshot,"native club roundtrip incomplete")
     ensure
       marks.keys.each { |p| File.delete(p) if File.file?(p) && !File.symlink?(p) }
@@ -201,6 +213,15 @@ module KalosLaverreFanClubWindowsProof
 
   def self.record(text)
     @dialogue<<text
+  end
+
+  def self.set_effort_fixture(pokemon,expected,amount)
+    # Synthetic values belong only to this temporary subject; the real
+    # allocator still recalculates and enforces its compiled policy.
+    expected.each { |key,value| pokemon.ev[key]=value }
+    pokemon.calc_stats
+    check(pokemon.ev==expected && effort_total(pokemon)==amount,
+      "stock EV recalculation changed #{amount}-EV fixture: #{pokemon.ev.inspect}")
   end
 
   def self.effort_total(pokemon)

@@ -95,4 +95,4 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Composição regional descartável rejeitada.' }
           python -B qa/kalos_laverre_fan_club_windows/launch.py $stock $driver $result
           if ($LASTEXITCODE -ne 0) { throw 'Sem recibo nativo do trajeto Windows.' }
-          Add-Content $env:GITHUB_STEP_SUMMARY 'Windows original em QA: Clube Pokémon de Laverre, 509 EV recusados, Fita de Esforço nativa aos 510 EV uma vez, retorno físico. Sem fábrica ou lançamento.'
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Windows original em QA: Clube Pokémon de Laverre, 509, 510 e 511 EV recusados, Fita de Esforço nativa uma vez aos 512 EV do Decades, retorno físico. Sem fábrica ou lançamento.'
