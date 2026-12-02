@@ -49,6 +49,30 @@ jobs:
         run: |
           python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
           if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      - name: Ler apenas índice e mapas de terreno do arquivo fixado
+        shell: pwsh
+        run: |
+          $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
+          $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
+          foreach ($p in @($johtoCache,$johtoTarget)) {
+            if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
+          }
+          New-Item -ItemType Directory $johtoCache | Out-Null
+          $ok = $false
+          foreach ($attempt in 1..3) {
+            python -m qa.unified_campaign.johto_author_source --cache $johtoCache
+            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+            if ($attempt -lt 3) { Start-Sleep -Seconds (5 * $attempt) }
+          }
+          if (-not $ok) { throw 'Fonte oficial de Johto indisponível após 3 tentativas; nenhum substituto aceito' }
+          $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
+          if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
+          $prefix = 'Remastered Kanto Johto Map Pack/Data'
+          $members = @("$prefix/MapInfos.rxdata") + (79..152 | ForEach-Object { "$prefix/Map{0:D3}.rxdata" -f $_ })
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" @members -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na leitura dos mapas de terreno de Johto' }
+          python qa/mapid_lab/johto_lab_census.py "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/blue-mapid-jr03.json"
+          if ($LASTEXITCODE -ne 0) { throw 'O censo de Johto falhou' }
       - name: Construir Base Decades e piloto Kanto descartáveis
         run: |
           if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
@@ -66,25 +90,6 @@ jobs:
         run: |
           python qa/mapid_lab/kanto_reindexed_k06.py ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json"
           if ($LASTEXITCODE -ne 0) { throw 'A montagem isolada K06 não conferiu.' }
-      - name: Ler apenas índice e mapas de terreno do arquivo fixado
-        shell: pwsh
-        run: |
-          $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
-          $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
-          foreach ($p in @($johtoCache,$johtoTarget)) {
-            if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
-          }
-          New-Item -ItemType Directory $johtoCache | Out-Null
-          python -m qa.unified_campaign.johto_author_source --cache $johtoCache
-          if ($LASTEXITCODE -ne 0) { throw 'Fonte Johto original indisponível' }
-          $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
-          if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
-          $prefix = 'Remastered Kanto Johto Map Pack/Data'
-          $members = @("$prefix/MapInfos.rxdata") + (79..152 | ForEach-Object { "$prefix/Map{0:D3}.rxdata" -f $_ })
-          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" @members -y -bd
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na leitura dos mapas de terreno de Johto' }
-          python qa/mapid_lab/johto_lab_census.py "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/blue-mapid-jr03.json"
-          if ($LASTEXITCODE -ne 0) { throw 'O censo de Johto falhou' }
       - name: Validar a projeção dos 74 terrenos e as duas ocupações comprovadas
         run: python qa/mapid_lab/johto_lab_projection.py "$env:RUNNER_TEMP/blue-mapid-jr03.json" "$env:RUNNER_TEMP/blue-mapid-jr04.json"
       - name: Montar geometria original e conferir a integridade dos 74 terrenos
