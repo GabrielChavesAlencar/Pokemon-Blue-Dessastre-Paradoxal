@@ -896,6 +896,54 @@
           "jr03:terrain:77613f6aa60fec5ef3c54b2447a9f973eaeb976ae822a7b8fbd2eae201dc8440"
         ]
       ]
+    },
+    "hoenn:littleroot": {
+      "owner": "hoenn",
+      "id": 2000,
+      "state": "reserved",
+      "evidence": "hr01:source-map-7",
+      "history": [
+        [
+          "reserved",
+          "hr01:source-map-7"
+        ]
+      ]
+    },
+    "hoenn:route_101": {
+      "owner": "hoenn",
+      "id": 2001,
+      "state": "reserved",
+      "evidence": "hr01:source-map-101",
+      "history": [
+        [
+          "reserved",
+          "hr01:source-map-101"
+        ]
+      ]
+    },
+    "hoenn:route_124_surface": {
+      "owner": "hoenn",
+      "id": 2002,
+      "state": "reserved",
+      "evidence": "hr01:source-map-144",
+      "history": [
+        [
+          "reserved",
+          "hr01:source-map-144"
+        ]
+      ]
+    },
+    "hoenn:route_124_bottom": {
+      "owner": "hoenn",
+      "id": 2003,
+      "state": "reserved",
+      "evidence": "hr01:source-map-257",
+      "history": [
+        [
+          "reserved",
+          "hr01:source-map-257"
+        ]
+      ]
     }
   },
   "quarantine": {}
