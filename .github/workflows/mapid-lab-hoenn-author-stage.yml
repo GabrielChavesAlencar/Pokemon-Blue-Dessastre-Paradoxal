@@ -1,0 +1,35 @@
+name: "Blue MapID Lab HR05a - montagem dos terrenos de Hoenn"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-hoenn-author-stage.yml'
+      - 'qa/mapid_lab/hoenn_lab_author_stage.py'
+      - 'qa/mapid_lab/hoenn_lab_candidate.json'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-hoenn-hr05a
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Montar e conferir os 205 terrenos com a fonte exata
+        run: python qa/mapid_lab/hoenn_lab_author_stage.py "$RUNNER_TEMP/blue-mapid-hr05a" "$RUNNER_TEMP/blue-mapid-hr05a.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-hoenn-hr05a-report-only
+          path: ${{ runner.temp }}/blue-mapid-hr05a.json
+          if-no-files-found: error
+          retention-days: 14
