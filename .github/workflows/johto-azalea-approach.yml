@@ -1,4 +1,4 @@
-name: "Johto regional - Fachada de Olivine e recusa de Jasmine"
+name: "Johto regional - Portaria reconstruída de Ecruteak a Rota 38"
 
 on:
   push:
@@ -65,6 +65,8 @@ on:
       - 'qa/unified_campaign/JohtoOlivineHarborWalkCheck.rb'
       - 'qa/unified_campaign/johto_olivine_gym_cold.py'
       - 'qa/unified_campaign/JohtoOlivineGymColdCheck.rb'
+      - 'qa/unified_campaign/johto_ecruteak_r38_gate.py'
+      - 'qa/unified_campaign/JohtoEcruteakR38GateCheck.rb'
       - 'qa/unified_campaign/JohtoOpeningNativeCheck.rb'
       - 'qa/unified_campaign/johto_author_geometry.py'
       - 'qa/unified_campaign/johto-author-geometry-v1.json'
@@ -123,7 +125,7 @@ jobs:
           & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
       - name: Ensaio regional em Game.exe descartável
-        run: python -m qa.unified_campaign.johto_olivine_gym_cold
+        run: python -m qa.unified_campaign.johto_ecruteak_r38_gate
       - uses: actions/upload-artifact@v4
         with:
           name: blue-johto-azalea-approach-${{ github.run_id }}-${{ github.run_attempt }}
