@@ -50,10 +50,15 @@ module KantoReindexedContinue
       need(File.file?(slot) && !File.symlink?(slot) && SaveData.get_newest_save_slot==SLOT,
            "fresh native menu must observe only File A")
       native=PokemonLoadScreen.instance_method(:pbStartLoadScreen).source_location
-      choose=PokemonLoad_Scene.instance_method(:pbChoose).source_location
-      puts "KR05A menu provenance: start=#{native.inspect} choose=#{choose.inspect}"
-      need(native && choose && [native,choose].all? { |loc| loc[0].include?("Auto Multi Save") },
-           "unexpected native menu provenance: start=#{native.inspect} choose=#{choose.inspect}")
+      selection=PokemonLoad_Scene.instance_method(:pbChoose)
+      choose=selection.source_location
+      stock_choose=selection.super_method&.source_location
+      puts "KR05A menu provenance: start=#{native.inspect} choose=#{choose.inspect} stock=#{stock_choose.inspect}"
+      need(native==["[Auto Multi Save] Auto Multi Save.rb",251] &&
+           selection.owner==BlueKantoTitle::Scene &&
+           choose==["[Blue Battle Presentation and Story] TitleKanto.rb",778] &&
+           stock_choose==["[Auto Multi Save] Auto Multi Save.rb",187],
+           "unexpected engine Continue chain: start=#{native.inspect} choose=#{choose.inspect} stock=#{stock_choose.inspect}")
       PokemonLoad_Scene.prepend(MenuObserver)
       $scene=Scene_DebugIntro.new
       $scene.main
