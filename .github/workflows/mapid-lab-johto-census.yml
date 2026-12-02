@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/mapid-lab-johto-census.yml'
       - 'qa/mapid_lab/johto_lab_census.py'
+      - 'qa/mapid_lab/johto_lab_projection.py'
+      - 'qa/mapid_lab/johto_lab_candidate.json'
 permissions:
   contents: read
 concurrency:
@@ -40,9 +42,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha na leitura dos mapas de terreno de Johto' }
           python qa/mapid_lab/johto_lab_census.py "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/blue-mapid-jr03.json"
           if ($LASTEXITCODE -ne 0) { throw 'O censo de Johto falhou' }
+      - name: Validar a projeção dos 74 terrenos e as duas ocupações comprovadas
+        run: python qa/mapid_lab/johto_lab_projection.py "$env:RUNNER_TEMP/blue-mapid-jr03.json" "$env:RUNNER_TEMP/blue-mapid-jr04.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mapid-johto-jr03-inert-census
-          path: ${{ runner.temp }}/blue-mapid-jr03.json
+          path: |
+            ${{ runner.temp }}/blue-mapid-jr03.json
+            ${{ runner.temp }}/blue-mapid-jr04.json
           if-no-files-found: error
           retention-days: 14

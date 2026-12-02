@@ -38,13 +38,16 @@ def main(donor, archive, receipt):
     for (old, label, stable), expected in zip(JOHTO, (1000,1001), strict=True):
         key = "johto:" + stable
         require(text(index[old].attrs["@name"]) == label, "author map name changed")
-        require(proof["maps"][key]["state"] == "reserved" and proof["maps"][key]["id"] == expected,
-                "unexpected lab reservation")
+        record = proof["maps"][key]
+        require(record["id"] == expected and (record["state"] == "reserved" or
+                (record["state"] == "occupied" and record["evidence"] == "jr02:windows-native-46872090203")),
+                "unexpected lab reservation or exact pilot proof")
         raw = (data / map_file(old)).read_bytes()
         details = summarize(raw)
         require(details["events"] == 0 and not details["direct_transfers"] and not details["dynamic_review"],
                 "additional authored actions require typed audit")
-        transition(proof, key, "occupied", "jr01:verified_terrain:" + details["sha256"])
+        if record["state"] == "reserved":
+            transition(proof, key, "occupied", "jr01:verified_terrain:" + details["sha256"])
         identity = Source("original_johto", JOHTO_PROOF, old)
         aliases.append((identity,key))
         rows.append({"key":key,"source_id":old,"target_id":expected,**details})
