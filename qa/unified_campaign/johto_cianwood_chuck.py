@@ -91,6 +91,16 @@ def compile_stage():
         return f"[:{spec},{level},"+("nil" if item is None else ":"+item)+",["+",".join(":"+m for m in moves)+"]]"
     team="["+",".join(map(row,TEAM))+"]"
     return f'''  File.binwrite("{a.PHASE}","CIANWOOD_CHUCK_COMPILE_ORIGINAL_HGSS34")
+  # This compile-only Main leaves stock enumerators cold; load originals, not substitutes.
+  GameData::Item.load
+  GameData::Move.load
+  GameData::Species.load
+  GameData::Ability.load
+  potion=GameData::Item.get(:HYPERPOTION)
+  berry=GameData::Item.get(:SITRUSBERRY)
+  raise "Canonical stock Chuck items missing" unless
+    [potion.id,potion.real_name,potion.battle_use,potion.consumable]==[:HYPERPOTION,"Hyper Potion",1,true] &&
+    [berry.id,berry.real_name]==[:SITRUSBERRY,"Sitrus Berry"]
   typefile="Data/trainer_types.dat"
   types=load_data(typefile)
   stock=types.fetch(:{SOURCE_TYPE})
