@@ -291,6 +291,7 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
     if extended:
         with (game/"Data/blue-mapid-ib03.rb").open("xb") as f:
             f.write((ROOT/"qa/mapid_lab/integrated_gate_b_native.rb").read_bytes())
+    native_stage=game/"Data/blue-mapid-ib04-unova-trace.txt"
     scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended,hoenn,unova))
     for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         p=mesa/"x64"/f
@@ -313,7 +314,7 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
         with log.open("xb") as f:
             proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT)
             try:
-                status=proc.wait(timeout=420 if extended else 180)
+                status=proc.wait(timeout=160 if unova else (420 if extended else 180))
             except subprocess.TimeoutExpired:
                 proc.kill();proc.wait();status="timeout"
         tail=log.read_text(encoding="utf8",errors="replace")[-6000:]
@@ -323,7 +324,8 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
             if gate.is_file():
                 mark=int(gate.read_text(encoding="ascii"))
                 detail+="\nExact readiness condition: "+labels.get(mark,"unknown guard")
-            raise RuntimeError(detail)
+            native_tail=native_stage.read_text(encoding="utf8",errors="replace")[-3500:] if native_stage.is_file() else "No Unova phase logged."
+            raise RuntimeError(f"Game.exe {status}\n{detail}\n{native_tail}\n{tail}")
         if proof.exists():
             expected=[nonce,result_marker,total,348,352,348,1001,1000,1001,*index]
             if hoenn:
@@ -334,7 +336,8 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
             need(status==0 and proof.read_text(encoding="ascii")==witness,"native receipt mismatch")
             break
         if i==2 or status!=0:
-            raise RuntimeError(f"no same-process native receipt ({status})\n"+tail+
+            native_tail=native_stage.read_text(encoding="utf8",errors="replace")[-3500:] if native_stage.is_file() else "No Unova phase logged."
+            raise RuntimeError(f"no same-process native receipt ({status})\n"+native_tail+"\n"+tail+
                  (trace.read_text(encoding="utf8",errors="replace")[-4000:] if trace.exists() else ""))
     need((game/"Data/PluginScripts.rxdata").is_file() and not (game/"Data/blue-compile-request.txt").exists(),
          "native compiler marker remains pending")

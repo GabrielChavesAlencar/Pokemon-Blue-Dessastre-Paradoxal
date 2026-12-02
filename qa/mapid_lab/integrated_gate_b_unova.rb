@@ -18,13 +18,19 @@ module BlueMapIDIntegratedUnova
     result
   end
 
+  def self.trace(message)
+    File.open("Data/blue-mapid-ib04-unova-trace.txt","a") { |f| f.puts(message); f.flush }
+  end
+
   def self.run
+    trace("load story")
     load "Data/blue-mapid-ur03-story.rb"
     config = load_data("Data/blue-mapid-ur03-config.dat")
     W.require!(config.fetch("map_ids").values.sort == (4000..4006).to_a,
                "unexpected Unova fixture IDs")
     existing=GameData::Encounter::DATA.dup
     W.require!(!existing.key?(:"4004_0"),"Unova opening would overwrite stock encounters")
+    trace("compile exact route encounters")
     Compiler.send(:compile_encounters,"Data/blue-mapid-ib04-unova-encounters.txt")
     new_data=GameData::Encounter::DATA.dup
     W.require!(new_data.keys==[:"4004_0"] && GameData::Encounter.get(4004,0),
@@ -34,12 +40,15 @@ module BlueMapIDIntegratedUnova
     W.require!(existing.all? { |k,v| GameData::Encounter::DATA.fetch(k) == v },
                "another region's encounters changed")
 
-    # The prior Hoenn witness owns an initialized scene. Start a clean
-    # synthetic opening here; this is not the Regional Agent travelling.
+    trace("prepare anonymous probe after Hoenn")
+    # This is a geometry and event probe, not a title-menu test or a regional
+    # trip. Reuse the owned scratch character without entering another intro.
     $scene.dispose if $scene.respond_to?(:dispose)
-    SaveData.initialize_bootup_values
-    BlueRegionStart.request_initial("DECADES")
-    Game.start_new
+    W.require!($PokemonGlobal.blue_unova_opening_qa.nil?,"probe already has Unova story progress")
+    $player.party.clear
+    $PokemonGlobal.surfing=false
+    $PokemonGlobal.diving=false
+    pbUpdateVehicle
     $game_system.encounter_disabled = true
     choices=[]
     original_message=Object.instance_method(:pbMessage)
@@ -50,6 +59,7 @@ module BlueMapIDIntegratedUnova
     end
     Object.send(:private,:pbMessage)
     map,x,y = config.fetch("spawn")
+    trace("create opening scene at #{map}:#{x},#{y}")
     $map_factory.setup(map)
     $game_player.moveto(x,y)
     scene = Scene_Map.new
@@ -67,6 +77,7 @@ module BlueMapIDIntegratedUnova
     wild=nil
     report=nil
     journey.each_cons(2) do |source,destination|
+      trace("walk #{source}->#{destination}")
       cross(scene,edges.fetch([source,destination]))
       visited << destination
       if !blocked && destination==4002
