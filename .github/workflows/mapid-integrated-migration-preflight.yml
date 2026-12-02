@@ -1,0 +1,36 @@
+name: "MapID Windows - preparação de saves sintéticos sem download"
+on:
+  push:
+    branches: [feature/mapid-windows-integrado]
+    paths:
+      - '.github/workflows/mapid-integrated-migration-preflight.yml'
+      - 'qa/mapid_lab/kanto_synthetic_save.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-integrated-migration-preflight
+  cancel-in-progress: false
+jobs:
+  synthetic-slot:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-windows-integrado'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provar identidade por perfil e rollback em slots sintéticos
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p 'test_migration.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Modelo de migração falhou.' }
+          python qa/mapid_lab/kanto_synthetic_save.py
+          if ($LASTEXITCODE -ne 0) { throw 'Provas de identidade de Kanto falharam.' }
+          python -m unittest discover -s qa/mapid_lab -p 'test_install_rehearsal.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Modelo de recuperação do instalador falhou.' }
+          Write-Output 'MAPID_INTEGRATED_MIGRATION_PREFLIGHT_MODELS_OK native_continue=0 installer=0'

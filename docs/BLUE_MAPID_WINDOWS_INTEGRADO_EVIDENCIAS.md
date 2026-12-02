@@ -12,3 +12,19 @@
 | Instalador separado | Pendente | — | — | — | Sem publicação nem alteração do Blue-Story |
 
 Sem Android, saves pessoais ou publicação. Os 351 registros sem geometria confirmada ficam fora do build.
+
+## Preparação em paralelo, sem substituir o build integrado
+
+- [Kalos no Windows: preparação estrutural](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46989090667), commit `1cf4a8c75507f34a87ab131a12ef9260b97c10c4`: 20 portas em 11 mapas de abertura; pontos e comandos de transferência iguais à autoria; nenhuma alteração de terreno. Falta percorrer no build integrado.
+- A fonte oficial de Johto falhou durante a preparação da rodada de Unova. Sem fonte oficial verificada, não se substitui nem se redistribui nenhum arquivo. Retomar somente com o arquivo original verificado dentro do preparo automático.
+- A triagem de saves abaixo roda sem os mapas de Johto. É preparação, não aprovação da fase 2 nem instrução de migração para jogador.
+
+### Matriz de slots sintéticos
+
+| Identidade autenticada pelo recibo da fixture | Mapa anterior | Novo mapa | O que ainda precisa de prova |
+|---|---:|---:|---|
+| `kanto_k06_fixture`, revisão `1fc0449bfab86b855fddb0f15042e683b64bcacb` | 276 (restaurante de Celadon) | 598 | Continuar no build integrado com slot migrado e depois restaurado |
+| `kanto_k04_fixture`, mesma revisão fixada | 604 (Rota 9) | 347 | Coordenada passável no motor e menu Continuar no integrado; não adotar automaticamente posição da fixture |
+| Recibo ausente, arquivo alterado, dono ou revisão incompatíveis | Qualquer | Recusar | Preservar os bytes originais |
+
+O ID 276 também é válido para Pallet no destino. Nunca se aplica uma troca global nem se presume o dono pelo número. O pacote experimental não migra saves automaticamente.
