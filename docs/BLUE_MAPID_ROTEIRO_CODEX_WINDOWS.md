@@ -36,3 +36,9 @@
 ## Registro de conclusão
 
 Por fase: **status | commit | workflow | contagem verificada | bloqueio ou lacuna**. Se a etapa não passou, use “pendente” ou “bloqueada”, não “pronta”. Deixe Android e a autoria dos 351 mapas de referência fora desta execução. Não faça novas rodadas de consulta se não houver workflow ativo.
+
+## Destino final: MapID principal, Blue-Story legado
+
+Ao concluir e validar o projeto, **a versão com MapID estendido passa a ser a versão principal**. O **Blue-Story fica como legado**, preservado para quem usa a versão anterior e como referência de compatibilidade e recuperação. As novas regiões passam a usar o registro central e as faixas de IDs por região. Isso resolve a limitação de endereços de mapas do modelo anterior; não é uma mudança no espaço em disco.
+
+A troca só ocorre depois de validar a integração, as conexões e a progressão das regiões do lançamento, a instalação e atualização, e a migração ou orientação segura para saves existentes, nas plataformas previstas para o lançamento. **Android continua por último** e não faz parte das três fases Windows acima. Aprovar o instalador experimental não promove o MapID automaticamente. Até a transição ser aprovada, não altere `main`, o canal público nem o instalador Blue-Story.
