@@ -1,0 +1,30 @@
+name: "Blue MapID Lab W08b Debian 13 - procedência e carregador sem APK"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-android-debian-loader.yml'
+      - 'qa/mapid_lab/android_debian_loader_preflight.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-w08b-debian-loader
+  cancel-in-progress: false
+jobs:
+  debian-loader:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Autenticar o pacote Debian do fornecedor e testar o carregador offline
+        run: python3 qa/mapid_lab/android_debian_loader_preflight.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mapid-lab-w08b-debian-loader
+          path: ${{ runner.temp }}/mapid-w08b-debian-loader.json
+          if-no-files-found: error
+          retention-days: 14
