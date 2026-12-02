@@ -39,6 +39,8 @@ def graph_rows(lines, maps):
     result = []
     for line in lines:
         a,d,x,b,e,y = line.split(",")
+        direction = {"North":"N","South":"S","East":"E","West":"W","N":"N","S":"S","E":"E","W":"W"}
+        d,e = direction.get(d),direction.get(e)
         row = (int(a),d,int(x),int(b),e,int(y))
         need(row[0] in maps and row[3] in maps,"connection destination is not mounted")
         need(row[0]!=row[3] and (d,e) in (("N","S"),("S","N"),("E","W"),("W","E")),
@@ -83,7 +85,6 @@ def run(tmp):
     infos=deepcopy(ki)
     palettes=deepcopy(k_t)
     sources={}
-    overlay_paths=set()
     hashes=jdoc["sha256_files"]
     physical={p.relative_to(johto).as_posix() for p in johto.rglob("*") if p.is_file() or p.is_symlink()}
     need(physical==set(hashes) and CONTROL|{"Data/"+map_file(n) for n in j_ids}<=physical,"Johto package inventory drift")
