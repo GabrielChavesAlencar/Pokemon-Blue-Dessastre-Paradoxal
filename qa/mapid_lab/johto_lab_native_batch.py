@@ -84,25 +84,40 @@ def run(stock, staged, stage_report, edge_file, graph_report, mesa, receipt):
     env.update(BLUE_MAPID_PROFILE=str(profile), BLUE_MAPID_NONCE=nonce,
                APPDATA=str(profile/"appdata"), LOCALAPPDATA=str(profile/"localappdata"),
                USERPROFILE=str(profile), GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
-    with (profile/"run.log").open("xb") as log:
-        try:
-            rc = subprocess.run([str(stock/"Game.exe")], cwd=stock, env=env, stdin=subprocess.DEVNULL,
-                                stdout=log, stderr=subprocess.STDOUT, timeout=180, check=False).returncode
-        except subprocess.TimeoutExpired:
-            rc = "timeout"
-    witness = profile / "terrain.txt"
-    if rc != 0 or not witness.is_file():
-        stage = profile / "stage.txt"
-        raise RuntimeError(f"composed native test failed ({rc}): " +
-                           (stage.read_text(errors="replace") if stage.is_file() else "no stage"))
-    need(witness.read_text() == nonce + ",42,74,1001,1000,1001,1039,1040,1039", "wrong native terrain receipt")
+    def launch(mode,witness,want):
+        stage=profile/"stage.txt"
+        with (profile/(mode+".log")).open("xb") as log:
+            try:
+                rc=subprocess.run([str(stock/"Game.exe")],cwd=stock,
+                                  env=dict(env,BLUE_MAPID_JOHTO_JR07_MODE=mode),stdin=subprocess.DEVNULL,
+                                  stdout=log,stderr=subprocess.STDOUT,timeout=180,check=False).returncode
+            except subprocess.TimeoutExpired:
+                rc="timeout"
+        target=profile/witness
+        if rc!=0 or not target.is_file():
+            reason=stage.read_text(errors="replace") if stage.is_file() else "no stage"
+            raise RuntimeError(f"Johto native {mode} failed ({rc}): {reason}")
+        need(target.read_text()==nonce+want,"unexpected Johto native witness")
+
+    launch("seed","terrain.txt",",42,74,1001,1000,1001,1039,1040,1039")
+    slot=profile/"saves/File A.rxdata"
+    need(slot.is_file() and not slot.is_symlink() and slot.stat().st_size>100,"missing disposable slot")
+    slot_sha=sha(slot)
+    disk=stock/"Data/Map1000.rxdata"
+    need(sha(disk)!=hashes["Data/Map1000.rxdata"],"disk-only event was not persisted before cold start")
+    launch("reload","reload.txt",",1000,31,46,912")
+    need(sha(slot)==slot_sha and list((profile/"saves").iterdir())==[slot],"cold reload altered slot bytes")
+    shutil.copyfile(staged/"Data/Map1000.rxdata",disk)
+    need(all(sha(stock/rel)==digest for rel,digest in hashes.items()),"staged terrain or palette changed")
     need(all(sha(p) == value for p,value in original.items()), "native run rewrote legacy map bytes")
     result = {"marker":"MAPID_JOHTO_JR06B_NATIVE_74_LOADS_42_CONNECTIONS_TWO_SEAMS_OK",
               "compiled_connections":42, "native_loads":74, "scenarios":[[1001,1000,1001],[1039,1040,1039]],
               "original_maps_unchanged":len(original), "scope":"terrain and compiled connections in disposable Windows stock; not 74 walked maps or campaign",
               "commit":os.environ["GITHUB_SHA"]}
+    result["cold_reload"]={"map":1000,"xy":[31,46],"disk_only_event":912,"save_unchanged":True}
     receipt.write_text(json.dumps(result,indent=2)+"\n")
     print(result["marker"])
+    print("MAPID_JOHTO_JR07_NATIVE_COLD_SAVE_1000_DISK_OK")
 
 
 if __name__ == "__main__":

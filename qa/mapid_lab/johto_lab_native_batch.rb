@@ -44,6 +44,26 @@ module BlueMapIDComposedQA
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     need(Settings::LANGUAGES.size <= 1,"native language selector not supported")
     Game.set_up_system
+    mode=ENV.fetch("BLUE_MAPID_JOHTO_JR07_MODE")
+    slot=SaveData.get_full_path("File A")
+    need(File.dirname(File.expand_path(slot)).downcase==saves.downcase &&
+         File.basename(slot)=="File A.rxdata","incorrect disposable save slot")
+    if mode=="reload"
+      stage(profile,"native cold reload")
+      need(Dir.children(saves)==[File.basename(slot)] && !File.symlink?(slot),"unexpected cold slot state")
+      data=SaveData.read_from_file(slot)
+      SaveData.mark_values_as_unloaded
+      Game.load(data)
+      event=$game_map.events[912]
+      need(position==[1000,31,46] && event && event.name=="JR07 fresh disk event" &&
+           [event.x,event.y]==[31,45] && $game_self_switches[[1000,912,"A"]] &&
+           !$game_self_switches[[83,912,"A"]] && $player.money==8071 &&
+           $player.party.map(&:species)==[:TOTODILE] && $bag.quantity(:POTION)==3,
+           "cold Johto native replay did not load exact disk identity and save state")
+      File.binwrite(File.join(profile,"reload.txt"),[ENV.fetch("BLUE_MAPID_NONCE"),1000,31,46,912].join(","))
+      return
+    end
+    need(mode=="seed","unknown native mode")
     stage(profile,"compile exact Johto seam")
     data="Data/map_connections.dat"
     legacy=load_data(data)
@@ -80,6 +100,27 @@ module BlueMapIDComposedQA
            loaded.events.empty?,"native map identity mismatch #{id}")
     end
     need(Dir.empty?(saves),"geometry proof produced save")
+    stage(profile,"native Johto save after crossing R34 to Goldenrod")
+    $scene.dispose if $scene.respond_to?(:dispose)
+    $data_system.start_map_id,$data_system.start_x,$data_system.start_y=[1001,31,0]
+    Game.start_new
+    need(position==[1001,31,0],"native save seed drift")
+    $scene.createSpritesets
+    Graphics.transition(0)
+    cross([1001,31,0],[1000,31,46],8)
+    $player.party.replace([Pokemon.new(:TOTODILE,10)])
+    $player.money=8071
+    need($bag.add(:POTION,3),"unexpected bag fixture")
+    $game_self_switches[[1000,912,"A"]]=true
+    need(Game.save("File A",safe:true) && File.file?(slot) && File.size(slot)>100,"native save failed")
+    file="Data/Map1000.rxdata"
+    disk=load_data(file)
+    need(disk.events.empty? && disk.width>31 && disk.height>46,"bad disk witness target")
+    native=RPG::Event.new(31,45)
+    native.id=912
+    native.name="JR07 fresh disk event"
+    disk.events[912]=native
+    save_data(disk,file)
     File.binwrite(File.join(profile,"terrain.txt"),
       [ENV.fetch("BLUE_MAPID_NONCE"),42,ids.size,1001,1000,1001,1039,1040,1039].join(","))
   end
