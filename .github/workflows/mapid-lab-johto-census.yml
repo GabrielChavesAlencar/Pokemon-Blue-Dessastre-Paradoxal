@@ -1,4 +1,4 @@
-name: "Blue MapID Lab JR03–JR05 - censo, IDs e terreno de Johto"
+name: "Blue MapID Lab JR03–JR06a - terrenos e conexões de Johto"
 on:
   push:
     branches: [feature/mapid-blocos-regionais]
@@ -8,6 +8,7 @@ on:
       - 'qa/mapid_lab/johto_lab_projection.py'
       - 'qa/mapid_lab/johto_lab_candidate.json'
       - 'qa/mapid_lab/johto_lab_compose.py'
+      - 'qa/mapid_lab/johto_lab_connections.py'
 permissions:
   contents: read
 concurrency:
@@ -51,6 +52,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python qa/mapid_lab/johto_lab_compose.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr04.json" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json"
+      - name: Projetar só as 42 conexões do arquivo autoral
+        run: |
+          python qa/mapid_lab/johto_lab_connections.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json" "$env:RUNNER_TEMP/blue-mapid-jr06a-connections.txt" "$env:RUNNER_TEMP/blue-mapid-jr06a.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mapid-johto-jr03-inert-census
@@ -58,5 +62,6 @@ jobs:
             ${{ runner.temp }}/blue-mapid-jr03.json
             ${{ runner.temp }}/blue-mapid-jr04.json
             ${{ runner.temp }}/blue-mapid-jr05.json
+            ${{ runner.temp }}/blue-mapid-jr06a.json
           if-no-files-found: error
           retention-days: 14
