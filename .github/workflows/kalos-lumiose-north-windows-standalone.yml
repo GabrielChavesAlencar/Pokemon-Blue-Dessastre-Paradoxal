@@ -33,7 +33,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/workflows/kalos-lumiose-north-windows-standalone.yml
-            /qa/kalos_lumiose_north_windows/
+            /qa/kalos_lumiose_north_windows/lumiose_north_case.py
+            /qa/kalos_lumiose_north_windows/check_lumiose_north.rb
+            /qa/kalos_lumiose_north_windows/launch.py
             /qa/kalos_fossil_windows/standalone.py
             /qa/kalos_fossil_windows/windows_sources.json
             /scripts/regions/

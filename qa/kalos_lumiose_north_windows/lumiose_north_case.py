@@ -9,8 +9,9 @@ import kalos_power_plant as power
 import kalos_power_generator as gen
 import kalos_lumiose_north as north
 
-HERE=Path(__file__).resolve().parent
 ROOT=w.ROOT
+HARNESS="qa/kalos_lumiose_north_windows/check_lumiose_north.rb"
+HARNESS_BLOB="d93509cfc4269c6ca32a8d5e770352a5e643a1c8"
 RUNTIME=("KalosOpeningStory.rb","KalosPostViola.rb","KalosCamphrier.rb","KalosRouteSeven.rb","KalosConnecting.rb","KalosAmbrette.rb","KalosGlittering.rb","KalosCyllage.rb","KalosCyllageField.rb","KalosGeosenge.rb","KalosReflection.rb","KalosRoute12Surf.rb",coast.RUNTIME,rail.RUNTIME,"KalosCoumarineGym.rb",r13.RUNTIME,power.RUNTIME,gen.RUNTIME,north.RUNTIME)
 REGIONS_RUBY=w.REGIONS_RUBY
 SLOT=w.SLOT
@@ -132,6 +133,12 @@ def patch_scripts(raw):
     return out
 
 
+def native_harness():
+    source=read(ROOT,HARNESS)
+    need(w.git_blob(source)==HARNESS_BLOB,"Exact native Lumiose harness changed: "+HARNESS)
+    return source
+
+
 def stage(game,archive,seven,unpack,result):
     need(os.name=="nt" and os.environ.get("GITHUB_ACTIONS")=="true" and
          os.environ.get("RUNNER_ENVIRONMENT")=="github-hosted","Hosted Windows only")
@@ -160,6 +167,7 @@ def stage(game,archive,seven,unpack,result):
     }
     for name,blob in pins.items():
         need(w.git_blob(read(ROOT,name))==blob,"Exact Lumiose source changed: "+name)
+    harness=native_harness()
     source=extract(archive,unpack,seven)
     index=loads(read(game,"Data/MapInfos.rxdata"))
     data=game/"Data"
@@ -190,7 +198,7 @@ def stage(game,archive,seven,unpack,result):
         with (data/filename).open("xb") as f:
             f.write(source)
     with (data/"lumiose-north-windows-qa.rb").open("xb") as f:
-        f.write(read(HERE,"check_power_grid.rb"))
+        f.write(harness)
     with (data/"lumiose-north-windows-steps.txt").open("x",encoding="ascii",newline="\n") as f:
         f.write("".join(",".join(map(str,r))+"\n" for r in rows))
     with (data/"lumiose-north-windows-ids.txt").open("x",encoding="ascii",newline="\n") as f:

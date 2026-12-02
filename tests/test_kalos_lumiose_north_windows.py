@@ -31,3 +31,11 @@ class LumioseNorthProof(unittest.TestCase):
         self.assertEqual(commands[1][0:2],(201,1))
         self.assertEqual(commands[4],(355,1,[b'BlueKalosLumioseNorth.blackout']))
         self.assertEqual(sum(op==201 for op,_,_ in commands),1)
+
+    def test_loads_exact_lumiose_harness_from_sparse_checkout(self):
+        harness=c.native_harness()
+        self.assertEqual(c.HARNESS,"qa/kalos_lumiose_north_windows/check_lumiose_north.rb")
+        self.assertIn(b"module KalosLumioseNorthWindowsProof",harness)
+        self.assertIn(c.PROOF.encode("ascii"),harness)
+        self.assertNotIn(b"KalosPowerGridWindowsProof",harness)
+        self.assertIn("KalosLumioseNorthWindowsProof.run",c.HOOK)
