@@ -38,7 +38,7 @@ module BlueMapIDComposedQA
   def self.run
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
-    need(File.dirname(saves).downcase == profile.downcase && Dir.empty?(saves),"scratch profile drift")
+    need(File.dirname(saves).downcase == profile.downcase,"scratch profile drift")
     Game.initialize
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
@@ -63,7 +63,7 @@ module BlueMapIDComposedQA
       File.binwrite(File.join(profile,"reload.txt"),[ENV.fetch("BLUE_MAPID_NONCE"),1000,31,46,912].join(","))
       return
     end
-    need(mode=="seed","unknown native mode")
+    need(mode=="seed" && Dir.empty?(saves),"initial test needs a fresh owned profile")
     stage(profile,"compile exact Johto seam")
     data="Data/map_connections.dat"
     legacy=load_data(data)
