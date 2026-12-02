@@ -169,3 +169,5 @@ Os dois catálogos passaram na [auditoria conjunta GR01/PR01](https://github.com
 | **Total** | **783** | **351** | **1.134 identidades de laboratório**, não são 1.134 mapas jogáveis. |
 
 Kanto mantém seus candidatos no arquivo de projeção específico ligado acima; as outras oito regiões compartilham o cadastro esparso. A tabela resume provas **isoladas por região**, não uma montagem conjunta. O resultado não autoriza mudanças no instalador, Android, saves existentes ou publicação. As referências sem geometria exigem arquivos de fonte verificada ou mapas autorais. Carregar um terreno não equivale a validar suas conexões, eventos ou campanha.
+
+Próximas fases: [roteiro de execução no Codex para Windows](BLUE_MAPID_ROTEIRO_CODEX_WINDOWS.md), com integração das seis regiões, migração de saves descartáveis e instalador experimental separado.
