@@ -1,0 +1,31 @@
+name: Blue MapID Lab KLR01 - inventário de mapas autorais de Kalos
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-kalos-inventory.yml'
+      - 'qa/mapid_lab/kalos_lab_inventory.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - name: Inventariar só mapas emitidos pela fonte fixada
+        run: python3 qa/mapid_lab/kalos_lab_inventory.py kalos-provenance "$RUNNER_TEMP/kalos-layout-inventory.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-kalos-klr01-inventory
+          path: ${{ runner.temp }}/kalos-layout-inventory.json
+          if-no-files-found: error
