@@ -17,7 +17,7 @@ module JohtoR39OlivineNativeCheck
     def trigger(event,*args)
       q=JohtoR39OlivineNativeCheck
       return super unless event==:on_enter_map && q.tracing?
-      chain=caller_locations(1,2)
+      chain=caller_locations(1,3)
       value=super
       q.observe(chain,args)
       value
@@ -70,11 +70,14 @@ module JohtoR39OlivineNativeCheck
     efile,eline=enter.source_location
     need(sfile && efile==sfile && eline-sline==51 && set.owner==enter.owner && set.owner==factory.class,
       "Métodos stock de MapFactory divergiram")
-    @callers=[[efile,eline+1,"setMapChanged"],[sfile,sline+15,"setCurrentMap"]]
+    step_file,step_line=O::StockStepTrace.instance_method(:trigger).source_location
+    @callers=[[step_file,step_line+1,"trigger"],
+              [efile,eline+1,"setMapChanged"],[sfile,sline+15,"setCurrentMap"]]
     @entries=[]
     scene=Scene_Map.new; $scene=scene; scene.createSpritesets; Graphics.transition(0)
-    O.begin_autosave_audit(0)
+    # StockStepTrace must see the native pbOnStepTaken without an extra caller.
     EventHandlers.singleton_class.prepend(EnterTrace)
+    O.begin_autosave_audit(0)
     @tracing=true
 
     phase("R39_NATIVE_SOUTH_APPROACH")
