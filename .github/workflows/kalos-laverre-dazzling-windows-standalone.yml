@@ -1,0 +1,98 @@
+name: "Kalos · MT regional de Valerie no Windows isolado"
+'on':
+  push:
+    branches: [qa/kalos-fossil-windows-isolated]
+    paths:
+      - '.github/workflows/kalos-laverre-dazzling-windows-standalone.yml'
+      - 'qa/kalos_laverre_dazzling_windows/**'
+      - 'tests/test_kalos_laverre_dazzling_windows.py'
+permissions:
+  contents: read
+concurrency:
+  group: kalos-laverre-dazzling-windows-standalone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-stock:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: core.autocrlf
+      GIT_CONFIG_VALUE_1: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/kalos-laverre-dazzling-windows-standalone.yml
+            /qa/kalos_laverre_dazzling_windows/laverre_dazzling_case.py
+            /qa/kalos_laverre_dazzling_windows/check_laverre_dazzling.rb
+            /qa/kalos_laverre_dazzling_windows/launch.py
+            /qa/kalos_fossil_windows/standalone.py
+            /qa/kalos_fossil_windows/windows_sources.json
+            /scripts/regions/
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /server/ruby_marshal.py
+            /tests/test_kalos_laverre_dazzling_windows.py
+            /data/regions/kalos/opening-original-layouts.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar fontes de QA e preparar Decades Windows original
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions"
+          ruby -c qa/kalos_laverre_dazzling_windows/check_laverre_dazzling.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe da sonda inválida.' }
+          python -B -m unittest discover -s tests -p test_kalos_laverre_dazzling_windows.py
+          if ($LASTEXITCODE -ne 0) { throw 'Teste estrutural isolado falhou.' }
+          $here = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $here -ne $env:GITHUB_SHA) { throw 'Revisão da sonda mudou.' }
+          $pin = 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          $game = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-Stock'
+          if (Test-Path -LiteralPath $game) { throw 'Árvore de teste precisa ser nova.' }
+          git init $game
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar checkout isolado.' }
+          git -C $game -c http.version=HTTP/1.1 fetch --depth=1 --no-tags https://github.com/HazyCrazy/Pokemon-Decades.git $pin
+          if ($LASTEXITCODE -ne 0) { throw 'A fonte Windows fixada não respondeu.' }
+          git -C $game checkout --detach $pin
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair a fonte Windows fixada.' }
+          $seenPin = git -C $game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $seenPin -ne $pin) { throw 'Revisão de Decades mudou.' }
+      - name: Compor mapas Kalos de QA e provar o trajeto no Game.exe original
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/qa/kalos_fossil_windows;$($pwd.Path)/qa/kalos_laverre_dazzling_windows"
+          $sources = Get-Content qa/kalos_fossil_windows/windows_sources.json -Raw | ConvertFrom-Json
+          $stock = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-Stock'
+          $archive = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-FRLG.rar'
+          $inert = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-FRLG-inert'
+          $result = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-QA-result'
+          $mesa = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-Mesa.7z'
+          $driver = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-Mesa'
+          $seven = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
+          foreach ($p in @($archive,$inert,$result,$mesa,$driver)) {
+            if (Test-Path -LiteralPath $p) { throw "Escopo Windows já existe: $p" }
+          }
+          curl.exe --fail --location --max-time 300 --retry 2 --retry-max-time 420 $sources.frlg_archive.url -o $archive
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte de arte FRLG original indisponível.' }
+          curl.exe --fail --location --max-time 180 --retry 2 --retry-max-time 250 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -o $mesa
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'Driver de renderização Windows não autenticado.'
+          }
+          & $seven x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do driver Windows falhou.' }
+          python -B qa/kalos_laverre_dazzling_windows/laverre_dazzling_case.py $stock $archive $seven $inert $result
+          if ($LASTEXITCODE -ne 0) { throw 'Composição regional descartável rejeitada.' }
+          python -B qa/kalos_laverre_dazzling_windows/launch.py $stock $driver $result
+          if ($LASTEXITCODE -ne 0) { throw 'Sem recibo nativo do trajeto Windows.' }
+          Add-Content $env:GITHUB_STEP_SUMMARY 'Windows original em QA: só a insígnia não basta. Com vitória previamente comprovada, o evento original entrega a TR de Kalos uma vez, preserva TM99 Waterfall e desfaz o registro descartável. Não é uma publicação, nem muda a base de itens.'
