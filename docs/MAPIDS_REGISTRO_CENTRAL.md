@@ -112,3 +112,9 @@ A [auditoria SR02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastr
 O [ensaio SR03](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46904772038) montou os 128 terrenos originais com a paleta compactada, preservando as células, colisões, prioridades e tipos de terreno. O stock de 207 mapas foi preservado e nenhum evento foi portado por esse teste.
 
 A [montagem SR04](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46906656010) acrescentou os 16 terrenos autorais e manteve os 128 originais. São **144 terrenos montados** no total, com eventos, conexões e migração de save fora do escopo desse ensaio.
+
+O [ensaio nativo SR05](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46908928894) carregou os 144 terrenos no Windows e preservou os 207 mapas da base. O teste abriu os mapas sem eventos e não migrava saves.
+
+## Unova no ramo isolado MapID Lab
+
+A [tabela candidata](../qa/mapid_lab/unova_lab_candidate.json) separa **7 mapas autorais da abertura** (4000–4006) de **71 referências sem arquivo confirmado** (4007–4077). O ensaio nativo anterior usou 276–282 apenas num ambiente descartável e não autoriza aliases para esses números. A faixa histórica 518–599 também não é alias nem autorização de instalação.

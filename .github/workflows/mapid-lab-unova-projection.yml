@@ -1,0 +1,35 @@
+name: "Blue MapID Lab UR01 - reservas e abertura de Unova"
+on:
+  push:
+    branches: [feature/mapid-blocos-regionais]
+    paths:
+      - '.github/workflows/mapid-lab-unova-projection.yml'
+      - 'qa/mapid_lab/unova_lab_projection.py'
+      - 'qa/mapid_lab/unova_lab_candidate.json'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-unova-ur01
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-blocos-regionais'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir 78 símbolos e gerar os sete terrenos de abertura
+        run: python qa/mapid_lab/unova_lab_projection.py "$RUNNER_TEMP/blue-mapid-ur01.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-unova-ur01-report-only
+          path: ${{ runner.temp }}/blue-mapid-ur01.json
+          if-no-files-found: error
+          retention-days: 14

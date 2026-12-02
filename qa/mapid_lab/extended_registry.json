@@ -5156,6 +5156,942 @@
           "sr01:documented_symbols:6de7f8c38fbcd4b5d9ff1138966b3bb2c77770bf"
         ]
       ]
+    },
+    "unova:bw:player_bedroom": {
+      "owner": "unova",
+      "id": 4000,
+      "state": "reserved",
+      "evidence": "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d",
+      "history": [
+        [
+          "reserved",
+          "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+        ]
+      ]
+    },
+    "unova:bw:player_house": {
+      "owner": "unova",
+      "id": 4001,
+      "state": "reserved",
+      "evidence": "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d",
+      "history": [
+        [
+          "reserved",
+          "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+        ]
+      ]
+    },
+    "unova:bw:nuvema_town": {
+      "owner": "unova",
+      "id": 4002,
+      "state": "reserved",
+      "evidence": "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d",
+      "history": [
+        [
+          "reserved",
+          "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+        ]
+      ]
+    },
+    "unova:bw:nuvema_lab": {
+      "owner": "unova",
+      "id": 4003,
+      "state": "reserved",
+      "evidence": "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d",
+      "history": [
+        [
+          "reserved",
+          "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+        ]
+      ]
+    },
+    "unova:bw:route_01": {
+      "owner": "unova",
+      "id": 4004,
+      "state": "reserved",
+      "evidence": "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d",
+      "history": [
+        [
+          "reserved",
+          "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+        ]
+      ]
+    },
+    "unova:bw:accumula_town": {
+      "owner": "unova",
+      "id": 4005,
+      "state": "reserved",
+      "evidence": "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d",
+      "history": [
+        [
+          "reserved",
+          "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+        ]
+      ]
+    },
+    "unova:bw:accumula_center": {
+      "owner": "unova",
+      "id": 4006,
+      "state": "reserved",
+      "evidence": "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d",
+      "history": [
+        [
+          "reserved",
+          "ur01:authored_opening:46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+        ]
+      ]
+    },
+    "unova:bw:abundant_shrine": {
+      "owner": "unova",
+      "id": 4007,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:anville_town": {
+      "owner": "unova",
+      "id": 4008,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:battle_subway": {
+      "owner": "unova",
+      "id": 4009,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:castelia_city": {
+      "owner": "unova",
+      "id": 4010,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:castelia_gym": {
+      "owner": "unova",
+      "id": 4011,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:celestial_tower": {
+      "owner": "unova",
+      "id": 4012,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:challengers_cave": {
+      "owner": "unova",
+      "id": 4013,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:chargestone_cave": {
+      "owner": "unova",
+      "id": 4014,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:cold_storage": {
+      "owner": "unova",
+      "id": 4015,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:desert_resort": {
+      "owner": "unova",
+      "id": 4016,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:dragonspiral_tower": {
+      "owner": "unova",
+      "id": 4017,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:dreamyard": {
+      "owner": "unova",
+      "id": 4018,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:driftveil_city": {
+      "owner": "unova",
+      "id": 4019,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:driftveil_drawbridge": {
+      "owner": "unova",
+      "id": 4020,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:driftveil_gym": {
+      "owner": "unova",
+      "id": 4021,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:elite_four": {
+      "owner": "unova",
+      "id": 4022,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:giant_chasm": {
+      "owner": "unova",
+      "id": 4023,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:icirrus_city": {
+      "owner": "unova",
+      "id": 4024,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:icirrus_gym": {
+      "owner": "unova",
+      "id": 4025,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:juniper_lab": {
+      "owner": "unova",
+      "id": 4026,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:lacunosa_town": {
+      "owner": "unova",
+      "id": 4027,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:liberty_garden": {
+      "owner": "unova",
+      "id": 4028,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:lostlorn_forest": {
+      "owner": "unova",
+      "id": 4029,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:marvelous_bridge": {
+      "owner": "unova",
+      "id": 4030,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:mistralton_cave": {
+      "owner": "unova",
+      "id": 4031,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:mistralton_city": {
+      "owner": "unova",
+      "id": 4032,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:mistralton_gym": {
+      "owner": "unova",
+      "id": 4033,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:moor_of_icirrus": {
+      "owner": "unova",
+      "id": 4034,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:nacrene_city": {
+      "owner": "unova",
+      "id": 4035,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:nacrene_gym": {
+      "owner": "unova",
+      "id": 4036,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:nacrene_museum": {
+      "owner": "unova",
+      "id": 4037,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:nimbasa_city": {
+      "owner": "unova",
+      "id": 4038,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:nimbasa_gym": {
+      "owner": "unova",
+      "id": 4039,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:ns_castle": {
+      "owner": "unova",
+      "id": 4040,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:opelucid_city": {
+      "owner": "unova",
+      "id": 4041,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:opelucid_gym": {
+      "owner": "unova",
+      "id": 4042,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:p2_laboratory": {
+      "owner": "unova",
+      "id": 4043,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:pinwheel_forest": {
+      "owner": "unova",
+      "id": 4044,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:pokemon_league": {
+      "owner": "unova",
+      "id": 4045,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:relic_castle": {
+      "owner": "unova",
+      "id": 4046,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_02": {
+      "owner": "unova",
+      "id": 4047,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_03": {
+      "owner": "unova",
+      "id": 4048,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_04": {
+      "owner": "unova",
+      "id": 4049,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_05": {
+      "owner": "unova",
+      "id": 4050,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_06": {
+      "owner": "unova",
+      "id": 4051,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_07": {
+      "owner": "unova",
+      "id": 4052,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_08": {
+      "owner": "unova",
+      "id": 4053,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_09": {
+      "owner": "unova",
+      "id": 4054,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_10": {
+      "owner": "unova",
+      "id": 4055,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_11": {
+      "owner": "unova",
+      "id": 4056,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_12": {
+      "owner": "unova",
+      "id": 4057,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_13": {
+      "owner": "unova",
+      "id": 4058,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_14": {
+      "owner": "unova",
+      "id": 4059,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_15": {
+      "owner": "unova",
+      "id": 4060,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_16": {
+      "owner": "unova",
+      "id": 4061,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_17": {
+      "owner": "unova",
+      "id": 4062,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:route_18": {
+      "owner": "unova",
+      "id": 4063,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:royal_unova": {
+      "owner": "unova",
+      "id": 4064,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:skyarrow_bridge": {
+      "owner": "unova",
+      "id": 4065,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:striaton_city": {
+      "owner": "unova",
+      "id": 4066,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:striaton_gym": {
+      "owner": "unova",
+      "id": 4067,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:tubeline_bridge": {
+      "owner": "unova",
+      "id": 4068,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:twist_mountain": {
+      "owner": "unova",
+      "id": 4069,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:undella_bay": {
+      "owner": "unova",
+      "id": 4070,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:undella_town": {
+      "owner": "unova",
+      "id": 4071,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:underground_ruins": {
+      "owner": "unova",
+      "id": 4072,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:unity_tower": {
+      "owner": "unova",
+      "id": 4073,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:victory_road": {
+      "owner": "unova",
+      "id": 4074,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:village_bridge": {
+      "owner": "unova",
+      "id": 4075,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:wellspring_cave": {
+      "owner": "unova",
+      "id": 4076,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
+    },
+    "unova:bw:white_forest": {
+      "owner": "unova",
+      "id": 4077,
+      "state": "reserved",
+      "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+      "history": [
+        [
+          "reserved",
+          "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+        ]
+      ]
     }
   },
   "quarantine": {}

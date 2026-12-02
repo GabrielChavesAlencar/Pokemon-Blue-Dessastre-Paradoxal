@@ -1,0 +1,489 @@
+{
+  "schema": "blue-mapid-unova-bw-candidate-v1",
+  "references": {
+    "catalog": {
+      "path": "data/regions/unova-u03-areas.json",
+      "blob": "734dfb5420753c7e7bb99a244b560c9d71a4d202"
+    },
+    "builder": {
+      "path": "scripts/regions/unova_original_opening.py",
+      "blob": "46e03c5cc48998d2c7c1e683eee064038c70ab9d"
+    },
+    "baseline": {
+      "revision": "3574d56e4459913535a89638ecaa8e216c2a67e0",
+      "run": 46086512056
+    }
+  },
+  "maps": [
+    {
+      "symbol": "UNOVA_PLAYER_BEDROOM",
+      "key": "unova:bw:player_bedroom",
+      "id": 4000,
+      "source": "authored_opening"
+    },
+    {
+      "symbol": "UNOVA_PLAYER_HOUSE",
+      "key": "unova:bw:player_house",
+      "id": 4001,
+      "source": "authored_opening"
+    },
+    {
+      "symbol": "UNOVA_NUVEMA_TOWN",
+      "key": "unova:bw:nuvema_town",
+      "id": 4002,
+      "source": "authored_opening"
+    },
+    {
+      "symbol": "UNOVA_NUVEMA_LAB",
+      "key": "unova:bw:nuvema_lab",
+      "id": 4003,
+      "source": "authored_opening"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_01",
+      "key": "unova:bw:route_01",
+      "id": 4004,
+      "source": "authored_opening"
+    },
+    {
+      "symbol": "UNOVA_ACCUMULA_TOWN",
+      "key": "unova:bw:accumula_town",
+      "id": 4005,
+      "source": "authored_opening"
+    },
+    {
+      "symbol": "UNOVA_ACCUMULA_CENTER",
+      "key": "unova:bw:accumula_center",
+      "id": 4006,
+      "source": "authored_opening"
+    },
+    {
+      "symbol": "UNOVA_ABUNDANT_SHRINE",
+      "key": "unova:bw:abundant_shrine",
+      "id": 4007,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ANVILLE_TOWN",
+      "key": "unova:bw:anville_town",
+      "id": 4008,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_BATTLE_SUBWAY",
+      "key": "unova:bw:battle_subway",
+      "id": 4009,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_CASTELIA_CITY",
+      "key": "unova:bw:castelia_city",
+      "id": 4010,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_CASTELIA_GYM",
+      "key": "unova:bw:castelia_gym",
+      "id": 4011,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_CELESTIAL_TOWER",
+      "key": "unova:bw:celestial_tower",
+      "id": 4012,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_CHALLENGERS_CAVE",
+      "key": "unova:bw:challengers_cave",
+      "id": 4013,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_CHARGESTONE_CAVE",
+      "key": "unova:bw:chargestone_cave",
+      "id": 4014,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_COLD_STORAGE",
+      "key": "unova:bw:cold_storage",
+      "id": 4015,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_DESERT_RESORT",
+      "key": "unova:bw:desert_resort",
+      "id": 4016,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_DRAGONSPIRAL_TOWER",
+      "key": "unova:bw:dragonspiral_tower",
+      "id": 4017,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_DREAMYARD",
+      "key": "unova:bw:dreamyard",
+      "id": 4018,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_DRIFTVEIL_CITY",
+      "key": "unova:bw:driftveil_city",
+      "id": 4019,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_DRIFTVEIL_DRAWBRIDGE",
+      "key": "unova:bw:driftveil_drawbridge",
+      "id": 4020,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_DRIFTVEIL_GYM",
+      "key": "unova:bw:driftveil_gym",
+      "id": 4021,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ELITE_FOUR",
+      "key": "unova:bw:elite_four",
+      "id": 4022,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_GIANT_CHASM",
+      "key": "unova:bw:giant_chasm",
+      "id": 4023,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ICIRRUS_CITY",
+      "key": "unova:bw:icirrus_city",
+      "id": 4024,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ICIRRUS_GYM",
+      "key": "unova:bw:icirrus_gym",
+      "id": 4025,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_JUNIPER_LAB",
+      "key": "unova:bw:juniper_lab",
+      "id": 4026,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_LACUNOSA_TOWN",
+      "key": "unova:bw:lacunosa_town",
+      "id": 4027,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_LIBERTY_GARDEN",
+      "key": "unova:bw:liberty_garden",
+      "id": 4028,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_LOSTLORN_FOREST",
+      "key": "unova:bw:lostlorn_forest",
+      "id": 4029,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_MARVELOUS_BRIDGE",
+      "key": "unova:bw:marvelous_bridge",
+      "id": 4030,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_MISTRALTON_CAVE",
+      "key": "unova:bw:mistralton_cave",
+      "id": 4031,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_MISTRALTON_CITY",
+      "key": "unova:bw:mistralton_city",
+      "id": 4032,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_MISTRALTON_GYM",
+      "key": "unova:bw:mistralton_gym",
+      "id": 4033,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_MOOR_OF_ICIRRUS",
+      "key": "unova:bw:moor_of_icirrus",
+      "id": 4034,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_NACRENE_CITY",
+      "key": "unova:bw:nacrene_city",
+      "id": 4035,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_NACRENE_GYM",
+      "key": "unova:bw:nacrene_gym",
+      "id": 4036,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_NACRENE_MUSEUM",
+      "key": "unova:bw:nacrene_museum",
+      "id": 4037,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_NIMBASA_CITY",
+      "key": "unova:bw:nimbasa_city",
+      "id": 4038,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_NIMBASA_GYM",
+      "key": "unova:bw:nimbasa_gym",
+      "id": 4039,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_NS_CASTLE",
+      "key": "unova:bw:ns_castle",
+      "id": 4040,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_OPELUCID_CITY",
+      "key": "unova:bw:opelucid_city",
+      "id": 4041,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_OPELUCID_GYM",
+      "key": "unova:bw:opelucid_gym",
+      "id": 4042,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_P2_LABORATORY",
+      "key": "unova:bw:p2_laboratory",
+      "id": 4043,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_PINWHEEL_FOREST",
+      "key": "unova:bw:pinwheel_forest",
+      "id": 4044,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_POKEMON_LEAGUE",
+      "key": "unova:bw:pokemon_league",
+      "id": 4045,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_RELIC_CASTLE",
+      "key": "unova:bw:relic_castle",
+      "id": 4046,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_02",
+      "key": "unova:bw:route_02",
+      "id": 4047,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_03",
+      "key": "unova:bw:route_03",
+      "id": 4048,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_04",
+      "key": "unova:bw:route_04",
+      "id": 4049,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_05",
+      "key": "unova:bw:route_05",
+      "id": 4050,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_06",
+      "key": "unova:bw:route_06",
+      "id": 4051,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_07",
+      "key": "unova:bw:route_07",
+      "id": 4052,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_08",
+      "key": "unova:bw:route_08",
+      "id": 4053,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_09",
+      "key": "unova:bw:route_09",
+      "id": 4054,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_10",
+      "key": "unova:bw:route_10",
+      "id": 4055,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_11",
+      "key": "unova:bw:route_11",
+      "id": 4056,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_12",
+      "key": "unova:bw:route_12",
+      "id": 4057,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_13",
+      "key": "unova:bw:route_13",
+      "id": 4058,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_14",
+      "key": "unova:bw:route_14",
+      "id": 4059,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_15",
+      "key": "unova:bw:route_15",
+      "id": 4060,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_16",
+      "key": "unova:bw:route_16",
+      "id": 4061,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_17",
+      "key": "unova:bw:route_17",
+      "id": 4062,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROUTE_18",
+      "key": "unova:bw:route_18",
+      "id": 4063,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_ROYAL_UNOVA",
+      "key": "unova:bw:royal_unova",
+      "id": 4064,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_SKYARROW_BRIDGE",
+      "key": "unova:bw:skyarrow_bridge",
+      "id": 4065,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_STRIATON_CITY",
+      "key": "unova:bw:striaton_city",
+      "id": 4066,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_STRIATON_GYM",
+      "key": "unova:bw:striaton_gym",
+      "id": 4067,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_TUBELINE_BRIDGE",
+      "key": "unova:bw:tubeline_bridge",
+      "id": 4068,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_TWIST_MOUNTAIN",
+      "key": "unova:bw:twist_mountain",
+      "id": 4069,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_UNDELLA_BAY",
+      "key": "unova:bw:undella_bay",
+      "id": 4070,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_UNDELLA_TOWN",
+      "key": "unova:bw:undella_town",
+      "id": 4071,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_UNDERGROUND_RUINS",
+      "key": "unova:bw:underground_ruins",
+      "id": 4072,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_UNITY_TOWER",
+      "key": "unova:bw:unity_tower",
+      "id": 4073,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_VICTORY_ROAD",
+      "key": "unova:bw:victory_road",
+      "id": 4074,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_VILLAGE_BRIDGE",
+      "key": "unova:bw:village_bridge",
+      "id": 4075,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_WELLSPRING_CAVE",
+      "key": "unova:bw:wellspring_cave",
+      "id": 4076,
+      "source": "reference_only"
+    },
+    {
+      "symbol": "UNOVA_WHITE_FOREST",
+      "key": "unova:bw:white_forest",
+      "id": 4077,
+      "source": "reference_only"
+    }
+  ],
+  "legacy_aliases": [],
+  "allow_save_migration": false
+}
