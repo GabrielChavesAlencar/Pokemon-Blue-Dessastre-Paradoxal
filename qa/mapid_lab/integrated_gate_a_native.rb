@@ -39,7 +39,8 @@ module BlueMapIDComposedQA
     ids=(1000..1073).to_a
     infos=load_data("Data/MapInfos.rxdata")
     files=Dir.glob("Data/Map[0-9]*.rxdata").map { |f| Integer(File.basename(f)[/\d+/],10) }.sort
-    need(infos.size==463 && files==infos.keys.sort && (([348,352]+ids)-infos.keys).empty?,
+    count = File.file?("Data/blue-mapid-ib03-index.txt") ? 990 : 463
+    need(infos.size==count && files==infos.keys.sort && (([348,352]+ids)-infos.keys).empty?,
          "engine map index differs from mounted files")
     data="Data/map_connections.dat"
     before=load_data(data)

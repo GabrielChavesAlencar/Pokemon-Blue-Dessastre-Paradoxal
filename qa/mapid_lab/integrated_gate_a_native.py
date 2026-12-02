@@ -13,19 +13,25 @@ from kanto_reindexed_k06 import MARKER as STRUCTURE
 from scripts.official_rules.prepare_restore import Marshal,RubyString,dump
 
 MARKER="MAPID_INTEGRATED_IA02_NATIVE_KANTO_JOHTO_SAME_PROCESS_OK"
+B_MARKER="MAPID_INTEGRATED_IB03_ALL_990_NATIVE_LOADS_OK"
+B_STRUCTURE="MAPID_INTEGRATED_IB02_990_MAPS_ALL_SIX_STRUCTURAL_OK"
+B_SKIP={"Data/blue-mapid-ur03-config.dat","Data/blue-mapid-ur03-story.rb",
+        "PBS/encounters_blue_mapid_ur03.txt","Data/blue-mapid-klr05-ids.txt"}
 REGION=Path("Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb")
 FILES=("KantoNativeCheck.rb","KantoK03ENativeCheck.rb","KantoK05CityNativeCheck.rb", "blue-mapid-ia02.rb")
 from kanto_reindexed_k06_native import render_gate
 from integrated_gate_a import MARKER as COMPOSED, CONTROL, read_map_data
+from verify_fixture import loads
 
-def inject(raw):
+def inject(raw, extended):
     obj=Marshal(raw);rows=obj.read()
     main=[r for r in rows if r[1]==b"Main"]
     need(obj.i==len(raw) and len(main)==1,"unexpected scripts archive")
     script=zlib.decompress(main[0][2]).decode("utf8")
     point="    Game.set_up_system"
     need(script.count(point)==1,"cannot inject scoped fixture after native compiler")
-    calls='\n'.join(f'      load "Data/{f}"' for f in FILES)
+    fixtures = FILES + (("blue-mapid-ib03.rb",) if extended else ())
+    calls='\n'.join(f'      load "Data/{f}"' for f in fixtures)
     body='''    begin
 '''+calls+'''
       nonce=ENV.fetch("BLUE_MAPID_KR04D_NONCE")
@@ -46,8 +52,12 @@ def inject(raw):
         raise "runtime K06 gate status: spawn=#{spawn.inspect} compact=#{compact&.size.inspect} integrated=#{integrated.inspect} missing=#{missing.inspect} source=#{source.inspect} failed_label=#{condition.inspect}"
       end
       BlueMapIDComposedQA.run
-      File.binwrite("Data/blue-mapid-ia02-native.txt", "#{nonce},'''+MARKER+''',463,348,352,348,1001,1000,1001")
-      puts "'''+MARKER+'''"
+      all = defined?(BlueMapIDIntegratedLoads) ? BlueMapIDIntegratedLoads.run : nil
+      total = all ? all.size : 463
+      proof = ["#{nonce}", "'''+(B_MARKER if extended else MARKER)+'''", total, 348, 352, 348, 1001, 1000, 1001]
+      proof.concat(all) if all
+      File.binwrite("Data/blue-mapid-ia02-native.txt", proof.join(","))
+      puts proof[1]
     rescue Exception => error
       File.write("Data/blue-mapid-ia02-native-error.txt", error.full_message)
       exit! 1
@@ -80,7 +90,42 @@ def compose(game,tmp):
     with (game/"Data/blue-mapid-ia02-johto-connections.txt").open("xb") as f:
         f.write(rows)
 
-def run(game,prior,mesa,receipt):
+def extend(game,tmp):
+    doc=json.loads((tmp/"blue-mapid-ib02.json").read_text(encoding="utf8"))
+    need(doc["marker"]==B_STRUCTURE and doc["maps_indexed"]==990 and doc["stock_unchanged"]==207,
+         "missing IB02 structure verification")
+    stage=tmp/"blue-mapid-ib02-stage"
+    files=doc["staged_sha256"]
+    physical={p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file() or p.is_symlink()}
+    need(set(files)==physical and B_SKIP <= physical,"unexpected IB02 stage inventory")
+    former=loads((game/"Data/MapInfos.rxdata").read_bytes())
+    new_ids=set(range(2000,2211))|set(range(3000,3144))|set(range(4000,4007))|set(range(5000,5165))
+    post=loads(read_map_data(stage,"Data/MapInfos.rxdata"))
+    need(set(post)==set(former)|new_ids and len(post)==990 and set(former).isdisjoint(new_ids)
+         and all(post[n]==v for n,v in former.items()),"merged index changed the proven Gate A maps")
+    expected={}
+    for rel,digest in files.items():
+        raw=read_map_data(stage,rel)
+        need(sha256(raw).hexdigest()==digest,"unexpected IB02 stage digest: "+rel)
+        if rel in B_SKIP:
+            # This is only the all-map load witness; the fieldwork and
+            # encounter code are activated in a separately witnessed round.
+            continue
+        dest=game/rel
+        need(dest.resolve().is_relative_to(game) and not dest.is_symlink()
+             and (dest.is_file() if rel in CONTROL else not os.path.lexists(dest)),
+             "unsafe or preoccupied Gate B file: "+rel)
+        dest.parent.mkdir(exist_ok=True,parents=True)
+        with dest.open("wb" if rel in CONTROL else "xb") as f:
+            f.write(raw)
+        expected[rel]=digest
+    index=sorted(post)
+    with (game/"Data/blue-mapid-ib03-index.txt").open("x",encoding="ascii") as f:
+        f.write(",".join(map(str,index)))
+    return index, expected
+
+
+def run(game,prior,mesa,receipt,extended=False):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve()
     game=game.resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==
@@ -89,6 +134,9 @@ def run(game,prior,mesa,receipt):
     st=json.loads(prior.read_text(encoding="utf8"))
     need(st["marker"]==STRUCTURE and st["total_candidate_maps"]==182,"missing isolated K06 structure receipt")
     compose(game,runner)
+    index, mounted = extend(game,runner) if extended else ([],{})
+    result_marker=B_MARKER if extended else MARKER
+    total=990 if extended else 463
     c=json.loads((ROOT/"qa/mapid_lab/kanto_remap_candidate.json").read_text(encoding="utf8"))
     expected={r["source_id"]:r["candidate_id"] for r in c["maps"].values()}
     expected.update({r["source_id"]:r["candidate_id"] for r in c["supplements"]["k06_celadon_services"]["maps"].values()})
@@ -124,7 +172,10 @@ def run(game,prior,mesa,receipt):
         need(not target.exists(),"native fixture already staged")
         src = ROOT/"qa/mapid_lab/integrated_gate_a_native.rb" if f=="blue-mapid-ia02.rb" else ROOT/"scripts/regions"/f
         target.write_bytes(src.read_bytes())
-    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes()))
+    if extended:
+        with (game/"Data/blue-mapid-ib03.rb").open("xb") as f:
+            f.write((ROOT/"qa/mapid_lab/integrated_gate_b_native.rb").read_bytes())
+    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended))
     for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         p=mesa/"x64"/f
         if p.is_file():
@@ -146,7 +197,7 @@ def run(game,prior,mesa,receipt):
         with log.open("xb") as f:
             proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT)
             try:
-                status=proc.wait(timeout=180)
+                status=proc.wait(timeout=420 if extended else 180)
             except subprocess.TimeoutExpired:
                 proc.kill();proc.wait();status="timeout"
         tail=log.read_text(encoding="utf8",errors="replace")[-6000:]
@@ -158,8 +209,8 @@ def run(game,prior,mesa,receipt):
                 detail+="\nExact readiness condition: "+labels.get(mark,"unknown guard")
             raise RuntimeError(detail)
         if proof.exists():
-            need(status==0 and proof.read_text(encoding="ascii")==
-                 f"{nonce},{MARKER},463,348,352,348,1001,1000,1001","native Gate A receipt mismatch")
+            witness=",".join(map(str,[nonce,result_marker,total,348,352,348,1001,1000,1001,*index]))
+            need(status==0 and proof.read_text(encoding="ascii")==witness,"native receipt mismatch")
             break
         if i==2 or status!=0:
             raise RuntimeError(f"no same-process native receipt ({status})\n"+tail+
@@ -172,11 +223,16 @@ def run(game,prior,mesa,receipt):
         for p in base_maps),"original map bytes differ after native exercise")
     need(not any(p.name.lower().startswith(("game", "file ")) for p in profile.rglob("*.rxdata")),
          "unexpected personal or test save in Gate A")
-    receipt.write_text(json.dumps({"marker":MARKER,"maps_indexed":463,"stock_unchanged":207,
+    need(not extended or all(sha256(read_map_data(game,n)).hexdigest()==d for n,d in mounted.items()),
+         "mounted Gate B bytes changed during the native probe")
+    receipt.write_text(json.dumps({"marker":result_marker,"maps_indexed":total,"stock_unchanged":207,
+        "native_map_loads":len(index),"ordered_native_index":index,
         "same_process":True,"native_roundtrips":[[348,352,348],[1001,1000,1001]],
         "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
         "published":False},indent=2)+"\n",encoding="utf8")
-    print(MARKER,"maps=463 stock=207 Kanto=348/352/348 Johto=1001/1000/1001")
+    print(result_marker,f"maps={total} stock=207 native_loads={len(index)} Kanto=348/352/348 Johto=1001/1000/1001")
 
 if __name__=="__main__":
-    run(*(Path(x) for x in sys.argv[1:]))
+    extra=sys.argv[5:]
+    need(extra in ([],["--all-990"]),"unrecognized proof scope")
+    run(*(Path(x) for x in sys.argv[1:5]),extended=bool(extra))
