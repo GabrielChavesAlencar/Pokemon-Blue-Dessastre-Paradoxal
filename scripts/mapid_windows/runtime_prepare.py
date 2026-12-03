@@ -32,7 +32,7 @@ def need(ok, why):
         raise RuntimeError(why)
 
 
-def inject(raw, nonce):
+def inject(raw, nonce, hoenn_qa=False):
     mar=Marshal(raw)
     scripts=mar.read()
     main=[r for r in scripts if r[1]==b"Main"]
@@ -44,6 +44,8 @@ def inject(raw, nonce):
     for anchor_text,label in (("PluginManager.runPlugins","plugins"), ("Compiler.main","compiler")):
         need(text.count(anchor_text)==1,"could not identify the native preparation phase: "+label)
         text=text.replace(anchor_text,f'File.binwrite("{STAGE}", "{label}")\n    '+anchor_text,1)
+    verification = ('      load "Data/blue-mapid-hoenn-start-qa.rb"\n'
+                    '      BlueMapIDHoennStartQA.prove("Data/blue-mapid-hoenn-start-metadata.txt")\n') if hoenn_qa else ""
     body=f'''    begin
       File.binwrite("{STAGE}", "geography")
       raise "wrong build context" unless ENV["BLUE_MAPID_SETUP_NONCE"] == "{nonce}"
@@ -53,11 +55,12 @@ def inject(raw, nonce):
       counts = [
         BlueMapIDCompileGeography.compile_johto("Data/blue-mapid-ia02-johto-connections.txt"),
         BlueMapIDCompileGeography.compile_hoenn("Data/blue-mapid-ib04-hoenn-metadata.txt"),
+        BlueMapIDCompileGeography.compile_hoenn_start("Data/blue-mapid-hoenn-start-metadata.txt"),
         BlueMapIDCompileGeography.compile_unova("Data/blue-mapid-ib04-unova-encounters.txt"),
         BlueMapIDCompileGeography.mount_kalos("Data/blue-mapid-ib04k-overlay").fetch("doors").size
       ]
-      raise "unexpected compiled regions" unless counts == [42,2,1,20]
-      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
+      raise "unexpected compiled regions" unless counts == [42,2,2,1,20]
+{verification}      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
     rescue Exception => e
       File.binwrite("{ERROR}",e.full_message)
       exit! 1
@@ -105,8 +108,19 @@ def run_native(game,tmp,mesa):
                 installed_mesa.append(dest)
         need(any(x.name=="opengl32.dll" for x in installed_mesa),"verified CI renderer missing")
         env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    hoenn_qa = (os.getenv("GITHUB_ACTIONS") == "true" and
+                os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-hoenn-start-metadata")
+    probe = plain(game / "Data/blue-mapid-hoenn-start-qa.rb")
+    if hoenn_qa:
+        need(not os.path.lexists(probe), "Hoenn proof path already exists")
     try:
-        scripts.write_bytes(inject(prior,nonce))
+        if hoenn_qa:
+            source = ROOT / "qa/mapid_lab"
+            with probe.open("xb") as out:
+                out.write((source / "integrated_gate_b_hoenn.rb").read_bytes())
+                out.write(b"\n")
+                out.write((source / "hoenn_start_native.rb").read_bytes())
+        scripts.write_bytes(inject(prior,nonce,hoenn_qa))
         for i in range(2):
             log=profile/("engine-"+str(i)+".log")
             with log.open("xb") as stream:
@@ -129,11 +143,16 @@ def run_native(game,tmp,mesa):
             need(status==0,"native compile failed: "+log.read_text(encoding="utf8",errors="replace")[-5000:])
             if receipt.is_file():
                 break
-        need(receipt.is_file() and receipt.read_text(encoding="ascii")==nonce+",42,2,1,20" and
+        need(receipt.is_file() and receipt.read_text(encoding="ascii")==nonce+",42,2,2,1,20" and
              (data/"PluginScripts.rxdata").is_file() and not (data/"blue-compile-request.txt").exists(),
              "native compile receipt was not completed")
+        if hoenn_qa:
+            print("MAPID_HOENN_START_FIELDS_OK ids=2000,2004 prior_records=unchanged "
+                  "negative_controls=3 dive=2002,2003,2002 xy=10,3",flush=True)
     finally:
         scripts.write_bytes(prior)
+        if hoenn_qa:
+            probe.unlink(missing_ok=True)
         for p in installed_mesa:
             p.unlink()
     need(scripts.read_bytes()==prior, "temporary Main bootstrap was not restored")
@@ -146,7 +165,7 @@ def prepare(tmp, *, mesa=None):
     index,mounted=extend(game,tmp)
     need(len(index)==990,"unexpected runtime index")
     prepare_kanto(game,tmp/"blue-mapid-pilot-former.json")
-    stage_hoenn(game,tmp,witness=False)
+    stage_hoenn(game,tmp,witness=False,start_metadata=True)
     stage_unova_witness(game,tmp,witness=False)
     stage_kalos_witness(game,tmp,mounted,witness=False)
     isolate_mkxp(game)
@@ -192,12 +211,13 @@ def prepare(tmp, *, mesa=None):
         empty_save.rmdir()
     for rel in (SCRIPT,RECEIPT,STAGE,"Data/blue-mapid-ia02-johto-connections.txt",
                 "Data/blue-mapid-ib03-index.txt","Data/blue-mapid-ib04-hoenn-metadata.txt",
+                "Data/blue-mapid-hoenn-start-metadata.txt",
                 "Data/blue-mapid-ib04-unova-encounters.txt"):
         plain(game/rel).unlink()
     shutil.rmtree(plain(game/"Data/blue-mapid-ib04k-overlay"))
     need(not any((game/"Data").glob("blue-mapid-ib04*")) and
          not (game/"Data/blue-mapid-ia02.rb").exists(),"playthrough artifacts leaked into runtime")
-    print(MARKER,"maps=990 johto_edges=42 hoenn_records=2 unova_tables=1 kalos_doors=20 installed=0",flush=True)
+    print(MARKER,"maps=990 johto_edges=42 hoenn_records=4 unova_tables=1 kalos_doors=20 installed=0",flush=True)
     return game
 
 

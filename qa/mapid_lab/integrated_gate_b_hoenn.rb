@@ -9,6 +9,10 @@ module BlueMapIDIntegratedHoenn
   def self.run
     need(BlueMapIDCompileGeography.compile_hoenn("Data/blue-mapid-ib04-hoenn-metadata.txt")==2,
          "runtime compiler did not add two Hoenn map records")
+    prove_roundtrip
+  end
+
+  def self.prove_roundtrip
     xy=[10,3] # First certified source coordinate in HR03.
     $map_factory.setup(2002)
     $game_player.moveto(*xy)

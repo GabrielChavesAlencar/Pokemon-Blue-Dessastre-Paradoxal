@@ -45,6 +45,51 @@ module BlueMapIDCompileGeography
     compiled.size
   end
 
+  HOENN_START_PBS = <<~PBS.freeze
+    [2000]
+    Name = Vila Littleroot
+    Outdoor = true
+    SnapEdges = true
+    [2004]
+    Name = Casa do jogador
+  PBS
+
+  def self.compile_hoenn_start(src)
+    need(File.binread(src) == HOENN_START_PBS, "unexpected Hoenn opening metadata")
+    ids = [2000, 2004]
+    index = load_data("Data/MapInfos.rxdata")
+    catalog = GameData::MapMetadata::DATA
+    need(ids.all? { |id| index.key?(id) && File.file?("Data/Map#{id}.rxdata") },
+         "missing Hoenn opening map")
+    need((catalog.keys & ids).empty?, "occupied Hoenn opening metadata")
+    original = catalog.dup
+    baseline = original.transform_values { |record| Marshal.dump(record) }
+    path = "Data/map_metadata.dat"
+    before = File.binread(path)
+    begin
+      Compiler.send(:compile_map_metadata, src)
+      projected = catalog.dup
+      need(projected.keys.sort == ids, "compiled Hoenn opening IDs differ")
+      town, room = projected.values_at(*ids)
+      need(town.real_name == "Vila Littleroot" && town.outdoor_map == true && town.snap_edges == true &&
+           room.real_name == "Casa do jogador" && !room.outdoor_map && !room.snap_edges &&
+           [town,room].all? { |row| row.town_map_position.nil? && row.dive_map_id.nil? },
+           "compiled Hoenn opening fields differ")
+      catalog.replace(original.merge(projected))
+      GameData::MapMetadata.save
+      GameData::MapMetadata.load
+      need(catalog.keys.sort == (baseline.keys + ids).sort &&
+           baseline.all? { |id, raw| Marshal.dump(catalog.fetch(id)) == raw } &&
+           projected.all? { |id, record| Marshal.dump(catalog.fetch(id)) == Marshal.dump(record) },
+           "Hoenn opening merge changed another record or failed to roundtrip")
+    rescue StandardError
+      catalog.replace(original)
+      File.binwrite(path, before)
+      raise
+    end
+    ids.size
+  end
+
   def self.compile_unova(src)
     existing=GameData::Encounter::DATA.dup
     need(!existing.key?(:"4004_0"),"Unova opening would overwrite stock encounters")

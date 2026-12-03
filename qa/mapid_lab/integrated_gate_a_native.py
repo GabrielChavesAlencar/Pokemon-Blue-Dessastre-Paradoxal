@@ -201,7 +201,30 @@ def verify_compiled_unova_doors(before,after,cues):
 H_MARKER="MAPID_INTEGRATED_IB04_HOENN_DIVE_124_NATIVE_ROUNDTRIP_OK"
 H_PROOF=(2002,2003,2002,10,3)
 
-def stage_hoenn(game, runner, *, witness=True):
+
+def stage_hoenn_start_metadata(game, official, owner):
+    # Blue-Story cbf8f4a's generated PBS is the contract for exposed fields.
+    # The author's map position belongs to a different town-map layout.
+    expected = {
+        7: {b"Name": b"Littleroot Town", b"Outdoor": b"true", b"ShowArea": b"true",
+            b"Bicycle": b"true", b"MapPosition": b"3,5,13"},
+        8: {b"Name": rb"\PN's House", b"MapPosition": b"3,5,13"},
+    }
+    for source, fields in expected.items():
+        rows = [line.split(b"=", 1) for line in official[source].splitlines()
+                if line.strip() and not line.lstrip().startswith(b"#")]
+        need(all(len(row) == 2 for row in rows), "invalid pinned Hoenn metadata row")
+        observed = {key.strip(): value.strip() for key, value in rows}
+        need(len(observed) == len(rows) and observed == fields,
+             "pinned Hoenn opening fields differ")
+    need((owner[7], owner[8]) == (2000, 2004), "Hoenn opening ownership differs")
+    point = game / "Data/blue-mapid-hoenn-start-metadata.txt"
+    with point.open("x", encoding="ascii", newline="\n") as stream:
+        stream.write(f"[{owner[7]}]\nName = Vila Littleroot\nOutdoor = true\nSnapEdges = true\n"
+                     f"[{owner[8]}]\nName = Casa do jogador\n")
+
+
+def stage_hoenn(game, runner, *, witness=True, start_metadata=False):
     ledger,_=hoenn_entries()
     raw=fetch_hoenn("PBS/map_metadata.txt",ledger)
     rows=HEADER.split(raw)
@@ -212,6 +235,8 @@ def stage_hoenn(game, runner, *, witness=True):
     candidate=json.loads((ROOT/"qa/mapid_lab/hoenn_lab_candidate.json").read_text(encoding="utf8"))
     owner={r["source_id"]:r["id"] for r in candidate["maps"] if r["origin"]=="author"}
     need((owner[144],owner[257])==(2002,2003),"Hoenn Dive candidate IDs differ")
+    if start_metadata:
+        stage_hoenn_start_metadata(game, official, owner)
     target=game/"Data/blue-mapid-ib04-hoenn-metadata.txt"
     with target.open("x",encoding="ascii",newline="\n") as f:
         f.write("[2002]\nName = Route 124 [QA]\nDiveMap = 2003\n[2003]\nName = Route 124 Underwater [QA]\n")
