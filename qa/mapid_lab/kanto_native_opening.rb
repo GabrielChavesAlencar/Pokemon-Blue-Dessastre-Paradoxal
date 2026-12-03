@@ -45,6 +45,11 @@ module BlueMapIDKantoOpeningQA
       update if method == :update
     end
     if @starter_identity
+      if !call && receiver.equal?(TrainerBattle) && method == :start
+        mark("rival_battle_engine", "result=#{event.return_value.inspect}, hp=#{$player.party.first.hp}")
+      elsif !call && receiver.is_a?(Battle) && method == :pbEndOfBattle
+        mark("rival_battle_decision", "decision=#{receiver.decision}, hp=#{$player.party.first.hp}")
+      end
       travel_observation(event)
       save_observation(event)
     end

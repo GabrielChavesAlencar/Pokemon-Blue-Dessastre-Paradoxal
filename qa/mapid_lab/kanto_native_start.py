@@ -15,6 +15,7 @@ from scripts.mapid_windows import deployment as d
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 from kanto_native_opening import Opening
 from kanto_reindexed_continue import physical_key, physical_space
+from verify_installed_mapid_windows import show_delta
 from windows_owned_job import OwnedWindowsJob, windows_for
 
 
@@ -128,6 +129,10 @@ def run(root, tmp, mesa, revision):
                     log = profile / name
                     if log.is_file():
                         print(name, log.read_text(encoding="utf-8", errors="replace")[-6000:], flush=True)
+                for relative in ("Data/blue-kanto-rival-error.log", "errorlog.txt"):
+                    diagnostic = d.plain(game / relative)
+                    if diagnostic.is_file():
+                        print(relative, diagnostic.read_text(encoding="utf-8", errors="replace")[-7000:], flush=True)
                 for cue in sorted(profile.glob("*.txt")):
                     line = cue.read_text(encoding="utf-8", errors="replace").strip()
                     if line.startswith(nonce + ","):
@@ -162,7 +167,11 @@ def run(root, tmp, mesa, revision):
                     if time.monotonic() >= deadline:
                         raise
                     time.sleep(.10)
-        d.verify(folder, revision, state["manifest_sha256"])
+        try:
+            d.verify(folder, revision, state["manifest_sha256"])
+        except ValueError:
+            show_delta(folder, revision, "after-kanto-opening")
+            raise
     print("MAPID_QA_KANTO_ROUND_TRIP_CONTINUE_OK region=KANTO map=276 slot=File_A "
           "badges=0 starter_preserved=1 slot_bytes_preserved=1 runtime_restored=1", flush=True)
 
