@@ -94,6 +94,44 @@ module BlueRegionTravel
     nil
   end
 
+  def self.unova_points
+    return nil unless installed?
+    index = load_data("Data/MapInfos.rxdata")
+    metadata = GameData::MapMetadata::DATA[4002]
+    return nil unless index.is_a?(Hash) && index.size == 990 &&
+                      index[4002]&.name == LAB_NUVEMA_NAME &&
+                      metadata && metadata.outdoor_map && metadata.real_name == "Nuvema Town"
+    path = "Data/Map4002.rxdata"
+    return nil unless pbRgssExists?(path)
+    raw = load_data(path)
+    return nil unless [raw.width,raw.height] == [30,23]
+    map = Game_Map.new
+    map.instance_variable_set(:@blue_lab_terrain_probe, true)
+    map.setup(4002)
+    lab_terrain_pair(map,10,13,1) || lab_terrain_pair(map,25,15,1)
+  rescue StandardError
+    nil
+  end
+
+  def self.attach_unova_agent(map)
+    point = unova_points&.last
+    return unless point && map.map_id == point[0] && map.events.is_a?(Hash)
+    x, y = point[1,2]
+    name = "Agente Regional Unova"
+    return if map.events.values.any? { |event| event.name == name }
+    return unless lab_johto_walkable?(map,x,y,point[3])
+    event = RPG::Event.new(x,y)
+    event.id = (map.events.keys.max || 0) + 1
+    event.name = name
+    page = event.pages.first
+    page.graphic.character_name = DECADES_AGENT_GRAPHIC
+    page.graphic.direction = point[3]
+    page.trigger = 0
+    page.list = [RPG::EventCommand.new(355,0,["BlueRegionTravel.agent(true)"]),
+                 RPG::EventCommand.new(0,0,[])]
+    map.events[event.id] = Game_Event.new(map.map_id,event,map)
+  end
+
   def self.johto_installed?
     !lab_johto_points.nil?
   end

@@ -133,6 +133,35 @@ def scoped_references(checkout, runtime, manifest, old):
             replacement += ("\nmodule BlueRegionTravel\n"
                             f"  LAB_TWINLEAF_NAME = {json.dumps(twin_label, ensure_ascii=False)}.freeze\n"
                             f"  LAB_TWINLEAF_SIZE = {twin_size}.freeze\nend\n")
+            unova = json.loads((checkout / "qa/mapid_lab/unova_lab_candidate.json").read_bytes())
+            nuvema, = [row for row in unova["maps"] if row["symbol"] == "UNOVA_NUVEMA_TOWN"]
+            owner = registry["maps"][nuvema["key"]]
+            need(nuvema["id"] == owner["id"] == 4002 and owner["owner"] == "unova" and
+                 nuvema["source"] == "authored_opening", "Nuvema ownership changed")
+            label_unova = text(index[4002].attrs["@name"])
+            need("nuvema" in label_unova.casefold() and
+                 all(label_unova != text(index[mid].attrs["@name"]) for mid in (4000,4001,4003)),
+                 "Nuvema exterior name mismatch")
+            for anchor, extension in (
+                ('    when "SINNOH" then !!sinnoh_points', '\n    when "UNOVA" then !!unova_points'),
+                ('      sinnoh_points&.first\n    elsif key == "DECADES"', ''),
+                ('      !!point && $game_map.map_id == point[0]\n    else false',
+                 '\n    when "UNOVA"\n      point = unova_points&.last\n      !!point && $game_map.map_id == point[0]'),
+                ('           sinnoh_points&.last&.first', '\n         when "UNOVA"\n           unova_points&.last&.first'),
+                ('    when "SINNOH"  then attach_sinnoh_agent(map)', '\n    when "UNOVA"   then attach_unova_agent(map)'),
+            ):
+                need(replacement.count(anchor) == 1, "shared travel hook changed: " + anchor)
+                if anchor.endswith('elsif key == "DECADES"'):
+                    replacement = replacement.replace(anchor, '      sinnoh_points&.first\n    elsif key == "UNOVA"\n      unova_points&.first\n    elsif key == "DECADES"')
+                elif anchor.endswith("else false"):
+                    replacement = replacement.replace(anchor, anchor.replace("\n    else false", extension + "\n    else false"))
+                else:
+                    replacement = replacement.replace(anchor, anchor + extension)
+            replacement = replacement.replace("%w[DECADES KANTO JOHTO HOENN SINNOH].include?(region)",
+                                              "%w[DECADES KANTO JOHTO HOENN SINNOH UNOVA].include?(region)")
+            replacement += ("\nmodule BlueRegionTravel\n"
+                            f"  LAB_NUVEMA_NAME = {json.dumps(label_unova, ensure_ascii=False)}.freeze\nend\n")
+            print(f"MAPID_SETUP_NUVEMA_OWNER map=4002 name={label_unova!r}", flush=True)
             print(f"MAPID_SETUP_TWINLEAF_OWNER reference=454 map=3002 name={twin_label!r} size={twin_size}", flush=True)
             print(f"MAPID_SETUP_LITTLEROOT_OWNER source=7 map=2000 name={label!r} size={dimensions}", flush=True)
         changed[target] = replacement.encode("utf-8")

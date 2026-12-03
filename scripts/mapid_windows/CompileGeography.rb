@@ -107,6 +107,50 @@ module BlueMapIDCompileGeography
     new_data.size
   end
 
+  def self.compile_nuvema
+    id = 4002
+    catalog = GameData::MapMetadata::DATA
+    need(!catalog.key?(id) && load_data("Data/MapInfos.rxdata").key?(id),
+         "Nuvema metadata slot occupied or map missing")
+    map_path = "Data/Map4002.rxdata"
+    terrain = File.binread(map_path)
+    map = load_data(map_path)
+    need([map.width,map.height] == [30,23], "Nuvema exterior dimensions changed")
+    protected_tiles = [[7,8],[7,9],[23,8],[23,9],[29,16],[28,16]]
+    need(protected_tiles.all? { |x,y| x < map.width && y < map.height } &&
+         [[7,8],[23,8],[29,16]].all? { |xy| map.events.values.any? { |e| [e.x,e.y] == xy } },
+         "Nuvema door or Route 1 trigger is missing")
+    original = catalog.dup
+    expected = original.transform_values { |record| Marshal.dump(record) }
+    path = "Data/map_metadata.dat"
+    before = File.binread(path)
+    src = "Data/blue-mapid-nuvema-metadata.txt"
+    File.open(src,"wbx") { |io| io.write("[4002]\nName = Nuvema Town\nOutdoor = true\n") }
+    begin
+      Compiler.send(:compile_map_metadata,src)
+      need(catalog.keys == [id], "Nuvema compiler consumed other IDs")
+      record = catalog.fetch(id)
+      need(record.real_name == "Nuvema Town" && record.outdoor_map == true,
+           "Nuvema did not compile as outdoor metadata")
+      catalog.replace(original.merge(id => record))
+      GameData::MapMetadata.save
+      GameData::MapMetadata.load
+      verified = GameData::MapMetadata::DATA
+      need(verified.keys.sort == (expected.keys + [id]).sort &&
+           expected.all? { |mid,bytes| Marshal.dump(verified.fetch(mid)) == bytes } &&
+           Marshal.dump(verified.fetch(id)) == Marshal.dump(record) &&
+           File.binread(map_path) == terrain,
+           "Nuvema compilation changed another record or the authored exterior")
+    rescue StandardError
+      GameData::MapMetadata::DATA.replace(original)
+      File.binwrite(path,before)
+      raise
+    ensure
+      File.unlink(src)
+    end
+    puts "MAPID_SETUP_NUVEMA_OUTDOOR_OK map=4002 size=30x23 metadata_only=1"
+  end
+
   def self.mount_kalos(overlay)
     ids = (5000..5010).to_a
     cfg = load_data("#{overlay}/config.dat")

@@ -61,6 +61,7 @@ def inject(raw, nonce, hoenn_qa=False):
         BlueMapIDCompileGeography.mount_kalos("Data/blue-mapid-ib04k-overlay").fetch("doors").size
       ]
       raise "unexpected compiled regions" unless counts == [42,2,2,1,20]
+      BlueMapIDCompileGeography.compile_nuvema
 {verification}      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
     rescue Exception => e
       File.binwrite("{ERROR}",e.full_message)

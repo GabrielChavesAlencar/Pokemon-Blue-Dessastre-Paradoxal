@@ -43,7 +43,7 @@ def inject(raw):
 def run(root, tmp, mesa, revision):
     branch = os.getenv("GITHUB_REF")
     projected = branch in ("refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase3",
-                           "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh")
+                           "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova")
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            (projected or branch == "refs/heads/qa/mapid-kanto-native-start") and
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
@@ -63,13 +63,17 @@ def run(root, tmp, mesa, revision):
     env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
     env.update(BLUE_MAPID_KANTO_START_PROOF=str(profile), BLUE_MAPID_KANTO_START_SAVE=str(saves),
                BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
-    if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh"):
+    if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova"):
         env["BLUE_MAPID_QA_JOHTO"] = "1"
-    if branch in ("refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh"):
+    if branch in ("refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova"):
         env["BLUE_MAPID_QA_HOENN"] = "1"
-    sinnoh = branch == "refs/heads/qa/mapid-regional-travel-sinnoh"
-    if sinnoh:
+    unova = branch == "refs/heads/qa/mapid-regional-travel-unova"
+    midpoint = unova or branch == "refs/heads/qa/mapid-regional-travel-sinnoh"
+    midpoint_id, midpoint_region = (4002,"UNOVA") if unova else (3002,"SINNOH")
+    if midpoint:
         env["BLUE_MAPID_QA_SINNOH"] = "1"
+    if unova:
+        env["BLUE_MAPID_QA_UNOVA"] = "1"
     if projected:
         env["BLUE_MAPID_QA_CHERRYHILL"] = "9077"
     script = d.plain(game / "Data/Scripts.rxdata")
@@ -149,8 +153,8 @@ def run(root, tmp, mesa, revision):
                                   cherryhill=9077 if projected else 77)
                 opening.through_starter()
                 opening.through_travel()
-                if sinnoh:
-                    field = ",".join(opening.checkpoint("sinnoh_arrival").split()[0].split(",")[:3])
+                if midpoint:
+                    field = ",".join(opening.checkpoint(f"{midpoint_region.lower()}_arrival").split()[0].split(",")[:3])
                     slot = opening.save(field)
                 else:
                     slot = opening.save()
@@ -174,31 +178,31 @@ def run(root, tmp, mesa, revision):
             finally:
                 if job.pids():
                     job.stop()
-        if sinnoh:
-            profile = tmp / "twinleaf-continue" / "blue-mapid-kanto-start"
+        if midpoint:
+            profile = tmp / "midpoint-continue" / "blue-mapid-kanto-start"
             profile.mkdir(parents=True)
-            twinleaf_env = {
-                **env, "BLUE_MAPID_KANTO_CONTINUE": "1", "BLUE_MAPID_QA_TWINLEAF_CONTINUE": "1",
+            midpoint_env = {
+                **env, "BLUE_MAPID_KANTO_CONTINUE": "1", "BLUE_MAPID_QA_MIDPOINT_CONTINUE": "1",
                 "BLUE_MAPID_KANTO_START_PROOF": str(profile), "BLUE_MAPID_KANTO_PARTY_ID": party_id,
             }
             with (profile / "continue.log").open("xb") as output, OwnedWindowsJob() as job:
-                pid = job.start(game / "Game.exe", game, twinleaf_env, output, ())
+                pid = job.start(game / "Game.exe", game, midpoint_env, output, ())
                 try:
                     wait("continue_title.txt", "File A", 75, advance=True)
                     time.sleep(.55)
                     physical_space(job, pid, game, slot)
-                    wait("twinleaf_continued.txt", "File A,3002,0,SQUIRTLE", 75)
+                    wait("midpoint_continued.txt", f"File A,{midpoint_id},0,SQUIRTLE", 75)
                     d.need(hashlib.sha256(slot.read_bytes()).hexdigest() == digest,
-                           "Twinleaf Continue changed the save bytes")
-                    print("MAPID_QA_SINNOH_TWINLEAF_CONTINUE_OK map=3002 slot=File_A badges=0", flush=True)
+                           "Regional Continue changed the save bytes")
+                    print(f"MAPID_QA_{midpoint_region}_MIDPOINT_CONTINUE_OK map={midpoint_id} slot=File_A badges=0", flush=True)
                     opening = Opening(job, pid, game, saves, profile, nonce, cherryhill=9077)
-                    opening.travel(3002, "SINNOH", "DECADES")
+                    opening.travel(midpoint_id, midpoint_region, "DECADES")
                     opening.travel(9077, "DECADES", "KANTO")
                     opening.checkpoint("johto_available_DECADES")
                     slot = opening.save(replace=True)
                     digest = hashlib.sha256(slot.read_bytes()).hexdigest()
                 except Exception:
-                    print("MAPID_QA_SINNOH_OWNED_WINDOWS", windows_for({pid}), flush=True)
+                    print(f"MAPID_QA_{midpoint_region}_OWNED_WINDOWS", windows_for({pid}), flush=True)
                     for name in ("save_screen_entry.txt", "save_screen.txt", "error.txt", "continue.log"):
                         diagnostic = profile / name
                         if diagnostic.is_file():
@@ -208,7 +212,7 @@ def run(root, tmp, mesa, revision):
                 finally:
                     if job.pids():
                         job.stop()
-            profile = tmp / "sinnoh-final-continue" / "blue-mapid-kanto-start"
+            profile = tmp / "regional-final-continue" / "blue-mapid-kanto-start"
             profile.mkdir(parents=True)
             env["BLUE_MAPID_KANTO_START_PROOF"] = str(profile)
         with (profile / "continue.log").open("xb") as output, OwnedWindowsJob() as job:
@@ -220,9 +224,10 @@ def run(root, tmp, mesa, revision):
                 time.sleep(.55)
                 physical_space(job, pid, game, slot)
                 wait("continued.txt", "File A,276,18,8,0,SQUIRTLE", 75)
-                if sinnoh:
-                    wait("sinnoh_history.txt", "276,1002,2000,3002,9077,276", 5)
-                    print("MAPID_QA_SINNOH_ROUND_TRIP_CONTINUE_OK slot=File_A badges=0", flush=True)
+                if midpoint:
+                    history = "276,1002,2000,3002,4002,9077,276" if unova else "276,1002,2000,3002,9077,276"
+                    wait("regional_history.txt", history, 5)
+                    print(f"MAPID_QA_{midpoint_region}_ROUND_TRIP_CONTINUE_OK slot=File_A badges=0", flush=True)
                 elif env.get("BLUE_MAPID_QA_HOENN") == "1":
                     wait("hoenn_history.txt", "276,1002,2000,9077,276", 5)
                     print("MAPID_QA_HOENN_ROUND_TRIP_CONTINUE_OK map=2000 slot=File_A badges=0", flush=True)

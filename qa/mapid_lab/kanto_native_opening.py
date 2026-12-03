@@ -221,7 +221,7 @@ class Opening:
         self.checkpoint("pallet_return")
         branch = os.getenv("GITHUB_REF")
         if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn",
-                      "refs/heads/qa/mapid-regional-travel-sinnoh"):
+                      "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova"):
             self.travel(276, "KANTO", "JOHTO")
             self.checkpoint("johto_available_KANTO")
             self.checkpoint("johto_arrival")
@@ -229,9 +229,13 @@ class Opening:
                 self.travel(1002, "JOHTO", "HOENN")
                 self.checkpoint("hoenn_available_JOHTO")
                 self.checkpoint("hoenn_arrival")
-                if branch == "refs/heads/qa/mapid-regional-travel-sinnoh":
+                if branch in ("refs/heads/qa/mapid-regional-travel-sinnoh",
+                              "refs/heads/qa/mapid-regional-travel-unova"):
                     self.travel(2000, "HOENN", "SINNOH")
                     self.checkpoint("sinnoh_arrival")
+                    if branch.endswith("-unova"):
+                        self.travel(3002, "SINNOH", "UNOVA")
+                        self.checkpoint("unova_arrival")
                     return
                 self.travel(2000, "HOENN", "DECADES")
             else:

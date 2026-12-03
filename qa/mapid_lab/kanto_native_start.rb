@@ -29,10 +29,13 @@ module BlueMapIDKantoStartQA
       TRACE.disable
       state = BlueRegions.snapshot
       position = [$game_map.map_id, $game_player.x, $game_player.y]
-      twinleaf = ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
-      expected = twinleaf ? BlueRegionTravel.sinnoh_points&.first&.first(3) : [276,18,8]
+      midpoint = ENV["BLUE_MAPID_QA_MIDPOINT_CONTINUE"] == "1"
+      unova = ENV["BLUE_MAPID_QA_UNOVA"] == "1"
+      region = unova ? "UNOVA" : "SINNOH"
+      points = unova ? BlueRegionTravel.unova_points : BlueRegionTravel.sinnoh_points if midpoint
+      expected = midpoint ? points&.first&.first(3) : [276,18,8]
       need(expected && position == expected && state["initial"] == "KANTO" &&
-           state["current"] == (twinleaf ? "SINNOH" : "KANTO") &&
+           state["current"] == (midpoint ? region : "KANTO") &&
            $player.save_slot == "File A" && $player.badge_count.zero? && $player.party.length == 1 &&
            $player.party.first.species == :SQUIRTLE &&
            $player.party.first.personalID.to_s == ENV.fetch("BLUE_MAPID_KANTO_PARTY_ID"),
@@ -40,15 +43,17 @@ module BlueMapIDKantoStartQA
       if ENV["BLUE_MAPID_QA_SINNOH"] == "1"
         history = [["KANTO","JOHTO",276,1002], ["JOHTO","HOENN",1002,2000],
                    ["HOENN","SINNOH",2000,3002]]
-        history += [["SINNOH","DECADES",3002,9077], ["DECADES","KANTO",9077,276]] unless twinleaf
+        history << ["SINNOH","UNOVA",3002,4002] if unova
+        history += [[region,"DECADES",unova ? 4002 : 3002,9077], ["DECADES","KANTO",9077,276]] unless midpoint
         need(state.fetch("travel_history").last(history.length) == history &&
              state["leagues"].empty?, "Continue did not preserve the physical Sinnoh route")
-        if twinleaf
-          record("twinleaf_continued.txt", "File A,3002,0,SQUIRTLE")
-          BlueMapIDKantoOpeningQA.resume_sinnoh
+        if midpoint
+          record("midpoint_continued.txt", "File A,#{expected[0]},0,SQUIRTLE")
+          BlueMapIDKantoOpeningQA.resume_midpoint
           return
         end
-        record("sinnoh_history.txt", "276,1002,2000,3002,9077,276")
+        path = unova ? "276,1002,2000,3002,4002,9077,276" : "276,1002,2000,3002,9077,276"
+        record("regional_history.txt", path)
       elsif ENV["BLUE_MAPID_QA_HOENN"] == "1"
         history = state.fetch("travel_history")
         need(history.last(4) == [["KANTO","JOHTO",276,1002],["JOHTO","HOENN",1002,2000],

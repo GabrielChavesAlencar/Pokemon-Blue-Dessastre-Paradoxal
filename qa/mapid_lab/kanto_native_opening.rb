@@ -148,6 +148,16 @@ module BlueMapIDKantoOpeningQA
               points && labels.include?(label)
           end
         end
+        if ENV["BLUE_MAPID_QA_UNOVA"] == "1"
+          route["SINNOH"] = "UNOVA"
+          route["UNOVA"] = "DECADES"
+          if @agent == "SINNOH"
+            label = _INTL("{1} (viajar)", BlueRegions.info("UNOVA")["name"])
+            points = BlueRegionTravel.unova_points
+            raise "Nuvema unavailable: points=#{points.inspect} labels=#{labels.inspect}" unless
+              points && labels.include?(label)
+          end
+        end
         name = route.fetch(@agent)
       else
         name = @agent == "KANTO" ? "DECADES" : "KANTO"
@@ -202,6 +212,16 @@ module BlueMapIDKantoOpeningQA
           !BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
         mark("sinnoh_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
       end
+      if region == "UNOVA" && ENV["BLUE_MAPID_QA_UNOVA"] == "1"
+        arrival, npc = BlueRegionTravel.unova_points
+        map = 4002
+        raise "invalid native Nuvema arrival" unless arrival.first == map &&
+          position == arrival.first(3) && $game_player.direction == arrival[3] &&
+          state["leagues"].empty? && GameData::MapMetadata::DATA.fetch(map).outdoor_map &&
+          $game_map.events.values.any? { |event| regional_agent?(event) && [event.x,event.y] == npc[1,2] } &&
+          !BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
+        mark("unova_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
+      end
       raise "unexpected regional arrival: #{position.inspect}" unless position.first == map &&
         state["initial"] == "KANTO" && (region != "KANTO" || position == [276,18,8]) &&
         $player.party.length == 1 && $player.party.first.personalID == @starter_identity &&
@@ -236,7 +256,7 @@ module BlueMapIDKantoOpeningQA
         @pause_count += 1
       end
     elsif receiver.is_a?(PokemonSaveScreen) && method == :pbSaveScreen &&
-          ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
+          ENV["BLUE_MAPID_QA_MIDPOINT_CONTINUE"] == "1"
       if call
         mark("save_screen_entry", [event.path, event.lineno, $player.save_slot].inspect)
         source = event.path
@@ -263,7 +283,7 @@ module BlueMapIDKantoOpeningQA
     elsif receiver.equal?(Game) && method == :save && !call && event.return_value &&
           event.binding.local_variable_defined?(:slot) && event.binding.local_variable_get(:slot) == "File A" &&
           @seen[save_arrival]
-      if ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
+      if ENV["BLUE_MAPID_QA_MIDPOINT_CONTINUE"] == "1"
         raise "unverified native Pallet save" unless @seen["save_screen"] &&
           (@seen["save_slot"] || @seen["save_active_slot"] || @seen["save_message_slot"]) &&
           $player.save_slot == "File A" && position == [276,18,8] &&
@@ -317,12 +337,14 @@ module BlueMapIDKantoOpeningQA
   end
 
   def self.save_arrival
+    return "arrived_UNOVA" if ENV["BLUE_MAPID_QA_UNOVA"] == "1" &&
+                              ENV["BLUE_MAPID_KANTO_CONTINUE"] != "1"
     return "arrived_SINNOH" if ENV["BLUE_MAPID_QA_SINNOH"] == "1" &&
                                ENV["BLUE_MAPID_KANTO_CONTINUE"] != "1"
     "arrived_KANTO"
   end
 
-  def self.resume_sinnoh
+  def self.resume_midpoint
     @resumed = true
     @starter_identity = Integer(ENV.fetch("BLUE_MAPID_KANTO_PARTY_ID"))
     TRACE.enable
