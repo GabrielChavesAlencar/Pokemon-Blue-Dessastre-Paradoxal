@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Diagnostics;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -81,7 +83,7 @@ internal static class BlueMapIDLabSetup
         }
     }
 
-    private static string Acquire(string key, Pin pin, string cache)
+    private static string Acquire(string key, Pin pin, string cache, out string archive)
     {
         Need(pin != null && Regex.IsMatch(pin.version ?? "", @"\A[0-9]+(?:\.[0-9]+){2,3}\z") &&
              Regex.IsMatch(pin.sha256 ?? "", @"\A[0-9a-f]{64}\z"), "Pin de ferramenta inválido.");
@@ -94,6 +96,7 @@ internal static class BlueMapIDLabSetup
              url.AbsolutePath.EndsWith(".zip", StringComparison.Ordinal) &&
              url.Query.Length == 0 && url.Fragment.Length == 0, "Fonte oficial fixada não confere.");
         var dest = Path.Combine(cache, key + "-" + pin.version + "-" + pin.sha256.Substring(0, 12) + ".zip");
+        archive = dest;
         OrdinaryPath(dest);
         if (File.Exists(dest))
         {
@@ -137,20 +140,142 @@ internal static class BlueMapIDLabSetup
         }
     }
 
+
+    private static void ExtractTool(string archive, Pin pin, string root)
+    {
+        Need(!Directory.Exists(root) && !File.Exists(root), "Destino de ferramenta ocupado.");
+        OrdinaryPath(root);
+        Directory.CreateDirectory(root);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        long total = 0;
+        using (var input = new FileStream(archive, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var sha = SHA256.Create())
+        {
+            Need(BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant() ==
+                 pin.sha256, "SHA-256 mudou antes da extração.");
+            input.Position = 0;
+            using (var zip = new ZipArchive(input, ZipArchiveMode.Read))
+            {
+                Need(zip.Entries.Count <= 15000, "Arquivo de ferramenta com entradas demais.");
+                foreach (var entry in zip.Entries)
+                {
+                    string name = entry.FullName.Replace('\\','/');
+                    bool folder = name.EndsWith("/", StringComparison.Ordinal);
+                    if (folder) name = name.Substring(0,name.Length-1);
+                    foreach (var part in name.Split('/'))
+                    {
+                        Need(part.Length > 0 && !part.EndsWith(" ", StringComparison.Ordinal) &&
+                             !part.EndsWith(".", StringComparison.Ordinal) &&
+                             part.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+                             !Regex.IsMatch(part, @"\A(?:CON|PRN|NUL|AUX|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+                             "Caminho inválido em ferramenta.");
+                    }
+                    var dest = Path.GetFullPath(Path.Combine(root, name.Replace('/', Path.DirectorySeparatorChar)));
+                    Need(dest.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+                         seen.Add(dest), "Entrada duplicada ou fora da pasta da ferramenta.");
+                    OrdinaryPath(dest);
+                    Need(entry.Length >= 0 && entry.Length <= 160L*1024*1024 &&
+                         total <= 300L*1024*1024 - entry.Length, "Ferramenta excede limite de extração.");
+                    total += entry.Length;
+                    if (folder)
+                    {
+                        Need(entry.Length == 0, "Diretório de ferramenta contém dados.");
+                        Directory.CreateDirectory(dest);
+                        continue;
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                    using (var source = entry.Open())
+                    using (var output = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    {
+                        var buffer = new byte[65536];
+                        long written = 0;
+                        int n;
+                        while ((n = source.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            written += n;
+                            Need(written <= entry.Length, "Tamanho descompactado excedido.");
+                            output.Write(buffer, 0, n);
+                        }
+                        Need(written == entry.Length, "Ferramenta descompactada incompleta.");
+                    }
+                }
+            }
+        }
+    }
+
+    private static void Probe(string exe, string args, string root, string prefix)
+    {
+        OrdinaryPath(exe);
+        var start = new ProcessStartInfo(exe, args);
+        start.WorkingDirectory = root;
+        start.UseShellExecute = false;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        start.CreateNoWindow = true;
+        foreach (var name in new[] {"PYTHONHOME","PYTHONPATH","GIT_DIR","GIT_WORK_TREE"})
+            start.EnvironmentVariables.Remove(name);
+        using (var process = Process.Start(start))
+        {
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            var stderr = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(30000))
+            {
+                process.Kill();
+                throw new InvalidOperationException("A ferramenta não respondeu a tempo.");
+            }
+            Need(process.ExitCode == 0 && stdout.Result.StartsWith(prefix, StringComparison.Ordinal)
+                 && stderr.Result.Length == 0, "Ferramenta extraída não executou a versão esperada.");
+        }
+    }
+
+    private static void VerifyPortableTools(string cache, Dictionary<string, Pin> manifest)
+    {
+        var work = Path.Combine(cache, "probe-" + Guid.NewGuid().ToString("N"));
+        OrdinaryPath(work);
+        Need(!Directory.Exists(work) && !File.Exists(work), "Pasta temporária ocupada.");
+        Directory.CreateDirectory(work);
+        try
+        {
+            foreach (var key in new[] { "python", "git" })
+            {
+                string archive;
+                Acquire(key, manifest[key], cache, out archive);
+                ExtractTool(archive, manifest[key], Path.Combine(work,key));
+            }
+            Probe(Path.Combine(work, "python", "python.exe"), "-I --version", work,
+                  "Python " + manifest["python"].version);
+            Probe(Path.Combine(work, "git", "cmd", "git.exe"), "--version", work,
+                  "git version " + manifest["git"].version.Substring(0,manifest["git"].version.LastIndexOf('.')));
+        }
+        finally
+        {
+            Directory.Delete(work,true);
+        }
+        Console.WriteLine("MAPID_SETUP_PORTABLE_TOOLS_EXECUTED tools=2 scratch_removed=1 game_installed=0");
+    }
+
     private static int Main(string[] args)
     {
         try
         {
             Need(Environment.Is64BitOperatingSystem, "Este laboratório requer Windows de 64 bits.");
-            Need(args.Length == 1 && args[0] == "--verify-official-tools",
+            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools"),
                  "O instalador ainda não contém a receita de montagem; nenhuma instalação foi iniciada.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
                  manifest.ContainsKey("python") && manifest.ContainsKey("git"), "Manifesto de ferramentas diferente.");
             string cache = OwnedCache();
+            if (args[0] == "--verify-portable-tools")
+            {
+                VerifyPortableTools(cache, manifest);
+                return 0;
+            }
             foreach (var key in new[] { "python", "git" })
-                Console.WriteLine("MAPID_SETUP_TOOL_VERIFIED " + key + " " + Acquire(key, manifest[key], cache));
+            {
+                string archive;
+                Console.WriteLine("MAPID_SETUP_TOOL_VERIFIED " + key + " " + Acquire(key, manifest[key], cache, out archive));
+            }
             return 0;
         }
         catch (Exception error)
