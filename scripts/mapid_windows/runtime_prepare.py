@@ -159,7 +159,25 @@ def prepare(tmp, *, mesa=None):
     with (game/SCRIPT).open("xb") as out:
         out.write((ROOT/"scripts/mapid_windows/CompileGeography.rb").read_bytes())
     (game/"Data/blue-compile-request.txt").write_bytes(b"compile")
-    run_native(game,tmp,mesa)
+    native_path=game
+    if tmp==ROOT.parent/"scratch" and ROOT.parent.name.startswith("recipe-"):
+        # mkxp uses a legacy filesystem path limit before Ruby starts on Windows.
+        # Temporarily move the same tree closer to LocalAppData; no second copy.
+        native_path=plain(ROOT.parent/"run")
+        need(not os.path.lexists(native_path),"short native build path already occupied")
+        os.rename(game,native_path)
+    try:
+        for rel in ("Game.exe","Game.ini","mkxp.json","Data/Scripts.rxdata"):
+            need(plain(native_path/rel).is_file(),"native input missing: "+rel)
+        run_native(native_path,tmp,mesa)
+    finally:
+        if native_path!=game:
+            os.rename(native_path,game)
+    empty_save=plain(game/"saves")
+    if empty_save.exists():
+        need(empty_save.is_dir() and not any(empty_save.iterdir()),
+             "nonempty saves folder refused; no save is removed")
+        empty_save.rmdir()
     for rel in (SCRIPT,RECEIPT,STAGE,"Data/blue-mapid-ia02-johto-connections.txt",
                 "Data/blue-mapid-ib03-index.txt","Data/blue-mapid-ib04-hoenn-metadata.txt",
                 "Data/blue-mapid-ib04-unova-encounters.txt"):
