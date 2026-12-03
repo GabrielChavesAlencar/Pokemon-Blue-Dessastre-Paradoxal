@@ -32,7 +32,8 @@ jobs:
           $env:PYTHONUTF8 = '1'
           $env:LC_ALL = 'C'
           $seven = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
-          $git = (Get-Command git -CommandType Application).Source
+          $git = (Get-Command git.exe -CommandType Application -TotalCount 1 -ErrorAction Stop).Source
+          if (-not (Test-Path -LiteralPath $git -PathType Leaf)) { throw 'Git do runner não encontrado.' }
           $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase2-mesa.7z'
           $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase2-mesa'
           Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
