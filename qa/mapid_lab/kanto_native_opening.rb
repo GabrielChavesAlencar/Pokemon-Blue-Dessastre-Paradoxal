@@ -4,6 +4,8 @@ module BlueMapIDKantoOpeningQA
   NONCE = BlueMapIDKantoStartQA::NONCE
   STEPS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.freeze
 
+  @seen = {}
+
   def self.observe(event)
     receiver = event.self
     method = event.method_id
@@ -45,12 +47,14 @@ module BlueMapIDKantoOpeningQA
       update if method == :update
     end
     if @starter_identity
-      if !call && receiver.equal?(TrainerBattle) && method == :start
-        mark("rival_battle_engine", "result=#{event.return_value.inspect}, hp=#{$player.party.first.hp}")
-      elsif !call && receiver.is_a?(Battle) && method == :pbEndOfBattle
-        mark("rival_battle_decision", "decision=#{receiver.decision}, hp=#{$player.party.first.hp}")
+      unless @resumed
+        if !call && receiver.equal?(TrainerBattle) && method == :start
+          mark("rival_battle_engine", "result=#{event.return_value.inspect}, hp=#{$player.party.first.hp}")
+        elsif !call && receiver.is_a?(Battle) && method == :pbEndOfBattle
+          mark("rival_battle_decision", "decision=#{receiver.decision}, hp=#{$player.party.first.hp}")
+        end
+        battle_observation(event) unless @seen["rival_return"]
       end
-      battle_observation(event) unless @seen["rival_return"]
       travel_observation(event)
       save_observation(event)
     end
@@ -60,7 +64,7 @@ module BlueMapIDKantoOpeningQA
   end
 
   def self.mark(name, value)
-    return if (@seen ||= {})[name]
+    return if @seen[name]
     BlueMapIDKantoStartQA.record(name + ".txt", value)
     @seen[name] = true
   end
@@ -262,6 +266,7 @@ module BlueMapIDKantoOpeningQA
   end
 
   def self.resume_sinnoh
+    @resumed = true
     @starter_identity = Integer(ENV.fetch("BLUE_MAPID_KANTO_PARTY_ID"))
     TRACE.enable
   end
