@@ -21,6 +21,10 @@ def run(tmp, source):
          tmp == Path(os.environ["RUNNER_TEMP"]).resolve() and
          source == (ROOT / "kalos-provenance").resolve(),
          "outside integrated Windows QA")
+    return stage_verified(tmp, source)
+
+
+def stage_verified(tmp, source):
     receipt = json.loads((tmp / "blue-mapid-ib02.json").read_text(encoding="utf-8"))
     need(receipt["marker"] == BASE_MARKER and receipt["maps_indexed"] == 990 and
          receipt["kalos_terrain_only"], "wrong integrated source receipt")

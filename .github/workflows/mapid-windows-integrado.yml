@@ -1,4 +1,4 @@
-name: "Blue MapID IM03 - reabrir slots migrado e restaurado pelo menu"
+name: "Blue MapID Setup - receita de montagem e regressões Windows"
 on:
   push:
     branches: [feature/mapid-windows-integrado]
@@ -15,6 +15,7 @@ on:
       - 'qa/mapid_lab/kanto_reindexed_continue.py'
       - 'qa/mapid_lab/kanto_reindexed_continue.rb'
       - 'qa/mapid_lab/integrated_save_migration.*'
+      - 'scripts/mapid_windows/stage_checkout.py'
       - 'qa/mapid_lab/kalos_lab_windows_terrains.py'
       - 'qa/mapid_lab/integrated_kalos_opening_preflight.py'
       - 'qa/mapid_lab/kalos_lab_windows_opening_doors.py'
@@ -90,39 +91,12 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
           python scripts/regions/ensure_source.py
           if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
-      - name: Reconstruir os mapas com o cadastro candidato, em outra pasta
-        run: |
-          python qa/mapid_lab/kanto_reindexed_build.py game ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json"
-          if ($LASTEXITCODE -ne 0) { throw 'Sem verificação estrutural completa do candidato.' }
-      - name: Acrescentar o corredor K06 e os quatro interiores de Celadon
-        run: |
-          python qa/mapid_lab/kanto_reindexed_k06.py ".blue-work/frlg-source/Essentials FRLG" .blue-work/kanto-mapid-reindexed-178 .blue-work/kanto-mapid-reindexed-182 "$env:RUNNER_TEMP/blue-mapid-kr04a-kanto.json" "$env:RUNNER_TEMP/blue-mapid-kr04c-kanto.json"
-          if ($LASTEXITCODE -ne 0) { throw 'A montagem isolada K06 não conferiu.' }
-      - name: Validar a projeção dos 74 terrenos e as duas ocupações comprovadas
-        run: python qa/mapid_lab/johto_lab_projection.py "$env:RUNNER_TEMP/blue-mapid-jr03.json" "$env:RUNNER_TEMP/blue-mapid-jr04.json"
-      - name: Montar geometria original e conferir a integridade dos 74 terrenos
-        shell: pwsh
+      - name: Montar os 990 mapas pela receita compartilhada do instalador
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python qa/mapid_lab/johto_lab_compose.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr04.json" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json"
-      - name: Projetar só as 42 conexões do arquivo autoral
-        run: |
-          python qa/mapid_lab/johto_lab_connections.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json" "$env:RUNNER_TEMP/blue-mapid-jr06a-connections.txt" "$env:RUNNER_TEMP/blue-mapid-jr06a.json"
-      - name: Compor um único índice e uma única tabela de paletas em QA
-        run: python qa/mapid_lab/integrated_gate_a.py "$env:RUNNER_TEMP"
-      - name: Remontar os 211 terrenos de Hoenn com as fontes fixadas
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python qa/mapid_lab/hoenn_lab_generated_stage.py "$env:RUNNER_TEMP/blue-mapid-hr06-stage" "$env:RUNNER_TEMP/blue-mapid-hr06-stage.json"
-      - name: Remontar os 144 terrenos de Sinnoh com as fontes fixadas
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python qa/mapid_lab/sinnoh_lab_authored_stage.py "$env:RUNNER_TEMP/mapid-sinnoh-sr02" "$env:RUNNER_TEMP/blue-mapid-sr05-stage.json"
-      - name: Compor os 990 IDs e auditar as referências instaladas
-        run: python qa/mapid_lab/integrated_gate_b.py "$env:RUNNER_TEMP" "kalos-provenance"
-      - name: Conferir as 20 portas de Kalos sobre a composição de 990 mapas
-        run: python qa/mapid_lab/integrated_kalos_opening_preflight.py "$env:RUNNER_TEMP" "kalos-provenance"
+          python scripts/mapid_windows/stage_checkout.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Receita de montagem incompleta.' }
       - name: Preparar Mesa verificado para Game.exe no runner
         run: |
           $ProgressPreference = 'SilentlyContinue'
@@ -162,6 +136,7 @@ jobs:
             ${{ runner.temp }}/blue-mapid-ia01.json
             ${{ runner.temp }}/blue-mapid-ib02.json
             ${{ runner.temp }}/blue-mapid-ib04k-preflight.json
+            ${{ runner.temp }}/blue-mapid-setup-recipe.json
             ${{ runner.temp }}/blue-mapid-ib04-kalos.json
             ${{ runner.temp }}/blue-mapid-im01-continue.json
             ${{ runner.temp }}/blue-mapid-im02-migration.json

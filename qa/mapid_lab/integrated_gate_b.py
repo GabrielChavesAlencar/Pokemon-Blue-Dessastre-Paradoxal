@@ -105,6 +105,10 @@ def run(tmp, provenance=None):
     need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
          os.getenv("GITHUB_REF") == "refs/heads/feature/mapid-windows-integrado" and
          tmp.resolve() == Path(os.environ["RUNNER_TEMP"]).resolve(), "not the isolated Gate B runner")
+    return stage_verified(tmp, provenance)
+
+
+def stage_verified(tmp, provenance=None):
     stock = ROOT / "game"
     a = tmp / "blue-mapid-ia01-stage"
     kanto = ROOT / ".blue-work/kanto-mapid-reindexed-182"

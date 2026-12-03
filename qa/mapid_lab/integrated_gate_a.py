@@ -62,6 +62,10 @@ def run(tmp):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("GITHUB_REF")=="refs/heads/feature/mapid-windows-integrado" and
          tmp.resolve()==Path(os.environ["RUNNER_TEMP"]).resolve(),"not the isolated integration job")
+    return stage_verified(tmp)
+
+
+def stage_verified(tmp):
     stock=ROOT/"game"
     kanto=ROOT/".blue-work/kanto-mapid-reindexed-182"
     johto=tmp/"blue-mapid-jr05-stage"

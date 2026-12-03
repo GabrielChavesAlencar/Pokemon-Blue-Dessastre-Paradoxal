@@ -33,6 +33,10 @@ def run(base,source,out,receipt):
          out.resolve()==work/"kanto-mapid-reindexed-178" and not os.path.lexists(out) and
          receipt.resolve().parent==Path(os.environ["RUNNER_TEMP"]).resolve() and not receipt.exists(),
          "escopo de build descartável inválido")
+    return stage_verified(base,source,out,receipt)
+
+
+def stage_verified(base,source,out,receipt):
     src_info=(base/"Data/MapInfos.rxdata").read_bytes()
     base_infos=loads(src_info)
     need(len(base_infos)==207 and max(base_infos)==275,"Decades base divergiu")

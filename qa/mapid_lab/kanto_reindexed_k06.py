@@ -55,6 +55,10 @@ def run(source,game,target,prior,receipt):
     target=target.resolve()
     need(game==work/"kanto-mapid-reindexed-178" and target==work/"kanto-mapid-reindexed-182" and not target.exists()
          and source.resolve().is_relative_to(work) and not receipt.exists(),"K06 build root mismatch")
+    return stage_verified(source,game,target,prior,receipt)
+
+
+def stage_verified(source,game,target,prior,receipt):
     proof=json.loads(prior.read_text(encoding="utf8"))
     need(proof["marker"]==BUILDER and proof["installed_in_sandbox"]==178,"missing prior Lab build")
     c=json.loads((ROOT/"qa/mapid_lab/kanto_remap_candidate.json").read_text(encoding="utf8"))
