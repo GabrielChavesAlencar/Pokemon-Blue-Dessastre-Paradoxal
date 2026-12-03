@@ -259,11 +259,16 @@ class Opening:
             time.sleep(.22)
         else:
             raise RuntimeError("Save was not reached in the native pause menu")
+        if replace:
+            self.checkpoint("save_screen", seconds=10)
         deadline = time.monotonic() + 20
+        fallback_at = time.monotonic() + 1
         while True:
             self.check_process()
             selected = self.cue("save_slot")
             active = self.cue("save_active_slot") if replace else None
+            if replace and active is None and time.monotonic() >= fallback_at:
+                active = self.cue("save_message_slot")
             if selected is not None:
                 if selected != "File A":
                     raise RuntimeError("The save selector did not highlight File A")
@@ -280,7 +285,8 @@ class Opening:
                 self.press()
                 break
             if time.monotonic() >= deadline:
-                raise RuntimeError("No native File A selector or active-slot menu appeared")
+                details = [self.cue(f"save_dialog_{idx}") for idx in range(8)]
+                raise RuntimeError(f"No native File A selector or active-slot menu appeared: {details}")
             time.sleep(.08)
         if replace:
             deadline = time.monotonic() + 20
@@ -295,5 +301,9 @@ class Opening:
                     self.press()
                     prompt += 1
                 time.sleep(.08)
+        if replace and self.cue("saved") is None:
+            details = [self.cue(f"save_dialog_{idx}") for idx in range(8)]
+            raise RuntimeError(f"Native overwrite did not save File A: {details}; "
+                               f"screen returned {self.cue('save_screen_result')}")
         self.checkpoint("saved")
         return self.slot

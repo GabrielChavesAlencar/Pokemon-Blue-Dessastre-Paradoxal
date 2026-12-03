@@ -235,33 +235,71 @@ module BlueMapIDKantoOpeningQA
         mark("pause_#{index}", entry.fetch(:proc).equal?(@save_handler) ? "Save" : "other")
         @pause_count += 1
       end
+    elsif receiver.is_a?(PokemonSaveScreen) && method == :pbSaveScreen &&
+          ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
+      if call
+        raise "unexpected native save screen location" unless event.path.include?("Auto Multi Save")
+        raise "unexpected slot entering native Pallet save" unless
+          $player.save_slot == "File A" && position == [276,18,8]
+        @native_save_screen = receiver
+        mark("save_screen", "File A")
+      else
+        mark("save_screen_result", event.return_value.inspect)
+        @native_save_screen = nil
+      end
     elsif receiver.is_a?(PokemonSaveScreen) && method == :slotSelectCommands && call
       binding = event.binding
       mark("save_slot", binding.local_variable_get(:choices)[binding.local_variable_get(:defaultCmd)])
-    elsif call && method == :pbShowCommands &&
-          ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1" &&
-          event.binding.local_variable_defined?(:defaultCmd)
-      labels = event.binding.local_variable_get(:commands)
-      index = event.binding.local_variable_get(:defaultCmd)
-      active_choices = [_INTL("Save to File A"), _INTL("Save to another file"), _INTL("Cancel")]
-      if labels == active_choices
-        raise "native active save is not File A" unless $player.save_slot == "File A" &&
-          [0,1,2].include?(index) && position == [276,18,8]
-        mark("save_active_slot", "File A,#{index}")
-      elsif @seen["save_slot"] && labels == [_INTL("Yes"), _INTL("No")] && [0,1].include?(index)
-        @save_confirmations ||= 0
-        mark("save_confirmation_#{@save_confirmations}", index)
-        @save_confirmations += 1
-      end
+    elsif call && @native_save_screen && receiver.equal?(@native_save_screen) &&
+          [:pbMessage,:pbShowCommands].include?(method)
+      observe_save_dialog(event)
     elsif receiver.equal?(Game) && method == :save && !call && event.return_value &&
           event.binding.local_variable_defined?(:slot) && event.binding.local_variable_get(:slot) == "File A" &&
           @seen[save_arrival]
       if ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
-        raise "unverified native Pallet save" unless (@seen["save_slot"] || @seen["save_active_slot"]) &&
+        raise "unverified native Pallet save" unless @seen["save_screen"] &&
+          (@seen["save_slot"] || @seen["save_active_slot"] || @seen["save_message_slot"]) &&
           $player.save_slot == "File A" && position == [276,18,8] &&
           $player.party.length == 1 && $player.party.first.personalID == @starter_identity
       end
       mark("saved", "File A")
+    end
+  end
+
+  def self.observe_save_dialog(event)
+    frame = event.binding
+    fields = [:commands, :choices, :message, :defaultCmd, :default_cmd, :args].to_h do |key|
+      [key, frame.local_variable_defined?(key) ? frame.local_variable_get(key) : nil]
+    end
+    labels = fields[:commands] || fields[:choices] ||
+             (fields[:args].is_a?(Array) && fields[:args].first)
+    return unless labels.is_a?(Array)
+    @save_dialogs ||= 0
+    if @save_dialogs < 8
+      mark("save_dialog_#{@save_dialogs}", [event.method_id, event.path, fields[:message],
+                                          labels, fields[:defaultCmd], fields[:default_cmd]].inspect)
+      @save_dialogs += 1
+    end
+    translate = ->(label) { BlueLocale.translate(label) }
+    shown = labels.map(&translate)
+    file_a = ["Save to File A", "Save to another file", "Cancel"].map(&translate)
+    yes_no = ["Yes", "No"].map(&translate)
+    index = fields[:defaultCmd] || fields[:default_cmd]
+    if shown == file_a
+      raise "native active save is not File A" unless $player.save_slot == "File A"
+      if event.method_id == :pbShowCommands
+        index ||= fields[:args][1] if fields[:args].is_a?(Array)
+        mark("save_active_slot", "File A,#{index}") if [0,1,2].include?(index)
+      elsif fields[:message] && translate.call(fields[:message]) == translate.call("Would you like to save the game?")
+        # Auto Multi Save supplies only the third (cancel) argument to
+        # pbMessage; its active slot is the first option, with cursor zero.
+        mark("save_message_slot", "File A,#{index || 0}")
+      end
+    elsif @seen["save_slot"] && shown == yes_no && [0,1].include?(index) &&
+          event.method_id == :pbShowCommands
+      @save_confirmations ||= 0
+      mark("save_confirmation_#{@save_confirmations}", index)
+      @save_confirmations += 1
     end
   end
 
