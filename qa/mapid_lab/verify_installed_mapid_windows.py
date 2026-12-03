@@ -18,11 +18,12 @@ def smoke(exe, game, tmp, revision):
     profile=tmp/"blue-mapid-clean-play"
     profile.mkdir()
     env={k:v for k,v in os.environ.items() if not any(t in k.upper() for t in ("TOKEN","SECRET","PASSWORD"))}
-    # Keep the installer's LocalAppData lookup pointed to the verified disposable
-    # install, while isolating the engine's Roaming profile and home.
-    for k,name in {"APPDATA":"roaming","USERPROFILE":"home"}.items():
-        (profile/name).mkdir()
-        env[k]=str(profile/name)
+    # The Windows runner is disposable. Keep its original known-folder
+    # environment intact: --play must resolve the same LocalAppData as --install.
+    # No profile on the user's computer is accessed by this workflow.
+    for key in ("APPDATA","LOCALAPPDATA"):
+        app=Path(env[key])/"Blue MapID Lab"/"Windows Isolado"
+        d.need(not app.exists(),"the hosted play profile was not fresh")
     env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     log=profile/"launch.log"
     with log.open("xb") as out, OwnedWindowsJob() as job:
