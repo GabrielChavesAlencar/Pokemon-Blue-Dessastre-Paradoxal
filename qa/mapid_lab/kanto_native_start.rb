@@ -10,7 +10,36 @@ module BlueMapIDKantoStartQA
     File.open(File.join(ROOT, file), "wbx") { |stream| stream.write("#{NONCE},#{value}\n") }
   end
 
+  def self.observe_continue(event)
+    method = event.method_id
+    receiver = event.self
+    if event.event == :call && method == :pbChoose && receiver.is_a?(PokemonLoad_Scene) && !@continue_menu
+      commands = receiver.instance_variable_get(:@blue_kanto_commands)
+      order = receiver.instance_variable_get(:@blue_kanto_order)
+      index = event.binding.local_variable_get(:continue_idx)
+      need(commands.first.include?("File A") && order.first == index && index >= 0,
+           "native continuation did not select File A")
+      @continue_menu = true
+      record("continue_title.txt", "File A")
+    elsif event.event == :return && method == :load && receiver.equal?(Game)
+      need(@continue_menu, "Game.load before the native Continue menu")
+      @continued = true
+    elsif event.event == :call && method == :main && @continued && receiver.is_a?(Scene_Map)
+      TRACE.disable
+      state = BlueRegions.snapshot
+      position = [$game_map.map_id, $game_player.x, $game_player.y]
+      need(position == [276,18,8] && state["initial"] == "KANTO" && state["current"] == "KANTO" &&
+           $player.save_slot == "File A" && $player.badge_count.zero? && $player.party.length == 1 &&
+           $player.party.first.species == :SQUIRTLE &&
+           $player.party.first.personalID.to_s == ENV.fetch("BLUE_MAPID_KANTO_PARTY_ID"),
+           "native Continue differs from the saved region, party, slot or map")
+      record("continued.txt", "File A,276,18,8,0,SQUIRTLE")
+      exit
+    end
+  end
+
   def self.observe(t)
+    return observe_continue(t) if ENV["BLUE_MAPID_KANTO_CONTINUE"] == "1"
     if t.event == :call && t.method_id == :pbChoose && t.self.is_a?(PokemonLoad_Scene)
       return if @menu
       need(t.self.method(:pbChoose).owner == BlueKantoTitle::Scene, "expected installed Kanto title")
@@ -63,7 +92,8 @@ module BlueMapIDKantoStartQA
          "invalid native proof root")
     expected = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_START_SAVE"))
     need(File.realpath(System.data_directory).casecmp?(expected) &&
-         File.realpath(SaveData::SAVE_DIR).casecmp?(expected) && SaveData.get_newest_save_slot.nil?,
+         File.realpath(SaveData::SAVE_DIR).casecmp?(expected) &&
+         SaveData.get_newest_save_slot == (ENV["BLUE_MAPID_KANTO_CONTINUE"] == "1" ? "File A" : nil),
          "native startup is not using the new disposable profile")
     TRACE.enable
   end

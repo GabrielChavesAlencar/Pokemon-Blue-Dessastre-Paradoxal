@@ -29,11 +29,25 @@ module BlueMapIDKantoOpeningQA
         pkmn = $player.party.first
         if $player.party.length == 1 && pkmn.species == :SQUIRTLE && pkmn.level == 5 &&
            !pkmn.fainted? && $player.badge_count.zero? && BlueKantoPilot.starter == :SQUIRTLE
+          @starter_identity = pkmn.personalID
           mark("starter", "species=SQUIRTLE level=5 party=1 badges=0")
+          mark("party_identity", @starter_identity)
+        end
+      elsif method == :rival
+        mark("rival_start", position.join(",")) if call
+        if !call && @starter_identity
+          mark("rival_return", event.return_value == true ? "victory" : "battle_unfinished")
         end
       end
     end
-    update if !call && method == :update && receiver.equal?($scene) && receiver.is_a?(Scene_Map)
+    if !call && receiver.equal?($scene) && receiver.is_a?(Scene_Map)
+      mark("oak_lab", position.join(",")) if method == :transfer_player && position == [277,6,12]
+      update if method == :update
+    end
+    if @starter_identity
+      travel_observation(event)
+      save_observation(event)
+    end
   rescue StandardError => error
     File.binwrite(File.join(ROOT, "error.txt"), error.full_message)
     exit! 1
@@ -43,6 +57,71 @@ module BlueMapIDKantoOpeningQA
     return if (@seen ||= {})[name]
     BlueMapIDKantoStartQA.record(name + ".txt", value)
     @seen[name] = true
+  end
+
+  def self.travel_observation(event)
+    call = event.event == :call
+    if @agent && call && event.method_id == :pbShowCommands && event.binding.local_variable_defined?(:defaultCmd)
+      labels = event.binding.local_variable_get(:commands)
+      native = event.binding.local_variable_get(:defaultCmd)
+      name = @agent == "KANTO" ? "DECADES" : "KANTO"
+      expected = _INTL("{1} (viajar)", BlueRegions.info(name)["name"])
+      index = labels.index(expected)
+      mark("agent_choice_#{@agent}", index) if index && native == 0
+    end
+    return unless event.self.equal?(BlueRegionTravel)
+    region = BlueRegions.snapshot["current"]
+    if call && event.method_id == :agent
+      from_npc = event.binding.local_variable_get(:from_npc)
+      id = pbMapInterpreter.instance_variable_get(:@event_id)
+      npc = $game_map.events[id]
+      raise "travel did not start from a physical regional event" unless from_npc && regional_agent?(npc)
+      mark("agent_#{region}", [*position, npc.id, npc.x, npc.y].join(","))
+      @agent = region
+    elsif !call && event.method_id == :agent
+      @agent = nil
+    elsif call && event.method_id == :travel
+      key = event.binding.local_variable_get(:key)
+      mark("travel_#{key}", region)
+    elsif !call && event.method_id == :travel && event.return_value == true
+      map = region == "DECADES" ? 77 : 276
+      state = BlueRegions.snapshot
+      raise "unexpected regional arrival: #{position.inspect}" unless position.first == map &&
+        state["initial"] == "KANTO" && (region != "KANTO" || position == [276,18,8]) &&
+        $player.party.length == 1 && $player.party.first.personalID == @starter_identity &&
+        !$player.party.first.fainted? && $player.badge_count.zero?
+      mark("arrived_#{region}", [*position, "party_preserved=1", "badges=0"].join(","))
+    end
+  end
+
+  def self.regional_agent?(npc)
+    npc && npc.trigger == 0 && Array(npc.list).any? do |command|
+      command.code == 355 && command.parameters[0].to_s == "BlueRegionTravel.agent(true)"
+    end
+  end
+
+  def self.save_observation(event)
+    receiver = event.self
+    method = event.method_id
+    call = event.event == :call
+    if defined?(VoltseonsPauseMenu) && receiver.is_a?(VoltseonsPauseMenu) && method == :update && !call
+      mark("pause_open", "native")
+      selection = receiver.instance_variable_get(:@current_selection)
+      if @last_selection != selection
+        @last_selection = selection
+        index = @pause_count ||= 0
+        label = receiver.instance_variable_get(:@entries).fetch(selection).fetch(:name)
+        mark("pause_#{index}", label == _INTL("Save") || label == _INTL("Salvar") ? "Save" : "other")
+        @pause_count += 1
+      end
+    elsif receiver.is_a?(PokemonSaveScreen) && method == :slotSelectCommands && call
+      binding = event.binding
+      mark("save_slot", binding.local_variable_get(:choices)[binding.local_variable_get(:defaultCmd)])
+    elsif receiver.equal?(Game) && method == :save && !call && event.return_value &&
+          event.binding.local_variable_defined?(:slot) && event.binding.local_variable_get(:slot) == "File A" &&
+          @seen["arrived_KANTO"]
+      mark("saved", "File A")
+    end
   end
 
   def self.position
@@ -55,12 +134,20 @@ module BlueMapIDKantoOpeningQA
     mark("downstairs", point.join(",")) if point == [278, 9, 2]
     mark("pallet", point.join(",")) if point == [276, 18, 8]
     mark("oak_lab", point.join(",")) if point == [277, 6, 12]
+    mark("pallet_return", point.join(",")) if point == [276,28,14] && @starter_identity
     @serial ||= 1
     path = File.join(ROOT, "request-#{@serial}.txt")
     return unless File.file?(path)
     nonce, map, event, action = File.binread(path).strip.split("|", 4)
     raise "invalid QA route request" unless nonce == NONCE && %w[touch use].include?(action)
-    target = $game_map.events.fetch(Integer(event)) if Integer(map) == point.first
+    if Integer(map) == point.first
+      if event == "agent"
+        targets = $game_map.events.values.select { |npc| regional_agent?(npc) }
+        target = targets.min_by { |npc| (npc.x - point[1]).abs + (npc.y - point[2]).abs }
+      else
+        target = $game_map.events.fetch(Integer(event))
+      end
+    end
     steps, final = route(target, action) if target
     info = target && [target.id, target.name.gsub(/[|\r\n]/, " "), target.x, target.y, target.trigger]
     result = [NONCE, *point, $game_player.direction, Array(info).join(","), Array(steps).join(","), final]

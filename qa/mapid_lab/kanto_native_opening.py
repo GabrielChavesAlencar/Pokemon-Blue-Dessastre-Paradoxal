@@ -133,7 +133,7 @@ class Opening:
         self.approach(278, 1, "touch")
         self.checkpoint("pallet")
         self.approach(276, 3, "touch")
-        self.checkpoint("oak_lab", advance=True)
+        self.checkpoint("oak_lab")
         self.checkpoint("oak", advance=True)
         self.checkpoint("oak_done", advance=True)
         self.approach(277, 19, "use")
@@ -141,3 +141,46 @@ class Opening:
         proof = self.checkpoint("starter", advance=True)
         if proof != "species=SQUIRTLE level=5 party=1 badges=0":
             raise RuntimeError("Unexpected native starter proof: " + proof)
+
+    def travel(self, mid, departure, destination):
+        self.approach(mid, "agent", "use")
+        self.checkpoint("agent_" + departure)
+        index = int(self.checkpoint("agent_choice_" + departure, advance=True))
+        time.sleep(.45)
+        for _ in range(index):
+            self.press(2)
+        self.press()
+        self.checkpoint("travel_" + destination)
+        self.checkpoint("arrived_" + destination, advance=True)
+
+    def through_travel(self):
+        self.approach(277, 36, "touch")
+        self.checkpoint("rival_start")
+        verdict = self.checkpoint("rival_return", advance=True, seconds=150)
+        if verdict != "victory":
+            raise RuntimeError("The actual Oak Lab battle did not yield victory: " + verdict)
+        self.approach(277, 1, "touch")
+        self.checkpoint("pallet_return")
+        self.travel(276, "KANTO", "DECADES")
+        self.travel(77, "DECADES", "KANTO")
+
+    def save(self):
+        physical_key(self.job, self.pid, self.game, self.slot, vk=0x1B, scancode=0x01)
+        self.checkpoint("pause_open")
+        for step in range(18):
+            choice = self.checkpoint(f"pause_{step}")
+            if choice == "Save":
+                self.press()
+                break
+            vk, code = ARROWS[6]
+            physical_key(self.job, self.pid, self.game, self.slot, vk=vk, scancode=code,
+                         extended=True, duration=.035)
+            time.sleep(.22)
+        else:
+            raise RuntimeError("Save was not reached in the native pause menu")
+        if self.checkpoint("save_slot") != "File A":
+            raise RuntimeError("The normal save menu did not select the disposable File A slot")
+        time.sleep(.45)
+        self.press()
+        self.checkpoint("saved")
+        return self.slot

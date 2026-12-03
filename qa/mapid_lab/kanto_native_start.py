@@ -1,5 +1,6 @@
 
 """Observe the installed runtime's normal title with foreground-owned Windows keys."""
+import hashlib
 import os
 from pathlib import Path
 import secrets
@@ -115,7 +116,12 @@ def run(root, tmp, mesa, revision):
                 wait("selection.txt", "integrated-region", 25)
                 wait("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276", 50)
                 print("MAPID_QA_KANTO_BEDROOM_OK map=278 x=25 y=7 badges=0", flush=True)
-                Opening(job, pid, game, saves, profile, nonce).through_starter()
+                opening = Opening(job, pid, game, saves, profile, nonce)
+                opening.through_starter()
+                opening.through_travel()
+                slot = opening.save()
+                digest = hashlib.sha256(d.plain(slot).read_bytes()).hexdigest()
+                party_id = opening.checkpoint("party_identity")
             except Exception:
                 job.poll(750)
                 for name in ("error.txt", "native.log"):
@@ -127,6 +133,20 @@ def run(root, tmp, mesa, revision):
                     if line.startswith(nonce + ","):
                         print(cue.stem, line.split(",", 1)[1], flush=True)
                 raise
+            finally:
+                if job.pids():
+                    job.stop()
+        with (profile / "continue.log").open("xb") as output, OwnedWindowsJob() as job:
+            pid = job.start(game / "Game.exe", game, {
+                **env, "BLUE_MAPID_KANTO_CONTINUE": "1", "BLUE_MAPID_KANTO_PARTY_ID": party_id,
+            }, output, ())
+            try:
+                wait("continue_title.txt", "File A", 75, advance=True)
+                time.sleep(.55)
+                physical_space(job, pid, game, slot)
+                wait("continued.txt", "File A,276,18,8,0,SQUIRTLE", 75)
+                d.need(job.poll(10000) == 0, "native Continue did not exit cleanly")
+                d.need(hashlib.sha256(slot.read_bytes()).hexdigest() == digest, "Continue changed the save bytes")
             finally:
                 if job.pids():
                     job.stop()
@@ -143,8 +163,8 @@ def run(root, tmp, mesa, revision):
                         raise
                     time.sleep(.10)
         d.verify(folder, revision, state["manifest_sha256"])
-    d.need(not any(saves.glob("*.rxdata")), "new-game test left a game slot")
-    print("MAPID_QA_KANTO_NATIVE_STARTER_OK species=SQUIRTLE level=5 badges=0 runtime_restored=1", flush=True)
+    print("MAPID_QA_KANTO_ROUND_TRIP_CONTINUE_OK region=KANTO map=276 slot=File_A "
+          "badges=0 starter_preserved=1 slot_bytes_preserved=1 runtime_restored=1", flush=True)
 
 
 if __name__ == "__main__":
