@@ -17,10 +17,12 @@ module BlueMapIDKantoOpeningQA
     elsif receiver.equal?(BlueKantoPilot)
       if method == :choose_profile && call
         mark("profile", position.join(","))
-      elsif method == :meet_mom && call
-        mark("mom", position.join(","))
-      elsif method == :choose_starter && call
-        mark("oak", position.join(","))
+      elsif method == :choose_profile && !call
+        mark("profile_done", position.join(","))
+      elsif method == :meet_mom
+        mark(call ? "mom" : "mom_done", position.join(","))
+      elsif method == :choose_starter
+        mark(call ? "oak" : "oak_done", position.join(","))
       elsif method == :choose_starter_ball && call
         mark("starter_ball", event.binding.local_variable_get(:species))
       elsif method == :choose_starter_ball && !call && BlueKantoPilot.starter

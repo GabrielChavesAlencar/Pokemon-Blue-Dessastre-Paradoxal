@@ -122,7 +122,10 @@ def run(root, tmp, mesa, revision):
                     log = profile / name
                     if log.is_file():
                         print(name, log.read_text(encoding="utf-8", errors="replace")[-6000:], flush=True)
-                print("Observed native cues:", sorted(p.name for p in profile.glob("*.txt")), flush=True)
+                for cue in sorted(profile.glob("*.txt")):
+                    line = cue.read_text(encoding="utf-8", errors="replace").strip()
+                    if line.startswith(nonce + ","):
+                        print(cue.stem, line.split(",", 1)[1], flush=True)
                 raise
             finally:
                 if job.pids():
