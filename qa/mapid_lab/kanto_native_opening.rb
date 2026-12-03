@@ -238,6 +238,7 @@ module BlueMapIDKantoOpeningQA
     elsif receiver.is_a?(PokemonSaveScreen) && method == :pbSaveScreen &&
           ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
       if call
+        mark("save_screen_entry", [event.path, event.lineno, $player.save_slot].inspect)
         raise "unexpected native save screen location" unless event.path.include?("Auto Multi Save")
         raise "unexpected slot entering native Pallet save" unless
           $player.save_slot == "File A" && position == [276,18,8]

@@ -197,6 +197,14 @@ def run(root, tmp, mesa, revision):
                     opening.checkpoint("johto_available_DECADES")
                     slot = opening.save(replace=True)
                     digest = hashlib.sha256(slot.read_bytes()).hexdigest()
+                except Exception:
+                    print("MAPID_QA_SINNOH_OWNED_WINDOWS", windows_for({pid}), flush=True)
+                    for name in ("save_screen_entry.txt", "save_screen.txt", "error.txt", "continue.log"):
+                        diagnostic = profile / name
+                        if diagnostic.is_file():
+                            print(name, diagnostic.read_text(encoding="utf-8", errors="replace")[-3000:],
+                                  flush=True)
+                    raise
                 finally:
                     if job.pids():
                         job.stop()

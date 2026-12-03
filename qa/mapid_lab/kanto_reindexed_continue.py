@@ -45,7 +45,7 @@ def physical_space(job,pid,game,save):
     physical_key(job,pid,game,save,vk=0x20,scancode=0x39)
 
 
-def physical_key(job,pid,game,save, *, vk, scancode, extended=False, duration=.20):
+def physical_key(job,pid,game,save, *, vk, scancode, extended=False, duration=.20, accepted=None):
     for root in (game,save.parent):
         need(not any(root.glob("keybindings.mkxp*")),"custom bindings present")
     win=ctypes.WinDLL("User32",use_last_error=True)
@@ -56,29 +56,46 @@ def physical_key(job,pid,game,save, *, vk, scancode, extended=False, duration=.2
     win.SendInput.restype=wintypes.UINT
     need(ctypes.sizeof(InputPacket)==40,"unexpected INPUT packet")
     hwnd=win.GetForegroundWindow()
-    def owns():
+    def focus_check():
         current=win.GetForegroundWindow()
         owner=wintypes.DWORD()
-        return (bool(current) and current==hwnd and pid in job.pids() and
-                win.GetWindowThreadProcessId(current,ctypes.byref(owner)) and owner.value==pid and
-                not any(x["type"]=="dialog" for x in windows_for({pid})))
-    need(owns() and not any(win.GetAsyncKeyState(k)&0x8000 for k in (vk,0x10,0x11,0x12,0x5B,0x5C)),
-         "native menu is not the owned foreground target or keys already held")
+        same_window=bool(current) and current==hwnd
+        in_job=pid in job.pids()
+        owned_window=bool(current and win.GetWindowThreadProcessId(current,ctypes.byref(owner))
+                          and owner.value==pid)
+        windows=windows_for({pid})
+        dialog=any(x["type"]=="dialog" for x in windows)
+        return same_window and in_job and owned_window and not dialog, {
+            "same_hwnd": same_window, "pid_in_job": in_job, "foreground_is_game_pid": owned_window,
+            "owned_dialog": dialog, "owned_windows": windows,
+        }
+
+    allowed, focus=focus_check()
+    held=any(win.GetAsyncKeyState(k)&0x8000 for k in (vk,0x10,0x11,0x12,0x5B,0x5C))
+    need(allowed and not held, f"native key refused before keydown: held={held}; focus={focus}")
     def press(flags):
         packet=InputPacket(1,InputRecord(keyboard=KeyboardRecord(0,scancode,8|flags|int(extended),0,0)))
         return win.SendInput(1,ctypes.byref(packet),ctypes.sizeof(packet))==1
     need(press(0),"native key down rejected")
-    seen=False;owned=True
+    seen=False;owned=True;accepted_early=False
     try:
         until=time.monotonic()+duration
         while time.monotonic()<until:
-            if not owns():
-                owned=False;break
+            owned, focus=focus_check()
+            if not owned:
+                break
             seen |= bool(win.GetAsyncKeyState(vk)&0x8000)
+            if seen and accepted is not None and accepted():
+                accepted_early=True
+                owned, focus=focus_check()
+                break
             time.sleep(.015)
     finally:
         released=press(2)
-    need(seen and owned and released,"physical key was not witnessed")
+        release_error=ctypes.get_last_error() if not released else 0
+    need(seen and owned and released,
+         f"physical key not witnessed: seen={seen}; owned={owned}; released={released}; "
+         f"release_error={release_error}; screen_observed={accepted_early}; focus={focus}")
 
 def prove_continue(game,tmp):
     hook=game/"Data/kanto_reindexed_continue.rb";need(not hook.exists(),"stale observer")

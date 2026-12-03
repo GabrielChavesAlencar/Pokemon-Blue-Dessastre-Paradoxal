@@ -251,7 +251,13 @@ class Opening:
         for step in range(18):
             choice = self.checkpoint(f"pause_{step}")
             if choice == "Save":
-                self.press()
+                if replace:
+                    # Release as soon as the game enters the real save screen.
+                    # A foreground change or dialog still aborts the key proof.
+                    physical_key(self.job, self.pid, self.game, self.slot, vk=0x20, scancode=0x39,
+                                 accepted=lambda: self.cue("save_screen") == "File A")
+                else:
+                    self.press()
                 break
             vk, code = ARROWS[6]
             physical_key(self.job, self.pid, self.game, self.slot, vk=vk, scancode=code,
