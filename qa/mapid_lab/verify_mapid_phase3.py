@@ -66,6 +66,14 @@ def smoke_installed(exe, root, tmp, mesa, revision):
                         raise
                     time.sleep(.10)
     verify_current(root, revision)
+    # The launcher needs the runner's real LocalAppData to locate the Lab.
+    # Retire only the clean smoke profile, under the same disposable root.
+    for home in {Path(os.environ[key]).resolve(strict=True) for key in ("APPDATA", "LOCALAPPDATA")}:
+        namespace = d.all_parents(home / "Blue MapID Lab")
+        if namespace.exists():
+            retained = d.plain(home / f"Blue MapID Lab phase3-smoke-{revision}")
+            d.need(not retained.exists() and namespace.is_dir(), "unexpected smoke profile")
+            namespace.rename(retained)
 
 
 @contextmanager
@@ -205,17 +213,20 @@ def run():
         sentinel = folder / name
         sentinel.write_bytes(b"isolated outside-profile sentinel")
         outside[folder] = (d.digest(sentinel), stamps(folder))
-    output = run_setup(old, "--install")
-    verify_current(root, BASELINE)
+    final_only = "--final-only" in sys.argv
+    first_exe, first_revision = (new, revision) if final_only else (old, BASELINE)
+    output = run_setup(first_exe, "--install")
+    verify_current(root, first_revision)
     d.need("MAPID_SETUP_SHARED_RECIPE_990_STAGED maps=990" in output and
            "MAPID_SETUP_RUNTIME_COMPILED_NO_QA maps=990" in output and
-           f"MAPID_SETUP_EXE_INSTALL_OK revision={BASELINE}" in output,
+           f"MAPID_SETUP_EXE_INSTALL_OK revision={first_revision}" in output,
            "clean executable install did not use the verified recipe")
     print("MAPID_PHASE3_CLEAN_INSTALL_OK maps=990", flush=True)
-    old_install_controls(old, new, root, revision)
-    interrupted_download(fault, cache, root)
-    update_with_failed_swap(old, new, root, cache, tmp, mesa, revision)
-    run_setup(new, "--install")
+    if not final_only:
+        old_install_controls(old, new, root, revision)
+        interrupted_download(fault, cache, root)
+        update_with_failed_swap(old, new, root, cache, tmp, mesa, revision)
+        run_setup(new, "--install")
     # The existing SDL smoke proof creates its own temp directory per invocation.
     final_smoke = tmp / "phase3-active-smoke"
     final_smoke.mkdir()
