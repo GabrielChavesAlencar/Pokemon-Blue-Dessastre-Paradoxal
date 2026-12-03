@@ -28,17 +28,8 @@ module BlueMapIDIntegratedUnova
     config = load_data("Data/blue-mapid-ur03-config.dat")
     W.require!(config.fetch("map_ids").values.sort == (4000..4006).to_a,
                "unexpected Unova fixture IDs")
-    existing=GameData::Encounter::DATA.dup
-    W.require!(!existing.key?(:"4004_0"),"Unova opening would overwrite stock encounters")
-    trace("compile exact route encounters")
-    Compiler.send(:compile_encounters,"Data/blue-mapid-ib04-unova-encounters.txt")
-    new_data=GameData::Encounter::DATA.dup
-    W.require!(new_data.keys==[:"4004_0"] && GameData::Encounter.get(4004,0),
-               "Unova encounter compiler used the wrong scope")
-    GameData::Encounter::DATA.replace(existing.merge(new_data))
-    GameData::Encounter.save
-    W.require!(existing.all? { |k,v| GameData::Encounter::DATA.fetch(k) == v },
-               "another region's encounters changed")
+    W.require!(BlueMapIDCompileGeography.compile_unova("Data/blue-mapid-ib04-unova-encounters.txt")==1,
+               "runtime compiler did not add the Unova route table")
 
     trace("prepare anonymous probe after Hoenn")
     # This is a geometry and event probe, not a title-menu test or a regional

@@ -7,20 +7,8 @@ module BlueMapIDIntegratedHoenn
     need(pbUseHiddenMove(mon,:DIVE),"native Dive callback refused")
   end
   def self.run
-    original=GameData::MapMetadata::DATA.dup
-    need(!original.key?(2002) && !original.key?(2003) &&
-         original.values.none? { |record| record.dive_map_id==2003 },"existing Dive destination would collide")
-    Compiler.send(:compile_map_metadata,"Data/blue-mapid-ib04-hoenn-metadata.txt")
-    compiled=GameData::MapMetadata::DATA.dup
-    need(compiled.keys.sort==[2002,2003] && compiled.fetch(2002).dive_map_id==2003 &&
-         compiled.fetch(2003).dive_map_id.nil?,"native compiler read a different Dive link")
-    GameData::MapMetadata::DATA.replace(original.merge(compiled))
-    GameData::MapMetadata.save
-    GameData::MapMetadata.load
-    need(GameData::MapMetadata::DATA.keys.sort==(original.keys+[2002,2003]).sort &&
-         original.all? { |id,rec| Marshal.dump(GameData::MapMetadata.get(id))==Marshal.dump(rec) },
-         "prior native map metadata changed")
-
+    need(BlueMapIDCompileGeography.compile_hoenn("Data/blue-mapid-ib04-hoenn-metadata.txt")==2,
+         "runtime compiler did not add two Hoenn map records")
     xy=[10,3] # First certified source coordinate in HR03.
     $map_factory.setup(2002)
     $game_player.moveto(*xy)

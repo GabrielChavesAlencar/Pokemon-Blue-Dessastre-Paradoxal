@@ -27,4 +27,58 @@ module BlueMapIDCompileGeography
     MapFactoryHelper.clear
     expected.size
   end
+
+  def self.compile_hoenn(src)
+    original=GameData::MapMetadata::DATA.dup
+    need(!original.key?(2002) && !original.key?(2003) &&
+         original.values.none? { |record| record.dive_map_id==2003 },"existing Dive destination would collide")
+    Compiler.send(:compile_map_metadata,src)
+    compiled=GameData::MapMetadata::DATA.dup
+    need(compiled.keys.sort==[2002,2003] && compiled.fetch(2002).dive_map_id==2003 &&
+         compiled.fetch(2003).dive_map_id.nil?,"native compiler read a different Dive link")
+    GameData::MapMetadata::DATA.replace(original.merge(compiled))
+    GameData::MapMetadata.save
+    GameData::MapMetadata.load
+    need(GameData::MapMetadata::DATA.keys.sort==(original.keys+[2002,2003]).sort &&
+         original.all? { |id,rec| Marshal.dump(GameData::MapMetadata.get(id))==Marshal.dump(rec) },
+         "prior native map metadata changed")
+    compiled.size
+  end
+
+  def self.compile_unova(src)
+    existing=GameData::Encounter::DATA.dup
+    need(!existing.key?(:"4004_0"),"Unova opening would overwrite stock encounters")
+    Compiler.send(:compile_encounters,src)
+    new_data=GameData::Encounter::DATA.dup
+    need(new_data.keys==[:"4004_0"] && GameData::Encounter.get(4004,0),
+               "Unova encounter compiler used the wrong scope")
+    GameData::Encounter::DATA.replace(existing.merge(new_data))
+    GameData::Encounter.save
+    GameData::Encounter.load
+    need(GameData::Encounter::DATA.keys.sort_by(&:to_s)==(existing.keys+[:"4004_0"]).sort_by(&:to_s) &&
+         existing.all? { |id, rec| Marshal.dump(GameData::Encounter::DATA.fetch(id))==Marshal.dump(rec) },
+         "another region's encounters changed")
+    new_data.size
+  end
+
+  def self.mount_kalos(overlay)
+    ids = (5000..5010).to_a
+    cfg = load_data("#{overlay}/config.dat")
+    need(cfg.fetch("ids") == ids, "wrong Kalos opening IDs")
+    original_index = File.binread("Data/MapInfos.rxdata")
+    original_palette = File.binread("Data/Tilesets.rxdata")
+    ids.each do |id|
+      name = "Map#{id}.rxdata"
+      target = "Data/#{name}"
+      need(load_data(target).events.empty?, "Kalos map already has events: #{id}")
+      File.binwrite(target, File.binread("#{overlay}/#{name}"))
+    end
+    need(File.binread("Data/MapInfos.rxdata") == original_index &&
+               File.binread("Data/Tilesets.rxdata") == original_palette, "Kalos rewrote shared tables")
+    edges = cfg.fetch("doors").to_h { |door| [door.values_at("source", "destination"), door] }
+    journey = cfg.fetch("journey")
+    need(edges.size == 20 && journey.size == 21 && journey.uniq.sort == ids &&
+               journey.first == 5000 && journey.last == 5000, "wrong Kalos route")
+    cfg
+  end
 end

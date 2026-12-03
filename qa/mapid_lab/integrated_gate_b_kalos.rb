@@ -9,23 +9,9 @@ module BlueMapIDIntegratedKalos
 
   def self.run
     trace("mount event-only QA overlay")
-    ids = (5000..5010).to_a
-    cfg = load_data("#{OVERLAY}/config.dat")
-    W.require!(cfg.fetch("ids") == ids, "wrong Kalos opening IDs")
-    original_index = File.binread("Data/MapInfos.rxdata")
-    original_palette = File.binread("Data/Tilesets.rxdata")
-    ids.each do |id|
-      name = "Map#{id}.rxdata"
-      target = "Data/#{name}"
-      W.require!(load_data(target).events.empty?, "Kalos map already has events: #{id}")
-      File.binwrite(target, File.binread("#{OVERLAY}/#{name}"))
-    end
-    W.require!(File.binread("Data/MapInfos.rxdata") == original_index &&
-               File.binread("Data/Tilesets.rxdata") == original_palette, "Kalos rewrote shared tables")
+    cfg = BlueMapIDCompileGeography.mount_kalos(OVERLAY)
     edges = cfg.fetch("doors").to_h { |door| [door.values_at("source", "destination"), door] }
     journey = cfg.fetch("journey")
-    W.require!(edges.size == 20 && journey.size == 21 && journey.uniq.sort == ids &&
-               journey.first == 5000 && journey.last == 5000, "wrong Kalos route")
     $PokemonGlobal.surfing = false
     $PokemonGlobal.diving = false
     pbUpdateVehicle
