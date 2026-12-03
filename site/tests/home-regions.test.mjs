@@ -17,7 +17,7 @@ test('the homepage shows precisely the nine official regions before the separate
   assert.ok(html.indexOf('data-home-region="paldea"')<html.indexOf('id="home-original-title"'));
   assert.match(html,/disponibilidade no jogo varia/);
   assert.doesNotMatch(html,/Miraidon|hero-specimen|spotlight-grid/);
-  assert.equal([...html.matchAll(/class="home-region-emblem"/g)].length,9);
+  assert.equal([...html.matchAll(/class="home-region-map"/g)].length,9);
   assert.match(html, /<section class="quick-links" aria-label="Explore o portal"/);
   assert.match(html, /<section class="section home-guides">/);
 });
@@ -31,4 +31,17 @@ test('regional links use existing atlas or generation routes without treating al
   for (const route of ['/apresentacao','/downloads','/status-implementacao','/pokedex?geracao=dessastre-paradoxal']){
     assert.ok(html.includes('href="'+route+'"'),route);
   }
+});
+
+test('all nine atlas crops use a single existing image and distinct in-bounds windows',()=>{
+  const img=readFileSync(new URL('../public/assets/home/poke-world.jpg',import.meta.url));
+  assert.equal(img.readUInt16BE(0),0xffd8);
+  assert.equal(new Set(homeRegions.map(r=>r.crop.join(' '))).size,9);
+  for (const {crop,name} of homeRegions){
+    const [x,y,w,h]=crop;
+    assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=2048&&y+h<=1281,name);
+    assert.match(html,new RegExp('viewBox="'+crop.join(' ')+'"'));
+    assert.ok(html.includes('aria-label="Recorte do mapa de '+name+'"'));
+  }
+  assert.equal([...html.matchAll(/href="\/assets\/home\/poke-world\.jpg"/g)].length,9);
 });
