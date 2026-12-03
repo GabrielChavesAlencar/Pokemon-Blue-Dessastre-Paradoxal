@@ -1,0 +1,53 @@
+name: Blue MapID QA - inventário Decades no runtime Windows
+on:
+  push:
+    branches: [qa/mapid-decades-9000]
+permissions:
+  contents: read
+jobs:
+  assemble:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-decades-9000'
+    runs-on: windows-2022
+    timeout-minutes: 37
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar rejeições da projeção
+        shell: pwsh
+        run: python -B qa/mapid_lab/test_decades_9000.py
+      - name: Instalar no runner e inventariar os donos de Decades
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $recipePin = Join-Path $env:RUNNER_TEMP 'blue-mapid-recipe.txt'
+          [IO.File]::WriteAllText($recipePin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$recipePin,blue-mapid-recipe.txt" "$source"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a preparação do instalador.' }
+          $env:LC_ALL = 'C'
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $env:BLUE_MAPID_SETUP_HOSTED_MESA
+          if ((Get-FileHash $env:BLUE_MAPID_SETUP_HOSTED_MESA -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de CI inesperado.' }
+          $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'BlueMapIDLabDeployment'
+          if (Test-Path -LiteralPath $root) { throw 'QA exige uma raiz nova.' }
+          python -c "from pathlib import Path; import sys; from scripts.mapid_windows.deployment import own; own(Path(sys.argv[1]))" "$root"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar raiz de QA.' }
+          $output = Join-Path $env:RUNNER_TEMP 'blue-mapid-setup-install.log'
+          & $exe --install | Tee-Object -FilePath $output
+          if ($LASTEXITCODE -ne 0) { throw 'O exe não terminou a instalação.' }
+          $lines = @(Get-Content -LiteralPath $output)
+          if ($lines[0] -notmatch '^\[MapID Lab\] Iniciando a instala') { throw 'A instalação precisa mostrar progresso antes da rede.' }
+          if (-not ($lines -match '^\[MapID Lab\] Baixando os arquivos do projeto')) { throw 'Etapa visível do download ausente.' }
+          if ($lines -notcontains "MAPID_SETUP_EXE_INSTALL_OK revision=$env:GITHUB_SHA scratch_removed=1") { throw 'Instalação pelo exe não comprovada.' }
+          $data = Join-Path $root ('versions/' + $env:GITHUB_SHA + '/runtime/Data')
+          python -B qa/mapid_lab/decades_9000.py "$data" --mode runtime
+          if ($LASTEXITCODE -ne 0) { throw 'O inventário Decades divergiu no runtime montado.' }
