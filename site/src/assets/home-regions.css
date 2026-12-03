@@ -1,11 +1,11 @@
 /* Only the Início route uses these styles. */
 .home-page{padding-bottom:clamp(34px,6vw,78px)}
-.home-world{isolation:isolate;position:relative;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(16px,3vw,48px);margin-top:24px;padding:clamp(27px,4.6vw,67px);overflow:hidden;border:1px solid #354c5a;border-radius:20px;background:radial-gradient(ellipse at 86% 40%,#23434a 0,transparent 59%),linear-gradient(123deg,#121d2c,#0c1924 62%,#11252b)}
+.home-world{isolation:isolate;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(18px,2.6vw,36px);margin-top:24px;padding:clamp(24px,3.65vw,52px);overflow:hidden;border:1px solid #354c5a;border-radius:20px;background:radial-gradient(ellipse at 86% 40%,#23434a 0,transparent 59%),linear-gradient(123deg,#121d2c,#0c1924 62%,#11252b)}
 .home-world-copy{position:relative;z-index:1;min-width:0}
 .home-world-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:.5em .65em;color:#c7e4e2;font-size:11px;font-weight:700;letter-spacing:.11em}
 .home-world-kicker i{width:7px;height:7px;border-radius:50%;background:#9ce5d4;box-shadow:0 0 12px #9ce5d485}
 .home-world-kicker span{color:#91b6bc}
-.home-world h1{margin:17px 0 15px;color:#f4f8fb;font:800 clamp(46px,5.3vw,76px)/.9 'Barlow Condensed',sans-serif;letter-spacing:-.017em}
+.home-world h1{margin:17px 0 15px;color:#f4f8fb;font:800 clamp(46px,5.3vw,70px)/.9 'Barlow Condensed',sans-serif;letter-spacing:-.017em}
 .home-world h1 em{font-style:normal;color:#a2edda}
 .home-world-copy>p:not(.home-world-kicker){max-width:51ch;margin-bottom:25px;color:#c2d2dc;font-size:clamp(14px,1.3vw,17px);line-height:1.65}
 .home-world-copy strong{color:#e9fcf9}
@@ -62,11 +62,12 @@
 
 .home-legend{min-width:0;display:grid;place-items:center}
 .home-legend-slide{width:100%}
-.home-legend-species{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(2px,.9vw,12px);min-height:clamp(172px,22vw,315px);margin:0;padding:0;list-style:none}
+.home-legend-species{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(2px,.9vw,12px);min-height:clamp(176px,22vw,320px);margin:0;padding:0;list-style:none}
 .home-legend-species[data-size="1"]{grid-template-columns:minmax(0,1fr)}
 .home-legend-species li{min-width:0}
 .home-legend-species a{display:grid;place-items:center;border-radius:8px}
-.home-legend-species img{display:block;width:100%;height:auto;max-width:280px;aspect-ratio:1;object-fit:contain}
+.home-legend-species img{display:block;width:100%;height:auto;max-width:320px;aspect-ratio:1;object-fit:contain;transform:scale(1.22)}
+.home-legend-species[data-size="1"] img{max-width:360px;transform:scale(1.12)}
 .home-map-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .home-map-controls button{min-height:37px;min-width:38px;padding:0 9px;border:1px solid #426275;border-radius:7px;background:#172a38;color:#e0f5f4;font-size:13px;font-weight:700}
 .home-map-controls button:not([data-map="reset"]){font-size:23px;line-height:1}
@@ -87,6 +88,7 @@
 .home-atlas .home-map-credit{color:#aac0ce;font-size:11px}
 @media(max-width:660px){
   .home-legend-species{min-height:clamp(164px,54vw,255px)}
-  .home-legend-species img{max-width:240px}
+  .home-legend-species img{max-width:240px;transform:scale(1.13)}
+  .home-legend-species[data-size="1"] img{max-width:min(100%,270px);transform:scale(1.08)}
   .home-map-view{min-height:0;height:clamp(166px,55vw,360px)}
 }

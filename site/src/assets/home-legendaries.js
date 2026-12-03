@@ -22,13 +22,14 @@ export const legendaryRounds=[
   {region:'Paldea',species:[[1007,'KORAIDON','Koraidon'],[1008,'MIRAIDON','Miraidon']]},
   {region:'Paldea',species:[[1024,'TERAPAGOS','Terapagos']]},
 ];
-export const legendaryArtwork=number=>`https://www.pokemon.com/static-assets/content-assets/cms2/img/pokedex/detail/${String(number).padStart(3,'0')}.png`;
+export const legendaryArtwork=number=>art(number);
+const compactArtwork=number=>`https://www.pokemon.com/static-assets/content-assets/cms2/img/pokedex/detail/${String(number).padStart(3,'0')}.png`;
 
 export function legendaryRound(index){
   const {species}=legendaryRounds[index];
   return `<ul class="home-legend-species" data-size="${species.length}">
     ${species.map(([number,id,name])=>`<li><a href="/pokedex/${id}" aria-label="Ver ${esc(name)} na Pokédex">
-      <img src="${legendaryArtwork(number)}" data-art-fallback="${art(number)}" width="215" height="215" alt="" decoding="async" />
+      <img src="${legendaryArtwork(number)}" data-art-fallback="${compactArtwork(number)}" width="475" height="475" alt="" decoding="async" />
     </a></li>`).join('')}
   </ul>`;
 }

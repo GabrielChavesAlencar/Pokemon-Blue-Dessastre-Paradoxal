@@ -24,7 +24,7 @@ test('rounds place Mewtwo solo, Ho-Oh and Lugia together, then Kyogre and Groudo
 
 test('the showcase renders images only, with accessible Pokédex links and no carousel controls',()=>{
   const html=homeLegendaryShowcase();
-  assert.match(html,/<img .*pokedex\/detail\/150\.png/);
+  assert.match(html,/<img .*official-artwork\/150\.png/);
   assert.match(html,/aria-label="Ver Mewtwo na Pokédex"/);
   assert.doesNotMatch(html,/<(?:button|header|p|strong|b|span)\b|data-legend-count|data-legend-status/);
   assert.equal(html.replace(/<[^>]+>/g,'').trim(),'');
