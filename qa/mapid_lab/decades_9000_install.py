@@ -120,9 +120,9 @@ def scoped_references(checkout, runtime, manifest, old):
             twin_size = [twin_raw["@width"], twin_raw["@height"]]
             need(all(type(value) is int and 3 < value < 256 for value in twin_size),
                  "unexpected Twinleaf terrain dimensions")
-            old = replacement.index("  def self.sinnoh_points\n")
-            after = replacement.index("  def self.source_valid?(", old)
-            replacement = replacement[:old] + replacement[after:]
+            sinnoh_start = replacement.index("  def self.sinnoh_points\n")
+            after = replacement.index("  def self.source_valid?(", sinnoh_start)
+            replacement = replacement[:sinnoh_start] + replacement[after:]
             need(replacement.count("sinnoh_points&.[](1)") == 1, "Sinnoh destination call site changed")
             replacement = replacement.replace("sinnoh_points&.[](1)", "sinnoh_points&.first")
             start = replacement.index("  def self.attach_sinnoh_agent(")
