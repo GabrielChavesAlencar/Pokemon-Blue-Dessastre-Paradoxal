@@ -18,7 +18,7 @@ from windows_load_menu import KeyboardRecord,InputRecord,InputPacket
 
 MARKER="MAPID_KANTO_KR05A_CONTINUE_BUTTON_DINER_598_DISK_OK"
 
-def inject(raw):
+def inject(raw, *, migration=False):
     reader=Marshal(raw);rows=reader.read()
     main=[r for r in rows if r[1]==b"Main"]
     need(len(main)==1 and reader.i==len(raw),"bad native Main")
@@ -35,6 +35,9 @@ def inject(raw):
     end
     exit
 '''
+    if migration:
+        added=added.replace("kanto_reindexed_continue.rb","integrated_save_migration.rb").replace(
+            "KantoReindexedContinue.run","BlueMapIDIntegratedMigration.run")
     main[0][2]=RubyString(zlib.compress(text.replace(anchor,added).encode()))
     return b"\x04\x08"+dump(rows)
 
