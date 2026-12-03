@@ -49,6 +49,33 @@ def scoped_references(checkout, runtime, manifest, old):
 ''' + before[end:]
             need(replacement.count("DECADES_AGENT_MAP = 77\n") == 1, "Cherryhill constant changed")
             replacement = replacement.replace("DECADES_AGENT_MAP = 77\n", "DECADES_AGENT_MAP = 9077\n")
+            catalog = json.loads((checkout / "qa/mapid_lab/johto_lab_candidate.json").read_bytes())
+            registry = json.loads((checkout / "qa/mapid_lab/extended_registry.json").read_bytes())
+            key = "johto:author:map_079"
+            town = next(row for row in catalog["maps"] if row["key"] == key)
+            need(town["source_id"] == 79 and town["id"] == registry["maps"][key]["id"] == 1002 and
+                 registry["maps"][key]["owner"] == "johto" and town["title"] == "New Bark Town",
+                 "New Bark ownership changed")
+            need(replacement.count("BlueRegionStart.johto_town_point") == 2 and
+                 replacement.count("BlueRegionStart.johto_agent_point") == 4,
+                 "shared Johto travel call sites changed")
+            gate = replacement.index("  def self.johto_installed?\n")
+            after_gate = replacement.index("  def self.hoenn_installed?\n", gate)
+            replacement = replacement[:gate] + replacement[after_gate:]
+            replacement = replacement.replace("BlueRegionStart.johto_town_point", "lab_johto_points&.first")
+            replacement = replacement.replace("BlueRegionStart.johto_agent_point", "lab_johto_points&.last")
+            need(replacement.count("BlueRegionTravel.attach_agents(self)") == 1,
+                 "native agent setup hook changed")
+            replacement = replacement.replace("BlueRegionTravel.attach_agents(self)",
+                                              "BlueRegionTravel.attach_agents(self) unless @blue_lab_terrain_probe")
+            agent_at = replacement.index("  def self.attach_johto_agent(")
+            agent_end = replacement.index("  # Pallet Town", agent_at)
+            agent = replacement[agent_at:agent_end]
+            need(agent.count("    page.trigger = 0") == 1, "Johto agent page changed")
+            replacement = replacement[:agent_at] + agent.replace(
+                "    page.trigger = 0", "    page.graphic.direction = point[3]\n    page.trigger = 0"
+            ) + replacement[agent_end:]
+            replacement += "\n" + (checkout / "scripts/mapid_windows/JohtoTravel.rb").read_text(encoding="utf8")
         changed[target] = replacement.encode("utf-8")
 
     phone = plain(runtime / PHONE).read_bytes()

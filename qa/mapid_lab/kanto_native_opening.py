@@ -1,4 +1,5 @@
 """Drive the authored Pallet opening through native Windows input."""
+import os
 import time
 
 from kanto_reindexed_continue import physical_key, physical_space
@@ -218,8 +219,16 @@ class Opening:
             raise RuntimeError("The actual Oak Lab battle did not yield victory: " + verdict)
         self.approach(277, 1, "touch")
         self.checkpoint("pallet_return")
-        self.travel(276, "KANTO", "DECADES")
-        self.travel(self.cherryhill, "DECADES", "KANTO")
+        if os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-regional-travel-johto":
+            self.travel(276, "KANTO", "JOHTO")
+            self.checkpoint("johto_available_KANTO")
+            self.checkpoint("johto_arrival")
+            self.travel(1002, "JOHTO", "DECADES")
+            self.travel(self.cherryhill, "DECADES", "KANTO")
+            self.checkpoint("johto_available_DECADES")
+        else:
+            self.travel(276, "KANTO", "DECADES")
+            self.travel(self.cherryhill, "DECADES", "KANTO")
 
     def save(self):
         if self.checkpoint("round_trip_field") != "276,18,8":

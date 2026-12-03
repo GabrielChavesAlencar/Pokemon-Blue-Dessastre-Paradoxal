@@ -105,7 +105,16 @@ module BlueMapIDKantoOpeningQA
     if @agent && call && event.method_id == :pbShowCommands && event.binding.local_variable_defined?(:defaultCmd)
       labels = event.binding.local_variable_get(:commands)
       native = event.binding.local_variable_get(:defaultCmd)
-      name = @agent == "KANTO" ? "DECADES" : "KANTO"
+      if ENV["BLUE_MAPID_QA_JOHTO"] == "1"
+        johto = _INTL("{1} (viajar)", BlueRegions.info("JOHTO")["name"])
+        if %w[KANTO DECADES].include?(@agent)
+          raise "Johto unavailable in the native #{@agent} NPC menu" unless labels.include?(johto)
+          mark("johto_available_#{@agent}", "native_menu")
+        end
+        name = {"KANTO"=>"JOHTO", "JOHTO"=>"DECADES", "DECADES"=>"KANTO"}.fetch(@agent)
+      else
+        name = @agent == "KANTO" ? "DECADES" : "KANTO"
+      end
       expected = _INTL("{1} (viajar)", BlueRegions.info(name)["name"])
       index = labels.index(expected)
       mark("agent_choice_#{@agent}", index) if index && native == 0
@@ -127,6 +136,15 @@ module BlueMapIDKantoOpeningQA
     elsif !call && event.method_id == :travel && event.return_value == true
       map = region == "DECADES" ? Integer(ENV.fetch("BLUE_MAPID_QA_CHERRYHILL", "77")) : 276
       state = BlueRegions.snapshot
+      if region == "JOHTO" && ENV["BLUE_MAPID_QA_JOHTO"] == "1"
+        arrival, npc = BlueRegionTravel.lab_johto_points
+        map = arrival[0]
+        invalid = BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
+        raise "invalid native New Bark arrival" unless position == arrival.first(3) &&
+          $game_player.direction == arrival[3] && !invalid && state["leagues"].empty? &&
+          $game_map.events.values.any? { |event| regional_agent?(event) && [event.x,event.y] == npc[1,2] }
+        mark("johto_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
+      end
       raise "unexpected regional arrival: #{position.inspect}" unless position.first == map &&
         state["initial"] == "KANTO" && (region != "KANTO" || position == [276,18,8]) &&
         $player.party.length == 1 && $player.party.first.personalID == @starter_identity &&

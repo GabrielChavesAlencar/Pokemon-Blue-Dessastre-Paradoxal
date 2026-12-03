@@ -42,7 +42,8 @@ def inject(raw):
 
 def run(root, tmp, mesa, revision):
     branch = os.getenv("GITHUB_REF")
-    projected = branch in ("refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase3")
+    projected = branch in ("refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase3",
+                           "refs/heads/qa/mapid-regional-travel-johto")
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            (projected or branch == "refs/heads/qa/mapid-kanto-native-start") and
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
@@ -62,6 +63,8 @@ def run(root, tmp, mesa, revision):
     env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
     env.update(BLUE_MAPID_KANTO_START_PROOF=str(profile), BLUE_MAPID_KANTO_START_SAVE=str(saves),
                BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+    if branch == "refs/heads/qa/mapid-regional-travel-johto":
+        env["BLUE_MAPID_QA_JOHTO"] = "1"
     if projected:
         env["BLUE_MAPID_QA_CHERRYHILL"] = "9077"
     script = d.plain(game / "Data/Scripts.rxdata")

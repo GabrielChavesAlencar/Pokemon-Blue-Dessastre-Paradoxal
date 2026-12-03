@@ -191,7 +191,8 @@ def run():
     revision = d.version(os.environ["GITHUB_SHA"])
     d.need(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true" and
            os.environ.get("GITHUB_REPOSITORY") == REPOSITORY and
-           os.environ.get("GITHUB_REF") == BRANCH and revision != BASELINE,
+           os.environ.get("GITHUB_REF") in (BRANCH, "refs/heads/qa/mapid-regional-travel-johto") and
+           revision != BASELINE,
            "phase 3 verifier runs only on the official disposable Windows runner")
     local = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True)
     roaming = Path(os.environ["APPDATA"]).resolve(strict=True)
