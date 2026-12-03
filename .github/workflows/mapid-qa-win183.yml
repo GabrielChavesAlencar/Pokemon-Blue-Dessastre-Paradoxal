@@ -1,0 +1,75 @@
+name: Blue MapID QA - recuperar staging interrompido
+on:
+  push:
+    branches: [qa/mapid-win183-native]
+permissions:
+  contents: read
+jobs:
+  assemble:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-win183-native'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Executar o instalador real duas vezes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $recipePin = Join-Path $env:RUNNER_TEMP 'blue-mapid-recipe.txt'
+          [IO.File]::WriteAllText($recipePin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$recipePin,blue-mapid-recipe.txt" "$source"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a preparação do instalador.' }
+          $env:LC_ALL = 'C'
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $env:BLUE_MAPID_SETUP_HOSTED_MESA
+          if ((Get-FileHash $env:BLUE_MAPID_SETUP_HOSTED_MESA -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de CI inesperado.' }
+          $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'BlueMapIDLabDeployment'
+          if (Test-Path -LiteralPath $root) { throw 'QA exige uma raiz nova.' }
+          python -c "from pathlib import Path; import sys; from scripts.mapid_windows.deployment import own; own(Path(sys.argv[1]))" "$root"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar raiz de QA.' }
+          $orphan = Join-Path $root "incoming/$env:GITHUB_SHA/runtime"
+          [void][IO.Directory]::CreateDirectory($orphan)
+          $old = Join-Path $orphan 'Game.exe'
+          [IO.File]::WriteAllBytes($old, [byte[]](17,38,0,229))
+          $oldHash = (Get-FileHash -LiteralPath $old).Hash
+          $output = Join-Path $env:RUNNER_TEMP 'blue-mapid-setup-install.log'
+          & $exe --install | Tee-Object -FilePath $output
+          if ($LASTEXITCODE -ne 0) { throw 'O exe não terminou a instalação.' }
+          $lines = @(Get-Content -LiteralPath $output)
+          if ($lines[0] -notmatch '^\[MapID Lab\] Iniciando a instala') { throw 'A instalação precisa mostrar progresso antes da rede.' }
+          if (-not ($lines -match '^\[MapID Lab\] Baixando os arquivos do projeto')) { throw 'Etapa visível do download ausente.' }
+          if ($lines -notcontains "MAPID_SETUP_EXE_INSTALL_OK revision=$env:GITHUB_SHA scratch_removed=1") { throw 'Instalação pelo exe não comprovada.' }
+          $again = @(& $exe --install)
+          if ($LASTEXITCODE -ne 0 -or ($again -join '|') -ne "MAPID_SETUP_EXE_INSTALL_UNCHANGED revision=$env:GITHUB_SHA downloads=0") { throw 'O exe repetiu a instalação desnecessariamente.' }
+          $again | Write-Output
+          $local = [Environment]::GetFolderPath('LocalApplicationData')
+          $game = Join-Path $local "BlueMapIDLabDeployment/versions/$env:GITHUB_SHA/runtime"
+          if (!(Test-Path (Join-Path $game 'Game.exe')) -or (Test-Path (Join-Path $game 'opengl32.dll'))) { throw 'Runtime ausente ou renderer de teste mantido.' }
+          Write-Output 'MAPID_SETUP_EXE_FIRST_AND_REPEAT_INSTALL_VERIFIED game_installed=1 downloads_on_repeat=0 launched=0'
+          $retained = @(Get-ChildItem -LiteralPath (Join-Path $root 'incoming') -Directory -Filter 'retained-*')
+          if ($retained.Count -ne 1) { throw 'Staging antigo não foi preservado uma única vez.' }
+          $old = Join-Path $retained[0].FullName 'staging/runtime/Game.exe'
+          if ((Get-FileHash -LiteralPath $old).Hash -ne $oldHash) { throw 'Os bytes antigos foram alterados.' }
+          if (Test-Path -LiteralPath (Join-Path $root "incoming/$env:GITHUB_SHA")) { throw 'Staging ativo inesperado.' }
+          @'
+          import sys
+          from pathlib import Path
+          from scripts.mapid_windows.deployment import read_state, verify
+          root, revision = Path(sys.argv[1]), sys.argv[2]
+          state = read_state(root)
+          assert state["current"]["revision"] == revision and state["previous"] is None
+          verify(root / "versions" / revision, revision, state["current"]["manifest_sha256"])
+          print("MAPID_QA_WIN183_RECOVERED old_bytes_preserved=1 active_manifest_verified=1 repeat_downloads=0")
+          '@ | python - "$root" "$env:GITHUB_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'Estado ativo ou manifesto divergente.' }

@@ -131,8 +131,12 @@ def inventory(runtime):
 
 
 def manifest_for(folder, rev):
+    return manifest_for_runtime(folder/"runtime",rev)
+
+
+def manifest_for_runtime(runtime, rev):
     rev=version(rev)
-    files=inventory(folder/"runtime")
+    files=inventory(runtime)
     need({"Game.exe","Data/MapInfos.rxdata","Data/Tilesets.rxdata"}<=files.keys(),
          "essential runtime files missing")
     return {"schema":OWNER,"revision":rev,"files":files}
@@ -168,44 +172,58 @@ def read_state(root):
 
 @contextmanager
 def lock(root):
-    path=plain(root/"transaction.lock")
-    try:
-        path.mkdir()
-    except FileExistsError as exc:
-        raise ValueError("another installer owns this isolated root") from exc
-    try:
+    path = plain(root / "transaction.lock")
+    # Keep the lock file so all processes lock the same object. A directory
+    # belongs to the legacy lock scheme and cannot safely be retired here.
+    need(not path.exists() or (path.is_file() and path.stat().st_size == 0),
+         "legacy or invalid deployment lock")
+    with path.open("a+b") as handle:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise ValueError("could not acquire deployment lock: " + str(exc)) from exc
+        # Closing the handle releases the OS lock, including on process exit.
         yield
-    finally:
-        path.rmdir()
 
 
 def publish(root, rev, pin, interrupt=lambda point: None):
     root=own(root)
+    with lock(root):
+        return publish_locked(root,rev,pin,interrupt)
+
+
+def publish_locked(root, rev, pin, interrupt=lambda point: None):
+    """Publish an already prepared candidate while holding the deployment lock."""
     rev=version(rev)
     current={"revision":rev,"manifest_sha256":pin}
-    with lock(root):
-        state=read_state(root)
-        destination=root/"versions"/rev
-        incoming=root/"incoming"/rev
-        if state is not None and state["current"]==current:
-            verify(destination,rev,pin)
-            return "unchanged"
-        if plain(destination).exists():
-            verify(destination,rev,pin)
-        else:
-            verify(incoming,rev,pin)
-            interrupt("before_move")
-            os.rename(incoming,destination)
-            interrupt("after_move")
-            verify(destination,rev,pin)
-        if state is not None:
-            prev=state["current"]
-            verify(root/"versions"/prev["revision"],prev["revision"],prev["manifest_sha256"])
-        else:
-            prev=None
-        interrupt("before_pointer")
-        atomic(root/"state.json",wire({"schema":OWNER,"current":current,"previous":prev}))
-        return "installed" if prev is None else "updated"
+    state=read_state(root)
+    destination=root/"versions"/rev
+    incoming=root/"incoming"/rev
+    if state is not None and state["current"]==current:
+        verify(destination,rev,pin)
+        return "unchanged"
+    if plain(destination).exists():
+        verify(destination,rev,pin)
+    else:
+        verify(incoming,rev,pin)
+        interrupt("before_move")
+        os.rename(incoming,destination)
+        interrupt("after_move")
+        verify(destination,rev,pin)
+    if state is not None:
+        prev=state["current"]
+        verify(root/"versions"/prev["revision"],prev["revision"],prev["manifest_sha256"])
+    else:
+        prev=None
+    interrupt("before_pointer")
+    atomic(root/"state.json",wire({"schema":OWNER,"current":current,"previous":prev}))
+    return "installed" if prev is None else "updated"
 
 
 def rollback(root):
