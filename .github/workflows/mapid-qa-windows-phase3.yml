@@ -55,5 +55,48 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar renderer de QA.' }
           $mode = @()
           if ($env:GITHUB_EVENT_NAME -eq 'push') { $mode += '--final-only' }
-          python -B qa/mapid_lab/verify_mapid_phase3.py @mode
+          $qaLog = Join-Path $env:RUNNER_TEMP 'mapid-phase3-proof.log'
+          python -B qa/mapid_lab/verify_mapid_phase3.py @mode | Tee-Object -FilePath $qaLog
           if ($LASTEXITCODE -ne 0) { throw 'A prova Windows do instalador falhou.' }
+      - name: Cifrar somente o instalador validado para o destinatário
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          # Only the Dot recipient can decrypt this handoff. Never upload the
+          # readable editor/installer, donor assets, runtime, or save fixtures.
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $payload = [IO.File]::ReadAllBytes($exe)
+          if ($payload.Length -gt 1048576 -or $payload[0] -ne 77 -or $payload[1] -ne 90) { throw 'Execução não corresponde ao instalador compilado.' }
+          $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $proof = @(Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'mapid-phase3-proof.log') |
+            Where-Object { $_ -cmatch "^MAPID_PHASE3_COMPLETE revision=$env:GITHUB_SHA external_unchanged=3 exe_sha256=[0-9a-f]{64} published=0$" })
+          if ($proof.Count -ne 1 -or $proof[0] -cne "MAPID_PHASE3_COMPLETE revision=$env:GITHUB_SHA external_unchanged=3 exe_sha256=$sha published=0") {
+            throw 'O SHA-256 do executável diverge da prova final.'
+          }
+          $aad = [Text.Encoding]::UTF8.GetBytes("$env:GITHUB_SHA`n$sha`nBlue-MapID-Lab.exe")
+          $key = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+          $nonce = [Security.Cryptography.RandomNumberGenerator]::GetBytes(12)
+          $cipher = [byte[]]::new($payload.Length)
+          $tag = [byte[]]::new(16)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $aes = [Security.Cryptography.AesGcm]::new($key, 16)
+          try {
+            $recipient = [Security.Cryptography.RSAParameters]::new()
+            $recipient.Modulus = [Convert]::FromBase64String('oR+GLv1D4pQbbJldzDJ7z2+f1jtq41OhCy2+ceMr4p7dwJqPxYe2i25aqUMo1ch9g/n2GGFB5+fFKVcXUMuZfCyeFUHPXlkSHBHOPf8TgFFP2dhfB6t9g/rTtoY82+li2Bt+6KFFp1NlXX5/Pxp+7kou6Q+5RwNI2ozmT30UDTjQo0tv49gFt7o1aantb9E/nYUrz4eVxkJ3C046/VOz65LbvCrpSY4MCsc0yH56ghdmht3XyOdjnKJ8YVcV3PSeZpqoA99+M9+ftE1iu557UljF7+tO3MM58viK7QwE16H19gRXY/v0qeor4i6rGngm9pNEGfwlyqSeMVP6vj48OUvnUDQbpYud0e9iCsu68vbvcgS6M5lwfOenGAs3AuoSlFTbMS186Bk/9HIgi5YQg75dOJZxWSpKB5A799SbFmvfgM66SSNYZI33aLUioNa2cHyMfW1sLUtv9L0Et8J3jlvTUDoAGyru3SmYupXvoxP1D6I+uBApOARa5Twcnesh')
+            $recipient.Exponent = [Convert]::FromBase64String('AQAB')
+            $rsa.ImportParameters($recipient)
+            $wrapped = $rsa.Encrypt($key,[Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+            $aes.Encrypt($nonce,$payload,$cipher,$tag,$aad)
+            $record = @{ schema = 'blue-mapid-handoff-v1'; revision = $env:GITHUB_SHA; sha256 = $sha
+                         wrapped_key = [Convert]::ToBase64String($wrapped); nonce = [Convert]::ToBase64String($nonce)
+                         ciphertext = [Convert]::ToBase64String($cipher); tag = [Convert]::ToBase64String($tag) }
+            $record | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'mapid-sealed.json') -Encoding utf8
+          }
+          finally { $aes.Dispose(); $rsa.Dispose(); [Array]::Clear($key,0,$key.Length) }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push'
+        with:
+          name: blue-mapid-recipient-encrypted
+          path: ${{ runner.temp }}/mapid-sealed.json
+          if-no-files-found: error
+          retention-days: 1
