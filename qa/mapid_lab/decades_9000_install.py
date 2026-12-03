@@ -107,6 +107,33 @@ def scoped_references(checkout, runtime, manifest, old):
             replacement += ("\nmodule BlueRegionTravel\n"
                             f"  LAB_LITTLEROOT_NAME = {json.dumps(label, ensure_ascii=False)}.freeze\n"
                             f"  LAB_LITTLEROOT_SIZE = {dimensions}.freeze\nend\n")
+            sinnoh = json.loads((checkout / "qa/mapid_lab/sinnoh_lab_candidate.json").read_bytes())
+            twinleaf, = [row for row in sinnoh["maps"] if row["symbol"] == "SINNOH_TWINLEAF_TOWN"]
+            owner = registry["maps"][twinleaf["key"]]
+            need(twinleaf["reference_index"] == 454 and twinleaf["mapid"] == owner["id"] == 3002 and
+                 owner["owner"] == "sinnoh", "Twinleaf ownership changed")
+            twin_label = text(index[3002].attrs["@name"])
+            need("twinleaf" in twin_label.casefold() and
+                 all(twin_label != text(index[mid].attrs["@name"]) for mid in (3000, 3001)),
+                 "Twinleaf outdoor name mismatch")
+            twin_raw = loads(plain(runtime / "Data/Map3002.rxdata").read_bytes()).attrs
+            twin_size = [twin_raw["@width"], twin_raw["@height"]]
+            need(all(type(value) is int and 3 < value < 256 for value in twin_size),
+                 "unexpected Twinleaf terrain dimensions")
+            old = replacement.index("  def self.sinnoh_points\n")
+            after = replacement.index("  def self.source_valid?(", old)
+            replacement = replacement[:old] + replacement[after:]
+            need(replacement.count("sinnoh_points&.[](1)") == 1, "Sinnoh destination call site changed")
+            replacement = replacement.replace("sinnoh_points&.[](1)", "sinnoh_points&.first")
+            start = replacement.index("  def self.attach_sinnoh_agent(")
+            end = replacement.index("    map.events[event.id] =", start)
+            block = replacement[start:end].replace("    page.trigger = 0",
+                    "    page.graphic.direction = point[3]\n    page.trigger = 0", 1)
+            replacement = replacement[:start] + block + replacement[end:]
+            replacement += ("\nmodule BlueRegionTravel\n"
+                            f"  LAB_TWINLEAF_NAME = {json.dumps(twin_label, ensure_ascii=False)}.freeze\n"
+                            f"  LAB_TWINLEAF_SIZE = {twin_size}.freeze\nend\n")
+            print(f"MAPID_SETUP_TWINLEAF_OWNER reference=454 map=3002 name={twin_label!r} size={twin_size}", flush=True)
             print(f"MAPID_SETUP_LITTLEROOT_OWNER source=7 map=2000 name={label!r} size={dimensions}", flush=True)
         changed[target] = replacement.encode("utf-8")
 

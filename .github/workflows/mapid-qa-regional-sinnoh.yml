@@ -1,0 +1,49 @@
+name: MapID Windows - Agente Regional de Sinnoh
+on:
+  push:
+    branches: [qa/mapid-regional-travel-sinnoh]
+permissions:
+  contents: read
+jobs:
+  setup:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-regional-travel-sinnoh'
+    runs-on: windows-2022
+    timeout-minutes: 72
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar, interromper e recuperar pelo executável
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          function Build-Setup([string]$name, [string]$revision, [switch]$fault) {
+            $exe = Join-Path $env:RUNNER_TEMP $name
+            $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase3-recipe.txt'
+            [IO.File]::WriteAllText($pin, $revision, [Text.Encoding]::ASCII)
+            $argsCsc = @('/nologo','/target:exe','/platform:x64','/r:System.Web.Extensions.dll',
+                         '/r:System.IO.Compression.dll',"/out:$exe",
+                         "/resource:$manifest,blue-mapid-tools.json","/resource:$pin,blue-mapid-recipe.txt")
+            if ($fault) { $argsCsc += '/define:MAPID_PHASE3_TEST_FAULTS' }
+            & $csc @argsCsc "$source"
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar $name." }
+          }
+          Build-Setup 'Blue-MapID-Lab.exe' $env:GITHUB_SHA
+          $env:LC_ALL = 'C'
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $env:BLUE_MAPID_SETUP_HOSTED_MESA
+          if ((Get-FileHash $env:BLUE_MAPID_SETUP_HOSTED_MESA -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de CI inesperado.' }
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-play-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $env:BLUE_MAPID_SETUP_HOSTED_MESA "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar renderer de QA.' }
+          $qaLog = Join-Path $env:RUNNER_TEMP 'mapid-phase3-proof.log'
+          python -B qa/mapid_lab/verify_mapid_phase3.py --final-only | Tee-Object -FilePath $qaLog
+          if ($LASTEXITCODE -ne 0) { throw 'A prova Windows do instalador falhou.' }

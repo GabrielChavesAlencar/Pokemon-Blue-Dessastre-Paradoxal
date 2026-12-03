@@ -29,12 +29,27 @@ module BlueMapIDKantoStartQA
       TRACE.disable
       state = BlueRegions.snapshot
       position = [$game_map.map_id, $game_player.x, $game_player.y]
-      need(position == [276,18,8] && state["initial"] == "KANTO" && state["current"] == "KANTO" &&
+      twinleaf = ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
+      expected = twinleaf ? BlueRegionTravel.sinnoh_points&.first&.first(3) : [276,18,8]
+      need(expected && position == expected && state["initial"] == "KANTO" &&
+           state["current"] == (twinleaf ? "SINNOH" : "KANTO") &&
            $player.save_slot == "File A" && $player.badge_count.zero? && $player.party.length == 1 &&
            $player.party.first.species == :SQUIRTLE &&
            $player.party.first.personalID.to_s == ENV.fetch("BLUE_MAPID_KANTO_PARTY_ID"),
            "native Continue differs from the saved region, party, slot or map")
-      if ENV["BLUE_MAPID_QA_HOENN"] == "1"
+      if ENV["BLUE_MAPID_QA_SINNOH"] == "1"
+        history = [["KANTO","JOHTO",276,1002], ["JOHTO","HOENN",1002,2000],
+                   ["HOENN","SINNOH",2000,3002]]
+        history += [["SINNOH","DECADES",3002,9077], ["DECADES","KANTO",9077,276]] unless twinleaf
+        need(state.fetch("travel_history").last(history.length) == history &&
+             state["leagues"].empty?, "Continue did not preserve the physical Sinnoh route")
+        if twinleaf
+          record("twinleaf_continued.txt", "File A,3002,0,SQUIRTLE")
+          BlueMapIDKantoOpeningQA.resume_sinnoh
+          return
+        end
+        record("sinnoh_history.txt", "276,1002,2000,3002,9077,276")
+      elsif ENV["BLUE_MAPID_QA_HOENN"] == "1"
         history = state.fetch("travel_history")
         need(history.last(4) == [["KANTO","JOHTO",276,1002],["JOHTO","HOENN",1002,2000],
                                  ["HOENN","DECADES",2000,9077],["DECADES","KANTO",9077,276]] &&

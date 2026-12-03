@@ -77,6 +77,23 @@ module BlueRegionTravel
     lab_hoenn_points&.first
   end
 
+  def self.sinnoh_points
+    return nil unless installed?
+    index = load_data("Data/MapInfos.rxdata")
+    return nil unless index.is_a?(Hash) && index.size == 990 &&
+                      index[3002]&.name == LAB_TWINLEAF_NAME
+    path = "Data/Map3002.rxdata"
+    return nil unless pbRgssExists?(path)
+    raw = load_data(path)
+    return nil unless [raw.width,raw.height] == LAB_TWINLEAF_SIZE
+    map = Game_Map.new
+    map.instance_variable_set(:@blue_lab_terrain_probe, true)
+    map.setup(3002)
+    lab_terrain_pair(map, raw.width / 2, raw.height / 2, 8)
+  rescue StandardError
+    nil
+  end
+
   def self.johto_installed?
     !lab_johto_points.nil?
   end

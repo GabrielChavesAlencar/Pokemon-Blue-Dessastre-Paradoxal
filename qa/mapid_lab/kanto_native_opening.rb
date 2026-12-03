@@ -134,6 +134,16 @@ module BlueMapIDKantoOpeningQA
             mark("hoenn_available_JOHTO", "native_menu")
           end
         end
+        if ENV["BLUE_MAPID_QA_SINNOH"] == "1"
+          route["HOENN"] = "SINNOH"
+          route["SINNOH"] = "DECADES"
+          if @agent == "HOENN"
+            label = _INTL("{1} (viajar)", BlueRegions.info("SINNOH")["name"])
+            points = BlueRegionTravel.sinnoh_points
+            raise "Twinleaf unavailable: points=#{points.inspect} labels=#{labels.inspect}" unless
+              points && labels.include?(label)
+          end
+        end
         name = route.fetch(@agent)
       else
         name = @agent == "KANTO" ? "DECADES" : "KANTO"
@@ -178,6 +188,16 @@ module BlueMapIDKantoOpeningQA
           !BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
         mark("hoenn_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
       end
+      if region == "SINNOH" && ENV["BLUE_MAPID_QA_SINNOH"] == "1"
+        arrival, npc = BlueRegionTravel.sinnoh_points
+        map = 3002
+        raise "invalid native Twinleaf arrival" unless arrival.first == map &&
+          position == arrival.first(3) && $game_player.direction == arrival[3] &&
+          state["leagues"].empty? &&
+          $game_map.events.values.any? { |event| regional_agent?(event) && [event.x,event.y] == npc[1,2] } &&
+          !BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
+        mark("sinnoh_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
+      end
       raise "unexpected regional arrival: #{position.inspect}" unless position.first == map &&
         state["initial"] == "KANTO" && (region != "KANTO" || position == [276,18,8]) &&
         $player.party.length == 1 && $player.party.first.personalID == @starter_identity &&
@@ -214,15 +234,36 @@ module BlueMapIDKantoOpeningQA
     elsif receiver.is_a?(PokemonSaveScreen) && method == :slotSelectCommands && call
       binding = event.binding
       mark("save_slot", binding.local_variable_get(:choices)[binding.local_variable_get(:defaultCmd)])
+    elsif call && method == :pbShowCommands && @seen["save_slot"] &&
+          ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1" &&
+          event.binding.local_variable_defined?(:defaultCmd)
+      labels = event.binding.local_variable_get(:commands)
+      index = event.binding.local_variable_get(:defaultCmd)
+      if labels == [_INTL("Yes"), _INTL("No")] && [0,1].include?(index)
+        @save_confirmations ||= 0
+        mark("save_confirmation_#{@save_confirmations}", index)
+        @save_confirmations += 1
+      end
     elsif receiver.equal?(Game) && method == :save && !call && event.return_value &&
           event.binding.local_variable_defined?(:slot) && event.binding.local_variable_get(:slot) == "File A" &&
-          @seen["arrived_KANTO"]
+          @seen[save_arrival]
       mark("saved", "File A")
     end
   end
 
   def self.position
     [$game_map.map_id, $game_player.x, $game_player.y]
+  end
+
+  def self.save_arrival
+    return "arrived_SINNOH" if ENV["BLUE_MAPID_QA_SINNOH"] == "1" &&
+                               ENV["BLUE_MAPID_KANTO_CONTINUE"] != "1"
+    "arrived_KANTO"
+  end
+
+  def self.resume_sinnoh
+    @starter_identity = Integer(ENV.fetch("BLUE_MAPID_KANTO_PARTY_ID"))
+    TRACE.enable
   end
 
   def self.update
@@ -232,7 +273,7 @@ module BlueMapIDKantoOpeningQA
     mark("pallet", point.join(",")) if point == [276, 18, 8]
     mark("oak_lab", point.join(",")) if point == [277, 6, 12]
     mark("pallet_return", point.join(",")) if point == [276,28,14] && @starter_identity
-    if @seen["arrived_KANTO"] && !pbMapInterpreterRunning? && !$game_temp.message_window_showing
+    if @seen[save_arrival] && !pbMapInterpreterRunning? && !$game_temp.message_window_showing
       mark("round_trip_field", point.join(","))
     end
     @serial ||= 1

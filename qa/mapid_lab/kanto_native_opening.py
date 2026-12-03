@@ -220,14 +220,19 @@ class Opening:
         self.approach(277, 1, "touch")
         self.checkpoint("pallet_return")
         branch = os.getenv("GITHUB_REF")
-        if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn"):
+        if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn",
+                      "refs/heads/qa/mapid-regional-travel-sinnoh"):
             self.travel(276, "KANTO", "JOHTO")
             self.checkpoint("johto_available_KANTO")
             self.checkpoint("johto_arrival")
-            if branch == "refs/heads/qa/mapid-regional-travel-hoenn":
+            if branch != "refs/heads/qa/mapid-regional-travel-johto":
                 self.travel(1002, "JOHTO", "HOENN")
                 self.checkpoint("hoenn_available_JOHTO")
                 self.checkpoint("hoenn_arrival")
+                if branch == "refs/heads/qa/mapid-regional-travel-sinnoh":
+                    self.travel(2000, "HOENN", "SINNOH")
+                    self.checkpoint("sinnoh_arrival")
+                    return
                 self.travel(2000, "HOENN", "DECADES")
             else:
                 self.travel(1002, "JOHTO", "DECADES")
@@ -237,9 +242,9 @@ class Opening:
             self.travel(276, "KANTO", "DECADES")
             self.travel(self.cherryhill, "DECADES", "KANTO")
 
-    def save(self):
-        if self.checkpoint("round_trip_field") != "276,18,8":
-            raise RuntimeError("The settled field after the round trip is not Pallet")
+    def save(self, field="276,18,8", *, replace=False):
+        if self.checkpoint("round_trip_field") != field:
+            raise RuntimeError(f"The settled field differs from the audited save point {field}")
         time.sleep(.45)
         physical_key(self.job, self.pid, self.game, self.slot, vk=0x5A, scancode=0x2C)
         self.checkpoint("pause_open")
@@ -258,5 +263,18 @@ class Opening:
             raise RuntimeError("The normal save menu did not select the disposable File A slot")
         time.sleep(.45)
         self.press()
+        if replace:
+            deadline = time.monotonic() + 20
+            prompt = 0
+            while self.cue("saved") is None and time.monotonic() < deadline:
+                self.check_process()
+                choice = self.cue(f"save_confirmation_{prompt}")
+                if choice is not None:
+                    time.sleep(.35)
+                    if choice == "1":
+                        self.press(8)
+                    self.press()
+                    prompt += 1
+                time.sleep(.08)
         self.checkpoint("saved")
         return self.slot
