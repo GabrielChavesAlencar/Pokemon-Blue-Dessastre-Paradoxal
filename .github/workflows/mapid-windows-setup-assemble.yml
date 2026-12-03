@@ -1,0 +1,47 @@
+name: Blue MapID Setup - montar fontes pelo executável
+on:
+  push:
+    branches: [feature/mapid-windows-integrado]
+    paths:
+      - 'scripts/mapid_windows/assemble_sources.py'
+      - 'scripts/mapid_windows/acquire_inputs.py'
+      - '.github/workflows/mapid-windows-setup-assemble.yml'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-windows-integrado'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Executar download de fontes e montagem com o próprio exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $recipePin = Join-Path $env:RUNNER_TEMP 'blue-mapid-recipe.txt'
+          [IO.File]::WriteAllText($recipePin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$recipePin,blue-mapid-recipe.txt" "$source"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a preparação do instalador.' }
+          $env:LC_ALL = 'C'
+          $output = Join-Path $env:RUNNER_TEMP 'blue-mapid-setup-assembly.log'
+          & $exe --verify-source-assembly | Tee-Object -FilePath $output
+          if ($LASTEXITCODE -ne 0) { throw 'O exe não conseguiu montar a partir das fontes oficiais.' }
+          $lines = @(Get-Content -LiteralPath $output)
+          foreach ($expected in @(
+            'MAPID_SETUP_OFFICIAL_INPUTS_ACQUIRED decades=1 johto=1 frlg=1 kalos=1 game_installed=0',
+            'MAPID_SETUP_SHARED_RECIPE_990_STAGED maps=990 stock=207 opening_doors=20',
+            "MAPID_SETUP_EXE_OFFICIAL_SOURCE_ASSEMBLY_OK revision=$env:GITHUB_SHA scratch_removed=1 game_installed=0"
+          )) {
+            if ($lines -notcontains $expected) { throw "Prova de montagem ausente: $expected" }
+          }
+          $local = [Environment]::GetFolderPath('LocalApplicationData')
+          if (Test-Path (Join-Path $local 'BlueMapIDLabDeployment')) { throw 'A sonda não deveria instalar jogo.' }
+          if (@(Get-ChildItem -LiteralPath (Join-Path $local 'BlueMapIDLabSetupCache') -Directory -Filter 'recipe-*').Count -ne 0) { throw 'Restou pasta temporária.' }

@@ -334,7 +334,7 @@ internal static class BlueMapIDLabSetup
         }
     }
 
-    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest, bool materialize)
+    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest, bool materialize, bool assemble = false)
     {
         string rev = RecipeRevision();
         string work = Path.Combine(cache, "recipe-" + Guid.NewGuid().ToString("N"));
@@ -368,12 +368,15 @@ internal static class BlueMapIDLabSetup
                 RunGit(exe, repo, home, "config core.sparseCheckout true", "sparse", 10000);
                 RunGit(exe, repo, home, "config core.longpaths true", "longpaths", 10000);
                 RunGit(exe, repo, home, "config core.autocrlf false", "bytes", 10000);
-                File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"), "/scripts/\n/qa/\n/data/\n/server/\n/docs/\n");
+                string include = "/scripts/\n/qa/\n/data/\n/server/\n/docs/\n";
+                if (assemble)
+                    include += "/site/assets/fan-pokemon.tar.gz\n/site/assets/fan-extras.tar.gz\n";
+                File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"),include);
                 RunGit(exe, repo, home, "-c http.version=HTTP/1.1 checkout --quiet --detach " + rev,
                        "checkout", 240000);
                 Need(RunGit(exe, repo, home, "rev-parse --verify HEAD", "head", 10000) == rev &&
                      !Directory.Exists(Path.Combine(repo,"assets")) &&
-                     !Directory.Exists(Path.Combine(repo,"site")) &&
+                     (assemble || !Directory.Exists(Path.Combine(repo,"site"))) &&
                      !Directory.Exists(Path.Combine(repo,".github")) &&
                      !File.Exists(Path.Combine(repo,"AGENTS.md")), "Checkout fora do escopo da sonda.");
                 string pythonArchive;
@@ -382,13 +385,21 @@ internal static class BlueMapIDLabSetup
                 string probe = "-I -B -c \"import runpy; a=runpy.run_path('scripts/mapid_windows/stage_checkout.py'); " +
                     "assert callable(a['stage_recipe']); print('mapid-recipe-import-ok', flush=True)\"";
                 Probe(Path.Combine(work,"python","python.exe"), probe, repo, "mapid-recipe-import-ok");
+                if (assemble)
+                {
+                    string archive7z;
+                    PrepareSevenZip(cache,work,out archive7z);
+                    RunSourceAssembly(work,repo,exe,home);
+                }
             }
         }
         finally
         {
             RemoveOwnedScratch(work);
         }
-        if (materialize)
+        if (assemble)
+            Console.WriteLine("MAPID_SETUP_EXE_OFFICIAL_SOURCE_ASSEMBLY_OK revision=" + rev + " scratch_removed=1 game_installed=0");
+        else if (materialize)
             Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_CHECKOUT_OK revision=" + rev + " import=1 game_installed=0");
         else
             Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=" + rev + " recipe_read=1 game_installed=0");
@@ -454,18 +465,81 @@ internal static class BlueMapIDLabSetup
         }
     }
 
+
+    private static void RunSourceAssembly(string work, string repo, string git, string home)
+    {
+        var pythonHome = Path.Combine(work,"python");
+        foreach (var config in Directory.GetFiles(pythonHome,"*._pth"))
+        {
+            OrdinaryPath(config);
+            File.Delete(config);
+        }
+        var scratch = Path.Combine(work,"scratch");
+        Directory.CreateDirectory(scratch);
+        var seven = Path.Combine(work,"x64","7za.exe");
+        var py = Path.Combine(pythonHome,"python.exe");
+        string args = "-B scripts/mapid_windows/assemble_sources.py \"" + scratch + "\" \"" + seven + "\" \"" + git + "\"";
+        var start = new ProcessStartInfo(py,args);
+        start.WorkingDirectory = repo;
+        start.UseShellExecute = false;
+        start.CreateNoWindow = true;
+        var keys = new List<string>();
+        foreach (string key in start.EnvironmentVariables.Keys)
+            if (key.StartsWith("GIT_",StringComparison.OrdinalIgnoreCase) ||
+                key.StartsWith("PYTHON",StringComparison.OrdinalIgnoreCase) ||
+                key.StartsWith("GCM_",StringComparison.OrdinalIgnoreCase) ||
+                key.Equals("GH_TOKEN",StringComparison.OrdinalIgnoreCase) ||
+                key.Equals("GITHUB_TOKEN",StringComparison.OrdinalIgnoreCase) ||
+                key.Equals("SSH_AUTH_SOCK",StringComparison.OrdinalIgnoreCase))
+                keys.Add(key);
+        foreach (var key in keys) start.EnvironmentVariables.Remove(key);
+        var env = start.EnvironmentVariables;
+        env["PATH"] = Path.GetDirectoryName(git) + ";" + Environment.SystemDirectory + ";" +
+                      Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        env["PYTHONHOME"] = pythonHome;
+        env["PYTHONNOUSERSITE"] = "1";
+        env["PYTHONUTF8"] = "1";
+        env["PYTHONUNBUFFERED"] = "1";
+        env["HOME"] = home;
+        env["XDG_CONFIG_HOME"] = home;
+        env["GIT_CONFIG_NOSYSTEM"] = "1";
+        env["GIT_CONFIG_GLOBAL"] = Path.Combine(home,"empty.gitconfig");
+        env["GIT_TERMINAL_PROMPT"] = "0";
+        env["GCM_INTERACTIVE"] = "never";
+        env["GIT_ALLOW_PROTOCOL"] = "https";
+        env["GIT_CONFIG_COUNT"] = "2";
+        env["GIT_CONFIG_KEY_0"] = "core.longpaths";
+        env["GIT_CONFIG_VALUE_0"] = "true";
+        env["GIT_CONFIG_KEY_1"] = "http.version";
+        env["GIT_CONFIG_VALUE_1"] = "HTTP/1.1";
+        using (var process = Process.Start(start))
+        {
+            if (!process.WaitForExit(1500000))
+            {
+                process.Kill();
+                throw new InvalidOperationException("O tempo da montagem ultrapassou 25 minutos.");
+            }
+            Need(process.ExitCode == 0, "A montagem oficial falhou; nenhum jogo foi instalado.");
+        }
+    }
+
     private static int Main(string[] args)
     {
         try
         {
             Need(Environment.Is64BitOperatingSystem, "Este laboratório requer Windows de 64 bits.");
-            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout" || args[0] == "--verify-official-7zip"),
+            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout" || args[0] == "--verify-official-7zip" || args[0] == "--verify-source-assembly"),
                  "O instalador ainda não contém a receita de montagem; nenhuma instalação foi iniciada.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
                  manifest.ContainsKey("python") && manifest.ContainsKey("git"), "Manifesto de ferramentas diferente.");
             string cache = OwnedCache();
+            if (args[0] == "--verify-source-assembly")
+            {
+                VerifyRecipe(cache, manifest, true, true);
+                return 0;
+            }
             if (args[0] == "--verify-official-7zip")
             {
                 VerifySevenZip(cache);
