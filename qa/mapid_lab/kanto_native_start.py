@@ -42,7 +42,7 @@ def inject(raw):
 
 def run(root, tmp, mesa, revision):
     branch = os.getenv("GITHUB_REF")
-    projected = branch == "refs/heads/qa/mapid-decades-9000"
+    projected = branch in ("refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase3")
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            (projected or branch == "refs/heads/qa/mapid-kanto-native-start") and
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and

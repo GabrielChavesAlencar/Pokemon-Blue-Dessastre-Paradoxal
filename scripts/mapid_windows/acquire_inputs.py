@@ -4,6 +4,7 @@ Does not install into a user's game, copy saves, or publish. The hosted entry
 point is guarded separately: portable setup will call acquire_inputs directly.
 """
 from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import shutil
@@ -43,7 +44,7 @@ def exact_checkout(git, target, rev):
     need(got.strip()==rev, "Revisão não confere: "+target.name)
 
 
-def acquire_inputs(tmp, seven, git):
+def acquire_inputs(tmp, seven, git, *, archive_cache=None):
     tmp=all_parents(Path(tmp).absolute())
     seven=all_parents(Path(seven).absolute())
     git=all_parents(Path(git).absolute())
@@ -56,12 +57,14 @@ def acquire_inputs(tmp, seven, git):
     game=ROOT/"game"
     work=ROOT/".blue-work"
     kalos=ROOT/"kalos-provenance"
-    cache=tmp/"blue-mapid-johto-cache"
+    cache=archive_cache if archive_cache is not None else tmp/"blue-mapid-johto-cache"
     extracted=tmp/"blue-mapid-inert-johto"
     census=tmp/"blue-mapid-jr03.json"
-    need(not any(os.path.lexists(p) for p in (game,work,cache,extracted,census)),
+    need(not any(os.path.lexists(p) for p in (game,work,extracted,census)) and
+         (archive_cache is not None or not os.path.lexists(cache)),
          "A área de montagem já contém arquivos; nenhuma troca executada.")
-    cache.mkdir()
+    all_parents(cache).mkdir(exist_ok=archive_cache is not None)
+    reused_johto = (cache / johto.CACHE_NAME).is_file()
     for attempt in range(3):
         try:
             archive=johto.acquire(cache)
@@ -86,10 +89,22 @@ def acquire_inputs(tmp, seven, git):
     exact_checkout(git,kalos,KALOS_REV)
     install(ROOT,game,skip_kanto=True,install_windows_editor=False,isolated_region="kanto")
     exact_checkout(git,game,DECADES_REV)
-    cmd([sys.executable,ROOT/"scripts/regions/ensure_source.py"])
+    frlg_command = [sys.executable, ROOT / "scripts/regions/ensure_source.py"]
+    reused_frlg = False
+    if archive_cache is not None:
+        expected = json.loads((ROOT / "data/regions/kanto-source.json").read_bytes())["sha256"]
+        need(len(expected) == 64 and all(char in "0123456789abcdef" for char in expected),
+             "Pin de FRLG inválido.")
+        frlg_archive = plain(archive_cache / f"frlg-{expected}.rar")
+        reused_frlg = frlg_archive.is_file()
+        frlg_command.extend(("--mapid-cache-archive", frlg_archive))
+    cmd(frlg_command)
+    if archive_cache is not None:
+        print(f"MAPID_SETUP_PINNED_ARCHIVE_CACHE johto={int(reused_johto)} frlg={int(reused_frlg)}", flush=True)
     frlg=work/"frlg-source/Essentials FRLG"
     need(all_parents(frlg).is_dir() and census.is_file(),"Faltam arquivos validados das fontes.")
     print(MARKER,"decades=1 johto=1 frlg=1 kalos=1 game_installed=0",flush=True)
+    return archive
 
 
 def hosted(tmp, seven):

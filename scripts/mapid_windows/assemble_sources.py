@@ -20,7 +20,7 @@ def hosted_renderer(scratch, seven):
     if not value:
         return None
     need(os.getenv("GITHUB_ACTIONS")=="true" and
-         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2"),
+         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2", "refs/heads/qa/mapid-windows-phase3"),
          "Software renderer override is only for this hosted Lab workflow.")
     src=all_parents(Path(value)).resolve(strict=True)
     need(src==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)/"blue-mapid-verified-mesa.7z" and
@@ -50,8 +50,16 @@ def main(scratch, seven, git, revision=None, *, phase2=False):
              revision == os.environ["GITHUB_SHA"], "unexpected phase 2 workflow")
         head = subprocess.check_output([str(git), "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=10)
         need(head.strip() == revision, "unexpected phase 2 checkout revision")
-    acquire_inputs(scratch,seven,git)
-    stage_recipe(scratch,seven,portable=True)
+    cache = None
+    if revision is not None and not phase2:
+        from scripts.mapid_windows.deployment import plain, version
+        version(revision)
+        owner = plain(area.parent / ".blue-mapid-setup-owner")
+        need(area.parent.name == "BlueMapIDLabSetupCache" and owner.is_file() and
+             owner.read_bytes() == b"blue-mapid-lab-setup-cache-v1", "cache portátil sem titularidade")
+        cache = plain(area.parent / "source-archives")
+    archive = acquire_inputs(scratch, seven, git, archive_cache=cache)
+    stage_recipe(scratch, seven, portable=True, johto_archive=archive)
     if phase2:
         from migration_phase2_build import build
         build(scratch, hosted_renderer(scratch, seven))

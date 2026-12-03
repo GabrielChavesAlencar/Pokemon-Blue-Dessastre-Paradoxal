@@ -186,13 +186,32 @@ def find_tar() -> str:
     raise RuntimeError("Extrator RAR indisponível: no Termux use o bsdtar (libarchive), não GNU tar.")
 
 
-def prepare(root: Path = ROOT, url: str = SOURCE_URL) -> Path:
+def cached_download(url: str, archive: Path, expected: str) -> None:
+    # A killed installer leaves only a private partial. The pin-named file
+    # appears atomically after verification, even across concurrent attempts.
+    if not archive.exists():
+        with tempfile.TemporaryDirectory(prefix=".frlg-download-", dir=archive.parent) as tmp:
+            staged = Path(tmp) / archive.name
+            download_pinned(url, staged, expected)
+            try:
+                os.link(staged, archive)
+            except FileExistsError:
+                pass
+    download_pinned(url, archive, expected)
+
+
+def prepare(root: Path = ROOT, url: str = SOURCE_URL, *, archive_path: Path | None = None) -> Path:
     manifest = json_file(KANTO)
     expected = manifest["sha256"].lower()
     if not re.fullmatch(r"[0-9a-f]{64}", expected):
         raise RuntimeError("Hash da fonte FRLG inválido no manifesto.")
     source = (root / RELATIVE_SOURCE).resolve()
-    archive = (root / RELATIVE_ARCHIVE).resolve()
+    archive = archive_path if archive_path is not None else (root / RELATIVE_ARCHIVE).resolve()
+    if archive_path is not None:
+        from scripts.mapid_windows.deployment import all_parents
+        all_parents(archive)
+        if archive.name != f"frlg-{expected}.rar" or not archive.parent.is_dir():
+            raise RuntimeError("Caminho inesperado para o cache verificado de FRLG.")
     cached = complete(source)
     if cached and atlas_ready(source):
         print("[OK] Fonte editável FRLG já preparada para o teste de Kanto.", flush=True)
@@ -207,7 +226,10 @@ def prepare(root: Path = ROOT, url: str = SOURCE_URL) -> Path:
     candidates = (url, SOURCE_FALLBACK) if url == SOURCE_URL else (url,)
     for candidate in candidates:
         try:
-            download_pinned(candidate, archive, expected)
+            if archive_path is None:
+                download_pinned(candidate, archive, expected)
+            else:
+                cached_download(candidate, archive, expected)
             break
         except (OSError, RuntimeError, ValueError) as error:
             errors.append(str(error))
@@ -249,9 +271,12 @@ def prepare(root: Path = ROOT, url: str = SOURCE_URL) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mapid-cache-archive", type=Path)
     args = parser.parse_args()
     try:
-        prepare()
+        if args.mapid_cache_archive is not None:
+            sys.path.insert(0, str(ROOT))
+        prepare(archive_path=args.mapid_cache_archive)
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         print("[ERRO] Fonte de Kanto:", error, file=sys.stderr)
         print("[AJUDA] Ver docs/KANTO_TESTE_EXPERIMENTAL.md.", file=sys.stderr)

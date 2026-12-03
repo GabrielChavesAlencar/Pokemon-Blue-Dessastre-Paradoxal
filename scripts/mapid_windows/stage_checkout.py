@@ -50,7 +50,7 @@ def safe_existing(path, expected):
     return r
 
 
-def stage_recipe(tmp, seven, *, token=None, portable=False):
+def stage_recipe(tmp, seven, *, token=None, portable=False, johto_archive=None):
     need(os.name=="nt" and tmp==tmp.resolve(strict=True) and tmp.is_dir() and
          not os.path.isjunction(tmp),"recipe requires an owned Windows scratch folder")
     stock=safe_existing(ROOT/"game",ROOT/"game")
@@ -60,7 +60,7 @@ def stage_recipe(tmp, seven, *, token=None, portable=False):
     need(seven.is_file() and not seven.is_symlink(),"missing exact 7-Zip tool")
     johto=tmp/"blue-mapid-inert-johto/Remastered Kanto Johto Map Pack"
     johto=safe_existing(johto,johto)
-    archive=tmp/"blue-mapid-johto-cache/johto-author-0ec75515960c.7z"
+    archive=johto_archive or tmp/"blue-mapid-johto-cache/johto-author-0ec75515960c.7z"
     archive=safe_existing(archive,archive)
     census=tmp/"blue-mapid-jr03.json"
     projection=tmp/"blue-mapid-jr04.json"
