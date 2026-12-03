@@ -16,6 +16,7 @@ on:
       - 'qa/mapid_lab/kanto_reindexed_continue.rb'
       - 'qa/mapid_lab/integrated_save_migration.*'
       - 'scripts/mapid_windows/stage_checkout.py'
+      - 'scripts/mapid_windows/acquire_inputs.py'
       - 'qa/mapid_lab/kalos_lab_windows_terrains.py'
       - 'qa/mapid_lab/integrated_kalos_opening_preflight.py'
       - 'qa/mapid_lab/kalos_lab_windows_opening_doors.py'
@@ -57,40 +58,10 @@ jobs:
         run: |
           python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
           if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
-      # Retomar IB04u após a verificação SHA-256 da fonte oficial de Johto (46991763056).
-      - name: Ler apenas índice e mapas de terreno do arquivo fixado
-        shell: pwsh
+      - name: Baixar e validar fontes originais pela receita compartilhada
         run: |
-          $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
-          $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
-          foreach ($p in @($johtoCache,$johtoTarget)) {
-            if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
-          }
-          New-Item -ItemType Directory $johtoCache | Out-Null
-          $ok = $false
-          foreach ($attempt in 1..3) {
-            python -m qa.unified_campaign.johto_author_source --cache $johtoCache
-            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
-            if ($attempt -lt 3) { Start-Sleep -Seconds (5 * $attempt) }
-          }
-          if (-not $ok) { throw 'Fonte oficial de Johto indisponível após 3 tentativas; nenhum substituto aceito' }
-          $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
-          if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
-          $prefix = 'Remastered Kanto Johto Map Pack/Data'
-          $members = @("$prefix/MapInfos.rxdata") + (79..152 | ForEach-Object { "$prefix/Map{0:D3}.rxdata" -f $_ })
-          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" @members -y -bd
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na leitura dos mapas de terreno de Johto' }
-          python qa/mapid_lab/johto_lab_census.py "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/blue-mapid-jr03.json"
-          if ($LASTEXITCODE -ne 0) { throw 'O censo de Johto falhou' }
-      - name: Construir Base Decades e piloto Kanto descartáveis
-        run: |
-          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
-          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
-          if ($LASTEXITCODE -ne 0) { throw 'A base fixada de QA não pôde ser preparada.' }
-          $sha = git -C game rev-parse HEAD
-          if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
-          python scripts/regions/ensure_source.py
-          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+          python scripts/mapid_windows/acquire_inputs.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível conferir as fontes originais.' }
       - name: Montar os 990 mapas pela receita compartilhada do instalador
         env:
           GH_TOKEN: ${{ github.token }}
