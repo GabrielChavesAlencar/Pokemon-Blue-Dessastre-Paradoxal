@@ -16,6 +16,29 @@ using System.Web.Script.Serialization;
 internal static class BlueMapIDLabSetup
 {
     private const string Owner = "blue-mapid-lab-setup-cache-v1";
+    private static bool ShowProgress;
+
+    private static void Progress(string message)
+    {
+        if (!ShowProgress) return;
+        Console.WriteLine("[MapID Lab] " + message);
+        Console.Out.Flush();
+    }
+
+    private static bool WaitForStage(Process child, int timeout, string activity)
+    {
+        if (!ShowProgress || activity == null) return child.WaitForExit(timeout);
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.ElapsedMilliseconds < timeout)
+        {
+            int remaining = (int)(timeout - elapsed.ElapsedMilliseconds);
+            if (child.WaitForExit(Math.Min(30000, Math.Max(0, remaining)))) return true;
+            if (elapsed.ElapsedMilliseconds < timeout)
+                Progress("Aguardando: " + activity + " (" + elapsed.Elapsed.TotalSeconds.ToString("0") + " s).");
+        }
+        return child.WaitForExit(0);
+    }
+
     private const string OwnerFile = ".blue-mapid-setup-owner";
 
     private static void Need(bool ok, string reason)
@@ -103,12 +126,14 @@ internal static class BlueMapIDLabSetup
         OrdinaryPath(dest);
         if (File.Exists(dest))
         {
+            Progress("Verificando arquivo já baixado: " + key + ".");
             Need(Hash(dest) == pin.sha256, "SHA-256 do cache não confere: " + key);
             return "cache";
         }
         var temp = dest + "." + Guid.NewGuid().ToString("N") + ".part";
         try
         {
+            Progress("Baixando ferramenta oficial: " + key + ".");
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.UserAgent = "BlueMapIDLabSetup/1";
             request.Timeout = 60000;
@@ -368,7 +393,9 @@ internal static class BlueMapIDLabSetup
         {
             var output = process.StandardOutput.ReadToEndAsync();
             var errors = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(timeout))
+            string activity = step == "fetch" || step == "recipe" ? "download da revisão oficial" :
+                              step == "checkout" ? "download dos arquivos do projeto" : null;
+            if (!WaitForStage(process,timeout,activity))
             {
                 process.Kill();
                 throw new InvalidOperationException("Tempo esgotado na receita oficial (" + step + ").");
@@ -400,6 +427,7 @@ internal static class BlueMapIDLabSetup
             RunGit(exe, repo, home, "remote add origin " + RecipeOrigin, "origin", 10000);
             RunGit(exe, repo, home, "config remote.origin.promisor true", "promisor", 10000);
             RunGit(exe, repo, home, "config remote.origin.partialclonefilter blob:none", "filter", 10000);
+            Progress("Consultando a revisão oficial no GitHub.");
             RunGit(exe, repo, home, "-c http.version=HTTP/1.1 fetch --no-tags --depth=1 --filter=blob:none origin " + rev, "fetch", 150000);
             Need(RunGit(exe, repo, home, "rev-parse --verify FETCH_HEAD^{commit}", "revision", 10000) ==
                  rev, "A revisão recebida não confere com o instalador.");
@@ -417,6 +445,7 @@ internal static class BlueMapIDLabSetup
                     include += "/assets/music/\n/site/assets/fan-pokemon.tar.gz\n/site/assets/fan-extras.tar.gz\n"+
                                "/site/public/data/\n/site/public/assets/future-eevee/sprites-atlas.png\n";
                 File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"),include);
+                Progress("Baixando os arquivos do projeto. Esta etapa pode demorar.");
                 RunGit(exe, repo, home, "-c http.version=HTTP/1.1 checkout --quiet --detach " + rev,
                        "checkout", 240000);
                 Need(RunGit(exe, repo, home, "rev-parse --verify HEAD", "head", 10000) == rev &&
@@ -434,6 +463,7 @@ internal static class BlueMapIDLabSetup
                 {
                     string archive7z;
                     PrepareSevenZip(cache,work,out archive7z);
+                    Progress("Baixando as fontes do jogo e preparando a montagem local.");
                     RunSourceAssembly(work,repo,exe,home,install ? rev : null);
                 }
             }
@@ -570,7 +600,7 @@ internal static class BlueMapIDLabSetup
             Need(process.Start(), "Não foi possível iniciar a montagem.");
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
-            if (!process.WaitForExit(1500000))
+            if (!WaitForStage(process,1500000,"montagem e verificação do jogo"))
             {
                 process.Kill();
                 throw new InvalidOperationException("O tempo da montagem ultrapassou 25 minutos.");
@@ -657,6 +687,8 @@ internal static class BlueMapIDLabSetup
             Console.WriteLine("MAPID_SETUP_EXE_INSTALL_UNCHANGED revision=" + rev + " downloads=0");
             return;
         }
+        ShowProgress = true;
+        Progress("Iniciando a instalação. Deixe esta janela aberta.");
         VerifyRecipe(OwnedCache(),manifest,true,true,true);
         Need(VerifiedInstalledGame(rev) != null, "A instalação não foi ativada.");
         Console.WriteLine("Instalação concluída. Execute este arquivo novamente para abrir o jogo.");

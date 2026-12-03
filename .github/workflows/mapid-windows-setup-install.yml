@@ -48,6 +48,8 @@ jobs:
           & $exe --install | Tee-Object -FilePath $output
           if ($LASTEXITCODE -ne 0) { throw 'O exe não terminou a instalação.' }
           $lines = @(Get-Content -LiteralPath $output)
+          if ($lines[0] -notmatch '^\[MapID Lab\] Iniciando a instala') { throw 'A instalação precisa mostrar progresso antes da rede.' }
+          if (-not ($lines -match '^\[MapID Lab\] Baixando os arquivos do projeto')) { throw 'Etapa visível do download ausente.' }
           if ($lines -notcontains "MAPID_SETUP_EXE_INSTALL_OK revision=$env:GITHUB_SHA scratch_removed=1") { throw 'Instalação pelo exe não comprovada.' }
           $again = @(& $exe --install)
           if ($LASTEXITCODE -ne 0 -or ($again -join '|') -ne "MAPID_SETUP_EXE_INSTALL_UNCHANGED revision=$env:GITHUB_SHA downloads=0") { throw 'O exe repetiu a instalação desnecessariamente.' }
