@@ -157,6 +157,42 @@ class Deployment(TestCase):
         self.assertEqual(self.state.read_bytes(), before)
         self.assertEqual(list((self.root / "incoming").glob("retained-*")), [retained])
 
+    def interrupt_publish(self):
+        _, pin = self.candidate(A, b"previous")
+        publish(self.root, A, pin)
+        game = self.prepared_game()
+        before = self.state.read_bytes()
+        write_atomic = install_prepared.d.atomic
+
+        def fail_switch(path, content):
+            if path == self.state:
+                raise PermissionError("locked active state")
+            write_atomic(path, content)
+
+        with patch("install_prepared.d.atomic", side_effect=fail_switch):
+            with self.assertRaisesRegex(PermissionError, "locked active state"):
+                install_prepared.install_built(game, self.root, B)
+        self.assertEqual(self.state.read_bytes(), before)
+        return self.root / "versions" / B, before
+
+    def test_resume_uses_pinned_candidate_after_failed_switch(self):
+        folder, _ = self.interrupt_publish()
+        game = folder / "runtime/Game.exe"
+        stamp = game.stat().st_mtime_ns
+        self.assertTrue(install_prepared.recover_built(self.root, B))
+        self.assertEqual(game.stat().st_mtime_ns, stamp)
+        self.assertEqual(read_state(self.root)["current"]["revision"], B)
+        self.assertEqual(read_state(self.root)["previous"]["revision"], A)
+        self.assertFalse(install_prepared.recover_built(self.root, B))
+
+    def test_resume_refuses_tampered_candidate_without_switching(self):
+        folder, before = self.interrupt_publish()
+        (folder / "runtime/Game.exe").write_bytes(b"tampered staged candidate")
+        with self.assertRaisesRegex(ValueError, "runtime files differ"):
+            install_prepared.recover_built(self.root, B)
+        self.assertEqual(self.state.read_bytes(), before)
+        self.assertTrue((self.root / ("pending-" + B + ".json")).exists())
+
     def test_first_install_recovers_without_adopting_old_bytes(self):
         incoming = own(self.root) / "incoming" / A
         (incoming / "runtime").mkdir(parents=True)

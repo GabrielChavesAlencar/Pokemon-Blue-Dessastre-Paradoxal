@@ -153,6 +153,18 @@ internal static class BlueMapIDLabSetup
                     received += count;
                     Need(received <= 125829120, "Arquivo acima do limite da ferramenta.");
                     file.Write(buffer, 0, count);
+#if MAPID_PHASE3_TEST_FAULTS
+                    if (key == "git" && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" &&
+                        Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
+                        Environment.GetEnvironmentVariable("GITHUB_REF") == "refs/heads/qa/mapid-windows-phase3" &&
+                        Environment.GetEnvironmentVariable("BLUE_MAPID_QA_INTERRUPT_DOWNLOAD") == "git")
+                    {
+                        Need(received > 0 && (reply.ContentLength < 0 || reply.ContentLength > received), "Download de QA já completo.");
+                        Console.WriteLine("MAPID_PHASE3_PARTIAL_DOWNLOAD bytes=" + received);
+                        request.Abort();
+                        throw new IOException("Download de QA interrompido antes da verificação.");
+                    }
+#endif
                 }
                 Need(received > 0 && (reply.ContentLength < 0 || received == reply.ContentLength),
                      "Download incompleto.");
@@ -622,7 +634,7 @@ internal static class BlueMapIDLabSetup
         return root;
     }
 
-    private static string VerifiedInstalledGame(string rev)
+    private static string VerifiedInstalledGame(string rev, bool full = false)
     {
         var root = DeploymentRoot();
         var state = Path.Combine(root,"state.json");
@@ -656,14 +668,24 @@ internal static class BlueMapIDLabSetup
              index.ContainsKey("files"), "Índice da revisão não confere.");
         var files = index["files"] as Dictionary<string,object>;
         var runtime = Path.Combine(folder,"runtime");
-        foreach (var key in new[] { "Game.exe", "Data/Scripts.rxdata", "Data/MapInfos.rxdata", "mkxp.json" })
+        string[] essentials = { "Game.exe", "Game.ini", "Data/Scripts.rxdata", "Data/MapInfos.rxdata",
+                                "Data/Tilesets.rxdata", "mkxp.json" };
+        Need(files != null, "Lista de arquivos ausente.");
+        foreach (var key in essentials)
+            Need(files.ContainsKey(key), "Arquivo essencial fora do manifesto.");
+        IEnumerable<string> checkedFiles = full ? (IEnumerable<string>)files.Keys : essentials;
+        foreach (var key in checkedFiles)
         {
-            Need(files != null && files.ContainsKey(key), "Arquivo essencial fora do manifesto.");
+            Need(Regex.IsMatch(key, @"\A[^\\:]+\z"), "Caminho inválido no manifesto.");
+            foreach (string part in key.Split('/'))
+                Need(part.Length > 0 && part != "." && part != ".." && !part.EndsWith(".") &&
+                     !part.EndsWith(" ") && part.IndexOfAny(Path.GetInvalidFileNameChars()) < 0,
+                     "Caminho inválido no manifesto.");
             var row = files[key] as Dictionary<string,object>;
             var path = Path.Combine(runtime,key.Replace('/',Path.DirectorySeparatorChar));
             OrdinaryPath(path);
             Need(row != null && row.ContainsKey("sha256") && File.Exists(path) &&
-                 Hash(path) == (row["sha256"] as string), "Arquivo essencial alterado: " + key);
+                 Hash(path) == (row["sha256"] as string), "Arquivo instalado alterado: " + key);
         }
         return Path.Combine(runtime,"Game.exe");
     }
@@ -671,7 +693,7 @@ internal static class BlueMapIDLabSetup
     private static void InstallOrPlay(string op, Dictionary<string,Pin> manifest)
     {
         string rev = RecipeRevision();
-        string game = VerifiedInstalledGame(rev);
+        string game = VerifiedInstalledGame(rev, op == "--install");
         if (op == "--play" || (op == "" && game != null))
         {
             Need(game != null, "Instale esta revisão antes de jogar.");

@@ -58,6 +58,9 @@ def main(scratch, seven, git, revision=None, *, phase2=False):
         need(area.parent.name == "BlueMapIDLabSetupCache" and owner.is_file() and
              owner.read_bytes() == b"blue-mapid-lab-setup-cache-v1", "cache portátil sem titularidade")
         cache = plain(area.parent / "source-archives")
+        from scripts.mapid_windows.install_prepared import recover_built
+        if recover_built(area.parent.parent / "BlueMapIDLabDeployment", revision):
+            return
     archive = acquire_inputs(scratch, seven, git, archive_cache=cache)
     stage_recipe(scratch, seven, portable=True, johto_archive=archive)
     if phase2:
