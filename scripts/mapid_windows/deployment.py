@@ -115,8 +115,14 @@ def inventory(runtime):
             safe_rel(rel)
             need(rel.casefold() not in folded,"case-insensitive name collision")
             folded.add(rel.casefold())
-            need(not any(part.casefold() in (".git","saves","save") for part in PurePosixPath(rel).parts),
-                 "runtime contains repository metadata or saves")
+            parts=tuple(part.casefold() for part in PurePosixPath(rel).parts)
+            need(".git" not in parts,"runtime contains repository metadata: "+rel)
+            if {"saves","save"}.intersection(parts):
+                # Essentials includes save-menu artwork under Graphics/UI/Save.
+                # Exempt only directories/artwork under Graphics, never save data.
+                art=parts[0]=="graphics" and (name in dirs or
+                     path.suffix.casefold() in (".png",".jpg",".jpeg",".bmp",".gif",".webp"))
+                need(art,"runtime contains save data or an unexpected save directory: "+rel)
             if name in files:
                 need(path.is_file() and not re.match(r"(?:Game|File |Auto ).*\.(?:rxdata|sav)(?:\.bak)?\Z",
                                                      path.name,re.I), "unowned save or special file")

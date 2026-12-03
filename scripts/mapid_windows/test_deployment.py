@@ -33,6 +33,9 @@ class Deployment(TestCase):
         (dest/"runtime/Game.exe").write_bytes(b"synthetic, not executable: "+tag)
         (dest/"runtime/Data/MapInfos.rxdata").write_bytes(b"fixture map index")
         (dest/"runtime/Data/Tilesets.rxdata").write_bytes(b"fixture palettes")
+        art=dest/"runtime/Graphics/UI/Save"
+        art.mkdir(parents=True)
+        (art/"bg.png").write_bytes(b"fixture save-menu art")
         raw=wire(manifest_for(dest,rev))
         (dest/"manifest.json").write_bytes(raw)
         return dest, sha256(raw).hexdigest()
@@ -97,7 +100,12 @@ class Deployment(TestCase):
 
     def test_private_save_or_malformed_path_is_never_published(self):
         folder,pin=self.candidate(A,b"first")
-        (folder/"runtime/File B.rxdata").write_bytes(b"not allowed")
+        save=folder/"runtime/File B.rxdata"
+        save.write_bytes(b"not allowed")
+        with self.assertRaisesRegex(ValueError,"save"):
+            publish(self.root,A,pin)
+        save.unlink()
+        (folder/"runtime/Graphics/UI/Save/slot.sav").write_bytes(b"not allowed")
         with self.assertRaisesRegex(ValueError,"save"):
             publish(self.root,A,pin)
         self.assertFalse(self.state.exists())

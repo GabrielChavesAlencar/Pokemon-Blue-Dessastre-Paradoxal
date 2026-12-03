@@ -6,6 +6,8 @@ on:
       - 'scripts/mapid_windows/assemble_sources.py'
       - 'scripts/mapid_windows/BlueMapIDLabSetup.cs'
       - 'scripts/mapid_windows/acquire_inputs.py'
+      - 'scripts/mapid_windows/deployment.py'
+      - 'scripts/mapid_windows/install_prepared.py'
       - '.github/workflows/mapid-windows-setup-install.yml'
 permissions:
   contents: read
