@@ -184,9 +184,30 @@ class Opening:
                         raise RuntimeError("The native battle bag did not highlight a Potion")
                     time.sleep(.5)
                     self.press()
+                else:
+                    self.use_tackle(turn)
                 turn += 1
             time.sleep(.36)
         raise RuntimeError("Native rival battle exceeded its input budget")
+
+    def use_tackle(self, turn):
+        attack = int(self.checkpoint(f"battle_attack_{turn}"))
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            self.check_process()
+            positions = [i for i in range(4) if self.cue(f"battle_move_{turn}_{i}")]
+            if positions:
+                cursor = positions[0]
+                break
+            time.sleep(.08)
+        else:
+            raise RuntimeError("The native Fight menu did not show its cursor")
+        if cursor & 2 != attack & 2:
+            self.press(2 if attack & 2 else 8, duration=.23)
+        if cursor & 1 != attack & 1:
+            self.press(6 if attack & 1 else 4, duration=.23)
+        self.checkpoint(f"battle_move_{turn}_{attack}", seconds=8)
+        self.press()
 
     def through_travel(self):
         self.approach(277, 36, "touch")
