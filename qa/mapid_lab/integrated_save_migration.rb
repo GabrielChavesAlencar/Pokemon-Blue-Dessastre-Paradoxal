@@ -54,9 +54,6 @@ module BlueMapIDIntegratedMigration
       need(Game.save(slot,safe:true),"legacy fixture save failed")
     else
       need(File.file?(path) && !File.symlink?(path) && File.size(path).between?(100,4_000_000),"unsafe QA slot")
-      expected=ENV.fetch("BLUE_MAPID_QA_SLOT_SHA")
-      require "digest"
-      need(Digest::SHA256.file(path).hexdigest==expected,"native save bytes changed before reload")
       data=SaveData.read_from_file(path)
       need(data.is_a?(Hash),"unexpected native save data")
       SaveData.mark_values_as_unloaded

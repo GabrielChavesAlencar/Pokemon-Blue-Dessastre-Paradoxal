@@ -1,0 +1,54 @@
+name: Blue MapID Setup - validar ferramentas baixadas pelo exe
+on:
+  push:
+    branches: [feature/mapid-windows-integrado]
+    paths:
+      - 'scripts/mapid_windows/BlueMapIDLabSetup.cs'
+      - 'scripts/windows/dependencies.json'
+      - '.github/workflows/mapid-windows-setup-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-windows-integrado'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Compilar e exercitar o executável de preparação
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" scripts/mapid_windows/BlueMapIDLabSetup.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a preparação do instalador.' }
+          $env:LC_ALL = 'C'
+          $cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'BlueMapIDLabSetupCache'
+          if (Test-Path -LiteralPath $cache) { throw 'O cache descartável não estava vazio.' }
+          $first = @(& $exe --verify-official-tools)
+          if ($LASTEXITCODE -ne 0 -or ($first -join '|') -ne 'MAPID_SETUP_TOOL_VERIFIED python download|MAPID_SETUP_TOOL_VERIFIED git download') { throw 'Download oficial não comprovado.' }
+          $second = @(& $exe --verify-official-tools)
+          if ($LASTEXITCODE -ne 0 -or ($second -join '|') -ne 'MAPID_SETUP_TOOL_VERIFIED python cache|MAPID_SETUP_TOOL_VERIFIED git cache') { throw 'O exe não reutilizou os bytes verificados.' }
+          $pin = @(Get-ChildItem -LiteralPath $cache -File -Filter 'git-*.zip')
+          if ($pin.Count -ne 1) { throw 'Cache Git inesperado.' }
+          [IO.File]::AppendAllText($pin[0].FullName, 'QA corrupts this disposable archive')
+          $record = Join-Path $env:RUNNER_TEMP 'blue-mapid-setup-refused.txt'
+          $out = Join-Path $env:RUNNER_TEMP 'blue-mapid-setup-output.txt'
+          $child = Start-Process -FilePath $exe -ArgumentList '--verify-official-tools' -Wait -PassThru -WindowStyle Hidden -RedirectStandardError $record -RedirectStandardOutput $out
+          if ($child.ExitCode -ne 17 -or (Get-Content -Raw -LiteralPath $record) -notmatch 'SHA-256.*git') { throw 'Arquivo adulterado não foi recusado.' }
+          if (@(Get-ChildItem -LiteralPath $cache -File -Filter '*.part').Count -ne 0) { throw 'Restou um download parcial.' }
+          Write-Output 'MAPID_SETUP_OFFICIAL_TOOLS_BOOTSTRAP_OK downloaded=2 cached=2 tampered_rejected=1 game_installed=0'
+          $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $report = @{marker='MAPID_SETUP_OFFICIAL_TOOLS_BOOTSTRAP_OK'; launcher_sha256=$sha; installer_ready=$false; game_installed=$false}
+          $report | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'blue-mapid-setup-preflight.json')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-setup-preflight-receipt-only
+          path: ${{ runner.temp }}/blue-mapid-setup-preflight.json
+          if-no-files-found: error
+          retention-days: 14

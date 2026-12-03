@@ -63,11 +63,12 @@ def run(game, previous, receipt):
                GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     pids=[]
     def boot(phase, at, sha=""):
+        if sha:
+            need(digest(read_map_data(saves,NATIVE_SLOT))==sha,"slot changed before cold boot")
         error=profile/"error.txt"
         with (profile/(phase+".log")).open("xb") as log:
             proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,stdin=subprocess.DEVNULL,
-                stdout=log,stderr=subprocess.STDOUT,env={**env,"BLUE_MAPID_KR05A_PHASE":phase,
-                                                       "BLUE_MAPID_QA_SLOT_SHA":sha})
+                stdout=log,stderr=subprocess.STDOUT,env={**env,"BLUE_MAPID_KR05A_PHASE":phase})
             try:
                 result=proc.wait(timeout=65)
             except subprocess.TimeoutExpired:
@@ -80,6 +81,8 @@ def run(game, previous, receipt):
             raise RuntimeError(f"{phase}: {result}: {detail[-6500:]}")
         need((profile/(phase+".txt")).read_text(encoding="ascii")==f"{nonce},{phase},{at},6,9",
              "incorrect cold native position")
+        if sha:
+            need(digest(read_map_data(saves,NATIVE_SLOT))==sha,"slot changed during cold boot")
     bootstrap=(ROOT/"game/Data/Scripts.rxdata").read_bytes()
     try:
         scripts.write_bytes(inject(bootstrap,migration=True))
