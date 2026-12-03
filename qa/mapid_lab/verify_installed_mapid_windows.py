@@ -48,6 +48,21 @@ def smoke(exe, game, tmp, revision):
         raise RuntimeError("installed game did not open an owned SDL window: "+content[-2000:])
 
 
+def show_delta(folder, revision, step, allow=()):
+    baseline=json.loads((folder/"manifest.json").read_text(encoding="utf8"))["files"]
+    current=d.manifest_for(folder,revision)["files"]
+    added=set(current)-set(baseline)
+    removed=set(baseline)-set(current)
+    changed={name for name in (set(current)&set(baseline)) if current[name]!=baseline[name]}
+    excepted=set(allow)
+    print("MAPID_SETUP_INSTALLED_DELTA",step,json.dumps({
+        "added":sorted(added-excepted)[:45],
+        "removed":sorted(removed)[:45],
+        "changed":sorted(changed-excepted)[:45],
+        "counts":[len(added-excepted),len(removed),len(changed-excepted)]
+    }),flush=True)
+
+
 def run(exe,tmp,root,mesa,revision):
     d.need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
            os.getenv("GITHUB_REF")=="refs/heads/feature/mapid-windows-integrado" and
@@ -77,6 +92,7 @@ def run(exe,tmp,root,mesa,revision):
         d.need(any(x.name=="opengl32.dll" for x in scratch),"no CI renderer")
         smoke(exe,game,tmp,revision)
         print("MAPID_SETUP_INSTALLED_CLEAN_GAME_WINDOW_OK",flush=True)
+        show_delta(folder,revision,"after-clean-launch",[path.name for path in scratch])
         scripts.write_bytes(inject(base))
         prove_continue(game,tmp)
         print("MAPID_SETUP_INSTALLED_DISPOSABLE_CONTINUE_OK map=598 slot_unchanged=1",flush=True)
@@ -85,6 +101,7 @@ def run(exe,tmp,root,mesa,revision):
         hook.unlink(missing_ok=True)
         for path in scratch:
             path.unlink()
+    show_delta(folder,revision,"after-temporary-witness-restored")
     d.verify(folder,revision,dig)
     print("MAPID_SETUP_INSTALL_OPEN_AND_CONTINUE_VERIFIED runtime_restored=1 personal_saves=0",flush=True)
 
