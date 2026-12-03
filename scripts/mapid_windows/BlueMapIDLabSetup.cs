@@ -414,13 +414,13 @@ internal static class BlueMapIDLabSetup
                 RunGit(exe, repo, home, "config core.autocrlf false", "bytes", 10000);
                 string include = "/scripts/\n/qa/\n/data/\n/server/\n/docs/\n";
                 if (assemble)
-                    include += "/site/assets/fan-pokemon.tar.gz\n/site/assets/fan-extras.tar.gz\n"+
+                    include += "/assets/music/\n/site/assets/fan-pokemon.tar.gz\n/site/assets/fan-extras.tar.gz\n"+
                                "/site/public/data/future-eevee.json\n/site/public/assets/future-eevee/sprites-atlas.png\n";
                 File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"),include);
                 RunGit(exe, repo, home, "-c http.version=HTTP/1.1 checkout --quiet --detach " + rev,
                        "checkout", 240000);
                 Need(RunGit(exe, repo, home, "rev-parse --verify HEAD", "head", 10000) == rev &&
-                     !Directory.Exists(Path.Combine(repo,"assets")) &&
+                     (assemble || !Directory.Exists(Path.Combine(repo,"assets"))) &&
                      (assemble || !Directory.Exists(Path.Combine(repo,"site"))) &&
                      !Directory.Exists(Path.Combine(repo,".github")) &&
                      !File.Exists(Path.Combine(repo,"AGENTS.md")), "Checkout fora do escopo da sonda.");
