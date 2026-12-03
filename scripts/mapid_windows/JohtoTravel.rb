@@ -9,14 +9,27 @@ module BlueRegionTravel
   end
 
   def self.lab_johto_points
-    return nil unless installed?
+    unless installed?
+      yield :installation if block_given?
+      return nil
+    end
     index = load_data("Data/MapInfos.rxdata")
-    return nil unless index.is_a?(Hash) && index.size == 990 &&
-      index[1000]&.name == "Goldenrod City" && index[LAB_NEW_BARK]&.name == "New Bark Town"
+    unless index.is_a?(Hash) && index.size == 990 &&
+           index[1000]&.name == "BlueLab_johto_Goldenrod City" &&
+           index[LAB_NEW_BARK]&.name == "BlueLab_johto_New Bark Town"
+      yield :index if block_given?
+      return nil
+    end
     path = sprintf("Data/Map%03d.rxdata", LAB_NEW_BARK)
-    return nil unless pbRgssExists?(path)
+    unless pbRgssExists?(path)
+      yield :map_file if block_given?
+      return nil
+    end
     stock = load_data(path)
-    return nil unless [stock.width,stock.height] == [22,48]
+    unless [stock.width,stock.height] == [22,48]
+      yield [:dimensions, stock.width, stock.height] if block_given?
+      return nil
+    end
     map = Game_Map.new
     map.instance_variable_set(:@blue_lab_terrain_probe, true)
     map.setup(LAB_NEW_BARK)
@@ -31,8 +44,10 @@ module BlueRegionTravel
         [4,6,8].any? { |d| lab_johto_walkable?(map,x,y,d) }
       return [[LAB_NEW_BARK,x,y,2], [LAB_NEW_BARK,x,y+1,8]]
     end
+    yield :no_passable_pair if block_given?
     nil
-  rescue StandardError
+  rescue StandardError => error
+    yield [error.class, error.message] if block_given?
     nil
   end
 

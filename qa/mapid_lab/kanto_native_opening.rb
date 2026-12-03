@@ -108,7 +108,11 @@ module BlueMapIDKantoOpeningQA
       if ENV["BLUE_MAPID_QA_JOHTO"] == "1"
         johto = _INTL("{1} (viajar)", BlueRegions.info("JOHTO")["name"])
         if %w[KANTO DECADES].include?(@agent)
-          raise "Johto unavailable in the native #{@agent} NPC menu" unless labels.include?(johto)
+          unless labels.include?(johto)
+            reason = nil
+            points = BlueRegionTravel.lab_johto_points { |detail| reason = detail }
+            raise "Johto unavailable in the native #{@agent} NPC menu: points=#{points.inspect} reason=#{reason.inspect}"
+          end
           mark("johto_available_#{@agent}", "native_menu")
         end
         name = {"KANTO"=>"JOHTO", "JOHTO"=>"DECADES", "DECADES"=>"KANTO"}.fetch(@agent)
