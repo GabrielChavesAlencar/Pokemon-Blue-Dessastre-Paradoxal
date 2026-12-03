@@ -76,33 +76,7 @@ def physical_space(job,pid,game,save):
         released=press(2)
     need(seen and owned and released,"physical Space was not witnessed")
 
-def run(game,base,previous,receipt):
-    tmp=Path(os.environ["RUNNER_TEMP"]).resolve()
-    game=game.resolve(strict=True);base=base.resolve(strict=True)
-    branch = os.getenv("GITHUB_REF")
-    integrated = branch == "refs/heads/feature/mapid-windows-integrado"
-    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
-         (integrated or branch == "refs/heads/feature/mapid-blocos-regionais") and game==(ROOT/".blue-work/kanto-mapid-reindexed-182").resolve()
-         and base==(ROOT/"game").resolve() and receipt.resolve().parent==tmp and not receipt.exists(),
-         "native Continue is hosted Lab only")
-    proof=json.loads(previous.read_text(encoding="utf8"))
-    if integrated:
-        need(previous.resolve().parent==tmp and proof["marker"]=="MAPID_INTEGRATED_IB03_ALL_990_NATIVE_LOADS_OK" and
-             proof["maps_indexed"]==proof["native_map_loads"]==990 and
-             proof["kalos_opening"]=={"legs":20,"maps":11,"returned_to":5000} and
-             proof["unova_opening"]["legs"]==12 and len(proof["hoenn_dive"])>0,
-             "need exact same-job integrated native receipt")
-        from verify_fixture import loads
-        data=game/"Data"
-        infos=loads((data/"MapInfos.rxdata").read_bytes())
-        need(len(infos)==990 and {276,347,349,598,1000,2002,3000,4000,5000}<=infos.keys(),
-             "the integrated 990-map index is no longer mounted")
-    else:
-        need(proof["marker"]==NATIVE and proof["new_maps"]==[598,599,74,75],"need exact prior Celadon receipt")
-    need(not (game/"Data/blue-compile-request.txt").exists() and (game/"Data/PluginScripts.rxdata").is_file(),
-         "prior native pilot is not compiled")
-    src=base/"Data/Scripts.rxdata";scripts=game/"Data/Scripts.rxdata"
-    scripts.write_bytes(inject(src.read_bytes()))
+def prove_continue(game,tmp):
     hook=game/"Data/kanto_reindexed_continue.rb";need(not hook.exists(),"stale observer")
     hook.write_bytes(Path(__file__).with_suffix(".rb").read_bytes())
     profile=tmp/"blue-mapid-kr05a-profile";profile.mkdir()
@@ -146,6 +120,35 @@ def run(game,base,previous,receipt):
             die("native Continue finished without checking remapped Diner")
     need((profile/"success.txt").read_text(encoding="ascii")==f"{nonce},{MARKER},598,6,9" and
          hashlib.sha256(slot.read_bytes()).hexdigest()==first,"cold Continue/save bytes differ")
+
+def run(game,base,previous,receipt):
+    tmp=Path(os.environ["RUNNER_TEMP"]).resolve()
+    game=game.resolve(strict=True);base=base.resolve(strict=True)
+    branch = os.getenv("GITHUB_REF")
+    integrated = branch == "refs/heads/feature/mapid-windows-integrado"
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+         (integrated or branch == "refs/heads/feature/mapid-blocos-regionais") and game==(ROOT/".blue-work/kanto-mapid-reindexed-182").resolve()
+         and base==(ROOT/"game").resolve() and receipt.resolve().parent==tmp and not receipt.exists(),
+         "native Continue is hosted Lab only")
+    proof=json.loads(previous.read_text(encoding="utf8"))
+    if integrated:
+        need(previous.resolve().parent==tmp and proof["marker"]=="MAPID_INTEGRATED_IB03_ALL_990_NATIVE_LOADS_OK" and
+             proof["maps_indexed"]==proof["native_map_loads"]==990 and
+             proof["kalos_opening"]=={"legs":20,"maps":11,"returned_to":5000} and
+             proof["unova_opening"]["legs"]==12 and len(proof["hoenn_dive"])>0,
+             "need exact same-job integrated native receipt")
+        from verify_fixture import loads
+        data=game/"Data"
+        infos=loads((data/"MapInfos.rxdata").read_bytes())
+        need(len(infos)==990 and {276,347,349,598,1000,2002,3000,4000,5000}<=infos.keys(),
+             "the integrated 990-map index is no longer mounted")
+    else:
+        need(proof["marker"]==NATIVE and proof["new_maps"]==[598,599,74,75],"need exact prior Celadon receipt")
+    need(not (game/"Data/blue-compile-request.txt").exists() and (game/"Data/PluginScripts.rxdata").is_file(),
+         "prior native pilot is not compiled")
+    src=base/"Data/Scripts.rxdata";scripts=game/"Data/Scripts.rxdata"
+    scripts.write_bytes(inject(src.read_bytes()))
+    prove_continue(game,tmp)
     outcome="MAPID_INTEGRATED_CONTINUE_BASELINE_990_DINER_598_OK" if integrated else MARKER
     receipt.write_text(json.dumps({"marker":outcome,"integrated_990":integrated,"legacy_migration_tested":False,"slot":"File A","map":598,"xy":[6,9],"disk_only_event":912,
         "physical_space":True,"stock_load_menu":True,"title_intro_not_tested":True,"synthetic_slot_unchanged":True})+"\n",encoding="utf8")

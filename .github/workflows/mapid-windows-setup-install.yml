@@ -7,6 +7,8 @@ on:
       - 'scripts/mapid_windows/BlueMapIDLabSetup.cs'
       - 'scripts/mapid_windows/acquire_inputs.py'
       - 'scripts/mapid_windows/deployment.py'
+      - 'qa/mapid_lab/verify_installed_mapid_windows.py'
+      - 'qa/mapid_lab/kanto_reindexed_continue.py'
       - 'scripts/mapid_windows/install_prepared.py'
       - '.github/workflows/mapid-windows-setup-install.yml'
 permissions:
@@ -21,6 +23,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Executar o instalador real duas vezes
         shell: pwsh
         run: |
@@ -50,3 +55,8 @@ jobs:
           $game = Join-Path $local "BlueMapIDLabDeployment/versions/$env:GITHUB_SHA/runtime"
           if (!(Test-Path (Join-Path $game 'Game.exe')) -or (Test-Path (Join-Path $game 'opengl32.dll'))) { throw 'Runtime ausente ou renderer de teste mantido.' }
           Write-Output 'MAPID_SETUP_EXE_FIRST_AND_REPEAT_INSTALL_VERIFIED game_installed=1 downloads_on_repeat=0 launched=0'
+          $mesaFiles = Join-Path $env:RUNNER_TEMP 'blue-mapid-play-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $env:BLUE_MAPID_SETUP_HOSTED_MESA "-o$mesaFiles" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Renderer temporário não pôde ser preparado.' }
+          python qa/mapid_lab/verify_installed_mapid_windows.py $exe $env:RUNNER_TEMP (Join-Path $local 'BlueMapIDLabDeployment') $mesaFiles $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Abertura e Continuar da instalação não comprovados.' }
