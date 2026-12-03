@@ -259,10 +259,29 @@ class Opening:
             time.sleep(.22)
         else:
             raise RuntimeError("Save was not reached in the native pause menu")
-        if self.checkpoint("save_slot") != "File A":
-            raise RuntimeError("The normal save menu did not select the disposable File A slot")
-        time.sleep(.45)
-        self.press()
+        deadline = time.monotonic() + 20
+        while True:
+            self.check_process()
+            selected = self.cue("save_slot")
+            active = self.cue("save_active_slot") if replace else None
+            if selected is not None:
+                if selected != "File A":
+                    raise RuntimeError("The save selector did not highlight File A")
+                time.sleep(.45)
+                self.press()
+                break
+            if active is not None:
+                slot, cursor = active.split(",")
+                if slot != "File A" or cursor not in ("0", "1", "2"):
+                    raise RuntimeError("The native save menu has an unexpected active slot")
+                time.sleep(.45)
+                for _ in range(int(cursor)):
+                    self.press(8)
+                self.press()
+                break
+            if time.monotonic() >= deadline:
+                raise RuntimeError("No native File A selector or active-slot menu appeared")
+            time.sleep(.08)
         if replace:
             deadline = time.monotonic() + 20
             prompt = 0

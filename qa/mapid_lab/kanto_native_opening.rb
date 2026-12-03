@@ -238,12 +238,17 @@ module BlueMapIDKantoOpeningQA
     elsif receiver.is_a?(PokemonSaveScreen) && method == :slotSelectCommands && call
       binding = event.binding
       mark("save_slot", binding.local_variable_get(:choices)[binding.local_variable_get(:defaultCmd)])
-    elsif call && method == :pbShowCommands && @seen["save_slot"] &&
+    elsif call && method == :pbShowCommands &&
           ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1" &&
           event.binding.local_variable_defined?(:defaultCmd)
       labels = event.binding.local_variable_get(:commands)
       index = event.binding.local_variable_get(:defaultCmd)
-      if labels == [_INTL("Yes"), _INTL("No")] && [0,1].include?(index)
+      active_choices = [_INTL("Save to File A"), _INTL("Save to another file"), _INTL("Cancel")]
+      if labels == active_choices
+        raise "native active save is not File A" unless $player.save_slot == "File A" &&
+          [0,1,2].include?(index) && position == [276,18,8]
+        mark("save_active_slot", "File A,#{index}")
+      elsif @seen["save_slot"] && labels == [_INTL("Yes"), _INTL("No")] && [0,1].include?(index)
         @save_confirmations ||= 0
         mark("save_confirmation_#{@save_confirmations}", index)
         @save_confirmations += 1
@@ -251,6 +256,11 @@ module BlueMapIDKantoOpeningQA
     elsif receiver.equal?(Game) && method == :save && !call && event.return_value &&
           event.binding.local_variable_defined?(:slot) && event.binding.local_variable_get(:slot) == "File A" &&
           @seen[save_arrival]
+      if ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
+        raise "unverified native Pallet save" unless (@seen["save_slot"] || @seen["save_active_slot"]) &&
+          $player.save_slot == "File A" && position == [276,18,8] &&
+          $player.party.length == 1 && $player.party.first.personalID == @starter_identity
+      end
       mark("saved", "File A")
     end
   end
