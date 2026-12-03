@@ -4,6 +4,7 @@ on:
     branches: [feature/mapid-windows-integrado]
     paths:
       - 'scripts/mapid_windows/assemble_sources.py'
+      - 'scripts/mapid_windows/runtime_prepare.py'
       - 'scripts/mapid_windows/BlueMapIDLabSetup.cs'
       - 'scripts/mapid_windows/acquire_inputs.py'
       - 'scripts/mapid_windows/deployment.py'

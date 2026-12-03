@@ -24,6 +24,7 @@ MARKER="MAPID_SETUP_RUNTIME_COMPILED_NO_QA"
 SCRIPT="Data/blue-mapid-setup-compile.rb"
 RECEIPT="Data/blue-mapid-setup-compiled.txt"
 ERROR="Data/blue-mapid-setup-compile-error.txt"
+STAGE="Data/blue-mapid-setup-compile-stage.txt"
 
 
 def need(ok, why):
@@ -40,7 +41,11 @@ def inject(raw, nonce):
     anchor="    Game.set_up_system"
     need(text.count(anchor)==1 and "BlueMapIDCompileGeography" not in text,
          "could not identify the post-compiler boundary")
+    for anchor_text,label in (("PluginManager.runPlugins","plugins"), ("Compiler.main","compiler")):
+        need(text.count(anchor_text)==1,"could not identify the native preparation phase: "+label)
+        text=text.replace(anchor_text,f'File.binwrite("{STAGE}", "{label}")\n    '+anchor_text,1)
     body=f'''    begin
+      File.binwrite("{STAGE}", "geography")
       raise "wrong build context" unless ENV["BLUE_MAPID_SETUP_NONCE"] == "{nonce}"
       raise "compiler has not consumed request" if File.exist?("Data/blue-compile-request.txt")
       raise "invalid indexed maps" unless load_data("Data/MapInfos.rxdata").size == 990
@@ -110,9 +115,15 @@ def run_native(game,tmp,mesa):
                 try:
                     status=proc.wait(timeout=420)
                 except subprocess.TimeoutExpired:
+                    if os.getenv("GITHUB_ACTIONS")=="true":
+                        from windows_owned_job import windows_for
+                        print("MAPID_SETUP_COMPILE_WINDOWS",json.dumps(windows_for({proc.pid})),flush=True)
                     proc.kill()
                     proc.wait()
-                    raise RuntimeError("native compile timed out") from None
+                    stage=game/STAGE
+                    phase=stage.read_text(encoding="ascii") if stage.is_file() else "before Ruby Main"
+                    detail=log.read_text(encoding="utf8",errors="replace")[-8000:]
+                    raise RuntimeError("native compile timed out in "+phase+"\n"+detail) from None
             need(not err.is_file(),err.read_text(encoding="utf8",errors="replace")[-6500:] if err.is_file()
                  else "native compile refused")
             need(status==0,"native compile failed: "+log.read_text(encoding="utf8",errors="replace")[-5000:])
@@ -149,7 +160,7 @@ def prepare(tmp, *, mesa=None):
         out.write((ROOT/"scripts/mapid_windows/CompileGeography.rb").read_bytes())
     (game/"Data/blue-compile-request.txt").write_bytes(b"compile")
     run_native(game,tmp,mesa)
-    for rel in (SCRIPT,RECEIPT,"Data/blue-mapid-ia02-johto-connections.txt",
+    for rel in (SCRIPT,RECEIPT,STAGE,"Data/blue-mapid-ia02-johto-connections.txt",
                 "Data/blue-mapid-ib03-index.txt","Data/blue-mapid-ib04-hoenn-metadata.txt",
                 "Data/blue-mapid-ib04-unova-encounters.txt"):
         plain(game/rel).unlink()
