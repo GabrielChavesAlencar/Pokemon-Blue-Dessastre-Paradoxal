@@ -78,12 +78,13 @@ module BlueMapIDCompileGeography
       catalog.replace(original.merge(projected))
       GameData::MapMetadata.save
       GameData::MapMetadata.load
+      catalog = GameData::MapMetadata::DATA
       need(catalog.keys.sort == (baseline.keys + ids).sort &&
            baseline.all? { |id, raw| Marshal.dump(catalog.fetch(id)) == raw } &&
            projected.all? { |id, record| Marshal.dump(catalog.fetch(id)) == Marshal.dump(record) },
            "Hoenn opening merge changed another record or failed to roundtrip")
     rescue StandardError
-      catalog.replace(original)
+      GameData::MapMetadata::DATA.replace(original)
       File.binwrite(path, before)
       raise
     end
