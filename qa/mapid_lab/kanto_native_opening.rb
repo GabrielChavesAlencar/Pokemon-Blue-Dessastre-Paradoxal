@@ -158,6 +158,16 @@ module BlueMapIDKantoOpeningQA
               points && labels.include?(label)
           end
         end
+        if ENV["BLUE_MAPID_QA_KALOS"] == "1"
+          route["UNOVA"] = "KALOS"
+          route["KALOS"] = "DECADES"
+          if @agent == "UNOVA"
+            label = _INTL("{1} (viajar)", BlueRegions.info("KALOS")["name"])
+            points = BlueRegionTravel.kalos_points
+            raise "Vaniville unavailable: points=#{points.inspect} labels=#{labels.inspect}" unless
+              points && labels.include?(label)
+          end
+        end
         name = route.fetch(@agent)
       else
         name = @agent == "KANTO" ? "DECADES" : "KANTO"
@@ -221,6 +231,16 @@ module BlueMapIDKantoOpeningQA
           $game_map.events.values.any? { |event| regional_agent?(event) && [event.x,event.y] == npc[1,2] } &&
           !BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
         mark("unova_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
+      end
+      if region == "KALOS" && ENV["BLUE_MAPID_QA_KALOS"] == "1"
+        arrival, npc = BlueRegionTravel.kalos_points
+        map = 5002
+        raise "invalid native Vaniville arrival" unless arrival.first == map &&
+          position == arrival.first(3) && $game_player.direction == arrival[3] &&
+          state["leagues"].empty? &&
+          $game_map.events.values.any? { |event| regional_agent?(event) && [event.x,event.y] == npc[1,2] } &&
+          !BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
+        mark("kalos_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
       end
       raise "unexpected regional arrival: #{position.inspect}" unless position.first == map &&
         state["initial"] == "KANTO" && (region != "KANTO" || position == [276,18,8]) &&
@@ -337,6 +357,8 @@ module BlueMapIDKantoOpeningQA
   end
 
   def self.save_arrival
+    return "arrived_KALOS" if ENV["BLUE_MAPID_QA_KALOS"] == "1" &&
+                              ENV["BLUE_MAPID_KANTO_CONTINUE"] != "1"
     return "arrived_UNOVA" if ENV["BLUE_MAPID_QA_UNOVA"] == "1" &&
                               ENV["BLUE_MAPID_KANTO_CONTINUE"] != "1"
     return "arrived_SINNOH" if ENV["BLUE_MAPID_QA_SINNOH"] == "1" &&

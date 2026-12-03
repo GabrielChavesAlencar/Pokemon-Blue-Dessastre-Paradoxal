@@ -191,7 +191,7 @@ def run():
     revision = d.version(os.environ["GITHUB_SHA"])
     d.need(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true" and
            os.environ.get("GITHUB_REPOSITORY") == REPOSITORY and
-           os.environ.get("GITHUB_REF") in (BRANCH, "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova") and
+           os.environ.get("GITHUB_REF") in (BRANCH, "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos") and
            revision != BASELINE,
            "phase 3 verifier runs only on the official disposable Windows runner")
     local = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True)

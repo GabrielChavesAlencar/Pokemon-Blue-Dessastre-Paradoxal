@@ -43,7 +43,7 @@ def inject(raw):
 def run(root, tmp, mesa, revision):
     branch = os.getenv("GITHUB_REF")
     projected = branch in ("refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase3",
-                           "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova")
+                           "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos")
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            (projected or branch == "refs/heads/qa/mapid-kanto-native-start") and
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
@@ -63,13 +63,17 @@ def run(root, tmp, mesa, revision):
     env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
     env.update(BLUE_MAPID_KANTO_START_PROOF=str(profile), BLUE_MAPID_KANTO_START_SAVE=str(saves),
                BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
-    if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova"):
+    if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos"):
         env["BLUE_MAPID_QA_JOHTO"] = "1"
-    if branch in ("refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova"):
+    if branch in ("refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos"):
         env["BLUE_MAPID_QA_HOENN"] = "1"
-    unova = branch == "refs/heads/qa/mapid-regional-travel-unova"
+    kalos = branch == "refs/heads/qa/mapid-regional-travel-kalos"
+    unova = kalos or branch == "refs/heads/qa/mapid-regional-travel-unova"
     midpoint = unova or branch == "refs/heads/qa/mapid-regional-travel-sinnoh"
-    midpoint_id, midpoint_region = (4002,"UNOVA") if unova else (3002,"SINNOH")
+    midpoint_id, midpoint_region = (4002, "UNOVA") if unova else (3002, "SINNOH")
+    if kalos:
+        midpoint_id, midpoint_region = 5002, "KALOS"
+        env["BLUE_MAPID_QA_KALOS"] = "1"
     if midpoint:
         env["BLUE_MAPID_QA_SINNOH"] = "1"
     if unova:
@@ -225,7 +229,12 @@ def run(root, tmp, mesa, revision):
                 physical_space(job, pid, game, slot)
                 wait("continued.txt", "File A,276,18,8,0,SQUIRTLE", 75)
                 if midpoint:
-                    history = "276,1002,2000,3002,4002,9077,276" if unova else "276,1002,2000,3002,9077,276"
+                    route = [276, 1002, 2000, 3002]
+                    if unova:
+                        route.append(4002)
+                    if kalos:
+                        route.append(5002)
+                    history = ",".join(map(str, [*route, 9077, 276]))
                     wait("regional_history.txt", history, 5)
                     print(f"MAPID_QA_{midpoint_region}_ROUND_TRIP_CONTINUE_OK slot=File_A badges=0", flush=True)
                 elif env.get("BLUE_MAPID_QA_HOENN") == "1":

@@ -31,8 +31,16 @@ module BlueMapIDKantoStartQA
       position = [$game_map.map_id, $game_player.x, $game_player.y]
       midpoint = ENV["BLUE_MAPID_QA_MIDPOINT_CONTINUE"] == "1"
       unova = ENV["BLUE_MAPID_QA_UNOVA"] == "1"
-      region = unova ? "UNOVA" : "SINNOH"
-      points = unova ? BlueRegionTravel.unova_points : BlueRegionTravel.sinnoh_points if midpoint
+      kalos = ENV["BLUE_MAPID_QA_KALOS"] == "1"
+      region = kalos ? "KALOS" : (unova ? "UNOVA" : "SINNOH")
+      mid = kalos ? 5002 : (unova ? 4002 : 3002)
+      if midpoint
+        points = case region
+                 when "KALOS" then BlueRegionTravel.kalos_points
+                 when "UNOVA" then BlueRegionTravel.unova_points
+                 else BlueRegionTravel.sinnoh_points
+                 end
+      end
       expected = midpoint ? points&.first&.first(3) : [276,18,8]
       need(expected && position == expected && state["initial"] == "KANTO" &&
            state["current"] == (midpoint ? region : "KANTO") &&
@@ -44,7 +52,8 @@ module BlueMapIDKantoStartQA
         history = [["KANTO","JOHTO",276,1002], ["JOHTO","HOENN",1002,2000],
                    ["HOENN","SINNOH",2000,3002]]
         history << ["SINNOH","UNOVA",3002,4002] if unova
-        history += [[region,"DECADES",unova ? 4002 : 3002,9077], ["DECADES","KANTO",9077,276]] unless midpoint
+        history << ["UNOVA","KALOS",4002,5002] if kalos
+        history += [[region,"DECADES",mid,9077], ["DECADES","KANTO",9077,276]] unless midpoint
         need(state.fetch("travel_history").last(history.length) == history &&
              state["leagues"].empty?, "Continue did not preserve the physical Sinnoh route")
         if midpoint
@@ -52,7 +61,7 @@ module BlueMapIDKantoStartQA
           BlueMapIDKantoOpeningQA.resume_midpoint
           return
         end
-        path = unova ? "276,1002,2000,3002,4002,9077,276" : "276,1002,2000,3002,9077,276"
+        path = [history.first[2], *history.map { |leg| leg[3] }].join(",")
         record("regional_history.txt", path)
       elsif ENV["BLUE_MAPID_QA_HOENN"] == "1"
         history = state.fetch("travel_history")

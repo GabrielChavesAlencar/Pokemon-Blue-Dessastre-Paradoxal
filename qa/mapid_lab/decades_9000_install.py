@@ -161,6 +161,36 @@ def scoped_references(checkout, runtime, manifest, old):
                                               "%w[DECADES KANTO JOHTO HOENN SINNOH UNOVA].include?(region)")
             replacement += ("\nmodule BlueRegionTravel\n"
                             f"  LAB_NUVEMA_NAME = {json.dumps(label_unova, ensure_ascii=False)}.freeze\nend\n")
+            kalos = json.loads((checkout / "qa/mapid_lab/kalos_lab_candidate.json").read_bytes())
+            vaniville, = [row for row in kalos["maps"] if row["symbol"] == "VANIVILLE"]
+            owner = registry["maps"][vaniville["key"]]
+            need(vaniville["id"] == owner["id"] == 5002 and owner["owner"] == "kalos" and
+                 vaniville["opening"] and [vaniville["width"], vaniville["height"]] == [19, 14],
+                 "Vaniville exterior ownership changed")
+            vaniville_label = text(index[5002].attrs["@name"])
+            need("vaniville" in vaniville_label.casefold() and
+                 all(vaniville_label != text(index[mid].attrs["@name"]) for mid in (5000, 5001)),
+                 "Vaniville exterior name mismatch")
+            for before, after in (
+                ('    when "UNOVA" then !!unova_points',
+                 '    when "UNOVA" then !!unova_points\n    when "KALOS" then !!kalos_points'),
+                ('      unova_points&.first\n    elsif key == "DECADES"',
+                 '      unova_points&.first\n    elsif key == "KALOS"\n      kalos_points&.first\n    elsif key == "DECADES"'),
+                ('      point = unova_points&.last\n      !!point && $game_map.map_id == point[0]',
+                 '      point = unova_points&.last\n      !!point && $game_map.map_id == point[0]\n'
+                 '    when "KALOS"\n      point = kalos_points&.last\n      !!point && $game_map.map_id == point[0]'),
+                ('           unova_points&.last&.first',
+                 '           unova_points&.last&.first\n         when "KALOS"\n           kalos_points&.last&.first'),
+                ('    when "UNOVA"   then attach_unova_agent(map)',
+                 '    when "UNOVA"   then attach_unova_agent(map)\n    when "KALOS"   then attach_kalos_agent(map)'),
+                ("%w[DECADES KANTO JOHTO HOENN SINNOH UNOVA].include?(region)",
+                 "%w[DECADES KANTO JOHTO HOENN SINNOH UNOVA KALOS].include?(region)"),
+            ):
+                need(replacement.count(before) == 1, "shared Kalos travel hook changed: " + before)
+                replacement = replacement.replace(before, after)
+            replacement += ("\nmodule BlueRegionTravel\n"
+                            f"  LAB_VANIVILLE_NAME = {json.dumps(vaniville_label, ensure_ascii=False)}.freeze\nend\n")
+            print(f"MAPID_SETUP_VANIVILLE_OWNER map=5002 name={vaniville_label!r}", flush=True)
             print(f"MAPID_SETUP_NUVEMA_OWNER map=4002 name={label_unova!r}", flush=True)
             print(f"MAPID_SETUP_TWINLEAF_OWNER reference=454 map=3002 name={twin_label!r} size={twin_size}", flush=True)
             print(f"MAPID_SETUP_LITTLEROOT_OWNER source=7 map=2000 name={label!r} size={dimensions}", flush=True)

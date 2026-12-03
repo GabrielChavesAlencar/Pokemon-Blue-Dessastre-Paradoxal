@@ -42,12 +42,13 @@ module BlueRegionTravel
     nil
   end
 
-  def self.lab_terrain_pair(map, ax, ay, radius)
+  def self.lab_terrain_pair(map, ax, ay, radius, protected_cells = [])
     # Inspect a bounded neighborhood of the source-audited street, excluding
     # authored events and requiring native passage in both directions.
     cells = ((ax-radius)..(ax+radius)).to_a.product(((ay-radius)..(ay+radius)).to_a)
     cells.sort_by! { |x,y| [(x-ax).abs + (y-ay).abs,y,x] }
     cells.each do |x,y|
+      next if protected_cells.include?([x,y]) || protected_cells.include?([x,y+1])
       next unless lab_johto_walkable?(map,x,y,2) && lab_johto_walkable?(map,x,y+1,8) &&
         lab_johto_walkable?(map,x,y+1,2) &&
         [4,6,8].any? { |d| lab_johto_walkable?(map,x,y,d) }
@@ -118,6 +119,51 @@ module BlueRegionTravel
     return unless point && map.map_id == point[0] && map.events.is_a?(Hash)
     x, y = point[1,2]
     name = "Agente Regional Unova"
+    return if map.events.values.any? { |event| event.name == name }
+    return unless lab_johto_walkable?(map,x,y,point[3])
+    event = RPG::Event.new(x,y)
+    event.id = (map.events.keys.max || 0) + 1
+    event.name = name
+    page = event.pages.first
+    page.graphic.character_name = DECADES_AGENT_GRAPHIC
+    page.graphic.direction = point[3]
+    page.trigger = 0
+    page.list = [RPG::EventCommand.new(355,0,["BlueRegionTravel.agent(true)"]),
+                 RPG::EventCommand.new(0,0,[])]
+    map.events[event.id] = Game_Event.new(map.map_id,event,map)
+  end
+
+  def self.kalos_points
+    return nil unless installed?
+    index = load_data("Data/MapInfos.rxdata")
+    return nil unless index.is_a?(Hash) && index.size == 990 && index[5002]&.name == LAB_VANIVILLE_NAME
+    paths = (5000..5010).map { |id| "Data/Map#{id}.rxdata" }
+    return nil unless paths.all? { |path| pbRgssExists?(path) }
+    maps = paths.map { |path| load_data(path) }
+    return nil unless [maps[2].width,maps[2].height] == [19,14]
+    # Keep arrival tiles from the authored door overlay free as well as event squares.
+    entrances = maps.flat_map do |source|
+      source.events.values.flat_map do |event|
+        event.pages.flat_map(&:list).filter_map do |command|
+          args = command.parameters
+          args[2,2] if command.code == 201 && args[0,2] == [0,5002]
+        end
+      end
+    end
+    return nil if entrances.empty?
+    map = Game_Map.new
+    map.instance_variable_set(:@blue_lab_terrain_probe, true)
+    map.setup(5002)
+    lab_terrain_pair(map,9,7,4,entrances)
+  rescue StandardError
+    nil
+  end
+
+  def self.attach_kalos_agent(map)
+    point = kalos_points&.last
+    return unless point && map.map_id == point[0] && map.events.is_a?(Hash)
+    x, y = point[1,2]
+    name = "Agente Regional Kalos"
     return if map.events.values.any? { |event| event.name == name }
     return unless lab_johto_walkable?(map,x,y,point[3])
     event = RPG::Event.new(x,y)
