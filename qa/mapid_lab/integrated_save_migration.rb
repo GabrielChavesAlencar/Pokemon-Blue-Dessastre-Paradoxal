@@ -19,6 +19,42 @@ module BlueMapIDIntegratedMigration
     need($game_map.events.key?(1),"expected Diner event absent")
     pbSetPokemonCenter
   end
+  module ObserveMenu
+    def pbChoose(commands,index)
+      BlueMapIDIntegratedMigration.need(index==0 && commands[index]==" <- File A -> ",
+                                        "stock load menu did not present File A first")
+      BlueMapIDIntegratedMigration.observe("ready")
+      result=super
+      BlueMapIDIntegratedMigration.need(result==index,"native selection differs")
+      BlueMapIDIntegratedMigration.observe("choice")
+      result
+    end
+  end
+  def self.observe(stage)
+    File.binwrite(File.join(@menu_root,@menu_phase+"-"+stage+".txt"),[@menu_nonce,"File A",0].join(","))
+  end
+  def self.open_menu(root, phase, nonce)
+    @menu_root,@menu_phase,@menu_nonce=root,phase,nonce
+    menu=File.realpath(File.join(root,phase))
+    need(File.dirname(menu).downcase==root.downcase && Dir.children(menu)==["File A.rxdata"],
+         "menu can read only the owned disposable copy")
+    dir(menu)
+    path=SaveData.get_full_path("File A")
+    need(File.file?(path) && !File.symlink?(path) && SaveData.get_newest_save_slot=="File A",
+         "wrong menu save identity")
+    native=PokemonLoadScreen.instance_method(:pbStartLoadScreen).source_location
+    selection=PokemonLoad_Scene.instance_method(:pbChoose)
+    need(native==["[Auto Multi Save] Auto Multi Save.rb",251] &&
+         selection.owner==BlueKantoTitle::Scene &&
+         selection.source_location==["[Blue Battle Presentation and Story] TitleKanto.rb",778] &&
+         selection.super_method&.source_location==["[Auto Multi Save] Auto Multi Save.rb",187],
+         "original load-menu provenance differs")
+    PokemonLoad_Scene.prepend(ObserveMenu)
+    $scene=Scene_DebugIntro.new
+    $scene.main
+    need(File.binread(File.join(root,phase+"-choice.txt"))==[nonce,"File A",0].join(","),
+         "actual native menu selection missing")
+  end
   def self.run
     root=File.realpath(ENV.fetch("BLUE_MAPID_KR05A_ROOT"))
     nonce=ENV.fetch("BLUE_MAPID_KR04D_NONCE")
@@ -36,13 +72,17 @@ module BlueMapIDIntegratedMigration
     diner=load_data("Data/Map598.rxdata")
     @dimensions=[diner.width,diner.height]
     legacy=load_data("Data/Map276.rxdata")
-    if phase=="reload"
+    if ["reload","continue-migrated"].include?(phase)
       need([legacy.width,legacy.height]!=@dimensions,"Pallet not restored before reload")
     else
       need(File.binread("Data/Map276.rxdata")==File.binread("Data/Map598.rxdata"),"legacy Diner fixture missing")
     end
     id=276
-    if phase=="seed"
+    if ["continue-migrated","continue-restored"].include?(phase)
+      id=598 if phase=="continue-migrated"
+      open_menu(root,phase,nonce)
+      state(id)
+    elsif phase=="seed"
       need(!File.exist?(path) && BlueRegionStart.request_initial("KANTO"),"unclean QA slot")
       Game.start_new
       place(id)

@@ -5,16 +5,18 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
+import time
 
 from integrated_gate_a import read_map_data
 from kanto_remap_audit import ROOT, need
-from kanto_reindexed_continue import inject
+from kanto_reindexed_continue import inject, physical_space
+from windows_owned_job import OwnedWindowsJob
 from kanto_synthetic_save import OLD_REV, PROFILE_K06, fixture_data
 from migration import NATIVE_SLOT, VERSION, atomic, digest, install, rollback
 from projection import Source
 from registry import RegistryError
 
-MARKER = "MAPID_INTEGRATED_IM02_NATIVE_DINER_276_598_ROLLBACK_OK"
+MARKER = "MAPID_INTEGRATED_IM03_NATIVE_CONTINUE_MIGRATED_AND_RESTORED_OK"
 
 
 def provenance(claim, original, diner):
@@ -83,6 +85,41 @@ def run(game, previous, receipt):
              "incorrect cold native position")
         if sha:
             need(digest(read_map_data(saves,NATIVE_SLOT))==sha,"slot changed during cold boot")
+    def choose_continue(phase, at, expected):
+        # Present the exact transaction bytes in the stock menu's File A slot,
+        # isolated from the original, backup, and pending journal.
+        menu=profile/phase
+        menu.mkdir()
+        visible=menu/"File A.rxdata"
+        with visible.open("xb") as f:
+            f.write(expected)
+        ready=profile/(phase+"-ready.txt")
+        choice=profile/(phase+"-choice.txt")
+        witness=profile/(phase+".txt")
+        error=profile/"error.txt"
+        def fail(why):
+            detail=error.read_text(errors="replace") if error.is_file() else "no native error trace"
+            raise RuntimeError(f"{phase}: {why}: {detail[-6500:]}")
+        with (profile/(phase+".log")).open("xb") as log,OwnedWindowsJob() as owned:
+            pid=owned.start(game/"Game.exe",game,{**env,"BLUE_MAPID_KR05A_PHASE":phase},log,())
+            pids.append(pid)
+            deadline=time.monotonic()+60
+            while not ready.exists() and owned.poll(125) is None and time.monotonic()<deadline:
+                pass
+            if not ready.is_file() or ready.read_bytes()!=f"{nonce},File A,0".encode():
+                fail("actual game load menu was not observed")
+            need(visible.read_bytes()==expected and slot.read_bytes()==expected,"slot changed before menu selection")
+            physical_space(owned,pid,game,visible)
+            deadline=time.monotonic()+60
+            while owned.poll(125) is None and time.monotonic()<deadline:
+                pass
+            if owned.poll(0)!=0 or not choice.is_file() or not witness.is_file():
+                fail("native Continue not proven")
+        need(choice.read_bytes()==f"{nonce},File A,0".encode() and
+             witness.read_bytes()==f"{nonce},{phase},{at},6,9".encode() and
+             visible.read_bytes()==expected and slot.read_bytes()==expected,
+             "Continue did not preserve exactly the tested save or destination")
+
     bootstrap=(ROOT/"game/Data/Scripts.rxdata").read_bytes()
     try:
         scripts.write_bytes(inject(bootstrap,migration=True))
@@ -117,12 +154,14 @@ def run(game, previous, receipt):
         atomic(map276,pallet)
         boot("reload",598,digest(candidate))
         need(slot.read_bytes()==candidate,"native reload changed installed bytes")
+        choose_continue("continue-migrated",598,candidate)
         need(rollback(saves,name=NATIVE_SLOT)=="restored" and
              rollback(saves,name=NATIVE_SLOT)=="already_original" and slot.read_bytes()==original,
              "byte-for-byte or repeated rollback failed")
         atomic(map276,diner)
         boot("restored",276,digest(original))
-        need(len(set(pids))==4 and slot.read_bytes()==original,"original did not load in cold process unchanged")
+        choose_continue("continue-restored",276,original)
+        need(len(set(pids))==6 and slot.read_bytes()==original,"original did not load in cold process unchanged")
     finally:
         atomic(map276,pallet)
         scripts.write_bytes(former)
@@ -132,11 +171,11 @@ def run(game, previous, receipt):
     proof={"marker":MARKER,"positions":[276,598,598,276],"origin":"disposable synthetic K06 fixture",
            "source_revision":OLD_REV,"refused_provenance_cases":refused,"same_original_bytes":True,
            "repeat_did_not_overwrite":True,"cold_processes":len(pids),"personal_saves":False,
-           "interactive_migrated_continue":False,"original_sha256":digest(original),
+           "interactive_migrated_continue":True,"interactive_restored_continue":True,"original_sha256":digest(original),
            "migrated_sha256":digest(candidate)}
     with receipt.open("x",encoding="utf8") as out:
         json.dump(proof,out,indent=2)
-    print(MARKER,"maps=276/598/598/276 rejected=3 rollback=exact",flush=True)
+    print(MARKER,"maps=276/598/598/276 rejected=3 rollback=exact native_continue=2",flush=True)
 
 
 if __name__=="__main__":

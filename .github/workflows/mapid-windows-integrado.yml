@@ -1,4 +1,4 @@
-name: "Blue MapID IM02 - migrar e restaurar slot descartável no mundo integrado"
+name: "Blue MapID IM03 - reabrir slots migrado e restaurado pelo menu"
 on:
   push:
     branches: [feature/mapid-windows-integrado]
@@ -149,7 +149,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Travessias integradas não confirmadas.' }
       - name: Abrir um slot descartável pelo menu Continuar do build de 990 mapas
         run: python qa/mapid_lab/kanto_reindexed_continue.py .blue-work/kanto-mapid-reindexed-182 game "$env:RUNNER_TEMP/blue-mapid-ib04-kalos.json" "$env:RUNNER_TEMP/blue-mapid-im01-continue.json"
-      - name: Converter e restaurar o slot sintético de Celadon
+      - name: Converter, restaurar e abrir o slot de Celadon no menu Continuar
         run: |
           ruby -c qa/mapid_lab/integrated_save_migration.rb
           if ($LASTEXITCODE -ne 0) { throw 'Sonda de migração inválida.' }

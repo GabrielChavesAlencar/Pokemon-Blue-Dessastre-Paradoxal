@@ -11,7 +11,7 @@
 | Portão B, Kalos | Aprovado no Windows | `064501ec84edef7d7fe68b370e1ed10930c8ffcb` | [IB04k](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46999729485) | 20 travessias em 11 mapas, volta ao 5000; regressões Unova, Hoenn e 990 carregamentos no mesmo processo | Abertura, não campanha completa |
 | Viagens no laboratório | Limites auditados em documentação | — | [Contrato de viagem](VIAGEM_REGIONAL_LIVRE_NPC.md#limite-no-mapid-lab-windows-integrado) | Nenhum destino de viagem foi habilitado por essas provas | Sinnoh apenas terreno; sem novo NPC ou troca de estado regional |
 | Menu Continuar do build integrado | Controle aprovado no Windows | `1be1a7b47508bc20ef0aa056442661b74427036c` | [IM01](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47001117024) | Slot nativo descartável no Diner 598, bytes intactos | Slot criado já no ID novo; não prova migração |
-| Migração de saves | Em preparação no build integrado | — | — | — | Apenas slots descartáveis e perfis comprovados |
+| Migração sintética K06 | Conversão e rollback nativos aprovados | `282e534f187574560279dbbbafdda44406ba890e` | [IM02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47004127333) | Diner 276 → 598; 3 recibos inválidos recusados; reversão byte a byte | `Game.load` em processos frios; menu Continuar ainda pendente; não vale para saves reais |
 | Instalador separado | Pendente | — | — | — | Sem publicação nem alteração do Blue-Story |
 
 Sem Android, saves pessoais ou publicação. Os 351 registros sem geometria confirmada ficam fora do build.

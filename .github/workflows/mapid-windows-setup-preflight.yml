@@ -25,7 +25,8 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
           $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
           $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
-          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" scripts/mapid_windows/BlueMapIDLabSetup.cs
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "$source"
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a preparação do instalador.' }
           $env:LC_ALL = 'C'
           $cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'BlueMapIDLabSetupCache'
