@@ -66,14 +66,22 @@ module BlueMapIDKantoOpeningQA
   end
 
   def self.battle_observation(event)
-    return unless event.event == :call && @seen["rival_start"]
-    if event.self.is_a?(Battle::Scene) && event.method_id == :pbCommandMenuEx
+    return unless @seen["rival_start"]
+    call = event.event == :call
+    if event.self.is_a?(Battle::Scene) && event.method_id == :pbCommandMenuEx && call
+      @in_battle_command = true
       actor = $player.party.first
       commands = event.self.instance_variable_get(:@lastCmd)
       healing = $bag.quantity(:POTION)
       @battle_turn = (@battle_turn || 0) + 1
       mark("battle_turn_#{@battle_turn}", [actor.hp, actor.totalhp, healing, commands.first].join(","))
-    elsif event.self.is_a?(PokemonBag_Scene) && event.method_id == :pbChooseItem
+    elsif event.self.is_a?(Battle::Scene) && event.method_id == :pbCommandMenuEx
+      @in_battle_command = false
+      mark("battle_selected_#{@battle_turn}", event.return_value)
+    elsif @in_battle_command && !call && event.self.is_a?(Battle::Scene) && event.method_id == :pbUpdate
+      window = event.self.instance_variable_get(:@sprites)["commandWindow"]
+      mark("battle_cursor_#{@battle_turn}_#{window.index}", "visible") if window.visible
+    elsif event.self.is_a?(PokemonBag_Scene) && event.method_id == :pbChooseItem && call
       window = event.self.instance_variable_get(:@sprites)["itemlist"]
       mark("battle_item_#{@battle_turn}", window.item)
     end

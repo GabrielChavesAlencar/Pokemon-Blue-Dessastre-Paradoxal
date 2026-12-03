@@ -168,9 +168,17 @@ class Opening:
                 hp, total, potions, menu = map(int, value.split(","))
                 use_potion = hp * 2 <= total and potions > 0
                 print(f"MAPID_QA_KANTO_RIVAL_TURN {turn} hp={hp}/{total} potions={potions} use_potion={int(use_potion)}", flush=True)
-                if menu != int(use_potion):
-                    self.press(6 if use_potion else 4)
+                target = int(use_potion)
+                self.checkpoint(f"battle_cursor_{turn}_{menu}", seconds=10)
+                if menu != target:
+                    for _ in range(3):
+                        self.press(6 if use_potion else 4, duration=.23)
+                        if self.cue(f"battle_cursor_{turn}_{target}") is not None:
+                            break
+                    self.checkpoint(f"battle_cursor_{turn}_{target}", seconds=6)
                 self.press()
+                if self.checkpoint(f"battle_selected_{turn}") != str(target):
+                    raise RuntimeError("The native battle command did not match the observed cursor")
                 if use_potion:
                     if self.checkpoint(f"battle_item_{turn}", seconds=12) != "POTION":
                         raise RuntimeError("The native battle bag did not highlight a Potion")
