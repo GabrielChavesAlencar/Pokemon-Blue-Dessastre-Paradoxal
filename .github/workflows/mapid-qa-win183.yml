@@ -1,4 +1,4 @@
-name: Blue MapID QA - recuperar staging interrompido
+name: Blue MapID QA - recuperar staging e testar Continue
 on:
   push:
     branches: [qa/mapid-win183-native]
@@ -8,7 +8,7 @@ jobs:
   assemble:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-win183-native'
     runs-on: windows-2022
-    timeout-minutes: 32
+    timeout-minutes: 37
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -43,6 +43,11 @@ jobs:
           $old = Join-Path $orphan 'Game.exe'
           [IO.File]::WriteAllBytes($old, [byte[]](17,38,0,229))
           $oldHash = (Get-FileHash -LiteralPath $old).Hash
+          $legacy = Join-Path $root 'incoming/860eeef0f6af83c9861ee022ae106e1d5179fc03/runtime'
+          [void][IO.Directory]::CreateDirectory($legacy)
+          $legacyGame = Join-Path $legacy 'Game.exe'
+          [IO.File]::WriteAllBytes($legacyGame, [byte[]](38,17,229,0))
+          $legacyHash = (Get-FileHash -LiteralPath $legacyGame).Hash
           $output = Join-Path $env:RUNNER_TEMP 'blue-mapid-setup-install.log'
           & $exe --install | Tee-Object -FilePath $output
           if ($LASTEXITCODE -ne 0) { throw 'O exe não terminou a instalação.' }
@@ -62,6 +67,8 @@ jobs:
           $old = Join-Path $retained[0].FullName 'staging/runtime/Game.exe'
           if ((Get-FileHash -LiteralPath $old).Hash -ne $oldHash) { throw 'Os bytes antigos foram alterados.' }
           if (Test-Path -LiteralPath (Join-Path $root "incoming/$env:GITHUB_SHA")) { throw 'Staging ativo inesperado.' }
+          if ((Get-FileHash -LiteralPath $legacyGame).Hash -ne $legacyHash) { throw 'O incoming de outra revisão foi alterado.' }
+          Write-Output 'MAPID_QA_OTHER_REVISION_INCOMING_PRESERVED revision=860eeef0f6af83c9861ee022ae106e1d5179fc03'
           @'
           import sys
           from pathlib import Path
@@ -73,3 +80,45 @@ jobs:
           print("MAPID_QA_WIN183_RECOVERED old_bytes_preserved=1 active_manifest_verified=1 repeat_downloads=0")
           '@ | python - "$root" "$env:GITHUB_SHA"
           if ($LASTEXITCODE -ne 0) { throw 'Estado ativo ou manifesto divergente.' }
+      - name: Abrir a instalação recuperada e reabrir o Continue descartável
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tmp = (Resolve-Path -LiteralPath $env:RUNNER_TEMP).ProviderPath
+          $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'BlueMapIDLabDeployment'
+          $exe = Join-Path $tmp 'Blue-MapID-Lab.exe'
+          $archive = Join-Path $tmp 'blue-mapid-verified-mesa.7z'
+          $mesa = Join-Path $tmp 'blue-mapid-play-mesa'
+          if (Test-Path -LiteralPath $mesa) { throw 'Pasta de renderer já existe.' }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de CI inesperado.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Renderer temporário não pôde ser preparado.' }
+          $profiles = @(
+            (Join-Path $tmp 'blue-mapid-clean-play'),
+            (Join-Path $tmp 'blue-mapid-kr05a-profile'),
+            (Join-Path $env:APPDATA 'Blue MapID Lab/Windows Isolado'),
+            (Join-Path $env:LOCALAPPDATA 'Blue MapID Lab/Windows Isolado')
+          ) | ForEach-Object { [IO.Path]::GetFullPath($_) } | Sort-Object -Unique
+          foreach ($profile in $profiles) {
+            if (Test-Path -LiteralPath $profile) { throw "Perfil de prova já existe: $profile" }
+          }
+          $state = Join-Path $root 'state.json'
+          $stateHash = (Get-FileHash -LiteralPath $state).Hash
+          try {
+            python qa/mapid_lab/verify_installed_mapid_windows.py "$exe" "$tmp" "$root" "$mesa" "$env:GITHUB_SHA"
+            if ($LASTEXITCODE -ne 0) { throw 'Abertura e Continue da instalação recuperada não comprovados.' }
+            if ((Get-FileHash -LiteralPath $state).Hash -ne $stateHash) { throw 'O ponteiro ativo foi alterado durante a prova.' }
+          } finally {
+            foreach ($profile in $profiles) {
+              if (!(Test-Path -LiteralPath $profile)) { continue }
+              $item = Get-Item -Force -LiteralPath $profile
+              if (!$item.PSIsContainer -or $item.FullName -ne $profile) { throw 'Destino de limpeza inesperado.' }
+              for ($part = $item; $part; $part = $part.Parent) {
+                if ($part.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Redirecionamento no perfil descartável.' }
+              }
+              if (Get-ChildItem -Force -Recurse -LiteralPath $profile -Attributes ReparsePoint | Select-Object -First 1) { throw 'Perfil descartável contém um redirecionamento.' }
+              Remove-Item -LiteralPath $profile -Recurse -Force
+              if (Test-Path -LiteralPath $profile) { throw 'O perfil descartável não foi removido.' }
+            }
+          }
+          Write-Output 'MAPID_QA_WIN183_NATIVE_CONTINUE_OK runtime_restored=1 active_state_unchanged=1 disposable_profiles_cleaned=1'

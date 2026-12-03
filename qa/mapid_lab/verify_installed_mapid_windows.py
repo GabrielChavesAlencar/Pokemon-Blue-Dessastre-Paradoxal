@@ -66,7 +66,7 @@ def show_delta(folder, revision, step, allow=()):
 
 def run(exe,tmp,root,mesa,revision):
     d.need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
-           os.getenv("GITHUB_REF")=="refs/heads/feature/mapid-windows-integrado" and
+           os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native") and
            revision==os.getenv("GITHUB_SHA") and tmp==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
            and exe==tmp/"Blue-MapID-Lab.exe" and mesa==tmp/"blue-mapid-play-mesa",
            "installed-game witness is hosted only")
