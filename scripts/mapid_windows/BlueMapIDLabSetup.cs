@@ -87,11 +87,11 @@ internal static class BlueMapIDLabSetup
     {
         Need(pin != null && Regex.IsMatch(pin.version ?? "", @"\A[0-9]+(?:\.[0-9]+){1,3}\z") &&
              Regex.IsMatch(pin.sha256 ?? "", @"\A[0-9a-f]{64}\z"), "Pin de ferramenta inválido.");
-        Need(key == "python" || key == "git" || key == "7zip", "Ferramenta não reconhecida.");
+        Need(key == "python" || key == "git" || key == "7zip" || key == "7zr", "Ferramenta não reconhecida.");
         string[] hosts = key == "python" ? new[] { "www.python.org", "/ftp/python/" } :
                          key == "git" ? new[] { "github.com", "/git-for-windows/git/releases/download/" } :
                          new[] { "github.com", "/ip7z/7zip/releases/download/" };
-        var suffix = key == "7zip" ? ".7z" : ".zip";
+        var suffix = key == "7zip" ? ".7z" : key == "7zr" ? ".exe" : ".zip";
         Uri url;
         Need(Uri.TryCreate(pin.url, UriKind.Absolute, out url) && url.Scheme == "https" &&
              url.Host == hosts[0] && url.IsDefaultPort && url.UserInfo.Length == 0 &&
@@ -408,14 +408,23 @@ internal static class BlueMapIDLabSetup
     {
         var pin = SevenZipPin();
         string result = Acquire("7zip", pin, cache, out source);
-        var windowsTar = Path.Combine(Environment.SystemDirectory, "tar.exe");
-        Need(File.Exists(windowsTar), "O tar.exe do Windows não está disponível.");
+        var bootPin = new Pin {
+            version = "26.06",
+            url = "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
+            sha256 = "e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc"
+        };
+        string cached;
+        string bootstrapResult = Acquire("7zr", bootPin, cache, out cached);
+        if (bootstrapResult == "download") result = "download";
+        string bootstrap = Path.Combine(work, "7zr.exe");
+        File.Copy(cached, bootstrap, false);
+        Need(Hash(bootstrap) == bootPin.sha256, "SHA-256 da ferramenta inicial não confere.");
         using (var guard = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read))
         using (var sha = SHA256.Create())
         {
             Need(BitConverter.ToString(sha.ComputeHash(guard)).Replace("-", "").ToLowerInvariant() ==
                  pin.sha256, "SHA-256 mudou antes da extração do 7-Zip.");
-            Probe(windowsTar, "-xf \"" + source + "\" x64/7za.exe", work, "");
+            Probe(bootstrap, "x -y -bd \"" + source + "\" x64/7za.exe", work, "7-Zip", "Everything is Ok");
         }
         var exe = Path.Combine(work, "x64", "7za.exe");
         OrdinaryPath(exe);
