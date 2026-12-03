@@ -18,7 +18,8 @@ B_STRUCTURE="MAPID_INTEGRATED_IB02_990_MAPS_ALL_SIX_STRUCTURAL_OK"
 B_SKIP={"Data/blue-mapid-ur03-config.dat","Data/blue-mapid-ur03-story.rb",
         "PBS/encounters_blue_mapid_ur03.txt","Data/blue-mapid-klr05-ids.txt"}
 REGION=Path("Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb")
-FILES=("KantoNativeCheck.rb","KantoK03ENativeCheck.rb","KantoK05CityNativeCheck.rb", "blue-mapid-ia02.rb")
+FILES=("KantoNativeCheck.rb","KantoK03ENativeCheck.rb","KantoK05CityNativeCheck.rb",
+       "blue-mapid-compile-geography.rb","blue-mapid-ia02.rb")
 from kanto_reindexed_k06_native import render_gate
 from integrated_gate_a import MARKER as COMPOSED, CONTROL, read_map_data
 from verify_fixture import loads
@@ -326,7 +327,12 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False,kalos=Fal
     for f in FILES:
         target=game/"Data"/f
         need(not target.exists(),"native fixture already staged")
-        src = ROOT/"qa/mapid_lab/integrated_gate_a_native.rb" if f=="blue-mapid-ia02.rb" else ROOT/"scripts/regions"/f
+        if f=="blue-mapid-ia02.rb":
+            src=ROOT/"qa/mapid_lab/integrated_gate_a_native.rb"
+        elif f=="blue-mapid-compile-geography.rb":
+            src=ROOT/"scripts/mapid_windows/CompileGeography.rb"
+        else:
+            src=ROOT/"scripts/regions"/f
         target.write_bytes(src.read_bytes())
     if extended:
         with (game/"Data/blue-mapid-ib03.rb").open("xb") as f:

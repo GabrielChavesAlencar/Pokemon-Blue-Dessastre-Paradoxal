@@ -42,24 +42,8 @@ module BlueMapIDComposedQA
     count = File.file?("Data/blue-mapid-ib03-index.txt") ? 990 : 463
     need(infos.size==count && files==infos.keys.sort && (([348,352]+ids)-infos.keys).empty?,
          "engine map index differs from mounted files")
-    data="Data/map_connections.dat"
-    before=load_data(data)
-    sides={"North"=>"N","South"=>"S","East"=>"E","West"=>"W"}
-    src="Data/blue-mapid-ia02-johto-connections.txt"
-    expected=File.readlines(src,chomp:true).map do |line|
-      a,sa,x,b,sb,y=line.split(",",-1)
-      [Integer(a),sides.fetch(sa),Integer(x),Integer(b),sides.fetch(sb),Integer(y)]
-    end
-    need(expected.size==42 && expected.uniq==expected &&
-         expected.all? { |r| ids.include?(r[0]) && ids.include?(r[3]) } &&
-         expected.include?([1001,"N",0,1000,"S",0]),"audited Johto graph mismatch")
-    need(before.is_a?(Array) && (before.flat_map { |r| r.values_at(0,3) } & ids).empty?,
-         "native Kanto/base graph overlaps Johto")
-    Compiler.send(:compile_connections,src)
-    actual=load_data(data)
-    need(actual==expected,"compiled native Johto graph mismatch")
-    save_data(before+actual,data)
-    need(load_data(data)==before+expected,"combined native graph mismatch")
+    need(BlueMapIDCompileGeography.compile_johto("Data/blue-mapid-ia02-johto-connections.txt")==42,
+         "runtime compiler did not mount all Johto seams")
     MapFactoryHelper.clear
     SaveData.initialize_bootup_values
     Game.start_new
