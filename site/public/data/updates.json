@@ -2,6 +2,30 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "7bc61ec5033d92946b5757a502df2d1e92861ed5",
+      "date": "2026-12-03T09:21:30-03:00",
+      "title": "feat(site): destacar nove regiões, mapa interativo e lendários (#472)",
+      "category": "Novidades"
+    },
+    {
+      "sha": "cbf8f4a3612d7bd5133b76dd009c759fc4abc5b2",
+      "date": "2026-12-01T22:42:19-03:00",
+      "title": "Retoma compilação interrompida da campanha compartilhada",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "615de6293e5d67797e32edcaf6d6ee93d09373e5",
+      "date": "2026-12-01T17:14:34-03:00",
+      "title": "Mantém Hoenn verificada após a instalação de Sinnoh",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "928361572b441f3cc892dc1f2a33f3820e09e698",
+      "date": "2026-12-01T16:43:30-03:00",
+      "title": "Protege movimento em Sinnoh e mapas externos no Android",
+      "category": "Melhorias"
+    },
+    {
       "sha": "d989abfc720b5b997e2d216720542e2793305bd0",
       "date": "2026-12-01T09:57:26-03:00",
       "title": "docs: add executable Codex roadmap for extended global MapIDs",
