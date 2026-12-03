@@ -21,7 +21,7 @@ def retire(work, path):
     """Discard only a just-created intermediate in the disposable checkout."""
     target = all_parents(path).resolve(strict=True)
     need(target.parent == work and target.name in ("kanto-mapid-reindexed-178",
-                                                    "kanto-k06-baseline", "kanto-k06-integrated"),
+                                                    "kanto-k06-baseline"),
          "unexpected staging cleanup path")
     shutil.rmtree(target)
 
@@ -63,6 +63,7 @@ def build(scratch, mesa):
     need(proof["status"] == "K06_CELADON_PRIVATE_FIXTURE" and proof["unchanged_old_ids"] == 178,
          "K06 fixture lost its legacy release identities")
     retire(work, k05)
-    retire(work, approach)
+    # The approach fixture has a private .git with read-only pack files.
+    # Leave it to the portable setup's Windows scratch cleanup.
     print("MAPID_PHASE2_RUNTIMES_READY integrated=990 k04=372 k06=389 official_acquisition=1", flush=True)
     run(runner, integrated, k04.resolve(strict=True), legacy.resolve(strict=True), mesa)
