@@ -224,7 +224,7 @@ def stage_decades(checkout, game, scratch):
           "legacy_missing_transfers=2", json.dumps(counts, sort_keys=True), flush=True)
 
 
-def verify_compiled_decades(data):
+def verify_compiled_decades(data, *, nuvema_metadata=False):
     manifest = json.loads(PINS.read_text(encoding="utf-8"))
     old = {int(n) for n in manifest["maps"]}
     current = {9000 + mid for mid in old}
@@ -235,6 +235,13 @@ def verify_compiled_decades(data):
          str(key) == f'{row["@map"]}_{row["@version"]}' and row["@id"] == key for key, row in records),
          "Decades encounter compilation changed identity, count or version")
     metadata = loads(plain(data / "map_metadata.dat").read_bytes())
+    expected_metadata = 371 if nuvema_metadata else 370
+    need(len(metadata) == expected_metadata and (4002 in metadata) == nuvema_metadata,
+         f"unexpected native metadata inventory: total={len(metadata)}, Nuvema={4002 in metadata}")
+    if nuvema_metadata:
+        nuvema = metadata[4002].attrs
+        need(nuvema["@id"] == 4002 and text(nuvema["@real_name"]) == "Nuvema Town" and
+             nuvema["@outdoor_map"] is True, "compiled Nuvema outdoor metadata differs")
     home = loads(plain(data / "metadata.dat").read_bytes())[0].attrs["@home"]
     connections = loads(plain(data / "map_connections.dat").read_bytes())
     towns = loads(plain(data / "town_map.dat").read_bytes())
@@ -242,7 +249,7 @@ def verify_compiled_decades(data):
     destinations = [pt[4] for pt in town_points if len(pt) > 4 and pt[4]]
     base_destinations = [id_ for id_ in destinations if id_ in current]
     need(len(world) == 990 and current <= world and not old & world and
-         len(metadata) == 370 and len(set(metadata) & current) == 184 and home == [9032,12,16,2] and
+         len(set(metadata) & current) == 184 and home == [9032,12,16,2] and
          len(compiled) == 789 and len(destinations) == len(base_destinations) == 101 and
          len(connections) == 107 and all(row[0] in world and row[3] in world for row in connections),
          "compiled Decades ownership, metadata, Home, TownMap or connection endpoints differ")

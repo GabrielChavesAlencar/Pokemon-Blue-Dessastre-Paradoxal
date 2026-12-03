@@ -33,6 +33,8 @@ def need(ok, why):
         raise RuntimeError(why)
 
 
+NUVEMA_METADATA = True
+
 def inject(raw, nonce, hoenn_qa=False):
     mar=Marshal(raw)
     scripts=mar.read()
@@ -61,7 +63,7 @@ def inject(raw, nonce, hoenn_qa=False):
         BlueMapIDCompileGeography.mount_kalos("Data/blue-mapid-ib04k-overlay").fetch("doors").size
       ]
       raise "unexpected compiled regions" unless counts == [42,2,2,1,20]
-      BlueMapIDCompileGeography.compile_nuvema
+      {'BlueMapIDCompileGeography.compile_nuvema' if NUVEMA_METADATA else ''}
 {verification}      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
     rescue Exception => e
       File.binwrite("{ERROR}",e.full_message)
@@ -204,7 +206,7 @@ def prepare(tmp, *, mesa=None):
         for rel in ("Game.exe","Game.ini","mkxp.json","Data/Scripts.rxdata"):
             need(plain(native_path/rel).is_file(),"native input missing: "+rel)
         run_native(native_path,tmp,mesa)
-        verify_compiled_decades(native_path / "Data")
+        verify_compiled_decades(native_path / "Data", nuvema_metadata=NUVEMA_METADATA)
     finally:
         if native_path!=game:
             os.rename(native_path,game)
