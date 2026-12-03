@@ -4,6 +4,7 @@ on:
     branches: [feature/mapid-windows-integrado]
     paths:
       - 'scripts/mapid_windows/runtime_prepare.py'
+      - 'scripts/mapid_windows/install_prepared.py'
       - '.github/workflows/mapid-windows-setup-runtime.yml'
 permissions:
   contents: read
@@ -67,3 +68,7 @@ jobs:
         run: |
           python scripts/mapid_windows/runtime_prepare.py "$env:RUNNER_TEMP" "$env:RUNNER_TEMP/blue-mapid-kr04b-mesa"
           if ($LASTEXITCODE -ne 0) { throw 'Compilação limpa do jogo não comprovada.' }
+      - name: Instalar o jogo compilado em uma pasta de teste e repetir sem copiar
+        run: |
+          python scripts/mapid_windows/install_prepared.py "$env:RUNNER_TEMP" "$env:GITHUB_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'Transação do jogo compilado não comprovada.' }

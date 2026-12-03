@@ -415,7 +415,7 @@ internal static class BlueMapIDLabSetup
                 string include = "/scripts/\n/qa/\n/data/\n/server/\n/docs/\n";
                 if (assemble)
                     include += "/assets/music/\n/site/assets/fan-pokemon.tar.gz\n/site/assets/fan-extras.tar.gz\n"+
-                               "/site/public/data/future-eevee.json\n/site/public/assets/future-eevee/sprites-atlas.png\n";
+                               "/site/public/data/\n/site/public/assets/future-eevee/sprites-atlas.png\n";
                 File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"),include);
                 RunGit(exe, repo, home, "-c http.version=HTTP/1.1 checkout --quiet --detach " + rev,
                        "checkout", 240000);
