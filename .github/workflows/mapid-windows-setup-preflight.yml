@@ -41,6 +41,9 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or ($portable -join '|') -ne 'MAPID_SETUP_PORTABLE_TOOLS_EXECUTED tools=2 scratch_removed=1 game_installed=0') { throw 'Python/Git portáteis não executaram pelo instalador.' }
           $portable | Write-Output
           if (@(Get-ChildItem -LiteralPath $cache -Directory -Filter 'probe-*').Count -ne 0) { throw 'Restou pasta temporária.' }
+          $longPaths = @(& $exe --verify-long-scratch)
+          if ($LASTEXITCODE -ne 0 -or ($longPaths -join '|') -ne 'MAPID_SETUP_LONG_SCRATCH_VERIFIED files=1 game_installed=0') { throw 'Caminhos longos não comprovados.' }
+          $longPaths | Write-Output
           $recipe = @(& $exe --verify-official-recipe)
           if ($LASTEXITCODE -ne 0 -or ($recipe -join '|') -ne "MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=$env:GITHUB_SHA recipe_read=1 game_installed=0") { throw 'O exe não verificou a revisão oficial da receita.' }
           $recipe | Write-Output

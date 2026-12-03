@@ -235,9 +235,53 @@ internal static class BlueMapIDLabSetup
     }
 
 
+
+    private static void EnableLongScratchPaths()
+    {
+        var type = Type.GetType("System.AppContext");
+        var setSwitch = type == null ? null : type.GetMethod("SetSwitch", new[] { typeof(string), typeof(bool) });
+        Need(setSwitch != null, ".NET Framework 4.6.2 ou mais recente é necessário.");
+        setSwitch.Invoke(null, new object[] {"Switch.System.IO.UseLegacyPathHandling",false});
+        setSwitch.Invoke(null, new object[] {"Switch.System.IO.BlockLongPaths",false});
+    }
+
+    private static string Extended(string path)
+    {
+        if (path.StartsWith(@"\\?\", StringComparison.Ordinal)) return path;
+        path = Path.GetFullPath(path);
+        Need(path.Length >= 3 && Char.IsLetter(path[0]) && path[1] == ':' && path[2] == '\\',
+             "Pasta de montagem precisa estar em um disco local.");
+        return @"\\?\" + path;
+    }
+
+    private static void VerifyLongScratch(string cache)
+    {
+        var root=Path.Combine(cache,"paths-"+Guid.NewGuid().ToString("N"));
+        OrdinaryPath(root);
+        Need(!Directory.Exists(root) && !File.Exists(root), "Pasta temporária ocupada.");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var dir=Path.Combine(root,new string('x',120),new string('y',120));
+            Directory.CreateDirectory(Extended(dir));
+            var file=Extended(Path.Combine(dir,"read-only.txt"));
+            Need(file.Length > 260, "A sonda precisa de um caminho longo.");
+            File.WriteAllText(file,"MapID disposable test");
+            File.SetAttributes(file,FileAttributes.ReadOnly);
+        }
+        finally
+        {
+            RemoveOwnedScratch(root);
+        }
+        Need(!Directory.Exists(root), "Pasta temporária não removida.");
+        Console.WriteLine("MAPID_SETUP_LONG_SCRATCH_VERIFIED files=1 game_installed=0");
+    }
+
     private static void RemoveOwnedScratch(string root)
     {
-        OrdinaryPath(root);
+        root = Extended(root);
+        Need((File.GetAttributes(root) & FileAttributes.ReparsePoint) == 0,
+             "Redirecionamento na pasta temporária.");
         foreach (var entry in Directory.GetFileSystemEntries(root))
         {
             var flags = File.GetAttributes(entry);
@@ -512,13 +556,22 @@ internal static class BlueMapIDLabSetup
         env["GIT_CONFIG_VALUE_0"] = "true";
         env["GIT_CONFIG_KEY_1"] = "http.version";
         env["GIT_CONFIG_VALUE_1"] = "HTTP/1.1";
-        using (var process = Process.Start(start))
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        using (var process = new Process())
         {
+            process.StartInfo=start;
+            process.OutputDataReceived += (sender, e) => { if (e.Data != null) Console.WriteLine(e.Data); };
+            process.ErrorDataReceived += (sender, e) => { if (e.Data != null) Console.Error.WriteLine(e.Data); };
+            Need(process.Start(), "Não foi possível iniciar a montagem.");
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
             if (!process.WaitForExit(1500000))
             {
                 process.Kill();
                 throw new InvalidOperationException("O tempo da montagem ultrapassou 25 minutos.");
             }
+            process.WaitForExit();
             Need(process.ExitCode == 0, "A montagem oficial falhou; nenhum jogo foi instalado.");
         }
     }
@@ -527,14 +580,20 @@ internal static class BlueMapIDLabSetup
     {
         try
         {
+            EnableLongScratchPaths();
             Need(Environment.Is64BitOperatingSystem, "Este laboratório requer Windows de 64 bits.");
-            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout" || args[0] == "--verify-official-7zip" || args[0] == "--verify-source-assembly"),
+            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout" || args[0] == "--verify-official-7zip" || args[0] == "--verify-source-assembly" || args[0] == "--verify-long-scratch"),
                  "O instalador ainda não contém a receita de montagem; nenhuma instalação foi iniciada.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
                  manifest.ContainsKey("python") && manifest.ContainsKey("git"), "Manifesto de ferramentas diferente.");
             string cache = OwnedCache();
+            if (args[0] == "--verify-long-scratch")
+            {
+                VerifyLongScratch(cache);
+                return 0;
+            }
             if (args[0] == "--verify-source-assembly")
             {
                 VerifyRecipe(cache, manifest, true, true);
