@@ -193,6 +193,7 @@ module BlueMapIDPhase2
     @map,@home = @integrated ? [@new,349] : [@old,606]
     runtime_identity
     case @phase
+    when "compile-legacy" then nil
     when "seed" then seed
     when "translate" then dispatch_translation
     when "continue-migrated", "continue-restored" then continue_menu

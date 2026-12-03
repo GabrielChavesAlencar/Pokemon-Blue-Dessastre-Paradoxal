@@ -142,54 +142,65 @@ class NativeCase:
                    APPDATA=str(self.root / "roaming"), LOCALAPPDATA=str(self.root / "local"),
                    USERPROFILE=str(self.root / "home"), GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
         ready = party is None
-        for attempt in range(2):
-            log = self.root / f"{mode}-{attempt}.log"
-            deadline = time.monotonic() + (250 if mode == "seed" else 85)
-            request = game / "Data/blue-compile-request.txt"
-            pending_compile = request.is_file()
-            with log.open("xb") as output, OwnedWindowsJob() as job:
-                pid = job.start(game / "Game.exe", game, env, output, ())
-                try:
-                    while time.monotonic() < deadline:
-                        error = self.root / "error.txt"
-                        if error.is_file():
-                            raise RuntimeError(error.read_text(encoding="utf-8", errors="replace")[-9000:])
-                        exit_code = job.poll(100)
-                        if exit_code is not None:
-                            break
-                        windows = windows_for({pid})
-                        need(not any(w["type"] == "dialog" for w in windows),
-                             f"native {mode} error dialog: {windows!r}")
-                        if not ready and self.text("ready.txt") == "File A,0":
-                            time.sleep(.55)
-                            physical_space(job, pid, game, self.root / mode / FILE)
-                            ready = True
-                    else:
-                        raise RuntimeError(f"native {mode} timeout")
-                    result = self.text(mode + ".txt")
-                    if exit_code == 0 and result is not None:
-                        if party is not None:
-                            need(ready and self.text("choice.txt") == "File A,0",
-                                 "native Continue did not select the verified slot")
-                            for name in ("ready.txt", "choice.txt"):
-                                (self.root / name).unlink()
-                        return result
-                    if not (mode == "seed" and attempt == 0 and pending_compile and
-                            not request.exists() and exit_code == 0):
-                        raise RuntimeError(f"native {mode} exited {exit_code}: " +
-                                           log.read_text(encoding="utf-8", errors="replace")[-9000:])
-                finally:
-                    if job.pids():
-                        job.stop()
-        raise RuntimeError("legacy compile did not reach the native witness")
+        compile_only = mode == "compile-legacy"
+        request = game / "Data/blue-compile-request.txt"
+        need(request.is_file() == compile_only, f"unexpected compile request in {mode}")
+        log = self.root / f"{mode}.log"
+        deadline = time.monotonic() + (250 if compile_only else 85)
+        with log.open("xb") as output, OwnedWindowsJob() as job:
+            pid = job.start(game / "Game.exe", game, env, output, ())
+            try:
+                while time.monotonic() < deadline:
+                    error = self.root / "error.txt"
+                    if error.is_file():
+                        raise RuntimeError(error.read_text(encoding="utf-8", errors="replace")[-9000:])
+                    exit_code = job.poll(100)
+                    if exit_code is not None:
+                        break
+                    windows = windows_for({pid})
+                    need(not any(w["type"] == "dialog" for w in windows),
+                         f"native {mode} error dialog: {windows!r}")
+                    if not ready and self.text("ready.txt") == "File A,0":
+                        time.sleep(.55)
+                        physical_space(job, pid, game, self.root / mode / FILE)
+                        ready = True
+                else:
+                    raise RuntimeError(f"native {mode} timeout")
+                if compile_only:
+                    need(exit_code == 0 and not request.exists() and
+                         (game / "Data/PluginScripts.rxdata").is_file() and
+                         not (self.root / "seed" / FILE).exists(),
+                         "legacy compile did not complete without a save")
+                    return "compiled"
+                result = self.text(mode + ".txt")
+                if exit_code == 0 and result is not None:
+                    if party is not None:
+                        need(ready and self.text("choice.txt") == "File A,0",
+                             "native Continue did not select the verified slot")
+                        for name in ("ready.txt", "choice.txt"):
+                            (self.root / name).unlink()
+                    return result
+                raise RuntimeError(f"native {mode} exited {exit_code}: " +
+                                   log.read_text(encoding="utf-8", errors="replace")[-9000:])
+            finally:
+                if job.pids():
+                    job.stop()
 
 
 def run_profile(runner, integrated, legacy, mesa, profile, projection):
     case = NativeCase(runner / ("blue-mapid-phase2-" + profile), profile)
     _, old, new, x, y, _, _ = CASES[profile]
-    origin = profile_origin(legacy, profile)
+    staged = profile_origin(legacy, profile)
     original_slot = case.root / "seed" / FILE
     with native_hooks(legacy, mesa):
+        case.boot(legacy, "compile-legacy")
+        origin = profile_origin(legacy, profile)
+        catalog, = (name for name in staged if name.endswith(".json"))
+        need(staged.keys() == origin.keys() and staged[catalog] == origin[catalog],
+             "legacy compilation changed the fixture ownership manifest")
+        changed = [name for name in origin if origin[name] != staged[name]]
+        print(f"MAPID_PHASE2_LEGACY_COMPILED profile={profile} "
+              f"compiled_evidence={','.join(changed) or 'unchanged'}", flush=True)
         witness = case.boot(legacy, "seed")
     prefix = f"{old},{x},{y},"
     need(witness.startswith(prefix), "legacy seed coordinates did not match receipt")
@@ -211,6 +222,7 @@ def run_profile(runner, integrated, legacy, mesa, profile, projection):
         need(original_slot.read_bytes() == original and not any((case.root / "candidate").iterdir()) and
              not any((case.root / "sealed").iterdir()), "receipt refusal wrote candidate or original state")
     verify_receipt(claim, profile, origin, original_slot.read_bytes(), projection)
+    print(f"MAPID_PHASE2_SEED_OK profile={profile} map={old} receipt_refusals=5", flush=True)
     (case.root / "provenance.json").write_text(json.dumps(claim, sort_keys=True), encoding="utf-8")
     with (case.root / "sealed" / FILE).open("xb") as output:
         output.write(original)
