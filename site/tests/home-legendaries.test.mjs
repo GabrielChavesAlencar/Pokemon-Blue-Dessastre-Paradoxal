@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {legendaryRounds,legendaryRound} from '../src/assets/home-legendaries.js';
+import {legendaryRounds,legendaryRound,homeLegendaryShowcase} from '../src/assets/home-legendaries.js';
 
 const catalog=JSON.parse(readFileSync(new URL('../public/data/catalog.json',import.meta.url),'utf8'));
 test('restricted showcase spans Kanto to Paldea, uses species once, and excludes myths and regular legendaries',()=>{
@@ -20,4 +20,12 @@ test('rounds place Mewtwo solo, Ho-Oh and Lugia together, then Kyogre and Groudo
     assert.deepEqual(legendaryRounds[index].species.map(p=>p[2]),names);
     for (const name of names)assert.ok(legendaryRound(index).includes(name));
   }
+});
+
+test('the showcase renders images only, with accessible Pokédex links and no carousel controls',()=>{
+  const html=homeLegendaryShowcase();
+  assert.match(html,/<img .*pokedex\/detail\/150\.png/);
+  assert.match(html,/aria-label="Ver Mewtwo na Pokédex"/);
+  assert.doesNotMatch(html,/<(?:button|header|p|strong|b|span)\b|data-legend-count|data-legend-status/);
+  assert.equal(html.replace(/<[^>]+>/g,'').trim(),'');
 });
