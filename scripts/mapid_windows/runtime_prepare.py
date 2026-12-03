@@ -150,6 +150,18 @@ def prepare(tmp, *, mesa=None):
     stage_unova_witness(game,tmp,witness=False)
     stage_kalos_witness(game,tmp,mounted,witness=False)
     isolate_mkxp(game)
+    # Structural K06 QA creates one literal, non-save sentinel. Never publish it,
+    # and never remove any other file from a saves directory.
+    from k06_approach_migration import SAVE as K06_SENTINEL
+    sentinel=all_parents(game/K06_SENTINEL)
+    discarded=plain(tmp/"blue-mapid-k06-synthetic-sentinel.txt")
+    need(sentinel.is_file() and sentinel.read_bytes()==b"test save marker; not actual game data"
+         and not os.path.lexists(discarded), "unexpected K06 synthetic staging witness")
+    with discarded.open("xb") as out:
+        out.write(sentinel.read_bytes())
+    sentinel.unlink()
+    need(not any(sentinel.parent.iterdir()),"unexpected file in the staged save directory")
+    sentinel.parent.rmdir()
     # Persist the approved in-game event handlers, not the playthrough probes.
     plugin=game/"Plugins/ZZZZ MapID Lab Unova"
     plugin.mkdir()
