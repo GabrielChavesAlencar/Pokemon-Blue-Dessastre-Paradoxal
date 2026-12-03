@@ -75,3 +75,10 @@ Kanto ↔ Decades é o primeiro trecho efetivo desse circuito; Johto só aparece
 - Verificar que HMs e itens-chave obtidos **não são transportados**, mas retornam ao acessar a região de origem; TMs, itens comuns e Pokémon permanecem, e nenhum HM pode ser usado fora da região sem sua cópia local. Insígnias, escalonamento, encontros, rival e campanha de Decades **não são avançados por uma viagem**.
 
 **Status:** alterações no código e testes publicadas; **sem aprovação jogável até executar QA no Game.exe**.
+
+
+## Limite no MapID Lab Windows integrado
+
+O [teste do laboratório de 990 mapas](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46999729485) provou trechos **dentro** de Kanto, Johto, Hoenn, Unova e Kalos. Sinnoh teve carregamento de terreno, sem travessia de campanha. Os testes preparam posições iniciais descartáveis e não são viagens entre regiões.
+
+Este resultado não muda a matriz de destinos do Agente Regional. Não promover um terreno, uma cidade ou uma preparação de teste a destino: cada novo destino exige confirmação de autoria e ID, coordenada e orientação passáveis, entrada e volta via NPC no mesmo build e preservação do estado regional. Enquanto essas provas não existirem, não acrescente entradas ao menu experimental nem altere o circuito existente do Blue-Story.

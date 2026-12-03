@@ -7,7 +7,9 @@
 | Portão B, lote 2 | Montagem estrutural aprovada | `363d5f79207d84491303972ed4ddf77d33589fdb` | [IB02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46965937973) | 990 IDs; adicionados 7 mapas de Unova e 165 de Kalos | Somente montado; 12 portas de Unova conferidas estaticamente |
 | Portão B, carregamento nativo | Aprovado no Windows | `0d883b2b11d505578ea4496344f3d2d33bc01151` | [IB03e](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46975784008) | 990 carregamentos; Kanto/Johto retomados; efeitos nativos de 11 portas Unova preservam os destinos | Sem prova de percurso de Unova ou Kalos nesta rodada |
 | Portão B, Hoenn | Aprovado no Windows | `0b32e476345dbf504d145d0d62440c15e9b6268c` | [IB04h](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46978682509) | Rota 124: 2002 → 2003 → 2002 em (10,3), mesmo build de 990 mapas | Personagem de teste preparado, sem validar campanha ou viagens entre regiões |
-| Portão B, travessias restantes | Em implementação | Pendente | Pendente | Abertura de Unova seguida de Kalos | Sinnoh apenas terreno; contrato de viagem pendente |
+| Portão B, Unova | Aprovado no Windows | `9d2bcec63190d6311b069fd13919c198ac30e832` | [IB04u](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46993737515) | 12 travessias em 7 mapas, bloqueio antes do parceiro e tabela de encontros nativa | Abertura, não campanha completa |
+| Portão B, Kalos | Aprovado no Windows | `064501ec84edef7d7fe68b370e1ed10930c8ffcb` | [IB04k](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46999729485) | 20 travessias em 11 mapas, volta ao 5000; regressões Unova, Hoenn e 990 carregamentos no mesmo processo | Abertura, não campanha completa |
+| Viagens no laboratório | Limites auditados em documentação | — | [Contrato de viagem](VIAGEM_REGIONAL_LIVRE_NPC.md#limite-no-mapid-lab-windows-integrado) | Nenhum destino de viagem foi habilitado por essas provas | Sinnoh apenas terreno; sem novo NPC ou troca de estado regional |
 | Migração de saves | Pendente | — | — | — | Apenas slots descartáveis e perfis comprovados |
 | Instalador separado | Pendente | — | — | — | Sem publicação nem alteração do Blue-Story |
 
@@ -15,9 +17,9 @@ Sem Android, saves pessoais ou publicação. Os 351 registros sem geometria conf
 
 ## Preparação em paralelo, sem substituir o build integrado
 
-- [Kalos no Windows: preparação estrutural](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46989090667), commit `1cf4a8c75507f34a87ab131a12ef9260b97c10c4`: 20 portas em 11 mapas de abertura; pontos e comandos de transferência iguais à autoria; nenhuma alteração de terreno. Falta percorrer no build integrado.
-- A fonte oficial de Johto falhou durante a preparação da rodada de Unova. Sem fonte oficial verificada, não se substitui nem se redistribui nenhum arquivo. Retomar somente com o arquivo original verificado dentro do preparo automático.
-- A triagem de saves abaixo roda sem os mapas de Johto. É preparação, não aprovação da fase 2 nem instrução de migração para jogador.
+- [Kalos no Windows: preparação estrutural](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46989090667), commit `1cf4a8c75507f34a87ab131a12ef9260b97c10c4`: 20 portas em 11 mapas de abertura; pontos e comandos de transferência iguais à autoria; nenhuma alteração de terreno. Posteriormente percorridas no IB04k.
+- A fonte oficial de Johto falhou durante a preparação da rodada de Unova. Sem fonte oficial verificada, não se substitui nem se redistribui nenhum arquivo. A [sonda oficial](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46991763056) confirmou o SHA-256; o preparo automático voltou a funcionar sem pedir pacote.
+- A triagem de saves abaixo roda sem os mapas de Johto. Os [13 testes de preparação](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46990223395) passaram. Isso não aprova a fase 2 nem instrui migração para jogador.
 
 ### Matriz de slots sintéticos
 
