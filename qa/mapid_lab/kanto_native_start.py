@@ -98,22 +98,44 @@ def run(root, tmp, mesa, revision):
                 log = (profile / "native.log").read_text(encoding="utf-8", errors="replace")[-4500:]
                 raise RuntimeError(f"native checkpoint absent: {file}; observed {cues}\n{log}")
 
-            wait("title.txt", "native-new-game-menu", 75, advance=True)
-            time.sleep(.55)
-            physical_space(job,pid,game,saves/"File A.rxdata")
-            wait("region_menu.txt", "decades-0,kanto-1", 45)
-            time.sleep(.55)
-            physical_key(job,pid,game,saves/"File A.rxdata",vk=0x28,scancode=0x50,extended=True)
-            time.sleep(.45)
-            physical_space(job,pid,game,saves/"File A.rxdata")
-            wait("selection.txt", "integrated-region", 25)
-            wait("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276", 50)
-            d.need(job.poll(10000) == 0, "native title proof did not exit cleanly")
+            try:
+                wait("title.txt", "native-new-game-menu", 75, advance=True)
+                print("MAPID_QA_KANTO_NATIVE_TITLE_OK new_game_first=1", flush=True)
+                time.sleep(.55)
+                physical_space(job, pid, game, saves / "File A.rxdata")
+                wait("region_menu.txt", "decades-0,kanto-1", 45)
+                print("MAPID_QA_KANTO_NATIVE_REGION_MENU_OK decades=0 kanto=1", flush=True)
+                time.sleep(.55)
+                physical_key(job, pid, game, saves / "File A.rxdata", vk=0x28, scancode=0x50, extended=True)
+                time.sleep(.45)
+                physical_space(job, pid, game, saves / "File A.rxdata")
+                wait("selection.txt", "integrated-region", 25)
+                wait("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276", 50)
+                d.need(job.poll(10000) == 0, "native title proof did not exit cleanly")
+            except Exception:
+                job.poll(750)
+                for name in ("error.txt", "native.log"):
+                    log = profile / name
+                    if log.is_file():
+                        print(name, log.read_text(encoding="utf-8", errors="replace")[-6000:], flush=True)
+                print("Observed native cues:", sorted(p.name for p in profile.glob("*.txt")), flush=True)
+                raise
+            finally:
+                if job.pids():
+                    job.stop()
     finally:
         script.write_bytes(bootstrap)
         for path in added:
-            path.unlink()
-    d.verify(folder, revision, state["manifest_sha256"])
+            deadline = time.monotonic() + 5
+            while True:
+                try:
+                    path.unlink()
+                    break
+                except PermissionError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(.10)
+        d.verify(folder, revision, state["manifest_sha256"])
     d.need(not any(saves.glob("*.rxdata")), "new-game test left a game slot")
     print("MAPID_QA_KANTO_NATIVE_NEW_GAME_OK bedroom=278 x=25 y=7 badges=0 pallet_identity=276 runtime_restored=1", flush=True)
 

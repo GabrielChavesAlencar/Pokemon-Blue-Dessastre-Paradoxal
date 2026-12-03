@@ -32,7 +32,7 @@ module BlueMapIDKantoStartQA
       commands = t.binding.local_variable_get(:commands)
       initial = t.binding.local_variable_get(:defaultCmd)
       need(commands[0] == _INTL("Decades") && commands[1] == _INTL("Kanto") && initial == 0,
-           "Kanto and Decades did not appear in the expected native region menu")
+           "unexpected native region menu: #{commands.first(2).inspect}, default=#{initial.inspect}")
       @region_menu = true
       record("region_menu.txt", "decades-0,kanto-1")
     elsif t.event == :return && t.method_id == :start_new && t.self.equal?(Game)
