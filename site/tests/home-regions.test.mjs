@@ -17,13 +17,15 @@ test('the homepage shows precisely the nine official regions before the separate
   assert.ok(html.indexOf('data-home-region="paldea"')<html.indexOf('id="home-original-title"'));
   assert.match(html,/disponibilidade no jogo varia/);
   assert.doesNotMatch(html,/Miraidon|hero-specimen|spotlight-grid/);
+  assert.equal([...html.matchAll(/class="home-region-emblem"/g)].length,9);
+  assert.match(html, /<section class="quick-links" aria-label="Explore o portal"/);
+  assert.match(html, /<section class="section home-guides">/);
 });
 
 test('regional links use existing atlas or generation routes without treating all regions as playable',()=>{
   for (const [index,region] of homeRegions.entries()){
     assert.equal(region.atlas===true,regionalLocationIds.includes(region.id));
     assert.ok(catalog.generations.some(g=>g.id===String(index+1)));
-    assert.ok(catalog.species.some(p=>p.number===region.pokemon&&String(p.generation)===String(index+1)),region.name);
     assert.ok(html.includes('href="'+(region.atlas?'/localizacoes?regiao='+region.id:'/pokedex?geracao='+(index+1))+'"'));
   }
   for (const route of ['/apresentacao','/downloads','/status-implementacao','/pokedex?geracao=dessastre-paradoxal']){
