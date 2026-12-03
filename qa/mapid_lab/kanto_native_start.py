@@ -41,8 +41,10 @@ def inject(raw):
 
 
 def run(root, tmp, mesa, revision):
+    branch = os.getenv("GITHUB_REF")
+    projected = branch == "refs/heads/qa/mapid-decades-9000"
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
-           os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-kanto-native-start" and
+           (projected or branch == "refs/heads/qa/mapid-kanto-native-start") and
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
            revision == os.getenv("GITHUB_SHA"), "native title proof is runner-only")
     root = d.own(root)
@@ -60,6 +62,8 @@ def run(root, tmp, mesa, revision):
     env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
     env.update(BLUE_MAPID_KANTO_START_PROOF=str(profile), BLUE_MAPID_KANTO_START_SAVE=str(saves),
                BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+    if projected:
+        env["BLUE_MAPID_QA_CHERRYHILL"] = "9077"
     script = d.plain(game / "Data/Scripts.rxdata")
     bootstrap = script.read_bytes()
     ai_log = d.plain(game / "Data/blue-radical-ai.log")
@@ -81,30 +85,44 @@ def run(root, tmp, mesa, revision):
                 added.append(hook)
                 output.write(Path(__file__).with_name(hook.name).read_bytes())
         script.write_bytes(inject(bootstrap))
+        def wait(file, expected, seconds, advance=False):
+            deadline = time.monotonic() + seconds
+            next_key = time.monotonic() + 3
+            target = profile / file
+            while time.monotonic() < deadline:
+                error = profile / "error.txt"
+                if error.is_file():
+                    raise RuntimeError(error.read_text(encoding="utf-8", errors="replace"))
+                if target.is_file() and target.read_text(encoding="ascii").strip() == nonce + "," + expected:
+                    return
+                if job.poll(0) is not None:
+                    break
+                windows = windows_for({pid})
+                d.need(not any(w["type"] == "dialog" for w in windows), "native title error dialog")
+                if advance and time.monotonic() >= next_key and any(w["type"] == "SDL game window" for w in windows):
+                    physical_space(job,pid,game,saves/"File A.rxdata")
+                    next_key = time.monotonic() + 1.25
+                time.sleep(.15)
+            cues = sorted(p.name for p in profile.glob("*.txt"))
+            log = Path(output.name).read_text(encoding="utf-8", errors="replace")[-4500:]
+            raise RuntimeError(f"native checkpoint absent: {file}; observed {cues}\n{log}")
+
+
+        if projected:
+            with (profile / "decades.log").open("xb") as output, OwnedWindowsJob() as job:
+                pid = job.start(game / "Game.exe", game, {**env, "BLUE_MAPID_QA_DECADES": "1"}, output, ())
+                wait("decades_title.txt", "native-new-game-menu", 75, advance=True)
+                time.sleep(.55)
+                physical_space(job, pid, game, saves / "File A.rxdata")
+                wait("decades_region_menu.txt", "decades-0,kanto-1", 45)
+                time.sleep(.55)
+                physical_space(job, pid, game, saves / "File A.rxdata")
+                wait("decades_success.txt", "9001,9,7,airport=9032:3>9077:19:17", 60)
+                d.need(job.poll(10000) == 0 and not any(saves.glob("*.rxdata")),
+                       "Decades New Game left an unexpected save or process")
+                print("MAPID_QA_DECADES_NATIVE_NEW_GAME_OK map=9001 x=9 y=7 airport=9032_to_9077", flush=True)
         with (profile / "native.log").open("xb") as output, OwnedWindowsJob() as job:
             pid = job.start(game / "Game.exe", game, env, output, ())
-            def wait(file, expected, seconds, advance=False):
-                deadline = time.monotonic() + seconds
-                next_key = time.monotonic() + 3
-                target = profile / file
-                while time.monotonic() < deadline:
-                    error = profile / "error.txt"
-                    if error.is_file():
-                        raise RuntimeError(error.read_text(encoding="utf-8", errors="replace"))
-                    if target.is_file() and target.read_text(encoding="ascii").strip() == nonce + "," + expected:
-                        return
-                    if job.poll(0) is not None:
-                        break
-                    windows = windows_for({pid})
-                    d.need(not any(w["type"] == "dialog" for w in windows), "native title error dialog")
-                    if advance and time.monotonic() >= next_key and any(w["type"] == "SDL game window" for w in windows):
-                        physical_space(job,pid,game,saves/"File A.rxdata")
-                        next_key = time.monotonic() + 1.25
-                    time.sleep(.15)
-                cues = sorted(p.name for p in profile.glob("*.txt"))
-                log = (profile / "native.log").read_text(encoding="utf-8", errors="replace")[-4500:]
-                raise RuntimeError(f"native checkpoint absent: {file}; observed {cues}\n{log}")
-
             try:
                 wait("title.txt", "native-new-game-menu", 75, advance=True)
                 print("MAPID_QA_KANTO_NATIVE_TITLE_OK new_game_first=1", flush=True)

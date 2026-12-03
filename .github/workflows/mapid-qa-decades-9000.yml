@@ -1,4 +1,4 @@
-name: Blue MapID QA - inventário Decades no runtime Windows
+name: Blue MapID QA - Decades no bloco 9000 e viagem Windows
 on:
   push:
     branches: [qa/mapid-decades-9000]
@@ -20,7 +20,7 @@ jobs:
       - name: Verificar rejeições da projeção
         shell: pwsh
         run: python -B qa/mapid_lab/test_decades_9000.py
-      - name: Instalar no runner e inventariar os donos de Decades
+      - name: Instalar no runner e testar Decades e a viagem regional
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -48,6 +48,8 @@ jobs:
           if ($lines[0] -notmatch '^\[MapID Lab\] Iniciando a instala') { throw 'A instalação precisa mostrar progresso antes da rede.' }
           if (-not ($lines -match '^\[MapID Lab\] Baixando os arquivos do projeto')) { throw 'Etapa visível do download ausente.' }
           if ($lines -notcontains "MAPID_SETUP_EXE_INSTALL_OK revision=$env:GITHUB_SHA scratch_removed=1") { throw 'Instalação pelo exe não comprovada.' }
-          $data = Join-Path $root ('versions/' + $env:GITHUB_SHA + '/runtime/Data')
-          python -B qa/mapid_lab/decades_9000.py "$data" --mode runtime
-          if ($LASTEXITCODE -ne 0) { throw 'O inventário Decades divergiu no runtime montado.' }
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-play-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $env:BLUE_MAPID_SETUP_HOSTED_MESA "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar renderer da prova.' }
+          python -B qa/mapid_lab/kanto_native_start.py "$root" "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'O Novo Jogo Decades ou a viagem e Continuar de Kanto falharam.' }

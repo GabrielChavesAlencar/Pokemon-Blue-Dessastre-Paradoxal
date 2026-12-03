@@ -1,0 +1,135 @@
+"""Apply the pinned Decades projection to the disposable assembled checkout."""
+from hashlib import sha256
+import json
+import os
+import re
+
+from decades_9000 import PINS, git_blob, projection_for, stock_map_ids
+from decades_9000_geometry import project_geometry
+from decades_9000_pbs import project_stock_pbs
+from projection import map_file
+from registry import need
+from server.ruby_marshal import loads, text
+from scripts.mapid_windows.deployment import plain
+
+PRESENTATION = "Plugins/ZZZZ Blue Story and Presentation"
+PHONE = "Plugins/Super Yellow Scripts/[007] Fast Travel Phone Key Item.rb"
+PHONE_DESTINATION = re.compile(rb"^([ \t]*\$game_temp\.player_new_map_id[ \t]*=[ \t]*)([0-9]+)\b",
+                               re.MULTILINE)
+ROAMING_MISSING = {2, 5, 21, 28, 31, 39, 41, 44, 47, 66, 69}
+
+
+def scoped_references(checkout, runtime, manifest, old):
+    changed = {}
+    for name, field, count in (("Adventure.rb", r"@map_id==1(?!\d)", 3),
+                               ("Campaign.rb", r"\$game_map\.map_id!=1(?!\d)", 1),
+                               ("RegionTravel.rb", None, 0)):
+        target = f"{PRESENTATION}/{name}"
+        before = plain(runtime / target).read_text(encoding="utf-8-sig")
+        source = plain(checkout / "scripts/battle_polish" / name).read_text(encoding="utf-8-sig")
+        need(before == source, f"staged {name} differs from the reviewed plugin")
+        if field:
+            replacement, applied = re.subn(field, lambda m: m[0][:-1] + "9001", before)
+            need(applied == count, f"expected Decades intro checks changed: {name}")
+        else:
+            begin = before.index("  def self.decades_city_map_id\n")
+            end = before.index("\n  #", begin)
+            original = before[begin:end]
+            need("each_with_index" in original and original.endswith("  end\n"),
+                 "expected Cherryhill map resolver changed")
+            replacement = before[:begin] + '''  def self.decades_city_map_id
+    infos = load_data("Data/MapInfos.rxdata")
+    city = infos[DECADES_AGENT_MAP] if infos.is_a?(Hash)
+    unless city && city.name.to_s.strip.match?(/\\A(?:Cherryhill(?: City)?|Cidade(?: de)? Cherryhill)\\z/i) &&
+           pbRgssExists?(sprintf("Data/Map%03d.rxdata", DECADES_AGENT_MAP))
+      raise "Cherryhill is missing from the Decades MapID block"
+    end
+    DECADES_AGENT_MAP
+  end
+''' + before[end:]
+            need(replacement.count("DECADES_AGENT_MAP = 77\n") == 1, "Cherryhill constant changed")
+            replacement = replacement.replace("DECADES_AGENT_MAP = 77\n", "DECADES_AGENT_MAP = 9077\n")
+        changed[target] = replacement.encode("utf-8")
+
+    phone = plain(runtime / PHONE).read_bytes()
+    need(git_blob(phone.replace(b"\r\n", b"\n")) == manifest["phone"], "unreviewed native fast travel")
+    def phone_destination(match):
+        mid = int(match[2])
+        need(mid in old, f"fast travel destination has no Decades owner: {mid}")
+        return match[1] + str(9000 + mid).encode("ascii")
+
+    changed[PHONE], count = PHONE_DESTINATION.subn(phone_destination, phone)
+    need(count == 141, "native fast travel inventory changed")
+    return changed
+
+
+def stage_decades(checkout, game, scratch):
+    need(game.resolve(strict=True) == checkout / ".blue-work/kanto-mapid-reindexed-182" and
+         scratch.is_dir() and not scratch.is_relative_to(game), "requires the isolated installer build")
+    manifest = json.loads(PINS.read_text(encoding="utf-8"))
+    data = plain(game / "Data")
+    world = stock_map_ids(data)
+    old = {int(n) for n in manifest["maps"]}
+    other = world - old
+    # These inherited stock roam templates address maps missing from the
+    # source. Leave the rules intact and refuse any accidental new owner.
+    need(not (ROAMING_MISSING & world), "an orphaned Decades roam target gained an owner")
+    need(len(world) == 990 and len(other) == 783, "assembled ownership changed")
+    commons = loads(plain(data / "CommonEvents.rxdata").read_bytes())
+    need(not any(command.attrs["@code"] == 201 for event in commons if event
+                 for command in event.attrs["@list"]), "unattested common-event map transfer")
+
+    geometry = project_geometry(data, plain(checkout / "game/Data/System.rxdata"), manifest)
+    project = projection_for(manifest, other)
+    pbs, counts, orphans = project_stock_pbs(plain(game / "PBS"), project, manifest)
+    scripts = scoped_references(checkout, game, manifest, old)
+    index = loads(geometry["MapInfos.rxdata"])
+    need(text(index[9077].attrs["@name"]).strip() == "Cherryhill City", "wrong fixed Cherryhill entry")
+    need(set(index) == other | {9000 + mid for mid in old}, "projected ownership is not exact")
+    archive = plain(scratch / "blue-mapid-decades-orphan-encounters.json")
+    with archive.open("x", encoding="utf-8") as out:
+        json.dump({key: sha256("".join(lines).encode("utf-8")).hexdigest()
+                   for key, lines in orphans.items()}, out, indent=2, sort_keys=True)
+    new_maps = {name: raw for name, raw in geometry.items() if name not in ("MapInfos.rxdata", "System.rxdata")}
+    need(all(not os.path.lexists(plain(data / name)) for name in new_maps),
+         "new map staging target is already occupied")
+    for name, raw in new_maps.items():
+        with (data / name).open("xb") as target:
+            target.write(raw)
+    for name in ("MapInfos.rxdata", "System.rxdata"):
+        plain(data / name).write_bytes(geometry[name])
+    for name, raw in pbs.items():
+        plain(game / "PBS" / name).write_bytes(raw)
+    for rel, raw in scripts.items():
+        plain(game / rel).write_bytes(raw)
+    for mid in sorted(old):
+        plain(data / map_file(mid)).unlink()
+    need(stock_map_ids(data) == set(index), "projected file inventory differs from MapInfos")
+    print("MAPID_QA_DECADES_9000_STAGED maps=990 decades=207 other=783",
+          "legacy_missing_transfers=2", json.dumps(counts, sort_keys=True), flush=True)
+
+
+def verify_compiled_decades(data):
+    manifest = json.loads(PINS.read_text(encoding="utf-8"))
+    old = {int(n) for n in manifest["maps"]}
+    current = {9000 + mid for mid in old}
+    world = stock_map_ids(data)
+    compiled = loads(plain(data / "encounters.dat").read_bytes())
+    records = [(key, row.attrs) for key, row in compiled.items() if row.attrs["@pbs_file_suffix"] in ("", b"")]
+    need(len(records) == 749 and all(row["@map"] in current and
+         str(key) == f'{row["@map"]}_{row["@version"]}' and row["@id"] == key for key, row in records),
+         "Decades encounter compilation changed identity, count or version")
+    metadata = loads(plain(data / "map_metadata.dat").read_bytes())
+    home = loads(plain(data / "metadata.dat").read_bytes())[0].attrs["@home"]
+    connections = loads(plain(data / "map_connections.dat").read_bytes())
+    towns = loads(plain(data / "town_map.dat").read_bytes())
+    town_points = [pt for region in towns.values() for pt in region.attrs["@point"]]
+    destinations = [pt[4] for pt in town_points if len(pt) > 4 and pt[4]]
+    base_destinations = [id_ for id_ in destinations if id_ in current]
+    need(len(world) == 990 and current <= world and not old & world and
+         len(metadata) == 370 and len(set(metadata) & current) == 184 and home == [9032,12,16,2] and
+         len(compiled) == 789 and len(destinations) == len(base_destinations) == 101 and
+         len(connections) == 107 and all(row[0] in world and row[3] in world for row in connections),
+         "compiled Decades ownership, metadata, Home, TownMap or connection endpoints differ")
+    print("MAPID_QA_DECADES_9000_COMPILED maps=990 encounters=749 metadata=184 "
+          "home=9032 connections_all_owned=1", flush=True)

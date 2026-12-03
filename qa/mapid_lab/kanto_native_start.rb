@@ -7,6 +7,7 @@ module BlueMapIDKantoStartQA
   ROOT = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_START_PROOF"))
   NONCE = ENV.fetch("BLUE_MAPID_KANTO_START_NONCE")
   def self.record(file, value)
+    file = "decades_" + file if ENV["BLUE_MAPID_QA_DECADES"] == "1"
     File.open(File.join(ROOT, file), "wbx") { |stream| stream.write("#{NONCE},#{value}\n") }
   end
 
@@ -52,7 +53,8 @@ module BlueMapIDKantoStartQA
         @choosing = true
       else
         @choosing = false
-        need(@region_menu && t.return_value == :integrated, "Kanto title did not choose an integrated start")
+        expected = ENV["BLUE_MAPID_QA_DECADES"] == "1" ? :decades : :integrated
+        need(@region_menu && t.return_value == expected, "native title chose the wrong region")
         @selected = true
         record("selection.txt", "integrated-region")
       end
@@ -72,6 +74,18 @@ module BlueMapIDKantoStartQA
       TRACE.disable
       pos = [$game_map.map_id, $game_player.x, $game_player.y]
       state = BlueRegions.snapshot
+      if ENV["BLUE_MAPID_QA_DECADES"] == "1"
+        need(pos == [9001,9,7] && state.values_at("initial", "current") == ["DECADES", "DECADES"] &&
+             $data_system.instance_variable_get(:@edit_map_id) == 9033 && $player.badge_count.zero? &&
+             SaveData.get_newest_save_slot.nil?, "native Decades start or System editor point differs")
+        need(BlueRegionTravel.decades_city_map_id == 9077, "wrong projected Cherryhill identity")
+        airport = load_data("Data/Map9032.rxdata").events.fetch(3)
+        need(airport.pages.flat_map(&:list).any? { |command|
+          command.code == 201 && command.parameters == [0,9077,19,17,2,1]
+        }, "Airport event 3 lost its separate native destination")
+        record("success.txt", "9001,9,7,airport=9032:3>9077:19:17")
+        exit
+      end
       need(pos == [278,25,7] && BlueRegionStart.kanto_spawn == pos &&
            state["initial"] == "KANTO" && state["current"] == "KANTO",
            "native initial field differs: #{pos.inspect}, #{state.values_at('initial','current').inspect}")

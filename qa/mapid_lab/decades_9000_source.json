@@ -223,5 +223,12 @@
     "metadata.dat": "349b6ae53cec19a7ce7826ccd9d026bb72795225",
     "player_metadata.dat": "1ca45bc726e5ca9b0d481012cebd3197f1994d68",
     "town_map.dat": "2c31ad614f582ba2c6037bc3898870e84506f4a1"
-  }
+  },
+  "pbs": {
+    "map_connections.txt": "291957728edfa9337e67b1c32dea53b68dac7a75",
+    "map_metadata.txt": "e1bb2ef47de32ab39e0822d9244ca7794dbf56d6",
+    "metadata.txt": "4447cf9704b12518f12782bbb7b61b2d580fcfc8",
+    "town_map.txt": "4bcb613a5df918654c6cddaa2f15e244b5303685"
+  },
+  "phone": "2370ddea51274a58cc51cce2695519690ede2c98"
 }

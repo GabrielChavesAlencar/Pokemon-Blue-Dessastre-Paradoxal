@@ -125,7 +125,7 @@ module BlueMapIDKantoOpeningQA
       key = event.binding.local_variable_get(:key)
       mark("travel_#{key}", region)
     elsif !call && event.method_id == :travel && event.return_value == true
-      map = region == "DECADES" ? 77 : 276
+      map = region == "DECADES" ? Integer(ENV.fetch("BLUE_MAPID_QA_CHERRYHILL", "77")) : 276
       state = BlueRegions.snapshot
       raise "unexpected regional arrival: #{position.inspect}" unless position.first == map &&
         state["initial"] == "KANTO" && (region != "KANTO" || position == [276,18,8]) &&

@@ -1,4 +1,5 @@
 """Drive the authored Pallet opening through native Windows input."""
+import os
 import time
 
 from kanto_reindexed_continue import physical_key, physical_space
@@ -218,7 +219,7 @@ class Opening:
         self.approach(277, 1, "touch")
         self.checkpoint("pallet_return")
         self.travel(276, "KANTO", "DECADES")
-        self.travel(77, "DECADES", "KANTO")
+        self.travel(int(os.getenv("BLUE_MAPID_QA_CHERRYHILL", "77")), "DECADES", "KANTO")
 
     def save(self):
         if self.checkpoint("round_trip_field") != "276,18,8":

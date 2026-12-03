@@ -171,3 +171,11 @@ Os dois catálogos passaram na [auditoria conjunta GR01/PR01](https://github.com
 Kanto mantém seus candidatos no arquivo de projeção específico ligado acima; as outras oito regiões compartilham o cadastro esparso. A tabela resume provas **isoladas por região**, não uma montagem conjunta. O resultado não autoriza mudanças no instalador, Android, saves existentes ou publicação. As referências sem geometria exigem arquivos de fonte verificada ou mapas autorais. Carregar um terreno não equivale a validar suas conexões, eventos ou campanha.
 
 Próximas fases: [roteiro de execução no Codex para Windows](BLUE_MAPID_ROTEIRO_CODEX_WINDOWS.md), com integração das seis regiões, migração de saves descartáveis e instalador experimental separado.
+
+## Projeção de Decades para o MapID Lab Windows
+
+O [inventário da instalação de referência](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47144235222) confirmou o conjunto de 207 mapas do doador `ff6091b23603b3298ad72a7584b02a51e1d01c0e`, 203 pais não nulos e 783 mapas de outras regiões. A [relação fixada por blob](../qa/mapid_lab/decades_9000_source.json) calcula os IDs experimentais como `9000 + ID do doador`, sem preencher os buracos. Exemplos: introdução `9001`, aeroporto `9032`, Cherryhill `9077`. Kanto continua no bloco 1–999. Esta projeção é exclusiva do ramo QA Windows.
+
+O runtime de referência mantinha o início do piloto Kanto (278, 25, 7). O projetor usa o início nativo de Decades (9001, 9, 7), com editor em 9033. A rota do aeroporto, evento 3, chega a Cherryhill em (19, 17). O Agente Regional de Pallet usa a chegada distinta em (24, 23).
+
+Os dois comandos antigos dos eventos 1 e 2 da introdução continuam apontando para o 003 ausente. A montagem recusa esses comandos se mudarem ou se o 003 ganhar dono. Os 19 encontros órfãos, incluindo `75_0` de Decades que colidia com Kanto, são excluídos da compilação ativa com registro de origem. Os destinos ausentes dos modelos antigos de Pokémon errantes também são conferidos antes da montagem. O canal público e a migração de saves legados ficam fora desta prova.

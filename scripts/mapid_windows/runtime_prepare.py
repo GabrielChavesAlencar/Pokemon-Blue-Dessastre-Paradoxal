@@ -11,6 +11,7 @@ import zlib
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/"qa/mapid_lab"),str(ROOT/"scripts/regions"),str(ROOT)]
 
+from decades_9000_install import stage_decades, verify_compiled_decades
 from integrated_gate_a_native import (compose, extend, stage_hoenn, stage_unova_witness,
                                       stage_kalos_witness)
 from qa_k04_migration import ISOLATED_ORG, jsonc
@@ -168,6 +169,7 @@ def prepare(tmp, *, mesa=None):
     stage_hoenn(game,tmp,witness=False,start_metadata=True)
     stage_unova_witness(game,tmp,witness=False)
     stage_kalos_witness(game,tmp,mounted,witness=False)
+    stage_decades(ROOT, game, tmp)
     isolate_mkxp(game)
     # Structural K06 QA creates one literal, non-save sentinel. Never publish it,
     # and never remove any other file from a saves directory.
@@ -201,6 +203,7 @@ def prepare(tmp, *, mesa=None):
         for rel in ("Game.exe","Game.ini","mkxp.json","Data/Scripts.rxdata"):
             need(plain(native_path/rel).is_file(),"native input missing: "+rel)
         run_native(native_path,tmp,mesa)
+        verify_compiled_decades(native_path / "Data")
     finally:
         if native_path!=game:
             os.rename(native_path,game)
