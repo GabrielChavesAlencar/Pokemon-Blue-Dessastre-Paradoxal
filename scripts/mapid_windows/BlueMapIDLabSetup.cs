@@ -223,8 +223,11 @@ internal static class BlueMapIDLabSetup
                 process.Kill();
                 throw new InvalidOperationException("A ferramenta não respondeu a tempo.");
             }
+            string detail = stderr.Result;
+            var missing = Regex.Match(detail, @"ModuleNotFoundError: No module named '[a-zA-Z0-9_.]+'");
             Need(process.ExitCode == 0 && stdout.Result.StartsWith(prefix, StringComparison.Ordinal)
-                 && stderr.Result.Length == 0, "Ferramenta extraída não executou a versão esperada.");
+                 && detail.Length == 0, "Falha na sonda " + prefix + " (saída " + process.ExitCode + ")" +
+                 (missing.Success ? ": " + missing.Value : "."));
         }
     }
 
@@ -362,7 +365,7 @@ internal static class BlueMapIDLabSetup
                 RunGit(exe, repo, home, "config core.sparseCheckout true", "sparse", 10000);
                 RunGit(exe, repo, home, "config core.longpaths true", "longpaths", 10000);
                 RunGit(exe, repo, home, "config core.autocrlf false", "bytes", 10000);
-                File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"), "/scripts/\n/qa/\n/data/\n");
+                File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"), "/scripts/\n/qa/\n/data/\n/server/\n/docs/\n");
                 RunGit(exe, repo, home, "-c http.version=HTTP/1.1 checkout --quiet --detach " + rev,
                        "checkout", 240000);
                 Need(RunGit(exe, repo, home, "rev-parse --verify HEAD", "head", 10000) == rev &&
