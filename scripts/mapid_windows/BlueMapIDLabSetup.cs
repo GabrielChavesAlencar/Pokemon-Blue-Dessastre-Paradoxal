@@ -378,7 +378,7 @@ internal static class BlueMapIDLabSetup
         }
     }
 
-    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest, bool materialize, bool assemble = false)
+    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest, bool materialize, bool assemble = false, bool install = false)
     {
         string rev = RecipeRevision();
         string work = Path.Combine(cache, "recipe-" + Guid.NewGuid().ToString("N"));
@@ -434,7 +434,7 @@ internal static class BlueMapIDLabSetup
                 {
                     string archive7z;
                     PrepareSevenZip(cache,work,out archive7z);
-                    RunSourceAssembly(work,repo,exe,home);
+                    RunSourceAssembly(work,repo,exe,home,install ? rev : null);
                 }
             }
         }
@@ -442,7 +442,9 @@ internal static class BlueMapIDLabSetup
         {
             RemoveOwnedScratch(work);
         }
-        if (assemble)
+        if (install)
+            Console.WriteLine("MAPID_SETUP_EXE_INSTALL_OK revision=" + rev + " scratch_removed=1");
+        else if (assemble)
             Console.WriteLine("MAPID_SETUP_EXE_OFFICIAL_SOURCE_ASSEMBLY_OK revision=" + rev + " scratch_removed=1 game_installed=0");
         else if (materialize)
             Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_CHECKOUT_OK revision=" + rev + " import=1 game_installed=0");
@@ -511,7 +513,7 @@ internal static class BlueMapIDLabSetup
     }
 
 
-    private static void RunSourceAssembly(string work, string repo, string git, string home)
+    private static void RunSourceAssembly(string work, string repo, string git, string home, string installRevision)
     {
         var pythonHome = Path.Combine(work,"python");
         foreach (var config in Directory.GetFiles(pythonHome,"*._pth"))
@@ -524,6 +526,7 @@ internal static class BlueMapIDLabSetup
         var seven = Path.Combine(work,"x64","7za.exe");
         var py = Path.Combine(pythonHome,"python.exe");
         string args = "-B scripts/mapid_windows/assemble_sources.py \"" + scratch + "\" \"" + seven + "\" \"" + git + "\"";
+        if (installRevision != null) args += " " + installRevision;
         var start = new ProcessStartInfo(py,args);
         start.WorkingDirectory = repo;
         start.UseShellExecute = false;
@@ -577,18 +580,110 @@ internal static class BlueMapIDLabSetup
         }
     }
 
+
+    private static string DeploymentRoot()
+    {
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                "BlueMapIDLabDeployment");
+        OrdinaryPath(root);
+        return root;
+    }
+
+    private static string VerifiedInstalledGame(string rev)
+    {
+        var root = DeploymentRoot();
+        var state = Path.Combine(root,"state.json");
+        OrdinaryPath(state);
+        if (!File.Exists(state)) return null;
+        var owner = Path.Combine(root,".mapid-deployment");
+        OrdinaryPath(owner);
+        Need(File.Exists(owner) && new FileInfo(owner).Length <= 80 &&
+             File.ReadAllText(owner) == "blue-mapid-lab-deployment-v1", "Pasta de instalação não reconhecida.");
+        var json = new JavaScriptSerializer { MaxJsonLength = 33554432 };
+        Need(new FileInfo(state).Length <= 4096, "Estado de instalação inválido.");
+        var wire = json.Deserialize<Dictionary<string,object>>(File.ReadAllText(state));
+        Need(wire != null && wire.Count == 3 && wire.ContainsKey("schema") &&
+             (wire["schema"] as string) == "blue-mapid-lab-deployment-v1" && wire.ContainsKey("current"),
+             "Estado de instalação inválido.");
+        var current = wire["current"] as Dictionary<string,object>;
+        Need(current != null && current.Count == 2 && current.ContainsKey("revision") &&
+             current.ContainsKey("manifest_sha256"), "Revisão instalada inválida.");
+        string active = current["revision"] as string;
+        string pin = current["manifest_sha256"] as string;
+        Need(Regex.IsMatch(active ?? "", @"\A[0-9a-f]{40}\z") &&
+             Regex.IsMatch(pin ?? "", @"\A[0-9a-f]{64}\z"), "Revisão instalada inválida.");
+        if (active != rev) return null;
+        string folder = Path.Combine(root,"versions",active);
+        string manifest = Path.Combine(folder,"manifest.json");
+        OrdinaryPath(manifest);
+        Need(File.Exists(manifest) && new FileInfo(manifest).Length <= 33554432 &&
+             Hash(manifest) == pin, "Manifesto da revisão não confere.");
+        var index = json.Deserialize<Dictionary<string,object>>(File.ReadAllText(manifest));
+        Need(index != null && index.ContainsKey("revision") && (index["revision"] as string) == rev &&
+             index.ContainsKey("files"), "Índice da revisão não confere.");
+        var files = index["files"] as Dictionary<string,object>;
+        var runtime = Path.Combine(folder,"runtime");
+        foreach (var key in new[] { "Game.exe", "Data/Scripts.rxdata", "Data/MapInfos.rxdata", "mkxp.json" })
+        {
+            Need(files != null && files.ContainsKey(key), "Arquivo essencial fora do manifesto.");
+            var row = files[key] as Dictionary<string,object>;
+            var path = Path.Combine(runtime,key.Replace('/',Path.DirectorySeparatorChar));
+            OrdinaryPath(path);
+            Need(row != null && row.ContainsKey("sha256") && File.Exists(path) &&
+                 Hash(path) == (row["sha256"] as string), "Arquivo essencial alterado: " + key);
+        }
+        return Path.Combine(runtime,"Game.exe");
+    }
+
+    private static void InstallOrPlay(string op, Dictionary<string,Pin> manifest)
+    {
+        string rev = RecipeRevision();
+        string game = VerifiedInstalledGame(rev);
+        if (op == "--play" || (op == "" && game != null))
+        {
+            Need(game != null, "Instale esta revisão antes de jogar.");
+            var start = new ProcessStartInfo(game);
+            start.WorkingDirectory = Path.GetDirectoryName(game);
+            start.UseShellExecute = false;
+            using (var child = Process.Start(start))
+            {
+                Need(child != null, "Não foi possível abrir o jogo.");
+                Console.WriteLine("MAPID_SETUP_GAME_STARTED pid=" + child.Id + " revision=" + rev);
+            }
+            return;
+        }
+        if (game != null)
+        {
+            Console.WriteLine("MAPID_SETUP_EXE_INSTALL_UNCHANGED revision=" + rev + " downloads=0");
+            return;
+        }
+        VerifyRecipe(OwnedCache(),manifest,true,true,true);
+        Need(VerifiedInstalledGame(rev) != null, "A instalação não foi ativada.");
+        Console.WriteLine("Instalação concluída. Execute este arquivo novamente para abrir o jogo.");
+    }
+
     private static int Main(string[] args)
     {
         try
         {
             EnableLongScratchPaths();
             Need(Environment.Is64BitOperatingSystem, "Este laboratório requer Windows de 64 bits.");
-            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout" || args[0] == "--verify-official-7zip" || args[0] == "--verify-source-assembly" || args[0] == "--verify-long-scratch"),
-                 "O instalador ainda não contém a receita de montagem; nenhuma instalação foi iniciada.");
+            Need(args.Length <= 1, "Opção inválida.");
+            string op = args.Length == 0 ? "" : args[0];
+            Need(op == "" || op == "--install" || op == "--play" ||
+                 op == "--verify-official-tools" || op == "--verify-portable-tools" ||
+                 op == "--verify-official-recipe" || op == "--verify-recipe-checkout" ||
+                 op == "--verify-official-7zip" || op == "--verify-source-assembly" ||
+                 op == "--verify-long-scratch", "Opção inválida.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
                  manifest.ContainsKey("python") && manifest.ContainsKey("git"), "Manifesto de ferramentas diferente.");
+            if (op == "" || op == "--install" || op == "--play")
+            {
+                InstallOrPlay(op,manifest);
+                return 0;
+            }
             string cache = OwnedCache();
             if (args[0] == "--verify-long-scratch")
             {
