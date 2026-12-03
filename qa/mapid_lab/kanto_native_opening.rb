@@ -239,14 +239,20 @@ module BlueMapIDKantoOpeningQA
           ENV["BLUE_MAPID_QA_TWINLEAF_CONTINUE"] == "1"
       if call
         mark("save_screen_entry", [event.path, event.lineno, $player.save_slot].inspect)
-        raise "unexpected native save screen location" unless event.path.include?("Auto Multi Save")
+        source = event.path
+        raise "unexpected native save screen location" unless source.include?("Auto Multi Save") ||
+          source.include?("[Infinite Save Backups] Infinite Save Backups.rb")
         raise "unexpected slot entering native Pallet save" unless
           $player.save_slot == "File A" && position == [276,18,8]
         @native_save_screen = receiver
+        @native_save_depth = (@native_save_depth || 0) + 1
         mark("save_screen", "File A")
-      else
-        mark("save_screen_result", event.return_value.inspect)
-        @native_save_screen = nil
+      elsif @native_save_screen.equal?(receiver)
+        @native_save_depth -= 1
+        if @native_save_depth.zero?
+          mark("save_screen_result", event.return_value.inspect)
+          @native_save_screen = nil
+        end
       end
     elsif receiver.is_a?(PokemonSaveScreen) && method == :slotSelectCommands && call
       binding = event.binding
@@ -284,9 +290,11 @@ module BlueMapIDKantoOpeningQA
     translate = ->(label) { BlueLocale.translate(label) }
     shown = labels.map(&translate)
     file_a = ["Save to File A", "Save to another file", "Cancel"].map(&translate)
+    file_a_with_backups = ["Save to File A", "Save to another file", "Name the next backup",
+                           "Open the screenshot folder", "Cancel"].map(&translate)
     yes_no = ["Yes", "No"].map(&translate)
     index = fields[:defaultCmd] || fields[:default_cmd]
-    if shown == file_a
+    if shown == file_a || shown == file_a_with_backups
       raise "native active save is not File A" unless $player.save_slot == "File A"
       if event.method_id == :pbShowCommands
         index ||= fields[:args][1] if fields[:args].is_a?(Array)
