@@ -42,6 +42,10 @@ def inject(raw, *, migration=False):
     return b"\x04\x08"+dump(rows)
 
 def physical_space(job,pid,game,save):
+    physical_key(job,pid,game,save,vk=0x20,scancode=0x39)
+
+
+def physical_key(job,pid,game,save, *, vk, scancode, extended=False):
     for root in (game,save.parent):
         need(not any(root.glob("keybindings.mkxp*")),"custom bindings present")
     win=ctypes.WinDLL("User32",use_last_error=True)
@@ -58,23 +62,23 @@ def physical_space(job,pid,game,save):
         return (bool(current) and current==hwnd and pid in job.pids() and
                 win.GetWindowThreadProcessId(current,ctypes.byref(owner)) and owner.value==pid and
                 not any(x["type"]=="dialog" for x in windows_for({pid})))
-    need(owns() and not any(win.GetAsyncKeyState(k)&0x8000 for k in (0x20,0x10,0x11,0x12,0x5B,0x5C)),
+    need(owns() and not any(win.GetAsyncKeyState(k)&0x8000 for k in (vk,0x10,0x11,0x12,0x5B,0x5C)),
          "native menu is not the owned foreground target or keys already held")
     def press(flags):
-        packet=InputPacket(1,InputRecord(keyboard=KeyboardRecord(0,0x39,8|flags,0,0)))
+        packet=InputPacket(1,InputRecord(keyboard=KeyboardRecord(0,scancode,8|flags|int(extended),0,0)))
         return win.SendInput(1,ctypes.byref(packet),ctypes.sizeof(packet))==1
-    need(press(0),"native Space down rejected")
+    need(press(0),"native key down rejected")
     seen=False;owned=True
     try:
         until=time.monotonic()+.20
         while time.monotonic()<until:
             if not owns():
                 owned=False;break
-            seen |= bool(win.GetAsyncKeyState(0x20)&0x8000)
+            seen |= bool(win.GetAsyncKeyState(vk)&0x8000)
             time.sleep(.015)
     finally:
         released=press(2)
-    need(seen and owned and released,"physical Space was not witnessed")
+    need(seen and owned and released,"physical key was not witnessed")
 
 def prove_continue(game,tmp):
     hook=game/"Data/kanto_reindexed_continue.rb";need(not hook.exists(),"stale observer")

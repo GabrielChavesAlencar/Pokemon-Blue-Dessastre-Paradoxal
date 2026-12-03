@@ -1,0 +1,71 @@
+# Read-only observer for the installed runtime's native title and first field.
+module BlueMapIDKantoStartQA
+  def self.need(ok, why)
+    raise why unless ok
+  end
+
+  ROOT = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_START_PROOF"))
+  NONCE = ENV.fetch("BLUE_MAPID_KANTO_START_NONCE")
+  def self.record(file, value)
+    File.open(File.join(ROOT, file), "wbx") { |stream| stream.write("#{NONCE},#{value}\n") }
+  end
+
+  def self.observe(t)
+    if t.event == :call && t.method_id == :pbChoose && t.self.is_a?(PokemonLoad_Scene)
+      return if @menu
+      need(t.self.method(:pbChoose).owner == BlueKantoTitle::Scene, "expected installed Kanto title")
+      commands = t.self.instance_variable_get(:@blue_kanto_commands)
+      need(commands && commands.first == _INTL("New Game"), "clean title did not put New Game first")
+      @menu = true
+      record("title.txt", "native-new-game-menu")
+    elsif t.self.equal?(BlueKantoTitle) && t.method_id == :choose_start_region
+      if t.event == :call
+        @choosing = true
+      else
+        @choosing = false
+        need(@region_menu && t.return_value == :integrated, "Kanto title did not choose an integrated start")
+        @selected = true
+        record("selection.txt", "integrated-region")
+      end
+    elsif t.event == :call && t.method_id == :pbShowCommands && @choosing
+      return if @region_menu
+      commands = t.binding.local_variable_get(:commands)
+      initial = t.binding.local_variable_get(:defaultCmd)
+      need(commands[0] == _INTL("Decades") && commands[1] == _INTL("Kanto") && initial == 0,
+           "Kanto and Decades did not appear in the expected native region menu")
+      @region_menu = true
+      record("region_menu.txt", "decades-0,kanto-1")
+    elsif t.event == :return && t.method_id == :start_new && t.self.equal?(Game)
+      need(@selected, "native Game.start_new bypassed the title selector")
+      @started = true
+    elsif t.event == :call && t.method_id == :main && @started && t.self.is_a?(Scene_Map)
+      TRACE.disable
+      pos = [$game_map.map_id, $game_player.x, $game_player.y]
+      state = BlueRegions.snapshot
+      need(pos == [278,25,7] && BlueRegionStart.kanto_spawn == pos &&
+           state["initial"] == "KANTO" && state["current"] == "KANTO",
+           "native initial field differs: #{pos.inspect}, #{state.values_at('initial','current').inspect}")
+      need($player.badge_count.zero?, "new save has badges")
+      need(BlueKantoPilot.kanto_map_id(5) == 276 && BlueRegionTravel.kanto_town_point == [276,18,8,2],
+           "Pallet source 005 or native arrival does not match the projection")
+      need(SaveData.get_newest_save_slot.nil?, "opening proof unexpectedly created a slot")
+      record("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276")
+      exit
+    end
+  rescue StandardError => error
+    File.binwrite(File.join(ROOT, "error.txt"), error.full_message)
+    exit! 1
+  end
+
+  def self.install
+    need(NONCE.match?(/\A[0-9a-f]{32}\z/) && File.basename(ROOT) == "blue-mapid-kanto-start",
+         "invalid native proof root")
+    expected = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_START_SAVE"))
+    need(File.realpath(System.data_directory).casecmp?(expected) &&
+         File.realpath(SaveData::SAVE_DIR).casecmp?(expected) && SaveData.get_newest_save_slot.nil?,
+         "native startup is not using the new disposable profile")
+    TRACE.enable
+  end
+
+  TRACE = TracePoint.new(:call, :return) { |event| observe(event) }
+end

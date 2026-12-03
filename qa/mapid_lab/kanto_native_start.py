@@ -1,0 +1,120 @@
+
+"""Observe the installed runtime's normal title with foreground-owned Windows keys."""
+import os
+from pathlib import Path
+import secrets
+import shutil
+import sys
+import time
+import zlib
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts.mapid_windows import deployment as d
+from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+from kanto_reindexed_continue import physical_key, physical_space
+from windows_owned_job import OwnedWindowsJob, windows_for
+
+
+def inject(raw):
+    archive = Marshal(raw)
+    rows = archive.read()
+    entry, = [r for r in rows if r[1] == b"Main"]
+    code = zlib.decompress(entry[2]).decode("utf-8")
+    anchor = "    Game.set_up_system"
+    d.need(archive.i == len(raw) and code.count(anchor) == 1, "unexpected native title entry")
+    code = code.replace(anchor, anchor + '''
+    begin
+      load "Data/kanto_native_start.rb"
+      BlueMapIDKantoStartQA.install
+    rescue StandardError => error
+      File.binwrite(File.join(ENV.fetch("BLUE_MAPID_KANTO_START_PROOF"),"error.txt"),error.full_message)
+      exit! 1
+    end
+''')
+    entry[2] = RubyString(zlib.compress(code.encode()))
+    return b"\x04\x08" + dump(rows)
+
+
+def run(root, tmp, mesa, revision):
+    d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
+           os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-kanto-native-start" and
+           tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
+           revision == os.getenv("GITHUB_SHA"), "native title proof is runner-only")
+    root = d.own(root)
+    state = d.read_state(root)["current"]
+    d.need(state["revision"] == revision, "unexpected installed revision")
+    folder = root / "versions" / revision
+    game = folder / "runtime"
+    d.verify(folder, revision, state["manifest_sha256"])
+    profile = tmp / "blue-mapid-kanto-start"
+    profile.mkdir()
+    saves = d.all_parents(Path(os.environ["APPDATA"]) / "Blue MapID Lab" / "Windows Isolado")
+    d.need(not saves.exists(), "installed runtime save identity is not fresh")
+    saves.mkdir(parents=True)
+    nonce = secrets.token_hex(16)
+    env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
+    env.update(BLUE_MAPID_KANTO_START_PROOF=str(profile), BLUE_MAPID_KANTO_START_SAVE=str(saves),
+               BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+    script = d.plain(game / "Data/Scripts.rxdata")
+    bootstrap = script.read_bytes()
+    hook = d.plain(game / "Data/kanto_native_start.rb")
+    d.need(not hook.exists(), "unexpected existing native test hook")
+    added = []
+    try:
+        for name in ("opengl32.dll", "libglapi.dll", "libgallium_wgl.dll"):
+            src, dst = mesa / "x64" / name, d.plain(game / name)
+            d.need(not dst.exists() and d.plain(src).is_file(), "unexpected runtime or CI renderer")
+            with dst.open("xb") as output:
+                added.append(dst)
+                output.write(src.read_bytes())
+        with hook.open("xb") as output:
+            added.append(hook)
+            output.write(Path(__file__).with_suffix(".rb").read_bytes())
+        script.write_bytes(inject(bootstrap))
+        with (profile / "native.log").open("xb") as output, OwnedWindowsJob() as job:
+            pid = job.start(game / "Game.exe", game, env, output, ())
+            def wait(file, expected, seconds, advance=False):
+                deadline = time.monotonic() + seconds
+                next_key = time.monotonic() + 3
+                target = profile / file
+                while time.monotonic() < deadline:
+                    error = profile / "error.txt"
+                    if error.is_file():
+                        raise RuntimeError(error.read_text(encoding="utf-8", errors="replace"))
+                    if target.is_file() and target.read_text(encoding="ascii").strip() == nonce + "," + expected:
+                        return
+                    if job.poll(0) is not None:
+                        break
+                    windows = windows_for({pid})
+                    d.need(not any(w["type"] == "dialog" for w in windows), "native title error dialog")
+                    if advance and time.monotonic() >= next_key and any(w["type"] == "SDL game window" for w in windows):
+                        physical_space(job,pid,game,saves/"File A.rxdata")
+                        next_key = time.monotonic() + 1.25
+                    time.sleep(.15)
+                cues = sorted(p.name for p in profile.glob("*.txt"))
+                log = (profile / "native.log").read_text(encoding="utf-8", errors="replace")[-4500:]
+                raise RuntimeError(f"native checkpoint absent: {file}; observed {cues}\n{log}")
+
+            wait("title.txt", "native-new-game-menu", 75, advance=True)
+            time.sleep(.55)
+            physical_space(job,pid,game,saves/"File A.rxdata")
+            wait("region_menu.txt", "decades-0,kanto-1", 45)
+            time.sleep(.55)
+            physical_key(job,pid,game,saves/"File A.rxdata",vk=0x28,scancode=0x50,extended=True)
+            time.sleep(.45)
+            physical_space(job,pid,game,saves/"File A.rxdata")
+            wait("selection.txt", "integrated-region", 25)
+            wait("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276", 50)
+            d.need(job.poll(10000) == 0, "native title proof did not exit cleanly")
+    finally:
+        script.write_bytes(bootstrap)
+        for path in added:
+            path.unlink()
+    d.verify(folder, revision, state["manifest_sha256"])
+    d.need(not any(saves.glob("*.rxdata")), "new-game test left a game slot")
+    print("MAPID_QA_KANTO_NATIVE_NEW_GAME_OK bedroom=278 x=25 y=7 badges=0 pallet_identity=276 runtime_restored=1", flush=True)
+
+
+if __name__ == "__main__":
+    run(*(Path(x).resolve(strict=True) for x in sys.argv[1:4]), sys.argv[4])
