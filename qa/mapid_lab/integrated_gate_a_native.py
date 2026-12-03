@@ -24,7 +24,7 @@ from integrated_gate_a import MARKER as COMPOSED, CONTROL, read_map_data
 from verify_fixture import loads
 from hoenn_lab_inventory import DIVE, HEADER, fetch as fetch_hoenn, read_entries as hoenn_entries
 
-def inject(raw, extended, hoenn, unova):
+def inject(raw, extended, hoenn, unova, kalos):
     obj=Marshal(raw);rows=obj.read()
     main=[r for r in rows if r[1]==b"Main"]
     need(obj.i==len(raw) and len(main)==1,"unexpected scripts archive")
@@ -36,6 +36,8 @@ def inject(raw, extended, hoenn, unova):
         fixtures += ("blue-mapid-ib04-hoenn.rb",)
     if unova:
         fixtures += ("blue-mapid-ib04-unova-helpers.rb","blue-mapid-ib04-unova.rb")
+    if kalos:
+        fixtures += ("blue-mapid-ib04-kalos-helpers.rb","blue-mapid-ib04-kalos.rb")
     calls='\n'.join(f'      load "Data/{f}"' for f in fixtures)
     body='''    begin
 '''+calls+'''
@@ -60,6 +62,7 @@ def inject(raw, extended, hoenn, unova):
       all = defined?(BlueMapIDIntegratedLoads) ? BlueMapIDIntegratedLoads.run : nil
       dive = defined?(BlueMapIDIntegratedHoenn) ? BlueMapIDIntegratedHoenn.run : nil
       opening = defined?(BlueMapIDIntegratedUnova) ? BlueMapIDIntegratedUnova.run : nil
+      kalos = defined?(BlueMapIDIntegratedKalos) ? BlueMapIDIntegratedKalos.run : nil
       total = all ? all.size : 463
       proof = ["#{nonce}", "'''+(B_MARKER if extended else MARKER)+'''", total, 348, 352, 348, 1001, 1000, 1001]
       if all
@@ -69,6 +72,7 @@ def inject(raw, extended, hoenn, unova):
       end
       proof.concat(dive) if dive
       proof.concat(opening) if opening
+      proof.concat(kalos) if kalos
       File.binwrite("Data/blue-mapid-ia02-native.txt", proof.join(","))
       puts proof[1]
     rescue Exception => error
@@ -237,7 +241,42 @@ def stage_unova_witness(game, runner):
         f.write((ROOT/"qa/mapid_lab/integrated_gate_b_unova.rb").read_bytes())
 
 
-def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
+K_MARKER="MAPID_INTEGRATED_IB04_KALOS_OPENING_20_NATIVE_LEGS_OK"
+
+
+def stage_kalos_witness(game, runner, mounted):
+    doc=json.loads((runner/"blue-mapid-ib04k-preflight.json").read_text(encoding="utf8"))
+    need(doc["marker"]=="MAPID_INTEGRATED_IB04K_20_DOORS_MATCH_990_MAP_COMPOSITION" and
+         doc["opening_maps"]==11 and doc["doors"]==20,"missing exact Kalos structural proof")
+    names={f"Data/Map{i}.rxdata" for i in range(5000,5011)}
+    need(set(doc["maps"])==names,"invalid Kalos overlay ownership")
+    source=runner/"blue-mapid-ib04k-overlay"
+    target=game/"Data/blue-mapid-ib04k-overlay"
+    target.mkdir()
+    expected={}
+    for rel, row in sorted(doc["maps"].items()):
+        name=Path(rel).name
+        raw=read_map_data(source,name)
+        digest=sha256(raw).hexdigest()
+        need(digest==row["projected_sha256"] and row["original_sha256"]==mounted[rel],
+             "Kalos overlay not bound to the integrated baseline")
+        with (target/name).open("xb") as f:
+            f.write(raw)
+        expected[rel]=digest
+    config=read_map_data(source,"config.dat")
+    need(sha256(config).hexdigest()==doc["config_sha256"],"Kalos config changed")
+    with (target/"config.dat").open("xb") as f:
+        f.write(config)
+    helpers=(ROOT/"qa/mapid_lab/kalos_lab_native_opening_doors.rb").read_text(encoding="utf8")
+    helpers=helpers[:helpers.index("  def self.run")].replace("BlueMapIDComposedQA","BlueMapIDKalosWalk")
+    with (game/"Data/blue-mapid-ib04-kalos-helpers.rb").open("x",encoding="utf8") as f:
+        f.write(helpers+"end\n")
+    with (game/"Data/blue-mapid-ib04-kalos.rb").open("xb") as f:
+        f.write((ROOT/"qa/mapid_lab/integrated_gate_b_kalos.rb").read_bytes())
+    return expected
+
+
+def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False,kalos=False):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve()
     game=game.resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==
@@ -252,6 +291,7 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
         stage_hoenn(game,runner)
     if unova:
         stage_unova_witness(game,runner)
+    kalos_hashes=stage_kalos_witness(game,runner,mounted) if kalos else {}
     total=990 if extended else 463
     c=json.loads((ROOT/"qa/mapid_lab/kanto_remap_candidate.json").read_text(encoding="utf8"))
     expected={r["source_id"]:r["candidate_id"] for r in c["maps"].values()}
@@ -292,7 +332,7 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
         with (game/"Data/blue-mapid-ib03.rb").open("xb") as f:
             f.write((ROOT/"qa/mapid_lab/integrated_gate_b_native.rb").read_bytes())
     native_stage=game/"Data/blue-mapid-ib04-unova-trace.txt"
-    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended,hoenn,unova))
+    scripts=game/"Data/Scripts.rxdata"; scripts.write_bytes(inject(scripts.read_bytes(),extended,hoenn,unova,kalos))
     for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         p=mesa/"x64"/f
         if p.is_file():
@@ -314,7 +354,7 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
         with log.open("xb") as f:
             proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT)
             try:
-                status=proc.wait(timeout=160 if unova else (420 if extended else 180))
+                status=proc.wait(timeout=300 if kalos else (160 if unova else (420 if extended else 180)))
             except subprocess.TimeoutExpired:
                 proc.kill();proc.wait();status="timeout"
         tail=log.read_text(encoding="utf8",errors="replace")[-6000:]
@@ -332,6 +372,8 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
                 expected.extend(H_PROOF)
             if unova:
                 expected.extend(U_PROOF)
+            if kalos:
+                expected.extend((20,11,5000))
             witness=",".join(map(str,expected))
             need(status==0 and proof.read_text(encoding="ascii")==witness,"native receipt mismatch")
             break
@@ -352,7 +394,9 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
     if extended:
         cues=loads(read_map_data(game,"Data/blue-mapid-ib03-door-cues.rxdata"))
         stage=runner/"blue-mapid-ib02-stage"
-        changes=[n for n,d in mounted.items() if sha256(read_map_data(game,n)).hexdigest()!=d]
+        for rel,digest in kalos_hashes.items():
+            need(sha256(read_map_data(game,rel)).hexdigest()==digest,"Kalos mounted map bytes differ: "+rel)
+        changes=[n for n,d in mounted.items() if sha256(read_map_data(game,n)).hexdigest()!=kalos_hashes.get(n,d)]
         if changes:
             print("IB03_NATIVE_DIFF_PATHS", json.dumps(sorted(changes)), flush=True)
         unova={"Data/Map%d.rxdata"%n for n in range(4000,4007)}
@@ -403,6 +447,7 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
         "johto_native_compiled_edges":42,"save_migration":False,"cross_region_travel":False,
         "hoenn_dive":list(H_PROOF) if hoenn else None,
         "unova_opening":{"legs":12,"maps":7,"cold_gate":True,"native_encounter_table":True} if unova else None,
+        "kalos_opening":{"legs":20,"maps":11,"returned_to":5000} if kalos else None,
         "published":False},indent=2)+"\n",encoding="utf8")
     print(result_marker,f"maps={total} stock=207 native_loads={len(index)} Kanto=348/352/348 Johto=1001/1000/1001")
     if hoenn:
@@ -410,9 +455,13 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False):
     if unova:
         print(U_MARKER,"legs=12 maps=7 cold_gate=1 native_encounter_table=1")
 
+    if kalos:
+        print(K_MARKER,"legs=20 maps=11 returned=5000")
+
 if __name__=="__main__":
     extra=sys.argv[5:]
     need(extra in ([],["--all-990"],["--all-990","--hoenn-dive"],
-         ["--all-990","--hoenn-dive","--unova-opening"]),"unrecognized proof scope")
+         ["--all-990","--hoenn-dive","--unova-opening"],
+         ["--all-990","--hoenn-dive","--unova-opening","--kalos-opening"]),"unrecognized proof scope")
     run(*(Path(x) for x in sys.argv[1:5]),extended=bool(extra),hoenn="--hoenn-dive" in extra,
-        unova="--unova-opening" in extra)
+        unova="--unova-opening" in extra,kalos="--kalos-opening" in extra)

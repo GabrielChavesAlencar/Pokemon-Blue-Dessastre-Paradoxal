@@ -43,6 +43,8 @@ def run(tmp, source):
     need(set(zip(cfg["journey"], cfg["journey"][1:])) ==
          {(d["source"], d["destination"]) for d in edges.values()}, "unverified opening itinerary")
     result = {}
+    overlay = tmp / "blue-mapid-ib04k-overlay"
+    overlay.mkdir()
     for mid in sorted(IDS):
         rel = "Data/" + map_file(mid)
         raw = verified(whole, rel, hashes[rel])
@@ -79,9 +81,15 @@ def run(tmp, source):
         joined.attrs["@events"] = events
         body = bundle.serialize(joined,bundle.EVENT_CLASSES)
         need(loads(body) == joined, "event projection failed Ruby data roundtrip")
+        with (overlay / map_file(mid)).open("xb") as out:
+            out.write(body)
         result[rel] = {"original_sha256":sha(raw),"projected_sha256":sha(body),"palette_id":joined_id}
+    config_rel = "Data/blue-mapid-klr04-config.dat"
+    config = verified(doors, config_rel, dh[config_rel])
+    with (overlay / "config.dat").open("xb") as out:
+        out.write(config)
     proof = {"marker":MARKER,"opening_maps":len(result),"doors":len(edges),
-             "maps":result,"native_traversals":0,"modified_integrated_files":0}
+             "maps":result,"config_sha256":sha(config),"native_traversals":0,"modified_integrated_files":0}
     with (tmp / "blue-mapid-ib04k-preflight.json").open("x",encoding="utf-8") as out:
         json.dump(proof,out,indent=2)
     print(MARKER,"doors=20 maps=11 native=0",flush=True)
