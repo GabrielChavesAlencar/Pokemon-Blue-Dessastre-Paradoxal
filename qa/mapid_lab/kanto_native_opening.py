@@ -1,5 +1,4 @@
 """Drive the authored Pallet opening through native Windows input."""
-import os
 import time
 
 from kanto_reindexed_continue import physical_key, physical_space
@@ -8,8 +7,9 @@ ARROWS = {2: (0x28, 0x50), 4: (0x25, 0x4B), 6: (0x27, 0x4D), 8: (0x26, 0x48)}
 
 
 class Opening:
-    def __init__(self, job, pid, game, saves, proof, nonce):
+    def __init__(self, job, pid, game, saves, proof, nonce, *, cherryhill=77):
         self.job, self.pid, self.game = job, pid, game
+        self.cherryhill = cherryhill
         self.slot, self.proof, self.nonce = saves / "File A.rxdata", proof, nonce
         self.serial = 0
 
@@ -219,7 +219,7 @@ class Opening:
         self.approach(277, 1, "touch")
         self.checkpoint("pallet_return")
         self.travel(276, "KANTO", "DECADES")
-        self.travel(int(os.getenv("BLUE_MAPID_QA_CHERRYHILL", "77")), "DECADES", "KANTO")
+        self.travel(self.cherryhill, "DECADES", "KANTO")
 
     def save(self):
         if self.checkpoint("round_trip_field") != "276,18,8":

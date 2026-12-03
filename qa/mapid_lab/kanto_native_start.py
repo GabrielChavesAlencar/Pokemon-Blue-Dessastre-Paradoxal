@@ -137,7 +137,8 @@ def run(root, tmp, mesa, revision):
                 wait("selection.txt", "integrated-region", 25)
                 wait("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276", 50)
                 print("MAPID_QA_KANTO_BEDROOM_OK map=278 x=25 y=7 badges=0", flush=True)
-                opening = Opening(job, pid, game, saves, profile, nonce)
+                opening = Opening(job, pid, game, saves, profile, nonce,
+                                  cherryhill=9077 if projected else 77)
                 opening.through_starter()
                 opening.through_travel()
                 slot = opening.save()
