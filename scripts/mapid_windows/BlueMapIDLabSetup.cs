@@ -328,7 +328,7 @@ internal static class BlueMapIDLabSetup
         }
     }
 
-    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest)
+    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest, bool materialize)
     {
         string rev = RecipeRevision();
         string work = Path.Combine(cache, "recipe-" + Guid.NewGuid().ToString("N"));
@@ -357,12 +357,35 @@ internal static class BlueMapIDLabSetup
                                    ":scripts/mapid_windows/stage_checkout.py", "recipe", 60000);
             Need(recipe.Contains("MAPID_SETUP_SHARED_RECIPE_990_STAGED") &&
                  recipe.Contains("def stage_recipe("), "A revisão não contém a receita esperada.");
+            if (materialize)
+            {
+                RunGit(exe, repo, home, "config core.sparseCheckout true", "sparse", 10000);
+                RunGit(exe, repo, home, "config core.longpaths true", "longpaths", 10000);
+                RunGit(exe, repo, home, "config core.autocrlf false", "bytes", 10000);
+                File.WriteAllText(Path.Combine(repo,".git","info","sparse-checkout"), "/scripts/\n/qa/\n/data/\n");
+                RunGit(exe, repo, home, "-c http.version=HTTP/1.1 checkout --quiet --detach " + rev,
+                       "checkout", 240000);
+                Need(RunGit(exe, repo, home, "rev-parse --verify HEAD", "head", 10000) == rev &&
+                     !Directory.Exists(Path.Combine(repo,"assets")) &&
+                     !Directory.Exists(Path.Combine(repo,"site")) &&
+                     !Directory.Exists(Path.Combine(repo,".github")) &&
+                     !File.Exists(Path.Combine(repo,"AGENTS.md")), "Checkout fora do escopo da sonda.");
+                string pythonArchive;
+                Acquire("python", manifest["python"], cache, out pythonArchive);
+                ExtractTool(pythonArchive, manifest["python"], Path.Combine(work,"python"));
+                string probe = "-I -B -c \"import runpy; a=runpy.run_path('scripts/mapid_windows/stage_checkout.py'); " +
+                    "assert callable(a['stage_recipe']); print('mapid-recipe-import-ok', flush=True)\"";
+                Probe(Path.Combine(work,"python","python.exe"), probe, repo, "mapid-recipe-import-ok");
+            }
         }
         finally
         {
             RemoveOwnedScratch(work);
         }
-        Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=" + rev + " recipe_read=1 game_installed=0");
+        if (materialize)
+            Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_CHECKOUT_OK revision=" + rev + " import=1 game_installed=0");
+        else
+            Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=" + rev + " recipe_read=1 game_installed=0");
     }
 
     private static int Main(string[] args)
@@ -370,16 +393,16 @@ internal static class BlueMapIDLabSetup
         try
         {
             Need(Environment.Is64BitOperatingSystem, "Este laboratório requer Windows de 64 bits.");
-            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe"),
+            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout"),
                  "O instalador ainda não contém a receita de montagem; nenhuma instalação foi iniciada.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
                  manifest.ContainsKey("python") && manifest.ContainsKey("git"), "Manifesto de ferramentas diferente.");
             string cache = OwnedCache();
-            if (args[0] == "--verify-official-recipe")
+            if (args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout")
             {
-                VerifyRecipe(cache, manifest);
+                VerifyRecipe(cache, manifest, args[0] == "--verify-recipe-checkout");
                 return 0;
             }
             if (args[0] == "--verify-portable-tools")
