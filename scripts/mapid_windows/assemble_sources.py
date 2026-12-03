@@ -18,7 +18,7 @@ def main(scratch, seven, git):
     need(scratch==area/"scratch" and seven==area/"x64/7za.exe" and git==area/"git/cmd/git.exe",
          "A montagem só aceita as ferramentas da preparação isolada.")
     acquire_inputs(scratch,seven,git)
-    stage_recipe(scratch,seven)
+    stage_recipe(scratch,seven,portable=True)
 
 
 if __name__=="__main__":

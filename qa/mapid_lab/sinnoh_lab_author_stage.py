@@ -145,9 +145,9 @@ def compose(author_zip, source_proof, dest):
             "stock_preserved":len(stock),"events_imported":False,"runtime_started":False}
 
 
-def run(work,out):
+def run(work,out,*,setup_scratch=None):
     receipt_path=out.with_name("blue-mapid-sr03-provenance.json")
-    audit(work,receipt_path)
+    audit(work,receipt_path,setup_scratch=setup_scratch)
     result=compose(work/pv.PACKS["maps"][0],json.loads(receipt_path.read_text(encoding="utf-8")),work/"terrain")
     with out.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2,sort_keys=True)

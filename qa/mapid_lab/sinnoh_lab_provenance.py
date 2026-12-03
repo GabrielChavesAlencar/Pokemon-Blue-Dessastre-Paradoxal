@@ -26,12 +26,22 @@ CONTRACTS = {
 MARKER = "MAPID_SINNOH_SR02_128_SOURCE_16_AUTHORED_PROVENANCE_OK"
 
 
-def run(work, out):
-    runner = Path(os.environ["RUNNER_TEMP"]).resolve()
-    require(sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS") == "true"
-            and work.parent.resolve() == out.parent.resolve() == runner
-            and work.name == "mapid-sinnoh-sr02" and not out.exists(),
-            "not fresh disposable hosted Windows work")
+def run(work, out, *, setup_scratch=None):
+    if setup_scratch is None:
+        runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+        require(os.environ.get("GITHUB_ACTIONS") == "true","hosted Windows guard")
+    else:
+        from scripts.mapid_windows.deployment import all_parents, plain
+        runner = all_parents(Path(setup_scratch)).resolve(strict=True)
+        local = ROOT.parent
+        owner = plain(local.parent/".blue-mapid-setup-owner")
+        require(ROOT == local/"project" and runner == local/"scratch" and
+                local.name.startswith("recipe-") and local.parent.name=="BlueMapIDLabSetupCache"
+                and owner.is_file() and owner.read_text(encoding="ascii")=="blue-mapid-lab-setup-cache-v1",
+                "Sinnoh preparation requires the owned portable setup checkout")
+    require(sys.platform == "win32" and work.parent.resolve() == out.parent.resolve() == runner
+            and work.name == "mapid-sinnoh-sr02" and not os.path.lexists(work)
+            and not os.path.lexists(out), "not fresh disposable Windows work")
     work.mkdir()
     archive = work/PACKS["maps"][0]
     with archive.open("xb") as output:

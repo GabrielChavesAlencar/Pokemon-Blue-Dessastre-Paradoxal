@@ -50,7 +50,7 @@ def safe_existing(path, expected):
     return r
 
 
-def stage_recipe(tmp, seven, *, token=None):
+def stage_recipe(tmp, seven, *, token=None, portable=False):
     need(os.name=="nt" and tmp==tmp.resolve(strict=True) and tmp.is_dir() and
          not os.path.isjunction(tmp),"recipe requires an owned Windows scratch folder")
     stock=safe_existing(ROOT/"game",ROOT/"game")
@@ -85,7 +85,8 @@ def stage_recipe(tmp, seven, *, token=None):
         integrated_gate_a.stage_verified(tmp)
         with donor_authorization(token):
             stage_hoenn(tmp/"blue-mapid-hr06-stage",tmp/"blue-mapid-hr06-stage.json")
-            stage_sinnoh(tmp/"mapid-sinnoh-sr02",tmp/"blue-mapid-sr05-stage.json")
+            stage_sinnoh(tmp/"mapid-sinnoh-sr02",tmp/"blue-mapid-sr05-stage.json",
+                         setup_scratch=tmp if portable else None)
         integrated_gate_b.stage_verified(tmp,kalos)
         integrated_kalos_opening_preflight.stage_verified(tmp,kalos)
     native_input=json.loads((tmp/"blue-mapid-ib02.json").read_text(encoding="utf-8"))

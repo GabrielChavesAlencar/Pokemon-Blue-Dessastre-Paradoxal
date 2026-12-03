@@ -163,9 +163,9 @@ def construct(work, provenance, previous):
             "stock_preserved":207,"campaign_events_imported":False,"native_tested":False}
 
 
-def run(work,out):
+def run(work,out,*,setup_scratch=None):
     before=out.with_name("blue-mapid-sr04-original.json")
-    stage_original(work,before)
+    stage_original(work,before,setup_scratch=setup_scratch)
     provenance=out.with_name("blue-mapid-sr03-provenance.json")
     result=construct(work,json.loads(provenance.read_text(encoding="utf-8")),
                      json.loads(before.read_text(encoding="utf-8")))
