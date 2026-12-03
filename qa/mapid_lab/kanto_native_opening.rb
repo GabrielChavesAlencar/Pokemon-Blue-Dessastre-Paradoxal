@@ -122,7 +122,19 @@ module BlueMapIDKantoOpeningQA
           end
           mark("johto_available_#{@agent}", "native_menu")
         end
-        name = {"KANTO"=>"JOHTO", "JOHTO"=>"DECADES", "DECADES"=>"KANTO"}.fetch(@agent)
+        route = {"KANTO"=>"JOHTO", "JOHTO"=>"DECADES", "DECADES"=>"KANTO"}
+        if ENV["BLUE_MAPID_QA_HOENN"] == "1"
+          route["JOHTO"] = "HOENN"
+          route["HOENN"] = "DECADES"
+          if @agent == "JOHTO"
+            label = _INTL("{1} (viajar)", BlueRegions.info("HOENN")["name"])
+            points = BlueRegionTravel.lab_hoenn_points
+            raise "Littleroot unavailable: points=#{points.inspect} labels=#{labels.inspect}" unless
+              points && labels.include?(label)
+            mark("hoenn_available_JOHTO", "native_menu")
+          end
+        end
+        name = route.fetch(@agent)
       else
         name = @agent == "KANTO" ? "DECADES" : "KANTO"
       end
@@ -155,6 +167,16 @@ module BlueMapIDKantoOpeningQA
           $game_player.direction == arrival[3] && !invalid && state["leagues"].empty? &&
           $game_map.events.values.any? { |event| regional_agent?(event) && [event.x,event.y] == npc[1,2] }
         mark("johto_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
+      end
+      if region == "HOENN" && ENV["BLUE_MAPID_QA_HOENN"] == "1"
+        arrival, npc = BlueRegionTravel.lab_hoenn_points
+        map = 2000
+        raise "invalid native Littleroot arrival" unless arrival.first == map &&
+          position == arrival.first(3) && $game_player.direction == arrival[3] &&
+          state["leagues"].empty? &&
+          $game_map.events.values.any? { |event| regional_agent?(event) && [event.x,event.y] == npc[1,2] } &&
+          !BlueRegionTravel.lab_johto_walkable?($game_map,-1,-1,2)
+        mark("hoenn_arrival", "#{arrival.join(',')} npc=#{npc.join(',')} invalid_point_refused=1")
       end
       raise "unexpected regional arrival: #{position.inspect}" unless position.first == map &&
         state["initial"] == "KANTO" && (region != "KANTO" || position == [276,18,8]) &&

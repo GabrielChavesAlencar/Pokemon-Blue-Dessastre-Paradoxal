@@ -34,6 +34,13 @@ module BlueMapIDKantoStartQA
            $player.party.first.species == :SQUIRTLE &&
            $player.party.first.personalID.to_s == ENV.fetch("BLUE_MAPID_KANTO_PARTY_ID"),
            "native Continue differs from the saved region, party, slot or map")
+      if ENV["BLUE_MAPID_QA_HOENN"] == "1"
+        history = state.fetch("travel_history")
+        need(history.last(4) == [["KANTO","JOHTO",276,1002],["JOHTO","HOENN",1002,2000],
+                                 ["HOENN","DECADES",2000,9077],["DECADES","KANTO",9077,276]] &&
+             state["leagues"].empty?, "Continue did not preserve the physical Hoenn route")
+        record("hoenn_history.txt", "276,1002,2000,9077,276")
+      end
       record("continued.txt", "File A,276,18,8,0,SQUIRTLE")
       exit
     end

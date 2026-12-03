@@ -75,7 +75,39 @@ def scoped_references(checkout, runtime, manifest, old):
             replacement = replacement[:agent_at] + agent.replace(
                 "    page.trigger = 0", "    page.graphic.direction = point[3]\n    page.trigger = 0"
             ) + replacement[agent_end:]
+            ledger = json.loads((checkout / "qa/mapid_lab/hoenn_lab_candidate.json").read_bytes())
+            little, = [row for row in ledger["maps"] if row["stable"] == "hoenn:littleroot"]
+            owner = registry["maps"]["hoenn:littleroot"]
+            need(little["source_id"] == 7 and little["origin"] == "author" and
+                 little["id"] == owner["id"] == 2000 and owner["owner"] == "hoenn",
+                 "Littleroot ownership changed")
+            index = loads(plain(runtime / "Data/MapInfos.rxdata").read_bytes())
+            label = text(index[2000].attrs["@name"])
+            need(label.startswith("BlueLab_hoenn_") and "littleroot" in label.casefold() and
+                 label != text(index[2004].attrs["@name"]), "Littleroot outdoor name mismatch")
+            raw_map = loads(plain(runtime / "Data/Map2000.rxdata").read_bytes()).attrs
+            dimensions = [raw_map["@width"], raw_map["@height"]]
+            need(all(type(value) is int and 3 < value < 256 for value in dimensions),
+                 "unexpected Littleroot terrain dimensions")
+            start = replacement.index("    occupied =", replacement.index("  def self.attach_hoenn_agent("))
+            finish = replacement.index("    event = RPG::Event.new", start)
+            replacement = replacement[:start] + """    point = lab_hoenn_points&.last
+    return unless point && lab_johto_walkable?(map, point[1], point[2], point[3])
+""" + replacement[finish:].replace("RPG::Event.new(point[0], point[1])",
+                                  "RPG::Event.new(point[1], point[2])", 1)
+            start = replacement.index("  def self.attach_hoenn_agent(")
+            finish = replacement.index("  SINNOH_AGENT_NAME", start)
+            segment = replacement[start:finish].replace("    page.trigger = 0",
+                       "    page.graphic.direction = point[3]\n    page.trigger = 0", 1)
+            replacement = replacement[:start] + segment + replacement[finish:]
+            legacy_start = replacement.index("  def self.hoenn_town_point\n")
+            legacy_end = replacement.index("  # The installer writes", legacy_start)
+            replacement = replacement[:legacy_start] + replacement[legacy_end:]
             replacement += "\n" + (checkout / "scripts/mapid_windows/JohtoTravel.rb").read_text(encoding="utf8")
+            replacement += ("\nmodule BlueRegionTravel\n"
+                            f"  LAB_LITTLEROOT_NAME = {json.dumps(label, ensure_ascii=False)}.freeze\n"
+                            f"  LAB_LITTLEROOT_SIZE = {dimensions}.freeze\nend\n")
+            print(f"MAPID_SETUP_LITTLEROOT_OWNER source=7 map=2000 name={label!r} size={dimensions}", flush=True)
         changed[target] = replacement.encode("utf-8")
 
     phone = plain(runtime / PHONE).read_bytes()

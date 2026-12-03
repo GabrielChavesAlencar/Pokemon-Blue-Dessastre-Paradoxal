@@ -43,7 +43,7 @@ def inject(raw):
 def run(root, tmp, mesa, revision):
     branch = os.getenv("GITHUB_REF")
     projected = branch in ("refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase3",
-                           "refs/heads/qa/mapid-regional-travel-johto")
+                           "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn")
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            (projected or branch == "refs/heads/qa/mapid-kanto-native-start") and
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
@@ -63,8 +63,10 @@ def run(root, tmp, mesa, revision):
     env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
     env.update(BLUE_MAPID_KANTO_START_PROOF=str(profile), BLUE_MAPID_KANTO_START_SAVE=str(saves),
                BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
-    if branch == "refs/heads/qa/mapid-regional-travel-johto":
+    if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn"):
         env["BLUE_MAPID_QA_JOHTO"] = "1"
+    if branch == "refs/heads/qa/mapid-regional-travel-hoenn":
+        env["BLUE_MAPID_QA_HOENN"] = "1"
     if projected:
         env["BLUE_MAPID_QA_CHERRYHILL"] = "9077"
     script = d.plain(game / "Data/Scripts.rxdata")
@@ -174,6 +176,9 @@ def run(root, tmp, mesa, revision):
                 time.sleep(.55)
                 physical_space(job, pid, game, slot)
                 wait("continued.txt", "File A,276,18,8,0,SQUIRTLE", 75)
+                if env.get("BLUE_MAPID_QA_HOENN") == "1":
+                    wait("hoenn_history.txt", "276,1002,2000,9077,276", 5)
+                    print("MAPID_QA_HOENN_ROUND_TRIP_CONTINUE_OK map=2000 slot=File_A badges=0", flush=True)
                 d.need(job.poll(10000) == 0, "native Continue did not exit cleanly")
                 d.need(hashlib.sha256(slot.read_bytes()).hexdigest() == digest, "Continue changed the save bytes")
             finally:

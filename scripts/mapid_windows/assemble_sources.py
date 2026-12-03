@@ -20,7 +20,7 @@ def hosted_renderer(scratch, seven):
     if not value:
         return None
     need(os.getenv("GITHUB_ACTIONS")=="true" and
-         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2", "refs/heads/qa/mapid-windows-phase3", "refs/heads/qa/mapid-regional-travel-johto"),
+         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2", "refs/heads/qa/mapid-windows-phase3", "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn"),
          "Software renderer override is only for this hosted Lab workflow.")
     src=all_parents(Path(value)).resolve(strict=True)
     need(src==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)/"blue-mapid-verified-mesa.7z" and

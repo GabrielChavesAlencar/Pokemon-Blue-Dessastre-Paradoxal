@@ -219,11 +219,18 @@ class Opening:
             raise RuntimeError("The actual Oak Lab battle did not yield victory: " + verdict)
         self.approach(277, 1, "touch")
         self.checkpoint("pallet_return")
-        if os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-regional-travel-johto":
+        branch = os.getenv("GITHUB_REF")
+        if branch in ("refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn"):
             self.travel(276, "KANTO", "JOHTO")
             self.checkpoint("johto_available_KANTO")
             self.checkpoint("johto_arrival")
-            self.travel(1002, "JOHTO", "DECADES")
+            if branch == "refs/heads/qa/mapid-regional-travel-hoenn":
+                self.travel(1002, "JOHTO", "HOENN")
+                self.checkpoint("hoenn_available_JOHTO")
+                self.checkpoint("hoenn_arrival")
+                self.travel(2000, "HOENN", "DECADES")
+            else:
+                self.travel(1002, "JOHTO", "DECADES")
             self.travel(self.cherryhill, "DECADES", "KANTO")
             self.checkpoint("johto_available_DECADES")
         else:
