@@ -64,10 +64,12 @@ def run(root, tmp, mesa, revision):
     try:
         for name in ("opengl32.dll", "libglapi.dll", "libgallium_wgl.dll"):
             src, dst = mesa / "x64" / name, d.plain(game / name)
-            d.need(not dst.exists() and d.plain(src).is_file(), "unexpected runtime or CI renderer")
-            with dst.open("xb") as output:
-                added.append(dst)
-                output.write(src.read_bytes())
+            d.need(not dst.exists(), "would replace installed renderer: " + name)
+            if d.plain(src).is_file():
+                with dst.open("xb") as output:
+                    added.append(dst)
+                    output.write(src.read_bytes())
+        d.need(any(path.name == "opengl32.dll" for path in added), "verified Mesa opengl32.dll is missing")
         with hook.open("xb") as output:
             added.append(hook)
             output.write(Path(__file__).with_suffix(".rb").read_bytes())
