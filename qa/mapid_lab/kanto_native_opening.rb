@@ -176,6 +176,9 @@ module BlueMapIDKantoOpeningQA
     mark("pallet", point.join(",")) if point == [276, 18, 8]
     mark("oak_lab", point.join(",")) if point == [277, 6, 12]
     mark("pallet_return", point.join(",")) if point == [276,28,14] && @starter_identity
+    if @seen["arrived_KANTO"] && !pbMapInterpreterRunning? && !$game_temp.message_window_showing
+      mark("round_trip_field", point.join(","))
+    end
     @serial ||= 1
     path = File.join(ROOT, "request-#{@serial}.txt")
     return unless File.file?(path)

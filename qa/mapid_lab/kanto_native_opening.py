@@ -221,7 +221,10 @@ class Opening:
         self.travel(77, "DECADES", "KANTO")
 
     def save(self):
-        physical_key(self.job, self.pid, self.game, self.slot, vk=0x1B, scancode=0x01)
+        if self.checkpoint("round_trip_field") != "276,18,8":
+            raise RuntimeError("The settled field after the round trip is not Pallet")
+        time.sleep(.45)
+        physical_key(self.job, self.pid, self.game, self.slot, vk=0x5A, scancode=0x2C)
         self.checkpoint("pause_open")
         for step in range(18):
             choice = self.checkpoint(f"pause_{step}")
