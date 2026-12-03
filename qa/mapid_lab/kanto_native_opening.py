@@ -42,13 +42,13 @@ class Opening:
         if self.job.poll(0) is not None:
             raise RuntimeError("Game.exe stopped during the opening")
 
-    def press(self, direction=None):
+    def press(self, direction=None, *, duration=.095):
         args = self.job, self.pid, self.game, self.slot
         if direction is None:
             physical_space(*args)
         else:
             vk, scancode = ARROWS[direction]
-            physical_key(*args, vk=vk, scancode=scancode, extended=True, duration=.095)
+            physical_key(*args, vk=vk, scancode=scancode, extended=True, duration=duration)
         time.sleep(.14)
 
     def request(self, mid, eid, action):
@@ -83,7 +83,7 @@ class Opening:
             route, toward = data["path"]
             if not route:
                 if action == "touch" or data["direction"] != toward:
-                    self.press(toward)
+                    self.press(toward, duration=.24 if action == "touch" else .095)
                 if action == "use":
                     self.press()
                 return
@@ -94,7 +94,9 @@ class Opening:
             else:
                 stalls = 0
             prior = data["position"]
-            self.press(route[0])
+            # The field first turns and waits 75 ms before moving. Leave
+            # time for the native runner to sample another frame while held.
+            self.press(route[0], duration=.24)
         raise RuntimeError(f"Movement budget exceeded on map {mid}, event {eid}")
 
     def name(self):
