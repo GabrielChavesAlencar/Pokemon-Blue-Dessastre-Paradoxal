@@ -1,5 +1,4 @@
 # Read-only checkpoints and footpaths from the current native map.
-require "json"
 module BlueMapIDKantoOpeningQA
   ROOT = BlueMapIDKantoStartQA::ROOT
   NONCE = BlueMapIDKantoStartQA::NONCE
@@ -55,20 +54,17 @@ module BlueMapIDKantoOpeningQA
     mark("pallet", point.join(",")) if point == [276, 18, 8]
     mark("oak_lab", point.join(",")) if point == [277, 6, 12]
     @serial ||= 1
-    path = File.join(ROOT, "request-#{@serial}.json")
+    path = File.join(ROOT, "request-#{@serial}.txt")
     return unless File.file?(path)
-    request = JSON.parse(File.binread(path))
-    raise "invalid QA route request" unless request["nonce"] == NONCE
-    result = { "position" => point, "direction" => $game_player.direction,
-               "map_event" => nil, "path" => nil }
-    if request["map"] == point.first && request["event"]
-      target = $game_map.events.fetch(request["event"])
-      result["map_event"] = [target.id, target.name, target.x, target.y, target.trigger]
-      result["path"] = route(target, request.fetch("action"))
-    end
+    nonce, map, event, action = File.binread(path).strip.split("|", 4)
+    raise "invalid QA route request" unless nonce == NONCE && %w[touch use].include?(action)
+    target = $game_map.events.fetch(Integer(event)) if Integer(map) == point.first
+    steps, final = route(target, action) if target
+    info = target && [target.id, target.name.gsub(/[|\r\n]/, " "), target.x, target.y, target.trigger]
+    result = [NONCE, *point, $game_player.direction, Array(info).join(","), Array(steps).join(","), final]
     tmp = File.join(ROOT, "response-#{@serial}.tmp")
-    File.binwrite(tmp, JSON.generate(result.merge("nonce" => NONCE)))
-    File.rename(tmp, File.join(ROOT, "response-#{@serial}.json"))
+    File.binwrite(tmp, result.join("|"))
+    File.rename(tmp, File.join(ROOT, "response-#{@serial}.txt"))
     @serial += 1
   end
 

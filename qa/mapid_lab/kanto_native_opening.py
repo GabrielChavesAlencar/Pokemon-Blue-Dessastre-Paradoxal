@@ -1,5 +1,4 @@
 """Drive the authored Pallet opening through native Windows input."""
-import json
 import time
 
 from kanto_reindexed_continue import physical_key, physical_space
@@ -56,17 +55,18 @@ class Opening:
         self.serial += 1
         message = f"request-{self.serial}"
         tmp = self.proof / (message + ".tmp")
-        tmp.write_text(json.dumps({"nonce": self.nonce, "map": mid, "event": eid,
-                                   "action": action}), encoding="ascii")
-        tmp.rename(self.proof / (message + ".json"))
-        response = self.proof / f"response-{self.serial}.json"
+        tmp.write_text(f"{self.nonce}|{mid}|{eid}|{action}", encoding="ascii")
+        tmp.rename(self.proof / (message + ".txt"))
+        response = self.proof / f"response-{self.serial}.txt"
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
             if response.is_file():
-                data = json.loads(response.read_text(encoding="utf-8"))
-                if data.pop("nonce") != self.nonce:
+                nonce, mid, x, y, facing, event, steps, final = response.read_text(encoding="utf-8").split("|")
+                if nonce != self.nonce:
                     raise RuntimeError("Unrecognized opening proof response")
-                return data
+                route = ([int(d) for d in steps.split(",") if d], int(final)) if final else None
+                return {"position": [int(mid), int(x), int(y)], "direction": int(facing),
+                        "map_event": event, "path": route}
             self.check_process()
             time.sleep(.05)
         raise RuntimeError(f"Field did not settle for map {mid}, event {eid}")
