@@ -153,10 +153,37 @@ class Opening:
         self.checkpoint("travel_" + destination)
         self.checkpoint("arrived_" + destination, advance=True)
 
+    def play_rival(self):
+        deadline = time.monotonic() + 185
+        turn = 1
+        while time.monotonic() < deadline:
+            verdict = self.cue("rival_return")
+            if verdict is not None:
+                return self.checkpoint("rival_return")
+            self.check_process()
+            value = self.cue(f"battle_turn_{turn}")
+            if value is None:
+                self.press()
+            else:
+                hp, total, potions, menu = map(int, value.split(","))
+                use_potion = hp * 2 <= total and potions > 0
+                print(f"MAPID_QA_KANTO_RIVAL_TURN {turn} hp={hp}/{total} potions={potions} use_potion={int(use_potion)}", flush=True)
+                if menu != int(use_potion):
+                    self.press(6 if use_potion else 4)
+                self.press()
+                if use_potion:
+                    if self.checkpoint(f"battle_item_{turn}", seconds=12) != "POTION":
+                        raise RuntimeError("The native battle bag did not highlight a Potion")
+                    time.sleep(.5)
+                    self.press()
+                turn += 1
+            time.sleep(.36)
+        raise RuntimeError("Native rival battle exceeded its input budget")
+
     def through_travel(self):
         self.approach(277, 36, "touch")
         self.checkpoint("rival_start")
-        verdict = self.checkpoint("rival_return", advance=True, seconds=150)
+        verdict = self.play_rival()
         if verdict != "victory":
             raise RuntimeError("The actual Oak Lab battle did not yield victory: " + verdict)
         self.approach(277, 1, "touch")

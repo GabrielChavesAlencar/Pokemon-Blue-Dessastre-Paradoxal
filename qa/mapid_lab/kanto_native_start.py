@@ -62,6 +62,8 @@ def run(root, tmp, mesa, revision):
                BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
     script = d.plain(game / "Data/Scripts.rxdata")
     bootstrap = script.read_bytes()
+    ai_log = d.plain(game / "Data/blue-radical-ai.log")
+    d.need(not ai_log.exists(), "QA expected no preexisting native AI log")
     hooks = [d.plain(game / "Data" / name) for name in ("kanto_native_start.rb", "kanto_native_opening.rb")]
     d.need(not any(hook.exists() for hook in hooks), "unexpected existing native test hook")
     added = []
@@ -167,6 +169,8 @@ def run(root, tmp, mesa, revision):
                     if time.monotonic() >= deadline:
                         raise
                     time.sleep(.10)
+        if ai_log.is_file():
+            ai_log.unlink()
         try:
             d.verify(folder, revision, state["manifest_sha256"])
         except ValueError:

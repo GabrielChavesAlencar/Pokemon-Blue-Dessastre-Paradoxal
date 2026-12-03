@@ -50,6 +50,7 @@ module BlueMapIDKantoOpeningQA
       elsif !call && receiver.is_a?(Battle) && method == :pbEndOfBattle
         mark("rival_battle_decision", "decision=#{receiver.decision}, hp=#{$player.party.first.hp}")
       end
+      battle_observation(event) unless @seen["rival_return"]
       travel_observation(event)
       save_observation(event)
     end
@@ -62,6 +63,20 @@ module BlueMapIDKantoOpeningQA
     return if (@seen ||= {})[name]
     BlueMapIDKantoStartQA.record(name + ".txt", value)
     @seen[name] = true
+  end
+
+  def self.battle_observation(event)
+    return unless event.event == :call && @seen["rival_start"]
+    if event.self.is_a?(Battle::Scene) && event.method_id == :pbCommandMenuEx
+      actor = $player.party.first
+      commands = event.self.instance_variable_get(:@lastCmd)
+      healing = $bag.quantity(:POTION)
+      @battle_turn = (@battle_turn || 0) + 1
+      mark("battle_turn_#{@battle_turn}", [actor.hp, actor.totalhp, healing, commands.first].join(","))
+    elsif event.self.is_a?(PokemonBag_Scene) && event.method_id == :pbChooseItem
+      window = event.self.instance_variable_get(:@sprites)["itemlist"]
+      mark("battle_item_#{@battle_turn}", window.item)
+    end
   end
 
   def self.travel_observation(event)
