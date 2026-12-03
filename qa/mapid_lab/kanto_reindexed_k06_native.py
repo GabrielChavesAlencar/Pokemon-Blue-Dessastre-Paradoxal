@@ -20,7 +20,7 @@ LEGACY_LINES={
     '      celadon = {"125"=>276, "126"=>277, "127"=>278, "128"=>279}': [125,126,127,128],
 }
 
-def render_gate(source, expected):
+def render_gate(source, expected, *, qa=True):
     need(len(expected)==len(set(expected.values()))==182,"need exact whole-lab registry")
     def ruby_map(keys):
         return "{"+", ".join(f'"{i}"=>{expected[i]}' for i in sorted(keys))+"}"
@@ -33,6 +33,11 @@ def render_gate(source, expected):
     need(source[i:].count(loc)==1,"cannot bind exact remapped registry to the scoped Kanto gate")
     checks=loc+'''    return nil unless ENV["BLUE_MAPID_KR04D_NONCE"].to_s.match?(/\\A[0-9a-f]{24}\\z/) && raw.match?(/"lab_only"\\s*:\\s*true/) && expected_count == 182
     return nil unless pairs.to_h.transform_values(&:to_i) == '''+ruby_map(expected)+'\n'
+    if not qa:
+        checks=loc+'''    return nil unless raw.match?(/"lab_only"\s*:\s*true/) && expected_count == 182
+    return nil unless raw.match?(/"mapid_runtime"\s*:\s*"BlueMapIDLabWindows-v1"/)
+    return nil unless pairs.to_h.transform_values(&:to_i) == '''+ruby_map(expected)+'\n'
+        return source[:i]+source[i:].replace(loc,checks,1), {}
     source=source[:i]+source[i:].replace(loc,checks,1)
     j=source.index("\n  def self.kanto_integrated?",i)
     gate=source[i:j].splitlines(keepends=True)

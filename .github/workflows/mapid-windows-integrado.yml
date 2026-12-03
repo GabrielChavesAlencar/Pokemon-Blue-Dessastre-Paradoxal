@@ -18,6 +18,8 @@ on:
       - 'scripts/mapid_windows/stage_checkout.py'
       - 'scripts/mapid_windows/acquire_inputs.py'
       - 'scripts/mapid_windows/CompileGeography.rb'
+      - 'scripts/mapid_windows/runtime_kanto.py'
+      - 'qa/mapid_lab/kanto_reindexed_k06_native.py'
       - 'qa/mapid_lab/kalos_lab_windows_terrains.py'
       - 'qa/mapid_lab/integrated_kalos_opening_preflight.py'
       - 'qa/mapid_lab/kalos_lab_windows_opening_doors.py'

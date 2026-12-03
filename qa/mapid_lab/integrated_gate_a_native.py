@@ -17,10 +17,8 @@ B_MARKER="MAPID_INTEGRATED_IB03_ALL_990_NATIVE_LOADS_OK"
 B_STRUCTURE="MAPID_INTEGRATED_IB02_990_MAPS_ALL_SIX_STRUCTURAL_OK"
 B_SKIP={"Data/blue-mapid-ur03-config.dat","Data/blue-mapid-ur03-story.rb",
         "PBS/encounters_blue_mapid_ur03.txt","Data/blue-mapid-klr05-ids.txt"}
-REGION=Path("Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb")
 FILES=("KantoNativeCheck.rb","KantoK03ENativeCheck.rb","KantoK05CityNativeCheck.rb",
        "blue-mapid-compile-geography.rb","blue-mapid-ia02.rb")
-from kanto_reindexed_k06_native import render_gate
 from integrated_gate_a import MARKER as COMPOSED, CONTROL, read_map_data
 from verify_fixture import loads
 from hoenn_lab_inventory import DIVE, HEADER, fetch as fetch_hoenn, read_entries as hoenn_entries
@@ -294,36 +292,8 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False,kalos=Fal
         stage_unova_witness(game,runner)
     kalos_hashes=stage_kalos_witness(game,runner,mounted) if kalos else {}
     total=990 if extended else 463
-    c=json.loads((ROOT/"qa/mapid_lab/kanto_remap_candidate.json").read_text(encoding="utf8"))
-    expected={r["source_id"]:r["candidate_id"] for r in c["maps"].values()}
-    expected.update({r["source_id"]:r["candidate_id"] for r in c["supplements"]["k06_celadon_services"]["maps"].values()})
-    install=game/"Data/blue-kanto-install.json"
-    marker=json.loads(install.read_text(encoding="utf8"))
-    actual={int(sid):v for sid,v in marker["maps"].items()}
-    need(expected==actual and marker["lab_only"] is True and marker["content_stage"]=="K06_CELADON_SERVICES_CI",
-         "missing exact Lab stage marker")
-    # Switch the disposable copy to integrated mode, preserving the pilot
-    # manifest separately. The runtime marker still binds to all exact IDs.
-    pilot=game/"Kanto pilot.json"; saved=game/"lab-pilot-predecessor.json"
-    need(pilot.is_file() and not saved.exists(),"invalid pilot-to-integrated test input")
-    # Normal install_kanto.manifest uses this exact generated locale as
-    # Data/blue-kanto-locale.dat. A standalone pilot only has the source name.
-    locale_src=game/"Data/blue-pt-br.dat"
-    locale_dest=game/"Data/blue-kanto-locale.dat"
-    need(locale_src.is_file() and not locale_src.is_symlink() and not os.path.lexists(locale_dest),
-         "expected integrated locale source missing or target occupied")
-    locale_raw=locale_src.read_bytes()
-    need(locale_raw[:2]==b"\x04\x08" and len(locale_raw)>64,"generated locale is not valid Ruby data")
-    with locale_dest.open("xb") as f:
-        f.write(locale_raw)
-    need(locale_dest.read_bytes()==locale_raw,"generated Kanto locale copy differs")
-    pilot.rename(saved)
-    install.write_text(json.dumps({"schema":1,"source":"Essentials FRLG 21.1",**marker}),encoding="utf8")
-    source=(ROOT/"scripts/battle_polish/RegionStart.rb").read_text(encoding="utf-8-sig")
-    actual_src=(game/REGION).read_text(encoding="utf-8-sig")
-    need(actual_src==source,"runtime's stock RegionStart bytes do not match repository")
-    ruby,labels=render_gate(source,expected)
-    (game/REGION).write_text(ruby,encoding="utf8")
+    from scripts.mapid_windows.runtime_kanto import prepare as prepare_kanto
+    prepare_kanto(game,runner/"blue-mapid-kanto-pilot-predecessor.json")
     for f in FILES:
         target=game/"Data"/f
         need(not target.exists(),"native fixture already staged")
@@ -366,10 +336,6 @@ def run(game,prior,mesa,receipt,extended=False,hoenn=False,unova=False,kalos=Fal
         tail=log.read_text(encoding="utf8",errors="replace")[-6000:]
         if error.exists():
             detail=error.read_text(encoding="utf8",errors="replace")[-9000:]
-            gate=game/"Data/blue-mapid-kr04d-gate.txt"
-            if gate.is_file():
-                mark=int(gate.read_text(encoding="ascii"))
-                detail+="\nExact readiness condition: "+labels.get(mark,"unknown guard")
             native_tail=native_stage.read_text(encoding="utf8",errors="replace")[-3500:] if native_stage.is_file() else "No Unova phase logged."
             raise RuntimeError(f"Game.exe {status}\n{detail}\n{native_tail}\n{tail}")
         if proof.exists():
