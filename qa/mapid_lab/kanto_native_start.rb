@@ -28,7 +28,8 @@ module BlueMapIDKantoStartQA
         record("selection.txt", "integrated-region")
       end
     elsif t.event == :call && t.method_id == :pbShowCommands && @choosing
-      return if @region_menu
+      # Locale wraps this call before the native window receives the default index.
+      return if @region_menu || !t.binding.local_variable_defined?(:defaultCmd)
       commands = t.binding.local_variable_get(:commands)
       initial = t.binding.local_variable_get(:defaultCmd)
       need(commands[0] == _INTL("Decades") && commands[1] == _INTL("Kanto") && initial == 0,
