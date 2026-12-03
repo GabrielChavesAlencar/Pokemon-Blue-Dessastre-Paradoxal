@@ -201,7 +201,7 @@ def verify_compiled_unova_doors(before,after,cues):
 H_MARKER="MAPID_INTEGRATED_IB04_HOENN_DIVE_124_NATIVE_ROUNDTRIP_OK"
 H_PROOF=(2002,2003,2002,10,3)
 
-def stage_hoenn(game, runner):
+def stage_hoenn(game, runner, *, witness=True):
     ledger,_=hoenn_entries()
     raw=fetch_hoenn("PBS/map_metadata.txt",ledger)
     rows=HEADER.split(raw)
@@ -215,13 +215,14 @@ def stage_hoenn(game, runner):
     target=game/"Data/blue-mapid-ib04-hoenn-metadata.txt"
     with target.open("x",encoding="ascii",newline="\n") as f:
         f.write("[2002]\nName = Route 124 [QA]\nDiveMap = 2003\n[2003]\nName = Route 124 Underwater [QA]\n")
-    with (game/"Data/blue-mapid-ib04-hoenn.rb").open("xb") as f:
-        f.write((ROOT/"qa/mapid_lab/integrated_gate_b_hoenn.rb").read_bytes())
+    if witness:
+        with (game/"Data/blue-mapid-ib04-hoenn.rb").open("xb") as f:
+            f.write((ROOT/"qa/mapid_lab/integrated_gate_b_hoenn.rb").read_bytes())
 
 U_MARKER="MAPID_INTEGRATED_IB04_UNOVA_OPENING_12_NATIVE_LEGS_OK"
 U_PROOF=(12,7,1,1)
 
-def stage_unova_witness(game, runner):
+def stage_unova_witness(game, runner, *, witness=True):
     stage=runner/"blue-mapid-ib02-stage"
     proof=json.loads((runner/"blue-mapid-ib02.json").read_text(encoding="utf8"))
     for source,target in (("Data/blue-mapid-ur03-config.dat","blue-mapid-ur03-config.dat"),
@@ -231,6 +232,8 @@ def stage_unova_witness(game, runner):
         need(sha256(raw).hexdigest()==proof["staged_sha256"][source],"Unova witness source not verified")
         with (game/"Data"/target).open("xb") as f:
             f.write(raw)
+    if not witness:
+        return
     original=(ROOT/"qa/mapid_lab/unova_lab_native_fieldwork.rb").read_text(encoding="utf8")
     stop=original.index("  def self.reload_here")
     helpers=original[:stop].replace("module BlueMapIDComposedQA","module BlueMapIDUnovaWalk",1)+"end\n"
@@ -243,7 +246,7 @@ def stage_unova_witness(game, runner):
 K_MARKER="MAPID_INTEGRATED_IB04_KALOS_OPENING_20_NATIVE_LEGS_OK"
 
 
-def stage_kalos_witness(game, runner, mounted):
+def stage_kalos_witness(game, runner, mounted, *, witness=True):
     doc=json.loads((runner/"blue-mapid-ib04k-preflight.json").read_text(encoding="utf8"))
     need(doc["marker"]=="MAPID_INTEGRATED_IB04K_20_DOORS_MATCH_990_MAP_COMPOSITION" and
          doc["opening_maps"]==11 and doc["doors"]==20,"missing exact Kalos structural proof")
@@ -266,6 +269,8 @@ def stage_kalos_witness(game, runner, mounted):
     need(sha256(config).hexdigest()==doc["config_sha256"],"Kalos config changed")
     with (target/"config.dat").open("xb") as f:
         f.write(config)
+    if not witness:
+        return expected
     helpers=(ROOT/"qa/mapid_lab/kalos_lab_native_opening_doors.rb").read_text(encoding="utf8")
     helpers=helpers[:helpers.index("  def self.run")].replace("BlueMapIDComposedQA","BlueMapIDKalosWalk")
     with (game/"Data/blue-mapid-ib04-kalos-helpers.rb").open("x",encoding="utf8") as f:

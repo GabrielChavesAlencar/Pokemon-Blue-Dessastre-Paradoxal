@@ -1,0 +1,69 @@
+name: Blue MapID Setup - runtime sem testes no jogo
+on:
+  push:
+    branches: [feature/mapid-windows-integrado]
+    paths:
+      - 'scripts/mapid_windows/runtime_prepare.py'
+      - '.github/workflows/mapid-windows-setup-runtime.yml'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-windows-runtime
+  cancel-in-progress: false
+jobs:
+  kanto-overlay:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-windows-integrado'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar alocação explícita de IDs no piloto
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      - name: Baixar e validar fontes originais pela receita compartilhada
+        run: |
+          python scripts/mapid_windows/acquire_inputs.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível conferir as fontes originais.' }
+      - name: Montar os 990 mapas pela receita compartilhada do instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/mapid_windows/stage_checkout.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Receita de montagem incompleta.' }
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr04b-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-kr04b-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Compilar e remover o código transitório da instalação
+        run: |
+          python scripts/mapid_windows/runtime_prepare.py "$env:RUNNER_TEMP" "$env:RUNNER_TEMP/blue-mapid-kr04b-mesa"
+          if ($LASTEXITCODE -ne 0) { throw 'Compilação limpa do jogo não comprovada.' }

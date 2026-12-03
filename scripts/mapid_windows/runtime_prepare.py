@@ -1,0 +1,169 @@
+"""Prepare the installed Windows runtime without shipping test entry points."""
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+import zlib
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path[:0]=[str(ROOT/"qa/mapid_lab"),str(ROOT/"scripts/regions"),str(ROOT)]
+
+from integrated_gate_a_native import (compose, extend, stage_hoenn, stage_unova_witness,
+                                      stage_kalos_witness)
+from qa_k04_migration import ISOLATED_ORG, jsonc
+from scripts.mapid_windows.deployment import all_parents, plain
+from scripts.mapid_windows.runtime_kanto import prepare as prepare_kanto
+from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+
+SAVE_ORG="Blue MapID Lab"
+SAVE_APP="Windows Isolado"
+MARKER="MAPID_SETUP_RUNTIME_COMPILED_NO_QA"
+SCRIPT="Data/blue-mapid-setup-compile.rb"
+RECEIPT="Data/blue-mapid-setup-compiled.txt"
+ERROR="Data/blue-mapid-setup-compile-error.txt"
+
+
+def need(ok, why):
+    if not ok:
+        raise RuntimeError(why)
+
+
+def inject(raw, nonce):
+    mar=Marshal(raw)
+    scripts=mar.read()
+    main=[r for r in scripts if r[1]==b"Main"]
+    need(mar.i==len(raw) and len(main)==1,"non-canonical runtime script archive")
+    text=zlib.decompress(main[0][2]).decode("utf8")
+    anchor="    Game.set_up_system"
+    need(text.count(anchor)==1 and "BlueMapIDCompileGeography" not in text,
+         "could not identify the post-compiler boundary")
+    body=f'''    begin
+      raise "wrong build context" unless ENV["BLUE_MAPID_SETUP_NONCE"] == "{nonce}"
+      raise "compiler has not consumed request" if File.exist?("Data/blue-compile-request.txt")
+      raise "invalid indexed maps" unless load_data("Data/MapInfos.rxdata").size == 990
+      load "{SCRIPT}"
+      counts = [
+        BlueMapIDCompileGeography.compile_johto("Data/blue-mapid-ia02-johto-connections.txt"),
+        BlueMapIDCompileGeography.compile_hoenn("Data/blue-mapid-ib04-hoenn-metadata.txt"),
+        BlueMapIDCompileGeography.compile_unova("Data/blue-mapid-ib04-unova-encounters.txt"),
+        BlueMapIDCompileGeography.mount_kalos("Data/blue-mapid-ib04k-overlay").fetch("doors").size
+      ]
+      raise "unexpected compiled regions" unless counts == [42,2,1,20]
+      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
+    rescue Exception => e
+      File.binwrite("{ERROR}",e.full_message)
+      exit! 1
+    end
+    exit
+'''
+    main[0][2]=RubyString(zlib.compress(text.replace(anchor,body+anchor).encode("utf8")))
+    return b"\x04\x08"+dump(scripts)
+
+
+def isolate_mkxp(game):
+    path=plain(game/"mkxp.json")
+    doc=jsonc(path.read_text(encoding="utf-8-sig"))
+    need(doc.get("dataPathOrg")==ISOLATED_ORG and
+         isinstance(doc.get("dataPathApp"),str) and
+         not any(k in doc for k in ("preloadScript","gameFolder","execName")),
+         "unexpected stock save namespace or executable override")
+    doc.update(dataPathOrg=SAVE_ORG,dataPathApp=SAVE_APP,windowTitle="Blue MapID Lab")
+    path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+
+
+def run_native(game,tmp,mesa):
+    data=game/"Data"
+    scripts=plain(data/"Scripts.rxdata")
+    prior=scripts.read_bytes()
+    nonce=secrets.token_hex(16)
+    receipt=game/RECEIPT
+    err=game/ERROR
+    profile=tmp/"blue-mapid-setup-build-profile"
+    profile.mkdir()
+    env={k:v for k,v in os.environ.items() if not any(t in k.upper() for t in ("TOKEN","SECRET"))}
+    for k,d in {"APPDATA":"roaming","LOCALAPPDATA":"local","USERPROFILE":"home"}.items():
+        (profile/d).mkdir()
+        env[k]=str(profile/d)
+    env["BLUE_MAPID_SETUP_NONCE"]=nonce
+    installed_mesa=[]
+    if mesa is not None:
+        need(os.getenv("GITHUB_ACTIONS")=="true","renderer fixture is CI-only")
+        for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+            dest=plain(game/name)
+            need(not os.path.lexists(dest),"would replace existing renderer")
+            src=all_parents(mesa/"x64"/name)
+            if src.is_file():
+                shutil.copyfile(src,dest)
+                installed_mesa.append(dest)
+        need(any(x.name=="opengl32.dll" for x in installed_mesa),"verified CI renderer missing")
+        env.update(GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    try:
+        scripts.write_bytes(inject(prior,nonce))
+        for i in range(2):
+            log=profile/("engine-"+str(i)+".log")
+            with log.open("xb") as stream:
+                proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
+                                      stdout=stream,stderr=subprocess.STDOUT)
+                try:
+                    status=proc.wait(timeout=420)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    raise RuntimeError("native compile timed out") from None
+            need(not err.is_file(),err.read_text(encoding="utf8",errors="replace")[-6500:] if err.is_file()
+                 else "native compile refused")
+            need(status==0,"native compile failed: "+log.read_text(encoding="utf8",errors="replace")[-5000:])
+            if receipt.is_file():
+                break
+        need(receipt.is_file() and receipt.read_text(encoding="ascii")==nonce+",42,2,1,20" and
+             (data/"PluginScripts.rxdata").is_file() and not (data/"blue-compile-request.txt").exists(),
+             "native compile receipt was not completed")
+    finally:
+        scripts.write_bytes(prior)
+        for p in installed_mesa:
+            p.unlink()
+    need(scripts.read_bytes()==prior, "temporary Main bootstrap was not restored")
+
+
+def prepare(tmp, *, mesa=None):
+    game=all_parents(ROOT/".blue-work/kanto-mapid-reindexed-182").resolve(strict=True)
+    tmp=all_parents(Path(tmp)).resolve(strict=True)
+    compose(game,tmp)
+    index,mounted=extend(game,tmp)
+    need(len(index)==990,"unexpected runtime index")
+    prepare_kanto(game,tmp/"blue-mapid-pilot-former.json")
+    stage_hoenn(game,tmp,witness=False)
+    stage_unova_witness(game,tmp,witness=False)
+    stage_kalos_witness(game,tmp,mounted,witness=False)
+    isolate_mkxp(game)
+    # Persist the approved in-game event handlers, not the playthrough probes.
+    plugin=game/"Plugins/ZZZZ MapID Lab Unova"
+    plugin.mkdir()
+    (plugin/"meta.txt").write_text("Name = Blue MapID Lab Unova\nVersion = 1.0\nEssentials = 21.1\n",
+                                   encoding="utf8")
+    (game/"Data/blue-mapid-ur03-story.rb").rename(plugin/"Story.rb")
+    with (game/SCRIPT).open("xb") as out:
+        out.write((ROOT/"scripts/mapid_windows/CompileGeography.rb").read_bytes())
+    (game/"Data/blue-compile-request.txt").write_bytes(b"compile")
+    run_native(game,tmp,mesa)
+    for rel in (SCRIPT,RECEIPT,"Data/blue-mapid-ia02-johto-connections.txt",
+                "Data/blue-mapid-ib03-index.txt","Data/blue-mapid-ib04-hoenn-metadata.txt",
+                "Data/blue-mapid-ib04-unova-encounters.txt"):
+        plain(game/rel).unlink()
+    shutil.rmtree(plain(game/"Data/blue-mapid-ib04k-overlay"))
+    need(not any((game/"Data").glob("blue-mapid-ib04*")) and
+         not (game/"Data/blue-mapid-ia02.rb").exists(),"playthrough artifacts leaked into runtime")
+    print(MARKER,"maps=990 johto_edges=42 hoenn_records=2 unova_tables=1 kalos_doors=20 installed=0",flush=True)
+    return game
+
+
+if __name__=="__main__":
+    tmp,mesa=(Path(p).resolve(strict=True) for p in sys.argv[1:])
+    need(os.getenv("GITHUB_ACTIONS")=="true" and
+         os.getenv("GITHUB_REF")=="refs/heads/feature/mapid-windows-integrado" and
+         tmp==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True),
+         "only the disposable Windows workflow may invoke this verification")
+    prepare(tmp,mesa=mesa)
