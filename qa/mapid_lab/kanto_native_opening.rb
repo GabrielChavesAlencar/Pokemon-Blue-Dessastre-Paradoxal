@@ -105,7 +105,14 @@ module BlueMapIDKantoOpeningQA
     if @agent && call && event.method_id == :pbShowCommands && event.binding.local_variable_defined?(:defaultCmd)
       labels = event.binding.local_variable_get(:commands)
       native = event.binding.local_variable_get(:defaultCmd)
+      # The agent remains on the stack while pbConfirmMessage asks Yes/No.
+      # Identify its destination list before observing a choice or its labels.
+      agent_menu = labels.is_a?(Array) && labels.last(2) == [_INTL("Organizar PC"), _INTL("Permanecer")]
+      return unless agent_menu
       if ENV["BLUE_MAPID_QA_JOHTO"] == "1"
+        state = BlueRegions.snapshot
+        destination = BlueRegionTravel.destination(state, "JOHTO")
+        mark("agent_menu_#{@agent}", "keys=#{BlueRegions.circuit.inspect} labels=#{labels.inspect} johto_destination=#{destination.inspect}")
         johto = _INTL("{1} (viajar)", BlueRegions.info("JOHTO")["name"])
         if %w[KANTO DECADES].include?(@agent)
           unless labels.include?(johto)
