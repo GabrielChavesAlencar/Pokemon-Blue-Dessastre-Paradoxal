@@ -1,4 +1,4 @@
-import {homeRegionHero,homeRegionCatalog,homeFanGame} from './home-regions.js';
+import {homeRegionHero,homeWorldAtlas,homeRegionCatalog,homeFanGame} from './home-regions.js';
 import {downloadStrip} from './downloads.js';
 import {esc,number,art,sprite,icon,typePills,types,methods,date,time,filterSpecies,normalize,groupSlots,generationName,pokemonPath} from './utils.js';
 import {regionImage,regionCaption} from './story.js';
@@ -16,6 +16,7 @@ export function updateRow(item,compact=false){return `<article class="update-row
 export function home(model){
   return `<div class="container home-page">
     ${homeRegionHero()}
+    ${homeWorldAtlas()}
     ${homeRegionCatalog()}
     ${homeFanGame()}
     ${downloadStrip()}

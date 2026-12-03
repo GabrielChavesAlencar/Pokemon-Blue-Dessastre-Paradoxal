@@ -1,4 +1,5 @@
 import {icon} from './utils.js';
+import {homeLegendaryShowcase} from './home-legendaries.js';
 
 // Editorial routes for the home page, not an availability or completion registry.
 export const homeRegions = [
@@ -16,13 +17,25 @@ export const homeRegions = [
 // All views reuse the exact image supplied for the portal; no stretched or redrawn regions.
 const worldMap = {src:'/assets/home/poke-world.jpg', width:2048, height:1281};
 
-function atlasGraphic() {
-  return `<figure class="home-atlas">
-    <div class="home-atlas-label" aria-hidden="true"><span>ATLAS BLUE</span><span>01—09</span></div>
-    <img src="${worldMap.src}" width="${worldMap.width}" height="${worldMap.height}"
-         alt="Mapa-múndi ilustrado de Pokémon com as nove regiões" fetchpriority="high" />
-    <figcaption class="home-atlas-label"><span>MAPA-MÚNDI</span><span>ILUSTRAÇÃO DE FÃ</span></figcaption>
-  </figure>`;
+export function homeWorldAtlas() {
+  return `<section class="home-atlas" aria-labelledby="home-atlas-title" data-home-atlas>
+    <header class="home-atlas-heading">
+      <div><span class="eyebrow">ATLAS BLUE</span><h2 id="home-atlas-title">Mapa-múndi<span>.</span></h2></div>
+      <div class="home-map-controls" aria-label="Controles do mapa">
+        <button type="button" data-map="out" aria-label="Diminuir zoom" disabled>−</button>
+        <output data-map-scale aria-label="Nível de zoom">100%</output>
+        <button type="button" data-map="in" aria-label="Aumentar zoom">+</button>
+        <button type="button" data-map="reset">Restaurar</button>
+      </div>
+    </header>
+    <div class="home-map-view" data-map-view data-zoomed="false" tabindex="0" role="group"
+         aria-label="Mapa-múndi navegável" aria-describedby="home-map-instructions">
+      <img src="${worldMap.src}" width="${worldMap.width}" height="${worldMap.height}"
+           alt="Mapa-múndi ilustrado de Pokémon com as nove regiões" draggable="false" />
+    </div>
+    <p id="home-map-instructions">Use + e − para dar zoom e arraste para mover. No computador, clique no mapa para usar a roda do mouse ou as setas. No celular, amplie primeiro com +.</p>
+    <p class="home-map-credit">Ilustração de fã. Não representa a disponibilidade das regiões no jogo.</p>
+  </section>`;
 }
 
 function regionMap(region) {
@@ -45,7 +58,7 @@ export function homeRegionHero() {
         <a class="button button-secondary" href="/downloads">${icon('download')} Baixar o jogo</a>
       </div>
     </div>
-    ${atlasGraphic()}
+    ${homeLegendaryShowcase()}
   </section>`;
 }
 

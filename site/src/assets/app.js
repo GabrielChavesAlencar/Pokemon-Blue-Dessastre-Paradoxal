@@ -1,3 +1,5 @@
+import {bindHomeMap} from './home-map-interaction.js';
+import {bindHomeLegendaries} from './home-legendaries.js';
 import {clearBattleTeamTabs,selectBattleTeamTab,refreshBattleTeamLevel} from './battle-evolution.js';
 import {loadBattlePlanning} from './battle-planning.js';
 import {loadBattleCatalog,battleCatalogPage,battleCatalogRegion,updateBattleLevel,openBattleEstimate} from './battle-catalog.js';
@@ -25,6 +27,7 @@ import {loadSinnohImplementation} from './sinnoh-implementation.js';
 const sinnohSearchOptions=url=>({busca:url.searchParams.get('busca')||'',pendencia:url.searchParams.get('pendencia')||'todas',tipo:url.searchParams.get('tipo')||'todos'});
 
 const main=document.getElementById('main');
+let disposeHome=()=>{};
 let model,detailData,currentBase,currentEffective,currentRoute='',renderId=0;
 let favorites;try{favorites=new Set(JSON.parse(localStorage.getItem('blue:favorites')??'[]'));}catch{favorites=new Set();}
 const initial=()=>({q:'',type:'',generation:'',group:'all',sort:'number',limit:24,locationQ:'',method:'',locationLimit:12,version:'0',category:'all',updateQ:'',updateLimit:24,form:'',moveKind:'level',moveQ:'',moveLimit:40,trainerQ:'',trainerArea:'all',trainerLimit:24});
@@ -53,6 +56,7 @@ function addRegionPicker(route){
 
 async function render(scroll=false){
   clearBattleTeamTabs();
+  disposeHome();disposeHome=()=>{};
   const id=++renderId;const url=new URL(location.href);const parts=url.pathname.split('/').filter(Boolean);const section=parts[0]??'home';const route=section==='pokedex'&&parts[1]?'pokemon':section;
   const identity=[route,parts[1],url.searchParams.get('regiao'),url.searchParams.get('visao')].join('/');
   if(main.dataset.identity!==identity){state=initial();if(['paradox','future'].includes(url.searchParams.get('grupo')))state.group=url.searchParams.get('grupo');if(url.searchParams.get('pokemon'))state.locationQ=model?.byId.get(url.searchParams.get('pokemon'))?.name??url.searchParams.get('pokemon');state.form=url.searchParams.get('forma')??'';state.generation=url.searchParams.get('geracao')??'';}
@@ -61,7 +65,13 @@ async function render(scroll=false){
   document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===section;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
   main.setAttribute('aria-busy','true');
   try{
-    if(route==='home'){main.innerHTML=home(model,favorites);setPage('Início');}
+    if(route==='home'){
+      main.innerHTML=home(model,favorites);
+      const disposeMap=bindHomeMap(main.querySelector('[data-home-atlas]'));
+      const disposeLegends=bindHomeLegendaries(main.querySelector('[data-home-legends]'));
+      disposeHome=()=>{disposeMap();disposeLegends();};
+      setPage('Início');
+    }
     else if(route==='pokedex'){main.innerHTML=pokedex(model,state,favorites);setPage('Pokédex');}
     else if(route==='pokemon'){
       const base=model.byId.get(decodeURIComponent(parts[1]).toUpperCase());if(!base)throw new Error('not-found');

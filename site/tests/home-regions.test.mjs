@@ -45,3 +45,11 @@ test('all nine atlas crops use a single existing image and distinct in-bounds wi
   }
   assert.equal([...html.matchAll(/href="\/assets\/home\/poke-world\.jpg"/g)].length,9);
 });
+
+test('the map is full-width below the hero and exposes zoom controls without changing the card crops',()=>{
+  const heroEnd=html.indexOf('data-home-legends');
+  const atlas=html.indexOf('data-home-atlas');
+  assert.ok(heroEnd>0&&atlas>heroEnd&&atlas<html.indexOf('id="nove-regioes"'));
+  assert.match(html,/data-map-view[^>]*tabindex="0"/);
+  for(const action of ['in','out','reset'])assert.ok(html.includes('data-map="'+action+'"'));
+});
