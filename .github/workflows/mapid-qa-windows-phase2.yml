@@ -1,0 +1,45 @@
+name: MapID Windows - fase 2 Kanto K04 e K06
+on:
+  push:
+    branches: [qa/mapid-windows-phase2]
+permissions:
+  contents: read
+jobs:
+  migration:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-phase2'
+    runs-on: windows-2022
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar recibos e transações sintéticas
+        shell: pwsh
+        run: |
+          python -B -m unittest discover -s qa/mapid_lab -p 'test_migration.py'
+          if ($LASTEXITCODE -ne 0) { throw 'O modelo de transação falhou.' }
+          python -B qa/mapid_lab/kanto_synthetic_save.py
+          if ($LASTEXITCODE -ne 0) { throw 'A prova do recibo K04/K06 falhou.' }
+      - name: Montar uma vez, testar migração e reabrir os originais no motor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $env:PYTHONUTF8 = '1'
+          $env:LC_ALL = 'C'
+          $seven = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
+          $git = (Get-Command git -CommandType Application).Source
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase2-mesa.7z'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase2-mesa'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'Renderer de QA inesperado.'
+          }
+          & $seven x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair renderer do runner.' }
+          python -B qa/mapid_lab/migration_phase2_build.py "$env:RUNNER_TEMP" "$seven" "$git" "$mesa"
+          if ($LASTEXITCODE -ne 0) { throw 'O percurso nativo da migração não foi comprovado.' }
