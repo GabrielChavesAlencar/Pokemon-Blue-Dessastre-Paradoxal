@@ -26,7 +26,9 @@ jobs:
           $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
           $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
           $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
-          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "$source"
+          $recipePin = Join-Path $env:RUNNER_TEMP 'blue-mapid-recipe.txt'
+          [IO.File]::WriteAllText($recipePin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$recipePin,blue-mapid-recipe.txt" "$source"
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a preparação do instalador.' }
           $env:LC_ALL = 'C'
           $cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'BlueMapIDLabSetupCache'
@@ -39,6 +41,10 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or ($portable -join '|') -ne 'MAPID_SETUP_PORTABLE_TOOLS_EXECUTED tools=2 scratch_removed=1 game_installed=0') { throw 'Python/Git portáteis não executaram pelo instalador.' }
           $portable | Write-Output
           if (@(Get-ChildItem -LiteralPath $cache -Directory -Filter 'probe-*').Count -ne 0) { throw 'Restou pasta temporária.' }
+          $recipe = @(& $exe --verify-official-recipe)
+          if ($LASTEXITCODE -ne 0 -or ($recipe -join '|') -ne "MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=$env:GITHUB_SHA recipe_read=1 game_installed=0") { throw 'O exe não verificou a revisão oficial da receita.' }
+          $recipe | Write-Output
+          if (@(Get-ChildItem -LiteralPath $cache -Directory -Filter 'recipe-*').Count -ne 0) { throw 'Restou pasta temporária da receita.' }
           $pin = @(Get-ChildItem -LiteralPath $cache -File -Filter 'git-*.zip')
           if ($pin.Count -ne 1) { throw 'Cache Git inesperado.' }
           [IO.File]::AppendAllText($pin[0].FullName, 'QA corrupts this disposable archive')

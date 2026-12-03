@@ -254,18 +254,114 @@ internal static class BlueMapIDLabSetup
         Console.WriteLine("MAPID_SETUP_PORTABLE_TOOLS_EXECUTED tools=2 scratch_removed=1 game_installed=0");
     }
 
+
+    private const string RecipeOrigin = "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal.git";
+
+    private static string RecipeRevision()
+    {
+        using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("blue-mapid-recipe.txt"))
+        {
+            Need(stream != null, "Pin da receita ausente.");
+            using (var reader = new StreamReader(stream))
+            {
+                string rev = reader.ReadToEnd().Trim();
+                Need(Regex.IsMatch(rev, @"\A[0-9a-f]{40}\z"), "Pin da receita inválido.");
+                return rev;
+            }
+        }
+    }
+
+    private static string RunGit(string exe, string work, string home, string args, string step, int timeout)
+    {
+        OrdinaryPath(exe);
+        var start = new ProcessStartInfo(exe, args);
+        start.WorkingDirectory = work;
+        start.UseShellExecute = false;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        start.CreateNoWindow = true;
+        var keys = new List<string>();
+        foreach (string key in start.EnvironmentVariables.Keys)
+            if (key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase) ||
+                key.StartsWith("GCM_", StringComparison.OrdinalIgnoreCase) ||
+                key.Equals("SSH_AUTH_SOCK", StringComparison.OrdinalIgnoreCase))
+                keys.Add(key);
+        foreach (var key in keys) start.EnvironmentVariables.Remove(key);
+        start.EnvironmentVariables["HOME"] = home;
+        start.EnvironmentVariables["XDG_CONFIG_HOME"] = home;
+        start.EnvironmentVariables["GIT_CONFIG_NOSYSTEM"] = "1";
+        start.EnvironmentVariables["GIT_CONFIG_GLOBAL"] = Path.Combine(home,"empty.gitconfig");
+        start.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
+        start.EnvironmentVariables["GCM_INTERACTIVE"] = "never";
+        start.EnvironmentVariables["GIT_ALLOW_PROTOCOL"] = "https";
+        using (var process = Process.Start(start))
+        {
+            var output = process.StandardOutput.ReadToEndAsync();
+            var errors = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(timeout))
+            {
+                process.Kill();
+                throw new InvalidOperationException("Tempo esgotado na receita oficial (" + step + ").");
+            }
+            Need(process.ExitCode == 0, "Falha na receita oficial (" + step + ", Git " + process.ExitCode + ").");
+            return output.Result.Trim();
+        }
+    }
+
+    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest)
+    {
+        string rev = RecipeRevision();
+        string work = Path.Combine(cache, "recipe-" + Guid.NewGuid().ToString("N"));
+        OrdinaryPath(work);
+        Need(!Directory.Exists(work) && !File.Exists(work), "Pasta temporária ocupada.");
+        Directory.CreateDirectory(work);
+        try
+        {
+            string archive;
+            Acquire("git", manifest["git"], cache, out archive);
+            ExtractTool(archive, manifest["git"], Path.Combine(work,"git"));
+            string exe = Path.Combine(work,"git","cmd","git.exe");
+            string repo = Path.Combine(work,"project");
+            string home = Path.Combine(work,"home");
+            Directory.CreateDirectory(repo);
+            Directory.CreateDirectory(home);
+            File.WriteAllText(Path.Combine(home,"empty.gitconfig"),"");
+            RunGit(exe, repo, home, "init -q", "init", 10000);
+            RunGit(exe, repo, home, "remote add origin " + RecipeOrigin, "origin", 10000);
+            RunGit(exe, repo, home, "config remote.origin.promisor true", "promisor", 10000);
+            RunGit(exe, repo, home, "config remote.origin.partialclonefilter blob:none", "filter", 10000);
+            RunGit(exe, repo, home, "-c http.version=HTTP/1.1 fetch --no-tags --depth=1 --filter=blob:none origin " + rev, "fetch", 150000);
+            Need(RunGit(exe, repo, home, "rev-parse --verify FETCH_HEAD^{commit}", "revision", 10000) ==
+                 rev, "A revisão recebida não confere com o instalador.");
+            string recipe = RunGit(exe, repo, home, "-c http.version=HTTP/1.1 show " + rev +
+                                   ":scripts/mapid_windows/stage_checkout.py", "recipe", 60000);
+            Need(recipe.Contains("MAPID_SETUP_SHARED_RECIPE_990_STAGED") &&
+                 recipe.Contains("def stage_recipe("), "A revisão não contém a receita esperada.");
+        }
+        finally
+        {
+            Directory.Delete(work,true);
+        }
+        Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=" + rev + " recipe_read=1 game_installed=0");
+    }
+
     private static int Main(string[] args)
     {
         try
         {
             Need(Environment.Is64BitOperatingSystem, "Este laboratório requer Windows de 64 bits.");
-            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools"),
+            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe"),
                  "O instalador ainda não contém a receita de montagem; nenhuma instalação foi iniciada.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
                  manifest.ContainsKey("python") && manifest.ContainsKey("git"), "Manifesto de ferramentas diferente.");
             string cache = OwnedCache();
+            if (args[0] == "--verify-official-recipe")
+            {
+                VerifyRecipe(cache, manifest);
+                return 0;
+            }
             if (args[0] == "--verify-portable-tools")
             {
                 VerifyPortableTools(cache, manifest);
