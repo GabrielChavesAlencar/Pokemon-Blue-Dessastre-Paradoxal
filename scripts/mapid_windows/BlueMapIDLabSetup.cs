@@ -85,17 +85,20 @@ internal static class BlueMapIDLabSetup
 
     private static string Acquire(string key, Pin pin, string cache, out string archive)
     {
-        Need(pin != null && Regex.IsMatch(pin.version ?? "", @"\A[0-9]+(?:\.[0-9]+){2,3}\z") &&
+        Need(pin != null && Regex.IsMatch(pin.version ?? "", @"\A[0-9]+(?:\.[0-9]+){1,3}\z") &&
              Regex.IsMatch(pin.sha256 ?? "", @"\A[0-9a-f]{64}\z"), "Pin de ferramenta inválido.");
+        Need(key == "python" || key == "git" || key == "7zip", "Ferramenta não reconhecida.");
         string[] hosts = key == "python" ? new[] { "www.python.org", "/ftp/python/" } :
-                         new[] { "github.com", "/git-for-windows/git/releases/download/" };
+                         key == "git" ? new[] { "github.com", "/git-for-windows/git/releases/download/" } :
+                         new[] { "github.com", "/ip7z/7zip/releases/download/" };
+        var suffix = key == "7zip" ? ".7z" : ".zip";
         Uri url;
         Need(Uri.TryCreate(pin.url, UriKind.Absolute, out url) && url.Scheme == "https" &&
              url.Host == hosts[0] && url.IsDefaultPort && url.UserInfo.Length == 0 &&
              url.AbsolutePath.StartsWith(hosts[1], StringComparison.Ordinal) &&
-             url.AbsolutePath.EndsWith(".zip", StringComparison.Ordinal) &&
+             url.AbsolutePath.EndsWith(suffix, StringComparison.Ordinal) &&
              url.Query.Length == 0 && url.Fragment.Length == 0, "Fonte oficial fixada não confere.");
-        var dest = Path.Combine(cache, key + "-" + pin.version + "-" + pin.sha256.Substring(0, 12) + ".zip");
+        var dest = Path.Combine(cache, key + "-" + pin.version + "-" + pin.sha256.Substring(0, 12) + suffix);
         archive = dest;
         OrdinaryPath(dest);
         if (File.Exists(dest))
@@ -203,7 +206,7 @@ internal static class BlueMapIDLabSetup
         }
     }
 
-    private static void Probe(string exe, string args, string root, string prefix)
+    private static void Probe(string exe, string args, string root, string prefix, string part = null)
     {
         OrdinaryPath(exe);
         var start = new ProcessStartInfo(exe, args);
@@ -225,8 +228,8 @@ internal static class BlueMapIDLabSetup
             }
             string detail = stderr.Result;
             var missing = Regex.Match(detail, @"ModuleNotFoundError: No module named '[a-zA-Z0-9_.]+'");
-            Need(process.ExitCode == 0 && stdout.Result.StartsWith(prefix, StringComparison.Ordinal)
-                 && detail.Length == 0, "Falha na sonda " + prefix + " (saída " + process.ExitCode + ")" +
+            Need(process.ExitCode == 0 && stdout.Result.TrimStart().StartsWith(prefix, StringComparison.Ordinal)
+                 && (part == null || stdout.Result.Contains(part)) && detail.Length == 0, "Falha na sonda " + prefix + " (saída " + process.ExitCode + ")" +
                  (missing.Success ? ": " + missing.Value : "."));
         }
     }
@@ -391,18 +394,74 @@ internal static class BlueMapIDLabSetup
             Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=" + rev + " recipe_read=1 game_installed=0");
     }
 
+
+    private static Pin SevenZipPin()
+    {
+        return new Pin {
+            version = "26.06",
+            url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-extra.7z",
+            sha256 = "396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104"
+        };
+    }
+
+    private static string PrepareSevenZip(string cache, string work, out string source)
+    {
+        var pin = SevenZipPin();
+        string result = Acquire("7zip", pin, cache, out source);
+        var windowsTar = Path.Combine(Environment.SystemDirectory, "tar.exe");
+        Need(File.Exists(windowsTar), "O tar.exe do Windows não está disponível.");
+        using (var guard = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var sha = SHA256.Create())
+        {
+            Need(BitConverter.ToString(sha.ComputeHash(guard)).Replace("-", "").ToLowerInvariant() ==
+                 pin.sha256, "SHA-256 mudou antes da extração do 7-Zip.");
+            Probe(windowsTar, "-xf \"" + source + "\" x64/7za.exe", work, "");
+        }
+        var exe = Path.Combine(work, "x64", "7za.exe");
+        OrdinaryPath(exe);
+        Need(File.Exists(exe) && new FileInfo(exe).Length > 200000 &&
+             new FileInfo(exe).Length < 10*1024*1024, "Ferramenta 7-Zip incompleta.");
+        Probe(exe, "i", work, "7-Zip", "26.06");
+        return result;
+    }
+
+    private static void VerifySevenZip(string cache)
+    {
+        var work = Path.Combine(cache, "7zip-" + Guid.NewGuid().ToString("N"));
+        OrdinaryPath(work);
+        Need(!Directory.Exists(work) && !File.Exists(work), "Pasta temporária ocupada.");
+        Directory.CreateDirectory(work);
+        try
+        {
+            string archive;
+            string result = PrepareSevenZip(cache, work, out archive);
+            Probe(Path.Combine(work, "x64", "7za.exe"),
+                  "l -ba \"" + archive + "\" x64/7za.exe", work, "", "7za.exe");
+            Console.WriteLine("MAPID_SETUP_7ZIP_OFFICIAL_VERIFIED " + result + " x64=1 game_installed=0");
+        }
+        finally
+        {
+            RemoveOwnedScratch(work);
+        }
+    }
+
     private static int Main(string[] args)
     {
         try
         {
             Need(Environment.Is64BitOperatingSystem, "Este laboratório requer Windows de 64 bits.");
-            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout"),
+            Need(args.Length == 1 && (args[0] == "--verify-official-tools" || args[0] == "--verify-portable-tools" || args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout" || args[0] == "--verify-official-7zip"),
                  "O instalador ainda não contém a receita de montagem; nenhuma instalação foi iniciada.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
                  manifest.ContainsKey("python") && manifest.ContainsKey("git"), "Manifesto de ferramentas diferente.");
             string cache = OwnedCache();
+            if (args[0] == "--verify-official-7zip")
+            {
+                VerifySevenZip(cache);
+                return 0;
+            }
             if (args[0] == "--verify-official-recipe" || args[0] == "--verify-recipe-checkout")
             {
                 VerifyRecipe(cache, manifest, args[0] == "--verify-recipe-checkout");

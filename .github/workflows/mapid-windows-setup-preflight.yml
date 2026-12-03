@@ -48,6 +48,12 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or ($checkout -join '|') -ne "MAPID_SETUP_OFFICIAL_RECIPE_CHECKOUT_OK revision=$env:GITHUB_SHA import=1 game_installed=0") { throw 'O exe não conseguiu materializar e importar a receita fixada.' }
           $checkout | Write-Output
           if (@(Get-ChildItem -LiteralPath $cache -Directory -Filter 'recipe-*').Count -ne 0) { throw 'Restou pasta temporária da receita.' }
+          foreach ($expected in @('download','cache')) {
+            $archiveTool = @(& $exe --verify-official-7zip)
+            if ($LASTEXITCODE -ne 0 -or ($archiveTool -join '|') -ne "MAPID_SETUP_7ZIP_OFFICIAL_VERIFIED $expected x64=1 game_installed=0") { throw '7-Zip portátil oficial não comprovado.' }
+            $archiveTool | Write-Output
+          }
+          if (@(Get-ChildItem -LiteralPath $cache -Directory -Filter '7zip-*').Count -ne 0) { throw 'Restou pasta temporária do 7-Zip.' }
           $pin = @(Get-ChildItem -LiteralPath $cache -File -Filter 'git-*.zip')
           if ($pin.Count -ne 1) { throw 'Cache Git inesperado.' }
           [IO.File]::AppendAllText($pin[0].FullName, 'QA corrupts this disposable archive')
