@@ -228,6 +228,26 @@ internal static class BlueMapIDLabSetup
         }
     }
 
+
+    private static void RemoveOwnedScratch(string root)
+    {
+        OrdinaryPath(root);
+        foreach (var entry in Directory.GetFileSystemEntries(root))
+        {
+            var flags = File.GetAttributes(entry);
+            Need((flags & FileAttributes.ReparsePoint) == 0, "Redirecionamento na pasta temporária.");
+            if ((flags & FileAttributes.Directory) != 0)
+                RemoveOwnedScratch(entry);
+            else
+            {
+                if ((flags & FileAttributes.ReadOnly) != 0)
+                    File.SetAttributes(entry, flags & ~FileAttributes.ReadOnly);
+                File.Delete(entry);
+            }
+        }
+        Directory.Delete(root,false);
+    }
+
     private static void VerifyPortableTools(string cache, Dictionary<string, Pin> manifest)
     {
         var work = Path.Combine(cache, "probe-" + Guid.NewGuid().ToString("N"));
@@ -249,7 +269,7 @@ internal static class BlueMapIDLabSetup
         }
         finally
         {
-            Directory.Delete(work,true);
+            RemoveOwnedScratch(work);
         }
         Console.WriteLine("MAPID_SETUP_PORTABLE_TOOLS_EXECUTED tools=2 scratch_removed=1 game_installed=0");
     }
@@ -340,7 +360,7 @@ internal static class BlueMapIDLabSetup
         }
         finally
         {
-            Directory.Delete(work,true);
+            RemoveOwnedScratch(work);
         }
         Console.WriteLine("MAPID_SETUP_OFFICIAL_RECIPE_PIN_VERIFIED revision=" + rev + " recipe_read=1 game_installed=0");
     }
