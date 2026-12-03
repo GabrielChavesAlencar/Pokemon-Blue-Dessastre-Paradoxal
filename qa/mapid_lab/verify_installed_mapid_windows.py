@@ -61,6 +61,7 @@ def show_delta(folder, revision, step, allow=()):
         "changed":sorted(changed-excepted)[:45],
         "counts":[len(added-excepted),len(removed),len(changed-excepted)]
     }),flush=True)
+    return not (added-excepted or removed or changed)
 
 
 def run(exe,tmp,root,mesa,revision):
@@ -78,6 +79,8 @@ def run(exe,tmp,root,mesa,revision):
     game=d.plain(folder/"runtime")
     scripts=d.plain(game/"Data/Scripts.rxdata")
     base=scripts.read_bytes()
+    diner=d.plain(game/"Data/Map598.rxdata")
+    original_diner=diner.read_bytes()
     scratch=[]
     hook=game/"Data/kanto_reindexed_continue.rb"
     d.need(not hook.exists(),"unexpected test hook in clean runtime")
@@ -92,12 +95,17 @@ def run(exe,tmp,root,mesa,revision):
         d.need(any(x.name=="opengl32.dll" for x in scratch),"no CI renderer")
         smoke(exe,game,tmp,revision)
         print("MAPID_SETUP_INSTALLED_CLEAN_GAME_WINDOW_OK",flush=True)
-        show_delta(folder,revision,"after-clean-launch",[path.name for path in scratch])
+        d.need(show_delta(folder,revision,"after-clean-launch",[path.name for path in scratch]),
+               "clean game launch wrote outside its profile")
         scripts.write_bytes(inject(base))
         prove_continue(game,tmp)
+        d.need(diner.read_bytes()!=original_diner,"disk-only Continue witness was not written")
         print("MAPID_SETUP_INSTALLED_DISPOSABLE_CONTINUE_OK map=598 slot_unchanged=1",flush=True)
     finally:
         scripts.write_bytes(base)
+        # Continue intentionally adds event 912 only to the disposable Diner
+        # map on disk. Restore the exact installed bytes alongside the hook.
+        diner.write_bytes(original_diner)
         hook.unlink(missing_ok=True)
         for path in scratch:
             path.unlink()
