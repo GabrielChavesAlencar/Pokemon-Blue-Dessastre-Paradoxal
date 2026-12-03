@@ -45,7 +45,7 @@ def physical_space(job,pid,game,save):
     physical_key(job,pid,game,save,vk=0x20,scancode=0x39)
 
 
-def physical_key(job,pid,game,save, *, vk, scancode, extended=False):
+def physical_key(job,pid,game,save, *, vk, scancode, extended=False, duration=.20):
     for root in (game,save.parent):
         need(not any(root.glob("keybindings.mkxp*")),"custom bindings present")
     win=ctypes.WinDLL("User32",use_last_error=True)
@@ -70,7 +70,7 @@ def physical_key(job,pid,game,save, *, vk, scancode, extended=False):
     need(press(0),"native key down rejected")
     seen=False;owned=True
     try:
-        until=time.monotonic()+.20
+        until=time.monotonic()+duration
         while time.monotonic()<until:
             if not owns():
                 owned=False;break

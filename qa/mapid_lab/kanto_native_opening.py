@@ -1,0 +1,141 @@
+"""Drive the authored Pallet opening through native Windows input."""
+import json
+import time
+
+from kanto_reindexed_continue import physical_key, physical_space
+
+ARROWS = {2: (0x28, 0x50), 4: (0x25, 0x4B), 6: (0x27, 0x4D), 8: (0x26, 0x48)}
+
+
+class Opening:
+    def __init__(self, job, pid, game, saves, proof, nonce):
+        self.job, self.pid, self.game = job, pid, game
+        self.slot, self.proof, self.nonce = saves / "File A.rxdata", proof, nonce
+        self.serial = 0
+
+    def cue(self, name):
+        file = self.proof / (name + ".txt")
+        if file.is_file():
+            line = file.read_text(encoding="utf-8").strip()
+            if line.startswith(self.nonce + ","):
+                return line.split(",", 1)[1]
+        return None
+
+    def checkpoint(self, name, *, seconds=20, advance=False):
+        deadline = time.monotonic() + seconds
+        key_at = time.monotonic() + .4
+        while time.monotonic() < deadline:
+            value = self.cue(name)
+            if value is not None:
+                print(f"MAPID_QA_KANTO_OPENING {name}={value}", flush=True)
+                return value
+            self.check_process()
+            if advance and time.monotonic() >= key_at:
+                self.press()
+                key_at = time.monotonic() + .38
+            time.sleep(.08)
+        raise RuntimeError(f"Opening checkpoint absent: {name}")
+
+    def check_process(self):
+        error = self.proof / "error.txt"
+        if error.is_file():
+            raise RuntimeError(error.read_text(encoding="utf-8", errors="replace"))
+        if self.job.poll(0) is not None:
+            raise RuntimeError("Game.exe stopped during the opening")
+
+    def press(self, direction=None):
+        args = self.job, self.pid, self.game, self.slot
+        if direction is None:
+            physical_space(*args)
+        else:
+            vk, scancode = ARROWS[direction]
+            physical_key(*args, vk=vk, scancode=scancode, extended=True, duration=.095)
+        time.sleep(.14)
+
+    def request(self, mid, eid, action):
+        self.serial += 1
+        message = f"request-{self.serial}"
+        tmp = self.proof / (message + ".tmp")
+        tmp.write_text(json.dumps({"nonce": self.nonce, "map": mid, "event": eid,
+                                   "action": action}), encoding="ascii")
+        tmp.rename(self.proof / (message + ".json"))
+        response = self.proof / f"response-{self.serial}.json"
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if response.is_file():
+                data = json.loads(response.read_text(encoding="utf-8"))
+                if data.pop("nonce") != self.nonce:
+                    raise RuntimeError("Unrecognized opening proof response")
+                return data
+            self.check_process()
+            time.sleep(.05)
+        raise RuntimeError(f"Field did not settle for map {mid}, event {eid}")
+
+    def approach(self, mid, eid, action):
+        prior = None
+        stalls = 0
+        for step in range(70):
+            data = self.request(mid, eid, action)
+            if step == 0:
+                print(f"MAPID_QA_KANTO_WALK {action} {data}", flush=True)
+            if not data["path"]:
+                raise RuntimeError(f"Native route unavailable to map {mid}, event {eid}: {data}")
+            route, toward = data["path"]
+            if not route:
+                if action == "touch" or data["direction"] != toward:
+                    self.press(toward)
+                if action == "use":
+                    self.press()
+                return
+            if data["position"] == prior:
+                stalls += 1
+                if stalls == 3:
+                    raise RuntimeError(f"No movement toward map {mid}, event {eid}: {data}")
+            else:
+                stalls = 0
+            prior = data["position"]
+            self.press(route[0])
+        raise RuntimeError(f"Movement budget exceeded on map {mid}, event {eid}")
+
+    def name(self):
+        deadline = time.monotonic() + 25
+        while time.monotonic() < deadline:
+            self.check_process()
+            cursor = self.cue("name_cursor")
+            if cursor is not None:
+                if cursor != "0":
+                    raise RuntimeError("Unexpected initial cursor in the native name screen: " + cursor)
+                time.sleep(.5)
+                self.press(8)
+                self.press(4)
+                self.press()
+                return
+            if self.cue("name_keyboard") is not None:
+                time.sleep(.5)
+                physical_key(self.job, self.pid, self.game, self.slot, vk=0x41, scancode=0x1E)
+                physical_key(self.job, self.pid, self.game, self.slot, vk=0x0D, scancode=0x1C)
+                return
+            self.press()
+            time.sleep(.4)
+        raise RuntimeError("The native trainer-name screen did not open")
+
+    def through_starter(self):
+        self.approach(278, 4, "touch")
+        self.checkpoint("profile")
+        self.checkpoint("character")
+        self.name()
+        self.checkpoint("mom", advance=True)
+        self.checkpoint("downstairs", advance=True)
+        self.approach(278, 1, "touch")
+        self.checkpoint("pallet")
+        self.approach(276, 3, "touch")
+        self.checkpoint("oak_lab", advance=True)
+        self.checkpoint("oak", advance=True)
+        time.sleep(.5)
+        self.press()
+        self.press()
+        self.approach(277, 19, "use")
+        self.checkpoint("starter_ball")
+        proof = self.checkpoint("starter", advance=True)
+        if proof != "species=SQUIRTLE level=5 party=1 badges=0":
+            raise RuntimeError("Unexpected native starter proof: " + proof)

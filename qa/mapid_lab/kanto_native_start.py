@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.mapid_windows import deployment as d
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+from kanto_native_opening import Opening
 from kanto_reindexed_continue import physical_key, physical_space
 from windows_owned_job import OwnedWindowsJob, windows_for
 
@@ -26,6 +27,7 @@ def inject(raw):
     code = code.replace(anchor, anchor + '''
     begin
       load "Data/kanto_native_start.rb"
+      load "Data/kanto_native_opening.rb"
       BlueMapIDKantoStartQA.install
     rescue StandardError => error
       File.binwrite(File.join(ENV.fetch("BLUE_MAPID_KANTO_START_PROOF"),"error.txt"),error.full_message)
@@ -58,8 +60,8 @@ def run(root, tmp, mesa, revision):
                BLUE_MAPID_KANTO_START_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
     script = d.plain(game / "Data/Scripts.rxdata")
     bootstrap = script.read_bytes()
-    hook = d.plain(game / "Data/kanto_native_start.rb")
-    d.need(not hook.exists(), "unexpected existing native test hook")
+    hooks = [d.plain(game / "Data" / name) for name in ("kanto_native_start.rb", "kanto_native_opening.rb")]
+    d.need(not any(hook.exists() for hook in hooks), "unexpected existing native test hook")
     added = []
     try:
         for name in ("opengl32.dll", "libglapi.dll", "libgallium_wgl.dll"):
@@ -70,9 +72,10 @@ def run(root, tmp, mesa, revision):
                     added.append(dst)
                     output.write(src.read_bytes())
         d.need(any(path.name == "opengl32.dll" for path in added), "verified Mesa opengl32.dll is missing")
-        with hook.open("xb") as output:
-            added.append(hook)
-            output.write(Path(__file__).with_suffix(".rb").read_bytes())
+        for hook in hooks:
+            with hook.open("xb") as output:
+                added.append(hook)
+                output.write(Path(__file__).with_name(hook.name).read_bytes())
         script.write_bytes(inject(bootstrap))
         with (profile / "native.log").open("xb") as output, OwnedWindowsJob() as job:
             pid = job.start(game / "Game.exe", game, env, output, ())
@@ -111,7 +114,8 @@ def run(root, tmp, mesa, revision):
                 physical_space(job, pid, game, saves / "File A.rxdata")
                 wait("selection.txt", "integrated-region", 25)
                 wait("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276", 50)
-                d.need(job.poll(10000) == 0, "native title proof did not exit cleanly")
+                print("MAPID_QA_KANTO_BEDROOM_OK map=278 x=25 y=7 badges=0", flush=True)
+                Opening(job, pid, game, saves, profile, nonce).through_starter()
             except Exception:
                 job.poll(750)
                 for name in ("error.txt", "native.log"):
@@ -137,7 +141,7 @@ def run(root, tmp, mesa, revision):
                     time.sleep(.10)
         d.verify(folder, revision, state["manifest_sha256"])
     d.need(not any(saves.glob("*.rxdata")), "new-game test left a game slot")
-    print("MAPID_QA_KANTO_NATIVE_NEW_GAME_OK bedroom=278 x=25 y=7 badges=0 pallet_identity=276 runtime_restored=1", flush=True)
+    print("MAPID_QA_KANTO_NATIVE_STARTER_OK species=SQUIRTLE level=5 badges=0 runtime_restored=1", flush=True)
 
 
 if __name__ == "__main__":

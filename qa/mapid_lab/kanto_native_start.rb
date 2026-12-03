@@ -51,7 +51,7 @@ module BlueMapIDKantoStartQA
            "Pallet source 005 or native arrival does not match the projection")
       need(SaveData.get_newest_save_slot.nil?, "opening proof unexpectedly created a slot")
       record("success.txt", "MAPID_QA_KANTO_NATIVE_NEW_GAME_OK,278,25,7,0,276")
-      exit
+      BlueMapIDKantoOpeningQA::TRACE.enable
     end
   rescue StandardError => error
     File.binwrite(File.join(ROOT, "error.txt"), error.full_message)
