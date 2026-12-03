@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -52,9 +53,18 @@ def smoke_installed(exe, root, tmp, mesa, revision):
                     shutil.copyfileobj(stream, out)
         d.need(any(p.name == "opengl32.dll" for p in fixtures), "runner renderer missing")
         smoke(exe, game, tmp, revision)
+        print(f"MAPID_PHASE3_NATIVE_WINDOW_OK revision={revision}", flush=True)
     finally:
         for path in fixtures:
-            path.unlink()
+            deadline = time.monotonic() + 5
+            while True:
+                try:
+                    path.unlink()
+                    break
+                except PermissionError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(.10)
     verify_current(root, revision)
 
 

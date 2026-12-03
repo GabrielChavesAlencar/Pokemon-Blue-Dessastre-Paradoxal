@@ -28,24 +28,28 @@ def smoke(exe, game, tmp, revision):
     log=profile/"launch.log"
     with log.open("xb") as out, OwnedWindowsJob() as job:
         parent=job.start(exe,tmp,env,out,("--play",))
-        deadline=time.monotonic()+70
-        child=None
-        stable=0
-        while time.monotonic()<deadline:
-            content=log.read_text(encoding="utf8",errors="replace")
-            match=re.search(r"^MAPID_SETUP_GAME_STARTED pid=([1-9][0-9]+) revision="+revision+r"\s*$",content,re.M)
-            if match:
-                child=int(match[1])
-                d.need(child!=parent and child in job.pids(),"launcher did not produce an owned live game")
-                windows=windows_for({child})
-                d.need(not any(x["type"]=="dialog" for x in windows),"native engine showed an error dialog")
-                stable=stable+1 if any(x["type"]=="SDL game window" for x in windows) else 0
-                if stable>=12 and job.poll(0)==0:
-                    return
-            elif job.poll(0) not in (None,0):
-                raise RuntimeError("MapID launcher failed before opening: "+content[-2000:])
-            time.sleep(.25)
-        raise RuntimeError("installed game did not open an owned SDL window: "+content[-2000:])
+        try:
+            deadline=time.monotonic()+70
+            child=None
+            stable=0
+            while time.monotonic()<deadline:
+                content=log.read_text(encoding="utf8",errors="replace")
+                match=re.search(r"^MAPID_SETUP_GAME_STARTED pid=([1-9][0-9]+) revision="+revision+r"\s*$",content,re.M)
+                if match:
+                    child=int(match[1])
+                    d.need(child!=parent and child in job.pids(),"launcher did not produce an owned live game")
+                    windows=windows_for({child})
+                    d.need(not any(x["type"]=="dialog" for x in windows),"native engine showed an error dialog")
+                    stable=stable+1 if any(x["type"]=="SDL game window" for x in windows) else 0
+                    if stable>=12 and job.poll(0)==0:
+                        return
+                elif job.poll(0) not in (None,0):
+                    raise RuntimeError("MapID launcher failed before opening: "+content[-2000:])
+                time.sleep(.25)
+            raise RuntimeError("installed game did not open an owned SDL window: "+content[-2000:])
+        finally:
+            if job.pids():
+                job.stop()
 
 
 def show_delta(folder, revision, step, allow=()):
