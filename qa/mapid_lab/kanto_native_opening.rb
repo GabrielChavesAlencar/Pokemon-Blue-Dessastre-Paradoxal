@@ -151,8 +151,13 @@ module BlueMapIDKantoOpeningQA
       if @last_selection != selection
         @last_selection = selection
         index = @pause_count ||= 0
-        label = receiver.instance_variable_get(:@entries).fetch(selection).fetch(:name)
-        mark("pause_#{index}", label == _INTL("Save") || label == _INTL("Salvar") ? "Save" : "other")
+        unless @save_handler
+          MenuHandlers.each(:pause_menu) do |key, entry|
+            @save_handler = entry.fetch("effect") if key == :save
+          end
+        end
+        entry = receiver.instance_variable_get(:@entries).fetch(selection)
+        mark("pause_#{index}", entry.fetch(:proc).equal?(@save_handler) ? "Save" : "other")
         @pause_count += 1
       end
     elsif receiver.is_a?(PokemonSaveScreen) && method == :slotSelectCommands && call
