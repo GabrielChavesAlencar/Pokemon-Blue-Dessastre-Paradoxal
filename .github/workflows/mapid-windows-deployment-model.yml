@@ -1,0 +1,24 @@
+name: Blue MapID Setup - transação de instalação isolada
+on:
+  push:
+    branches: [feature/mapid-windows-integrado]
+    paths:
+      - 'scripts/mapid_windows/deployment.py'
+      - 'scripts/mapid_windows/test_deployment.py'
+      - '.github/workflows/mapid-windows-deployment-model.yml'
+permissions:
+  contents: read
+jobs:
+  transaction:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/mapid-windows-integrado'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/mapid_windows/test_deployment.py
