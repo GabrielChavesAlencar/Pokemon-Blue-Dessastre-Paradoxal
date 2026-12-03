@@ -10,7 +10,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts/regions")]
 
 from migration_phase2_native import BRANCH, run
 from registry import need
-from scripts.mapid_windows import acquire_inputs, stage_checkout, runtime_prepare
+from scripts.mapid_windows import runtime_prepare
 from scripts.mapid_windows.deployment import all_parents
 from scripts.regions import audit_k06_rocket, audit_k06_celadon_services
 from scripts.regions import build_k05_product, build_k06_celadon_services, k06_approach_migration
@@ -26,15 +26,16 @@ def retire(work, path):
     shutil.rmtree(target)
 
 
-def build(runner, seven, git, mesa):
+def build(scratch, mesa):
+    area = all_parents(ROOT.parent).resolve(strict=True)
     need(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true" and
-         os.environ.get("GITHUB_REF") == BRANCH and
-         ROOT == Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True) and
-         runner == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and mesa.is_relative_to(runner),
-         "phase 2 source staging only runs on its hosted QA branch")
-    acquire_inputs.acquire_inputs(runner, seven, git)
-    stage_checkout.stage_recipe(runner, seven, portable=True)
-    integrated = runtime_prepare.prepare(runner, mesa=mesa)
+         os.environ.get("GITHUB_REF") == BRANCH and ROOT == area / "project" and
+         area.name.startswith("recipe-") and scratch == area / "scratch" and
+         mesa == scratch / "verified-ci-mesa" and
+         (scratch / "blue-mapid-setup-recipe.json").is_file(),
+         "phase 2 requires the hosted portable setup checkout and verified staging")
+    runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    integrated = runtime_prepare.prepare(scratch, mesa=mesa)
     work = (ROOT / ".blue-work").resolve(strict=True)
     retire(work, work / "kanto-mapid-reindexed-178")
     source = work / "frlg-source/Essentials FRLG"
@@ -65,7 +66,3 @@ def build(runner, seven, git, mesa):
     retire(work, approach)
     print("MAPID_PHASE2_RUNTIMES_READY integrated=990 k04=372 k06=389 official_acquisition=1", flush=True)
     run(runner, integrated, k04.resolve(strict=True), legacy.resolve(strict=True), mesa)
-
-
-if __name__ == "__main__":
-    build(*(all_parents(Path(arg)).resolve(strict=True) for arg in sys.argv[1:]))

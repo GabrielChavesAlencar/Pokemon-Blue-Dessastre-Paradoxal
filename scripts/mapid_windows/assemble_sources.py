@@ -20,7 +20,7 @@ def hosted_renderer(scratch, seven):
     if not value:
         return None
     need(os.getenv("GITHUB_ACTIONS")=="true" and
-         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000"),
+         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2"),
          "Software renderer override is only for this hosted Lab workflow.")
     src=all_parents(Path(value)).resolve(strict=True)
     need(src==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)/"blue-mapid-verified-mesa.7z" and
@@ -38,14 +38,24 @@ def hosted_renderer(scratch, seven):
     return out
 
 
-def main(scratch, seven, git, revision=None):
+def main(scratch, seven, git, revision=None, *, phase2=False):
     area=all_parents(ROOT.parent).resolve(strict=True)
     need(ROOT==area/"project" and area.name.startswith("recipe-"),"Área do executável inesperada.")
     need(scratch==area/"scratch" and seven==area/"x64/7za.exe" and git==area/"git/cmd/git.exe",
          "A montagem só aceita as ferramentas da preparação isolada.")
+    if phase2:
+        need(os.getenv("GITHUB_ACTIONS") == "true" and
+             os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-windows-phase2" and
+             os.getenv("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+             revision == os.environ["GITHUB_SHA"], "unexpected phase 2 workflow")
+        head = subprocess.check_output([str(git), "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=10)
+        need(head.strip() == revision, "unexpected phase 2 checkout revision")
     acquire_inputs(scratch,seven,git)
     stage_recipe(scratch,seven,portable=True)
-    if revision is not None:
+    if phase2:
+        from migration_phase2_build import build
+        build(scratch, hosted_renderer(scratch, seven))
+    elif revision is not None:
         from scripts.mapid_windows.deployment import version
         from scripts.mapid_windows.runtime_prepare import prepare
         from scripts.mapid_windows.install_prepared import install_built
@@ -56,6 +66,7 @@ def main(scratch, seven, git, revision=None):
 
 
 if __name__=="__main__":
-    need(len(sys.argv) in (4,5),"invalid installer build arguments")
+    phase2 = len(sys.argv) == 6 and sys.argv[4] == "--phase2"
+    need(len(sys.argv) in (4,5) or phase2,"invalid installer build arguments")
     main(*(Path(p).resolve(strict=True) for p in sys.argv[1:4]),
-         revision=sys.argv[4] if len(sys.argv)==5 else None)
+         revision=sys.argv[-1] if len(sys.argv) > 4 else None, phase2=phase2)

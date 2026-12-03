@@ -256,17 +256,31 @@ def run_profile(runner, integrated, legacy, mesa, profile, projection):
           "continues=2 refusals=5 crash_phases=3 controls=5 rollback_exact=1 party_preserved=1", flush=True)
 
 
+@contextlib.contextmanager
+def short_runtime(game, name):
+    # mkxp resolves assets before Ruby starts. Keep its path short in the
+    # verified checkout, just as the portable compiler does.
+    target = plain(ROOT.parent / name)
+    need(not os.path.lexists(target), "short QA runtime path already occupied")
+    os.rename(game, target)
+    try:
+        yield target
+    finally:
+        os.rename(target, game)
+
+
 def run(runner, integrated, k04, k06, mesa):
     actual_runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     work = (ROOT / ".blue-work").resolve(strict=True)
     need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("GITHUB_REF") == BRANCH and
-         runner == actual_runner and mesa.is_relative_to(runner) and
-         all(path.is_relative_to(work) for path in (integrated, k04, k06)),
+         ROOT == ROOT.parent / "project" and ROOT.parent.name.startswith("recipe-") and
+         runner == actual_runner and mesa == ROOT.parent / "scratch/verified-ci-mesa" and
+         all(all_parents(path).resolve(strict=True) == path and path.is_relative_to(work)
+             for path in (integrated, k04, k06)),
          "native saves are restricted to a hosted isolated branch and workspace")
     projection = fixture_data()
-    run_profile(runner, integrated, k04, mesa, PROFILE_K04, projection)
-    run_profile(runner, integrated, k06, mesa, PROFILE_K06, projection)
-
-
-if __name__ == "__main__":
-    run(*(all_parents(Path(arg)).resolve(strict=True) for arg in sys.argv[1:]))
+    with short_runtime(integrated, "run") as game:
+        with short_runtime(k04, "legacy") as legacy:
+            run_profile(runner, game, legacy, mesa, PROFILE_K04, projection)
+        with short_runtime(k06, "legacy") as legacy:
+            run_profile(runner, game, legacy, mesa, PROFILE_K06, projection)

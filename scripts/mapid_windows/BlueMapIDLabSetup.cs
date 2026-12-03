@@ -405,7 +405,7 @@ internal static class BlueMapIDLabSetup
         }
     }
 
-    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest, bool materialize, bool assemble = false, bool install = false)
+    private static void VerifyRecipe(string cache, Dictionary<string, Pin> manifest, bool materialize, bool assemble = false, bool install = false, bool phase2 = false)
     {
         string rev = RecipeRevision();
         string work = Path.Combine(cache, "recipe-" + Guid.NewGuid().ToString("N"));
@@ -464,7 +464,7 @@ internal static class BlueMapIDLabSetup
                     string archive7z;
                     PrepareSevenZip(cache,work,out archive7z);
                     Progress("Baixando as fontes do jogo e preparando a montagem local.");
-                    RunSourceAssembly(work,repo,exe,home,install ? rev : null);
+                    RunSourceAssembly(work,repo,exe,home,phase2 ? "--phase2 " + rev : (install ? rev : null),phase2);
                 }
             }
         }
@@ -474,6 +474,8 @@ internal static class BlueMapIDLabSetup
         }
         if (install)
             Console.WriteLine("MAPID_SETUP_EXE_INSTALL_OK revision=" + rev + " scratch_removed=1");
+        else if (phase2)
+            Console.WriteLine("MAPID_SETUP_PHASE2_QA_OK revision=" + rev + " scratch_removed=1 game_installed=0");
         else if (assemble)
             Console.WriteLine("MAPID_SETUP_EXE_OFFICIAL_SOURCE_ASSEMBLY_OK revision=" + rev + " scratch_removed=1 game_installed=0");
         else if (materialize)
@@ -543,7 +545,7 @@ internal static class BlueMapIDLabSetup
     }
 
 
-    private static void RunSourceAssembly(string work, string repo, string git, string home, string installRevision)
+    private static void RunSourceAssembly(string work, string repo, string git, string home, string assemblyArguments, bool phase2)
     {
         var pythonHome = Path.Combine(work,"python");
         foreach (var config in Directory.GetFiles(pythonHome,"*._pth"))
@@ -556,7 +558,7 @@ internal static class BlueMapIDLabSetup
         var seven = Path.Combine(work,"x64","7za.exe");
         var py = Path.Combine(pythonHome,"python.exe");
         string args = "-B scripts/mapid_windows/assemble_sources.py \"" + scratch + "\" \"" + seven + "\" \"" + git + "\"";
-        if (installRevision != null) args += " " + installRevision;
+        if (assemblyArguments != null) args += " " + assemblyArguments;
         var start = new ProcessStartInfo(py,args);
         start.WorkingDirectory = repo;
         start.UseShellExecute = false;
@@ -600,10 +602,11 @@ internal static class BlueMapIDLabSetup
             Need(process.Start(), "Não foi possível iniciar a montagem.");
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
-            if (!WaitForStage(process,1500000,"montagem e verificação do jogo"))
+            int minutes = phase2 ? 40 : 25;
+            if (!WaitForStage(process, minutes * 60000, "montagem e verificação do jogo"))
             {
                 process.Kill();
-                throw new InvalidOperationException("O tempo da montagem ultrapassou 25 minutos.");
+                throw new InvalidOperationException("O tempo da montagem ultrapassou " + minutes + " minutos.");
             }
             process.WaitForExit();
             Need(process.ExitCode == 0, "A montagem oficial falhou; nenhum jogo foi instalado.");
@@ -706,7 +709,7 @@ internal static class BlueMapIDLabSetup
                  op == "--verify-official-tools" || op == "--verify-portable-tools" ||
                  op == "--verify-official-recipe" || op == "--verify-recipe-checkout" ||
                  op == "--verify-official-7zip" || op == "--verify-source-assembly" ||
-                 op == "--verify-long-scratch", "Opção inválida.");
+                 op == "--verify-long-scratch" || op == "--verify-phase2-migration", "Opção inválida.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var manifest = Pins();
             Need(manifest != null && manifest.Count == 2 &&
@@ -714,6 +717,16 @@ internal static class BlueMapIDLabSetup
             if (op == "" || op == "--install" || op == "--play")
             {
                 InstallOrPlay(op,manifest);
+                return 0;
+            }
+            if (op == "--verify-phase2-migration")
+            {
+                Need(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" &&
+                     Environment.GetEnvironmentVariable("GITHUB_REF") == "refs/heads/qa/mapid-windows-phase2" &&
+                     Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
+                     Environment.GetEnvironmentVariable("GITHUB_SHA") == RecipeRevision(),
+                     "A migração sintética só pode rodar no workflow oficial de QA.");
+                VerifyRecipe(OwnedCache(), manifest, true, true, phase2: true);
                 return 0;
             }
             string cache = OwnedCache();

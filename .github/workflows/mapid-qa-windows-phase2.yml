@@ -28,19 +28,23 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $ProgressPreference = 'SilentlyContinue'
-          $env:PYTHONUTF8 = '1'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Phase2-QA.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $recipePin = Join-Path $env:RUNNER_TEMP 'blue-mapid-recipe.txt'
+          [IO.File]::WriteAllText($recipePin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$recipePin,blue-mapid-recipe.txt" "$source"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a preparação do instalador.' }
           $env:LC_ALL = 'C'
-          $seven = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
-          $git = (Get-Command git.exe -CommandType Application -TotalCount 1 -ErrorAction Stop).Source
-          if (-not (Test-Path -LiteralPath $git -PathType Leaf)) { throw 'Git do runner não encontrado.' }
-          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase2-mesa.7z'
-          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase2-mesa'
-          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
-          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
-            throw 'Renderer de QA inesperado.'
-          }
-          & $seven x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
-          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair renderer do runner.' }
-          python -B qa/mapid_lab/migration_phase2_build.py "$env:RUNNER_TEMP" "$seven" "$git" "$mesa"
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $env:BLUE_MAPID_SETUP_HOSTED_MESA
+          if ((Get-FileHash $env:BLUE_MAPID_SETUP_HOSTED_MESA -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de CI inesperado.' }
+          $output = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase2.log'
+          & $exe --verify-phase2-migration | Tee-Object -FilePath $output
           if ($LASTEXITCODE -ne 0) { throw 'O percurso nativo da migração não foi comprovado.' }
+          $lines = @(Get-Content -LiteralPath $output)
+          if ($lines -notcontains "MAPID_SETUP_PHASE2_QA_OK revision=$env:GITHUB_SHA scratch_removed=1 game_installed=0") {
+            throw 'O checkout verificado não confirmou o ensaio descartável.'
+          }
