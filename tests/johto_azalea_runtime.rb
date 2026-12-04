@@ -89,6 +89,8 @@ Dir.mktmpdir("blue-johto-azalea-") do |folder|
     check(BlueJohtoAzalea.arrive, "Azalea arrival not recorded")
     check(!BlueJohtoAzalea.arrive, "Azalea arrival repeated")
     check(!BlueJohtoAzalea.well_entrance, "Well started before speaking with Kurt")
+    state["johto_pilot"]["azalea_kurt_met"] = "false"
+    check(!BlueJohtoAzalea.well_entrance, "Malformed Kurt flag started the Well")
     check(BlueJohtoAzalea.kurt, "First Kurt dialogue not recorded")
     check(!BlueJohtoAzalea.kurt, "Kurt first dialogue repeated")
     check(BlueJohtoAzalea.well_entrance, "Well quest did not start")
@@ -105,6 +107,29 @@ Dir.mktmpdir("blue-johto-azalea-") do |folder|
     check(!BlueJohtoAzalea.rocket_grunt(0), "No trainer marker accepted")
     check(TrainerBattle.history.empty?, "An uncompiled battle was launched")
     File.write(BlueJohtoAzalea::READY_FILE, "BLUE_JOHTO_AZALEA_V1_READY\n")
+
+    flags = state["johto_pilot"]
+    TrainerBattle.result = true
+    flags["slowpoke_well_cleared"] = "false"
+    check(!BlueJohtoAzalea.bugsy, "Malformed clearance flags unlocked Bugsy")
+    flags.delete("slowpoke_well_cleared")
+    flags["azalea_well_entered"] = 1
+    check(!BlueJohtoAzalea.rocket_grunt(0), "Malformed entry flag enabled Rocket")
+    flags["azalea_well_entered"] = true
+    ["0", 0.0, true].each do |invalid|
+      check(!BlueJohtoAzalea.rocket_grunt(invalid), "Noninteger trainer version entered a battle")
+    end
+    [true, [1], [0.0], [0, 0], [0, 1, 2]].each do |invalid|
+      flags["slowpoke_grunts"] = invalid
+      check(!BlueJohtoAzalea.rocket_grunt(0) && !BlueJohtoAzalea.rocket_executive,
+            "Malformed grunt history could start or skip a battle")
+      check(flags["slowpoke_grunts"].equal?(invalid), "Invalid history overwritten without recovery")
+    end
+    flags.delete("slowpoke_grunts")
+    File.binwrite(BlueJohtoAzalea::READY_FILE, "BLUE_JOHTO_AZALEA_V1_READY" + " " * 128 + "wrong owner")
+    check(!BlueJohtoAzalea.rocket_grunt(0), "Oversized marker enabled Rocket")
+    check(TrainerBattle.history.empty?, "Invalid save or receipt opened an actual mock battle")
+    File.binwrite(BlueJohtoAzalea::READY_FILE, "BLUE_JOHTO_AZALEA_V1_READY\r\n")
 
     TrainerBattle.result = false
     check(!BlueJohtoAzalea.rocket_grunt(0), "Rocket defeat marked won")

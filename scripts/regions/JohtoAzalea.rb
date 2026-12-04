@@ -38,7 +38,8 @@ module BlueJohtoAzalea
 
   def self.trainers_ready?
     File.file?(READY_FILE) && !File.symlink?(READY_FILE) &&
-      File.read(READY_FILE, 128).strip == READY_VALUE &&
+      [READY_VALUE, READY_VALUE + "\n", READY_VALUE + "\r\n"].include?(
+        File.binread(READY_FILE, READY_VALUE.bytesize + 3)) &&
       defined?(TrainerBattle) && TrainerBattle.respond_to?(:start)
   rescue IOError, SystemCallError
     false
@@ -66,7 +67,7 @@ module BlueJohtoAzalea
 
   def self.claim_kurt_ball
     flags = progress
-    return false unless flags && flags["slowpoke_well_cleared"] && !flags["azalea_kurt_fast_ball"]
+    return false unless flags && flags["slowpoke_well_cleared"] == true && !flags["azalea_kurt_fast_ball"]
     return false unless registered_item(:FASTBALL)
     unless pbReceiveItem(:FASTBALL)
       pbMessage(_INTL("Kurt: Deixe espaço na Bolsa e volte para pegar a Fast Ball."))
@@ -116,7 +117,7 @@ module BlueJohtoAzalea
       return false
     end
     arrive unless flags["azalea_visited"]
-    if flags["slowpoke_well_cleared"]
+    if flags["slowpoke_well_cleared"] == true
       if flags["azalea_kurt_thanked"]
         pbMessage(_INTL("Kurt: Obrigado por ajudar os Slowpoke!"))
         claim_kurt_ball
@@ -127,7 +128,7 @@ module BlueJohtoAzalea
       claim_kurt_ball
       return true
     end
-    if flags["azalea_kurt_met"]
+    if flags["azalea_kurt_met"] == true
       pbMessage(_INTL("Kurt: A Equipe Rocket ainda esta no Poco Slowpoke."))
       return false
     end
@@ -149,20 +150,20 @@ module BlueJohtoAzalea
   def self.enter_authored_well(source, target, x, y, direction)
     flags = progress
     return false unless flags && $game_map && $game_map.map_id == source
-    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"]
+    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"] == true
       pbMessage(_INTL("Fale com Kurt e conquiste a Insígnia Zephyr antes de entrar no poço."))
       return false
     end
     return false unless move_in_authored_well(source, target, x, y, direction)
-    well_entrance unless flags["azalea_well_entered"] || flags["slowpoke_well_cleared"]
+    well_entrance unless flags["azalea_well_entered"] == true || flags["slowpoke_well_cleared"] == true
     true
   end
 
   def self.descend_authored_well(source, target, x, y, direction)
     flags = progress
     return false unless flags && $game_map && $game_map.map_id == source
-    unless flags["slowpoke_well_cleared"] ||
-           (flags["azalea_well_entered"] && grunt_defeated?(0))
+    unless flags["slowpoke_well_cleared"] == true ||
+           (flags["azalea_well_entered"] == true && grunt_defeated?(0))
       pbMessage(_INTL("Um Rocket está bloqueando o caminho para o fundo do poço."))
       return false
     end
@@ -172,36 +173,47 @@ module BlueJohtoAzalea
   def self.well_entrance
     flags = progress
     return false unless flags
-    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"]
+    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"] == true
       pbMessage(_INTL("Fale com Kurt e conquiste a Zephyr Badge antes de entrar no poco."))
       return false
     end
-    if flags["slowpoke_well_cleared"]
+    if flags["slowpoke_well_cleared"] == true
       pbMessage(_INTL("Os Slowpoke estao em seguranca. A Equipe Rocket recuou."))
       return false
     end
-    return false if flags["azalea_well_entered"]
+    return false if flags["azalea_well_entered"] == true
     flags["azalea_well_entered"] = true
     pbMessage(_INTL("Poco Slowpoke: derrote os Rockets para proteger os Pokemon!"))
     true
   end
 
+  def self.grunt_history(flags)
+    return [] unless flags.key?("slowpoke_grunts")
+    rows = flags["slowpoke_grunts"]
+    return nil unless rows.is_a?(Array) && rows.length <= GRUNT_VERSIONS.length &&
+                      rows.all? { |n| n.is_a?(Integer) } &&
+                      rows == GRUNT_VERSIONS.take(rows.length)
+    rows
+  end
+
   def self.grunt_defeated?(number)
     flags = progress
-    flags && flags["slowpoke_grunts"].is_a?(Array) &&
-      flags["slowpoke_grunts"].include?(number)
+    history = flags && grunt_history(flags)
+    number.is_a?(Integer) && history && history.include?(number)
   end
 
   def self.rocket_grunt(number)
     flags = progress
     return false unless flags
-    return false unless GRUNT_VERSIONS.include?(number)
-    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"] &&
-           flags["azalea_well_entered"]
+    return false unless number.is_a?(Integer) && GRUNT_VERSIONS.include?(number)
+    history = grunt_history(flags)
+    return false unless history
+    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"] == true &&
+           flags["azalea_well_entered"] == true
       pbMessage(_INTL("A missao no Poco Slowpoke ainda nao foi iniciada."))
       return false
     end
-    if flags["slowpoke_well_cleared"] || grunt_defeated?(number)
+    if flags["slowpoke_well_cleared"] == true || grunt_defeated?(number)
       pbMessage(_INTL("Rocket: Minha missao aqui acabou."))
       return false
     end
@@ -216,7 +228,7 @@ module BlueJohtoAzalea
     end
     won = TrainerBattle.start(GRUNT_TYPE, "Rocket", number)
     return false unless won == true
-    (flags["slowpoke_grunts"] ||= []) << number
+    flags["slowpoke_grunts"] = history + [number]
     pbMessage(_INTL("Rocket: Nao esperava perder!"))
     true
   end
@@ -224,12 +236,12 @@ module BlueJohtoAzalea
   def self.rocket_executive
     flags = progress
     return false unless flags
-    if flags["slowpoke_well_cleared"]
+    if flags["slowpoke_well_cleared"] == true
       pbMessage(_INTL("Os Rockets foram expulsos de Azalea."))
       return false
     end
-    unless earned?(PREVIOUS_BADGE) && flags["azalea_well_entered"] &&
-           GRUNT_VERSIONS.all? { |number| grunt_defeated?(number) }
+    unless earned?(PREVIOUS_BADGE) && flags["azalea_kurt_met"] == true &&
+           flags["azalea_well_entered"] == true && GRUNT_VERSIONS.all? { |number| grunt_defeated?(number) }
       pbMessage(_INTL("Derrote primeiro todos os Rockets do Poco Slowpoke."))
       return false
     end
@@ -253,7 +265,7 @@ module BlueJohtoAzalea
       claim_bugsy_tm
       return false
     end
-    unless earned?(PREVIOUS_BADGE) && flags["slowpoke_well_cleared"]
+    unless earned?(PREVIOUS_BADGE) && flags["slowpoke_well_cleared"] == true
       pbMessage(_INTL("Bugsy: Ajude primeiro os Slowpoke e conclua Violet."))
       return false
     end

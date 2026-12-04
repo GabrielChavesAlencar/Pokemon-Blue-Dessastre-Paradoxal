@@ -1,0 +1,22 @@
+name: Johto J07 - Slowpoke Well and Hive source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoAzalea.rb'
+      - 'tests/johto_azalea_runtime.rb'
+      - '.github/workflows/johto-j07-slowpoke-azalea-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: ruby -c scripts/regions/JohtoAzalea.rb
+      - run: python3 -m unittest discover -s tests -p 'test_johto_azalea_runtime.py' -v
+      - run: python3 -m unittest discover -s tests -p 'test_johto_phase06_contract.py' -v
