@@ -1,4 +1,5 @@
 name: "Blue MapID Lab AP06d - Hau Windows (ramo de espera exclusivo)"
+run-name: 'AP06d Windows isolado: Hau, variante Rowlet, vitória e derrota'
 on:
   push:
     branches: [qa/mapid-pilot-alola-hau-native]
