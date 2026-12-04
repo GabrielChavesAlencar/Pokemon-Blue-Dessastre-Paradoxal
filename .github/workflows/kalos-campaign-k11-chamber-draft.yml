@@ -1,0 +1,32 @@
+name: "Kalos · K11 malha descartável da câmara"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k11-chamber-draft.yml'
+      - 'qa/kalos_campaign/k11_chamber_draft.py'
+      - 'qa/kalos_campaign/k11_chamber_design.json'
+      - 'tests/test_kalos_campaign_k11_chamber_draft.py'
+permissions:
+  contents: read
+jobs:
+  chamber-draft-concept:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_campaign/k11_chamber_draft.py
+            /qa/kalos_campaign/k11_chamber_design.json
+            /qa/kalos_fossil_windows/windows_sources.json
+            /scripts/regions/kalos_opening_terrain.py
+            /docs/kalos/K11_CAMARA_ARMA_FINAL_BRIEF_AUTORAL.md
+            /tests/test_kalos_campaign_k11_chamber_draft.py
+            /server/ruby_marshal.py
+      - name: Auditar malha conceitual e recusar fontes simuladas
+        run: |
+          python3 qa/kalos_campaign/k11_chamber_draft.py
+          python3 tests/test_kalos_campaign_k11_chamber_draft.py

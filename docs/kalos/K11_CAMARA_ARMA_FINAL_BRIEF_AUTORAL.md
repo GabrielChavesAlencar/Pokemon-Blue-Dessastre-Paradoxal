@@ -49,3 +49,9 @@ Sequência: **perímetro existente (intocado) → limiar separado → corredor e
 4. Tratar R18 como mudança separada: contato e saída físicos de Anistar e conclusão legítima da trama, sem usar `perimeter_clear?` ou visitante do Hall como prova de clímax. Não abrir R18 pelo rascunho.
 
 **Bloqueio restante:** as fontes dão referência visual/narrativa, não autorizam arte externa nem fornecem o mapa XP, a porta e o evento final já aprovados. O recorte resolve o começo da autoria; nenhum requisito pendente foi baixado de nível.
+
+## Verificação destacada da geometria
+
+A [malha simbólica](../../qa/kalos_campaign/k11_chamber_design.json) e o [verificador read-only](../../qa/kalos_campaign/k11_chamber_draft.py) produzem apenas prova em memória, sem arquivos de jogo. O Actions leve verifica a correspondência com este esquema e testa máscaras **simuladas**. Os slots, origem e licença de cada arte nova continuam pendentes.
+
+Com pasta **já extraída da fonte autorizada e disponível dentro do ambiente descartável**, o verificador também aceita `python3 qa/kalos_campaign/k11_chamber_draft.py --approved-members-dir /fonte/frlg`. Ele rejeita bytes não pinados e valida os slots exatos de `Data/Map007.rxdata`, `Data/Tilesets.rxdata` e `Graphics/Tilesets/Interior general.png`; nenhuma imagem/arquivo doador é redistribuído. Sem essa pasta, o estado correto é `conceptual_only`; mesmo um futuro PASS das tabelas não significa montagem ou jogo validado.
