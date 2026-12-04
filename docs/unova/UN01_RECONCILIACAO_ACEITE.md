@@ -15,3 +15,7 @@ A listagem completa das árvores de caminhada (1.259 entradas) e retratos (809) 
 ## Trabalho independente enquanto UN01 está aberta
 
 O registro mantém Striaton **4066**, ginásio **4067** e Dreamyard **4018** apenas como referências U08. Próximas provas: localizar fonte editável e direitos (ou propor traçado autoral sem instalação); mapear portas de ida/volta, colisões e a ligação ao fim da Rota 2; manter Dreamyard e ginásio separados até prova; auditar regras de Bianca, trio do ginásio, primeiro emblema/Cut e C-Gear antes de qualquer evento nativo. Nenhuma cidade, interior, gatilho, passagem ou MapID novo entra com esse checklist. A abertura de UN03 continua bloqueada até o aceite que lhe corresponde.
+
+## Recibo
+
+[Auditoria 47422298459](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47422298459), tentativa 1, job 145353692785, revisão `00a60d8d22005f1db0b01aa6a923411307e76612`: `UNOVA_UN01_ART_PROVENANCE_AND_UN03_GATES_SOURCE_ONLY` e 92 testes Python. O inventário adicional conferiu objetos Git sem extrair sprites novos. Quatro arquivos identificados e zero com termos comprovadamente vinculados ao arquivo original; nenhuma Juniper BW1. Nenhum teste de motor ou publicação nesta rodada. Próximo passo independente: prévia autoral das ligações de Striaton a Leste/Dreamyard e ao sul/Rota 2, com ginásio só referência, sem montagem ou portas ativas.
