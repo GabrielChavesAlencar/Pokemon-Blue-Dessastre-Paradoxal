@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "classification": "pinned_source_asset_inventory_not_a_grant_or_runtime_test",
+  "upstream": "HazyCrazy/Pokemon-Decades",
+  "revision": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "assets": [
+    {
+      "path": "Graphics/Characters/Followers/XERNEAS.png",
+      "bytes": 11206,
+      "git_blob": "7f338e9c32b0ac8821a1067d52ae1dc29207ed37",
+      "sha256": "f67f7f5c6c802fa6f7b20de1565eecfaf3037ea34e697388ca82552247c8a99e",
+      "width": 512,
+      "height": 512,
+      "role": "existing_follower_not_static_event",
+      "species": "XERNEAS",
+      "form": 0
+    },
+    {
+      "path": "Graphics/Characters/Followers/XERNEAS_1.png",
+      "bytes": 11065,
+      "git_blob": "0512c4d202b24e23af63e453e55b13e4be3f8197",
+      "sha256": "f3712b1af6dc45d020f6eda21bcb3db598560e6296ca470ddf42d9159fbdfc6c",
+      "width": 512,
+      "height": 512,
+      "role": "existing_follower_not_static_event",
+      "species": "XERNEAS",
+      "form": 1
+    },
+    {
+      "path": "Graphics/Characters/Followers/YVELTAL.png",
+      "bytes": 11030,
+      "git_blob": "784e29f24d3e16e9818099453f3d822086a8f8d5",
+      "sha256": "f7fe79d9dec6ed8256f648af693ace8f0cbed88d21ad331ba6a4ff8cfde9811f",
+      "width": 512,
+      "height": 512,
+      "role": "existing_follower_not_static_event",
+      "species": "YVELTAL",
+      "form": 0
+    },
+    {
+      "path": "Graphics/Pokemon/Back/XERNEAS.png",
+      "bytes": 3627,
+      "git_blob": "fb8ef7c9c55c4855359df311ba0f0a74f6536ee0",
+      "sha256": "a60b0b3da50a1c547f30cc8edb0d8fceb2f6e2a1fbbb8f9835bdd307a107c705",
+      "width": 96,
+      "height": 96,
+      "role": "existing_battle_back",
+      "species": "XERNEAS",
+      "form": 0
+    },
+    {
+      "path": "Graphics/Pokemon/Back/XERNEAS_1.png",
+      "bytes": 13689,
+      "git_blob": "ea90d062cce876f658b63453c14b9bbe5ef9a2f0",
+      "sha256": "be7c425f1be18e4bbd8ba1c1366cab7a05bab9f9d30c671a259055e4628a5c0d",
+      "width": 1200,
+      "height": 120,
+      "role": "existing_battle_back",
+      "species": "XERNEAS",
+      "form": 1
+    },
+    {
+      "path": "Graphics/Pokemon/Back/YVELTAL.png",
+      "bytes": 11939,
+      "git_blob": "cb031d9aff3c2916ea9fe2b5d16e32507563f0a7",
+      "sha256": "af6d4c915dcbd9a506fe098be937f6b1f8caa2eadde2ddffdb2c92777857991d",
+      "width": 1200,
+      "height": 120,
+      "role": "existing_battle_back",
+      "species": "YVELTAL",
+      "form": 0
+    },
+    {
+      "path": "Graphics/Pokemon/Front/XERNEAS.png",
+      "bytes": 1433,
+      "git_blob": "3c570011242f47ae2e4aef513c87a562c1bf9502",
+      "sha256": "10977da7ecd2523e821025bd3c494b5e31136af0579aad8306f778fadaf86f3d",
+      "width": 96,
+      "height": 96,
+      "role": "existing_battle_front",
+      "species": "XERNEAS",
+      "form": 0
+    },
+    {
+      "path": "Graphics/Pokemon/Front/XERNEAS_1.png",
+      "bytes": 9890,
+      "git_blob": "1e985466d3d24ab4a8684e543b140f35c9a0b7c7",
+      "sha256": "2f086dce42a1a691e0706e800b84f146c0dd157fd1c8e1c7af0f943aa860419c",
+      "width": 4608,
+      "height": 96,
+      "role": "existing_battle_front",
+      "species": "XERNEAS",
+      "form": 1
+    },
+    {
+      "path": "Graphics/Pokemon/Front/YVELTAL.png",
+      "bytes": 21523,
+      "git_blob": "6d36be74c6e0bd69938419748dca6c673cb469d0",
+      "sha256": "3bf3902029986817d11fb967226c2b44fdd802d7090e383dc362cf9e5f9f2261",
+      "width": 1260,
+      "height": 126,
+      "role": "existing_battle_front",
+      "species": "YVELTAL",
+      "form": 0
+    }
+  ],
+  "upstream_form1": "XERNEAS / Active Mode",
+  "dedicated_chamber_event_asset": {
+    "XERNEAS": null,
+    "YVELTAL": null
+  },
+  "final_weapon_device": null,
+  "permissions_for_new_redistribution_verified": false,
+  "map_id": null,
+  "installed": false
+}
