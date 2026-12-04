@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "mode": "detached_qa_only",
+  "editions": [
+    "ULTRA_SUN",
+    "ULTRA_MOON"
+  ],
+  "match_key": "alola:usum:route_01:first_hau",
+  "scope": {
+    "map_id": 6010,
+    "source_key": "alola:usum:route_01",
+    "native_approach": [
+      7,
+      5
+    ],
+    "locked_exit": [
+      7,
+      1
+    ],
+    "external_cap": [
+      7,
+      0
+    ],
+    "prospective_iki_map": 6000
+  },
+  "sources": {
+    "opening": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_1#Rival_Battle_1",
+    "hau_outcomes": "https://bulbapedia.bulbagarden.net/wiki/Hau#Pok%C3%A9mon",
+    "usum_roster": "https://www.serebii.net/ultrasunultramoon/hau.shtml",
+    "dialogue_index": "https://bulbapedia.bulbagarden.net/wiki/Hau/Quotes#Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon"
+  },
+  "route1_gate": {
+    "needs_starter_choice": true,
+    "kukui_heals_after_accepting_before_battle": true,
+    "declining_does_not_advance": true,
+    "canonical_completed_outcomes": [
+      "win",
+      "loss"
+    ],
+    "loss_blackout": false,
+    "unconfirmed_outcomes": [
+      "draw"
+    ]
+  },
+  "teams": {
+    "ROWLET": {
+      "species": "POPPLIO",
+      "level": 5,
+      "gender": "female",
+      "ability": "TORRENT",
+      "item": null,
+      "moves": [
+        "POUND",
+        "WATERGUN",
+        "GROWL"
+      ]
+    },
+    "LITTEN": {
+      "species": "ROWLET",
+      "level": 5,
+      "gender": "male",
+      "ability": "OVERGROW",
+      "item": null,
+      "moves": [
+        "TACKLE",
+        "LEAFAGE",
+        "GROWL"
+      ]
+    },
+    "POPPLIO": {
+      "species": "LITTEN",
+      "level": 5,
+      "gender": "male",
+      "ability": "BLAZE",
+      "item": null,
+      "moves": [
+        "SCRATCH",
+        "EMBER",
+        "GROWL"
+      ]
+    }
+  },
+  "not_this_gate": [
+    "SUN_MOON_FIRST_HAU_IN_IKI",
+    "USUM_IKI_FESTIVAL_HAU",
+    "GRAND_TRIAL_HALA",
+    "BADGE_OR_ISLAND_STAMP",
+    "MAHALO_BRIDGE"
+  ],
+  "materialize": false,
+  "map_events": false,
+  "save_writes": false,
+  "runtime_reward": false
+}

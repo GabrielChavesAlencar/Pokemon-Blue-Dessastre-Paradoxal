@@ -1,0 +1,33 @@
+name: "Blue MapID Lab AP06b - contrato de Hau sem ativação"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-hau01-gate.yml'
+      - 'qa/mapid_lab/alola_hau01_*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap06b-alola-hau01-light
+  cancel-in-progress: true
+jobs:
+  detached-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hau01_*
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_opening_topology.json
+            qa/mapid_lab/alola_route_link_capsule.json
+      - name: Validar versões, escolhas, resultados e nenhum desbloqueio efetivo
+        run: |
+          python qa/mapid_lab/alola_hau01_gate.py
+          python qa/mapid_lab/alola_hau01_test.py
