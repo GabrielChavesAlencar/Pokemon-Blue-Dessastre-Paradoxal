@@ -132,3 +132,9 @@ integrados ao jogo. O último gate completo permanece A02b:
 **0/88** integrados ao instalador. A03 ainda depende da gruta e do
 farol. A04 ainda exige corredor completo, entrada de Mesagoza com
 Nemona, portões/academia, serviços e recuperação segura.
+
+**Regra de versões no mesmo save (adaptação Blue):** ver a [escolha de
+Koraidon/Miraidon e revisita após a Liga](VARIANTES_KORAIDON_MIRAIDON_MESMO_SAVE.md).
+Os marcos de Liga local, três arcos, The Way Home e Kitakami não são
+equivalentes; essa regra não impede a execução da A04 e não altera a
+métrica enquanto não houver implementação jogável.

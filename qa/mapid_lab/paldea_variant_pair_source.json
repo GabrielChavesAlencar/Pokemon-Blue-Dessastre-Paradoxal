@@ -1,0 +1,39 @@
+{
+  "schema": "blue-mapid-paldea-variant-pair-source-contract-v1",
+  "scope": "detached_no_events_no_profile",
+  "sources": {
+    "stories": "https://www.pokemon.com/br/videogames-pokemon/pokemon-scarlet-e-pokemon-violet",
+    "mounts": "https://press.pokemon.com/en/NEW-DETAILS-REVEALED-FOR-POKEMON-SCARLET-AND-POKEMON-VIOLET-INCLUDING-",
+    "way_home": "https://www.serebii.net/scarletviolet/thewayhome.shtml",
+    "original_second": "https://www.serebii.net/scarletviolet/legendary.shtml",
+    "kitakami": "https://press.pokemon.com/pt-BR/The-Hidden-Treasure-of-Area-Zero-Part-1-The-Teal-Mask-DLC-for-Pokemon-"
+  },
+  "originals": {
+    "scarlet_companion": "KORAIDON",
+    "violet_companion": "MIRAIDON",
+    "three_arcs": [
+      "victory_road",
+      "path_of_legends",
+      "starfall_street"
+    ],
+    "final_story": "the_way_home",
+    "second_same_species": "area_zero_after_the_way_home",
+    "kitakami_entry": "treasure_hunt_started"
+  },
+  "adaptation": {
+    "choices": [
+      "KORAIDON",
+      "MIRAIDON"
+    ],
+    "one_campaign_choice": true,
+    "mount_record": "paldea_ride_companion",
+    "opposite_encounter_record": "paldea_opposite_catch",
+    "gate": "local_league_and_return_to_same_choice_anchor",
+    "independent_kitakami_receipt": "kitakami_only",
+    "mount_record_is_not_catch_record": true,
+    "live_anchor": null,
+    "live_species_or_sprite_binding": null,
+    "gameplay_activation": false,
+    "a04_unchanged": true
+  }
+}
