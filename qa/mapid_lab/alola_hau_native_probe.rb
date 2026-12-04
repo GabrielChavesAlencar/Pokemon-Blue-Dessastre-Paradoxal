@@ -154,12 +154,12 @@ module AlolaHauNative
     end
     old.each do |field, value|
       changed=current.fetch(field)
-      next if value==changed
+      next if Marshal.dump(value)==Marshal.dump(changed)
       if value.is_a?(Array) && changed.is_a?(Array)
-        changes[field]=(0...[value.length,changed.length].max).select { |i| value[i]!=changed[i] }.first(12)
+        changes[field]=(0...[value.length,changed.length].max).select { |i| Marshal.dump(value[i])!=Marshal.dump(changed[i]) }.first(12)
                         .map { |i| [i,project.call(value[i]),project.call(changed[i])] }
       elsif value.is_a?(Hash) && changed.is_a?(Hash)
-        changes[field]=(value.keys | changed.keys).select { |i| value[i]!=changed[i] }.first(12)
+        changes[field]=(value.keys | changed.keys).select { |i| Marshal.dump(value[i])!=Marshal.dump(changed[i]) }.first(12)
                         .map { |i| [i,project.call(value[i]),project.call(changed[i])] }
       else
         changes[field]=[project.call(value),project.call(changed)]
@@ -189,15 +189,30 @@ module AlolaHauNative
     ally.moves=[Pokemon::Move.new(@player_move)]
     ally.hp=1
     $player.party.replace([ally])
-    snapshot=progress_snapshot
+    before_warm=progress_snapshot
     @completed=nil
     @moves_witnessed=0
     @choice=false
     begin
       scene.send(:createSpritesets)
       Graphics.transition(0)
+      # Stock DexNav allocates its variable-44 cache on the first battle even
+      # when no search is active. Warm only that real accessor on this map,
+      # then compare all variable contents structurally for each action.
+      need(defined?(DexNavMapData) && Settings::DEXNAX_GLOBAL_STORAGE_VARIABLE_ID==44 &&
+           respond_to?(:safeAccessDexNav,true),"stock DexNav setup unavailable")
+      dexnav=safeAccessDexNav
+      need(dexnav.instance_of?(DexNavMapData) && !dexnav.is_active? && !dexnav.in_battle &&
+           dexnav.active_chain==0 && $game_variables[44].equal?(dexnav),
+           "DexNav is not the neutral stock cache")
+      snapshot=progress_snapshot
+      warm_delta=progress_delta(before_warm,snapshot)
+      need(warm_delta.empty? || warm_delta=={variables:[[44,nil,"DexNavMapData"]]},
+           "unexpected pre-battle map warm-up changes: #{warm_delta.inspect}")
       use_actor(scene,placed)
-      need(@completed.nil? && ally.hp==1 && @moves_witnessed==0,"decline healed, battled, or advanced")
+      decline_delta=progress_delta(snapshot,progress_snapshot)
+      need(@completed.nil? && ally.hp==1 && @moves_witnessed==0 && decline_delta.empty?,
+           "decline healed, battled or advanced: #{decline_delta.inspect}")
       @choice=true
       use_actor(scene,placed)
       need(@completed==goal && @moves_witnessed>0 && !ally.fainted?,"wrong game outcome, no action or blackout")
