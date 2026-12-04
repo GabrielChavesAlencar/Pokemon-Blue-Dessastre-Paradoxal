@@ -25,7 +25,13 @@ module AlolaHauNative
             opponent.first.trainer_type==AlolaHauNative::TYPE && opponent.first.name==AlolaHauNative::NAME &&
             opponent.first.version==0 && battle.decision==0 &&
             shape==expected && party.all? { |p| p.hp>0 }
-      AlolaHauNative.active.started(battle,owned)
+      unless owned
+        t=opponent.first
+        actual=[opponent.length,t&.equal?(AlolaHauNative.foe),t&.trainer_type,t&.name,
+                t&.version,battle.decision,shape,party.map(&:hp)]
+        AlolaHauNative.need(false,"native seed mismatch: #{actual.inspect}; expected=#{expected.inspect}")
+      end
+      AlolaHauNative.active.started(battle,true)
     end
 
     def pbCommandMenu(*); 0; end
