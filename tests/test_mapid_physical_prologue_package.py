@@ -7,9 +7,9 @@ from scripts.mapid_windows.physical_prologue_package import SHAPES, checked_shar
 
 def fixture():
     # Scratch identities; never supplied to an actual install provider.
-    before = set(range(1, 980))
+    before = set(range(1, 979))
     owners = {mid for ids, _ in SHAPES.values() for mid in ids} - {1074}
-    before |= owners | {9001}
+    before |= owners | {3004, 9001}
     assert len(before) == 990
     regions = {r: {"spawn": [start, 5, 7, 2],
                    "maps": {f"Data/Map{mid}.rxdata": bytes((4, 8)) + str(mid).encode() for mid in ids}}
