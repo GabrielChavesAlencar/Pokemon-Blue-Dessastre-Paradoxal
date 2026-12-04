@@ -2,7 +2,9 @@
 
 **Escopo:** ramo isolado `qa/kalos-campaign-factory-contract`. Não altera `main`, instalador, ativos, saves ou história; não habilita uma fase nova no motor. Os [14 portões e 56 itens de fonte](PLANO_EXECUCAO_WORKFLOWS.md) continuam sendo a referência. Um recorte verde por fase não equivale a quatro itens completos, um mapa jogável ou uma fase nativa aprovada.
 
-## A decisão que trava K11 (KA20)
+## K11 (KA20): decisão tomada, montagem ainda não comprovada
+
+**Atualização:** Gabriel decidiu a versão unificada com escolha por save e o outro lendário no mesmo local após vencer a Liga de Kalos. O [contrato de fonte já passou](K11_LENDA_ESCOLHA_E_RETORNO_FONTE.md). Faltam câmara autorizada, captura real, adoção do recibo no trânsito e a prova de instalação. As alternativas abaixo são o registro da discussão anterior, não uma nova pergunta.
 
 O [roadmap KA20](../KALOS_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md#ka20--lysandre-xerneasyveltal) manda definir **um lendário central por escolha/variante** e manter o outro, se houver, num arco pós-jogo separado; não autoriza preencher a escolha sem o mantenedor. O [código do HQ](../../scripts/regions/KalosFlareHQ.rb) verifica o dossiê de Xerosic, guarda de Geosenge, Lysandre na portaria e os dois vigias. `deep_seal` só descreve o lacre, mesmo após todas as vitórias. O [gerador de mapas](../../scripts/regions/kalos_flare_hq.py) autoria entradas/perímetro, não tem câmara profunda, duas versões do clímax nem transição a R18. Os libretos isolados de [Couriway](../../scripts/regions/KalosCouriway.rb) e [Snowbelle](../../scripts/regions/KalosSnowbelleApproach.rb) não provam resolução da Flare. O [catálogo X/Y](../../data/regions/kalos-xy-encounter-source-coverage.json) documenta os dois conjuntos de encontros; não escolhe o lendário do Blue.
 
@@ -11,9 +13,9 @@ O [roadmap KA20](../KALOS_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md#ka20--lys
 | **Uma escolha por save: Xerneas ou Yveltal** | Preserva ambas as variantes no mesmo jogo sem duplicar a campanha. A variante escolhida fica fixa antes do clímax, governa só o lendário e as diferenças autorizadas; exige dois manifestos/roteiros fixados e testes de migração. Saves já existentes sem escolha explícita permanecem sem variante, não são alterados silenciosamente. |
 | **Um único lendário para toda a primeira edição do Blue** | Menor esforço inicial e um só conjunto de diálogos/ativos para a campanha; requer decisão explícita de qual. O outro fica fora do lançamento ou vai para pós-jogo separado após aprovação. Também não implica usar uma variante automaticamente no save antigo. |
 
-**Minha recomendação:** escolha por save, explícita antes do trecho final do HQ, desde que as duas variantes de fonte sejam fixadas separadamente. Reaproveitar o corredor comum e manter **um** clímax e **um** recibo por save. Se a prioridade for publicar mais cedo, fixar só um primeiro, por decisão do mantenedor. O outro não vira segunda luta no mesmo clímax. Ambas as opções continuam sem implementação.
+**Minha recomendação:** escolha por save, explícita antes do trecho final do HQ, desde que as duas variantes de fonte sejam fixadas separadamente. Reaproveitar o corredor comum e manter **um** clímax e **um** recibo por save. Se a prioridade for publicar mais cedo, fixar só um primeiro, por decisão do mantenedor. O outro não vira segunda luta no mesmo clímax. A primeira opção é a decisão atual; foi implementada como contrato de fonte sem montagem. A segunda não será aplicada.
 
-Após a decisão: fixar fonte e permissão de uso para a geometria/chaves da câmara; inventariar a identidade no registro central sem reaproveitar MapID; definir se a captura é obrigatória no roteiro adotado, incluindo fuga, KO, retorno e Caixa cheia; emitir recibo apenas da variante concluída. Somente uma montagem posterior e o encontro realmente concluído poderão alimentar o portão de R18. Não usar `perimeter_clear?`, flag de debug ou teleporte como recibo.
+Para montar essa decisão: fixar fonte e permissão de uso para a geometria/chaves da câmara; inventariar a identidade no registro central sem reaproveitar MapID; definir se a captura é obrigatória no roteiro adotado, incluindo fuga, KO, retorno e Caixa cheia; emitir recibo apenas da variante concluída. Somente uma montagem posterior e o encontro realmente concluído poderão alimentar o portão de R18. Não usar `perimeter_clear?`, flag de debug ou teleporte como recibo.
 
 ## Outros bloqueios reais e a menor ação para destravá-los
 

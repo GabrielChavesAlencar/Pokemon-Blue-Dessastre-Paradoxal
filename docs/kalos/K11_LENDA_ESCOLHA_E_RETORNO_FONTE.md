@@ -1,0 +1,16 @@
+# K11 · escolha unificada e retorno pós-Liga: fonte sem montagem
+
+[GitHub Actions 47327402646](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47327402646) · [revisão testada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/fa6c421b6fdb072a144bbf8b7962b60b53276004)
+
+**Decisão de Gabriel:** uma versão unificada. O jogador escolhe Xerneas ou Yveltal, sem alterar retroativamente a escolha. No clímax, só o escolhido pode ser capturado. O outro aparece depois de vencer a própria Liga de Kalos, ao retornar ao **mesmo evento e local físico**. É possível obter ambos no mesmo save, sem repetir captura, prêmio ou clímax. Não é necessário vencer outra Liga ou a luta com AZ.
+
+O [módulo fonte](../../scripts/regions/KalosFlareLegendary.rb) guarda escolha e recibos regionais. Sem uma futura vinculação autorizada da câmara, não abre nem registra nada. A tentativa é efêmera. Antes da ação nativa e ao recolher o resultado, verifica a mesma câmara, evento, jogador, save e Box de origem. Fuga, KO, empate, derrota ou cancelamento ordinários permitem tentar a mesma etapa. O resultado numérico de captura só vale com a **mesma instância** armazenada exatamente uma vez na equipe ou na Caixa. Um resultado ambíguo entra em revisão sem concluir nem permitir criar outro Pokémon automaticamente. A equipe não é removida ou alterada por este módulo.
+
+No retorno, o arquivo **durável e local do Hall de Kalos**, que já valida a vitória sobre Diantha e a equipe da tentativa, autoriza o outro lendário. Não usa flag global, Liga de fora, estado da tentativa corrente, nem exige vitória contra AZ. Um marcador `KALOS` na lista global sem o Hall válido também não passa. O visitante precisa reencontrar o objeto do mesmo evento físico em que fez sua escolha.
+
+A prova executou as duas ordens, a primeira captura na equipe e a segunda na Caixa no perfil descartável em memória, reutilizou os **17** casos (incluindo equipe/Boxes cheios, incapacidade no segundo instante, resultado não numérico e armazenamento não observado) e completou as negações de outro lugar/contêiner, escolha trocada e reentrada. Essa é prova das regras **em fonte**, não captura observada no motor.
+
+## Próximo insumo real
+1. Confirmar desenho, origem/permissão e vínculo da câmara profunda já identificada no registro existente, ou reservar a identidade apenas pelo registro central depois de existir fonte aprovada. Nenhum MapID, coordenada, sprite ou formulação narrativa adicional foi criado nesta rodada.
+2. O perfil autorizado precisa ligar a câmara ao evento real das duas visitas e usar a captura nativa com testemunha da instância realmente recebida. Não assumir que a forma/espécie pré-construída permaneceu no motor sob a política aplicável: uma substituição, um clone sem testemunha ou um retorno `4` sozinho não autenticam a entrega.
+3. Verificar recuperação de uma captura ambígua sem fabricar um segundo Pokémon, o recibo durável após a própria Liga e a saída segura. Só stage nativo com adversário e entrega comprovados pode alimentar uma autorização de trânsito depois do clímax. **Rota 18 continua fechada** neste trabalho; nenhum portal, motor instalado ou save pessoal foi usado.
