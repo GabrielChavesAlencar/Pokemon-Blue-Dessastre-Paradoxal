@@ -64,3 +64,27 @@ def draft_package(*, baseline_ids, composed_ids, regions):
     return {"kind": "mapid_physical_prologue_qa_draft_only",
             "baseline_count": len(before), "candidate_count": len(after), "added": sorted(DRAFT_NEW_IDS),
             "regions": report, "native_verified": False, "installable": False, "title_enabled": False}
+
+def draft_overlay(*, baseline_ids, composed_ids, regions, old_maps, leases):
+    """Assemble approved map bytes only in memory with old-file SHA leases.
+
+    The exact map ID list must already be independently parsed from
+    MapInfos snapshots. This does not replace that index, append a
+    tileset, touch connections/scripts, or create an installable package.
+    """
+    report = draft_package(baseline_ids=baseline_ids, composed_ids=composed_ids, regions=regions)
+    require(isinstance(old_maps, Mapping) and isinstance(leases, Mapping), "baseline bytes and leases required")
+    patches = {}
+    for payload in regions.values():
+        patches.update(payload["maps"])
+    require(set(leases) == set(patches), "every proposed map must have exactly one old-file lease")
+    additions = {f"Data/Map{i}.rxdata" for i in DRAFT_NEW_IDS}
+    for path, data in patches.items():
+        if path in additions:
+            require(path not in old_maps and leases[path] is None, "provisional map already exists")
+        else:
+            before = old_maps.get(path)
+            require(type(before) is bytes and before.startswith(bytes((4, 8))) and
+                    leases[path] == sha256(before).hexdigest(), f"baseline drift: {path}")
+            require(data != before, f"no changed event overlay: {path}")
+    return patches, report

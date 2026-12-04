@@ -1,7 +1,8 @@
 import copy
+from hashlib import sha256
 import unittest
 
-from scripts.mapid_windows.physical_prologue_package import SHAPES, draft_package
+from scripts.mapid_windows.physical_prologue_package import SHAPES, draft_overlay, draft_package
 
 
 def fixture():
@@ -51,6 +52,29 @@ class DraftTests(unittest.TestCase):
                 f["regions"].pop("HOENN")
             with self.assertRaises(ValueError):
                 draft_package(**f)
+
+    def test_exact_leases_and_input_preserved(self):
+        f = fixture()
+        paths = {k for z in f["regions"].values() for k in z["maps"]}
+        new_path = "Data/Map1074.rxdata"
+        f["old_maps"] = {k: bytes((4, 8, 99)) + k.encode() for k in paths - {new_path}}
+        f["leases"] = {k: sha256(v).hexdigest() for k, v in f["old_maps"].items()}
+        f["leases"][new_path] = None
+        before = copy.deepcopy(f)
+        maps, report = draft_overlay(**f)
+        self.assertEqual(set(maps), paths)
+        self.assertEqual(f, before)
+        self.assertFalse(report["installable"])
+        for corrupt in ("foreign_lease", "existing_new", "modified_old"):
+            bad = copy.deepcopy(f)
+            if corrupt == "foreign_lease":
+                bad["leases"]["Data/Map3004.rxdata"] = None
+            elif corrupt == "existing_new":
+                bad["old_maps"][new_path] = bytes((4, 8, 7))
+            else:
+                bad["old_maps"]["Data/Map1002.rxdata"] += b"drift"
+            with self.assertRaises(ValueError):
+                draft_overlay(**bad)
 
 
 if __name__ == "__main__":
