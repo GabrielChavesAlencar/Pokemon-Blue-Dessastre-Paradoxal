@@ -8,6 +8,7 @@ on:
       - 'qa/unova_campaign/un02_juniper_lab.*'
       - 'qa/unova_campaign/un02_town_map.*'
       - 'qa/unova_campaign/un02_route1_group.*'
+      - 'qa/unova_campaign/un02_capture_reward.*'
 permissions:
   contents: read
 jobs:
@@ -52,9 +53,9 @@ jobs:
           git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
           git -C "$stock" fetch --quiet --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
           git -C "$stock" sparse-checkout set --no-cone --no-sparse-index \
-            '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Data/System.rxdata' '/Data/CommonEvents.rxdata' \
+            '/Data/Map*.rxdata' '/Data/Scripts.rxdata' '/Data/Tilesets.rxdata' '/Data/System.rxdata' '/Data/CommonEvents.rxdata' \
             '/Data/map_connections.dat' '/Data/map_metadata.dat' '/Data/metadata.dat' '/PBS/*.txt' \
             '/Graphics/Characters/NPC_B1W1_Bianca.png' '/Graphics/Characters/NPC_FRLG_Gentleman.png' '/Graphics/Characters/NPC_DPP_Professor_Oak.png' '/Graphics/Characters/NPC_FRLG_Daisy_Oak.png' '/Graphics/Characters/NPC_B1W1_Cheren.png'
           git -C "$stock" checkout --quiet --detach FETCH_HEAD
-          python qa/unova_campaign/un02_route1_group.py "$stock" "$archive"
+          python qa/unova_campaign/un02_capture_reward.py "$stock" "$archive"
           git diff --exit-code
