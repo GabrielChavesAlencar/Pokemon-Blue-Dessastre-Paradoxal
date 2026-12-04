@@ -1,0 +1,26 @@
+name: "Kalos · Contrato da Caverna do Gelo"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-frost-contract.yml'
+      - 'scripts/regions/KalosFrostCavern.rb'
+      - 'tests/kalos_frost_story_contract.rb'
+permissions:
+  contents: read
+jobs:
+  frost-story-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosFrostCavern.rb
+            /tests/kalos_frost_story_contract.rb
+      - name: Provar contatos, lutas em ordem e resgate
+        run: |
+          ruby -c scripts/regions/KalosFrostCavern.rb
+          ruby tests/kalos_frost_story_contract.rb

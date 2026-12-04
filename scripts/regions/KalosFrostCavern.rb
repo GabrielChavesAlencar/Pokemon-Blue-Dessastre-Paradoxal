@@ -9,6 +9,15 @@ module BlueKalosFrostCavern
     mable: [:BLUE_KALOS_FROST_MABLE, "Mable"]
   }.freeze
 
+  STORY_EVENTS = {
+    hiker: [3802, "FROST_HIKER", 18, 8].freeze,
+    guard: [3801, "FROST_GRUNT_DOCK", 6, 10].freeze,
+    patrol: [3802, "FROST_GRUNT_HALL", 17, 10].freeze,
+    mable: [3803, "FROST_MABLE", 12, 7].freeze,
+    abomasnow: [3804, "FROST_ABOMASNOW", 12, 4].freeze,
+    frost_breath: [3802, "FROST_TM79", 21, 16].freeze
+  }.freeze
+
   def self.flags
     return nil unless defined?(BlueKalosDendemille)
     BlueKalosDendemille.flags
@@ -63,42 +72,78 @@ module BlueKalosFrostCavern
     pbMessage(_INTL("No gelo, siga até o chão seco antes de virar. A galeria tem um ramal curto ao sul."))
   end
 
+  def self.story_contact?(local, key, map, actor, player)
+    return false unless STORY_EVENTS.key?(key) && local && flags.equal?(local) && open? &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player)
+    id, name, x, y = STORY_EVENTS.fetch(key)
+    events = map.events
+    event = events[id] if events.is_a?(Hash)
+    !!(event && event.id == id && event.map_id == map.map_id && event.name == name &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.battle(key)
-    local = flags
+    return false if @battle_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
     info = TRAINERS[key]
-    return false unless local && info && open? && !won?(local, key)
+    return false unless info && story_contact?(local, key, map, actor, player) && !won?(local, key)
     if key == :mable && !guards_clear?(local)
       pbMessage(_INTL("Mable: Meus recrutas ainda estão de guarda."))
       return false
     end
-    return false unless BlueKalosLaverreGym.native_win?(*info) && flags.equal?(local) && open?
-    local["kalos_frost_" + key.to_s + "_won"] = true
-    if key == :mable
-      pbMessage(_INTL("O refúgio está livre da Flare. Confira como o Abomasnow está."))
+    @battle_active = true
+    begin
+      return false unless BlueKalosLaverreGym.native_win?(*info) &&
+                          story_contact?(local, key, map, actor, player) && !won?(local, key) &&
+                          (key != :mable || guards_clear?(local))
+      local["kalos_frost_" + key.to_s + "_won"] = true
+      if key == :mable
+        pbMessage(_INTL("O refúgio está livre da Flare. Confira como o Abomasnow está."))
+      end
+      true
+    ensure
+      @battle_active = false
     end
-    true
   end
 
   def self.abomasnow
-    local = flags
-    return false unless local && open?
+    return false if @rescue_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return false unless story_contact?(local, :abomasnow, map, actor, player)
     unless guards_clear?(local) && won?(local, :mable)
       pbMessage(_INTL("O Abomasnow está acuado. A Flare ainda não abandonou o refúgio."))
       return false
     end
-    unless crisis_resolved?
-      local["kalos_frost_abomasnow_safe"] = true
-      pbMessage(_INTL("O Abomasnow se acalma. O refúgio voltou a ficar seguro."))
+    @rescue_active = true
+    begin
+      unless crisis_resolved?
+        local["kalos_frost_abomasnow_safe"] = true
+        pbMessage(_INTL("O Abomasnow se acalma. O refúgio voltou a ficar seguro."))
+      end
+      receipt = "kalos_frost_abomasite_received"
+      return false if local[receipt] == true
+      return false unless story_contact?(local, :abomasnow, map, actor, player) && crisis_resolved?
+      item = GameData::Item.try_get(:ABOMASITE) if defined?(GameData::Item)
+      bag = $bag
+      return false unless item && item.id == :ABOMASITE && bag && bag.respond_to?(:add_all)
+      unless bag.add_all(item.id, 1)
+        pbMessage(_INTL("Abra espaço na mochila e volte buscar o presente do Abomasnow."))
+        return false
+      end
+      local[receipt] = true
+      pbMessage(_INTL("Você recebeu {1}.", item.portion_name))
+      true
+    ensure
+      @rescue_active = false
     end
-    return false if local["kalos_frost_abomasite_received"] == true
-    return false unless GameData::Item.try_get(:ABOMASITE) && pbReceiveItem(:ABOMASITE)
-    local["kalos_frost_abomasite_received"] = true
-    true
   end
 
   def self.frost_breath
     local = flags
-    return false unless local && open? && local["kalos_frost_tm79_received"] != true
+    return false unless story_contact?(local, :frost_breath, $game_map, $game_player, $player) &&
+                        local["kalos_frost_tm79_received"] != true
     tm = GameData::Item.try_get(:TM79)
     return false unless tm && tm.respond_to?(:move) && tm.move == :FROSTBREATH
     return false unless pbReceiveItem(:TM79)
