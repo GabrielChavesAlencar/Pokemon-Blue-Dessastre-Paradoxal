@@ -44,4 +44,6 @@ jobs:
           python3 -m py_compile qa/mapid_lab/paldea_nemona_fight_native.py
           ruby -c qa/mapid_lab/paldea_nemona_fight_native.rb
           python3 qa/mapid_lab/test_paldea_nemona_fight_native.py -v
-          ruby qa/mapid_lab/paldea_nemona_fight_native_owner_test.rb
+          payout="${RUNNER_TEMP}/paldea-a04n-v21-battle-end.rb"
+          curl --fail --silent --show-error --location --retry 2 'https://raw.githubusercontent.com/Maruno17/pokemon-essentials/ea7b5d56d2436591160983c4e641a2ceee2d875a/Data/Scripts/011_Battle/001_Battle/002_Battle_StartAndEnd.rb' -o "$payout"
+          BLUE_A04N_OFFICIAL_MONEY_SOURCE="$payout" ruby qa/mapid_lab/paldea_nemona_fight_native_payout_test.rb
