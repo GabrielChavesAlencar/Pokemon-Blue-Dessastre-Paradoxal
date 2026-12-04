@@ -44,4 +44,4 @@ jobs:
           python3 -m py_compile qa/mapid_lab/paldea_nemona_fight_native.py
           ruby -c qa/mapid_lab/paldea_nemona_fight_native.rb
           python3 qa/mapid_lab/test_paldea_nemona_fight_native.py -v
-          ruby qa/mapid_lab/paldea_nemona_fight_native_scaler_source_test.rb
+          ruby qa/mapid_lab/paldea_nemona_fight_native_owner_test.rb
