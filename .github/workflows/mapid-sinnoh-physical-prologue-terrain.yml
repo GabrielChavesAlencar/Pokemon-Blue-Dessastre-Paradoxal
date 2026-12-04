@@ -1,0 +1,48 @@
+name: MapID Sinnoh - terreno exato do percurso para Verity
+on:
+  push:
+    branches: [qa/mapid-sinnoh-physical-prologue-terrain]
+    paths:
+      - '.github/workflows/mapid-sinnoh-physical-prologue-terrain.yml'
+      - 'qa/mapid_lab/sinnoh_physical_prologue_terrain.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: blue-mapid-sinnoh-physical-prologue-terrain
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-sinnoh-physical-prologue-terrain'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reproduzir bytes originais sem motor ou eventos
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/sinnoh-terrain-receipts"
+          mkdir "$target"
+          receipt() {
+            run="$1"; commit="$2"; branch="$3"; wf="$4"; artifact="$5"; digest="$6"; entry="$7"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg commit "$commit" --arg branch "$branch" --arg wf "$wf" --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha==$commit and .head_branch==$branch and .path==(".github/workflows/"+$wf+".yml") and .repository.full_name==$repo' > /dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" | jq -e --argjson run "$run" --arg digest "$digest" '.workflow_run.id==$run and .expired==false and .digest==("sha256:"+$digest)' > /dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$target/$artifact.zip"
+            echo "$digest  $target/$artifact.zip" | sha256sum --check --status
+            test "$(unzip -Z1 "$target/$artifact.zip")" = "$entry"
+            unzip -p "$target/$artifact.zip" "$entry" > "$target/$entry"
+          }
+          receipt 46902621014 05ba4558d5105ef2c92a70d42da63b35a35b97a1 feature/mapid-blocos-regionais mapid-lab-sinnoh-provenance 15616292115 308d158e2130d9347757184c143aa47c9efb62ea4b4a5264e0de6fc12255e257 blue-mapid-sr02.json
+          receipt 47396317632 1dffac747620faccc408126e491d02d60f27074b qa/mapid-sinnoh-physical-prologue-evidence mapid-sinnoh-physical-prologue-evidence 15874150766 8c0c8c2b5923d54c71a95cdae990ff10651f246f7885bbda35eb550525a97698 sinnoh-prologue-provenance.json
+          env -u GH_TOKEN python3 -B qa/mapid_lab/sinnoh_physical_prologue_terrain.py "$target"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sinnoh-exact-outdoor-terrain-only
+          path: ${{ runner.temp }}/sinnoh-exact-outdoor-terrain.json
+          if-no-files-found: error
+          retention-days: 5
