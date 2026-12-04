@@ -1,0 +1,241 @@
+{
+  "format": "blue-mapid-paldea-inlet-grotto-v1",
+  "key": "paldea:sv:inlet_grotto",
+  "map_id": 8029,
+  "width": 36,
+  "height": 29,
+  "stone_rooms": [
+    [
+      3,
+      14,
+      17,
+      26
+    ],
+    [
+      10,
+      12,
+      13,
+      17
+    ],
+    [
+      5,
+      17,
+      7,
+      14
+    ],
+    [
+      16,
+      23,
+      12,
+      14
+    ],
+    [
+      17,
+      27,
+      8,
+      10
+    ],
+    [
+      27,
+      34,
+      4,
+      11
+    ]
+  ],
+  "beach": [
+    3,
+    9,
+    23,
+    26
+  ],
+  "pool": [
+    10,
+    13,
+    19,
+    21
+  ],
+  "moss": [
+    [
+      12,
+      14,
+      8,
+      9
+    ],
+    [
+      20,
+      22,
+      8,
+      8
+    ]
+  ],
+  "columns": [
+    [
+      5,
+      19
+    ],
+    [
+      6,
+      19
+    ],
+    [
+      16,
+      8
+    ],
+    [
+      18,
+      12
+    ],
+    [
+      29,
+      5
+    ]
+  ],
+  "seeds": {
+    "lower": [
+      6,
+      26
+    ],
+    "middle": [
+      11,
+      14
+    ],
+    "upper": [
+      25,
+      9
+    ]
+  },
+  "landmarks": {
+    "lower_mouth": [
+      6,
+      26
+    ],
+    "entry_pool_ledge": [
+      9,
+      20
+    ],
+    "before_rock_1": [
+      11,
+      16
+    ],
+    "after_rock_1": [
+      11,
+      14
+    ],
+    "central_column": [
+      16,
+      9
+    ],
+    "side_gallery_end": [
+      23,
+      13
+    ],
+    "before_rock_2": [
+      23,
+      9
+    ],
+    "after_rock_2": [
+      25,
+      9
+    ],
+    "upper_chamber": [
+      30,
+      7
+    ],
+    "high_exit_approach": [
+      33,
+      4
+    ]
+  },
+  "zones": {
+    "lower": [
+      "lower_mouth",
+      "entry_pool_ledge",
+      "before_rock_1"
+    ],
+    "middle": [
+      "after_rock_1",
+      "central_column",
+      "side_gallery_end",
+      "before_rock_2"
+    ],
+    "upper": [
+      "after_rock_2",
+      "upper_chamber",
+      "high_exit_approach"
+    ]
+  },
+  "story_walls": [
+    {
+      "name": "first_rock",
+      "span": [
+        10,
+        12,
+        15,
+        15
+      ],
+      "approaches": [
+        [
+          11,
+          16
+        ],
+        [
+          11,
+          14
+        ]
+      ],
+      "cap": [
+        11,
+        15
+      ]
+    },
+    {
+      "name": "second_rock",
+      "span": [
+        24,
+        24,
+        8,
+        10
+      ],
+      "approaches": [
+        [
+          23,
+          9
+        ],
+        [
+          25,
+          9
+        ]
+      ],
+      "cap": [
+        24,
+        9
+      ]
+    }
+  ],
+  "sealed_exits": [
+    {
+      "role": "beach_mouth",
+      "approach": [
+        6,
+        26
+      ],
+      "cap": [
+        6,
+        27
+      ],
+      "target_key": "paldea:sv:poco_path"
+    },
+    {
+      "role": "upper_return",
+      "approach": [
+        33,
+        4
+      ],
+      "cap": [
+        33,
+        3
+      ],
+      "target_key": "paldea:sv:poco_path"
+    }
+  ]
+}
