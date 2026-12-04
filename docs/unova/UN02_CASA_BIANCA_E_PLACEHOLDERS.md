@@ -1,0 +1,27 @@
+# UN02 — casa de Bianca e placeholders de Kanto
+
+Autorização de Gabriel em 04/12/2026: enquanto faltarem sprites definitivos BW1, usar personagens de Kanto como placeholders **só para QA de Unova**, e desenhar a casa de Bianca no tileset Kanto. Conservar atores/narrativa de Unova e as artes BW1 já localizadas de Cheren e Bianca. Nenhum ajuste em Kanto.
+
+## Casa de Bianca: desenho autoral de um térreo funcional
+
+![Planta da casa de Bianca](CASA_BIANCA_PLANTA_QA.svg)
+
+O [trecho do gameplay White BW1 a partir de 11:00](https://www.youtube.com/watch?v=K_z-54S5Lsg&t=660s) indica a visita nessa parte do prólogo. A [referência de Nuvema](https://bulbapedia.bulbagarden.net/wiki/Nuvema_Town#Bianca's_house) localiza a casa a sudoeste e confirma a conversa com o pai antes da ida ao laboratório. O desenho recria a função da sala: entrada ao sul, móveis fora do corredor, tapete e área central livre para a cena. É uma adaptação de 15×11, não uma cópia exata ou um rip de cenário. O andar de cima não é necessário para a cena e não recebe mapa separado.
+
+A malha utiliza os IDs de tile do papel 7, **Interior general**, do [Essentials FRLG 21.1/1.1](https://eeveeexpo.com/resources/1797/). São **IDs de tile**, não MapIDs. O código aceita uma reprodução anônima em RAM somente quando as três entradas da fonte correspondem aos SHA-256 fixados e os tiles têm as passagens previstas. O CI desta rodada valida o desenho e o caminho interno, **não** recebe a paleta binária para renderizar nem liga a porta externa. A planta SVG usa cores/esquema próprios e não distribui gráficos de terceiros. A chegada interna (7,9) fica um tile antes da saída (7,10), com corredor até a cena e saída livre mesmo com Bianca e o pai presentes.
+
+Antes de reservar o MapID do interior ou desenhar a fachada física em Nuvema, verificar o registro central e o perfil-alvo, o ponto sudoeste e a conectividade com o caminho existente, sem ocupar a porta da casa inicial, a do laboratório ou o agente. Não escrever na instalação, não alterar os 7 mapas existentes e não ativar transferências antes de provar ida e volta. O cômodo existe por uma cena narrativa, não como interior decorativo.
+
+## Artes provisórias: já presentes no Decades fixado
+
+| Ator lógico de Unova | Referência provisória de Kanto |
+| --- | --- |
+| Juniper | Professor Oak (`NPC_DPP_Professor_Oak`) |
+| Mãe do jogador | Daisy Oak (`NPC_FRLG_Daisy_Oak`) |
+| Pai de Bianca | Gentleman (`NPC_FRLG_Gentleman`) |
+| N | Ruin Maniac em campo, `KANTOIAN_FRLG_RUIN_MANIAC` só como retrato |
+| Ghetsis | Mr. Fuji (`NPC_FRLG_Mr_Fuji`) |
+
+Referenciar as imagens existentes da base com hashes fixados; não copiar um pacote de sprites. Nomes, classes, equipes, flags e diálogos **não** mudam para Kanto. Não usar Gary. A troca futura de arte não deve mudar o ator/evento. Os placeholders não são confirmação do sprite definitivo BW1 nem de escala/renderização no motor.
+
+**Próxima prova:** montar a paleta de fonte em cópia isolada, validar a porta externa e o retorno, ligar a cena ao evento único do prólogo, testar eventos no Windows em vaga combinada. Nenhuma fase nativa ou jogável foi adicionada ao ramo por este desenho. Castelo 4040, Rota 2 4047 e escolhas dos lendários seguem inalterados.
