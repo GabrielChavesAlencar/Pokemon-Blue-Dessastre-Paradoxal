@@ -36,10 +36,10 @@ jobs:
           set -euo pipefail
           ruby -c qa/mapid_lab/alola_seam_iki_gate.rb
           ruby qa/mapid_lab/alola_seam_iki_gate_test.rb
-          ! grep -E 'Game\.save|pbTransferPlayer|File\.binwrite|Game_Map\.prepend|\$game_variables|\$game_switches' qa/mapid_lab/alola_seam_iki_gate.rb
+          if grep -E 'Game\.save|pbTransferPlayer|File\.binwrite|Game_Map\.prepend|\$game_variables|\$game_switches' qa/mapid_lab/alola_seam_iki_gate.rb; then exit 1; fi
           ruby -c qa/mapid_lab/alola_seam_iki_windows.rb
           python qa/mapid_lab/alola_seam_iki_windows.py --emit-ruby > "$RUNNER_TEMP/ap06g-generated.rb"
           ruby -c "$RUNNER_TEMP/ap06g-generated.rb"
           grep -F 'branches: [qa/mapid-alola-hau-iki-seam-native]' .github/workflows/mapid-lab-alola-seam-iki-native-parked.yml
-          ! grep -E -e 'workflow_dispatch|qa/mapid-pilot-alola-(iki|seam-contract)' .github/workflows/mapid-lab-alola-seam-iki-native-parked.yml
+          if grep -E -e 'workflow_dispatch|qa/mapid-pilot-alola-(iki|seam-contract)' .github/workflows/mapid-lab-alola-seam-iki-native-parked.yml; then exit 1; fi
           echo MAPID_ALOLA_AP06G_PARKED_EXECUTOR_AND_EXACT_WITNESS_OK

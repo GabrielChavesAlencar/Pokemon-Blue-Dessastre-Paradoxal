@@ -69,8 +69,8 @@ def native_runner(source):
         ('PROBE = "alola_hau_campaign_native_probe.rb"', 'PROBE = "alola_seam_iki_generated.rb"'),
         ('load "Data/alola_hau_campaign_native_probe.rb"', 'load "Data/alola_seam_iki_generated.rb"'),
         ("MAPID_ALOLA_AP06F_SCRATCH_CAMPAIGN_FIXED_HAU_AND_CONTROL_OK", NATIVE_MARKER),
-        ('and "map6010.rxdata" not in uncompiled_files',
-         'and not set(uncompiled_files).intersection({"map6000.rxdata","map6010.rxdata","map6028.rxdata"})'),
+        ('"map6010.rxdata" not in uncompiled_files',
+         'not set(uncompiled_files).intersection({"map6000.rxdata","map6010.rxdata","map6028.rxdata"})'),
         ('helpers=("alola_hau_native_witness.rb","alola_hau_scaler_exemption.rb")',
          'helpers=("alola_hau_native_witness.rb","alola_hau_scaler_exemption.rb",\n'
          '             "alola_seam_iki_gate.rb","alola_seam_iki_windows.rb")'),
