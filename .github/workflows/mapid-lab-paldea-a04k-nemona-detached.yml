@@ -7,6 +7,8 @@ on:
       - 'qa/mapid_lab/paldea_a04k_nemona_detached.py'
       - 'qa/mapid_lab/test_paldea_a04k_nemona_detached.py'
       - 'qa/mapid_lab/paldea_nemona_motion_native*'
+      - 'qa/mapid_lab/paldea_nemona_roster_native*'
+      - 'qa/mapid_lab/test_paldea_nemona_roster_native.py'
 permissions:
   contents: read
 concurrency:
@@ -32,3 +34,6 @@ jobs:
           python3 qa/mapid_lab/test_paldea_a04k_nemona_detached.py -v
           python3 -m py_compile qa/mapid_lab/paldea_nemona_motion_native.py
           ruby -c qa/mapid_lab/paldea_nemona_motion_native.rb
+          python3 -m py_compile qa/mapid_lab/paldea_nemona_roster_native.py
+          ruby -c qa/mapid_lab/paldea_nemona_roster_native.rb
+          python3 qa/mapid_lab/test_paldea_nemona_roster_native.py -v
