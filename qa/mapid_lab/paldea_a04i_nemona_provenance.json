@@ -1,0 +1,44 @@
+{
+  "schema": "blue-mapid-paldea-a04i-nemona-provenance-v1",
+  "scope": "source_only_do_not_mount_or_redistribute",
+  "repo": "HazyCrazy/Pokemon-Decades",
+  "commit": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "assets": [
+    {
+      "role": "overworld_4x4",
+      "path": "Graphics/Characters/NPC_SV_Nemona.png",
+      "git_blob": "32ec094f4e4e537c5b30d338d6a68fd6da6f95e7",
+      "bytes": 8221,
+      "sha256": "3652ab23c28b811a206146ed4b4bf0c57a19d0f27b7cd9d928a1db72f623d3b3",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "role": "battle_portrait",
+      "path": "Graphics/Trainers/PALDEAN_SV_NEMONA.png",
+      "git_blob": "40b3b1401b756c80486992016ddeae3d3b30d6d5",
+      "bytes": 2570,
+      "sha256": "e362e8c21874cf85414c542866f55eefae26c0fe7c4151e959931053ae61749f",
+      "width": 160,
+      "height": 160
+    },
+    {
+      "role": "trainer_type",
+      "path": "PBS/trainer_types_CTPBS.txt",
+      "git_blob": "efe1085d4e5d8195bac3f3b8be1eb90ad41563ba",
+      "bytes": 84462,
+      "sha256": "8b820df086873021f9afe8bf9d29e584d9b9612b15ef3ca7473052a3c1b296f2"
+    },
+    {
+      "role": "upstream_credits",
+      "path": "Credits.txt",
+      "git_blob": "0c62eb9c112364b9589e9e64793b60397ff2faef",
+      "bytes": 76002,
+      "sha256": "99875ea0c8b0cb9b059f11896bc91cb3b166e60091211149c9c94359f75453af"
+    }
+  ],
+  "type_label": "PALDEAN_SV_NEMONA",
+  "tested_scene": false,
+  "placed": false,
+  "redistribute": false
+}

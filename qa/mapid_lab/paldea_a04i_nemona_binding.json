@@ -1,0 +1,38 @@
+{
+  "schema": "blue-mapid-paldea-a04i-nemona-binding-source-v1",
+  "purpose": "detached_pending_native_scene",
+  "map": 8012,
+  "map_pin": "4193f2da006d8e75637568c2b47090e5fe70c9e2523afe86dd059dc29fcf8fd0",
+  "role": "Nemona second battle (not Champion rematch)",
+  "player_point": [
+    28,
+    2
+  ],
+  "player_facing_after_actor_approach": 2,
+  "candidate_actor_steps": [
+    [
+      28,
+      5
+    ],
+    [
+      28,
+      4
+    ],
+    [
+      28,
+      3
+    ]
+  ],
+  "actor_facing": 8,
+  "gate_approach": [
+    28,
+    1
+  ],
+  "closed_gate": [
+    28,
+    0
+  ],
+  "player_action_or_touch_condition": null,
+  "story_receipt": null,
+  "mount_scene": false
+}
