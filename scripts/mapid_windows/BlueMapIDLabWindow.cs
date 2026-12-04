@@ -12,12 +12,7 @@ internal static class BlueMapIDLabWindow
     private static int Main(string[] args)
     {
         BlueMapIDLabSetup.EnableLongScratchPaths();
-        if (args.Length != 0)
-        {
-            Console.OutputEncoding = new System.Text.UTF8Encoding(false);
-            Console.InputEncoding = new System.Text.UTF8Encoding(false);
-            return BlueMapIDLabSetup.Main(args);
-        }
+        if (args.Length != 0) return BlueMapIDLabSetup.Main(args);
         return Run(() => BlueMapIDLabSetup.Main(new string[0]));
     }
 
