@@ -1,0 +1,18 @@
+name: MapID Lab - adapted startup engine boundary fixture
+on:
+  push:
+    branches: [qa/mapid-five-starts-source]
+    paths: ['scripts/mapid_windows/RegionalStartRuntime.rb', 'tests/mapid_five_starts_runtime_fixture.rb', '.github/workflows/mapid-five-starts-runtime-fixture.yml']
+permissions:
+  contents: read
+jobs:
+  runtime-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c 'scripts/mapid_windows/RegionalStartRuntime.rb'
+          ruby 'tests/mapid_five_starts_runtime_fixture.rb' "$PWD/scripts/mapid_windows/RegionalStartPlan.rb" "$PWD/scripts/mapid_windows/RegionalStartRuntime.rb"
