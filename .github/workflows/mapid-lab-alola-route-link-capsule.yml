@@ -1,0 +1,43 @@
+name: "Blue MapID Lab AP06a - cápsula inerte Iki-Rota 1"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-route-link-capsule.yml'
+      - 'qa/mapid_lab/alola_route_link_capsule*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap06a-alola-capsule-light
+  cancel-in-progress: true
+jobs:
+  capsule:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/alola_mahalo_layout.json
+            qa/mapid_lab/alola_mahalo_stage.py
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/alola_opening_topology.py
+            qa/mapid_lab/alola_route_link_capsule*
+            qa/mapid_lab/kanto_remap_candidate.json
+            server/ruby_marshal.py
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/pbs.py
+      - name: Conferir autoria, página inerte e restauração exata em memória
+        run: |
+          python qa/mapid_lab/alola_route_link_capsule.py
+          python qa/mapid_lab/alola_route_link_capsule_test.py

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "status": "inert_memory_only",
+  "campaign_gate": "pending_usum_first_hau_battle",
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_1",
+  "native_evidence": {
+    "6000": 47247903207,
+    "6010": 47308511074
+  },
+  "claims": [
+    {
+      "source_id": 6010,
+      "source_key": "alola:usum:route_01",
+      "event_id": 1,
+      "direction": "N",
+      "touch": [
+        7,
+        1
+      ],
+      "outside": [
+        7,
+        0
+      ],
+      "destination_id": 6000,
+      "landing": [
+        14,
+        24
+      ],
+      "facing": 8
+    },
+    {
+      "source_id": 6000,
+      "source_key": "alola:usum:iki_town",
+      "event_id": 1,
+      "direction": "S",
+      "touch": [
+        14,
+        25
+      ],
+      "outside": [
+        14,
+        26
+      ],
+      "destination_id": 6010,
+      "landing": [
+        7,
+        2
+      ],
+      "facing": 2
+    }
+  ],
+  "enabled_links": 0,
+  "enabled_transfer_commands": 0
+}
