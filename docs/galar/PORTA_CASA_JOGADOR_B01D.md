@@ -1,0 +1,7 @@
+# B01d | ensaio local Postwick ↔ casa do jogador
+
+Terreno anterior comprovado no [Windows 47323768623](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47323768623), em commit `a8db46faf02ea02ec7b04ef0d53ac74c9a484638`. O ensaio de porta valida também o recibo fixado daquele trabalho, não apenas o texto de uma barra. Uma única rodada Windows fica parada em [rascunho](qa/B01D_PLAYER_HOME_ROUNDTRIP_WINDOWS_DRAFT.yml) até liberação.
+
+Em cópia descartável, uma ação de frente para a fachada (8,11) de Postwick, aproximação (8,12), deve chegar à casa (12,11). Outra ação no limite sul (12,12) da casa deve devolver o personagem à mesma aproximação de Postwick. Conferir 96 passos normais, duas ações reais e três tentativas bloqueadas (as duas soleiras a pé e a entrada da Weald). Exigir que a Weald não aceite ação e nem esteja montada. A ida e volta não usa qualquer rota, hall, interior de Hop, NPC, escolha de inicial ou estado de história.
+
+O tile 1993 desenha a porta, mas não será confundido com um bloqueio. O ensaio troca temporariamente apenas a célula (8,11) da camada 1 por uma peça sólida autenticada da **mesma** fachada Kanto (1992), para provar a ação nativa em limite realmente bloqueado. Preserva as demais células, o Kanto, arts e tabelas; restaura os dois mapas do ensaio byte a byte, não grava save nem altera o grafo. Isso não escolhe a futura solução visual ou ativa a porta em produção.

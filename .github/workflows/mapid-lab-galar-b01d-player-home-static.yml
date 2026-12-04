@@ -1,0 +1,25 @@
+name: "MapID Lab Galar | B01d plano da porta isolada"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01d-player-home-native]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01d-player-home-static.yml'
+      - 'qa/mapid_lab/*b01d_player_home*'
+      - 'docs/galar/qa/B01D_PLAYER_HOME_ROUNDTRIP_WINDOWS_DRAFT.yml'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          test ! -e .github/workflows/mapid-lab-galar-b01d-player-home-native.yml
+          python3 -m py_compile qa/mapid_lab/galar_b01d_player_home_native.py
+          ruby -c qa/mapid_lab/galar_b01d_player_home_native.rb
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
+          echo 'MAPID_GALAR_B01D_PLAYER_HOME_STATIC_CONTRACT_OK planned_actions=2 active=0 windows=0'
