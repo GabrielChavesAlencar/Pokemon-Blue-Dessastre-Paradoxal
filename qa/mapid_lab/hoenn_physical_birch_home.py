@@ -116,10 +116,23 @@ def event_shape(m):
     }
 
 
-def compose(maps,tiles):
+MAP_PATHS=("Data/Map2000.rxdata","Data/Map2004.rxdata","Data/Map2001.rxdata")
+
+
+def projected_preimage(raw,source,path):
+    need(type(raw) is bytes,f"{path} must be immutable projected bytes")
+    m=loads(raw)
+    fields=("@width","@height","@data")
+    need(m.name==source.name=="RPG::Map" and all(m.attrs[k]==source.attrs[k] for k in fields) and
+         m.attrs["@events"]=={} and m.attrs["@encounter_list"]==[],f"{path}: not the empty owned Hoenn projection")
+    return m
+
+
+def compose_candidate_maps(maps,tiles,projected,mother):
     layout,source_exit=audited_route(maps,tiles)
-    mother=mom_art(maps[8].attrs["@events"])
-    outside,inside,route=map(clean,(maps[7],maps[8],maps[101]))
+    paths=MAP_PATHS
+    need(set(projected)==set(paths),"Hoenn composition requires exactly three empty, owned projection inputs")
+    outside,inside,route=[projected_preimage(projected[p],maps[i],p) for p,i in zip(paths,(7,8,101))]
     protected=[deepcopy(m.attrs) for m in (outside,inside)]
     append_event(outside,"HN_HouseFromLittleroot",5,8,event_page(warp=(2004,10,10),touch=True))
     append_event(inside,"HN_StairDown",28,3,event_page(warp=(2004,10,5),touch=True))
@@ -156,12 +169,24 @@ def compose(maps,tiles):
         p=b[i]
         need(p["at"]==xy and p["trigger"]==0 and not p["through"] and p["graphic"]==asset and
              p["ops"]==[(355,0,[f"{HANDLER}.{callback}"]),(0,0,[])],"unexpected house interaction")
-    candidate_route=serialize(route,EVENT_CLASSES)
-    route=create_route(maps,{"Data/Map2001.rxdata":candidate_route}.__getitem__,layout)
-    return dict(marker=MARKER,source_exit_name=source_exit,exact_mom=mother,
+    route=create_route(maps,projected.__getitem__,layout)
+    data=dict(zip(paths,(*written,route)))
+    events={paths[0]:a,paths[1]:b,paths[2]:event_shape(loads(route))}
+    return data,events,dict(marker=MARKER,source_exit_name=source_exit,exact_mom=mother,
         map_sha256=dict(zip(("2000","2004","2001"),map(sha,(*written,route)))),
         owned_event_counts={"2000":len(a),"2004":len(b),"2001":5},layout=layout,
         installed=False,native=False,legitimate_runtime_receipt=False,saves_used=0)
+
+
+def empty_source_projection_for_test(maps):
+    return {p:serialize(clean(maps[i]),EVENT_CLASSES) for p,i in zip(MAP_PATHS,(7,8,101))}
+
+
+def compose(maps,tiles):
+    """Historical read-only audit output; not the stable package entry point."""
+    _,_,receipt=compose_candidate_maps(maps,tiles,empty_source_projection_for_test(maps),
+                                       mom_art(maps[8].attrs["@events"]))
+    return receipt
 
 
 if __name__=="__main__":

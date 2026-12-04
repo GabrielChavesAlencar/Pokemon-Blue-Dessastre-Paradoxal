@@ -270,6 +270,21 @@ class BirchPhysicalBridgeTest < Minitest::Test
     assert_empty $flags
   end
 
+  def test_legacy_or_traveler_with_existing_party_never_receives_a_new_starter
+    P.saved={}
+    owned=Pokemon.new(:MUDKIP,25)
+    $player.party << owned
+    $flags={"starter"=>"MUDKIP","met_birch"=>true,"birch_rescued"=>true}
+    before=$flags.dup
+    refute touch(1)
+    B::BALLS.each_key { |sp| refute ball(sp) }
+    assert_equal before,$flags
+    assert_equal 1,$player.party.length
+    assert_same owned,$player.party.first
+    assert_empty $history
+    assert PokemonMapFactory.new.isPassableFromEdge?(10,-1)
+  end
+
   def test_missing_receipt_never_binds_or_changes_state
     B.instance_variable_set(:@bound,nil)
     Dir.mktmpdir do |root|
