@@ -1,5 +1,5 @@
 name: 'Alola AP04b - trilha externa de Mahalo no Windows'
-run-name: 'AP04b Windows isolado: trilha externa de Mahalo 6028'
+run-name: 'AP04b Windows: duas escadas de Mahalo 6028 e quatro bloqueios'
 on:
   push:
     branches: [qa/mapid-alola-mahalo-trail-native]
