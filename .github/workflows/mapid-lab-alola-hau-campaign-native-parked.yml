@@ -1,5 +1,5 @@
 name: "Blue MapID Lab AP06f - Hau em campanha (ramo estacionado)"
-run-name: 'AP06d Windows isolado: Hau, variante Rowlet, vitória e derrota'
+run-name: 'AP06f Windows isolado: Hau fixo no modo História normal'
 on:
   push:
     branches: [qa/mapid-pilot-alola-hau-campaign-native]
@@ -70,7 +70,7 @@ jobs:
           ruby -c qa/mapid_lab/alola_hau_campaign_native_probe.rb
           if ($LASTEXITCODE -ne 0) { throw 'Observador Ruby inválido.' }
           python qa/mapid_lab/alola_hau_campaign_native_runner.py .blue-work/kanto-mapid-reindexed-178 "$env:RUNNER_TEMP/blue-alola-hau-campaign-kanto.json" "$env:RUNNER_TEMP/blue-alola-hau-campaign-mesa" "$env:RUNNER_TEMP/blue-alola-hau-campaign-native.json"
-          if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação do mapa e da caminhada no Game.exe.' }
+          if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação de vitória, derrota e controle de escalonamento no Game.exe.' }
       - name: Anexar só recibo de teste
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
