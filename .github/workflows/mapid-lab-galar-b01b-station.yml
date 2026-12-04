@@ -1,0 +1,24 @@
+name: "MapID Lab Galar | B01b Wedgehurst station static gate"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01b-station]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01b-station.yml'
+      - 'qa/mapid_lab/galar_wedgehurst_station*'
+      - 'qa/mapid_lab/test_galar_wedgehurst_station.py'
+      - 'docs/galar/WEDGEHURST_ESTACAO_B01B.md'
+permissions:
+  contents: read
+concurrency:
+  group: galar-b01b-station-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  station-terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
