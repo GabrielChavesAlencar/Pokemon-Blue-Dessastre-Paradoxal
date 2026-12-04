@@ -22,6 +22,7 @@ module BlueMapIDHoennBirchPhysical
     return false if @bound
     return false unless receipt.is_a?(Hash) && receipt["marker"]==LOCK && receipt["map_id"]==MAP &&
       receipt["proof_branch"]=="hoenn_physical_opening" && receipt["home_and_cold_resume_proved"].equal?(true) &&
+      receipt["home_mother_source_proved"].equal?(true) &&
       installed_map_digests?(receipt["map_sha256"]) &&
       stock_mom_valid? &&
       Digest::SHA256.file("Graphics/Characters/Object_Ball.png").hexdigest==BALL_DIGEST &&

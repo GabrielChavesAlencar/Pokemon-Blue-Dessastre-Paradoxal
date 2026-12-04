@@ -269,7 +269,7 @@ class BirchPhysicalBridgeTest < Minitest::Test
     Dir.mktmpdir do |root|
       Dir.chdir(root) do
         refute B.bind!({"marker"=>B::LOCK,"map_id"=>B::MAP,
-          "proof_branch"=>"hoenn_physical_opening","home_and_cold_resume_proved"=>true,"map_sha256"=>{"2000"=>"1"*64,"2001"=>"2"*64,"2004"=>"3"*64}})
+          "proof_branch"=>"hoenn_physical_opening","home_and_cold_resume_proved"=>true,"home_mother_source_proved"=>true,"map_sha256"=>{"2000"=>"1"*64,"2001"=>"2"*64,"2004"=>"3"*64}})
       end
     end
     refute touch

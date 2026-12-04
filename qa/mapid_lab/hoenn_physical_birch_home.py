@@ -6,9 +6,9 @@ import struct
 from urllib.request import urlopen
 
 from hoenn_physical_birch_source import (
-    STOCK, authored_scope, create_route, need, physical_layout, scope_edges, sha,
+    REV, STOCK, authored_scope, create_route, need, physical_layout, sha,
 )
-from pilot_hoenn import EVENT_CLASSES, HOME_EXIT_X, HOME_EXIT_Y, PEOPLE, START, append_event, command, event_page, reachable, serialize
+from pilot_hoenn import EVENT_CLASSES, HOME_EXIT_X, HOME_EXIT_Y, PEOPLE, START, append_event, command, event_page, open_tile, reachable, serialize
 from server.ruby_marshal import loads, text
 
 MOM="NPC_GSC_Mom"
@@ -18,7 +18,33 @@ HANDLER="BlueMapIDHoennBirchPhysical"
 MARKER="MAPID_HOENN_PHYSICAL_HOME_SOURCE_COMPOSITION_ONLY"
 
 
-def mom_art():
+def mom_art(source_events):
+    actors=[]
+    for e in source_events.values():
+        at=[e.attrs["@x"],e.attrs["@y"]]
+        labels=[text(page.attrs["@graphic"].attrs["@character_name"]) for page in e.attrs["@pages"]]
+        if at==[4,8] or any("mom" in value.lower() or "mother" in value.lower() for value in labels):
+            actors.append(dict(at=at,labels=labels,name=text(e.attrs["@name"])))
+    aligned=[a for a in actors if a["at"]==[4,8] and a["labels"]==[MOM]]
+    if len(aligned)!=1:
+        return dict(verified=False,reason="donor Map008 lacks the exact prior-pilot Mom binding at (4,8)",source_events=actors)
+    exact=mom_stock()
+    donor=f"https://raw.githubusercontent.com/SocomSeal/The-PMon-World-Project/{REV}/Graphics/Characters/{MOM}.png"
+    from urllib.error import HTTPError
+    try:
+        with urlopen(donor,timeout=20) as f:
+            need(f.geturl()==donor,"unexpected donor asset redirect")
+            raw=f.read(SIZE+1)
+    except HTTPError as error:
+        if error.code!=404:
+            raise
+        return dict(verified=False,reason="exact donor event exists but its own art bytes are unavailable",source_events=actors)
+    if len(raw)!=SIZE or sha(raw)!=exact["sha256"]:
+        return dict(verified=False,reason="donor sprite differs byte-for-byte from available stock",source_events=actors)
+    return dict(verified=True,source_events=actors,**exact)
+
+
+def mom_stock():
     url=f"https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/{STOCK}/Graphics/Characters/{MOM}.png"
     with urlopen(url,timeout=20) as f:
         need(f.geturl()==url,"unexpected stock art redirect")
@@ -56,11 +82,28 @@ def audited_route(maps,tiles):
     need([raw["@x"],raw["@y"]]==[10,11] and tuple(HOME_EXIT_X)==(10,11) and HOME_EXIT_Y==11,
          "Hoenn author house source exit changed")
     layout=physical_layout(maps,tiles)
-    edges,_,_=scope_edges(maps,tiles)
+    # A doorway edge must depart from its actual trigger tile, not from the
+    # adjacent landing/standing coordinate. The earlier audit only validated
+    # those landings and would falsely bypass a removed door when reused here.
+    edges={}
+    def connect(a,b):
+        edges.setdefault(a,[]).append(b)
+    connect((7,5,8),(8,10,10))
+    connect((8,28,3),(8,10,5))
+    connect((8,10,4),(8,28,4))
+    for x in HOME_EXIT_X:
+        connect((8,x,11),(7,5,9))
+    for x in (10,11):
+        connect((7,x,0),(101,x,19))
+        connect((101,x,19),(7,x,0))
+    triggers=sorted(edges)
+    blocked_thresholds=[p for p in triggers if not open_tile(maps[p[0]],tiles[p[0]],*p[1:])]
+    layout["source_touch_thresholds_impassable"]=blocked_thresholds
     stands={(8,26,4),(8,4,9)}
     objects={(8,26,3),(8,4,8)}
     exits={(8,x,11) for x in HOME_EXIT_X}
-    reachable(START,stands|{(8,10,5),(8,28,4)},tiles,maps,edges,objects)
+    if not blocked_thresholds:
+        reachable(START,stands|{(8,10,5),(8,28,4),(7,5,9),(101,10,18),(101,11,18)},tiles,maps,edges,objects)
     need(not reachable(START,set(),tiles,maps,edges,objects|exits,exhaust=True).intersection(
         {(7,5,9),(101,10,18),(101,11,18)}),"closed home door has a physical bypass")
     return layout,text(raw["@name"])
@@ -79,6 +122,7 @@ def event_shape(m):
 
 def compose(maps,tiles):
     layout,source_exit=audited_route(maps,tiles)
+    mother=mom_art(maps[8].attrs["@events"])
     outside,inside,route=map(clean,(maps[7],maps[8],maps[101]))
     protected=[deepcopy(m.attrs) for m in (outside,inside)]
     append_event(outside,"HN_HouseFromLittleroot",5,8,event_page(warp=(2004,10,10),touch=True))
@@ -87,7 +131,8 @@ def compose(maps,tiles):
     for x in HOME_EXIT_X:
         append_event(inside,f"HN_HomeExit_{x}",x,11,page_exit(x))
     append_event(inside,"HN_Clock",26,3,event_page(script=f"{HANDLER}.home_clock"))
-    append_event(inside,"HN_Mae",4,8,event_page(script=f"{HANDLER}.home_mother",sprite=MOM))
+    if mother["verified"]:
+        append_event(inside,"HN_Mae",4,8,event_page(script=f"{HANDLER}.home_mother",sprite=MOM))
     written=[serialize(m,EVENT_CLASSES) for m in (outside,inside)]
     shapes=[]
     for raw,base in zip(written,protected):
@@ -95,7 +140,7 @@ def compose(maps,tiles):
         need(all(compiled.attrs[k]==base[k] for k in base if k!="@events"),"a protected terrain field changed")
         shapes.append(event_shape(compiled))
     a,b=shapes
-    need(set(a)=={1} and set(b)=={1,2,3,4,5,6},"unaudited extra house/town events")
+    need(set(a)=={1} and set(b)==(set(range(1,7)) if mother["verified"] else set(range(1,6))),"unaudited extra house/town events")
     need(a[1]==dict(name="HN_HouseFromLittleroot",at=[5,8],trigger=1,through=True,graphic="",
                     ops=[(201,0,[0,2004,10,10,2,0]),(0,0,[])]),"wrong authentic entrance")
     for i,xy,dest in ((1,[28,3],[10,5]),(2,[10,4],[28,4])):
@@ -108,13 +153,16 @@ def compose(maps,tiles):
              p["ops"]==[(111,0,[12,f"{HANDLER}.home_exit_allowed?({x})"]),(201,1,[0,2000,5,9,2,0]),
                         (411,0,[]),(355,1,[f"{HANDLER}.home_denied({x})"]),(412,0,[]),(0,0,[])],
              "a house threshold bypasses the clock/Mom predicate")
-    for i,xy,asset,callback in ((5,[26,3],"","home_clock"),(6,[4,8],MOM,"home_mother")):
+    actions=[(5,[26,3],"","home_clock")]
+    if mother["verified"]:
+        actions.append((6,[4,8],MOM,"home_mother"))
+    for i,xy,asset,callback in actions:
         p=b[i]
         need(p["at"]==xy and p["trigger"]==0 and not p["through"] and p["graphic"]==asset and
              p["ops"]==[(355,0,[f"{HANDLER}.{callback}"]),(0,0,[])],"unexpected house interaction")
     candidate_route=serialize(route,EVENT_CLASSES)
     route=create_route(maps,{"Data/Map2001.rxdata":candidate_route}.__getitem__,layout)
-    return dict(marker=MARKER,source_exit_name=source_exit,exact_mom=mom_art(),
+    return dict(marker=MARKER,source_exit_name=source_exit,exact_mom=mother,
         map_sha256=dict(zip(("2000","2004","2001"),map(sha,(*written,route)))),
         owned_event_counts={"2000":len(a),"2004":len(b),"2001":5},layout=layout,
         installed=False,native=False,legitimate_runtime_receipt=False,saves_used=0)
