@@ -77,18 +77,14 @@ def wait(job, pid, game, slot, proof, nonce, key, *, expected=None, timeout=45, 
                        (log.read_text(encoding="utf-8", errors="replace")[-5000:] if log.is_file() else ""))
 
 
-def one_region(game, proof_root, region):
+def one_region(game, proof_root, region, saves):
     idx, pos, starters = CASES[region]
     root = proof_root / region.lower()
-    home = root / "home"
-    roaming, local = home / "roaming", home / "local"
-    saves = roaming / SAVE_DIR
-    for path in (saves, local):
-        path.mkdir(parents=True)
+    root.mkdir()
+    saves.mkdir(exist_ok=False)
     slot = saves / "File A.rxdata"
     case_env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
-    case_env.update(APPDATA=str(roaming), LOCALAPPDATA=str(local), USERPROFILE=str(home), HOME=str(home),
-                    BLUE_MAPID_FIVE_SAVES=str(saves), BLUE_MAPID_FIVE_REGION=region,
+    case_env.update(BLUE_MAPID_FIVE_SAVES=str(saves), BLUE_MAPID_FIVE_REGION=region,
                     GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
     prefix = ",".join(map(str, (region, *pos, starters[0], 5))) + ","
     pid_new = None
@@ -200,8 +196,30 @@ def run(root, tmp, mesa, revision):
             added.append(hook)
             stream.write(Path(__file__).with_suffix(".rb").read_bytes())
         script.write_bytes(inject(raw))
-        for region in CASES:
-            results[region] = one_region(game, proof, region)
+        # mkxp uses the Windows known folder, not child APPDATA overrides.
+        # The preceding runner-only regression made this disposable Kanto save.
+        saves = d.all_parents(Path(os.environ["APPDATA"]) / SAVE_DIR)
+        old_slot = d.plain(saves / "File A.rxdata")
+        d.need(old_slot.is_file() and sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
+               "expected the preceding disposable Kanto regression slot")
+        before_save = sha256(old_slot.read_bytes()).hexdigest()
+        held = d.plain(saves.with_name("Windows Isolado - five-start QA prior"))
+        d.need(not os.path.lexists(held), "disposable Kanto holding folder already exists")
+        saves.rename(held)
+        try:
+            for region in CASES:
+                saved_case = d.plain(saves.with_name("Windows Isolado - five-start QA " + region))
+                d.need(not os.path.lexists(saved_case), "disposable regional holding folder already exists")
+                try:
+                    results[region] = one_region(game, proof, region, saves)
+                finally:
+                    if os.path.lexists(saves):
+                        d.all_parents(saves).rename(saved_case)
+        finally:
+            d.need(not os.path.lexists(saves), "unexpected active test save directory")
+            held.rename(saves)
+            d.need(sha256(old_slot.read_bytes()).hexdigest() == before_save,
+                   "preceding disposable Kanto save changed")
     finally:
         script.write_bytes(raw)
         for item in added:
