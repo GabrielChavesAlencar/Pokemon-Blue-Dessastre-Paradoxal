@@ -5,6 +5,8 @@ name: "Kalos · Contrato da dupla na Fábrica"
     paths:
       - '.github/workflows/kalos-campaign-factory-contract.yml'
       - 'scripts/regions/KalosBallFactory.rb'
+      - 'qa/kalos_laverre_factory_scientists_windows/**'
+      - 'tests/test_kalos_laverre_factory_scientists_windows.py'
       - 'tests/kalos_factory_pair_contract.rb'
 permissions:
   contents: read
@@ -18,9 +20,18 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/regions/KalosBallFactory.rb
+            /scripts/regions/
+            /qa/kalos_laverre_factory_scientists_windows/
+            /qa/kalos_fossil_windows/standalone.py
+            /qa/kalos_fossil_windows/windows_sources.json
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /server/ruby_marshal.py
+            /data/regions/kalos/opening-original-layouts.json
+            /tests/test_kalos_laverre_factory_scientists_windows.py
             /tests/kalos_factory_pair_contract.rb
       - name: Verificar contato, time e limpeza da dupla
         run: |
           ruby -c scripts/regions/KalosBallFactory.rb
           ruby tests/kalos_factory_pair_contract.rb
+          PYTHONPATH=.:scripts/regions python3 -B -m unittest discover -s tests -p test_kalos_laverre_factory_scientists_windows.py

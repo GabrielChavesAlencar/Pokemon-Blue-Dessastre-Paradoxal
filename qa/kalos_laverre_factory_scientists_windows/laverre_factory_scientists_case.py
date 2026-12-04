@@ -99,6 +99,9 @@ def geometry(sheets,ids):
     return maps,rows
 
 SOURCE_PAIR_BLOB="c1641c09bb2da88525a5c8dc8444f4ff013460fd"
+# Historical native diagnostic: explicitly separate the broken baseline from
+# the production runtime. This proof can never certify the fixed runtime.
+HISTORICAL_FACTORY_RUNTIME="qa/kalos_laverre_factory_scientists_windows/fixtures/KalosBallFactory.before-production-fix.rb"
 PAIR_RUNTIME="KalosBallFactoryPairCandidate.rb"
 CONTACT_FIX=((b'"FLARE_CELOSIA"',b'"KALOS_FACTORY_FLARE_CELOSIA"'),
              (b'"FLARE_BRYONY"',b'"KALOS_FACTORY_FLARE_BRYONY"'))
@@ -228,7 +231,7 @@ def stage(game,archive,seven,unpack,result):
     checked_stock(game)
     pins={
         "scripts/regions/kalos_ball_factory.py":"fb3599324b6c078a03914bc734eb5674f9564584",
-        "scripts/regions/KalosBallFactory.rb":"c1641c09bb2da88525a5c8dc8444f4ff013460fd",
+        HISTORICAL_FACTORY_RUNTIME:SOURCE_PAIR_BLOB,
         "scripts/regions/kalos_laverre_gym.py":"2504f81943220368c2b4d71683156f4df958fe5d",
         "scripts/regions/KalosLaverreGym.rb":"7139bba376e9165a4a231237863d99bf0814c45f",
         "scripts/regions/kalos_laverre_services.py":"f3fc07a84f39bc0cabecaa6498db06549b424e5a",
@@ -264,7 +267,8 @@ def stage(game,archive,seven,unpack,result):
     sheets,graphics,tiles=city_palette(source,loads(read(game,"Data/Tilesets.rxdata")))
     maps,rows=geometry(sheets,ids)
     pbs=pair_pbs(game)
-    candidate=pair_candidate(read(ROOT,"scripts/regions/KalosBallFactory.rb"))
+    baseline=read(ROOT,HISTORICAL_FACTORY_RUNTIME)
+    candidate=pair_candidate(baseline)
     updated=index.copy()
     max_order=max(v.attrs["@order"] for v in index.values())
     for addition,(symbol,idx) in enumerate(ids.items(),1):
@@ -287,7 +291,7 @@ def stage(game,archive,seven,unpack,result):
         file.write(candidate)
     for filename in RUNTIME:
         with (data/filename).open("xb") as f:
-            f.write(read(ROOT,f"scripts/regions/{filename}"))
+            f.write(baseline if filename==factory.RUNTIME else read(ROOT,f"scripts/regions/{filename}"))
     for filename,source in (("RegionsData.rb",region_data(ROOT)),("Regions.rb",read(ROOT,REGIONS_RUBY))):
         with (data/filename).open("xb") as f:
             f.write(source)

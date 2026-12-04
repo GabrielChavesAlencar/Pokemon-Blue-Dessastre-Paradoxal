@@ -41,7 +41,10 @@ class LaverreFactoryScientistsProof(unittest.TestCase):
 
 
     def test_exact_source_candidate_hunks_are_local_and_reversible(self):
-        raw=c.read(c.ROOT,"scripts/regions/KalosBallFactory.rb")
+        raw=c.read(c.ROOT,c.HISTORICAL_FACTORY_RUNTIME)
+        production=c.read(c.ROOT,"scripts/regions/KalosBallFactory.rb")
+        self.assertEqual(c.w.git_blob(raw),c.SOURCE_PAIR_BLOB)
+        self.assertNotEqual(c.w.git_blob(production),c.SOURCE_PAIR_BLOB)
         after=c.pair_candidate(raw)
         self.assertNotEqual(after,raw)
         self.assertIn(b'KALOS_FACTORY_FLARE_CELOSIA',after)

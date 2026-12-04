@@ -37,6 +37,7 @@ jobs:
             /qa/kalos_laverre_factory_scientists_windows/laverre_factory_scientists_case.py
             /qa/kalos_laverre_factory_scientists_windows/check_laverre_factory_scientists.rb
             /qa/kalos_laverre_factory_scientists_windows/launch.py
+            /qa/kalos_laverre_factory_scientists_windows/fixtures/KalosBallFactory.before-production-fix.rb
             /qa/kalos_fossil_windows/standalone.py
             /qa/kalos_fossil_windows/windows_sources.json
             /scripts/regions/
