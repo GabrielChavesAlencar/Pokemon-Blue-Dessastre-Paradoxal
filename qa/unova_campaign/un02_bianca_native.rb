@@ -22,10 +22,11 @@ module BlueMapIDComposedQA
     $game_player.turn_up
     require!($game_player.check_event_trigger_there([0]),"action button did not start tutorial reward")
     interpreter=start_interpreter(actor.id)
-    deadline=System.uptime+3
+    deadline=System.uptime+60 # Native battle intro, send-out, throw and success animations.
     while interpreter.running?
       interpreter.update
-      require!(!$game_temp.player_transferring && System.uptime<deadline,"tutorial reward did not finish safely")
+      require!(!$game_temp.player_transferring,"capture demonstration unexpectedly requested a map transfer")
+      require!(System.uptime<deadline,"native demonstration exceeded its animation time")
       Graphics.update if interpreter.running?
     end
   end
