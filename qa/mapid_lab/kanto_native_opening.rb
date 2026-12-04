@@ -106,6 +106,17 @@ module BlueMapIDKantoOpeningQA
 
   def self.travel_observation(event)
     call = event.event == :call
+    if ENV["BLUE_MAPID_QA_KALOS"] == "1" && @agent && @agent_commands && !call
+      if event.method_id == :update && defined?(Window_AdvancedCommandPokemon) &&
+         event.self.is_a?(Window_AdvancedCommandPokemon) && event.self.visible &&
+         event.self.active && event.self.commands == @agent_commands
+        mark("agent_cursor_#{@agent}_#{event.self.index}", "visible")
+      elsif event.method_id == :pbShowCommands && event.binding.local_variable_defined?(:commands) &&
+            event.binding.local_variable_get(:commands).equal?(@agent_commands)
+        mark("agent_selected_#{@agent}", event.return_value)
+        @agent_commands = nil
+      end
+    end
     if @agent && call && event.method_id == :pbShowCommands && event.binding.local_variable_defined?(:defaultCmd)
       labels = event.binding.local_variable_get(:commands)
       native = event.binding.local_variable_get(:defaultCmd)
@@ -174,7 +185,10 @@ module BlueMapIDKantoOpeningQA
       end
       expected = _INTL("{1} (viajar)", BlueRegions.info(name)["name"])
       index = labels.index(expected)
-      mark("agent_choice_#{@agent}", index) if index && native == 0
+      if index && native == 0
+        @agent_commands = labels if ENV["BLUE_MAPID_QA_KALOS"] == "1"
+        mark("agent_choice_#{@agent}", index)
+      end
     end
     return unless event.self.equal?(BlueRegionTravel)
     region = BlueRegions.snapshot["current"]
@@ -186,6 +200,7 @@ module BlueMapIDKantoOpeningQA
       mark("agent_#{region}", [*position, npc.id, npc.x, npc.y].join(","))
       @agent = region
     elsif !call && event.method_id == :agent
+      @agent_commands = nil
       @agent = nil
     elsif call && event.method_id == :travel
       key = event.binding.local_variable_get(:key)

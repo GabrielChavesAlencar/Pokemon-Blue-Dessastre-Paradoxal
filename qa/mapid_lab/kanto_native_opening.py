@@ -148,10 +148,22 @@ class Opening:
         self.approach(mid, "agent", "use")
         self.checkpoint("agent_" + departure)
         index = int(self.checkpoint("agent_choice_" + departure, advance=True))
-        time.sleep(.45)
-        for _ in range(index):
-            self.press(2)
+        kalos_itinerary = os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-regional-travel-kalos"
+        if kalos_itinerary:
+            # Observing the command list isn't proof that its native window is ready.
+            self.checkpoint(f"agent_cursor_{departure}_0")
+            for target in range(1, index + 1):
+                self.press(2)
+                self.checkpoint(f"agent_cursor_{departure}_{target}", seconds=6)
+        else:
+            time.sleep(.45)
+            for _ in range(index):
+                self.press(2)
         self.press()
+        if kalos_itinerary:
+            chosen = self.checkpoint("agent_selected_" + departure)
+            if chosen != str(index):
+                raise RuntimeError(f"Native agent in {departure} selected {chosen}, expected {index}")
         self.checkpoint("travel_" + destination)
         self.checkpoint("arrived_" + destination, advance=True)
 
