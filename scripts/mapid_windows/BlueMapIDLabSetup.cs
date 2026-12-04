@@ -719,7 +719,7 @@ internal static class BlueMapIDLabSetup
         Console.WriteLine("Instalação concluída. Execute este arquivo novamente para abrir o jogo.");
     }
 
-    private static int Main(string[] args)
+    internal static int Main(string[] args)
     {
         try
         {

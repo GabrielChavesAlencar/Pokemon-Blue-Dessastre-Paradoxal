@@ -1,0 +1,124 @@
+name: MapID Viagens - validar janela do instalador
+on:
+  push:
+    branches: [qa/mapid-viagens-winforms]
+permissions:
+  contents: read
+jobs:
+  window:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-viagens-winforms'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Compilar e conferir janela e receita original
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = 'b6315916340adb316231dd5329596bcc50d4bfe5'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $app = (Resolve-Path 'scripts/mapid_windows/BlueMapIDLabWindow.cs').Path
+          $source = (Resolve-Path 'scripts/mapid_windows/BlueMapIDLabSetup.cs').Path
+          $manifest = (Resolve-Path 'scripts/windows/dependencies.json').Path
+          $pinFile = Join-Path $env:RUNNER_TEMP 'mapid-ui-recipe.txt'
+          [IO.File]::WriteAllText($pinFile, $pin, [Text.Encoding]::ASCII)
+          $production = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $flags = @('/nologo','/target:winexe','/platform:x64','/main:BlueMapIDLabWindow','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
+          & $csc @flags '/r:System.Web.Extensions.dll' '/r:System.IO.Compression.dll' "/out:$production" "/resource:$manifest,blue-mapid-tools.json" "/resource:$pinFile,blue-mapid-recipe.txt" $source $app
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar instalador.' }
+          $old = [string]::Join("`n", (git show "${pin}:scripts/mapid_windows/BlueMapIDLabSetup.cs"))
+          if ($LASTEXITCODE -ne 0) {
+            git fetch --depth=1 --no-tags origin $pin
+            if ($LASTEXITCODE -ne 0) { throw 'Não consegui recuperar a receita fixada.' }
+            $old = [string]::Join("`n", (git show "${pin}:scripts/mapid_windows/BlueMapIDLabSetup.cs"))
+            if ($LASTEXITCODE -ne 0) { throw 'Fonte base não encontrada.' }
+          }
+          $new = [IO.File]::ReadAllText($source).Replace("`r`n", "`n").TrimEnd()
+          if ($new -cne $old.TrimEnd().Replace('private static int Main(string[] args)', 'internal static int Main(string[] args)')) { throw 'Lógica do instalador foi alterada.' }
+          $pe = [IO.File]::ReadAllBytes($production)
+          $peOfs = [BitConverter]::ToInt32($pe,60)
+          if ([BitConverter]::ToUInt16($pe,$peOfs+24+68) -ne 2 -or [BitConverter]::ToUInt16($pe,$peOfs+4) -ne 34404) { throw 'Não corresponde a um executável Windows gráfico de 64 bits.' }
+          $assembly = [Reflection.Assembly]::Load($pe)
+          $reader = [IO.StreamReader]::new($assembly.GetManifestResourceStream('blue-mapid-recipe.txt'))
+          try { if ($reader.ReadToEnd() -cne $pin) { throw 'Revisão embutida diferente.' } } finally { $reader.Dispose() }
+          $reject = Start-Process -FilePath $production -ArgumentList '--invalid-gui-proof' -Wait -PassThru
+          if ($reject.ExitCode -ne 17) { throw 'O executável não recusou opção inválida.' }
+
+          $fixtureSource = Join-Path $env:RUNNER_TEMP 'WindowFixture.cs'
+          @'
+          using System;
+          using System.Threading;
+          internal static class BlueMapIDLabSetup
+          {
+              internal static int Main(string[] args)
+              {
+                  Thread.Sleep(2000);
+                  Console.WriteLine("[MapID Lab] Baixando arquivos de teste...");
+                  Thread.Sleep(1000);
+                  Console.Error.WriteLine("BLUE_MAPID_SETUP_REFUSED: Falha simulada para verificar a janela.");
+                  return 17;
+              }
+          }
+          '@ | Set-Content -LiteralPath $fixtureSource -Encoding UTF8
+          $fixture = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Window-fixture.exe'
+          & $csc @flags "/out:$fixture" $fixtureSource $app
+          if ($LASTEXITCODE -ne 0) { throw 'Falha compilando janela de teste.' }
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          $test = Start-Process -FilePath $fixture -PassThru
+          try {
+            for ($i = 0; $i -lt 40 -and $test.MainWindowHandle -eq 0; $i++) { Start-Sleep -Milliseconds 250; $test.Refresh() }
+            if ($test.MainWindowHandle -eq 0 -or $test.MainWindowTitle -cne 'Pokemon Blue - MapID Lab Viagens') { throw 'A janela nativa não apareceu.' }
+            $main = [System.Windows.Automation.AutomationElement]::FromHandle($test.MainWindowHandle)
+            $errorText = $null
+            $failure = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, 'Falha simulada para verificar a janela.')
+            for ($i = 0; $i -lt 40 -and $null -eq $errorText; $i++) {
+              $errorText = $main.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $failure)
+              if ($null -eq $errorText) { Start-Sleep -Milliseconds 250 }
+            }
+            if ($null -eq $errorText) { throw 'A janela não exibiu a mensagem de erro.' }
+            if (!$test.CloseMainWindow() -or !$test.WaitForExit(10000) -or $test.ExitCode -ne 17) { throw 'A janela não encerrou corretamente.' }
+          } finally { if (!$test.HasExited) { $test.Kill() } }
+          $sha = (Get-FileHash -LiteralPath $production -Algorithm SHA256).Hash.ToLowerInvariant()
+          $proof = "MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha"
+          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt'),$proof)
+          Write-Output $proof
+      - name: Cifrar somente o instalador validado para o destinatário
+        shell: pwsh
+        run: |
+          # Only the Dot recipient can decrypt this handoff. Never upload the
+          # readable editor/installer, donor assets, runtime, or save fixtures.
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $payload = [IO.File]::ReadAllBytes($exe)
+          if ($payload.Length -gt 1048576 -or $payload[0] -ne 77 -or $payload[1] -ne 90) { throw 'Execução não corresponde ao instalador compilado.' }
+          $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $proof = [IO.File]::ReadAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt')).Trim()
+          if ($proof -cne "MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha") { throw 'A compilação não corresponde à prova da janela.' }
+          $aad = [Text.Encoding]::UTF8.GetBytes("$env:GITHUB_SHA`n$sha`nBlue-MapID-Lab.exe")
+          $key = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+          $nonce = [Security.Cryptography.RandomNumberGenerator]::GetBytes(12)
+          $cipher = [byte[]]::new($payload.Length)
+          $tag = [byte[]]::new(16)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $aes = [Security.Cryptography.AesGcm]::new($key, 16)
+          try {
+            $recipient = [Security.Cryptography.RSAParameters]::new()
+            $recipient.Modulus = [Convert]::FromBase64String('oR+GLv1D4pQbbJldzDJ7z2+f1jtq41OhCy2+ceMr4p7dwJqPxYe2i25aqUMo1ch9g/n2GGFB5+fFKVcXUMuZfCyeFUHPXlkSHBHOPf8TgFFP2dhfB6t9g/rTtoY82+li2Bt+6KFFp1NlXX5/Pxp+7kou6Q+5RwNI2ozmT30UDTjQo0tv49gFt7o1aantb9E/nYUrz4eVxkJ3C046/VOz65LbvCrpSY4MCsc0yH56ghdmht3XyOdjnKJ8YVcV3PSeZpqoA99+M9+ftE1iu557UljF7+tO3MM58viK7QwE16H19gRXY/v0qeor4i6rGngm9pNEGfwlyqSeMVP6vj48OUvnUDQbpYud0e9iCsu68vbvcgS6M5lwfOenGAs3AuoSlFTbMS186Bk/9HIgi5YQg75dOJZxWSpKB5A799SbFmvfgM66SSNYZI33aLUioNa2cHyMfW1sLUtv9L0Et8J3jlvTUDoAGyru3SmYupXvoxP1D6I+uBApOARa5Twcnesh')
+            $recipient.Exponent = [Convert]::FromBase64String('AQAB')
+            $rsa.ImportParameters($recipient)
+            $wrapped = $rsa.Encrypt($key,[Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+            $aes.Encrypt($nonce,$payload,$cipher,$tag,$aad)
+            $record = @{ schema = 'blue-mapid-handoff-v1'; revision = $env:GITHUB_SHA; sha256 = $sha
+                         wrapped_key = [Convert]::ToBase64String($wrapped); nonce = [Convert]::ToBase64String($nonce)
+                         ciphertext = [Convert]::ToBase64String($cipher); tag = [Convert]::ToBase64String($tag) }
+            $record | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'mapid-sealed.json') -Encoding utf8
+          }
+          finally { $aes.Dispose(); $rsa.Dispose(); [Array]::Clear($key,0,$key.Length) }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: blue-mapid-recipient-encrypted
+          path: ${{ runner.temp }}/mapid-sealed.json
+          if-no-files-found: error
+          retention-days: 1
