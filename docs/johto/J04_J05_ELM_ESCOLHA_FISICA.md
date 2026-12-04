@@ -100,3 +100,25 @@ callback legado de entrega que altera o Pokégear. Save legado, visitante,
 cancelamento, troca de mapa durante o menu e replay não concedem nada. A fase
 não termina por uma escolha nem por simplesmente carregar a porta: a saída
 precisa de prova física de que chegou no mapa/piso esperados.
+
+### Porta pareada em New Bark
+
+[47396450383](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47396450383/job/145263140725)
+reprojetou a geometria dos 74 papéis na ordem JR05 e compôs, em memória, a
+porta para Elm sobre o binário exato de New Bark (1002). O único evento
+adicionado é o warp autoral reprojetado, ID 1; o original é event-free. A
+comparação conservou todos os campos de piso, passabilidade, prioridades,
+tags e geometria e deixou intacta a projeção dos 74 mapas. O agente regional
+dinâmico não foi montado nem medido por este teste. Hash da cópia QA da cidade:
+`c425ea0151c8b4f8039a737a528654ade44b5c7bc29a5976522af2d9b3743cdd`.
+Porta 1002 `(5,21)` → 1074 `(10,11,2)`; saída 1074 `(9,12)` →
+1002 `(5,22,2)`. Os dois comandos 201 foram verificados após serializar/ler,
+sem colisão com outro trigger no pouso. `Object_Ball.png` foi conferido
+da fonte Decades pinada: `f2e1f57cb9422d37d777d2924e0d54f1cbb95247378036f7416e87b189252220`.
+
+Fixture da ordem Elm → bola → retorno simulado mantém 1 inicial e mochila
+inalterada. Não se chama `finish_prologue!` ao ler ou aproximar da porta:
+essa marca requer que o motor confirme o retorno no mapa/piso da cidade.
+Nenhum dado foi distribuído. O gate verdadeiro da versão espera registro
+de 1074 revisado, índice 991 montado, integração de arte/runtime e
+travessia/saída nativas verificadas; não avançar barra de jogabilidade.
