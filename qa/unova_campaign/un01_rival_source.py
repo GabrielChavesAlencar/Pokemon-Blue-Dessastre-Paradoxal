@@ -24,6 +24,16 @@ PINS = {
     "Graphics/Trainers/UNOVAIAN_B1W1_BIANCA.png": ("3867665d8306cf8f3bb817af037edfd4c94c280e", 2378),
     "Graphics/Trainers/UNOVAIAN_B1W1_CHEREN.png": ("7ee882458e9cec4b6727796289e7933e6bf2ca09", 2371),
 }
+# SHA-256 measured on the pinned public source in workflow 47328850741.
+SHA256_PINS = {
+    BASE_PBS: "bbe1f46d1badf9b27ad5fdfba67a9ef72e9ee81966583275bea793c191893373",
+    CT_PBS: "8b820df086873021f9afe8bf9d29e584d9b9612b15ef3ca7473052a3c1b296f2",
+    CREDITS: "99875ea0c8b0cb9b059f11896bc91cb3b166e60091211149c9c94359f75453af",
+    "Graphics/Characters/NPC_B1W1_Bianca.png": "340f5154d02c6d18928cad5a7e1fa38596579805b6d506a01d8fe378d50e90c7",
+    "Graphics/Characters/NPC_B1W1_Cheren.png": "f588045e1769b7f5eb796441e25620a8a41439f5e73bf24eb191f4841da813f2",
+    "Graphics/Trainers/UNOVAIAN_B1W1_BIANCA.png": "ab3228fa7080410971886b1fb12f254978b2b3b68c0ec6dec7ccf03e3d1feb6b",
+    "Graphics/Trainers/UNOVAIAN_B1W1_CHEREN.png": "90b132b36003381216d9f411798ca8298bb4fc59b56a6a3cf933a7df7a4eedb5",
+}
 RIVALS = (
     ("Bianca", "Female", "UNOVAIAN_B1W1_BIANCA"),
     ("Cheren", "Male", "UNOVAIAN_B1W1_CHEREN"),
@@ -33,6 +43,7 @@ RIVALS = (
 def pinned(path, raw):
     blob, length = PINS[path]
     require(len(raw) == length and git_blob(raw) == blob, "source mismatch: " + path)
+    require(sha256(raw).hexdigest() == SHA256_PINS[path], "source sha256 mismatch: " + path)
     return raw
 
 
@@ -113,6 +124,7 @@ def inspect_donor(read=fetch):
                         "walk_sheet": dimensions, "walk_frame_grid": [4, 4], "walk_frame": [64, 64], "portrait": battle}
     return {"donor_revision": REVISION, "rivals": result,
             "files": {key: {"git_blob": PINS[key][0], "sha256": sha256(raw[key]).hexdigest()} for key in PINS},
+            "distribution_mode": "FETCH_FROM_PINNED_ORIGINAL_SOURCE_NO_REBUNDLE",
             "license_status": "PER_FILE_REUSE_NOT_CLEARED_NO_REDISTRIBUTION",
             "juniper_bw1_verified": False, "can_install": False, "native_tests_added": 0, "campaign_phases_unlocked": 0}
 
