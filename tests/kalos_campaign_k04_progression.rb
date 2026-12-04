@@ -127,7 +127,7 @@ castle_pin=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k04_camphrier_
 check(castle_pin["map_ids"]["SHABBONEAU"]==mid &&
       castle.scan("(#{num}, (#{x}, #{y}), \"#{name}\", \"keeper\")").length==1,
       "castle source or MapID role changed")
-garden=castle_source.split('"PARFUM_JARDIM": (',2).last.split("\n}",2).first
+garden=castle_source.split("NPCS = {",2).last.split('"PARFUM_JARDIM": (',2).last.split("\n}",2).first
 check(castle_pin["map_ids"]["PARFUM_JARDIM"]==cam::PARFUM_MAP &&
       cam::PARFUM_CONTACTS.size==5 && cam::PARFUM_CONTACTS.values.map(&:first).sort==[401,402,403,404,405],
       "Parfum garden or event inventory drift")
