@@ -1,0 +1,56 @@
+name: MapID - Compilar o candidato físico descartável
+on:
+  push:
+    branches: [qa/mapid-physical-starters]
+    paths:
+      - '.github/workflows/mapid-physical-native-compile.yml'
+      - 'qa/mapid_lab/physical_prologue_native_stage.py'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-physical-native
+  cancel-in-progress: false
+jobs:
+  compile-hosted:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-physical-starters'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+      # Gabriel approved this hosted disposable Windows test, not a release.
+      BLUE_MAPID_PHYSICAL_NATIVE_AUTHORIZED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar os dados no Windows descartável, sem publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'physical-prologue-mesa.7z'
+          $mesa = Join-Path $env:RUNNER_TEMP 'physical-prologue-mesa'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'O renderer não corresponde ao arquivo verificado.' }
+          $seven = "$env:ProgramFiles/7-Zip/7z.exe"
+          & $seven x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar renderer descartável.' }
+          python -B qa/mapid_lab/physical_prologue_native_stage.py "$env:RUNNER_TEMP" "$seven" "$mesa" "$env:GITHUB_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'O motor não compilou o candidato dos prólogos.' }
