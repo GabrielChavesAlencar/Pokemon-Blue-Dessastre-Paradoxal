@@ -15,7 +15,7 @@ SCHEMA = "blue-mapid-galar-wedgehurst-station-v1"
 KANTO_INTERIOR = 278   # Lab Kanto player's house, original source Map007
 ATLAS = "Interior general"
 PNG_SIZE = 134214
-PNG_SHA = "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a8eeabedc440"
+PNG_SHA = "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440"
 SIZE = (27,18)
 MARKS = {"vestibule":[13,16], "ticket_desk":[4,9], "shop_counter":[22,9],
          "boarding_barriers":[14,4], "waiting_area":[13,13]}

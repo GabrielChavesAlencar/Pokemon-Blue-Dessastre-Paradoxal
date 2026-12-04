@@ -4,6 +4,8 @@ on:
     branches: [qa/mapid-galar-campaign-b01c-native-parked]
     paths:
       - '.github/workflows/mapid-lab-galar-opening-sealed-native.yml'
+      - 'qa/mapid_lab/galar_opening_native_terrain.*'
+      - 'qa/mapid_lab/galar_wedgehurst_station.py'
 permissions:
   contents: read
 concurrency:

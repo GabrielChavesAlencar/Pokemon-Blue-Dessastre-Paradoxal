@@ -12,6 +12,9 @@ class Station(unittest.TestCase):
         cls.reg = json.loads((s.HERE/"extended_registry.json").read_bytes())
         cls.cand = json.loads((s.HERE/"galar_lab_candidate.json").read_bytes())
 
+    def test_authentication_digest_is_full_sha256(self):
+        self.assertRegex(s.PNG_SHA, r"^[0-9a-f]{64}$")
+
     def test_station_id_collision_fails_before_staging(self):
         s.validate_ids(self.reg,self.cand)
         reg = deepcopy(self.reg)
