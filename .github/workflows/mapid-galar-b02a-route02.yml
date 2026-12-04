@@ -1,0 +1,29 @@
+name: MapID Galar - Rota 2 autoral selada
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02a-route02]
+    paths:
+      - '.github/workflows/mapid-galar-b02a-route02.yml'
+      - 'qa/mapid_lab/galar_route02*'
+      - 'qa/mapid_lab/test_galar_route02.py'
+      - 'docs/galar/ROTA_2_SELADA_B02A.md'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-galar-b02a-route02-light
+  cancel-in-progress: false
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02a-route02'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir terreno original, papéis Kanto e bloqueios sem motor
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest qa/mapid_lab/test_galar_route02.py -v
+          printf 'MAPID_GALAR_B02A_ROUTE02_LIGHT_OK maps=1 dry_cells=1209 bridge=15 optional_open=0 active_events=0 native=0 installed=0\n'

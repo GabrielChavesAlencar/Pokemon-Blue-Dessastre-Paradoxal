@@ -1,0 +1,101 @@
+{
+  "schema": "blue-mapid-galar-route02-sealed-v1",
+  "id": 7012,
+  "key": "galar:swsh:route_02",
+  "size": [
+    52,
+    42
+  ],
+  "marks": {
+    "wedgehurst_approach": [
+      8,
+      40
+    ],
+    "grass_path": [
+      10,
+      35
+    ],
+    "west_bank": [
+      21,
+      23
+    ],
+    "stone_bridge": [
+      24,
+      23
+    ],
+    "east_bank": [
+      27,
+      23
+    ],
+    "magnolia_approach": [
+      42,
+      12
+    ],
+    "courtyard": [
+      42,
+      21
+    ],
+    "optional_island": [
+      12,
+      9
+    ],
+    "optional_nw_shore": [
+      3,
+      5
+    ]
+  },
+  "sealed": {
+    "wedgehurst": [
+      8,
+      41
+    ],
+    "magnolia_door": [
+      42,
+      11
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBO..WWWWWWWWWWWWWWWWWWWWWWWWWWWW.................BB",
+    "BBOOOOWWWWWWWWWWWWWWWWWWWWWWWWWWW.................BB",
+    "BBOOOOWWWWWWWWWWWWWWWWWWWWWWWWWWW.................BB",
+    "BBOOOOWWWWWWWWWWWWWWWWWWWWWWWWWWW.................BB",
+    "BBOOOOWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............BB",
+    "BBOOOOWWWWWIIIWWWWWWWWWWWWWWWWWWWWW......FFFFF....BB",
+    "BBOOOWWWWWIIIIIWWWWWWWWWWWWWWWWWWWW...FMMMMMMMF...BB",
+    "BBOOOWWWWWIIIIIWWWWWWWWWWWWWWWWWWWW...FMMMMMMMF...BB",
+    "BBWWWWWWWWIIIIIWWWWWWWWWWWWWWWWWWWW...FMMMMMMMF...BB",
+    "BBWWWWWWWWIIIIIWWWWWWWWWWWWWWWWWWWW...FMMMMMMMF...BB",
+    "BBWWWWWWWWWIIIWWWWWWWWWWWWWWWWWWWWW...FMMMMMMMF...BB",
+    "BBWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...F.PPPPP.F...BB",
+    "BBWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...F.PPPPP.F...BB",
+    "BBWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...PPPPPPPFF...BB",
+    "BB...WWWWWWWWWWWWWWWWWWWWWWWW.........PPPPPPPP....BB",
+    "BB...WWWWWWWWWWWWWWWWWWWWWWWW.....PPPPPPPPPPPFFFF.BB",
+    "BB........WWWWWWWWWWWWWWWWW.......PPPPPPPPPP......BB",
+    "BB.............GGGGGGGWWWWW...GGGGPPPPPPQQQQ....F.BB",
+    "BB.............GGGGGGGWWWWW...GGGGPPPPQQQQQQQQ..F.BB",
+    "BB.............GGGGGGGWWWWW...GGGGPPPPQQQQQQQQ..F.BB",
+    "BB....GGGGGGGG.GGGGGGGWWWWW...GGGGPPPPQQQQQQQQ..F.BB",
+    "BB....FGGGGGGG....PPPPHHHHHPPPPPPPPPPPQQQQQQQQ..F.BB",
+    "BB....FGGGGGGG....PPPPHHHHHPPPPPPPPPPPQQQQQQQQ..F.BB",
+    "BB....FGGGGGGG..PPPPPPHHHHHPPPPPPPPPPP............BB",
+    "BB....GGGGGGGG..PPPPPPWWWWW.GGGGGG................BB",
+    "BB..........GPPPPPPPGGWWWWW.GGGGGG................BB",
+    "BB...FFFFFF.GPPPPPPPGGWWWWW.GGGGGG.F..............BB",
+    "BB..........GPPPPPPGGGWWWWW.GGGGGG.F..............BB",
+    "BB....GGGGGGPPPPPPPGGGWWWWW.GGGGGG.F..............BB",
+    "BB....GGGGGGPPPPPPPGGGWWWWW.GGGGGG.F..............BB",
+    "BB....GGGGGGPPPPGGG...WWWWW.......................BB",
+    "BB....GGFFFGPPPP......WWWWW.......................BB",
+    "BB....GGGGGGPPPP......WWWWW....FFFFFF.............BB",
+    "BB....GGGPPPPPPP......WWWWW.......................BB",
+    "BB..GGG..PPPPPPP......WWWWW.......................BB",
+    "BB..GGG.PPPPPPF.......WWWWW.......................BB",
+    "BB..GGG.PPPPPPF.......WWWWW.......................BB",
+    "BB..GGG.PPP...F.......WWWWW.......................BB",
+    "BB..GGG.PPP...F.......WWWWW.......................BB",
+    "BB......PPP...........WWWWW.......................BB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}
