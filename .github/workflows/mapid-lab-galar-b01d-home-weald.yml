@@ -1,0 +1,20 @@
+name: "MapID Lab Galar | B01d player home and early Weald static"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01d-home-weald]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01d-home-weald.yml'
+      - 'qa/mapid_lab/galar_b01d_terrain*'
+      - 'qa/mapid_lab/test_galar_b01d_terrain.py'
+permissions:
+  contents: read
+jobs:
+  sealed-terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
