@@ -5,6 +5,8 @@ on:
     paths:
       - .github/workflows/johto-j19-route45-check.yml
       - scripts/regions/johto_ice_depths.py
+      - scripts/regions/johto_blackthorn_approach.py
+      - scripts/regions/johto_dark_cave_access.py
       - scripts/regions/johto_route45_overlook.py
       - tests/test_johto_route45_overlook_ownership.py
 permissions:

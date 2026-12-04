@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from build_johto_events import event_page
 from johto_authored_well import PROTECTED, _warp
-from johto_blackthorn_stage_ownership import KANTO_PUBLISHED, SCOPE, ReviewedOwnership, verify as verify_stage_ownership
+from johto_blackthorn_stage_ownership import HASH, KANTO_PUBLISHED, SCOPE, ReviewedOwnership, verify as verify_stage_ownership
 from johto_ice_depths import CACHE, OUT, PREFIX as DEPTHS, ROLES, _board
 from johto_jasmine_residence import _map_event
 from johto_national_park import Endpoint, _attrs
@@ -95,6 +95,46 @@ def _disconnected(room, tilesets, dry_tags, west_points, east_points):
         for point in start:
             if set(target) & _graph(surface, point, {"dry", "water", "unknown"}, set(), exact=False):
                 raise ValueError("A 1F permite atravessar entre os setores sem passar pelos três subsolos")
+
+
+def verified_detached_copies(approach, stage_rows):
+    """Consume, but never bypass, the preceding J16 detached ownership proof."""
+    ids = approach.get("logical_ids")
+    if (type(ids) is not dict or not {CITY, R45, R46} <= ids.keys()
+            or type(approach.get("maps")) is not dict or type(approach.get("pending_registration")) is not dict):
+        raise ValueError("Exige uma composição J16 com os mapas e registro anteriormente revisados")
+    roles = (CITY, R45, R46, *((CAVE,) if CAVE in ids else ()))
+    values = [ids[role] for role in roles]
+    if (any(type(mid) is not int or not 1 <= mid <= 999 or mid in KANTO_PUBLISHED for mid in values)
+            or len(set(values)) != len(values) or ids[CITY] in PROTECTED):
+        raise ValueError("A composição não pode tomar a identidade de Kanto ou Blackthorn")
+    expected = {role: ids[role] for role in roles if ids[role] in PROTECTED}
+    plan = approach["pending_registration"]
+    token = plan.get("isolated_review")
+    if not expected:
+        if token is not None or plan.get("needs_reviewed_isolated_root"):
+            raise ValueError("Prova isolada incompatível com o corredor atual")
+        return []
+    if (type(token) is not dict or set(token) != {"scope", "copies"} or token["scope"] != SCOPE
+            or plan.get("needs_reviewed_isolated_root") is not True
+            or type(token["copies"]) is not list or len(token["copies"]) != len(expected)):
+        raise ValueError("Exige a prova isolada anterior de posse física")
+    seen = set()
+    for row in token["copies"]:
+        if (type(row) is not list or len(row) != 3 or type(row[0]) is not str
+                or row[0] not in expected or row[0] in seen or type(row[1]) is not int
+                or row[1] != expected[row[0]] or type(row[2]) is not str or not HASH.fullmatch(row[2])):
+            raise ValueError("Prova isolada de mapa ambígua")
+        role, mid, digest = row
+        seen.add(role)
+        evidence = [r for r in stage_rows if r.get("symbol") == role
+                    or r.get("source_id") == SOURCE[role] or r.get("destination_id") == mid]
+        maps = approach["maps"]
+        if (len(evidence) != 1 or tuple(evidence[0].get(k) for k in ("symbol", "source_id", "destination_id"))
+                != (role, SOURCE[role], mid) or mid not in maps
+                or hashlib.sha256(serialize(maps[mid])).hexdigest() != digest):
+            raise ValueError("Os bytes ou a identidade física da cópia J16 mudaram")
+    return token["copies"]
 
 
 def build(*, approach: dict, depths: dict, stage_rows: list[dict], reviewed_bindings: dict[str, int],

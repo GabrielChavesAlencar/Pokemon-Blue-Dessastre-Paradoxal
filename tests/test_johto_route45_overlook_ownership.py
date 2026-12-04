@@ -10,6 +10,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "regions"))
+import johto_blackthorn_approach as j16
+import johto_dark_cave_access as cave
 import johto_route45_overlook as spur
 
 
@@ -57,6 +59,7 @@ class JohtoRoute45OverlookOwnershipTests(unittest.TestCase):
         with (patch.object(spur, "_event_script"), patch.object(spur, "_event", side_effect=native_back),
               patch.object(spur, "_exact_transfer", return_value=(6, 6)),
               patch.object(spur, "serialize", side_effect=lambda room: room.data),
+              patch.object(j16, "serialize", side_effect=lambda room: room.data),
               patch.object(spur, "_overlook_data", return_value=SimpleNamespace(data=b"new terrain"))):
             return spur.build(blackthorn_approach=plan, stage_rows=rows, native_tilesets=[], review=self.review)
 
@@ -114,6 +117,70 @@ class JohtoRoute45OverlookOwnershipTests(unittest.TestCase):
         out = self.build(plan, rows)
         self.assertEqual(out["pending_registration"], plan["pending_registration"])
         self.assertIsNot(out["pending_registration"], plan["pending_registration"])
+
+
+class JohtoDarkCaveDetachedTests(unittest.TestCase):
+    def inputs(self, with_blackthorn=True):
+        early = cave.Passage(
+            outside=cave.Endpoint((1, 2), (1, 1), 8),
+            inside=cave.Endpoint((9, 8), (9, 7), 8),
+            outside_walk=((1, 1),), inside_walk=((9, 7),),
+        )
+        rows = [{"symbol": role, "source_id": cave.ORIGIN[role], "destination_id": mid}
+                for role, mid in cave.LEGACY.items()]
+        maps = {mid: SimpleNamespace(attrs={"@events": {}}) for mid in cave.LEGACY.values()}
+        ids = dict(cave.LEGACY)
+        plan = None
+        if with_blackthorn:
+            plan, side_rows = JohtoRoute45OverlookOwnershipTests().plan(
+                {spur.CITY: 590, spur.R45: 675, spur.R46: 677, spur.CAVE: 676})
+            ids.update({r: plan["logical_ids"][r] for r in (spur.R45, spur.R46, spur.CAVE)})
+            rows.extend(side_rows)
+        return dict(source_rows=rows, registry=ids, effective_maps=maps, effective_pbs={},
+                    native_tilesets=[], dry_tags=frozenset({1}), reviewed_water_tags=frozenset(),
+                    early=early, blackthorn=plan)
+
+    def build(self, inputs):
+        go4 = SimpleNamespace(attrs={"@id": 5, "@x": 5, "@y": 11})
+        with (patch.object(j16, "serialize", side_effect=lambda room: room.data),
+              patch.object(cave, "_map_event", return_value=go4),
+              patch.object(cave, "_transfer") as transfer,
+              patch.object(cave, "_ensure_geometry"),
+              patch.object(cave, "_reject_native_shortcuts"),
+              patch.object(cave, "event_page"), patch.object(cave, "_warp"),
+              patch.object(cave, "add_event", return_value=SimpleNamespace(attrs={"@id": 1})) as added):
+            result = cave.build(**inputs)
+            return result, transfer, added
+
+    def test_early_west_mouth_keeps_reviewed_east_unmodified(self):
+        data = self.inputs()
+        before = deepcopy(data["blackthorn"])
+        result, transfer, added = self.build(data)
+        self.assertTrue(result["existing_east_preserved"])
+        self.assertTrue(result["no_intersector_path"])
+        self.assertFalse(result["ready"])
+        self.assertFalse(result["r46_staged_conditionally"])
+        self.assertSetEqual(set(result["maps"]), {627, 628})
+        self.assertEqual(result["pending_registration"]["links"], [[627, 1, [1, 2], [628, 9, 7, 8]]])
+        self.assertEqual(data["blackthorn"], before)
+        transfer.assert_called_once_with(data["blackthorn"]["maps"][676], cave.APPROACH + "BACK4", 675)
+        self.assertEqual(added.call_count, 2)
+
+    def test_unproved_east_and_unregistered_historic_route46_fail_closed(self):
+        data = self.inputs()
+        data["blackthorn"]["maps"][676].data = b"tampered"
+        with self.assertRaisesRegex(ValueError, "bytes"):
+            self.build(data)
+        data = self.inputs()
+        data.update(late=data["early"])
+        with self.assertRaisesRegex(ValueError, "recibo nativo"):
+            self.build(data)
+
+    def test_existing_west_only_path_still_works(self):
+        result, transfer, _added = self.build(self.inputs(with_blackthorn=False))
+        self.assertFalse(result["existing_east_preserved"])
+        self.assertSetEqual(set(result["maps"]), {627, 628})
+        transfer.assert_not_called()
 
 
 if __name__ == "__main__":

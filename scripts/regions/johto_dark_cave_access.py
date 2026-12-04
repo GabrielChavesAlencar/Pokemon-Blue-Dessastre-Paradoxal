@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from build_johto_events import event_page
 from johto_authored_well import PROTECTED, _warp
-from johto_blackthorn_approach import CAVE as EAST, PREFIX as APPROACH, R45, R46
+from johto_blackthorn_approach import CAVE as EAST, PREFIX as APPROACH, R45, R46, verified_detached_copies
 from johto_jasmine_residence import _map_event
 from johto_national_park import Endpoint
 from johto_opening import add_event
@@ -73,9 +73,13 @@ def build(*, source_rows: list[dict], registry: dict[str, int], effective_maps: 
     if set(registry) != roles or any(registry[key] != value for key, value in LEGACY.items()):
         raise ValueError("Apenas as identidades Johto já conhecidas/autorizadas")
     ids = dict(registry)
-    if (len(set(ids.values())) != len(roles) or any(type(mid) is not int or not 1 <= mid <= 999 or
-            (role not in LEGACY and mid in PROTECTED) for role, mid in ids.items())):
+    if len(set(ids.values())) != len(roles) or any(type(mid) is not int or not 1 <= mid <= 999 for mid in ids.values()):
         raise ValueError("Não atribua números ou renumere nenhum mapa")
+    if late is not None and ids[R46] in PROTECTED:
+        # J16's detached hashes cover the exact current maps. J19 cannot add
+        # an R46 event unless its separate native callback can consume a new
+        # reviewed receipt; do not let the historical route become a shortcut.
+        raise ValueError("A nova boca oeste de R46 exige outro recibo nativo isolado")
     rows = [(r.get("symbol"), (r.get("source_id"), r.get("destination_id")))
             for r in source_rows if r.get("symbol") in roles]
     if len(rows) != len(roles) or dict(rows) != {key: (ORIGIN[key], ids[key]) for key in roles}:
@@ -85,6 +89,7 @@ def build(*, source_rows: list[dict], registry: dict[str, int], effective_maps: 
             type(n) is not int or n < 0 for n in dry_tags):
         raise ValueError("Só use geometria efetiva e solo seco aprovado")
     if blackthorn is not None:
+        verified_detached_copies(blackthorn, source_rows)
         _review_east(blackthorn, ids, maps)
     west = ids[WEST]
     _reject_native_shortcuts(effective_pbs, maps, {west}, {ids[R31], west, *([] if late is None else [ids[R46]])})

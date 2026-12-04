@@ -14,8 +14,7 @@ from dataclasses import dataclass
 
 from build_johto_elm_lab_v1 import table_values
 from johto_authored_well import PROTECTED
-from johto_blackthorn_approach import CITY, CAVE, PREFIX, R45, R46, SOURCE
-from johto_blackthorn_stage_ownership import HASH, KANTO_PUBLISHED, SCOPE
+from johto_blackthorn_approach import CITY, CAVE, PREFIX, R45, R46, SOURCE, verified_detached_copies
 from johto_national_park import _attrs, _floor
 from johto_route42_surf import DIRECTIONS, _graph, _surface
 from johto_whirl_island_guard import _event, _exact_transfer
@@ -87,43 +86,6 @@ def _corridor(approach, stage_rows):
     if len(arrivals) != 2 or len(gates) != 2 or arrivals & gates:
         raise ValueError("A entrada, a travessia e as saídas anteriores de R45 precisam continuar distintas")
     return wanted[R45], route45, arrivals, gates
-
-
-def _verified_detached_copies(approach, stage_rows):
-    """Consume, but never bypass, the preceding J16 detached ownership proof."""
-    ids = approach["logical_ids"]
-    roles = (CITY, R45, R46, *((CAVE,) if CAVE in ids else ()))
-    values = [ids[role] for role in roles]
-    if (any(type(mid) is not int or not 1 <= mid <= 999 or mid in KANTO_PUBLISHED for mid in values)
-            or len(set(values)) != len(values) or ids[CITY] in PROTECTED):
-        raise ValueError("O mirante não pode tomar a identidade de Kanto ou Blackthorn")
-    expected = {role: ids[role] for role in roles if ids[role] in PROTECTED}
-    plan = approach["pending_registration"]
-    token = plan.get("isolated_review")
-    if not expected:
-        if token is not None or plan.get("needs_reviewed_isolated_root"):
-            raise ValueError("Prova isolada incompatível com o corredor atual")
-        return []
-    if (type(token) is not dict or set(token) != {"scope", "copies"} or token["scope"] != SCOPE
-            or plan.get("needs_reviewed_isolated_root") is not True
-            or type(token["copies"]) is not list or len(token["copies"]) != len(expected)):
-        raise ValueError("Exige a prova isolada anterior de posse física")
-    seen = set()
-    for row in token["copies"]:
-        if (type(row) is not list or len(row) != 3 or type(row[0]) is not str
-                or row[0] not in expected or row[0] in seen or type(row[1]) is not int
-                or row[1] != expected[row[0]] or type(row[2]) is not str or not HASH.fullmatch(row[2])):
-            raise ValueError("Prova isolada de mapa ambígua")
-        role, mid, digest = row
-        seen.add(role)
-        evidence = [r for r in stage_rows if r.get("symbol") == role
-                    or r.get("source_id") == SOURCE[role] or r.get("destination_id") == mid]
-        maps = approach["maps"]
-        if (len(evidence) != 1 or tuple(evidence[0].get(k) for k in ("symbol", "source_id", "destination_id"))
-                != (role, SOURCE[role], mid) or mid not in maps
-                or hashlib.sha256(serialize(maps[mid])).hexdigest() != digest):
-            raise ValueError("Os bytes ou a identidade física da cópia J16 mudaram")
-    return token["copies"]
 
 
 def _overlook_data(room, tilesets, review, arrivals, gates):
@@ -203,7 +165,7 @@ def build(*, blackthorn_approach: dict, stage_rows: list[dict], native_tilesets:
             or any(type(n) is not int or n < 0 for n in review.reviewed_dry_tags)):
         raise ValueError("Um pequeno mirante exige desenho real, chão e rochas nativas aprovadas")
     mid, room, arrivals, gates = _corridor(blackthorn_approach, stage_rows)
-    copies = _verified_detached_copies(blackthorn_approach, stage_rows)
+    copies = verified_detached_copies(blackthorn_approach, stage_rows)
     revised = _overlook_data(room, native_tilesets, review, arrivals, gates)
     result = {"status": "SOURCE_ONLY_ROUTE45_SPUR_NOT_INSTALLED", "ready": False, "files": {},
               "maps": {mid: revised}, "no_warps_events_or_other_routes_added": True}
