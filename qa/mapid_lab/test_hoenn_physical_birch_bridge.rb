@@ -36,11 +36,13 @@ module BlueHoennPilot
   class << self
     def metadata = [nil,{7=>2000,8=>2004,12=>2006,101=>2001}]
     def state = $flags
+    def qa6_at_map?(_id) = false
+    def localized(_en, pt) = pt
   end
 end
 
 legacy=File.read(File.expand_path("../../scripts/regions/HoennPilot.rb",__dir__))
-%w[on_birch_route? route_birch starter choose_birch_ball grant_birch_starter hide_starter_balls rescue_birch_battle].each do |name|
+%w[on_birch_route? route_birch starter choose_birch_ball grant_birch_starter hide_starter_balls rescue_birch_battle clock mother home_exit_allowed? home_exit_blocked].each do |name|
   body = legacy.match(/^  def self\.#{Regexp.escape(name)}(?:[ \t]*\(|[ \t]*\r?$).*?^  end\r?$/m)&.[](0)
   raise "missing exact HoennPilot method #{name}" unless body
   BlueHoennPilot.module_eval(body, "HoennPilot.rb/#{name}", 1)
@@ -68,12 +70,16 @@ module WildBattle
   end
 end
 
-Command=Struct.new(:code,:parameters)
+Command=Struct.new(:code,:parameters,:indent)
 Event=Struct.new(:id,:name,:x,:y,:trigger,:character_name,:list,:erased) do
   def erase = self.erased=true
 end
 Map=Struct.new(:map_id,:width,:height,:events)
-Player=Struct.new(:x,:y,:direction,:through)
+Player=Struct.new(:x,:y,:direction,:through) do
+  def moveto(x,y)
+    self.x,self.y=x,y
+  end
+end
 Temp=Struct.new(:player_transferring,:in_battle)
 Interpreter=Struct.new(:current,:running) do
   def get_self = current
@@ -83,6 +89,7 @@ end
 def pbMapInterpreter = $interp
 def pbConfirmMessage(_text) = $confirmed
 def pbMessage(_text) = nil
+def pbGetTimeNow = Time.new(2026,12,4,0,0,0,"+00:00")
 def _INTL(text,*_args) = text
 def pbAddToPartySilent(mon)
   $player.party << mon
@@ -130,6 +137,75 @@ class BirchPhysicalBridgeTest < Minitest::Test
     $interp.current=$game_map.events.fetch(id)
     $game_player.x,$game_player.y,$game_player.direction=x,y+1,8
     B.choose(species)
+  end
+
+  def home_events!
+    events=(1..2).to_h { |i| [i,Event.new(i,"Stair",0,0,1,"",[])] }
+    [10,11].each do |x|
+      i=x-7
+      script="BlueMapIDHoennBirchPhysical"
+      page=[Command.new(111,[12,"#{script}.home_exit_allowed?(#{x})"],0),
+            Command.new(201,[0,2000,5,9,2,0],1),Command.new(411,[],0),
+            Command.new(355,["#{script}.home_denied(#{x})"],1),Command.new(412,[],0),Command.new(0,[],0)]
+      events[i]=Event.new(i,"HN_HomeExit_#{x}",x,11,1,"",page)
+    end
+    events[5]=Event.new(5,"HN_Clock",26,3,0,"",
+       [Command.new(355,["BlueMapIDHoennBirchPhysical.home_clock"],0),Command.new(0,[],0)])
+    events[6]=Event.new(6,"HN_Mae",4,8,0,B::MOM,
+       [Command.new(355,["BlueMapIDHoennBirchPhysical.home_mother"],0),Command.new(0,[],0)])
+    $game_map=Map.new(2004,32,20,events)
+  end
+
+  def use_home(id)
+    $interp.current=$game_map.events[id]
+    $game_player.x,$game_player.y,$game_player.direction=$interp.current.x,
+       $interp.current.y+(id>=5 ? 1 : 0),8
+  end
+
+  def test_two_house_thresholds_clock_then_mom_and_legacy_unblocked
+    home_events!
+    use_home(6)
+    refute B.home_mother
+    refute $flags["met_mother"]
+    [3,4].each do |i|
+      use_home(i)
+      refute B.home_exit_allowed?(i+7)
+      assert B.home_denied(i+7)
+      assert_equal 10,$game_player.y
+    end
+    use_home(5)
+    assert B.home_clock
+    assert $flags["clock_set"]
+    use_home(4)
+    refute B.home_exit_allowed?(11)
+    use_home(6)
+    assert B.home_mother
+    assert $flags["met_mother"]
+    [3,4].each do |i|
+      use_home(i)
+      assert B.home_exit_allowed?(i+7)
+    end
+    # A no-marker trial has no new obstruction or story effects.
+    P.saved={}
+    $flags={}
+    use_home(3)
+    assert B.home_exit_allowed?(10)
+    refute B.home_denied(10)
+    use_home(6)
+    refute B.home_mother
+    assert_empty $flags
+  end
+
+  def test_house_rejects_ambient_callback_and_altered_destination
+    home_events!
+    use_home(5)
+    $interp.current=$interp.current.dup
+    refute B.home_clock
+    use_home(3)
+    $interp.current.list[1].parameters[1]=2006
+    refute B.home_exit_allowed?(10)
+    refute B.home_denied(10)
+    assert_empty $flags
   end
 
   def test_all_three_exact_events_record_actual_append_before_rescue
@@ -193,7 +269,7 @@ class BirchPhysicalBridgeTest < Minitest::Test
     Dir.mktmpdir do |root|
       Dir.chdir(root) do
         refute B.bind!({"marker"=>B::LOCK,"map_id"=>B::MAP,
-          "proof_branch"=>"hoenn_physical_opening","home_and_cold_resume_proved"=>true,"route_sha256"=>"1"*64})
+          "proof_branch"=>"hoenn_physical_opening","home_and_cold_resume_proved"=>true,"map_sha256"=>{"2000"=>"1"*64,"2001"=>"2"*64,"2004"=>"3"*64}})
       end
     end
     refute touch

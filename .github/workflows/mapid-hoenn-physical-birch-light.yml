@@ -25,5 +25,6 @@ jobs:
             /server/
       - run: |
           python3 qa/mapid_lab/hoenn_physical_birch_source.py
+          python3 qa/mapid_lab/hoenn_physical_birch_home.py
           ruby -c qa/mapid_lab/hoenn_physical_birch_bridge.rb
           ruby qa/mapid_lab/test_hoenn_physical_birch_bridge.rb

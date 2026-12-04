@@ -5,6 +5,10 @@ require "digest"
 module BlueMapIDHoennBirchPhysical
   REGION="HOENN".freeze
   MAP=2001
+  TOWN=2000
+  HOME=2004
+  MOM="NPC_GSC_Mom".freeze
+  MOM_BLOB="4fd12f0f1b186898c5599d6249834e3bda7aeca4".freeze
   STOCK_MAPPING={7=>2000,8=>2004,12=>2006,101=>MAP}.freeze
   SPRITE="Object_Ball".freeze
   BALL_DIGEST="f2e1f57cb9422d37d777d2924e0d54f1cbb95247378036f7416e87b189252220".freeze
@@ -18,8 +22,8 @@ module BlueMapIDHoennBirchPhysical
     return false if @bound
     return false unless receipt.is_a?(Hash) && receipt["marker"]==LOCK && receipt["map_id"]==MAP &&
       receipt["proof_branch"]=="hoenn_physical_opening" && receipt["home_and_cold_resume_proved"].equal?(true) &&
-      receipt["route_sha256"].is_a?(String) && receipt["route_sha256"].match?(/\A[0-9a-f]{64}\z/) &&
-      Digest::SHA256.file("Data/Map2001.rxdata").hexdigest==receipt["route_sha256"] &&
+      installed_map_digests?(receipt["map_sha256"]) &&
+      stock_mom_valid? &&
       Digest::SHA256.file("Graphics/Characters/Object_Ball.png").hexdigest==BALL_DIGEST &&
       provider_ready? && defined?(PokemonMapFactory)
     BlueHoennPilot.singleton_class.prepend(ExactGrantRecord)
@@ -29,12 +33,26 @@ module BlueMapIDHoennBirchPhysical
     false
   end
 
+  def self.installed_map_digests?(digests)
+    return false unless digests.is_a?(Hash) && digests.keys.sort==[TOWN,MAP,HOME].map(&:to_s).sort
+    [TOWN,MAP,HOME].all? do |id|
+      expected=digests[id.to_s]
+      expected.is_a?(String) && expected.match?(/\A[0-9a-f]{64}\z/) &&
+        Digest::SHA256.file(format("Data/Map%03d.rxdata",id)).hexdigest==expected
+    end
+  end
+
+  def self.stock_mom_valid?
+    bytes=File.binread("Graphics/Characters/#{MOM}.png")
+    bytes.bytesize==8023 && Digest::SHA1.hexdigest("blob #{bytes.bytesize}\0".b+bytes)==MOM_BLOB
+  end
+
   def self.provider_ready?
     return false unless defined?(BlueMapIDLabRegionalStart) && defined?(BlueHoennPilot)
     runtime=BlueMapIDLabRegionalStart
     return false unless [:prologue_pending?,:prologue_in_progress?,:record_prologue_starter!,
                          :finish_prologue!].all? { |m| runtime.respond_to?(m) }
-    return false unless [:state,:metadata,:starter,:route_birch,:choose_birch_ball].all? { |m| BlueHoennPilot.respond_to?(m) } &&
+    return false unless [:state,:metadata,:starter,:route_birch,:choose_birch_ball,:clock,:mother,:home_exit_allowed?,:home_exit_blocked].all? { |m| BlueHoennPilot.respond_to?(m) } &&
       BlueHoennPilot.singleton_class.private_method_defined?(:grant_birch_starter)
     maps=BlueHoennPilot.metadata[1]
     maps.is_a?(Hash) && STOCK_MAPPING.all? { |k,v| maps[k]==v }
@@ -73,6 +91,68 @@ module BlueMapIDHoennBirchPhysical
         command?(e,"BlueMapIDHoennBirchPhysical.choose(:#{selector})")
     end
     e
+  end
+
+  def self.house_owner(kind,x=nil)
+    return nil unless @bound && $game_map && $game_map.map_id==HOME && $game_player &&
+      !$game_player.through && $game_temp && !$game_temp.player_transferring && !$game_temp.in_battle
+    interp=pbMapInterpreter
+    return nil unless interp && interp.running?
+    e=interp.get_self
+    return nil unless e && $game_map.events[e.id].equal?(e) && $game_map.events.keys.sort==[1,2,3,4,5,6]
+    case kind
+    when :clock,:mother
+      id,ex,ey,graphic,name=(kind==:clock ? [5,26,3,"","HN_Clock"] : [6,4,8,MOM,"HN_Mae"])
+      return nil unless [e.id,e.x,e.y,e.trigger,e.character_name,e.name]==[id,ex,ey,0,graphic,name] &&
+        [$game_player.x,$game_player.y,$game_player.direction]==[ex,ey+1,8] &&
+        command?(e,"BlueMapIDHoennBirchPhysical.home_#{kind}")
+    when :exit
+      return nil unless [10,11].include?(x) && [e.id,e.x,e.y,e.trigger,e.character_name,e.name]==
+        [x-7,x,11,1,"","HN_HomeExit_#{x}"] && [$game_player.x,$game_player.y]==[x,11]
+      commands=e.list
+      return nil unless commands && commands.map { |c| [c.code,c.indent,c.parameters] }==
+        [[111,0,[12,"BlueMapIDHoennBirchPhysical.home_exit_allowed?(#{x})"]],
+         [201,1,[0,TOWN,5,9,2,0]],[411,0,[]],
+         [355,1,["BlueMapIDHoennBirchPhysical.home_denied(#{x})"]],[412,0,[]],[0,0,[]]]
+    else
+      return nil
+    end
+    e
+  end
+
+  def self.home_clock
+    return false unless house_owner(:clock) && BlueMapIDLabRegionalStart.prologue_in_progress?(REGION)
+    flags=BlueHoennPilot.state
+    return false unless flags
+    BlueHoennPilot.clock
+    flags["clock_set"].equal?(true)
+  end
+
+  def self.home_mother
+    return false unless house_owner(:mother) && BlueMapIDLabRegionalStart.prologue_in_progress?(REGION)
+    flags=BlueHoennPilot.state
+    return false unless flags
+    # The original early dialogue instructs the player to do the clock.
+    # That dialogue alone is not the ordered visit receipt.
+    clock_ready=flags["clock_set"].equal?(true)
+    if clock_ready
+      BlueHoennPilot.mother
+      flags["met_mother"].equal?(true)
+    else
+      pbMessage(_INTL("Mãe: Chegamos a Littleroot! Ajuste o relógio do quarto."))
+      false
+    end
+  end
+
+  def self.home_exit_allowed?(x)
+    return false unless house_owner(:exit,x)
+    return true unless BlueMapIDLabRegionalStart.prologue_in_progress?(REGION)
+    BlueHoennPilot.home_exit_allowed?.equal?(true)
+  end
+
+  def self.home_denied(x)
+    return false unless house_owner(:exit,x) && BlueMapIDLabRegionalStart.prologue_in_progress?(REGION)
+    BlueHoennPilot.home_exit_blocked(x)
   end
 
   def self.rescue
