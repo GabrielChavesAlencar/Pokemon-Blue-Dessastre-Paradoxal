@@ -2,7 +2,7 @@ import copy
 from hashlib import sha256
 import unittest
 
-from scripts.mapid_windows.physical_prologue_package import SHAPES, checked_shared_tables, draft_overlay, draft_package, join_detached_recipes
+from scripts.mapid_windows.physical_prologue_package import SHAPES, checked_shared_tables, draft_overlay, draft_package, join_detached_recipes, verify_compiled_prologue_controls, PHYSICAL_SEAMS
 
 
 def fixture():
@@ -146,6 +146,29 @@ class DraftTests(unittest.TestCase):
             join_detached_recipes(**(args|{"sinnoh_connections":b"# swallowed other maps"}))
         with self.assertRaises(ValueError):
             join_detached_recipes(**(args|{"before":base|{"Data/Map1074.rxdata":bytes((4,8,1))}}))
+
+    def test_compiled_data_requires_exact_ids_and_materialized_seams(self):
+        from scripts.regions.stage import serialize
+        from server.ruby_marshal import RubyObject
+        f = fixture()
+        index = {i: RubyObject("RPG::MapInfo", {"@name": b"base", "@parent_id": 0})
+                 for i in f["baseline_ids"]}
+        index[1074]=RubyObject("RPG::MapInfo", {"@name": b"BlueLab_johto_Elm Laboratory", "@parent_id": 1002})
+        tags = {i:RubyObject("GameData::MapMetadata", {"@id":i}) for i in range(1,371)}
+        tags[4002]=RubyObject("GameData::MapMetadata", {"@id":4002})
+        tags[1074]=RubyObject("GameData::MapMetadata",
+                              {"@id":1074,"@real_name":b"Elm Laboratory","@outdoor_map":False})
+        graph = [[a,b.encode(),c,d,e.encode(),g] for a,b,c,d,e,g in PHYSICAL_SEAMS]
+        graph += [[i,b"N",0,i+107,b"S",0] for i in range(1,108)]
+        args = dict(before_ids=f["baseline_ids"], physical_ids=f["composed_ids"], game_index=serialize(index),
+                    metadata_bytes=serialize(tags,{"GameData::MapMetadata"}), connection_bytes=serialize(graph))
+        self.assertFalse(verify_compiled_prologue_controls(**args)["verifies_native_play"])
+        bad = [*graph]
+        bad[0]=[2000,b"N",1,2001,b"S",0]
+        with self.assertRaises(ValueError):
+            verify_compiled_prologue_controls(**(args|{"connection_bytes":serialize(bad)}))
+        with self.assertRaises(ValueError):
+            verify_compiled_prologue_controls(**(args|{"physical_ids":f["baseline_ids"]}))
 
 
 if __name__ == "__main__":

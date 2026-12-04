@@ -200,3 +200,44 @@ def join_detached_recipes(*, before, before_hashes, johto, hoenn, sinnoh_graft, 
     proposed[CONNECTIONS] = sinnoh_connections
     report.update(added_tileset_id=tid, proposal_sha256={p:sha256(b).hexdigest() for p,b in sorted(proposed.items())})
     return proposed, report
+
+
+PHYSICAL_SEAMS = (
+    (2000, "N", 0, 2001, "S", 0),
+    (3002, "N", 2, 3004, "S", 0),
+    (3009, "E", 0, 3004, "W", 4),
+)
+
+def verify_compiled_prologue_controls(*, before_ids, game_index, physical_ids, metadata_bytes, connection_bytes):
+    """Strict data-only verifier after future native build, not a gameplay receipt."""
+    from server.ruby_marshal import RubyObject, loads, text
+    baseline = checked_ids(before_ids, 990, "pinned baseline")
+    index = loads(game_index)
+    require(type(index) is dict and DRAFT_NEW_IDS.isdisjoint(baseline) and
+            checked_ids(index, 991, "compiled index") ==
+            checked_ids(physical_ids, 991, "physical archives") == baseline | DRAFT_NEW_IDS,
+            "compiled game did not preserve the exact pre-prologue map IDs and Elm")
+    info = index[1074]
+    require(isinstance(info,RubyObject) and info.name=="RPG::MapInfo" and
+            info.attrs.get("@parent_id")==1002 and
+            text(info.attrs.get("@name"))=="BlueLab_johto_Elm Laboratory","compiled Elm owner drift")
+    metadata = loads(metadata_bytes)
+    require(type(metadata) is dict and len(metadata)==372 and 4002 in metadata and 1074 in metadata,
+            "compiled metadata did not preserve its baseline plus the Elm entry")
+    record = metadata[1074]
+    require(isinstance(record,RubyObject) and record.attrs.get("@id")==1074 and
+            text(record.attrs.get("@real_name"))=="Elm Laboratory" and
+            record.attrs.get("@outdoor_map") is not True, "compiled Elm metadata differs")
+    graph = loads(connection_bytes)
+    require(type(graph) is list and len(graph)==110, "expected 107 prior links and three new prologue links")
+    rows=[]
+    for rec in graph:
+        require(type(rec) is list and len(rec)==6 and rec[0] in index and rec[3] in index,
+                "invalid connection in compiled data")
+        rows.append((rec[0],text(rec[1]),rec[2],rec[3],text(rec[4]),rec[5]))
+    for edge in PHYSICAL_SEAMS:
+        a,sa,_,b,sb,_=edge
+        touches=[r for r in rows if (r[0],r[1]) in ((a,sa),(b,sb)) or (r[3],r[4]) in ((a,sa),(b,sb))]
+        require(touches==[edge] or touches==[edge[3:]+edge[:3]], "missing, duplicated or conflicting prologue seam")
+    return {"map_count":991,"compiled_connections":110,"elm_metadata":True,
+            "verifies_native_play":False,"title_enabled":False}
