@@ -42,7 +42,7 @@ def get_verified_asset(game, manifest):
             f.write(raw)
 
 
-def append_verified_provider(game, report, ids):
+def append_verified_provider(game, report, ids, *, installed=False):
     targets=report["regions"]
     coords={key: targets[key]["spawn"] for key in ("JOHTO","HOENN","SINNOH")}
     need(coords == {"JOHTO":[1002,13,34,2],"HOENN":[2004,25,6,2],"SINNOH":[3000,9,8,2]},
@@ -51,6 +51,14 @@ def append_verified_provider(game, report, ids):
     elm=(game/"Data/blue-mapid-johto-elm-prologue.rb").read_text(encoding="utf-8-sig")
     sinnoh=(ROOT/"scripts/regions/SinnohPilot.rb").read_text(encoding="utf-8-sig")
     verity=(ROOT/"qa/mapid_lab/sinnoh_physical_prologue_combined.rb").read_text(encoding="utf-8-sig")
+    guard = ("""    return nil unless exact_world?(load_data("Data/MapInfos.rxdata"))
+    return nil if region == "HOENN" && !(defined?(BlueMapIDHoennPhysicalRelease) && BlueMapIDHoennPhysicalRelease.ready?)
+""" if installed else f"""    return nil unless ENV["GITHUB_ACTIONS"] == "true" &&
+      ENV["GITHUB_REPOSITORY"] == "{REPO}" &&
+      ENV["GITHUB_REF"] == "{BRANCH}" &&
+      ENV["BLUE_MAPID_PHYSICAL_PROLOGUE_QA"] == "1" &&
+      exact_world?(load_data("Data/MapInfos.rxdata"))
+""")
     provider = """\nmodule BlueMapIDRegionalPrologue
   IDS = %s.freeze
   SPAWNS = %s.freeze
@@ -60,12 +68,7 @@ def append_verified_provider(game, report, ids):
   end
 
   def self.verified_spawn(region)
-    return nil unless ENV["GITHUB_ACTIONS"] == "true" &&
-      ENV["GITHUB_REPOSITORY"] == "%s" &&
-      ENV["GITHUB_REF"] == "%s" &&
-      ENV["BLUE_MAPID_PHYSICAL_PROLOGUE_QA"] == "1" &&
-      exact_world?(load_data("Data/MapInfos.rxdata"))
-    SPAWNS[region]
+%s    SPAWNS[region]
   end
 end
 unless BlueJohtoElmMapIDPrologue.register(1074, {
@@ -74,7 +77,7 @@ unless BlueJohtoElmMapIDPrologue.register(1074, {
   raise "MapID QA: unable to bind exact Elm event IDs"
 end
 """ % (str(list(ids)), "{" + ",".join(json.dumps(k)+"=>"+str(v)+".freeze" for k,v in coords.items())+"}",
-       REPO, BRANCH)
+       guard)
     plugin = game/"Plugins/ZZZZ Blue Story and Presentation"
     start = plain(plugin/"RegionStart.rb")
     start.write_bytes((start.read_text(encoding="utf-8-sig") + "\n" + johto + "\n" + elm + "\n" +

@@ -31,6 +31,14 @@ def preflight(tmp, seven, git):
     need(not local.exists(), "this source-only workflow refuses an existing install")
     archive = acquire_inputs(tmp, seven, git)
     stage_recipe(tmp, seven, token=os.environ.get("GH_TOKEN"), johto_archive=archive)
+    game, spec = compose_verified_baseline(tmp)
+    need(not local.exists(), "hosted source-only workflow must not install or launch the game")
+    return game, archive, spec
+
+
+def compose_verified_baseline(tmp):
+    """Verify the real terrain owned by a previously staged recipe checkout."""
+    tmp = all_parents(Path(tmp)).resolve(strict=True)
     game = all_parents(ROOT / ".blue-work/kanto-mapid-reindexed-182").resolve(strict=True)
     compose(game, tmp)
     initial, mounted = extend(game, tmp)
@@ -68,7 +76,6 @@ def preflight(tmp, seven, git):
     need([counts[i] for i in (2000,2001,2004)] == [48,48,51] and
          [counts[i] for i in (3000,3001,3003,3002,3004,3005,3009)] == [75,75,75,76,77,78,81],
          "historical palette assumptions differ from the freshly built base")
-    need(not local.exists(), "this workflow must neither install nor launch the game")
     spec = {"scope":"source_assembly_only","map_count":990,"active_events_installed":False,"game_exe_started":False,
             "controls":{"MapInfos":sha256(index_bytes).hexdigest(),"Tilesets":sha256(tile_bytes).hexdigest()},
             "maps":report}
@@ -76,10 +83,15 @@ def preflight(tmp, seven, git):
         json.dump(spec,f,indent=2)
     print("MAPID_PHYSICAL_BASELINE_REAL_TABLES_OK maps=990 checked_prologues=3"
           " indexed_elm=0 title_enabled=0 game_exe_started=0")
-    return game, archive, spec
+    return game, spec
 
 
-def join_proposals(game, archive, tmp, seven, spec):
+def join_proposals(game, archive, tmp, seven, spec, *, portable=False):
+    if portable:
+        area=all_parents(ROOT.parent).resolve(strict=True)
+        need(os.name=="nt" and ROOT==area/"project" and area.name.startswith("recipe-") and
+             tmp==area/"scratch" and seven==area/"x64/7za.exe",
+             "portable join requires the installed recipe staging area")
     from scripts.mapid_windows.physical_prologue_package import (
         CONNECTIONS, INDEX, JOHTO_EXTRA, PALETTES, SHAPES, join_detached_recipes
     )
@@ -118,7 +130,7 @@ def join_proposals(game, archive, tmp, seven, spec):
                                                sinnoh_graft=s, sinnoh_connections=combined)
     need(all(read(path)==blob for path,blob in before.items()) and
          not (game/"Data/Map1074.rxdata").exists() and
-         not (Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment").exists(),
+         (portable or not (Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment").exists()),
          "detached preparation changed the composed game")
     expected = {1002:1,1074:5,2000:1,2001:5,2004:6}
     event_inventory = {mid:len(loads(overrides[f"Data/Map{mid}.rxdata"]).attrs["@events"])
