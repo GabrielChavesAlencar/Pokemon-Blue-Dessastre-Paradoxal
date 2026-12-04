@@ -1,0 +1,25 @@
+name: Johto J12 - Cianwood pharmacy and Chuck source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoChuckGym.rb'
+      - 'tests/test_johto_j12_chuck_source.py'
+      - 'tests/johto_j12_chuck_pharmacy_runtime.rb'
+      - '.github/workflows/johto-j12-cianwood-chuck-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j12_chuck_source.py' -v
+      - run: |
+          ruby -c scripts/regions/JohtoChuckGym.rb
+          ruby tests/johto_j12_chuck_pharmacy_runtime.rb "$PWD/scripts/regions/JohtoEcruteak.rb" "$PWD/scripts/regions/JohtoOlivineLighthouse.rb" "$PWD/scripts/regions/JohtoCianwoodPharmacy.rb" "$PWD/scripts/regions/JohtoChuckGym.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_olivine_cianwood_runtime.py' -v

@@ -2,6 +2,7 @@
 module BlueJohtoChuckGym
   SAVE_KEY = "cianwood_chuck_gym_v1".freeze
   LEADER = :BLUE_JOHTO_LEADER_CHUCK_AUTHORED
+  CURTAIN = "JH_J12_CHUCK_GYM_CURTAIN".freeze
   VALVES = [:west, :east].freeze
   ENTRY_KEYS = ["west", "east", "won", "reward"].freeze
 
@@ -35,26 +36,28 @@ module BlueJohtoChuckGym
   def self.gate_event(gate_id)
     return nil unless gate_id.is_a?(Integer) && gate_id.positive? && $game_map && $game_self_switches
     gate = $game_map.events[gate_id]
-    gate if gate && gate.respond_to?(:refresh)
+    gate if gate && gate.respond_to?(:refresh) && gate.respond_to?(:name) && gate.name == CURTAIN
   end
 
   def self.valve(room, gate_id, side)
     initial = context(room)
     gate = gate_event(gate_id)
     return false unless initial && gate && VALVES.include?(side)
+    initial_flags = BlueJohtoPilot.progress
     mark = side.to_s
     if !initial[mark]
       direction = side == :west ? _INTL("oeste") : _INTL("leste")
       return false unless pbConfirmMessage(_INTL("Fechar a válvula do lado {1}?", direction))
     end
+    return false unless context(room) && BlueJohtoPilot.progress.equal?(initial_flags) &&
+                        gate_event(gate_id).equal?(gate)
     puzzle = context(room, true)
-    gate = gate_event(gate_id)
-    return false unless puzzle && gate
+    return false unless puzzle
     changed = !puzzle[mark]
     puzzle[mark] = true
     if puzzle["west"] && puzzle["east"]
       key = [room, gate_id, "A"]
-      unless $game_self_switches[key]
+      unless $game_self_switches[key] == true
         $game_self_switches[key] = true
         gate.refresh
         pbMessage(_INTL("A cortina d'água parou. A passagem até Chuck está livre."))
@@ -113,10 +116,17 @@ module BlueJohtoChuckGym
     true
   end
 
+  def self.open_curtain?(room, gate_id, gate, puzzle)
+    puzzle && puzzle["west"] && puzzle["east"] && gate &&
+      gate_event(gate_id).equal?(gate) && $game_self_switches[[room, gate_id, "A"]] == true
+  end
+  private_class_method :open_curtain?
+
   def self.battle(room, gate_id, reward)
     puzzle = context(room)
-    return false unless puzzle && gate_event(gate_id)
-    unless puzzle["west"] && puzzle["east"] && $game_self_switches[[room, gate_id, "A"]]
+    gate = gate_event(gate_id)
+    return false unless puzzle && gate
+    unless open_curtain?(room, gate_id, gate, puzzle)
       pbMessage(_INTL("Chuck: Primeiro, feche as duas válvulas para parar a cortina d'água."))
       return false
     end
@@ -135,10 +145,10 @@ module BlueJohtoChuckGym
     end
     return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
     return false unless pbConfirmMessage(_INTL("Desafiar Chuck?"))
+    return false unless context(room).equal?(puzzle) && open_curtain?(room, gate_id, gate, puzzle)
     return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
     return false unless TrainerBattle.start(LEADER, "Chuck", version) == true
-    puzzle = context(room)
-    return false unless puzzle && puzzle["west"] && puzzle["east"]
+    return false unless context(room).equal?(puzzle) && open_curtain?(room, gate_id, gate, puzzle)
     puzzle["won"] = true
     finalize(puzzle, reward)
   end
