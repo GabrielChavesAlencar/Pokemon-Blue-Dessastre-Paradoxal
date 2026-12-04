@@ -157,6 +157,24 @@ module PaldeaNemonaFightNative
     interpreter=pbMapInterpreter
     attempt=OWNER::Attempt.new(marker: :a04n_detached_only,starter:@case[1].to_sym,
                                 event:$game_map.events.fetch(2),used:false)
+    event=attempt.event
+    actor=$game_map.events.fetch(OWNER::ACTOR)
+    unless OWNER.owner?($game_map,$game_player,interpreter,event)
+      params=event.list.map do |c|
+        [c.code,c.parameters.map do |p|
+          p.respond_to?(:list) && p.respond_to?(:repeat) ?
+            [p.class.to_s,p.repeat,p.skippable,p.list.map { |m| [m.code,m.parameters] }] : p
+        end]
+      end
+      need(false,"exact event owner refused #{$game_map.map_id},#{event.id},#{event.trigger}: " +
+        "#{[interpreter.running?,interpreter.get_self.equal?(event),event.equal?($game_map.events.fetch(event.id))].inspect}, " +
+        "#{[xy(event),xy(actor),actor.direction,actor.character_name,actor.id,
+             xy($game_player),$game_player.direction,params].inspect}")
+    end
+    unless OWNER.unchanged_roster?(trainer,attempt.starter)
+      need(false,"exact prebattle roster refused: #{[trainer.name,trainer.trainer_type,trainer.version,trainer.items,
+        attempt.starter,trainer.party.map { |p| [snapshot(p),p.hp,p.terastal_able?,p.tera_type] }].inspect}")
+    end
     setBattleRule("single")
     setBattleRule("canLose")
     setBattleRule("cannotRun")
