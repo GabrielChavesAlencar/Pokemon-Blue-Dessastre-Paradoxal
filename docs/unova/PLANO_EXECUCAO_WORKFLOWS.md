@@ -38,3 +38,8 @@ Complementa o [roteiro White BW de 32 fases](../UNOVA_PLANO_IMPORTACAO_REGIAO_32
 | UN11 | Pós-jogo independente: Looker/seis sábios, rotas tardias, opcionais, outros lendários e revanche sem duplicações. Só publicar/mesclar com autorização própria, regressões da instalação e compatibilidade de saves aprovadas; Android/JoiPlay não implícito. |
 
 Rode uma etapa dependente só depois do log e SHA certos. Se falhar, mantenha a saída fechada, corrija somente o recorte afetado e refaça; use trabalho independente se faltar fonte. Priorize GitHub Actions leves; Windows pesado tem vaga coordenada e só perfil descartável, Android/deploy/instalador/registro compartilhado ficam fora. Não usar Codex nem PC do usuário. Não criar interiores de NPCs sem evento, item, história ou serviço. Sem provedores de geometria e direitos verificáveis, não importar arquivos/arte nem redesenhar como “fiel”; use plano documentado e peça comprovante quando esse for o único bloqueio.
+
+## Evidência desta rodada
+
+- UN00 passou em [47327521024](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47327521024) (7 terrenos, 12 portas, 78 reservas, 71 só referência; seis testes).
+- [Matriz QA independente dos dois dragões](RESHIRAM_ZEKROM_CONTRATO_QA.md): não fecha UN09/10 nem substitui UN01+; não há instalação, sprite ou nova travessia.

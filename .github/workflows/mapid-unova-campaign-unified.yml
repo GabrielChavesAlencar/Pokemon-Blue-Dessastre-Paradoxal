@@ -29,5 +29,6 @@ jobs:
       - name: Auditoria e mutações sem escrever no jogo
         run: |
           python qa/unova_campaign/source_inventory.py
+          python qa/unova_campaign/legendary_pair_contract.py
           python -m unittest discover -v -s qa/unova_campaign -p 'test_*.py'
           git diff --exit-code
