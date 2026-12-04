@@ -1,0 +1,25 @@
+name: MapID Lab - original starter callback evidence
+on:
+  push:
+    branches: [qa/mapid-five-starts-source]
+    paths: ['tests/mapid_five_starts_original_callbacks.rb', '.github/workflows/mapid-five-starts-original-source.yml']
+permissions:
+  contents: read
+jobs:
+  starter-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-five-starts-source'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: >
+          ruby tests/mapid_five_starts_original_callbacks.rb
+          "$PWD/scripts/regions/JohtoPilot.rb"
+          "$PWD/scripts/regions/HoennPilot.rb"
+          "$PWD/scripts/regions/SinnohPilot.rb"
+          "$PWD/scripts/regions/SinnohStarterContracts.rb"
+          qa/mapid_lab/johto_lab_candidate.json
+          qa/mapid_lab/hoenn_lab_candidate.json
+          qa/mapid_lab/sinnoh_lab_candidate.json
