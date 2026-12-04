@@ -27,7 +27,14 @@ module BlueKalosSnowbelleGym
   def self.prior_badges?(local, state)
     return false unless local && state && defined?(BlueRegions) && BlueRegions.known?(REGION) &&
                         BlueRegions.unlocked(state).include?(REGION) && local["anistar_olympia_won"] == true
-    awards = BlueRegions.local_achievements(state, REGION)
+    # local_achievements intersects lists and would hide duplicate entries;
+    # a missing or malformed registry belongs to no accepted progression.
+    registry = state["achievements"]
+    return false unless registry.is_a?(Hash)
+    awards = registry[REGION]
+    allowed = BlueRegions.info(REGION)["milestones"]
+    return false unless awards.is_a?(Array) && awards.length == awards.uniq.length &&
+                        awards.all? { |key| key.is_a?(String) && allowed.include?(key) }
     PREVIOUS.all? { |key| awards.include?(key) }
   end
 
