@@ -7,7 +7,6 @@ module BlueMapIDFiveStartQA
   }.freeze
   TITLE_ORDER = ["Decades","Kanto","Johto","Hoenn","Sinnoh"].freeze
   MENU_INDEX = {"JOHTO"=>2,"HOENN"=>3,"SINNOH"=>4}.freeze
-  DIRECTIONS = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   ROOT = File.realpath(ENV.fetch("BLUE_MAPID_FIVE_PROOF"))
   NONCE = ENV.fetch("BLUE_MAPID_FIVE_NONCE")
   REGION = ENV.fetch("BLUE_MAPID_FIVE_REGION")
@@ -121,18 +120,28 @@ module BlueMapIDFiveStartQA
     end
   end
 
-  def self.safe_step
-    mid,x,y = pos
-    active = $game_map.events.values.map { |npc| [npc.x,npc.y] }
-    DIRECTIONS.each do |direction,(dx,dy)|
-      nx,ny = x+dx,y+dy
-      next unless $game_map.valid?(nx,ny) && !active.include?([nx,ny]) && !active.include?([x,y])
-      next unless $game_player.passable?(x,y,direction) && $game_player.passable?(nx,ny,10-direction)
-      tag = $game_map.terrain_tag(nx,ny)
-      next if [:land_wild_encounters,:waterfall,:can_surf].any? { |field| tag.respond_to?(field) && tag.public_send(field) }
-      return [[mid,nx,ny],direction]
+  def self.observe_agent(t)
+    call = t.event == :call
+    if t.self.equal?(BlueRegionTravel) && t.method_id == :agent
+      if call
+        return unless t.binding.local_variable_get(:from_npc) == true
+        need(check_field == @expected_id && @once["field_ready"], "departure not from the exact fresh field")
+        @agent_scope = true
+      elsif @agent_scope
+        @agent_scope = false
+        need(@once["agent_menu"] && check_field == @expected_id,
+             "backing out of the departure menu changed the fresh adventure")
+        @agent_closed = true
+      end
+    elsif @agent_scope && call && t.method_id == :pbShowCommands && !@once["agent_menu"]
+      commands = t.binding.local_variable_get(:commands)
+      return unless commands.is_a?(Array) && commands.include?(_INTL("Permanecer"))
+      %w[DECADES KANTO].each do |key|
+        label = _INTL("{1} (viajar)", BlueRegions.info(key).fetch("name"))
+        need(commands.include?(label), "missing available departure #{key}")
+      end
+      mark("agent_menu","DECADES,KANTO")
     end
-    raise "no audited one-step return route from #{pos.inspect}"
   end
 
   def self.observe_field(t)
@@ -160,7 +169,6 @@ module BlueMapIDFiveStartQA
          BlueRegionTravel.public_send(points_method) == expected_pair,
          "initial position is not the audited dry outdoor start with its agent")
     @expected_id = check_field
-    @step,@direction = safe_step
     mark("initial",[REGION,*POSITION,SPECIES.first,5,@expected_id].join(","))
   end
 
@@ -175,12 +183,9 @@ module BlueMapIDFiveStartQA
       end
       return
     end
-    mark("step_target",[@direction,*@step].join(","))
-    if !@once["stepped"] && pos == @step
-      mark("stepped",@step.join(","))
-    elsif @once["stepped"] && pos == POSITION
-      mark("round_trip_field",POSITION.join(","))
-    end
+    return unless MODE == "new"
+    mark("field_ready",POSITION.join(","))
+    mark("round_trip_field",POSITION.join(",")) if @agent_closed && pos == POSITION
   end
 
   def self.observe_save(t)
@@ -223,6 +228,7 @@ module BlueMapIDFiveStartQA
     if t.event == :return && t.method_id == :update && t.self.equal?($scene) && t.self.is_a?(Scene_Map)
       field_update
     end
+    observe_agent(t) if MODE == "new" && !@agent_closed
     observe_save(t) if MODE == "new" && @once["round_trip_field"] && !@once["saved"]
   rescue StandardError => error
     File.binwrite(File.join(ROOT,"error.txt"),error.full_message)

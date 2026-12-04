@@ -121,16 +121,15 @@ def one_region(game, proof_root, region, saves):
                     d.need(field.startswith(prefix), "wrong native initial field or partner")
                     partner = field.removeprefix(prefix)
                     d.need(partner.isascii() and partner.isdigit() and not slot.exists(), "unexpected early save or party identity")
-                    target = tuple(map(int, observe("step_target").split(",")))
-                    direction, mid, nx, ny = target
-                    d.need(mid == pos[0] and direction in (2,4,6,8) and abs(nx-pos[1])+abs(ny-pos[2]) == 1,
-                           "observer did not select an adjacent safe step")
-                    opening = Opening(owned, pid, game, saves, proof, nonce)
-                    opening.press(direction)
-                    observe("stepped", f"{mid},{nx},{ny}", timeout=10)
-                    opening.press(10-direction)
                     coord = ",".join(map(str, pos))
-                    observe("round_trip_field", coord, timeout=10)
+                    observe("field_ready", coord, timeout=15)
+                    opening = Opening(owned, pid, game, saves, proof, nonce)
+                    time.sleep(.55)
+                    opening.press()
+                    observe("agent_menu", "DECADES,KANTO", timeout=15)
+                    time.sleep(.55)
+                    physical_key(owned, pid, game, slot, vk=0x5A, scancode=0x2C)
+                    observe("round_trip_field", coord, timeout=15)
                     opening.save(coord)
                     d.need(d.plain(slot).is_file() and sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
                            "native save produced a non-disposable slot inventory")
@@ -238,7 +237,7 @@ def run(root, tmp, mesa, revision):
         d.verify(folder, revision, state["manifest_sha256"])
     for region, (mid, species) in results.items():
         print(f"MAPID_FIVE_START_NATIVE_CASE_OK region={region} map={mid} starter={species} level=5 "
-              "steps=2 slot=File_A continued=1 slot_bytes_preserved=1 badges=0", flush=True)
+              "agent_menu=1 slot=File_A continued=1 slot_bytes_preserved=1 badges=0", flush=True)
     print(MARKER, "menu=Decades,Kanto,Johto,Hoenn,Sinnoh direct=3 continued=3 runtime_restored=1",
           flush=True)
 
