@@ -1,0 +1,51 @@
+{
+  "marker": "MAPID_PALDEA_A04N_NEMONA_NATIVE_REAL_WIN_LOSS_TERA_GATE_CLOSED_OK",
+  "native_battles": [
+    {
+      "case": "fuecoco_win",
+      "native_decision": 1,
+      "commands": 2,
+      "tera": "PAWMI_ELECTRIC",
+      "second_touch_replayed": false,
+      "gate_closed_before_and_after": true,
+      "volatile_journey_payout": 270,
+      "wallet_restored": true
+    },
+    {
+      "case": "quaxly_loss",
+      "native_decision": 2,
+      "commands": 2,
+      "tera": "PAWMI_ELECTRIC",
+      "second_touch_replayed": false,
+      "gate_closed_before_and_after": true,
+      "volatile_journey_payout": -40,
+      "wallet_restored": true
+    },
+    {
+      "case": "sprigatito_win",
+      "native_decision": 1,
+      "commands": 2,
+      "tera": "PAWMI_ELECTRIC",
+      "second_touch_replayed": false,
+      "gate_closed_before_and_after": true,
+      "volatile_journey_payout": 270,
+      "wallet_restored": true
+    }
+  ],
+  "compiled_maps_preserved": 385,
+  "save_files_written": 0,
+  "portals_activated": 0,
+  "campaign_advanced": false,
+  "same_exact_native_actor": true,
+  "permanent_rewards_awarded": false,
+  "official_rules_pins": {
+    "essentials": "1bea20fbf6e96a3d7a74eea15ee343533ec73f3e91e88af5eed6704b0b0f617d",
+    "gen9": "1a12e96a48f790ac082b06e119c3422b00e7a12e59d5de218a02d67331881e85"
+  },
+  "verified_sprite_hashes": {
+    "overworld_4x4": "3652ab23c28b811a206146ed4b4bf0c57a19d0f27b7cd9d928a1db72f623d3b3",
+    "battle_portrait": "e362e8c21874cf85414c542866f55eefae26c0fe7c4151e959931053ae61749f",
+    "trainer_type": "8b820df086873021f9afe8bf9d29e584d9b9612b15ef3ca7473052a3c1b296f2",
+    "upstream_credits": "99875ea0c8b0cb9b059f11896bc91cb3b166e60091211149c9c94359f75453af"
+  }
+}

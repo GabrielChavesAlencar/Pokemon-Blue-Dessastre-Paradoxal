@@ -146,3 +146,6 @@ batalha, não abriu a passagem e não aumentou o total de mapas.
 A04m: [dados restaurados da segunda luta de Nemona](A04M_NEMONA_ROSTER_RESTAURADO_SOMENTE_LEITURA.md)
 validados por leitura no Game.exe: 4 espécies e 6 slots em 3 times,
 sem luta, mapa de Paldea ou save. Não altera o total da região.
+
+
+A04o: [Los Platos → Nemona → Los Platos no mesmo candidato em memória](A04O_LOS_PLATOS_NEMONA_COMPOSICAO_QA.md), 102 passos planejados sobre terreno autêntico. A04n passou na luta Windows em separado; falta prova combinada e o inicial histórico de A03. Sem nova fase de campanha fechada.
