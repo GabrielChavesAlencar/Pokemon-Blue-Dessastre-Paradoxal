@@ -1,0 +1,272 @@
+{
+  "archive_sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+  "map_sha256": {
+    "8001": "abf45916be87f24980caccee9d57ccedb114674d2f2af9a3fa94b148fdd59427",
+    "8012": "4193f2da006d8e75637568c2b47090e5fe70c9e2523afe86dd059dc29fcf8fd0",
+    "8028": "0948dacc84e045c51882b0f94f3f0d81807618384e7b90d64276de7774ea8484",
+    "8030": "d4015b4d166dd985311cdd4f81e710864b1a166de5b326d380bc2ff13103df63"
+  },
+  "palette": "Outside",
+  "passage_table_sha256": "fba350b07b115503e7a5854d01a91e465d8a64bea88e2a5a8863ca63db1da12c",
+  "prior_index_count": 221,
+  "proof": {
+    "active_transfers": 0,
+    "future_pairs": {
+      "farol_area_one": [
+        8030,
+        8012
+      ],
+      "poco_farol_south": [
+        8028,
+        8030
+      ]
+    },
+    "immutable_caps": 6,
+    "installed": false,
+    "marker": "MAPID_PALDEA_A03F_LIGHTHOUSE_ROAD_DETACHED_GEOMETRY_ONLY",
+    "native_verified": false,
+    "points": {
+      "lighthouse_north": {
+        "approach": [
+          8,
+          12
+        ],
+        "arrival_facing": 2,
+        "cap": [
+          8,
+          11
+        ],
+        "map_id": 8030,
+        "toward_cap": 8
+      },
+      "lighthouse_south": {
+        "approach": [
+          8,
+          26
+        ],
+        "arrival_facing": 8,
+        "cap": [
+          8,
+          27
+        ],
+        "map_id": 8030,
+        "toward_cap": 2
+      },
+      "path_north": {
+        "approach": [
+          22,
+          1
+        ],
+        "arrival_facing": 2,
+        "cap": [
+          22,
+          0
+        ],
+        "map_id": 8028,
+        "toward_cap": 8
+      },
+      "province_south": {
+        "approach": [
+          28,
+          50
+        ],
+        "arrival_facing": 8,
+        "cap": [
+          28,
+          51
+        ],
+        "map_id": 8012,
+        "toward_cap": 2
+      },
+      "province_town": {
+        "approach": [
+          28,
+          30
+        ],
+        "arrival_facing": 2,
+        "cap": [
+          28,
+          29
+        ],
+        "map_id": 8012,
+        "toward_cap": 8
+      },
+      "town_south": {
+        "approach": [
+          15,
+          28
+        ],
+        "arrival_facing": 8,
+        "cap": [
+          15,
+          29
+        ],
+        "map_id": 8001,
+        "toward_cap": 2
+      }
+    },
+    "side_effects": 0,
+    "walks": {
+      "area_one_south_to_los_platos_south": {
+        "from_": [
+          28,
+          50
+        ],
+        "map_id": 8012,
+        "return_steps": 20,
+        "steps": 20,
+        "to": [
+          28,
+          30
+        ]
+      },
+      "arven_window_to_ladder_foot": {
+        "from_": [
+          19,
+          21
+        ],
+        "map_id": 8030,
+        "return_steps": 5,
+        "steps": 5,
+        "to": [
+          23,
+          20
+        ]
+      },
+      "farol_entry_to_arven_window_pose": {
+        "from_": [
+          8,
+          26
+        ],
+        "map_id": 8030,
+        "return_steps": 16,
+        "steps": 16,
+        "to": [
+          19,
+          21
+        ]
+      },
+      "farol_ladder_area_to_closed_north_road": {
+        "from_": [
+          23,
+          20
+        ],
+        "map_id": 8030,
+        "return_steps": 23,
+        "steps": 23,
+        "to": [
+          8,
+          12
+        ]
+      },
+      "los_platos_south_to_center_apron": {
+        "from_": [
+          15,
+          28
+        ],
+        "map_id": 8001,
+        "return_steps": 29,
+        "steps": 29,
+        "to": [
+          27,
+          11
+        ]
+      },
+      "poco_scenic_approach_to_closed_far_end": {
+        "from_": [
+          30,
+          10
+        ],
+        "map_id": 8028,
+        "return_steps": 17,
+        "steps": 17,
+        "to": [
+          22,
+          1
+        ]
+      }
+    },
+    "written_paths": 0
+  },
+  "slot": 1,
+  "used_passage_nibbles": {
+    "96": 15,
+    "385": 0,
+    "386": 0,
+    "387": 0,
+    "388": 0,
+    "389": 0,
+    "484": 0,
+    "485": 0,
+    "486": 0,
+    "487": 0,
+    "540": 0,
+    "541": 0,
+    "542": 0,
+    "543": 0,
+    "652": 0,
+    "653": 0,
+    "654": 0,
+    "655": 0,
+    "717": 0,
+    "718": 0,
+    "719": 0,
+    "725": 0,
+    "726": 0,
+    "727": 0,
+    "859": 15,
+    "872": 15,
+    "873": 15,
+    "874": 15,
+    "880": 15,
+    "881": 15,
+    "882": 15,
+    "888": 15,
+    "889": 15,
+    "890": 15,
+    "1178": 15,
+    "1184": 15,
+    "1185": 15,
+    "1368": 15,
+    "1369": 15,
+    "1370": 15,
+    "1429": 15,
+    "1430": 15,
+    "1431": 15,
+    "1446": 15,
+    "1447": 15,
+    "1668": 15,
+    "1946": 15,
+    "1960": 0,
+    "1961": 0,
+    "1962": 0,
+    "1963": 0,
+    "1964": 0,
+    "1968": 15,
+    "1969": 15,
+    "1970": 15,
+    "1971": 15,
+    "1972": 15,
+    "1976": 15,
+    "1977": 15,
+    "1978": 15,
+    "1979": 15,
+    "1980": 15,
+    "1984": 15,
+    "1985": 15,
+    "1986": 15,
+    "1987": 15,
+    "1988": 15,
+    "1992": 15,
+    "1994": 15,
+    "1995": 15,
+    "1996": 15,
+    "2000": 15,
+    "2001": 15,
+    "2005": 15,
+    "2006": 15,
+    "2007": 15,
+    "2008": 15,
+    "2009": 15
+  }
+}

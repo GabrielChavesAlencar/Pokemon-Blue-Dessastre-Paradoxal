@@ -163,3 +163,5 @@ A04s: [catálogo e transação de fonte do Poké Mart de Los Platos](A04S_LOS_PL
 A04t/A04u: leitura leve da tabela Decades efetivamente compilada (25 símbolos do caixa, dois incompatíveis como consumíveis no stock cru) e [três saídas reais de MTs](A04U_LOS_PLATOS_MT_SAIDAS_E_MATERIAIS.md) em [CI leve 47385849928](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47385849928). Sem novo atendimento, fábrica, carteira LP ou fase de campanha concluída; A04 segue parcial.
 
 Próxima camada independente A03e: [Farol inicial 8030, base e mirante selados](A03E_FAROL_INICIAL_BASE_E_MIRANTE.md), sem ator ou travessia adicionada; A03 não fecha com maquete estática.
+
+A03f: [proposta fechada de estrada por Farol → Área Sul 1 → Los Platos](A03F_CORREDOR_FAROL_LOS_PLATOS_GEOMETRIA_FECHADA.md), condicionada à Gruta, Arven e à apresentação com Nemona. A03 e A04 continuam parciais.

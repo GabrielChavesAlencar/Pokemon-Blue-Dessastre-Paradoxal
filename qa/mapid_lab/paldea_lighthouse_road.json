@@ -1,0 +1,36 @@
+{
+  "schema": "blue-mapid-paldea-a03f-lighthouse-closed-road-v1",
+  "source": {
+    "captured_scene": "https://www.youtube.com/watch?v=xFi5NwtSSwM",
+    "geography_crosscheck": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_2#Road_to_Los_Platos",
+    "lookout_sequence": "https://www.gamerguides.com/pokemon-scarlet-and-violet/guide/beginning-walkthrough/walkthrough/inlet-grotto-and-poco-path-lighthouse"
+  },
+  "gate_pairs": {
+    "poco_farol_south": [
+      "path_north",
+      "lighthouse_south"
+    ],
+    "farol_area_one": [
+      "lighthouse_north",
+      "province_south"
+    ]
+  },
+  "conditions": {
+    "poco_farol_south": [
+      "inlet_grotto_story_completed",
+      "authentic_grotto_upper_return",
+      "native_roundtrip_isolated"
+    ],
+    "farol_area_one": [
+      "actual_arven_opening_scene_completed",
+      "native_ladder_up_nemona_lookout_and_return",
+      "native_roundtrip_isolated"
+    ]
+  },
+  "mode": "geometry_only_proposed_do_not_install",
+  "active_transfers": 0,
+  "prior_A04_south_pair": [
+    "province_town",
+    "town_south"
+  ]
+}
