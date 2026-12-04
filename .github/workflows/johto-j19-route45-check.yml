@@ -3,6 +3,8 @@ on:
   push:
     branches: [dot/johto-campaign-r45]
     paths:
+      - scripts/regions/johto_j19_mapid_static_references.py
+      - tests/test_johto_j19_mapid_static_references.py
       - scripts/regions/johto_j19_mapid_bindings.py
       - tests/test_johto_j19_mapid_bindings.py
       - scripts/regions/JohtoBlackthornApproach.rb
@@ -38,6 +40,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p 'test_johto_j19_mapid_bindings.py' -v
           python3 scripts/regions/johto_j19_mapid_bindings.py --candidate "$JOHTO_MAPID_REFERENCE_LEDGER"
+          python3 -m unittest discover -s tests -p 'test_johto_j19_mapid_static_references.py' -v
       - name: Check Johto J19 ownership and prior Blackthorn runtime contracts
         run: |
           python3 -m unittest discover -s tests -p 'test_johto_route45_overlook_ownership.py' -v
