@@ -11,7 +11,7 @@ import sys
 import zlib
 
 from alola_iki_native import KANTO_MARKER
-from alola_hau_seed import ROLES, config, seed_spec
+from alola_hau_seed import COMMIT, ROLES, config, git_blob, seed_spec
 from kanto_reindexed_build import stage_verified
 from alola_iki_stage import ROOT, need
 from alola_opening_topology import routes, verify as verify_topology
@@ -147,7 +147,32 @@ def run(game, kanto_receipt, mesa, receipt):
          "Kanto-only compiler changed baseline map ownership")
     normalized=[p for p,h in stock.items() if h!=uncompiled_files[p]]
     print(f"{base_marker} archived_map_count={len(stock)} baseline_compiler_changes={len(normalized)}",flush=True)
-    assets={path:(game/path).read_bytes() for path,_,_ in ROLES.values()}
+    # Windows may rewrite line endings at checkout; the compiler may rewrite PBS.
+    # Compare the original bytes from the checked-out Git object, and separately
+    # require the one exact Hau section in the compiled profile.
+    source_checkout=ROOT/"game"
+    need(subprocess.check_output(["git","-C",str(source_checkout),"rev-parse","HEAD"]).decode("ascii").strip()==COMMIT,
+         "stock type source Git revision changed")
+    type_path,digest,size=ROLES["types"]
+    canonical=subprocess.check_output(["git","-C",str(source_checkout),"show",f"HEAD:{type_path}"])
+    need(len(canonical)==size and git_blob(canonical)==digest,"Hau type source Git blob not pinned")
+    installed=(game/type_path).read_bytes()
+    txt=installed.decode("utf-8-sig")
+    hdr=re.compile(r"^\[([^\]]+)\][ \t]*$",re.M)
+    sections=list(hdr.finditer(txt.replace("\r\n","\n")))
+    matched=[i for i,m in enumerate(sections) if m.group(1)=="ALOLAN_USUM_HAU"]
+    need(len(matched)==1,"installed trainer type key missing or duplicated")
+    j=matched[0]
+    normalized=txt.replace("\r\n","\n")
+    body=normalized[sections[j].end():sections[j+1].start() if j+1<len(sections) else None]
+    rows=[x.strip() for x in body.splitlines() if x.strip() and not x.lstrip().startswith("#")]
+    parsed=[tuple(v.strip() for v in x.split("=",1)) for x in rows]
+    need(len(parsed)==3 and all(len(v)==2 for v in parsed) and dict(parsed)==
+         {"Name":"Alolan Pokemon Trainer","Gender":"Male","SkillLevel":"100"},
+         "installed Hau trainer type differs from the pinned record")
+    print(f"MAPID_ALOLA_AP06D_HAU_TYPE_PIN_AND_INSTALLED_ROW_OK source_bytes={len(canonical)} installed_bytes={len(installed)}",flush=True)
+    assets={path:(game/path).read_bytes() for role,(path,_,_) in ROLES.items() if role!="types"}
+    assets[type_path]=canonical
     seeded=seed_spec(config(),assets,"ROWLET")
     need(seeded["materialize"] is False and seeded["actor"]==(8,5) and seeded["event_commands"]==(),
          "detached seed contract unexpectedly asks to materialize")
