@@ -1,0 +1,9 @@
+# K04 · Sycamore, Parfum e ponte: prova de fonte
+
+[GitHub Actions 47310764743](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47310764743) · [revisão testada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8a3928ce9c2ab53e1250c8ec1ab50d880f4c9d83)
+
+- **E:** Sycamore só entra com BUG local. Perda não libera a Rota 5; uma vitória com equipe cheia preserva o resultado, mas exige escolher o parceiro depois. Cancelar mantém a saída fechada. O parceiro é dado uma vez sem repetir a batalha. Camphrier exige o guardião para liberar R06; Parfum exige as duas sequências de Shauna e Furfrou para emprestar a flauta.
+- **Correção:** a resposta de Shauna não grava no progresso anterior se o jogador, região, mapa, posição ou estado da busca mudou enquanto a confirmação estava aberta. O mordomo registra o único empréstimo antes de exibir a mensagem, para uma chamada repetida não conceder novamente. A flauta continua sendo estado local de história, não item na Bolsa.
+- **C:** o contrato usa os scripts reais de campanha, mas injeta as respostas do motor em Ruby. R07 rejeita prontidão ausente, pulo, cancelamento, recibo inválido e resultados simulados `0`, `2`, `3`, `true` e `nil`. Autoriza **uma vez** em estados independentes com `1` (derrota) ou `4` (captura), preservando a ligação com Kalos. A construção do adversário no código manteve Snorlax Nv. 15, Sitrus Berry e golpes programados; isso **não** mede o adversário efetivo após a política de combate do motor.
+
+Não reexecuta nem substitui as [provas nativas históricas](R07_SNORLAX_PONTE_PROVA_NATIVA.md). Nenhum evento físico, travessia, save, mapa jogável ou confirmação integrada nova. Sem alterações a Journey, identidades do experimento A/B, MapIDs, `main`, Codex ou Android.
