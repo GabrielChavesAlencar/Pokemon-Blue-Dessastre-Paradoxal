@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "map_id": 6000,
+  "owner": "alola:usum:iki_town",
+  "kind": "blue_authored_static_approach",
+  "source_area": "ceremonial_platform",
+  "closed_route_from": "mahalo_trail_north_interior",
+  "presentation_stop": [
+    14,
+    10
+  ],
+  "presentation_facing": "north",
+  "ceremonial_focus": [
+    14,
+    9
+  ],
+  "route": [
+    [
+      14,
+      1
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      14,
+      3
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      13,
+      4
+    ],
+    [
+      12,
+      4
+    ],
+    [
+      12,
+      5
+    ],
+    [
+      11,
+      5
+    ],
+    [
+      11,
+      6
+    ],
+    [
+      10,
+      6
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      10,
+      8
+    ],
+    [
+      10,
+      9
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      12,
+      11
+    ],
+    [
+      13,
+      11
+    ],
+    [
+      14,
+      11
+    ],
+    [
+      14,
+      10
+    ]
+  ]
+}
