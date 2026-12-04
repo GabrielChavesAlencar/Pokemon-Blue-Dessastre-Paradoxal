@@ -77,3 +77,26 @@ a circulação nem oferecer outro inicial aos saves que já receberam Pokémon n
 menu anterior. Na futura integração, a interação exige `prologue_pending?`,
 a escolha verdadeira informa `record_prologue_starter!`, e só se avalia
 `finish_prologue!` no ponto de retorno físico que tiver prova.
+
+## Composição QA preparada
+
+[47395956188](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47395956188/job/145261400188)
+gerou a sala 20×16 com retorno original projetado para 1002, mais Elm (2)
+e Poké Bolas (3, 4, 5) com ações; removeu exatamente os três ícones estáticos.
+SHA-256 do binário composto, **somente em memória**, 
+`21fb4215bee1241f6983b3b6d73ec3ed67138ef12a735838ea98b833437aae9e`.
+PNG de Elm confirmado na revisão nativa fixa, SHA-256
+`f055fac3e45a48efd927f4f8729462d9b749b6c75e7e98fd1e0e4f491c5bfccb`.
+Os 74 mapas originais não mudaram byte a byte. O plano de porta da cidade
+transporta do `1002 (5,21)` para a sala candidata `1074 (10,11,2)` sem levar
+outras portas antigas; a saída projetada leva a `1002 (5,22,2)`.
+Nenhuma das duas portas foi ativada na versão entregue.
+
+As três escolhas passaram em fixture de ator/bola exatos. O adaptador só recebe
+um marcador positivo do Novo Jogo de Johto, exige estado ativo/real e o avatar
+diante do ator, revê esse contexto após o menu, registra o objeto Pokémon real
+via API do prólogo e retira só o objeto recém-adicionado se falhar. Não usa o
+callback legado de entrega que altera o Pokégear. Save legado, visitante,
+cancelamento, troca de mapa durante o menu e replay não concedem nada. A fase
+não termina por uma escolha nem por simplesmente carregar a porta: a saída
+precisa de prova física de que chegou no mapa/piso esperados.
