@@ -100,12 +100,12 @@ module BlueJohtoPilot
 
   def self.mr_pokemon
     flags = progress
-    return unless flags && starter
-    if flags["mystery_egg_delivered"]
+    return false unless flags && starter && $player
+    if flags["mystery_egg_delivered"] == true
       pbMessage(_INTL("Sr. Pokémon: Obrigado por levar o Ovo Misterioso ao professor."))
       return
     end
-    if flags["mystery_egg"]
+    if flags["mystery_egg"] == true
       pbMessage(_INTL("Sr. Pokémon: Elm está esperando pelo Ovo Misterioso em New Bark."))
       return false
     end
@@ -346,9 +346,14 @@ module BlueJohtoPilot
     pbMessage(_INTL("Se precisar descansar, procure o Centro Pokémon mais próximo."))
   end
 
+  def self.violet_badge_earned?
+    regional_state && defined?(BlueJohtoViolet) &&
+      BlueJohtoViolet.badge_earned? == true
+  end
+
   def self.violet_gate_open?
     flags = progress
-    flags && (flags["mystery_egg_delivered"] || BlueJohtoViolet.badge_earned?)
+    flags && (flags["mystery_egg_delivered"] == true || violet_badge_earned?)
   end
 
   def self.violet_gate(map_id, x, y, direction)
@@ -360,7 +365,7 @@ module BlueJohtoPilot
   end
 
   def self.violet_south_gate(map_id, x, y, direction)
-    unless BlueJohtoViolet.badge_earned?
+    unless violet_badge_earned?
       pbMessage(_INTL("Mostre a Zephyr Badge de Falkner para seguir viagem."))
       return
     end
@@ -416,7 +421,7 @@ module BlueJohtoPilot
       hide_starter_balls
       grant_pokegear
     end
-    if starter && flags["mystery_egg"] && !flags["mystery_egg_delivered"]
+    if starter && flags["mystery_egg"] == true && flags["mystery_egg_delivered"] != true
       pbMessage(_INTL("Elm: Você trouxe o Ovo Misterioso! Vou examiná-lo. Agora pode seguir até Violet."))
       flags["mystery_egg_delivered"] = true
       return true
