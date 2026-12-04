@@ -7,7 +7,7 @@ import sys
 
 from sinnoh_lab_authored_stage import serialize
 from sinnoh_physical_prologue_crosswalk import audit_sources, loads, need, walk_component
-from build_johto_events import command, event_page, ruby
+from build_johto_events import EVENT_CLASSES, command, event_page, ruby
 from compile_sinnoh_playable_j04 import passable_point
 from sinnoh_physical_prologue_evidence import SHOT, git_blob, load, png_pose
 from sinnoh_physical_prologue_terrain import PROOF as TERRAIN_PROOF, run
@@ -96,7 +96,7 @@ def bind(stage, artifact_dir, terrain, auth):
     # replacing only @events restores the exact baseline contents.
     overlay={}
     for mid,m in worlds.items():
-        raw=serialize(m); obj=loads(raw)
+        raw=serialize(m,EVENT_CLASSES); obj=loads(raw)
         need(obj==m,"in-memory map/event marshal changed")
         overlay[mid]=raw
         obj.attrs["@events"]={}
