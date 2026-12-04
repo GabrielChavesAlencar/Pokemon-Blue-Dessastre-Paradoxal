@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/mapid-unova-un02-bianca-source.yml'
       - 'qa/unova_campaign/un02_bianca*.py'
+      - 'qa/unova_campaign/un02_juniper_lab.*'
 permissions:
   contents: read
 jobs:
@@ -51,7 +52,8 @@ jobs:
           git -C "$stock" sparse-checkout set --no-cone --no-sparse-index \
             '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Data/System.rxdata' '/Data/CommonEvents.rxdata' \
             '/Data/map_connections.dat' '/Data/map_metadata.dat' '/Data/metadata.dat' '/PBS/*.txt' \
-            '/Graphics/Characters/NPC_B1W1_Bianca.png' '/Graphics/Characters/NPC_FRLG_Gentleman.png'
+            '/Graphics/Characters/NPC_B1W1_Bianca.png' '/Graphics/Characters/NPC_FRLG_Gentleman.png' '/Graphics/Characters/NPC_DPP_Professor_Oak.png'
           git -C "$stock" checkout --quiet --detach FETCH_HEAD
           python qa/unova_campaign/un02_bianca_scene.py "$stock" "$archive"
+          python qa/unova_campaign/un02_juniper_lab.py "$stock" "$archive"
           git diff --exit-code
