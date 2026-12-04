@@ -39,3 +39,12 @@ O teste [IB02 Hoenn](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessas
 | 2004 Casa | 34 | 29 | 51 |
 
 Para esse perfil histórico, chame `build_historical_ib02_opening_candidate(projected)`, que exige os três hashes publicados e os slots 48/48/51 antes de montar. A regressão leve rejeita os três equivalentes standalone. A receita conserva todos os campos das pré-imagens exceto os eventos, não copia `Data/Tilesets.rxdata`, não reaplica um offset e não inclui arte de paleta. Um build posterior diferente ou mapa com NPCs já montados precisa de audit/coexistência próprio, nunca deve substituí-los por essas pré-imagens históricas. O CI de rotina usa apenas os três hashes fixados, para continuar reproduzível após expirar o artefato de relatórios; o antigo ZIP ainda pode ser passado ao script para reautenticação enquanto disponível.
+
+
+### Costura de Littleroot até a Rota 101
+
+O Windows entregue em `fd2fdfd` não ativa esta borda. A preparação Decades exige que o `PBS/map_connections.txt` base não tenha linhas ativas e deixa o arquivo intacto (essa etapa completou na [montagem source-only](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47405898320)). A preparação de Hoenn grava metadados de Littleroot/casa e de Dive, mas não grava o PBS de conexões. O compilador suplementar de conexões adiciona somente Johto. A existência de ambos os terrenos e o antigo teste Hoenn standalone não implicam que a borda esteja instalada no pacote de 990 mapas.
+
+A linha do [doador fixado](https://github.com/SocomSeal/The-PMon-World-Project/tree/c59233bdbaac4fbfeca6aa01c7f05be628da2a92) é exatamente `7,North,0,101,South,0`. No MapID ela se torna `2000,North,0,2001,South,0`: Littleroot `(10/11,0)` ↔ Rota 101 `(10/11,19)`, com os dois toques físicos de Birch logo em `(10/11,18)`. O módulo `qa/mapid_lab/hoenn_physical_birch_connections.py` exporta somente bytes candidatos. Passar o PBS alvo e todos os fragmentos de conexões ativos em `other_active_pbs`; não cria a borda em duplicidade, preserva a orientação original/reversa já instalada, recusa ocupação da mesma face ou offsets conflitantes e mantém os outros bytes intactos.
+
+A aplicação futura é pós-verificação de baseline e em compilação scratch isolada. Deve comprovar ida e volta nativas, preservar Kanto/Johto e o resto do grafo e verificar que nenhum segundo fragmento ativa o mesmo par. Não foi aplicado ao Windows entregue.

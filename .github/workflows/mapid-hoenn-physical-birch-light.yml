@@ -31,3 +31,4 @@ jobs:
           python3 qa/mapid_lab/hoenn_physical_birch_stock_touch.py
           python3 qa/mapid_lab/hoenn_physical_birch_package.py
           python3 qa/mapid_lab/hoenn_physical_birch_ib02.py
+          python3 qa/mapid_lab/hoenn_physical_birch_connections.py
