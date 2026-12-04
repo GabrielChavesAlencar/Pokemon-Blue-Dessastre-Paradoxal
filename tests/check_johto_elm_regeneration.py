@@ -154,6 +154,13 @@ def run(sandbox):
     else:
         raise AssertionError("Replaced native autotile provenance accepted")
     artifact["installer_export_qa"]=export["proof"]
+    from johto_elm_spawn_candidate import prove_spawn
+    home, = (r for r in index["maps"] if r["symbol"]=="JOHTO_NEW_BARK_PLAYER_HOME_1F")
+    start=prove_spawn(authored_home_bytes=(out/"Data"/f"Map{home['destination_id']:03d}.rxdata").read_bytes(),
+                      old_town_id=old_town,projected_town=regen_args["current_1002"],
+                      projected_palette=regen_args["current_tilesets"],
+                      patched_town=export["files"]["Data/Map1002.rxdata"])
+    artifact["spawn_and_access_qa"]=start
     print(json.dumps({"marker":"JOHTO_ELM_REGENERATED_AND_QA_COMPOSED",
           "recipe":EXPECTED_RECIPE,"decades_commit":preview.BASE_REV,"lab_role":ROLE,
           "temporary_id_not_reserved":mid,"room_sha256":digest_out,"lab_graphic_sha256":graphic,
