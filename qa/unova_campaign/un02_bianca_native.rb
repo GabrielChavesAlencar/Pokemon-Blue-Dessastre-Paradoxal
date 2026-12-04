@@ -43,6 +43,22 @@ module BlueMapIDComposedQA
     end
   end
 
+  def self.fire_route_group
+    e=$game_map.events.values.find { |event| event.name=="Encontro do grupo BW1 QA" }
+    require!(e && e.trigger==1 && [e.x,e.y]==[5,18],"native Route 1 group cue missing")
+    require!($game_map.events.values.any? { |actor| actor.character_name=="NPC_B1W1_Bianca" } &&
+             $game_map.events.values.any? { |actor| actor.character_name=="NPC_B1W1_Cheren" },
+             "native Route 1 rivals missing")
+    start_door({"event"=>e.id,"source"=>4004,"threshold"=>[5,18]})
+    interpreter=start_interpreter(e.id)
+    deadline=System.uptime+3
+    while interpreter.running?
+      interpreter.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"group interaction did not finish safely")
+      Graphics.update if interpreter.running?
+    end
+  end
+
   def self.run_bianca
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -58,6 +74,8 @@ module BlueMapIDComposedQA
     journey=[[4002,4001],[4001,4002],[4002,4003],[4003,4002],[4002,4078],[4078,4002]]
     journey += [[4002,4078],[4078,4002],[4002,4078],[4078,4002]]
     journey += [[4002,4003],[4003,4002],[4002,4003],[4003,4002]]
+    journey.unshift([4002,4004],[4004,4002])
+    journey += [[4002,4004],[4004,4002],[4002,4004],[4004,4002]]
     require!(edges.size==14 && journey.all? { |pair| edges.key?(pair) },"missing existing or new doors")
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=config.fetch("spawn")
     Game.start_new
@@ -72,6 +90,14 @@ module BlueMapIDComposedQA
     visits=0
     lab_visits=0
     mom_visits=0
+    route_visits=0
+    $blue_group_native_lines=[]
+    canal={"partner"=>"SNIVY","reading"=>false,"reported"=>false}
+    # Scratch setup for the intact historical gate; never counts as a BW1 starter.
+    $PokemonGlobal.blue_unova_opening_qa=canal.dup
+    def BlueUnovaRouteGroup.pbMessage(line)
+      $blue_group_native_lines << line
+    end
     $blue_mom_native_lines=[]
     $bag=PokemonBag.new
     $blue_bianca_native_lines=[]
@@ -92,6 +118,23 @@ module BlueMapIDComposedQA
     journey.each do |from,to|
       File.binwrite(File.join(profile,"stage.txt"),"walking #{from}->#{to}")
       receipts << cross(scene,edges.fetch([from,to]))
+      if to==4004
+        route_visits+=1
+        if route_visits==3
+          $PokemonGlobal,$bag=Marshal.load(Marshal.dump([$PokemonGlobal,$bag]))
+        end
+        fire_route_group
+        if route_visits==1
+          require!($blue_group_native_lines.empty? &&
+                   !BlueUnovaBiancaScene.progress.key?(BlueUnovaRouteGroup::DONE),
+                   "Canal credential incorrectly started the BW1 group")
+        else
+          require!($blue_group_native_lines==BlueUnovaRouteGroup::LINES &&
+                   BlueUnovaBiancaScene.progress[BlueUnovaRouteGroup::DONE]==true,
+                   "Route 1 group absent, reordered or repeated")
+        end
+        require!($PokemonGlobal.blue_unova_opening_qa==canal,"BW1 group changed Canal state")
+      end
       if to==4003
         lab_visits+=1
         if lab_visits==3
@@ -141,10 +184,10 @@ module BlueMapIDComposedQA
                  "Bianca scene absent, reordered or repeated")
       end
     end
-    require!(position==[4002,24,11] && walk_scene>0 && visits==3 && lab_visits==3 && mom_visits==3 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
+    require!(position==[4002,28,16] && walk_scene>0 && visits==3 && lab_visits==3 && mom_visits==3 && route_visits==3 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     File.binwrite(File.join(profile,"bianca-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s,lab_visits.to_s,mom_visits.to_s]+rows).join("\n"))
+      ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s,lab_visits.to_s,mom_visits.to_s,route_visits.to_s]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end

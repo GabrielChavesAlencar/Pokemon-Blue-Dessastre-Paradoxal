@@ -17,11 +17,12 @@ from windows_boot import patch
 from un02_bianca_scene import compile_events
 from un02_juniper_lab import compile_lab
 from un02_town_map import compile_town_map
+from un02_route1_group import compile_group
 
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
 SCENE=Path(__file__).with_name("un02_bianca_native.rb")
 NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
-RESULT="UNOVA_UN02_MOM_TOWN_MAP_NATIVE_ONCE_OK"
+RESULT="UNOVA_UN02_ROUTE1_GROUP_NATIVE_ONCE_OK"
 
 def image_pins(game):
     return {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -47,7 +48,7 @@ def run(game, archive, mesa):
         original=image_pins(game)
         require(len(original)==207,"stock map files changed")
         files,report=stage_bianca(game,temp,unpack_source(archive,temp))
-        files=compile_town_map(compile_lab(compile_events(files,game),game),game)
+        files=compile_group(compile_town_map(compile_lab(compile_events(files,game),game),game),game)
         config=json.loads(files.pop(CONFIG))
         files[NATIVE_CONFIG]=serialize(rub({
             "edges":config["prior_doors"]+config["doors"],
@@ -69,7 +70,7 @@ def run(game, archive, mesa):
         require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
         parts=template.split(b"  def self.run\n")
         require(len(parts)==2,"historic native helper framing changed")
-        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.read_bytes()
+        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
         scripts=game/"Data/Scripts.rxdata"
         scripts.write_bytes(patch(scripts.read_bytes(),main))
         profile=temp/"profile"
@@ -92,10 +93,12 @@ def run(game, archive, mesa):
             hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
-        require(len(lines)==18 and lines[0]==nonce and int(lines[1])>0 and lines[2:4]==['3','3'],"fresh native witness missing")
-        rows=[tuple(map(int,line.split(","))) for line in lines[4:]]
+        require(len(lines)==25 and lines[0]==nonce and int(lines[1])>0 and lines[2:5]==['3','3','3'],"fresh native witness missing")
+        rows=[tuple(map(int,line.split(","))) for line in lines[5:]]
         expected=[(4002,4001,11,12),(4001,4002,7,9),(4002,4003,8,13),(4003,4002,23,9),
                   (4002,4078,7,9),(4078,4002,4,17)] + [(4002,4078,7,9),(4078,4002,4,17)]*2 + [(4002,4003,8,13),(4003,4002,23,9)]*2
+        route_edges=[(4002,4004,1,18),(4004,4002,28,16)]
+        expected=route_edges+expected+route_edges*2
         require([r[:4] for r in rows]==expected and all(len(r)==5 and r[4]>0 for r in rows),"wrong engine path/landing")
         require(all(hashlib.sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()),
                 "base map files changed")
@@ -104,6 +107,7 @@ def run(game, archive, mesa):
         report.update(tested_in_engine=True,native_transfers=rows,native_interior_walk_steps=int(lines[1]),
                       lab_interactions=3,pokedex_before_bianca_blocked=True,pokedex_grants=1,
                       mom_interactions=3,town_map_before_lab_blocked=True,town_map_count=1,
+                      route1_visits=3,route1_group_once=True,route1_requires_town_map=True,canal_state_unchanged=True,
                       campaign_scene_tested=False,qa_scene_event_tested=True,modal_dialogue_rendered=False,
                       blocked_before_xtransceiver=True,one_scene_after_xtransceiver=True,
                       no_repeat_after_reentry_and_memory_reload=True,player_save_written=False)
