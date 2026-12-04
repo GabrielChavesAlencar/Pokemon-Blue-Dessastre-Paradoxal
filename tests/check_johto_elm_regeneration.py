@@ -146,6 +146,13 @@ def run(sandbox):
         pass
     else:
         raise AssertionError("Occupied 1074 was accepted")
+    drift=existing | {"Graphics/Autotiles/water2.png":existing["Graphics/Autotiles/water2.png"]+b"changed"}
+    try:
+        export_payload(**(regen_args | {"existing_assets":drift}))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Replaced native autotile provenance accepted")
     artifact["installer_export_qa"]=export["proof"]
     print(json.dumps({"marker":"JOHTO_ELM_REGENERATED_AND_QA_COMPOSED",
           "recipe":EXPECTED_RECIPE,"decades_commit":preview.BASE_REV,"lab_role":ROLE,

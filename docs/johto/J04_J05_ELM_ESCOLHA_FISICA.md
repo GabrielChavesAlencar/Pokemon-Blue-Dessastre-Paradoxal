@@ -122,3 +122,29 @@ essa marca requer que o motor confirme o retorno no mapa/piso da cidade.
 Nenhum dado foi distribuído. O gate verdadeiro da versão espera registro
 de 1074 revisado, índice 991 montado, integração de arte/runtime e
 travessia/saída nativas verificadas; não avançar barra de jogabilidade.
+
+### Interface de montagem do instalador (somente fonte)
+
+`scripts/regions/johto_elm_mapid_export.py::export_payload(...)` devolve
+`files: {caminho POSIX relativo: bytes}` e `proof` com hashes de insumos e
+saídas, sem escrever arquivos. A lista de arquivos reais de mapa deve ser
+obtida do mesmo alvo, passada como `frozenset`; não deduzir presença só do
+índice. Aceita 281 (QA de 207+74 mapas) ou 990 (forma da instalação de
+viagens) e recusa se 1074 já aparecer, mesmo sem índice, ou se faltar
+identidade de algum dos 74 terrenos anteriores. Acrescenta ao índice o
+laboratório com pai 1002 e anexa um único tileset; nunca altera registros
+ou paletas anteriores.
+
+O resultado inclui 1002/1074/MapInfos/Tilesets, gráfico do laboratório, PBS
+de metadados `[1074]` e duas fontes Ruby **passivas em Data**. O instalador
+é que decide carregá-las após compilar, chamar o registro de ator com o
+mapa e IDs atestados, e injetar as portas do prólogo. `JohtoPilot.rb` é
+dependência legada dos diálogos; carregar a cópia de apoio somente se
+`BlueJohtoPilot` ainda não existir no alvo. Reaproveita sprites e os
+três autotiles Decades `water2`, `Waterfall2`, `Tall Grass` somente com os
+hashes confirmados; recusa substituir ativo de terceiro. A exportação não
+registra callbacks, não termina prólogo, não compila PBS, não dá inicial,
+não modifica o instalador ou a distribuição. O teste
+[47402510359](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47402510359/job/145284370397)
+provou 281→282 e recusou ID ocupado; a forma integrada 990→991 segue
+dependente do gate e testes de viagem do instalador.

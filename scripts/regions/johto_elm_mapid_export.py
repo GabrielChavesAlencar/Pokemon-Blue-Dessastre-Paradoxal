@@ -26,6 +26,11 @@ NATIVE_ASSETS = {
     ELM_SPRITE: "f055fac3e45a48efd927f4f8729462d9b749b6c75e7e98fd1e0e4f491c5bfccb",
     BALL_SPRITE: "f2e1f57cb9422d37d777d2924e0d54f1cbb95247378036f7416e87b189252220",
 }
+INHERITED_ASSETS = {
+    "Graphics/Autotiles/water2.png":"7f7e68392fe9aaaab445e7b38aff0bf34faebe6c0768a642e301b574d4017fbe",
+    "Graphics/Autotiles/Waterfall2.png":"d945da6447dd1a44534d766ff64841805d706b32909444d2d700bdb3e0cb3c9",
+    "Graphics/Autotiles/Tall Grass.png":"a3612574ea8ae29491a67ef726283ab6f19673ffdbc074e018c61a02d44c4654",
+}
 ROOM_PRE_REBASE_SHA = "21fb4215bee1241f6983b3b6d73ec3ed67138ef12a735838ea98b833437aae9e"
 
 
@@ -122,6 +127,8 @@ def export_payload(*, current_index, current_tilesets, current_1002, current_map
         inherited[path]=sha(value)
     if any(isinstance(p,RubyObject) and text(p.attrs.get("@tileset_name",b"")) == "BLUE_JOHTO_ELM_INSIDE" for p in palette):
         raise ValueError("Elm tileset already present before this insertion")
+    if inherited != INHERITED_ASSETS:
+        raise ValueError("Elm inherited native art differs from the independently verified Decades pins")
     new_tid=len(palette)
     elm_tiles.attrs["@id"]=new_tid
     inside.attrs["@tileset_id"]=new_tid
