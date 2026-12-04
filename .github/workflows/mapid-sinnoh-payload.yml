@@ -1,0 +1,24 @@
+name: MapID Sinnoh - preparo somente leitura do payload
+on:
+  push:
+    branches: [qa/mapid-sinnoh-payload]
+    paths:
+      - '.github/workflows/mapid-sinnoh-payload.yml'
+      - 'qa/mapid_lab/sinnoh_prepare_payload.py'
+      - 'qa/mapid_lab/sinnoh_physical_combined.receipt.json'
+      - 'qa/mapid_lab/test_sinnoh_prepare_payload.py'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-sinnoh-payload'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar recibo pinado e recusa de fontes inválidas sem game
+        run: |
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest qa/mapid_lab/test_sinnoh_prepare_payload.py -v
+          printf 'MAPID_SINNOH_PREPARE_PAYLOAD_CONTRACT_OK metadata_pin=1 negative_cases=4 real_wrapper_executed=0 installed=0\n'
