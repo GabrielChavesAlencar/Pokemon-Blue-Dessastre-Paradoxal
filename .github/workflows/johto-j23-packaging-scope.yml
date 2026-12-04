@@ -1,0 +1,22 @@
+name: Johto J23 - read-only packaging scope and gates
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/johto_j23_packaging_scope.py'
+      - 'tests/test_johto_j23_packaging_scope.py'
+      - '.github/workflows/johto-j23-packaging-scope.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 'scripts/regions/johto_j23_packaging_scope.py'
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j23_packaging_scope.py' -v
+      - run: python3 -m unittest discover -s tests -p 'test_johto_offline12.py' -v
