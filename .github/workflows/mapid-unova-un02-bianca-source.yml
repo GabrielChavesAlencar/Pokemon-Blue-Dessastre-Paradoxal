@@ -12,6 +12,7 @@ on:
       - 'qa/unova_campaign/un02_capture_demo.rb'
       - 'qa/unova_campaign/un02_accumula_center.*'
       - 'qa/unova_campaign/un02_plasma_speech.*'
+      - 'qa/unova_campaign/un02_n_first_battle.*'
 permissions:
   contents: read
 jobs:
@@ -58,7 +59,7 @@ jobs:
           git -C "$stock" sparse-checkout set --no-cone --no-sparse-index \
             '/Data/Map*.rxdata' '/Data/Scripts.rxdata' '/Data/Tilesets.rxdata' '/Data/System.rxdata' '/Data/CommonEvents.rxdata' \
             '/Data/map_connections.dat' '/Data/map_metadata.dat' '/Data/metadata.dat' '/PBS/*.txt' \
-            '/Graphics/Characters/NPC_B1W1_Bianca.png' '/Graphics/Characters/NPC_FRLG_Gentleman.png' '/Graphics/Characters/NPC_DPP_Professor_Oak.png' '/Graphics/Characters/NPC_FRLG_Daisy_Oak.png' '/Graphics/Characters/NPC_B1W1_Cheren.png' '/Graphics/Characters/NPC_FRLG_Mr_Fuji.png'
+            '/Graphics/Characters/NPC_B1W1_Bianca.png' '/Graphics/Characters/NPC_FRLG_Gentleman.png' '/Graphics/Characters/NPC_DPP_Professor_Oak.png' '/Graphics/Characters/NPC_FRLG_Daisy_Oak.png' '/Graphics/Characters/NPC_B1W1_Cheren.png' '/Graphics/Characters/NPC_FRLG_Mr_Fuji.png' '/Graphics/Characters/NPC_FRLG_Ruin_Maniac.png' '/Graphics/Trainers/KANTOIAN_FRLG_RUIN_MANIAC.png'
           git -C "$stock" checkout --quiet --detach FETCH_HEAD
-          python qa/unova_campaign/un02_plasma_speech.py "$stock" "$archive"
+          python qa/unova_campaign/un02_n_first_battle.py "$stock" "$archive"
           git diff --exit-code
