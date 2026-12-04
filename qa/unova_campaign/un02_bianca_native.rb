@@ -59,6 +59,21 @@ module BlueMapIDComposedQA
     end
   end
 
+  def self.fire_capture_reward
+    actor=$game_map.events.values.find { |e| e.name=="Juniper Captura BW1 QA" }
+    require!(actor && actor.trigger==0 && actor.character_name=="NPC_DPP_Professor_Oak","native tutorial Juniper missing")
+    path_to([10,16]).each { |direction| step(direction) }
+    $game_player.turn_up
+    require!($game_player.check_event_trigger_there([0]),"action button did not start tutorial reward")
+    interpreter=start_interpreter(actor.id)
+    deadline=System.uptime+3
+    while interpreter.running?
+      interpreter.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"tutorial reward did not finish safely")
+      Graphics.update if interpreter.running?
+    end
+  end
+
   def self.run_bianca
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -75,7 +90,7 @@ module BlueMapIDComposedQA
     journey += [[4002,4078],[4078,4002],[4002,4078],[4078,4002]]
     journey += [[4002,4003],[4003,4002],[4002,4003],[4003,4002]]
     journey.unshift([4002,4004],[4004,4002])
-    journey += [[4002,4004],[4004,4002],[4002,4004],[4004,4002]]
+    journey += [[4002,4004],[4004,4002],[4002,4004],[4004,4002],[4002,4004],[4004,4002]]
     require!(edges.size==14 && journey.all? { |pair| edges.key?(pair) },"missing existing or new doors")
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=config.fetch("spawn")
     Game.start_new
@@ -92,6 +107,10 @@ module BlueMapIDComposedQA
     mom_visits=0
     route_visits=0
     $blue_group_native_lines=[]
+    $blue_capture_native_lines=[]
+    def BlueUnovaCaptureTutorial.pbMessage(line)
+      $blue_capture_native_lines << line
+    end
     canal={"partner"=>"SNIVY","reading"=>false,"reported"=>false}
     # Scratch setup for the intact historical gate; never counts as a BW1 starter.
     $PokemonGlobal.blue_unova_opening_qa=canal.dup
@@ -100,6 +119,7 @@ module BlueMapIDComposedQA
     end
     $blue_mom_native_lines=[]
     $bag=PokemonBag.new
+    require!($bag.add(:POKEBALL,5),"could not seed preexisting test Poké Balls")
     $blue_bianca_native_lines=[]
     $blue_juniper_native_lines=[]
     require!($player.respond_to?(:has_pokedex) && $player.respond_to?(:has_pokedex=),"Decades Pokédex accessor not present")
@@ -120,7 +140,7 @@ module BlueMapIDComposedQA
       receipts << cross(scene,edges.fetch([from,to]))
       if to==4004
         route_visits+=1
-        if route_visits==3
+        if route_visits>=3
           $PokemonGlobal,$bag=Marshal.load(Marshal.dump([$PokemonGlobal,$bag]))
         end
         fire_route_group
@@ -133,7 +153,21 @@ module BlueMapIDComposedQA
                    BlueUnovaBiancaScene.progress[BlueUnovaRouteGroup::DONE]==true,
                    "Route 1 group absent, reordered or repeated")
         end
-        require!($PokemonGlobal.blue_unova_opening_qa==canal,"BW1 group changed Canal state")
+        if route_visits==3
+          # Inject only the demo attestation to isolate the reward. No battle is run here.
+          BlueUnovaBiancaScene.progress[BlueUnovaCaptureTutorial::PROOF]=true
+        end
+        fire_capture_reward
+        if route_visits<=2
+          require!($bag.quantity(:POKEBALL)==5 && $blue_capture_native_lines.empty? &&
+                   !BlueUnovaBiancaScene.progress.key?(BlueUnovaCaptureTutorial::DONE),
+                   "capture reward given before a demonstration")
+        else
+          require!($bag.quantity(:POKEBALL)==10 && $blue_capture_native_lines==[BlueUnovaCaptureTutorial::MESSAGE] &&
+                   BlueUnovaBiancaScene.progress[BlueUnovaCaptureTutorial::DONE]==true,
+                   "capture reward did not add exactly five once")
+        end
+        require!($PokemonGlobal.blue_unova_opening_qa==canal,"BW1 tutorial changed Canal state")
       end
       if to==4003
         lab_visits+=1
@@ -184,7 +218,7 @@ module BlueMapIDComposedQA
                  "Bianca scene absent, reordered or repeated")
       end
     end
-    require!(position==[4002,28,16] && walk_scene>0 && visits==3 && lab_visits==3 && mom_visits==3 && route_visits==3 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
+    require!(position==[4002,28,16] && walk_scene>0 && visits==3 && lab_visits==3 && mom_visits==3 && route_visits==4 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     File.binwrite(File.join(profile,"bianca-native.txt"),
       ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s,lab_visits.to_s,mom_visits.to_s,route_visits.to_s]+rows).join("\n"))
