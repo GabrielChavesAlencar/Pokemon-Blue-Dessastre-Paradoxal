@@ -18,9 +18,8 @@ module BlueJohtoWhirlIslandGuard
   end
 
   def self.transfer_tuple?(tuple, map)
-    tuple.is_a?(Array) && tuple.size == 4 && tuple[0] == map &&
-      tuple[1].is_a?(Integer) && tuple[2].is_a?(Integer) &&
-      tuple[1] >= 0 && tuple[2] >= 0 && [2, 4, 6, 8].include?(tuple[3])
+    tuple.is_a?(Array) && tuple.size == 4 && tuple.all? { |n| n.is_a?(Integer) } &&
+      tuple[0] == map && tuple[1] >= 0 && tuple[2] >= 0 && [2, 4, 6, 8].include?(tuple[3])
   end
 
   def self.register(hm, mouths)
@@ -85,7 +84,7 @@ module BlueJohtoWhirlIslandGuard
     return false unless gate_event && gate_event.respond_to?(:name) &&
                         gate_event.name == "JH_J13_WHIRL_#{side}_SEALED" &&
                         effect && effect.respond_to?(:name) && effect.name == "JH_J14_WHIRLPOOL_EFFECT_#{side}" &&
-                        effect.respond_to?(:through) && effect.through
+                        effect.respond_to?(:through) && effect.through == true
     # The player must actually be at the approved mouth; an arbitrary
     # direct script cannot enter the islands from elsewhere on the route.
     offsets = {2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1]}

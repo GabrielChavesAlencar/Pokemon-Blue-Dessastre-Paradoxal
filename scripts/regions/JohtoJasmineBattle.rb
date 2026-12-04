@@ -109,10 +109,19 @@ module BlueJohtoJasmineBattle
     true
   end
 
+  def self.same_challenge?(room, event, state, flags, actor)
+    data = context(room, event)
+    data && data[0].equal?(state) && BlueJohtoAmphyCure.context(room).equal?(flags) &&
+      $game_map.events[event].equal?(actor) && local?(state, "STORM")
+  end
+  private_class_method :same_challenge?
+
   def self.challenge(room, event, reward)
     data = context(room, event)
     return false unless data
     state, progress = data
+    flags = BlueJohtoAmphyCure.context(room)
+    actor = $game_map.events[event]
     unless local?(state, "STORM")
       pbMessage(_INTL("Jasmine: O ginásio está aberto, mas para me desafiar você precisa da Insígnia Storm de Johto."))
       return false
@@ -132,9 +141,10 @@ module BlueJohtoJasmineBattle
     end
     return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
     return false unless pbConfirmMessage(_INTL("Desafiar Jasmine?"))
-    return false unless context(room, event)
+    return false unless same_challenge?(room, event, state, flags, actor)
     return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
-    return false unless TrainerBattle.start(LEADER, "Jasmine", version) == true
+    return false unless TrainerBattle.start(LEADER, "Jasmine", version) == true &&
+                        same_challenge?(room, event, state, flags, actor)
     won = context(room, event, true)
     return false unless won
     state, progress = won

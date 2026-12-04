@@ -1,0 +1,25 @@
+name: Johto J13b - Jasmine and four Whirl guards source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoJasmineBattle.rb'
+      - 'scripts/regions/JohtoWhirlIslandGuard.rb'
+      - 'tests/johto_j13b_jasmine_whirl_runtime.rb'
+      - '.github/workflows/johto-j13b-jasmine-whirl-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c scripts/regions/JohtoJasmineBattle.rb
+          ruby -c scripts/regions/JohtoWhirlIslandGuard.rb
+          ruby tests/johto_j13b_jasmine_whirl_runtime.rb "$PWD/scripts/regions/JohtoAmphyCure.rb" "$PWD/scripts/regions/JohtoJasmineResidence.rb" "$PWD/scripts/regions/JohtoJasmineBattle.rb" "$PWD/scripts/regions/JohtoWhirlIslandGuard.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_jasmine_runtime.py' -v
