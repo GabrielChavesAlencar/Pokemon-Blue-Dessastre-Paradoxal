@@ -40,3 +40,7 @@ Os três recortes AL01a/AL01b/AP são subtarefas de **um** lote AL01. Itens opci
 
 - [Guia oficial USUM](https://www.pokemon.com/uk/pokemon-video-games/pokemon-ultra-sun-and-pokemon-ultra-moon/); [índice do guia por trechos](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon).
 - [Part 1: subida, Iki e Mahalo](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_1); [Part 2: Rota 1 ampliada e festival](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2). O atlas AD05 é a fila de vistas base para as demais ilhas; conferir a edição específica nos pontos ambíguos.
+
+## Dependências opcionais novas
+
+- [AL07/AL08: par Solgaleo e Lunala na versão unificada](ALOLA_SOLGALEO_LUNALA_VERSAO_UNIFICADA.md): escolha inicial opcional na campanha e espécie complementar no mesmo ponto da Plank Bridge só após captura inicial e primeiro título de Alola. Planejamento; não altera Necrozma, não reserva ID e não avança a métrica dos lotes.
