@@ -1,0 +1,31 @@
+name: "Kalos · K10 painéis, Olympia e Holo de Anistar"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k10-anistar.yml'
+      - 'tests/kalos_campaign_k10_anistar_alignment.rb'
+      - 'scripts/regions/KalosAnistar.rb'
+      - 'scripts/regions/kalos_anistar.py'
+permissions:
+  contents: read
+jobs:
+  source-anistar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosLaverreServices.rb
+            /scripts/regions/KalosLaverreGym.rb
+            /scripts/regions/KalosAnistar.rb
+            /scripts/regions/kalos_anistar.py
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k10_anistar_alignment.rb
+      - name: Testar painéis, insígnia e Holo sem motor
+        run: ruby tests/kalos_campaign_k10_anistar_alignment.rb

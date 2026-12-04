@@ -6,6 +6,11 @@ module BlueKalosAnistar
   READY_FILE = "Data/blue-kalos-anistar-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_ANISTAR_V1_READY".freeze
   ALIGNMENT = [:star, :moon, :sun].freeze
+  ALIGNMENT_EVENTS = {
+    star: [4005, "ANISTAR_ASTRAL_STAR", 19, 5].freeze,
+    moon: [4004, "ANISTAR_ASTRAL_MOON", 7, 5].freeze,
+    sun: [4006, "ANISTAR_ASTRAL_SUN", 13, 7].freeze
+  }.freeze
   TRAINERS = {mira: ["Mira", "anistar_mira_won"], noa: ["Noa", "anistar_noa_won"]}.freeze
   STOCK = [:ULTRABALL, :HYPERPOTION, :MAXPOTION, :REVIVE, :FULLHEAL, :ESCAPEROPE, :SUPERREPEL].freeze
 
@@ -71,9 +76,23 @@ module BlueKalosAnistar
     pbMessage(_INTL("Leia o céu da noite para o amanhecer: primeiro a estrela que indica o rumo; depois a lua que a acompanha; por fim, o sol."))
   end
 
+  def self.alignment_contact?(local, symbol, map, actor)
+    spec = ALIGNMENT_EVENTS[symbol]
+    return false unless local && flags.equal?(local) && open? && spec &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = spec
+    event = events[id]
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.align(symbol)
-    local = flags
-    return false unless local && open? && ALIGNMENT.include?(symbol)
+    return false if @alignment_active
+    local, map, actor = flags, $game_map, $game_player
+    return false unless alignment_contact?(local, symbol, map, actor)
     if local["anistar_alignment_complete"] == true
       pbMessage(_INTL("O céu do observatório está alinhado."))
       return false
@@ -83,24 +102,32 @@ module BlueKalosAnistar
             when :moon then _INTL("lua")
             when :sun then _INTL("sol")
             end
-    return false unless pbConfirmMessage(_INTL("Este painel mostra {1}. Ativar?", label))
-    return false unless flags.equal?(local) && open? && local["anistar_alignment_complete"] != true
-    index = local.fetch("anistar_alignment_next", 0)
-    index = 0 unless index.is_a?(Integer) && (0...ALIGNMENT.length).cover?(index)
-    if symbol != ALIGNMENT[index]
-      local["anistar_alignment_next"] = 0
-      pbMessage(_INTL("Os sinais se apagaram. Releia a placa no centro do observatório."))
-      return false
+    previous_state = local.fetch("anistar_alignment_next", 0)
+    @alignment_active = true
+    begin
+      return false unless pbConfirmMessage(_INTL("Este painel mostra {1}. Ativar?", label))
+      return false unless alignment_contact?(local, symbol, map, actor) &&
+                          local["anistar_alignment_complete"] != true &&
+                          local.fetch("anistar_alignment_next", 0) == previous_state
+      index = previous_state
+      index = 0 unless index.is_a?(Integer) && (0...ALIGNMENT.length).cover?(index)
+      if symbol != ALIGNMENT[index]
+        local["anistar_alignment_next"] = 0
+        pbMessage(_INTL("Os sinais se apagaram. Releia a placa no centro do observatório."))
+        return false
+      end
+      next_index = index + 1
+      local["anistar_alignment_next"] = next_index
+      if next_index == ALIGNMENT.length
+        local["anistar_alignment_complete"] = true
+        pbMessage(_INTL("As três constelações se alinharam."))
+      else
+        pbMessage(_INTL("A placa registrou o sinal: {1}/{2}.", next_index, ALIGNMENT.length))
+      end
+      true
+    ensure
+      @alignment_active = false
     end
-    next_index = index + 1
-    local["anistar_alignment_next"] = next_index
-    if next_index == ALIGNMENT.length
-      local["anistar_alignment_complete"] = true
-      pbMessage(_INTL("As três constelações se alinharam."))
-    else
-      pbMessage(_INTL("A placa registrou o sinal: {1}/{2}.", next_index, ALIGNMENT.length))
-    end
-    true
   end
 
   def self.battle(key)
