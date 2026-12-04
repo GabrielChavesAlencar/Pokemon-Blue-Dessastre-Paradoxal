@@ -34,7 +34,7 @@ def exact_stock_blob(blob):
     with urlopen(Request(url, headers={"User-Agent": "Blue-MapID-Lab"}), timeout=45) as response:
         raw = response.read(size + 1)
     require(len(raw) == size, "donor stock file length mismatch")
-    require(hashlib.sha1(b"blob " + str(size).encode() + b"\\0" + raw).hexdigest() == blob,
+    require(hashlib.sha1(f"blob {size}".encode("ascii") + bytes(1) + raw).hexdigest() == blob,
             "donor Git blob hash mismatch")
     return raw
 
