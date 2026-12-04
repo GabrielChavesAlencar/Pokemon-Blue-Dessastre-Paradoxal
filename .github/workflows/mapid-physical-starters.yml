@@ -16,3 +16,8 @@ jobs:
           ruby -c scripts/mapid_windows/RegionalStartRuntime.rb
           ruby tests/mapid_title_physical_start.rb
           python3 -m unittest discover -s tests -p test_mapid_physical_prologue_package.py
+          PYTHONPATH=.:qa/mapid_lab:scripts/regions python3 -c 'import johto_elm_mapid_export, hoenn_physical_birch_package, sinnoh_physical_prologue_export'
+          ruby -c scripts/regions/JohtoElmMapIDPrologue.rb
+          ruby -c qa/mapid_lab/hoenn_physical_birch_bridge.rb
+          ruby -c qa/mapid_lab/sinnoh_physical_prologue_combined.rb
+          echo 'MAPID_PHYSICAL_REGIONAL_EXPORTS_SHARE_CHECKOUT_OK title_enabled=0 mounted=0'
