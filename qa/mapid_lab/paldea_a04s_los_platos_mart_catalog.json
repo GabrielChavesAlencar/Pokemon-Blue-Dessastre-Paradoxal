@@ -1,0 +1,187 @@
+{
+  "schema": "blue-mapid-paldea-a04s-los-platos-mart-source-v1",
+  "map": 8001,
+  "front": [
+    29,
+    11,
+    8
+  ],
+  "owner": "paldea:sv:los_platos:pokemart",
+  "sources": {
+    "badge_ladder": "https://bulbapedia.bulbagarden.net/w/index.php?title=Los_Platos&oldid=4509982#Pok%C3%A9_Mart",
+    "prices_crosscheck": "https://www.serebii.net/pokearth/paldea/losplatos.shtml",
+    "payment_gameplay": "https://revolutionarena.com/english/pokemon-scarlet-violet-complete-walkthrough-step-by-step-strategy-guide-part-01/",
+    "stock": "https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS/items.txt"
+  },
+  "stock_git_blob": "60a775df6b53c673a63b01bf662e86c27c91504e",
+  "currencies": [
+    "money",
+    "LP"
+  ],
+  "paldea_badges": [
+    "CORTONDO",
+    "ARTAZON",
+    "LEVINCIA",
+    "CASCARRAFA",
+    "MEDALI",
+    "MONTENEVERA",
+    "ALFORNADA",
+    "GLASEADO"
+  ],
+  "stock_conflicts": [
+    "FULLRESTORE",
+    "POKEDOLL"
+  ],
+  "stock": [
+    {
+      "id": "POTION",
+      "name": "Potion",
+      "cost": 200,
+      "min_badges": 0
+    },
+    {
+      "id": "SUPERPOTION",
+      "name": "Super Potion",
+      "cost": 700,
+      "min_badges": 1
+    },
+    {
+      "id": "HYPERPOTION",
+      "name": "Hyper Potion",
+      "cost": 1500,
+      "min_badges": 4
+    },
+    {
+      "id": "MAXPOTION",
+      "name": "Max Potion",
+      "cost": 2500,
+      "min_badges": 7
+    },
+    {
+      "id": "FULLRESTORE",
+      "name": "Full Restore",
+      "cost": 3000,
+      "min_badges": 8
+    },
+    {
+      "id": "POKEBALL",
+      "name": "Poké Ball",
+      "cost": 200,
+      "min_badges": 0
+    },
+    {
+      "id": "GREATBALL",
+      "name": "Great Ball",
+      "cost": 600,
+      "min_badges": 1
+    },
+    {
+      "id": "ULTRABALL",
+      "name": "Ultra Ball",
+      "cost": 800,
+      "min_badges": 5
+    },
+    {
+      "id": "HEALBALL",
+      "name": "Heal Ball",
+      "cost": 300,
+      "min_badges": 1
+    },
+    {
+      "id": "NETBALL",
+      "name": "Net Ball",
+      "cost": 1000,
+      "min_badges": 2
+    },
+    {
+      "id": "REPEATBALL",
+      "name": "Repeat Ball",
+      "cost": 1000,
+      "min_badges": 3
+    },
+    {
+      "id": "NESTBALL",
+      "name": "Nest Ball",
+      "cost": 1000,
+      "min_badges": 3
+    },
+    {
+      "id": "LUXURYBALL",
+      "name": "Luxury Ball",
+      "cost": 3000,
+      "min_badges": 4
+    },
+    {
+      "id": "DIVEBALL",
+      "name": "Dive Ball",
+      "cost": 1000,
+      "min_badges": 5
+    },
+    {
+      "id": "QUICKBALL",
+      "name": "Quick Ball",
+      "cost": 1000,
+      "min_badges": 6
+    },
+    {
+      "id": "DUSKBALL",
+      "name": "Dusk Ball",
+      "cost": 1000,
+      "min_badges": 7
+    },
+    {
+      "id": "TIMERBALL",
+      "name": "Timer Ball",
+      "cost": 1000,
+      "min_badges": 8
+    },
+    {
+      "id": "ANTIDOTE",
+      "name": "Antidote",
+      "cost": 200,
+      "min_badges": 0
+    },
+    {
+      "id": "BURNHEAL",
+      "name": "Burn Heal",
+      "cost": 200,
+      "min_badges": 0
+    },
+    {
+      "id": "ICEHEAL",
+      "name": "Ice Heal",
+      "cost": 200,
+      "min_badges": 0
+    },
+    {
+      "id": "AWAKENING",
+      "name": "Awakening",
+      "cost": 200,
+      "min_badges": 0
+    },
+    {
+      "id": "PARALYZEHEAL",
+      "name": "Paralyze Heal",
+      "cost": 200,
+      "min_badges": 0
+    },
+    {
+      "id": "FULLHEAL",
+      "name": "Full Heal",
+      "cost": 400,
+      "min_badges": 7
+    },
+    {
+      "id": "REVIVE",
+      "name": "Revive",
+      "cost": 2000,
+      "min_badges": 0
+    },
+    {
+      "id": "POKEDOLL",
+      "name": "Poké Doll",
+      "cost": 300,
+      "min_badges": 0
+    }
+  ]
+}

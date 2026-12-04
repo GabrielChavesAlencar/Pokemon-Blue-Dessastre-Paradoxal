@@ -1,0 +1,26 @@
+name: "Blue MapID Lab A04s - estoque e compra de Los Platos (fonte separada)"
+on:
+  push:
+    branches: [qa/mapid-pilot-paldea-cabo-poco]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a04s-mart-source.yml'
+      - 'qa/mapid_lab/paldea_a04s*'
+      - 'qa/mapid_lab/test_paldea_a04s*'
+permissions:
+  contents: read
+jobs:
+  exact-mart-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab
+      - run: |
+          base="${RUNNER_TEMP}/paldea-a04s-decades-items.txt"
+          curl --fail --silent --show-error --location --retry 2 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS/items.txt' -o "$base"
+          python3 qa/mapid_lab/paldea_a04s_los_platos_mart_audit.py "$base"
+          ruby -c qa/mapid_lab/paldea_a04s_los_platos_mart.rb
+          ruby qa/mapid_lab/test_paldea_a04s_los_platos_mart.rb
