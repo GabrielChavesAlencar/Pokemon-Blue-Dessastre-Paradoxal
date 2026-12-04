@@ -14,7 +14,7 @@ module BlueJohtoElmMapIDPrologue
   # No hard-coded 1074, no implicit legacy alias, no lazy runtime activation.
   def self.register(lab, actors)
     return false unless lab.instance_of?(Integer) && (1000...2000).cover?(lab) && lab != 1002 &&
-                        actors.is_a?(Hash) && actors.keys.sort == ACTORS.keys.sort &&
+                        actors.is_a?(Hash) && actors.keys.all? { |key| key.instance_of?(String) } && actors.keys.sort == ACTORS.keys.sort &&
                         actors.values.all? { |id| id.instance_of?(Integer) && id.positive? } &&
                         actors.values.uniq.size == ACTORS.size
     plan = [lab, actors.dup.freeze].freeze
@@ -53,6 +53,10 @@ module BlueJohtoElmMapIDPrologue
   def self.elm(id)
     world = same_adventure
     ev = world && actor("JH_NPC_ELM",id)
+    if world && world.key?("johto_pilot")
+      flags = world["johto_pilot"]
+      return false unless flags.is_a?(Hash) && !flags.frozen? && !flags.key?("starter") && !flags.key?("starter_received")
+    end
     return false unless ev && !@busy
     # Reuse the existing Elm introduction on the pending empty-team path only.
     avatar, player = $game_player, $player

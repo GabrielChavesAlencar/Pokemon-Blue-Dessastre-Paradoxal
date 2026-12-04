@@ -92,7 +92,7 @@ def run(sandbox):
         raise ValueError("The module changed an authored Johto map")
     assets=root/"game"/"Graphics/Characters"
     elf=assets/"NPC_HGSS_Professor_Elm.png"
-    if elf.is_file() and not elf.is_symlink() and elf.read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if elf.is_file() and not elf.is_symlink() and elf.read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a")):
         artifact["elm_sprite_from_pinned_decades"]=digest(elf)
     else:
         artifact["elm_sprite_from_pinned_decades"]=None

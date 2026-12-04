@@ -7,7 +7,8 @@ import struct
 from build_johto_events import EVENT_CLASSES, event_page, ruby
 from build_johto_elm_lab_v1 import table_values
 from johto_mapid_elm_activation import check_source
-from server.ruby_marshal import loads, serialize, text
+from server.ruby_marshal import loads, text
+from stage import serialize
 
 LAB_SHA = "9079a6e05409e160ec09a3f3fc444f145ae92e2fcfa9ec2ea9b12f74b05fecb6"
 ART_SHA = "39fef3a3c34a7027fe2e46f9e0cf9282a8d48338cc3bb4491bbac37f888a24d4"

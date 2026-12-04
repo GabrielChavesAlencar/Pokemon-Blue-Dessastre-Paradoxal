@@ -53,6 +53,9 @@ M::STARTERS.each do |species|
   $state["initial"]="KANTO"
   check(!M.elm(ids["JH_NPC_ELM"]), "visiting state wrote intro")
   $state["initial"]="JOHTO"
+  $state["johto_pilot"]={"starter"=>"TOTODILE"}
+  check(!M.elm(ids["JH_NPC_ELM"]), "inconsistent positive marker reopened old story reward")
+  $state.delete("johto_pilot")
   check(M.elm(ids["JH_NPC_ELM"]), "canonical Elm")
   key="JH_STARTER_#{species}"
   face(key)
