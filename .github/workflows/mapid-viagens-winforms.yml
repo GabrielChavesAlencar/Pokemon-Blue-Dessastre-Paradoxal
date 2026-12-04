@@ -14,10 +14,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 2
       - name: Compilar e conferir janela e receita original
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
           $pin = 'b6315916340adb316231dd5329596bcc50d4bfe5'
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           $app = (Resolve-Path 'scripts/mapid_windows/BlueMapIDLabWindow.cs').Path
@@ -29,13 +31,9 @@ jobs:
           $flags = @('/nologo','/target:winexe','/platform:x64','/main:BlueMapIDLabWindow','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
           & $csc @flags '/r:System.Web.Extensions.dll' '/r:System.IO.Compression.dll' "/out:$production" "/resource:$manifest,blue-mapid-tools.json" "/resource:$pinFile,blue-mapid-recipe.txt" $source $app
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar instalador.' }
-          $old = [string]::Join("`n", (git show "${pin}:scripts/mapid_windows/BlueMapIDLabSetup.cs"))
-          if ($LASTEXITCODE -ne 0) {
-            git fetch --depth=1 --no-tags origin $pin
-            if ($LASTEXITCODE -ne 0) { throw 'Não consegui recuperar a receita fixada.' }
-            $old = [string]::Join("`n", (git show "${pin}:scripts/mapid_windows/BlueMapIDLabSetup.cs"))
-            if ($LASTEXITCODE -ne 0) { throw 'Fonte base não encontrada.' }
-          }
+          $oldLines = @(git show "${pin}:scripts/mapid_windows/BlueMapIDLabSetup.cs")
+          if ($LASTEXITCODE -ne 0 -or $oldLines.Count -eq 0) { throw 'Fonte base não encontrada no pai fixado.' }
+          $old = [string]::Join("`n", $oldLines)
           $new = [IO.File]::ReadAllText($source).Replace("`r`n", "`n").TrimEnd()
           if ($new -cne $old.TrimEnd().Replace('private static int Main(string[] args)', 'internal static int Main(string[] args)')) { throw 'Lógica do instalador foi alterada.' }
           $pe = [IO.File]::ReadAllBytes($production)
