@@ -2,7 +2,7 @@ import copy
 from hashlib import sha256
 import unittest
 
-from scripts.mapid_windows.physical_prologue_package import SHAPES, checked_shared_tables, draft_overlay, draft_package
+from scripts.mapid_windows.physical_prologue_package import SHAPES, checked_shared_tables, draft_overlay, draft_package, join_detached_recipes
 
 
 def fixture():
@@ -96,6 +96,55 @@ class DraftTests(unittest.TestCase):
             check(t=[None, RubyObject("RPG::Tileset", {"@id": 1, "@name": b"changed"}),new[2]])
         with self.assertRaises(ValueError):
             check(l=RubyObject("RPG::Map", {"@tileset_id": 1}))
+
+    def test_joined_draft_refuses_unrelated_control_writes(self):
+        from scripts.regions.stage import serialize
+        from server.ruby_marshal import RubyObject
+        from qa.mapid_lab.sinnoh_physical_prologue_export import add_connections
+        f = fixture()
+        digest = lambda b: sha256(b).hexdigest()
+        jmaps = f["regions"]["JOHTO"]["maps"]
+        hmaps = f["regions"]["HOENN"]["maps"]
+        smaps = f["regions"]["SINNOH"]["maps"]
+        index = {i: RubyObject("RPG::MapInfo", {"@name": b"old", "@parent_id": 0})
+                 for i in f["baseline_ids"]}
+        tiles = [None, RubyObject("RPG::Tileset", {"@id": 1})]
+        base = {k: bytes((4,8,99)) + k.encode() for k in (jmaps | hmaps | smaps)
+                if k != "Data/Map1074.rxdata"}
+        base["Data/MapInfos.rxdata"] = serialize(index)
+        base["Data/Tilesets.rxdata"] = serialize(tiles)
+        base["PBS/map_connections.txt"] = b"# fake earlier connection\n276,E,2,348,W,0\n"
+        hashes = {k:digest(v) for k,v in base.items()}
+        jfiles = jmaps | {
+            "Data/Map1074.rxdata":serialize(RubyObject("RPG::Map", {"@tileset_id":2})),
+            "Data/MapInfos.rxdata":serialize(index | {1074:RubyObject("RPG::MapInfo", {
+                "@name":b"BlueLab_johto_Elm Laboratory", "@parent_id":1002})}),
+            "Data/Tilesets.rxdata":serialize(tiles + [RubyObject("RPG::Tileset", {
+                "@id":2,"@tileset_name":b"BLUE_JOHTO_ELM_INSIDE"})]),
+            "Data/blue-mapid-johto-elm-prologue.rb":b"# fixture, not game code",
+            "PBS/map_metadata_johto_elm_prologue.txt":b"[1074]",
+        }
+        jproof = {"scope":"ELM_QA_BINARY_PAYLOAD_UNINSTALLED", "runtime_enabled":False,
+                  "before_index":990,"after_index":991,"file_sha256":{k:digest(v) for k,v in jfiles.items()},
+                  "input_hashes":{key:hashes[f"Data/{key}.rxdata"] for key in ("Map1002","MapInfos","Tilesets")}}
+        class HoennFixture:
+            map_bytes = hmaps
+            def manifest(self):
+                return {"installed":False,"native_verified":False,"actual_receipt_allowed":False,
+                        "spawn":{"map_id":2004,"x":25,"y":6},"map_entries":{
+                        k:{"source_projected_sha256":hashes[k],"candidate_sha256":digest(v)} for k,v in hmaps.items()}}
+        args = dict(before=base,before_hashes=hashes,johto={"files":jfiles,"proof":jproof},hoenn=HoennFixture(),
+                    sinnoh_graft=smaps,sinnoh_connections=add_connections(base["PBS/map_connections.txt"]))
+        before = copy.deepcopy(base)
+        files, note = join_detached_recipes(**args)
+        self.assertEqual(base,before)
+        self.assertEqual(set(files),set(jfiles)|set(hmaps)|set(smaps)|{"PBS/map_connections.txt"})
+        self.assertEqual(note["regions"]["JOHTO"]["spawn"],[1002,13,34,2])
+        self.assertFalse(note["title_enabled"])
+        with self.assertRaises(ValueError):
+            join_detached_recipes(**(args|{"sinnoh_connections":b"# swallowed other maps"}))
+        with self.assertRaises(ValueError):
+            join_detached_recipes(**(args|{"before":base|{"Data/Map1074.rxdata":bytes((4,8,1))}}))
 
 
 if __name__ == "__main__":
