@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "scope": "QA_ONLY_NO_RUNTIME_OR_ROUTE_AUTHORIZATION",
+  "version_choice": null,
+  "capture_objective": null,
+  "production_completion_allowed": false,
+  "cases": [
+    {"name": "unknown_capacity", "patch": {"party_free": null}, "expected": "blocked_storage_unknown"},
+    {"name": "both_full_before_match", "patch": {"result": null, "party_free": 0, "box_free": 0}, "expected": "blocked_no_storage"},
+    {"name": "box_space_can_support_qa_only", "patch": {"party_free": 0, "box_free": 1}, "expected": "qa_candidate_needs_native_proof"},
+    {"name": "party_space_can_support_qa_only", "patch": {"party_free": 1, "box_free": 0}, "expected": "qa_candidate_needs_native_proof"},
+    {"name": "full_after_confirmation", "patch": {"capacity_rechecked_before_capture": false}, "expected": "retry_storage_changed"},
+    {"name": "escape", "patch": {"result": 3}, "expected": "retry_fled"},
+    {"name": "foe_knocked_out", "patch": {"result": 1}, "expected": "retry_ko_if_capture_required"},
+    {"name": "player_loss", "patch": {"result": 2}, "expected": "retry_loss"},
+    {"name": "draw", "patch": {"result": 5}, "expected": "retry_draw"},
+    {"name": "cancel_or_abort", "patch": {"result": 0}, "expected": "retry_unresolved"},
+    {"name": "boolean_is_not_native_result", "patch": {"result": true}, "expected": "retry_unresolved"},
+    {"name": "other_session", "patch": {"same_attempt": false}, "expected": "retry_wrong_context"},
+    {"name": "capture_no_owned_delta", "patch": {"owned_delta": 0}, "expected": "retry_capture_unverified"},
+    {"name": "catch_duplicate_assembly", "patch": {"owned_delta": 2}, "expected": "retry_capture_unverified"},
+    {"name": "catch_without_exact_instance", "patch": {"exact_encounter_instance": false}, "expected": "retry_capture_unverified"},
+    {"name": "capture_and_more_than_one_destination", "patch": {"storage_destinations": 2}, "expected": "retry_capture_unverified"},
+    {"name": "capture_reports_no_destination", "patch": {"storage_destinations": 0}, "expected": "retry_capture_unverified"}
+  ]
+}
