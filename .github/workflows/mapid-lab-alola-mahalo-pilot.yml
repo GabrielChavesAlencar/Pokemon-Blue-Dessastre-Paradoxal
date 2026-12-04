@@ -1,0 +1,33 @@
+name: "Blue MapID Lab AP04 - trilha de Mahalo (planta autoral)"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-mahalo-pilot.yml'
+      - 'qa/mapid_lab/alola_mahalo_*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap04-alola-mahalo-light
+  cancel-in-progress: true
+jobs:
+  mahalo:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_mahalo_*
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            server/ruby_marshal.py
+      - name: Verificar trilha autoral, degraus e acessos fechados
+        run: |
+          python qa/mapid_lab/alola_mahalo_stage.py
+          python qa/mapid_lab/alola_mahalo_test.py

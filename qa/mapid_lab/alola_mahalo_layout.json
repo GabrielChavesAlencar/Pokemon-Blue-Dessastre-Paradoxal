@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "id": 6028,
+  "key": "alola:usum:mahalo_trail",
+  "size": [
+    26,
+    31
+  ],
+  "scope": "Trilha de Mahalo USUM, subida de Iki até o acesso fechado da Plank Bridge; ponte e ruínas não montadas",
+  "source_walkthrough": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_1",
+  "source_setting": "https://bulbapedia.bulbagarden.net/wiki/Mahalo_Trail",
+  "routing_reference": "https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_in_Pok%C3%A9mon_Sun,_Moon,_Ultra_Sun,_and_Ultra_Moon",
+  "anchors": {
+    "iki_approach": [
+      18,
+      29
+    ],
+    "first_switchback": [
+      10,
+      22
+    ],
+    "lillie_approach": [
+      11,
+      14
+    ],
+    "second_switchback": [
+      16,
+      13
+    ],
+    "plank_bridge_approach": [
+      13,
+      1
+    ]
+  },
+  "segments": [
+    [
+      18,
+      29,
+      18,
+      22
+    ],
+    [
+      18,
+      22,
+      10,
+      22
+    ],
+    [
+      10,
+      22,
+      10,
+      14
+    ],
+    [
+      10,
+      14,
+      16,
+      14
+    ],
+    [
+      16,
+      14,
+      16,
+      6
+    ],
+    [
+      16,
+      6,
+      13,
+      6
+    ],
+    [
+      13,
+      6,
+      13,
+      1
+    ]
+  ],
+  "terraces": [
+    {
+      "x": 10,
+      "upper": 16
+    },
+    {
+      "x": 16,
+      "upper": 9
+    }
+  ],
+  "east_ravine": [
+    23,
+    1,
+    24,
+    14
+  ],
+  "bushes": [
+    [
+      3,
+      25
+    ],
+    [
+      4,
+      26
+    ],
+    [
+      5,
+      27
+    ],
+    [
+      8,
+      19
+    ],
+    [
+      12,
+      19
+    ],
+    [
+      20,
+      19
+    ],
+    [
+      22,
+      24
+    ],
+    [
+      22,
+      20
+    ],
+    [
+      3,
+      13
+    ],
+    [
+      4,
+      14
+    ],
+    [
+      12,
+      12
+    ],
+    [
+      21,
+      12
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      20,
+      7
+    ],
+    [
+      21,
+      6
+    ],
+    [
+      9,
+      3
+    ],
+    [
+      10,
+      4
+    ]
+  ],
+  "ports": {
+    "south": {
+      "key": "alola:usum:iki_town",
+      "enabled": false
+    },
+    "north": {
+      "key": "pending:alola_plank_bridge",
+      "enabled": false
+    }
+  },
+  "events": false
+}

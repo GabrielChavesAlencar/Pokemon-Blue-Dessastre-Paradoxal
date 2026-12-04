@@ -1,0 +1,7 @@
+# AP04 · Trilha de Mahalo (6028)
+
+Terreno **autoral** de 26 × 31 para a subida de Iki em direção à Plank Bridge: dois lances pavimentados, dois cotovelos, encosta/ravina do lado leste, passagem onde Lillie poderá aparecer e duas extremidades fechadas. Usam-se os tiles de Kanto Outside já auditados. Não importar imagens nem dados de mapas.
+
+O [trecho USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_1) documenta a subida, Lillie no caminho e Nebby na ponte. O [índice de locais](https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_in_Pok%C3%A9mon_Sun,_Moon,_Ultra_Sun,_and_Ultra_Moon) diferencia Plank Bridge da trilha e das Ruínas do Conflito. Este piloto termina no acesso à ponte: nem a ponte, nem as ruínas, nem o capítulo de Spearow foram montados. **Não** usar 6029 (Ruins of Conflict) como substituto de Plank Bridge. Antes de construir ou vincular a ponte, conferir cobertura real e o registro central; se precisar de ID próprio, só reservar com a autorização e a prova da rodada de integração.
+
+`python qa/mapid_lab/alola_mahalo_stage.py` valida geometria e âncoras sem o jogo. O modo `--game <perfil-descartável> --output <nova-pasta>` gera um overlay isolado de Map6028, MapInfos e recibo depois de comprovar a folha exata, as tabelas de colisão e a inexistência do ID no índice/disco. O mapa permanece sem evento, encontro, conexão ou viagem habilitada. A caminhada nativa é uma rodada posterior, quando houver slot. Não avança o gate nativo da Rota 1.
