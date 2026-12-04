@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "region": "UNOVA",
+  "version": "WHITE_BW1",
+  "donor_revision": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "policy": "DIRECT_FROM_PINNED_SOURCE_NO_REBUNDLE",
+  "assets": [
+    {
+      "path": "Graphics/Characters/NPC_B1W1_Bianca.png",
+      "git_blob": "23bb82c1665696f95b78cb0f6ffa97263795affc",
+      "sha256": "340f5154d02c6d18928cad5a7e1fa38596579805b6d506a01d8fe378d50e90c7",
+      "kind": "OVERWORLD",
+      "credits_hint": "DiegoWT (crédito geral Gen 5 overworld)",
+      "original_terms_bound_to_file": false,
+      "release_allowed": false
+    },
+    {
+      "path": "Graphics/Characters/NPC_B1W1_Cheren.png",
+      "git_blob": "2eb324b808d0057e50fca08ab234e20a54b11a68",
+      "sha256": "f588045e1769b7f5eb796441e25620a8a41439f5e73bf24eb191f4841da813f2",
+      "kind": "OVERWORLD",
+      "credits_hint": "DiegoWT (crédito geral Gen 5 overworld)",
+      "original_terms_bound_to_file": false,
+      "release_allowed": false
+    },
+    {
+      "path": "Graphics/Trainers/UNOVAIAN_B1W1_BIANCA.png",
+      "git_blob": "3867665d8306cf8f3bb817af037edfd4c94c280e",
+      "sha256": "ab3228fa7080410971886b1fb12f254978b2b3b68c0ec6dec7ccf03e3d1feb6b",
+      "kind": "BATTLE_PORTRAIT",
+      "credits_hint": "Barubary (crédito geral BW VS)",
+      "original_terms_bound_to_file": false,
+      "release_allowed": false
+    },
+    {
+      "path": "Graphics/Trainers/UNOVAIAN_B1W1_CHEREN.png",
+      "git_blob": "7ee882458e9cec4b6727796289e7933e6bf2ca09",
+      "sha256": "90b132b36003381216d9f411798ca8298bb4fc59b56a6a3cf933a7df7a4eedb5",
+      "kind": "BATTLE_PORTRAIT",
+      "credits_hint": "Barubary (crédito geral BW VS)",
+      "original_terms_bound_to_file": false,
+      "release_allowed": false
+    }
+  ],
+  "juniper": {
+    "bw1_candidate": null,
+    "excluded": [
+      "NPC_B2W2_Aurea_Juniper.png",
+      "NPC_B2W2_Cedric_Juniper.png",
+      "UNOVAIAN_B2W2_AUREA_JUNIPER.png",
+      "UNOVAIAN_B2W2_CEDRIC_JUNIPER.png"
+    ],
+    "qa_placeholder": "NPC_DPP_Professor_Oak"
+  },
+  "windows_agent_baseline": {
+    "profile_index_size": 990,
+    "nuvema_map_id": 4002,
+    "run": 47225980790,
+    "job": 144680283685,
+    "marker": "MAPID_QA_UNOVA_ROUND_TRIP_CONTINUE_OK",
+    "full_campaign_in_profile": false
+  },
+  "next_preflight": {
+    "striaton_city": 4066,
+    "striaton_gym": 4067,
+    "dreamyard": 4018,
+    "can_mount": false,
+    "can_install": false,
+    "can_open_UN03": false
+  }
+}

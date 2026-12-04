@@ -1,0 +1,17 @@
+# UN01: origem por arquivo e pré-condições de UN03
+
+## Arte e direitos
+
+A [matriz de proveniência](../../qa/unova_campaign/un01_rollout_readiness.json) separa os arquivos exatos da origem artística e dos termos. Para Bianca e Cheren, o Decades fixado fornece quatro PNGs de BW1 e os tipos de treinador corretos no PBS adicional. Os overworlds têm crédito geral de DiegoWT; os rips de VS/BW têm crédito geral de Barubary. Nenhum desses créditos demonstra, por si só, a cadeia dos quatro arquivos exatos. Obter direto da fonte, sem redistribuir pacotes ou assets, continua a regra. Para fechar cada linha, registrar o arquivo original identificável, link do autor e condição de uso/crédito correspondente (ou arte própria/licenciada aprovada para substituir). A auditoria não autoriza redistribuição.
+
+A listagem completa das árvores de caminhada (1.259 entradas) e retratos (809) do Decades encontrou Aurea/Cedric Juniper rotulados B2W2, não uma Juniper BW1 validada. O Oak de Kanto, na folha visual DPP, continua substituto de Juniper **somente em QA**. Os demais substitutos provisórios são Daisy FRLG para a mãe, Gentleman FRLG para o pai, Ruin Maniac FRLG para N e Mr. Fuji FRLG para Ghetsis; o retrato temporário de N também pertence a esse tipo. Não se confunde autorização para usar substitutos no protótipo com aceitação de origem, fidelidade ou uso público.
+
+## Motor, portal e lacuna de integração
+
+- [Agente Nuvema 4002](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47225980790) já comprovou o trajeto e o retorno via Continue no perfil antigo de 990 mapas. O script e o perfil permanecem intocados. Não prova que a sobreposição atual do prólogo ou a Rota 2 fazem parte daquela build.
+- [Prólogo até Rota 2](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47417386744) passou no perfil descartável de 216 mapas, sem injetar progresso. Não reutilizar/alterar saves, instalador, registro ou perfil integrado para supor compatibilidade. Uma futura integração precisa de reconciliar a tabela de mapas, a origem e substitutos finais, viagens e compatibilidade de saves, em uma cópia; sem publicação automática.
+- As barras públicas históricas 0/32 e 7 mapas de piloto não contam como etapa de campanha liberada. Não mexer em site nem Vercel. As 12 fases de execução são outra contagem.
+
+## Trabalho independente enquanto UN01 está aberta
+
+O registro mantém Striaton **4066**, ginásio **4067** e Dreamyard **4018** apenas como referências U08. Próximas provas: localizar fonte editável e direitos (ou propor traçado autoral sem instalação); mapear portas de ida/volta, colisões e a ligação ao fim da Rota 2; manter Dreamyard e ginásio separados até prova; auditar regras de Bianca, trio do ginásio, primeiro emblema/Cut e C-Gear antes de qualquer evento nativo. Nenhuma cidade, interior, gatilho, passagem ou MapID novo entra com esse checklist. A abertura de UN03 continua bloqueada até o aceite que lhe corresponde.
