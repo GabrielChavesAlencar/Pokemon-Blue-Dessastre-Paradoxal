@@ -1,0 +1,105 @@
+"""Run only the Bianca QA geometry on a fresh Windows Actions donor checkout."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+from source_inventory import ROOT, git_blob, loads, require
+from stage import serialize
+from un02_bianca_mount import CONFIG, ENTRY, TILESETS, stage_bianca, unpack_source
+from windows_boot import patch
+
+HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
+SCENE=Path(__file__).with_name("un02_bianca_native.rb")
+NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
+RESULT="UNOVA_UN02_BIANCA_NATIVE_GAME_EXE_ROUNDTRIP_OK"
+
+def image_pins(game):
+    return {p:hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in (game/"Data").glob("Map[0-9]*.rxdata")
+            if re.fullmatch(r"Map[0-9]+\.rxdata",p.name)}
+
+def rub(v):
+    if isinstance(v, str): return v.encode("ascii")
+    if isinstance(v,(tuple,list)): return [rub(x) for x in v]
+    if isinstance(v,dict): return {rub(k):rub(x) for k,x in v.items()}
+    return v
+
+def run(game, archive, mesa):
+    require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+            os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+            os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-campaign-unified", "Windows isolated Actions only")
+    runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require({game,archive,mesa}=={runner/"blue-un02-stock",runner/"blue-un02-frlg.rar",runner/"blue-un02-mesa"},
+            "test inputs must be dedicated runner paths")
+    require(game.is_dir() and mesa.is_dir() and archive.is_file(),"native inputs missing")
+    with TemporaryDirectory(dir=runner,prefix="un02-native-") as d:
+        temp=Path(d)
+        original=image_pins(game)
+        require(len(original)==207,"stock map files changed")
+        files,report=stage_bianca(game,temp,unpack_source(archive,temp))
+        config=json.loads(files.pop(CONFIG))
+        files[NATIVE_CONFIG]=serialize(rub({
+            "edges":config["prior_doors"]+config["doors"],
+            "spawn":config["nuvema_start"]}))
+        for rel,raw in files.items():
+            p=game/rel
+            p.parent.mkdir(parents=True,exist_ok=True)
+            with p.open("wb" if rel in (ENTRY,TILESETS) else "xb") as f:
+                f.write(raw)
+        require(len(loads((game/ENTRY).read_bytes()))==215, "native fixture not mounted")
+        for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+            target=game/name
+            src=mesa/"x64"/name
+            require(not target.exists(),"native renderer already present")
+            if src.is_file():
+                shutil.copyfile(src,target)
+        require((game/"opengl32.dll").is_file(),"Mesa renderer missing")
+        template=HELPER.read_bytes().replace(b"\r\n",b"\n")
+        require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
+        parts=template.split(b"  def self.run\n")
+        require(len(parts)==2,"historic native helper framing changed")
+        main=parts[0]+b"end\n"+SCENE.read_bytes()
+        scripts=game/"Data/Scripts.rxdata"
+        scripts.write_bytes(patch(scripts.read_bytes(),main))
+        profile=temp/"profile"
+        for name in ("appdata","localappdata","saves"):
+            (profile/name).mkdir(parents=True,exist_ok=False)
+        nonce=secrets.token_hex(12)
+        env={k:v for k,v in os.environ.items() if not any(t in k.upper() for t in ("TOKEN","SECRET","PASSWORD"))}
+        env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"localappdata"),USERPROFILE=str(profile),
+                   BLUE_MAPID_PROFILE=str(profile),BLUE_MAPID_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+        log=profile/"native.log"
+        with log.open("xb") as out:
+            try:
+                rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
+                                  stdout=out,stderr=subprocess.STDOUT,timeout=320,check=False).returncode
+            except subprocess.TimeoutExpired:
+                rc="timeout"
+        witness=profile/"bianca-native.txt"
+        if rc!=0 or not witness.is_file():
+            status=profile/"stage.txt"
+            hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
+            raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
+        lines=witness.read_text().splitlines()
+        require(len(lines)==8 and lines[0]==nonce and int(lines[1])>0,"fresh native witness missing")
+        rows=[tuple(map(int,line.split(","))) for line in lines[2:]]
+        expected=[(4002,4001,11,12),(4001,4002,7,9),(4002,4003,8,13),(4003,4002,23,9),
+                  (4002,4078,7,9),(4078,4002,4,17)]
+        require([r[:4] for r in rows]==expected and all(len(r)==5 and r[4]>0 for r in rows),"wrong engine path/landing")
+        require(all(hashlib.sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()),
+                "base map files changed")
+        require(all((game/p).read_bytes()==b for p,b in files.items()),"staged files changed during play")
+        require(not any((profile/"saves").iterdir()),"save written during native QA")
+        report.update(tested_in_engine=True,native_transfers=rows,native_interior_walk_steps=int(lines[1]),
+                      campaign_scene_tested=False,player_save_written=False)
+        print(RESULT,json.dumps(report,sort_keys=True),flush=True)
+
+if __name__=="__main__":
+    run(*(Path(x).resolve(strict=True) for x in sys.argv[1:]))

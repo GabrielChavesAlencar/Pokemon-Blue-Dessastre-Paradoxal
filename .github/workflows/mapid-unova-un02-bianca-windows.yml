@@ -1,0 +1,59 @@
+name: Unova - UN02 ida e volta da casa da Bianca no Game.exe
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-un02-bianca-windows.yml'
+      - 'qa/unova_campaign/un02_bianca_native.*'
+      - 'qa/unova_campaign/un02_bianca_mount.py'
+permissions:
+  contents: read
+concurrency:
+  group: unova-campaign-unified-windows
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar o Decades fixado do perfil UR03
+        shell: pwsh
+        run: |
+          $stock = Join-Path $env:RUNNER_TEMP 'blue-un02-stock'
+          if (Test-Path $stock) { throw 'Cópia já existe' }
+          git init "$stock"
+          if ($LASTEXITCODE -ne 0) { throw 'git init falhou' }
+          git -C "$stock" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch falhou' }
+          git -C "$stock" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout falhou' }
+      - name: Baixar FRLG original e Mesa fixado
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $frlg = Join-Path $env:RUNNER_TEMP 'blue-un02-frlg.rar'
+          $mesaArchive = Join-Path $env:RUNNER_TEMP 'blue-un02-mesa.7z'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-un02-mesa'
+          if ((Test-Path $frlg) -or (Test-Path $mesaArchive) -or (Test-Path $mesa)) { throw 'Recursos temporários já existem' }
+          curl.exe -fLsS --proto '=https' --proto-redir '=https' --max-time 150 --max-filesize 155411292 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' -o "$frlg"
+          if ($LASTEXITCODE -ne 0) { throw 'Download FRLG falhou' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesaArchive
+          if ((Get-FileHash $mesaArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesaArchive "-o$mesa" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração Mesa falhou' }
+          "$env:ProgramFiles/7-Zip" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Andar, entrar e sair pelo interpretador do jogo
+        shell: pwsh
+        run: |
+          python qa/unova_campaign/un02_bianca_native.py "$env:RUNNER_TEMP/blue-un02-stock" "$env:RUNNER_TEMP/blue-un02-frlg.rar" "$env:RUNNER_TEMP/blue-un02-mesa"
+          if ($LASTEXITCODE -ne 0) { throw 'Prova nativa da casa da Bianca falhou' }
