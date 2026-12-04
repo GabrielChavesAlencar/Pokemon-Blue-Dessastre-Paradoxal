@@ -1,0 +1,37 @@
+name: "Kalos · Perfil isolado Shalour–R12–Coumarine"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-r12-corridor-contract.yml'
+      - 'qa/kalos_r12_corridor/**'
+      - 'tests/test_kalos_r12_corridor.py'
+      - 'tests/kalos_r12_source_gate_contract.rb'
+permissions:
+  contents: read
+jobs:
+  detached-r12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/
+            /scripts/battle_polish/RegionTravel.rb
+            /scripts/battle_polish/Regions.rb
+            /scripts/battle_polish/RegionalPolicy.rb
+            /site/public/data/regions.json
+            /server/ruby_marshal.py
+            /data/regions/kalos/opening-original-layouts.json
+            /qa/kalos_fossil_windows/standalone.py
+            /qa/kalos_fossil_windows/windows_sources.json
+            /qa/kalos_r12_corridor/
+            /tests/test_kalos_r12_corridor.py
+            /tests/kalos_r12_source_gate_contract.rb
+      - name: Compilar o recorte descartável e testar permissões de fonte
+        run: |
+          PYTHONPATH=.:scripts/regions:qa/kalos_fossil_windows python3 -B tests/test_kalos_r12_corridor.py
+          ruby tests/kalos_r12_source_gate_contract.rb

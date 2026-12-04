@@ -1,0 +1,17 @@
+# Kalos · Shalour → Rota 12 → Coumarine, cenário descartável
+
+`qa/kalos_r12_corridor/prepare.py` prepara **material destacado**, não uma instalação nem um save: Shalour 5140, Enseada Oeste 5120, R12 Leste 5119 e Marina 5042, usando os quatro números já cadastrados no MapID Lab para facilitar a futura comparação. Não abre caminho para a Torre, o Rancho, estações ou outros mapas deliberadamente fora deste recorte. A Torre completa e seu recibo legítimo são pré-condições de uma futura aceitação, não simulados pelo preparador. O candidato não tenta montar o perfil nem registrar viagens.
+
+O preparador usa os geradores de campanha, os tilesets e o sprite de ensaio já fixados no cenário Windows descartável da Cintilante, e o papel externo Kanto 5. A fonte de arte é verificada pelo manifesto FRLG (hash/tamanho de cada arquivo); o código recusa uma tabela Decades fora da revisão. No recorte, só o clone outdoor é exportado, e sem índice MapInfos, marcadores de instalação ou saves. Não publique o material exportado; ele é para uso descartável com as fontes já aprovadas e sem copiar para uma instalação pessoal. O preparador não baixa fontes.
+
+## Teste leve
+
+O CI Linux usa uma tabela **de fixture**, com a mesma identidade esperada de água nativa no cenário anterior (1072/tag 6 da [auditoria da HM03](SHALOUR_RIVAL_HM03_ROTA12_BASE_WINDOWS.md)); não recertifica os binários. Constrói quatro mapas em memória, lê de volta os seis portais com comandos 201 e comprova que o único portão específico, Shalour → R12, exige `route_open?(true)`. Os contatos de HM03 e Lapras carregam o mesmo requisito. As duas direções precisam de uma perna contínua na água e nenhum caminho só a pé; os planos são de topologia, não simulações do motor. Tags, prioridades e máscara erradas são recusadas.
+
+O teste Ruby carrega o código real das políticas e da história. Só o provedor externo do recibo do instalador, itens, personagens e UI são objetos de teste. Sem recibo real a política retorna `:native` e a porta continua fechada, mesmo após HM03 e os marcos. Sem Rumble, vitória de treino Mega, marcador da Torre ou item que realmente ensina Surf, a porta não abre. O teste também confere o registro único da MO, a recusa do presente e a recuperação de Lapras quando se libera um espaço no grupo. Nenhuma ação pesada Windows ou gameplay foi executada.
+
+## Pendências para a futura prova nativa
+
+1. Preparar um perfil **descartável** a partir da instalação autenticada do MapID Lab, conferir as identidades e hashes do MapInfos e preservar todos os mapas e slots existentes que fiquem fora do recorte. Montar a composição da Torre completa sem forjar a prova de Kanto, nem fazer `BlueRegionalPolicy` devolver `:allowed` por override. Guardar os artefatos do questionário e do treino já comprovados; sem recibos válidos, refazer apenas os marcos necessários na cópia descartável.
+2. Usar o export somente como entrada destacada, não copiar `Tilesets.rxdata` inteiro por cima do pai: o perfil integrado precisa preservar seus tilesets e apensar/referenciar a paleta autorizada localmente. Verificar hashes e tipos de toda imagem e do índice de mapas antes do primeiro movimento.
+3. Testar recusa fria na saída, passagem após a entrega real, Lapras/restrições de grupo, Surf realmente **aprendido** e acionado pelo motor em cada margem. Comprovar a entrada em R12 Leste e Coumarine, retorno a Shalour, arquivo descartável recarregado e nenhum desvio pelo monotrilho. O caminho topológico sugerido não substitui a observação de posição, direção e estado de Surf a cada passo.
