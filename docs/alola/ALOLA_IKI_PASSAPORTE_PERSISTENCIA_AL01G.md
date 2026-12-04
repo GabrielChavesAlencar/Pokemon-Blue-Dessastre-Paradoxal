@@ -1,0 +1,9 @@
+# Iki (USUM) · contrato persistente do Passaporte, AL01g
+
+A [proveniência](ALOLA_IKI_KUKUI_PASSAPORTE_PROVENIENCIA.md) demonstra no original a entrada própria de menu com disponibilidade persistente, distinta de Pokédex e do cartão global. O contrato em memória do Blue preserva essa distinção: não ajusta offsets do original, não concede item, não troca o cartão, não inventa carimbos e não habilita qualquer tela existente.
+
+- A emissão exige a **mesma** confirmação do próprio retorno a Iki, reconhecida por Kukui, e a entrega conjunta autenticada pelo modelo [AL01c](../../qa/mapid_lab/alola_welcome_iki_gate.py). A comprovação é de emissão nova, não de um registro que já existia nesse instante. O novo recibo exige a referência exata de Pokédex presente e não confunde o cartão com o Passaporte.
+- A foto, o cartão, a primeira visita a Iki, uma Pokédex preexistente ou recompensas futuras não emitem Passaporte; emissão duplicada, reaproveitamento do mesmo recibo com snapshot em branco e campanhas/jogadores/saves de outra origem falham fechados no modelo.
+- Os bytes canônicos usam chaves opacas sintéticas distintas de save, treinador e jornada, além da edição. Ao reabrir, a projeção verifica esse vínculo completo e não escreve novamente o registro. Essas chaves devem vir do armazenamento confiável em qualquer futura integração, não da projeção nem de campos de interface. A forma de fixture não é assinatura ou autenticação de um arquivo editado manualmente.
+
+**Escopo:** prova de persistência em bytes sintéticos na memória, não um save do jogo, migração, gravação real, ativação de menu/evento ou liberação da campanha. A aplicação ainda exige um produtor nativo de retorno/entrega no tablado, posição 2D validada, persistência e testes no motor: emitir, salvar, reabrir e revisitar sem duplicação. Nenhum ID, percentual de campanha ou mapa jogável muda.

@@ -40,6 +40,8 @@ class ThanksAtIki:
         self.__state="waiting_for_owned_return"
         self.__scene=None
         self.__festival_claimed=False
+        self.__new_passport_record=None
+        self.__passport_claimed=False
 
     @property
     def stage(self):
@@ -74,7 +76,17 @@ class ThanksAtIki:
                 (before.pokedex is None or after.pokedex is before.pokedex) and
                 (before.passport is None or after.passport is before.passport),
                 "must preserve existing Pokédex/passport and attest both original capabilities")
+        if before.passport is None:
+            self.__new_passport_record=after
         self.__state="records_present"
+
+    def claim_new_passport_record(self,campaign,player,storage,record):
+        """Consume the exact newly issued record, not an existing capability."""
+        require(campaign is self.__campaign and player is self.__player and
+                storage is self.__storage and type(record) is Records and
+                record is self.__new_passport_record and not self.__passport_claimed,
+                "not an unconsumed new passport for the own Iki return")
+        self.__passport_claimed=True
 
     def __inventory(self,bag):
         require(type(bag) is Bag and bag.authority is self.__storage and
