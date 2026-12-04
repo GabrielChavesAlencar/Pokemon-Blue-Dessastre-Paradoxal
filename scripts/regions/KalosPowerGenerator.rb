@@ -87,37 +87,53 @@ module BlueKalosPowerGenerator
     end
   end
 
+  def self.battle_gate?(local, key)
+    return false unless local && flags.equal?(local) && generator_open? && !won?(local, key)
+    return true unless [:admin, :aliana].include?(key)
+    command_open? && (key == :admin || won?(local, :admin))
+  end
+
   def self.battle(key)
+    return false if @battle_active
     local = flags
     info = TRAINERS[key]
     return false unless local && info && generator_open?
-    return false if won?(local, key)
-    if key == :admin || key == :aliana
-      return false unless command_open?
-      if key == :aliana && !won?(local, :admin)
-        pbMessage(_INTL("Aliana: O administrador ainda não terminou com você."))
-        return false
-      end
+    if key == :aliana && command_open? && !won?(local, :admin)
+      pbMessage(_INTL("Aliana: O administrador ainda não terminou com você."))
+      return false
     end
+    return false unless battle_gate?(local, key)
+    map, actor, player, temp = $game_map, $game_player, $player, $game_temp
     return false unless defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
                         defined?(BattleCreationHelperMethods) &&
                         BattleCreationHelperMethods.respond_to?(:skip_battle?) &&
-                        BlueKalosOpening.has_partner? && $game_temp &&
-                        $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
+                        BlueKalosOpening.has_partner? && map && actor && temp &&
+                        temp.battle_rules.is_a?(Hash) && temp.battle_rules.empty? &&
+                        !BattleCreationHelperMethods.skip_battle?
     kind, name, version, result_key = info
-    setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+    @battle_active = true
     begin
-      result = TrainerBattle.start_core(kind, name, version)
-    rescue StandardError
-      $game_temp.clear_battle_rules
-      raise
+      setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+      rules = temp.battle_rules
+      owned_rules = rules.dup
+      begin
+        result = TrainerBattle.start_core(kind, name, version)
+      rescue StandardError
+        if $game_temp.equal?(temp) && temp.battle_rules.equal?(rules) && rules == owned_rules
+          temp.clear_battle_rules
+        end
+        raise
+      end
+      return false unless result == 1 && $game_temp.equal?(temp) && $game_map.equal?(map) &&
+                          $game_player.equal?(actor) && $player.equal?(player) && battle_gate?(local, key)
+      local[result_key] = true
+      if key == :aliana
+        pbMessage(_INTL("A Equipe Flare recuou. Agora o console pode restabelecer a transmissão."))
+      end
+      true
+    ensure
+      @battle_active = false
     end
-    return false unless result == 1 && flags.equal?(local)
-    local[result_key] = true
-    if key == :aliana
-      pbMessage(_INTL("A Equipe Flare recuou. Agora o console pode restabelecer a transmissão."))
-    end
-    true
   end
 
   def self.grid_console?(local, map, actor, player)
