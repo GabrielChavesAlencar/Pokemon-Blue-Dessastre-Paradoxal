@@ -1,0 +1,51 @@
+name: "Blue MapID Lab AP06c - semente de Hau sem ativação"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-hau-seed.yml'
+      - 'qa/mapid_lab/alola_hau_seed*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap06c-alola-hau-seed-light
+  cancel-in-progress: true
+jobs:
+  hau-seed:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hau_seed*
+            qa/mapid_lab/alola_hau01_contract.json
+            qa/mapid_lab/alola_hau01_gate.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/alola_opening_topology.json
+            qa/mapid_lab/alola_route_link_capsule.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            server/ruby_marshal.py
+      - name: Testar guardas de ator, caps e resultado
+        run: python qa/mapid_lab/alola_hau_seed_test.py
+      - name: Confirmar três referências da base oficial sem importar assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          for f in Graphics/Characters/NPC_USUM_Hau.png Graphics/Trainers/ALOLAN_USUM_HAU.png PBS/trainer_types_CTPBS.txt; do
+            mkdir -p "$dir/$(dirname "$f")"
+            curl --fail --silent --show-error --location --retry 2 --max-time 35 --output "$dir/$f" "$base/$f"
+          done
+          python qa/mapid_lab/alola_hau_seed.py --stock-dir "$dir"

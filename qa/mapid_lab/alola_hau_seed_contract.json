@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "scope": "fixture_seed_only",
+  "source_revision": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "map_id": 6010,
+  "key": "alola:usum:route_01:first_hau",
+  "placement": {
+    "actor_slot": 2,
+    "actor": [
+      8,
+      5
+    ],
+    "approach": [
+      7,
+      5
+    ],
+    "player_faces": 6,
+    "actor_faces": 4,
+    "iki_cap": [
+      7,
+      0
+    ],
+    "outskirts_cap": [
+      33,
+      24
+    ],
+    "reserved_seam_slot": 1
+  },
+  "type_key": "ALOLAN_USUM_HAU",
+  "scratch_trainer_name": "BlueQA Alola Route 1 Hau",
+  "roles": {
+    "walking": {
+      "path": "Graphics/Characters/NPC_USUM_Hau.png",
+      "blob_sha1": "2b75a16b324c7c8b71e94c412dad19d780407381",
+      "size": 7731
+    },
+    "battle": {
+      "path": "Graphics/Trainers/ALOLAN_USUM_HAU.png",
+      "blob_sha1": "a0f2c19bef92e3d910dce4d18ea0640d123beb2e",
+      "size": 2419
+    },
+    "types": {
+      "path": "PBS/trainer_types_CTPBS.txt",
+      "blob_sha1": "efe1085d4e5d8195bac3f3b8be1eb90ad41563ba",
+      "size": 84462
+    }
+  },
+  "materialize": false,
+  "enable_actor_event": false,
+  "enable_transfer": false,
+  "write_save": false
+}
