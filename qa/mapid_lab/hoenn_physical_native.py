@@ -20,8 +20,9 @@ sys.path.insert(0, str(ROOT))
 from scripts.mapid_windows import deployment as d
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 from kanto_native_opening import Opening
-from mapid_five_start_native import REPO, SAVE_DIR, SELECTION_LABELS, wait
-from windows_owned_job import OwnedWindowsJob
+from mapid_five_start_native import REPO, SAVE_DIR, SELECTION_LABELS
+from kanto_reindexed_continue import physical_space
+from windows_owned_job import OwnedWindowsJob, windows_for
 
 REF = "refs/heads/qa/mapid-physical-starters"
 MARKER = "MAPID_HOENN_PHYSICAL_BIRCH_NATIVE_OK"
@@ -91,11 +92,16 @@ def inject(raw):
     d.need(source.count(anchor) == 1 and "BlueMapIDHoennPhysicalQA" not in source, "invalid native bootstrap")
     hook = f'''
     if ENV["BLUE_MAPID_HOENN_GAME"]
+      proof_dir = ENV.fetch("BLUE_MAPID_FIVE_PROOF")
+      proof_nonce = ENV.fetch("BLUE_MAPID_FIVE_NONCE")
       begin
+        File.binwrite(File.join(proof_dir, "bootstrap.txt"), proof_nonce + ",main_enter")
         load "Data/{SIDECAR}"
+        File.binwrite(File.join(proof_dir, "bootstrap.txt"), proof_nonce + ",sidecar_loaded")
         BlueMapIDHoennPhysicalQA.install
-      rescue StandardError => error
-        File.binwrite(File.join(ENV.fetch("BLUE_MAPID_FIVE_PROOF"),"error.txt"),error.full_message)
+        File.binwrite(File.join(proof_dir, "bootstrap.txt"), proof_nonce + ",observer_installed")
+      rescue LoadError, SyntaxError, StandardError => error
+        File.binwrite(File.join(proof_dir, "error.txt"), error.full_message)
         exit! 1
       end
     end
@@ -159,6 +165,52 @@ def guard(game, proof_root, saves, map_sha256):
                "map did not match the independently composed Hoenn candidate: " + mid)
 
 
+def wait(job, pid, game, slot, proof, nonce, key, *, expected=None, timeout=45, advance_title=False):
+    """Wait on authenticated observations; report only the owned Game.exe's windows."""
+    key_at = time.monotonic() + 3
+    deadline = time.monotonic() + timeout
+    target = proof / (key + ".txt")
+    while time.monotonic() < deadline:
+        error = proof / "error.txt"
+        if error.is_file():
+            raise RuntimeError(error.read_text(encoding="utf-8", errors="replace")[-6000:])
+        if target.is_file():
+            line = target.read_text(encoding="utf-8").strip()
+            d.need(line.startswith(nonce + ","), "unrelated Hoenn native proof: " + key)
+            value = line.split(",", 1)[1]
+            d.need(expected is None or value == expected, f"{key} differs: {value!r} != {expected!r}")
+            return value
+        if job.poll(0) is not None:
+            break
+        if advance_title:
+            windows = windows_for({pid})
+            if any(w["type"] == "dialog" for w in windows):
+                raise RuntimeError(f"owned Hoenn engine showed a dialog before {key}")
+            if time.monotonic() >= key_at and any(w["type"] == "SDL game window" for w in windows):
+                physical_space(job, pid, game, slot)
+                key_at = time.monotonic() + 1.25
+        time.sleep(.10)
+    raise RuntimeError(f"Hoenn native checkpoint absent: {key}, return code: {job.poll(0)}")
+
+
+def report_failure(owned, pid, proof, nonce):
+    """Read no unrelated windows or files; don't hide an original test failure."""
+    print("HOENN_OWNED_WINDOWS", json.dumps(windows_for({pid} & set(owned.pids())), ensure_ascii=True), flush=True)
+    for path in sorted(proof.glob("*.txt")):
+        if path.name.startswith(("request-", "response-")):
+            continue
+        line = path.read_text(encoding="utf-8", errors="replace").strip()
+        if line.startswith(nonce + ","):
+            print("HOENN_WITNESS", path.stem, line.split(",", 1)[1][:500], flush=True)
+        elif path.name == "error.txt":
+            print("HOENN_BOOTSTRAP_OR_OBSERVER_ERROR", ascii(line[-6000:]), flush=True)
+    path = proof / "native.log"
+    if path.is_file():
+        with path.open("rb") as stream:
+            stream.seek(max(0, path.stat().st_size - 5000))
+            print("HOENN_OWNED_NATIVE_LOG_TAIL", ascii(stream.read(5000).decode("utf-8", errors="replace")), flush=True)
+
+
 def one_region(game, proof_root, saves, map_sha256):
     guard(game, proof_root, saves, map_sha256)
     root = proof_root / "hoenn"
@@ -173,9 +225,10 @@ def one_region(game, proof_root, saves, map_sha256):
         proof = root / mode
         proof.mkdir()
         nonce = secrets.token_hex(16)
-        with (proof / "candidate.json").open("x", encoding="ascii") as f:
-            json.dump({"scope": "hosted-windows-disposable-only", "nonce": nonce,
-                       "revision": os.environ["GITHUB_SHA"], "maps": map_sha256}, f, sort_keys=True)
+        with (proof / "candidate.txt").open("xb") as f:
+            fields = ["MAPID_HOENN_HOSTED_DISPOSABLE_V1", nonce, os.environ["GITHUB_SHA"],
+                      *(f"{mid}={map_sha256[mid]}" for mid in ("2000", "2001", "2004"))]
+            f.write(("\n".join(fields) + "\n").encode("ascii"))
         env = dict(clean_env, BLUE_MAPID_FIVE_PROOF=str(proof), BLUE_MAPID_FIVE_NONCE=nonce, BLUE_MAPID_FIVE_MODE=mode)
         if mode == "continue":
             env.update(BLUE_MAPID_FIVE_PARTY_ID=launch["id"], BLUE_MAPID_HOENN_SAVED_POINT=launch["point"])
@@ -239,10 +292,10 @@ def one_region(game, proof_root, saves, map_sha256):
                     observe("continued", f"File A,HOENN,{launch['point']},MUDKIP,5,{launch['id']}", timeout=60)
                     observe("field_ready", launch["point"], timeout=20)
             except Exception:
-                for p in sorted(proof.glob("*.txt")):
-                    line = p.read_text(encoding="utf-8", errors="replace").strip()
-                    if line.startswith(nonce + ","):
-                        print("HOENN_WITNESS", mode, p.stem, line.split(",", 1)[1], flush=True)
+                try:
+                    report_failure(owned, pid, proof, nonce)
+                except (OSError, RuntimeError) as diagnostic_error:
+                    print("HOENN_DIAGNOSTICS_UNAVAILABLE", type(diagnostic_error).__name__, flush=True)
                 raise
             finally:
                 if owned.pids():

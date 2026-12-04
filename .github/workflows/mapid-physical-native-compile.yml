@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/mapid-physical-native-compile.yml'
       - 'qa/mapid_lab/physical_prologue_native_stage.py'
+      - 'qa/mapid_lab/hoenn_physical_native.py'
+      - 'qa/mapid_lab/hoenn_physical_native.rb'
+      - 'scripts/regions/JohtoElmMapIDPrologue.rb'
 permissions:
   contents: read
 concurrency:
@@ -57,6 +60,10 @@ jobs:
               ruby -c "qa/mapid_lab/$src.rb"
               if ($LASTEXITCODE -ne 0) { throw "Observador inválido: $src" }
             }
+            ruby -c scripts/regions/JohtoElmMapIDPrologue.rb
+            if ($LASTEXITCODE -ne 0) { throw "Adaptador da saída de Elm inválido" }
+            ruby tests/johto_elm_physical_exit_fixture.rb
+            if ($LASTEXITCODE -ne 0) { throw "Contrato da saída de Elm falhou" }
           }
           python -B qa/mapid_lab/physical_prologue_field_tests.py "$env:RUNNER_TEMP" "$seven" "$mesa" "$env:GITHUB_SHA" --pending-johto-hoenn
           if ($LASTEXITCODE -ne 0) { throw 'A compilação ou a prova de campo não passou; confira os marcadores por região.' }
