@@ -1,5 +1,9 @@
 # Diagnostic mocks only. The renderer, maps and SaveData do not exist here.
 require "json"
+module BlueRegionStart; end # Host boundary: do not run the native start wrapper.
+module EventHandlers
+  def self.add(*_args); end # Never install or run global events in this fixture.
+end
 ARGV.first(4).each { |path| require path }
 
 class FixturePlayer
