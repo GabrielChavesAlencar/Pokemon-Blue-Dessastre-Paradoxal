@@ -1,0 +1,36 @@
+name: "Kalos · K03 abertura, Viola e PBS"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k03-progression.yml'
+      - 'tests/kalos_campaign_k03_progression.rb'
+      - 'tests/test_kalos_campaign_k03_pbs.py'
+      - 'scripts/regions/kalos_opening_battle_data.py'
+      - 'scripts/regions/KalosOpeningStory.rb'
+      - 'scripts/regions/KalosOpeningBattle.rb'
+      - 'scripts/regions/KalosPostViola.rb'
+permissions:
+  contents: read
+jobs:
+  source-progression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/
+            /scripts/battle_polish/Regions.rb
+            /server/ruby_marshal.py
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k03_progression.rb
+            /tests/test_kalos_campaign_k03_pbs.py
+      - name: Testar estados de abertura com fixtures Ruby e PBS
+        env:
+          PYTHONPATH: ".:scripts/regions"
+        run: |
+          ruby tests/kalos_campaign_k03_progression.rb
+          python3 -B tests/test_kalos_campaign_k03_pbs.py

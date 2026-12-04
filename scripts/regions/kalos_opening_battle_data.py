@@ -91,6 +91,15 @@ def trainer_pbs_fragments(base):
 
 
 def pbs_fragments(base, ids):
+    # Encounter section IDs are concrete map destinations, not symbolic aliases.
+    # A duplicate would emit two Land tables for one map and omit another map.
+    if any(area not in ids for area in ENCOUNTERS):
+        raise ValueError("IDs de encontro de Kalos incompletos.")
+    destinations = [ids[area] for area in ENCOUNTERS]
+    if any(type(i) is not int or not 1 <= i <= 10000 for i in destinations):
+        raise ValueError("ID de encontro de Kalos inválido.")
+    if len(set(destinations)) != len(destinations):
+        raise ValueError("IDs de encontro de Kalos sobrepostos.")
     trainer = trainer_pbs_fragments(base)
     encounter_lines = []
     for area, slots in ENCOUNTERS.items():
