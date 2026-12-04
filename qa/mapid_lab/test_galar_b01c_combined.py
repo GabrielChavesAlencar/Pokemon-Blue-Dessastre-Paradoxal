@@ -57,7 +57,9 @@ class Combined(unittest.TestCase):
         bad = dict(self.base)
         w,h,cells,*_ = self.fixture[7023]
         cells = list(cells)
-        cells[14+3*w] = 760
+        blocked_layer = w*h+14+3*w
+        self.assertNotEqual(cells[blocked_layer],0)
+        cells[blocked_layer] = 0
         bad[7023] = g.p.map_bytes(w,h,cells,2)
         with self.assertRaisesRegex(ValueError,"sealed base differs"):
             g.project(*self.plan,self.layout,bad)
