@@ -51,12 +51,15 @@ module PaldeaCaboPocoNative
          steps.count { |n| n[3] } == 132 && steps.size == 138, "wrong native fixture or route")
     SaveData.initialize_bootup_values
     Game.start_new
+    $DEBUG = false               # native walking without the compiler debug bypass
     $game_system.encounter_disabled = true
     $map_factory.setup(ID)
     $game_player.moveto(*spawn)
     need(position == [ID,*spawn] && [$game_map.width,$game_map.height] == [46,34] &&
          $game_map.events.empty? && !($DEBUG || $game_player.through),
-         "engine did not load the sealed authored map")
+         "unexpected fixture in engine: pos=#{position.inspect} " +
+         "size=#{[$game_map.width,$game_map.height].inspect} events=#{$game_map.events.size} " +
+         "debug=#{$DEBUG.inspect} through=#{$game_player.through.inspect}")
     @factory = $map_factory
     @walk = @blocked = 0
     old_scene = $scene
