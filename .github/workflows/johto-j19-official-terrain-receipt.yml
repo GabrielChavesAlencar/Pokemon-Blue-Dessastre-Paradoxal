@@ -3,6 +3,8 @@ on:
   push:
     branches: [dot/johto-campaign-r45]
     paths:
+      - scripts/regions/johto_j19_terrain_semantics.py
+      - tests/test_johto_j19_terrain_semantics.py
       - scripts/regions/johto_j19_dry_candidates.py
       - tests/test_johto_j19_dry_candidates.py
       - .github/workflows/johto-j19-official-terrain-receipt.yml
@@ -32,9 +34,14 @@ jobs:
         shell: bash
         run: |
           python3 -m unittest discover -s tests -p 'test_johto_j19_dry_candidates.py' -v
+          python3 -m unittest discover -s tests -p 'test_johto_j19_terrain_semantics.py' -v
           cache="$(mktemp -d "$RUNNER_TEMP/johto-read-only-XXXXXX")"
           trap 'rm -rf -- "$cache"' EXIT
           python3 johto-source-reference/qa/unified_campaign/johto_author_source.py --cache "$cache"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 45 --max-filesize 1081746 \
+            'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' \
+            --output "$cache/Decades-native-Scripts.rxdata"
           python3 tests/check_johto_j19_official_terrain_receipt.py \
             --archive "$cache/johto-author-0ec75515960c.7z" \
-            --ledger johto-source-reference/qa/mapid_lab/johto_lab_candidate.json --dry-candidates
+            --ledger johto-source-reference/qa/mapid_lab/johto_lab_candidate.json --dry-candidates \
+            --native-engine-scripts "$cache/Decades-native-Scripts.rxdata"

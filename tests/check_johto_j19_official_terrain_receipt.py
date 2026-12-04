@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "regions"))
 from johto_j19_dry_candidates import PBS_MEMBER, inspect_candidates
+from johto_j19_terrain_semantics import audit as audit_semantics, SCRIPT_BYTES
 from johto_j19_mapid_bindings import AUTHOR_SHA256, LEDGER_COMMIT, bindings_from_reviewed_ledger
 from server.ruby_marshal import RubyObject, loads, text
 
@@ -36,7 +37,7 @@ def member(tool, archive, name):
     return archive_member(tool, archive, PREFIX + name)
 
 
-def receipt(archive, ledger, tool, *, inspect_dry=False):
+def receipt(archive, ledger, tool, *, inspect_dry=False, native_engine=None):
     archive = archive.resolve(strict=True)
     if not archive.is_file() or archive.stat().st_size != SIZE or sha(archive.read_bytes()) != AUTHOR_SHA256:
         raise ValueError("Unexpected source bytes; do not substitute archive")
@@ -80,9 +81,13 @@ def receipt(archive, ledger, tool, *, inspect_dry=False):
         "runtime_enabled": False,
         "can_install": False,
     }
-    if inspect_dry:
+    if inspect_dry or native_engine is not None:
         report["dry_geometry"] = inspect_candidates(bindings, rooms, palettes,
                                                     archive_member(tool, archive, PBS_MEMBER))
+    if native_engine is not None:
+        with native_engine.open("rb") as engine:
+            scripts = engine.read(SCRIPT_BYTES + 1)
+        report["cave_terrain_semantics"] = audit_semantics(rooms, palettes, scripts, report["dry_geometry"])
     return report
 
 
@@ -91,12 +96,14 @@ def main():
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--ledger", required=True, type=Path)
     parser.add_argument("--dry-candidates", action="store_true")
+    parser.add_argument("--native-engine-scripts", type=Path)
     args = parser.parse_args()
     tool = shutil.which("7zz") or shutil.which("7z")
     if tool is None:
         parser.exit(1, "Missing installed 7-Zip tooling; no fallback download.\n")
     try:
-        result = receipt(args.archive, args.ledger, tool, inspect_dry=args.dry_candidates)
+        result = receipt(args.archive, args.ledger, tool, inspect_dry=args.dry_candidates,
+                         native_engine=args.native_engine_scripts)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"Johto author-source witness failed ({exc if isinstance(exc, ValueError) else type(exc).__name__}); no fallback or staging.\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
