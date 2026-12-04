@@ -112,10 +112,12 @@ def check_outdoor(stage, fingerprints):
                        "game_approval":False,"saves_touched":0}}
 
 
-def run(artifact_dir):
+def run(artifact_dir, *, expected_ref=HEAD_REF, after_audit=None):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     need(sys.platform=="linux" and os.environ.get("GITHUB_ACTIONS")=="true"
-         and os.environ.get("GITHUB_REPOSITORY")==REPO and os.environ.get("GITHUB_REF")==HEAD_REF
+         and os.environ.get("GITHUB_REPOSITORY")==REPO and os.environ.get("GITHUB_REF")==expected_ref
+         and (expected_ref==HEAD_REF and after_audit is None or
+              expected_ref=="refs/heads/qa/mapid-sinnoh-physical-prologue-scene" and callable(after_audit))
          and artifact_dir.resolve(strict=True).parent==runner and artifact_dir.name=="sinnoh-terrain-receipts",
          "Linux replay requires the isolated hosted scratch lane")
     out=runner/"sinnoh-exact-outdoor-terrain.json"
@@ -147,6 +149,8 @@ def run(artifact_dir):
         old=compose(archive,sr02,work/"terrain")
         construct(work,sr02,old)
         result=check_outdoor(work/"terrain",auth["geometry_fingerprints"])
+        if after_audit is not None:
+            after_audit(work/"terrain",artifact_dir,result,auth)
     with out.open("x",encoding="utf8") as f:
         json.dump(result,f,indent=2,sort_keys=True)
         f.write("\n")
