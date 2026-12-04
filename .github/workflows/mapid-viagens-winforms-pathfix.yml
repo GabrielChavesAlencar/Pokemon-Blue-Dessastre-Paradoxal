@@ -124,7 +124,7 @@ jobs:
             $type = $assembly.GetType('BlueMapIDLabSetup',$true)
             $clean = $type.GetMethod('RemoveOwnedScratch',[Reflection.BindingFlags]'Static,NonPublic')
             $blocked = $false
-            try { $clean.Invoke($null,[object[]]@($testRoot)) | Out-Null }
+            try { $clean.Invoke($null,[object[]]([string[]]@($testRoot))) | Out-Null }
             catch { if ($_.Exception.ToString() -match 'Redirecionamento') { $blocked = $true } else { throw } }
             if (!$blocked -or [IO.File]::ReadAllText($sentinelFile) -cne 'fixture-must-remain') { throw 'Cleanup followed a redirection.' }
           } finally { cmd /c "rmdir ""$junction""" | Out-Null }
