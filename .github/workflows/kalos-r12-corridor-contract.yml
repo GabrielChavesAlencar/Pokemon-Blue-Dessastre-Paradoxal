@@ -6,6 +6,7 @@ name: "Kalos · Perfil isolado Shalour–R12–Coumarine"
       - '.github/workflows/kalos-r12-corridor-contract.yml'
       - 'qa/kalos_r12_corridor/**'
       - 'tests/test_kalos_r12_corridor.py'
+      - 'tests/test_kalos_r12_mapid_overlay.py'
       - 'tests/kalos_r12_source_gate_contract.rb'
 permissions:
   contents: read
@@ -30,8 +31,10 @@ jobs:
             /qa/kalos_fossil_windows/windows_sources.json
             /qa/kalos_r12_corridor/
             /tests/test_kalos_r12_corridor.py
+            /tests/test_kalos_r12_mapid_overlay.py
             /tests/kalos_r12_source_gate_contract.rb
       - name: Compilar o recorte descartável e testar permissões de fonte
         run: |
           PYTHONPATH=.:scripts/regions:qa/kalos_fossil_windows python3 -B tests/test_kalos_r12_corridor.py
+          PYTHONPATH=.:scripts/regions:qa/kalos_fossil_windows python3 -B tests/test_kalos_r12_mapid_overlay.py
           ruby tests/kalos_r12_source_gate_contract.rb

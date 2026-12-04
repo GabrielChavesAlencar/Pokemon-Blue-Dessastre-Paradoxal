@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 from collections import deque
 import json
+from inspect import signature
 from pathlib import Path
 
 from kalos_opening_bundle import grass_layout, reachable
@@ -52,9 +53,15 @@ def plan_crossing(start, destination, dry, water):
     raise ValueError("No single contiguous Surf leg links the authored shores")
 
 
-def compose(base, tilesets, sheet, read_inside=stock.read):
+def compose(base, tilesets, sheet, read_inside=stock.read, *, lab_terrain=False):
     """Use supplied Palette evidence. Output bytes are detached overlay material."""
-    layouts = stock.opening_layouts(coumarine_coast_mode=True)
+    # The integrated parent was built in all-modes terrain-only composition.
+    # Do not repaint grass or change the palette when staging over that parent.
+    modes = dict.fromkeys(signature(stock.opening_layouts).parameters, True) if lab_terrain else {
+        "coumarine_coast_mode": True,
+    }
+    layouts = stock.opening_layouts(**modes)
+    grass_info = {"status": "parent_terrain_preserved"} if lab_terrain else None
     layouts = {key: layouts[key] for key in IDS}
     for key, layout in layouts.items():
         require(layout["kanto_map_role"] == ROLE, f"{key} no longer uses the native outdoor role")
@@ -67,7 +74,7 @@ def compose(base, tilesets, sheet, read_inside=stock.read):
         room_sheet = sheet
         if area == WEST:
             spec, room_sheet, water_info = surf.water_layout(spec, sheet, tilesets, base, read_inside)
-        if area == EAST:
+        if area == EAST and not lab_terrain:
             spec, room_sheet, grass_info = grass_layout(area, spec, room_sheet)
         obj, dry = stock.native_map(spec, room_sheet)
         ports = stock.ports_for(area, layouts, dry, surf_tiles=water if area == WEST else None)
