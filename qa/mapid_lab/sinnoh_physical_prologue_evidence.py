@@ -97,7 +97,9 @@ def report(sr04,sr05,native,artdir):
     hashes={k:sr04["file_sha256"][k] for k in keys}
     need(hashes=={k:sr05["file_sha256"][k] for k in keys} and all(len(h)==64 for h in hashes.values()),
          "SR04/SR05 bytes do not agree for the prologue")
-    need(native["marker"]=="MAPID_SINNOH_SR05_144_NATIVE_TERRAIN_LOADS_OK","unexpected SR05 native witness")
+    need(native["marker"]=="MAPID_SINNOH_SR05_NATIVE_144_TERRAIN_LOADS_OK" and
+         set(native["loaded_ids"])==set(range(3000,3144)) and wanted<=set(native["loaded_ids"]),
+         "unexpected SR05 native witness")
     sprites={}
     for key,(name,blob,callback_key) in SHOT.items():
         obj=load(artdir/(key+".json"))
