@@ -84,7 +84,7 @@ def pbs_mentions_candidate(stock):
 def inspect(stock):
     def git(*cmd):
         return subprocess.check_output(["git","-C",str(stock),*cmd],text=True,timeout=25).strip()
-    require(git("rev-parse","HEAD")==DONOR and git("rev-parse","--show-toplevel")==str(stock),
+    require(git("rev-parse","HEAD")==DONOR and Path(git("rev-parse","--show-toplevel")).resolve(strict=True)==stock,
             "wrong UR03 donor checkout")
     require(not git("status","--porcelain","--untracked-files=all"), "UR03 stock checkout changed")
     data=stock/"Data"
