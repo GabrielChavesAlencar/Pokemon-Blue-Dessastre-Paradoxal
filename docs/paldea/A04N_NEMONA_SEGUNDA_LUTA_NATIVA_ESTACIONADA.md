@@ -1,4 +1,20 @@
-# A04n: segunda luta real de Nemona em QA (estacionada)
+# A04n · Segunda luta nativa de Nemona em scratch (Windows QA, sem integração)
+
+## Ensaio nativo fechado concluído: vitória, derrota e Tera nas três variantes
+
+O [run 47375784274](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47375784274) em Windows, revisão `ef3b03340919e825e2d697f5af972699368c950b`, gravou o marcador `MAPID_PALDEA_A04N_NEMONA_NATIVE_REAL_WIN_LOSS_TERA_GATE_CLOSED_OK` e o [recibo 15861903874](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47375784274/artifacts/15861903874).
+
+| Inicial da cópia QA | Decisão real | Comandos | Terastal observado | Dinheiro volátil, restaurado |
+|---|---:|---:|---|---:|
+| fuecoco | vitória (1) | 2 | Pawmi, Elétrico | +270 |
+| quaxly | derrota sem blackout (2) | 2 | Pawmi, Elétrico | -40 |
+| sprigatito | vitória (1) | 2 | Pawmi, Elétrico | +270 |
+
+Nos três processos, a abertura veio do toque físico #2 de Area One 8012 e da aproximação da atriz nativa autenticada. A ficha oficial permaneceu fixa apenas na tentativa exata. O tipo latente de um inicial `NoTera` não virou transformação; a fila Tera autorizou apenas o Pawmi. A Jornada reativou o XP apesar da regra `noExp`; o ensaio reaplicou `noExp` apenas no objeto descartável da luta, deixando o pagamento de Jornada intacto até conferência e restauração da carteira/contadores. Sem alteração de experiência, identidade da equipe, bolsa ou variável de resultado da campanha. A derrota registrou `canLose` e o inicial zerado antes da restauração nativa, sem deslocar o jogador por blackout.
+
+A ida de volta ao toque não iniciou um segundo combate; o cap para Mesagoza recusou entrada antes e depois. **385** mapas anteriores, índices, PBS, sprites e dados compilados protegidos; **0** saves/portais/prêmios persistentes. O recibo é do laboratório, não uma promessa de prêmio oficial da campanha (**540 + Revives**), implantação ou integração. A04 ainda não fechou: o porto continua selado e serviços/cena de campanha/início permanecem separados. O disparo pesado voltou a ficar estacionado após o resultado.
+
+## Histórico da preparação
 
 O [workflow estacionado](../../qa/mapid_lab/paldea_nemona_fight_native_workflow_draft.yml)
 depende de liberação do slot Windows. Reutiliza as posições e o
