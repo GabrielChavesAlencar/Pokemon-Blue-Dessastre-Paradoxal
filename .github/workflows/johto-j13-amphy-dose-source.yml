@@ -1,0 +1,25 @@
+name: Johto J13 - Amphy owned medicine transaction source
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoAmphyCure.rb'
+      - 'tests/test_johto_j13_amphy_cure_source.py'
+      - 'tests/johto_j13_amphy_cure_runtime.rb'
+      - '.github/workflows/johto-j13-amphy-dose-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j13_amphy_cure_source.py' -v
+      - run: |
+          ruby -c scripts/regions/JohtoAmphyCure.rb
+          ruby tests/johto_j13_amphy_cure_runtime.rb "$PWD/scripts/regions/JohtoOlivineLighthouse.rb" "$PWD/scripts/regions/JohtoCianwoodPharmacy.rb" "$PWD/scripts/regions/JohtoAmphyCure.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_jasmine_runtime.py' -v

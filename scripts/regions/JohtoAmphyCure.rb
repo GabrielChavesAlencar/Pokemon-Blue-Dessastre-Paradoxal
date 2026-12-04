@@ -2,6 +2,7 @@
 module BlueJohtoAmphyCure
   LEDGER = "olivine_amphy_cure_v1".freeze
   ITEM = :SECRETPOTION
+  PATIENT = "JH_J12_LIGHTHOUSE_AMPHAROS".freeze
 
   def self.progress
     return nil unless defined?(BlueJohtoOlivineLighthouse)
@@ -50,12 +51,22 @@ module BlueJohtoAmphyCure
     [pockets, slot, result]
   end
 
-  # No UI, Yield, wait, save hook, move route or refresh inside the transaction.
+  def self.patient_for(room, event_id)
+    return nil unless context(room) && event_id.is_a?(Integer) && event_id.positive? &&
+                      $game_map.respond_to?(:events)
+    patient = $game_map.events[event_id]
+    patient if patient && patient.respond_to?(:name) && patient.name == PATIENT &&
+      patient.respond_to?(:refresh)
+  end
+  private_class_method :patient_for
+
+  # No UI, yield, wait, save hook, move route or refresh inside the transaction.
   # Snapshot only the affected native pocket, including order and other items
   # in that pocket. Restoring its array also covers a partial native removal.
-  def self.commit(room)
+  def self.commit(room, amphy_event, expected_patient)
     flags = context(room)
-    return false unless flags && !flags.frozen? && !flags.key?(LEDGER)
+    return false unless flags && !flags.frozen? && !flags.key?(LEDGER) &&
+                        expected_patient && patient_for(room, amphy_event).equal?(expected_patient)
     mode = return_mode
     return false unless mode
     bag = $bag
@@ -70,7 +81,8 @@ module BlueJohtoAmphyCure
     begin
       return false unless bag.remove(ITEM, 1) == true && bag.quantity(ITEM) == before - 1
       return false unless $bag.equal?(bag) && bag.pockets.equal?(pockets) &&
-                          pockets[slot].equal?(pocket) && context(room).equal?(flags)
+                          pockets[slot].equal?(pocket) && context(room).equal?(flags) &&
+                          patient_for(room, amphy_event).equal?(expected_patient)
       original_others = snapshot.compact.reject { |entry| entry[0] == ITEM }
       current_others = pocket.compact.reject { |entry| entry[0] == ITEM }
       return false unless original_others == current_others
@@ -91,14 +103,13 @@ module BlueJohtoAmphyCure
   end
 
   def self.sync_display(room, amphy_event)
-    return false unless healed?(context(room)) && amphy_event.is_a?(Integer) && amphy_event.positive? &&
-                        $game_self_switches && $game_map.respond_to?(:events)
-    patient = $game_map.events[amphy_event]
-    return false unless patient && patient.respond_to?(:refresh)
+    return false unless healed?(context(room)) && $game_self_switches
+    patient = patient_for(room, amphy_event)
+    return false unless patient
     # This is a rebuildable presentation cache, never the cure ledger. An
     # interrupted display can be retried without spending the medicine again.
     key = [room, amphy_event, "A"]
-    return true if $game_self_switches[key]
+    return true if $game_self_switches[key] == true
     $game_self_switches[key] = true
     patient.refresh
     true
@@ -109,7 +120,8 @@ module BlueJohtoAmphyCure
 
   def self.jasmine(room, amphy_event)
     flags = context(room)
-    return false unless flags
+    patient = patient_for(room, amphy_event)
+    return false unless flags && patient
     if healed?(flags)
       sync_display(room, amphy_event)
       pbMessage(_INTL("Jasmine: Amphy já está bem. Obrigada por cuidar dela."))
@@ -120,7 +132,7 @@ module BlueJohtoAmphyCure
       return BlueJohtoOlivineLighthouse.jasmine(room)
     end
     return false unless pbConfirmMessage(_INTL("Entregar a Poção Secreta a Jasmine para Amphy?"))
-    unless commit(room)
+    unless context(room).equal?(flags) && commit(room, amphy_event, patient)
       pbMessage(_INTL("A entrega não foi concluída. A Poção Secreta não foi usada."))
       return false
     end
