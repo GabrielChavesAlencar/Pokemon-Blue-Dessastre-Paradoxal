@@ -288,7 +288,14 @@ def run(game, prior, mesa, receipt, predecessor):
                 physical_key(owned,pid,game,slot,vk=0x28,scancode=0x50,extended=True,duration=.16)
                 physical_key(owned,pid,game,slot,vk=0x20,scancode=0x39,duration=.16)
                 ready("confirm")
-                physical_key(owned,pid,game,slot,vk=0x20,scancode=0x39,duration=.16)
+                try:
+                    physical_key(owned,pid,game,slot,vk=0x20,scancode=0x39,duration=.16)
+                except Exception as exc:
+                    error = isolated/"error.txt"
+                    detail = error.read_text(encoding="utf8",errors="replace")[-7000:] if error.is_file() else ""
+                    raise RuntimeError(f"confirmation focus/keyboard witness failed: {exc}\n{detail}") from exc
+                with (isolated/"physical-confirm-release.txt").open("xb") as marker:
+                    marker.write(f"{case_token},grant,space_released".encode("ascii"))
             deadline = time.monotonic()+170
             while owned.poll(125) is None and time.monotonic() < deadline:
                 pass

@@ -233,6 +233,17 @@ module BlueMapIDGalarStarterNative
           "wrong species/moves, party change or grant receipt")
         need(court_action == :already_granted && $player.party.length == immutable_party.length+1 &&
           $player.party.last.equal?(p),"repeated Action granted again")
+        # Keep the owned render window alive until Windows witnessed the
+        # physical final key's release. This never runs before grant/proof.
+        ack = File.join(@profile,"physical-confirm-release.txt")
+        until_seen = System.uptime + 12
+        loop do
+          Graphics.update
+          Input.update
+          break if File.file?(ack) && File.binread(ack) == "#{@token},grant,space_released" &&
+                   !Input.press?(Input::USE)
+          need(System.uptime < until_seen,"missing final physical key release")
+        end
       end
       end
       owned_after = [:GROOKEY,:SCORBUNNY,:SOBBLE].map { |id| $player.pokedex.owned?(id) }
