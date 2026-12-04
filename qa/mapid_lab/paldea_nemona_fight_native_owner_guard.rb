@@ -46,7 +46,7 @@ module PaldeaA04nNemonaExactOwner
       trainer.version==0 && trainer.items==[:TERAORB] && trainer.party.length==2 &&
       trainer.party.all? { |p| p.hp>0 }
     trainer.party.map { |p| [p.species,p.level,p.gender,p.ability_id,p.item_id,p.moves.map(&:id),
-                            p.terastal_able?,p.tera_type] }==[first,PAWMI]
+                            p.terastal_able?,p.terastal_able? ? p.tera_type : nil] }==[first,PAWMI]
   rescue NoMethodError,TypeError
     false
   end

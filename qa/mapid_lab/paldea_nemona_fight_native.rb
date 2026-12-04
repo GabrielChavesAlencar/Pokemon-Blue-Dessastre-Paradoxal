@@ -99,11 +99,18 @@ module PaldeaNemonaFightNative
       result=super
       if PaldeaNemonaFightNative.active?
         p=@battle.battlers[idx]
-        if p && p.species==:PAWMI
+        if p && idx.odd? && p.species==:PAWMI
           PaldeaNemonaFightNative.track[:pawmi_seen]=true
           if @battle.pbCanTerastallize?(idx) && !@battle.pbRegisteredTerastallize?(idx)
             @battle.pbRegisterTerastallize(idx) # canonical first opportunity; no result modification
           end
+        elsif p && idx.odd?
+          # Stock may expose a latent type even on a Pokemon authored NoTera.
+          # Keep the exact Nemona lead out of the Tera action queue, not out of the battle.
+          PaldeaNemonaFightNative.need(!p.pokemon.terastal_able?,"authored lead leaked Tera eligibility")
+          @battle.pbUnregisterTerastallize(idx) if @battle.pbRegisteredTerastallize?(idx)
+          PaldeaNemonaFightNative.need(!@battle.pbRegisteredTerastallize?(idx),
+                                        "authored non-Tera lead would take the Tera action")
         end
       end
       result

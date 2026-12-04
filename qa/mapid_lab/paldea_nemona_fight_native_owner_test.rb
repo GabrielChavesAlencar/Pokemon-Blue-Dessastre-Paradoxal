@@ -99,7 +99,8 @@ class PaldeaA04nOwnerContractTest < Minitest::Test
       version: -> { @trainer.version=1 },
       starter: -> { @attempt.starter=:QUAXLY },
       move: -> { @trainer.party.first.attacks=[:GROWL] },
-      tera: -> { @trainer.party.last.tera_type=:WATER }
+      tera: -> { @trainer.party.last.tera_type=:WATER },
+      enabled_lead_tera: -> { @trainer.party.first["terastal_able?"]=true }
     }
     cases.each do |name,change|
       build(:FUECOCO)
@@ -116,6 +117,12 @@ class PaldeaA04nOwnerContractTest < Minitest::Test
       attempt { ordinary_scaling(fight(klass)) } # nested, suppressed
       same_roster(fight(klass))
     end
+  end
+
+  def test_disabled_lead_can_have_a_latent_type_without_changing_the_authored_roster
+    build(:FUECOCO)
+    @trainer.party.first.tera_type=:GRASS
+    attempt { same_roster(fight(installed_copy(%i[story campaign]))) }
   end
 
   def test_scope_unwinds_even_if_test_raises
