@@ -14,4 +14,17 @@ O registro versão 1 usa espécie original, papel de origem e ID de mapa, com ca
 
 ## Próxima prova necessária
 
-Autenticar Clavell e os parceiros, depois testar a posição e o evento de oferta no exterior original: cancelar; confirmar as três opções reais; preparar a concessão pelo motor; garantir atomicidade e reentrada; reler um estado descartável após trocar, evoluir ou deixar o inicial no PC. Só o evento legítimo, depois dessa prova, poderá produzir em jogo a informação que o A04 poderá consumir. Não abrir atalho para a praia, para o farol ou Mesagoza. A03 continua parcial; o teste da estrada e da luta A04o permanece inalterado.
+Autenticar Clavell e confirmar a animação em campo dos parceiros, depois testar a posição e o evento de oferta no exterior original: cancelar; confirmar as três opções reais; preparar a concessão pelo motor; garantir atomicidade e reentrada; reler um estado descartável após trocar, evoluir ou deixar o inicial no PC. Só o evento legítimo, depois dessa prova, poderá produzir em jogo a informação que o A04 poderá consumir. Não abrir atalho para a praia, para o farol ou Mesagoza. A03 continua parcial; o teste da estrada e da luta A04o permanece inalterado.
+
+## Rastreabilidade dos arquivos e prova executada
+
+[CI leve 47379921288](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47379921288) executou 4 testes e 46 asserções sem falhas. Os três arquivos de seguidores são PNG RGBA de 256×256: bytes conferidos com o blob original e SHA-256. Eles ainda não foram posicionados, animados ou montados. A enfermeira exata de Paldea saiu da mesma busca e é uma entrada independente para estudar o balcão de cura de Los Platos; por si só não prova interação.
+
+| Candidato | Blob Git | SHA-256 |
+| --- | --- | --- |
+| `Characters/NPC_SV_Nurse.png` | `48738162e9611f377cae56a40ca4d8cb76862a69` | `4366424b12c83383fcbb63eaaaf39e54332145d717c8006b4735fb87f27c97e6` |
+| `Followers/FUECOCO.png` | `fe0b09b47de44885d5f4cc922ec27d4dcd1ab50f` | `2b97a44333e9c371fb39ac5547d06a593015067ced41287894d7a5fecd20d57a` |
+| `Followers/QUAXLY.png` | `d8ed28a2d77675b661a26c86f1889339fcee4365` | `2ded83d33374f650c8b38df51d3e0cf50c67787534be445a92e26ba54a2f5720` |
+| `Followers/SPRIGATITO.png` | `3aa88cf7cc99abad83437dee6ed3f0fd3f8c9fd1` | `7aa6d1669b52d3397e636c537aebdd782bc35473d704168f7ae42bdfeb0cbc2e` |
+
+A leitura foi efêmera, sem copiar imagens para o repositório, distribuir arquivos ou inferir licença.
