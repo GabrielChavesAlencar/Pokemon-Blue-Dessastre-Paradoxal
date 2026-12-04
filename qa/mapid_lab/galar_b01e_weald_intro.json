@@ -1,0 +1,87 @@
+{
+  "schema": "blue-mapid-galar-b01e-weald-intro-v1",
+  "local_only": true,
+  "active_events": 0,
+  "active_warps": 0,
+  "ids": {
+    "postwick": 7000,
+    "weald": 7022
+  },
+  "gates": {
+    "choreography_pending": true,
+    "altar_open": false,
+    "capturable_hero": false
+  },
+  "preconditions": [
+    "starter_received_once",
+    "hop_first_battle_resolved",
+    "wooloo_gate_story_seen"
+  ],
+  "verified_approaches": {
+    "east_entry": [
+      33,
+      17
+    ],
+    "bridge": [
+      19,
+      16
+    ],
+    "west_bank": [
+      17,
+      16
+    ],
+    "north_bend": [
+      8,
+      11
+    ],
+    "fog_boundary": [
+      7,
+      1
+    ],
+    "sealed_depth": [
+      7,
+      0
+    ]
+  },
+  "encounters": [
+    {
+      "key": "grass_initial",
+      "species": "SKWOVET",
+      "level": 2
+    },
+    {
+      "key": "grass_past_bridge",
+      "species": "ROOKIDEE",
+      "level": 2
+    },
+    {
+      "key": "grass_later",
+      "species": "SKWOVET",
+      "level": 3
+    }
+  ],
+  "phases": [
+    "entry_at_east",
+    "grass_initial",
+    "cross_bridge",
+    "grass_past_bridge",
+    "first_cry",
+    "grass_later",
+    "second_cry",
+    "fog_apparition",
+    "leon_rescue",
+    "postwick_return"
+  ],
+  "fog": {
+    "visual": "unassigned",
+    "outcome": "story_only",
+    "source_turns": 3,
+    "reward": false,
+    "binds_variant": false
+  },
+  "leave": {
+    "dest": "postwick",
+    "needs_leon_rescue": true,
+    "opens_route_2": false
+  }
+}
