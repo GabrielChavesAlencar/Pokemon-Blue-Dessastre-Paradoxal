@@ -1,4 +1,4 @@
-name: Unova - UN02 Xtransceiver e visita da Bianca BW1 no Game.exe
+name: Unova - UN02 prólogo BW1 completo no Game.exe no Game.exe
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -65,8 +65,8 @@ jobs:
           & "$env:ProgramFiles/7-Zip/7z.exe" x $mesaArchive "-o$mesa" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração Mesa falhou' }
           "$env:ProgramFiles/7-Zip" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      - name: Provar item-chave do Xtransceiver e visita após as batalhas
+      - name: Provar a cadeia nativa do primeiro inicial à vitória sobre N
         shell: pwsh
         run: |
           python qa/unova_campaign/un02_bianca_native.py "$env:RUNNER_TEMP/blue-un02-stock" "$env:RUNNER_TEMP/blue-un02-frlg.rar" "$env:RUNNER_TEMP/blue-un02-mesa"
-          if ($LASTEXITCODE -ne 0) { throw 'Prova nativa do Xtransceiver falhou' }
+          if ($LASTEXITCODE -ne 0) { throw 'Prova nativa do prólogo completo falhou' }

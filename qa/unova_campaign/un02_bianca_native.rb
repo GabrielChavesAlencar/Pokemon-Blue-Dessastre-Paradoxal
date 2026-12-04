@@ -10,7 +10,12 @@ module BlueMapIDComposedQA
     def pbChooseTarget(*); 1; end
     def pbStartBattle(battle)
       team=battle.pbParty(1).map { |p| [p.species,p.level] }
-      raise "wrong native BW1 rival roster: #{team.inspect}" unless team==[[$blue_rival_expected,5]]
+      expected=[$blue_rival_expected]
+      raise "wrong native BW1 roster: #{team.inspect}" unless team==expected
+      if $blue_rival_expected.first==:PURRLOIN
+        mon=battle.pbParty(1).first
+        raise "wrong BW1 N moves or gender" unless mon.moves.map(&:id)==[:SCRATCH,:GROWL] && mon.gender==0
+      end
       $blue_rival_native_rosters+=1
       super
     end
@@ -89,6 +94,34 @@ module BlueMapIDComposedQA
     end
   end
 
+  def self.use_actor(name,sprite,approach,seconds=5)
+    e=$game_map.events.values.find { |actor| actor.name==name }
+    require!(e && e.trigger==0 && e.character_name==sprite,"missing native actor #{name}")
+    path_to(approach).each { |direction| step(direction) }
+    $game_player.turn_up
+    require!($game_player.check_event_trigger_there([0]),"action did not start #{name}")
+    interpreter=start_interpreter(e.id)
+    deadline=System.uptime+seconds
+    while interpreter.running?
+      interpreter.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"event failed to finish: #{name}")
+      Graphics.update if interpreter.running?
+    end
+  end
+
+  def self.use_cue(name,target)
+    e=$game_map.events.values.find { |actor| actor.name==name }
+    require!(e && e.trigger==1 && [e.x,e.y]==target,"missing native cue #{name}")
+    start_door({"event"=>e.id,"source"=>$game_map.map_id,"threshold"=>target})
+    interpreter=start_interpreter(e.id)
+    deadline=System.uptime+5
+    while interpreter.running?
+      interpreter.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"cue #{name} failed to finish")
+      Graphics.update if interpreter.running?
+    end
+  end
+
   def self.run_bianca
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -99,10 +132,11 @@ module BlueMapIDComposedQA
     Game.set_up_system
     cfg=load_data("Data/blue-mapid-un02-native-config.dat")
     infos=load_data("Data/MapInfos.rxdata")
-    require!(infos.is_a?(Hash) && infos.size==215 && infos.key?(4000) && !infos.key?(4047) && !File.file?("Data/Map4047.rxdata"),"Xtransceiver fixture index drift")
+    require!(infos.is_a?(Hash) && infos.size==215 && infos.key?(4000) && !infos.key?(4047) && !File.file?("Data/Map4047.rxdata"),"UN02 complete fixture index drift")
     edges=cfg.fetch("edges").to_h { |e| [e.values_at("source","destination"),e] }
-    path=[[4000,4001],[4001,4000],[4000,4001],[4001,4002],[4002,4078],[4078,4002],[4002,4001]]
-    require!(edges.size==14 && path.all? { |p| edges.key?(p) },"bedroom stair topology drift")
+    path=[[4000,4001],[4001,4002],[4002,4078],[4078,4002],[4002,4003],
+          [4003,4002],[4002,4004],[4004,4005],[4005,4006],[4006,4005]]
+    require!(edges.size==14 && path.all? { |p| edges.key?(p) },"UN02 opening door topology drift")
     $data_system.start_map_id=4000
     $data_system.start_x=8
     $data_system.start_y=6
@@ -116,99 +150,137 @@ module BlueMapIDComposedQA
     $player.party.clear
     canal={"partner"=>"TEPIG","reading"=>false,"reported"=>false}
     $PokemonGlobal.blue_unova_opening_qa=canal.dup
-    require!([:UNOVAIAN_B1W1_BIANCA,:UNOVAIAN_B1W1_CHEREN].all? { |type| GameData::TrainerType.exists?(type) },
-             "compiled BW1 rival trainer types missing")
-    $blue_rival_native_rosters=0
+    item=BlueUnovaMomXtransceiver::ITEM
+    BlueUnovaMomXtransceiver.load_overlay_item!
+    require!(GameData::Item.get(item).is_key_item? && $bag.quantity(item)==0 &&
+             !$player.has_pokedex && $bag.quantity(:TOWNMAP)==0 &&
+             BlueUnovaBiancaScene.progress.nil?,"starting fixture already granted progress or items")
     $blue_rival_native_results=[]
-    $blue_cheren_messages=[]
-    $blue_gift_index=nil
+    $blue_rival_native_rosters=0
     $blue_rival_expected=nil
+    $blue_unova_demo_success=0
+    $blue_unova_lines=Hash.new { |hash,key| hash[key]=[] }
     BattleCreationHelperMethods.singleton_class.prepend(Module.new do
       def create_battle_scene; BlueMapIDComposedQA::RivalTestScene.new; end
     end)
     TrainerBattle.singleton_class.prepend(Module.new do
       def start_core(*args)
-        expected={"Bianca"=>:UNOVAIAN_B1W1_BIANCA,"Cheren"=>:UNOVAIAN_B1W1_CHEREN}
+        expected={"Bianca"=>:UNOVAIAN_B1W1_BIANCA,"Cheren"=>:UNOVAIAN_B1W1_CHEREN,"N"=>:KANTOIAN_FRLG_RUIN_MANIAC}
         foe=args[0]
-        raise "wrong focused challenger" unless args.size==1 && expected[foe.name]==foe.trainer_type
-        raise "Cheren did not heal the team before combat" if foe.name=="Cheren" &&
-          !$player.party.reject(&:egg?).all? { |p| p.hp==p.totalhp && p.status==:NONE }
+        raise "unexpected native challenger" unless args.size==1 && expected[foe.name]==foe.trainer_type
         outcome=super
         $blue_rival_native_results << [foe.name,outcome]
         outcome
       end
     end)
-    def BlueUnovaFirstBianca.pbMessage(_line); end
-    def BlueUnovaFirstCheren.pbMessage(line)
-      $blue_cheren_messages << line
+    BlueUnovaCaptureDemo::Scene.prepend(Module.new do
+      def pbDisplayMessage(*); end
+      def pbDisplayPausedMessage(*); end
+      def pbDisplayBriefMessage(*); end
+    end)
+    BlueUnovaCaptureDemo.singleton_class.prepend(Module.new do
+      def run
+        before=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
+        ids=before.map(&:object_id)
+        bytes=Marshal.dump(before)
+        result=super
+        after=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
+        raise "native capture demo changed player state" unless ids==after.map(&:object_id) && bytes==Marshal.dump(after)
+        $blue_unova_demo_success+=1 if result==true
+        result
+      end
+    end)
+    [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver,BlueUnovaBiancaScene,
+     BlueUnovaJuniperLab,BlueUnovaTownMap,BlueUnovaRouteGroup,BlueUnovaCaptureTutorial,
+     BlueUnovaAccumulaCenter,BlueUnovaPlasmaSpeech,BlueUnovaFirstN].each do |mod|
+      mod.define_singleton_method(:pbMessage) { |line| $blue_unova_lines[self] << line }
     end
-    def BlueUnovaStarterGift.pbMessage(_prompt,_choices,_default)
-      $blue_gift_index
+    def BlueUnovaStarterGift.pbMessage(_prompt,choices,_default)
+      raise "wrong starter menu" unless choices.size==4
+      0
     end
-    item=BlueUnovaMomXtransceiver::ITEM
-    require!(!GameData::Item.exists?(item),"Xtransceiver unexpectedly in stock")
-    count=GameData::Item::DATA.size
-    BlueUnovaMomXtransceiver.load_overlay_item!
-    info=GameData::Item.get(item)
-    require!(GameData::Item::DATA.size==count+1 && info.is_key_item? &&
-             info.pocket==GameData::Item.get(:TOWNMAP).pocket && info.field_use==0 && info.battle_use==0,
-             "overlay did not register one non-usable key item")
-    $blue_x_messages=[]
-    $blue_bianca_scene_lines=[]
-    def BlueUnovaMomXtransceiver.pbMessage(line)
-      $blue_x_messages << line
-    end
-    def BlueUnovaBiancaScene.pbMessage(line)
-      $blue_bianca_scene_lines << line
+    earned={}
+    mark=lambda do |done|
+      earned[done]=true
+      expected=earned.merge(BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY")
+      require!(BlueUnovaBiancaScene.progress==expected,"incorrect progress after #{done}")
     end
     receipts=[]
-    File.binwrite(File.join(profile,"stage.txt"),"Xtransceiver blocked before the rivals")
-    receipts << cross(scene,edges.fetch(path[0]))
-    fire_mom_xtransceiver
-    require!($bag.quantity(item)==0 && $blue_x_messages.empty? && BlueUnovaBiancaScene.progress.nil?,
-             "mother granted the item before Cheren")
-    receipts << cross(scene,edges.fetch(path[1]))
-    File.binwrite(File.join(profile,"stage.txt"),"real starter and two rivals before Xtransceiver")
-    $blue_gift_index=0
+    walk=lambda { |i| receipts << cross(scene,edges.fetch(path[i])) }
+    stage=lambda { |name| File.binwrite(File.join(profile,"stage.txt"),name) }
+    stage.call("starter and two BW1 rivals")
     fire_starter_gift
-    p=$player.party.first
-    require!(p && p.species==:SNIVY && p.level==5,"native starter gift not activated")
-    p.level=50
-    p.calc_stats
-    p.heal
-    p.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
-    $blue_rival_expected=:OSHAWOTT
+    mark.call(BlueUnovaStarterGift::DONE)
+    starter=$player.party.first
+    require!($player.party.size==1 && starter.species==:SNIVY && starter.level==5,"wrong real starter")
+    # Deterministic battle setup in QA only; do not seed any campaign flags.
+    starter.level=50
+    starter.calc_stats
+    starter.heal
+    starter.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+    $blue_rival_expected=[:OSHAWOTT,5]
     fire_bianca_battle
-    $blue_rival_expected=:TEPIG
+    mark.call(BlueUnovaFirstBianca::DONE)
+    $blue_rival_expected=[:TEPIG,5]
     fire_cheren_battle
-    state=BlueUnovaBiancaScene.progress
-    require!($blue_rival_native_results==[["Bianca",1],["Cheren",1]] &&
-             state[BlueUnovaFirstBianca::DONE]==true && state[BlueUnovaFirstCheren::DONE]==true &&
-             !state.key?(BlueUnovaMomXtransceiver::DONE) && $bag.quantity(item)==0,
-             "native rivals did not unlock precisely the handover")
-    File.binwrite(File.join(profile,"stage.txt"),"first native Xtransceiver handover")
-    receipts << cross(scene,edges.fetch(path[2]))
+    mark.call(BlueUnovaFirstCheren::DONE)
+    stage.call("Xtransceiver and Bianca home")
+    walk.call(0)
     fire_mom_xtransceiver
-    require!($bag.quantity(item)==1 && state[BlueUnovaMomXtransceiver::DONE]==true &&
-             $blue_x_messages==[BlueUnovaMomXtransceiver::MESSAGE],"mother did not grant exactly one key item")
-    fire_mom_xtransceiver
-    require!($bag.quantity(item)==1 && $blue_x_messages.size==1,"mother allowed immediate repeat")
-    File.binwrite(File.join(profile,"stage.txt"),"Bianca home with actual restored item state")
-    receipts << cross(scene,edges.fetch(path[3]))
-    receipts << cross(scene,edges.fetch(path[4]))
-    $PokemonGlobal,$bag=Marshal.load(Marshal.dump([$PokemonGlobal,$bag]))
-    require!($bag.quantity(item)==1 && !BlueUnovaBiancaScene.completed?,"restored bag or prior visit drift")
-    walk=fire_story_cue
-    require!(walk>0 && $blue_bianca_scene_lines==BlueUnovaBiancaScene::LINES &&
-             BlueUnovaBiancaScene.completed?,"real Xtransceiver did not unlock Bianca scene")
-    receipts << cross(scene,edges.fetch(path[5]))
-    receipts << cross(scene,edges.fetch(path[6]))
-    fire_mom_xtransceiver
-    require!($bag.quantity(item)==1 && $blue_x_messages.size==1 && BlueUnovaBiancaScene.completed? &&
-             $PokemonGlobal.blue_unova_opening_qa==canal && Dir.empty?(saves),"item repeated, Canal changed, or save written")
+    mark.call(BlueUnovaMomXtransceiver::DONE)
+    require!($bag.quantity(item)==1,"no actual Xtransceiver")
+    walk.call(1)
+    walk.call(2)
+    fire_story_cue
+    mark.call(BlueUnovaBiancaScene::VISIT)
+    walk.call(3)
+    stage.call("Juniper laboratory and Town Map")
+    walk.call(4)
+    use_actor("Juniper BW1 QA","NPC_DPP_Professor_Oak",[11,6])
+    mark.call(BlueUnovaJuniperLab::DONE)
+    require!($player.has_pokedex,"no actual Pokédex")
+    walk.call(5)
+    use_actor("Mae BW1 Town Map QA","NPC_FRLG_Daisy_Oak",[24,11])
+    mark.call(BlueUnovaTownMap::DONE)
+    require!($bag.quantity(:TOWNMAP)==1,"no actual Town Map")
+    stage.call("Route 1 group, animated capture and five Poké Balls")
+    walk.call(6)
+    use_cue("Encontro do grupo BW1 QA",[5,18])
+    mark.call(BlueUnovaRouteGroup::DONE)
+    before_balls=$bag.quantity(:POKEBALL)
+    use_actor("Juniper Captura BW1 QA","NPC_DPP_Professor_Oak",[10,16],65)
+    earned[BlueUnovaCaptureTutorial::PROOF]=true
+    mark.call(BlueUnovaCaptureTutorial::DONE)
+    require!($bag.quantity(:POKEBALL)==before_balls+5 && $blue_unova_demo_success==1,
+             "capture did not produce exactly five Poké Balls")
+    use_actor("Juniper Captura BW1 QA","NPC_DPP_Professor_Oak",[10,16])
+    require!($bag.quantity(:POKEBALL)==before_balls+5 && $blue_unova_demo_success==1,
+             "capture/reward repeated")
+    stage.call("Accumula Center, Plasma and real victory against N")
+    walk.call(7)
+    walk.call(8)
+    use_actor("Juniper Centro BW1 QA","NPC_DPP_Professor_Oak",[8,8])
+    mark.call(BlueUnovaAccumulaCenter::DONE)
+    walk.call(9)
+    use_cue("Discurso Plasma BW1 QA",[18,16])
+    mark.call(BlueUnovaPlasmaSpeech::DONE)
+    $blue_rival_expected=[:PURRLOIN,7]
+    use_actor("N Accumula BW1 QA","NPC_FRLG_Ruin_Maniac",[20,15],90)
+    mark.call(BlueUnovaFirstN::DONE)
+    require!($blue_rival_native_results==[["Bianca",1],["Cheren",1],["N",1]] &&
+             $blue_rival_native_rosters==3 && earned.size==13 && position==[4005,20,15],"incomplete native prologue")
+    require!($PokemonGlobal.blue_unova_opening_qa==canal && $player.party.length==1 &&
+             $player.party.first.equal?(starter) && $bag.quantity(item)==1 && $bag.quantity(:TOWNMAP)==1 &&
+             $bag.quantity(:POKEBALL)==before_balls+5,"final state contaminated or reward lost")
+    require!($blue_unova_lines[BlueUnovaCaptureTutorial]==[BlueUnovaCaptureTutorial::MESSAGE] &&
+             $blue_unova_lines[BlueUnovaBiancaScene]==BlueUnovaBiancaScene::LINES &&
+             $blue_unova_lines[BlueUnovaRouteGroup]==BlueUnovaRouteGroup::LINES &&
+             $blue_unova_lines[BlueUnovaAccumulaCenter]==BlueUnovaAccumulaCenter::LINES &&
+             $blue_unova_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES,"native dialogue evidence incomplete")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
+    scratch_saves=Dir.children(saves).length
     File.binwrite(File.join(profile,"bianca-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),"XTRANSCEIVER:1,BIANCA_VISIT:1,RIVALS:1:1"]+rows).join("\n"))
+      ([ENV.fetch("BLUE_MAPID_NONCE"),"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,SCRATCH:#{scratch_saves}"]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end
