@@ -54,7 +54,7 @@ class PaldeaA04nPayoutSourceTest < Minitest::Test
     prepend C.exact_body("Campaign.rb","TrainerMoney","\n  module Setup\n")
   end
   class StockPayoutBattle < PaldeaA04nBattle
-    attr_accessor :decision,:canLose
+    attr_accessor :decision,:canLose,:expGain
     attr_reader :opponent # Essentials Battle exposes this singular accessor
     include PaldeaPinnedV21MoneyMethods
     def initialize(_scene,hero,pokemon,_owner,trainers)
@@ -78,10 +78,12 @@ class PaldeaA04nPayoutSourceTest < Minitest::Test
     def prepare_battle(battle)
       battle.moneyGain=false
       battle.internalBattle=false
+      battle.expGain=false
     end
   end
   class JourneyPrep < Prep
     prepend C.exact_body("Campaign.rb","Preparation","\n  module TrainerMoney\n")
+    prepend C.exact_body("Journey.rb","Preparation","\n  module Wild\n")
   end
 
   def setup
@@ -118,6 +120,7 @@ class PaldeaA04nPayoutSourceTest < Minitest::Test
       W.measure(player:$player,stats:$stats,attempt:attempt) do
         b=klass.new(*args)
         JourneyPrep.new.prepare_battle(b)
+        assert_equal([true,true,true],[b.moneyGain,b.internalBattle,b.expGain])
         b.decision=raw
         b.instance_variable_get(:@field).effects[PBEffects::PayDay]=4 if malformed
         raw==1 ? b.pbGainMoney : b.pbLoseMoney

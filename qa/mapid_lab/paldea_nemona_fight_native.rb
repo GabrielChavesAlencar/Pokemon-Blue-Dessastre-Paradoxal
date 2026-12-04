@@ -50,8 +50,13 @@ module PaldeaNemonaFightNative
         "HP, decision, or canLose before first command: #{[foes.map(&:hp),battle.decision,battle.canLose].inspect}")
       check.need(foes.last.tera_type==:ELECTRIC && !foes.first.terastal_able?,
         "Tera restrictions differ: #{foes.map { |p| [p.species,p.tera_type,p.terastal_able?] }.inspect}")
-      check.need(battle.moneyGain && battle.internalBattle && !battle.expGain,
-        "actual Journey payout preparation or native noExp rule differs: #{flags.inspect}")
+      check.need(battle.moneyGain && battle.internalBattle && battle.expGain,
+        "actual Journey preparation differs: #{[battle.moneyGain,battle.internalBattle,battle.expGain,flags].inspect}")
+      # Journey's real Preparation enables all three after core noExp/noMoney.
+      # Only this exact disposable battle reasserts the QA noExp declaration.
+      # The moneyGain flag and its genuine payout are deliberately untouched.
+      battle.expGain=false
+      check.need(!battle.expGain,"exact QA noExp could not be restored on its own battle")
       battle.extend(PaldeaNemonaFightNative::PAYOUT::Observer)
       PaldeaNemonaFightNative.track[:starts]+=1
     end
