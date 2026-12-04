@@ -1,0 +1,53 @@
+name: "Kalos · K01 eventos, fontes e regressão"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k01-source-baselines.yml'
+      - 'qa/kalos_campaign/audit_source_baselines.py'
+      - 'tests/test_kalos_campaign_source_baselines.py'
+permissions:
+  contents: read
+jobs:
+  source-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out immutable approved IDs and source policy
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b6315916340adb316231dd5329596bcc50d4bfe5
+          path: pinned-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/kalos_lab_candidate.json
+            /data/regions/kanto-source.json
+      - name: Check out current authored Kalos source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: authored
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/
+            /server/ruby_marshal.py
+            /data/regions/kalos/opening-original-layouts.json
+            /qa/kalos_fossil_windows/windows_sources.json
+            /qa/kalos_campaign/
+            /tests/test_kalos_campaign_source_baselines.py
+      - name: E - declarations, callbacks and local ownership
+        working-directory: authored
+        env:
+          PYTHONPATH: ".:scripts/regions"
+        run: python3 -B qa/kalos_campaign/audit_source_baselines.py events ../pinned-reference/qa/mapid_lab/kalos_lab_candidate.json ../pinned-reference/data/regions/kanto-source.json
+      - name: D - donor provenance and allowlisted file metadata
+        working-directory: authored
+        env:
+          PYTHONPATH: ".:scripts/regions"
+        run: python3 -B qa/kalos_campaign/audit_source_baselines.py donors ../pinned-reference/qa/mapid_lab/kalos_lab_candidate.json ../pinned-reference/data/regions/kanto-source.json
+      - name: C - fail-closed regression, no runtime inputs
+        working-directory: authored
+        env:
+          PYTHONPATH: ".:scripts/regions"
+        run: python3 -B tests/test_kalos_campaign_source_baselines.py ../pinned-reference/qa/mapid_lab/kalos_lab_candidate.json ../pinned-reference/data/regions/kanto-source.json
