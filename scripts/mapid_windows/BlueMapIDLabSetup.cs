@@ -5,6 +5,8 @@ using System.IO.Compression;
 using System.Diagnostics;
 using System.Net;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.ComponentModel;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
@@ -273,7 +275,7 @@ internal static class BlueMapIDLabSetup
 
 
 
-    private static void EnableLongScratchPaths()
+    internal static void EnableLongScratchPaths()
     {
         var type = Type.GetType("System.AppContext");
         var setSwitch = type == null ? null : type.GetMethod("SetSwitch", new[] { typeof(string), typeof(bool) });
@@ -299,7 +301,7 @@ internal static class BlueMapIDLabSetup
         Directory.CreateDirectory(root);
         try
         {
-            var dir=Path.Combine(root,new string('x',120),new string('y',120));
+            var dir=Path.Combine(root,"Pasta de teste com espaço e acento ç",new string('x',120),new string('y',120));
             Directory.CreateDirectory(Extended(dir));
             var file=Extended(Path.Combine(dir,"read-only.txt"));
             Need(file.Length > 260, "A sonda precisa de um caminho longo.");
@@ -314,25 +316,87 @@ internal static class BlueMapIDLabSetup
         Console.WriteLine("MAPID_SETUP_LONG_SCRATCH_VERIFIED files=1 game_installed=0");
     }
 
+    // Cleanup is operated only on the process-owned, randomly named scratch tree.
+    // These Win32 calls accept the extended path even when .NET cached legacy handling.
+    private const uint InvalidAttributes = 0xFFFFFFFF;
+    private const uint ReadOnlyAttribute = 1, DirectoryAttribute = 16, ReparseAttribute = 1024;
+    private const int NoMoreFiles = 18, FileNotFound = 2;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ScratchEntry
+    {
+        public uint Attributes;
+        public System.Runtime.InteropServices.ComTypes.FILETIME Created, Accessed, Written;
+        public uint SizeHigh, SizeLow, Reserved0, Reserved1;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)] public string ShortName;
+    }
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern uint GetFileAttributesW(string path);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool SetFileAttributesW(string path, uint attributes);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern IntPtr FindFirstFileW(string pattern, out ScratchEntry entry);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool FindNextFileW(IntPtr handle, out ScratchEntry entry);
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    private static extern bool FindClose(IntPtr handle);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool DeleteFileW(string path);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool RemoveDirectoryW(string path);
+
+    private static Win32Exception CleanupError(int error)
+    {
+        return new Win32Exception(error, "Falha ao limpar a pasta temporária do MapID (erro " + error + ").");
+    }
+
     private static void RemoveOwnedScratch(string root)
     {
-        root = Extended(root);
-        Need((File.GetAttributes(root) & FileAttributes.ReparsePoint) == 0,
-             "Redirecionamento na pasta temporária.");
-        foreach (var entry in Directory.GetFileSystemEntries(root))
+        RemoveOwnedScratchExtended(Extended(root));
+    }
+
+    private static void RemoveOwnedScratchExtended(string root)
+    {
+        uint rootFlags = GetFileAttributesW(root);
+        if (rootFlags == InvalidAttributes) throw CleanupError(Marshal.GetLastWin32Error());
+        Need((rootFlags & ReparseAttribute) == 0 && (rootFlags & DirectoryAttribute) != 0,
+             "Redirecionamento ou arquivo inesperado na pasta temporária.");
+        ScratchEntry item;
+        IntPtr handle = FindFirstFileW(root + @"\*", out item);
+        if (handle == new IntPtr(-1))
         {
-            var flags = File.GetAttributes(entry);
-            Need((flags & FileAttributes.ReparsePoint) == 0, "Redirecionamento na pasta temporária.");
-            if ((flags & FileAttributes.Directory) != 0)
-                RemoveOwnedScratch(entry);
-            else
-            {
-                if ((flags & FileAttributes.ReadOnly) != 0)
-                    File.SetAttributes(entry, flags & ~FileAttributes.ReadOnly);
-                File.Delete(entry);
-            }
+            int error = Marshal.GetLastWin32Error();
+            if (error != FileNotFound && error != NoMoreFiles) throw CleanupError(error);
         }
-        Directory.Delete(root,false);
+        else
+        {
+            try
+            {
+                do
+                {
+                    if (item.Name == "." || item.Name == "..") continue;
+                    Need(!String.IsNullOrEmpty(item.Name) && item.Name.IndexOfAny(new[] { '\\', '/', ':' }) < 0,
+                         "Nome inesperado na pasta temporária.");
+                    string child = root + @"\" + item.Name;
+                    uint flags = GetFileAttributesW(child);
+                    if (flags == InvalidAttributes) throw CleanupError(Marshal.GetLastWin32Error());
+                    Need((item.Attributes & ReparseAttribute) == 0 && (flags & ReparseAttribute) == 0,
+                         "Redirecionamento na pasta temporária.");
+                    if ((flags & DirectoryAttribute) != 0) RemoveOwnedScratchExtended(child);
+                    else
+                    {
+                        if ((flags & ReadOnlyAttribute) != 0 && !SetFileAttributesW(child, flags & ~ReadOnlyAttribute))
+                            throw CleanupError(Marshal.GetLastWin32Error());
+                        if (!DeleteFileW(child)) throw CleanupError(Marshal.GetLastWin32Error());
+                    }
+                } while (FindNextFileW(handle, out item));
+                int final = Marshal.GetLastWin32Error();
+                if (final != NoMoreFiles) throw CleanupError(final);
+            }
+            finally { FindClose(handle); }
+        }
+        if (!RemoveDirectoryW(root)) throw CleanupError(Marshal.GetLastWin32Error());
     }
 
     private static void VerifyPortableTools(string cache, Dictionary<string, Pin> manifest)
@@ -424,6 +488,7 @@ internal static class BlueMapIDLabSetup
         OrdinaryPath(work);
         Need(!Directory.Exists(work) && !File.Exists(work), "Pasta temporária ocupada.");
         Directory.CreateDirectory(work);
+        Exception primaryFailure = null;
         try
         {
             string archive;
@@ -480,9 +545,20 @@ internal static class BlueMapIDLabSetup
                 }
             }
         }
+        catch (Exception ex)
+        {
+            primaryFailure = ex;
+            throw;
+        }
         finally
         {
-            RemoveOwnedScratch(work);
+            try { RemoveOwnedScratch(work); }
+            catch (Exception cleanup)
+            {
+                if (primaryFailure == null) throw;
+                Console.Error.WriteLine("MAPID_SETUP_SCRATCH_CLEANUP_ALSO_FAILED type=" + cleanup.GetType().Name +
+                                        " code=" + cleanup.HResult);
+            }
         }
         if (install)
             Console.WriteLine("MAPID_SETUP_EXE_INSTALL_OK revision=" + rev + " scratch_removed=1");

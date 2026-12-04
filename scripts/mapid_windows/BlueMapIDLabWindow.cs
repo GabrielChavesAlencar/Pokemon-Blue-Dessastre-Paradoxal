@@ -11,6 +11,7 @@ internal static class BlueMapIDLabWindow
     [STAThread]
     private static int Main(string[] args)
     {
+        BlueMapIDLabSetup.EnableLongScratchPaths();
         if (args.Length != 0) return BlueMapIDLabSetup.Main(args);
         return Run(() => BlueMapIDLabSetup.Main(new string[0]));
     }
@@ -55,14 +56,11 @@ internal static class BlueMapIDLabWindow
                         if (line.StartsWith("MAPID_SETUP_GAME_STARTED ", StringComparison.Ordinal)) opened = true;
                         if (line.StartsWith("BLUE_MAPID_SETUP_REFUSED: ", StringComparison.Ordinal))
                             finalMessage = line.Substring("BLUE_MAPID_SETUP_REFUSED: ".Length);
-                        if (line.StartsWith("[MapID Lab] ", StringComparison.Ordinal))
+                        string stage = StageMessage(line);
+                        if (stage != null && !form.IsDisposed && form.IsHandleCreated)
                         {
-                            string detail = line.Substring("[MapID Lab] ".Length);
-                            if (!form.IsDisposed && form.IsHandleCreated)
-                            {
-                                try { form.BeginInvoke((Action)(() => { if (working) status.Text = detail; })); }
-                                catch (InvalidOperationException) { }
-                            }
+                            try { form.BeginInvoke((Action)(() => { if (working) status.Text = stage; })); }
+                            catch (InvalidOperationException) { }
                         }
                     }))
                     {
@@ -87,6 +85,19 @@ internal static class BlueMapIDLabWindow
             Application.Run(form);
         }
         return code;
+    }
+
+    private static string StageMessage(string line)
+    {
+        if (line.StartsWith("MAPID_SETUP_OFFICIAL_INPUTS_ACQUIRED", StringComparison.Ordinal))
+            return "Fontes oficiais verificadas. Montando os mapas.";
+        if (line.StartsWith("MAPID_SETUP_SHARED_RECIPE_990_STAGED", StringComparison.Ordinal))
+            return "Mapas montados. Preparando a compilação.";
+        if (line.StartsWith("MAPID_SETUP_RUNTIME_COMPILED_NO_QA", StringComparison.Ordinal))
+            return "Jogo compilado. Verificando a instalação.";
+        if (line.StartsWith("MAPID_SETUP_RUNTIME_TRANSACTION_OK", StringComparison.Ordinal))
+            return "Instalação verificada. Limpando arquivos temporários.";
+        return line.StartsWith("[MapID Lab] ", StringComparison.Ordinal) ? line.Substring("[MapID Lab] ".Length) : null;
     }
 
     private sealed class LineWriter : TextWriter
