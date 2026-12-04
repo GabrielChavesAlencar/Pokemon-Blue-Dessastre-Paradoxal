@@ -48,14 +48,6 @@ module AlolaIkiSeamNative
         step(delta>0 ? 2 : 8,[mid,x,cur])
       end
     end
-    def straight_x(x)
-      mid,cur,y=position
-      (x-cur).abs.times do
-        delta=x>cur ? 1 : -1
-        cur+=delta
-        step(delta>0 ? 6 : 4,[mid,cur,y])
-      end
-    end
     def route_cap!
       need(position==[6010,7,5] && @proof.stage==:sealed && !($game_map.events.key?(1)),
            "cold control has open event or wrong approach")
@@ -64,12 +56,19 @@ module AlolaIkiSeamNative
       straight_y(5)
       @cold_controls+=1
     end
+    def remote_cap!(map_id,origin,stop,direction)
+      before=position
+      need(stable? && before.first==map_id,
+           "unrelated cap queried in the wrong native map/scene")
+      need($game_map.events.values.none? { |e| [e.x,e.y]==origin || [e.x,e.y]==stop },
+           "unrelated cap unexpectedly gained an event")
+      need(!$game_player.passable?(*origin,direction) && position==before && stable?,
+           "unrelated cap gained passage or changed the live player")
+      @untouched_caps+=1
+    end
     def outer_route_cap!
       need(position==[6010,7,2],"unrelated route cap cannot start from unexpected spawn")
-      straight_y(10);straight_x(14);straight_y(17);straight_x(18);straight_y(24);straight_x(32)
-      step(6,[6010,32,24],false)
-      straight_x(18);straight_y(17);straight_x(14);straight_y(10);straight_x(7);straight_y(2)
-      @untouched_caps+=1
+      remote_cap!(6010,[32,24],[33,24],6)
     end
     def native_started(witness,battle)
       @proof.bind!(witness,battle)
@@ -122,11 +121,9 @@ module AlolaIkiSeamNative
       take_native_leg(8)
       need(position==[6000,14,24] && $game_player.direction==8 &&
            !$game_map.events.key?(1),"one-tile inward landing bounced/overlapped")
-      # Visit only authored dry tiles; unlinked Mahalo stays physically blocked.
-      straight_y(1)
-      step(8,[6000,14,1],false)
-      straight_y(24)
-      @untouched_caps+=1
+      # AP02b already walked this independent cap. Check its native collision
+      # again here without a detour that advances the stock autosave cadence.
+      remote_cap!(6000,[14,1],[14,0],8)
       take_native_leg(2)
       need(position==[6010,7,2] && $game_player.direction==2 && @proof.stage==:complete &&
            @untouched_caps==2,"Iki and Rota 1 did not complete verified roundtrip")
