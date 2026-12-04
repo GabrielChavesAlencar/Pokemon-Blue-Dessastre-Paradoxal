@@ -1,0 +1,22 @@
+name: MapID Lab - detached five-start contract
+on:
+  push:
+    branches: [qa/mapid-five-starts-source]
+    paths:
+      - 'scripts/mapid_windows/RegionalStartPlan.rb'
+      - 'tests/mapid_five_starts_source.rb'
+      - '.github/workflows/mapid-five-starts-source.yml'
+permissions:
+  contents: read
+jobs:
+  static-gates:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-five-starts-source'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c 'scripts/mapid_windows/RegionalStartPlan.rb'
+          ruby 'tests/mapid_five_starts_source.rb' "$PWD/scripts/mapid_windows/RegionalStartPlan.rb"
