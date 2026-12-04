@@ -1,0 +1,39 @@
+name: Johto J02 - Kurt preview door contract
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - .github/workflows/johto-j02-kurt-preview-receipt.yml
+      - tests/check_johto_j02_kurt_preview_receipt.py
+      - tests/test_johto_j02_kurt_preview.py
+permissions:
+  contents: read
+jobs:
+  kurt-source-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read pinned official source helper and MapID laboratory ledger
+        uses: actions/checkout@v4
+        with:
+          ref: 5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf
+          path: johto-source-reference
+          sparse-checkout: |
+            qa/mapid_lab/johto_lab_candidate.json
+            qa/unified_campaign/johto_author_source.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Compare legacy event contract with official event-free Azalea terrain
+        shell: bash
+        run: |
+          python3 -m unittest discover -s tests -p 'test_johto_j02_kurt_preview.py' -v
+          cache="$(mktemp -d "$RUNNER_TEMP/johto-kurt-receipt-XXXXXX")"
+          trap 'rm -rf -- "$cache"' EXIT
+          python3 johto-source-reference/qa/unified_campaign/johto_author_source.py --cache "$cache"
+          python3 tests/check_johto_j02_kurt_preview_receipt.py \
+            --archive "$cache/johto-author-0ec75515960c.7z" \
+            --ledger johto-source-reference/qa/mapid_lab/johto_lab_candidate.json
