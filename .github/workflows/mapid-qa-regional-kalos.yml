@@ -2,6 +2,7 @@ name: MapID Windows - Agente Regional de Kalos
 on:
   push:
     branches: [qa/mapid-regional-travel-kalos]
+run-name: MapID Windows - prova do Agente Regional até Vaniville
 permissions:
   contents: read
 jobs:
