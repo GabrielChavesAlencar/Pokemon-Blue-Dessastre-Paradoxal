@@ -45,4 +45,5 @@ jobs:
           ruby qa/unova_campaign/test_un02_accumula_center.rb
           ruby qa/unova_campaign/test_un02_plasma_speech.rb
           ruby qa/unova_campaign/test_un02_n_first_battle.rb
+          ruby qa/unova_campaign/test_un02_starter_gift.rb
           git diff --exit-code
