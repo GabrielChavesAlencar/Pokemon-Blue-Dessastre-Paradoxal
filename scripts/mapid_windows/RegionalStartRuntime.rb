@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 # Explicitly staged/opted in by the Windows MapID Lab runtime composition only.
-# RegionalStartPlan.rb must already have defined the frozen travel candidates.
 module BlueMapIDLabRegionalStart
+  RUNTIME_POINTS = {
+    "JOHTO" => {"arrival"=>[1002,13,35,2].freeze, "agent"=>[1002,13,36,8].freeze,
+                "starter_roster"=>%w[CHIKORITA CYNDAQUIL TOTODILE].freeze}.freeze,
+    "HOENN" => {"arrival"=>[2000,10,10,2].freeze, "agent"=>[2000,10,11,8].freeze,
+                "starter_roster"=>%w[TREECKO TORCHIC MUDKIP].freeze}.freeze,
+    "SINNOH" => {"arrival"=>[3002,18,18,2].freeze, "agent"=>[3002,18,19,8].freeze,
+                 "starter_roster"=>%w[TURTWIG CHIMCHAR PIPLUP].freeze}.freeze
+  }.freeze
   LABELS = {"JOHTO"=>"Johto", "HOENN"=>"Hoenn", "SINNOH"=>"Sinnoh"}.freeze
   TRAVEL_METHODS = {"JOHTO"=>:lab_johto_points, "HOENN"=>:lab_hoenn_points,
                     "SINNOH"=>:sinnoh_points}.freeze
@@ -14,7 +21,7 @@ module BlueMapIDLabRegionalStart
   end
 
   def self.roster(region)
-    c = candidate(region)
+    c = RUNTIME_POINTS[region]
     return nil unless c && defined?(GameData::Species) && GameData::Species.respond_to?(:try_get)
     records = c["starter_roster"].map do |id|
       row = GameData::Species.try_get(id.to_sym)
@@ -28,7 +35,7 @@ module BlueMapIDLabRegionalStart
   end
 
   def self.checked_point(region)
-    c = candidate(region)
+    c = RUNTIME_POINTS[region]
     method = TRAVEL_METHODS[region]
     return nil unless @lab_enabled.equal?(true) && c && method && defined?(BlueRegionTravel) &&
       BlueRegionTravel.respond_to?(:installed?) && BlueRegionTravel.installed? &&

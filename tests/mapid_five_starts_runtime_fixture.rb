@@ -1,5 +1,4 @@
 # Detached engine boundary fixture; no actual files or slots.
-require ARGV[0]
 module BlueRegions
   def self.new_state(r); {"current"=>r, "initial"=>r, "leagues"=>[], "achievements"=>{}}; end
 end
@@ -15,7 +14,6 @@ module BlueRegionStart
     true
   end
 end
-M = BlueMapIDLabRegionalStart
 module BlueRegionTravel
   def self.installed?; $installed; end
   def self.lab_johto_points; $pairs["JOHTO"]; end
@@ -57,15 +55,16 @@ def game
   $game_player.transparent = true
   $PokemonGlobal = Struct.new(:blue_regions).new(nil)
   $data_system = Struct.new(:start_map_id,:start_x,:start_y).new(9001,9,7)
-  $pairs = M::POINTS.to_h { |r,p| [r, [p["arrival"],p["agent"]]] }
+  $pairs = M::RUNTIME_POINTS.to_h { |r,p| [r, [p["arrival"],p["agent"]]] }
 end
 
-require ARGV[1]
+require ARGV[0]
+M = BlueMapIDLabRegionalStart
 game
 check(!M.available?("JOHTO"), "enabled outside explicit staging")
 check(M.enable! && M.enable!, "safe explicit install")
 check(BlueRegionStart.singleton_class.ancestors.count(M::FreshStart) == 1, "duplicate hook")
-M::POINTS.each do |r, pt|
+M::RUNTIME_POINTS.each do |r, pt|
   pt["starter_roster"].each_with_index do |species, i|
     game
     $menu_answer = i

@@ -15,4 +15,4 @@ jobs:
           persist-credentials: false
       - run: |
           ruby -c 'scripts/mapid_windows/RegionalStartRuntime.rb'
-          ruby 'tests/mapid_five_starts_runtime_fixture.rb' "$PWD/scripts/mapid_windows/RegionalStartPlan.rb" "$PWD/scripts/mapid_windows/RegionalStartRuntime.rb"
+          ruby 'tests/mapid_five_starts_runtime_fixture.rb' "$PWD/scripts/mapid_windows/RegionalStartRuntime.rb"
