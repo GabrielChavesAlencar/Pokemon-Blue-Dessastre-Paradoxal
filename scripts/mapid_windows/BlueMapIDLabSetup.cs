@@ -766,10 +766,111 @@ internal static class BlueMapIDLabSetup
         return Path.Combine(runtime,"Game.exe");
     }
 
+    private const string GameLinkName = "Pokemon Blue - MapID Lab.lnk";
+    private const string GameLinkOwner = "Blue MapID Lab - atalho direto para o jogo";
+
+    private static object LinkGet(object link, string name)
+    {
+        return link.GetType().InvokeMember(name, BindingFlags.GetProperty, null, link, null);
+    }
+
+    private static void LinkSet(object link, string name, string value)
+    {
+        link.GetType().InvokeMember(name, BindingFlags.SetProperty, null, link, new object[] { value });
+    }
+
+    private static object OpenLink(object shell, string path)
+    {
+        return shell.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod,
+                                            null, shell, new object[] { path });
+    }
+
+    private static void ReleaseCom(object obj)
+    {
+        if (obj != null && Marshal.IsComObject(obj)) Marshal.FinalReleaseComObject(obj);
+    }
+
+    private static void WriteGameLink(string game)
+    {
+        string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        Need(!String.IsNullOrWhiteSpace(desktop) && Directory.Exists(desktop), "Área de trabalho não encontrada.");
+        string destination = Path.Combine(desktop, GameLinkName);
+        OrdinaryPath(destination);
+        bool exists = File.Exists(destination);
+        Need(!Directory.Exists(destination), "O nome já está em uso na área de trabalho.");
+        string ownedTargets = @"\A" + Regex.Escape(Path.Combine(DeploymentRoot(), "versions") + Path.DirectorySeparatorChar) +
+                              @"[0-9a-f]{40}\\runtime\\Game\.exe\z";
+        string work = Path.GetDirectoryName(game);
+        string temporary = Path.Combine(desktop, ".blue-mapid-" + Guid.NewGuid().ToString("N") + ".lnk");
+        object shell = null, old = null, link = null, check = null;
+        try
+        {
+            var shellType = Type.GetTypeFromProgID("WScript.Shell", true);
+            shell = Activator.CreateInstance(shellType);
+            if (exists)
+            {
+                old = OpenLink(shell, destination);
+                string target = LinkGet(old, "TargetPath") as string;
+                Need((LinkGet(old, "Description") as string) == GameLinkOwner &&
+                     Regex.IsMatch(target ?? "", ownedTargets, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) &&
+                     (LinkGet(old, "Arguments") as string) == "",
+                     "Já existe um atalho com esse nome. Ele não foi alterado.");
+                if (String.Equals(target, game, StringComparison.OrdinalIgnoreCase) &&
+                    String.Equals(LinkGet(old, "WorkingDirectory") as string, work, StringComparison.OrdinalIgnoreCase))
+                    return;
+                ReleaseCom(old);
+                old = null;
+            }
+
+            link = OpenLink(shell, temporary);
+            LinkSet(link, "TargetPath", game);
+            LinkSet(link, "WorkingDirectory", work);
+            LinkSet(link, "Arguments", "");
+            LinkSet(link, "Description", GameLinkOwner);
+            link.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null);
+            ReleaseCom(link);
+            link = null;
+            check = OpenLink(shell, temporary);
+            Need(String.Equals(LinkGet(check, "TargetPath") as string, game, StringComparison.OrdinalIgnoreCase) &&
+                 String.Equals(LinkGet(check, "WorkingDirectory") as string, work, StringComparison.OrdinalIgnoreCase) &&
+                 (LinkGet(check, "Arguments") as string) == "" &&
+                 (LinkGet(check, "Description") as string) == GameLinkOwner,
+                 "O atalho salvo não aponta diretamente para o jogo.");
+            ReleaseCom(check);
+            check = null;
+            OrdinaryPath(destination);
+            if (exists) File.Replace(temporary, destination, null);
+            else File.Move(temporary, destination);
+        }
+        finally
+        {
+            ReleaseCom(check);
+            ReleaseCom(link);
+            ReleaseCom(old);
+            ReleaseCom(shell);
+            if (File.Exists(temporary)) File.Delete(temporary);
+        }
+    }
+
+    private static void TryGameLink(string game)
+    {
+        Exception problem = null;
+        var worker = new System.Threading.Thread(() => {
+            try { WriteGameLink(game); }
+            catch (Exception error) { problem = error; }
+        });
+        worker.SetApartmentState(System.Threading.ApartmentState.STA);
+        worker.Start();
+        worker.Join();
+        if (problem == null) Console.WriteLine("MAPID_SETUP_DESKTOP_LINK_OK direct_game=1");
+        else Console.WriteLine("MAPID_SETUP_DESKTOP_LINK_UNAVAILABLE: " + problem.Message);
+    }
+
     private static void InstallOrPlay(string op, Dictionary<string,Pin> manifest)
     {
         string rev = RecipeRevision();
         string game = VerifiedInstalledGame(rev, op == "--install");
+        if (game != null && op != "--play") TryGameLink(game);
         if (op == "--play" || (op == "" && game != null))
         {
             Need(game != null, "Instale esta revisão antes de jogar.");
@@ -791,8 +892,10 @@ internal static class BlueMapIDLabSetup
         ShowProgress = true;
         Progress("Iniciando a instalação. Deixe esta janela aberta.");
         VerifyRecipe(OwnedCache(),manifest,true,true,true);
-        Need(VerifiedInstalledGame(rev) != null, "A instalação não foi ativada.");
-        Console.WriteLine("Instalação concluída. Execute este arquivo novamente para abrir o jogo.");
+        game = VerifiedInstalledGame(rev);
+        Need(game != null, "A instalação não foi ativada.");
+        TryGameLink(game);
+        Console.WriteLine("Instalação concluída.");
     }
 
     internal static int Main(string[] args)

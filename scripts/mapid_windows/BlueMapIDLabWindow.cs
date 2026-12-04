@@ -48,11 +48,13 @@ internal static class BlueMapIDLabWindow
             form.Shown += async (sender, e) => {
                 string finalMessage = null;
                 bool opened = false;
+                bool desktopLink = false;
                 var originalOut = Console.Out;
                 var originalError = Console.Error;
                 try
                 {
                     using (var watcher = new LineWriter(line => {
+                        if (line.StartsWith("MAPID_SETUP_DESKTOP_LINK_OK ", StringComparison.Ordinal)) desktopLink = true;
                         if (line.StartsWith("MAPID_SETUP_GAME_STARTED ", StringComparison.Ordinal)) opened = true;
                         if (line.StartsWith("BLUE_MAPID_SETUP_REFUSED: ", StringComparison.Ordinal))
                             finalMessage = line.Substring("BLUE_MAPID_SETUP_REFUSED: ".Length);
@@ -74,7 +76,9 @@ internal static class BlueMapIDLabWindow
                 working = false;
                 if (opened && code == 0) { form.Close(); return; }
                 title.Text = code == 0 ? "Instalação concluída" : "Não foi possível concluir";
-                status.Text = code == 0 ? "Execute este arquivo novamente para abrir o jogo." :
+                status.Text = code == 0 ?
+                    (desktopLink ? "Use o atalho Pokemon Blue - MapID Lab na área de trabalho." :
+                                   "Não foi possível criar o atalho. Você ainda pode abrir o jogo por este arquivo.") :
                     (finalMessage ?? "A preparação encontrou um erro.");
                 bar.Style = ProgressBarStyle.Continuous;
                 bar.Value = code == 0 ? 100 : 0;
