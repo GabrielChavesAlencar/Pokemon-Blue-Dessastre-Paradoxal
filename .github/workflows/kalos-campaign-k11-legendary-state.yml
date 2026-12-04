@@ -1,0 +1,29 @@
+name: "Kalos · K11 escolha, captura e retorno pós-Liga sem montar"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k11-legendary-state.yml'
+      - 'tests/kalos_campaign_k11_legendary_state.rb'
+      - 'qa/kalos_campaign/k11_capture_acceptance.json'
+      - 'scripts/regions/KalosFlareLegendary.rb'
+permissions:
+  contents: read
+jobs:
+  source-legendary-state:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosFlareLegendary.rb
+            /scripts/regions/KalosLeagueDiantha.rb
+            /scripts/regions/KalosLeagueHall.rb
+            /qa/kalos_campaign/k11_capture_acceptance.json
+            /tests/kalos_campaign_k11_legendary_state.rb
+      - name: Testar as duas escolhas e o retorno ao mesmo local em memória
+        run: ruby tests/kalos_campaign_k11_legendary_state.rb
