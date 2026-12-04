@@ -132,6 +132,42 @@ module AlolaHauNative
     need(pos==[MAP,7,5] && !$game_temp.player_transferring,"unexpected blackout, warp or side effect")
   end
 
+  def self.progress_snapshot
+    sources={
+      variables:$game_variables.instance_variable_get(:@data),
+      switches:$game_switches.instance_variable_get(:@data),
+      self_switches:$game_self_switches.instance_variable_get(:@data),
+      badges:$player.badges,
+      money:$player.money
+    }
+    need(sources.values.none?(&:nil?),"progress data no longer uses expected storage")
+    Marshal.load(Marshal.dump(sources))
+  end
+
+  def self.progress_delta(old, current)
+    changes={}
+    project=proc do |value|
+      case value
+      when Integer, Symbol, String, NilClass, TrueClass, FalseClass then value
+      else value.class.to_s
+      end
+    end
+    old.each do |field, value|
+      changed=current.fetch(field)
+      next if value==changed
+      if value.is_a?(Array) && changed.is_a?(Array)
+        changes[field]=(0...[value.length,changed.length].max).select { |i| value[i]!=changed[i] }.first(12)
+                        .map { |i| [i,project.call(value[i]),project.call(changed[i])] }
+      elsif value.is_a?(Hash) && changed.is_a?(Hash)
+        changes[field]=(value.keys | changed.keys).select { |i| value[i]!=changed[i] }.first(12)
+                        .map { |i| [i,project.call(value[i]),project.call(changed[i])] }
+      else
+        changes[field]=[project.call(value),project.call(changed)]
+      end
+    end
+    changes
+  end
+
   def self.exercise(goal, saves)
     $map_factory.setup(MAP)
     $game_player.moveto(7,5)
@@ -153,7 +189,7 @@ module AlolaHauNative
     ally.moves=[Pokemon::Move.new(@player_move)]
     ally.hp=1
     $player.party.replace([ally])
-    snapshot=Marshal.dump([$game_variables,$game_switches,$game_self_switches,$player.badges,$player.money])
+    snapshot=progress_snapshot
     @completed=nil
     @moves_witnessed=0
     @choice=false
@@ -166,10 +202,16 @@ module AlolaHauNative
       use_actor(scene,placed)
       need(@completed==goal && @moves_witnessed>0 && !ally.fainted?,"wrong game outcome, no action or blackout")
       played=@moves_witnessed
+      after_battle=progress_snapshot
       use_actor(scene,placed)
-      need(@completed==goal && played==@moves_witnessed &&
-           Marshal.dump([$game_variables,$game_switches,$game_self_switches,$player.badges,$player.money])==snapshot &&
-           Dir.empty?(saves),"duplicate battle/reward or global progress changed")
+      after_repeat=progress_snapshot
+      battle_delta=progress_delta(snapshot,after_battle)
+      repeat_delta=progress_delta(after_battle,after_repeat)
+      need(@completed==goal && played==@moves_witnessed && battle_delta.empty? &&
+           repeat_delta.empty? && Dir.empty?(saves),
+           "strict progress guard goal=#{goal} battle_delta=#{battle_delta.inspect} " +
+           "repeat_delta=#{repeat_delta.inspect} scratch_save_files=#{Dir.children(saves).size} " +
+           "repeated=#{played!=@moves_witnessed}")
       need(!$game_player.passable?(7,1,8) && !$game_player.passable?(32,24,6),"battle opened a route cap")
       return played
     ensure
