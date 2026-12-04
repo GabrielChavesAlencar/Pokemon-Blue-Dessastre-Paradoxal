@@ -20,6 +20,22 @@ end
 Player = Struct.new(:party) do
   def party_full?; party.length >= 6; end
 end
+Command=Struct.new(:code,:parameters)
+Event=Struct.new(:id,:name,:map_id,:x,:y,:list)
+Map=Struct.new(:map_id,:events)
+Actor=Struct.new(:x,:y,:event) do
+  def pbFacingEvent(_); event; end
+end
+def face_sycamore(alias_id=nil)
+  canonical,id,name,x,y=BlueKalosPostViola::SYCAMORE_CONTACT
+  mid=alias_id || canonical
+  list=[Command.new(355,["BlueKalosPostViola.sycamore"]),Command.new(0,[])]
+  event=Event.new(id,name,mid,x,y,list)
+  $game_map=Map.new(mid,{id=>event})
+  # Keep coordinates used by the following deterministic Parfum fixture.
+  $game_player=Actor.new(7,15,event)
+  event
+end
 module GameData
   class Species
     def self.try_get(id); Struct.new(:name).new(id.to_s); end
@@ -32,7 +48,12 @@ module GameData
   end
 end
 module TrainerBattle
-  def self.start(*args); $trainers << args; $win; end
+  def self.start(*args)
+    $trainers << args
+    hook,$battle_hook=$battle_hook,nil
+    hook.call if hook
+    $win
+  end
 end
 module BattleCreationHelperMethods
   def self.skip_battle?; $skip; end
@@ -58,7 +79,7 @@ def pbConfirmMessage(*)
 end
 def pbAddPokemonSilent(id, level)
   $adds << [id,level]
-  $player.party << Pokemon.new(id,level)
+  $player.party << Pokemon.new(id,level) unless $no_delivery
   true
 end
 def check(ok,label); raise label unless ok; end
@@ -70,20 +91,44 @@ def setup
   $game_player=Struct.new(:x,:y).new(7,15)
   $game_temp=Struct.new(:battle_rules).new({})
   $trainers=[]; $adds=[]; $encounters=[]; $confirm=true; $win=false; $skip=false
-  $message_hook=nil; $confirm_hook=nil; $pick=0
+  $message_hook=nil; $confirm_hook=nil; $battle_hook=nil; $no_delivery=false; $pick=0
   $PokemonGlobal.blue_regions
 end
 cam = BlueKalosCamphrier
 post = BlueKalosPostViola
 route = BlueKalosRouteSeven
+producer=File.read(File.join(ROOT,"scripts/regions/kalos_post_viola.py"))
+zone=producer.split("NPCS = {",2).last.split("ROSTER",2).first.split('"LAB_SYCAMORE":',2).last
+id,event,name,x,y=post::SYCAMORE_CONTACT
+pin=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k04_sycamore_mapid_slice.json")))
+check(pin["map_ids"]["LAB_SYCAMORE"]==id &&
+      zone.scan("(#{event}, (#{x}, #{y}), \"#{name}\", \"sycamore\")").length==1,
+      "authored professor event or MapID role changed")
 Dir.mktmpdir("kalos-k04-source") do |fixture|
   Dir.chdir(fixture) do
     s=setup
     f=BlueKalosOpening.flags
     FileUtils.mkdir_p("Data")
     File.write(post::READY_FILE,post::READY_VALUE)
+    face_sycamore
     check(!post.sycamore && !cam.r05_open? && $trainers.empty?, "bypassed BUG")
     check(BlueRegions.award(s,"KALOS","BUG"),"fixture could not grant scoped prior BUG")
+    face_sycamore(5109)
+    check(!post.sycamore && $trainers.empty? && !f.key?("sycamore_won"),"R04 copied laboratory role")
+    wrong=face_sycamore
+    wrong.list[0].parameters=["BlueKalosPostViola.dexio"]
+    check(!post.sycamore && $trainers.empty?,"wrong active page started lab battle")
+    face_sycamore
+    $message_hook=->(_) { $game_player=$game_player.dup }
+    check(!post.sycamore && $trainers.empty? && !f.key?("sycamore_won"),"stale intro spent battle")
+    face_sycamore
+    $win=true
+    $battle_hook=-> { $game_map=$game_map.dup }
+    check(!post.sycamore && !cam.r05_open? && !f.key?("sycamore_won") &&
+          $trainers.length==1,"stale win opened R05")
+    $trainers.clear
+    $win=false
+    face_sycamore(905)
     check(!post.sycamore && !cam.r05_open? && !f.key?("sycamore_won"),"loss opened R05")
     $win=true
     $player.party.concat(Array.new(5){Pokemon.new(:PIDGEY,5)})
@@ -94,6 +139,16 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     $pick=3
     check(!post.sycamore && !cam.r05_open? && $trainers.length==2,"canceled partner passed or rematched")
     $pick=1
+    $confirm_hook=-> { $game_player=$game_player.dup }
+    check(!post.sycamore && f["sycamore_won"] && !cam.r05_open? && $adds.empty?,
+          "stale confirmation gave partner or opened R05")
+    face_sycamore
+    $no_delivery=true
+    check(!post.sycamore && !cam.r05_open? && !f.key?("sycamore_partner"),
+          "native success without received Pokémon opened R05")
+    $no_delivery=false
+    $adds.clear
+    $message_hook=->(_) { check(!post.sycamore,"reentered partner choice") }
     check(post.sycamore && !post.sycamore && cam.r05_open? && $adds==[[:CHARMANDER,10]],
           "partner is not exact/once")
     check(!cam.r06_open? && !cam.butler && !route.bridge_open?, "missing castle sequence")
@@ -149,4 +204,4 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     check(!route.bridge_open?,"gate remained open outside Kalos")
   end
 end
-puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=loss_win_defer_pick_once parfum=two_steps_three_stale_denies flute=once bridge=ko_or_capture_once"
+puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true parfum=two_steps_three_stale_denies flute=once bridge=ko_or_capture_once"

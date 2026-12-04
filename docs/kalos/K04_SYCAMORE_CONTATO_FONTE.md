@@ -1,0 +1,7 @@
+# K04 · batalha e parceiro pelo contato correto no Laboratório
+
+**Falha:** a Rota 4 já exigia BUG local. Na sequência existente, o callback de Sycamore não exigia aquele laboratório e seu evento, podia aproveitar vitória de um estado obsoleto e registrava parceiro mesmo que o jogo informasse sucesso sem um Pokémon novo na equipe.
+
+**Correção:** o laboratório já tem `KALOS_PROF_SYCAMORE` em (10,3), evento **302**, no [gerador autoral](../../scripts/regions/kalos_post_viola.py) e MapID **5071** no [inventário pinado](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/qa/mapid_lab/kalos_lab_candidate.json). Rota 4 tem Dexio com o mesmo número de evento e não pode se passar pelo professor. O callback confere contato real, página e contexto antes e depois do diálogo, batalha e seleção; a escolha só conta quando a equipe recebe **um** Pokémon novo da espécie selecionada, mantendo os membros anteriores. Alias antigo é permitido com a mesma página real. Se o jogador cancelar ou estiver sem espaço, a vitória fica registrada e ele pode voltar para escolher, sem repetir a luta.
+
+**Prova de fonte:** rejeita mapa, página ou ator incorretos, resultado de batalha obsoleto, confirmação antiga ou recebimento sem posse; conserva derrota, vitória, escolha única e autorização da Rota 5 pela regra existente. Dexio/Sina continuam informativos: não foi criado um bloqueio artificial de Pokédex. Sem atlas, montagem, execução nativa, mudanças de mapa/MapID ou publicação.

@@ -7,6 +7,8 @@ name: "Kalos · K04 Sycamore, Parfum e ponte"
       - 'tests/kalos_campaign_k04_progression.rb'
       - 'scripts/regions/KalosCamphrier.rb'
       - 'scripts/regions/KalosPostViola.rb'
+      - 'scripts/regions/kalos_post_viola.py'
+      - 'qa/kalos_campaign/k04_sycamore_mapid_slice.json'
       - 'scripts/regions/KalosRouteSeven.rb'
 permissions:
   contents: read
@@ -22,10 +24,14 @@ jobs:
           sparse-checkout: |
             /scripts/regions/KalosOpeningStory.rb
             /scripts/regions/KalosPostViola.rb
+            /scripts/regions/kalos_post_viola.py
+            /qa/kalos_campaign/k04_sycamore_mapid_slice.json
             /scripts/regions/KalosCamphrier.rb
             /scripts/regions/KalosRouteSeven.rb
             /scripts/battle_polish/Regions.rb
             /site/public/data/regions.json
             /tests/kalos_campaign_k04_progression.rb
       - name: Testar regras de campanha sem motor
-        run: ruby tests/kalos_campaign_k04_progression.rb
+        run: |
+          ruby -c scripts/regions/KalosPostViola.rb
+          ruby tests/kalos_campaign_k04_progression.rb

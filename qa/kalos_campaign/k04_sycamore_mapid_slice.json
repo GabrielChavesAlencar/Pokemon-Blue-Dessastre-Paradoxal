@@ -1,0 +1,9 @@
+{
+  "map_ids": {
+    "LAB_SYCAMORE": 5071,
+    "LUMIOSE_SUL": 5099,
+    "R04": 5109
+  },
+  "path": "qa/mapid_lab/kalos_lab_candidate.json",
+  "revision": "b6315916340adb316231dd5329596bcc50d4bfe5"
+}
