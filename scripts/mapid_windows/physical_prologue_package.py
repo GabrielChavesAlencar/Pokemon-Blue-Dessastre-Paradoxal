@@ -138,6 +138,7 @@ def join_detached_recipes(*, before, before_hashes, johto, hoenn, sinnoh_graft, 
     World and source reports are read-only inputs. Return proposed bytes and
     receipts in memory only; there is deliberately no menu provider or writer.
     """
+    from qa.mapid_lab.hoenn_physical_birch_connections import export_with_verified_seam
     from qa.mapid_lab.sinnoh_physical_prologue_export import add_connections
 
     def digest_ok(path):
@@ -176,8 +177,9 @@ def join_detached_recipes(*, before, before_hashes, johto, hoenn, sinnoh_graft, 
                 row["candidate_sha256"] == sha256(blob).hexdigest(), "Hoenn source/candidate hash drift")
 
     digest_ok(CONNECTIONS)
-    require(sinnoh_connections == add_connections(before[CONNECTIONS]),
-            "Sinnoh connections must preserve all existing links and add only the two exact seams")
+    expected_graph = add_connections(export_with_verified_seam(before[CONNECTIONS]))
+    require(sinnoh_connections == expected_graph,
+            "connection payload must preserve existing data and add exactly the owned Hoenn/Sinnoh seams")
     before_ids, after_ids, tid = checked_shared_tables(before[INDEX], jfiles[INDEX],
                                                        before[PALETTES], jfiles[PALETTES],
                                                        jfiles["Data/Map1074.rxdata"])

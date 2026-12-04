@@ -100,6 +100,7 @@ class DraftTests(unittest.TestCase):
     def test_joined_draft_refuses_unrelated_control_writes(self):
         from scripts.regions.stage import serialize
         from server.ruby_marshal import RubyObject
+        from qa.mapid_lab.hoenn_physical_birch_connections import export_with_verified_seam
         from qa.mapid_lab.sinnoh_physical_prologue_export import add_connections
         f = fixture()
         digest = lambda b: sha256(b).hexdigest()
@@ -134,7 +135,7 @@ class DraftTests(unittest.TestCase):
                         "spawn":{"map_id":2004,"x":25,"y":6},"map_entries":{
                         k:{"source_projected_sha256":hashes[k],"candidate_sha256":digest(v)} for k,v in hmaps.items()}}
         args = dict(before=base,before_hashes=hashes,johto={"files":jfiles,"proof":jproof},hoenn=HoennFixture(),
-                    sinnoh_graft=smaps,sinnoh_connections=add_connections(base["PBS/map_connections.txt"]))
+                    sinnoh_graft=smaps,sinnoh_connections=add_connections(export_with_verified_seam(base["PBS/map_connections.txt"])))
         before = copy.deepcopy(base)
         files, note = join_detached_recipes(**args)
         self.assertEqual(base,before)
