@@ -1,0 +1,250 @@
+# Windows scratch observer; core battle engine owns every attack and outcome.
+load "Data/paldea_nemona_motion_native.rb"
+
+module PaldeaNemonaFightNative
+  MARKER="MAPID_PALDEA_A04N_NEMONA_NATIVE_REAL_WIN_LOSS_TERA_GATE_CLOSED_OK"
+  TYPE=:PALDEAN_SV_NEMONA
+  ENGINE=PaldeaNemonaMotionNative
+  attr_reader :armed
+
+  def self.need(v,why)
+    raise "Nemona native QA: #{why}" unless v
+  end
+
+  def self.xy(o); [o.x,o.y]; end
+  def self.active?; @active==true; end
+  def self.case; @case; end
+  def self.track; @track; end
+  def self.snapshot(p)
+    [p.species.to_s,p.level,p.ability_id.to_s,p.moves.map { |m| m.id.to_s },p.gender,p.item_id]
+  end
+
+  module NativeCommands
+    def pbStartBattle(battle)
+      super
+      cfg=PaldeaNemonaFightNative.case
+      wants=cfg[5].map { |species,level,ability,moves,tera| [species,level,ability,moves,0,nil] }
+      trainer=Array(battle.opponent).first
+      foes=battle.pbParty(1).compact
+      party=battle.pbParty(0).compact
+      PaldeaNemonaFightNative.need(trainer && trainer.name=="Nemona" &&
+        trainer.trainer_type==PaldeaNemonaFightNative::TYPE && Array(battle.opponent).length==1 &&
+        party.length==1 && party[0].species.to_s==cfg[1] && party[0].level==cfg[2] && party[0].hp>0 &&
+        foes.map { |p| PaldeaNemonaFightNative.snapshot(p) }==wants &&
+        foes.all? { |p| p.hp>0 } && battle.decision==0 && foes.last.tera_type==:ELECTRIC &&
+        !foes.first.terastal_able? && battle.canLose,
+        "compiled native opponents, current starter or non-blackout rule disagrees")
+      PaldeaNemonaFightNative.track[:starts]+=1
+    end
+
+    def pbCommandMenu(*); 0; end
+    def pbDisplayConfirmMessage(*); false; end
+    def pbDisplayPausedMessage(text,&animation)
+      pbDisplayMessage(text,true,&animation)
+    end
+
+    def pbFightMenu(index,*)
+      battler=@battle.battlers.fetch(index)
+      k=PaldeaNemonaFightNative.case[3].to_sym
+      move=battler.moves.index { |m| m && m.id==k && m.pp>0 }
+      trace=PaldeaNemonaFightNative.track
+      trace[:pawmi_seen] ||= @battle.battlers.any? { |b| b && b.index.odd? && b.species==:PAWMI }
+      PaldeaNemonaFightNative.need(move && trace[:commands]<35 && (yield move),
+          "native move menu rejected the genuine #{k} choice or timed out")
+      trace[:commands]+=1
+    end
+
+    def pbEndBattle(result)
+      t=PaldeaNemonaFightNative.track
+      t[:raw_scene_decisions] << [result,@battle.decision]
+      t[:foe_hp]=@battle.pbParty(1).compact.map(&:hp)
+      t[:hero_hp]=@battle.pbParty(0).compact.map(&:hp)
+      super
+    end
+  end
+
+  module NativeScene
+    def create_battle_scene
+      result=super
+      if PaldeaNemonaFightNative.active?
+        PaldeaNemonaFightNative.need(result.is_a?(Battle::Scene) &&
+             result.respond_to?(:pbForceEndSpeech,true),"real graphical DBK scene unavailable")
+        result.extend(NativeCommands)
+      end
+      return result
+    end
+  end
+
+  module RivalTeraPolicy
+    def pbRegisterEnemySpecialAction(idx)
+      result=super
+      if PaldeaNemonaFightNative.active?
+        p=@battle.battlers[idx]
+        if p && p.species==:PAWMI
+          PaldeaNemonaFightNative.track[:pawmi_seen]=true
+          if @battle.pbCanTerastallize?(idx) && !@battle.pbRegisteredTerastallize?(idx)
+            @battle.pbRegisterTerastallize(idx) # canonical first opportunity; no result modification
+          end
+        end
+      end
+      result
+    end
+  end
+
+  module TeraWitness
+    def pbTerastallize(idx)
+      b=@battlers[idx]
+      ready=PaldeaNemonaFightNative.active? && b && !b.tera?
+      ans=super
+      if ready && b.tera?
+        PaldeaNemonaFightNative.need(idx.odd? && b.species==:PAWMI && b.tera_type==:ELECTRIC,
+               "wrong entity or type Terastallized in actual engine")
+        PaldeaNemonaFightNative.track[:tera] << [b.species,b.tera_type]
+      end
+      ans
+    end
+  end
+
+  def self.prepare_trainer(cfg)
+    party=cfg[5].map do |name,level,ability,moves,tera|
+      species=GameData::Species.get(name.to_sym)
+      need(species.abilities.first==ability.to_sym,"compiled official roster slot differs")
+      {species:name.to_sym,level:level,ability:ability.to_sym,ability_index:0,
+       moves:moves.map(&:to_sym),gender:0,no_tera:tera.nil?,tera_type:tera&.to_sym}
+    end
+    # Immutable trainer-table data is not registered or written to disk.
+    orb=GameData::Item.get(:TERAORB)
+    need(orb.has_flag?("TeraOrb") && !$bag.has?(:TERAORB),"Tera Orb only belongs to the opponent")
+    s=GameData::Trainer.new({id:[TYPE,"Nemona",0],trainer_type:TYPE,real_name:"Nemona",
+         version:0,items:[:TERAORB],pokemon:party})
+    s.to_trainer
+  end
+
+  def self.on_touch_battle
+    need(@armed && !active? && @track[:invoked]==0 &&
+         $game_map.map_id==8012 && xy($game_player)==[28,2] &&
+         xy($game_map.events.fetch(1))==[28,3] && $game_map.events.fetch(1).direction==8 &&
+         $game_player.direction==2 && pbMapInterpreter.instance_variable_get(:@event_id)==2,
+         "battle did not follow exact real touch and approach")
+    @armed=false
+    @track[:invoked]+=1
+    trainer=prepare_trainer(@case)
+    need(!BattleCreationHelperMethods.skip_battle?,"native battle would skip")
+    before_money=$player.money
+    setBattleRule("single")
+    setBattleRule("canLose")
+    setBattleRule("cannotRun")
+    setBattleRule("noPartner")
+    setBattleRule("noExp")
+    setBattleRule("noMoney")
+    @active=true
+    previous_pos=xy($game_player)
+    result=TrainerBattle.start_core(trainer)
+    @active=false
+    ENGINE.closed_scene
+    need(xy($game_player)==previous_pos && $player.money==before_money &&
+         $player.able_pokemon_count==1 && result==@case[4] &&
+         @track[:commands]>0 && @track[:starts]==1 && @track[:ended]==[[result,true]] &&
+         @track[:raw_scene_decisions]==[[result,result]],
+         "rewritten result, unexpected blackout or no true outcome")
+    if result==1
+      need(@track[:foe_hp].length==2 && @track[:foe_hp].all? { |hp| hp==0 } && @track[:pawmi_seen],
+           "victory did not defeat both real foes")
+    elsif result==2
+      need(@track[:hero_hp]==[0],"lost without the genuine player KO")
+    end
+    need(@track[:tera]==(@track[:pawmi_seen] ? [[:PAWMI,:ELECTRIC]] : []),
+         "Pawmi was present but did not use the authentic Electric Tera once")
+    @track[:result]=result
+  ensure
+    @active=false
+  end
+
+  def self.wait_field(interpreter)
+    deadline=System.uptime+150
+    actor=$game_map.events.fetch(1)
+    loop do
+      interpreter.update
+      Graphics.update
+      Input.update
+      $game_player.update
+      $scene.updateMaps
+      $scene.updateSpritesets
+      ENGINE.closed_scene
+      need(System.uptime<deadline,"native field/battle interpreter exceeded its bound")
+      break if !interpreter.running? && !actor.move_route_forcing && !$game_player.move_route_forcing
+    end
+  end
+
+  def self.run
+    nonce=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE")
+    label=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_CASE")
+    profile=File.realpath(ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE"))
+    saves=File.realpath(File.join(profile,"saves"))
+    need(nonce.match?(/\A[0-9a-f]{24}\z/) && File.dirname(saves).casecmp?(profile) &&
+         Dir.empty?(saves),"wrong disposable no-save battle profile")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,saves.freeze)
+    plan,cases=load_data("Data/blue-paldea-nemona-fight-native-route.dat")
+    index=load_data("Data/MapInfos.rxdata")
+    @case=cases.find { |row| row[0]==label }
+    need(@case && plan==ENGINE::EXPECTED && index.fetch(8012).name=="South Province (Area One)" &&
+         [8000,8001,8002,8013,8014,8028,8029,8031].none? { |id| index.key?(id) },
+         "missing exact case or unrelated map")
+    start,cap,mark,actor_route=plan
+    SaveData.initialize_bootup_values
+    Game.start_new
+    $DEBUG=false
+    $game_system.encounter_disabled=true
+    $PokemonGlobal.surfing=false
+    $PokemonGlobal.diving=false
+    pbUpdateVehicle
+    $map_factory.setup(8012)
+    $game_player.moveto(*start)
+    starter=Pokemon.new(@case[1].to_sym,@case[2],$player)
+    starter.learn_move(@case[3].to_sym)
+    $player.party.replace([starter])
+    need(starter.moves.any? { |m| m.id==@case[3].to_sym && m.pp>0 } && $player.able_pokemon_count==1,
+         "current starter cannot perform scenario move")
+    @armed=true
+    @track={starts:0,invoked:0,commands:0,tera:[],pawmi_seen:false,ended:[],raw_scene_decisions:[]}
+    BattleCreationHelperMethods.singleton_class.prepend(NativeScene)
+    Battle::AI.prepend(RivalTeraPolicy)
+    Battle.prepend(TeraWitness)
+    EventHandlers.add(:on_end_battle,:paldea_nemona_qa_canonical,
+      proc { |outcome,canlose| @track[:ended] << [outcome,canlose] if active? })
+    old_scene=$scene
+    $scene=Scene_Map.new
+    $scene.send(:createSpritesets)
+    Graphics.transition(0)
+    ENGINE.step(8,start,false)
+    actor=$game_map.events.fetch(1)
+    tile=$game_map.events.fetch(2)
+    need(xy(actor)==actor_route.first && actor.character_name=="NPC_SV_Nemona" &&
+         !tile.starting && !$game_self_switches[[8012,2,"A"]],"not a clean exact actor verification")
+    ENGINE.step(2,mark,true)
+    need(tile.starting && !actor.starting,"did not start from normal player touch")
+    interp=pbMapInterpreter
+    interp.setup_starting_event
+    need(interp.running? && interp.instance_variable_get(:@event_id)==2,"wrong live touch handler")
+    wait_field(interp)
+    need(@track[:result]==@case[4] && @track[:invoked]==1 && $game_self_switches[[8012,2,"A"]] &&
+        !tile.starting && xy(actor)==actor_route.last,"did not complete one self-contained native scene")
+    ENGINE.step(8,start,true)
+    ENGINE.step(8,start,false)
+    ENGINE.step(2,mark,true)
+    $scene.updateMaps
+    need(!tile.starting && !pbMapInterpreter.running? && @track[:invoked]==1 &&
+         @track[:starts]==1 && !@armed && Dir.empty?(saves),"revisit re-triggered battle or wrote a save")
+    ENGINE.step(8,start,true)
+    tera=@track[:tera].empty? ? "PAWMI_NOT_SENT" : "PAWMI_ELECTRIC"
+    File.binwrite(File.join(profile,"result-#{label}.txt"),
+       [nonce,MARKER,label,@track[:result],@track[:commands],tera,"revisit_once","cap_held_twice"].join("\n")+"\n")
+    puts "#{MARKER} #{label} result=#{@track[:result]} commands=#{@track[:commands]} #{tera}"
+  ensure
+    @active=false
+    @armed=false
+    $scene.send(:disposeSpritesets) if $scene && $scene.respond_to?(:disposeSpritesets,true)
+    $scene=old_scene if defined?(old_scene)
+  end
+end
