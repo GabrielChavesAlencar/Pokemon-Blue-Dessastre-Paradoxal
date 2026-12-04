@@ -41,7 +41,7 @@ def sha(raw):
 def export_payload(*, current_index, current_tilesets, current_1002, current_map_ids, expected_current_count,
                    source_79, source_tilesets, legacy_room, legacy_town, legacy_opening_tilesets,
                    legacy_room_id, legacy_town_id, authored_lab_art, decoded_story, decoded_warps,
-                   authorized_sprites, existing_assets):
+                   authorized_sprites, existing_assets, atlas_sources=None):
     """Return {"files": {relative_path: bytes}, "proof": {...}} from verified inputs.
 
     The caller supplies the real physical index/MapNNN listing and any installed
@@ -76,7 +76,7 @@ def export_payload(*, current_index, current_tilesets, current_1002, current_map
         if type(raw) is not bytes or not raw.startswith(bytes.fromhex("89504e470d0a1a0a")) or sha(raw)!=expected:
             raise ValueError("Unverified official sprite bytes: "+path)
     inserted = compose(lab=legacy_room,town=legacy_town,art=authored_lab_art, old_lab=legacy_room_id,
-        old_town=legacy_town_id,warps=decoded_warps,story=decoded_story,preserved_author_maps=74)
+        old_town=legacy_town_id,warps=decoded_warps,story=decoded_story,preserved_author_maps=74,atlas_sources=atlas_sources)
     room_old=inserted.pop("qa_room_only_bytes")
     if sha(room_old)!=ROOM_PRE_REBASE_SHA:
         raise ValueError("Previously successful static room proof no longer matches")

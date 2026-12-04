@@ -156,7 +156,9 @@ def prepare_elm_payload(*, game_scratch: Path, johto_extracted: Path,
             legacy_room_id=ids[LAB],legacy_town_id=ids[TOWN],authored_lab_art=read(out/LAB_GRAPHIC),
             decoded_story=json.loads(read(project/"data/regions/johto-stage08-story.json")),
             decoded_warps=json.loads(read(project/"data/regions/johto-stage07-warps.json")),
-            authorized_sprites=allowed_sprites,existing_assets=existing)
+            authorized_sprites=allowed_sprites,existing_assets=existing,
+            atlas_sources=(read(dex/"Graphics/Tilesets/Inside.png",limit=2_000_000),
+                           allowed_sprites[BALL_SPRITE]))
         proof=prove_spawn(authored_home_bytes=read(rel(HOME)),old_town_id=ids[TOWN],
             projected_town=live_town,projected_palette=tiles,patched_town=plan["files"]["Data/Map1002.rxdata"])
         if proof["proved_adapted_candidate"] != [1002,13,34,2]:

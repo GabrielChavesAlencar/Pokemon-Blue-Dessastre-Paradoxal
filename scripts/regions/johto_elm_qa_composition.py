@@ -6,7 +6,7 @@ from hashlib import sha256
 import struct
 
 from build_johto_events import EVENT_CLASSES, event_page, ruby
-from build_johto_elm_lab_v1 import table_values
+from build_johto_elm_lab_v1 import decode_png, table_values
 from johto_mapid_elm_activation import check_source
 from server.ruby_marshal import loads, text
 from stage import serialize
@@ -36,12 +36,41 @@ def warp_for(obj, expected_at, expected_target, landing):
     return pairs[0]
 
 
-def compose(*, lab, town, art, old_lab, old_town, warps, story, preserved_author_maps=74):
+def exact_lab_art(art, atlas_sources):
+    if type(art) is not bytes:
+        return False
+    if sha256(art).hexdigest() == ART_SHA:
+        return True
+    if (type(atlas_sources) is not tuple or len(atlas_sources)!=2 or
+            any(type(data) is not bytes for data in atlas_sources)):
+        return False
+    interior, ball = atlas_sources
+    if (sha256(interior).hexdigest()!="cee6ae0ac8a852a0092a6f4107c92e406ff9a2001679739c7fe2210d1906c333" or
+            sha256(ball).hexdigest()!="f2e1f57cb9422d37d777d2924e0d54f1cbb95247378036f7416e87b189252220"):
+        return False
+    # The Python runtime bundled by the installer may compress PNG bytes
+    # differently. Authenticate the original assets, exact dimensions and
+    # every pixel, rather than approving an arbitrary alternate file digest.
+    iw,ih,irows = decode_png(interior, expected_width=256)
+    bw,bh,brows = decode_png(ball, expected_width=128, max_height=128)
+    w,h,rows = decode_png(art, expected_width=256)
+    if (iw,ih,bw,bh,w,h)!=(256,618*32,128,128,256,619*32) or rows[:ih]!=irows:
+        return False
+    appended = [r[:128]*3+bytes(1024-3*128) for r in brows[:32]]
+    if rows[ih:]!=appended:
+        return False
+    print("MAPID_ELM_AUTHORIZED_ATLAS_PIXEL_EQUIVALENT rows=19808",flush=True)
+    return True
+
+
+def compose(*, lab, town, art, old_lab, old_town, warps, story, preserved_author_maps=74, atlas_sources=None):
     if (type(lab) is not bytes or type(town) is not bytes or type(art) is not bytes or
-            sha256(lab).hexdigest() != LAB_SHA or sha256(art).hexdigest() != ART_SHA or
+            sha256(lab).hexdigest() != LAB_SHA or
             not all(type(n) is int and 600 <= n <= 999 for n in (old_lab, old_town)) or
             old_lab==old_town or preserved_author_maps!=74):
         raise ValueError("Only the exact independently regenerated room can be composed")
+    if not exact_lab_art(art,atlas_sources):
+        raise ValueError("Elm atlas is neither the reviewed encoding nor identical authorized pixels")
     doors, elm, balls = check_source(warps, story)
     room, exterior = loads(lab), loads(town)
     if room.name != "RPG::Map" or exterior.name != "RPG::Map":
