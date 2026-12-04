@@ -71,7 +71,7 @@ def run(sandbox):
         raise ValueError("Base assets changed")
     project=Path(__file__).resolve().parents[1]
     sys.path.insert(0,str(project/"scripts/regions"))
-    from johto_elm_qa_composition import compose
+    from johto_elm_qa_composition import compose, compose_town_candidate
     # QA consumes a separate town proposal, not the complete low-ID map
     # (whose other doors intentionally still point to temporary homes).
     town, = [entry for entry in index["maps"] if entry["symbol"]=="JOHTO_NEW_BARK_TOWN"]
@@ -90,7 +90,32 @@ def run(sandbox):
     composed=artifact.pop("qa_room_only_bytes")
     if any(digest(p)!=h for p,h in before_maps.items()):
         raise ValueError("The module changed an authored Johto map")
+    # Reproduce exact lab palette composition order (same ordered 74 source
+    # records as JR05). New Bark's payload is isolated from the output index.
+    sys.path.insert(0,str(preview.PROJECT/"qa/mapid_lab"))
+    import geometry_compose
+    ledger=json.loads((preview.PROJECT/"qa/mapid_lab/johto_lab_candidate.json").read_text())
+    rows=ledger["maps"]
+    if len(rows)!=74 or {a["id"] for a in rows}!=set(range(1000,1074)):
+        raise ValueError("Unexpected high-ID author plan")
+    source_root=root_work/geometry.REVISION
+    mounted=root_work/"johto-mapid-abi-check"
+    result=geometry_compose.compose(
+        {"johto":source_root}, {"samples":[{"region":"johto","source_id":a["source_id"],"lab_id":a["id"]} for a in rows]},
+        (root/"game/Data/MapInfos.rxdata").read_bytes(),(root/"game/Data/Tilesets.rxdata").read_bytes(),mounted)
+    contents=result["contents"]
+    candidate=compose_town_candidate(projected_1002=contents["Data/Map1002.rxdata"],
+        original_79=(source_root/"Data/Map079.rxdata").read_bytes(),
+        original_palette=loads((source_root/"Data/Tilesets.rxdata").read_bytes()),
+        projected_palette=loads(contents["Data/Tilesets.rxdata"]),
+        town_low=(out/"Data"/f"Map{old_town:03d}.rxdata").read_bytes(),old_lab=mid,lab_qa=composed,
+        authored_sha256=next(a["sha256"] for a in rows if a["source_id"]==79))
+    town_blob=candidate.pop("town_qa_bytes")
+    if any((mounted/rel).read_bytes()!=data for rel,data in contents.items()):
+        raise ValueError("QA comparison overwrote a source map candidate")
+    artifact["paired_town_candidate"]=dict(candidate,sha256=sha256(town_blob).hexdigest())
     assets=root/"game"/"Graphics/Characters"
+    artifact["ball_sprite_from_pinned_decades"]=digest(assets/"Object_Ball.png")
     elf=assets/"NPC_HGSS_Professor_Elm.png"
     if elf.is_file() and not elf.is_symlink() and elf.read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a")):
         artifact["elm_sprite_from_pinned_decades"]=digest(elf)

@@ -1,6 +1,7 @@
 """Private scratch-only preparation of the existing authored Elm 20x16 room."""
 from __future__ import annotations
 
+import copy
 from hashlib import sha256
 import struct
 
@@ -101,3 +102,56 @@ def compose(*, lab, town, art, old_lab, old_town, warps, story, preserved_author
         "room_return":{"mapid":1002,"arrival":[5,22,back[4]],"physical_verified":False},
         "campaign_or_prologue_finished":False, "runtime_installed":False,"expected_integrated_index":991,
     }
+
+
+def compose_town_candidate(*, projected_1002, original_79, original_palette, projected_palette,
+                           town_low, old_lab, lab_qa, authored_sha256):
+    """One private binary delta: copy the real authored entrance and rekey only Elm."""
+    if (authored_sha256 != "e5ffa3a8831101eca319b2567ebc3f6cff22ac673072776a31bf69fceaefc9c9"
+            or sha256(original_79).hexdigest() != authored_sha256):
+        raise ValueError("Map 1002 must come from exact source 79")
+    city, orig, low, lab = (loads(x) for x in (projected_1002,original_79,town_low,lab_qa))
+    if any(x.name != "RPG::Map" for x in (city, orig, low, lab)):
+        raise ValueError("Invalid map object in Elm patch")
+    if (city.attrs["@width"],city.attrs["@height"]) != (22,48) or any(
+        city.attrs[key] != orig.attrs[key] for key in ("@data","@width","@height")):
+        raise ValueError("Town projected geometry on different source")
+    p=original_palette[orig.attrs["@tileset_id"]].attrs
+    q=projected_palette[city.attrs["@tileset_id"]].attrs
+    if any(p[field]!=q[field] for field in ("@passages","@priorities","@terrain_tags")):
+        raise ValueError("Projected New Bark palette does not preserve collisions")
+    # Both exact exterior squares require real passable map cells; no weak
+    # string-only proof. The compiler can later verify native collision.
+    (width,height,_), tiles=table_values(city.attrs["@data"].data,dimension=3)
+    _, flags=table_values(q["@passages"].data,dimension=1)
+    _, tags=table_values(q["@terrain_tags"].data,dimension=1)
+    _, prio=table_values(q["@priorities"].data,dimension=1)
+    for x,y in ((5,21),(5,22)):
+        ids=[tiles[x+width*(y+height*z)] for z in range(3)]
+        if not ids[0] or any((flags[t]&15) or tags[t]!=0 or prio[t]!=0 for t in ids if t):
+            raise ValueError("Elm door or return floor is not a plain dry native equivalent")
+    old = copy.deepcopy(city.attrs["@events"])
+    if not isinstance(old,dict) or any((e.attrs["@x"],e.attrs["@y"]) in {(5,21),(5,22)} for e in old.values()):
+        raise ValueError("Would overlap canonical town event or return landing")
+    found, _=warp_for(low,(5,21),old_lab,(10,11))
+    door=copy.deepcopy(found)
+    eid=max(old,default=0)+1
+    door.attrs["@id"]=eid
+    door.attrs["@pages"][0].attrs["@list"][0].attrs["@parameters"][1]=1074
+    city.attrs["@events"][eid]=door
+    blob=serialize(city,EVENT_CLASSES)
+    verified=loads(blob)
+    for k,v in loads(projected_1002).attrs.items():
+        if k!="@events" and verified.attrs[k]!=v:
+            raise ValueError("Elm altered existing town geometry or metadata")
+    if {k:v for k,v in verified.attrs["@events"].items() if k!=eid}!=old:
+        raise ValueError("Existing native town events changed")
+    arrived, to=warp_for(verified,(5,21),1074,(10,11))
+    _, back=warp_for(lab,(9,12),1002,(5,22))
+    if (to[4]!=2 or back[4]!=2 or arrived.attrs["@id"]!=eid or
+        any((e.attrs["@x"],e.attrs["@y"])==(10,11) for e in lab.attrs["@events"].values())):
+        raise ValueError("Native arrival or return can touch unintended event")
+    return {"town_qa_bytes":blob,"town_existing_events_preserved":len(old),"new_town_event":eid,
+            "opening_interiors_required":1,"return_has_no_finish_callback":True,
+            "reciprocal_typed_transfers":[[1002,5,21,1074,10,11,2],[1074,9,12,1002,5,22,2]],
+            "native_walk_or_campaign_enabled":False}

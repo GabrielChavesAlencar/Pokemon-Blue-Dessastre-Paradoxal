@@ -56,6 +56,9 @@ M::STARTERS.each do |species|
   $state["johto_pilot"]={"starter"=>"TOTODILE"}
   check(!M.elm(ids["JH_NPC_ELM"]), "inconsistent positive marker reopened old story reward")
   $state.delete("johto_pilot")
+  $game_map.map_id=1002
+  check(!M.elm(ids["JH_NPC_ELM"]), "Elm introduction triggered before entering lab")
+  $game_map.map_id=1074
   check(M.elm(ids["JH_NPC_ELM"]), "canonical Elm")
   key="JH_STARTER_#{species}"
   face(key)
@@ -73,6 +76,7 @@ M::STARTERS.each do |species|
   $game_map.map_id=1074
   check(M.ball(species,id) && $player.party == [$recorded] && $recorded.species==species &&
         $recorded.level==5 && $bag=={"POKEGEAR"=>1}, "physical canonical grant invalid")
-  check(!M.ball(species,id), "starter replay")
+  $game_map.map_id=1002 # Model the return; the fixture never finishes the prologue.
+  check(!M.elm(ids["JH_NPC_ELM"]) && !M.ball(species,id) && $player.party == [$recorded], "return or replay changed party")
 end
 puts "JOHTO_ELM_PHYSICAL_PROLOGUE_FIXTURE_OK species=3 writes=0 legacy_affected=0"
