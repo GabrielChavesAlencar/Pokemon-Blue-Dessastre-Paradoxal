@@ -73,7 +73,11 @@ require ARGV[0]
 M = BlueMapIDLabRegionalStart
 game
 check(!M.available?("JOHTO"), "enabled outside explicit staging")
-check(M.enable! && M.enable!, "safe explicit install")
+travel_module = Object.send(:remove_const, :BlueRegionTravel)
+check(M.enable! && M.enable!, "safe explicit install before later plugin source")
+check(!M.available?("JOHTO") && !M.request_initial("JOHTO"), "unlock before Travel module")
+Object.const_set(:BlueRegionTravel, travel_module)
+check(M.available?("JOHTO"), "start failed to become eligible after Travel loaded")
 check(BlueRegionStart.singleton_class.ancestors.count(M::FreshStart) == 1, "duplicate hook")
 M::RUNTIME_POINTS.each do |r, pt|
   pt["starter_roster"].each_with_index do |species, i|

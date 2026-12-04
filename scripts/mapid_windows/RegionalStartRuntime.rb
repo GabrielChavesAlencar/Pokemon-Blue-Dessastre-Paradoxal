@@ -15,7 +15,9 @@ module BlueMapIDLabRegionalStart
 
   def self.enable!
     return false unless defined?(BlueRegionStart) && BlueRegionStart.respond_to?(:select_and_prepare) &&
-      BlueRegionStart.respond_to?(:with_new_game) && defined?(BlueRegionTravel)
+      BlueRegionStart.respond_to?(:with_new_game)
+    # RegionTravel.rb may be evaluated later in the same Essentials plugin.
+    # Only checked_point queries it, and remains sealed until it is available.
     BlueRegionStart.singleton_class.prepend(FreshStart) unless BlueRegionStart.singleton_class.ancestors.include?(FreshStart)
     @lab_enabled = true
   end
