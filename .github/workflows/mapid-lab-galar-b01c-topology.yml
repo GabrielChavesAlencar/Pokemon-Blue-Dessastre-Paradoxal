@@ -1,0 +1,25 @@
+name: "MapID Lab Galar | B01c inert opening corridor"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01c-topology]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01c-topology.yml'
+      - 'qa/mapid_lab/galar_b01c*'
+      - 'qa/mapid_lab/test_galar_b01c_corridor.py'
+      - 'docs/galar/CORREDOR_ABERTURA_B01C_INERTE.md'
+permissions:
+  contents: read
+concurrency:
+  group: galar-b01c-topology-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  opening-topology:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
+      - run: python3 qa/mapid_lab/galar_b01c_corridor.py
