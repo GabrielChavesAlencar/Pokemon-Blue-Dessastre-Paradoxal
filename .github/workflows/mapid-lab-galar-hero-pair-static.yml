@@ -1,0 +1,22 @@
+name: "MapID Lab Galar | lendários unificados B10/X01 - contrato"
+on:
+  push:
+    branches: [qa/mapid-galar-b10-x01-hero-pair-plan]
+    paths:
+      - '.github/workflows/mapid-lab-galar-hero-pair-static.yml'
+      - 'qa/mapid_lab/*galar_hero_pair*'
+      - 'docs/galar/LENDARIOS_VARIANTES_UNIFICADAS_B10_X01.md'
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
+          echo 'MAPID_GALAR_B10_X01_HERO_PAIR_CONTRACT_ONLY_OK variants=2 slots=2 active=0'

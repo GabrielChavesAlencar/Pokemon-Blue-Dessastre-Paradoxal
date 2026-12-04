@@ -1,0 +1,56 @@
+{
+  "schema": "blue-mapid-galar-hero-pair-detached-v1",
+  "publication": false,
+  "active_encounters": 0,
+  "choice": {
+    "at": "before_first_summit_opportunity",
+    "locked_after_confirmation": true
+  },
+  "source": {
+    "campaign_choice": "blue_adaptation",
+    "original_capture_after_leon": true,
+    "common_location": "energy_plant_summit",
+    "on_site": true
+  },
+  "identities": {
+    "altar": {
+      "id": 7022,
+      "key": "galar:swsh:slumbering_weald",
+      "scope": "future_deep_altar_not_b01d"
+    },
+    "summit": {
+      "id": 7035,
+      "key": "galar:swsh:energy_plant",
+      "scope": "future_local_summit_not_city"
+    },
+    "championship": {
+      "id": 7036,
+      "key": "galar:swsh:wyndon_stadium",
+      "scope": "real_leon_final"
+    }
+  },
+  "variants": {
+    "sword": {
+      "first": "ZACIAN",
+      "second": "ZAMAZENTA"
+    },
+    "shield": {
+      "first": "ZAMAZENTA",
+      "second": "ZACIAN"
+    }
+  },
+  "slots": {
+    "campaign": {
+      "key": "galar.heroes.campaign",
+      "site": "summit",
+      "gate": "b10_darkest_day_completed"
+    },
+    "post_league": {
+      "key": "galar.heroes.post_league",
+      "site": "summit",
+      "gate": "x01_return_after_local_leon_final"
+    }
+  },
+  "linked_registries": "read_only",
+  "new_ids": 0
+}
