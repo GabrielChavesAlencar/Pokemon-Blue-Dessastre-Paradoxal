@@ -2,6 +2,13 @@
 Pokemon = Struct.new(:species, :level, :form, :gender)
 Trainer = Struct.new(:pokemon)
 module GameData
+  module TrainerType
+    def self.back_sprite_filename(type)
+      return nil if $art_missing
+      return "Graphics/Trainers/GENERIC_back" if $art_fallback
+      "Graphics/Trainers/#{type}_back"
+    end
+  end
   module Trainer
     def self.exists?(*); true; end
     def self.get(type, name, version)
@@ -37,7 +44,7 @@ def pbRegisterPartner(*)
   raise "registration interrupted" if $interrupt
 end
 def pbDeregisterPartner; $PokemonGlobal.partner = nil; end
-def pbConfirmMessage(*); $consent; end
+def pbConfirmMessage(*); $offers += 1; $consent; end
 def pbMessage(*); end
 def _INTL(*parts); parts.first; end
 def setBattleRule(*rules); $game_temp.battle_rules.merge!(active: rules); end
@@ -113,6 +120,19 @@ def uncredited?
   !F.won?($flags, :celosia) && !F.won?($flags, :bryony) && !$flags.key?(F::PAIR_RECEIPT)
 end
 $launches = []
+$offers = 0
+$consent = true
+$art_missing = true
+assert("missing exact partner art must not offer or start a battle") {
+  !F.scientist_pair($flags, :celosia) && $offers.zero? && $launches.empty? &&
+    $PokemonGlobal.partner.nil? && uncredited?
+}
+$art_missing = false
+$art_fallback = true
+assert("unrelated art must not qualify as Serena's exact back sprite") {
+  !F.scientist_pair($flags, :celosia) && $offers.zero? && $launches.empty?
+}
+$art_fallback = false
 $consent = false
 assert("decline altered story or challenged opponents") {
   !F.scientist_pair($flags, :celosia) && $PokemonGlobal.partner.nil? && uncredited? && $launches.empty?

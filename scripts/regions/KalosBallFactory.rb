@@ -134,6 +134,15 @@ module BlueKalosBallFactory
     end
   end
 
+  # Stock double-battle send-out expects the partner's own back artwork.
+  # Never substitute a different trainer or change the engine's animation policy.
+  def self.ally_back_art_ready?(ally)
+    return false unless defined?(GameData::TrainerType) &&
+                        GameData::TrainerType.respond_to?(:back_sprite_filename)
+    type = ally.fetch(0)
+    GameData::TrainerType.back_sprite_filename(type) == "Graphics/Trainers/#{type}_back"
+  end
+
   def self.pair_ready?(global, temp, ally)
     return false unless $PokemonGlobal.equal?(global) && global && global.respond_to?(:partner) &&
                         global.respond_to?(:partner=) && global.partner.nil? &&
@@ -146,7 +155,7 @@ module BlueKalosBallFactory
                         !BattleCreationHelperMethods.skip_battle? &&
                         defined?(Pokemon) && defined?(GameData::Trainer) &&
                         GameData::Trainer.respond_to?(:exists?) && GameData::Trainer.respond_to?(:get)
-    GameData::Trainer.exists?(*ally) &&
+    ally_back_art_ready?(ally) && GameData::Trainer.exists?(*ally) &&
       SCIENTIST_EVENT.keys.all? { |stage| GameData::Trainer.exists?(*TRAINERS.fetch(stage), 0) }
   end
 
