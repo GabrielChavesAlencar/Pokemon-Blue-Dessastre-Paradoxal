@@ -1,0 +1,92 @@
+name: Johto J06 - bounded Windows R30 observation without Surf or saves
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths: ['.github/workflows/johto-j06-r30-native-observation.yml','tests/johto_j06_native_mount.py','tests/johto_j06_native_probe.rb']
+permissions:
+  contents: read
+concurrency:
+  group: johto-j06-r30-only
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mapid-source
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf
+          path: mapid-source
+          persist-credentials: false
+      - name: Ler apenas índice e mapas de terreno do arquivo fixado
+        shell: pwsh
+        run: |
+          $johtoCache = Join-Path $env:RUNNER_TEMP 'blue-mapid-johto-cache'
+          $johtoTarget = Join-Path $env:RUNNER_TEMP 'blue-mapid-inert-johto'
+          foreach ($p in @($johtoCache,$johtoTarget)) {
+            if (Test-Path $p) { throw 'Pasta Johto de QA já existe' }
+          }
+          New-Item -ItemType Directory $johtoCache | Out-Null
+          python -m qa.unified_campaign.johto_author_source --cache $johtoCache
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte Johto original indisponível' }
+          $johtoArchive = Join-Path $johtoCache 'johto-author-0ec75515960c.7z'
+          if ((Get-FileHash $johtoArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2') { throw 'Arquivo Johto inesperado' }
+          $prefix = 'Remastered Kanto Johto Map Pack/Data'
+          $members = @("$prefix/MapInfos.rxdata") + (79..152 | ForEach-Object { "$prefix/Map{0:D3}.rxdata" -f $_ })
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $johtoArchive "-o$johtoTarget" @members -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na leitura dos mapas de terreno de Johto' }
+          python qa/mapid_lab/johto_lab_census.py "$johtoTarget/Remastered Kanto Johto Map Pack" "$johtoArchive" "$env:RUNNER_TEMP/blue-mapid-jr03.json"
+          if ($LASTEXITCODE -ne 0) { throw 'O censo de Johto falhou' }
+      - name: Validar a projeção dos 74 terrenos e as duas ocupações comprovadas
+        run: python qa/mapid_lab/johto_lab_projection.py "$env:RUNNER_TEMP/blue-mapid-jr03.json" "$env:RUNNER_TEMP/blue-mapid-jr04.json"
+      - name: Montar geometria original e conferir a integridade dos 74 terrenos
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python qa/mapid_lab/johto_lab_compose.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr04.json" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json"
+      - name: Projetar só as 42 conexões do arquivo autoral
+        run: |
+          python qa/mapid_lab/johto_lab_connections.py "$env:ProgramFiles/7-Zip/7z.exe" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-inert-johto/Remastered Kanto Johto Map Pack" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json" "$env:RUNNER_TEMP/blue-mapid-jr06a-connections.txt" "$env:RUNNER_TEMP/blue-mapid-jr06a.json"
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Observar travessia física da Rota 30 sem alterar campo ou gravar
+        shell: pwsh
+        run: |
+          python -m py_compile ../tests/johto_j06_native_mount.py
+          if ($LASTEXITCODE -ne 0) { throw 'Native observer Python syntax failed' }
+          python ../tests/johto_j06_native_mount.py "$env:RUNNER_TEMP/blue-mapid-donor" "$env:RUNNER_TEMP/blue-mapid-jr05-stage" "$env:RUNNER_TEMP/blue-mapid-jr05.json" "$env:RUNNER_TEMP/blue-mapid-jr06a-connections.txt" "$env:RUNNER_TEMP/blue-mapid-jr06a.json" "$env:RUNNER_TEMP/blue-mapid-mesa" "$env:RUNNER_TEMP/blue-mapid-johto-cache/johto-author-0ec75515960c.7z" "$env:RUNNER_TEMP/blue-mapid-j06-r30-native.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Native observer stopped; do not force gameplay' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: johto-j06-r30-native-observation
+          path: ${{ runner.temp }}/blue-mapid-j06-r30-native.json
+          if-no-files-found: error
+          retention-days: 7
