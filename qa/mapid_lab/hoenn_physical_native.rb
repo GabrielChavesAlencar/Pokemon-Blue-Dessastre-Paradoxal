@@ -72,9 +72,14 @@ module BlueMapIDHoennPhysicalQA
     save = File.realpath(ENV.fetch("BLUE_MAPID_FIVE_SAVES"))
     need(File.realpath(System.data_directory).casecmp?(save) && File.realpath(SaveData::SAVE_DIR).casecmp?(save) &&
          SaveData.get_newest_save_slot == (MODE == "new" ? nil : "File A"), "unexpected native save location")
-    need(BlueMapIDHoennBirchPhysical.bind_verified_candidate!(
-      game_dir: ENV.fetch("BLUE_MAPID_HOENN_GAME"), proof_dir: ROOT, nonce: NONCE),
-      "exact disposable Hoenn bridge binding failed")
+    if ENV["BLUE_MAPID_HOENN_RELEASE_OBSERVE"] == "1"
+      need(!ENV.key?("BLUE_MAPID_PHYSICAL_PROLOGUE_QA") && defined?(BlueMapIDHoennPhysicalRelease) &&
+           BlueMapIDHoennPhysicalRelease.ready?, "real installed Hoenn provider was not ready before native title")
+    else
+      need(BlueMapIDHoennBirchPhysical.bind_verified_candidate!(
+        game_dir: ENV.fetch("BLUE_MAPID_HOENN_GAME"), proof_dir: ROOT, nonce: NONCE),
+        "exact disposable Hoenn bridge binding failed")
+    end
     TRACE.enable
   end
 

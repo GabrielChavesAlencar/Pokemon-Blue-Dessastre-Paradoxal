@@ -82,14 +82,14 @@ def sidecar():
     return "\n".join([provider(), bridge, crypto, observer]).encode("utf-8")
 
 
-def inject(raw):
+def inject(raw, *, installed=False):
     stream = Marshal(raw)
     rows = stream.read()
     entries = [r for r in rows if r[1] == b"Main"]
     d.need(stream.i == len(raw) and len(entries) == 1, "unexpected installed Main archive")
     entry = entries[0]
     source = zlib.decompress(entry[2]).decode("utf-8")
-    anchor = "    Game.set_up_system"
+    anchor = ("    # MAPID_PHYSICAL_RELEASE_PROVIDERS_BOUND" if installed else "    Game.set_up_system")
     d.need(source.count(anchor) == 1 and "BlueMapIDHoennPhysicalQA" not in source, "invalid native bootstrap")
     hook = f'''
     if ENV["BLUE_MAPID_HOENN_GAME"]
@@ -184,10 +184,11 @@ class HoennOpening(Opening):
         raise RuntimeError(f"Hoenn physically walking ran out of steps: {mid}/{eid}/{action}")
 
 
-def guard(game, proof_root, saves, map_sha256):
+def guard(game, proof_root, saves, map_sha256, *, installed=False):
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_OS") == "Windows" and
            os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
-           os.getenv("GITHUB_REPOSITORY") == REPO and os.getenv("GITHUB_REF") == REF,
+           os.getenv("GITHUB_REPOSITORY") == REPO and
+           os.getenv("GITHUB_REF") == ("refs/heads/qa/mapid-physical-installer-parity" if installed else REF),
            "Hoenn native proof is only for its hosted Windows branch")
     temp = d.all_parents(Path(os.environ["RUNNER_TEMP"]))
     deployment = d.all_parents(Path(os.environ["LOCALAPPDATA"]) / "BlueMapIDLabDeployment")
@@ -251,14 +252,19 @@ def report_failure(owned, pid, proof, nonce):
             print("HOENN_OWNED_NATIVE_LOG_TAIL", ascii(stream.read(5000).decode("utf-8", errors="replace")), flush=True)
 
 
-def one_region(game, proof_root, saves, map_sha256):
-    guard(game, proof_root, saves, map_sha256)
+def one_region(game, proof_root, saves, map_sha256, *, installed=False):
+    guard(game, proof_root, saves, map_sha256, installed=installed)
     root = proof_root / "hoenn"
     root.mkdir()
     saves.mkdir(parents=True, exist_ok=False)
     slot = saves / "File A.rxdata"
     clean_env = {k: v for k, v in os.environ.items() if not any(s in k.upper() for s in ("TOKEN", "SECRET", "PASSWORD"))}
-    clean_env.update(BLUE_MAPID_PHYSICAL_PROLOGUE_QA="1", BLUE_MAPID_FIVE_SAVES=str(saves), BLUE_MAPID_HOENN_GAME=str(game),
+    clean_env.pop("BLUE_MAPID_PHYSICAL_PROLOGUE_QA", None)
+    if installed:
+        clean_env["BLUE_MAPID_HOENN_RELEASE_OBSERVE"] = "1"
+    else:
+        clean_env["BLUE_MAPID_PHYSICAL_PROLOGUE_QA"] = "1"
+    clean_env.update(BLUE_MAPID_FIVE_SAVES=str(saves), BLUE_MAPID_HOENN_GAME=str(game),
                      GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
     launch = {}
     for mode in ("new", "continue"):

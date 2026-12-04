@@ -12,7 +12,7 @@ import johto_physical_start_native as johto
 import mapid_sinnoh_physical_native as sinnoh
 
 
-def hoenn_from_installed(root, tmp, mesa, rev, map_sha256):
+def hoenn_from_installed(root, tmp, mesa, rev, map_sha256, *, portable=False):
     state_path = d.plain(root / "state.json")
     pointer = state_path.read_bytes()
     state = d.read_state(root)["current"]
@@ -43,11 +43,12 @@ def hoenn_from_installed(root, tmp, mesa, rev, map_sha256):
         d.need(any(p.name == "opengl32.dll" for p in added), "verified Mesa missing")
         with hook.open("xb") as stream:
             added.append(hook)
-            stream.write(hoenn.sidecar())
-        staged = hoenn.inject(raw)
+            source = Path(hoenn.__file__).with_suffix(".rb").read_bytes() if portable else hoenn.sidecar()
+            stream.write(source)
+        staged = hoenn.inject(raw,installed=portable)
         wrote_script = True
         script.write_bytes(staged)
-        return hoenn.one_region(game, proof, saves, map_sha256)
+        return hoenn.one_region(game, proof, saves, map_sha256, installed=portable)
     finally:
         try:
             if wrote_script:

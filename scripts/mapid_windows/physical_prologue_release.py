@@ -2,6 +2,10 @@
 from hashlib import sha256
 from pathlib import Path
 import zlib
+import sys
+
+HERE = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(HERE / "qa/mapid_lab"), str(HERE / "scripts/regions")]
 
 from scripts.mapid_windows.deployment import all_parents, need, plain
 from scripts.mapid_windows.hoenn_physical_release_adapter import (
@@ -40,6 +44,7 @@ def native_boot(data):
     unless BlueMapIDHoennPhysicalRelease.bind_verified_release!
       raise "MapID Lab: a abertura de Hoenn não corresponde à instalação. Execute o instalador antes de abrir um save."
     end
+    # MAPID_PHYSICAL_RELEASE_PROVIDERS_BOUND
 """
     row[2] = RubyString(zlib.compress(main.replace(entry,entry+inject).encode("utf-8")))
     return b"\x04\x08"+dump(rows)

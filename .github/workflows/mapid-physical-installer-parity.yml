@@ -1,0 +1,104 @@
+name: MapID Windows - Instalador com iniciais físicos
+on:
+  push:
+    branches: [qa/mapid-physical-installer-parity]
+permissions:
+  contents: read
+jobs:
+  setup:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-physical-installer-parity'
+    runs-on: windows-2022
+    timeout-minutes: 72
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar transações e retomada sem jogo
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: python -B scripts/mapid_windows/test_deployment.py
+      - name: Instalar pelo executável e provar o início físico
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONUTF8 = '1'
+          $env:PYTHONIOENCODING = 'utf-8'
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $window = (Resolve-Path scripts/mapid_windows/BlueMapIDLabWindow.cs).Path
+          function Build-Setup([string]$name, [string]$revision, [switch]$fault) {
+            $exe = Join-Path $env:RUNNER_TEMP $name
+            $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase3-recipe.txt'
+            [IO.File]::WriteAllText($pin, $revision, [Text.Encoding]::ASCII)
+            $argsCsc = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow',
+                         '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll',
+                         '/r:System.IO.Compression.dll',"/out:$exe",
+                         "/resource:$manifest,blue-mapid-tools.json","/resource:$pin,blue-mapid-recipe.txt")
+            if ($fault) { $argsCsc += '/define:MAPID_PHASE3_TEST_FAULTS' }
+            & $csc @argsCsc "$source" "$window"
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar $name." }
+          }
+          Build-Setup 'Blue-MapID-Lab.exe' $env:GITHUB_SHA
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            Build-Setup 'Blue-MapID-Baseline.exe' '301ae9712d4f85a8826deb05cab256816576dac7'
+            Build-Setup 'Blue-MapID-Download-QA.exe' $env:GITHUB_SHA -fault
+          }
+          $env:LC_ALL = 'C'
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $env:BLUE_MAPID_SETUP_HOSTED_MESA
+          if ((Get-FileHash $env:BLUE_MAPID_SETUP_HOSTED_MESA -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de CI inesperado.' }
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-play-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $env:BLUE_MAPID_SETUP_HOSTED_MESA "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar renderer de QA.' }
+          $env:BLUE_MAPID_PHYSICAL_NATIVE_AUTHORIZED = '1'
+          $qaLog = Join-Path $env:RUNNER_TEMP 'mapid-physical-exe-proof.log'
+          python -B qa/mapid_lab/verify_mapid_physical_exe.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $qaLog
+          if ($LASTEXITCODE -ne 0) { throw 'A prova do executável físico não passou.' }
+          $hits = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -match '^MAPID_PHYSICAL_EXE_PARITY_OK( |$)' })
+          if ($hits.Count -ne 1) { throw 'Falta prova do instalador real, atalho ou campo Hoenn.' }
+          $sha = (Get-FileHash -LiteralPath (Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt'),"MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha")
+      - name: Cifrar somente o instalador validado para o destinatário
+        shell: pwsh
+        run: |
+          # Only the Dot recipient can decrypt this handoff. Never upload the
+          # readable editor/installer, donor assets, runtime, or save fixtures.
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $payload = [IO.File]::ReadAllBytes($exe)
+          if ($payload.Length -gt 1048576 -or $payload[0] -ne 77 -or $payload[1] -ne 90) { throw 'Execução não corresponde ao instalador compilado.' }
+          $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $proof = [IO.File]::ReadAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt')).Trim()
+          if ($proof -cne "MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha") { throw 'A compilação não corresponde à prova da janela.' }
+          $aad = [Text.Encoding]::UTF8.GetBytes("$env:GITHUB_SHA`n$sha`nBlue-MapID-Lab.exe")
+          $key = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+          $nonce = [Security.Cryptography.RandomNumberGenerator]::GetBytes(12)
+          $cipher = [byte[]]::new($payload.Length)
+          $tag = [byte[]]::new(16)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $aes = [Security.Cryptography.AesGcm]::new($key, 16)
+          try {
+            $recipient = [Security.Cryptography.RSAParameters]::new()
+            $recipient.Modulus = [Convert]::FromBase64String('g2yZOCjS1m7LXMVjQ36eEPilrVXR0UyMqCiz7g7ryShWMptQ+BsuA1D/pDD3meISx/Y9PLlWazUQ/EVczTUBIAsj9GNeEm4EuNluBEwZi25wfIWSiQORLZ636jsPIVkunssi3v5DAD35lqsvysaO+gw+xPvRymxfQh1pO2TCn4Q5lCekOzfAuSOzBiu7LgJyEmMEChZ1oR34QB652mwEXLAggVZLSU0PCCeezyVjV9LFb0/QbMwI2MlBNyY4Y6CnnOuY0ZWzWeXAi9upjDSzcfn5qagjF6ddTO+pcR4QLNgFkU0oK5Bfgfz7FZUY2Mq9d+w7YxwvMfPP0YCY09XrQzynVXyk7BEhks/mtUEVfF+bU4wmOr//zWGrXrjZ4yldQJJN9iicOM/sQBNWmYhcBevViyDpb5gZHPPzUxr7EdhPNWpUxCLouusrAtg2xtXO89dOuYJLLLucdM6iCckM0SF3d+poLmUggZ09QOVxEP1iuRSKtVBFGnhBO4kA3VOp')
+            $recipient.Exponent = [Convert]::FromBase64String('AQAB')
+            $rsa.ImportParameters($recipient)
+            $wrapped = $rsa.Encrypt($key,[Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+            $aes.Encrypt($nonce,$payload,$cipher,$tag,$aad)
+            $record = @{ schema = 'blue-mapid-handoff-v1'; revision = $env:GITHUB_SHA; sha256 = $sha
+                         wrapped_key = [Convert]::ToBase64String($wrapped); nonce = [Convert]::ToBase64String($nonce)
+                         ciphertext = [Convert]::ToBase64String($cipher); tag = [Convert]::ToBase64String($tag) }
+            $record | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'mapid-sealed.json') -Encoding utf8
+          }
+          finally { $aes.Dispose(); $rsa.Dispose(); [Array]::Clear($key,0,$key.Length) }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: blue-mapid-recipient-encrypted
+          path: ${{ runner.temp }}/mapid-sealed.json
+          if-no-files-found: error
+          retention-days: 1
