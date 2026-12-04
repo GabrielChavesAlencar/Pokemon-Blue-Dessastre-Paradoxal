@@ -148,4 +148,4 @@ validados por leitura no Game.exe: 4 espécies e 6 slots em 3 times,
 sem luta, mapa de Paldea ou save. Não altera o total da região.
 
 
-A04o: [Los Platos → Nemona → Los Platos no mesmo candidato em memória](A04O_LOS_PLATOS_NEMONA_COMPOSICAO_QA.md), 102 passos planejados sobre terreno autêntico. A04n passou na luta Windows em separado; falta prova combinada e o inicial histórico de A03. Sem nova fase de campanha fechada.
+A04o: [Los Platos → Nemona → Los Platos validados juntos](A04O_LOS_PLATOS_NEMONA_COMPOSICAO_QA.md) em [Windows 47378489427](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47378489427): 104 passos, 2 transferências internas reais, 1 luta com Terastal, revisita sem duelo e 2 recusas em Mesagoza. Sem inicial histórico A03, instalação, serviços, abertura externa ou nova fase de campanha fechada.
