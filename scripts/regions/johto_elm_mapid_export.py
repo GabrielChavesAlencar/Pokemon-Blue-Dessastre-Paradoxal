@@ -161,7 +161,6 @@ def export_payload(*, current_index, current_tilesets, current_1002, current_map
     source=Path(__file__).resolve().parent
     callbacks={
         "Data/blue-mapid-johto-elm-prologue.rb": "JohtoElmMapIDPrologue.rb",
-        "Data/blue-mapid-johto-elm-authored-pilot.rb":"JohtoPilot.rb",
     }
     for rel,name in callbacks.items():
         if rel in existing_assets:
@@ -180,7 +179,8 @@ def export_payload(*, current_index, current_tilesets, current_1002, current_map
            "existing_tilesets_preserved":len(palette),"new_tileset_id":new_tid,
            "actors":inserted["pending_actor_binding"],"return":paired["reciprocal_typed_transfers"],
            "existing_verified_assets_reused":reused,"inherited_native_assets":inherited,
-           "passive_ruby_files":list(callbacks),"would_load_pilot_dependency_only_if_missing":True,
+           "passive_ruby_files":list(callbacks),"required_existing_johto_pilot":["regional_state","elm"],
+           "compatible_pilot_recipe":"fd2fdfdfe2f2aa3585a569bfd19d88880a2c65d9",
            "activation_requires":["central stable-role approval","runtime loader and explicit actor registration",
                                   "native real New Game, Elm choices, and exit confirmation on correct map",
                                   "consistent 991 integrated gate and travel regression"],

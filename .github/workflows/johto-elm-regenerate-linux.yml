@@ -19,8 +19,15 @@ jobs:
           ref: 5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf
           path: mapid-source
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fd2fdfdfe2f2aa3585a569bfd19d88880a2c65d9
+          path: mapid-delivered-pilot
+          sparse-checkout: scripts/regions/JohtoPilot.rb
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Verificar o adaptador sem jogo, saves ou Pokégear
-        run: ruby tests/johto_elm_mapid_prologue_fixture.rb "$PWD/scripts/regions/JohtoElmMapIDPrologue.rb"
+        run: ruby tests/johto_elm_mapid_prologue_fixture.rb "$PWD/scripts/regions/JohtoElmMapIDPrologue.rb" "$PWD/mapid-delivered-pilot/scripts/regions/JohtoPilot.rb"
       - name: Recuperar somente as entradas oficiais e gerar em staging descartável
         shell: bash
         run: |

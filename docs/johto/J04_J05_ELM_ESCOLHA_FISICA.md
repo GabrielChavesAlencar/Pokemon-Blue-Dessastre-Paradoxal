@@ -136,11 +136,11 @@ laboratório com pai 1002 e anexa um único tileset; nunca altera registros
 ou paletas anteriores.
 
 O resultado inclui 1002/1074/MapInfos/Tilesets, gráfico do laboratório, PBS
-de metadados `[1074]` e duas fontes Ruby **passivas em Data**. O instalador
+de metadados `[1074]` e uma fonte Ruby **passiva em Data**. O instalador
 é que decide carregá-las após compilar, chamar o registro de ator com o
 mapa e IDs atestados, e injetar as portas do prólogo. `JohtoPilot.rb` é
-dependência legada dos diálogos; carregar a cópia de apoio somente se
-`BlueJohtoPilot` ainda não existir no alvo. Reaproveita sprites e os
+dependência de diálogo (`regional_state`/`elm`) da revisão entregue `fd2fdfd`;
+a interface não exporta, altera nem carrega outra versão de JohtoPilot. Reaproveita sprites e os
 três autotiles Decades `water2`, `Waterfall2`, `Tall Grass` somente com os
 hashes confirmados; recusa substituir ativo de terceiro. A exportação não
 registra callbacks, não termina prólogo, não compila PBS, não dá inicial,

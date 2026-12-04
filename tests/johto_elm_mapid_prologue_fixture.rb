@@ -1,10 +1,13 @@
 require ARGV.fetch(0)
 M=BlueJohtoElmMapIDPrologue
-module BlueJohtoPilot
-  def self.regional_state; $state; end
-  def self.elm
-    $state["johto_pilot"] ||= {}
-    $state["johto_pilot"]["elm_intro"] = true
+require ARGV.fetch(1) if ARGV[1]
+unless defined?(BlueJohtoPilot)
+  module BlueJohtoPilot
+    def self.regional_state; $state; end
+    def self.elm
+      $state["johto_pilot"] ||= {}
+      $state["johto_pilot"]["elm_intro"] = true
+    end
   end
 end
 module BlueMapIDLabRegionalStart
@@ -22,6 +25,7 @@ module GameData
   end
 end
 Pokemon=Struct.new(:species,:level,:owner)
+def pbMessage(*); true; end
 def pbAddToPartySilent(mon); $player.party << mon; $add; end
 def _INTL(s,*); s; end
 def pbConfirmMessage(*); $prompt_effect&.call; $confirm; end
@@ -36,6 +40,7 @@ ids=M::ACTORS.keys.each_with_index.to_h { |k,i| [k,i+2] }
 check(!M.register(676,ids) && !M.register(1002,ids) && M.register(1074,ids), "not isolated")
 M::STARTERS.each do |species|
   $state={"version"=>1,"initial"=>"JOHTO","current"=>"JOHTO"}
+  $PokemonGlobal=Struct.new(:blue_regions).new($state)
   $player=Struct.new(:party).new([])
   $bag={"POKEGEAR"=>1}.freeze
   $confirm=$record=$add=true
