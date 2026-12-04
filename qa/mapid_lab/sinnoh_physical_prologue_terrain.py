@@ -6,13 +6,15 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from urllib.error import HTTPError, URLError
+import time
 
 from sinnoh_lab_author_stage import compose
 from sinnoh_lab_authored_stage import construct
 from sinnoh_lab_provenance import MARKER
 from sinnoh_source_download import (
     PACKS, SIZES, decrypt_ctr, mega_key, mega_url, provider_open, retry_download,
-    source_redirect, stream_to_file, verified_archive,
+    PAGES, TRANSIENT_HTTP, redirect_location, stream_to_file, verified_archive,
 )
 from sinnoh_physical_prologue_crosswalk import audit_sources, loads, need, walk_component
 from sinnoh_physical_prologue_evidence import load
@@ -40,9 +42,31 @@ def encrypt_ecb(key, data):
     return result.stdout
 
 
+def retry_pause(seconds):
+    if seconds >= 20:
+        raise TimeoutError("official provider bounded retries exhausted")
+    time.sleep(seconds)
+
+
 def fetch_maps(kind, output):
     need(kind=="maps", "only original map archive authorized")
-    key,nonce=mega_key(source_redirect(kind))
+    # Both URLs are the same author's resource, already in source_download.
+    # Try the short official path first and then the slug on transient errors.
+    location=None
+    for idx,page in enumerate(reversed(PAGES[kind]),1):
+        try:
+            print(f"SINNOH exact source page {idx}/2",flush=True)
+            location=redirect_location(page,kind)
+        except (URLError, TimeoutError, ConnectionError) as exc:
+            if isinstance(exc,HTTPError) and exc.code not in TRANSIENT_HTTP:
+                raise
+            print(f"SINNOH source page {idx}/2 transient: {type(exc).__name__}",flush=True)
+        if location:
+            break
+    if location is None:
+        raise TimeoutError("both verified paths to the original author unavailable")
+    key,nonce=mega_key(location)
+    print("SINNOH exact official MEGA identity confirmed",flush=True)
     with provider_open(mega_url(),kind) as response:
         stream_to_file(response,output,kind,lambda offset,data:
                        decrypt_ctr(lambda blocks: encrypt_ecb(key,blocks),nonce,offset,data))
@@ -139,7 +163,7 @@ def run(artifact_dir, *, expected_ref=HEAD_REF, after_audit=None):
         archive=work/PACKS["maps"][0]
         try:
             with archive.open("xb") as f:
-                retry_download("maps",f,fetch=fetch_maps)
+                retry_download("maps",f,fetch=fetch_maps,pause=retry_pause)
         except Exception as exc:
             # Do not disclose temporary provider URLs in exception chains.
             raise RuntimeError("Official exact Sinnoh archive unavailable: "+type(exc).__name__) from None
