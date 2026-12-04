@@ -1,12 +1,15 @@
 """Read-only W05a plan from pinned Kanto and Johto physical samples."""
 import base64
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
 import re
 import sys
 
-from baseline import DONOR_SHA, api
+from urllib.request import Request, urlopen
+
+from baseline import DONOR, DONOR_SHA, api
 from projection import Projection, Source, export_map_index, map_file
 from registry import empty, reserve, transition
 from verify_fixture import loads, text, require
@@ -24,7 +27,21 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+@lru_cache(maxsize=2)
+def exact_stock_blob(blob):
+    filename, size = STOCK_CONTROLS[blob]
+    url = f"https://raw.githubusercontent.com/{DONOR}/{DONOR_SHA}/Data/{filename}"
+    with urlopen(Request(url, headers={"User-Agent": "Blue-MapID-Lab"}), timeout=45) as response:
+        raw = response.read(size + 1)
+    require(len(raw) == size, "donor stock file length mismatch")
+    require(hashlib.sha1(b"blob " + str(size).encode() + b"\\0" + raw).hexdigest() == blob,
+            "donor Git blob hash mismatch")
+    return raw
+
+
 def binary(blob):
+    if blob in STOCK_CONTROLS:
+        return exact_stock_blob(blob)
     r = api("git/blobs/" + blob)
     raw = base64.b64decode("".join(r["content"].split()), validate=True)
     require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == blob,
@@ -32,20 +49,27 @@ def binary(blob):
     return raw
 
 
+# Exact Data tree 7def4fecd4196a4f788b1984805c3de6af1aacf3 at DONOR_SHA.
+# Download the two required files from the same upstream commit without its
+# rate-limited metadata API. Source blobs and the full map ID inventory are pinned.
+STOCK_MAP_RANGES = (
+    (1, 1), (22, 22), (32, 33), (42, 43), (48, 48), (76, 275),
+)
+STOCK_CONTROLS = {
+    "6901f5fa54bcb3ee7d4fe98d40b2912185501b30": ("MapInfos.rxdata", 10343),
+    "15ecd8990c28b95835d3dbb9a0e62eb25a0dd8cc": ("Tilesets.rxdata", 339391),
+}
+STOCK_MAPINFOS = "6901f5fa54bcb3ee7d4fe98d40b2912185501b30"
+STOCK_TILESETS = "15ecd8990c28b95835d3dbb9a0e62eb25a0dd8cc"
+
+
 def read_donor():
-    revision = api("git/commits/" + DONOR_SHA)
-    require(revision["sha"] == DONOR_SHA, "unexpected donor revision")
-    root = api("git/trees/" + revision["tree"]["sha"])
-    directory, = [r for r in root["tree"] if r["path"] == "Data" and r["type"] == "tree"]
-    tree = api("git/trees/" + directory["sha"])
-    require(not tree.get("truncated") and tree["sha"] == directory["sha"], "donor tree mismatch")
-    data = {r["path"]: r["sha"] for r in tree["tree"] if r["type"] == "blob"}
-    map_paths = {k:v for k,v in data.items() if re.fullmatch(r"Map[0-9]+\.rxdata", k)}
-    info_raw = binary(data["MapInfos.rxdata"])
+    info_raw = binary(STOCK_MAPINFOS)
     idx = loads(info_raw)
-    require(len(idx) == len(map_paths) == 207 and max(idx) == 275 and
-            {map_file(i) for i in idx} == set(map_paths), "stock source changed")
-    return idx, info_raw, data["Tilesets.rxdata"]
+    exact = {i for first, last in STOCK_MAP_RANGES for i in range(first, last + 1)}
+    require(len(idx) == len(exact) == 207 and set(idx) == exact and max(idx) == 275,
+            "stock source changed")
+    return idx, info_raw, STOCK_TILESETS
 
 
 def summarize(raw):
