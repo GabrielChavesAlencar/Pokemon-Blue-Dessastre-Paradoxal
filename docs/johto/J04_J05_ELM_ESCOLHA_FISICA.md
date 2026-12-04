@@ -47,3 +47,33 @@ a história como concluída.
 4. Só depois testar nativamente no Windows autorizado em sessão descartável
    (nenhum teste iniciado neste lote). Continuar precisa reabrir a mesma escolha,
    sem editar saves preexistentes. Não contar este recibo como jogo pronto.
+
+## Geração repetida e proposta de registro
+
+Em [47394975779](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47394975779/job/145257975306)
+o mesmo gerador oficial produziu fisicamente a sala 20×16 em **997 temporário**,
+Map SHA-256 `9079a6e05409e160ec09a3f3fc444f145ae92e2fcfa9ec2ea9b12f74b05fecb6`,
+gráfico SHA-256 `39fef3a3c34a7027fe2e46f9e0cf9282a8d48338cc3bb4491bbac37f888a24d4`,
+porta `(9,12)` com gatilho 1 e comandos `[201,0]`. Resultado confirmado por
+parse binário. 0 atores/bolas registrados; 0 arquivos distribuídos. Não se usa
+o 997 desse staging nem se substitui o 676 prévio.
+
+**Proposta para discussão no registro: 1074** como `JOHTO_NEW_BARK_ELM_LAB`.
+Consulta aos registros/projeções (14 refs incluindo main, os ramos relevantes
+de Johto/MapID, atalho/iniciais e receita entregue `fd2fdfd`) encontra 74 papéis
+ocupando **1000–1073**, nenhum 1074 ou reserva de compatibilidade; busca também
+em 32 arquivos da receita distribuída (migração, fixtures, `registry`, instalador e
+documentação), sem referências ao número. Ausência da tabela não equivale à
+vaga física: antes de efetivar, centralizar o vínculo em
+`qa/mapid_lab/extended_registry.json` e `docs/MAPIDS_REGISTRO_CENTRAL.md`,
+conferindo índice, arquivos, recibos, PBS e branches aplicáveis na integração.
+Somar um mapa muda 990→991; manter o gate de composição/viagem consistente, sem
+remover as verificações dos outros mapas.
+
+Compatibilidade de jogos: a modalidade física só existe para uma **aventura
+nova** criada com recibo positivo de prólogo. Não inferir por faltar flag
+antiga, por estar em Johto ou por a equipe estar vazia em visita. Não limitar
+a circulação nem oferecer outro inicial aos saves que já receberam Pokémon no
+menu anterior. Na futura integração, a interação exige `prologue_pending?`,
+a escolha verdadeira informa `record_prologue_starter!`, e só se avalia
+`finish_prologue!` no ponto de retorno físico que tiver prova.
