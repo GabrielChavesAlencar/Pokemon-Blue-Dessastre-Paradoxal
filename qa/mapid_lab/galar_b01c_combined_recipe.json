@@ -1,0 +1,104 @@
+{
+  "schema": "blue-mapid-galar-b01c-combined-detached-v1",
+  "ids": [
+    7000,
+    7011,
+    7001,
+    7023
+  ],
+  "scratch_only": true,
+  "enabled_in_product": false,
+  "records": [
+    [
+      7000,
+      "N",
+      25,
+      7011,
+      "S",
+      14
+    ],
+    [
+      7011,
+      "N",
+      17,
+      7001,
+      "S",
+      16
+    ]
+  ],
+  "actions": [
+    {
+      "from": 7001,
+      "x": 11,
+      "y": 11,
+      "approach": [
+        11,
+        12
+      ],
+      "look": 8,
+      "command": [
+        0,
+        7023,
+        13,
+        16,
+        8,
+        0
+      ]
+    },
+    {
+      "from": 7023,
+      "x": 13,
+      "y": 17,
+      "approach": [
+        13,
+        16
+      ],
+      "look": 2,
+      "command": [
+        0,
+        7001,
+        11,
+        12,
+        2,
+        0
+      ]
+    }
+  ],
+  "gate_open_in_product": false,
+  "shops": false,
+  "train": false,
+  "starter_story": false,
+  "saves": false,
+  "keep_closed": [
+    [
+      7000,
+      0,
+      18
+    ],
+    [
+      7001,
+      19,
+      0
+    ],
+    [
+      7023,
+      14,
+      3
+    ],
+    [
+      7023,
+      4,
+      8
+    ],
+    [
+      7023,
+      22,
+      8
+    ]
+  ],
+  "prerequisite_runs": [
+    47312063105,
+    47316945611,
+    47317599733
+  ]
+}

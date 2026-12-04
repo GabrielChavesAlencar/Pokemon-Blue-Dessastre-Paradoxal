@@ -1,0 +1,23 @@
+name: "MapID Lab Galar | combined B01c detachable proof"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01c-combined-parked]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01c-combined-parked.yml'
+      - 'qa/mapid_lab/galar_b01c_combined*'
+      - 'qa/mapid_lab/test_galar_b01c_combined.py'
+permissions:
+  contents: read
+jobs:
+  combined-light:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
+      - run: python3 -m py_compile qa/mapid_lab/galar_b01c_combined_native.py
+      - run: ruby -c qa/mapid_lab/galar_b01c_combined_native.rb
+      - run: ruby -ryaml -e 'YAML.load_file(ARGV.fetch(0))' docs/galar/qa/B01C_COMBINED_WINDOWS_DRAFT.yml
