@@ -1,0 +1,78 @@
+name: MapID Windows - Atalho na área de trabalho
+on:
+  push:
+    branches: [qa/mapid-desktop-shortcut]
+permissions:
+  contents: read
+env:
+  BLUE_MAPID_PINNED_RECIPE: 'fd2fdfdfe2f2aa3585a569bfd19d88880a2c65d9'
+jobs:
+  shortcut:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-desktop-shortcut'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Compilar instalador e provar atalho sem remontar o jogo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $window = (Resolve-Path scripts/mapid_windows/BlueMapIDLabWindow.cs).Path
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-shortcut-recipe.txt'
+          [IO.File]::WriteAllText($pin,$env:BLUE_MAPID_PINNED_RECIPE,[Text.Encoding]::ASCII)
+          $argsCsc = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow',
+                       '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll',
+                       '/r:System.IO.Compression.dll',"/out:$exe",
+                       "/resource:$manifest,blue-mapid-tools.json","/resource:$pin,blue-mapid-recipe.txt")
+          & $csc @argsCsc "$source" "$window"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o instalador.' }
+          $proof = @(& ./qa/mapid_lab/verify_desktop_shortcut.ps1 -Installer $exe -Revision $env:BLUE_MAPID_PINNED_RECIPE -Csc $csc)
+          $proof | Write-Output
+          if (@($proof | Where-Object { $_ -match '^MAPID_DESKTOP_SHORTCUT_OK ' }).Count -ne 1) { throw 'Faltou a prova real do atalho.' }
+          $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'mapid-shortcut-proof.txt'),"MAPID_DESKTOP_SHORTCUT_EXE_VERIFIED $sha")
+          Write-Output "MAPID_DESKTOP_SHORTCUT_EXE_VERIFIED revision=$env:BLUE_MAPID_PINNED_RECIPE exe_sha256=$sha"
+      - name: Cifrar somente o instalador validado para o destinatário
+        shell: pwsh
+        run: |
+          # Only the Dot recipient can decrypt this handoff. Never upload the
+          # readable editor/installer, donor assets, runtime, or save fixtures.
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $payload = [IO.File]::ReadAllBytes($exe)
+          if ($payload.Length -gt 1048576 -or $payload[0] -ne 77 -or $payload[1] -ne 90) { throw 'Execução não corresponde ao instalador compilado.' }
+          $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $proof = [IO.File]::ReadAllText((Join-Path $env:RUNNER_TEMP 'mapid-shortcut-proof.txt')).Trim()
+          if ($proof -cne "MAPID_DESKTOP_SHORTCUT_EXE_VERIFIED $sha") { throw 'A compilação não corresponde à prova da janela.' }
+          $aad = [Text.Encoding]::UTF8.GetBytes("$env:BLUE_MAPID_PINNED_RECIPE`n$sha`nBlue-MapID-Lab.exe")
+          $key = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+          $nonce = [Security.Cryptography.RandomNumberGenerator]::GetBytes(12)
+          $cipher = [byte[]]::new($payload.Length)
+          $tag = [byte[]]::new(16)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $aes = [Security.Cryptography.AesGcm]::new($key, 16)
+          try {
+            $recipient = [Security.Cryptography.RSAParameters]::new()
+            $recipient.Modulus = [Convert]::FromBase64String('g2yZOCjS1m7LXMVjQ36eEPilrVXR0UyMqCiz7g7ryShWMptQ+BsuA1D/pDD3meISx/Y9PLlWazUQ/EVczTUBIAsj9GNeEm4EuNluBEwZi25wfIWSiQORLZ636jsPIVkunssi3v5DAD35lqsvysaO+gw+xPvRymxfQh1pO2TCn4Q5lCekOzfAuSOzBiu7LgJyEmMEChZ1oR34QB652mwEXLAggVZLSU0PCCeezyVjV9LFb0/QbMwI2MlBNyY4Y6CnnOuY0ZWzWeXAi9upjDSzcfn5qagjF6ddTO+pcR4QLNgFkU0oK5Bfgfz7FZUY2Mq9d+w7YxwvMfPP0YCY09XrQzynVXyk7BEhks/mtUEVfF+bU4wmOr//zWGrXrjZ4yldQJJN9iicOM/sQBNWmYhcBevViyDpb5gZHPPzUxr7EdhPNWpUxCLouusrAtg2xtXO89dOuYJLLLucdM6iCckM0SF3d+poLmUggZ09QOVxEP1iuRSKtVBFGnhBO4kA3VOp')
+            $recipient.Exponent = [Convert]::FromBase64String('AQAB')
+            $rsa.ImportParameters($recipient)
+            $wrapped = $rsa.Encrypt($key,[Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+            $aes.Encrypt($nonce,$payload,$cipher,$tag,$aad)
+            $record = @{ schema = 'blue-mapid-handoff-v1'; revision = $env:BLUE_MAPID_PINNED_RECIPE; sha256 = $sha
+                         wrapped_key = [Convert]::ToBase64String($wrapped); nonce = [Convert]::ToBase64String($nonce)
+                         ciphertext = [Convert]::ToBase64String($cipher); tag = [Convert]::ToBase64String($tag) }
+            $record | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'mapid-sealed.json') -Encoding utf8
+          }
+          finally { $aes.Dispose(); $rsa.Dispose(); [Array]::Clear($key,0,$key.Length) }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: blue-mapid-recipient-encrypted
+          path: ${{ runner.temp }}/mapid-sealed.json
+          if-no-files-found: error
+          retention-days: 1
