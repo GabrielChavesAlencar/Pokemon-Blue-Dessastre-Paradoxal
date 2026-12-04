@@ -7,6 +7,8 @@ name: "Kalos · Perfil isolado Shalour–R12–Coumarine"
       - 'qa/kalos_r12_corridor/**'
       - '.github/workflows/kalos-r12-parent-build-only.yml'
       - 'tests/kalos_r12_hosted_build_static.rb'
+      - 'docs/kalos/PLANO_EXECUCAO_WORKFLOWS.md'
+      - 'tests/kalos_campaign_plan_contract.rb'
       - 'tests/test_kalos_r12_corridor.py'
       - 'tests/test_kalos_r12_mapid_overlay.py'
       - 'tests/kalos_r12_source_gate_contract.rb'
@@ -34,6 +36,8 @@ jobs:
             /qa/kalos_r12_corridor/
             /.github/workflows/kalos-r12-parent-build-only.yml
             /tests/kalos_r12_hosted_build_static.rb
+            /docs/kalos/PLANO_EXECUCAO_WORKFLOWS.md
+            /tests/kalos_campaign_plan_contract.rb
             /tests/test_kalos_r12_corridor.py
             /tests/test_kalos_r12_mapid_overlay.py
             /tests/kalos_r12_source_gate_contract.rb
@@ -45,6 +49,7 @@ jobs:
       - name: Validar o workflow reutilizável sem compilação Windows
         run: |
           ruby tests/kalos_r12_hosted_build_static.rb
+          ruby tests/kalos_campaign_plan_contract.rb
           script="$(mktemp -t kalos-r12-ps-XXXXXXXX.ps1)"
           ruby tests/kalos_r12_hosted_build_static.rb --print-powershell > "$script"
           R12_PS_SCRIPT="$script" pwsh -NoProfile -Command '

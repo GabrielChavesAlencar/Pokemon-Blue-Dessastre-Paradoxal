@@ -23,7 +23,7 @@ ps = build.fetch("run")
 commands = ps.lines.grep(/& \$exe/)
 abort "only one build-only installer call, no game command" unless commands.map(&:strip) ==
     ['& $exe --install | Tee-Object -FilePath $buildLog']
-abort "unexpected play, tests, upload, or ref override" if body.match?(/--play|continue|upload-artifact|\$env:GITHUB_REF\s*=|verify.phase2|\.sav\b/i)
+abort "unexpected play, tests, upload, or ref override" if body.match?(/--play|\bcontinue\b|upload-artifact|\$env:GITHUB_REF\s*=|verify.phase2|\.sav\b/i)
 abort "no pinned original deployment verifier" unless ps.include?('check_hosted_parent_build.py "$deployment" "$cache" "$seven" "pinned-recipe/scripts/mapid_windows/deployment.py"')
 runner = File.read(File.join(__dir__, "..", "qa/kalos_r12_corridor/check_hosted_parent_build.py"))
 hard = [
