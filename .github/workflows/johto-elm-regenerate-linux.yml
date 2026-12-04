@@ -2,7 +2,7 @@ name: Johto - regenerate the original authored Elm geometry privately
 on:
   push:
     branches: [dot/johto-campaign-r45]
-    paths: ['.github/workflows/johto-elm-regenerate-linux.yml', 'tests/check_johto_elm_regeneration.py']
+    paths: ['.github/workflows/johto-elm-regenerate-linux.yml', 'tests/check_johto_elm_regeneration.py','scripts/regions/johto_elm_qa_composition.py','scripts/regions/JohtoElmMapIDPrologue.rb','tests/johto_elm_mapid_prologue_fixture.rb']
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,8 @@ jobs:
           ref: 5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf
           path: mapid-source
           persist-credentials: false
+      - name: Verificar o adaptador sem jogo, saves ou Pokégear
+        run: ruby tests/johto_elm_mapid_prologue_fixture.rb "$PWD/scripts/regions/JohtoElmMapIDPrologue.rb"
       - name: Recuperar somente as entradas oficiais e gerar em staging descartável
         shell: bash
         run: |
@@ -33,6 +35,6 @@ jobs:
           git -C "$game" config core.autocrlf false
           git -C "$game" -c http.version=HTTP/1.1 fetch -q --no-tags --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
           git -C "$game" sparse-checkout init --no-cone
-          printf '%s\n' '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' '/Graphics/Autotiles/water2.png' '/Graphics/Autotiles/Waterfall2.png' '/Graphics/Autotiles/Tall Grass.png' | git -C "$game" sparse-checkout set --no-cone --stdin
+          printf '%s\n' '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' '/Graphics/Characters/NPC_HGSS_Professor_Elm.png' '/Graphics/Autotiles/water2.png' '/Graphics/Autotiles/Waterfall2.png' '/Graphics/Autotiles/Tall Grass.png' | git -C "$game" sparse-checkout set --no-cone --stdin
           git -C "$game" -c http.version=HTTP/1.1 checkout -q --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
           PYTHONPATH="$PWD/mapid-source" python3 tests/check_johto_elm_regeneration.py --sandbox "$sandbox"

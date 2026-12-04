@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+from hashlib import sha256
 
 from qa.unified_campaign import johto_author_geometry as geometry
 from qa.unified_campaign import johto_author_new_bark as opening
@@ -67,10 +69,37 @@ def run(sandbox):
     graphic = digest(out/"Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png")
     if preview.ensure_base(root/"game") != before:
         raise ValueError("Base assets changed")
-    print(json.dumps({"marker":"JOHTO_ELM_REGENERATED_STAGING_ONLY",
+    project=Path(__file__).resolve().parents[1]
+    sys.path.insert(0,str(project/"scripts/regions"))
+    from johto_elm_qa_composition import compose
+    # QA consumes a separate town proposal, not the complete low-ID map
+    # (whose other doors intentionally still point to temporary homes).
+    town, = [entry for entry in index["maps"] if entry["symbol"]=="JOHTO_NEW_BARK_TOWN"]
+    old_town=town["destination_id"]
+    author_maps=[m for m in index["maps"] if m.get("source_id") is not None]
+    author_paths=[out/"Data"/f"Map{a['destination_id']:03d}.rxdata" for a in author_maps]
+    if len(author_paths)!=74 or len(set(author_paths))!=74:
+        raise ValueError("Author exterior index no longer has 74 stable source identities")
+    before_maps={p:digest(p) for p in author_paths}
+    warps=json.loads((project/"data/regions/johto-stage07-warps.json").read_text(encoding="utf8"))
+    story=json.loads((project/"data/regions/johto-stage08-story.json").read_text(encoding="utf8"))
+    artifact=compose(lab=map_path.read_bytes(),town=(out/"Data"/f"Map{old_town:03d}.rxdata").read_bytes(),
+                     art=(out/"Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png").read_bytes(),
+                     old_lab=mid,old_town=old_town,warps=warps,story=story,
+                     preserved_author_maps=len(author_paths))
+    composed=artifact.pop("qa_room_only_bytes")
+    if any(digest(p)!=h for p,h in before_maps.items()):
+        raise ValueError("The module changed an authored Johto map")
+    assets=root/"game"/"Graphics/Characters"
+    elf=assets/"NPC_HGSS_Professor_Elm.png"
+    if elf.is_file() and not elf.is_symlink() and elf.read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        artifact["elm_sprite_from_pinned_decades"]=digest(elf)
+    else:
+        artifact["elm_sprite_from_pinned_decades"]=None
+    print(json.dumps({"marker":"JOHTO_ELM_REGENERATED_AND_QA_COMPOSED",
           "recipe":EXPECTED_RECIPE,"decades_commit":preview.BASE_REV,"lab_role":ROLE,
           "temporary_id_not_reserved":mid,"room_sha256":digest_out,"lab_graphic_sha256":graphic,
-          "extents":[20,16],"real_event_bytes":events,"playable":False,
+          "extents":[20,16],"real_event_bytes":events,"playable":False,"composed_room_sha256":sha256(composed).hexdigest(),"composition":artifact,
           "active_actor_or_balls":0,"can_install":False},separators=(",",":")))
 
 
