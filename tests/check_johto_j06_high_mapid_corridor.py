@@ -7,7 +7,7 @@ import shutil
 
 from check_johto_j19_official_terrain_receipt import AUTHOR_SHA256, LEDGER_COMMIT, SIZE, archive_member, member
 from check_johto_j20d_gatehouse_donor import LEDGER_SHA, sha
-from johto_j19_dry_candidates import PBS_MEMBER, DIRECTIONS, _author_edges, _step, _surface, edge_witnesses
+from johto_j19_dry_candidates import PBS_MEMBER, DIRECTIONS, _author_edges, _step, _surface, _table, edge_witnesses
 from server.ruby_marshal import RubyObject, loads, text
 
 CORRIDOR = ((79, 1002), (104, 1026), (80, 1003), (105, 1027), (106, 1028), (81, 1004))
@@ -43,12 +43,20 @@ def route(surfaces, authored):
             links.setdefault(right, []).append(left)
         observed.append({"from": dest_id, "to": target_id, "pbs_edge": matched[0] if matched else None,
                          "dry_seams": len(cells)})
-    if WORLD_START[1] not in surfaces[WORLD_START[0]].dry_mask:
-        raise ValueError("The exact travel start is not a conservative dry tile")
+    exact = WORLD_START[1] in surfaces[WORLD_START[0]].dry_mask
+    seeds = [WORLD_START] if exact else sorted(point for point in links if point[0] == WORLD_START[0])
+    rooms = search(surfaces, links, seeds)
+    return {"exact_native_arrival_within_dry_mask": exact, "matched_edges": observed,
+            "dry_route_start_basis": "EXACT_NATIVE_ARRIVAL" if exact else "DONOR_NEW_BARK_BORDER_ONLY", **rooms}
 
-    parents = {WORLD_START: None}
-    queue = deque([WORLD_START])
-    max_seen, finish = WORLD_START, None
+
+def search(surfaces, links, seeds):
+    if not seeds:
+        return {"full_dry_path": False, "map_steps": 0, "most_advanced": None,
+                "route_trace": [], "reverse_checked": False}
+    parents = dict.fromkeys(seeds)
+    queue = deque(seeds)
+    max_seen, finish = seeds[0], None
     while queue:
         here = queue.popleft()
         mid, xy = here
@@ -78,8 +86,7 @@ def route(surfaces, authored):
         elif (sa, (ax, ay)) not in links.get((sb, (bx, by)), ()):
             raise ValueError("Non-reversible source border")
     return {"full_dry_path": finish is not None, "map_steps": len(full)-1,
-            "most_advanced_from_exact_travel_start": MAPID[max_seen[0]],
-            "matched_edges": observed, "route_trace": full, "reverse_checked": True}
+            "most_advanced": MAPID[max_seen[0]], "route_trace": full, "reverse_checked": True}
 
 
 def verify(archive, ledger, tool):
@@ -94,6 +101,7 @@ def verify(archive, ledger, tool):
     infos = loads(member(tool, archive, "MapInfos.rxdata"))
     palettes = loads(member(tool, archive, "Tilesets.rxdata"))
     surfaces = {}
+    arrival_layers = []
     for source, stable in CORRIDOR:
         row = rows[source]
         raw = member(tool, archive, f"Map{source:03d}.rxdata")
@@ -103,10 +111,20 @@ def verify(archive, ledger, tool):
                 or obj.attrs.get("@tileset_id") != row["tileset"]):
             raise ValueError("Native terrain ownership changed")
         surfaces[source] = _surface(obj, palettes)  # Reject overlay and any event bytes.
+        if source == WORLD_START[0]:
+            (width, height, _), data = _table(obj.attrs['@data'], 3)
+            _, tags = _table(palettes[row['tileset']].attrs['@terrain_tags'], 1)
+            _, priorities = _table(palettes[row['tileset']].attrs['@priorities'], 1)
+            _, passages = _table(palettes[row['tileset']].attrs['@passages'], 1)
+            x, y = WORLD_START[1]
+            arrival_layers = [dict(tile=i, tag=tags[i], priority=priorities[i], passage=passages[i])
+                              for i in (data[x + width*(y+height*z)] for z in range(3))]
     paths = route(surfaces, _author_edges(archive_member(tool, archive, PBS_MEMBER)))
     return {"marker": "JOHTO_J06_MAPID_CORRIDOR_TERRAIN_ONLY", "ledger_commit": LEDGER_COMMIT,
             "author_sha256": AUTHOR_SHA256, "maps_verified": len(surfaces),
-            **paths, "campaign_gates_opened": 0, "writes": 0}
+            **paths, "exact_arrival_donor_layers": arrival_layers,
+            "full_route_from_actual_spawn_proven": paths["exact_native_arrival_within_dry_mask"] and paths["full_dry_path"],
+            "campaign_gates_opened": 0, "writes": 0}
 
 
 if __name__ == "__main__":
