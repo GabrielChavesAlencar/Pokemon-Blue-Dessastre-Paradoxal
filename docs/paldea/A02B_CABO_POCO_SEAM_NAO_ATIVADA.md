@@ -21,3 +21,7 @@ sem invocar reposição artificial após o início do percurso e sem abrir
 a campanha. Um passo de ida e outro de volta devem preservar posição esperada,
 passabilidade da chegada e estado local. Uma falha mantém as duas pontas
 fechadas; reteste só o teste da ligação corrigida. Até passar, **A02 não fecha**.
+
+Complemento: a [prova estática com a paleta oficial exata](PALETA_KANTO_COMPOSICAO_ESTATICA.md)
+validou a aproximação sul e o cap de Poco Path, com o Kanto preservado.
+Ainda não houve mapa carregado nem travessia no Game.exe em Poco Path.
