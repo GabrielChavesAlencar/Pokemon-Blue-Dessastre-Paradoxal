@@ -39,6 +39,7 @@ class ThanksAtIki:
         self.__campaign,self.__player,self.__rescue_scene,self.__actors,self.__storage=fields
         self.__state="waiting_for_owned_return"
         self.__scene=None
+        self.__festival_claimed=False
 
     @property
     def stage(self):
@@ -101,3 +102,10 @@ class ThanksAtIki:
         self.__cue(cue,"HALA","invites_to_next_story_day_festival")
         require(self.__state=="stone_in_hala_custody","invite is not yet due or already issued")
         self.__state="festival_invited"
+
+    def claim_festival_invitation(self,campaign,player,actors):
+        """Consume one invitation without enabling the actual festival."""
+        require(self.__state=="festival_invited" and campaign is self.__campaign and
+                player is self.__player and actors is self.__actors and not self.__festival_claimed,
+                "not the owned, unclaimed Iki invitation")
+        self.__festival_claimed=True
