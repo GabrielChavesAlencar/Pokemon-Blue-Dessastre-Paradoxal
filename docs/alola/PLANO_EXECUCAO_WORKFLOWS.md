@@ -49,3 +49,5 @@ Os três recortes AL01a/AL01b/AP são subtarefas de **um** lote AL01. Itens opci
 
 - [AP06g, Rota 1 ↔ Iki](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47326496282): ida e volta descartáveis após vitória e derrota reais contra o primeiro Hau (Rowlet, Popplio Lv. 5), sem saves ou mudança no mundo instalado.
 - [AP04b, trilha de Mahalo 6028](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47328520721): 98 passos, 4 recusas físicas, duas escadas, ambas as extremidades fechadas e sem conexão com Iki. Com AP02b e AP03b, são **3 terrenos testados em isolamento**, e só **1 ligação testada em memória**. Plank Bridge, 6029, prólogo e ligações da campanha continuam fora dessa contagem; AL01 não concluído.
+
+- [Plank Bridge: prova de identidade e proposta futura](ALOLA_PLANK_BRIDGE_PROVENIENCIA.md): dados USUM separam a ponte da trilha e das ruínas; só uma candidatura inicial sem número. Não abre saída nem altera AL01/AL07.
