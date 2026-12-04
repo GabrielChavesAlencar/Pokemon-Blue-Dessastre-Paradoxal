@@ -52,6 +52,13 @@ class BaselineRegression(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             p.events(self.rows, self.layouts, wrong)
 
+    def test_generated_league_dispatch_follows_real_shared_attempt_runtime(self):
+        source = p.PROJECT / "scripts/regions/kalos_league_wings.py"
+        self.assertEqual(p.dispatch_module(source.read_text(encoding="utf-8")), "BlueKalosLeagueEntry")
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            p.dispatch_module('event_page(script=f"BlueKalosFake.{callback}")\n' +
+                              'event_page(script=f"BlueKalosOther.{callback}")\n')
+
     def test_changed_pin_or_removed_license_cannot_qualify_as_official_donor(self):
         altered = deepcopy(self.kanto)
         altered["sha256"] = "0" * 64

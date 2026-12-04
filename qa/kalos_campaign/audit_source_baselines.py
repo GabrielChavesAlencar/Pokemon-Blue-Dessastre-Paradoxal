@@ -1,5 +1,6 @@
 """K01 E/D: source-only ownership/callback and approved donor-recipe audit."""
 from argparse import ArgumentParser
+import ast
 from collections import Counter
 from hashlib import sha256
 from importlib import import_module
@@ -39,14 +40,38 @@ BLOCKED_ASSETS = ("KA18 exact Serena/Calem battle back sprites",
                   "KA21 approved R22 waterfall palette receipt")
 
 
+def dispatch_module(source_text):
+    targets = set()
+    for node in ast.walk(ast.parse(source_text)):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name) or node.func.id != "event_page":
+            continue
+        for kw in node.keywords:
+            if kw.arg != "script" or not isinstance(kw.value, ast.JoinedStr) or len(kw.value.values) != 2:
+                continue
+            prefix, callback = kw.value.values
+            if (isinstance(prefix, ast.Constant) and type(prefix.value) is str and
+                isinstance(callback, ast.FormattedValue) and isinstance(callback.value, ast.Name) and
+                callback.value.id in ("callback", "script", "handler") and
+                re.fullmatch(r"BlueKalos[A-Za-z0-9]+\.", prefix.value)):
+                targets.add(prefix.value[:-1])
+    require(len(targets) == 1, "Missing or ambiguous generated event dispatch module")
+    return next(iter(targets))
+
+
 def event_binding_sources(project=PROJECT):
+    regions = (project / "scripts/regions").resolve()
     for source, attribute in BINDERS.items():
         mod = import_module(source)
-        path = project / "scripts/regions" / mod.RUNTIME
-        require(Path(mod.__file__).resolve().is_relative_to((project / "scripts/regions").resolve())
-                and RUNTIME_NAME.fullmatch(path.name) and path.is_file() and not path.is_symlink(),
+        author = Path(mod.__file__)
+        require(author.resolve().is_relative_to(regions), "Binder escaped current source: " + source)
+        target = dispatch_module(author.read_text(encoding="utf-8-sig"))
+        # League Wings shares the entry runtime's attempt state; use the generated
+        # module reference, not the binder's separate helper runtime filename.
+        path = regions / (target.removeprefix("Blue") + ".rb")
+        require(RUNTIME_NAME.fullmatch(path.name) and path.is_file() and not path.is_symlink(),
                 "Binder runtime escaped current source: " + source)
         ruby = path.read_text(encoding="utf-8-sig")
+        require(re.search(r"^module " + target + r"\s*$", ruby, re.M), "Runtime declares a different module")
         methods = set(re.findall(r"^ +def self\.([a-z_][a-zA-Z0-9_]*[!?]?)(?=\s|\(|$)", ruby, re.M))
         yield source, getattr(mod, attribute), methods
 
