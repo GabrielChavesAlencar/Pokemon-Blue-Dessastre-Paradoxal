@@ -8,6 +8,8 @@ name: "Kalos · K03 abertura, Viola e PBS"
       - 'tests/test_kalos_campaign_k03_pbs.py'
       - 'scripts/regions/kalos_opening_battle_data.py'
       - 'scripts/regions/KalosOpeningStory.rb'
+      - 'scripts/regions/kalos_opening_story_events.py'
+      - 'qa/kalos_campaign/k03_opening_mapid_slice.json'
       - 'scripts/regions/KalosOpeningBattle.rb'
       - 'scripts/regions/KalosPostViola.rb'
 permissions:
@@ -26,6 +28,7 @@ jobs:
             /scripts/battle_polish/Regions.rb
             /server/ruby_marshal.py
             /site/public/data/regions.json
+            /qa/kalos_campaign/k03_opening_mapid_slice.json
             /tests/kalos_campaign_k03_progression.rb
             /tests/test_kalos_campaign_k03_pbs.py
       - name: Testar estados de abertura com fixtures Ruby e PBS

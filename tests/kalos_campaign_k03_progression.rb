@@ -27,16 +27,35 @@ Pokemon = Struct.new(:species,:egg,:fainted) do
   def fainted?; fainted; end
 end
 Player = Struct.new(:party,:badges)
+Command=Struct.new(:code,:parameters)
+Event=Struct.new(:id,:name,:map_id,:x,:y,:list)
+Map=Struct.new(:map_id,:events)
+Actor=Struct.new(:event) do
+  def pbFacingEvent(_); event; end
+end
+def physical(action, legacy_id=nil)
+  high,id,name,x,y=BlueKalosOpening::OPENING_CONTACTS.fetch(action)
+  map_id=legacy_id || high
+  list=[Command.new(355,["BlueKalosOpening.#{action}"]),Command.new(0,[])]
+  ev=Event.new(id,name,map_id,x,y,list)
+  $game_map=Map.new(map_id,{id=>ev})
+  $game_player=Actor.new(ev)
+  ev
+end
 def _INTL(text,*); text; end
 def pbMessage(text, options=nil, *)
   $messages << text
+  $dialogue_hook.call(text) if $dialogue_hook
   options ? $pick : nil
 end
-def pbConfirmMessage(*); $confirm; end
+def pbConfirmMessage(*)
+  $confirm_hook.call if $confirm_hook
+  $confirm
+end
 def pbAddPokemonSilent(id, level)
   $adds << [id,level]
   return false unless $accept
-  $player.party << Pokemon.new(id,false,false)
+  $player.party << Pokemon.new($misdeliver || id,false,false) unless $silent_no_add
   true
 end
 def pbReceiveItem(id, quantity=1)
@@ -53,12 +72,25 @@ def setup(region)
   $PokemonGlobal.blue_regions = BlueRegions.new_state(region)
   $player = Player.new([],Array.new(8,true))
   $adds=[]; $fights=[]; $messages=[]; $claims=[]
+  $game_map=nil; $game_player=nil; $dialogue_hook=nil; $confirm_hook=nil
+  $silent_no_add=false; $misdeliver=nil
   $bag=Hash.new(0); $pick=0; $confirm=true; $accept=true; $win=false; $tm_move=:INFESTATION
   $PokemonGlobal.blue_regions
 end
 opening = BlueKalosOpening
 battle = BlueKalosOpeningBattle
 post = BlueKalosPostViola
+producer=File.read(File.join(ROOT,"scripts/regions/kalos_opening_story_events.py"))
+areas={mother:"TERREO",aquacorde_plaza:"AQUACORDE"}
+pin=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k03_opening_mapid_slice.json")))
+opening::OPENING_CONTACTS.each do |kind,(mid,num,name,x,y)|
+  area=areas.fetch(kind)
+  segment=producer.split("STORY = {",2).last.split("MARKERS",2).first
+  line=segment.split("\"#{area}\":",2).last.split(/^    "[A-Z0-9_]+":/,2).first
+  check(pin.fetch("map_ids").fetch(area)==mid &&
+        line.scan("(#{num}, \"#{name}\", (#{x}, #{y}), \"#{kind}\")").length==1,
+        "authored opening event/map disagrees with fixture")
+end
 Dir.mktmpdir("kalos-k03-source") do |fixture|
   Dir.chdir(fixture) do
     [:CHESPIN,:FENNEKIN,:FROAKIE].each_with_index do |species, pick|
@@ -66,7 +98,10 @@ Dir.mktmpdir("kalos-k03-source") do |fixture|
       before=$player.badges.dup
       s["achievements"]["JOHTO"]=["HIVE"]
       check(!opening.route2_open? && !post.r04_open? &&
-            opening.mother && !opening.route2_open?, "gate before Letter")
+            !opening.mother && !opening.aquacorde_plaza && $adds.empty?, "missing event advanced opening")
+      physical(:mother)
+      check(opening.mother && !opening.route2_open?, "gate before Letter")
+      physical(:aquacorde_plaza)
       $pick=3
       check(!opening.aquacorde_plaza && $adds.empty?, "decline selected a starter")
       $pick=pick; $confirm=false
@@ -75,8 +110,11 @@ Dir.mktmpdir("kalos-k03-source") do |fixture|
       check(opening.aquacorde_plaza && $adds==[[species,5]] &&
             opening.flags["starter"]==species.to_s, "selected wrong starter")
       check(!opening.aquacorde_plaza && $adds.length==1 && !opening.route2_open?, "duplicate starter/premature gate")
-      check(opening.mother && opening.route2_open? && opening.mother &&
-            !opening.aquacorde_plaza && $adds.length==1, "Letter state did not persist")
+      check(!opening.mother && !opening.route2_open?, "plaza duplicated mother event")
+      physical(:mother)
+      check(opening.mother && opening.route2_open? && opening.mother, "Letter state did not persist")
+      physical(:aquacorde_plaza)
+      check(!opening.aquacorde_plaza && $adds.length==1, "repeat plaza added starter")
       $player.party.first.fainted=true
       check(!opening.route2_open? && !opening.route2_supplies, "fainted party crossed")
       $player.party.first.fainted=false
@@ -86,11 +124,55 @@ Dir.mktmpdir("kalos-k03-source") do |fixture|
       check(opening.route2_supplies && !opening.route2_supplies && $bag[:POKEBALL]==10, "duplicate/missing Route 2 gift")
       check($player.badges==before && s["achievements"]=={"JOHTO"=>["HIVE"]}, "mutated foreign badges")
     end
+    s=setup("KALOS")
+    local=opening.flags
+    e=physical(:aquacorde_plaza,5001)
+    check(!opening.aquacorde_plaza && $adds.empty?, "copied high-ID map granted a starter")
+    e=physical(:aquacorde_plaza)
+    $game_player.event=e.dup
+    check(!opening.aquacorde_plaza && $adds.empty?, "copied event granted a starter")
+    e=physical(:aquacorde_plaza)
+    e.list[0].parameters=["BlueKalosOpening.route2_supplies"]
+    check(!opening.aquacorde_plaza && $adds.empty?, "replaced active page granted a starter")
+    physical(:aquacorde_plaza,913)
+    $player.party=[Pokemon.new(:TOTODILE,false,false)]
+    check(!opening.aquacorde_plaza && !local["letter_received"] && $adds.empty?,
+          "new Kalos origin skipped starter due to foreign party")
+    $player.party.clear
+    $dialogue_hook=->(_) { $game_player=$game_player.dup }
+    check(!opening.aquacorde_plaza && $adds.empty?, "stale menu granted starter")
+    $dialogue_hook=nil
+    physical(:aquacorde_plaza,913)
+    $confirm_hook=-> { $game_map=$game_map.dup }
+    check(!opening.aquacorde_plaza && $adds.empty?, "stale confirmation granted starter")
+    $confirm_hook=nil
+    physical(:aquacorde_plaza,913)
+    $silent_no_add=true
+    check(!opening.aquacorde_plaza && !local.key?("starter") && !local["letter_received"] &&
+          $player.party.empty?, "truthy native response without custody advanced")
+    $silent_no_add=false
+    $dialogue_hook=->(s) { $game_player=$game_player.dup if s.include?("pediu") }
+    check(!opening.aquacorde_plaza && local["starter"]=="CHESPIN" && !local["letter_received"],
+          "stale letter dialogue advanced despite valid starter")
+    $dialogue_hook=nil
+    physical(:aquacorde_plaza,913)
+    count=$adds.size
+    check(opening.aquacorde_plaza && $adds.size==count, "return to plaza duplicated starter")
+    physical(:mother)
+    $dialogue_hook=->(_) { $game_player=$game_player.dup }
+    check(!opening.mother && !local["letter_delivered"] && !opening.route2_open?, "stale mother granted passage")
+    $dialogue_hook=nil
+    physical(:mother)
+    check(opening.mother && opening.route2_open?, "prior legitimate starter/letter could not resume")
+
     s=setup("JOHTO")
     visitor=Pokemon.new(:TOTODILE,false,false); $player.party=[visitor]
     check(!opening.aquacorde_plaza && !battle.viola && !post.r04_open?, "left Kalos but kept progression")
     s["current"]="KALOS"
-    check(opening.aquacorde_plaza && opening.mother && $player.party==[visitor] &&
+    physical(:aquacorde_plaza)
+    check(opening.aquacorde_plaza,"visitor plaza rejected original partner")
+    physical(:mother)
+    check(opening.mother && $player.party==[visitor] &&
           $player.party.first.equal?(visitor) && $adds.empty?, "visitor team replaced")
     check(!post.r04_open? && !battle.viola && $fights.empty?, "battle without readiness")
     FileUtils.mkdir_p("Data")
@@ -120,4 +202,4 @@ Dir.mktmpdir("kalos-k03-source") do |fixture|
     check(post.r04_open? && !battle.viola && $bag[:TM83]==1, "roundtrip lost badge/reward state")
   end
 end
-puts "KALOS_K03_SOURCE_PROGRESSION_OK starters=3 letter=once route2_reward=once visitor=unchanged viola=loss_and_win bug=scoped tm=guarded_retry"
+puts "KALOS_K03_SOURCE_PROGRESSION_OK starters=3 authored_aquacorde_and_mother=true stale_or_missing_denied=true letter=once route2_reward=once visitor=unchanged viola=loss_and_win bug=scoped tm=guarded_retry"
