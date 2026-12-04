@@ -1,0 +1,26 @@
+name: "Kalos · Contrato da dupla na Fábrica"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-factory-contract.yml'
+      - 'scripts/regions/KalosBallFactory.rb'
+      - 'tests/kalos_factory_pair_contract.rb'
+permissions:
+  contents: read
+jobs:
+  factory-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosBallFactory.rb
+            /tests/kalos_factory_pair_contract.rb
+      - name: Verificar contato, time e limpeza da dupla
+        run: |
+          ruby -c scripts/regions/KalosBallFactory.rb
+          ruby tests/kalos_factory_pair_contract.rb

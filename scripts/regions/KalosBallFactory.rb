@@ -6,6 +6,7 @@ module BlueKalosBallFactory
     celosia: [3402, "FLARE_CELOSIA", 7, 6].freeze,
     bryony: [3403, "FLARE_BRYONY", 17, 6].freeze
   }.freeze
+  AUTHORED_SCIENTIST_PREFIX = "KALOS_FACTORY_".freeze
   ALLY_VARIANTS = {"CHESPIN" => 0, "FENNEKIN" => 1, "FROAKIE" => 2}.freeze
   PAIR_RECEIPT = "kalos_factory_scientist_pair_won".freeze
   PREFIX = "kalos_factory_".freeze
@@ -98,7 +99,8 @@ module BlueKalosBallFactory
     id, name, x, y = SCIENTIST_EVENT.fetch(key)
     events = map.events
     event = events[id] if events.is_a?(Hash)
-    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+    !!(event && event.id == id && [name, AUTHORED_SCIENTIST_PREFIX + name].include?(event.name) &&
+       event.map_id == map.map_id &&
        [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
   end
 
@@ -117,8 +119,19 @@ module BlueKalosBallFactory
   end
 
   def self.ally_registration?(native, ally)
-    native.is_a?(Array) && native.length == 4 && native[0] == ally[0] &&
-      native[1] == ally[1] && native[3].is_a?(Array) && !native[3].empty?
+    return false unless native.is_a?(Array) && [4, 5].include?(native.length)
+    type, name, trainer_id, party, items = native
+    return false unless type == ally[0] && name == ally[1] && trainer_id.is_a?(Integer) &&
+                        party.is_a?(Array) && !party.empty? &&
+                        party.all? { |pokemon| pokemon.is_a?(Pokemon) } &&
+                        (native.length == 4 || items.is_a?(Array))
+    authored = GameData::Trainer.get(*ally).pokemon
+    return false unless party.length == authored.length
+    party.zip(authored).all? do |actual, expected|
+      actual.species == expected[:species] && actual.level == expected[:level] &&
+        actual.form == (expected[:form] || 0) &&
+        (expected[:gender].nil? || actual.gender == expected[:gender])
+    end
   end
 
   def self.pair_ready?(global, temp, ally)
@@ -131,7 +144,8 @@ module BlueKalosBallFactory
                         defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
                         defined?(BattleCreationHelperMethods) && BattleCreationHelperMethods.respond_to?(:skip_battle?) &&
                         !BattleCreationHelperMethods.skip_battle? &&
-                        defined?(GameData::Trainer) && GameData::Trainer.respond_to?(:exists?)
+                        defined?(Pokemon) && defined?(GameData::Trainer) &&
+                        GameData::Trainer.respond_to?(:exists?) && GameData::Trainer.respond_to?(:get)
     GameData::Trainer.exists?(*ally) &&
       SCIENTIST_EVENT.keys.all? { |stage| GameData::Trainer.exists?(*TRAINERS.fetch(stage), 0) }
   end
@@ -152,10 +166,13 @@ module BlueKalosBallFactory
       registered = nil
       owns_rules = false
       begin
-        pbRegisterPartner(*ally)
-        candidate = global.partner
-        return false unless ally_registration?(candidate, ally)
-        registered = candidate
+        begin
+          pbRegisterPartner(*ally)
+        ensure
+          # Registration is synchronous. Also capture partial writes if it raises.
+          registered = global.partner
+        end
+        return false unless ally_registration?(registered, ally)
         return false unless $PokemonGlobal.equal?(global) && $game_temp.equal?(temp) &&
                             pair_context?(local, key, map, actor, player, ally) &&
                             temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
@@ -167,7 +184,8 @@ module BlueKalosBallFactory
         raise
       ensure
         current = global.partner
-        if (registered ? current.equal?(registered) : ally_registration?(current, ally))
+        # Another system may have replaced the partner during the battle.
+        if registered && current.equal?(registered)
           if $PokemonGlobal.equal?(global)
             pbDeregisterPartner
           else
