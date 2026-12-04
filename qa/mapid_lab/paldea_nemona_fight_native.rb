@@ -24,16 +24,29 @@ module PaldeaNemonaFightNative
       super
       cfg=PaldeaNemonaFightNative.case
       wants=cfg[5].map { |species,level,ability,moves,tera| [species,level,ability,moves,0,nil] }
-      trainer=Array(battle.opponent).first
+      trainers=Array(battle.opponent)
+      trainer=trainers.first
       foes=battle.pbParty(1).compact
       party=battle.pbParty(0).compact
-      PaldeaNemonaFightNative.need(trainer && trainer.name=="Nemona" &&
-        trainer.trainer_type==PaldeaNemonaFightNative::TYPE && Array(battle.opponent).length==1 &&
-        party.length==1 && party[0].species.to_s==cfg[1] && party[0].level==cfg[2] && party[0].hp>0 &&
-        foes.map { |p| PaldeaNemonaFightNative.snapshot(p) }==wants &&
-        foes.all? { |p| p.hp>0 } && battle.decision==0 && foes.last.tera_type==:ELECTRIC &&
-        !foes.first.terastal_able? && battle.canLose,
-        "compiled native opponents, current starter or non-blackout rule disagrees")
+      check=PaldeaNemonaFightNative
+      plain=foes.map { |p| check.snapshot(p) }
+      source=check.track.fetch(:built_foes)
+      flags={campaign:defined?(BlueCampaign) && BlueCampaign.active?,
+             story_cap:defined?(BlueStory) && BlueStory.enabled? && battle.instance_variable_get(:@blue_story_cap)}
+      check.need(trainers.length==1 && trainer && trainer.name=="Nemona" &&
+        trainer.trainer_type==PaldeaNemonaFightNative::TYPE,
+        "wrong actual opponent identity: #{trainers.map { |x| [x&.name,x&.trainer_type] }.inspect}")
+      check.need(party.length==1 && party[0].species.to_s==cfg[1] &&
+        party[0].level==cfg[2] && party[0].hp>0,
+        "wrong actual starter: #{party.map { |p| check.snapshot(p) }.inspect}")
+      check.need(source==wants,"wrong official roster before Battle initializer: #{source.inspect} wanted #{wants.inspect}")
+      check.need(plain==wants,
+        "Battle initializer changed authored roster: #{source.inspect} -> #{plain.inspect}; modifiers #{flags.inspect}")
+      check.need(foes.all? { |p| p.hp>0 } && battle.decision==0 && battle.canLose,
+        "HP, decision, or canLose before first command: #{[foes.map(&:hp),battle.decision,battle.canLose].inspect}")
+      check.need(foes.last.tera_type==:ELECTRIC && !foes.first.terastal_able?,
+        "Tera restrictions differ: #{foes.map { |p| [p.species,p.tera_type,p.terastal_able?] }.inspect}")
+      check.need(!battle.moneyGain,"stock battle preparation would award rewards; modifiers #{flags.inspect}")
       PaldeaNemonaFightNative.track[:starts]+=1
     end
 
@@ -129,6 +142,7 @@ module PaldeaNemonaFightNative
     @armed=false
     @track[:invoked]+=1
     trainer=prepare_trainer(@case)
+    @track[:built_foes]=trainer.party.map { |p| snapshot(p) }
     need(!BattleCreationHelperMethods.skip_battle?,"native battle would skip")
     before_money=$player.money
     setBattleRule("single")

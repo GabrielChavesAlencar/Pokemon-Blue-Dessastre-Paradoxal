@@ -37,3 +37,9 @@ da cena não pode disparar outra batalha. A base compilada, o grafo,
 o índice original, os sprites e as tabelas PBS devem ficar iguais.
 Sem save e sem avanço de campanha. **Este ensaio ainda não foi
 executado no Windows e A04 continua aberta.**
+
+## Primeira tentativa Windows: recusada (não aceitar como luta testada)
+
+[47336420652](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47336420652) compilou a base protegida, montou o recorte e chegou de fato à abertura nativa da batalha pelo Player Touch original do teste. Falhou no contrato combinado de adversário/equipe/regra pré-batalha antes de aceitar qualquer resultado. Não há recibo de vitória, derrota ou Terastalização, nem reabertura do portão.
+
+Diagnóstico: a fonte `BlueCampaign::Teams` substitui nível e pode evoluir equipes comuns e escolher novos golpes; `BlueStory::Teams` pode clonar e limitar as equipes pela progressão. Além disso `BlueCampaign::Preparation` pode reativar dinheiro mesmo após `noMoney`. A prova leve reproduz os dois efeitos na fonte atual com pequenos objetos de QA em memória, nas duas ordens de composição das camadas. Assim, a verificação no motor separa a equipe antes/depois do inicializador, regras de derrota, Terastal e dinheiro, sem aceitar resultado alterado ou permitir recompensa. O delta não instala uma exceção, não desliga o Modo História e ainda não prova qual item do contrato causou a falha inicial. O workflow pesado voltou a ficar estacionado para coordenação.
