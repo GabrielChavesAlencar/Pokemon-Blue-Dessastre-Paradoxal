@@ -1,0 +1,28 @@
+name: Johto J20 - public Hall save identity sources
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/check_johto_hall_public_identity.py'
+      - '.github/workflows/johto-j20-public-save-identity.yml'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Fetch only three pinned public source files and verify their Git blobs
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl -fsSL --max-time 30 --max-filesize 65536 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Plugins/Auto%20Multi%20Save/Auto%20Multi%20Save.rb' -o "$work/auto.rb"
+          curl -fsSL --max-time 30 --max-filesize 65536 'https://raw.githubusercontent.com/Maruno17/pokemon-essentials/ea7b5d56d2436591160983c4e641a2ceee2d875a/Data/Scripts/003_Game%20processing/001_StartGame.rb' -o "$work/boot.rb"
+          curl -fsSL --max-time 30 --max-filesize 65536 'https://raw.githubusercontent.com/Maruno17/pokemon-essentials/ea7b5d56d2436591160983c4e641a2ceee2d875a/Data/Scripts/004_Game%20classes/002_Game_System.rb' -o "$work/system.rb"
+          python3 'scripts/regions/check_johto_hall_public_identity.py' "$work"
+      - run: ruby tests/johto_j20_regional_hall_source_runtime.rb "$PWD/scripts/regions/JohtoRegionalHall.rb"
