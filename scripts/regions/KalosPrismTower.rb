@@ -5,6 +5,12 @@ module BlueKalosPrismTower
   REGION = "KALOS".freeze
   BADGE = "VOLTAGE".freeze
   CORRECT = [2, 0, 2, 1].freeze
+  QUIZ_EVENTS = [
+    [2901, "KALOS_PRISM_BONNIE_ONE", 7, 18].freeze,
+    [2902, "KALOS_PRISM_BONNIE_TWO", 22, 15].freeze,
+    [2903, "KALOS_PRISM_BONNIE_THREE", 8, 9].freeze,
+    [2904, "KALOS_PRISM_BONNIE_FOUR", 22, 5].freeze
+  ].freeze
   OPPONENTS = [
     [:BLUE_KALOS_PRISM_STUDENT, %w[Arno Sherlock Finnian]],
     [:BLUE_KALOS_PRISM_STAR, %w[Estel Nelly Helene]],
@@ -81,33 +87,60 @@ module BlueKalosPrismTower
     end
   end
 
+  def self.quiz_contact?(local, index, map, actor, player)
+    return false unless local && flags.equal?(local) && entry_open? &&
+                        index.is_a?(Integer) && index.between?(0, QUIZ_EVENTS.size - 1) &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = QUIZ_EVENTS[index]
+    event = events[id]
+    !!(event && event.id == id && event.map_id == map.map_id && event.name == name &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
+  def self.quiz_sequence?(local, index)
+    (0...index).all? { |previous| local[key(previous)] == true }
+  end
+
   def self.quiz(index)
-    local = flags
-    return false unless local && entry_open? && index.is_a?(Integer) && index.between?(0, CORRECT.size - 1)
+    return false if @quiz_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return false unless quiz_contact?(local, index, map, actor, player)
     return false if local[key(index)] == true
-    unless (0...index).all? { |previous| local[key(previous)] == true }
+    unless quiz_sequence?(local, index)
       pbMessage(_INTL("Bonnie: Comece pela estação anterior."))
       return false
     end
-    text, options = question(index)
-    answer = pbMessage(text, options + [_INTL("Cancelar")], -1)
-    return false unless answer.is_a?(Integer) && answer.between?(0, options.size - 1)
-    return false unless flags.equal?(local) && entry_open?
-    kind, names = OPPONENTS[index]
-    prior = "prism_wrong_win_#{index}_#{answer}"
-    if answer != CORRECT[index] && local[prior] == true
-      pbMessage(_INTL("Bonnie: Essa opção não abre a próxima estação. Tente outra."))
-      return false
+    @quiz_active = true
+    begin
+      text, options = question(index)
+      answer = pbMessage(text, options + [_INTL("Cancelar")], -1)
+      return false unless answer.is_a?(Integer) && answer.between?(0, options.size - 1)
+      return false unless quiz_contact?(local, index, map, actor, player) &&
+                          quiz_sequence?(local, index) && local[key(index)] != true
+      kind, names = OPPONENTS[index]
+      prior = "prism_wrong_win_#{index}_#{answer}"
+      if answer != CORRECT[index] && local[prior] == true
+        pbMessage(_INTL("Bonnie: Essa opção não abre a próxima estação. Tente outra."))
+        return false
+      end
+      return false unless native_win?(kind, names[answer]) &&
+                          quiz_contact?(local, index, map, actor, player) &&
+                          quiz_sequence?(local, index) && local[key(index)] != true
+      if answer == CORRECT[index]
+        local[key(index)] = true
+        pbMessage(_INTL("Bonnie: Você acertou e venceu! Pode prosseguir."))
+        return true
+      end
+      local[prior] = true
+      pbMessage(_INTL("Bonnie: Você venceu a batalha, mas essa não era a resposta. Tente de novo."))
+      false
+    ensure
+      @quiz_active = false
     end
-    return false unless native_win?(kind, names[answer]) && flags.equal?(local) && entry_open?
-    if answer == CORRECT[index]
-      local[key(index)] = true
-      pbMessage(_INTL("Bonnie: Você acertou e venceu! Pode prosseguir."))
-      return true
-    end
-    local[prior] = true
-    pbMessage(_INTL("Bonnie: Você venceu a batalha, mas essa não era a resposta. Tente de novo."))
-    false
   end
 
   def self.thunderbolt(local)

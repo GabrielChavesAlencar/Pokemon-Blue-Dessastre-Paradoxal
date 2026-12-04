@@ -1,0 +1,29 @@
+name: "Kalos · K08 quatro estações do Prisma e Clemont"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k08-prism.yml'
+      - 'tests/kalos_campaign_k08_prism.rb'
+      - 'scripts/regions/KalosPrismTower.rb'
+      - 'scripts/regions/kalos_prism_tower.py'
+permissions:
+  contents: read
+jobs:
+  source-prism:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosPrismTower.rb
+            /scripts/regions/kalos_prism_tower.py
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k08_prism.rb
+      - name: Testar estações, pré-requisitos e Voltage sem motor
+        run: ruby tests/kalos_campaign_k08_prism.rb
