@@ -1,0 +1,31 @@
+name: "Blue MapID Lab AP02 - Iki Town (planta autoral)"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-iki-pilot.yml'
+      - 'qa/mapid_lab/alola_iki_*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap02-iki-plan
+  cancel-in-progress: true
+jobs:
+  plan:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_iki_*
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            server/ruby_marshal.py
+      - name: Verificar planta, portas fechadas e registro
+        run: |
+          python qa/mapid_lab/alola_iki_stage.py
+          python qa/mapid_lab/alola_iki_test.py

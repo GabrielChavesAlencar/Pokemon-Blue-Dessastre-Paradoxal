@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "id": 6000,
+  "key": "alola:usum:iki_town",
+  "name": "Iki Town",
+  "canonical_kanto_role": "kanto:frlg:pallet_town",
+  "size": [
+    29,
+    27
+  ],
+  "references": [
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_1",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2",
+    "https://archives.bulbagarden.net/wiki/File:Iki_Town_SM.png"
+  ],
+  "facades": [
+    {
+      "role": "west_lower_facade",
+      "origin": [
+        3,
+        18
+      ]
+    },
+    {
+      "role": "east_lower_facade",
+      "origin": [
+        20,
+        17
+      ]
+    },
+    {
+      "role": "east_upper_facade",
+      "origin": [
+        20,
+        5
+      ]
+    }
+  ],
+  "north": [
+    14,
+    1
+  ],
+  "south": [
+    14,
+    25
+  ],
+  "central_stair_approach": [
+    14,
+    13
+  ],
+  "ceremonial_platform": [
+    14,
+    9
+  ],
+  "terrace_y": 13,
+  "plaza_rows": {
+    "1": [
+      13,
+      15
+    ],
+    "2": [
+      13,
+      15
+    ],
+    "3": [
+      13,
+      16
+    ],
+    "4": [
+      12,
+      17
+    ],
+    "5": [
+      10,
+      18
+    ],
+    "6": [
+      9,
+      19
+    ],
+    "7": [
+      8,
+      19
+    ],
+    "8": [
+      8,
+      19
+    ],
+    "9": [
+      8,
+      19
+    ],
+    "10": [
+      8,
+      19
+    ],
+    "11": [
+      9,
+      19
+    ],
+    "12": [
+      11,
+      17
+    ],
+    "13": [
+      13,
+      15
+    ],
+    "14": [
+      13,
+      15
+    ],
+    "15": [
+      11,
+      17
+    ],
+    "16": [
+      8,
+      19
+    ],
+    "17": [
+      5,
+      19
+    ],
+    "18": [
+      8,
+      19
+    ],
+    "19": [
+      8,
+      19
+    ],
+    "20": [
+      8,
+      19
+    ],
+    "21": [
+      5,
+      23
+    ],
+    "22": [
+      5,
+      23
+    ],
+    "23": [
+      7,
+      21
+    ],
+    "24": [
+      11,
+      17
+    ],
+    "25": [
+      13,
+      15
+    ]
+  },
+  "platform_rows": {
+    "7": [
+      12,
+      16
+    ],
+    "8": [
+      11,
+      17
+    ],
+    "9": [
+      11,
+      17
+    ],
+    "10": [
+      12,
+      16
+    ]
+  },
+  "greenery": [
+    [
+      8,
+      3
+    ],
+    [
+      19,
+      3
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      22,
+      4
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      24,
+      9
+    ],
+    [
+      3,
+      10
+    ],
+    [
+      5,
+      11
+    ],
+    [
+      24,
+      11
+    ],
+    [
+      25,
+      15
+    ],
+    [
+      3,
+      16
+    ],
+    [
+      23,
+      15
+    ],
+    [
+      2,
+      22
+    ],
+    [
+      26,
+      23
+    ],
+    [
+      9,
+      24
+    ],
+    [
+      19,
+      24
+    ]
+  ],
+  "future_ports": {
+    "south": "alola:usum:route_01",
+    "north": "alola:usum:mahalo_trail"
+  }
+}
