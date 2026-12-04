@@ -1,0 +1,77 @@
+name: "Blue MapID Lab Galar - Rota 1↔Wedgehurst nativo em sandbox"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01c-route01-wedgehurst-native]
+    paths:
+      - '.github/workflows/mapid-lab-galar-route01-wedgehurst-native.yml'
+      - 'qa/mapid_lab/galar_route01_wedgehurst_native.*'
+      - 'qa/mapid_lab/galar_b01c_route01_wedgehurst_seam.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-galar-route01-wedgehurst-windows
+  cancel-in-progress: false
+jobs:
+  seam-native:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b01c-route01-wedgehurst-native'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar alocação explícita de IDs no piloto
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      - name: Construir Base Decades e piloto Kanto descartáveis
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'A base fixada de QA não pôde ser preparada.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
+          python scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+      - name: Reconstruir os mapas com o cadastro candidato, em outra pasta
+        run: |
+          python qa/mapid_lab/galar_route01_wedgehurst_native.py --prepare-kanto "$env:RUNNER_TEMP/blue-galar-route01-wedgehurst-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem verificação estrutural completa do candidato.' }
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-galar-route01-wedgehurst-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-galar-route01-wedgehurst-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Provar ida e volta Rota 1 e Wedgehurst sem teleporte no Game.exe
+        run: |
+          ruby -c qa/mapid_lab/galar_route01_wedgehurst_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador Ruby inválido.' }
+          python qa/mapid_lab/galar_route01_wedgehurst_native.py .blue-work/kanto-mapid-reindexed-178 "$env:RUNNER_TEMP/blue-galar-route01-wedgehurst-kanto.json" "$env:RUNNER_TEMP/blue-galar-route01-wedgehurst-mesa" "$env:RUNNER_TEMP/blue-galar-route01-wedgehurst-native.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação do mapa e da caminhada no Game.exe.' }
+      - name: Anexar só recibo de teste
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-lab-galar-route01-wedgehurst-native-proof
+          path: ${{ runner.temp }}/blue-galar-route01-wedgehurst-native.json
+          if-no-files-found: error
+          retention-days: 5
