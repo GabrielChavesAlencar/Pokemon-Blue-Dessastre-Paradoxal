@@ -207,8 +207,17 @@ module BlueJohtoPryce
     true
   end
 
+  def self.same_challenge?(room, saved, original_state, actor)
+    state.equal?(original_state) && hq_done? && earned?("MINERAL") &&
+      progress.equal?(saved) && find_actor(room, "PRYCE").equal?(actor) &&
+      facing?(actor) && refresh_gate
+  end
+  private_class_method :same_challenge?
+
   def self.battle(room, reward)
-    return false unless hq_done? && earned?("MINERAL") && facing?(find_actor(room, "PRYCE"))
+    actor = find_actor(room, "PRYCE")
+    original_state = state
+    return false unless hq_done? && earned?("MINERAL") && facing?(actor)
     saved = progress
     return false unless saved && saved["west"] && saved["east"] && saved["gate"] && refresh_gate
     return finalize(saved, reward) if saved["won"]
@@ -224,8 +233,9 @@ module BlueJohtoPryce
     return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
     return false unless pbConfirmMessage(_INTL("Desafiar Pryce?"))
     return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
-    return false unless in_gym?(room) && progress.equal?(saved) && TrainerBattle.start(LEADER, "Pryce", version) == true
-    return false unless in_gym?(room) && progress.equal?(saved)
+    return false unless same_challenge?(room, saved, original_state, actor)
+    return false unless TrainerBattle.start(LEADER, "Pryce", version) == true &&
+                        same_challenge?(room, saved, original_state, actor)
     saved["won"] = true
     finalize(saved, reward)
   end

@@ -1,0 +1,25 @@
+name: Johto J14 - authored HQ and Pryce source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoPryce.rb'
+      - 'tests/test_johto_j14_pryce_source.py'
+      - 'tests/johto_j14_hq_pryce_runtime.rb'
+      - '.github/workflows/johto-j14-mahogany-pryce-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j14_pryce_source.py' -v
+      - run: |
+          ruby -c scripts/regions/JohtoPryce.rb
+          ruby tests/johto_j14_hq_pryce_runtime.rb "$PWD/scripts/regions/JohtoRedGyarados.rb" "$PWD/scripts/regions/JohtoRocketHQ.rb" "$PWD/scripts/regions/JohtoPryce.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_mahogany_runtime.py' -v
