@@ -107,26 +107,20 @@ def validate_contract(spec: dict) -> None:
         if not inverse or inverse.get("reverse")!=w["key"] or (
                 inverse.get("source"),inverse.get("target"))!=(w["target"],w["source"]):
             fail("Falta retorno do warp " + w["key"])
-    allowed_handlers={
-        "BlueJohtoViolet.falkner", "BlueJohtoViolet.sprout_elder",
-        "BlueJohtoViolet.sprout_sage(:JH_SPROUT_SAGE_NICO)",
-        "BlueJohtoViolet.sprout_sage(:JH_SPROUT_SAGE_TROY)",
-        "BlueJohtoViolet.center_clerk"
-    }
-    if {r.get("handler") for r in npcs} != allowed_handlers:
-        fail("Handler Ruby de Violet desconhecido")
-    allowed_sprites = {
-        "JH_VIOLET_FALKNER": "NPC_HGSS_Falkner",
-        "JH_SPROUT_ELDER_LI": "NPC_HGSS_Elder",
-        "JH_SPROUT_SAGE_NICO": "NPC_HGSS_Sage",
-        "JH_SPROUT_SAGE_TROY": "NPC_HGSS_Sage",
-        "JH_VIOLET_CENTER_CLERK": "NPC_DPP_PokeCenter_Nurse",
+    # A set of valid callbacks is not enough: swapping two valid handlers
+    # could put the right sprite in the wrong battle or on another floor.
+    allowed_npcs = {
+        "JH_VIOLET_FALKNER": ("JOHTO_VIOLET_GYM", "BlueJohtoViolet.falkner", "NPC_HGSS_Falkner"),
+        "JH_SPROUT_ELDER_LI": ("JOHTO_SPROUT_TOWER_3F", "BlueJohtoViolet.sprout_elder", "NPC_HGSS_Elder"),
+        "JH_SPROUT_SAGE_NICO": ("JOHTO_SPROUT_TOWER", "BlueJohtoViolet.sprout_sage(:JH_SPROUT_SAGE_NICO)", "NPC_HGSS_Sage"),
+        "JH_SPROUT_SAGE_TROY": ("JOHTO_SPROUT_TOWER_2F", "BlueJohtoViolet.sprout_sage(:JH_SPROUT_SAGE_TROY)", "NPC_HGSS_Sage"),
+        "JH_VIOLET_CENTER_CLERK": ("JOHTO_VIOLET_POKEMON_CENTER", "BlueJohtoViolet.center_clerk", "NPC_DPP_PokeCenter_Nurse"),
     }
     for r in npcs:
-        if (r.get("source") not in all_symbols or
-            type(r.get("x")) is not int or type(r.get("y")) is not int or
-            r.get("sprite") != allowed_sprites.get(r.get("key"))):
-            fail("NPC inválido/sem sprite comprovado na exportação Blue")
+        expected = allowed_npcs.get(r.get("key"))
+        if ((r.get("source"), r.get("handler"), r.get("sprite")) != expected
+                or type(r.get("x")) is not int or type(r.get("y")) is not int):
+            fail("Mapa, handler ou sprite do evento de Violet não corresponde à fonte revisada")
     trainers=spec.get("trainers")
     if (not isinstance(trainers,list) or len(trainers)!=4 or
         {(t.get("type"),t.get("name")) for t in trainers} != EXPECTED_TRAINER_NAMES):
