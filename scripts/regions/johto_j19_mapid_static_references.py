@@ -130,13 +130,12 @@ def _return_page(page):
     return tuple(args)
 
 
-def project_static_references(*, ledger: bytes, legacy_reviews: tuple[LegacyMapReview, ...],
-                              legacy_maps: dict[int, bytes], pbs: dict[str, bytes]) -> dict:
+def _reviewed_maps(ledger, legacy_reviews, legacy_maps):
     stable = {row.role: row for row in bindings_from_reviewed_ledger(ledger)}
     if (type(legacy_reviews) is not tuple or len(legacy_reviews) != len(stable)
             or any(type(row) is not LegacyMapReview for row in legacy_reviews)
-            or type(legacy_maps) is not dict or type(pbs) is not dict or set(pbs) != {METADATA}):
-        raise ValueError("Exige somente a cópia revisada dos mapas J16/J19 e o PBS autoral de Ice Depths")
+            or type(legacy_maps) is not dict):
+        raise ValueError("Exige somente a cópia revisada dos mapas J16/J19")
     by_role, occupied = {}, set()
     for row in legacy_reviews:
         if (type(row.role) is not str or row.role not in stable or row.role in by_role
@@ -154,6 +153,14 @@ def project_static_references(*, ledger: bytes, legacy_reviews: tuple[LegacyMapR
         if type(blob) is not bytes or len(blob) > 16 * 1024 * 1024 or _sha(blob) != row.staged_sha256:
             raise ValueError("Bytes da planta J16/J19 diferem da cópia revisada: " + role)
         rooms[role] = _object(loads(blob), "RPG::Map")
+    return stable, by_role, rooms
+
+
+def project_static_references(*, ledger: bytes, legacy_reviews: tuple[LegacyMapReview, ...],
+                              legacy_maps: dict[int, bytes], pbs: dict[str, bytes]) -> dict:
+    stable, by_role, rooms = _reviewed_maps(ledger, legacy_reviews, legacy_maps)
+    if type(pbs) is not dict or set(pbs) != {METADATA}:
+        raise ValueError("Exige somente o PBS autoral de Ice Depths")
     projected_pbs = _authored_metadata(pbs[METADATA], {r: x.map_id for r, x in by_role.items()},
                                        {r: x.map_id for r, x in stable.items()})
 
