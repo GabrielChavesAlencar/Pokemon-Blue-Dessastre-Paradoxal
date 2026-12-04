@@ -1,0 +1,30 @@
+name: MapID Galar - fronteira selada Wedgehurst Rota 2
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02a-route02-frontier]
+    paths:
+      - '.github/workflows/mapid-galar-b02a-route02-frontier.yml'
+      - 'qa/mapid_lab/galar_route02_frontier.py'
+      - 'qa/mapid_lab/galar_b02a_wedgehurst_route02*'
+      - 'qa/mapid_lab/test_galar_route02_frontier.py'
+      - 'docs/galar/WEDGEHURST_ROTA_2_LIMIAR_B02A.md'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-galar-route02-frontier
+  cancel-in-progress: false
+jobs:
+  frontier:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02a-route02-frontier'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir limiar e ordem de campanha sem ativar
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest qa/mapid_lab/test_galar_route02_frontier.py -v
+          python3 -B qa/mapid_lab/galar_route02_frontier.py

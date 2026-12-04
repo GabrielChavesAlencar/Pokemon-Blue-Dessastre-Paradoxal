@@ -1,0 +1,46 @@
+{
+  "can_install": false,
+  "candidate_seam": [
+    7001,
+    "N",
+    19,
+    7012,
+    "S",
+    8
+  ],
+  "endpoints": {
+    "7001": {
+      "approach": [
+        19,
+        1
+      ],
+      "edge_cells_sealed": 38,
+      "sealed_map_sha256": "9f21df04aa6cc9e6f35d8b74655bc90e2cfac33a5ef08f5d6fcbf0c7a1b4092a",
+      "slots_verified": true,
+      "source_cap": [
+        19,
+        0
+      ]
+    },
+    "7012": {
+      "approach": [
+        8,
+        40
+      ],
+      "edge_cells_sealed": 52,
+      "sealed_map_sha256": "61cc131c41f13ec85267b3395e7bebee53d287f94a9f076fb8a29900e46c6459",
+      "slots_verified": true,
+      "source_cap": [
+        8,
+        41
+      ]
+    }
+  },
+  "event_or_map_files_written": 0,
+  "galar_route2_is_not_adjacent_to_route1": true,
+  "marker": "MAPID_GALAR_B02A_WEDGEHURST_R02_FRONTIER_CLOSED_OK",
+  "native_playtest": false,
+  "open_edges": 0,
+  "physical_closure_model_only": true,
+  "runtime_provider": false
+}

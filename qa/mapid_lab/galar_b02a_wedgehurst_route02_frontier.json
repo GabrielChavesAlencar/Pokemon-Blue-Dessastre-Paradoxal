@@ -1,0 +1,61 @@
+{
+  "schema": "blue-mapid-galar-wedgehurst-r02-frontier-inactive-v1",
+  "scope": "source_order_and_sealed_terrain_only",
+  "candidate_seam": [
+    7001,
+    "N",
+    19,
+    7012,
+    "S",
+    8
+  ],
+  "canonical_route_ids": [
+    7011,
+    7001,
+    7012
+  ],
+  "downstream_lab_candidate_id": 7024,
+  "endpoints": {
+    "7001": {
+      "approach": [
+        19,
+        1
+      ],
+      "sealed_cap": [
+        19,
+        0
+      ],
+      "terrain_tile": 809,
+      "facing": "north"
+    },
+    "7012": {
+      "approach": [
+        8,
+        40
+      ],
+      "sealed_cap": [
+        8,
+        41
+      ],
+      "terrain_tile": 808,
+      "facing": "south"
+    }
+  },
+  "observed_campaign_order": [
+    "galar_first_partner_scene",
+    "sonia_lab_pokedex",
+    "center_orientation_resolved"
+  ],
+  "center_tutorial_choice": [
+    "tutorial_shown",
+    "tutorial_declined"
+  ],
+  "sources": [
+    "https://bulbapedia.bulbagarden.net/wiki/Wedgehurst",
+    "https://video-game-guide-walkthrough.supersoluce.com/solution/pokemon-sword-and-shield-guide-walkthrough/pokemon-sword-and-shield-story/professor-magnolias-house/"
+  ],
+  "runtime_provider": false,
+  "live_connection": false,
+  "mount_ready": false,
+  "records_verified_live": 0
+}
