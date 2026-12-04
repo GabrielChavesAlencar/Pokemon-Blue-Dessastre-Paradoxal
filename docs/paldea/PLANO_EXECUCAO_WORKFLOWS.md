@@ -149,3 +149,6 @@ sem luta, mapa de Paldea ou save. Não altera o total da região.
 
 
 A04o: [Los Platos → Nemona → Los Platos validados juntos](A04O_LOS_PLATOS_NEMONA_COMPOSICAO_QA.md) em [Windows 47378489427](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47378489427): 104 passos, 2 transferências internas reais, 1 luta com Terastal, revisita sem duelo e 2 recusas em Mesagoza. Sem inicial histórico A03, instalação, serviços, abertura externa ou nova fase de campanha fechada.
+
+
+A04p: [cura gratuita da enfermeira de Los Platos](A04P_LOS_PLATOS_ENFERMEIRA_SEM_RESPAWN.md) aprovada em [Windows 47381497323](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47381497323). Dois Pokémon recuperados, recusa não cura, TM/loja inertes, 3 limites fechados e nenhuma mudança de respawn, save, viagem ou publicação. A04 ainda parcial.
