@@ -158,3 +158,6 @@ A04r: [estradas, Nemona e enfermeira na mesma montagem](A04R_LOS_PLATOS_NEMONA_E
 
 
 A04s: [catálogo e transação de fonte do Poké Mart de Los Platos](A04S_LOS_PLATOS_MERCADO_CATALOGO_FONTE.md), [CI leve 47384877934](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47384877934). 25 IDs/preços, nove níveis de estoque e dois conflitos no PBS cru identificados; caixa, LP nativo e a compra no jogo continuam não ativados. A04r continua intacto; A04 permanece parcial.
+
+
+A04t/A04u: leitura leve da tabela Decades efetivamente compilada (25 símbolos do caixa, dois incompatíveis como consumíveis no stock cru) e [três saídas reais de MTs](A04U_LOS_PLATOS_MT_SAIDAS_E_MATERIAIS.md) em [CI leve 47385849928](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47385849928). Sem novo atendimento, fábrica, carteira LP ou fase de campanha concluída; A04 segue parcial.
