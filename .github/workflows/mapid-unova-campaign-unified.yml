@@ -1,0 +1,33 @@
+name: Unova - plano unificado e prova de fonte
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-campaign-unified.yml'
+      - 'docs/unova/**'
+      - 'qa/unova_campaign/**'
+permissions:
+  contents: read
+concurrency:
+  group: unova-campaign-unified-source
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Auditoria e mutações sem escrever no jogo
+        run: |
+          python qa/unova_campaign/source_inventory.py
+          python -m unittest discover -v -s qa/unova_campaign -p 'test_*.py'
+          git diff --exit-code

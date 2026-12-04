@@ -1,0 +1,40 @@
+# Unova • execução isolada por workflows
+
+Complementa o [roteiro White BW de 32 fases](../UNOVA_PLANO_IMPORTACAO_REGIAO_32_FASES.md) e o [roteiro operacional](../UNOVA_ROTEIRO_IMPLEMENTACAO_OPERACIONAL_SP05_U32.md); não os substitui nem altera as barras públicas. Contexto técnico inicial: `b6315916340adb316231dd5329596bcc50d4bfe5`, mesma receita experimental Windows entregue; rota Unova pelo agente realmente provada. Ramo próprio `qa/mapid-unova-campaign-unified`, nenhuma alteração em `main`, no instalador entregue, no registro global ou em saves do usuário.
+
+## Linha de base e como medir
+
+| Grandeza | Evidência inicial | Não significa |
+|---|---|---|
+| Reservas de referência | 78 chaves estáveis 4000–4077, dentro do bloco Unova 4000–4999. 71 sem geometria verificada. | 78 mapas instalados, novas reservas ou liberação para editar IDs. |
+| Abertura original | 7/78 mapas com geometria autoral em fonte: quarto, casa, Nuvema, laboratório, Rota 1, Accumula e Centro. 12 portas recíprocas. | Starter, Juniper, Bianca, Cheren ou campanha inteira montados. |
+| Windows nativo no piloto | [UR02](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46911902556): 7 mapas, 12 portas, 249 passos; [UR03](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46920805860): 1 missão Canal, 2 encontros e save descartável em reabertura. | A missão original Canal não substitui os eventos White BW. Nenhum sprite de campanha é aprovado por esses testes. |
+| Viagem no MapID Lab entregue | [Agente Unova](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47225980790): chega a Nuvema 4002, equipe preservada, Continue e retorno no perfil QA. [Instalador](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47244814393) incorpora a ligação. | Não é integração de uma campanha, da Liga ou do Castelo. |
+| Programação | Medir componentes fonte concluídos por fase (código + teste no SHA), sem somar catálogo, direitos ou referência. O plano novo começa sem fases de campanha fechadas. | Percentual de jogabilidade. |
+| Jogabilidade de campanha | Nenhuma nova fase nativa completa comprovada neste recorte. A barra histórica U01–U32 continua separada; não reestimar ou somar os 7 mapas a ela. | Mapa walkable ou viagem equivalerem a capítulo aceito. |
+
+## Black + White na mesma aventura (regra de versão unificada)
+
+- Conservar White BW como trilha cronológica do projeto, com escolhas Snivy/Tepig/Oshawott e correspondências já declaradas de Bianca/Cheren. [Nintendo confirma Reshiram no Black e Zekrom no White](https://www.nintendo.com/en-za/News/2011/Pokemon-Black-Version-and-Pokemon-White-Version-arrive-in-Europe-March-4th--253463.html). [Black 2/White 2 são outros títulos, com Black Kyurem e White Kyurem](https://www.nintendo.com/en-gb/News/2012/Pokemon-Black-Version-2-Pokemon-White-Version-2-announced-for-Europe-253466.html). Não misturar as duas campanhas nem tratar “versão unificada” como DNA Splicers ou captura de Kyurem.
+- O [contrato G02.3](../../data/regions/unova-g02-elite-finale-contracts.json) só tem o Zekrom simbólico de White no Castelo de N. Na adaptação, a **escolha explícita por save** é entre Reshiram e Zekrom no clímax; o rival usa a alternativa no confronto, mantendo o encadeamento N → Ghetsis → créditos. O segundo fica no **mesmo ponto de encontro**, para retorno **depois de concluir a Liga local**, com Elite + Alder no pós-jogo segundo as regras já registradas. Elite isolada, créditos do Castelo ou título de outra região não são prova da Liga de Unova.
+- O Castelo de N **4040** é candidato comum já reservado, não um mapa colocado, e o retorno reaberto é **adaptação nova**, não afirmação sobre o cartucho. Sem coordenadas, sprite de campo, ponto de chegada, callback, direitos ou persistência comprovados, não montar o Castelo nem apontar teleporte. Voltar ao mesmo mapa não substitui voltar ao mesmo ponto de encontro.
+- Captura tem de comprovar a instância exata no time ou Box; fuga/KO/time e Boxes cheios/cancelamento devem manter o encontro disponível e não liberar próximo estado. Sem troca de escolha depois de válida; sem conceder a primeira ou segunda captura duas vezes; títulos, save e tentativa de outra região não contam. Sem migrar escolhas antigas por suposição; fixture em memória não é prova em save.
+
+## Ordem, critérios e fila
+
+| Gate | Entrega e critério mínimo de aceite para a próxima dependente |
+|---|---|
+| UN00 | Conferir propriedade/78 reservas, 7 terrenos gerados e 12 portas; distinguir o clímax G02.3 e os requisitos do retorno. CI leve, não libera campanha. |
+| UN01 | Conservar o piloto e conciliar entrada Nuvema 4002, NPC, casa/laboratório, arquivos-base e saída de retorno. Confirmar os sprites e cenários originais com fonte exata e direito, incluindo Cheren/Bianca no escopo. Sem redistribuição de pacotes de referência. |
+| UN02 | Abertura White: escolha + primeira dupla de rivais + mãe/Xtransceiver; laboratório/Pokédex, mapa, Rota 1 e Accumula/N. Testar priorização de eventos, perdas aceitas quando originais, visita sem reset, nunca duplicar iniciais/itens, passagem sem softlock. A missão Canal permanece distinta. |
+| UN03 | Rota 2, Striaton e Dreamyard (candidatos 4047, 4066, 4067, 4018), rival/primeiro ginásio e C-Gear. Aprovar origens/ordem/saída antes de montar. |
+| UN04 | Nacrene/Lenora, Pinwheel, Castelia/Burgh. Cada percurso precisa de entrada e volta, dono de evento, equipe e insígnia locais, resgate/Plasma no lugar correto. |
+| UN05 | Nimbasa/Elesa → Driftveil/Clay, com cenas do arco Team Plasma e progressão regional. |
+| UN06 | Mistralton/Skyla → Icirrus/Brycen, separando voo/capacidades, atalhos opcionais e progresso. |
+| UN07 | Opelucid/8ª insígnia White, Rota 10 e Victory Road até a Liga. Montar só travessias com ida/volta e reconciliar mapa/RXDATA, equipes/PBS e flags. |
+| UN08 | Elite livre (4 vitórias locais, uma por membro por tentativa), acesso ao Castelo de N. Perder ou sair limpa só a tentativa relevante. Nenhum Alder antes do pós-jogo. |
+| UN09 | Castelo comum, duas escolhas legais, um único clímax com N/Ghetsis e créditos, captura verificada e retorno previsto. Aceite inclui ambos os ramos, KO/fuga/Box cheio, interação fora do ponto, saídas revisadas e Continue em save descartável de rodada autorizada. |
+| UN10 | Liga de Unova concluída no pós-jogo (4 membros + Alder), depois retorno ao mesmo ponto no Castelo e captura única do outro dragão. Rejeitar prova de outra Liga, tentativa sem Alder e troca de save. O outro não vira Kyurem. |
+| UN11 | Pós-jogo independente: Looker/seis sábios, rotas tardias, opcionais, outros lendários e revanche sem duplicações. Só publicar/mesclar com autorização própria, regressões da instalação e compatibilidade de saves aprovadas; Android/JoiPlay não implícito. |
+
+Rode uma etapa dependente só depois do log e SHA certos. Se falhar, mantenha a saída fechada, corrija somente o recorte afetado e refaça; use trabalho independente se faltar fonte. Priorize GitHub Actions leves; Windows pesado tem vaga coordenada e só perfil descartável, Android/deploy/instalador/registro compartilhado ficam fora. Não usar Codex nem PC do usuário. Não criar interiores de NPCs sem evento, item, história ou serviço. Sem provedores de geometria e direitos verificáveis, não importar arquivos/arte nem redesenhar como “fiel”; use plano documentado e peça comprovante quando esse for o único bloqueio.
