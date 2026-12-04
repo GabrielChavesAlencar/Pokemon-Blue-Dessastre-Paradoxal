@@ -1,0 +1,7 @@
+# K07 · retirada da MO com Sycamore
+
+**Escopo:** correção fonte do evento de Coumarine, sem montar o motor ou repetir o teste Windows anterior. O [gerador](../../scripts/regions/kalos_coumarine_rail.py) põe Sycamore na estação da **Marina** em **(5,7)**, evento **2001**. No MapID pinado, a estação é **5041**; a enfermeira da região também usa evento 2001, mas em outro mapa e em outras coordenadas. Alias antigo continua válido se o próprio evento autoral estiver presente.
+
+**Falha corrigida:** a versão anterior podia entregar a MO e criar recibo regional depois de o diálogo mudar a bolsa, a posição do ator, o mapa ou a disponibilidade do tutorial. Agora o contato, o contexto local, a mesma bolsa e a conclusão do treinamento Mega são revalidados antes da entrega e de registrar a posse. Se o recebimento já colocou a MO na bolsa original, mas o contexto mudou durante a animação, a rotina **não grava** o recibo e reconhece o item já na bolsa quando o jogador voltar ao contato legítimo. Não se dá item a uma segunda bolsa, não se troca HM com golpe diferente e não se duplica uma MO válida que já estava na bolsa.
+
+A regressão simula mochila cheia, evento-cópia, mapa alternativo, alias válido, catálogo modificado durante diálogo, reentrada e contexto trocado no recebimento. A prova Windows histórica da entrega original fica [separada](COUMARINE_SYCAMORE_HM02_WINDOWS.md). Nenhuma alteração de Fly em campo, Rota 12, trilhos, Marcador de política, Rota 13, mapas, índices ou requisitos de outras regiões.

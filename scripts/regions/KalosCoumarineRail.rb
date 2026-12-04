@@ -135,22 +135,55 @@ module BlueKalosCoumarineRail
     item && item.respond_to?(:move) && item.move == :FLY
   end
 
+  # One exact reward event, not the same #2001 in the Marina or its Center.
+  SYCAMORE = [5041, 2001, "KALOS_COUMARINE_SYCAMORE", 5, 7].freeze
+
+  def self.sycamore_context
+    local, map, actor, bag = flags, $game_map, $game_player, $bag
+    return nil unless local && ready? && defined?(BlueKalosTowerMega) &&
+                      BlueKalosTowerMega.tutorial_complete? && bag && bag.respond_to?(:has?) &&
+                      map && map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && actor.respond_to?(:pbFacingEvent)
+    high_id, number, name, x, y = SYCAMORE
+    id = map.map_id
+    return nil unless id.is_a?(Integer) && (id.between?(1, 999) || id == high_id)
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event = events[number]
+    return nil unless event && event.id == number && event.map_id == id && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event)
+    [local, map, actor, bag, event]
+  end
+
+  def self.same_sycamore_context?(original)
+    live = sycamore_context
+    live && live.zip(original).all? { |now, first| now.equal?(first) }
+  end
+
   def self.fly_hm
-    local = flags
-    return false unless local && ready? && defined?(BlueKalosTowerMega) &&
-                        BlueKalosTowerMega.tutorial_complete? && defined?($bag) && $bag
-    old = FLY_HMS.find { |id| id.to_s == local[FLY_KEY] && fly_item?(id) && $bag.has?(id) }
-    if old
-      pbMessage(_INTL("Sycamore: A Insígnia de Ramos é necessária para usar Fly fora da batalha."))
-      return false
+    return false if @granting_fly
+    context = sycamore_context
+    return false unless context
+    local, _, _, bag = context
+    @granting_fly = true
+    begin
+      old = FLY_HMS.find { |id| id.to_s == local[FLY_KEY] && fly_item?(id) && bag.has?(id) }
+      if old
+        pbMessage(_INTL("Sycamore: A Insígnia de Ramos é necessária para usar Fly fora da batalha."))
+        return false
+      end
+      return false unless FLY_HMS.any? { |id| fly_item?(id) }
+      pbMessage(_INTL("Sycamore: Esta é a MO de Fly. Para voar fora de batalha, ensine o golpe a um Pokémon e conquiste a Insígnia Planta de Ramos."))
+      return false unless same_sycamore_context?(context)
+      candidates = FLY_HMS.select { |id| fly_item?(id) }
+      existing = candidates.find { |id| bag.has?(id) }
+      hm = existing || candidates.first
+      return false unless hm && (existing || pbReceiveItem(hm))
+      return false unless same_sycamore_context?(context) && fly_item?(hm) && bag.has?(hm)
+      local[FLY_KEY] = hm.to_s
+      true
+    ensure
+      @granting_fly = false
     end
-    existing = FLY_HMS.find { |id| fly_item?(id) && $bag.has?(id) }
-    hm = existing || FLY_HMS.find { |id| fly_item?(id) }
-    return false unless hm
-    pbMessage(_INTL("Sycamore: Esta é a MO de Fly. Para voar fora de batalha, ensine o golpe a um Pokémon e conquiste a Insígnia Planta de Ramos."))
-    return false unless existing || pbReceiveItem(hm)
-    return false unless $bag.has?(hm)
-    local[FLY_KEY] = hm.to_s
-    true
   end
 end
