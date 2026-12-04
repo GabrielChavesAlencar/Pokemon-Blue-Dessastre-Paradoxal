@@ -36,34 +36,59 @@ module BlueMapIDLabRegionalStart
     nil
   end
 
-  def self.checked_point(region)
+  # The native title has not loaded fresh per-save globals yet. Inspect the
+  # installed map data, without instantiating Game_Map/Game_Event at the title.
+  def self.title_point(region)
     c = RUNTIME_POINTS[region]
     method = TRAVEL_METHODS[region]
     return nil unless @lab_enabled.equal?(true) && c && method && defined?(BlueRegionTravel) &&
       BlueRegionTravel.respond_to?(:installed?) && BlueRegionTravel.installed? &&
       BlueRegionTravel.respond_to?(method) && !File.exist?("Data/blue-compile-request.txt") &&
       !%w[Kanto Johto Hoenn Sinnoh].any? { |name| File.exist?("#{name} pilot.json") }
-    pair = BlueRegionTravel.public_send(method)
-    return nil unless pair.eql?([c["arrival"], c["agent"]])
-    c["arrival"]
+    arrival, agent = c.values_at("arrival", "agent")
+    id = arrival[0]
+    index = load_data("Data/MapInfos.rxdata")
+    name = case region
+           when "JOHTO" then "BlueLab_johto_New Bark Town"
+           when "HOENN" then BlueRegionTravel::LAB_LITTLEROOT_NAME
+           when "SINNOH" then BlueRegionTravel::LAB_TWINLEAF_NAME
+           end
+    return nil unless index.is_a?(Hash) && index.size == 990 && index[id]&.name == name
+    path = sprintf("Data/Map%03d.rxdata", id)
+    return nil unless pbRgssExists?(path)
+    map = load_data(path)
+    return nil unless [arrival, agent].all? { |_, x, y, _|
+      x.between?(0, map.width - 1) && y.between?(0, map.height - 1) &&
+        map.events.values.none? { |event| event.x == x && event.y == y }
+    }
+    arrival
+  rescue StandardError
+    nil
+  end
+
+  def self.checked_point(region)
+    arrival = title_point(region)
+    return nil unless arrival
+    pair = BlueRegionTravel.public_send(TRAVEL_METHODS.fetch(region))
+    pair.eql?([arrival, RUNTIME_POINTS.fetch(region).fetch("agent")]) ? arrival : nil
   rescue StandardError
     nil
   end
 
   def self.available?(region)
-    !!(checked_point(region) && roster(region))
+    !!(title_point(region) && roster(region))
   end
 
   # Title selects in memory only. Closing/backing out never starts a new game,
   # touches global campaign state, opens a save slot, or grants a Pokémon.
   def self.request_initial(region)
     @lab_request = nil
-    return false unless checked_point(region) && (choices = roster(region))
+    return false unless title_point(region) && (choices = roster(region))
     index = pbMessage(_INTL("Escolha seu Pokémon inicial de {1}.", LABELS.fetch(region)),
                       choices.map(&:last) + [_INTL("Voltar")], choices.length)
     return false unless index.instance_of?(Integer) && (0...choices.length).cover?(index)
     chosen = choices[index].first
-    return false unless checked_point(region) && roster(region)&.map(&:first) == choices.map(&:first)
+    return false unless title_point(region) && roster(region)&.map(&:first) == choices.map(&:first)
     @lab_request = [region.dup.freeze, chosen].freeze
     true
   end

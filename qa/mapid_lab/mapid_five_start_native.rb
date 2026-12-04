@@ -98,8 +98,16 @@ module BlueMapIDFiveStartQA
         end
       elsif @region_scope && !@starter_scope
         if call && !@region_menu
-          need(first == 0 && commands.first(5) == TITLE_ORDER.map { |label| _INTL(label) },
-               "native title order/availability differs: #{commands.inspect}")
+          unless first == 0 && commands.first(5) == TITLE_ORDER.map { |label| _INTL(label) }
+            diag = if defined?(BlueMapIDLabRegionalStart)
+              gate = BlueMapIDLabRegionalStart
+              %w[JOHTO HOENN SINNOH].map { |r| [r, gate.title_point(r), !!gate.roster(r),
+                gate.instance_variable_get(:@lab_enabled)] }
+            else
+              "runtime adapter missing"
+            end
+            need(false, "native title order/availability differs: #{commands.inspect}; readiness=#{diag.inspect}")
+          end
           @region_menu = commands
           mark("region_menu","Decades,Kanto,Johto,Hoenn,Sinnoh,default=0")
         elsif !call && commands.equal?(@region_menu)
