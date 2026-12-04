@@ -8,6 +8,7 @@ on:
       - 'qa/mapid_lab/test_hoenn_physical_birch*'
 permissions:
   contents: read
+  actions: read
 jobs:
   exact-authored-hoenn-opening:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
@@ -30,3 +31,13 @@ jobs:
           ruby qa/mapid_lab/test_hoenn_physical_birch_bridge.rb
           python3 qa/mapid_lab/hoenn_physical_birch_stock_touch.py
           python3 qa/mapid_lab/hoenn_physical_birch_package.py
+      - name: Compare real IB02 palette offsets from previous report-only artifact
+        env:
+          REPO_ACTIONS_READ_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 \
+            -H "Authorization: Bearer $REPO_ACTIONS_READ_TOKEN" \
+            https://api.github.com/repos/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/artifacts/15656633292/zip \
+            --output "$RUNNER_TEMP/hoenn-ib03-report.zip"
+          unset REPO_ACTIONS_READ_TOKEN
+          python3 qa/mapid_lab/hoenn_physical_birch_ib02.py "$RUNNER_TEMP/hoenn-ib03-report.zip"
