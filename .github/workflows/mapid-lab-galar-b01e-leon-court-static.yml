@@ -1,0 +1,22 @@
+name: "MapID Lab Galar | B01e oferta externa de Leon"
+on:
+  push:
+    branches: [qa/mapid-galar-b01e-leon-court-contract]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01e-leon-court-static.yml'
+      - 'qa/mapid_lab/*galar_b01e_leon_court_contract*'
+      - 'docs/galar/LEON_OFERTA_EXTERNA_B01E.md'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_b01e_leon_court_contract.py' -v
+          echo 'MAPID_GALAR_B01E_LEON_COURT_OFFER_FIXTURE_ONLY_OK choices=3 native_receipts=0 granted_in_game=0'
