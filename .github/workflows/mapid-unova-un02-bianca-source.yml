@@ -1,0 +1,36 @@
+name: Unova - UN02 paleta FRLG e casa da Bianca
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-un02-bianca-source.yml'
+      - 'qa/unova_campaign/un02_bianca*.py'
+permissions:
+  contents: read
+jobs:
+  house-palette:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar fonte original fixada e renderizar mapa isolado
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python -m pip install --disable-pip-version-check pillow==11.3.0
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 150 --max-filesize 155411292 \
+            'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' \
+            -o "$work/FRLG.rar"
+          python qa/unova_campaign/un02_bianca_render.py "$work/FRLG.rar" "$work/casa-bianca.png"
+          git diff --exit-code

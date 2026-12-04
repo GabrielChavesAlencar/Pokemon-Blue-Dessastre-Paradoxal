@@ -25,3 +25,9 @@ Antes de reservar o MapID do interior ou desenhar a fachada física em Nuvema, v
 Referenciar as imagens existentes da base com hashes fixados; não copiar um pacote de sprites. Nomes, classes, equipes, flags e diálogos **não** mudam para Kanto. Não usar Gary. A troca futura de arte não deve mudar o ator/evento. Os placeholders não são confirmação do sprite definitivo BW1 nem de escala/renderização no motor.
 
 **Próxima prova:** montar a paleta de fonte em cópia isolada, validar a porta externa e o retorno, ligar a cena ao evento único do prólogo, testar eventos no Windows em vaga combinada. Nenhuma fase nativa ou jogável foi adicionada ao ramo por este desenho. Castelo 4040, Rota 2 4047 e escolhas dos lendários seguem inalterados.
+
+## Prova isolada de paleta e fachada
+
+O passo UN02B ensaia a fachada sudoeste numa **cópia** da malha de Nuvema, em x=2..6/y=15..16: soleira (4,16), retorno (4,17). Compara as camadas RMXP serializadas com a fonte do piloto e só admite diferença na fachada. Mantém o índice, as três portas, a zona de viagem e os sete mapas de origem intactos. Percorre a malha partindo das chegadas da casa inicial, laboratório e Rota 1, excluindo as demais soleiras e as duas áreas candidatas do agente. A ida/volta é geométrica e não instala transferências. Não foi escolhido MapID para o interior: as reservas atuais de Unova não listam um para essa casa.
+
+O workflow separado de paleta baixa o RAR da fonte do autor, confere tamanho e SHA-256 antes de extrair somente os três membros fixados, monta o interior RMXP em RAM e renderiza um PNG temporário de 480×352. Não publica o pacote, mapa doador ou tileset. A imagem privada de prévia não equivale a screenshot do motor. O teste nativo de ida/volta e a cena com o pai continuam pendentes e não liberam a UN03.

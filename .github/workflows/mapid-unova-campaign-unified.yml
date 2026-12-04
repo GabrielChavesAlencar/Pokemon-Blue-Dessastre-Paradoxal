@@ -33,6 +33,7 @@ jobs:
           python qa/unova_campaign/legendary_pair_contract.py
           python qa/unova_campaign/un02_prologue_preflight.py
           python qa/unova_campaign/un02_bianca_house_draft.py
+          python qa/unova_campaign/un02_bianca_access.py
           python -m unittest discover -v -s tests -p 'test_unova_u07_events.py'
           python -m unittest discover -v -s qa/unova_campaign -p 'test_*.py'
           git diff --exit-code

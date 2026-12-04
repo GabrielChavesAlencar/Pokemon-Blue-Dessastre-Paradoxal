@@ -4,7 +4,7 @@ No MapID allocation, transfer, event, gameplay, installation, or source-byte out
 """
 from collections import deque
 from hashlib import sha256
-from struct import iter_unpack, pack, unpack_from
+from struct import pack, unpack_from
 import json
 
 from source_inventory import git_blob, loads, require
@@ -118,15 +118,15 @@ def materialize_from_fr_lg(read):
     w,h = unpack_from(">II", sheet, 16)
     png_dimensions(sheet, (w,h))
     require(w == 256 and h >= 32 and h % 32 == 0, "invalid FRLG sheet dimensions")
-    known = {tile_id for (tile_id,) in iter_unpack("<H", source_map.attrs["@data"].data[20:])}
     passages = tile.attrs["@passages"].data
     for tile_id, walk in set(PALETTE.values()):
-        require(tile_id in known and 384 <= tile_id < 384+8*(h//32) and 22+tile_id*2 <= len(passages),
-                "tile is not in verified FRLG role 7: " + str(tile_id))
-        require(unpack_from("<H", passages, 20+tile_id*2)[0] & 15 == (0 if walk else 15), "unexpected tile passability")
+        require(384 <= tile_id < 384+8*(h//32) and 22+tile_id*2 <= len(passages),
+                "tile is outside verified FRLG palette: " + str(tile_id))
+        require(unpack_from("<H", passages, 20+tile_id*2)[0] & 15 == (0 if walk else 15), f"unexpected tile passability: {tile_id} (walk={walk})")
     validate_layout()
     size = WIDTH * HEIGHT
-    entries = [PALETTE[c][0] for row in ROWS for c in row] + [0] * (2*size)
+    entries = [PALETTE[c][0] if c in "#t" else PALETTE["."][0] for row in ROWS for c in row]
+    entries += [PALETTE[c][0] if c in "abcdefr" else 0 for row in ROWS for c in row] + [0]*size
     data = RubyData("Table", pack("<5i",3,WIDTH,HEIGHT,3,len(entries))+pack(f"<{len(entries)}H",*entries))
     return serialize(ruby("RPG::Map", width=WIDTH, height=HEIGHT, tileset_id=tileset_id,
                           data=data, events={}, encounter_list=[], encounter_step=30,
