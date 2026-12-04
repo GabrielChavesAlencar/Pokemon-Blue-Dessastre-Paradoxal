@@ -62,6 +62,25 @@ module BlueMapIDComposedQA
     $PokemonGlobal.blue_unova_opening_qa=canal.dup
     $blue_group_native_lines=[]
     $blue_capture_native_lines=[]
+    $blue_capture_demo_runs=0
+    # Remove only modal input waits in this QA driver; keep real ball and success animations.
+    BlueUnovaCaptureDemo::Scene.prepend(Module.new do
+      def pbDisplayMessage(*); end
+      def pbDisplayPausedMessage(*); end
+      def pbDisplayBriefMessage(*); end
+    end)
+    BlueUnovaCaptureDemo.singleton_class.prepend(Module.new do
+      def run
+        before=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
+        ids=before.map(&:object_id)
+        bytes=Marshal.dump(before)
+        result=super
+        after=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
+        raise "demonstration leaked into player's state" unless ids==after.map(&:object_id) && bytes==Marshal.dump(after)
+        $blue_capture_demo_runs+=1 if result==true
+        result
+      end
+    end)
     def BlueUnovaRouteGroup.pbMessage(line)
       $blue_group_native_lines << line
     end
@@ -87,25 +106,24 @@ module BlueMapIDComposedQA
         require!($blue_group_native_lines==BlueUnovaRouteGroup::LINES &&
                  BlueUnovaBiancaScene.progress[BlueUnovaRouteGroup::DONE]==true,"group absent or repeated")
       end
-      if visit==3
-        # Inject the demonstration receipt solely to isolate the reward.
-        BlueUnovaBiancaScene.progress[BlueUnovaCaptureTutorial::PROOF]=true
-      end
       fire_capture_reward
-      if visit<=2
-        require!($bag.quantity(:POKEBALL)==5 && $blue_capture_native_lines.empty? &&
-                 !BlueUnovaBiancaScene.progress.key?(BlueUnovaCaptureTutorial::DONE),"reward before demonstration")
+      if visit==1
+        require!($blue_capture_demo_runs==0 && $bag.quantity(:POKEBALL)==5 && $blue_capture_native_lines.empty? &&
+                 !BlueUnovaBiancaScene.progress.key?(BlueUnovaCaptureTutorial::DONE),"capture before group")
       else
-        require!($bag.quantity(:POKEBALL)==10 && $blue_capture_native_lines==[BlueUnovaCaptureTutorial::MESSAGE] &&
-                 BlueUnovaBiancaScene.progress[BlueUnovaCaptureTutorial::DONE]==true,"reward absent or repeated")
+        require!($blue_capture_demo_runs==1 && $bag.quantity(:POKEBALL)==10 &&
+                 $blue_capture_native_lines==[BlueUnovaCaptureTutorial::MESSAGE] &&
+                 BlueUnovaBiancaScene.progress[BlueUnovaCaptureTutorial::PROOF]==true &&
+                 BlueUnovaBiancaScene.progress[BlueUnovaCaptureTutorial::DONE]==true,"native demonstration or reward absent or repeated")
       end
       require!($PokemonGlobal.blue_unova_opening_qa==canal,"tutorial changed Canal state")
       receipts << cross(scene,edges.fetch(route[1]))
     end
     require!(position==[4002,28,16],"wrong focused final landing")
     require!(Dir.empty?(saves),"focused scratch profile wrote #{Dir.children(saves).size} save entries")
+    require!($blue_capture_demo_runs==1,"native throw not proven")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
-    File.binwrite(File.join(profile,"bianca-native.txt"),([ENV.fetch("BLUE_MAPID_NONCE")]+rows).join("\n"))
+    File.binwrite(File.join(profile,"bianca-native.txt"),([ENV.fetch("BLUE_MAPID_NONCE"),$blue_capture_demo_runs.to_s]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end

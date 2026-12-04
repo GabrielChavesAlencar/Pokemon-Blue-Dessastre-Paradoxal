@@ -1,4 +1,4 @@
-name: Unova - UN02 recompensa do tutorial de captura no Game.exe
+name: Unova - UN02 demonstração de captura no Game.exe
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -11,6 +11,7 @@ on:
       - 'qa/unova_campaign/un02_town_map.*'
       - 'qa/unova_campaign/un02_route1_group.*'
       - 'qa/unova_campaign/un02_capture_reward.*'
+      - 'qa/unova_campaign/un02_capture_demo.rb'
 permissions:
   contents: read
 concurrency:
@@ -57,7 +58,7 @@ jobs:
           & "$env:ProgramFiles/7-Zip/7z.exe" x $mesaArchive "-o$mesa" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração Mesa falhou' }
           "$env:ProgramFiles/7-Zip" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      - name: Validar apenas a recompensa do tutorial e separar o Canal
+      - name: Capturar Patrat com o motor nativo sem tocar no progresso real
         shell: pwsh
         run: |
           python qa/unova_campaign/un02_bianca_native.py "$env:RUNNER_TEMP/blue-un02-stock" "$env:RUNNER_TEMP/blue-un02-frlg.rar" "$env:RUNNER_TEMP/blue-un02-mesa"

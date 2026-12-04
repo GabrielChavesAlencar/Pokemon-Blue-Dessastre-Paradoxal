@@ -23,7 +23,7 @@ from un02_capture_reward import compile_reward
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
 SCENE=Path(__file__).with_name("un02_bianca_native.rb")
 NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
-RESULT="UNOVA_UN02_CAPTURE_REWARD_NATIVE_ONCE_ONLY_OK"
+RESULT="UNOVA_UN02_CAPTURE_DEMO_NATIVE_ISOLATED_OK"
 
 def image_pins(game):
     return {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -71,7 +71,7 @@ def run(game, archive, mesa):
         require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
         parts=template.split(b"  def self.run\n")
         require(len(parts)==2,"historic native helper framing changed")
-        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
+        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_demo.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
         scripts=game/"Data/Scripts.rxdata"
         scripts.write_bytes(patch(scripts.read_bytes(),main))
         profile=temp/"profile"
@@ -94,8 +94,8 @@ def run(game, archive, mesa):
             hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
-        require(len(lines)==9 and lines[0]==nonce,"fresh native witness missing")
-        rows=[tuple(map(int,line.split(","))) for line in lines[1:]]
+        require(len(lines)==10 and lines[0]==nonce and lines[1]=="1","fresh native witness missing")
+        rows=[tuple(map(int,line.split(","))) for line in lines[2:]]
         expected=[(4002,4004,1,18),(4004,4002,28,16)]*4
         require([r[:4] for r in rows]==expected and all(len(r)==5 and r[4]>0 for r in rows),"wrong engine path/landing")
         require(all(hashlib.sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()),
@@ -104,7 +104,8 @@ def run(game, archive, mesa):
         require(not any((profile/"saves").iterdir()),"save written during native QA")
         report.update(tested_in_engine=True,native_transfers=rows,
                       focused_reward_fixture=True,route1_visits=4,route1_group_once=True,
-                      capture_demo_actually_run=False,demo_attestation_injected_in_fixture=True,
+                      capture_demo_actually_run=True,demo_attestation_injected_in_fixture=False,
+                      native_throw_and_success_animations=True,player_state_unchanged_during_demo=True,
                       capture_reward_balls_added_once=5,canal_state_unchanged=True,
                       qa_scene_event_tested=True,campaign_scene_tested=False,player_save_written=False)
         print(RESULT,json.dumps(report,sort_keys=True),flush=True)
