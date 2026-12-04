@@ -11,7 +11,9 @@ module BlueJohtoPilot
     :CYNDAQUIL => [:TOTODILE, 1],
     :TOTODILE => [:CHIKORITA, 2]
   }.freeze
+  STARTER_BALL_NAMES = STARTERS.map { |species| "JH_STARTER_#{species}".freeze }.freeze
   RIVAL_READY = "Data/blue-johto-rival-ready.txt".freeze
+  RIVAL_READY_TOKEN = "BLUE_JOHTO_RIVAL_V1_READY".freeze
 
   def self.regional_state
     return nil unless defined?($PokemonGlobal) && $PokemonGlobal
@@ -398,7 +400,7 @@ module BlueJohtoPilot
     return false unless starter && $game_map && $game_map.map_id == 676
     return false unless $game_self_switches
     $game_map.events.each do |id, event|
-      next unless event.name.start_with?("JH_STARTER_")
+      next unless STARTER_BALL_NAMES.include?(event.name)
       key = [676, id, "B"]
       next if $game_self_switches[key]
       $game_self_switches[key] = true
@@ -441,7 +443,7 @@ module BlueJohtoPilot
       pbMessage(_INTL("Elm: Você já escolheu seu Pokémon."))
       return false
     end
-    unless flags["elm_intro"]
+    unless flags["elm_intro"] == true
       pbMessage(_INTL("Elm: Converse comigo antes de escolher uma das Poké Bolas."))
       return false
     end
@@ -482,6 +484,14 @@ module BlueJohtoPilot
     flags && flags["rival_fought"] == true
   end
 
+  def self.rival_ready?
+    return false unless File.file?(RIVAL_READY) && !File.symlink?(RIVAL_READY)
+    # Read past the longest legal representation. Never accept a valid
+    # prefix in a file that includes additional bytes.
+    token = File.binread(RIVAL_READY, RIVAL_READY_TOKEN.bytesize + 3)
+    [RIVAL_READY_TOKEN, RIVAL_READY_TOKEN + "\n", RIVAL_READY_TOKEN + "\r\n"].include?(token)
+  end
+
   def self.rival
     flags = progress
     return false unless flags
@@ -493,15 +503,13 @@ module BlueJohtoPilot
       pbMessage(_INTL("Rival: Na próxima vez estarei mais forte."))
       return false
     end
-    unless flags["mystery_egg"] || flags["mystery_egg_delivered"]
+    unless flags["mystery_egg"] == true || flags["mystery_egg_delivered"] == true
       pbMessage(_INTL("Jovem: Ainda não é hora. Pode seguir para a Rota 30."))
       return false
     end
     # Never invoke a trainer ID until the isolated Johto pilot has compiled
     # and explicitly marked all three custom trainer PBS versions as ready.
-    unless File.file?(RIVAL_READY) && !File.symlink?(RIVAL_READY) &&
-           File.read(RIVAL_READY, 128).strip == "BLUE_JOHTO_RIVAL_V1_READY" &&
-           defined?(TrainerBattle) && TrainerBattle.respond_to?(:start)
+    unless rival_ready? && defined?(TrainerBattle) && TrainerBattle.respond_to?(:start)
       pbMessage(_INTL("O encontro com o rival ainda está sendo preparado no piloto de Johto."))
       return false
     end

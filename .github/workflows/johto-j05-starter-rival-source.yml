@@ -1,0 +1,25 @@
+name: Johto J05 - starter and Silver source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoPilot.rb'
+      - 'tests/johto_pilot_runtime.rb'
+      - 'tests/johto_rival_three_versions_runtime.rb'
+      - '.github/workflows/johto-j05-starter-rival-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: ruby -c scripts/regions/JohtoPilot.rb
+      - run: |
+          ruby tests/johto_pilot_runtime.rb "$PWD/scripts/regions/JohtoPilot.rb"
+          ruby tests/johto_rival_three_versions_runtime.rb "$PWD/scripts/regions/JohtoPilot.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_rival_pbs_v2.py' -v

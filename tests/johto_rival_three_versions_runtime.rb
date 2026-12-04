@@ -7,6 +7,7 @@ class PokemonGlobalMetadata
 end
 class JohtoDummyPlayer
   attr_reader :party, :healed
+  attr_accessor :has_pokedex
   def initialize
     @party, @healed = [], 0
   end
@@ -80,6 +81,8 @@ Dir.mktmpdir("johto-rival-three-versions-") do |folder|
       check(BlueJohtoPilot.rival_species == rival_species, "Wrong rival species")
       check(BlueJohtoPilot.rival_version == version, "Wrong PBS version")
       check(!BlueJohtoPilot.choose_starter_from_ball(chosen), "Duplicate starter")
+      check(!BlueJohtoPilot.rival, "Silver should wait for the Mystery Egg")
+      check(BlueJohtoPilot.mr_pokemon, "Mystery Egg story state missing")
       check(!BlueJohtoPilot.rival, "Uncompiled PBS must block battle")
       check(TrainerBattle.history.empty?, "Battle occurred without ready marker")
       File.write(BlueJohtoPilot::RIVAL_READY, "BAD MARKER")

@@ -89,7 +89,8 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
       4=>JohtoDummyEvent.new("JH_STARTER_CHIKORITA", 0),
       5=>JohtoDummyEvent.new("JH_STARTER_CYNDAQUIL", 0),
       6=>JohtoDummyEvent.new("JH_STARTER_TOTODILE", 0),
-      7=>JohtoDummyEvent.new("JH_ELM", 0)
+      7=>JohtoDummyEvent.new("JH_ELM", 0),
+      8=>JohtoDummyEvent.new("JH_STARTER_SIDE_QUEST", 0)
     })
     previous = Marshal.dump($PokemonGlobal.blue_regions)
     check(!BlueJohtoPilot.mother, "Johto mother should not run in Decades")
@@ -107,6 +108,8 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
     check(BlueJohtoPilot.mother, "Initial mother conversation missing")
     check(!BlueJohtoPilot.mother, "Mother intro repeated")
     check(!BlueJohtoPilot.choose_starter_from_ball(:CYNDAQUIL), "Must talk to Elm first")
+    BlueJohtoPilot.progress["elm_intro"] = "false"
+    check(!BlueJohtoPilot.choose_starter_from_ball(:CYNDAQUIL), "Malformed intro flag unlocked the starter")
     check(BlueJohtoPilot.elm, "Elm intro missing")
     check(!BlueJohtoPilot.choose_starter, "Old Elm dialogue must not grant starter")
     check(!BlueJohtoPilot.choose_starter_from_ball(:PIKACHU), "Unlisted ball species granted")
@@ -126,7 +129,7 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
     check($player.has_pokegear, "Successful starter should unlock the Pokégear")
     check($game_self_switches.keys.sort == [[676, 4, "B"], [676, 5, "B"], [676, 6, "B"]],
           "Did not hide precisely the three starter balls")
-    check($game_map.events.values.map(&:refreshes) == [1, 1, 1, 0], "Wrong map event refreshed")
+    check($game_map.events.values.map(&:refreshes) == [1, 1, 1, 0, 0], "Wrong map event refreshed")
     check(BlueJohtoPilot.rival_species == :TOTODILE, "Rival must counter Cyndaquil")
     check(BlueJohtoPilot.rival_version == 1, "Wrong rival PBS version")
     check(!BlueJohtoPilot.choose_starter_from_ball(:TOTODILE), "Second ball gave duplicate")
@@ -135,6 +138,11 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
 
     File.write(BlueJohtoPilot::RIVAL_READY, "BLUE_JOHTO_RIVAL_V1_READY\n")
     check(!BlueJohtoPilot.rival, "Silver should not battle before the Mystery Egg")
+    BlueJohtoPilot.progress["mystery_egg"] = "false"
+    BlueJohtoPilot.progress["mystery_egg_delivered"] = 1
+    check(!BlueJohtoPilot.rival && TrainerBattle.history.empty?, "Malformed egg flags enabled Silver")
+    BlueJohtoPilot.progress.delete("mystery_egg")
+    BlueJohtoPilot.progress.delete("mystery_egg_delivered")
     check(BlueJohtoPilot.mr_pokemon && $player.has_pokedex, "Mystery Egg / Pokédex not unlocked")
     check(!BlueJohtoPilot.mr_pokemon, "Mystery Egg was awarded twice")
     File.delete(BlueJohtoPilot::RIVAL_READY)
@@ -142,7 +150,9 @@ Dir.mktmpdir("johto-pilot-test-") do |dir|
     check(TrainerBattle.history.empty?, "Rival started without approved PBS")
     File.write(BlueJohtoPilot::RIVAL_READY, "BAD MARKER")
     check(!BlueJohtoPilot.rival, "Invalid rival marker allowed")
-    File.write(BlueJohtoPilot::RIVAL_READY, "BLUE_JOHTO_RIVAL_V1_READY\n")
+    File.binwrite(BlueJohtoPilot::RIVAL_READY, "BLUE_JOHTO_RIVAL_V1_READY" + " " * 128 + "wrong owner")
+    check(!BlueJohtoPilot.rival && TrainerBattle.history.empty?, "Oversized prefix marker enabled Silver")
+    File.binwrite(BlueJohtoPilot::RIVAL_READY, "BLUE_JOHTO_RIVAL_V1_READY\r\n")
     TrainerBattle.outcome = false
     check(!BlueJohtoPilot.rival && !BlueJohtoPilot.rival_fought?, "Loss marked Silver as defeated")
     check($player.healed == 1, "Loss should heal player and permit a rematch")
