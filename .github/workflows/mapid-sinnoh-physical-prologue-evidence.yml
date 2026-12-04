@@ -1,0 +1,48 @@
+name: MapID Sinnoh - recibos de terreno e poses de origem
+on:
+  push:
+    branches: [qa/mapid-sinnoh-physical-prologue-evidence]
+    paths:
+      - '.github/workflows/mapid-sinnoh-physical-prologue-evidence.yml'
+      - 'qa/mapid_lab/sinnoh_physical_prologue_evidence.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir origem das provas de terreno e bytes stock das poses
+        run: |
+          set -euo pipefail
+          preflight() {
+            run="$1" commit="$2" wf="$3" artifact="$4" digest="$5"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg commit "$commit" --arg wf "$wf" --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha==$commit and .head_branch=="feature/mapid-blocos-regionais" and .path==(".github/workflows/"+$wf+".yml") and .repository.full_name==$repo' > /dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" | jq -e --argjson id "$run" --arg digest "$digest" '.workflow_run.id==$id and .expired==false and .digest==$digest' > /dev/null
+          }
+          preflight 46906656010 dd1f4428cbc8c4cc7a6b7342989cbd400da6c7f8 mapid-lab-sinnoh-authored-stage 15616993118 sha256:a55cf53fa39ac6723a7a62946493dbb3fc6e118605e7ccb0f53700726c5a0866
+          preflight 46908928894 fb391469dea3a0be51ba64d90b2b1c868162b666 mapid-lab-sinnoh-windows-144 15617279476 sha256:2f17ae09994c2d403f877c6db11badc255e9c7a67f80f9c7496f7774950e4a5d
+          gh run download 46906656010 --repo "$GITHUB_REPOSITORY" --name mapid-sinnoh-sr04-report-only --dir "$RUNNER_TEMP/sr04"
+          gh run download 46908928894 --repo "$GITHUB_REPOSITORY" --name mapid-sinnoh-sr05-reports-only --dir "$RUNNER_TEMP/sr05"
+          mkdir "$RUNNER_TEMP/poses"
+          blob() {
+            curl --fail --silent --show-error --max-time 30 "https://api.github.com/repos/HazyCrazy/Pokemon-Decades/git/blobs/$2" -o "$RUNNER_TEMP/poses/$1.json"
+          }
+          blob mother 8cf09e23ec5bdc151597ea6fac03e846fabf77b9
+          blob barry 6d1bdb1f0a1fa932ceb738056c52a2eb5ab837fd
+          blob rowan c001e01eaf438ee61a15c8acb4f8ed5af6095946
+          blob ball 75bea291f75b6ce2ba9c03fd93cc9c060a9b9e7b
+          python3 -B qa/mapid_lab/sinnoh_physical_prologue_evidence.py "$RUNNER_TEMP/sr04/blue-mapid-sr04.json" "$RUNNER_TEMP/sr05/blue-mapid-sr05-stage.json" "$RUNNER_TEMP/sr05/blue-mapid-sr05-native.json" "$RUNNER_TEMP/poses" "$RUNNER_TEMP/sinnoh-prologue-provenance.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sinnoh-prologue-provenance-only
+          path: ${{ runner.temp }}/sinnoh-prologue-provenance.json
+          if-no-files-found: error
+          retention-days: 5
