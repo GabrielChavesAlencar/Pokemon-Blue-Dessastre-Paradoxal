@@ -1,0 +1,41 @@
+name: MapID Sinnoh - transação física do inicial em QA
+on:
+  push:
+    branches: [qa/mapid-sinnoh-physical-prologue-starter]
+    paths:
+      - 'qa/mapid_lab/sinnoh_physical_prologue_combined.rb'
+      - 'qa/tests/sinnoh_physical_prologue_starter_test.rb'
+      - '.github/workflows/mapid-sinnoh-physical-prologue-starter.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  starter:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-sinnoh-physical-prologue-starter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar composição e testar transação sem Game.exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          job=47401438123
+          artifact=15877033820
+          digest=e08f3d4372532576d07a3c70a7716082b3f6b68bd35825df1bf9b49cab53e92d
+          target="$RUNNER_TEMP/sinnoh-starter-qa"
+          mkdir "$target"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$job" | jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="9311a18dec2fbc8a792217d7e5432d8fc3ff63a8" and .head_branch=="qa/mapid-sinnoh-physical-prologue-combined" and .path==".github/workflows/mapid-sinnoh-physical-prologue-combined.yml"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" | jq -e --argjson id "$job" --arg hash "$digest" '.workflow_run.id==$id and .expired==false and .digest==("sha256:"+$hash)' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$target/proof.zip"
+          echo "$digest  $target/proof.zip" | sha256sum --check --status
+          test "$(unzip -Z1 "$target/proof.zip")" = sinnoh-physical-combined-only.json
+          unzip -p "$target/proof.zip" sinnoh-physical-combined-only.json | jq -e '.marker=="MAPID_SINNOH_PHYSICAL_PROLOGUE_COMBINED_QA_ONLY" and .action_triggers==6 and .touch_triggers==10 and .maps_touched==[3000,3001,3002,3003,3005,3009] and .grant_provider==false and .terrain_unchanged and .native_events_verified==0 and .install_approval==false' >/dev/null
+          test "$(git hash-object scripts/regions/SinnohPilot.rb)" = 507471cb2e71e8fa5204c64eb3d7f167e9edae31
+          curl --fail --silent --show-error --max-time 30 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/e9e765d13ca0ef783d57b39891f167bce99e05a6/scripts/mapid_windows/RegionalStartRuntime.rb" -o "$target/RegionalStartRuntime.rb"
+          test "$(git hash-object "$target/RegionalStartRuntime.rb")" = a23d13305670fe2b8e02441e143ebf4a62a2047a
+          env -u GH_TOKEN ruby qa/tests/sinnoh_physical_prologue_starter_test.rb "$target/RegionalStartRuntime.rb" "$GITHUB_WORKSPACE/scripts/regions/SinnohPilot.rb"

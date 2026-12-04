@@ -1,4 +1,4 @@
-# Detached adapter for source QA. Never grants a starter or exposes title spawn.
+# Detached adapter for QA. No title spawn provider or installation.
 module BlueMapIDSinnohPrologueQA
   REGION = "SINNOH".freeze
   ACTORS = {
@@ -71,13 +71,82 @@ module BlueMapIDSinnohPrologueQA
     end
   end
 
+  def self.same_context?(record, metadata, player, party)
+    $PokemonGlobal.equal?(metadata) && metadata.blue_regions.equal?(record) &&
+      $player.equal?(player) && player.party.equal?(party)
+  end
+
   def self.ball(name,event_id)
     row=BALLS[name]
     return :wrong_contact unless row && contact?(name,event_id,row)
+    return :already_busy if @starter_transaction
     pair=story_state
-    return :denied unless pair && pair.last["rowan_briefcase_seen"] == true
-    # Native title+S13 sequence and grant/finish transaction not yet proven.
-    # Deliberately no pbMessage, pbAdd..., or write/return consumed species.
-    :physical_choice_candidate_only
+    return :denied unless pair && pair.last["rowan_briefcase_seen"] == true &&
+                          defined?($player) && $player && $player.respond_to?(:party) &&
+                          BlueSinnohPilot.respond_to?(:choose_starter_from_ball) &&
+                          BlueMapIDLabRegionalStart.respond_to?(:record_prologue_starter!) &&
+                          defined?(pbConfirmMessage)
+
+    metadata,player=$PokemonGlobal,$player
+    record,flags=pair
+    party=player.party
+    return :party_not_empty unless party.is_a?(Array) && party.empty? && !party.frozen?
+    return :denied unless record["sinnoh_pilot"].equal?(flags) && !flags.frozen?
+    expected=row[3]
+    old_flags=flags.dup
+    marker_key=BlueMapIDLabRegionalStart::PROLOGUE
+    old_marker=record[marker_key]
+    want_flags=old_flags.merge("starter"=>expected.to_s, "starter_received"=>true)
+    want_marker=old_marker.merge("phase"=>"starter_received","starter"=>expected.to_s)
+
+    @starter_transaction=true
+    committed=false
+    added=nil
+    did_delegate=false
+    begin
+      name_in_game=defined?(GameData::Species) ? GameData::Species.get(expected).name : expected.to_s
+      accepted=pbConfirmMessage(_INTL("Deseja escolher {1} como seu parceiro?",name_in_game))
+      return :declined unless accepted == true
+      return :context_changed unless same_context?(record,metadata,player,party) &&
+                                     contact?(name,event_id,row) && pending? &&
+                                     record[marker_key].equal?(old_marker) &&
+                                     record["sinnoh_pilot"].equal?(flags) && flags==old_flags && party.empty?
+      did_delegate=true
+      granted=BlueSinnohPilot.choose_starter_from_ball(expected)
+      added=party.first if party.length==1 && party.first.respond_to?(:species) &&
+                            party.first.respond_to?(:level) && party.first.species==expected &&
+                            party.first.level==5
+      return :grant_failed unless granted==true && added && same_context?(record,metadata,player,party) &&
+                                  record["sinnoh_pilot"].equal?(flags) && flags==want_flags &&
+                                  contact?(name,event_id,row) && pending? && record[marker_key].equal?(old_marker)
+      accepted=BlueMapIDLabRegionalStart.record_prologue_starter!(REGION,added)
+      return :record_failed unless accepted==true && record[marker_key]==want_marker &&
+                                   BlueMapIDLabRegionalStart.prologue_in_progress?(REGION)==true && !pending? &&
+                                   same_context?(record,metadata,player,party) &&
+                                   party.length==1 && party.first.equal?(added) && flags==want_flags
+      committed=true
+      :starter_recorded
+    rescue StandardError
+      :grant_failed
+    ensure
+      unless committed
+        if did_delegate && same_context?(record,metadata,player,party)
+          # Restore only the identified append and exact transitions in this
+          # originally empty party/current save. The source callback already
+          # handles normal append failure; matching source flags also
+          # recognize the case where it raised just after its own commit.
+          if !added && record["sinnoh_pilot"].equal?(flags) && flags==want_flags &&
+             party.length==1 && party.first.respond_to?(:species) &&
+             party.first.respond_to?(:level) && party.first.species==expected &&
+             party.first.level==5
+            added=party.first
+          end
+          party.pop if added && party.length==1 && party.first.equal?(added)
+          flags.replace(old_flags) if record["sinnoh_pilot"].equal?(flags) && flags==want_flags
+          record[marker_key]=old_marker if record[marker_key]==want_marker
+        end
+      end
+      @starter_transaction=false
+    end
   end
 end
