@@ -1,0 +1,25 @@
+name: Johto J18 - Elite retry and Lance source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoEliteSeries.rb'
+      - 'tests/test_johto_j18_elite_source.py'
+      - 'tests/johto_j18_elite_runtime.rb'
+      - '.github/workflows/johto-j18-elite-lance-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j18_elite_source.py' -v
+      - run: |
+          ruby -c scripts/regions/JohtoEliteSeries.rb
+          ruby tests/johto_j18_elite_runtime.rb "$PWD/scripts/regions/JohtoEliteSeries.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_league_runtime.py' -v

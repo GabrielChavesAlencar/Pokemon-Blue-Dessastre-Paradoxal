@@ -198,6 +198,12 @@ module BlueJohtoEliteSeries
     native && native.id == [type, who, variant]
   end
 
+  def self.same_bout?(i, local, data, opponent, entrant, avatar)
+    snapshot_valid?(local, data) && data["tier"] == tier && $player.equal?(entrant) &&
+      $game_player.equal?(avatar) && fighter(i).equal?(opponent) && facing?(opponent)
+  end
+  private_class_method :same_bout?
+
   def self.challenge(i)
     return false unless active? && i.is_a?(Integer) && (0...FIGHTERS.size).cover?(i) && !@busy && !debug?
     ev = fighter(i)
@@ -207,13 +213,12 @@ module BlueJohtoEliteSeries
     who, type = FIGHTERS[i]
     version = data["tier"] == "master" ? 1 : 0
     return false unless native_ready?(who, type, version)
+    entrant, avatar = $player, $game_player
     @busy = true
     begin
       return false unless pbConfirmMessage(_INTL("Enfrentar {1} no desafio da Elite de Johto?", who)) && !debug?
-      return false unless snapshot_valid?(local, data) && data["tier"] == tier && fighter(i).equal?(ev) &&
-                          facing?(ev) && native_ready?(who, type, version)
+      return false unless same_bout?(i, local, data, ev, entrant, avatar) && native_ready?(who, type, version)
       is_lance = i + 1 == FIGHTERS.size
-      entrant = $player
       ids = party_identity(entrant.pokemon_party) if is_lance && entrant.respond_to?(:pokemon_party)
       return false if is_lance && !ids
       temp = $game_temp
@@ -228,13 +233,12 @@ module BlueJohtoEliteSeries
           rules.delete("canLose")
         end
       end
-      return false unless outcome.instance_of?(Integer)
+      return false unless outcome.instance_of?(Integer) && same_bout?(i, local, data, ev, entrant, avatar)
       if BATTLE_RETRY.include?(outcome)
         restart_after_loss(local, data)
         return false
       end
-      return false unless outcome == BATTLE_WIN && snapshot_valid?(local, data) &&
-                          data["tier"] == tier && fighter(i).equal?(ev) && facing?(ev)
+      return false unless outcome == BATTLE_WIN
       victory = { "tier" => data["tier"], "wins" => i + 1 }
       if is_lance
         party = party_snapshot(entrant.pokemon_party) if $player.equal?(entrant)
