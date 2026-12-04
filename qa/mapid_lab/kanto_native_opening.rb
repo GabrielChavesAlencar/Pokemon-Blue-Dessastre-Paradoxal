@@ -106,16 +106,11 @@ module BlueMapIDKantoOpeningQA
 
   def self.travel_observation(event)
     call = event.event == :call
-    if ENV["BLUE_MAPID_QA_KALOS"] == "1" && @agent && @agent_commands && !call
-      if event.method_id == :update && defined?(Window_AdvancedCommandPokemon) &&
-         event.self.is_a?(Window_AdvancedCommandPokemon) && event.self.visible &&
-         event.self.active && event.self.commands == @agent_commands
-        mark("agent_cursor_#{@agent}_#{event.self.index}", "visible")
-      elsif event.method_id == :pbShowCommands && event.binding.local_variable_defined?(:commands) &&
-            event.binding.local_variable_get(:commands).equal?(@agent_commands)
-        mark("agent_selected_#{@agent}", event.return_value)
-        @agent_commands = nil
-      end
+    if @agent && @agent_commands && !call && event.method_id == :pbShowCommands &&
+       event.binding.local_variable_defined?(:commands) && event.binding.local_variable_get(:commands).equal?(@agent_commands)
+      AGENT_CURSOR_TRACE.disable
+      mark("agent_selected_#{@agent}", event.return_value)
+      @agent_commands = nil
     end
     if @agent && call && event.method_id == :pbShowCommands && event.binding.local_variable_defined?(:defaultCmd)
       labels = event.binding.local_variable_get(:commands)
@@ -186,7 +181,10 @@ module BlueMapIDKantoOpeningQA
       expected = _INTL("{1} (viajar)", BlueRegions.info(name)["name"])
       index = labels.index(expected)
       if index && native == 0
-        @agent_commands = labels if ENV["BLUE_MAPID_QA_KALOS"] == "1"
+        if ENV["BLUE_MAPID_QA_KALOS"] == "1"
+          @agent_commands = labels
+          AGENT_CURSOR_TRACE.enable
+        end
         mark("agent_choice_#{@agent}", index)
       end
     end
@@ -200,6 +198,7 @@ module BlueMapIDKantoOpeningQA
       mark("agent_#{region}", [*position, npc.id, npc.x, npc.y].join(","))
       @agent = region
     elsif !call && event.method_id == :agent
+      AGENT_CURSOR_TRACE.disable if AGENT_CURSOR_TRACE.enabled?
       @agent_commands = nil
       @agent = nil
     elsif call && event.method_id == :travel
@@ -448,5 +447,26 @@ module BlueMapIDKantoOpeningQA
     nil
   end
 
+  # Witness the actual local window of the NPC's command loop. A class
+  # update can be inherited or replaced by a plugin, so do not depend on it.
+  def self.observe_agent_cursor(event)
+    return unless @agent && @agent_commands && event.method_id == :pbShowCommands
+    frame = event.binding
+    return unless frame.local_variable_defined?(:commands) &&
+                  frame.local_variable_get(:commands).equal?(@agent_commands)
+    window = if frame.local_variable_defined?(:cmdwindow)
+               frame.local_variable_get(:cmdwindow)
+             else
+               frame.local_variables.select { |name| name.to_s.match?(/win/i) }
+                    .map { |name| frame.local_variable_get(name) }
+                    .find { |candidate| candidate.respond_to?(:commands) && candidate.commands == @agent_commands }
+             end
+    if window && window.respond_to?(:visible) && window.visible && window.respond_to?(:index) &&
+       window.index.is_a?(Integer) && window.index.between?(0, @agent_commands.length - 1)
+      mark("agent_cursor_#{@agent}_#{window.index}", "visible")
+    end
+  end
+
+  AGENT_CURSOR_TRACE = TracePoint.new(:line) { |event| observe_agent_cursor(event) }
   TRACE = TracePoint.new(:call, :return) { |event| observe(event) }
 end
