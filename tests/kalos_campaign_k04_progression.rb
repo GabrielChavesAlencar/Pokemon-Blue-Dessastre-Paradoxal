@@ -173,7 +173,10 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     city.name="KALOS_CASTLE_GUIDE"
     city.x,city.y=15,12
     city.list[0].parameters=["BlueKalosCamphrier.find_castle"]
-    check(cam.find_castle && !cam.keeper && !cam.r06_open?,"town guide #401 counted as castle keeper")
+    guide=false
+    $message_hook=->(line) { guide=line.include?("Castelo Shabboneau") }
+    cam.find_castle # Informational callback returns the dialog result, not true.
+    check(guide && !cam.keeper && !cam.r06_open?,"town guide #401 counted as castle keeper")
     face_keeper(5022)
     check(!cam.keeper && !cam.r06_open?,"copied castle event granted R06 on a different map")
     wrong=face_keeper
