@@ -1,0 +1,23 @@
+name: Johto J02 - source backed interior candidates
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - .github/workflows/johto-j02-interior-candidates.yml
+      - scripts/regions/johto_j02_interior_triage.py
+      - tests/test_johto_j02_interior_triage.py
+permissions:
+  contents: read
+jobs:
+  interior-candidates:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Classify the pinned 18 preview additions without creating interiors or IDs
+        run: |
+          python3 -m unittest discover -s tests -p 'test_johto_j02_interior_triage.py' -v
+          python3 scripts/regions/johto_j02_interior_triage.py
