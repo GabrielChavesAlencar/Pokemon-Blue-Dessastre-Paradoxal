@@ -1,0 +1,25 @@
+name: "Alola AL07-L1 - contrato isolado Solgaleo/Lunala"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-seam-contract]
+    paths:
+      - '.github/workflows/mapid-lab-alola-paired-legendary-gate.yml'
+      - 'qa/mapid_lab/alola_paired_legendary_gate*'
+permissions:
+  contents: read
+jobs:
+  no-map-light:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_paired_legendary_gate*
+      - name: Simular regras de propriedade, Liga e captura sem mapa real
+        run: |
+          python -B -m unittest discover -s qa/mapid_lab -p alola_paired_legendary_gate_test.py -v
+          echo MAPID_ALOLA_PAIRED_LEGENDARIES_DETACHED_CONTRACT_OK
