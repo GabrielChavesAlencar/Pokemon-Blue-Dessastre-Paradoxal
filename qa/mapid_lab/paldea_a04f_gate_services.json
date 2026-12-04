@@ -1,0 +1,114 @@
+{
+  "schema": "blue-mapid-paldea-a04f-south-gate-and-services-v1",
+  "configuration": "source_only_locked_before_scene",
+  "source": {
+    "geography": "https://www.pokemon.com/uk/features/reminisce-on-pokemon-scarlet-and-violet-with-the-pokemon-tcg",
+    "gate_sequence": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_2#The_Price_of_Admission",
+    "city_entry": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_3",
+    "tm_machine": "https://press.pokemon.com/pt-BR/NEW-POKEMON-PICNICS-AND-MORE-REVEALED-FOR-THE-POKEMON-SCARLET-AND-POKE"
+  },
+  "gate": {
+    "exterior": {
+      "id": 8012,
+      "role": "mesagoza_south_gate",
+      "approach": [
+        28,
+        1
+      ],
+      "cap": [
+        28,
+        0
+      ],
+      "toward_cap": 8,
+      "return_facing": 2
+    },
+    "interior": {
+      "id": 8002,
+      "role": "south_gate",
+      "approach": [
+        26,
+        42
+      ],
+      "cap": [
+        26,
+        43
+      ],
+      "toward_cap": 2,
+      "return_facing": 8
+    },
+    "required_before_native_crossing": [
+      "native_mesagoza_closed_terrain",
+      "exact_nemona_actor_and_native_tera_battle",
+      "review_victory_defeat_and_revisit",
+      "native_physical_roundtrip"
+    ],
+    "commissioned_doors": 0,
+    "quest_gate_receipt": null
+  },
+  "service": [
+    {
+      "id": 8001,
+      "role": "tm_machine",
+      "player_pose": [
+        25,
+        11,
+        8
+      ],
+      "counter_tile": [
+        25,
+        10,
+        1369
+      ],
+      "status": "source_only"
+    },
+    {
+      "id": 8001,
+      "role": "healing",
+      "player_pose": [
+        27,
+        11,
+        8
+      ],
+      "counter_tile": [
+        27,
+        10,
+        1430
+      ],
+      "status": "source_only"
+    },
+    {
+      "id": 8001,
+      "role": "poke_mart",
+      "player_pose": [
+        29,
+        11,
+        8
+      ],
+      "counter_tile": [
+        29,
+        10,
+        1370
+      ],
+      "status": "source_only"
+    },
+    {
+      "id": 8012,
+      "role": "outside_center_approach",
+      "player_pose": null,
+      "approach": [
+        40,
+        8
+      ],
+      "status": "geometry_only"
+    }
+  ],
+  "policy": {
+    "trigger": "future_action_button_only",
+    "healing": "use regional native center service once confirmed; never unlock travel",
+    "poke_mart": "use reviewed native inventory and badge policy; no fabricated prices or stock",
+    "tm_machine": "source documents crafting; no fallback free TM or fabricated recipes",
+    "respawn": "not selected; reach and reload still require dedicated approval and proof",
+    "league_representative": "out of scope; not a guard, heal callback or warp",
+    "mesagoza_city_centers": "not drawn or posed in A04e"
+  }
+}
