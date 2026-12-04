@@ -1,0 +1,27 @@
+name: "Blue MapID Hoenn - maleta física de Birch e caminho da casa (só fonte)"
+on:
+  push:
+    branches: [qa/mapid-hoenn-physical-birch]
+    paths:
+      - '.github/workflows/mapid-hoenn-physical-birch-light.yml'
+      - 'qa/mapid_lab/hoenn_physical_birch*'
+      - 'qa/mapid_lab/test_hoenn_physical_birch*'
+permissions:
+  contents: read
+jobs:
+  exact-authored-hoenn-opening:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/
+            /data/regions/
+            /server/
+      - run: |
+          python3 qa/mapid_lab/hoenn_physical_birch_source.py
