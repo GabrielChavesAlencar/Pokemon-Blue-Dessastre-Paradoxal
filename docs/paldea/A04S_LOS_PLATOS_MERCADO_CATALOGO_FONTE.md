@@ -15,3 +15,9 @@ A [árvore exata de Characters do Decades](https://github.com/HazyCrazy/Pokemon-
 ## Prova executada
 
 [CI leve 47384877934](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47384877934) (revisão `99fc0e097c2629d7c191ec49fdcc630af7426e4f`) conferiu o PBS imutável e imprimiu `MAPID_PALDEA_A04S_STOCK_25_IDS_9_BADGE_TIERS`: 25 IDs, 9 níveis de disponibilidade e dois conflitos no estoque cru. Passaram 4 testes e 35 asserções na compra desacoplada; loja, LP e ator continuam não vinculados ao Game.exe. Nenhum runner Windows foi acionado.
+
+## A04t · Dados compilados de origem e bloqueios de abertura
+
+[CI leve 47385437207](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47385437207) leu estruturalmente o [items.dat compilado do Decades](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/items.dat), blob `a95f40c9ae7e7b6616d2b2de181946a4f46fa42c`, sem executar Ruby do jogo. IDs, nomes e preços dos 25 produtos coincidiram. Tanto Full Restore quanto Poké Doll têm bolso 1, flag de item-chave e não são consumíveis nesse compilado. Isso comprova os dados que acompanham a base, **não** o que o Blue compilado com suas sobreposições fará. Não houve recompilação, Windows, instalação, compra ou gravação.
+
+A loja só fica elegível quando houver o caixa de Paldea autenticado e uma pose nativa testada no balcão azul, carteira de LP separada (sem substituir por BP ou dinheiro), e vínculo verificado dos dois itens com o compilador/ações realmente usados no Blue. O teste de compra futuro precisa usar a moeda escolhida e conferir que a mochila e o saldo mudam juntos uma vez, inclusive após desistência, saldo insuficiente ou bolsa cheia. Até lá o caixa fica fechado e o mapa composto A04r permanece intacto.

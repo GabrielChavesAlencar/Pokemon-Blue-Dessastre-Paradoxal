@@ -1,0 +1,26 @@
+name: "Blue MapID Lab A04u - três saídas e materiais da máquina de MTs (fonte)"
+on:
+  push:
+    branches: [qa/mapid-pilot-paldea-cabo-poco]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a04u-tm-source.yml'
+      - 'qa/mapid_lab/paldea_a04u*'
+permissions:
+  contents: read
+jobs:
+  tm-inputs-read-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /server/
+      - run: |
+          table="${RUNNER_TEMP}/decades-a04u-tm-stock.dat"
+          curl --fail --silent --show-error --location --retry 2 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/items.dat' -o "$table"
+          python3 qa/mapid_lab/paldea_a04u_tm_machine_source.py "$table"

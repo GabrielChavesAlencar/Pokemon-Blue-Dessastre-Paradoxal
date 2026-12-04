@@ -1,0 +1,80 @@
+{
+  "schema": "blue-mapid-paldea-a04u-tm-source-v1",
+  "map": 8001,
+  "front": [
+    25,
+    11,
+    8
+  ],
+  "counter_tile": 1369,
+  "pct_scope": "three_documented_samples_not_a_full_recipe_table",
+  "origin": {
+    "policy": "https://press.pokemon.com/pt-BR/NEW-POKEMON-PICNICS-AND-MORE-REVEALED-FOR-THE-POKEMON-SCARLET-AND-POKE",
+    "rates": "https://bulbapedia.bulbagarden.net/wiki/TM_Machine#List_of_TM_recipes"
+  },
+  "stock_rev": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "stock_pbs_tree": "b9014597ebe6fc70ad6a89ea4b45cf917a27300f",
+  "stock_item_files": {
+    "items.txt": "60a775df6b53c673a63b01bf662e86c27c91504e",
+    "items_Gen_9_Pack.txt": "6a2f2c89b6ba2af01501f9f674d64c511f4c8f24",
+    "items_Gen_9_Pack_TM.txt": "1da97d64c2afc8657ae641acabe98350fdec8bcd",
+    "items_IHPT.txt": "c3a8c732ad4af680789d1d0c77a926d7406de7c6",
+    "items_PLZA.txt": "d042a5a72242f3d978f0fe17bc58ad8e6cded526",
+    "items_ability_vial.txt": "afe912aecfce6957352b989010617f233cd636cb",
+    "items_battle_items_custom.txt": "32a09cf96a62d65f0e8dd915ce183e45c8d1a9c7",
+    "items_chara_sel_FL.txt": "54f0dbbce9778af653170cfc71c88fd6df121106",
+    "items_cheat_disks.txt": "f441e24dcb8ae49d9011608c18f48e6420be28e1",
+    "items_dynamax.txt": "86b3397903e1a332d0ae75002959248e349e9802",
+    "items_funbro.txt": "46e332279594099bd5ab64a84eab05506add6015",
+    "items_guide.txt": "9c85983dfd121145cc89ecd396af6b49ba8aa0a0",
+    "items_inhibit_dynamax.txt": "4243e1d3b5f72105302376dc67d6addd26b71ad5",
+    "items_level_cap_candies.txt": "f99c5c3c10095ad686945af0f83699eb5e7548b1",
+    "items_levelcap_charm.txt": "5f62f7fb3f3ecdfc18042134346825aff3846ae3",
+    "items_mark_charm.txt": "a000ccd05762119ad2e991cb04b130b9b132a761",
+    "items_megas.txt": "5bae5d5637662f832b93e54d383ea3ef8c068899",
+    "items_repel_charm.txt": "c184b20af2863ff3a99565b145bf561cd9de0e1c",
+    "items_shiny.txt": "bee545e6198194083badfa43f2ab5dd763c6b486",
+    "items_soundtrack_earbuds.txt": "c6734cb81c8583d58f1c524dc42ce341f7d50c07",
+    "items_teachy_tv.txt": "a92bd62f60dbf228b7d1c1e4b36e24c918ee7f0b",
+    "items_terastal.txt": "99b9a2e2cb4a6c3e8408b8a5b9803ef0909e9038",
+    "items_ultra_memory.txt": "a0f542ec436908b4696baa2ee27ac214381b9417",
+    "items_vs_recorder.txt": "bc48109f8327b9759a1678e65c9fc16effc1a523",
+    "items_zpower.txt": "246538802c2cffd8be2630d14cb0539bce421084"
+  },
+  "recipes": [
+    {
+      "number": "005",
+      "id": "TM005",
+      "move": "MUDSLAP",
+      "display": "Mud-Slap",
+      "lp": 400,
+      "material": "WOOPER_SLIME",
+      "units": 3
+    },
+    {
+      "number": "012",
+      "id": "TM012",
+      "move": "LOWKICK",
+      "display": "Low Kick",
+      "lp": 400,
+      "material": "MANKEY_FUR",
+      "units": 3
+    },
+    {
+      "number": "019",
+      "id": "TM019",
+      "move": "DISARMINGVOICE",
+      "display": "Disarming Voice",
+      "lp": 200,
+      "material": "RALTS_DUST",
+      "units": 3
+    }
+  ],
+  "runtime": {
+    "lp_wallet": null,
+    "material_provider": null,
+    "recipe_unlock_provider": null,
+    "actor_or_device_art": null,
+    "activates_crafting": false
+  }
+}
