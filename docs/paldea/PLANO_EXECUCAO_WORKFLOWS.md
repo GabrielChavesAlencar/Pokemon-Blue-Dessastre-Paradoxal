@@ -44,7 +44,7 @@ célula, repetir o gate individual por cidade, prova, rota ou evento.
 | Gate | Entrega que fecha o portão | Prova de aceite |
 | --- | --- | --- |
 | A01 | Cabo Poco exterior original | Windows isolado: duas fachadas, quintal, praia/quadra, duas escadas, ida/volta e saídas inativas. **CP02 aprovado**. |
-| A02 | Poco Path, costa e primeira junção 8000↔8028 | Terreno original: partida pelo sul, curva, pasto, mirante e aproximação do farol; compor depois dois sentidos reais e retorno. Norte/atalho para praia bloqueados até etapas acima de terreno. |
+| A02 | Poco Path, costa e primeira junção 8000↔8028 | Terreno original: partida pelo sul, curva, pasto, mirante e aproximação do farol; dois sentidos no Game.exe e retorno aprovados em [A02b](A02B_CABO_POCO_SEAM_CANDIDATO_QA.md), sem integração. Norte/atalho para praia continuam bloqueados. |
 | A03 | Inlet Grotto, praia baixa, farol, prólogo jogável | Casa do jogador e fôlego de prólogo: escolher inicial uma vez, rival e primeiro encontro de montaria, corredor pela caverna, subida/saída ao farol; battle de Arven e cura quando couber. Visitante não perde time e evento não dá montaria à party. |
 | A04 | Área Sul 1, Los Platos e Mesagoza/academia | Percurso a pé ida/volta; Centro funcional, acessos sul/leste/oeste e respawn seguro; nenhuma travessia para setores não montados. |
 | A05 | Treasure Hunt, três contratos de progresso e serviços iniciais | Abrir os três arcos sem exigir Katy; eventos idempotentes; voo só a pontos já visitados, sem transpor portões narrativos. |
@@ -121,3 +121,9 @@ célula, repetir o gate individual por cidade, prova, rota ou evento.
   como acessível. Registrar IDs e evidência de cada acréscimo.
 - **Expansões:** programação e validado / **5**, fora dos 20 da base.
   Sem recalcular o histórico quando uma fase é repartida em tarefas.
+
+**Último marco:** A02b aprovada no Game.exe em exemplar isolado, com as
+arestas externas ainda fechadas. Campanha base: **2/20 (10%)** programados
+e **2/20 (10%)** validados em QA; **0/88** integrados ao instalador.
+Cabo Poco, Poco Path e Inlet Grotto têm terreno caminhável em QA, mas A03
+(a introdução com eventos, passagem pela gruta e farol) ainda não fechou.

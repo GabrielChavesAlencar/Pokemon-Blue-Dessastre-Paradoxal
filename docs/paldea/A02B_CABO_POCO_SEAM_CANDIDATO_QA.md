@@ -34,16 +34,17 @@ python qa/mapid_lab/paldea_poco_seam.py --mode source \
 ```
 
 O teste estático rejeita destino de outro slot ou volta que cairia no
-gatilho. O Game.exe ainda precisa andar até as duas pontas no mesmo
-exemplar, disparar os dois eventos com passos reais, verificar chegada e
-orientação e voltar sem save. **A02 permanece aberta** até este teste.
+gatilho. O Game.exe andou até as duas pontas no mesmo exemplar, disparou os dois
+eventos com passos reais, confirmou chegada e orientação e voltou sem
+save. **A02 aprovada no ambiente de QA.**
 
 
-Rascunho da rodada nativa: `qa/mapid_lab/paldea_poco_seam_native_workflow_draft.yml`
-fica fora de `.github/workflows` até a liberação do slot. Depois de
+O workflow nativo foi ativado no ramo de QA após a liberação do slot. Depois de
 compilar Kanto sem os dois mapas e proteger os 385 arquivos anteriores,
-o runner fará 15 passos até a saída de Cabo Poco, 94 em Poco Path
+o runner fez 15 passos até a saída de Cabo Poco, 94 em Poco Path
 com duas tentativas negadas (Área Sul 1 e a descida), duas travessias
 reais Player Touch e 15 passos de volta ao ponto inicial. O roteiro foi
-recalculado com a máscara exata de Kanto, sem Game.exe neste ensaio.
+recalculado com a máscara exata de Kanto, e confirmado depois no Game.exe.
 Nenhuma partida real vai receber essa receita.
+
+A [rodada A02b 47311187789](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47311187789), no commit `6e55d75def51977e28dd7b7f0a2f91c90299873d`, emitiu `MAPID_PALDEA_A02B_NATIVE_CABO_POCO_POCO_PATH_RETURN_OK 15,94,15,2,2`. Isso confirma 124 passos de chão, 2 travessias, 2 bloqueios e preservação de todos os 385 mapas precompilados. Não habilita a ligação no instalador.
