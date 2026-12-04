@@ -33,6 +33,8 @@ ROAD_MARKER="MAPID_PALDEA_A04O_NATIVE_LOS_PLATOS_NEMONA_TOUCH_RETURN_OK"
 ROAD_DATA="blue-paldea-a04o-native-route.dat"
 ROAD_HELPER="paldea_a04o_nemona_los_platos_native.rb"
 ROAD_ENGINE="paldea_a04_roundtrip_native.rb"
+NURSE_HELPERS=("paldea_a04p_los_platos_center_native.rb","paldea_a04p_los_platos_center.rb")
+NURSE_MARKER="MAPID_PALDEA_A04R_NEMONA_RETURN_FREE_NURSE_OK"
 
 def road_rows(route):
     def transfer(e):
@@ -135,7 +137,7 @@ def inject(raw):
     return b"\x04\x08"+dump(rows)
 
 
-def run(game,prior,mesa,receipt,road_test=False):
+def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     game=game.resolve(strict=True)
     receipt=receipt.resolve()
@@ -147,7 +149,9 @@ def run(game,prior,mesa,receipt,road_test=False):
               "missing exact Kanto predecessor")
     data=game/"Data"
     ids={8012,8001} if road_test else {8012}
-    dependencies=ADAPTERS+((ROAD_HELPER,ROAD_ENGINE) if road_test else ())
+    cabo.need(not nurse_test or road_test,"nurse must use the verified roundtrip")
+    dependencies=ADAPTERS+((ROAD_HELPER,ROAD_ENGINE) if road_test else ())+(
+        NURSE_HELPERS if nurse_test else ())
     error=data/"blue-paldea-nemona-fight-error.txt"
     for path in (data/PROBE,data/ROUTE,data/ROAD_DATA,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in dependencies),*(data/f"Map{n}.rxdata" for n in ids)):
         cabo.need(not os.path.lexists(path),"old native fixture or occupied map path")
@@ -167,7 +171,8 @@ def run(game,prior,mesa,receipt,road_test=False):
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),
         USERPROFILE=str(profile/"home"),BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE=str(profile),
         BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null",
-        BLUE_PALDEA_A04O_WALK="1" if road_test else "0")
+        BLUE_PALDEA_A04O_WALK="1" if road_test else "0",
+        BLUE_PALDEA_A04R_WITH_NURSE="1" if nurse_test else "0")
 
     def execute(mode,witness,expected,attempts,case=None):
         for i in range(1,attempts+1):
@@ -226,7 +231,12 @@ def run(game,prior,mesa,receipt,road_test=False):
     if road_test:
         import paldea_a04o_nemona_los_platos as combined
         prior_battle=cabo.json_read(cabo.HERE/"paldea_a04n_a04o_verified_receipt.json")
-        staged,road=combined.compose(read_file,"installed",prior_battle)
+        if nurse_test:
+            import paldea_a04r_los_platos_compound as compound
+            earlier=[cabo.json_read(cabo.HERE/f"paldea_a04r_{n}_prior_receipt.json") for n in ("road","nurse")]
+            staged,road=compound.compose(read_file,"installed",prior_battle,*earlier)
+        else:
+            staged,road=combined.compose(read_file,"installed",prior_battle)
         area_events=cabo.loads(staged["Data/Map8012.rxdata"]).attrs["@events"]
         original_events=cabo.loads(stage_events(out)).attrs["@events"]
         cabo.need(all(area_events[i]==original_events[i] for i in (detached.ACTOR,detached.TOUCH)),
@@ -255,6 +265,8 @@ def run(game,prior,mesa,receipt,road_test=False):
         original=cabo.read(cabo.ROOT,"scripts/battle_polish/"+Path(runtime).name)
         cabo.need(raw.replace(b"\r\n",b"\n")==original.replace(b"\r\n",b"\n"),
                   "compiled Journey adapter source differs from checked-in source")
+    if nurse_test:
+        active_sprite_paths.add(compound.HEAL_SPRITE)
     share={*adapter_sources,connections,"Data/Tilesets.rxdata",f"Graphics/Tilesets/{art}.png",*active_sprite_paths}
     share|={p.relative_to(game).as_posix() for p in data.glob("*.dat")}
     share|={p.relative_to(game).as_posix() for p in (game/"PBS").rglob("*.txt")}
@@ -282,9 +294,18 @@ def run(game,prior,mesa,receipt,road_test=False):
               all(cabo.read(game,name)==raw for name,raw in staged.items()),
               "battle touched protected engine tables, terrain, actor commands or index")
     physical_route=verify_round_trip(profile/"roundtrip-ok.txt",nonce) if road_test else None
+    nurse_result=None
+    if nurse_test:
+        ns=(profile/"battle-nurse-ok.txt").read_text(encoding="ascii").split(",")
+        cabo.need(len(ns)==5 and ns[:2]==[nonce,NURSE_MARKER] and int(ns[2])==2 and ns[3:]==["1","1"],
+                  "did not confirm free healing of two real PP spent by the same Fuecoco")
+        nurse_result={"declines":1,"accepts":1,"spent_in_native_duel_pp_restored":2,
+                      "fixed_actor_event_id":201,"other_services_or_respawn":False}
     import json
     with receipt.open("x",encoding="utf8") as out:
-        json.dump({"marker":ROAD_MARKER if road_test else MARKER,"native_battles":observed,
+        json.dump({"marker":NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
+            "native_battles":observed,**({"native_healing_after_same_battle":nurse_result,
+            "base_native_runs":road["base_native_runs"],"exact_town_events":road["exact_local_map8001_events"]} if nurse_test else {}),
             **({"route":physical_route,"source_a04n":road["a04n"],"campaign_starter_integrated":False,
                 "external_portals_activated":0,"proof_only_internal_touch_tiles":6} if road_test else {}),
             "compiled_maps_preserved":len(old_maps),
@@ -293,7 +314,9 @@ def run(game,prior,mesa,receipt,road_test=False):
             "verified_sprite_hashes":{v["role"]:v["sha256"] for v in donor_assets["verified_roles"]}},
              out,indent=2)
         out.write("\n")
-    if road_test:
+    if nurse_test:
+        print(NURSE_MARKER,"104 steps, 2 native roads, Nemona/Tera and two real PP restored free after return",flush=True)
+    elif road_test:
         print(ROAD_MARKER,"104 steps, 2 genuine road transfers, 2 cap denials and Tera; no external route",flush=True)
     else:
         print(MARKER, "3 branches, authentic raw win/loss and Tera; no transfer",flush=True)
@@ -302,7 +325,7 @@ def run(game,prior,mesa,receipt,road_test=False):
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--prepare-kanto":
         prepare_kanto(Path(sys.argv[2]))
-    elif len(sys.argv)==6 and sys.argv[1]=="--los-platos":
-        run(*(Path(arg) for arg in sys.argv[2:]),road_test=True)
+    elif len(sys.argv)==6 and sys.argv[1] in ("--los-platos","--los-platos-with-nurse"):
+        run(*(Path(arg) for arg in sys.argv[2:]),road_test=True,nurse_test=sys.argv[1]=="--los-platos-with-nurse")
     else:
         run(*(Path(arg) for arg in sys.argv[1:]))

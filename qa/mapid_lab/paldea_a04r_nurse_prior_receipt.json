@@ -1,0 +1,40 @@
+{
+  "marker": "MAPID_PALDEA_A04P_NATIVE_FREE_HP_STATUS_PP_OK",
+  "maps_protected": 385,
+  "physical_steps": 159,
+  "blocked_road_caps": 3,
+  "real_declines": 1,
+  "real_accepts": 2,
+  "recovered_party_members": 2,
+  "healed_hp_status_pp": true,
+  "fainted_member_revived": true,
+  "saves_written": 0,
+  "altered_wallet_bag_or_respawn": false,
+  "installed_external_links": 0,
+  "other_service_activated": false,
+  "local_only": true,
+  "source": {
+    "marker": "MAPID_PALDEA_A04P_LOS_PLATOS_RED_COUNTER_SOURCE_OK",
+    "assets_verified": {
+      "path": "Graphics/Characters/NPC_SV_Nurse.png",
+      "bytes": 7981,
+      "git_blob": "48738162e9611f377cae56a40ca4d8cb76862a69",
+      "sha256": "4366424b12c83383fcbb63eaaaf39e54332145d717c8006b4735fb87f27c97e6"
+    },
+    "front": [
+      27,
+      11
+    ],
+    "counter": [
+      27,
+      10
+    ],
+    "event_id": 201,
+    "external_links": 0,
+    "other_services": 0,
+    "files_written": 0,
+    "native_tested": false,
+    "respawn_added": false,
+    "source_variant": "installed"
+  }
+}

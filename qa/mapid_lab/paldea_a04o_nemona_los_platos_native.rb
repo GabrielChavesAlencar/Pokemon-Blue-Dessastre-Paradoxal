@@ -27,10 +27,16 @@ module PaldeaA04oNativeRoad
     trace[0]
   end
 
+  def self.local_keys(map)
+    base=LOCAL_KEYS.fetch(map)
+    return [*base,201] if map==8001 && ENV.fetch("BLUE_PALDEA_A04R_WITH_NURSE","0")=="1"
+    base
+  end
+
   def self.cross(row,profile)
     from,to,eid,approach,cap,destination,d,arrive_facing=row
     File.binwrite(File.join(profile,"walk-stage.txt"),"A04o touch #{from} event #{eid} -> #{to}")
-    need(WALK.position==[from,*approach] && $game_map.events.keys.sort==LOCAL_KEYS.fetch(from),
+    need(WALK.position==[from,*approach] && $game_map.events.keys.sort==local_keys(from),
          "old road/event owner is missing")
     event=$game_map.events.fetch(eid)
     need(event.trigger==1 && [event.x,event.y]==cap && !event.starting &&
@@ -54,7 +60,7 @@ module PaldeaA04oNativeRoad
     $scene.transfer_player
     interpreter.update
     need(WALK.position==want && !$game_temp.player_transferring && !interpreter.running? &&
-         $game_player.direction==arrive_facing && $game_map.events.keys.sort==LOCAL_KEYS.fetch(to) &&
+         $game_player.direction==arrive_facing && $game_map.events.keys.sort==local_keys(to) &&
          !$game_map.events.values.any?(&:starting),"wrong arrival or retrigger")
     1
   end

@@ -1,6 +1,6 @@
 # Hosted-only native action and dialogue test for the original Los Platos nurse.
 load "Data/paldea_a04p_los_platos_center.rb"
-load "Data/paldea_a04_roundtrip_native.rb"
+load "Data/paldea_a04_roundtrip_native.rb" unless defined?(PaldeaA04ReciprocalNative)
 
 module PaldeaLosPlatosCenterNative
   MARKER="MAPID_PALDEA_A04P_NATIVE_FREE_HP_STATUS_PP_OK"
@@ -99,6 +99,33 @@ module PaldeaLosPlatosCenterNative
     @selected=nil
   end
 
+  def self.install_observers
+    @answers=[]
+    Input.singleton_class.prepend(Pulse)
+    CENTER.singleton_class.prepend(ObserveDialogue)
+  end
+
+  # Used only after native road/battle/return proof has reached this same field scene.
+  # This test does not set PP, HP or status; it requires PP spent by real moves.
+  def self.check_returned_fuecoco(profile,nonce,party_ids)
+    need(WALK.position==[8001,27,11] && $game_map.events.keys.sort==[1,2,3,201] &&
+         $player.party.map(&:object_id)==party_ids && $player.party.map(&:species)==[:FUECOCO] &&
+         !$game_temp.in_battle && !$game_temp.player_transferring,"not the same returned pilot party")
+    p=$player.party.first
+    real_pp=condition
+    target=[[p.totalhp,:NONE,p.moves.map(&:total_pp)]]
+    missing=target[0][2].zip(real_pp[0][2]).sum { |max,used| max-used }
+    need(missing>=2,"native duel did not spend actual PP")
+    install_observers
+    action(profile,:decline)
+    need(condition==real_pp,"refusal modified genuinely depleted PP")
+    action(profile,:accept)
+    need(condition==target && @answers==[false,true] && Dir.empty?(File.join(profile,"saves")),
+         "battle depletion was not restored by the real, freely accepted nurse")
+    File.binwrite(File.join(profile,"battle-nurse-ok.txt"),
+       [nonce,"MAPID_PALDEA_A04R_NEMONA_RETURN_FREE_NURSE_OK",missing,1,1].join(","))
+  end
+
   def self.run
     profile=File.realpath(ENV.fetch("BLUE_PALDEA_A04P_CENTER_PROFILE"))
     nonce=ENV.fetch("BLUE_PALDEA_A04P_CENTER_NONCE")
@@ -140,9 +167,7 @@ module PaldeaLosPlatosCenterNative
     need(WALK.position==SEED && $game_map.events.keys==[CENTER::EVENT] &&
          nurse.character_name==SPRITE && nurse.trigger==0 &&
          [nurse.x,nurse.y,nurse.direction]==[27,10,2],"wrong loaded nurse artwork, pose or event")
-    @answers=[]
-    Input.singleton_class.prepend(Pulse)
-    CENTER.singleton_class.prepend(ObserveDialogue)
+    install_observers
     neighbor_or_no_prompt("from one tile too far")
     counts=WALK.walk(profile,"confirm pose",[[8,27,11,true]])
     need(condition==before && @answers.empty?,"walking onto service pose auto-healed")

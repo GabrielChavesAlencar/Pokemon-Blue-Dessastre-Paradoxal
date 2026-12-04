@@ -244,6 +244,8 @@ module PaldeaNemonaFightNative
     nonce=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE")
     label=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_CASE")
     road_mode=ENV.fetch("BLUE_PALDEA_A04O_WALK","0")=="1"
+    combo_mode=ENV.fetch("BLUE_PALDEA_A04R_WITH_NURSE","0")=="1"
+    need(!combo_mode || road_mode,"nurse requires the authorized compound route")
     if road_mode
       load "Data/paldea_a04o_nemona_los_platos_native.rb"
       road=PaldeaA04oNativeRoad.sealed_input
@@ -284,6 +286,7 @@ module PaldeaNemonaFightNative
     starter=Pokemon.new(@case[1].to_sym,@case[2],$player)
     starter.learn_move(@case[3].to_sym)
     $player.party.replace([starter])
+    original_party_ids=$player.party.map(&:object_id)
     need(starter.moves.any? { |m| m.id==@case[3].to_sym && m.pp>0 } && $player.able_pokemon_count==1,
          "current starter cannot perform scenario move")
     @armed=true
@@ -319,6 +322,10 @@ module PaldeaNemonaFightNative
          @track[:starts]==1 && !@armed && Dir.empty?(saves),"revisit re-triggered battle or wrote a save")
     if road_mode
       PaldeaA04oNativeRoad.after_battle(profile,road,approach_count,nonce)
+      if combo_mode
+        load "Data/paldea_a04p_los_platos_center_native.rb"
+        PaldeaLosPlatosCenterNative.check_returned_fuecoco(profile,nonce,original_party_ids)
+      end
       need(Dir.empty?(saves),"roundtrip created a save")
     else
       ENGINE.step(8,start,true)
