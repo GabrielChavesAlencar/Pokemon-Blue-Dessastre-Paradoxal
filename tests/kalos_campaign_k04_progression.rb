@@ -66,6 +66,15 @@ module WildBattle
   end
 end
 def setBattleRule(*rules); $game_temp.battle_rules[:fixture] = rules; end
+def face_keeper(override=nil)
+  mid,id,name,x,y=BlueKalosCamphrier::KEEPER_CONTACT
+  mid=override || mid
+  list=[Command.new(355,["BlueKalosCamphrier.keeper"]),Command.new(0,[])]
+  event=Event.new(id,name,mid,x,y,list)
+  $game_map=Map.new(mid,{id=>event})
+  $game_player=Actor.new(7,15,event)
+  event
+end
 def _INTL(text,*); text; end
 def pbMessage(text, options=nil, *)
   hook, $message_hook = $message_hook, nil
@@ -104,6 +113,13 @@ pin=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k04_sycamore_mapid_sl
 check(pin["map_ids"]["LAB_SYCAMORE"]==id &&
       zone.scan("(#{event}, (#{x}, #{y}), \"#{name}\", \"sycamore\")").length==1,
       "authored professor event or MapID role changed")
+castle_source=File.read(File.join(ROOT,"scripts/regions/kalos_camphrier.py"))
+castle=castle_source.split("NPCS = {",2).last.split('"SHABBONEAU":',2).last.split(/^    "[A-Z0-9_]+":/,2).first
+mid,num,name,x,y=cam::KEEPER_CONTACT
+castle_pin=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k04_camphrier_mapid_slice.json")))
+check(castle_pin["map_ids"]["SHABBONEAU"]==mid &&
+      castle.scan("(#{num}, (#{x}, #{y}), \"#{name}\", \"keeper\")").length==1,
+      "castle source or MapID role changed")
 Dir.mktmpdir("kalos-k04-source") do |fixture|
   Dir.chdir(fixture) do
     s=setup
@@ -152,7 +168,31 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     check(post.sycamore && !post.sycamore && cam.r05_open? && $adds==[[:CHARMANDER,10]],
           "partner is not exact/once")
     check(!cam.r06_open? && !cam.butler && !route.bridge_open?, "missing castle sequence")
+    check(!cam.keeper && !cam.r06_open?,"wrong event or no Shabboneau contact")
+    city=face_keeper(5022)
+    city.name="KALOS_CASTLE_GUIDE"
+    city.x,city.y=15,12
+    city.list[0].parameters=["BlueKalosCamphrier.find_castle"]
+    check(cam.find_castle && !cam.keeper && !cam.r06_open?,"town guide #401 counted as castle keeper")
+    face_keeper(5022)
+    check(!cam.keeper && !cam.r06_open?,"copied castle event granted R06 on a different map")
+    wrong=face_keeper
+    wrong.list[0].parameters=["BlueKalosCamphrier.find_castle"]
+    check(!cam.keeper && !cam.r06_open?,"wrong active page granted R06")
+    event=face_keeper
+    $game_player.event=event.dup
+    check(!cam.keeper && !cam.r06_open?,"copied event object granted R06")
+    face_keeper
+    $message_hook=->(_) { $game_player=$game_player.dup }
+    check(!cam.keeper && !cam.r06_open? && !f.key?("shabboneau_briefed"),
+          "stale briefing opened R06")
+    face_keeper
+    $message_hook=->(_) { check(!cam.keeper, "keeper briefing reentered") }
     check(cam.keeper && cam.r06_open? && !cam.tracks(:east) && !cam.butler,"wrong labyrinth state")
+    before=f.dup
+    face_keeper(913)
+    check(cam.keeper && f==before && !f.key?("palace_flute_loan"),
+          "exact legacy contact replay changed receipt or issued flute")
     old_map=$game_map
     $confirm_hook=-> { $game_map=Object.new }
     check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale map dialog wrote progress")
@@ -204,4 +244,4 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     check(!route.bridge_open?,"gate remained open outside Kalos")
   end
 end
-puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true parfum=two_steps_three_stale_denies flute=once bridge=ko_or_capture_once"
+puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true castle=exact_keeper_and_stale_denied r06=authored_briefing_only parfum=two_steps_three_stale_denies flute=once bridge=ko_or_capture_once"

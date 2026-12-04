@@ -81,16 +81,47 @@ module BlueKalosCamphrier
     pbMessage(_INTL("O Castelo Shabboneau fica atrás das muralhas, no lado norte da vila."))
   end
 
+  # Camphrier's town guide is also #401. Only the actual castle page can
+  # record the briefing that the Route 6 branch reads.
+  KEEPER_CONTACT = [5139, 401, "KALOS_SHABBONEAU_KEEPER", 9, 4].freeze
+
+  def self.keeper_contact
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return nil unless local && r05_open? && map && map.respond_to?(:map_id) &&
+                      map.respond_to?(:events) && actor && actor.respond_to?(:pbFacingEvent) && player
+    high_id, number, name, x, y = KEEPER_CONTACT
+    id = map.map_id
+    return nil unless id.is_a?(Integer) && (id.between?(1, 999) || id == high_id)
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event = events[number]
+    return nil unless event && event.id == number && event.map_id == id && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list) && event.list.is_a?(Array)
+    ops = event.list.map { |command| [command.code, command.parameters] }
+    return nil unless ops == [[355, ["BlueKalosCamphrier.keeper"]], [0, []]]
+    [BlueKalosOpening.regional_state, local, map, actor, player, event]
+  end
+
   def self.keeper
-    local = flags
-    return false unless local && r05_open?
-    if local["palace_flute_loan"] == true
-      pbMessage(_INTL("Guardião: Você encontrou a Flauta Poké. Guarde-a para quando a ponte puder ser reaberta."))
-    else
-      pbMessage(_INTL("Guardião: A flauta que acorda Snorlax está no Palácio Parfum. Pegue o desvio pela Rota 6."))
-      local["shabboneau_briefed"] = true
+    return false if @briefing
+    contact = keeper_contact
+    return false unless contact
+    local = contact[1]
+    @briefing = true
+    begin
+      if local["palace_flute_loan"] == true
+        pbMessage(_INTL("Guardião: Você encontrou a Flauta Poké. Guarde-a para quando a ponte puder ser reaberta."))
+      else
+        pbMessage(_INTL("Guardião: A flauta que acorda Snorlax está no Palácio Parfum. Pegue o desvio pela Rota 6."))
+        current = keeper_contact
+        return false unless current && current.zip(contact).all? { |now, first| now.equal?(first) }
+        local["shabboneau_briefed"] = true
+      end
+      true
+    ensure
+      @briefing = false
     end
-    true
   end
 
   def self.r06_open?
