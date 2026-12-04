@@ -1,0 +1,254 @@
+{
+  "schema": "blue-mapid-sinnoh-prologue-terrain-crosswalk-v1",
+  "approved_for_install": false,
+  "native_events": 0,
+  "can_publish": false,
+  "lineage": "SR03_SR04_144_TERRAIN",
+  "reference_not_live": "J11C_author_only",
+  "species": {
+    "TURTWIG": "SN_BALL_TURTWIG",
+    "CHIMCHAR": "SN_BALL_CHIMCHAR",
+    "PIPLUP": "SN_BALL_PIPLUP"
+  },
+  "event_approval": {
+    "candidate_map_ids_only": true,
+    "no_direct_route201_to_lake": true,
+    "requires_signed_native_event_receipt": true
+  },
+  "map_crosswalk": {
+    "SINNOH_PLAYER_BEDROOM": {
+      "id": 3000,
+      "key": "sinnoh:shared:player_bedroom",
+      "symbol_reference_only": 452,
+      "size": [
+        12,
+        10
+      ],
+      "source": "project_authored",
+      "donor": null,
+      "title": "Player Bedroom",
+      "tileset": "BlueLab_sinnoh_authored_homes"
+    },
+    "SINNOH_PLAYER_HOUSE_1F": {
+      "id": 3001,
+      "key": "sinnoh:shared:player_house_1f",
+      "symbol_reference_only": 453,
+      "size": [
+        16,
+        12
+      ],
+      "source": "project_authored",
+      "donor": null,
+      "title": "Player House 1F",
+      "tileset": "BlueLab_sinnoh_authored_homes"
+    },
+    "SINNOH_TWINLEAF_TOWN": {
+      "id": 3002,
+      "key": "sinnoh:shared:twinleaf_town",
+      "symbol_reference_only": 454,
+      "size": [
+        36,
+        36
+      ],
+      "source": "donor_terrain",
+      "donor": 194,
+      "title": "Twinleaf Town",
+      "tileset": "BlueLab_sinnoh_3002"
+    },
+    "SINNOH_BARRY_HOUSE": {
+      "id": 3003,
+      "key": "sinnoh:shared:barry_house",
+      "symbol_reference_only": 455,
+      "size": [
+        14,
+        12
+      ],
+      "source": "project_authored",
+      "donor": null,
+      "title": "Barry House",
+      "tileset": "BlueLab_sinnoh_authored_homes"
+    },
+    "SINNOH_ROUTE_201": {
+      "id": 3004,
+      "key": "sinnoh:shared:route_201",
+      "symbol_reference_only": 456,
+      "size": [
+        64,
+        30
+      ],
+      "source": "donor_terrain",
+      "donor": 193,
+      "title": "Route 201",
+      "tileset": "BlueLab_sinnoh_3004"
+    },
+    "SINNOH_LAKE_VERITY": {
+      "id": 3005,
+      "key": "sinnoh:shared:lake_verity",
+      "symbol_reference_only": 457,
+      "size": [
+        62,
+        50
+      ],
+      "source": "donor_terrain",
+      "donor": 196,
+      "title": "Lake Verity",
+      "tileset": "BlueLab_sinnoh_3005"
+    },
+    "SINNOH_VERITY_LAKEFRONT": {
+      "id": 3009,
+      "key": "sinnoh:shared:verity_lakefront",
+      "symbol_reference_only": 461,
+      "size": [
+        26,
+        22
+      ],
+      "source": "donor_terrain",
+      "donor": 195,
+      "title": "Verity Lakefront",
+      "tileset": "BlueLab_sinnoh_3009"
+    }
+  },
+  "candidate_only_anchors": {
+    "SN_BEDROOM_TO_1F": [
+      3000,
+      10,
+      8
+    ],
+    "SN_1F_TO_BEDROOM": [
+      3001,
+      13,
+      3
+    ],
+    "SN_1F_TO_TWINLEAF": [
+      3001,
+      8,
+      11
+    ],
+    "SN_NPC_MOTHER": [
+      3001,
+      8,
+      7
+    ],
+    "SN_TOWN_TO_HOME": [
+      3002,
+      13,
+      22
+    ],
+    "SN_TOWN_TO_BARRY_HOME": [
+      3002,
+      23,
+      12
+    ],
+    "SN_TOWN_TO_ROUTE201": [
+      3002,
+      18,
+      1
+    ],
+    "SN_BARRY_HOME_TO_TOWN": [
+      3003,
+      7,
+      11
+    ],
+    "SN_NPC_BARRY_INTRO": [
+      3003,
+      7,
+      7
+    ],
+    "SN_ROUTE201_TO_TOWN": [
+      3004,
+      16,
+      28
+    ],
+    "SN_NPC_ROWAN_BRIEFCASE": [
+      3005,
+      45,
+      40
+    ],
+    "SN_BALL_TURTWIG": [
+      3005,
+      44,
+      38
+    ],
+    "SN_BALL_CHIMCHAR": [
+      3005,
+      45,
+      38
+    ],
+    "SN_BALL_PIPLUP": [
+      3005,
+      46,
+      38
+    ]
+  },
+  "terrain_frontiers": {
+    "south_twinleaf_to_route201": [
+      3002,
+      "N",
+      2,
+      3004,
+      "S",
+      0
+    ],
+    "lakefront_to_route201": [
+      3009,
+      "E",
+      0,
+      3004,
+      "W",
+      4
+    ],
+    "lakefront_action_lanes": [
+      {
+        "outside": [
+          3009,
+          10,
+          2
+        ],
+        "inside": [
+          3005,
+          44,
+          43
+        ],
+        "inside_arrival": [
+          3005,
+          44,
+          42
+        ],
+        "outside_arrival": [
+          3009,
+          10,
+          3
+        ]
+      },
+      {
+        "outside": [
+          3009,
+          11,
+          2
+        ],
+        "inside": [
+          3005,
+          45,
+          43
+        ],
+        "inside_arrival": [
+          3005,
+          45,
+          42
+        ],
+        "outside_arrival": [
+          3009,
+          11,
+          3
+        ]
+      }
+    ]
+  },
+  "pending_new_only": {
+    "adapter": "BlueMapIDLabRegionalStart",
+    "predicate": "prologue_pending?",
+    "register": "record_prologue_starter!",
+    "region": "SINNOH",
+    "legacy_static_only": true
+  }
+}
