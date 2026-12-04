@@ -1,0 +1,27 @@
+name: Johto J11 - Burned Tower and Morty source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoBurnedTower.rb'
+      - 'scripts/regions/JohtoMortyGym.rb'
+      - 'tests/test_johto_j11_authored_source.py'
+      - 'tests/johto_j11_burned_morty_runtime.rb'
+      - '.github/workflows/johto-j11-burned-tower-morty-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j11_authored_source.py' -v
+      - run: |
+          ruby -c scripts/regions/JohtoBurnedTower.rb
+          ruby -c scripts/regions/JohtoMortyGym.rb
+          ruby tests/johto_j11_burned_morty_runtime.rb "$PWD/scripts/regions/JohtoEcruteak.rb" "$PWD/scripts/regions/JohtoBurnedTower.rb" "$PWD/scripts/regions/JohtoMortyGym.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_ecruteak_runtime.py' -v

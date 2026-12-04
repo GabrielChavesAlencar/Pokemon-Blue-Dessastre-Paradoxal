@@ -2,6 +2,9 @@
 module BlueJohtoMortyGym
   MORTY = :BLUE_JOHTO_LEADER_MORTY_AUTHORED
   SHADOW_BALL = [:TM30, :TM030, :TM114].freeze
+  CHECKPOINT = "JH_MORTY_AUTHORED_CHECKPOINT".freeze
+  STORY_FLAGS = %w[ecruteak_visited burned_tower_rival_defeated burned_tower_beasts_awakened
+                   dance_theater_rocket_defeated ecruteak_surf_rewarded].freeze
 
   def self.context(map_id)
     return nil unless defined?(BlueJohtoEcruteak) && $game_map && $game_map.map_id == map_id
@@ -9,9 +12,8 @@ module BlueJohtoMortyGym
   end
 
   def self.story_ready?(flags)
-    flags && BlueJohtoEcruteak.earned?("PLAIN") && flags["ecruteak_visited"] &&
-      flags["burned_tower_rival_defeated"] && flags["burned_tower_beasts_awakened"] &&
-      flags["dance_theater_rocket_defeated"] && flags["ecruteak_surf_rewarded"]
+    flags && BlueJohtoEcruteak.earned?("PLAIN") &&
+      STORY_FLAGS.all? { |key| flags[key] == true }
   end
 
   def self.guide(map_id)
@@ -24,7 +26,7 @@ module BlueJohtoMortyGym
     flags = context(map_id)
     return false unless flags && $game_player && x.is_a?(Integer) && y.is_a?(Integer) &&
                         x >= 0 && y >= 0
-    flags.delete("ecruteak_morty_lamp_path") unless flags["ecruteak_morty_defeated"]
+    flags.delete("ecruteak_morty_lamp_path") unless flags["ecruteak_morty_defeated"] == true
     pbMessage(_INTL("Você pisou fora da trilha iluminada e voltou à entrada."))
     $game_player.moveto(x, y)
     true
@@ -32,7 +34,10 @@ module BlueJohtoMortyGym
 
   def self.finish_path(map_id)
     flags = context(map_id)
-    return false unless flags
+    return false unless story_ready?(flags) && $game_player
+    checkpoints = $game_map.events.values.select { |event| event.name == CHECKPOINT }
+    return false unless checkpoints.size == 1 &&
+                        [$game_player.x, $game_player.y] == [checkpoints[0].x, checkpoints[0].y]
     flags["ecruteak_morty_lamp_path"] = true
     true
   end
@@ -59,7 +64,7 @@ module BlueJohtoMortyGym
     if BlueJohtoEcruteak.fog_earned?
       return tm(flags)
     end
-    unless story_ready?(flags) && flags["ecruteak_morty_lamp_path"]
+    unless story_ready?(flags) && flags["ecruteak_morty_lamp_path"] == true
       pbMessage(_INTL("Morty: Conclua a Torre Queimada, ajude no teatro e atravesse a trilha iluminada."))
       return false
     end
@@ -73,7 +78,7 @@ module BlueJohtoMortyGym
     end
     return false if $DEBUG && defined?(Input::CTRL) && Input.press?(Input::CTRL)
     return false unless pbConfirmMessage(_INTL("Desafiar Morty?"))
-    return false unless TrainerBattle.start(MORTY, "Morty", version) == true
+    return false unless TrainerBattle.start(MORTY, "Morty", version) == true && context(map_id).equal?(flags)
     return false unless defined?(BlueRegions) &&
                         BlueRegions.award(BlueJohtoEcruteak.record, "JOHTO", "FOG") == true
     flags["ecruteak_morty_defeated"] = true
