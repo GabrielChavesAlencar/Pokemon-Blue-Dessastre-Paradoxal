@@ -21,7 +21,7 @@ from scripts.mapid_windows import deployment as d
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 from kanto_native_opening import Opening
 from mapid_five_start_native import REPO, SAVE_DIR, SELECTION_LABELS
-from kanto_reindexed_continue import physical_space
+from kanto_reindexed_continue import physical_key, physical_space
 from windows_owned_job import OwnedWindowsJob, windows_for
 
 REF = "refs/heads/qa/mapid-physical-starters"
@@ -113,6 +113,45 @@ def inject(raw):
 
 class HoennOpening(Opening):
     """Reach the observer's physical stand point using actual arrow-key input."""
+
+    def save_birch(self, field):
+        d.need(self.checkpoint("round_trip_field") == field and not self.slot.exists(),
+               "not at the settled native rescue position")
+        time.sleep(.50)
+        physical_key(self.job, self.pid, self.game, self.slot, vk=0x5A, scancode=0x2C)
+        self.checkpoint("pause_open")
+        current = self.checkpoint("pause_0")
+        for step in range(1, 25):
+            index, target, count = map(int, current.split(","))
+            d.need(2 <= count <= 24 and 0 <= index < count and 0 <= target < count,
+                   "invalid native pause menu witness")
+            if index == target:
+                self.press()
+                break
+            right = (target - index) % count
+            direction = 6 if right <= count - right else 4
+            cue = f"pause_{step}"
+            changed = None
+            for duration in (.095, .13, .16):
+                self.press(direction, duration=duration)
+                deadline = time.monotonic() + .8
+                while time.monotonic() < deadline:
+                    self.check_process()
+                    changed = self.cue(cue)
+                    if changed is not None:
+                        break
+                    time.sleep(.06)
+                if changed is not None:
+                    break
+            d.need(changed is not None, f"no native menu movement from {index} toward Save at {target}")
+            current = changed
+        else:
+            raise RuntimeError("Save was not reached using physical menu input")
+        d.need(self.checkpoint("save_slot") == "File A" and not self.slot.exists(),
+               "unexpected native save slot or existing file")
+        time.sleep(.45)
+        self.press()
+        d.need(self.checkpoint("saved") == "File A", "real save did not complete")
 
     def walk_to(self, mid, eid, action):
         stalls = 0
@@ -281,7 +320,7 @@ def one_region(game, proof_root, saves, map_sha256):
                     observe("native_grant", "MUDKIP,5," + identity)
                     launch.update(id=identity, point=",".join((mid, x, y)))
                     d.need(not slot.exists(), "file was saved before the native pause menu")
-                    opening.save(launch["point"])
+                    opening.save_birch(launch["point"])
                     d.need(d.plain(slot).is_file() and sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
                            "unexpected disposable save inventory")
                     launch["save_digest"] = sha256(slot.read_bytes()).hexdigest()

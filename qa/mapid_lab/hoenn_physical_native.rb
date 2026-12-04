@@ -265,16 +265,21 @@ module BlueMapIDHoennPhysicalQA
 
   def self.observe_save(t,r,m,b,call)
     if defined?(VoltseonsPauseMenu) && r.is_a?(VoltseonsPauseMenu) && m == :update && !call
-      mark("pause_open","native")
+      entries = r.instance_variable_get(:@entries)
       selected = r.instance_variable_get(:@current_selection)
+      need(phase == {"version"=>1,"region"=>REGION,"phase"=>"complete","starter"=>SPECIES.to_s},
+           "save opened without a completed real Birch rescue")
+      unless @save_handler
+        MenuHandlers.each(:pause_menu) { |key,entry| @save_handler = entry.fetch("effect") if key == :save }
+      end
+      ids = entries.each_index.select { |i| entries[i].fetch(:proc).equal?(@save_handler) } if @save_handler
+      need(ids && ids.length == 1 && selected.is_a?(Integer) && selected.between?(0,entries.length-1),
+           "native pause menu does not contain one enabled Save: rows=#{entries.length} selected=#{selected}")
+      mark("pause_open","native")
       if @last_selection != selected
         @last_selection = selected
-        unless @save_handler
-          MenuHandlers.each(:pause_menu) { |key,entry| @save_handler = entry.fetch("effect") if key == :save }
-        end
-        entry = r.instance_variable_get(:@entries).fetch(selected)
         @pause_count ||= 0
-        mark("pause_#{@pause_count}",entry.fetch(:proc).equal?(@save_handler) ? "Save" : "other")
+        mark("pause_#{@pause_count}", [selected,ids.first,entries.length].join(","))
         @pause_count += 1
       end
     elsif r.is_a?(PokemonSaveScreen) && m == :slotSelectCommands && call
