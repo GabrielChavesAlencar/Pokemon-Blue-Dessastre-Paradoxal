@@ -57,6 +57,14 @@ def verify(archive, ledger, tool):
         pass
     else:
         raise AssertionError("Fabricated Elm room accepted")
+    try:
+        propose(warps, story, {TOWN:1002, LAB:1900}, lab_bytes=b"no reviewed generated artifact",
+                approved_existing_role={"provenance":"BLUE_AUTHORED_ELM_PINNED_QA_REGENERATED"},
+                regeneration_review_digest="0"*64)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Unsigned regeneration or fixture ID self-approved")
     return {"marker":"JOHTO_ELM_MAPID_SOURCE_SEALED", "registry_roles":len(rows),
             "map":town["id"],"dimensions":shape, "exterior_not_approved_coordinates":out, **proposal}
 

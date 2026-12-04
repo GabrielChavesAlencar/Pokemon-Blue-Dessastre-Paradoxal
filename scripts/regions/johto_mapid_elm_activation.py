@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from hashlib import sha256
+import json
 import re
 
 
@@ -10,6 +11,9 @@ LAB = "JOHTO_NEW_BARK_ELM_LAB"
 STARTERS = ("CHIKORITA", "CYNDAQUIL", "TOTODILE")
 GOOD_HASH = re.compile(r"[0-9a-f]{64}")
 LAB_PREVIEW_SHA = "5208c36d61c6d7c7473e906f1ea960cb183222774d1c213f44e452f652fca241"
+REGEN_REVISION = "5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf"
+DONOR_REVISION = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
+AUTHOR_SHA = "0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2"
 
 
 def check_source(warps, story):
@@ -45,7 +49,8 @@ def check_source(warps, story):
     return pair, npc, balls
 
 
-def propose(warps, story, bindings, *, lab_bytes=None, approved_existing_role=None):
+def propose(warps, story, bindings, *, lab_bytes=None, approved_existing_role=None,
+            regeneration_review_digest=None):
     """Reconcile only a previously reviewed role; never allocate or install.
 
     Input authority for an actual future mapped role depends on the MapID
@@ -62,20 +67,32 @@ def propose(warps, story, bindings, *, lab_bytes=None, approved_existing_role=No
         "existing_lab_mapid": bindings.get(LAB), "install": False, "events": 0,
         "status": "SEALED_MISSING_REVIEWED_ELM_ROOM",
     }
-    if lab_bytes is None and approved_existing_role is None:
+    if lab_bytes is None and approved_existing_role is None and regeneration_review_digest is None:
         return state
     if type(lab_bytes) is not bytes or not isinstance(approved_existing_role, dict):
         raise ValueError("Both authentic private bytes and independently authorized owner record are needed")
     exact = {"map_id", "role", "provenance", "room_sha256", "owner_ledger_sha256",
              "exterior_door_review_sha256", "asset_review_sha256"}
     mid = bindings.get(LAB)
+    regenerated = approved_existing_role.get("provenance") == "BLUE_AUTHORED_ELM_PINNED_QA_REGENERATED"
+    if regenerated:
+        exact |= {"regenerator_revision", "decades_revision", "author_sha256"}
+        pin = sha256(json.dumps(approved_existing_role, sort_keys=True, separators=(",", ":"),
+                                ensure_ascii=True).encode("ascii")).hexdigest()
+        if (type(regeneration_review_digest) is not str or pin != regeneration_review_digest
+                or approved_existing_role.get("regenerator_revision") != REGEN_REVISION
+                or approved_existing_role.get("decades_revision") != DONOR_REVISION
+                or approved_existing_role.get("author_sha256") != AUTHOR_SHA):
+            raise ValueError("QA regeneration still requires an independently pinned output and reviewed role")
+    elif regeneration_review_digest is not None:
+        raise ValueError("No regeneration receipt applies to legacy preview bytes")
     if (set(approved_existing_role) != exact or mid is None or type(mid) is not int
             or approved_existing_role["map_id"] != mid or approved_existing_role["role"] != LAB
-            or approved_existing_role["provenance"] != "BLUE_AUTHORED_ELM_OFFLINE_V1"
+            or not (regenerated or approved_existing_role["provenance"] == "BLUE_AUTHORED_ELM_OFFLINE_V1")
             or any(type(approved_existing_role[k]) is not str or not GOOD_HASH.fullmatch(approved_existing_role[k])
                    for k in exact if k.endswith("sha256"))
-            or approved_existing_role["room_sha256"] != LAB_PREVIEW_SHA
-            or sha256(lab_bytes).hexdigest() != LAB_PREVIEW_SHA):
+            or (not regenerated and approved_existing_role["room_sha256"] != LAB_PREVIEW_SHA)
+            or sha256(lab_bytes).hexdigest() != approved_existing_role["room_sha256"]):
         raise ValueError("Do not bind a fabricated room, mixed source or unowned map")
     state["status"] = "ELM_REVIEWED_SOURCE_PROPOSAL_ONLY"
     return state
