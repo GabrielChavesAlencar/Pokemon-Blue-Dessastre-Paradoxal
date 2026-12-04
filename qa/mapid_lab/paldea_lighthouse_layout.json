@@ -1,0 +1,151 @@
+{
+  "schema": "blue-mapid-paldea-a03e-lighthouse-v1",
+  "map_id": 8030,
+  "key": "paldea:sv:initial_lighthouse",
+  "width": 30,
+  "height": 28,
+  "lower": {
+    "poco_approach": [
+      8,
+      26
+    ],
+    "area_one_approach": [
+      8,
+      12
+    ],
+    "arven_window_pose": [
+      19,
+      21
+    ],
+    "ladder_foot": [
+      23,
+      20
+    ],
+    "lighthouse_rear_walk": [
+      19,
+      13
+    ],
+    "turn_to_clearing": [
+      12,
+      22
+    ]
+  },
+  "upper": {
+    "ladder_top": [
+      16,
+      6
+    ],
+    "nemona_north_view": [
+      15,
+      2
+    ]
+  },
+  "coast": [
+    28,
+    28,
+    28,
+    29,
+    29,
+    29,
+    29,
+    28,
+    28,
+    28,
+    27,
+    26,
+    26,
+    26,
+    27,
+    27,
+    26,
+    26,
+    26,
+    27,
+    27,
+    27,
+    26,
+    26,
+    27,
+    28,
+    28,
+    28
+  ],
+  "platform": [
+    10,
+    19,
+    1,
+    7
+  ],
+  "facade": [
+    17,
+    14
+  ],
+  "source": {
+    "captured_geography": "https://www.youtube.com/watch?v=xFi5NwtSSwM",
+    "captured_lab_front": "https://daynglsgameguides.com/wp-content/uploads/2022/11/poco-1.png",
+    "sequence_crosscheck": "https://marriland.com/scarlet-violet/walkthrough/the-academy/inlet-grotto/",
+    "north_view_crosscheck": "https://www.gamerguides.com/pokemon-scarlet-and-violet/guide/beginning-walkthrough/walkthrough/inlet-grotto-and-poco-path-lighthouse"
+  },
+  "edges": [
+    {
+      "role": "poco_path",
+      "approach": [
+        8,
+        26
+      ],
+      "closed_tile": [
+        8,
+        27
+      ],
+      "candidate_target": "paldea:sv:poco_path"
+    },
+    {
+      "role": "south_province_area_one",
+      "approach": [
+        8,
+        12
+      ],
+      "closed_tile": [
+        8,
+        11
+      ],
+      "candidate_target": "paldea:sv:province_01"
+    },
+    {
+      "role": "sealed_lab",
+      "approach": [
+        19,
+        21
+      ],
+      "closed_tile": [
+        19,
+        20
+      ],
+      "candidate_target": null
+    },
+    {
+      "role": "ladder_up",
+      "approach": [
+        23,
+        20
+      ],
+      "closed_tile": [
+        23,
+        19
+      ],
+      "candidate_target": null
+    },
+    {
+      "role": "ladder_down",
+      "approach": [
+        16,
+        6
+      ],
+      "closed_tile": [
+        16,
+        7
+      ],
+      "candidate_target": null
+    }
+  ]
+}
