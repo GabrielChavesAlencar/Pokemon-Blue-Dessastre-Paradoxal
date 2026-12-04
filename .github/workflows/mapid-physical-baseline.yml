@@ -5,6 +5,8 @@ on:
     paths:
       - '.gitattributes'
       - 'qa/mapid_lab/physical_prologue_baseline.py'
+      - 'qa/mapid_lab/sinnoh_prepare_payload.py'
+      - 'qa/mapid_lab/sinnoh_physical_prologue_combined.py'
       - 'scripts/regions/johto_elm_dry_geometry.py'
       - 'scripts/regions/johto_elm_spawn_candidate.py'
       - 'scripts/mapid_windows/physical_prologue_package.py'

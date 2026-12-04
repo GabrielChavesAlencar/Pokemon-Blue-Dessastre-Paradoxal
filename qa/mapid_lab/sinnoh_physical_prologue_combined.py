@@ -21,7 +21,8 @@ ENTRY={"SN_LAKEFRONT_TO_LAKE_1","SN_LAKEFRONT_TO_LAKE_2"}
 EXPECTED_MAPS={3000,3001,3002,3003,3005,3009}
 
 
-def combine_maps(stage,terrain,h_maps,l_maps):
+def combine_maps(stage,terrain,h_maps,l_maps,*,bedroom_candidate):
+    need(tuple(bedroom_candidate)==(3000,9,8),"bedroom geometry candidate changed")
     need(set(h_maps).isdisjoint(l_maps) and set(h_maps)|set(l_maps)==EXPECTED_MAPS,
          "unexpected or shared map during combined composition")
     result={}
@@ -74,7 +75,7 @@ def combine_maps(stage,terrain,h_maps,l_maps):
     summary={"marker":MARKER,"scope":"disposable exact scene composition only",
              "maps_touched":sorted(EXPECTED_MAPS),"terrain_unchanged":True,
              "untouched_terrain_link":3004,"overlay_hashes":result,
-             "start_candidate":[*h["bedroom_candidate"],2],
+             "start_candidate":[*bedroom_candidate,2],
              "connections_candidates":connections,"runtime_module":"BlueMapIDSinnohPrologueQA",
              "callback_order":["mother","barry_intro","rowan_briefcase"],
              "action_triggers":6,"touch_triggers":10,"native_events_verified":0,
@@ -88,7 +89,7 @@ def build(stage,report_dir,terrain,auth):
     l,l_maps=verity(stage,report_dir,terrain,auth,emit=False)
     need(json.loads(json.dumps(h))==load(report_dir/"sinnoh-physical-home-only.json"),"house proof drift")
     need(json.loads(json.dumps(l))==load(report_dir/"sinnoh-physical-scene-only.json"),"Verity proof drift")
-    summary,overlay,connections=combine_maps(stage,terrain,h_maps,l_maps)
+    summary,overlay,connections=combine_maps(stage,terrain,h_maps,l_maps,bedroom_candidate=h["bedroom_candidate"])
     with (report_dir.parent/"sinnoh-physical-combined-only.json").open("x",encoding="utf8") as f:
         json.dump(summary,f,indent=2,sort_keys=True);f.write("\n")
     print(MARKER,"maps=6 preserved_route201=1 entrance_candidates=2 action=6 touch=10 grants=0 native=0 installed=0")

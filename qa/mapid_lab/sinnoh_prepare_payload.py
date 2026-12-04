@@ -143,9 +143,9 @@ def prepare_sinnoh_payload(game_scratch,stage,reports,*,scene_receipt_zip=None,
                       "event_contract":contract,"pose":png_pose(raw),"runtime_render_observed":False}
     auth={"geometry_fingerprints":fingerprint,"sprites":sprites}
     terrain=check_outdoor(stage,fingerprint)
-    _,h_maps=home(stage,None,terrain,auth,emit=False,stock_bytes=stock)
+    h,h_maps=home(stage,None,terrain,auth,emit=False,stock_bytes=stock)
     _,l_maps=verity(stage,None,terrain,auth,emit=False,stock_bytes=stock)
-    summary,candidate,_=combine_maps(stage,terrain,h_maps,l_maps)
+    summary,candidate,_=combine_maps(stage,terrain,h_maps,l_maps,bedroom_candidate=h["bedroom_candidate"])
     need(as_json(canonical(summary))==checked,"rebuilt callback pages differ from the certified scene")
     old_graph=read(game/GRAPH,2_000_000)
     ruby={p:read(ROOT/p,200_000) for p in SCRIPTS if p!="scripts/mapid_windows/RegionalStartRuntime.rb"}
