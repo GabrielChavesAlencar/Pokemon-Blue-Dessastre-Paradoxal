@@ -159,7 +159,7 @@ class BirchPhysicalBridgeTest < Minitest::Test
   def use_home(id)
     $interp.current=$game_map.events[id]
     $game_player.x,$game_player.y,$game_player.direction=$interp.current.x,
-       $interp.current.y+(id>=5 ? 1 : 0),8
+       $interp.current.y+(id>=5 ? 1 : -1),(id>=5 ? 8 : 2)
   end
 
   def test_two_house_thresholds_clock_then_mom_and_legacy_unblocked
@@ -202,6 +202,12 @@ class BirchPhysicalBridgeTest < Minitest::Test
     $interp.current=$interp.current.dup
     refute B.home_clock
     use_home(3)
+    $game_player.direction=8
+    refute B.home_exit_allowed?(10)
+    $game_player.direction=2
+    $game_player.y=11
+    refute B.home_exit_allowed?(10)
+    $game_player.y=10
     $interp.current.list[1].parameters[1]=2006
     refute B.home_exit_allowed?(10)
     refute B.home_denied(10)

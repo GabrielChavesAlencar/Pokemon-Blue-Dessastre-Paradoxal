@@ -7,8 +7,8 @@ module BlueMapIDHoennBirchPhysical
   MAP=2001
   TOWN=2000
   HOME=2004
-  MOM="NPC_GSC_Mom".freeze
-  MOM_BLOB="4fd12f0f1b186898c5599d6249834e3bda7aeca4".freeze
+  MOM="NPC_RSE_Mom".freeze
+  MOM_BLOB="e0b2f83cdcd3c95a2160275adece65b8bfebafae".freeze
   STOCK_MAPPING={7=>2000,8=>2004,12=>2006,101=>MAP}.freeze
   SPRITE="Object_Ball".freeze
   BALL_DIGEST="f2e1f57cb9422d37d777d2924e0d54f1cbb95247378036f7416e87b189252220".freeze
@@ -24,7 +24,7 @@ module BlueMapIDHoennBirchPhysical
       receipt["proof_branch"]=="hoenn_physical_opening" && receipt["home_and_cold_resume_proved"].equal?(true) &&
       receipt["home_mother_source_proved"].equal?(true) &&
       installed_map_digests?(receipt["map_sha256"]) &&
-      stock_mom_valid? &&
+      donor_mom_valid? &&
       Digest::SHA256.file("Graphics/Characters/Object_Ball.png").hexdigest==BALL_DIGEST &&
       provider_ready? && defined?(PokemonMapFactory)
     BlueHoennPilot.singleton_class.prepend(ExactGrantRecord)
@@ -43,9 +43,9 @@ module BlueMapIDHoennBirchPhysical
     end
   end
 
-  def self.stock_mom_valid?
+  def self.donor_mom_valid?
     bytes=File.binread("Graphics/Characters/#{MOM}.png")
-    bytes.bytesize==8023 && Digest::SHA1.hexdigest("blob #{bytes.bytesize}\0".b+bytes)==MOM_BLOB
+    bytes.bytesize==3075 && Digest::SHA1.hexdigest("blob #{bytes.bytesize}\0".b+bytes)==MOM_BLOB
   end
 
   def self.provider_ready?
@@ -109,7 +109,7 @@ module BlueMapIDHoennBirchPhysical
         command?(e,"BlueMapIDHoennBirchPhysical.home_#{kind}")
     when :exit
       return nil unless [10,11].include?(x) && [e.id,e.x,e.y,e.trigger,e.character_name,e.name]==
-        [x-7,x,11,1,"","HN_HomeExit_#{x}"] && [$game_player.x,$game_player.y]==[x,11]
+        [x-7,x,11,1,"","HN_HomeExit_#{x}"] && [$game_player.x,$game_player.y]==[x,10] && $game_player.direction==2
       commands=e.list
       return nil unless commands && commands.map { |c| [c.code,c.indent,c.parameters] }==
         [[111,0,[12,"BlueMapIDHoennBirchPhysical.home_exit_allowed?(#{x})"]],

@@ -5,15 +5,14 @@ import json
 import struct
 from urllib.request import urlopen
 
-from hoenn_physical_birch_source import (
-    REV, STOCK, authored_scope, create_route, need, physical_layout, sha,
-)
+from hoenn_lab_inventory import PREFIX, REV
+from hoenn_physical_birch_source import authored_scope, create_route, need, physical_layout, sha
 from pilot_hoenn import EVENT_CLASSES, HOME_EXIT_X, HOME_EXIT_Y, PEOPLE, START, append_event, command, event_page, open_tile, reachable, serialize
 from server.ruby_marshal import loads, text
 
-MOM="NPC_GSC_Mom"
-BLOB="4fd12f0f1b186898c5599d6249834e3bda7aeca4"
-SIZE=8023
+MOM="NPC_RSE_Mom"
+BLOB="e0b2f83cdcd3c95a2160275adece65b8bfebafae"
+SIZE=3075
 HANDLER="BlueMapIDHoennBirchPhysical"
 MARKER="MAPID_HOENN_PHYSICAL_HOME_SOURCE_COMPOSITION_ONLY"
 
@@ -25,36 +24,19 @@ def mom_art(source_events):
         labels=[text(page.attrs["@graphic"].attrs["@character_name"]) for page in e.attrs["@pages"]]
         if at==[4,8] or any("mom" in value.lower() or "mother" in value.lower() for value in labels):
             actors.append(dict(at=at,labels=labels,name=text(e.attrs["@name"])))
-    aligned=[a for a in actors if a["at"]==[4,8] and a["labels"]==[MOM]]
+    aligned=[a for a in actors if a["at"]==[4,8] and a["name"]=="Male Mom" and a["labels"]==[MOM]*4]
     if len(aligned)!=1:
-        return dict(verified=False,reason="donor Map008 lacks the exact prior-pilot Mom binding at (4,8)",source_events=actors)
-    exact=mom_stock()
-    donor=f"https://raw.githubusercontent.com/SocomSeal/The-PMon-World-Project/{REV}/Graphics/Characters/{MOM}.png"
-    from urllib.error import HTTPError
-    try:
-        with urlopen(donor,timeout=20) as f:
-            need(f.geturl()==donor,"unexpected donor asset redirect")
-            raw=f.read(SIZE+1)
-    except HTTPError as error:
-        if error.code!=404:
-            raise
-        return dict(verified=False,reason="exact donor event exists but its own art bytes are unavailable",source_events=actors)
-    if len(raw)!=SIZE or sha(raw)!=exact["sha256"]:
-        return dict(verified=False,reason="donor sprite differs byte-for-byte from available stock",source_events=actors)
-    return dict(verified=True,source_events=actors,**exact)
-
-
-def mom_stock():
-    url=f"https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/{STOCK}/Graphics/Characters/{MOM}.png"
+        return dict(verified=False,reason="donor Map008 lacks the exact Mom binding at (4,8)",source_events=actors)
+    url=PREFIX+f"Graphics/Characters/{MOM}.png"
     with urlopen(url,timeout=20) as f:
-        need(f.geturl()==url,"unexpected stock art redirect")
+        need(f.geturl()==url,"unexpected donor art redirect")
         raw=f.read(SIZE+1)
     need(len(raw)==SIZE and hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()==BLOB and
-         raw[:8]==b"\x89PNG\r\n\x1a\n" and raw[12:16]==b"IHDR","wrong exact stock Mom asset")
+         raw[:8]==b"\x89PNG\r\n\x1a\n" and raw[12:16]==b"IHDR","wrong exact donor Mom asset")
     w,h,depth,mode=struct.unpack(">IIBB",raw[16:26])
-    need(w>0 and h>0 and w%4==h%4==0 and depth==8 and mode in (3,6),"unsupported stock Mom sprite")
-    return dict(path=f"Graphics/Characters/{MOM}.png",git_blob=BLOB,sha256=sha(raw),shape=[w,h])
-
+    need(w>0 and h>0 and w%4==h%4==0 and depth==8 and mode in (3,6),"unsupported donor Mom sprite")
+    return dict(verified=True,source_events=actors,author_revision=REV,
+                path=f"Graphics/Characters/{MOM}.png",git_blob=BLOB,sha256=sha(raw),shape=[w,h])
 
 def clean(raw):
     m=deepcopy(raw)
@@ -77,7 +59,8 @@ def page_exit(x):
 
 
 def audited_route(maps,tiles):
-    need(PEOPLE[0]==(8,4,8,"Mae",MOM,"BlueHoennPilot.mother"),"established Hoenn mom binding drift")
+    need(PEOPLE[0]==(8,4,8,"Mae","NPC_GSC_Mom","BlueHoennPilot.mother"),
+         "legacy callback/position drift; legacy GSC artwork not reused")
     raw=maps[8].attrs["@events"][1].attrs
     need([raw["@x"],raw["@y"]]==[10,11] and tuple(HOME_EXIT_X)==(10,11) and HOME_EXIT_Y==11,
          "Hoenn author house source exit changed")
@@ -91,21 +74,26 @@ def audited_route(maps,tiles):
     connect((7,5,8),(8,10,10))
     connect((8,28,3),(8,10,5))
     connect((8,10,4),(8,28,4))
-    for x in HOME_EXIT_X:
-        connect((8,x,11),(7,5,9))
     for x in (10,11):
         connect((7,x,0),(101,x,19))
         connect((101,x,19),(7,x,0))
     triggers=sorted(edges)
-    blocked_thresholds=[p for p in triggers if not open_tile(maps[p[0]],tiles[p[0]],*p[1:])]
-    layout["source_touch_thresholds_impassable"]=blocked_thresholds
+    need(all(open_tile(maps[p[0]],tiles[p[0]],*p[1:]) for p in triggers),"other physical opening trigger obstructed")
+    for x in HOME_EXIT_X:
+        need(not open_tile(maps[8],tiles[8],x,11) and open_tile(maps[8],tiles[8],x,10),
+             "source threshold is not exactly solid beside a safe approach pose")
+    layout["house_exit_attempts"]=[dict(solid_trigger=[2004,x,11],stand=[2004,x,10,2],destination=[2000,5,9])
+                                   for x in HOME_EXIT_X]
+    layout["open_graph_assumes_owned_player_touch_not_native"]=True
     stands={(8,26,4),(8,4,9)}
     objects={(8,26,3),(8,4,8)}
     exits={(8,x,11) for x in HOME_EXIT_X}
-    if not blocked_thresholds:
-        reachable(START,stands|{(8,10,5),(8,28,4),(7,5,9),(101,10,18),(101,11,18)},tiles,maps,edges,objects)
     need(not reachable(START,set(),tiles,maps,edges,objects|exits,exhaust=True).intersection(
         {(7,5,9),(101,10,18),(101,11,18)}),"closed home door has a physical bypass")
+    # Only simulate the event after the clock/Mom facts; do not make its wall tile walkable.
+    for x in HOME_EXIT_X:
+        connect((8,x,10),(7,5,9))
+    reachable(START,stands|{(8,10,5),(8,28,4),(7,5,9),(101,10,18),(101,11,18)},tiles,maps,edges,objects|exits)
     return layout,text(raw["@name"])
 
 
