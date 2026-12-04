@@ -1,0 +1,52 @@
+name: MapID - Tabelas reais da montagem dos prólogos
+on:
+  push:
+    branches: [qa/mapid-physical-starters]
+    paths:
+      - 'qa/mapid_lab/physical_prologue_baseline.py'
+      - '.github/workflows/mapid-physical-baseline.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-physical-source-baseline
+  cancel-in-progress: false
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-physical-starters'
+    runs-on: windows-2022
+    timeout-minutes: 28
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Montar os dados originais em scratch sem abrir o jogo
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B qa/mapid_lab/physical_prologue_baseline.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'A montagem estrutural não foi validada.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-physical-prologue-baseline-receipt
+          path: ${{ runner.temp }}/physical-prologue-baseline-report.json
+          if-no-files-found: error
+          retention-days: 3
