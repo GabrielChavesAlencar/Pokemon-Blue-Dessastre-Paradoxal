@@ -131,6 +131,7 @@ def join_proposals(game, archive, tmp, seven, spec):
         json.dump(report,out,indent=2)
     print("MAPID_PHYSICAL_REAL_JOIN_OK baseline=990 proposed=991 maps=11 connections_added=3"
           " title_enabled=0 game_exe_started=0 installed=0")
+    return overrides, report, j["proof"], h.manifest(), passive
 
 
 if __name__ == "__main__":

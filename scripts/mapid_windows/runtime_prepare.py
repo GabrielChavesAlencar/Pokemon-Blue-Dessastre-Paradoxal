@@ -185,6 +185,10 @@ def prepare(tmp, *, mesa=None):
     stage_kalos_witness(game,tmp,mounted,witness=False)
     stage_decades(ROOT, game, tmp)
     prepare_regional_title(game)
+    return finish_prepared(game,tmp,mesa=mesa)
+
+
+def finish_prepared(game,tmp,*,mesa=None,physical_ids=None):
     isolate_mkxp(game)
     # Structural K06 QA creates one literal, non-save sentinel. Never publish it,
     # and never remove any other file from a saves directory.
@@ -217,8 +221,8 @@ def prepare(tmp, *, mesa=None):
     try:
         for rel in ("Game.exe","Game.ini","mkxp.json","Data/Scripts.rxdata"):
             need(plain(native_path/rel).is_file(),"native input missing: "+rel)
-        run_native(native_path,tmp,mesa)
-        verify_compiled_decades(native_path / "Data", nuvema_metadata=NUVEMA_METADATA)
+        run_native(native_path,tmp,mesa,physical_ids=physical_ids)
+        verify_compiled_decades(native_path / "Data", nuvema_metadata=NUVEMA_METADATA,physical_ids=physical_ids)
     finally:
         if native_path!=game:
             os.rename(native_path,game)
@@ -235,7 +239,10 @@ def prepare(tmp, *, mesa=None):
     shutil.rmtree(plain(game/"Data/blue-mapid-ib04k-overlay"))
     need(not any((game/"Data").glob("blue-mapid-ib04*")) and
          not (game/"Data/blue-mapid-ia02.rb").exists(),"playthrough artifacts leaked into runtime")
-    print(MARKER,"maps=990 johto_edges=42 hoenn_records=4 unova_tables=1 kalos_doors=20 installed=0",flush=True)
+    if physical_ids is not None:
+        plain(game/"Data/blue-mapid-elm-metadata.txt").unlink()
+    print(MARKER,f"maps={991 if physical_ids is not None else 990} johto_edges=42 hoenn_records=4"
+                 " unova_tables=1 kalos_doors=20 installed=0",flush=True)
     return game
 
 
