@@ -88,3 +88,33 @@ def draft_overlay(*, baseline_ids, composed_ids, regions, old_maps, leases):
                     leases[path] == sha256(before).hexdigest(), f"baseline drift: {path}")
             require(data != before, f"no changed event overlay: {path}")
     return patches, report
+
+def checked_shared_tables(before_index, after_index, before_palettes, after_palettes, new_lab):
+    """Read real Marshal controls; accept only the append-only Elm delta."""
+    from server.ruby_marshal import RubyObject, loads, text
+
+    before, after, prior_tiles, final_tiles, lab = (
+        loads(data) for data in (before_index, after_index, before_palettes, after_palettes, new_lab)
+    )
+    require(type(before) is dict and type(after) is dict and
+            checked_ids(after, 991, "candidate") ==
+            checked_ids(before, 990, "baseline") | DRAFT_NEW_IDS and
+            DRAFT_NEW_IDS.isdisjoint(before) and
+            all(after[mapid] == info for mapid, info in before.items()),
+            "MapInfos changed an existing map record or did not add exactly Elm")
+    elm = after[1074]
+    require(isinstance(elm, RubyObject) and elm.name == "RPG::MapInfo" and
+            text(elm.attrs.get("@name")) == "BlueLab_johto_Elm Laboratory" and
+            elm.attrs.get("@parent_id") == 1002,
+            "new map is not the registered Elm-lab candidate under New Bark")
+    require(type(prior_tiles) is list and prior_tiles and type(final_tiles) is list and
+            len(final_tiles) == len(prior_tiles) + 1 and prior_tiles == final_tiles[:-1],
+            "Tilesets changed a shared slot instead of appending Elm's palette")
+    tid = len(prior_tiles)
+    tile = final_tiles[tid]
+    require(isinstance(tile, RubyObject) and tile.name == "RPG::Tileset" and
+            text(tile.attrs.get("@tileset_name")) == "BLUE_JOHTO_ELM_INSIDE" and
+            tile.attrs.get("@id") == tid and isinstance(lab, RubyObject) and lab.name == "RPG::Map" and
+            lab.attrs.get("@tileset_id") == tid,
+            "Elm map does not own its newly appended palette")
+    return tuple(sorted(before)), tuple(sorted(after)), tid

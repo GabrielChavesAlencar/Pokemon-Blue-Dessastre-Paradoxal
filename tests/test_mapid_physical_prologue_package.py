@@ -2,7 +2,7 @@ import copy
 from hashlib import sha256
 import unittest
 
-from scripts.mapid_windows.physical_prologue_package import SHAPES, draft_overlay, draft_package
+from scripts.mapid_windows.physical_prologue_package import SHAPES, checked_shared_tables, draft_overlay, draft_package
 
 
 def fixture():
@@ -75,6 +75,27 @@ class DraftTests(unittest.TestCase):
                 bad["old_maps"]["Data/Map1002.rxdata"] += b"drift"
             with self.assertRaises(ValueError):
                 draft_overlay(**bad)
+
+    def test_index_and_tileset_delta_only(self):
+        from scripts.regions.stage import serialize
+        from server.ruby_marshal import RubyObject
+        f = fixture()
+        before = {i: RubyObject("RPG::MapInfo", {"@name": b"old", "@parent_id": 0})
+                  for i in f["baseline_ids"]}
+        after = before | {1074: RubyObject("RPG::MapInfo", {
+            "@name": b"BlueLab_johto_Elm Laboratory", "@parent_id": 1002})}
+        tiles = [None, RubyObject("RPG::Tileset", {"@id": 1})]
+        new = tiles + [RubyObject("RPG::Tileset", {"@id": 2, "@tileset_name": b"BLUE_JOHTO_ELM_INSIDE"})]
+        room = RubyObject("RPG::Map", {"@tileset_id": 2})
+        def check(a=after, t=new, l=room):
+            return checked_shared_tables(*(serialize(c) for c in [before, a, tiles, t, l]))
+        self.assertEqual(check(), (tuple(f["baseline_ids"]), tuple(f["composed_ids"]), 2))
+        with self.assertRaises(ValueError):
+            check(a=after | {9001: RubyObject("RPG::MapInfo", {"@name": b"moved"})})
+        with self.assertRaises(ValueError):
+            check(t=[None, RubyObject("RPG::Tileset", {"@id": 1, "@name": b"changed"}),new[2]])
+        with self.assertRaises(ValueError):
+            check(l=RubyObject("RPG::Map", {"@tileset_id": 1}))
 
 
 if __name__ == "__main__":
