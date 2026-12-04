@@ -9,6 +9,9 @@ module BlueKalosConnecting
     Evran: :BLUE_KALOS_CHATEAU_MAN
   }.freeze
 
+  # Native scientist on the route between the west bank and upper Route 8.
+  SCIENTIST_CONTACT = [5025, 601, "KALOS_CAVE_SCIENTIST", 14, 12].freeze
+
   def self.flags
     return nil unless defined?(BlueKalosRouteSeven) && BlueKalosRouteSeven.bridge_open?
     BlueKalosRouteSeven.flags
@@ -117,13 +120,48 @@ module BlueKalosConnecting
     end
   end
 
+  def self.scientist_contact
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return nil unless local && map && map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && actor.respond_to?(:pbFacingEvent) &&
+                      actor.respond_to?(:x) && actor.respond_to?(:y) &&
+                      player && player.respond_to?(:party) && player.respond_to?(:heal_party)
+    owner, id, name, x, y = SCIENTIST_CONTACT
+    mid = map.map_id
+    return nil unless mid.is_a?(Integer) && (mid == owner || mid.between?(1, 999))
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event, party = events[id], player.party
+    return nil unless event && event.id == id && event.map_id == mid && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list) && event.list.is_a?(Array) &&
+                      party.is_a?(Array) && !party.empty?
+    ops = event.list.map { |command| [command.code, command.parameters] }
+    return nil unless ops == [[355, ["BlueKalosConnecting.scientist"]], [0, []]]
+    [local, map, actor, player, event, BlueKalosOpening.regional_state, party, [actor.x, actor.y]]
+  end
+
   def self.scientist
-    return false unless flags && defined?($player) && $player && !$player.party.empty?
-    return false unless pbConfirmMessage(_INTL("Cientista: Quer descansar seus Pokémon antes de continuar?"))
-    $player.heal_party
-    # This is not a Pokémon Center; keep the existing respawn checkpoint.
-    pbMessage(_INTL("Cientista: Pronto! O túnel sul leva à parte alta da Rota 8."))
-    true
+    return false if @scientist_busy
+    contact = scientist_contact
+    return false unless contact
+    player, party = contact.values_at(3, 6)
+    members = party.dup
+    @scientist_busy = true
+    begin
+      return false unless pbConfirmMessage(_INTL("Cientista: Quer descansar seus Pokémon antes de continuar?"))
+      now = scientist_contact
+      return false unless now && now.last == contact.last &&
+                          now[0...-1].zip(contact[0...-1]).all? { |a, b| a.equal?(b) } &&
+                          party.size == members.size &&
+                          party.zip(members).all? { |a, b| a.equal?(b) }
+      player.heal_party
+      # This is not a Pokémon Center; do not change any respawn checkpoint.
+      pbMessage(_INTL("Cientista: Pronto! O túnel sul leva à parte alta da Rota 8."))
+      true
+    ensure
+      @scientist_busy = false
+    end
   end
 
   def self.cliff_sign

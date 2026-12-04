@@ -8,7 +8,7 @@ module BlueRegionData
   REGISTRY = JSON.parse(File.read(File.join(ROOT, "site/public/data/regions.json")))
 end
 require_relative "../scripts/battle_polish/Regions"
-%w[KalosOpeningStory KalosPostViola KalosCamphrier KalosRouteSeven].each do |path|
+%w[KalosOpeningStory KalosPostViola KalosCamphrier KalosRouteSeven KalosConnecting].each do |path|
   require_relative "../scripts/regions/#{path}"
 end
 Pokemon = Struct.new(:species,:level,:item,:shiny,:super_shiny,:ability_index,:moves) do
@@ -17,7 +17,8 @@ Pokemon = Struct.new(:species,:level,:item,:shiny,:super_shiny,:ability_index,:m
   def forget_all_moves; self.moves = []; end
   def learn_move(move); moves << move; end
 end
-Player = Struct.new(:party) do
+Player = Struct.new(:party, :heal_calls) do
+  def heal_party; self.heal_calls = heal_calls.to_i + 1; end
   def party_full?; party.length >= 6; end
 end
 Command=Struct.new(:code,:parameters)
@@ -93,6 +94,15 @@ def face_bridge(map_id=nil)
   $game_player=Actor.new(x,y+1,event)
   event
 end
+def face_scientist(map_id=nil)
+  canonical,id,name,x,y=BlueKalosConnecting::SCIENTIST_CONTACT
+  mid=map_id || canonical
+  list=[Command.new(355,["BlueKalosConnecting.scientist"]),Command.new(0,[])]
+  event=Event.new(id,name,mid,x,y,list)
+  $game_map=Map.new(mid,{id=>event})
+  $game_player=Actor.new(x,y+1,event)
+  event
+end
 def _INTL(text,*); text; end
 def pbMessage(text, options=nil, *)
   hook, $message_hook = $message_hook, nil
@@ -151,6 +161,12 @@ bridge_mid,bridge_event,bridge_name,bridge_x,bridge_y=route::KEEPER_CONTACT
 check(castle_pin["map_ids"]["R07_LESTE"]==bridge_mid &&
       bridge_source.scan("\"R07_LESTE\": ((#{bridge_event}, (#{bridge_x}, #{bridge_y}), \"#{bridge_name}\", \"play_flute\")").length==1,
       "the authored Route 7 bridge event changed")
+cave=BlueKalosConnecting
+cave_source=File.read(File.join(ROOT,"scripts/regions/kalos_connecting.py"))
+cave_mid,cave_event,cave_name,cave_x,cave_y=cave::SCIENTIST_CONTACT
+check(castle_pin["map_ids"]["CAVERNA_CONEXAO"]==cave_mid &&
+      cave_source.scan("\"CAVERNA_CONEXAO\": ((#{cave_event}, (#{cave_x}, #{cave_y}), \"#{cave_name}\", \"scientist\")").length==1,
+      "the authored southern cave scientist changed")
 Dir.mktmpdir("kalos-k04-source") do |fixture|
   Dir.chdir(fixture) do
     s=setup
@@ -333,8 +349,38 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     face_bridge
     check(route.play_flute && route.bridge_open? && !route.play_flute &&
           f["r07_snorlax_result"]=="caught" && $encounters.length==1,"capture result not once")
+    f.delete("r07_snorlax_result")
+    face_scientist
+    check(!cave.scientist && !$player.heal_calls,"scientist skipped the bridge gate")
+    f["r07_snorlax_result"]="caught"
+    checkpoint=Marshal.dump(s)
+    face_scientist(5112)
+    check(!cave.scientist && !$player.heal_calls,"copied scientist in R07 healed party")
+    event=face_scientist
+    event.list[0].parameters=["BlueKalosConnecting.cliff_sign"]
+    check(!cave.scientist && !$player.heal_calls,"wrong page healed party")
+    face_scientist
+    $confirm=false
+    check(!cave.scientist && !$player.heal_calls,"refused treatment healed party")
+    $confirm=true
+    face_scientist
+    $confirm_hook=-> { $game_map=$game_map.dup }
+    check(!cave.scientist && !$player.heal_calls,"stale map healed party")
+    change=face_scientist
+    $confirm_hook=-> { $game_player.event=change.dup }
+    check(!cave.scientist && !$player.heal_calls,"stale event healed party")
+    face_scientist
+    $confirm_hook=-> { $player.party[0]=$player.party[0].dup }
+    check(!cave.scientist && !$player.heal_calls,"stale party member healed party")
+    face_scientist
+    $confirm_hook=-> { $player=$player.dup }
+    check(!cave.scientist && !$player.heal_calls,"stale player healed party")
+    face_scientist(917)
+    $confirm_hook=-> { check(!cave.scientist,"scientist confirmation reentered") }
+    check(cave.scientist && $player.heal_calls==1 && Marshal.dump(s)==checkpoint,
+          "exact accepted scientist did not heal once or changed the checkpoint/state")
     s["current"]="HOENN"
     check(!route.bridge_open?,"gate remained open outside Kalos")
   end
 end
-puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true castle=exact_keeper_and_stale_denied r06=authored_briefing_only parfum=exact_five_contacts_two_steps_stale_denied flute=exact_butler_once bridge=exact_keeper_escape_closed_stale_denied_ko_or_capture_once"
+puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true castle=exact_keeper_and_stale_denied r06=authored_briefing_only parfum=exact_five_contacts_two_steps_stale_denied flute=exact_butler_once bridge=exact_keeper_escape_closed_stale_denied_ko_or_capture_once scientist=exact_contact_reentry_stale_party_denied"
