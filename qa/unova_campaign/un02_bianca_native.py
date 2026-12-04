@@ -14,7 +14,8 @@ from source_inventory import ROOT, git_blob, loads, require
 from stage import serialize
 from un02_bianca_mount import CONFIG, ENTRY, TILESETS, stage_bianca, unpack_source
 from windows_boot import patch
-from un02_bianca_first_battle import compile_bianca_first, compile_through_starter
+from un02_bianca_first_battle import CT_PBS, TYPE, SPRITE, compile_bianca_first, compile_through_starter
+from un01_rival_source import REVISION
 
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
 SCENE=Path(__file__).with_name("un02_bianca_native.rb")
@@ -45,7 +46,14 @@ def run(game, archive, mesa):
         original=image_pins(game)
         require(len(original)==207,"stock map files changed")
         files,report=stage_bianca(game,temp,unpack_source(archive,temp))
-        files=compile_bianca_first(compile_through_starter(files,game),game)
+        # Check the canonical donor objects separately: checkout EOL rules must not affect the PBS pin.
+        # Keep the donor checkout pristine for the UR03 baseline and for the engine.
+        pins=temp/"bw1-pins"
+        for name in (CT_PBS, f"Graphics/Characters/{SPRITE}.png", f"Graphics/Trainers/{TYPE}.png"):
+            target=pins/name
+            target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(subprocess.check_output(["git","-C",str(game),"show",f"{REVISION}:{name}"]))
+        files=compile_bianca_first(compile_through_starter(files,game),pins)
         config=json.loads(files.pop(CONFIG))
         files[NATIVE_CONFIG]=serialize(rub({
             "edges":config["prior_doors"]+config["doors"],

@@ -48,9 +48,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'git fetch falhou' }
           git -C "$stock" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
           if ($LASTEXITCODE -ne 0) { throw 'git checkout falhou' }
-          # Force only the audited PBS file to its canonical Git bytes, bypassing .gitattributes EOL conversion.
-          python -c 'from pathlib import Path; import subprocess, sys; root=Path(sys.argv[1]); p="PBS/trainer_types_CTPBS.txt"; (root/p).write_bytes(subprocess.check_output(["git","-C",str(root),"show","ff6091b23603b3298ad72a7584b02a51e1d01c0e:"+p]))' "$stock"
-          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter os bytes originais do PBS' }
       - name: Baixar FRLG original e Mesa fixado
         shell: pwsh
         run: |
