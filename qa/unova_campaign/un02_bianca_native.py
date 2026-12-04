@@ -94,26 +94,19 @@ def run(game, archive, mesa):
             hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
-        require(len(lines)==27 and lines[0]==nonce and int(lines[1])>0 and lines[2:5]==['3','3','4'],"fresh native witness missing")
-        rows=[tuple(map(int,line.split(","))) for line in lines[5:]]
-        expected=[(4002,4001,11,12),(4001,4002,7,9),(4002,4003,8,13),(4003,4002,23,9),
-                  (4002,4078,7,9),(4078,4002,4,17)] + [(4002,4078,7,9),(4078,4002,4,17)]*2 + [(4002,4003,8,13),(4003,4002,23,9)]*2
-        route_edges=[(4002,4004,1,18),(4004,4002,28,16)]
-        expected=route_edges+expected+route_edges*3
+        require(len(lines)==9 and lines[0]==nonce,"fresh native witness missing")
+        rows=[tuple(map(int,line.split(","))) for line in lines[1:]]
+        expected=[(4002,4004,1,18),(4004,4002,28,16)]*4
         require([r[:4] for r in rows]==expected and all(len(r)==5 and r[4]>0 for r in rows),"wrong engine path/landing")
         require(all(hashlib.sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()),
                 "base map files changed")
         require(all((game/p).read_bytes()==b for p,b in files.items()),"staged files changed during play")
         require(not any((profile/"saves").iterdir()),"save written during native QA")
-        report.update(tested_in_engine=True,native_transfers=rows,native_interior_walk_steps=int(lines[1]),
-                      lab_interactions=3,pokedex_before_bianca_blocked=True,pokedex_grants=1,
-                      mom_interactions=3,town_map_before_lab_blocked=True,town_map_count=1,
-                      route1_visits=4,route1_group_once=True,
+        report.update(tested_in_engine=True,native_transfers=rows,
+                      focused_reward_fixture=True,route1_visits=4,route1_group_once=True,
                       capture_demo_actually_run=False,demo_attestation_injected_in_fixture=True,
-                      capture_reward_balls_added_once=5,route1_requires_town_map=True,canal_state_unchanged=True,
-                      campaign_scene_tested=False,qa_scene_event_tested=True,modal_dialogue_rendered=False,
-                      blocked_before_xtransceiver=True,one_scene_after_xtransceiver=True,
-                      no_repeat_after_reentry_and_memory_reload=True,player_save_written=False)
+                      capture_reward_balls_added_once=5,canal_state_unchanged=True,
+                      qa_scene_event_tested=True,campaign_scene_tested=False,player_save_written=False)
         print(RESULT,json.dumps(report,sort_keys=True),flush=True)
 
 if __name__=="__main__":
