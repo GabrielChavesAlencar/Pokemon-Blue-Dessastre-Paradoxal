@@ -1,6 +1,7 @@
 """Proof-only SR04 home threshold candidate source coordinates from exact bytes."""
 import ast
 import base64
+from collections import deque
 import hashlib
 import json
 from pathlib import Path
@@ -69,6 +70,26 @@ def bind_home(stage, report_dir, check, auth):
     return overlay
 
 
+def safe_path(clear,src,dest):
+    goal={tuple(v) for v in dest}
+    previous={src:None}
+    q=deque([src] if src in clear else [])
+    while q:
+        cur=q.popleft()
+        if cur in goal:
+            path=[]
+            while cur is not None:
+                path.append(cur)
+                cur=previous[cur]
+            return path[::-1]
+        x,y=cur
+        for xy in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+            if xy not in previous and xy in clear:
+                previous[xy]=cur
+                q.append(xy)
+    return []
+
+
 def check_and_report(stage, report_dir, terrain, auth):
     need(terrain["geometry_fingerprints"]==auth["geometry_fingerprints"],"SR04 hash set drift")
     p=audit_sources()
@@ -125,17 +146,22 @@ def check_and_report(stage, report_dir, terrain, auth):
     start=check["rows"]["SN_BEDROOM_TO_1F"]
     m,pal,full,occupied,clear=assets[start["map"]]
     born=choose_point(full,tuple(start["xy"]),occupied)
-    need(born in clear and list(born) in start["approaches"] and born!=(0,0),"bedroom spawn does not safely approach the true exit")
+    born_path=safe_path(clear,born,start["approaches"])
+    need(born_path and born!=(0,0),
+         f'SR04 Map3000 source spawn {born} cannot route to {start["xy"]} via {start["approaches"]}')
     check["bedroom_candidate"]=[3000,*born]
+    check["bedroom_walk_to_stair"]=born_path
     for side in PAIRS:
         for key,peer in (side,side[::-1]):
             row=check["rows"][peer]
             mid=row["map"]
             m,pal,full,occupied,clear=assets[mid]
             arrival=choose_point(full,tuple(row["xy"]),occupied)
-            need(arrival in clear and list(arrival) in row["approaches"] and arrival not in occupied,
-                 f"source ranking landed beyond reciprocal door {key}->{peer}: {arrival}")
-            check["landings"][key]={"reciprocal":peer,"arrival":[mid,*arrival],"touch_loop":False}
+            route=safe_path(clear,arrival,row["approaches"])
+            need(route and arrival not in occupied,
+                 f'SR04 MapID {mid} source landing {arrival} cannot approach reciprocal {peer} {row["xy"]}: {row["approaches"]}')
+            check["landings"][key]={"reciprocal":peer,"arrival":[mid,*arrival],
+                                     "path_to_peer_approach":route,"touch_loop":False}
     landings=[tuple(v["arrival"]) for v in check["landings"].values()]
     need(len(set(landings))==len(landings),"reciprocal door arrival would collide with another door")
     need(set(check["landings"])=={k for pair in PAIRS for k in pair} and authored==3,
@@ -146,8 +172,9 @@ def check_and_report(stage, report_dir, terrain, auth):
     with (report_dir.parent/"sinnoh-physical-home-only.json").open("x",encoding="utf8") as fp:
         json.dump(check,fp,indent=2,sort_keys=True);fp.write("\n")
     print(PROOF,"maps=4 proposed_pairs=3 actors=2 no_landing_loops=6 native=0 installed=0")
+    print("PROPOSED ONLY BEDROOM",*check["bedroom_candidate"],"steps_to_stair=",len(born_path)-1)
     for k,v in sorted(check["landings"].items()):
-        print("PROPOSED ONLY",k,*v["arrival"])
+        print("PROPOSED ONLY",k,*v["arrival"],"steps_to_peer=",len(v["path_to_peer_approach"])-1)
 
 
 if __name__=="__main__":
