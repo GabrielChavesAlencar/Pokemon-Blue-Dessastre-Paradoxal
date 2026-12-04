@@ -1,0 +1,38 @@
+name: Johto J20D - authorized gatehouse donor inventory
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'tests/check_johto_j20d_gatehouse_donor.py'
+      - '.github/workflows/johto-j20d-gatehouse-donor-audit.yml'
+permissions:
+  contents: read
+jobs:
+  verify-author-terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read only the reviewed MapID ledger and official acquisition helper
+        uses: actions/checkout@v4
+        with:
+          ref: 5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf
+          path: johto-source-reference
+          sparse-checkout: |
+            qa/mapid_lab/johto_lab_candidate.json
+            qa/unified_campaign/johto_author_source.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify only official pinned archive and native terrain members
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$(mktemp -d "$RUNNER_TEMP/johto-park-donor-XXXXXX")"
+          trap 'rm -rf -- "$cache"' EXIT
+          python3 johto-source-reference/qa/unified_campaign/johto_author_source.py --cache "$cache"
+          python3 tests/check_johto_j20d_gatehouse_donor.py \
+            --archive "$cache/johto-author-0ec75515960c.7z" \
+            --ledger johto-source-reference/qa/mapid_lab/johto_lab_candidate.json
