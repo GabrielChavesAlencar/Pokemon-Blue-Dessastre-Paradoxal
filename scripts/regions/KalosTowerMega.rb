@@ -77,21 +77,38 @@ module BlueKalosTowerMega
   end
 
   def self.trial(trainer, lucario)
-    return false unless $game_temp && $game_temp.battle_rules.empty? &&
-                        !BattleCreationHelperMethods.skip_battle? &&
+    return false if @trial_active
+    temp = $game_temp
+    return false unless trainer && $player.equal?(trainer) && lucario && temp &&
+                        temp.respond_to?(:battle_rules) && temp.battle_rules.is_a?(Hash) &&
+                        temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle? &&
                         defined?($stats) && $stats && $stats.respond_to?(:mega_evolution_count)
     stats = $stats
     before = stats.mega_evolution_count
     return false unless before.is_a?(Integer)
     original_party = trainer.party
+    @trial_active = true
     begin
       trainer.party = [lucario]
       setBattleRule("single", "nopartner", "canLose", "cannotRun", "noExp", "noMoney", "outcome", -1)
+      rules = temp.battle_rules
+      owned_rules = rules.dup
       outcome = TrainerBattle.start_core(:BLUE_KALOS_TOWER_SUCCESSOR, "Korrina", 0)
-      outcome == 1 && $stats.equal?(stats) && stats.mega_evolution_count > before
+      return false unless outcome == 1 && $player.equal?(trainer) &&
+                          $game_temp.equal?(temp) && $stats.equal?(stats)
+      after = stats.mega_evolution_count
+      after.is_a?(Integer) && after > before
     ensure
-      trainer.party = original_party
-      $game_temp.clear_battle_rules if $game_temp
+      begin
+        # The previous party belongs to this trainer only, not a replacement
+        # player. Leave another event's rules intact even after an exception.
+        trainer.party = original_party
+        if rules && $game_temp.equal?(temp) && temp.battle_rules.equal?(rules) && rules == owned_rules
+          temp.clear_battle_rules
+        end
+      ensure
+        @trial_active = false
+      end
     end
   end
 
