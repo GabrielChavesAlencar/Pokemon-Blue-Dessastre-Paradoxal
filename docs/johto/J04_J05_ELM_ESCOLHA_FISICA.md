@@ -148,3 +148,16 @@ não modifica o instalador ou a distribuição. O teste
 [47402510359](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47402510359/job/145284370397)
 provou 281→282 e recusou ID ocupado; a forma integrada 990→991 segue
 dependente do gate e testes de viagem do instalador.
+
+### Candidato de início em New Bark (adaptado)
+
+[47403605774](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47403605774/job/145288271687)
+leu do binário autoral Blue a chegada do evento `JH_HOME1F_TO_TOWN` para
+**1002 (13,34, direção 2)**. Essa posição é a da saída da casa, **não** a
+chegada do agente (13,35), um ponto inventado ou o quarto original. No
+terreno alto, já com a porta Elm em QA, há 21 passos secos e recíprocos
+até a porta 1002(5,21), e 20 passos de volta desde a chegada na cidade
+(5,22), sem passar por (13,33), (13,35), (13,36) ou acionar outro evento.
+São trilhas estáticas verificadas no mapa, não observação no motor.
+O título só escolhe região: nada nesta prova concede um inicial, ativa
+uma porta pública, modifica saves ou confirma saída do prólogo no jogo.
