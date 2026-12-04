@@ -39,7 +39,7 @@ module BattleCreationHelperMethods
   def self.skip_battle?; $skip; end
 end
 def _INTL(text,*); text; end
-def pbMessage(*); $choice; end
+def pbMessage(_text, choices=nil, *); choices ? $choice : nil; end
 def pbConfirmMessage(*)
   hook,$on_confirm=$on_confirm,nil; hook.call if hook
   $confirm
