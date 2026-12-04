@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import deque
 
 from johto_elm_qa_composition import warp_for
-from johto_j19_dry_candidates import DIRECTIONS, _step, _surface
+from johto_elm_dry_geometry import DIRECTIONS, _step, _surface
 from server.ruby_marshal import loads, text
 
 
