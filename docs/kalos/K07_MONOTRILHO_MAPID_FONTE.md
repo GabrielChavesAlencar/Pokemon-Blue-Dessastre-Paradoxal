@@ -1,0 +1,9 @@
+# K07 · Monotrilho de Coumarine: prova de fonte no MapID Lab
+
+[GitHub Actions 47313448388](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47313448388) · [revisão testada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b4d72a51759c7e2947a9841f3e45bf715272a991)
+
+- **Defeito corrigido:** a validação anterior recusava qualquer destino acima de 999, inclusive as duas estações do próprio registro. O código agora aceita o par alto exato do [inventário fixado](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/qa/mapid_lab/kalos_lab_candidate.json): Marina **5041** → estação alta **5040**, com volta **5040 → 5041**. Não aceita qualquer mapa do bloco de Kalos nem mistura origem e destino das duas faixas. Nenhum MapID novo foi reservado.
+- A subida na versão MapID exige a autorização real do código da Rota 12 (`route_open?(true)`) antes **e** depois de confirmar. Em caso de alteração, para. A volta continua sendo rota de saída sem exigir a permissão de ida. A regra original das cópias locais com dois IDs baixos permanece separada.
+- O teste verifica contato com o evento real no descritor, comando nativo de transferência único, posição de chegada, presença do arquivo e proibição de levar acompanhante incompatível. Também rejeita a troca para outro ID de Kalos, Rota 12 fechada, IDs incompatíveis e mutação do destino durante o diálogo. O registro comparado é real; arquivos e comandos de mapa são fixtures.
+
+Não instala nem altera o pai autenticado, não dispensa o SHA do adaptador de R12 e não comprova que alguém já atravessou a água ou embarcou no motor. A permissão de Surf é testada na interface da regra, não como travessia. Ramos, PLANT e validações nativas permanecem separados.
