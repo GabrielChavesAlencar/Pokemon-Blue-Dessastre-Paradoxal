@@ -20,7 +20,12 @@ module GameData
   end
 end
 module TrainerBattle
-  def self.start(*args); $fights << args; $win; end
+  def self.start(*args)
+    $fights << args
+    pending,$battle_hook=$battle_hook,nil
+    pending.call if pending
+    $win
+  end
 end
 Pokemon = Struct.new(:species,:egg,:fainted) do
   def egg?; egg; end
@@ -41,6 +46,15 @@ def physical(action, legacy_id=nil)
   $game_map=Map.new(map_id,{id=>ev})
   $game_player=Actor.new(ev)
   ev
+end
+def physical_viola(alias_id=nil)
+  high,id,name,x,y=BlueKalosOpeningBattle::VIOLA_CONTACT
+  map_id=alias_id || high
+  list=[Command.new(355,["BlueKalosOpeningBattle.viola"]),Command.new(0,[])]
+  event=Event.new(id,name,map_id,x,y,list)
+  $game_map=Map.new(map_id,{id=>event})
+  $game_player=Actor.new(event)
+  event
 end
 def _INTL(text,*); text; end
 def pbMessage(text, options=nil, *)
@@ -72,7 +86,7 @@ def setup(region)
   $PokemonGlobal.blue_regions = BlueRegions.new_state(region)
   $player = Player.new([],Array.new(8,true))
   $adds=[]; $fights=[]; $messages=[]; $claims=[]
-  $game_map=nil; $game_player=nil; $dialogue_hook=nil; $confirm_hook=nil
+  $game_map=nil; $game_player=nil; $dialogue_hook=nil; $confirm_hook=nil; $battle_hook=nil
   $silent_no_add=false; $misdeliver=nil
   $bag=Hash.new(0); $pick=0; $confirm=true; $accept=true; $win=false; $tm_move=:INFESTATION
   $PokemonGlobal.blue_regions
@@ -91,6 +105,12 @@ opening::OPENING_CONTACTS.each do |kind,(mid,num,name,x,y)|
         line.scan("(#{num}, \"#{name}\", (#{x}, #{y}), \"#{kind}\")").length==1,
         "authored opening event/map disagrees with fixture")
 end
+battle_data=File.read(File.join(ROOT,"scripts/regions/kalos_opening_battle_data.py"))
+mid,num,name,x,y=battle::VIOLA_CONTACT
+check(pin.fetch("map_ids").fetch("GINASIO")==mid &&
+      battle_data.include?("VIOLA_EVENT = (#{num}, (#{x}, #{y}))") &&
+      battle_data.include?("rows.append((number, point, \"#{name}\", \"viola\"))"),
+      "Viola authored callback or pinned gym identity changed")
 Dir.mktmpdir("kalos-k03-source") do |fixture|
   Dir.chdir(fixture) do
     [:CHESPIN,:FENNEKIN,:FROAKIE].each_with_index do |species, pick|
@@ -174,6 +194,7 @@ Dir.mktmpdir("kalos-k03-source") do |fixture|
     physical(:mother)
     check(opening.mother && $player.party==[visitor] &&
           $player.party.first.equal?(visitor) && $adds.empty?, "visitor team replaced")
+    physical_viola
     check(!post.r04_open? && !battle.viola && $fights.empty?, "battle without readiness")
     FileUtils.mkdir_p("Data")
     File.write(battle::READY_FILE,"WRONG")
@@ -184,17 +205,45 @@ Dir.mktmpdir("kalos-k03-source") do |fixture|
     check(!battle.viola && $fights.empty?, "symlink readiness accepted")
     File.unlink(battle::READY_FILE)
     File.write(battle::READY_FILE,battle::READY_VALUE)
+    $win=true
+    physical_viola(5008)
+    check(!battle.viola && !post.r04_open? && $fights.empty?, "same role copied outside real Gym")
+    wrong=physical_viola
+    wrong.list[0].parameters=["BlueKalosOpeningBattle.trainer(:Austin)"]
+    check(!battle.viola && $fights.empty?, "wrong Viola event page initiated battle")
+    original=physical_viola
+    $game_player.event=original.dup
+    check(!battle.viola && $fights.empty?, "non-physical Viola event clone started battle")
+    physical_viola
+    $dialogue_hook=->(_) { $game_player=$game_player.dup }
+    check(!battle.viola && !post.r04_open? && $fights.empty?, "stale introduction spent a battle")
+    $dialogue_hook=nil
+    physical_viola
+    $battle_hook=-> { $game_map=$game_map.dup }
+    check(!battle.viola && $fights.size==1 && !post.r04_open? &&
+          !opening.flags.key?("viola_defeated"), "stale win granted BUG and R04")
+    $fights.clear
+    $win=false
+    physical_viola(918)
     check(!battle.viola && !post.r04_open? && !opening.flags.key?("viola_defeated"),
           "loss awarded Viola's badge")
     $win=true; $tm_move=:SOMETHING_ELSE
+    physical_viola
+    $dialogue_hook=->(line) {
+      check(!battle.viola,"reentrant Viola dialogue accepted") if line.include?("guardar")
+    }
     before=$player.badges.dup
     check(battle.viola && post.r04_open? && opening.flags["viola_defeated"]==true &&
           s["achievements"]=={"KALOS"=>["BUG"]} && $player.badges==before &&
           $claims.empty?, "win or shared TM behavior changed")
+    $dialogue_hook=nil
     check($fights==Array.new(2,[:BLUE_KALOS_VIOLA,"Viola",0]), "Viola/variant not exact")
     $tm_move=:INFESTATION; $accept=false
     check(!battle.viola && !opening.flags.key?("viola_tm83_received"), "full bag set a receipt")
     $accept=true
+    physical(:mother)
+    check(!battle.viola && $bag[:TM83]==0,"TM unlocked from different map")
+    physical_viola(918)
     check(battle.viola && !battle.viola && $bag[:TM83]==1 && $fights.length==2,
           "TM retry duplicated item or battle")
     # In-memory serialization only. Never open/read a game or user's save.
@@ -202,4 +251,4 @@ Dir.mktmpdir("kalos-k03-source") do |fixture|
     check(post.r04_open? && !battle.viola && $bag[:TM83]==1, "roundtrip lost badge/reward state")
   end
 end
-puts "KALOS_K03_SOURCE_PROGRESSION_OK starters=3 authored_aquacorde_and_mother=true stale_or_missing_denied=true letter=once route2_reward=once visitor=unchanged viola=loss_and_win bug=scoped tm=guarded_retry"
+puts "KALOS_K03_SOURCE_PROGRESSION_OK starters=3 authored_aquacorde_and_mother=true stale_or_missing_denied=true letter=once route2_reward=once visitor=unchanged viola=physical_contact_loss_and_win stale_award=denied bug=scoped tm=guarded_retry"

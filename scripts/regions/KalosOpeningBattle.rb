@@ -42,8 +42,39 @@ module BlueKalosOpeningBattle
     true
   end
 
-  def self.infestation_reward(flags)
+  # The Santalune Gym role is fixed in MapID Lab. Older builds may assign
+  # a local alias, but still need the actual authored action page and actor.
+  VIOLA_CONTACT = [5010, 211, "KALOS_VIOLA", 11, 2].freeze
+
+  def self.viola_contact
+    return nil unless ready? && can_fight?
+    state, local = BlueKalosOpening.regional_state, BlueKalosOpening.flags
+    map, actor, player = $game_map, $game_player, $player
+    return nil unless state && local && map && map.respond_to?(:map_id) &&
+                      map.respond_to?(:events) && actor && actor.respond_to?(:pbFacingEvent)
+    high_id, number, name, x, y = VIOLA_CONTACT
+    id = map.map_id
+    return nil unless id.is_a?(Integer) && (id.between?(1, 999) || id == high_id)
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event = events[number]
+    return nil unless event && event.id == number && event.map_id == id && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list) && event.list.is_a?(Array)
+    commands = event.list.map { |command| [command.code, command.parameters] }
+    return nil unless commands == [[355, ["BlueKalosOpeningBattle.viola"]], [0, []]]
+    [state, local, map, actor, player, event]
+  end
+
+  def self.same_viola_contact?(original)
+    live = viola_contact
+    live && live.zip(original).all? { |now, first| now.equal?(first) }
+  end
+
+  def self.infestation_reward(context)
+    state, flags, _, _, player = context
     return false if flags["viola_tm83_received"] == true
+    return false unless same_viola_contact?(context)
     item = GameData::Item.try_get(:TM83)
     unless item && item.respond_to?(:move) && item.move == :INFESTATION
       pbMessage(_INTL("A TM de Infestation ainda não está disponível nesta edição."))
@@ -53,32 +84,44 @@ module BlueKalosOpeningBattle
       pbMessage(_INTL("Volte quando houver espaço para receber a TM."))
       return false
     end
+    # The native grant has already succeeded. Record it for the same player
+    # in the same save even if its success dialog moved their map position.
+    return false unless BlueKalosOpening.regional_state.equal?(state) &&
+                        BlueKalosOpening.flags.equal?(flags) && $player.equal?(player)
     flags["viola_tm83_received"] = true
     true
   end
+  private_class_method :infestation_reward
 
   def self.viola
-    return false unless can_fight? && ready? && defined?(BlueRegions)
-    state = BlueKalosOpening.regional_state
-    flags = BlueKalosOpening.flags
+    return false if @fighting_viola
+    context = viola_contact
+    return false unless context && defined?(BlueRegions)
+    state, flags = context
     return false unless BlueRegions.known?(REGION) && BlueRegions.unlocked(state).include?(REGION)
     return false unless state["achievements"].is_a?(Hash)
     prior = state["achievements"][REGION]
     return false unless prior.nil? || prior.is_a?(Array)
-    if BlueRegions.local_achievements(state, REGION).include?(BADGE)
-      return infestation_reward(flags) if flags["viola_defeated"] == true &&
-                                      flags["viola_tm83_received"] != true
-      pbMessage(_INTL("Viola: A Insígnia Inseto já marca sua vitória em Santalune."))
-      return false
+    @fighting_viola = true
+    begin
+      if BlueRegions.local_achievements(state, REGION).include?(BADGE)
+        return infestation_reward(context) if flags["viola_defeated"] == true &&
+                                              flags["viola_tm83_received"] != true
+        pbMessage(_INTL("Viola: A Insígnia Inseto já marca sua vitória em Santalune."))
+        return false
+      end
+      pbMessage(_INTL("Viola: Vamos guardar uma imagem desta batalha!"))
+      return false unless same_viola_contact?(context)
+      return false unless TrainerBattle.start(VIOLA_TYPE, "Viola", 0) == true &&
+                          same_viola_contact?(context)
+      # The original regional achievement still performs crystal accounting.
+      return false unless BlueRegions.award(state, REGION, BADGE) == true
+      flags["viola_defeated"] = true
+      pbMessage(_INTL("Viola: Fantástico! Você conquistou a Insígnia Inseto."))
+      infestation_reward(context)
+      true
+    ensure
+      @fighting_viola = false
     end
-    pbMessage(_INTL("Viola: Vamos guardar uma imagem desta batalha!"))
-    return false unless TrainerBattle.start(VIOLA_TYPE, "Viola", 0) == true
-    # The existing authorized achievement grants the related crystal through
-    # its shared count. Never mutate native badges or grant a second crystal.
-    return false unless BlueRegions.award(state, REGION, BADGE) == true
-    flags["viola_defeated"] = true
-    pbMessage(_INTL("Viola: Fantástico! Você conquistou a Insígnia Inseto."))
-    infestation_reward(flags)
-    true
   end
 end

@@ -3,6 +3,7 @@
   "path": "qa/mapid_lab/kalos_lab_candidate.json",
   "map_ids": {
     "TERREO": 5001,
-    "AQUACORDE": 5004
+    "AQUACORDE": 5004,
+    "GINASIO": 5010
   }
 }

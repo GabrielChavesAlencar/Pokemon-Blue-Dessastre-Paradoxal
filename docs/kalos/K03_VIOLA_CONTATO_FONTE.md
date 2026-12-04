@@ -1,0 +1,7 @@
+# K03 · Viola precisa do evento de Santalune
+
+**Falha:** o callback de Viola já exigia equipe capaz, carta, marcador e vitória, mas não verificava evento físico nem se a batalha terminava com o mesmo mapa, jogador e recebimento do estado local. A confirmação podia então devolver um resultado de outro contexto e gravar BUG e liberar a Rota 4.
+
+A correção confere o [evento autoral](../../scripts/regions/kalos_opening_battle_data.py) **KALOS_VIOLA**, número **211**, em **(11,2)** e com o callback da página ativa. O [ginásio é MapID 5010 no inventário pinado](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/qa/mapid_lab/kalos_lab_candidate.json); o perfil antigo pode usar alias baixo com a mesma página real. Intro e resultado da batalha são revalidados no mesmo evento, mapa, ator, jogador e estado. Vitória legítima continua concedendo a insígnia local e não mexe em insígnias nativas de outras regiões. Sem a TM83 correta ou sem espaço, pode voltar fisicamente e buscar só a recompensa, sem revanche.
+
+**Prova de fonte:** recusa da ausência de prontidão, cópia de evento, página adulterada, mesma identidade em mapa errado e diálogo/batalha com contexto obsoleto. Vitória e derrota continuam usando o tipo e equipe já definidos; depois da vitória a Rota 4 abre sem forçar nada. A regressão reaproveita o contrato de abertura anterior porque os pré-requisitos são os mesmos. Esta rodada não abriu jogo nem alterou mapa, arte, passagem ou instalador.
