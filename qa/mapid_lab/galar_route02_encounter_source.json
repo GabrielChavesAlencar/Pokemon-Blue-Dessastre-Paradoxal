@@ -1,0 +1,609 @@
+{
+  "schema": "blue-mapid-galar-route02-encounter-source-catalog-v1",
+  "map_id": 7012,
+  "source_revision": "SwSh_retail_Route2_Crosscheck",
+  "sources": [
+    "https://bulbapedia.bulbagarden.net/wiki/Galar_Route_2",
+    "https://serebii.net/pokearth/galar/route2.shtml"
+  ],
+  "layout_commit": "32420dd1fe18839bfa35f213cbf93f7c2caae5ca",
+  "source_variants_separate": true,
+  "blue_unified_exclusives_policy": null,
+  "pbs_emit": false,
+  "spawns_active": false,
+  "native_verified": false,
+  "installed": false,
+  "profiles": {
+    "main_visible": {
+      "method": "visible_grass",
+      "levels": [
+        5,
+        7
+      ],
+      "sword": [
+        [
+          "SKWOVET",
+          0,
+          38
+        ],
+        [
+          "ROOKIDEE",
+          0,
+          30
+        ],
+        [
+          "NICKIT",
+          0,
+          15
+        ],
+        [
+          "CHEWTLE",
+          0,
+          10
+        ],
+        [
+          "YAMPER",
+          0,
+          5
+        ],
+        [
+          "ZIGZAGOON",
+          1,
+          2
+        ]
+      ],
+      "shield": [
+        [
+          "SKWOVET",
+          0,
+          38
+        ],
+        [
+          "ROOKIDEE",
+          0,
+          30
+        ],
+        [
+          "NICKIT",
+          0,
+          15
+        ],
+        [
+          "CHEWTLE",
+          0,
+          10
+        ],
+        [
+          "YAMPER",
+          0,
+          5
+        ],
+        [
+          "ZIGZAGOON",
+          1,
+          2
+        ]
+      ],
+      "gate": "none_catalog_only",
+      "binding": "main_grass",
+      "units": "percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "main_hidden": {
+      "method": "hidden_grass",
+      "levels": [
+        4,
+        6
+      ],
+      "sword": [
+        [
+          "BLIPBUG",
+          0,
+          40
+        ],
+        [
+          "ROOKIDEE",
+          0,
+          25
+        ],
+        [
+          "SEEDOT",
+          0,
+          20
+        ],
+        [
+          "PURRLOIN",
+          0,
+          10
+        ],
+        [
+          "HOOTHOOT",
+          0,
+          5
+        ]
+      ],
+      "shield": [
+        [
+          "BLIPBUG",
+          0,
+          40
+        ],
+        [
+          "ROOKIDEE",
+          0,
+          25
+        ],
+        [
+          "LOTAD",
+          0,
+          20
+        ],
+        [
+          "PURRLOIN",
+          0,
+          10
+        ],
+        [
+          "HOOTHOOT",
+          0,
+          5
+        ]
+      ],
+      "gate": "none_catalog_only",
+      "binding": "main_grass",
+      "units": "percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "main_fishing": {
+      "method": "fishing",
+      "levels": [
+        4,
+        6
+      ],
+      "sword": [
+        [
+          "MAGIKARP",
+          0,
+          80
+        ],
+        [
+          "CHEWTLE",
+          0,
+          15
+        ],
+        [
+          "ARROKUDA",
+          0,
+          5
+        ]
+      ],
+      "shield": [
+        [
+          "MAGIKARP",
+          0,
+          80
+        ],
+        [
+          "CHEWTLE",
+          0,
+          15
+        ],
+        [
+          "ARROKUDA",
+          0,
+          5
+        ]
+      ],
+      "gate": "fishing_point_unverified",
+      "binding": "no_cells",
+      "units": "percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "main_curry": {
+      "method": "curry",
+      "levels": [
+        4,
+        6
+      ],
+      "sword": [
+        [
+          "HOOTHOOT",
+          0,
+          2761
+        ],
+        [
+          "PURRLOIN",
+          0,
+          2454
+        ],
+        [
+          "SEEDOT",
+          0,
+          1963
+        ],
+        [
+          "ROOKIDEE",
+          0,
+          1718
+        ],
+        [
+          "BLIPBUG",
+          0,
+          1104
+        ]
+      ],
+      "shield": [
+        [
+          "HOOTHOOT",
+          0,
+          2761
+        ],
+        [
+          "PURRLOIN",
+          0,
+          2454
+        ],
+        [
+          "LOTAD",
+          0,
+          1963
+        ],
+        [
+          "ROOKIDEE",
+          0,
+          1718
+        ],
+        [
+          "BLIPBUG",
+          0,
+          1104
+        ]
+      ],
+      "gate": "camp_unimplemented",
+      "binding": "no_cells",
+      "units": "hundredth_percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "lake_water": {
+      "method": "water_visible",
+      "levels": [
+        38,
+        40
+      ],
+      "sword": [
+        [
+          "ARROKUDA",
+          0,
+          70
+        ],
+        [
+          "BARRASKEWDA",
+          0,
+          28
+        ],
+        [
+          "GYARADOS",
+          0,
+          2
+        ]
+      ],
+      "shield": [
+        [
+          "ARROKUDA",
+          0,
+          70
+        ],
+        [
+          "BARRASKEWDA",
+          0,
+          28
+        ],
+        [
+          "GYARADOS",
+          0,
+          2
+        ]
+      ],
+      "gate": "requires_rotom_water_mode",
+      "binding": "north_lake_water",
+      "units": "percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "shore_visible": {
+      "method": "visible_grass",
+      "levels": [
+        40,
+        43
+      ],
+      "sword": [
+        [
+          "ZIGZAGOON",
+          1,
+          50
+        ],
+        [
+          "BLIPBUG",
+          0,
+          30
+        ],
+        [
+          "NICKIT",
+          0,
+          15
+        ],
+        [
+          "YAMPER",
+          0,
+          5
+        ]
+      ],
+      "shield": [
+        [
+          "ZIGZAGOON",
+          1,
+          50
+        ],
+        [
+          "BLIPBUG",
+          0,
+          30
+        ],
+        [
+          "NICKIT",
+          0,
+          15
+        ],
+        [
+          "YAMPER",
+          0,
+          5
+        ]
+      ],
+      "gate": "requires_rotom_water_mode_and_authored_grass",
+      "binding": "northwest_shore",
+      "units": "percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "shore_hidden": {
+      "method": "hidden_grass",
+      "levels": [
+        37,
+        40
+      ],
+      "sword": [
+        [
+          "GOSSIFLEUR",
+          0,
+          35
+        ],
+        [
+          "PURRLOIN",
+          0,
+          30
+        ],
+        [
+          "SEEDOT",
+          0,
+          20
+        ],
+        [
+          "BLIPBUG",
+          0,
+          10
+        ],
+        [
+          "CHEWTLE",
+          0,
+          5
+        ]
+      ],
+      "shield": [
+        [
+          "GOSSIFLEUR",
+          0,
+          35
+        ],
+        [
+          "PURRLOIN",
+          0,
+          30
+        ],
+        [
+          "LOTAD",
+          0,
+          20
+        ],
+        [
+          "BLIPBUG",
+          0,
+          10
+        ],
+        [
+          "CHEWTLE",
+          0,
+          5
+        ]
+      ],
+      "gate": "requires_rotom_water_mode_and_authored_grass",
+      "binding": "northwest_shore",
+      "units": "percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "shore_fishing": {
+      "method": "fishing",
+      "levels": [
+        37,
+        40
+      ],
+      "sword": [
+        [
+          "MAGIKARP",
+          0,
+          50
+        ],
+        [
+          "CHEWTLE",
+          0,
+          40
+        ],
+        [
+          "MAGIKARP",
+          0,
+          9
+        ],
+        [
+          "FEEBAS",
+          0,
+          1
+        ]
+      ],
+      "shield": [
+        [
+          "MAGIKARP",
+          0,
+          50
+        ],
+        [
+          "CHEWTLE",
+          0,
+          40
+        ],
+        [
+          "MAGIKARP",
+          0,
+          9
+        ],
+        [
+          "FEEBAS",
+          0,
+          1
+        ]
+      ],
+      "gate": "requires_rotom_water_mode_and_verified_fishing_point",
+      "binding": "no_cells",
+      "units": "percent",
+      "weather_condition": null,
+      "time_condition": null
+    },
+    "shore_curry": {
+      "method": "curry",
+      "levels": [
+        37,
+        40
+      ],
+      "sword": [
+        [
+          "CHEWTLE",
+          0,
+          2778
+        ],
+        [
+          "BLIPBUG",
+          0,
+          2469
+        ],
+        [
+          "SEEDOT",
+          0,
+          1975
+        ],
+        [
+          "PURRLOIN",
+          0,
+          1481
+        ],
+        [
+          "GOSSIFLEUR",
+          0,
+          1296
+        ]
+      ],
+      "shield": [
+        [
+          "CHEWTLE",
+          0,
+          2778
+        ],
+        [
+          "BLIPBUG",
+          0,
+          2469
+        ],
+        [
+          "LOTAD",
+          0,
+          1975
+        ],
+        [
+          "PURRLOIN",
+          0,
+          1481
+        ],
+        [
+          "GOSSIFLEUR",
+          0,
+          1296
+        ]
+      ],
+      "gate": "requires_rotom_water_mode_and_camp",
+      "binding": "no_cells",
+      "units": "hundredth_percent",
+      "weather_condition": null,
+      "time_condition": null
+    }
+  },
+  "wanderers": [
+    {
+      "name": "CHEWTLE",
+      "form": 0,
+      "level": 8,
+      "zone_hint": "dry_path_before_trainer_tips",
+      "gate": "no_coordinates_verified",
+      "respawn": false,
+      "coordinates": null
+    },
+    {
+      "name": "YAMPER",
+      "form": 0,
+      "level": 8,
+      "zone_hint": "dry_path_after_trainer_tips",
+      "gate": "no_coordinates_verified",
+      "respawn": false,
+      "coordinates": null
+    },
+    {
+      "name": "DREDNAW",
+      "form": 0,
+      "level": 50,
+      "zone_hint": "lake_island",
+      "gate": "requires_rotom_water_mode",
+      "respawn": false,
+      "coordinates": null
+    },
+    {
+      "name": "OBSTAGOON",
+      "form": 0,
+      "level": 50,
+      "zone_hint": "northwest_shore",
+      "gate": "requires_rotom_water_mode",
+      "respawn": false,
+      "coordinates": null
+    },
+    {
+      "name": "LAPRAS",
+      "form": 0,
+      "level": 55,
+      "zone_hint": "north_lake_water",
+      "gate": "requires_rotom_water_mode_and_dark_badge",
+      "respawn": false,
+      "coordinates": null
+    }
+  ]
+}

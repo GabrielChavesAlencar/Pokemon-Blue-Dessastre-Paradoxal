@@ -1,0 +1,40 @@
+name: MapID Galar - catálogo e máscaras dos encontros Rota 2
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02a-route02-encounters]
+    paths:
+      - '.github/workflows/mapid-galar-b02a-route02-encounters.yml'
+      - 'qa/mapid_lab/galar_route02_encounter*'
+      - 'qa/mapid_lab/test_galar_route02_encounters.py'
+      - 'docs/galar/ROTA_2_ENCONTROS_B02A.md'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-galar-route02-encounter-catalog
+  cancel-in-progress: false
+jobs:
+  catalog:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02a-route02-encounters'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provar tabelas Sword/Shield, máscaras e IDs stock sem montar encontros
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest qa/mapid_lab/test_galar_route02_encounters.py -v
+          vault="$RUNNER_TEMP/galar-route02-encounter-catalog"
+          mkdir "$vault"
+          source=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS
+          curl --fail --silent --show-error --retry 2 --connect-timeout 12 --max-time 30 "$source/pokemon.txt" -o "$vault/pokemon.txt"
+          curl --fail --silent --show-error --retry 2 --connect-timeout 12 --max-time 30 "$source/pokemon_forms.txt" -o "$vault/forms.txt"
+          python3 -B qa/mapid_lab/galar_route02_encounter_catalog.py "$vault/pokemon.txt" "$vault/forms.txt" "$vault/route02-encounters.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-r02-encounter-catalog-only
+          path: ${{ runner.temp }}/galar-route02-encounter-catalog/route02-encounters.json
+          if-no-files-found: error
+          retention-days: 5
