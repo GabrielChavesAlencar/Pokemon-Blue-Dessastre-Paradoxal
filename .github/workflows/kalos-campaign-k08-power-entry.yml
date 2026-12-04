@@ -1,0 +1,33 @@
+name: "Kalos · K08 Rota 13 e acesso à Usina"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k08-power-entry.yml'
+      - 'tests/kalos_campaign_k08_power_entry.rb'
+      - 'scripts/regions/KalosPowerPlant.rb'
+      - 'scripts/regions/kalos_power_plant.py'
+permissions:
+  contents: read
+jobs:
+  source-power-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosCoumarineGym.rb
+            /scripts/regions/KalosRoute13Fly.rb
+            /scripts/regions/KalosPowerPlant.rb
+            /scripts/regions/KalosPowerGenerator.rb
+            /scripts/regions/KalosLumioseNorth.rb
+            /scripts/regions/kalos_power_plant.py
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k08_power_entry.rb
+      - name: Testar pré-requisitos e passe local sem motor
+        run: ruby tests/kalos_campaign_k08_power_entry.rb

@@ -3,6 +3,7 @@ module BlueKalosPowerPlant
   READY_FILE = "Data/blue-kalos-power-plant-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_POWER_PLANT_V1_READY".freeze
   PASS = "r13_power_plant_pass".freeze
+  PASS_ROCK = [2602, "KALOS_POWER_PASS_ROCK", 18, 9].freeze
   TRAINERS = {
     bridge: [:BLUE_KALOS_POWER_FLARE_M, 0, "r13_power_flare_won"],
     entrance: [:BLUE_KALOS_POWER_FLARE_M, 1, "power_plant_entrance_won"],
@@ -51,13 +52,26 @@ module BlueKalosPowerPlant
     pbMessage(_INTL("Via de Lumiose interditada. A energia ainda não foi restabelecida."))
   end
 
+  def self.pass_rock_contact?(map, actor)
+    return false unless map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = PASS_ROCK
+    rock = events[id]
+    !!(rock && rock.id == id && rock.map_id == map.map_id && rock.name == name &&
+       [rock.x, rock.y] == [x, y] && actor.pbFacingEvent(true).equal?(rock))
+  end
+
   def self.recover_pass
     local = flags
     return false unless local && ready? && local[TRAINERS[:bridge][2]] == true
     return false if local[PASS] == true
+    return false unless pass_rock_contact?($game_map, $game_player)
     # Regional story permission; no fabricated item in the shared bag/PBS.
-    pbMessage(_INTL("Você achou o Passe da Usina atrás da rocha."))
+    # Record before the message yields so the same rock cannot claim twice.
     local[PASS] = true
+    pbMessage(_INTL("Você achou o Passe da Usina atrás da rocha."))
     true
   end
 
