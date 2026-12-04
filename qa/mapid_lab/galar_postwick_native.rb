@@ -112,8 +112,11 @@ module BlueMapIDGalarPostwickNative
     path = SaveData.get_full_path(SLOT)
     need(File.dirname(File.expand_path(path)).casecmp?(saves) &&
       File.basename(path) == "File A.rxdata", "save path escaped the scratch profile")
+    # mkxp enters its debug bootstrap to compile the freshly staged sandbox.
+    # Disable debug movement before driving and asserting physical collision.
+    $DEBUG = false
     SaveData.initialize_bootup_values
-    need(Settings::LANGUAGES.size <= 1 && !$DEBUG, "unsupported QA startup state")
+    need(Settings::LANGUAGES.size <= 1, "interactive language prompt not supported")
     Game.set_up_system
     @walked = 0
     @caps = 0
