@@ -5,6 +5,15 @@ module BlueKalosCoumarineGym
   READY_FILE = "Data/blue-kalos-coumarine-gym-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_COUMARINE_GYM_V1_READY".freeze
   LATCHES = {west: "coumarine_trellis_west", east: "coumarine_trellis_east"}.freeze
+  # Coordinates and event identities come from kalos_coumarine_gym.ACTIONS.
+  # High map IDs are from the pinned MapID inventory. Older profiles assign
+  # their own low aliases, so require the same authored event on those maps.
+  CONTACTS = {
+    rival: [5037, 2101, "KALOS_COUMARINE_RIVAL", 27, 10].freeze,
+    west: [5056, 2106, "KALOS_RAMOS_WEST_LATCH", 6, 4].freeze,
+    east: [5056, 2107, "KALOS_RAMOS_EAST_LATCH", 23, 4].freeze,
+    ramos: [5039, 2101, "KALOS_LEADER_RAMOS", 12, 5].freeze
+  }.freeze
   RANGERS = {
     chaise: [:BLUE_KALOS_COUMARINE_RANGER_M, "Chaise", "coumarine_chaise_won"],
     maurice: [:BLUE_KALOS_COUMARINE_RANGER_M, "Maurice", "coumarine_maurice_won"],
@@ -51,10 +60,31 @@ module BlueKalosCoumarineGym
     pbMessage(_INTL("Há uma trava da treliça em cada trilha. Depois de acionar as duas, siga pela subida ao norte para chegar à copa."))
   end
 
+  def self.contact(key)
+    spec = CONTACTS[key]
+    map, actor = $game_map, $game_player
+    return nil unless spec && map && map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && actor.respond_to?(:pbFacingEvent)
+    high_id, number, name, x, y = spec
+    id = map.map_id
+    return nil unless id.is_a?(Integer) && (id.between?(1, 999) || id == high_id)
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event = events[number]
+    return nil unless event && event.id == number && event.map_id == id && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event)
+    [map, actor, event]
+  end
+
+  def self.same_contact?(key, start)
+    current = contact(key)
+    start && current && current.zip(start).all? { |now, old| now.equal?(old) }
+  end
+
   def self.latch(side)
     local = flags
     key = LATCHES[side]
-    return false unless local && gym_open? && ready? && key
+    return false unless local && gym_open? && ready? && key && contact(side)
     return false if local[key] == true
     local[key] = true
     pbMessage(canopy_open? ? _INTL("Os dois caminhos estão livres. A subida à copa abriu!") :
@@ -67,7 +97,8 @@ module BlueKalosCoumarineGym
                         $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
     setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
     begin
-      TrainerBattle.start_core(kind, name, version) == 1
+      decision = TrainerBattle.start_core(kind, name, version)
+      decision.is_a?(Integer) && decision == 1
     rescue StandardError
       $game_temp.clear_battle_rules
       raise
@@ -75,15 +106,16 @@ module BlueKalosCoumarineGym
   end
 
   def self.rival
-    local = flags
-    return false unless local && ready? && $player && $player.respond_to?(:female?) &&
+    local, start = flags, contact(:rival)
+    return false unless local && start && ready? && $player && $player.respond_to?(:female?) &&
                         defined?(BlueKalosShalourTower)
     return false if local["coumarine_rival_won"] == true
     kind, name = $player.female? ? [:BLUE_KALOS_COUMARINE_RIVAL_M, "Calem"] :
                                   [:BLUE_KALOS_COUMARINE_RIVAL_F, "Serena"]
     version = BlueKalosShalourTower::RIVAL_PARTY.fetch(local["starter"], BlueKalosShalourTower::VISITOR_PARTY)
     pbMessage(_INTL("{1}: Vamos disputar outra batalha aqui, antes do ginásio!", name))
-    return false unless native_win?(kind, name, version) && flags.equal?(local)
+    return false unless flags.equal?(local) && local["coumarine_rival_won"] != true && same_contact?(:rival, start)
+    return false unless native_win?(kind, name, version) && flags.equal?(local) && same_contact?(:rival, start)
     local["coumarine_rival_won"] = true
     pbMessage(_INTL("{1}: Foi uma boa batalha. Ramos está lá dentro.", name))
     true
@@ -120,8 +152,8 @@ module BlueKalosCoumarineGym
   end
 
   def self.ramos
-    local = flags
-    return false unless local && canopy_open? && ready? && defined?(BlueRegions)
+    local, start = flags, contact(:ramos)
+    return false unless local && start && canopy_open? && ready? && defined?(BlueRegions)
     state = BlueKalosOpening.regional_state
     return false unless state && BlueRegions.known?(REGION) && BlueRegions.unlocked(state).include?(REGION) &&
                         state["achievements"].is_a?(Hash) && BlueRegions.info(REGION)["milestones"].include?(BADGE)
@@ -132,12 +164,16 @@ module BlueKalosCoumarineGym
       return false
     end
     pbMessage(_INTL("Ramos: Vejamos como seus Pokémon cresceram nesta viagem."))
+    return false unless flags.equal?(local) && same_contact?(:ramos, start) &&
+                        BlueKalosOpening.regional_state.equal?(state) && canopy_open?
     return false unless native_win?(:BLUE_KALOS_RAMOS_LEADER, "Ramos") && flags.equal?(local) &&
-                        BlueKalosOpening.regional_state.equal?(state)
+                        BlueKalosOpening.regional_state.equal?(state) && canopy_open? &&
+                        same_contact?(:ramos, start)
     return false unless BlueRegions.award(state, REGION, BADGE) == true
     local["coumarine_ramos_won"] = true
     pbMessage(_INTL("Ramos: A Insígnia Planta é sua!"))
-    grass_knot(local)
+    grass_knot(local) if flags.equal?(local) && BlueKalosOpening.regional_state.equal?(state) &&
+                         plant_open? && same_contact?(:ramos, start)
     true
   end
 end
