@@ -1,0 +1,19 @@
+{
+  "schema": "blue-mapid-paldea-a03g-lookout-source-only-v1",
+  "purpose": "detached_trace_not_runtime_or_activation",
+  "map_id": 8030,
+  "source": {
+    "original_game_capture": "https://www.youtube.com/watch?v=xFi5NwtSSwM",
+    "ladder_and_lookout_crosscheck": "https://marriland.com/scarlet-violet/walkthrough/the-academy/inlet-grotto/",
+    "return_to_road_crosscheck": "https://www.gamerguides.com/pokemon-scarlet-and-violet/guide/beginning-walkthrough/walkthrough/inlet-grotto-and-poco-path-lighthouse"
+  },
+  "sequence": [
+    "grotto_high_exit_then_exact_first_arven_outcome",
+    "same_lighthouse_ladder_up",
+    "nemona_academy_view_dialogue",
+    "same_lighthouse_ladder_down"
+  ],
+  "accepts_existing_saves_as_proof": false,
+  "actors_created": 0,
+  "active_transfers": 0
+}

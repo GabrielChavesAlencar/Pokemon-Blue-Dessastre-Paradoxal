@@ -165,3 +165,5 @@ A04t/A04u: leitura leve da tabela Decades efetivamente compilada (25 símbolos d
 Próxima camada independente A03e: [Farol inicial 8030, base e mirante selados](A03E_FAROL_INICIAL_BASE_E_MIRANTE.md), sem ator ou travessia adicionada; A03 não fecha com maquete estática.
 
 A03f: [proposta fechada de estrada por Farol → Área Sul 1 → Los Platos](A03F_CORREDOR_FAROL_LOS_PLATOS_GEOMETRIA_FECHADA.md), condicionada à Gruta, Arven e à apresentação com Nemona. A03 e A04 continuam parciais.
+
+A03g: [sequência isolada da escada, mirante e retorno](A03G_MIRANTE_NEMONA_ESCADA_SO_FONTE.md). Ainda depende de produtor autêntico de Gruta e Arven e de cena executada no motor; não abre a estrada.
