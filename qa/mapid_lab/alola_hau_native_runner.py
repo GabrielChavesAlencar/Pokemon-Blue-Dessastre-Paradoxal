@@ -200,6 +200,7 @@ def run(game, kanto_receipt, mesa, receipt):
     staged.update(marker=MARKER,native_playtest=True,scratch_only=True,observed_decisions=[1,2],
                   commands_for_win=win_moves,commands_for_loss=loss_moves,
                   starter_fixture="ROWLET",actor_runtime_slot=2,route_links_enabled=0,
+                  normal_campaign_scaling_excluded_in_scratch=True,
                   baseline_game_processes=baseline_runs,hau_game_processes=route_runs,
                   baseline_compiler_changes=len(normalized),prior_map_files_byte_identical=len(stock),
                   prior_index_entries_preserved=len(old),tileset_byte_identical=True)

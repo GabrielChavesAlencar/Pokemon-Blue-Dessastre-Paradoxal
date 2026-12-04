@@ -182,6 +182,7 @@ module AlolaHauNative
   end
 
   def self.run
+    scratch_roster_mode=false
     nonce=ENV.fetch("BLUE_ALOLA_HAU_NATIVE_NONCE")
     profile=File.realpath(ENV.fetch("BLUE_ALOLA_HAU_NATIVE_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -200,6 +201,16 @@ module AlolaHauNative
     need(ENV.fetch("BLUE_ALOLA_HAU_NATIVE_PHASE")=="hau" && File.exist?("Data/Map6010.rxdata") &&
          File.exist?("Graphics/Characters/#{CHARACTER}.png") && File.exist?("Graphics/Trainers/#{TYPE}.png"),
          "approved stock sprites or isolated Route 1 omitted")
+    need(defined?(BlueStory) && defined?(BlueCampaign) &&
+         $PokemonGlobal.respond_to?(:blue_story_mode=),"scoped test mode cannot be verified")
+    # The normal Blue campaign deliberately scales/clones ordinary opponents.
+    # Test the source-pinned roster in the existing Battle Mode of this
+    # disposable process; do not change shared campaign code or game flags.
+    campaign_mode=$PokemonGlobal.blue_story_mode
+    scratch_roster_mode=true
+    $PokemonGlobal.blue_story_mode=:battle
+    need(!BlueStory.enabled? && !BlueCampaign.active?,"normal campaign scaling still active in scratch mode")
+    puts "MAPID_ALOLA_AP06D_FIXED_ROSTER_SCRATCH_MODE"
     BattleCreationHelperMethods.singleton_class.prepend(SceneSelector)
     EventHandlers.add(:on_end_battle,END_KEY,proc { |decision, can_lose|
       @witness.callback(decision,can_lose) if @witness
@@ -213,6 +224,11 @@ module AlolaHauNative
     ensure
       EventHandlers.remove(:on_end_battle,END_KEY)
       $player.party.replace(original) if original
+    end
+  ensure
+    if scratch_roster_mode
+      $PokemonGlobal.blue_story_mode=campaign_mode
+      need($PokemonGlobal.blue_story_mode==campaign_mode,"prior disposable mode not restored")
     end
   end
 end
