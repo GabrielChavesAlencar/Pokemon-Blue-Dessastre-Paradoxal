@@ -14,20 +14,12 @@ from source_inventory import ROOT, git_blob, loads, require
 from stage import serialize
 from un02_bianca_mount import CONFIG, ENTRY, TILESETS, stage_bianca, unpack_source
 from windows_boot import patch
-from un02_bianca_scene import compile_events
-from un02_juniper_lab import compile_lab
-from un02_town_map import compile_town_map
-from un02_route1_group import compile_group
-from un02_capture_reward import compile_reward
-from un02_accumula_center import compile_center
-from un02_plasma_speech import compile_speech
-from un02_n_first_battle import compile_n
-from un02_starter_gift import compile_starter
+from un02_bianca_first_battle import compile_bianca_first, compile_through_starter
 
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
 SCENE=Path(__file__).with_name("un02_bianca_native.rb")
 NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
-RESULT="UNOVA_UN02_BW1_STARTER_NATIVE_THREE_CHOICES_OK"
+RESULT="UNOVA_UN02_BIANCA_FIRST_BATTLE_NATIVE_ADVANCE_OK"
 
 def image_pins(game):
     return {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -53,7 +45,7 @@ def run(game, archive, mesa):
         original=image_pins(game)
         require(len(original)==207,"stock map files changed")
         files,report=stage_bianca(game,temp,unpack_source(archive,temp))
-        files=compile_starter(compile_n(compile_speech(compile_center(compile_reward(compile_group(compile_town_map(compile_lab(compile_events(files,game),game),game),game),game),game),game),game),game)
+        files=compile_bianca_first(compile_through_starter(files,game),game)
         config=json.loads(files.pop(CONFIG))
         files[NATIVE_CONFIG]=serialize(rub({
             "edges":config["prior_doors"]+config["doors"],
@@ -75,7 +67,7 @@ def run(game, archive, mesa):
         require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
         parts=template.split(b"  def self.run\n")
         require(len(parts)==2,"historic native helper framing changed")
-        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+SCENE.with_name("un02_accumula_center.rb").read_bytes()+b"\n"+SCENE.with_name("un02_plasma_speech.rb").read_bytes()+b"\n"+SCENE.with_name("un02_starter_gift.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
+        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+SCENE.with_name("un02_accumula_center.rb").read_bytes()+b"\n"+SCENE.with_name("un02_plasma_speech.rb").read_bytes()+b"\n"+SCENE.with_name("un02_starter_gift.rb").read_bytes()+b"\n"+SCENE.with_name("un02_n_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_bianca_first_battle.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
         scripts=game/"Data/Scripts.rxdata"
         scripts.write_bytes(patch(scripts.read_bytes(),main))
         profile=temp/"profile"
@@ -98,16 +90,16 @@ def run(game, archive, mesa):
             hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
-        require(len(lines)==8 and lines[0]==nonce and lines[1]=='SNIVY,TEPIG,OSHAWOTT',"fresh native witness missing")
+        require(len(lines)==4 and lines[0]==nonce and lines[1]=='2,1,1',"fresh native witness missing")
         rows=[tuple(map(int,line.split(","))) for line in lines[2:]]
-        expected=[(4000,4001,4,4),(4001,4000,14,3)]*3
+        expected=[(4000,4001,4,4),(4001,4000,14,3)]
         require([r[:4] for r in rows]==expected and all(len(r)==5 and r[4]>0 for r in rows),"wrong engine path/landing")
         require(all(hashlib.sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()),
                 "base map files changed")
         require(all((game/p).read_bytes()==b for p,b in files.items()),"staged files changed during play")
         require(not any((profile/"saves").iterdir()),"save written during native QA")
-        report.update(tested_in_engine=True,native_transfers=rows,choices=lines[1].split(","),
-                      full_party_blocked=True,cancel_granted_nothing=True,no_repeat_after_reentry=True,
+        report.update(tested_in_engine=True,native_transfers=rows,results=[int(x) for x in lines[1].split(",")],
+                      all_three_bw1_weak_opponents=True,blocked_before_starter=True,no_repeat_after_reentry=True,
                       level=5,canal_state_unchanged=True,player_save_written=False,campaign_scene_tested=False)
         print(RESULT,json.dumps(report,sort_keys=True),flush=True)
 
