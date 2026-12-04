@@ -5,14 +5,15 @@ module BlueJohtoEcruteakArrival
   def self.context(map_id)
     return nil unless defined?(BlueJohtoEcruteak) && $game_map && $game_map.map_id == map_id
     flags = BlueJohtoEcruteak.progress
-    flags if flags && flags["ilex_passed"]
+    flags if flags && flags["ilex_passed"] == true
   end
 
   def self.forward(source, target, x, y, direction)
     flags = context(source)
     return false unless flags
-    unless BlueJohtoEcruteak.earned?("PLAIN") && flags["goldenrod_squirtbottle_received"] &&
-           flags["route36_sudowoodo_cleared"]
+    unless BlueJohtoEcruteak.earned?("PLAIN") &&
+           flags["goldenrod_squirtbottle_received"] == true &&
+           defined?(BlueJohtoRoute36) && BlueJohtoRoute36.clearance_received?(flags)
       pbMessage(_INTL("O acesso a Ecruteak depende da passagem de Sudowoodo ao sul."))
       return false
     end

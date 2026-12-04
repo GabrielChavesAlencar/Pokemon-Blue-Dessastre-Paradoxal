@@ -6,7 +6,12 @@ module BlueJohtoRoute36
   def self.context(map_id)
     return nil unless defined?(BlueJohtoGoldenrod) && $game_map && $game_map.map_id == map_id
     flags = BlueJohtoGoldenrod.progress
-    flags if flags && flags["ilex_passed"]
+    flags if flags && flags["ilex_passed"] == true
+  end
+
+  def self.clearance_received?(flags)
+    flags.is_a?(Hash) && flags["route36_sudowoodo_cleared"] == true &&
+      ["caught", "defeated"].include?(flags["route36_sudowoodo_result"])
   end
 
   def self.water_can_available?
@@ -22,7 +27,7 @@ module BlueJohtoRoute36
       pbMessage(_INTL("Florista: Fale com Whitney até receber a Insígnia Plain e volte."))
       return false
     end
-    if flags["goldenrod_squirtbottle_received"]
+    if flags["goldenrod_squirtbottle_received"] == true
       pbMessage(_INTL("Florista: Leve o regador que entreguei até a árvore da Rota 36."))
       return false
     end
@@ -41,8 +46,8 @@ module BlueJohtoRoute36
 
   def self.forward(map_id, target, x, y, direction, require_tree)
     flags = context(map_id)
-    return false unless flags
-    if require_tree && !flags["route36_sudowoodo_cleared"]
+    return false unless flags && (require_tree == true || require_tree == false)
+    if require_tree && !clearance_received?(flags)
       pbMessage(_INTL("Uma árvore estranha ainda bloqueia a trilha para a Rota 37."))
       return false
     end
@@ -67,8 +72,8 @@ module BlueJohtoRoute36
     flags = context(map_id)
     return false unless flags && $game_self_switches && $game_map.events[event_id] &&
                         $game_map.events[event_id].name == "JH_S36_SUDOWOODO"
-    return hide(map_id, event_id) if flags["route36_sudowoodo_cleared"]
-    unless BlueJohtoGoldenrod.plain_earned? && flags["goldenrod_squirtbottle_received"] &&
+    return hide(map_id, event_id) if clearance_received?(flags)
+    unless BlueJohtoGoldenrod.plain_earned? && flags["goldenrod_squirtbottle_received"] == true &&
            water_can_available? && $bag && $bag.has?(WATERING_CAN)
       pbMessage(_INTL("A árvore se mexe. Depois de receber a Insígnia Plain, leve o regador da florista."))
       return false
@@ -86,6 +91,7 @@ module BlueJohtoRoute36
     # start_core returns the native outcome, not the truthy result of
     # WildBattle.start (which can also return true when the player flees).
     outcome = WildBattle.start_core(TREE, 20)
+    return false unless outcome.is_a?(Integer) && context(map_id).equal?(flags)
     case outcome
     when 1, 4
       flags["route36_sudowoodo_cleared"] = true
