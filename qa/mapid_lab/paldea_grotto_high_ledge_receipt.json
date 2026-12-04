@@ -1,0 +1,158 @@
+{
+  "archive_sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+  "bytes_written": 0,
+  "palette": "Outside",
+  "prior_rows": 221,
+  "proof": {
+    "actual_transfer_events": 0,
+    "base_hash": "0948dacc84e045c51882b0f94f3f0d81807618384e7b90d64276de7774ea8484",
+    "before_regular_land": 856,
+    "candidate_regular_land": 836,
+    "candidate_sha256": "7e03c1821f07e03c7b5d52e5c3459ad55f4d955a75b64ff15ed4727b7bdb4f71",
+    "events": 0,
+    "grotto_origin_sha256": "a2c49fcd0fa63fc18ac2bd9a021966b569efb035eb66edb2ae578b7e47cce45c",
+    "integrated": false,
+    "marker": "MAPID_PALDEA_A03H_GROTTO_HIGH_LANDING_TERRAIN_ONLY",
+    "native_tested": false,
+    "output_files": 0,
+    "return_landings": [
+      {
+        "active": false,
+        "arrival": [
+          8028,
+          25,
+          9
+        ],
+        "destination_type": "authentic_high_poco_path_ledge",
+        "edition": "scarlet",
+        "grants": [],
+        "guide": "KORAIDON",
+        "later_gift_source": "nemona_after_surface_return",
+        "mode": "unbound_future_native_sequence",
+        "one_way_future_descent": {
+          "approach": [
+            8028,
+            26,
+            10
+          ],
+          "climb_back_or_reverse_allowed": false,
+          "closed_cap": [
+            8028,
+            27,
+            10
+          ],
+          "dry_lower_arrival": [
+            8028,
+            28,
+            10
+          ]
+        },
+        "origin": [
+          8029,
+          33,
+          4
+        ],
+        "party_mutation": false,
+        "trigger": "rescue_after_houndoom_not_wild_victory"
+      },
+      {
+        "active": false,
+        "arrival": [
+          8028,
+          25,
+          9
+        ],
+        "destination_type": "authentic_high_poco_path_ledge",
+        "edition": "violet",
+        "grants": [],
+        "guide": "MIRAIDON",
+        "later_gift_source": "nemona_after_surface_return",
+        "mode": "unbound_future_native_sequence",
+        "one_way_future_descent": {
+          "approach": [
+            8028,
+            26,
+            10
+          ],
+          "climb_back_or_reverse_allowed": false,
+          "closed_cap": [
+            8028,
+            27,
+            10
+          ],
+          "dry_lower_arrival": [
+            8028,
+            28,
+            10
+          ]
+        },
+        "origin": [
+          8029,
+          33,
+          4
+        ],
+        "party_mutation": false,
+        "trigger": "rescue_after_houndoom_not_wild_victory"
+      }
+    ],
+    "rim_cells": 14,
+    "save_writes": 0,
+    "source": {
+      "scarlet_play_capture": "https://www.youtube.com/watch?v=xFi5NwtSSwM",
+      "upper_ledge_descent_crosscheck": "https://www.gamerguides.com/pokemon-scarlet-and-violet/guide/beginning-walkthrough/walkthrough/inlet-grotto-and-poco-path-lighthouse",
+      "violet_play_capture": "https://blog-finn0219.com/entry/2022/11/19/000000",
+      "violet_rescue_frame": "https://cdn-ak.f.st-hatena.com/images/fotolife/f/finn0219/20221118/20221118073658.png"
+    },
+    "upper_cells": 6
+  },
+  "slot": 1,
+  "used_passage_nibbles": {
+    "96": 15,
+    "385": 0,
+    "386": 0,
+    "387": 0,
+    "388": 0,
+    "389": 0,
+    "484": 0,
+    "485": 0,
+    "486": 0,
+    "487": 0,
+    "540": 0,
+    "541": 0,
+    "542": 0,
+    "543": 0,
+    "776": 0,
+    "777": 0,
+    "778": 0,
+    "784": 0,
+    "785": 0,
+    "786": 0,
+    "859": 15,
+    "872": 15,
+    "873": 15,
+    "874": 15,
+    "880": 15,
+    "881": 15,
+    "882": 15,
+    "888": 15,
+    "889": 15,
+    "890": 15,
+    "1178": 15,
+    "1184": 15,
+    "1185": 15,
+    "1668": 15,
+    "1946": 15,
+    "1960": 0,
+    "1962": 0,
+    "1964": 0,
+    "1968": 15,
+    "1972": 15,
+    "1984": 15,
+    "1985": 15,
+    "1988": 15,
+    "1992": 15,
+    "1994": 15,
+    "1995": 15,
+    "1996": 15
+  }
+}

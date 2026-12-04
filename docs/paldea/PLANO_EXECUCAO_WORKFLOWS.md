@@ -167,3 +167,5 @@ Próxima camada independente A03e: [Farol inicial 8030, base e mirante selados](
 A03f: [proposta fechada de estrada por Farol → Área Sul 1 → Los Platos](A03F_CORREDOR_FAROL_LOS_PLATOS_GEOMETRIA_FECHADA.md), condicionada à Gruta, Arven e à apresentação com Nemona. A03 e A04 continuam parciais.
 
 A03g: [sequência isolada da escada, mirante e retorno](A03G_MIRANTE_NEMONA_ESCADA_SO_FONTE.md). Ainda depende de produtor autêntico de Gruta e Arven e de cena executada no motor; não abre a estrada.
+
+A03h: [patamar de retorno alto em Poco Path](A03H_GRUTA_RETORNO_ALTO_SEM_TRAVESSIA.md), sobreposição inerte com seis células de chegada; não substitui o resgate da Gruta no motor.
