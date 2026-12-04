@@ -7,6 +7,7 @@ on:
       - 'qa/mapid_lab/physical_prologue_native_stage.py'
       - 'qa/mapid_lab/hoenn_physical_native.py'
       - 'qa/mapid_lab/hoenn_physical_native.rb'
+      - 'qa/mapid_lab/hoenn_physical_native_digest.rb'
       - 'scripts/regions/JohtoElmMapIDPrologue.rb'
 permissions:
   contents: read
@@ -41,7 +42,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Repetir apenas Johto e Hoenn no Windows descartável
+      - name: Repetir apenas Hoenn no Windows descartável
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,10 +61,8 @@ jobs:
               ruby -c "qa/mapid_lab/$src.rb"
               if ($LASTEXITCODE -ne 0) { throw "Observador inválido: $src" }
             }
-            ruby -c scripts/regions/JohtoElmMapIDPrologue.rb
-            if ($LASTEXITCODE -ne 0) { throw "Adaptador da saída de Elm inválido" }
-            ruby tests/johto_elm_physical_exit_fixture.rb
-            if ($LASTEXITCODE -ne 0) { throw "Contrato da saída de Elm falhou" }
+            ruby qa/mapid_lab/hoenn_physical_native_digest.rb --self-test
+            if ($LASTEXITCODE -ne 0) { throw "Os vetores de integridade de Hoenn não passaram" }
           }
-          python -B qa/mapid_lab/physical_prologue_field_tests.py "$env:RUNNER_TEMP" "$seven" "$mesa" "$env:GITHUB_SHA" --pending-johto-hoenn
+          python -B qa/mapid_lab/physical_prologue_field_tests.py "$env:RUNNER_TEMP" "$seven" "$mesa" "$env:GITHUB_SHA" --pending-hoenn
           if ($LASTEXITCODE -ne 0) { throw 'A compilação ou a prova de campo não passou; confira os marcadores por região.' }

@@ -71,7 +71,7 @@ def hoenn_from_installed(root, tmp, mesa, rev, map_sha256):
                 d.all_parents(saves).rename(held)
 
 
-def test_fields(tmp, seven, mesa, rev, *, remaining=False):
+def test_fields(tmp, seven, mesa, rev, *, mode=()):
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
            os.getenv("GITHUB_REPOSITORY") == REPO and os.getenv("GITHUB_REF") == BRANCH and
@@ -84,15 +84,21 @@ def test_fields(tmp, seven, mesa, rev, *, remaining=False):
     os.environ.pop("GH_TOKEN", None)
     root = d.all_parents(tmp / "BlueMapIDLabDeployment")
     # The unchanged Sinnoh field path passed at 03413113 in 47418023243.
-    selected = ("JOHTO", "HOENN") if remaining else ("JOHTO", "HOENN", "SINNOH")
-    steps = (lambda: johto.run(root, tmp, mesa, rev),
-             lambda: hoenn_from_installed(root, tmp, mesa, rev, map_sha256),
-             lambda: sinnoh.run(root, tmp, mesa, rev))
+    selected = {
+        (): ("JOHTO", "HOENN", "SINNOH"),
+        ("--pending-johto-hoenn",): ("JOHTO", "HOENN"),
+        ("--pending-hoenn",): ("HOENN",),
+    }[mode]
+    steps = {
+        "JOHTO": lambda: johto.run(root, tmp, mesa, rev),
+        "HOENN": lambda: hoenn_from_installed(root, tmp, mesa, rev, map_sha256),
+        "SINNOH": lambda: sinnoh.run(root, tmp, mesa, rev),
+    }
     errors = []
-    for region, run in zip(selected, steps):
+    for region in selected:
         print("MAPID_PHYSICAL_FIELD_TEST_START", region, flush=True)
         try:
-            run()
+            steps[region]()
         except Exception:
             errors.append(region)
             traceback.print_exc()
@@ -110,6 +116,6 @@ def test_fields(tmp, seven, mesa, rev, *, remaining=False):
 
 if __name__ == "__main__":
     tmp, seven, mesa = (Path(item).resolve(strict=True) for item in sys.argv[1:4])
-    mode = sys.argv[5:]
-    d.need(mode in ([], ['--pending-johto-hoenn']), 'unexpected probe subset')
-    test_fields(tmp, seven, mesa, sys.argv[4], remaining=bool(mode))
+    mode = tuple(sys.argv[5:])
+    d.need(mode in ((), ('--pending-johto-hoenn',), ('--pending-hoenn',)), 'unexpected probe subset')
+    test_fields(tmp, seven, mesa, sys.argv[4], mode=mode)

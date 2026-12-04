@@ -77,8 +77,9 @@ end
 
 def sidecar():
     bridge = pinned_source(Path(__file__).with_name("hoenn_physical_birch_bridge.rb"), BRIDGE_BLOB)
+    crypto = Path(__file__).with_name("hoenn_physical_native_digest.rb").read_text(encoding="utf-8")
     observer = Path(__file__).with_suffix(".rb").read_text(encoding="utf-8")
-    return "\n".join([provider(), bridge, observer]).encode("utf-8")
+    return "\n".join([provider(), bridge, crypto, observer]).encode("utf-8")
 
 
 def inject(raw):
