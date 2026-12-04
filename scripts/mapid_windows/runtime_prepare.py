@@ -17,6 +17,7 @@ from integrated_gate_a_native import (compose, extend, stage_hoenn, stage_unova_
 from qa_k04_migration import ISOLATED_ORG, jsonc
 from scripts.mapid_windows.deployment import all_parents, plain
 from scripts.mapid_windows.runtime_kanto import prepare as prepare_kanto
+from scripts.mapid_windows.regional_start_stage import prepare as prepare_regional_title
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 
 SAVE_ORG="Blue MapID Lab"
@@ -173,6 +174,7 @@ def prepare(tmp, *, mesa=None):
     stage_unova_witness(game,tmp,witness=False)
     stage_kalos_witness(game,tmp,mounted,witness=False)
     stage_decades(ROOT, game, tmp)
+    prepare_regional_title(game)
     isolate_mkxp(game)
     # Structural K06 QA creates one literal, non-save sentinel. Never publish it,
     # and never remove any other file from a saves directory.

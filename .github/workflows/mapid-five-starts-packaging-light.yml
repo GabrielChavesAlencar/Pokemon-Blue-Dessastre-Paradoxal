@@ -1,0 +1,31 @@
+name: MapID - conferir montagem dos cinco inícios
+on:
+  push:
+    branches: [qa/mapid-five-starts-packaging-draft]
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-five-starts-packaging-draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            qa/mapid_lab
+      - name: Conferir montagem e sintaxe sem iniciar Windows
+        run: |
+          set -eu
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          python3 scripts/mapid_windows/regional_title_adapter.py scripts/battle_polish/TitleKanto.rb "$dir/TitleKanto.rb"
+          ruby qa/mapid_lab/mapid_five_start_title_contract.rb "$dir/TitleKanto.rb"
+          ruby -c scripts/mapid_windows/RegionalStartRuntime.rb
+          ruby -c qa/mapid_lab/mapid_five_start_native.rb
+          python3 -m py_compile scripts/mapid_windows/regional_start_stage.py scripts/mapid_windows/runtime_prepare.py scripts/mapid_windows/assemble_sources.py qa/mapid_lab/mapid_five_start_native.py qa/mapid_lab/verify_mapid_phase3.py
+          ruby -r yaml -e 'raise "Windows draft is not YAML" unless YAML.load_file(ARGV.fetch(0)).is_a?(Hash)' qa/mapid_lab/FIVE_STARTS_WINDOWS_WORKFLOW_DRAFT.yml
+          git diff --exit-code
+          echo 'MAPID_FIVE_STARTS_PACKAGING_SOURCE_OK native=0'
