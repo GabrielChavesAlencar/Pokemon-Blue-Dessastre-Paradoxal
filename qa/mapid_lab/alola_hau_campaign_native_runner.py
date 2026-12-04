@@ -169,8 +169,8 @@ def run(game, kanto_receipt, mesa, receipt):
     palette_sha=file_sha(palette_file)
     need(set(stock)==set(uncompiled_files) and set(old)==set(uncompiled_index),
          "Kanto-only compiler changed baseline map ownership")
-    normalized=[p for p,h in stock.items() if h!=uncompiled_files[p]]
-    print(f"{base_marker} archived_map_count={len(stock)} baseline_compiler_changes={len(normalized)}",flush=True)
+    baseline_compiler_changes=sum(h!=uncompiled_files[p] for p,h in stock.items())
+    print(f"{base_marker} archived_map_count={len(stock)} baseline_compiler_changes={baseline_compiler_changes}",flush=True)
     # Windows may rewrite line endings at checkout; the compiler may rewrite PBS.
     # Compare the original bytes from the checked-out Git object, and separately
     # require the one exact Hau section in the compiled profile.
@@ -234,7 +234,7 @@ def run(game, kanto_receipt, mesa, receipt):
                   audited_native_money_changes=[win_money,loss_money],
                   unowned_control_levels=[win_control,loss_control],
                   baseline_game_processes=baseline_runs,hau_game_processes=route_runs,
-                  baseline_compiler_changes=len(normalized),prior_map_files_byte_identical=len(stock),
+                  baseline_compiler_changes=baseline_compiler_changes,prior_map_files_byte_identical=len(stock),
                   prior_index_entries_preserved=len(old),tileset_byte_identical=True)
     receipt.write_text(json.dumps(staged, indent=2)+"\n", encoding="utf8")
     print(MARKER)
