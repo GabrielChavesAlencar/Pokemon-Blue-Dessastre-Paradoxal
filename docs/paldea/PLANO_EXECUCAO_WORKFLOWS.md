@@ -122,12 +122,11 @@ célula, repetir o gate individual por cidade, prova, rota ou evento.
 - **Expansões:** programação e validado / **5**, fora dos 20 da base.
   Sem recalcular o histórico quando uma fase é repartida em tarefas.
 
-**Último marco:** o [teste Windows A04](A04_DRAFT_NATIVO_SEIS_CAPS_FECHADOS.md)
-comprovou 246 passos em Área Sul 1 e Los Platos, com as seis aproximações
-fechadas. São **5 terrenos caminháveis em QA** (Cabo Poco, Poco Path,
-Inlet Grotto, Área Sul 1 e Los Platos), sem contar ligações ou
-campanhas ainda fechadas. O último gate completo continua sendo A02b:
-**2/20 (10%)** programados e **2/20 (10%)** validados em QA;
-**0/88** integrados ao instalador. A03 ainda depende da introdução com
-eventos, gruta e farol. A04 ainda depende das viagens funcionais, dos
-serviços e de Mesagoza/academia.
+**Último marco:** o [teste Windows A04d](A04D_AREA_ONE_LOS_PLATOS_CANDIDATO_QA.md)
+aprovou três ligações de ida e volta entre Área Sul 1 e Los Platos em
+QA (248 passos, seis transferências e três saídas externas fechadas).
+Continuam **5 terrenos caminháveis em QA**. A02b segue sendo o último
+gate completo: **2/20 (10%)** programados e **2/20 (10%)** validados,
+com **0/88** mapas integrados ao instalador. A03 aguarda a introdução
+com eventos, gruta e farol; A04 aguarda o corredor completo com
+Poco Path, Mesagoza, serviços e recuperação segura.

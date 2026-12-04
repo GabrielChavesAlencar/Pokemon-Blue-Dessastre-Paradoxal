@@ -24,17 +24,24 @@ pulada: a receita é isolada e não liga o corredor a Poco Path ou à gruta.
 Na prova independente com o arquivo oficial FRLG fixado, cada tile de
 toque pôde ser alcançado por exatamente uma direção; os componentes
 caminháveis só ganharam os seis tiles permitidos. Nenhum arquivo foi
-gravado. Ainda falta testar os seis toques e os retornos no Game.exe,
-em outro workflow com slot Windows. A04 não foi fechada.
+gravado. A04 não foi fechada.
 
-## Roteiro nativo preparado
+## O que passou no Game.exe
 
-O [workflow inativo](../../qa/mapid_lab/paldea_a04_roundtrip_native_workflow_draft.yml)
-pré-compila primeiro os 385 mapas de Decades e Kanto. Depois, sem salvar
-ou usar mapas fora do corredor, carrega Área Sul 1 uma vez em (16,26) e
-retorna pelo próprio trajeto ao mesmo piso. A prova espera 248 passos
-comuns, três batidas nos caps de Poco Path, santuário e Mesagoza e seis
-Player Touch, usando cada um exatamente uma vez. As chegadas, direção
-e identificação de cada evento são verificadas no motor. O preflight no
-arquivo FRLG fixou a sequência em
+A [rodada Windows 47322028897](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47322028897),
+job `145003656213`, marcou
+`MAPID_PALDEA_A04_NATIVE_SIX_TOUCH_ROUNDTRIP_OK 248,3,6`.
+Comprovou 248 passos comuns e as seis transferências reais por
+Player Touch, uma por direção de cada par, voltando a pé ao ponto
+inicial em Área Sul 1 (16,26). As três tentativas de avançar para
+Poco Path, Mesagoza e o santuário foram bloqueadas. Nenhum save foi
+gravado. O [workflow](../../.github/workflows/mapid-lab-paldea-a04-roundtrip-native.yml)
+só roda nesse ramo, com os mapas da base já compilados: 385 mapas,
+paleta, índice e grafo conferidos antes e depois. Anexou somente
+o recibo `15833173720`.
+
+A04 segue aberta: ainda faltam a conexão com Poco Path, o acesso real
+a Mesagoza/academia, os serviços e a recuperação segura. Isso não
+libera o corredor no instalador, não altera A03 e não conta como
+campanha completa. SHA-256 do roteiro verificado:
 `d237472c5d340daea8ef6c9b22b6dc7e6281a419ccb6720aa85680f0999e9b2d`.
