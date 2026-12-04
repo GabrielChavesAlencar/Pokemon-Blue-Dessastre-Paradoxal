@@ -25,14 +25,15 @@ def main():
     for idx,name,archive in loads(raw):
         if not archive:
             continue
-        body=zlib.decompress(archive).decode("utf-8-sig",errors="replace")
+        body=zlib.decompress(archive).decode("utf-8-sig",errors="replace").replace("\r\n","\n")
         if "check_event_trigger_touch" in body and re.search(r"^class Game_Player\b",body,re.M):
             sections.append((idx,text(name),body))
     need(len(sections)==1,"not one Game_Player touch provider in stock Scripts")
     idx,name,body=sections[0]
     method=re.search(r"^( +)def check_event_trigger_touch(?:\(|[ \t]).*?^\1end$",body,re.M|re.S)
     go=re.search(r"^( +)def move_generic(?:\(|[ \t]).*?^\1end$",body,re.M|re.S)
-    need(method is not None and go is not None,"no exact touch and movement methods in provider")
+    need(method is not None and go is not None,
+         f"no exact touch and movement methods in provider {name}: "+str(re.findall(r"^[ \t]*def (?:[a-zA-Z_]+\.)?(\w+)",body,re.M)))
     touch,move=method.group(),go.group()
     need("check_event_trigger_touch" in move and "passable?" in move and "turn_generic" in move,
          "movement does not wire physical touch to passability")
