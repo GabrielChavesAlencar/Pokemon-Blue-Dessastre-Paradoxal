@@ -14,7 +14,7 @@ from build_johto_events import event_page, ruby
 from johto_authored_well import _warp
 import johto_j19_mapid_bindings as registry
 import johto_j19_mapid_static_references as projection
-from stage import serialize
+from johto_blackthorn_approach import serialize_reviewed_map
 
 
 @unittest.skipUnless(os.environ.get("JOHTO_MAPID_REFERENCE_LEDGER"), "Reviewed MapID Lab ledger not staged")
@@ -39,7 +39,7 @@ class JohtoJ16J19NativeProjectionTests(unittest.TestCase):
                 for role in self.ids}
 
     def material(self, rooms, eol="\n"):
-        native = {self.ids[role]: serialize(room) for role, room in rooms.items()}
+        native = {self.ids[role]: serialize_reviewed_map(room) for role, room in rooms.items()}
         reviews = tuple(projection.LegacyMapReview(role, source, self.ids[role],
                             hashlib.sha256(native[self.ids[role]]).hexdigest())
                         for role, source, _ in registry.SOURCE_ROLES)

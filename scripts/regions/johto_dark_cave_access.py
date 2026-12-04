@@ -14,7 +14,7 @@ from johto_opening import add_event
 from johto_radio_occupation import _transfer
 from johto_route42_surf import _graph, _surface
 from johto_route44_ice_mouth import _ensure_geometry, _reject_native_shortcuts
-from stage import serialize
+from johto_blackthorn_approach import serialize_reviewed_map as serialize
 
 R31 = "JOHTO_ROUTE_31"
 WEST = "JOHTO_DARK_CAVE_WEST"

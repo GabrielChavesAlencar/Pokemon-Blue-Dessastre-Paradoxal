@@ -59,7 +59,7 @@ class JohtoRoute45OverlookOwnershipTests(unittest.TestCase):
         with (patch.object(spur, "_event_script"), patch.object(spur, "_event", side_effect=native_back),
               patch.object(spur, "_exact_transfer", return_value=(6, 6)),
               patch.object(spur, "serialize", side_effect=lambda room: room.data),
-              patch.object(j16, "serialize", side_effect=lambda room: room.data),
+              patch.object(j16, "serialize_reviewed_map", side_effect=lambda room: room.data),
               patch.object(spur, "_overlook_data", return_value=SimpleNamespace(data=b"new terrain"))):
             return spur.build(blackthorn_approach=plan, stage_rows=rows, native_tilesets=[], review=self.review)
 
@@ -146,7 +146,7 @@ class JohtoDarkCaveDetachedTests(unittest.TestCase):
             if hasattr(room, "data"):
                 room.data += name.encode()
             return SimpleNamespace(attrs={"@id": 1})
-        with (patch.object(j16, "serialize", side_effect=lambda room: room.data),
+        with (patch.object(j16, "serialize_reviewed_map", side_effect=lambda room: room.data),
               patch.object(cave, "serialize", side_effect=lambda room: room.data),
               patch.object(cave, "_independent"),
               patch.object(cave, "_map_event", return_value=go4),

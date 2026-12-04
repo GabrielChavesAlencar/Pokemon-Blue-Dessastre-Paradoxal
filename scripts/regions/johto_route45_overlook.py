@@ -19,7 +19,7 @@ from johto_national_park import _attrs, _floor
 from johto_route42_surf import DIRECTIONS, _graph, _surface
 from johto_whirl_island_guard import _event, _exact_transfer
 from server.ruby_marshal import RubyData
-from stage import serialize
+from johto_blackthorn_approach import serialize_reviewed_map as serialize
 
 
 @dataclass(frozen=True)

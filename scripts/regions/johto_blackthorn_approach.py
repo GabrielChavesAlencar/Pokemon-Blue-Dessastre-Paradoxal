@@ -5,7 +5,7 @@ import hashlib
 from copy import deepcopy
 from dataclasses import dataclass
 
-from build_johto_events import event_page
+from build_johto_events import EVENT_CLASSES, event_page
 from johto_authored_well import PROTECTED, _warp
 from johto_blackthorn_stage_ownership import HASH, KANTO_PUBLISHED, SCOPE, ReviewedOwnership, verify as verify_stage_ownership
 from johto_ice_depths import CACHE, OUT, PREFIX as DEPTHS, ROLES, _board
@@ -97,6 +97,11 @@ def _disconnected(room, tilesets, dry_tags, west_points, east_points):
                 raise ValueError("A 1F permite atravessar entre os setores sem passar pelos três subsolos")
 
 
+def serialize_reviewed_map(room):
+    """Use the exact authored RPG Maker event schema in the staged receipt."""
+    return serialize(room, EVENT_CLASSES)
+
+
 def verified_detached_copies(approach, stage_rows):
     """Consume, but never bypass, the preceding J16 detached ownership proof."""
     ids = approach.get("logical_ids")
@@ -132,7 +137,7 @@ def verified_detached_copies(approach, stage_rows):
         maps = approach["maps"]
         if (len(evidence) != 1 or tuple(evidence[0].get(k) for k in ("symbol", "source_id", "destination_id"))
                 != (role, SOURCE[role], mid) or mid not in maps
-                or hashlib.sha256(serialize(maps[mid])).hexdigest() != digest):
+                or hashlib.sha256(serialize_reviewed_map(maps[mid])).hexdigest() != digest):
             raise ValueError("Os bytes ou a identidade física da cópia J16 mudaram")
     return token["copies"]
 
@@ -225,7 +230,7 @@ def build(*, approach: dict, depths: dict, stage_rows: list[dict], reviewed_bind
     if historical:
         # Only the maps already ownership-checked above. Hash the precise
         # final overlay bytes, not the pre-event source copy.
-        copies = [[role, historical[role], hashlib.sha256(serialize(output[historical[role]])).hexdigest()]
+        copies = [[role, historical[role], hashlib.sha256(serialize_reviewed_map(output[historical[role]])).hexdigest()]
                   for role in (R45, R46, CAVE) if role in historical]
         registration["isolated_review"] = {"scope": SCOPE, "copies": copies}
         registration["needs_reviewed_isolated_root"] = True
