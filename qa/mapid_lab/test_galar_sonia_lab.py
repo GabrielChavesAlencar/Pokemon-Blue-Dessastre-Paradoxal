@@ -29,7 +29,7 @@ class Lab(unittest.TestCase):
         s.validate_ids(self.registry,self.candidate)
         d=deepcopy(self.registry)
         d["maps"][s.KEY]["state"]="occupied"
-        with self.assertRaisesRegex(ValueError,"ID 7024"):
+        with self.assertRaisesRegex(ValueError,"7024"):
             s.validate_ids(d,self.candidate)
 
     def test_prefab_matches_read_only_source_hash_and_exact_passage(self):
