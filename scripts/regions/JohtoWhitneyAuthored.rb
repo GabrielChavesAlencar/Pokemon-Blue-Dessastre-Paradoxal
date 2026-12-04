@@ -7,7 +7,7 @@ module BlueJohtoWhitneyAuthored
   def self.context(map_id)
     return nil unless defined?(BlueJohtoGoldenrod) && $game_map && $game_map.map_id == map_id
     flags = BlueJohtoGoldenrod.progress
-    flags if flags && flags["ilex_passed"]
+    flags if flags && flags["ilex_passed"] == true
   end
 
   def self.radio(map_id)
@@ -21,24 +21,34 @@ module BlueJohtoWhitneyAuthored
     true
   end
 
+  def self.gate_event(event_id)
+    return nil unless event_id.is_a?(Integer) && event_id > 0 && $game_self_switches
+    event = $game_map.events[event_id]
+    event if event && event.name == "JH_GOLDENROD_GYM_GATE"
+  end
+  private_class_method :gate_event
+
   def self.gate(map_id, event_id)
     flags = context(map_id)
     return false unless flags
-    gate = $game_map.events[event_id]
-    return false unless gate && gate.name == "JH_GOLDENROD_GYM_GATE" && $game_self_switches
-    unless flags["goldenrod_gym_pads_done"]
+    gate = gate_event(event_id)
+    return false unless gate
+    unless flags["goldenrod_gym_pads_done"] == true
       pbMessage(_INTL("O portão abre quando as três placas são ativadas na ordem certa."))
       return false
     end
-    $game_self_switches[[map_id, event_id, "A"]] = true
+    switch = [map_id, event_id, "A"]
+    return true if $game_self_switches[switch] == true
+    $game_self_switches[switch] = true
     gate.refresh
     true
   end
 
   def self.pad(map_id, gate_id, index)
     flags = context(map_id)
-    return false unless flags && flags["goldenrod_radio_quiz"] && ORDER.include?(index)
-    return gate(map_id, gate_id) if flags["goldenrod_gym_pads_done"]
+    return false unless flags && flags["goldenrod_radio_quiz"] == true &&
+                        index.is_a?(Integer) && ORDER.include?(index) && gate_event(gate_id)
+    return gate(map_id, gate_id) if flags["goldenrod_gym_pads_done"] == true
     step = flags["goldenrod_gym_pad_step"]
     step = 0 unless step.is_a?(Integer) && step >= 0 && step < ORDER.length
     if index != ORDER[step]
@@ -76,13 +86,13 @@ module BlueJohtoWhitneyAuthored
     if BlueJohtoGoldenrod.plain_earned?
       return tm(flags)
     end
-    if flags["goldenrod_whitney_won"]
+    if flags["goldenrod_whitney_won"] == true
       return false unless BlueJohtoGoldenrod.whitney_badge
       tm(flags)
       return true
     end
-    unless BlueJohtoGoldenrod.earned?("HIVE") && flags["goldenrod_radio_quiz"] &&
-           flags["goldenrod_gym_pads_done"]
+    unless BlueJohtoGoldenrod.earned?("HIVE") && flags["goldenrod_radio_quiz"] == true &&
+           flags["goldenrod_gym_pads_done"] == true
       pbMessage(_INTL("Whitney: Termine o quiz do rádio e o desafio das placas antes de me enfrentar!"))
       return false
     end

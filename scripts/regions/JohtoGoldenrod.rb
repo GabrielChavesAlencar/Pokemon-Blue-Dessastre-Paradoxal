@@ -184,8 +184,8 @@ module BlueJohtoGoldenrod
 
   def self.radio_quiz
     flags = progress
-    return false unless flags && flags["ilex_passed"]
-    if flags["goldenrod_radio_quiz"]
+    return false unless flags && flags["ilex_passed"] == true
+    if flags["goldenrod_radio_quiz"] == true
       pbMessage(_INTL("Radio Tower: voce ja passou no quiz regional!"))
       return false
     end
@@ -196,6 +196,7 @@ module BlueJohtoGoldenrod
         return false
       end
     end
+    return false unless progress.equal?(flags) && flags["ilex_passed"] == true
     flags["goldenrod_radio_quiz"] = true
     pbMessage(_INTL("Radio Tower: acertou! Pode visitar o Ginasio de Goldenrod."))
     true
@@ -203,7 +204,7 @@ module BlueJohtoGoldenrod
 
   def self.underground
     flags = progress
-    return false unless flags && flags["ilex_passed"]
+    return false unless flags && flags["ilex_passed"] == true
     return false if flags["goldenrod_underground_met"]
     flags["goldenrod_underground_met"] = true
     pbMessage(_INTL("Goldenrod Underground: explore as lojas pelas entradas da cidade."))
@@ -218,12 +219,12 @@ module BlueJohtoGoldenrod
       pbMessage(_INTL("Whitney: voce ja conquistou a Plain Badge!"))
       return false
     end
-    if flags["goldenrod_whitney_won"]
+    if flags["goldenrod_whitney_won"] == true
       pbMessage(_INTL("Whitney: snif... fale comigo novamente para receber a insígnia."))
       return false
     end
-    unless earned?(REQUIRE_BADGE) && flags["ilex_passed"] &&
-           flags["goldenrod_radio_quiz"]
+    unless earned?(REQUIRE_BADGE) && flags["ilex_passed"] == true &&
+           flags["goldenrod_radio_quiz"] == true
       pbMessage(_INTL("Whitney: conclua Ilex Forest e o quiz da Radio Tower primeiro!"))
       return false
     end
@@ -244,7 +245,7 @@ module BlueJohtoGoldenrod
     state = record
     return false unless flags && state
     return false if plain_earned?
-    unless flags["goldenrod_whitney_won"]
+    unless flags["goldenrod_whitney_won"] == true
       pbMessage(_INTL("Ainda e necessario vencer Whitney."))
       return false
     end
