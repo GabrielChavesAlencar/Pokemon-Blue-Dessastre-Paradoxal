@@ -111,11 +111,11 @@ def table(value, dims, width, height, depth):
     return struct.unpack_from(f"<{count}H", value.data, 20)
 
 
-def anchor_pallet(read_file, mode):
+def anchor_pallet(read_file, mode, *, expected_open_id=ID):
     need(mode in ("source", "installed"), "unknown Kanto palette profile")
     source_id = 5 if mode == "source" else 276
     infos = loads(read_file("Data/MapInfos.rxdata"))
-    need(isinstance(infos, dict) and source_id in infos and ID not in infos,
+    need(isinstance(infos, dict) and source_id in infos and expected_open_id not in infos,
          "expected an open Cabo Poco slot and the Pallet anchor")
     anchor_info = obj(infos[source_id], "RPG::MapInfo")
     need(text(anchor_info["@name"]).endswith("Pallet Town"), "anchor is not Kanto Pallet Town")
