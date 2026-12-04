@@ -1,0 +1,28 @@
+name: "Kalos · K05 cientista e fóssil da Cintilante"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k05-fossil.yml'
+      - 'tests/kalos_campaign_k05_fossil.rb'
+      - 'scripts/regions/kalos_glittering.py'
+      - 'scripts/regions/KalosGlittering.rb'
+      - 'scripts/regions/KalosCyllage.rb'
+permissions:
+  contents: read
+jobs:
+  source-fossil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosGlittering.rb
+            /scripts/regions/KalosCyllage.rb
+            /scripts/regions/kalos_glittering.py
+            /tests/kalos_campaign_k05_fossil.rb
+      - name: Testar o único fóssil e o portão costeiro sem motor
+        run: ruby tests/kalos_campaign_k05_fossil.rb

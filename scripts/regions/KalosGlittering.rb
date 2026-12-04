@@ -10,6 +10,8 @@ module BlueKalosGlittering
   PAIR_WIN = "glittering_flare_pair".freeze
   NATIVE_ALLY_WIN = "glittering_flare_native_ally".freeze
   FOSSILS = [:JAWFOSSIL, :SAILFOSSIL].freeze
+  FOSSIL_SCIENTIST = [803, "KALOS_FOSSIL_SCIENTIST", 18, 5].freeze
+  FOSSIL_WINS = %w[glittering_flare_entrance glittering_flare_lower glittering_flare_pair].freeze
 
   # These are event indices and tiles on the already-authored gallery, not MapIDs.
   GALLERY_FINDS = {
@@ -250,11 +252,21 @@ module BlueKalosGlittering
     true
   end
 
+  def self.fossil_source?(local, map, actor, bag)
+    !!(bag && $bag.equal?(bag) && bag.respond_to?(:quantity) &&
+       gallery_find_here?(local, map, actor, FOSSIL_SCIENTIST))
+  end
+
+  def self.fossil_offer?(local, map, actor, bag)
+    fossil_source?(local, map, actor, bag) &&
+      !local.key?("glittering_fossil") && FOSSIL_WINS.all? { |key| local[key] == true }
+  end
+
   def self.scientist
-    local = flags
-    return false unless local
-    required = %w[glittering_flare_entrance glittering_flare_lower glittering_flare_pair]
-    unless required.all? { |key| local[key] == true }
+    return false if @fossil_offer_active
+    local, map, actor, bag = flags, $game_map, $game_player, $bag
+    return false unless fossil_source?(local, map, actor, bag)
+    unless FOSSIL_WINS.all? { |key| local[key] == true }
       pbMessage(_INTL("Cientista: A Equipe Flare ainda está na escavação."))
       return false
     end
@@ -262,14 +274,24 @@ module BlueKalosGlittering
       pbMessage(_INTL("Cientista: Volte pela Rota 9 e leve o fóssil ao laboratório de Ambrette. Deixe uma vaga na equipe para receber o Pokémon."))
       return false
     end
-    return false unless FOSSILS.all? { |id| GameData::Item.try_get(id) }
-    choices = FOSSILS.map { |id| GameData::Item.get(id).name } << _INTL("Escolher depois")
-    option = pbMessage(_INTL("Cientista: Obrigado pela ajuda. Qual fóssil você quer levar?"), choices, -1)
-    return false unless option.is_a?(Integer) && option.between?(0, FOSSILS.length - 1)
-    fossil = FOSSILS.fetch(option)
-    return false unless pbConfirmMessage(_INTL("Escolher {1}?", GameData::Item.get(fossil).name))
-    return false unless flags.equal?(local) && !local.key?("glittering_fossil") && pbReceiveItem(fossil)
-    local["glittering_fossil"] = fossil.to_s
-    true
+    @fossil_offer_active = true
+    begin
+      return false unless FOSSILS.all? { |id| GameData::Item.try_get(id) }
+      choices = FOSSILS.map { |id| GameData::Item.get(id).name } << _INTL("Escolher depois")
+      option = pbMessage(_INTL("Cientista: Obrigado pela ajuda. Qual fóssil você quer levar?"), choices, -1)
+      return false unless option.is_a?(Integer) && option.between?(0, FOSSILS.length - 1)
+      return false unless fossil_offer?(local, map, actor, bag)
+      fossil = FOSSILS.fetch(option)
+      return false unless pbConfirmMessage(_INTL("Escolher {1}?", GameData::Item.get(fossil).name))
+      return false unless fossil_offer?(local, map, actor, bag)
+      before = bag.quantity(fossil)
+      return false unless pbReceiveItem(fossil) && bag.quantity(fossil) == before + 1
+      # The awarded fossil belongs to the source bag and its originating
+      # campaign record even if the reward message itself yields.
+      local["glittering_fossil"] = fossil.to_s
+      true
+    ensure
+      @fossil_offer_active = false
+    end
   end
 end
