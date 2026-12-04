@@ -3,6 +3,10 @@ on:
   push:
     branches: [dot/johto-campaign-r45]
     paths:
+      - 'scripts/regions/johto_tohjo_falls.py'
+      - 'scripts/regions/johto_route26_approach.py'
+      - 'scripts/regions/johto_victory_road.py'
+      - 'scripts/regions/johto_elite_series.py'
       - 'scripts/regions/JohtoEliteSeries.rb'
       - 'tests/test_johto_j18_elite_source.py'
       - 'tests/johto_j18_elite_runtime.rb'

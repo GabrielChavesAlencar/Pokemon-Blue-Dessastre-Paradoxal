@@ -11,7 +11,7 @@ from johto_olivine_services import Material
 from johto_opening import add_event
 from johto_route44_ice_mouth import _ensure_geometry, _reject_native_shortcuts
 from server.ruby_marshal import RubyData, RubyObject
-from stage import table_values
+from build_johto_elm_lab_v1 import table_values
 
 ROUTE = "JOHTO_ROUTE_27"
 FOYER = "JOHTO_TOHJO_FALLS_ENTRANCE"

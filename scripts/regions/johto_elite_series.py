@@ -15,7 +15,7 @@ from johto_radio_tower_climb import HEADER, PBS
 from johto_route44_ice_mouth import _ensure_geometry, _reject_native_shortcuts
 from johto_victory_road import INNER, PREFIX as VICTORY, SILVER_AT, UPPER_RESCUE
 from server.ruby_marshal import RubyData, RubyObject
-from stage import table_values
+from build_johto_elm_lab_v1 import table_values
 
 PREFIX = "JH_J18_ELITE_SERIES_"
 ROLES = ("JOHTO_ELITE_WILL_ROOM", "JOHTO_ELITE_KOGA_ROOM", "JOHTO_ELITE_BRUNO_ROOM",
