@@ -75,3 +75,17 @@ camadas, a colisão real, o percurso e o retorno. A próxima configuração
 deve montar em cópia descartável, conferir que nenhum mapa/asset
 existente mudou, e só então decidir se o mapa pode contar como jogável.
 Android, NPC regional, publicação, `main` e Blue-Story estão fora.
+
+
+### Portão Windows CP02 (rascunho, não executado)
+
+`paldea_cabo_poco_native.py` monta o mesmo lote sobre um Kanto reindexado
+descartável de 178 mapas no runner e só injeta a sonda no Game.exe de QA.
+Compara os hashes de Pallet, Viridian e da tabela de tilesets antes/depois.
+O trajeto fixo requer 132 movimentos no motor, incluindo a ida e a volta
+por cada escadaria, as duas fachadas, o quintal, a quadra e a areia. Também
+tenta seis movimentos que devem ser recusados: duas fachadas, a barreira
+para Poco Path, um desvio de cada escadaria e a borda do mar. Nenhuma
+transferência, reposição durante a caminhada ou gravação de save é aceita.
+O YAML em `qa/mapid_lab/paldea_cabo_poco_native_workflow.yml` é inativo até
+entrar em `.github/workflows/` na fila coordenada de testes Windows.
