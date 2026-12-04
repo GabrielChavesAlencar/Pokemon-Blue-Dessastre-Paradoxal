@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": 6010,
+  "key": "alola:usum:route_01",
+  "size": [
+    34,
+    29
+  ],
+  "scope": "trecho principal da Rota 1 (USUM), geometria isolada, não a Rota 1 inteira",
+  "sources": [
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_1",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2",
+    "https://archives.bulbagarden.net/wiki/File:Alola_Route_1.png"
+  ],
+  "anchors": {
+    "iki_stairs": [
+      7,
+      1
+    ],
+    "hau_battle_approach": [
+      7,
+      5
+    ],
+    "north_hill_grass": [
+      10,
+      8
+    ],
+    "starter_grass": [
+      11,
+      18
+    ],
+    "home_outskirts_approach": [
+      32,
+      24
+    ],
+    "bay_overlook": [
+      25,
+      14
+    ]
+  },
+  "paths": [
+    [
+      7,
+      1,
+      7,
+      10
+    ],
+    [
+      7,
+      10,
+      14,
+      10
+    ],
+    [
+      14,
+      10,
+      14,
+      17
+    ],
+    [
+      14,
+      17,
+      18,
+      17
+    ],
+    [
+      18,
+      17,
+      18,
+      24
+    ],
+    [
+      18,
+      24,
+      32,
+      24
+    ],
+    [
+      14,
+      14,
+      25,
+      14
+    ]
+  ],
+  "stairs": [
+    6,
+    3
+  ],
+  "grass_rectangles": [
+    [
+      9,
+      7,
+      11,
+      8
+    ],
+    [
+      9,
+      17,
+      12,
+      20
+    ],
+    [
+      20,
+      18,
+      23,
+      20
+    ]
+  ],
+  "bay": [
+    28,
+    7,
+    32,
+    15
+  ],
+  "closed_ports": {
+    "north": "alola:usum:iki_town",
+    "east": "hauoli_outskirts_not_linked"
+  },
+  "enabled_events": 0
+}

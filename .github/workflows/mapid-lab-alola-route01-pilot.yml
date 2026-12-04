@@ -1,0 +1,34 @@
+name: "Blue MapID Lab AP03 - Rota 1 de Alola (planta autoral)"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-route01-pilot.yml'
+      - 'qa/mapid_lab/alola_route01_*'
+      - 'docs/alola/PLANO_EXECUCAO_WORKFLOWS.md'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap03-alola-route01-light
+  cancel-in-progress: true
+jobs:
+  route01:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_route01_*
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            server/ruby_marshal.py
+      - name: Verificar desenho autoral e controles negativos
+        run: |
+          python qa/mapid_lab/alola_route01_stage.py
+          python qa/mapid_lab/alola_route01_test.py
