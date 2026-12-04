@@ -1,0 +1,42 @@
+name: "Kalos · K01 catálogo e geometria autoral"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k01-inventory.yml'
+      - 'qa/kalos_campaign/audit_inventory.py'
+      - 'tests/test_kalos_campaign_inventory.py'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out validated map identities from the approved MapID revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b6315916340adb316231dd5329596bcc50d4bfe5
+          path: id-ledger
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/kalos_lab_candidate.json
+      - name: Check out current Kalos authored geometry
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: authored
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/
+            /server/ruby_marshal.py
+            /data/regions/kalos/opening-original-layouts.json
+            /qa/kalos_campaign/audit_inventory.py
+            /tests/test_kalos_campaign_inventory.py
+      - name: Audit registry ownership and geometry without game files
+        working-directory: authored
+        run: |
+          export PYTHONPATH=.:scripts/regions
+          python3 -B qa/kalos_campaign/audit_inventory.py ../id-ledger/qa/mapid_lab/kalos_lab_candidate.json
+          python3 -B tests/test_kalos_campaign_inventory.py ../id-ledger/qa/mapid_lab/kalos_lab_candidate.json
