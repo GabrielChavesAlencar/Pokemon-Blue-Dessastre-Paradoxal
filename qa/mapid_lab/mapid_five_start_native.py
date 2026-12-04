@@ -126,9 +126,17 @@ def one_region(game, proof_root, region, saves):
                     opening = Opening(owned, pid, game, saves, proof, nonce)
                     time.sleep(.55)
                     opening.press()
-                    observe("agent_menu", "DECADES,KANTO", timeout=15)
+                    marker = observe("agent_menu", timeout=15).split(",")
+                    d.need(marker[:2] == ["DECADES","KANTO"] and marker[-1].isdigit(),
+                           "native regional departure menu was not verified")
+                    last = int(marker[-1])
+                    observe("agent_cursor_0", "visible", timeout=10)
                     time.sleep(.55)
-                    physical_key(owned, pid, game, slot, vk=0x5A, scancode=0x2C)
+                    for idx_stay in range(1,last+1):
+                        opening.press(2, duration=.12)
+                        observe(f"agent_cursor_{idx_stay}", "visible", timeout=10)
+                    time.sleep(.35)
+                    opening.press()
                     observe("round_trip_field", coord, timeout=15)
                     opening.save(coord)
                     d.need(d.plain(slot).is_file() and sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],

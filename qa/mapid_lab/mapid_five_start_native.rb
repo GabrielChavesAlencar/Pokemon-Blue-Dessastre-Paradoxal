@@ -129,20 +129,50 @@ module BlueMapIDFiveStartQA
         @agent_scope = true
       elsif @agent_scope
         @agent_scope = false
-        need(@once["agent_menu"] && check_field == @expected_id,
-             "backing out of the departure menu changed the fresh adventure")
+        need(@agent_stay_selected && check_field == @expected_id,
+             "Permanecer did not leave the fresh adventure unchanged")
         @agent_closed = true
       end
-    elsif @agent_scope && call && t.method_id == :pbShowCommands && !@once["agent_menu"]
+    elsif @agent_scope && t.method_id == :pbShowCommands && !call && @agent_commands &&
+          t.binding.local_variable_defined?(:commands) &&
+          t.binding.local_variable_get(:commands).equal?(@agent_commands) &&
+          t.return_value == @agent_stay_index
+      @agent_stay_selected = true
+      AGENT_CURSOR_TRACE.disable
+    elsif @agent_scope && call && t.method_id == :pbShowCommands && !@once["agent_menu"] &&
+          t.binding.local_variable_defined?(:commands)
       commands = t.binding.local_variable_get(:commands)
       return unless commands.is_a?(Array) && commands.include?(_INTL("Permanecer"))
       %w[DECADES KANTO].each do |key|
         label = _INTL("{1} (viajar)", BlueRegions.info(key).fetch("name"))
         need(commands.include?(label), "missing available departure #{key}")
       end
-      mark("agent_menu","DECADES,KANTO")
+      @agent_commands = commands
+      @agent_stay_index = commands.index(_INTL("Permanecer"))
+      need(@agent_stay_index == commands.length - 1, "Permanecer was not last")
+      mark("agent_menu","DECADES,KANTO,#{@agent_stay_index}")
+      AGENT_CURSOR_TRACE.enable
     end
   end
+
+  def self.observe_agent_cursor(t)
+    return unless @agent_scope && t.method_id == :pbShowCommands
+    b = t.binding
+    return unless b.local_variable_defined?(:commands) && b.local_variable_get(:commands).equal?(@agent_commands)
+    window = if b.local_variable_defined?(:cmdwindow)
+               b.local_variable_get(:cmdwindow)
+             else
+               b.local_variables.select { |name| name.to_s.match?(/win/i) }
+                 .map { |name| b.local_variable_get(name) }
+                 .find { |w| w.respond_to?(:commands) && w.commands == @agent_commands }
+             end
+    if window && window.respond_to?(:visible) && window.visible && window.respond_to?(:index) &&
+       window.index.is_a?(Integer) && window.index.between?(0, @agent_stay_index)
+      mark("agent_cursor_#{window.index}","visible")
+    end
+  end
+
+  AGENT_CURSOR_TRACE = TracePoint.new(:line) { |t| observe_agent_cursor(t) }
 
   def self.observe_field(t)
     need(@started,"field without title/Continue")
