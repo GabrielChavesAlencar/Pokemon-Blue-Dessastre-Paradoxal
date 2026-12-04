@@ -1,0 +1,97 @@
+{
+  "schema": "blue-mapid-paldea-a04j-los-platos-services-source-v1",
+  "scope": "no_callbacks_no_inventory_no_respawn",
+  "map": 8001,
+  "references": {
+    "walkthrough": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_2#Pok%C3%A9mon_Center",
+    "store": "https://bulbapedia.bulbagarden.net/wiki/Los_Platos#Pok%C3%A9_Mart",
+    "machinery": "https://press.pokemon.com/pt-BR/NEW-POKEMON-PICNICS-AND-MORE-REVEALED-FOR-THE-POKEMON-SCARLET-AND-POKE",
+    "examples": "https://bulbapedia.bulbagarden.net/wiki/TM_Machine#List_of_TM_recipes"
+  },
+  "healing": {
+    "position": [
+      27,
+      11,
+      8
+    ],
+    "currency": "none",
+    "party_target": "full_health",
+    "respawn_binding": null
+  },
+  "shop": {
+    "position": [
+      29,
+      11,
+      8
+    ],
+    "currency_choices": [
+      "money",
+      "LP"
+    ],
+    "source_unit_value_ratio": [
+      1,
+      1
+    ],
+    "zero_badge_stock": {
+      "POTION": 200,
+      "POKE_BALL": 200,
+      "ANTIDOTE": 200,
+      "BURN_HEAL": 200,
+      "ICE_HEAL": 200,
+      "AWAKENING": 200,
+      "PARALYZE_HEAL": 200,
+      "REVIVE": 2000,
+      "POKE_DOLL": 300
+    },
+    "one_badge_examples": {
+      "SUPER_POTION": 700,
+      "GREAT_BALL": 600,
+      "HEAL_BALL": 300
+    },
+    "local_counter_required": true,
+    "full_later_stock_mode": "not_imported"
+  },
+  "tm": {
+    "position": [
+      25,
+      11,
+      8
+    ],
+    "currency": "LP",
+    "materials_required": true,
+    "recipe_unlock_required": true,
+    "recipes": {
+      "005": {
+        "move": "MUD_SLAP",
+        "LP": 400,
+        "material": "WOOPER_SLIME",
+        "amount": 3
+      },
+      "012": {
+        "move": "LOW_KICK",
+        "LP": 400,
+        "material": "MANKEY_FUR",
+        "amount": 3
+      },
+      "019": {
+        "move": "DISARMING_VOICE",
+        "LP": 200,
+        "material": "RALTS_DUST",
+        "amount": 3
+      }
+    }
+  },
+  "tutorial_source": {
+    "speaker": "Nemona",
+    "confirmed_original_points": 5000,
+    "materials": {
+      "MANKEY_FUR": 10,
+      "RALTS_DUST": 10,
+      "WOOPER_SLIME": 10
+    },
+    "recurrence_policy": "future_native_first_tutorial_only",
+    "current_claim_receipt": null
+  },
+  "blue_item_and_recipe_bindings": null,
+  "active_callbacks": 0
+}
