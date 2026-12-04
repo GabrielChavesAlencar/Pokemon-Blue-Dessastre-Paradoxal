@@ -28,7 +28,7 @@ NATIVE_ASSETS = {
 }
 INHERITED_ASSETS = {
     "Graphics/Autotiles/water2.png":"7f7e68392fe9aaaab445e7b38aff0bf34faebe6c0768a642e301b574d4017fbe",
-    "Graphics/Autotiles/Waterfall2.png":"d945da6447dd1a44534d766ff64841805d706b32909444d2d700bdb3e0cb3c9",
+    "Graphics/Autotiles/Waterfall2.png":"d945ada6447dd1a44534d766ff64841805d706b32909444d2d700bdb3e0cb3c9",
     "Graphics/Autotiles/Tall Grass.png":"a3612574ea8ae29491a67ef726283ab6f19673ffdbc074e018c61a02d44c4654",
 }
 ROOM_PRE_REBASE_SHA = "21fb4215bee1241f6983b3b6d73ec3ed67138ef12a735838ea98b833437aae9e"
