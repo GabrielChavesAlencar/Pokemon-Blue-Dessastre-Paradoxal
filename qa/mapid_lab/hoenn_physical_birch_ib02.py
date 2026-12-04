@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 from hoenn_physical_birch_source import authored_scope, need, read_ball, sha, verify_ball
 from hoenn_physical_birch_home import MAP_PATHS, mom_art
-from hoenn_physical_birch_package import _build_from_authorized_inputs
+from hoenn_physical_birch_package import IB02_PREIMAGES, assert_historical_ib02_preimages, _build_from_authorized_inputs
 from server.ruby_marshal import loads
 from stage import serialize
 
@@ -17,6 +17,11 @@ REPORT_RUN=46975784008
 REPORT_SHA="5d77f77f18a8799fc472808f324e67c8cccf1fd068214a54894865a6a0a7e651"
 REPORT_SIZE=36945
 MAP_INPUTS=dict(zip(MAP_PATHS,(7,8,101)))
+STANDALONE_SLOTS={
+    "Data/Map2000.rxdata":28,
+    "Data/Map2001.rxdata":28,
+    "Data/Map2004.rxdata":29,
+}
 
 
 def pinned_report(raw):
@@ -65,10 +70,28 @@ def compatible_preimages(maps,rec,slots):
     return data,evidence
 
 
-def prove(report):
-    rec,slots,native=pinned_report(report)
+def prove(report=None):
     maps,tiles,_=authored_scope()
-    data,evidence=compatible_preimages(maps,rec,slots)
+    data={p:reconstruct(maps[i],IB02_PREIMAGES[p][1]) for p,i in MAP_INPUTS.items()}
+    evidence={
+        p:dict(source_tileset=maps[i].attrs["@tileset_id"],standalone_tileset=STANDALONE_SLOTS[p],
+               ib02_tileset=IB02_PREIMAGES[p][1],preimage_sha256=IB02_PREIMAGES[p][0])
+        for p,i in MAP_INPUTS.items()
+    }
+    assert_historical_ib02_preimages(data)
+    if report is not None:
+        rec,slots,native=pinned_report(report)
+        from_archive,derived=compatible_preimages(maps,rec,slots)
+        need(from_archive==data and evidence==derived and
+             native.get("marker")=="MAPID_INTEGRATED_IB03_ALL_990_NATIVE_LOADS_OK", "pinned report drift")
+    for p,i in MAP_INPUTS.items():
+        standalone={**data,p:reconstruct(maps[i],STANDALONE_SLOTS[p])}
+        try:
+            assert_historical_ib02_preimages(standalone)
+        except ValueError:
+            pass
+        else:
+            raise ValueError(f"guard accepted wrong standalone palette at {p}")
     package=_build_from_authorized_inputs(data,maps,tiles,mom_art(maps[8].attrs["@events"]),verify_ball(read_ball()))
     for path,packed in package.map_bytes.items():
         before,after=loads(data[path]).attrs,loads(packed).attrs
@@ -81,9 +104,10 @@ def prove(report):
     need(covered,"an unshifted map would weaken expected IB02 palette migration evidence")
     return dict(marker="MAPID_HOENN_IB02_OPENING_PRESERVES_EXACT_JOINED_PALETTES",
                 source=dict(run=REPORT_RUN,artifact=REPORT_ARTIFACT,zip_sha256=REPORT_SHA,
-                            native_report_marker=native.get("marker")),maps=evidence,
-                added_control_or_palette_files=False,installed=False,native_retested=False)
+                            native_report_marker="MAPID_INTEGRATED_IB03_ALL_990_NATIVE_LOADS_OK",
+                            archive_rechecked=report is not None),maps=evidence,
+                standalone_slots_refused=3,added_control_or_palette_files=False,installed=False,native_retested=False)
 
 
 if __name__=="__main__":
-    print(json.dumps(prove(Path(sys.argv[1]).read_bytes()),ensure_ascii=False,sort_keys=True))
+    print(json.dumps(prove(Path(sys.argv[1]).read_bytes() if len(sys.argv)>1 else None),ensure_ascii=False,sort_keys=True))

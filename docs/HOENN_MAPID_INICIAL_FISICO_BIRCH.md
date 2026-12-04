@@ -26,3 +26,16 @@ Para a futura prova (não executada neste ramo):
 1. Num scratch Windows do MapID exclusivo, pré-compile uma base restaurada/autenticada, com o jogo, perfil e saves inteiramente no scratch. Capture a baseline dos arquivos protegidos antes de montar. Não use a instalação ou saves do jogador.
 2. Valide as três pré-imagens compatíveis e os hashes das saídas. Use os caminhos e hashes de origem do manifesto para obter exatamente as duas artes, e valide a API de início `BlueMapIDLabRegionalStart` e as dependências Ruby exatas. O `HoennPilot.rb` legado usa metadados/estado próprios e tem outros hooks: audite um provider Hoenn de scratch e não fabrique o antigo manifesto global, não carregue ou altere outras regiões. A composição desta frente não altera esse provider.
 3. Implemente um mecanismo separado de prova de scratch, nunca aceite o manifesto candidato como recibo no `bind!` de entrega. A compilação nativa deve demonstrar evento próprio, spawn no quarto, negar ambos os limiares antes de relógio→Mãe, transferir de verdade nos dois limites e voltar da varanda, escada nas duas direções, caminho contínuo ao norte até o professor, escolha real de cada bola só no novo prólogo, tentativa/derrota sem duplicar, vitória real, save frio sintético e legado/visitante sem concessão/bloqueio. Verifique proteção byte a byte fora das três alterações e dependências autorizadas. A autorização para rodar esse Windows e a distinção entre prova e instalação ativa permanecem separadas.
+
+
+### Paleta no Windows integrado histórico de 990 mapas
+
+O teste [IB02 Hoenn](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47403598491) reproduziu, byte por byte, as três pré-imagens da montagem estrutural listada no artefato de relatórios 15656633292, ancorado na rodada nativa [IB03](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46975784008). O ZIP dos relatórios foi autenticado pelo SHA-256 `5d77f77f18a8799fc472808f324e67c8cccf1fd068214a54894865a6a0a7e651`; ele contém só relatórios, sem jogo.
+
+| MapID | Paleta no doador | Paleta Hoenn standalone | Paleta integrada IB02 mantida |
+| --- | ---: | ---: | ---: |
+| 2000 Littleroot | 23 | 28 | 48 |
+| 2001 Rota 101 | 23 | 28 | 48 |
+| 2004 Casa | 34 | 29 | 51 |
+
+Para esse perfil histórico, chame `build_historical_ib02_opening_candidate(projected)`, que exige os três hashes publicados e os slots 48/48/51 antes de montar. A regressão leve rejeita os três equivalentes standalone. A receita conserva todos os campos das pré-imagens exceto os eventos, não copia `Data/Tilesets.rxdata`, não reaplica um offset e não inclui arte de paleta. Um build posterior diferente ou mapa com NPCs já montados precisa de audit/coexistência próprio, nunca deve substituí-los por essas pré-imagens históricas. O CI de rotina usa apenas os três hashes fixados, para continuar reproduzível após expirar o artefato de relatórios; o antigo ZIP ainda pode ser passado ao script para reautenticação enquanto disponível.

@@ -8,11 +8,19 @@ from urllib.parse import quote
 
 from hoenn_physical_birch_source import ROOT, REV, STOCK, authored_scope, need, read_ball, sha, verify_ball
 from hoenn_physical_birch_home import MAP_PATHS, compose_candidate_maps, empty_source_projection_for_test, mom_art
+from server.ruby_marshal import loads
 
 SCHEMA="BLUE_MAPID_HOENN_PHYSICAL_OPENING_CANDIDATE_V1"
 BRIDGE="qa/mapid_lab/hoenn_physical_birch_bridge.rb"
 PROVIDER="scripts/regions/HoennPilot.rb"
 START_API=("prologue_pending?","prologue_in_progress?","record_prologue_starter!","finish_prologue!")
+# Published by report artifact 15656633292 of integrated native run 46975784008.
+# Historical profile only: never bless a new integration or erase an occupied terrain.
+IB02_PREIMAGES=MappingProxyType({
+    "Data/Map2000.rxdata":("9b744feaad867ae84dedbed7c9a975766c68aea6d28865a1c656704c6fb6122e",48),
+    "Data/Map2001.rxdata":("74050605f758ba41c3bb0a06184e69bee679fb8b6328adb9d23f663ca1ddc482",48),
+    "Data/Map2004.rxdata":("d66b6d47d2396ee98702b4618b870415a8fbfa74b328c04c634c6b8c3fe222fa",51),
+})
 
 
 @dataclass(frozen=True)
@@ -42,6 +50,22 @@ def build_hoenn_opening_candidate(projected:Mapping[str,bytes]) -> HoennOpeningC
     need(mom["verified"],"authentic Hoenn Mom unavailable: no complete package candidate")
     ball=verify_ball(read_ball())
     return _build_from_authorized_inputs(projected,maps,tiles,mom,ball)
+
+
+def assert_historical_ib02_preimages(projected:Mapping[str,bytes]):
+    """Refuse a standalone or different/new profile before any network or byte composition."""
+    need(isinstance(projected,Mapping) and set(projected)==set(IB02_PREIMAGES),"not exact historical IB02 Hoenn paths")
+    for path,(digest,slot) in IB02_PREIMAGES.items():
+        raw=projected[path]
+        need(type(raw) is bytes and sha(raw)==digest,
+             f"{path}: does not have the real historical integrated preimage")
+        need(loads(raw).attrs["@tileset_id"]==slot,f"{path}: wrong integrated tileset slot")
+
+
+def build_historical_ib02_opening_candidate(projected:Mapping[str,bytes]) -> HoennOpeningCandidate:
+    """Build detached Hoenn events from the exact already-validated 990-map preimages."""
+    assert_historical_ib02_preimages(projected)
+    return build_hoenn_opening_candidate(projected)
 
 
 def _build_from_authorized_inputs(projected,maps,tiles,mom,ball):
