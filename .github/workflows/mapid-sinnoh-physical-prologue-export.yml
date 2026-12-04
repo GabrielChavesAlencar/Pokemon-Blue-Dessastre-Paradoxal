@@ -1,0 +1,39 @@
+name: MapID Sinnoh - contrato leve de handoff e passagens
+on:
+  push:
+    branches: [qa/mapid-sinnoh-physical-prologue-starter]
+    paths:
+      - 'qa/mapid_lab/sinnoh_physical_prologue_export.py'
+      - '.github/workflows/mapid-sinnoh-physical-prologue-export.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  export:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-sinnoh-physical-prologue-starter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar recibo e inclusão de conexões sem instalar
+        shell: bash
+        run: |
+          set -euo pipefail
+          job=47401438123
+          artifact=15877033820
+          digest=e08f3d4372532576d07a3c70a7716082b3f6b68bd35825df1bf9b49cab53e92d
+          target="$RUNNER_TEMP/sinnoh-export-qa"
+          mkdir "$target"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$job" | jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="9311a18dec2fbc8a792217d7e5432d8fc3ff63a8" and .head_branch=="qa/mapid-sinnoh-physical-prologue-combined" and .path==".github/workflows/mapid-sinnoh-physical-prologue-combined.yml"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" | jq -e --argjson id "$job" --arg hash "$digest" '.workflow_run.id==$id and .expired==false and .digest==("sha256:"+$hash)' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$target/proof.zip"
+          echo "$digest  $target/proof.zip" | sha256sum --check --status
+          test "$(unzip -Z1 "$target/proof.zip")" = sinnoh-physical-combined-only.json
+          unzip -p "$target/proof.zip" sinnoh-physical-combined-only.json > "$target/proof.json"
+          test "$(git hash-object qa/mapid_lab/sinnoh_physical_prologue_combined.rb)" = c7d173961dae2f1cf334608846dc39fa579b1ec4
+          test "$(git hash-object scripts/regions/SinnohPilot.rb)" = 507471cb2e71e8fa5204c64eb3d7f167e9edae31
+          env -u GH_TOKEN python3 -B qa/mapid_lab/sinnoh_physical_prologue_export.py "$target/proof.json"
