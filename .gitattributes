@@ -1,0 +1,5 @@
+# These reviewed source blobs are hashed byte-for-byte across hosted OSes.
+qa/mapid_lab/sinnoh_physical_combined.receipt.json -text
+qa/mapid_lab/sinnoh_physical_prologue_combined.rb -text
+scripts/mapid_windows/RegionalStartRuntime.rb -text
+scripts/regions/SinnohPilot.rb -text
