@@ -3,9 +3,9 @@ module BlueJohtoPokeathlonDesk
   KEY = "pokeathlon_practice_member"
 
   def self.context(map_id)
-    return nil unless defined?(BlueJohtoGoldenrod) && $game_map && $game_map.map_id == map_id
+    return nil unless map_id.is_a?(Integer) && defined?(BlueJohtoGoldenrod) && $game_map && $game_map.map_id == map_id
     flags = BlueJohtoGoldenrod.progress
-    flags if flags && flags["ilex_passed"]
+    flags if flags && flags["ilex_passed"] == true
   end
 
   def self.identity(pokemon)
@@ -24,27 +24,34 @@ module BlueJohtoPokeathlonDesk
 
   def self.register(map_id)
     flags = context(map_id)
-    return false unless flags && $player
-    choices = $player.party.select do |pokemon|
-      identity(pokemon) && pokemon.respond_to?(:able?) && pokemon.able?
+    player = $player
+    return false unless flags && !flags.frozen? && player
+    choices = player.party.filter_map do |pokemon|
+      key = identity(pokemon)
+      [pokemon, key] if key && pokemon.respond_to?(:able?) && pokemon.able?
     end
     if choices.empty?
       pbMessage(_INTL("Traga um Pokémon em condições de treinar para montar sua ficha."))
       return false
     end
-    names = choices.map { |pokemon| _INTL("{1} (Nv. {2})", pokemon.name, pokemon.level) }
+    names = choices.map { |pokemon, _| _INTL("{1} (Nv. {2})", pokemon.name, pokemon.level) }
     n = pbMessage(_INTL("Qual Pokémon você quer acompanhar nos treinos?"),
                   names + [_INTL("Voltar")], names.length)
     return false unless n.is_a?(Integer) && n >= 0 && n < choices.length
-    chosen = choices[n]
+    chosen, key = choices[n]
+    return false unless valid_selection?(map_id, flags, player, chosen, key)
     return false unless pbConfirmMessage(_INTL("Registrar {1} na ficha de treino?", chosen.name))
-    return false unless $player.party.any? { |pokemon| pokemon.equal?(chosen) } && chosen.able?
-    key = identity(chosen)
-    return false unless key
+    return false unless valid_selection?(map_id, flags, player, chosen, key)
     flags[KEY] = key
     pbMessage(_INTL("Ficha salva: {1}. Consulte o quadro de treino para rever os dados.", chosen.name))
     true
   end
+
+  def self.valid_selection?(map_id, flags, player, chosen, key)
+    context(map_id).equal?(flags) && !flags.frozen? && $player.equal?(player) &&
+      player.party.any? { |pokemon| pokemon.equal?(chosen) } && chosen.able? && identity(chosen) == key
+  end
+  private_class_method :valid_selection?
 
   def self.card(map_id)
     flags = context(map_id)
