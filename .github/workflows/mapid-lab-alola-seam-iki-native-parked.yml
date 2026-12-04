@@ -1,5 +1,5 @@
 name: "Blue MapID Lab AP06g - ligação Iki nativa (ramo estacionado)"
-run-name: 'AP06g Windows isolado: duas idas e voltas Iki com o primeiro Hau'
+run-name: 'AP06g Windows: primeiro Hau abre só a travessia de teste Iki–Rota 1'
 on:
   push:
     branches: [qa/mapid-alola-hau-iki-seam-native]
