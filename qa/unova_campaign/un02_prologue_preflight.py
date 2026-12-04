@@ -1,8 +1,8 @@
 """UN02 preflight: compare the White BW opener to the existing, unchanged pilot."""
 import json
 
-from audit_unova_u07_events import STARTERS, apply_event, empty_state, load_project
 from source_inventory import CANDIDATE, ROOT, opening, require, source_json
+from audit_unova_u07_events import STARTERS, apply_event, empty_state, load_project
 from un01_rival_source import verify_lab_anchor
 
 # Narrative targets only. No coordinates, event IDs, transfers or patch are generated.
