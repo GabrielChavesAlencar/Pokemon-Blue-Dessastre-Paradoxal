@@ -17,6 +17,7 @@ on:
       - 'qa/unova_campaign/un02_bianca_first_battle.*'
       - 'qa/unova_campaign/un02_cheren_first_battle.*'
       - 'qa/unova_campaign/un02_mom_xtransceiver.*'
+      - 'qa/unova_campaign/un02_route2_passability.*'
 permissions:
   contents: read
 jobs:
@@ -65,5 +66,6 @@ jobs:
             '/Data/map_connections.dat' '/Data/map_metadata.dat' '/Data/metadata.dat' '/PBS/*.txt' \
             '/Graphics/Characters/NPC_B1W1_Bianca.png' '/Graphics/Characters/NPC_FRLG_Gentleman.png' '/Graphics/Characters/NPC_DPP_Professor_Oak.png' '/Graphics/Characters/NPC_FRLG_Daisy_Oak.png' '/Graphics/Characters/NPC_B1W1_Cheren.png' '/Graphics/Characters/NPC_FRLG_Mr_Fuji.png' '/Graphics/Characters/NPC_FRLG_Ruin_Maniac.png' '/Graphics/Trainers/KANTOIAN_FRLG_RUIN_MANIAC.png' '/Graphics/Characters/Object ball.png' '/Graphics/Trainers/UNOVAIAN_B1W1_BIANCA.png' '/Graphics/Trainers/UNOVAIAN_B1W1_CHEREN.png'
           git -C "$stock" checkout --quiet --detach FETCH_HEAD
-          python qa/unova_campaign/un02_mom_xtransceiver.py "$stock" "$archive"
+          python qa/unova_campaign/un02_route2_passability.py "$stock" "$archive"
+          ruby -c qa/unova_campaign/un02_route2_passability.rb
           git diff --exit-code
