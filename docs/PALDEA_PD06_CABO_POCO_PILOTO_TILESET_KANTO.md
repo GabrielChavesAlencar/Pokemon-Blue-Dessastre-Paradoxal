@@ -77,7 +77,7 @@ existente mudou, e só então decidir se o mapa pode contar como jogável.
 Android, NPC regional, publicação, `main` e Blue-Story estão fora.
 
 
-### Portão Windows CP02 (rascunho, não executado)
+### Portão Windows CP02 (separado, resultado ainda não comprovado)
 
 `paldea_cabo_poco_native.py` monta o mesmo lote sobre um Kanto reindexado
 descartável de 178 mapas no runner e só injeta a sonda no Game.exe de QA.
@@ -87,5 +87,4 @@ por cada escadaria, as duas fachadas, o quintal, a quadra e a areia. Também
 tenta seis movimentos que devem ser recusados: duas fachadas, a barreira
 para Poco Path, um desvio de cada escadaria e a borda do mar. Nenhuma
 transferência, reposição durante a caminhada ou gravação de save é aceita.
-O YAML em `qa/mapid_lab/paldea_cabo_poco_native_workflow.yml` é inativo até
-entrar em `.github/workflows/` na fila coordenada de testes Windows.
+O workflow fica em `.github/workflows/` no ramo QA isolado; não empacota nem publica o jogo.
