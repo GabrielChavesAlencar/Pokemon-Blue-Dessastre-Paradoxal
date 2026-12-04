@@ -73,6 +73,19 @@ def tile_path(world,tiles,a,b):
                 pending.append((p,n+1))
     return None
 
+APRON={(x,y,0) for x in (14,15,16) for y in range(1,6)}|{(*CITY_THRESHOLD,0),(*CITY_THRESHOLD,1)}
+
+def apply_north_apron(city,proposal):
+    w,h=city.attrs["@width"],city.attrs["@height"]
+    layout=city.attrs["@data"]
+    cells=bytearray(layout.data)
+    sketch=proposal.attrs["@data"].data
+    require(cells[:20]==sketch[:20],"north proposal resized Accumula")
+    for x,y,z in APRON:
+        i=20+2*(z*w*h+y*w+x)
+        cells[i:i+2]=sketch[i:i+2]
+    layout.data=bytes(cells)
+
 def cap_city_delta(before,after):
     w,h=before.attrs["@width"],before.attrs["@height"]
     a,b=(m.attrs["@data"].data for m in (before,after))
@@ -81,8 +94,7 @@ def cap_city_delta(before,after):
     for i,(x,y) in enumerate(zip(struct.unpack_from(f"<{w*h*3}H",a,20),struct.unpack_from(f"<{w*h*3}H",b,20))):
         if x!=y:
             changed.append((i%w,(i//w)%h,i//(w*h)))
-    allowed={(x,y,0) for x in (14,15,16) for y in range(1,6)}|{(*CITY_THRESHOLD,0),(*CITY_THRESHOLD,1)}
-    require((*CITY_THRESHOLD,1) in changed and set(changed)<=allowed,"north proposal touched terrain outside its apron")
+    require((*CITY_THRESHOLD,1) in changed and set(changed)<=APRON,"north proposal touched terrain outside its apron")
     return len(changed)
 
 def compile_route2_trial(files,stock):
@@ -101,7 +113,7 @@ def compile_route2_trial(files,stock):
             files["Graphics/Tilesets/BlueLab_UnovaOpening.png"]==png_bytes(),
             "draft palette must be exactly the native pilot palette")
     draw=lambda scene: loads(build_rxdata({**scene,"tileset_id":tid},png_bytes()))
-    city.attrs["@data"]=draw(proposed_city_only()).attrs["@data"]
+    apply_north_apron(city,draw(proposed_city_only()))
     route=draw(route_drawing())
     require(not route.attrs["@events"] and not route.attrs["@encounter_list"],"draft must not introduce extra events")
     delta=cap_city_delta(prior,city)
