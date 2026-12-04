@@ -19,7 +19,7 @@ ROWAN = "SN_NPC_ROWAN_BRIEFCASE"
 BALLS = ("SN_BALL_TURTWIG","SN_BALL_CHIMCHAR","SN_BALL_PIPLUP")
 
 
-def bind(stage, artifact_dir, terrain, auth):
+def bind(stage, artifact_dir, terrain, auth, *, emit=True):
     earlier=load(artifact_dir/"sinnoh-exact-outdoor-terrain.json")
     need(earlier==json.loads(json.dumps(terrain)) and terrain["marker"]==TERRAIN_PROOF,
          "exact outdoor predecessor disagrees")
@@ -109,6 +109,8 @@ def bind(stage, artifact_dir, terrain, auth):
             "candidate_arrival_lanes":2,"candidate_return_lanes":2,
             "launch_approval":False,"native_events_verified":0,"s13_physical_witness":False,
             "scene_delivered_to_game":False,"starter_menu_provider":False,"grants":0}
+    if not emit:
+        return result,overlay
     with (artifact_dir.parent/"sinnoh-physical-scene-only.json").open("x",encoding="utf8") as out:
         json.dump(result,out,indent=2,sort_keys=True);out.write("\n")
     print(PROOF,"objects=3 rowan=1 paired_lanes=2 callbacks_native=0 s13=closed grants=0 installed=0")

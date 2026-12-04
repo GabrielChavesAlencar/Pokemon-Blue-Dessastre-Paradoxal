@@ -59,6 +59,7 @@ def bind_home(stage, report_dir, check, auth):
         events[eid]=ruby("RPG::Event",id=eid,name=key.encode("ascii"),x=x,y=y,pages=[page])
         row["detached_event_id"]=eid
     overlay={}
+    raw_overlay={}
     for mid,m in world.items():
         raw=serialize(m,EVENT_CLASSES)
         verify=loads(raw)
@@ -66,8 +67,9 @@ def bind_home(stage, report_dir, check, auth):
         verify.attrs["@events"]={}
         need(serialize(verify)==before[mid],"composing house changed terrain or unrelated data")
         overlay[mid]=hashlib.sha256(raw).hexdigest()
+        raw_overlay[mid]=raw
     need(sum(len(m.attrs["@events"]) for m in world.values())==8, "home scene only")
-    return overlay
+    return overlay,raw_overlay
 
 
 def safe_path(clear,src,dest):
@@ -90,7 +92,7 @@ def safe_path(clear,src,dest):
     return []
 
 
-def check_and_report(stage, report_dir, terrain, auth):
+def check_and_report(stage, report_dir, terrain, auth, *, emit=True):
     need(terrain["geometry_fingerprints"]==auth["geometry_fingerprints"],"SR04 hash set drift")
     p=audit_sources()
     source=(ROOT/"scripts/regions/install_sinnoh_experimental_windows.py").read_bytes()
@@ -166,9 +168,11 @@ def check_and_report(stage, report_dir, terrain, auth):
     need(len(set(landings))==len(landings),"reciprocal door arrival would collide with another door")
     need(set(check["landings"])=={k for pair in PAIRS for k in pair} and authored==3,
          "missing a reciprocal pair or imported a house")
-    check["detached_overlay_digests"]=bind_home(stage,report_dir,check,auth)
+    check["detached_overlay_digests"],overlay=bind_home(stage,report_dir,check,auth)
     check.update({"marker":PROOF,"scope":"real_exact_terrain_model_only","region":"SINNOH","source_anchors_unchanged":True,
                   "native_events_verified":0,"s13_pending_only":True,"approved_for_install":False})
+    if not emit:
+        return check,overlay
     with (report_dir.parent/"sinnoh-physical-home-only.json").open("x",encoding="utf8") as fp:
         json.dump(check,fp,indent=2,sort_keys=True);fp.write("\n")
     print(PROOF,"maps=4 proposed_pairs=3 actors=2 no_landing_loops=6 native=0 installed=0")
