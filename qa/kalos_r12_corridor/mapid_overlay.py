@@ -22,6 +22,7 @@ stock = recipe.stock
 
 
 def plain(path):
+    need(path.is_absolute() and ".." not in path.parts, "Noncanonical input or output path")
     for node in (*reversed(path.parents), path):
         flags = getattr(node.lstat(), "st_file_attributes", 0)
         need(not node.is_symlink() and not (flags & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)),

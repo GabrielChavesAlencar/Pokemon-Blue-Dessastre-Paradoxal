@@ -92,6 +92,15 @@ class ParentFixture(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "scope changed"):
             m.event_only_delta(parent, values | {"Data/Map9001.rxdata": values[path]}, original)
 
+    def test_paths_cannot_escape_through_dotdot_or_redirected_parent(self):
+        hidden_inside_parent = self.folder / "runtime" / ".." / "runtime"
+        with self.assertRaisesRegex(ValueError, "Noncanonical"):
+            m.plain(hidden_inside_parent)
+        link = self.folder.parent / "redirected"
+        link.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "Redirected"):
+            m.plain(link / "Data")
+
     def test_unmanifested_physical_map_blocks_adapter(self):
         (self.root / "Data/Map9002.rxdata").write_bytes(b"unexpected map")
         with self.assertRaisesRegex(ValueError, "files inventory"):
