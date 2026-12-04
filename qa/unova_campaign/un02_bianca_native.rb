@@ -28,6 +28,21 @@ module BlueMapIDComposedQA
     end
   end
 
+  def self.fire_mom
+    actor=$game_map.events.values.find { |e| e.name=="Mae BW1 Town Map QA" }
+    require!(actor && actor.trigger==0 && actor.character_name=="NPC_FRLG_Daisy_Oak","native mother actor missing")
+    path_to([24,11]).each { |direction| step(direction) }
+    $game_player.turn_up
+    require!($game_player.check_event_trigger_there([0]),"action button did not start mother")
+    interpreter=start_interpreter(actor.id)
+    deadline=System.uptime+3
+    while interpreter.running?
+      interpreter.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"Town Map interaction did not finish safely")
+      Graphics.update if interpreter.running?
+    end
+  end
+
   def self.run_bianca
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -56,10 +71,16 @@ module BlueMapIDComposedQA
     walk_scene=0
     visits=0
     lab_visits=0
+    mom_visits=0
+    $blue_mom_native_lines=[]
+    $bag=PokemonBag.new
     $blue_bianca_native_lines=[]
     $blue_juniper_native_lines=[]
     require!($player.respond_to?(:has_pokedex) && $player.respond_to?(:has_pokedex=),"Decades Pokédex accessor not present")
     $player.has_pokedex=false
+    def BlueUnovaTownMap.pbMessage(line)
+      $blue_mom_native_lines << line
+    end
     def BlueUnovaJuniperLab.pbMessage(line)
       $blue_juniper_native_lines << line
     end
@@ -86,6 +107,20 @@ module BlueMapIDComposedQA
                    "Juniper grant absent or repeated")
         end
       end
+      if from==4003 && to==4002
+        mom_visits+=1
+        if mom_visits==3
+          $PokemonGlobal,$bag=Marshal.load(Marshal.dump([$PokemonGlobal,$bag]))
+        end
+        fire_mom
+        if mom_visits==1
+          require!(!$bag.has?(:TOWNMAP) && $blue_mom_native_lines.empty? &&
+                   !BlueUnovaBiancaScene.progress.key?(BlueUnovaTownMap::DONE),"Town Map given before the Pokédex")
+        else
+          require!($bag.quantity(:TOWNMAP)==1 && $blue_mom_native_lines==[BlueUnovaTownMap::MESSAGE] &&
+                   BlueUnovaBiancaScene.progress[BlueUnovaTownMap::DONE]==true,"Town Map not given exactly once")
+        end
+      end
       next unless to==4078
       require!(position==[4078,7,9] && $game_map.width==15 && $game_map.height==11,"Bianca interior geometry not loaded")
       require!($game_map.events.values.any? { |e| e.name=="Bianca BW1" && e.character_name=="NPC_B1W1_Bianca" } &&
@@ -106,10 +141,10 @@ module BlueMapIDComposedQA
                  "Bianca scene absent, reordered or repeated")
       end
     end
-    require!(position==[4002,23,9] && walk_scene>0 && visits==3 && lab_visits==3 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
+    require!(position==[4002,24,11] && walk_scene>0 && visits==3 && lab_visits==3 && mom_visits==3 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     File.binwrite(File.join(profile,"bianca-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s,lab_visits.to_s]+rows).join("\n"))
+      ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s,lab_visits.to_s,mom_visits.to_s]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end
