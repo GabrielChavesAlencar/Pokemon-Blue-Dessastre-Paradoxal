@@ -1,0 +1,27 @@
+name: "Alola AL01c - volta a Iki e entrega de Kukui"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-seam-contract]
+    paths:
+      - '.github/workflows/mapid-lab-alola-iki-welcome.yml'
+      - 'qa/mapid_lab/alola_welcome_iki_gate*'
+permissions:
+  contents: read
+jobs:
+  light-alola-return-receipts:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_welcome_iki_gate*
+            qa/mapid_lab/alola_bridge_rescue_rule.py
+      - name: Provar baliza de retorno, documentos e empréstimo sem instalar evento
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover -s qa/mapid_lab -p alola_welcome_iki_gate_test.py -v
+          echo MAPID_ALOLA_IKI_POST_RESCUE_RECEIPTS_ONLY_OK

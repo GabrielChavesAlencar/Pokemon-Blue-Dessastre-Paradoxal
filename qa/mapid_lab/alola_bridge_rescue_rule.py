@@ -72,6 +72,7 @@ class Rescue:
         self.__opening,self.__scene,self.__battle,self.__inventory=owners[1:]
         self.__state="opening"
         self.__fight=None
+        self.__iki_claimed=False
 
     @property
     def stage(self):
@@ -157,3 +158,10 @@ class Rescue:
         self.__check(w,"lillie_recounts_rescue_to_hala","LILLIE",FOLLOWUP)
         require(self.__state=="stone_received","needs actual rescue and item delivery before Iki handoff")
         self.__state="iki_handoff"
+
+    def claim_completed_iki_handoff(self,campaign,scene_owner):
+        """Consume only this completed detached rescue for the next source rule."""
+        require(self.__state=="iki_handoff" and campaign is self.__campaign and
+                scene_owner is self.__scene and not self.__iki_claimed,
+                "not the owned, completed, unclaimed return to Iki")
+        self.__iki_claimed=True
