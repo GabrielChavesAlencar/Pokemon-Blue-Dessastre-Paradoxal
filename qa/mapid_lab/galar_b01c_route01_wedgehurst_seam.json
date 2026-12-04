@@ -1,0 +1,85 @@
+{
+  "schema": "blue-mapid-galar-b01c-route1-wedgehurst-seam-v1",
+  "scope": "detached_scratch_only",
+  "route": "route_1_wedgehurst",
+  "ids": [
+    7011,
+    7001
+  ],
+  "connection": [
+    7011,
+    "N",
+    17,
+    7001,
+    "S",
+    16
+  ],
+  "enabled_in_product": false,
+  "endpoints": [
+    {
+      "id": 7011,
+      "side": "N",
+      "walk": [
+        17,
+        1
+      ],
+      "cap": [
+        17,
+        0
+      ],
+      "expected_block": 809,
+      "open_tile": 490
+    },
+    {
+      "id": 7001,
+      "side": "S",
+      "walk": [
+        16,
+        28
+      ],
+      "cap": [
+        16,
+        29
+      ],
+      "expected_block": 808,
+      "open_tile": 490
+    }
+  ],
+  "keep_closed": [
+    [
+      7000,
+      0,
+      18
+    ],
+    [
+      7000,
+      25,
+      0
+    ],
+    [
+      7011,
+      14,
+      25
+    ],
+    [
+      7001,
+      19,
+      0
+    ],
+    [
+      7001,
+      11,
+      11
+    ],
+    [
+      7023,
+      13,
+      17
+    ],
+    [
+      7023,
+      14,
+      3
+    ]
+  ]
+}
