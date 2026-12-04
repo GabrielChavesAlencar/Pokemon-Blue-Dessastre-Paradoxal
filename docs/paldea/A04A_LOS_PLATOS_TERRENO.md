@@ -25,8 +25,8 @@ loja, fabricação de MTs, item, evento, warp ou acesso ao lago neste lote.
 
 A [planta original](../../qa/mapid_lab/paldea_los_platos_layout.json)
 utiliza somente o `Outside` de Kanto, conferindo hash de arte, autotile
-e tabelas reais. Prova estática com a paleta exata: 803 células em ida
+e tabelas reais. Prova estática com a paleta exata: 799 células em ida
 e volta e as três bordas negativas, 221 registros originais intactos,
-Map8001 `f857d45c5f651695c726df7014827842b3bf98d1887741bbc1d9d14bd877b8d0`
+Map8001 `abf45916be87f24980caccee9d57ccedb114674d2f2af9a3fa94b148fdd59427`
 (no slot de paleta fonte). Nenhum arquivo do jogo foi publicado.
 Precisa de prova no Game.exe e do corredor A04 real. **A04 segue aberta**.

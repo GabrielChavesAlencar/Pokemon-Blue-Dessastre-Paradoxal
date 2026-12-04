@@ -25,8 +25,8 @@ class LosPlatos(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"direct Mesagoza bypass"):
             town.walk(mutated,self.planes,self.model)
 
-    def test_803_static_cells_3_closed_exits_open_air_service_fronts(self):
-        self.assertEqual(town.walk(self.doc,self.planes,self.model),803)
+    def test_799_static_cells_3_closed_exits_open_air_service_fronts(self):
+        self.assertEqual(town.walk(self.doc,self.planes,self.model),799)
         self.assertEqual({edge["target"] for edge in self.doc["edges"]},{town.AREA})
         n={row["name"] for row in self.doc["stamps"]}
         self.assertIn("center",n)
@@ -44,8 +44,8 @@ class LosPlatos(unittest.TestCase):
     def test_checked_real_palette(self):
         root=Path(os.environ["BLUE_PALDEA_FRLG_ROOT"]).resolve()
         files,p=town.prepare(lambda name:town.cabo.read(root,name),"source",self.doc,self.reg,self.candidate)
-        self.assertEqual(p["map_sha256"],"f857d45c5f651695c726df7014827842b3bf98d1887741bbc1d9d14bd877b8d0")
-        self.assertEqual(p["walkable_cells_static"],803)
+        self.assertEqual(p["map_sha256"],"abf45916be87f24980caccee9d57ccedb114674d2f2af9a3fa94b148fdd59427")
+        self.assertEqual(p["walkable_cells_static"],799)
         self.assertEqual(p["actual_services"],0)
         self.assertEqual(set(files),{"Data/Map8001.rxdata","Data/MapInfos.rxdata"})
 
