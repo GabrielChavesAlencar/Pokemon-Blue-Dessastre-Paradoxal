@@ -44,8 +44,8 @@ module BlueMapIDComposedQA
     $blue_starter_choices=[]
     $blue_starter_menu_calls=0
     def BlueUnovaStarterGift.pbMessage(prompt,choices,default)
-      expected=OPTIONS.map { |sp| GameData::Species.get(sp).name }+["Voltar"]
-      raise "unexpected native starter menu" unless prompt==LINE && choices==expected && default==4
+      expected=BlueUnovaStarterGift::OPTIONS.map { |sp| GameData::Species.get(sp).name }+["Voltar"]
+      raise "unexpected native starter menu" unless prompt==BlueUnovaStarterGift::LINE && choices==expected && default==4
       $blue_starter_menu_calls+=1
       $blue_starter_choices.shift
     end
@@ -103,7 +103,8 @@ begin
   PluginManager.runPlugins
   BlueMapIDComposedQA.run_bianca
 rescue Exception => e
-  note=([e.class.to_s,e.message]+Array(e.backtrace).first(10)).join("\n")
+  details=e.cause ? [e.cause.class.to_s,e.cause.message]+Array(e.cause.backtrace).first(4) : []
+  note=([e.class.to_s,e.message]+details+Array(e.backtrace).first(10)).join("\n")
   File.binwrite(File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"stage.txt"),note)
   warn note
   exit! 1
