@@ -4,6 +4,7 @@ module BlueKalosShalourGym
   BADGE = "RUMBLE".freeze
   READY_FILE = "Data/blue-kalos-shalour-gym-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_SHALOUR_GYM_V1_READY".freeze
+  KORRINA_EVENT = [1501, "KALOS_SHALOUR_KORRINA", 9, 4].freeze
   TRAINERS = {
     shun: [:BLUE_KALOS_SHALOUR_SKATER_M, "Shun", "shalour_shun_won"],
     dash: [:BLUE_KALOS_SHALOUR_SKATER_M, "Dash", "shalour_dash_won"],
@@ -85,19 +86,47 @@ module BlueKalosShalourGym
     true
   end
 
+  def self.leader_contact?(local, map, actor)
+    return false unless local && flags.equal?(local) && arena_open? && map &&
+                        $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = KORRINA_EVENT
+    event = events[id]
+    !!(event && event.id == id && event.map_id == map.map_id && event.name == name &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.claim_tm(local)
-    return false if local["shalour_tm98_received"] == true
+    return false if @claiming_tm
+    map, actor, bag = $game_map, $game_player, $bag
+    return false unless leader_contact?(local, map, actor) && ready? &&
+                        bag && bag.respond_to?(:quantity) &&
+                        local["shalour_korrina_won"] == true &&
+                        !local.key?("shalour_tm98_received")
+    state = BlueKalosOpening.regional_state
+    return false unless state && defined?(BlueRegions) &&
+                        state["achievements"].is_a?(Hash) &&
+                        state["achievements"][REGION].is_a?(Array) &&
+                        BlueRegions.local_achievements(state, REGION).include?(BADGE)
     tm = GameData::Item.try_get(:TM98)
     unless tm && tm.respond_to?(:move) && tm.move == :POWERUPPUNCH
       pbMessage(_INTL("A MT de Power-Up Punch ainda não está disponível nesta edição."))
       return false
     end
-    unless pbReceiveItem(:TM98)
-      pbMessage(_INTL("Korrina: Volte quando houver espaço para a MT."))
-      return false
+    @claiming_tm = true
+    begin
+      before = bag.quantity(:TM98)
+      unless pbReceiveItem(:TM98) && bag.quantity(:TM98) == before + 1
+        pbMessage(_INTL("Korrina: Volte quando houver espaço para a MT."))
+        return false
+      end
+      local["shalour_tm98_received"] = true
+      true
+    ensure
+      @claiming_tm = false
     end
-    local["shalour_tm98_received"] = true
-    true
   end
 
   def self.korrina
