@@ -82,7 +82,7 @@ def legacy_tools(project):
         sys.path.pop(0)
 
 
-def prepare_preview(root, *, project=PROJECT, build=legacy_tools):
+def prepare_preview(root, *, project=PROJECT, build=legacy_tools, compact_paths=False):
     """Read an isolated baseline and write a non-playable preview, never game/."""
     root = source.safe_cache(root)
     if root == project.resolve():
@@ -101,7 +101,7 @@ def prepare_preview(root, *, project=PROJECT, build=legacy_tools):
     nominal = json.loads((project/"data/regions/johto-source.json").read_text("utf-8"))
     manifest = compatible_manifest(nominal["maps"])
     audit, plan, stage = build(project)
-    with tempfile.TemporaryDirectory(prefix=".johto-author-review-", dir=work) as folder:
+    with tempfile.TemporaryDirectory(prefix="r-" if compact_paths else ".johto-author-review-", dir=work) as folder:
         tmp = Path(folder)
         manifest_path = tmp / "manifest.json"
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
@@ -115,7 +115,8 @@ def prepare_preview(root, *, project=PROJECT, build=legacy_tools):
             (tmp / (name+".json")).write_text(json.dumps(value), encoding="utf-8")
         result = stage(root=root, source=donor, game=game, output=tmp/"preview",
                        manifest_path=manifest_path, audit_path=tmp/"audit.json",
-                       plan_path=tmp/"plan.json", archive=archive)
+                       plan_path=tmp/"plan.json", archive=archive,
+                       **({"compact_paths": True} if compact_paths else {}))
         if (result.get("status")!="GEOMETRY_PREVIEW_ONLY" or len(result.get("maps", []))!=len(geometry.MAP_IDS)
              or result.get("can_install") is not False or result.get("not_playable") is not True):
             raise source.SourceError("Saída inesperada do gerador; prévia não publicada.")

@@ -184,7 +184,7 @@ def combine(layout_stage, final, base, gate_files, gate_report, warp_plan):
     return total
 
 
-def prepare(root, *, project=preview.PROJECT, read=geometry.tar_reader):
+def prepare(root, *, project=preview.PROJECT, read=geometry.tar_reader, compact_paths=False):
     root = source.safe_cache(root)
     require(root!=project.resolve(),"Use uma cópia descartável, nunca a instalação.")
     game = source.safe_cache(root/"game")
@@ -204,7 +204,7 @@ def prepare(root, *, project=preview.PROJECT, read=geometry.tar_reader):
     try:
         shells, parse_layouts, builders, doors, inspect = tools(project)
         require(inspect(base,game,root=root)["maps"]==74,"Prévia original incompleta.")
-        with tempfile.TemporaryDirectory(prefix=".johto-opening-",dir=work) as wd:
+        with tempfile.TemporaryDirectory(prefix="o-" if compact_paths else ".johto-opening-",dir=work) as wd:
             temp = Path(wd)
             pbs = temp/"connections.txt"
             pbs.write_text(canonical_pbs(root,project,read),encoding="utf-8")

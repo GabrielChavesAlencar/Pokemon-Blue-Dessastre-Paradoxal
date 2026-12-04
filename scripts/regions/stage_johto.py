@@ -16,6 +16,7 @@ import json
 import re
 import struct
 import sys
+import os
 import tempfile
 from pathlib import Path
 
@@ -77,7 +78,7 @@ def autotile_slot_used(map_object: RubyObject, slot: int) -> bool:
 
 def stage(*, root: Path, source: Path, game: Path, output: Path,
           manifest_path: Path, audit_path: Path, plan_path: Path,
-          archive: Path) -> dict:
+          archive: Path, compact_paths: bool = False) -> dict:
     """Create new preview atomically. Only synthetic safe map geometry is staged."""
     root = root.resolve()
     source = source.resolve()
@@ -270,8 +271,13 @@ def stage(*, root: Path, source: Path, game: Path, output: Path,
         "Map art remains subject to original authors' licenses and credits.\n").encode()
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".johto-stage-", dir=output.parent) as work:
+    with tempfile.TemporaryDirectory(prefix="s-" if compact_paths else ".johto-stage-", dir=output.parent) as work:
         temporary = Path(work) / "preview"
+        if compact_paths:
+            max_units = max(len(str(temporary / p).encode("utf-16-le")) // 2 for p in assets)
+            if os.name == "nt" and max_units >= 260:
+                raise ValueError("O caminho temporário de Johto ainda excede o limite do Windows.")
+            print(f"MAPID_ELM_COMPACT_PATHS_OK max_utf16={max_units}", flush=True)
         for relative, blob in assets.items():
             destination = temporary / relative
             destination.parent.mkdir(parents=True, exist_ok=True)

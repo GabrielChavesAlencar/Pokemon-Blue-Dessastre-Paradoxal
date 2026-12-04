@@ -108,7 +108,7 @@ def prepare_elm_payload(*, game_scratch: Path, johto_extracted: Path,
     allowed_sprites={p:read(dex/p) for p in (ELM_SPRITE,BALL_SPRITE)}
     # The geometry helper needs archive bytes/PBS in the private .blue-work
     # tree and copies only the manifest-known 90 assets/exterior/index files.
-    with tempfile.TemporaryDirectory(prefix="elm-prologue-source-",dir=area) as scratch:
+    with tempfile.TemporaryDirectory(prefix="e-",dir=area) as scratch:
         root=Path(scratch)
         g=root/"game"
         work=root/".blue-work"
@@ -139,8 +139,8 @@ def prepare_elm_payload(*, game_scratch: Path, johto_extracted: Path,
             write_new(g/"Data"/p.name,read(p,limit=2_000_000))
         for rel in ("Data/MapInfos.rxdata","Data/Tilesets.rxdata",*opening.ASSETS):
             write_new(g/rel,read(dex/rel,limit=2_000_000))
-        preview.prepare_preview(root,project=project)
-        out,receipt=opening.prepare(root,project=project,read=read_archive)
+        preview.prepare_preview(root,project=project,compact_paths=True)
+        out,receipt=opening.prepare(root,project=project,read=read_archive,compact_paths=True)
         if receipt["status"]!="AUTHORED_OPENING_STRUCTURAL_PREVIEW_NOT_PLAYABLE":
             raise ValueError("Unexpected regenerated geometry scope")
         staged=json.loads(read(out/"johto-stage.json"))
