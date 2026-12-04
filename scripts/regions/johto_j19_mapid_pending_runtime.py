@@ -5,7 +5,8 @@ from dataclasses import dataclass
 import hashlib
 import json
 
-from johto_ice_depths import LAND
+from johto_blackthorn_approach import BOTTOM_EAST
+from johto_ice_depths import CACHE, LAND, NEXT, PIT_X, RESET, START_X, TRACKS
 from johto_blackthorn_stage_ownership import SCOPE
 from johto_j19_mapid_bindings import SHA256, _unique_object
 from johto_j19_mapid_static_references import (
@@ -146,10 +147,14 @@ def _ice_controls(plan, rooms, thresholds):
         raise ValueError("Atores do quebra-cabeça de gelo ou HM inválidos")
     p = "JH_J16_ICE_DEPTHS_"
     for i, (r, h) in enumerate(zip(rocks, pits, strict=True)):
-        _actor(rooms[B2], r, f"{p}ROCK{i}", f"BlueJohtoIceDepths.push({i})", touch=False, hidden=True)
-        _actor(rooms[B2], h, f"{p}PIT{i}", f"BlueJohtoIceDepths.pit({i})", hidden=True)
-    _actor(rooms[B2], reset, p + "RESET", "BlueJohtoIceDepths.reset", touch=False)
-    _actor(rooms[B3], item, p + "HM", "BlueJohtoIceDepths.claim", touch=False, hidden=True)
+        rock_at = _actor(rooms[B2], r, f"{p}ROCK{i}", f"BlueJohtoIceDepths.push({i})", touch=False, hidden=True)
+        pit_at = _actor(rooms[B2], h, f"{p}PIT{i}", f"BlueJohtoIceDepths.pit({i})", hidden=True)
+        if rock_at != (START_X, TRACKS[i]) or pit_at != (PIT_X, TRACKS[i]):
+            raise ValueError("Uma rocha ou poço saiu do trilho físico original")
+    reset_at = _actor(rooms[B2], reset, p + "RESET", "BlueJohtoIceDepths.reset", touch=False)
+    item_at = _actor(rooms[B3], item, p + "HM", "BlueJohtoIceDepths.claim", touch=False, hidden=True)
+    if reset_at != RESET or item_at != CACHE:
+        raise ValueError("Posição original do reinício ou HM de Ice Path diverge")
     return PendingIceControls(tuple(rocks), tuple(pits), reset, item, hm)
 
 
@@ -211,7 +216,7 @@ def project_pending_runtime(*, ledger: bytes, legacy_reviews: tuple[LegacyMapRev
             for i, ((origin, target), row) in enumerate(zip(((ICE, B1), (B1, B2), (B2, B3)), links, strict=True)):
                 gate = _gate(method, i, row, origin, target, f"JH_J16_ICE_DEPTHS_DOWN{i}",
                              f"BlueJohtoIceDepths.down({i})", stable, legacy, rooms)
-                if gate.landing != LAND[i]:
+                if gate.landing != LAND[i] or (i and gate.trigger != NEXT[i - 1]):
                     raise ValueError("A chegada numa escada diverge da planta autoral")
                 stairs.append(gate)
             controls = _ice_controls(plan, rooms, stairs)
@@ -222,8 +227,11 @@ def project_pending_runtime(*, ledger: bytes, legacy_reviews: tuple[LegacyMapRev
             sides = {dst for _, dst in BLACKTHORN_EDGES[2:len(links)]}
             _blackthorn_receipt(plan, sides, legacy)
             for i, ((origin, target), row) in enumerate(zip(BLACKTHORN_EDGES[:len(links)], links, strict=True)):
-                gates.append(_gate(method, i, row, origin, target, f"JH_J16_BLACKTHORN_GO{i}",
-                                   f"BlueJohtoBlackthornApproach.enter({i})", stable, legacy, rooms))
+                gate = _gate(method, i, row, origin, target, f"JH_J16_BLACKTHORN_GO{i}",
+                             f"BlueJohtoBlackthornApproach.enter({i})", stable, legacy, rooms)
+                if i == 0 and gate.trigger != BOTTOM_EAST.trigger:
+                    raise ValueError("O gatilho original leste de B3F não pode ser movido")
+                gates.append(gate)
         else:
             _options(plan, ("links",))
             if len(links) not in (1, 2):

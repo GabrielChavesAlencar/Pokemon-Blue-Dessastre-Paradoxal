@@ -38,8 +38,9 @@ class JohtoPendingRuntimeProjectionTests(unittest.TestCase):
                            x=point[0], y=point[1], pages=pages)
         return eid
 
-    def gate(self, role, target, actor, script, dest, reverse):
-        point = (13 + len(self.rooms[role].attrs["@events"]), 15)
+    def gate(self, role, target, actor, script, dest, reverse, *, point=None):
+        if point is None:
+            point = (13 + len(self.rooms[role].attrs["@events"]), 15)
         eid = self.event(role, actor, event_page(script=script, touch=True), point)
         self.event(target, reverse, _warp(self.legacy[role], (13, 16), 4), (16, 18))
         return [self.legacy[role], eid, list(point), [self.legacy[target], *dest]]
@@ -50,21 +51,21 @@ class JohtoPendingRuntimeProjectionTests(unittest.TestCase):
         r44 = self.gate(pending.R44, pending.ICE, "JH_J16_R44_ICE_MOUTH", "BlueJohtoRoute44Ice.enter(1)",
                         (8, 5, 2), "JH_J16_R44_BACK_TO_R44")
         stairs = [self.gate(left, right, f"JH_J16_ICE_DEPTHS_DOWN{i}", f"BlueJohtoIceDepths.down({i})",
-                            pending.LAND[i], f"JH_J16_ICE_DEPTHS_UP{i}")
+                            pending.LAND[i], f"JH_J16_ICE_DEPTHS_UP{i}", point=pending.NEXT[i - 1] if i else None)
                   for i, (left, right) in enumerate(((pending.ICE, pending.B1), (pending.B1, pending.B2),
                                                     (pending.B2, pending.B3)))]
         rocks, pits = [], []
         for i in range(4):
             rocks.append(self.event(pending.B2, f"JH_J16_ICE_DEPTHS_ROCK{i}",
-                                    event_page(script=f"BlueJohtoIceDepths.push({i})"), (6, 3 + i), hidden=True))
+                                    event_page(script=f"BlueJohtoIceDepths.push({i})"), (pending.START_X, pending.TRACKS[i]), hidden=True))
             pits.append(self.event(pending.B2, f"JH_J16_ICE_DEPTHS_PIT{i}",
                                     event_page(script=f"BlueJohtoIceDepths.pit({i})", touch=True),
-                                    (11, 3 + i), hidden=True))
-        reset = self.event(pending.B2, "JH_J16_ICE_DEPTHS_RESET", event_page(script="BlueJohtoIceDepths.reset"), (8, 3))
+                                    (pending.PIT_X, pending.TRACKS[i]), hidden=True))
+        reset = self.event(pending.B2, "JH_J16_ICE_DEPTHS_RESET", event_page(script="BlueJohtoIceDepths.reset"), pending.RESET)
         item = self.event(pending.B3, "JH_J16_ICE_DEPTHS_HM", event_page(script="BlueJohtoIceDepths.claim"),
-                          (7, 5), hidden=True)
+                          pending.CACHE, hidden=True)
         black = [self.gate(left, right, f"JH_J16_BLACKTHORN_GO{i}", f"BlueJohtoBlackthornApproach.enter({i})",
-                           (7, 8, 4), f"JH_J16_BLACKTHORN_BACK{i}")
+                           (7, 8, 4), f"JH_J16_BLACKTHORN_BACK{i}", point=pending.BOTTOM_EAST.trigger if i == 0 else None)
                  for i, (left, right) in enumerate(pending.BLACKTHORN_EDGES)]
         cave = [self.gate(left, pending.WEST, f"JH_J19_DARK_CAVE_GO{i}", f"BlueJohtoDarkCave.enter({i})",
                            (7 + i, 8, 4), f"JH_J19_DARK_CAVE_BACK{i}")
@@ -144,7 +145,7 @@ class JohtoPendingRuntimeProjectionTests(unittest.TestCase):
 
     def test_unverified_bytes_duplicate_methods_wrong_controls_and_wrong_scope_refused(self):
         for issue in ("registration-digest", "repeat-method", "wrong-controls", "fake-mahogany",
-                      "late-without-east", "bad-isolated-receipt"):
+                      "late-without-east", "bad-isolated-receipt", "shifted-rock", "shifted-fixed-stair"):
             with self.subTest(issue=issue):
                 self.build()
                 if issue == "repeat-method":
@@ -155,6 +156,12 @@ class JohtoPendingRuntimeProjectionTests(unittest.TestCase):
                     self.plans[0]["links"][0][0] = self.legacy[pending.ICE]
                 elif issue == "late-without-east":
                     self.plans[2]["links"].pop()
+                elif issue == "shifted-rock":
+                    self.rooms[pending.B2].attrs["@events"][self.plans[1]["rocks"][0]].attrs["@y"] += 1
+                elif issue == "shifted-fixed-stair":
+                    row = self.plans[1]["stairs"][1]
+                    row[2][1] += 1
+                    self.rooms[pending.B1].attrs["@events"][row[1]].attrs["@y"] = row[2][1]
                 args = self.inputs()
                 if issue == "registration-digest":
                     args["reviewed_registrations"] += b" "
