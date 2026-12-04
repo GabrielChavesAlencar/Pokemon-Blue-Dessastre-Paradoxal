@@ -7,6 +7,12 @@ module BlueKalosLeagueEntry
   INITIAL_CHAMBERS = %w[malva siebold].freeze
   EXTRA_CHAMBERS = %w[wikstrom drasna].freeze
   CHAMBER_KEYS = (INITIAL_CHAMBERS + EXTRA_CHAMBERS).freeze
+  CHAMBER_EVENTS = {
+    malva: [5101, "LEAGUE_MALVA", 10, 5].freeze,
+    siebold: [5101, "LEAGUE_SIEBOLD", 10, 5].freeze,
+    wikstrom: [5201, "LEAGUE_WIKSTROM", 10, 5].freeze,
+    drasna: [5201, "LEAGUE_DRASNA", 10, 5].freeze
+  }.freeze
 
   def self.flags
     BlueKalosVictoryRoad.flags if defined?(BlueKalosVictoryRoad)
@@ -161,29 +167,52 @@ module BlueKalosLeagueEntry
     BlueKalosLeagueWings.roster_for(key)
   end
 
+  def self.chamber_contact?(local, record, key, map, actor, player)
+    spec = CHAMBER_EVENTS[key]
+    return false unless spec && flags.equal?(local) && attempt(local).equal?(record) && room_open? &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = spec
+    event = events[id]
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.battle(key)
-    local = flags
+    return false if @chamber_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
     roster = roster_for(key)
     record = attempt(local)
     return room_blocked unless local && roster && record && room_open?
+    return false unless chamber_contact?(local, record, key, map, actor, player)
     receipt = key.to_s
     if record["wins"][receipt] == true
       pbMessage(_INTL("Esta câmara já foi vencida nesta tentativa. A saída está livre."))
       return false
     end
-    return false unless pbConfirmMessage(_INTL("Começar a batalha contra {1}?", roster[1])) &&
-                        flags.equal?(local) && attempt(local).equal?(record) && room_open? && roster_for(key) == roster
-    decision = native_result(*roster)
-    return false unless flags.equal?(local) && attempt(local).equal?(record) && room_open? && roster_for(key) == roster
-    if decision == 1
-      record["wins"][receipt] = true
-      pbMessage(_INTL("Vitória registrada para esta tentativa. Volte pela porta sul."))
-      return true
+    @chamber_active = true
+    begin
+      return false unless pbConfirmMessage(_INTL("Começar a batalha contra {1}?", roster[1])) &&
+                          chamber_contact?(local, record, key, map, actor, player) &&
+                          roster_for(key) == roster && record["wins"][receipt] != true
+      decision = native_result(*roster)
+      return false unless chamber_contact?(local, record, key, map, actor, player) &&
+                          roster_for(key) == roster && record["wins"][receipt] != true
+      if decision == 1
+        record["wins"][receipt] = true
+        pbMessage(_INTL("Vitória registrada para esta tentativa. Volte pela porta sul."))
+        return true
+      end
+      if [2, 3, 5].include?(decision)
+        replace_attempt(local, "failed")
+        pbMessage(_INTL("A tentativa acabou sem vitória. Volte pela saída, cuide da equipe e registre uma nova no balcão."))
+      end
+      false
+    ensure
+      @chamber_active = false
     end
-    if [2, 3, 5].include?(decision)
-      replace_attempt(local, "failed")
-      pbMessage(_INTL("A tentativa acabou sem vitória. Volte pela saída, cuide da equipe e registre uma nova no balcão."))
-    end
-    false
   end
 end

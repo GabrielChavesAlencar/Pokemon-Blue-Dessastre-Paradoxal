@@ -1,0 +1,31 @@
+name: "Kalos · K13 quatro câmaras e tentativa da Elite"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k13-elite.yml'
+      - 'tests/kalos_campaign_k13_elite.rb'
+      - 'scripts/regions/KalosLeagueEntry.rb'
+      - 'scripts/regions/KalosLeagueWings.rb'
+      - 'scripts/regions/kalos_league_entry.py'
+      - 'scripts/regions/kalos_league_wings.py'
+permissions:
+  contents: read
+jobs:
+  source-elite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosLeagueEntry.rb
+            /scripts/regions/KalosLeagueWings.rb
+            /scripts/regions/kalos_league_entry.py
+            /scripts/regions/kalos_league_wings.py
+            /tests/kalos_campaign_k13_elite.rb
+      - name: Testar identidade das câmaras e tentativa isolada sem motor
+        run: ruby tests/kalos_campaign_k13_elite.rb
