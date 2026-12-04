@@ -40,6 +40,7 @@ jobs:
           python qa/unova_campaign/un02_route2_preflight.py
           python qa/unova_campaign/un02_route2_draft.py "$RUNNER_TEMP/blue-unova-route2-preview"
           python qa/unova_campaign/un03_striaton_dreamyard_preview.py "$RUNNER_TEMP/blue-unova-striaton-preview"
+          python qa/unova_campaign/un03_striaton_dreamyard_passability.py
           python qa/unova_campaign/un02_bianca_house_draft.py
           python qa/unova_campaign/un02_bianca_access.py
           python -m unittest discover -v -s tests -p 'test_unova_u07_events.py'
