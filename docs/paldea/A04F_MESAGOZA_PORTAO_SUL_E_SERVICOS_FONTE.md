@@ -43,3 +43,8 @@ A conferência in-memory com a paleta real de Kanto manteve os mesmos
 das aproximações e preservou **221 registros** da fonte. Poco Path,
 academia, portões leste/oeste e santuário não foram ligados; não houve
 gravação, portas ativas, NPCs, cenas, cobrança, cura ou respawn.
+
+Nota A04h: a [pesquisa da luta original](A04H_NEMONA_SEGUNDA_LUTA_FONTE.md)
+confirmou que também é possível seguir após perder. O gate futuro
+deve exigir a conclusão real do encontro, não só uma vitória. As
+posições, as regras de serviço e o bloqueio deste lote não mudaram.

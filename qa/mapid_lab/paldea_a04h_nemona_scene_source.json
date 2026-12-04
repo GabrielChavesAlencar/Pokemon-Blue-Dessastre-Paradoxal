@@ -1,0 +1,96 @@
+{
+  "schema": "blue-mapid-paldea-a04h-nemona-gate-source-v1",
+  "scope": "source_only_no_scene_or_travel",
+  "sources": {
+    "scene": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_2#The_Price_of_Admission",
+    "branch": "https://bulbapedia.bulbagarden.net/wiki/Nemona#Second_battle",
+    "crosscheck": "https://www.serebii.net/pokearth/paldea/southprovinceareaone.shtml",
+    "official": "https://press.pokemon.com/pt-BR/NEW-DETAILS-REVEALED-FOR-POKEMON-SCARLET-AND-POKEMON-VIOLET-INCLUDING-"
+  },
+  "actor": {
+    "canonical": "Nemona",
+    "source_map": 8012,
+    "appearance": "catches_up_to_player_at_city_gate",
+    "overworld_sprite": null,
+    "battle_sprite": null,
+    "placed": false
+  },
+  "position": {
+    "gate_approach": [
+      28,
+      1
+    ],
+    "cap": [
+      28,
+      0
+    ],
+    "encounter_tile": null
+  },
+  "battle": {
+    "number": 2,
+    "player_tera": false,
+    "starter_selection": "stored_initial_partner_choice",
+    "first_opponents": {
+      "SPRIGATITO": {
+        "species": "QUAXLY",
+        "ability": "TORRENT",
+        "moves": [
+          "POUND",
+          "GROWL",
+          "WATERGUN",
+          "WORKUP"
+        ]
+      },
+      "FUECOCO": {
+        "species": "SPRIGATITO",
+        "ability": "OVERGROW",
+        "moves": [
+          "SCRATCH",
+          "TAILWHIP",
+          "LEAFAGE",
+          "BITE"
+        ]
+      },
+      "QUAXLY": {
+        "species": "FUECOCO",
+        "ability": "BLAZE",
+        "moves": [
+          "TACKLE",
+          "LEER",
+          "EMBER",
+          "ROUND"
+        ]
+      }
+    },
+    "first_common": {
+      "level": 8,
+      "gender": "male",
+      "item": null,
+      "tera": null
+    },
+    "second": {
+      "species": "PAWMI",
+      "level": 9,
+      "gender": "male",
+      "item": null,
+      "ability": "STATIC",
+      "moves": [
+        "THUNDERSHOCK"
+      ],
+      "tera": "ELECTRIC",
+      "tera_at": "first_opportunity_if_sent"
+    },
+    "reward_win": {
+      "money": 540,
+      "revives_after_scene": 3
+    },
+    "reward_loss": null
+  },
+  "progression": {
+    "win": "native_story_continues_after_encounter",
+    "loss": "native_story_continues_without_blackout",
+    "other": "no_inference_or_open_gate",
+    "late_revisit": "require_own_native_evidence_no_replay",
+    "live_receipt": null
+  }
+}
