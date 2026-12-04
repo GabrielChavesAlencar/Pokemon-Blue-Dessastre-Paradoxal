@@ -88,9 +88,13 @@ Dir.mktmpdir("kalos-k13-elite-source") do |fixture|
     $confirm=false
     check(!entry.registrar && !entry.room_open?,"decline registered attempt")
     $confirm=true
-    check(entry.registrar && entry.room_open? && !wings.room_open?,"new attempt not scoped")
+    check(entry.registrar && entry.room_open? && wings.room_open? &&
+          !entry.initial_rooms_clear? && !wings.all_rooms_clear?, "new attempt not scoped")
+    File.unlink(wings::READY_FILE)
     face.call(:wikstrom)
-    check(!entry.battle(:wikstrom) && $fights.empty?,"extra chambers skipped first pair")
+    check(!entry.battle(:wikstrom) && $fights.empty?,"extra chamber without own readiness accepted")
+    File.write(wings::READY_FILE,wings::READY_VALUE)
+    check(wings.room_open? && !entry.initial_rooms_clear?,"authored optional wings order changed")
     face.call(:siebold)
     check(!entry.battle(:malva) && $fights.empty?,"same event ID in other wing permitted")
     face.call(:malva)
@@ -114,11 +118,11 @@ Dir.mktmpdir("kalos-k13-elite-source") do |fixture|
     check(!entry.battle(:malva) && entry.attempt["wins"].empty?,"new actor contact credited old result")
     face.call(:siebold)
     $on_confirm=-> { check(!entry.battle(:siebold),"nested confirmation reentered chamber") }
-    check(entry.battle(:siebold) && !entry.battle(:siebold) && !wings.room_open?,
+    check(entry.battle(:siebold) && !entry.battle(:siebold) && !entry.initial_rooms_clear?,
           "initial chamber order/once changed")
     face.call(:malva)
-    check(entry.battle(:malva) && wings.room_open? && !wings.all_rooms_clear?,
-          "first two wins did not open exactly the extra wings")
+    check(entry.battle(:malva) && entry.initial_rooms_clear? && !wings.all_rooms_clear?,
+          "first two wins did not remain scoped to their rooms")
     face.call(:drasna)
     $result=5
     check(!entry.battle(:drasna) && entry.attempt=={"schema"=>1,"status"=>"failed","wins"=>{}} &&
@@ -137,4 +141,4 @@ Dir.mktmpdir("kalos-k13-elite-source") do |fixture|
           !wings.all_rooms_clear?, "abandon did not clear attempt")
   end
 end
-puts "KALOS_K13_SOURCE_ELITE_OK rooms=4_exact_same_ids_scoped initial_pair=required attempt=isolated draw_cancel_retry=guarded champion=not_awarded"
+puts "KALOS_K13_SOURCE_ELITE_OK rooms=4_exact_same_ids_scoped optional_wings=ready_any_order attempt=isolated draw_cancel_retry=guarded champion=not_awarded"
