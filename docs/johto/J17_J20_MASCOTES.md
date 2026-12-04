@@ -33,7 +33,8 @@ em ID, posição e direção no mesmo ponto. Sem a revisão, nenhuma opção fic
 A [lista de terreno fixada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf/qa/mapid_lab/johto_lab_candidate.json)
 confirma Ecruteak (1006), Route 41 (1043) e Whirl Islands/B1F/B2F/B3F
 (1044–1047) como terrenos de origem. Não comprova câmara/trigger de Lugia,
-um topo autoral de Bell Tower, nem transferências recíprocas. Não confundir
+um topo autoral de Bell Tower, nem transferências recíprocas. Tower Path (1015)
+e Battle Tower (1042) são nomes e papéis diferentes; nenhum é a arena. Não confundir
 Burned Tower ou seu porão com a arena de Ho-Oh. Não reservar novos IDs aqui.
 
 ## Próximas etapas que dependem de prova real
@@ -50,3 +51,7 @@ Burned Tower ou seu porão com a arena de Ho-Oh. Não reservar novos IDs aqui.
    duplicação. Derrota não respawna automaticamente; eventual revanche exige
    projeto separado com recibo pós-Liga renovado. Testar ambas as ordens e
    continuidade exclusivamente em perfis descartáveis antes de contar jogabilidade.
+
+## Resultado da rodada destacada
+
+[GitHub Actions](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47327525863/job/145022416221): 4 caminhos de política em fixture, 2 arenas separadas, 1 endereço comum sintético, 0 montagens e 0 gravações. Inclui rejeição de ritual de outro mascote na mesma aventura, digest trocado, retorno divergente e conclusão de outra Liga. Regressões Kimono e lendários antigos passaram. Sem mudança no percentual de fases aceitas ou mapas jogáveis.
