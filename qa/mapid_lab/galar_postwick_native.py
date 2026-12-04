@@ -18,7 +18,7 @@ BRANCH = "refs/heads/qa/mapid-pilot-galar-postwick-native"
 PROBE = "galar_postwick_native.rb"
 DONOR = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
 MAP = re.compile(r"Map[0-9]+\.rxdata\Z", re.IGNORECASE)
-EXPECTED = {"save": "27,19,92,2", "reload": "12,16,18,0"}
+EXPECTED = {"prepare": "0,0,0,0", "save": "27,19,92,2", "reload": "12,16,18,0"}
 
 
 def sha(path):
@@ -36,8 +36,19 @@ def inject(raw):
     hook = "    Game.set_up_system"
     check(script.count(hook) == 1 and "BlueMapIDGalarPostwickNative" not in script, "unexpected proof hook")
     probe = '''    begin
-      load "Data/galar_postwick_native.rb"
-      BlueMapIDGalarPostwickNative.run
+      if ENV.fetch("BLUE_MAPID_GALAR_PHASE") == "prepare"
+        # Sole purpose: prove the pinned Kanto base reached its normal Main
+        # after compilation, before any Postwick file was ever present.
+        root = File.realpath(ENV.fetch("BLUE_MAPID_GALAR_PROFILE"))
+        nonce = ENV.fetch("BLUE_MAPID_GALAR_NONCE")
+        raise "non-isolated compile probe" unless File.basename(root).casecmp?("blue-mapid-gd06-profile") &&
+          nonce.match?(/\\A[0-9a-f]{24}\\z/) && !File.exist?("Data/Map7000.rxdata")
+        File.binwrite(File.join(root,"prepare.txt"),
+          [nonce,"MAPID_GALAR_GD06_WINDOWS_POSTWICK_LOAD_WALK_SEALED_EDGES_SAVE_OK","prepare",7000,0,0,0,0].join(","))
+      else
+        load "Data/galar_postwick_native.rb"
+        BlueMapIDGalarPostwickNative.run
+      end
     rescue Exception => error
       File.binwrite(File.join(ENV.fetch("BLUE_MAPID_GALAR_PROFILE"),"error.txt"), error.full_message)
       exit! 1
@@ -88,45 +99,7 @@ def run(game, kanto_receipt, mesa, receipt):
     proved = json.loads(kanto_receipt.read_text(encoding="utf8"))
     check(proved["marker"] == KANTO_MARKER and proved["installed_in_sandbox"] == 178,
           "missing verified Kanto predecessor")
-    layout = json.loads((HERE / "galar_postwick_layout.json").read_bytes())
-    output = runner / "blue-postwick-overlay"
-    staged = stage(game, output, layout)
-    check(staged["source_palette_sha256"] == PNG_SHA and staged["walkable_static_cells"] == 564
-          and staged["existing_tiles"] == 69 and staged["events"] == 0,
-          "static Postwick receipt mismatch")
-
     data = game / "Data"
-    old_maps = {p: sha(p) for p in data.iterdir() if MAP.fullmatch(p.name)}
-    index_p = data / "MapInfos.rxdata"
-    tiles_p = data / "Tilesets.rxdata"
-    art_name = loads(tiles_p.read_bytes())[staged["tileset_id"]].attrs["@tileset_name"].decode("ascii")
-    art_p = game / "Graphics/Tilesets" / (art_name + ".png")
-    old_data = {p: sha(p) for p in (tiles_p, art_p)}
-    check(old_data[art_p] == PNG_SHA and len(old_maps) == 385,
-          "expected the 207 Decades and 178 Kanto maps with the real Kanto art")
-    original = loads(index_p.read_bytes())
-    connections_p = data / "map_connections.dat"
-    prior_conn = sha(connections_p)
-    connections = loads(connections_p.read_bytes())
-    check(isinstance(connections, list)
-          and all(isinstance(row, list) and len(row) >= 4 and 7000 not in (row[0], row[3])
-                  for row in connections), "unreviewed connections table or Postwick already linked")
-    out_map = data / "Map7000.rxdata"
-    probe_file = data / PROBE
-    check(7000 not in original and all(not os.path.lexists(p) for p in (out_map, probe_file)),
-          "Map7000 or probe already exists")
-    order = max(r.attrs["@order"] for r in original.values()) + 1
-    entry = obj("RPG::MapInfo", name=b"Postwick", parent_id=0, order=order,
-                expanded=False, scroll_x=0, scroll_y=0)
-    raw = (output / "Map7000.rxdata").read_bytes()
-    check(sha(output / "Map7000.rxdata") == staged["map_sha256"], "unexpected map generated")
-    with out_map.open("xb") as f:
-        f.write(raw)
-    index_p.write_bytes(serialize({**original, 7000: entry}))
-    with probe_file.open("xb") as f:
-        f.write(Path(__file__).with_suffix(".rb").read_bytes())
-    print("MAPID_GALAR_POSTWICK_OVERLAY_STAGED", flush=True)
-
     scripts = data / "Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     for filename in ("opengl32.dll", "libglapi.dll", "libgallium_wgl.dll"):
@@ -174,7 +147,50 @@ def run(game, kanto_receipt, mesa, receipt):
             check(i < count and not list((profile/"saves").iterdir()),
                   f"Game.exe {mode} supplied neither matching evidence nor a clean compile: {tail}")
 
-    pid_save, attempts = execute("save", True)
+    _, compile_attempts = execute("prepare", True)
+    check((data / "PluginScripts.rxdata").is_file() and not (data / "blue-compile-request.txt").exists()
+          and not list((profile / "saves").iterdir()),
+          "the pinned Kanto base did not precompile cleanly without the overlay")
+    print("MAPID_GALAR_KANTO_BASE_PRECOMPILED_BEFORE_OVERLAY", flush=True)
+    layout = json.loads((HERE / "galar_postwick_layout.json").read_bytes())
+    output = runner / "blue-postwick-overlay"
+    staged = stage(game, output, layout)
+    check(staged["source_palette_sha256"] == PNG_SHA and staged["walkable_static_cells"] == 564
+          and staged["existing_tiles"] == 69 and staged["events"] == 0,
+          "static Postwick receipt mismatch")
+
+    old_maps = {p: sha(p) for p in data.iterdir() if MAP.fullmatch(p.name)}
+    index_p = data / "MapInfos.rxdata"
+    tiles_p = data / "Tilesets.rxdata"
+    art_name = loads(tiles_p.read_bytes())[staged["tileset_id"]].attrs["@tileset_name"].decode("ascii")
+    art_p = game / "Graphics/Tilesets" / (art_name + ".png")
+    old_data = {p: sha(p) for p in (tiles_p, art_p)}
+    check(old_data[art_p] == PNG_SHA and len(old_maps) == 385,
+          "expected the 207 Decades and 178 Kanto maps with the real Kanto art")
+    original = loads(index_p.read_bytes())
+    connections_p = data / "map_connections.dat"
+    prior_conn = sha(connections_p)
+    connections = loads(connections_p.read_bytes())
+    check(isinstance(connections, list)
+          and all(isinstance(row, list) and len(row) >= 4 and 7000 not in (row[0], row[3])
+                  for row in connections), "unreviewed connections table or Postwick already linked")
+    out_map = data / "Map7000.rxdata"
+    probe_file = data / PROBE
+    check(7000 not in original and all(not os.path.lexists(p) for p in (out_map, probe_file)),
+          "Map7000 or probe already exists")
+    order = max(r.attrs["@order"] for r in original.values()) + 1
+    entry = obj("RPG::MapInfo", name=b"Postwick", parent_id=0, order=order,
+                expanded=False, scroll_x=0, scroll_y=0)
+    raw = (output / "Map7000.rxdata").read_bytes()
+    check(sha(output / "Map7000.rxdata") == staged["map_sha256"], "unexpected map generated")
+    with out_map.open("xb") as f:
+        f.write(raw)
+    index_p.write_bytes(serialize({**original, 7000: entry}))
+    with probe_file.open("xb") as f:
+        f.write(Path(__file__).with_suffix(".rb").read_bytes())
+    print("MAPID_GALAR_POSTWICK_OVERLAY_STAGED", flush=True)
+
+    pid_save, _ = execute("save", False)
     saved = collect_saved_game(profile)
     pid_reloaded, _ = execute("reload", False)
     check(pid_save != pid_reloaded and collect_saved_game(profile) == saved,
@@ -182,13 +198,15 @@ def run(game, kanto_receipt, mesa, receipt):
     check((data / "PluginScripts.rxdata").is_file()
           and not (data / "blue-compile-request.txt").exists(),
           "compile did not finish cleanly")
-    check(loads(index_p.read_bytes()) == {**original, 7000: entry}
-          and {p for p in data.iterdir() if MAP.fullmatch(p.name)} == {*old_maps, out_map}
-          and sha(out_map) == staged["map_sha256"]
-          and all(sha(p) == h for p, h in {**old_data, **old_maps}.items()),
-          "attempt changed unrelated maps, index records, or palette bytes")
-    # Kanto's compiler may rebuild the connections table from PBS on first
-    # launch. Compare scope again even if the compiled bytes legitimately moved.
+    check(loads(index_p.read_bytes()) == {**original, 7000: entry}, "native proof rewrote map index")
+    check({p for p in data.iterdir() if MAP.fullmatch(p.name)} == {*old_maps, out_map},
+          "native proof changed the expected map inventory")
+    check(sha(out_map) == staged["map_sha256"], "native proof rewrote authored Postwick bytes")
+    changes = [p.relative_to(game).as_posix() for p, h in {**old_data, **old_maps}.items() if sha(p) != h]
+    check(not changes, "files changed after precompile: " + ", ".join(changes[:15]))
+    # Only check the compiled baseline; the native Postwick probe must not
+    # add a connection or touch the game's configured graph at all.
+    check(sha(connections_p) == prior_conn, "native route changed the compiled connections graph")
     final_conn = loads(connections_p.read_bytes())
     check(isinstance(final_conn, list)
           and all(isinstance(row, list) and len(row) >= 4 and 7000 not in (row[0], row[3])
@@ -197,9 +215,9 @@ def run(game, kanto_receipt, mesa, receipt):
     staged.update(marker=MARKER, commit=os.environ["GITHUB_SHA"], native_postwick_loaded=True,
                   verified_outbound_steps=92, verified_return_steps=18, rejected_caps=2,
                   disposable_save_reloaded=True, save_bytes_unchanged=True,
-                  windows_processes_distinct=True, save_process_attempts=attempts,
+                  windows_processes_distinct=True, kanto_compile_attempts=compile_attempts,
                   other_maps_unchanged=len(old_maps), old_index_records_unchanged=len(original),
-                  connections_recompiled=sha(connections_p) != prior_conn,
+                  postwick_changes_connections=False,
                   native_ui_continue_tested=False, campaign_tested=False, published=False)
     with receipt.open("x", encoding="utf8") as f:
         json.dump(staged, f, indent=2)
