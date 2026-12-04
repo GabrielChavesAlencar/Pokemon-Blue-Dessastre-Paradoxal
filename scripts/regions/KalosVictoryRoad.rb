@@ -4,6 +4,7 @@ module BlueKalosVictoryRoad
   READY_VALUE = "BLUE_KALOS_VICTORY_ROAD_V1_READY".freeze
   BADGES = %w[BUG CLIFF RUMBLE PLANT VOLTAGE FAIRY PSYCHIC ICEBERG].freeze
   VARIANTS = {"CHESPIN" => 0, "FENNEKIN" => 1, "FROAKIE" => 2}.freeze
+  ROBBIE_GATE = [5001, "VICTORY_PORTICO_ROBBIE", 14, 8].freeze
   ACES = {alba: [:BLUE_KALOS_VICTORY_ACE_F, "Alba"], raul: [:BLUE_KALOS_VICTORY_ACE_M, "Raul"]}.freeze
 
   def self.flags
@@ -86,19 +87,42 @@ module BlueKalosVictoryRoad
     end
   end
 
+  def self.robbie_contact?(local, map, actor, player)
+    return false unless local && flags.equal?(local) && badges_ready? && player &&
+                        $player.equal?(player) && map && $game_map.equal?(map) &&
+                        map.respond_to?(:events) && actor && $game_player.equal?(actor) &&
+                        actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = ROBBIE_GATE
+    event = events[id]
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.robbie
-    local = flags
+    return false if @robbie_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
     return entry_blocked unless local && badges_ready?
+    return false unless robbie_contact?(local, map, actor, player)
     if local["kalos_victory_robbie_won"] == true
       pbMessage(_INTL("Robbie: Você já passou pela portaria. Boa caminhada."))
       return false
     end
-    pbMessage(_INTL("Robbie: Reconheço suas oito insígnias. Mostre que está pronto para a trilha."))
-    return false unless native_win?(:BLUE_KALOS_VICTORY_GATE, "Robbie") &&
-                        flags.equal?(local) && badges_ready?
-    local["kalos_victory_robbie_won"] = true
-    pbMessage(_INTL("Robbie: Pode seguir pela estrada."))
-    true
+    @robbie_active = true
+    begin
+      pbMessage(_INTL("Robbie: Reconheço suas oito insígnias. Mostre que está pronto para a trilha."))
+      return false unless robbie_contact?(local, map, actor, player) &&
+                          local["kalos_victory_robbie_won"] != true
+      return false unless native_win?(:BLUE_KALOS_VICTORY_GATE, "Robbie") &&
+                          robbie_contact?(local, map, actor, player) &&
+                          local["kalos_victory_robbie_won"] != true
+      local["kalos_victory_robbie_won"] = true
+      pbMessage(_INTL("Robbie: Pode seguir pela estrada."))
+      true
+    ensure
+      @robbie_active = false
+    end
   end
 
   def self.ace(key)

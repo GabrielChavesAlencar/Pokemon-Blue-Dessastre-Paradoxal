@@ -1,0 +1,31 @@
+name: "Kalos · K12 R21/R22, pórtico e mirante"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k12-victory.yml'
+      - 'tests/kalos_campaign_k12_victory.rb'
+      - 'scripts/regions/KalosVictoryRoad.rb'
+      - 'scripts/regions/kalos_victory_road.py'
+permissions:
+  contents: read
+jobs:
+  source-victory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosSnowbelleGym.rb
+            /scripts/regions/KalosFinalRoutes.rb
+            /scripts/regions/KalosVictoryRoad.rb
+            /scripts/regions/kalos_victory_road.py
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k12_victory.rb
+      - name: Testar portaria e rival sem motor ou cachoeira
+        run: ruby tests/kalos_campaign_k12_victory.rb
