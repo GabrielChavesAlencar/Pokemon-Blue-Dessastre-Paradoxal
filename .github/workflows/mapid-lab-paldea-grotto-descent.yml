@@ -1,0 +1,27 @@
+name: "Blue MapID Lab A03i - descida física unidirecional (sem warp)"
+on:
+  push:
+    branches: [qa/mapid-pilot-paldea-cabo-poco]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-grotto-descent.yml'
+      - 'qa/mapid_lab/paldea_grotto_descent*'
+      - 'qa/mapid_lab/test_paldea_grotto_descent.py'
+permissions:
+  contents: read
+jobs:
+  ledge-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+      - run: |
+          python3 qa/mapid_lab/test_paldea_grotto_descent.py -v
+          python3 qa/mapid_lab/paldea_grotto_descent_engine.py

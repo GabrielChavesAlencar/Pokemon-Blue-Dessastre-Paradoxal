@@ -169,3 +169,5 @@ A03f: [proposta fechada de estrada por Farol → Área Sul 1 → Los Platos](A03
 A03g: [sequência isolada da escada, mirante e retorno](A03G_MIRANTE_NEMONA_ESCADA_SO_FONTE.md). Ainda depende de produtor autêntico de Gruta e Arven e de cena executada no motor; não abre a estrada.
 
 A03h: [patamar de retorno alto em Poco Path](A03H_GRUTA_RETORNO_ALTO_SEM_TRAVESSIA.md), sobreposição inerte com seis células de chegada; não substitui o resgate da Gruta no motor.
+
+A03i: [modelo de descida física sem warp da saliência](A03I_DESCIDA_DA_SALIENCIA_SEM_WARP.md). Não ativa o pouso, o retorno da Gruta ou a estrada; A03 continua parcial.
