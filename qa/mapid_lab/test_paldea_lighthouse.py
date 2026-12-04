@@ -1,6 +1,7 @@
 """Sealed Farol tests; defaults deliberately do not claim source bytes or native play."""
 from copy import deepcopy
 import json
+from hashlib import sha256
 import os
 from pathlib import Path
 import unittest
@@ -71,6 +72,30 @@ class Faro(unittest.TestCase):
         self.assertFalse(proof["runtime_tested"])
         print("MAPID_PALDEA_A03E_STATIC_SEALED_FIXTURE_ONLY",json.dumps(proof,ensure_ascii=False,sort_keys=True))
 
+    def test_exact_readonly_passage_receipt_in_ci_without_archive_or_art(self):
+        rec=port.cabo.json_read(port.cabo.HERE/"paldea_lighthouse_palette_receipt.json")
+        self.assertEqual(rec["schema"],"blue-mapid-paldea-a03e-real-palette-receipt-v1")
+        self.assertEqual(rec["archive_sha256"],"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+        self.assertEqual(rec["pass_table_sha256"],port.cabo.TABLE_HASHES["@passages"])
+        self.assertEqual(rec["controls_sha256"]["Graphics/Tilesets/Outside.png"],port.cabo.SHEET)
+        self.assertEqual(rec["controls_sha256"]["Graphics/Autotiles/Sea without shore.png"],port.cabo.SEA_ART)
+        self.assertEqual(rec["map_sha256"],"d4015b4d166dd985311cdd4f81e710864b1a166de5b326d380bc2ff13103df63")
+        self.assertFalse(rec["native_tested"])
+        self.assertEqual((rec["files_written"],rec["warps"],rec["prior_index_count"]),(0,0,221))
+        plains=port.paint(self.doc)
+        used={v for row in plains for v in row if v}
+        flags={int(k):v for k,v in rec["used_passage_nibbles"].items()}
+        self.assertEqual(used,flags.keys())
+        self.assertEqual(len(flags),38)
+        self.assertTrue(all(type(v) is int and 0<=v<16 for v in flags.values()))
+        masks=[0]*4400
+        for tile,flag in flags.items():
+            masks[tile]=flag
+        self.assertEqual(port.audit(self.doc,plains,masks),rec["stats"])
+        packed=port.cabo.pack(self.doc,rec["palette_slot"],plains)
+        self.assertEqual(sha256(packed).hexdigest(),rec["map_sha256"])
+        print("MAPID_PALDEA_A03E_PINNED_KANTO_PASSAGES_CI_OK",json.dumps(rec["stats"],sort_keys=True))
+
     @unittest.skipUnless(os.getenv("BLUE_PALDEA_FRLG_ROOT"),"verified Kanto archive was not provided")
     def test_exact_kanto_palette_receipt_not_native(self):
         root=Path(os.environ["BLUE_PALDEA_FRLG_ROOT"]).resolve(strict=True)
@@ -78,6 +103,8 @@ class Faro(unittest.TestCase):
         package,proof=port.prepare(lambda rel:port.cabo.read(root,rel),"source",self.doc,self.reg,self.cat)
         self.assertEqual(set(package),{port.WORLD,port.INDEX})
         self.assertEqual(proof["closed_caps"],5)
+        exact=port.cabo.json_read(port.cabo.HERE/"paldea_lighthouse_palette_receipt.json")
+        self.assertEqual(proof["map_sha256"],exact["map_sha256"])
         self.assertFalse(proof["installed"])
         print("MAPID_PALDEA_A03E_VERIFIED_KANTO_PASSAGES_IN_MEMORY",json.dumps(proof,ensure_ascii=False,sort_keys=True))
 
