@@ -1,4 +1,4 @@
-name: Unova - UN02 primeira batalha de N no Game.exe
+name: Unova - UN02 escolha do inicial BW1 no Game.exe
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -15,6 +15,7 @@ on:
       - 'qa/unova_campaign/un02_accumula_center.*'
       - 'qa/unova_campaign/un02_plasma_speech.*'
       - 'qa/unova_campaign/un02_n_first_battle.*'
+      - 'qa/unova_campaign/un02_starter_gift.*'
 permissions:
   contents: read
 concurrency:
@@ -61,7 +62,7 @@ jobs:
           & "$env:ProgramFiles/7-Zip/7z.exe" x $mesaArchive "-o$mesa" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração Mesa falhou' }
           "$env:ProgramFiles/7-Zip" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      - name: Executar derrota e nova tentativa com vitória contra N
+      - name: Provar os três iniciais, cancelamento, equipe cheia e escolha única
         shell: pwsh
         run: |
           python qa/unova_campaign/un02_bianca_native.py "$env:RUNNER_TEMP/blue-un02-stock" "$env:RUNNER_TEMP/blue-un02-frlg.rar" "$env:RUNNER_TEMP/blue-un02-mesa"
