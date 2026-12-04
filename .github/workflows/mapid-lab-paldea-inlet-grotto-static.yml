@@ -32,3 +32,5 @@ jobs:
           python3 qa/mapid_lab/planned_regions_lab_projection.py paldea
           python3 qa/mapid_lab/test_paldea_inlet_grotto.py -v
           python3 qa/mapid_lab/test_paldea_terrain_static_compose.py -v
+          python3 -m py_compile qa/mapid_lab/paldea_prologue_native.py
+          ruby -c qa/mapid_lab/paldea_prologue_native.rb
