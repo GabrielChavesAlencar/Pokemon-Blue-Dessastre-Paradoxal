@@ -1,0 +1,25 @@
+name: "MapID Lab Galar | B01e syntax da prova nativa do inicial"
+on:
+  push:
+    branches: [qa/mapid-galar-b01e-starter-native-parked]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01e-starter-native-draft-syntax.yml'
+      - 'qa/mapid_lab/galar_b01e_starter_scratch*'
+      - 'docs/galar/qa/B01E_STARTER_SCRATCH_WINDOWS_DRAFT.yml'
+permissions:
+  contents: read
+jobs:
+  syntax:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          test ! -e .github/workflows/mapid-lab-galar-b01e-starter-scratch-native.yml
+          python3 -m py_compile qa/mapid_lab/galar_b01e_starter_scratch_native.py
+          ruby -c qa/mapid_lab/galar_b01e_starter_scratch_native.rb
+          ruby -c qa/mapid_lab/galar_b01e_starter_scratch.rb
+          echo 'MAPID_GALAR_B01E_STARTER_WINDOWS_DRAFT_SYNTAX_OK native_runs=0'

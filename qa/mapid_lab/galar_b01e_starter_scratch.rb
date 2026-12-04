@@ -65,20 +65,35 @@ module BlueMapIDGalarStarterScratch
 
     # Future attached scratch scene will call this from its real local Action.
     # It uses ordinary Essentials menu and confirmation; no pretend input.
-    def offer
+    def offer(&on_stage)
       ready = state
       return ready unless ready == :ready
       choices = MOVES.keys
       commands = choices.map { |species| GameData::Species.get(species).name }
       commands << _INTL("Agora não")
-      idx = pbMessage(_INTL("Leon: Escolha seu primeiro parceiro de Galar."),commands,-1)
+      prompt = _INTL("Leon: Escolha seu primeiro parceiro de Galar.")
+      idx = on_stage ? witnessed_commands(prompt,commands,:choice,&on_stage) : pbMessage(prompt,commands,-1)
       return :declined unless idx.is_a?(Integer) && idx >= 0 && idx < choices.length
       choice = choices.fetch(idx)
-      return :declined unless pbConfirmMessage(_INTL("Escolher {1}?",commands.fetch(idx)))
+      confirm = _INTL("Escolher {1}?",commands.fetch(idx))
+      agreed = on_stage ? witnessed_commands(confirm,[_INTL("Sim"),_INTL("Não")],:confirm,&on_stage) == 0 :
+        pbConfirmMessage(confirm)
+      return :declined unless agreed
       grant_confirmed(choice)
     end
 
     private
+
+    def witnessed_commands(prompt,commands,phase)
+      window = pbCreateMessageWindow
+      begin
+        window.letterbyletter = false
+        window.text = prompt
+        pbShowCommands(window,commands,-1) { yield phase }
+      ensure
+        pbDisposeMessageWindow(window)
+      end
+    end
 
     def grant_confirmed(choice)
       return state unless state == :ready
