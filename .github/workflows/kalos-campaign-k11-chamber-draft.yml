@@ -6,6 +6,7 @@ name: "Kalos · K11 malha descartável da câmara"
       - '.github/workflows/kalos-campaign-k11-chamber-draft.yml'
       - 'qa/kalos_campaign/k11_chamber_draft.py'
       - 'qa/kalos_campaign/k11_chamber_design.json'
+      - 'qa/kalos_campaign/k11_chamber_role7_observation.json'
       - 'tests/test_kalos_campaign_k11_chamber_draft.py'
 permissions:
   contents: read
@@ -21,6 +22,7 @@ jobs:
           sparse-checkout: |
             /qa/kalos_campaign/k11_chamber_draft.py
             /qa/kalos_campaign/k11_chamber_design.json
+            /qa/kalos_campaign/k11_chamber_role7_observation.json
             /qa/kalos_fossil_windows/windows_sources.json
             /scripts/regions/kalos_opening_terrain.py
             /docs/kalos/K11_CAMARA_ARMA_FINAL_BRIEF_AUTORAL.md
