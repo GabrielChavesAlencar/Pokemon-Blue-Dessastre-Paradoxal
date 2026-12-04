@@ -1,0 +1,23 @@
+name: Johto J00 - legacy contract census
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - .github/workflows/johto-j00-contract-census.yml
+      - scripts/regions/johto_j00_inventory.py
+      - tests/test_johto_j00_inventory.py
+permissions:
+  contents: read
+jobs:
+  contract-census:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconcile only Johto source contracts and registered overlaps
+        run: |
+          python3 -m unittest discover -s tests -p 'test_johto_j00_inventory.py' -v
+          python3 scripts/regions/johto_j00_inventory.py
