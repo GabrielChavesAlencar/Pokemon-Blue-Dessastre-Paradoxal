@@ -4,6 +4,9 @@ on:
     branches: [qa/mapid-physical-starters]
     paths:
       - 'qa/mapid_lab/physical_prologue_baseline.py'
+      - 'scripts/regions/johto_elm_dry_geometry.py'
+      - 'scripts/regions/johto_elm_spawn_candidate.py'
+      - 'scripts/mapid_windows/physical_prologue_package.py'
       - '.github/workflows/mapid-physical-baseline.yml'
 permissions:
   contents: read
