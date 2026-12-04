@@ -55,19 +55,26 @@ module BlueJohtoRadioOccupation
     @entry_from = nil
     return unless @binding && active? && old == CITY && $game_map && $game_map.map_id == @binding[0] &&
                   $game_temp && $game_player && [$game_player.x, $game_player.y] == @binding[1]
+    local = flags
     requested = [$game_temp.player_new_map_id, $game_temp.player_new_x,
                  $game_temp.player_new_y, $game_temp.player_new_direction]
-    @entry_from = requested if requested == [@binding[0], *@binding[2]]
+    if local && requested.all? { |value| value.is_a?(Integer) } &&
+       requested == [@binding[0], *@binding[2]]
+      @entry_from = [requested.freeze, local, $game_player].freeze
+    end
   end
 
   def self.confirm_entry(scene, changed)
     claim, @entry_from = @entry_from, nil
-    return false unless claim && changed && defined?(Scene_Map) && scene.is_a?(Scene_Map) &&
+    return false unless claim && changed == true && defined?(Scene_Map) && scene.is_a?(Scene_Map) &&
                         active? && $game_player && $game_map && $game_map.map_id == @binding[0]
+    expected, original_flags, original_actor = claim
+    return false unless $game_player.equal?(original_actor)
     position = [$game_map.map_id, $game_player.x, $game_player.y, $game_player.direction]
-    return false unless position == claim
+    return false unless position.all? { |value| value.is_a?(Integer) } && position == expected
     local = flags
-    return false unless local && [nil, false, true].include?(local[ENTRY])
+    return false unless local.equal?(original_flags) && !local.frozen? &&
+                        [nil, false, true].include?(local[ENTRY])
     local[ENTRY] = true
     true
   end

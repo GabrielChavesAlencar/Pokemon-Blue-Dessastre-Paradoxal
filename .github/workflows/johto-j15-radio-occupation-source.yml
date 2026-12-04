@@ -1,0 +1,25 @@
+name: Johto J15 - Radio occupation and authored lobby receipt
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoRadioOccupation.rb'
+      - 'tests/test_johto_j15_occupation_source.py'
+      - 'tests/johto_j15_radio_occupation_runtime.rb'
+      - '.github/workflows/johto-j15-radio-occupation-source.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-story-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j15_occupation_source.py' -v
+      - run: |
+          ruby -c scripts/regions/JohtoRadioOccupation.rb
+          ruby tests/johto_j15_radio_occupation_runtime.rb "$PWD/scripts/regions/JohtoRadioOccupation.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_goldenrod_runtime.py' -v
