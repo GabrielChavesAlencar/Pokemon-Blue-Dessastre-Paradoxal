@@ -27,6 +27,7 @@ jobs:
           sparse-checkout: |
             /qa/mapid_lab/
             /scripts/regions/
+            /scripts/official_rules/
             /server/
             /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
       - run: |
