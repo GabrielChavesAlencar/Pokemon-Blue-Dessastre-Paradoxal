@@ -1,0 +1,25 @@
+name: Johto J21 - exact authored encounter methods
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - .github/workflows/johto-j21-authored-encounter-methods.yml
+      - scripts/regions/johto_j21_authored_encounter_check.py
+      - tests/test_johto_j21_intended_encounter_coverage.py
+permissions:
+  contents: read
+jobs:
+  audited-fragments:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate authored source with two real producers and prove the inert gate limitation
+        run: |
+          command -v ruby
+          python3 -m unittest discover -s tests -p 'test_johto_j21_intended_encounter_coverage.py' -v
+      - name: Validate existing Johto corridor safety and source regressions
+        run: python3 -m unittest discover -s tests -p 'test_johto_j21_corridor_consistency.py' -v
