@@ -13,6 +13,21 @@ module BlueMapIDComposedQA
     end
     steps
   end
+  def self.fire_juniper
+    actor=$game_map.events.values.find { |e| e.name=="Juniper BW1 QA" }
+    require!(actor && actor.trigger==0 && actor.character_name=="NPC_DPP_Professor_Oak","native Juniper actor missing")
+    path_to([11,6]).each { |direction| step(direction) }
+    $game_player.turn_up
+    require!($game_player.check_event_trigger_there([0]),"action button did not start Juniper")
+    interpreter=start_interpreter(actor.id)
+    deadline=System.uptime+3
+    while interpreter.running?
+      interpreter.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"Juniper interaction did not finish safely")
+      Graphics.update if interpreter.running?
+    end
+  end
+
   def self.run_bianca
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -27,6 +42,7 @@ module BlueMapIDComposedQA
     edges=config.fetch("edges").to_h { |e| [e.values_at("source","destination"),e] }
     journey=[[4002,4001],[4001,4002],[4002,4003],[4003,4002],[4002,4078],[4078,4002]]
     journey += [[4002,4078],[4078,4002],[4002,4078],[4078,4002]]
+    journey += [[4002,4003],[4003,4002],[4002,4003],[4003,4002]]
     require!(edges.size==14 && journey.all? { |pair| edges.key?(pair) },"missing existing or new doors")
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=config.fetch("spawn")
     Game.start_new
@@ -39,7 +55,14 @@ module BlueMapIDComposedQA
     receipts=[]
     walk_scene=0
     visits=0
+    lab_visits=0
     $blue_bianca_native_lines=[]
+    $blue_juniper_native_lines=[]
+    require!($player.respond_to?(:has_pokedex) && $player.respond_to?(:has_pokedex=),"Decades Pokédex accessor not present")
+    $player.has_pokedex=false
+    def BlueUnovaJuniperLab.pbMessage(line)
+      $blue_juniper_native_lines << line
+    end
     $PokemonGlobal.instance_variable_set(:@blue_unova_bw1_prologue,{})
     def BlueUnovaBiancaScene.pbMessage(line)
       # Observe calls without opening a modal waiting for player input.
@@ -48,6 +71,21 @@ module BlueMapIDComposedQA
     journey.each do |from,to|
       File.binwrite(File.join(profile,"stage.txt"),"walking #{from}->#{to}")
       receipts << cross(scene,edges.fetch([from,to]))
+      if to==4003
+        lab_visits+=1
+        if lab_visits==3
+          $PokemonGlobal,$player=Marshal.load(Marshal.dump([$PokemonGlobal,$player]))
+        end
+        fire_juniper
+        if lab_visits==1
+          require!(!$player.has_pokedex && $blue_juniper_native_lines.empty? &&
+                   !BlueUnovaBiancaScene.progress.key?(BlueUnovaJuniperLab::DONE),"Juniper granted before Bianca")
+        else
+          require!($player.has_pokedex==true && $blue_juniper_native_lines==[BlueUnovaJuniperLab::MESSAGE] &&
+                   BlueUnovaBiancaScene.progress[BlueUnovaJuniperLab::DONE]==true,
+                   "Juniper grant absent or repeated")
+        end
+      end
       next unless to==4078
       require!(position==[4078,7,9] && $game_map.width==15 && $game_map.height==11,"Bianca interior geometry not loaded")
       require!($game_map.events.values.any? { |e| e.name=="Bianca BW1" && e.character_name=="NPC_B1W1_Bianca" } &&
@@ -68,10 +106,10 @@ module BlueMapIDComposedQA
                  "Bianca scene absent, reordered or repeated")
       end
     end
-    require!(position==[4002,4,17] && walk_scene>0 && visits==3 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
+    require!(position==[4002,23,9] && walk_scene>0 && visits==3 && lab_visits==3 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     File.binwrite(File.join(profile,"bianca-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s]+rows).join("\n"))
+      ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s,lab_visits.to_s]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end

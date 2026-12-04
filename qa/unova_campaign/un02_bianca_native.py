@@ -15,11 +15,12 @@ from stage import serialize
 from un02_bianca_mount import CONFIG, ENTRY, TILESETS, stage_bianca, unpack_source
 from windows_boot import patch
 from un02_bianca_scene import compile_events
+from un02_juniper_lab import compile_lab
 
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
 SCENE=Path(__file__).with_name("un02_bianca_native.rb")
 NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
-RESULT="UNOVA_UN02_BIANCA_FATHER_NATIVE_EVENT_ONCE_OK"
+RESULT="UNOVA_UN02_JUNIPER_LAB_NATIVE_SINGLE_POKEDEX_OK"
 
 def image_pins(game):
     return {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -45,7 +46,7 @@ def run(game, archive, mesa):
         original=image_pins(game)
         require(len(original)==207,"stock map files changed")
         files,report=stage_bianca(game,temp,unpack_source(archive,temp))
-        files=compile_events(files,game)
+        files=compile_lab(compile_events(files,game),game)
         config=json.loads(files.pop(CONFIG))
         files[NATIVE_CONFIG]=serialize(rub({
             "edges":config["prior_doors"]+config["doors"],
@@ -67,7 +68,7 @@ def run(game, archive, mesa):
         require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
         parts=template.split(b"  def self.run\n")
         require(len(parts)==2,"historic native helper framing changed")
-        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.read_bytes()
+        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.read_bytes()
         scripts=game/"Data/Scripts.rxdata"
         scripts.write_bytes(patch(scripts.read_bytes(),main))
         profile=temp/"profile"
@@ -90,16 +91,17 @@ def run(game, archive, mesa):
             hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
-        require(len(lines)==12 and lines[0]==nonce and int(lines[1])>0,"fresh native witness missing")
-        rows=[tuple(map(int,line.split(","))) for line in lines[2:]]
+        require(len(lines)==17 and lines[0]==nonce and int(lines[1])>0 and lines[2]=='3',"fresh native witness missing")
+        rows=[tuple(map(int,line.split(","))) for line in lines[3:]]
         expected=[(4002,4001,11,12),(4001,4002,7,9),(4002,4003,8,13),(4003,4002,23,9),
-                  (4002,4078,7,9),(4078,4002,4,17)] + [(4002,4078,7,9),(4078,4002,4,17)]*2
+                  (4002,4078,7,9),(4078,4002,4,17)] + [(4002,4078,7,9),(4078,4002,4,17)]*2 + [(4002,4003,8,13),(4003,4002,23,9)]*2
         require([r[:4] for r in rows]==expected and all(len(r)==5 and r[4]>0 for r in rows),"wrong engine path/landing")
         require(all(hashlib.sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()),
                 "base map files changed")
         require(all((game/p).read_bytes()==b for p,b in files.items()),"staged files changed during play")
         require(not any((profile/"saves").iterdir()),"save written during native QA")
         report.update(tested_in_engine=True,native_transfers=rows,native_interior_walk_steps=int(lines[1]),
+                      lab_interactions=3,pokedex_before_bianca_blocked=True,pokedex_grants=1,
                       campaign_scene_tested=False,qa_scene_event_tested=True,modal_dialogue_rendered=False,
                       blocked_before_xtransceiver=True,one_scene_after_xtransceiver=True,
                       no_repeat_after_reentry_and_memory_reload=True,player_save_written=False)
