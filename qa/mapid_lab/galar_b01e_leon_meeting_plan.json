@@ -1,0 +1,166 @@
+{
+  "schema": "blue-mapid-galar-b01e-leon-contact-draft-v1",
+  "active": false,
+  "synthetic_only": true,
+  "warps": 0,
+  "events_on_disk": 0,
+  "ship": false,
+  "actor": {
+    "id": 7001,
+    "source_key": "galar:wedgehurst:first_leon_meeting",
+    "at": [
+      14,
+      12
+    ],
+    "approach": [
+      14,
+      13
+    ],
+    "direction": 8,
+    "role": "geometry_contact_witness_only",
+    "sprite": "NPC_SWSH_Leon",
+    "sprite_git_blob": "28c1a7c27da23f9b7ce4a81905e68ec5b6f83401"
+  },
+  "predecessor": {
+    "run": 47320717800,
+    "commit": "83d8c7e5b7b9a4688ca90bb5a153abc1939abb26",
+    "artifact": 15833468492,
+    "digest": "sha256:01c002f9d59a73f08e7eaac99ad88e99f30e11ea1cad05047f3f3cbc046d8028"
+  },
+  "seams": [
+    [
+      7000,
+      "North",
+      25,
+      7011,
+      "South",
+      14
+    ],
+    [
+      7011,
+      "North",
+      17,
+      7001,
+      "South",
+      16
+    ]
+  ],
+  "segments": [
+    {
+      "key": "postwick_to_south_route_arrival",
+      "id": 7000,
+      "start": [
+        12,
+        16
+      ],
+      "end": [
+        25,
+        1
+      ],
+      "allow": "P",
+      "dirs": "6666666666666666888888884484888888"
+    },
+    {
+      "key": "route_out",
+      "id": 7011,
+      "start": [
+        14,
+        24
+      ],
+      "end": [
+        17,
+        1
+      ],
+      "allow": "P",
+      "dirs": "68868886888884484888888686868888"
+    },
+    {
+      "key": "wedge_actor_approach",
+      "id": 7001,
+      "start": [
+        16,
+        28
+      ],
+      "end": [
+        14,
+        13
+      ],
+      "allow": "PH",
+      "dirs": "48888888888888884"
+    },
+    {
+      "key": "station_cap_check",
+      "id": 7001,
+      "start": [
+        14,
+        13
+      ],
+      "end": [
+        11,
+        12
+      ],
+      "allow": "PH",
+      "dirs": "4448"
+    },
+    {
+      "key": "wedge_return_south",
+      "id": 7001,
+      "start": [
+        11,
+        12
+      ],
+      "end": [
+        16,
+        28
+      ],
+      "allow": "PH",
+      "dirs": "266662222222222222226"
+    },
+    {
+      "key": "route_return",
+      "id": 7011,
+      "start": [
+        17,
+        1
+      ],
+      "end": [
+        14,
+        24
+      ],
+      "allow": "P",
+      "dirs": "22224242422222262662222242224224"
+    },
+    {
+      "key": "postwick_court",
+      "id": 7000,
+      "start": [
+        25,
+        1
+      ],
+      "end": [
+        27,
+        19
+      ],
+      "allow": "PC.",
+      "dirs": "22222262222222222226"
+    }
+  ],
+  "steps": 172,
+  "route": [
+    7000,
+    7011,
+    7001,
+    7011,
+    7000
+  ],
+  "return_court": [
+    7000,
+    27,
+    19
+  ],
+  "sealed_station": [
+    7001,
+    11,
+    11
+  ]
+}
