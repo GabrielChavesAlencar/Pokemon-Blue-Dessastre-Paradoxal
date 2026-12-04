@@ -55,6 +55,7 @@ class PaldeaA04nPayoutSourceTest < Minitest::Test
   end
   class StockPayoutBattle < PaldeaA04nBattle
     attr_accessor :decision,:canLose
+    attr_reader :opponent # Essentials Battle exposes this singular accessor
     include PaldeaPinnedV21MoneyMethods
     def initialize(_scene,hero,pokemon,_owner,trainers)
       super
