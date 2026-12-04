@@ -1,0 +1,39 @@
+name: "Blue MapID Lab AP06f - revisão leve do Hau em campanha"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-hau-campaign-native-light.yml'
+      - '.github/workflows/mapid-lab-alola-hau-campaign-native-parked.yml'
+      - 'qa/mapid_lab/alola_hau_campaign_native_*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap06f-hau-campaign-light
+  cancel-in-progress: true
+jobs:
+  light:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hau_campaign_native_*
+            qa/mapid_lab/alola_hau_native_witness*
+            qa/mapid_lab/alola_hau_scaler_*
+            scripts/battle_polish/Campaign.rb
+            scripts/battle_polish/Story.rb
+            .github/workflows/mapid-lab-alola-hau-campaign-native-parked.yml
+      - name: Sintaxe, política de fontes e controles da exceção
+        run: |
+          python -c 'from pathlib import Path; p=Path("qa/mapid_lab/alola_hau_campaign_native_runner.py"); compile(p.read_bytes(),str(p),"exec")'
+          ruby -c qa/mapid_lab/alola_hau_campaign_native_probe.rb
+          ruby qa/mapid_lab/alola_hau_native_witness_test.rb
+          ruby qa/mapid_lab/alola_hau_scaler_exemption_test.rb
+          grep -F 'branches: [qa/mapid-pilot-alola-hau-campaign-native]' .github/workflows/mapid-lab-alola-hau-campaign-native-parked.yml
+          ! grep -F 'refs/heads/qa/mapid-pilot-alola-iki' .github/workflows/mapid-lab-alola-hau-campaign-native-parked.yml
+          ! grep -E 'blue_story_mode[[:space:]]*=[^=]|pbTransferPlayer|Game\.save\(' qa/mapid_lab/alola_hau_campaign_native_probe.rb
