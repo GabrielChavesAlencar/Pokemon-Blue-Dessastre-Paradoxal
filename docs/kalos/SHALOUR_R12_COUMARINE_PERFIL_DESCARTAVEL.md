@@ -35,3 +35,26 @@ As rotas existentes têm escopos diferentes:
 - A [receita do instalador](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/scripts/mapid_windows/assemble_sources.py) tem um caminho suportado só de construção: `--install`, sem `--play` e sem rodar sondas de Continue. O motor é invocado apenas **como compilador**, no perfil descartável da [etapa de build](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/scripts/mapid_windows/runtime_prepare.py#L90-L158); o recibo real é gerado pela [transação existente](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/scripts/mapid_windows/install_prepared.py#L60-L96). O renderer hospedado já pinado limita a execução aos ramos MapID aceitos; não há esse job separado no ramo Kalos. Não sobrescrever `GITHUB_REF`, não mexer no ramo de terceiros e não executar no computador pessoal.
 
 Próxima execução segura, quando houver o job de build separado: usar um runner Windows hospedado aceito e limpo; fixar a receita em `b6315916340adb316231dd5329596bcc50d4bfe5`; executar somente `--install`; reobter o [FRLG da fonte do autor](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/data/regions/kanto-source.json#L2-L7) com SHA `48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683`; conferir o manifesto completo com o verificador original e exigir literalmente o pin anterior, antes de chamar o adaptador no **mesmo scratch**. Não gerar recibos manuais, não subir arte ou runtime, não copiar saves. O log pode publicar só resultado, contagens e hashes. Se os bytes compilados divergirem, manter a trava: uma revisão idêntica do código, inventário com 990 mapas e sucesso da montagem não autenticam a mesma árvore instalada. Reprodutibilidade byte a byte não foi comprovada com dois builds limpos; um pin de nova árvore não substitui o atual automaticamente.
+
+### Chamador opt-in para o build-only
+
+O [workflow reutilizável](../../.github/workflows/kalos-r12-parent-build-only.yml) foi preparado no ramo isolado. Não tem gatilho de push nem dispatch próprio. O GitHub dá [o contexto real do chamador](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#github-context) ao workflow reutilizável. Portanto, o único chamador aceito por este recorte é o ramo que **já consta** na receita original: `refs/heads/qa/mapid-regional-travel-kalos`, no mesmo repositório. Não há configuração de `GITHUB_REF`, mudança de allowlist nem autorização em ramo novo. O segundo checkout é o SHA do próprio workflow chamado; a receita permanece `b6315916340adb316231dd5329596bcc50d4bfe5`.
+
+Opt-in exato: o responsável pelo ramo MapID aceito deve revisar e adicionar um workflow chamador exclusivamente para esse build na origem já permitida. Substitua `<SHA_CALOS_REVISADO>` pelo commit imutável que contém o workflow reutilizável. O chamador não precisa de acesso de escrita nem de segredos:
+
+```yaml
+name: MapID Lab · build-only de auditoria R12
+on:
+  push:
+    branches: [qa/mapid-regional-travel-kalos]
+    paths: [.github/workflows/mapid-r12-build-only-opt-in.yml]
+permissions:
+  contents: read
+jobs:
+  approved-hosted-build:
+    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-parent-build-only.yml@<SHA_CALOS_REVISADO>
+    with:
+      build_and_audit: true
+```
+
+Esse arquivo chamador **não foi adicionado** a um ramo compartilhado. Também não se deve publicar/reexecutar a fase 3 de viagem como substituto. O job Windows monta o instalador somente no runner, executa `--install` (o motor atua só no compilador) e passa o parent gerado ao verificador original. O doador já baixado pelo instalador é extraído do cache em diretório temporário usando os membros e hashes permitidos, apenas depois de confirmar o pin. O adaptador audita quatro mapas, seis portas e dois trajetos topológicos de Surf, revalida o manifesto integral original e remove o delta destacado com o diretório temporário. Sem upload de runtime, arte, delta ou save. Se o pin divergir, o marcador `KALOS_R12_PARENT_PIN_MISMATCH no_export=1` encerra antes de extrair ou exportar. O CI de Linux valida o contrato do workflow e a sintaxe PowerShell, não executa o Windows.

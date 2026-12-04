@@ -1,0 +1,93 @@
+name: "Kalos · R12 authenticated hosted build-only"
+'on':
+  workflow_call:
+    inputs:
+      build_and_audit:
+        type: boolean
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: kalos-r12-authenticated-parent-build
+  cancel-in-progress: false
+jobs:
+  build-and-audit:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' && inputs.build_and_audit
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PARENT_RECIPE: 'b6315916340adb316231dd5329596bcc50d4bfe5'
+    steps:
+      - name: Check out the immutable installer recipe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'b6315916340adb316231dd5329596bcc50d4bfe5'
+          path: pinned-recipe
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/windows/dependencies.json
+            /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/deployment.py
+      - name: Check out this immutable Kalos adapter revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ job.workflow_sha }}
+          path: kalos-overlay
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/
+            /server/ruby_marshal.py
+            /data/regions/kalos/opening-original-layouts.json
+            /qa/kalos_fossil_windows/standalone.py
+            /qa/kalos_fossil_windows/windows_sources.json
+            /qa/kalos_r12_corridor/
+      - name: Reconstruct in runner storage, then audit the detached delta
+        env:
+          OVERLAY_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          LC_ALL: C
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or
+              $env:GITHUB_REF -cne 'refs/heads/qa/mapid-regional-travel-kalos' -or
+              $env:GITHUB_REPOSITORY -cne 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal') {
+            throw 'An approved, real MapID caller on a disposable hosted runner is required.'
+          }
+          $local = [Environment]::GetFolderPath('LocalApplicationData')
+          $cache = Join-Path $local 'BlueMapIDLabSetupCache'
+          $deployment = Join-Path $local 'BlueMapIDLabDeployment'
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
+          $recipePin = Join-Path $env:RUNNER_TEMP 'blue-mapid-recipe.txt'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          $buildLog = Join-Path $env:RUNNER_TEMP 'blue-mapid-r12-build.log'
+          foreach ($p in @($cache,$deployment,$exe,$recipePin,$mesa,$buildLog)) {
+            if (Test-Path -LiteralPath $p) { throw 'This runner is not fresh.' }
+          }
+          $recipeSha = git -C pinned-recipe rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $recipeSha -cne $env:PARENT_RECIPE) { throw 'Installer recipe pin differs.' }
+          $overlaySha = git -C kalos-overlay rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $overlaySha -cne $env:OVERLAY_WORKFLOW_SHA) { throw 'Overlay revision differs.' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $dependencies = (Resolve-Path pinned-recipe/scripts/windows/dependencies.json).Path
+          $setup = (Resolve-Path pinned-recipe/scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          [IO.File]::WriteAllText($recipePin, $env:PARENT_RECIPE, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$dependencies,blue-mapid-tools.json" "/resource:$recipePin,blue-mapid-recipe.txt" "$setup"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer did not compile.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'Exact hosted native compiler renderer did not verify.'
+          }
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = $mesa
+          & $exe --install | Tee-Object -FilePath $buildLog
+          if ($LASTEXITCODE -ne 0) { throw 'Build-only install did not finish.' }
+          $receipt = "MAPID_SETUP_EXE_INSTALL_OK revision=$env:PARENT_RECIPE scratch_removed=1"
+          if ($receipt -cnotin @(Get-Content -LiteralPath $buildLog)) { throw 'Fresh build-only install was not witnessed.' }
+          $seven = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
+          $env:PYTHONPATH = "$(Resolve-Path kalos-overlay);$(Resolve-Path kalos-overlay/scripts/regions);$(Resolve-Path kalos-overlay/qa/kalos_fossil_windows)"
+          python -B kalos-overlay/qa/kalos_r12_corridor/check_hosted_parent_build.py "$deployment" "$cache" "$seven" "pinned-recipe/scripts/mapid_windows/deployment.py"
+          if ($LASTEXITCODE -ne 0) { throw 'Authenticated parent or detached overlay did not verify.' }

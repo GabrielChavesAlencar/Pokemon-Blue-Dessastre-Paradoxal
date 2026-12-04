@@ -5,6 +5,8 @@ name: "Kalos · Perfil isolado Shalour–R12–Coumarine"
     paths:
       - '.github/workflows/kalos-r12-corridor-contract.yml'
       - 'qa/kalos_r12_corridor/**'
+      - '.github/workflows/kalos-r12-parent-build-only.yml'
+      - 'tests/kalos_r12_hosted_build_static.rb'
       - 'tests/test_kalos_r12_corridor.py'
       - 'tests/test_kalos_r12_mapid_overlay.py'
       - 'tests/kalos_r12_source_gate_contract.rb'
@@ -30,6 +32,8 @@ jobs:
             /qa/kalos_fossil_windows/standalone.py
             /qa/kalos_fossil_windows/windows_sources.json
             /qa/kalos_r12_corridor/
+            /.github/workflows/kalos-r12-parent-build-only.yml
+            /tests/kalos_r12_hosted_build_static.rb
             /tests/test_kalos_r12_corridor.py
             /tests/test_kalos_r12_mapid_overlay.py
             /tests/kalos_r12_source_gate_contract.rb
@@ -38,3 +42,14 @@ jobs:
           PYTHONPATH=.:scripts/regions:qa/kalos_fossil_windows python3 -B tests/test_kalos_r12_corridor.py
           PYTHONPATH=.:scripts/regions:qa/kalos_fossil_windows python3 -B tests/test_kalos_r12_mapid_overlay.py
           ruby tests/kalos_r12_source_gate_contract.rb
+      - name: Validar o workflow reutilizável sem compilação Windows
+        run: |
+          ruby tests/kalos_r12_hosted_build_static.rb
+          script="$(mktemp -t kalos-r12-ps-XXXXXXXX.ps1)"
+          ruby tests/kalos_r12_hosted_build_static.rb --print-powershell > "$script"
+          R12_PS_SCRIPT="$script" pwsh -NoProfile -Command '
+            $tokens = $null; $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($env:R12_PS_SCRIPT, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) { $errors | Out-String | Write-Error; exit 1 }
+            Write-Output "KALOS_R12_REUSABLE_POWERSHELL_PARSE_OK"
+          '
