@@ -64,8 +64,10 @@ module BlueJohtoKimonoInvite
     request = [$game_temp.player_new_map_id, $game_temp.player_new_x,
                $game_temp.player_new_y, $game_temp.player_new_direction]
     expected = [@binding[1], *@binding[3]]
-    return false unless request == expected
-    @entry = [request, flags]
+    local = flags
+    actor = host
+    return false unless request.all? { |part| part.is_a?(Integer) } && request == expected && local && actor
+    @entry = [request.freeze, local, $game_player, actor].freeze
     true
   end
 
@@ -82,9 +84,12 @@ module BlueJohtoKimonoInvite
     local = flags
     data = receipt(local)
     show = !!(eligible? && data)
-    if claim && changed && show && defined?(Scene_Map) && scene.is_a?(Scene_Map) && $game_player &&
-       claim[1].equal?(local) && claim[0] == [$game_map.map_id, $game_player.x, $game_player.y, $game_player.direction]
-      local[KEY] = { "arrived" => true } unless data["arrived"] || local.frozen?
+    if claim && changed == true && show && defined?(Scene_Map) && scene.is_a?(Scene_Map) &&
+       $game_player.equal?(claim[2]) && actor.equal?(claim[3]) && local.equal?(claim[1])
+      position = [$game_map.map_id, $game_player.x, $game_player.y, $game_player.direction]
+      if position.all? { |part| part.is_a?(Integer) } && position == claim[0]
+        local[KEY] = { "arrived" => true } unless data["arrived"] || local.frozen?
+      end
     end
     key = [$game_map.map_id, @binding[4], "A"]
     if !!$game_self_switches[key] != show
@@ -115,11 +120,12 @@ module BlueJohtoKimonoInvite
       pbMessage(_INTL("Anfitriã: Seu nome já está na lista das Kimono Girls. Nosso próximo encontro será aqui."))
       return true
     end
+    visitor = $game_player
     @speaking = true
     begin
       return false unless pbConfirmMessage(_INTL("Anfitriã: As cinco Kimono Girls gostariam de encontrar você neste palco. Aceita o convite?"))
       return false unless eligible? && flags.equal?(local) && receipt(local).equal?(row) &&
-                          host.equal?(actor) && facing?(actor) && !local.frozen?
+                          $game_player.equal?(visitor) && host.equal?(actor) && facing?(actor) && !local.frozen?
       local[KEY] = row.merge("invited" => true)
       pbMessage(_INTL("Anfitriã: Convite anotado. Obrigada por vir pessoalmente ao teatro."))
       true
