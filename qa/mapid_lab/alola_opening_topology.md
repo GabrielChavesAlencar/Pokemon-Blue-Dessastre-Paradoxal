@@ -1,0 +1,5 @@
+# AP05 · topologia fechada da abertura de Melemele
+
+Prova de composição no laboratório, **não** vínculos jogáveis. Cobre 6000 (Iki), 6010 (subida principal da Rota 1) e 6028 (trilha de Mahalo). Os seis pontos internos de chegada/saída têm barreira real na célula seguinte: dois pares de vínculos futuros e dois destinos ainda sem ligação. Plank Bridge permanece sem ID neste lote; 6029 (Ruins of Conflict) está explicitamente excluído.
+
+`python qa/mapid_lab/alola_opening_topology.py` valida o contrato sem montar jogo. `--game <perfil-descartável> --output <nova-pasta>` executa os três exportadores contra o mesmo índice, confirma os bytes e suas tabelas RXDATA, rejeita colisões no índice e no disco, verifica a paleta comum de Kanto e emite um único overlay com as três entradas. Não copia arte ou outros recursos. O overlay não contém conexões, eventos ou scripts de transferência; o índice original e os outros mapas ficam intocados. O Windows nativo de Rota 1 e Mahalo, a atribuição de Plank Bridge e a validação de vínculos são rodadas separadas.

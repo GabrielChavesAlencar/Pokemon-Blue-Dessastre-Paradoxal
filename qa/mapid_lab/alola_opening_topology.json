@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "maps": {
+    "6000": "alola:usum:iki_town",
+    "6010": "alola:usum:route_01",
+    "6028": "alola:usum:mahalo_trail"
+  },
+  "closed_pairs": [
+    {
+      "edges": [
+        {
+          "id": 6010,
+          "dir": "N",
+          "stand": [
+            7,
+            1
+          ]
+        },
+        {
+          "id": 6000,
+          "dir": "S",
+          "stand": [
+            14,
+            25
+          ]
+        }
+      ],
+      "status": "sealed"
+    },
+    {
+      "edges": [
+        {
+          "id": 6000,
+          "dir": "N",
+          "stand": [
+            14,
+            1
+          ]
+        },
+        {
+          "id": 6028,
+          "dir": "S",
+          "stand": [
+            18,
+            29
+          ]
+        }
+      ],
+      "status": "sealed"
+    }
+  ],
+  "unresolved": [
+    {
+      "id": 6010,
+      "dir": "E",
+      "stand": [
+        32,
+        24
+      ],
+      "destination": "hauoli_outskirts_not_linked",
+      "status": "sealed"
+    },
+    {
+      "id": 6028,
+      "dir": "N",
+      "stand": [
+        13,
+        1
+      ],
+      "destination": "pending:alola_plank_bridge",
+      "status": "sealed"
+    }
+  ],
+  "excluded_map_ids": [
+    6029
+  ],
+  "source_state": "terrain_only_no_travel_no_story"
+}

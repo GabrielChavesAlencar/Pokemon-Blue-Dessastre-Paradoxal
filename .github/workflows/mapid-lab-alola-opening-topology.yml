@@ -1,0 +1,37 @@
+name: "Blue MapID Lab AP05 - topologia isolada de Melemele"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-opening-topology.yml'
+      - 'qa/mapid_lab/alola_opening_topology*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap05-alola-topology-light
+  cancel-in-progress: true
+jobs:
+  topology:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/alola_mahalo_layout.json
+            qa/mapid_lab/alola_mahalo_stage.py
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/alola_opening_topology*
+            qa/mapid_lab/kanto_remap_candidate.json
+            server/ruby_marshal.py
+      - name: Validar entradas seladas e controles de colisão
+        run: |
+          python qa/mapid_lab/alola_opening_topology.py
+          python qa/mapid_lab/alola_opening_topology_test.py
