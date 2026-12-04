@@ -51,7 +51,7 @@ module BlueMapIDGalarPostwickNative
 
   def self.animate
     deadline = System.uptime + 4
-    while $game_player.moving?
+    while $game_player.moving? || $game_player.jumping?
       Graphics.update
       Input.update
       $game_player.update
@@ -112,6 +112,8 @@ module BlueMapIDGalarPostwickNative
     path = SaveData.get_full_path(SLOT)
     need(File.dirname(File.expand_path(path)).casecmp?(saves) &&
       File.basename(path) == "File A.rxdata", "save path escaped the scratch profile")
+    SaveData.initialize_bootup_values
+    need(Settings::LANGUAGES.size <= 1 && !$DEBUG, "unsupported QA startup state")
     Game.set_up_system
     @walked = 0
     @caps = 0
@@ -122,7 +124,8 @@ module BlueMapIDGalarPostwickNative
       $map_factory.setup(MAP)
       $game_player.moveto(*SPAWN)
       $game_system.encounter_disabled = true
-      $scene.createSpritesets
+      $scene = Scene_Map.new
+      $scene.send(:createSpritesets)
       Graphics.transition(0)
       assert_map(SPAWN)
       follow(ROUTE[0...-1])
@@ -144,7 +147,8 @@ module BlueMapIDGalarPostwickNative
       SaveData.mark_values_as_unloaded
       Game.load(snapshot)
       $game_system.encounter_disabled = true
-      $scene.createSpritesets
+      $scene = Scene_Map.new
+      $scene.send(:createSpritesets)
       Graphics.transition(0)
       assert_map(COURT)
       need($player.party.map(&:species) == [:BULBASAUR] && $player.party.first.level == 20 &&
