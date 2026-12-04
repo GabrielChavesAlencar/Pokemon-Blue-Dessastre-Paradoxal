@@ -1,0 +1,38 @@
+name: Johto - regenerate the original authored Elm geometry privately
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths: ['.github/workflows/johto-elm-regenerate-linux.yml', 'tests/check_johto_elm_regeneration.py']
+permissions:
+  contents: read
+jobs:
+  elm:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf
+          path: mapid-source
+          persist-credentials: false
+      - name: Recuperar somente as entradas oficiais e gerar em staging descartável
+        shell: bash
+        run: |
+          set -euo pipefail
+          sandbox="$(mktemp -d "$RUNNER_TEMP/johto-elm-preview-XXXXXX")"
+          trap 'rm -rf -- "$sandbox"' EXIT
+          game="$sandbox/game"
+          git init -q "$game"
+          git -C "$game" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$game" config remote.origin.promisor true
+          git -C "$game" config remote.origin.partialclonefilter blob:none
+          git -C "$game" config core.autocrlf false
+          git -C "$game" -c http.version=HTTP/1.1 fetch -q --no-tags --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$game" sparse-checkout init --no-cone
+          printf '%s\n' '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' '/Graphics/Autotiles/water2.png' '/Graphics/Autotiles/Waterfall2.png' '/Graphics/Autotiles/Tall Grass.png' | git -C "$game" sparse-checkout set --no-cone --stdin
+          git -C "$game" -c http.version=HTTP/1.1 checkout -q --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          PYTHONPATH="$PWD/mapid-source" python3 tests/check_johto_elm_regeneration.py --sandbox "$sandbox"
