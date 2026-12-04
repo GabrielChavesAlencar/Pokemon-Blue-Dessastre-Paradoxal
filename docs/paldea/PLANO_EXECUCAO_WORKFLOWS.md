@@ -152,3 +152,6 @@ A04o: [Los Platos → Nemona → Los Platos validados juntos](A04O_LOS_PLATOS_NE
 
 
 A04p: [cura gratuita da enfermeira de Los Platos](A04P_LOS_PLATOS_ENFERMEIRA_SEM_RESPAWN.md) aprovada em [Windows 47381497323](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47381497323). Dois Pokémon recuperados, recusa não cura, TM/loja inertes, 3 limites fechados e nenhuma mudança de respawn, save, viagem ou publicação. A04 ainda parcial.
+
+
+A04r: [estradas, Nemona e enfermeira na mesma montagem](A04R_LOS_PLATOS_NEMONA_ENFERMEIRA_COMPOSTOS.md) em [Windows 47383173352](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47383173352). 104 passos reais, duas travessias, Tera de Pawmi, portão externo fechado e recuperação grátis no retorno dos dois PP gastos pelo mesmo Fuecoco. Nenhum save, viagem externa ou fase nova concluída.
