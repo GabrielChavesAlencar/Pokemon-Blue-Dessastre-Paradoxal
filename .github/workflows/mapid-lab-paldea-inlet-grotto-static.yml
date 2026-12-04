@@ -6,6 +6,9 @@ on:
       - '.github/workflows/mapid-lab-paldea-inlet-grotto-static.yml'
       - 'qa/mapid_lab/paldea_inlet_grotto*'
       - 'qa/mapid_lab/test_paldea_inlet_grotto.py'
+      - 'qa/mapid_lab/test_paldea_inlet_grotto_actor_marks.py'
+      - 'qa/mapid_lab/paldea_los_platos*'
+      - 'qa/mapid_lab/test_paldea_los_platos.py'
       - 'qa/mapid_lab/paldea_terrain_static_compose.py'
       - 'qa/mapid_lab/test_paldea_terrain_static_compose.py'
 permissions:
@@ -34,3 +37,5 @@ jobs:
           python3 qa/mapid_lab/test_paldea_terrain_static_compose.py -v
           python3 -m py_compile qa/mapid_lab/paldea_prologue_native.py
           ruby -c qa/mapid_lab/paldea_prologue_native.rb
+          python3 qa/mapid_lab/test_paldea_inlet_grotto_actor_marks.py -v
+          python3 qa/mapid_lab/test_paldea_los_platos.py -v

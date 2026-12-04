@@ -1,0 +1,142 @@
+{
+  "format": "blue-mapid-paldea-a03-actor-coordinates-v1",
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_2",
+  "status": "coordinates_only_missing_exact_overworld_assets",
+  "edition_guide": {
+    "scarlet": "KORAIDON",
+    "violet": "MIRAIDON"
+  },
+  "unresolved_roles": [
+    {
+      "role": "guide_at_lower_beach",
+      "owner": "paldea:sv:poco_path",
+      "point": null,
+      "blocker": "true_lower_beach_approach_not_authored"
+    },
+    {
+      "role": "houndoom_left_lookout",
+      "owner": "paldea:sv:inlet_grotto",
+      "point": null,
+      "blocker": "separate_left_height_and_sightline_not_native_proved"
+    }
+  ],
+  "proposals": [
+    {
+      "role": "guide_first_rock",
+      "actor": "edition_guide",
+      "chamber": "lower",
+      "tile": [
+        10,
+        16
+      ],
+      "faces": 8,
+      "player_mark": "before_rock_1",
+      "cue": "FIRST_ROCK",
+      "sprite": null
+    },
+    {
+      "role": "nemona_high_voice",
+      "actor": "NEMONA",
+      "chamber": "upper",
+      "tile": [
+        32,
+        4
+      ],
+      "faces": 2,
+      "player_mark": "high_exit_approach",
+      "cue": "BETWEEN_BEACH_AND_FIRST_ROCK",
+      "sprite": null
+    },
+    {
+      "role": "houndour_first_reaction_west",
+      "actor": "HOUNDOUR",
+      "chamber": "middle",
+      "tile": [
+        9,
+        13
+      ],
+      "faces": 2,
+      "player_mark": "after_rock_1",
+      "cue": "FIRST_ROCK",
+      "sprite": null
+    },
+    {
+      "role": "houndour_first_reaction_east",
+      "actor": "HOUNDOUR",
+      "chamber": "middle",
+      "tile": [
+        13,
+        13
+      ],
+      "faces": 2,
+      "player_mark": "after_rock_1",
+      "cue": "FIRST_ROCK",
+      "sprite": null
+    },
+    {
+      "role": "guide_second_rock",
+      "actor": "edition_guide",
+      "chamber": "middle",
+      "tile": [
+        23,
+        8
+      ],
+      "faces": 6,
+      "player_mark": "before_rock_2",
+      "cue": "SECOND_ROCK",
+      "sprite": null
+    },
+    {
+      "role": "houndoom_intercept",
+      "actor": "HOUNDOOM",
+      "chamber": "upper",
+      "tile": [
+        32,
+        7
+      ],
+      "faces": 4,
+      "player_mark": "upper_chamber",
+      "cue": "HOUNDOOM_RESCUE",
+      "sprite": null
+    },
+    {
+      "role": "guide_rescue",
+      "actor": "edition_guide",
+      "chamber": "upper",
+      "tile": [
+        29,
+        7
+      ],
+      "faces": 6,
+      "player_mark": "upper_chamber",
+      "cue": "HOUNDOOM_RESCUE",
+      "sprite": null
+    },
+    {
+      "role": "houndour_tunnel_pack_anchor",
+      "actor": "HOUNDOUR",
+      "chamber": "middle",
+      "tile": [
+        22,
+        10
+      ],
+      "faces": 4,
+      "player_mark": "before_rock_2",
+      "cue": "HOUNDOUR_DISPERSED",
+      "sprite": null
+    },
+    {
+      "role": "nemona_upper_return",
+      "actor": "NEMONA",
+      "chamber": "upper",
+      "tile": [
+        32,
+        4
+      ],
+      "faces": 2,
+      "player_mark": "high_exit_approach",
+      "cue": "UPPER_LEDGE_HANDOFF",
+      "sprite": null
+    }
+  ]
+}
