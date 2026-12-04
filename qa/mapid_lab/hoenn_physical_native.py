@@ -163,7 +163,7 @@ def one_region(game, proof_root, saves, map_sha256):
     guard(game, proof_root, saves, map_sha256)
     root = proof_root / "hoenn"
     root.mkdir()
-    saves.mkdir(exist_ok=False)
+    saves.mkdir(parents=True, exist_ok=False)
     slot = saves / "File A.rxdata"
     clean_env = {k: v for k, v in os.environ.items() if not any(s in k.upper() for s in ("TOKEN", "SECRET", "PASSWORD"))}
     clean_env.update(BLUE_MAPID_PHYSICAL_PROLOGUE_QA="1", BLUE_MAPID_FIVE_SAVES=str(saves), BLUE_MAPID_HOENN_GAME=str(game),

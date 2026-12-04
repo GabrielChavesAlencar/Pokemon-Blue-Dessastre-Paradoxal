@@ -82,7 +82,7 @@ def one_region(game, proof_root, saves):
            "proof root or disposable save path differs")
     root = proof_root / "johto"
     root.mkdir()
-    saves.mkdir(exist_ok=False)
+    saves.mkdir(parents=True, exist_ok=False)
     slot = saves / "File A.rxdata"
     case_env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
     case_env.update(BLUE_MAPID_PHYSICAL_PROLOGUE_QA="1", BLUE_MAPID_JOHTO_PHYSICAL_SAVES=str(saves),

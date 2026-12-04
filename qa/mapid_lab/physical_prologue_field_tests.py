@@ -71,7 +71,7 @@ def hoenn_from_installed(root, tmp, mesa, rev, map_sha256):
                 d.all_parents(saves).rename(held)
 
 
-def test_fields(tmp, seven, mesa, rev):
+def test_fields(tmp, seven, mesa, rev, *, remaining=False):
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
            os.getenv("GITHUB_REPOSITORY") == REPO and os.getenv("GITHUB_REF") == BRANCH and
@@ -83,7 +83,8 @@ def test_fields(tmp, seven, mesa, rev):
     map_sha256 = compile_candidate(tmp, seven, mesa, rev)
     os.environ.pop("GH_TOKEN", None)
     root = d.all_parents(tmp / "BlueMapIDLabDeployment")
-    selected = ("JOHTO", "HOENN", "SINNOH")
+    # The unchanged Sinnoh field path passed at 03413113 in 47418023243.
+    selected = ("JOHTO", "HOENN") if remaining else ("JOHTO", "HOENN", "SINNOH")
     steps = (lambda: johto.run(root, tmp, mesa, rev),
              lambda: hoenn_from_installed(root, tmp, mesa, rev, map_sha256),
              lambda: sinnoh.run(root, tmp, mesa, rev))
@@ -103,9 +104,12 @@ def test_fields(tmp, seven, mesa, rev):
         d.need(not (Path(os.environ["APPDATA"]) / hoenn.SAVE_DIR).exists(),
                "a hosted profile remains active; refusing the next field test")
     d.need(not errors, "native field proof failed: " + ",".join(errors))
-    print("MAPID_PHYSICAL_STARTERS_FIELD_PROOF_OK regions=3 user_saves=0 published=0", flush=True)
+    print("MAPID_PHYSICAL_STARTERS_FIELD_PROOF_OK", f"regions={len(selected)}",
+          "tested=" + ",".join(selected), "user_saves=0 published=0", flush=True)
 
 
 if __name__ == "__main__":
     tmp, seven, mesa = (Path(item).resolve(strict=True) for item in sys.argv[1:4])
-    test_fields(tmp, seven, mesa, sys.argv[4])
+    mode = sys.argv[5:]
+    d.need(mode in ([], ['--pending-johto-hoenn']), 'unexpected probe subset')
+    test_fields(tmp, seven, mesa, sys.argv[4], remaining=bool(mode))
