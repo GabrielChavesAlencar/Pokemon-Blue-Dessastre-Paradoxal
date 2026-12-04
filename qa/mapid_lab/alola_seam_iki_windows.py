@@ -107,20 +107,26 @@ def native_runner(source):
     return source
 
 
+def cli(argv):
+    if argv == ["--emit-ruby"]:
+        return "emit",()
+    if len(argv)==2 and argv[0]=="--prepare-kanto" and not argv[1].startswith("-"):
+        return "kanto",(Path(argv[1]),)
+    if len(argv)==4 and all(value and not value.startswith("-") for value in argv):
+        return "native",tuple(Path(value) for value in argv)
+    raise SystemExit("expected --emit-ruby, --prepare-kanto RECEIPT, or GAME KANTO_RECEIPT MESA NATIVE_RECEIPT")
+
+
 def main():
+    action, params=cli(sys.argv[1:])
     probe = native_probe((HERE/BASE_RB).read_text(encoding="utf8"))
     runner = compile(native_runner((HERE/BASE_PY).read_text(encoding="utf8")),str(HERE/BASE_PY),"exec")
-    if sys.argv[1:]==["--emit-ruby"]:
+    if action=="emit":
         sys.stdout.buffer.write(probe.encode("utf8"))
         return
     scope={"__name__":"__ap06g_derived__", "__file__":__file__,"AP06G_GENERATED_SOURCE":probe}
     exec(runner,scope)
-    if len(sys.argv)==3 and sys.argv[1]=="--prepare-kanto":
-        scope["prepare_kanto"](Path(sys.argv[2]))
-    elif len(sys.argv)==4:
-        scope["run"](*(Path(x) for x in sys.argv[1:]))
-    else:
-        raise SystemExit("expected --emit-ruby, --prepare-kanto or runner inputs")
+    scope["prepare_kanto" if action=="kanto" else "run"](*params)
 
 
 if __name__ == "__main__":
