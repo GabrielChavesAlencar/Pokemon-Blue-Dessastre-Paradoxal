@@ -35,6 +35,8 @@ def main():
     need(method is not None and go is not None,
          f"no exact touch and movement methods in provider {name}: "+str(re.findall(r"^[ \t]*def (?:[a-zA-Z_]+\.)?(\w+)",body,re.M)))
     touch,move=method.group(),go.group()
+    keys=lambda source: sorted(set(re.findall(r"[a-zA-Z_]\w*[?!]?",source)))
+    print(json.dumps(dict(provider=name,move_identifiers=keys(move),touch_identifiers=keys(touch))))
     need("check_event_trigger_touch" in move and "passable?" in move and "turn_generic" in move,
          "movement does not wire physical touch to passability")
     touched=move.index("check_event_trigger_touch")
