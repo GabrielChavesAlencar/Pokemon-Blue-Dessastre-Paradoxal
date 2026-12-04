@@ -1,0 +1,25 @@
+name: "MapID Lab Galar | Postwick terrain static preview"
+on:
+  push:
+    branches: [qa/mapid-pilot-galar-postwick]
+    paths:
+      - .github/workflows/mapid-lab-galar-postwick-preview.yml
+      - qa/mapid_lab/galar_postwick_layout.json
+      - qa/mapid_lab/galar_postwick_pilot.py
+      - qa/mapid_lab/test_galar_postwick_pilot.py
+permissions:
+  contents: read
+concurrency:
+  group: mapid-galar-postwick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static-terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate authored geometry, reserved ID and scratch-only behavior
+        run: python3 -m unittest discover -s qa/mapid_lab -p test_galar_postwick_pilot.py -v

@@ -1,0 +1,74 @@
+{
+  "schema": "blue-mapid-galar-postwick-pilot-v1",
+  "key": "galar:swsh:postwick",
+  "map_id": 7000,
+  "palette": "Kanto FRLG Outside",
+  "size": [
+    36,
+    26
+  ],
+  "anchor_points": {
+    "spawn": [
+      12,
+      16
+    ],
+    "player_house": [
+      8,
+      12
+    ],
+    "hop_house": [
+      23,
+      13
+    ],
+    "training_court": [
+      27,
+      19
+    ],
+    "route_1_approach": [
+      25,
+      1
+    ],
+    "slumbering_weald_approach": [
+      1,
+      18
+    ]
+  },
+  "blocked_caps": {
+    "route_1": [
+      25,
+      0
+    ],
+    "slumbering_weald": [
+      0,
+      18
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBB....PPP.BBBBBBBB",
+    "BBBBBBB.................PPP....BBBBB",
+    "BBBB....................PPP......BBB",
+    "BBB.....................PPP......BBB",
+    "BBB.BBB.BB..............PPP........B",
+    "B...........B.....B.....PPP......BBB",
+    "B......abcdeB.....B.....PPPPPP...BBB",
+    "BBB....fghij......B..12345PPPP..BBBB",
+    "BB.....klmno.........GHIJK..PP...BBB",
+    "B....B.pqrst.........LMNOQ..PP....BB",
+    "BBB..B.uvwxy.........RSTUV..PP.....B",
+    "BBBB....PPP......FFFFWXYZzPPPP.FFF.B",
+    "BBB..FFFPPP.FFF..F.....PPPPPPP....BB",
+    "BBBFFF..PPPPP......PPPPPPPPPPP....BB",
+    "BBBBB....PPPPPPPPPPPPPPPPPPPPP.....B",
+    "BBB...PPPPPPPPPPPPPPPPPPPPPPPPP..BBB",
+    "B.PPPPPPPPPPP.....FFFF.CCCCCCCCCFBBB",
+    "BPPPPPPPPP........F....CCCCCCCCCFBBB",
+    "BBBB..............FFFF.CCCCCCCCCBBBB",
+    "BBBBBB........BBBB...BBCCCCCCCCCBBBB",
+    "BBBB.......BBBBBBBB..BBBBFFFFBBB..BB",
+    "BBBBBB...B.......................BBB",
+    "BBBBBBBBBBB........BBBB........BBBBB",
+    "BBBBBBBBBBBBBBBB............BBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}
