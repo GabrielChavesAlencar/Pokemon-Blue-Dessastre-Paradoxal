@@ -19,21 +19,44 @@ DOOR, ARRIVAL, PLAYER_SCENE = (7, 10), (7, 9), (7, 5)
 ACTORS = {"UNOVA_NPC_BIANCA": (7, 4), "UNOVA_NPC_BIANCA_FATHER": (9, 4)}
 # (RMXP tile ID, intended walking). Existing FRLG Interior general slots only.
 PALETTE = {
-    "#": (542, False), "t": (416, False), ".": (760, True),
-    "a": (1270, False), "b": (1271, False),
-    "c": (1538, False), "d": (1539, False), "e": (1569, False), "f": (1570, False),
-    "r": (1177, True), "D": (760, True),
+    "#": (542, False),
+    "t": (416, False),
+    ".": (760, True),
+    "a": (1512, False),
+    "b": (1513, False),
+    "c": (1520, True),
+    "d": (1521, True),
+    "e": (1569, False),
+    "f": (1570, False),
+    "g": (1168, True),
+    "h": (1169, True),
+    "i": (1170, True),
+    "j": (1176, True),
+    "k": (1177, True),
+    "l": (1178, True),
+    "m": (1184, True),
+    "n": (1185, True),
+    "o": (1186, True),
+    "u": (2083, False),
+    "v": (2084, False),
+    "w": (2085, False),
+    "x": (2091, False),
+    "y": (2092, False),
+    "z": (2093, False),
+    "P": (1770, True),
+    "Q": (1778, False),
+    "D": (1295, True),
 }
 ROWS = (
-    "#tttabtttttttt#",
-    "#.............#",
+    "#ttttttttttttt#",
+    "#.ab..........#",
     "#.cd......ef..#",
-    "#.....rrr.....#",
-    "#.....rrr.....#",
-    "#.....rrr.....#",
-    "#.............#",
-    "#.cd..........#",
-    "#.............#",
+    "#.....ghi.....#",
+    "#.....jkl.....#",
+    "#.....mno.....#",
+    "#.uvw.........#",
+    "#.xyz.......P.#",
+    "#...........Q.#",
     "#.............#",
     "#######D#######",
 )
@@ -126,7 +149,7 @@ def materialize_from_fr_lg(read):
     validate_layout()
     size = WIDTH * HEIGHT
     entries = [PALETTE[c][0] if c in "#t" else PALETTE["."][0] for row in ROWS for c in row]
-    entries += [PALETTE[c][0] if c in "abcdefr" else 0 for row in ROWS for c in row] + [0]*size
+    entries += [PALETTE[c][0] if c not in "#t." else 0 for row in ROWS for c in row] + [0]*size
     data = RubyData("Table", pack("<5i",3,WIDTH,HEIGHT,3,len(entries))+pack(f"<{len(entries)}H",*entries))
     return serialize(ruby("RPG::Map", width=WIDTH, height=HEIGHT, tileset_id=tileset_id,
                           data=data, events={}, encounter_list=[], encounter_step=30,
