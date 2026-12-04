@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "key": "alola:usum:mahalo_plank_bridge",
+  "status": "detached_grid_only",
+  "provenance": "docs/alola/ALOLA_PLANK_BRIDGE_PROVENIENCIA.md",
+  "size": [
+    27,
+    23
+  ],
+  "symbolic_neighbors": {
+    "south": "alola:usum:mahalo_trail",
+    "north": "alola:usum:ruins_of_conflict"
+  },
+  "map_id": null,
+  "events": [],
+  "connections": [],
+  "layout": {
+    "bridge_center": 13,
+    "deck_half_width": 1,
+    "north_lip": 5,
+    "south_lip": 17,
+    "river_rows": [
+      6,
+      16
+    ],
+    "collapse_rows": [
+      9,
+      13
+    ],
+    "hole_rows": [
+      10,
+      12
+    ],
+    "rock_outcrops": [
+      [
+        1,
+        6,
+        7,
+        6
+      ],
+      [
+        19,
+        6,
+        25,
+        6
+      ],
+      [
+        1,
+        16,
+        5,
+        16
+      ],
+      [
+        20,
+        16,
+        25,
+        16
+      ],
+      [
+        1,
+        7,
+        4,
+        7
+      ],
+      [
+        22,
+        15,
+        25,
+        15
+      ]
+    ],
+    "bushes": [
+      [
+        3,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        20,
+        3
+      ],
+      [
+        22,
+        4
+      ],
+      [
+        23,
+        2
+      ],
+      [
+        3,
+        19
+      ],
+      [
+        5,
+        20
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        22,
+        18
+      ],
+      [
+        23,
+        20
+      ]
+    ]
+  },
+  "anchors": {
+    "south_approach": [
+      13,
+      21
+    ],
+    "north_approach": [
+      13,
+      1
+    ],
+    "capped_south": [
+      13,
+      22
+    ],
+    "capped_north": [
+      13,
+      0
+    ],
+    "south_viewing_area": [
+      13,
+      19
+    ],
+    "middle_deck_reference": [
+      13,
+      11
+    ],
+    "north_bank_viewing_area": [
+      13,
+      3
+    ]
+  },
+  "role_tiles": {
+    "G": 385,
+    "D": 490,
+    "B": 859,
+    "K": 1171,
+    "C": 1185,
+    "W": 96,
+    "L": 1628,
+    "M": 1629,
+    "R": 1630
+  },
+  "palette": {
+    "owner": "kanto:frlg:pallet_town/Outside",
+    "source_archive_sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+    "art_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+    "passages_sha256": "fba350b07b115503e7a5854d01a91e465d8a64bea88e2a5a8863ca63db1da12c",
+    "priorities_sha256": "573b6c86b6e50f949799793fe35ce164d375be4758b53b42e508fa3e15c5f693",
+    "terrain_sha256": "a4bccaa361437546042ada2f95e4ada614c50c60f024f558b5155dd3ba1727e9",
+    "probes": {
+      "G": [
+        0,
+        0,
+        0
+      ],
+      "D": [
+        0,
+        0,
+        0
+      ],
+      "B": [
+        15,
+        0,
+        0
+      ],
+      "K": [
+        15,
+        0,
+        4
+      ],
+      "C": [
+        15,
+        0,
+        4
+      ],
+      "W": [
+        15,
+        0,
+        7
+      ],
+      "L": [
+        0,
+        0,
+        17
+      ],
+      "M": [
+        0,
+        0,
+        17
+      ],
+      "R": [
+        0,
+        0,
+        17
+      ]
+    }
+  },
+  "reference_urls": [
+    "https://www.serebii.net/pokearth/maps/alola/42-plankbridge.jpg",
+    "https://www.youtube.com/watch?v=wwg3fe8WsXM",
+    "https://www.youtube.com/watch?v=MUAaUStv1qI",
+    "https://bulbapedia.bulbagarden.net/wiki/Mahalo_Trail"
+  ],
+  "note": "Dimensões e posição dos anchors são escolhas autorais conceituais, não coordenadas do jogo original ou de outro mapa Blue."
+}

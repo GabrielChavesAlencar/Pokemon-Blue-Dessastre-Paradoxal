@@ -1,0 +1,27 @@
+name: "Alola AP04c - maquete isolada da Plank Bridge"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-seam-contract]
+    paths:
+      - '.github/workflows/mapid-lab-alola-bridge-mask.yml'
+      - 'qa/mapid_lab/alola_bridge_mask_draft*'
+permissions:
+  contents: read
+jobs:
+  no-map-layer-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_bridge_mask_draft*
+            qa/mapid_lab/alola_iki_stage.py
+      - name: Provar a mesma travessia de terra e a separação das margens quando quebrada
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover -s qa/mapid_lab -p alola_bridge_mask_draft_test.py -v
+          python -B qa/mapid_lab/alola_bridge_mask_draft.py
