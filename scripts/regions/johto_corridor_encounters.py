@@ -42,12 +42,63 @@ TABLES = {
 PBS_ENCOUNTERS = re.compile(r"PBS/encounters(?:_.*)?\.txt", re.I)
 
 
-def build(stage_rows: list[dict], overlay: dict[str, bytes], native: dict[str, bytes], pbs_headers) -> bytes:
-    identity = {row.get("destination_id"): (row.get("source_id"), row.get("symbol"))
-                for row in stage_rows}
-    if set(TABLES) != set(SOURCE_MAPS) or any(identity.get(mid) != identity_key
-                                              for mid, identity_key in SOURCE_MAPS.items()):
+EXPECTED_METHODS = {629: (("Land", 21), ("LandNight", 21)),
+                    631: (("Cave", 7),), 632: (("Cave", 7),), 633: (("Cave", 7),)}
+SPECIES_SYMBOL = re.compile(r"[A-Z][A-Za-z0-9_]*")
+
+
+def _scoped_identity(stage_rows):
+    wanted_sources = {source for source, _symbol in SOURCE_MAPS.values()}
+    wanted_symbols = {symbol for _source, symbol in SOURCE_MAPS.values()}
+    if type(stage_rows) is not list or any(type(row) is not dict for row in stage_rows):
+        raise ValueError("Identidade de terreno Johto precisa de linhas verificadas")
+    seen = {}
+    for row in stage_rows:
+        mid, source, symbol = (row.get(k) for k in ("destination_id", "source_id", "symbol"))
+        if (type(mid) is not int or mid not in SOURCE_MAPS) and (
+                type(source) is not int or source not in wanted_sources) and (
+                type(symbol) is not str or symbol not in wanted_symbols):
+            continue
+        if (type(mid) is not int or mid not in SOURCE_MAPS or type(source) is not int
+                or type(symbol) is not str or (source, symbol) != SOURCE_MAPS[mid] or mid in seen):
+            raise ValueError("Identidade de encontro Johto duplicada, cruzada ou ambígua")
+        seen[mid] = (source, symbol)
+    if seen != SOURCE_MAPS:
         raise ValueError("IDs legados não correspondem à Rota 32 e Union Cave; nenhum PBS novo aplicado")
+
+
+def _check_table(mid, tables):
+    if type(tables) is not tuple or len(tables) != len(EXPECTED_METHODS[mid]):
+        raise ValueError(f"Métodos de encontros Johto inesperados: {mid}")
+    for row, expected in zip(tables, EXPECTED_METHODS[mid], strict=True):
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError(f"Método de encontro Johto malformado: {mid}")
+        method, chance, slots = row
+        if (type(method) is not str or type(chance) is not int or (method, chance) != expected
+                or type(slots) is not tuple or not slots):
+            raise ValueError(f"Método ou chance de encontro não pertence ao escopo Johto: {mid}")
+        species, total = set(), 0
+        for slot in slots:
+            if type(slot) is not tuple or len(slot) != 4:
+                raise ValueError(f"Espécie de encontro malformada: {mid} {method}")
+            weight, key, low, high = slot
+            if (any(type(n) is not int for n in (weight, low, high))
+                    or not 1 <= weight <= 100 or not 1 <= low <= high <= 100
+                    or type(key) is not str or not SPECIES_SYMBOL.fullmatch(key)
+                    or key.casefold() in species):
+                raise ValueError(f"Espécie, nível ou peso inválido/duplicado: {mid} {method}")
+            species.add(key.casefold())
+            total += weight
+        if total != 100:
+            raise ValueError(f"Pesos de encontro Johto não somam 100: {mid} {method}")
+
+
+def build(stage_rows: list[dict], overlay: dict[str, bytes], native: dict[str, bytes], pbs_headers) -> bytes:
+    if set(TABLES) != set(SOURCE_MAPS) or set(TABLES) != set(EXPECTED_METHODS):
+        raise ValueError("O catálogo Johto não corresponde aos quatro mapas aprovados")
+    _scoped_identity(stage_rows)
+    for mid, tables in TABLES.items():
+        _check_table(mid, tables)
     for group in (native, overlay):
         for name, blob in group.items():
             if not PBS_ENCOUNTERS.fullmatch(name):
@@ -60,14 +111,7 @@ def build(stage_rows: list[dict], overlay: dict[str, bytes], native: dict[str, b
     lines = ["# Encontros autorais Blue; tabelas limitadas à Rota 32 e Union Cave."]
     for mid, tables in TABLES.items():
         lines.append(f"[{mid}]")
-        methods = set()
         for method, frequency, rows in tables:
-            if (method in methods or not 1 <= frequency <= 100
-                    or sum(x[0] for x in rows) != 100
-                    or any(not (0 < weight <= 100 and 1 <= lo <= hi <= 100)
-                           for weight, _, lo, hi in rows)):
-                raise ValueError(f"Tabela de encontros Blue inválida: {mid} {method}")
-            methods.add(method)
             lines.append(f"{method},{frequency}")
             lines.extend(f"    {weight},{species},{low},{high}" for weight, species, low, high in rows)
     return ("\n".join(lines) + "\n").encode("utf-8")

@@ -1,0 +1,23 @@
+name: Johto J21 - authored encounter source consistency
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - .github/workflows/johto-j21-encounter-source.yml
+      - scripts/regions/johto_corridor_encounters.py
+      - tests/test_johto_j21_corridor_consistency.py
+permissions:
+  contents: read
+jobs:
+  encounter-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate the scoped PBS text producer and matching J21 inventory
+        run: |
+          python3 -m unittest discover -s tests -p 'test_johto_j21_corridor_consistency.py' -v
+          python3 -m unittest discover -s tests -p 'test_johto_main_preview.py' -v
