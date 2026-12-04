@@ -1,0 +1,33 @@
+name: "Kalos · K14 Diantha, Hall local e AZ"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k14-hall.yml'
+      - 'tests/kalos_campaign_k14_hall.rb'
+      - 'scripts/regions/KalosLeagueDiantha.rb'
+      - 'scripts/regions/KalosLeagueHall.rb'
+      - 'scripts/regions/kalos_league_diantha.py'
+      - 'scripts/regions/kalos_league_hall.py'
+permissions:
+  contents: read
+jobs:
+  source-hall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosLeagueEntry.rb
+            /scripts/regions/KalosLeagueWings.rb
+            /scripts/regions/KalosLeagueDiantha.rb
+            /scripts/regions/KalosLeagueHall.rb
+            /scripts/regions/kalos_league_diantha.py
+            /scripts/regions/kalos_league_hall.py
+            /tests/kalos_campaign_k14_hall.rb
+      - name: Testar registro do Hall e duelo de AZ sem motor
+        run: ruby tests/kalos_campaign_k14_hall.rb

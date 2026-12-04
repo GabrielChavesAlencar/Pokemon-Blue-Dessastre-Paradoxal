@@ -5,6 +5,8 @@ module BlueKalosLeagueHall
   ARCHIVE = "kalos_local_hall_v1".freeze
   ATTACHMENT = "kalos_hall_this_attempt".freeze
   SOURCE = "same_attempt_native_diantha".freeze
+  HALL_EVENT = [5401, "KALOS_HALL_REGISTER", 11, 9].freeze
+  AZ_EVENT = [5401, "KALOS_EPILOGUE_AZ", 13, 7].freeze
 
   def self.flags
     BlueKalosLeagueEntry.flags if defined?(BlueKalosLeagueEntry)
@@ -69,10 +71,30 @@ module BlueKalosLeagueHall
     pbMessage(_INTL("A porta do memorial abre depois de vencer o duelo com AZ."))
   end
 
+  def self.authored_contact?(spec, map, actor, player)
+    return false unless map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = spec
+    event = events[id]
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
+  def self.archive_party(attempt)
+    attempt[BlueKalosLeagueDiantha::PARTY_PROOF].map do |row|
+      {"species" => row.fetch("species").dup, "form" => row.fetch("form"), "level" => row.fetch("level")}
+    end
+  end
+
   def self.register
-    local = flags
+    return false if @hall_register_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
     attempt = proven_run(local)
     return hall_blocked unless attempt
+    return false unless authored_contact?(HALL_EVENT, map, actor, player)
     previous = archive(local)
     if previous && attempt[ATTACHMENT] == true
       pbMessage(_INTL("Sua passagem já está registrada para esta tentativa. A saída ao sul continua livre."))
@@ -87,16 +109,23 @@ module BlueKalosLeagueHall
              else
                _INTL("Registrar no Hall regional a equipe que começou o duelo vencido contra Diantha?")
              end
-    return false unless pbConfirmMessage(prompt) && flags.equal?(local) && proven_run(local).equal?(attempt)
-    unchanged = previous ? archive(local).equal?(previous) : !local.key?(ARCHIVE)
-    return false unless unchanged
-    unless previous
-      recorded = attempt[BlueKalosLeagueDiantha::PARTY_PROOF].map(&:dup)
-      local[ARCHIVE] = {"schema" => 1, "source" => SOURCE, "party" => recorded, "az_native_win" => false}
+    original_party = archive_party(attempt)
+    @hall_register_active = true
+    begin
+      return false unless pbConfirmMessage(prompt) && flags.equal?(local) &&
+                          proven_run(local).equal?(attempt) && authored_contact?(HALL_EVENT, map, actor, player) &&
+                          archive_party(attempt) == original_party
+      unchanged = previous ? archive(local).equal?(previous) : !local.key?(ARCHIVE)
+      return false unless unchanged
+      unless previous
+        local[ARCHIVE] = {"schema" => 1, "source" => SOURCE, "party" => original_party, "az_native_win" => false}
+      end
+      attempt[ATTACHMENT] = true
+      pbMessage(_INTL("Registro local confirmado. AZ está no pátio adiante."))
+      true
+    ensure
+      @hall_register_active = false
     end
-    attempt[ATTACHMENT] = true
-    pbMessage(_INTL("Registro local confirmado. AZ está no pátio adiante."))
-    true
   end
 
   def self.recover
@@ -115,8 +144,10 @@ module BlueKalosLeagueHall
   end
 
   def self.az
-    local = flags
+    return false if @az_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
     return az_blocked unless local && az_open?
+    return false unless authored_contact?(AZ_EVENT, map, actor, player)
     source = proven_run(local)
     record = archive(local)
     return false unless source && record
@@ -124,20 +155,27 @@ module BlueKalosLeagueHall
       pbMessage(_INTL("AZ: Obrigado pela batalha. O memorial está aberto."))
       return false
     end
-    return false unless pbConfirmMessage(_INTL("AZ: Aceita o meu desafio?")) && flags.equal?(local) &&
-                        proven_run(local).equal?(source) && archive(local).equal?(record) && az_open?
-    decision = BlueKalosLeagueEntry.native_result(:BLUE_KALOS_EPILOGUE_AZ, "AZ")
-    return false unless flags.equal?(local) && proven_run(local).equal?(source) &&
-                        archive(local).equal?(record) && az_open?
-    if decision == 1
-      record["az_native_win"] = true
-      pbMessage(_INTL("AZ: Obrigado pelo duelo. Seu registro agora pode ser consultado no memorial adiante."))
-      return true
+    @az_active = true
+    begin
+      return false unless pbConfirmMessage(_INTL("AZ: Aceita o meu desafio?")) && flags.equal?(local) &&
+                          proven_run(local).equal?(source) && archive(local).equal?(record) && az_open? &&
+                          record["az_native_win"] != true && authored_contact?(AZ_EVENT, map, actor, player)
+      decision = BlueKalosLeagueEntry.native_result(:BLUE_KALOS_EPILOGUE_AZ, "AZ")
+      return false unless flags.equal?(local) && proven_run(local).equal?(source) &&
+                          archive(local).equal?(record) && az_open? &&
+                          record["az_native_win"] != true && authored_contact?(AZ_EVENT, map, actor, player)
+      if decision == 1
+        record["az_native_win"] = true
+        pbMessage(_INTL("AZ: Obrigado pelo duelo. Seu registro agora pode ser consultado no memorial adiante."))
+        return true
+      end
+      if [2, 3, 5].include?(decision)
+        pbMessage(_INTL("A saída fica ao sul. Seu registro continua guardado; você pode recuperar a equipe e tentar outra vez."))
+      end
+      false
+    ensure
+      @az_active = false
     end
-    if [2, 3, 5].include?(decision)
-      pbMessage(_INTL("A saída fica ao sul. Seu registro continua guardado; você pode recuperar a equipe e tentar outra vez."))
-    end
-    false
   end
 
   def self.show_party
