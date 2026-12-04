@@ -44,3 +44,8 @@ Os três recortes AL01a/AL01b/AP são subtarefas de **um** lote AL01. Itens opci
 ## Dependências opcionais novas
 
 - [AL07/AL08: par Solgaleo e Lunala na versão unificada](ALOLA_SOLGALEO_LUNALA_VERSAO_UNIFICADA.md): escolha inicial opcional na campanha e espécie complementar no mesmo ponto da Plank Bridge só após captura inicial e primeiro título de Alola. Planejamento; não altera Necrozma, não reserva ID e não avança a métrica dos lotes.
+
+### Evidências nativas independentes do AL01
+
+- [AP06g, Rota 1 ↔ Iki](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47326496282): ida e volta descartáveis após vitória e derrota reais contra o primeiro Hau (Rowlet, Popplio Lv. 5), sem saves ou mudança no mundo instalado.
+- [AP04b, trilha de Mahalo 6028](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47328520721): 98 passos, 4 recusas físicas, duas escadas, ambas as extremidades fechadas e sem conexão com Iki. Com AP02b e AP03b, são **3 terrenos testados em isolamento**, e só **1 ligação testada em memória**. Plank Bridge, 6029, prólogo e ligações da campanha continuam fora dessa contagem; AL01 não concluído.
