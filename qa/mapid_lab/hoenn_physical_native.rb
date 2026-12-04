@@ -1,5 +1,4 @@
 # Staged only in an owned GitHub-hosted Windows runtime. Not a production receipt.
-require "digest"
 
 module BlueMapIDHoennBirchPhysical
   def self.bind_verified_candidate!(game_dir:, proof_dir:, nonce:)
@@ -24,10 +23,18 @@ module BlueMapIDHoennBirchPhysical
       raise "candidate digest row invalid: #{mid}" unless parts.size == 2 && parts.first == mid
       [mid, parts.last]
     end
-    raise "candidate mounted maps differ from the independently composed digests" unless installed_map_digests?(digests)
-    raise "candidate mother sprite differs from its exact donor" unless donor_mom_valid?
+    algorithm = BlueMapIDHoennCandidateDigests
+    algorithm.self_test!
+    [TOWN, MAP, HOME].each do |map_id|
+      expected = digests.fetch(map_id.to_s)
+      raise "candidate map #{map_id} differs from its independently composed digest" unless
+        expected.match?(/\A[0-9a-f]{64}\z/) && algorithm.sha256(File.binread(format("Data/Map%03d.rxdata",map_id))) == expected
+    end
+    mom = File.binread("Graphics/Characters/#{MOM}.png")
+    raise "candidate mother sprite differs from its exact Git donor blob" unless
+      mom.bytesize == 3075 && algorithm.sha1("blob #{mom.bytesize}\0".b + mom) == MOM_BLOB
     raise "candidate ball sprite differs from its exact donor" unless
-      Digest::SHA256.file("Graphics/Characters/Object_Ball.png").hexdigest == BALL_DIGEST
+      algorithm.sha256(File.binread("Graphics/Characters/Object_Ball.png")) == BALL_DIGEST
     raise "candidate opening provider is not available in the engine" unless provider_ready? && defined?(PokemonMapFactory)
     BlueHoennPilot.singleton_class.prepend(ExactGrantRecord)
     PokemonMapFactory.prepend(NorthGate)
