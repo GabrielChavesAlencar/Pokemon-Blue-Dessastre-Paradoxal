@@ -5,6 +5,8 @@ name: "Kalos · Contrato da Caverna do Gelo"
     paths:
       - '.github/workflows/kalos-campaign-frost-contract.yml'
       - 'scripts/regions/KalosFrostCavern.rb'
+      - 'scripts/regions/kalos_frost_cavern.py'
+      - 'tests/test_kalos_frost_story_events.py'
       - 'tests/kalos_frost_story_contract.rb'
 permissions:
   contents: read
@@ -18,9 +20,12 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/regions/KalosFrostCavern.rb
+            /scripts/regions/
+            /server/ruby_marshal.py
+            /tests/test_kalos_frost_story_events.py
             /tests/kalos_frost_story_contract.rb
       - name: Provar contatos, lutas em ordem e resgate
         run: |
           ruby -c scripts/regions/KalosFrostCavern.rb
           ruby tests/kalos_frost_story_contract.rb
+          PYTHONPATH=.:scripts/regions python3 -B tests/test_kalos_frost_story_events.py
