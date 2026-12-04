@@ -47,7 +47,9 @@ end
 
 Evt = Struct.new(:id, :name, :map_id, :x, :y)
 Map = Struct.new(:map_id, :events)
-Player = Struct.new(:female?)
+Player = Struct.new(:female) do
+  def female?; female; end
+end
 Actor = Struct.new(:event) do
   def pbFacingEvent(strict)
     raise "non-strict contact" unless strict
@@ -82,12 +84,16 @@ assert("accepted non-identical faced event") { !F.scientist_contact?(:bryony, $g
 $game_player.event = c
 assert("accepted transient map wrapper") { !F.scientist_contact?(:celosia, $game_map.dup, $game_player) }
 
-$player = Player.new(true)
+$player = Player.new(false)
 $PokemonGlobal = Global.new(nil, false, false, false)
 $game_temp = Temp.new({})
 $flags = { "starter" => "CHESPIN", "kalos_factory_admin_won" => true }
 party = [Pokemon.new(:MEOWSTIC,37,1,1), Pokemon.new(:ABSOL,37,0,0), Pokemon.new(:DELPHOX,39,0,1)]
 ally = F.factory_ally($flags, $player)
+assert("player choice must preserve original Serena/Calem assignment") {
+  ally == [:BLUE_KALOS_FACTORY_ALLY_F, "Serena", 0] &&
+    F.factory_ally($flags, Player.new(true)) == [:BLUE_KALOS_FACTORY_ALLY_M, "Calem", 0]
+}
 $registration = [ally[0], ally[1], 1771, party, []]
 assert("native five-field registration rejected") { F.ally_registration?($registration, ally) }
 assert("native four-field registration rejected") { F.ally_registration?($registration.take(4), ally) }
