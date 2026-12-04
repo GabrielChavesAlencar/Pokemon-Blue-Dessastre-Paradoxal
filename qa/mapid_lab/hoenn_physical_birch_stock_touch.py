@@ -23,10 +23,13 @@ def main():
          "stock Scripts blob mismatch")
     sections=[]
     events=[]
+    maps=[]
     for idx,name,archive in loads(raw):
         if not archive:
             continue
         body=zlib.decompress(archive).decode("utf-8-sig",errors="replace").replace("\r\n","\n")
+        if "def passable?" in body and re.search(r"^class Game_Map\b",body,re.M):
+            maps.append((idx,text(name),body))
         if "def over_trigger?" in body and re.search(r"^class Game_Event\b",body,re.M):
             events.append((idx,text(name),body))
         if "check_event_trigger_touch" in body and re.search(r"^class Game_Player\b",body,re.M):
@@ -51,14 +54,19 @@ def main():
     over=re.search(r"^( +)def over_trigger\?\b.*?^\1end$",e_code,re.M|re.S)
     if over is None:
         over=re.search(r"^( +)def over_trigger\?(?:\s|\().*?^\1end$",e_code,re.M|re.S)
-    need(over is not None,"stok overlap implementation missing")
+    need(over is not None,"stock overlap implementation missing")
+    need(len(maps)==1,"stock native map passage rules could not be pinned")
+    map_id,map_name,map_body=maps[0]
+    native_pass=re.search(r"^( +)def passable\?\(.*?^\1end$",map_body,re.M|re.S)
+    need(native_pass is not None,"stock map passage method missing")
     # Emit only short predicate summaries, not the scripts or art.
     relevant=lambda code,tokens:[re.sub(r"[^A-Za-z0-9_?!()&| .@-]", "", ln.split("#",1)[0]).strip()
                                  for ln in code.splitlines() if any(t in ln for t in tokens)]
     print(json.dumps(dict(stock_trigger_summary={
         "blocked_dispatch_predicates":relevant(move,("can_move_in_direction?", "check_event_trigger_touch")),
         "front_dispatch_predicates":relevant(touch,("over_trigger?", "event.start", "triggers")),
-        "overlap_predicates":relevant(over.group(),("@character_name","passable?", "through", "return"))})))
+        "overlap_predicates":relevant(over.group(),("@character_name","passable?", "through", "return")),
+        "native_passage_policy":relevant(native_pass.group(),("bit=", "bit =", "0x0f", "0x0F", "return false if", "return true if", "@priorities"))})))
     print(json.dumps(dict(marker="MAPID_HOENN_STOCK_BLOCKED_PHYSICAL_TOUCH_SOURCE_ONLY",
         blob=BLOB,section=idx,script=name,stock_revision=STOCK,
         movement_calls_blocked_touch=True,touch_dispatch_policy_requires_separate_review=True,

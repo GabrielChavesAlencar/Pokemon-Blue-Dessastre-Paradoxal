@@ -7,7 +7,7 @@ from urllib.request import urlopen
 
 from hoenn_lab_inventory import PREFIX, REV
 from hoenn_physical_birch_source import authored_scope, create_route, need, physical_layout, sha
-from pilot_hoenn import EVENT_CLASSES, HOME_EXIT_X, HOME_EXIT_Y, PEOPLE, START, append_event, command, event_page, open_tile, reachable, serialize
+from pilot_hoenn import EVENT_CLASSES, HOME_EXIT_X, HOME_EXIT_Y, PEOPLE, START, append_event, command, event_page, open_tile, reachable, serialize, table_values
 from server.ruby_marshal import loads, text
 
 MOM="NPC_RSE_Mom"
@@ -82,6 +82,14 @@ def audited_route(maps,tiles):
     for x in HOME_EXIT_X:
         need(not open_tile(maps[8],tiles[8],x,11) and open_tile(maps[8],tiles[8],x,10),
              "source threshold is not exactly solid beside a safe approach pose")
+    dims,cells=table_values(maps[8].attrs["@data"].data,3)
+    _,passes=table_values(tiles[8].attrs["@passages"].data)
+    _,priorities=table_values(tiles[8].attrs["@priorities"].data)
+    w,h,layers=dims
+    layout["house_exit_source_layers"]={}
+    for x in HOME_EXIT_X:
+        ids=[cells[x+w*(11+h*k)] for k in reversed(range(layers))]
+        layout["house_exit_source_layers"][x]=[[tile,passes[tile]&15,priorities[tile]] for tile in ids]
     layout["house_exit_attempts"]=[dict(solid_trigger=[2004,x,11],stand=[2004,x,10,2],destination=[2000,5,9])
                                    for x in HOME_EXIT_X]
     layout["open_graph_assumes_owned_player_touch_not_native"]=True
