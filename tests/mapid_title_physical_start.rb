@@ -12,7 +12,7 @@ module BlueRegionTravel
 end
 module BlueRegions
   def self.new_state(r)
-    {"initial"=>r, "current"=>r, "leagues"=>[], "achievements"=>{}}
+    {"version"=>1, "initial"=>r, "current"=>r, "leagues"=>[], "achievements"=>{}}
   end
   def self.active?
     $PokemonGlobal.blue_story_mode == :story
@@ -70,6 +70,33 @@ Dir.mktmpdir do |tmp|
         assert($data_system.to_a == [id,5,7] && $player.party.empty?, "not a fresh empty-party start")
         assert($PokemonGlobal.blue_regions["initial"] == region,"wrong region")
         assert(BlueRegionStart.select_and_prepare == :legacy,"fresh selection ran twice")
+        state = $PokemonGlobal.blue_regions
+        assert(S.prologue_pending?(region) && S.prologue_in_progress?(region),"fresh prologue flag absent")
+        $PokemonGlobal.blue_regions = Marshal.load(Marshal.dump(state))
+        assert(S.prologue_pending?(region),"serialized pending start was lost")
+        mon = Struct.new(:species,:level).new(S::PARTNERS.fetch(region).first,5)
+        legacy = BlueRegions.new_state(region)
+        $PokemonGlobal.blue_regions = legacy
+        $player.party << mon
+        assert(!S.prologue_in_progress?(region) && !S.record_prologue_starter!(region,mon),
+               "older title-granted save was marked pending")
+        $player.party.clear
+        $PokemonGlobal.blue_regions = state
+        other = ["JOHTO","HOENN","SINNOH"].find { |r| r != region }
+        state["current"] = other
+        assert(!S.prologue_in_progress?(region) && !S.prologue_in_progress?(other),
+               "visitor received a local or foreign prologue")
+        state["current"] = region
+        assert(!S.record_prologue_starter!(region,mon) && !S.finish_prologue!(region),
+               "unfinished physical grant was recorded")
+        $player.party << mon
+        wrong = Struct.new(:species,:level).new(:PIKACHU,5)
+        assert(!S.record_prologue_starter!(region,wrong),"unowned Pokémon was recorded")
+        assert(S.record_prologue_starter!(region,mon) && !S.prologue_pending?(region) &&
+               S.prologue_in_progress?(region),"physical grant finished or remained pending too soon")
+        assert(!S.record_prologue_starter!(region,mon),"physical grant was accepted twice")
+        assert(S.finish_prologue!(region) && !S.prologue_in_progress?(region) &&
+               !S.finish_prologue!(region),"duplicate or incomplete prologue ending")
       end
     end
     Proto.spawn = [1002,5,7,2]
@@ -86,4 +113,4 @@ Dir.mktmpdir do |tmp|
     assert(!S.request_initial("JOHTO"), "pending compiler did not gate title")
   end
 end
-puts "MAPID_TITLE_REGION_ONLY_FIXTURE_OK regions=3 party_empty=3 starter_menu=0 starter_awards=0 runtime_end_to_end=0"
+puts "MAPID_TITLE_REGION_ONLY_FIXTURE_OK regions=3 party_empty=3 starter_menu=0 starter_awards=0 old_or_visit_pending=0 persisted_prologues=3 runtime_end_to_end=0"

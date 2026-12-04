@@ -4,6 +4,61 @@ module BlueMapIDLabRegionalStart
   REGION_MAPS = {"JOHTO" => (1000...2000), "HOENN" => (2000...3000),
                  "SINNOH" => (3000...4000)}.freeze
 
+  PROLOGUE = "mapid_physical_prologue".freeze
+  PARTNERS = {"JOHTO"=>[:CHIKORITA,:CYNDAQUIL,:TOTODILE].freeze,
+              "HOENN"=>[:TREECKO,:TORCHIC,:MUDKIP].freeze,
+              "SINNOH"=>[:TURTWIG,:CHIMCHAR,:PIPLUP].freeze}.freeze
+
+  def self.prologue_state(region)
+    return nil unless @lab_enabled.equal?(true) && REGION_MAPS.key?(region) &&
+      defined?($PokemonGlobal) && $PokemonGlobal && $PokemonGlobal.respond_to?(:blue_regions)
+    state = $PokemonGlobal.blue_regions
+    return nil unless state.is_a?(Hash) && !state.frozen? && state["version"] == 1 &&
+      state["initial"] == region && state["current"] == region
+    entry = state[PROLOGUE]
+    return nil unless entry.is_a?(Hash) && entry["version"] == 1 && entry["region"] == region
+    if entry["phase"] == "pending" && entry.keys.sort == %w[phase region version]
+      [state, entry]
+    elsif %w[starter_received complete].include?(entry["phase"]) &&
+          entry.keys.sort == %w[phase region starter version] &&
+          PARTNERS.fetch(region).any? { |id| id.to_s == entry["starter"] }
+      [state, entry]
+    end
+  rescue StandardError
+    nil
+  end
+  private_class_method :prologue_state
+
+  def self.prologue_pending?(region)
+    prologue_state(region)&.last&.fetch("phase") == "pending"
+  end
+
+  # A visitor and an old title-granted save have no positive marker.
+  def self.prologue_in_progress?(region)
+    %w[pending starter_received].include?(prologue_state(region)&.last&.fetch("phase"))
+  end
+
+  # The installed physical event calls this after its grant in the same
+  # callback. Never infer a first partner when loading an old save.
+  def self.record_prologue_starter!(region, mon)
+    pair = prologue_state(region)
+    return false unless pair && pair.last["phase"] == "pending" && mon &&
+      defined?($player) && $player && $player.respond_to?(:party) &&
+      $player.party.is_a?(Array) && $player.party.length == 1 && $player.party.first.equal?(mon) &&
+      mon.respond_to?(:species) && mon.respond_to?(:level) &&
+      PARTNERS.fetch(region).include?(mon.species) && mon.level == 5
+    pair.first[PROLOGUE] = pair.last.merge("phase"=>"starter_received", "starter"=>mon.species.to_s)
+    true
+  end
+
+  # The physical story, not the menu or save loader, confirms completion.
+  def self.finish_prologue!(region)
+    pair = prologue_state(region)
+    return false unless pair && pair.last["phase"] == "starter_received"
+    pair.first[PROLOGUE] = pair.last.merge("phase"=>"complete")
+    true
+  end
+
   def self.enable!
     return false unless defined?(BlueRegionStart) && BlueRegionStart.respond_to?(:select_and_prepare) &&
       BlueRegionStart.respond_to?(:with_new_game)
@@ -101,6 +156,7 @@ module BlueMapIDLabRegionalStart
       return_point[0] == 9001 && return_point[1] >= 0 && return_point[2] >= 0 && return_point[3] == 2 &&
       defaults.is_a?(Hash)
     fresh["decades_first_arrival"] = return_point.dup
+    fresh[PROLOGUE] = {"version"=>1, "region"=>region, "phase"=>"pending"}
     metadata = $PokemonGlobal
     fields = [:blue_regions, :blue_story_mode, :blue_campaign_started, :blue_campaign_mechanics,
               :blue_campaign_departure, :blue_traditional_starters]
