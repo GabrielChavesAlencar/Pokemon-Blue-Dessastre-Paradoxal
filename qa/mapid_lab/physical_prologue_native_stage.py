@@ -14,7 +14,7 @@ from scripts.mapid_windows.install_prepared import install_built
 from scripts.mapid_windows.physical_prologue_package import verify_compiled_prologue_controls
 from scripts.mapid_windows.regional_start_stage import prepare as prepare_title
 from scripts.mapid_windows.runtime_prepare import finish_prepared
-from server.ruby_marshal import loads
+from server.ruby_marshal import RubyObject, loads
 
 SCOPED_HOENN = "Graphics/Characters/NPC_RSE_Mom.png"
 ELM_META = "PBS/map_metadata_johto_elm_prologue.txt"
@@ -85,6 +85,47 @@ end
     travel.write_bytes(source.replace(legacy,"BlueMapIDRegionalPrologue.exact_world?(index)").encode("utf-8"))
 
 
+def canonical_difference(before, after, at="map"):
+    """Compare decoded typed data, independent of Marshal link/encoding representation."""
+    if type(before) is not type(after):
+        return f"{at}: type {type(before).__name__} -> {type(after).__name__}"
+    if isinstance(before, RubyObject):
+        if before.name != after.name:
+            return f"{at}: class {before.name} -> {after.name}"
+        return canonical_difference(before.attrs, after.attrs, at)
+    if isinstance(before, dict):
+        removed = set(before) - set(after)
+        added = set(after) - set(before)
+        if removed or added:
+            return f"{at}: removed keys {sorted(removed, key=repr)!r}; added keys {sorted(added, key=repr)!r}"
+        pairs = ((k, before[k], after[k]) for k in before)
+    elif isinstance(before, list):
+        if len(before) != len(after):
+            return f"{at}: list length {len(before)} -> {len(after)}"
+        pairs = ((k, a, b) for k, (a,b) in enumerate(zip(before, after)))
+    else:
+        return None if before == after else f"{at}: changed {type(before).__name__} payload"
+    for k, a, b in pairs:
+        found = canonical_difference(a, b, f"{at}/{k}")
+        if found:
+            return found
+    return None
+
+
+def verified_compiled_hoenn_hashes(data, overrides):
+    proven = {}
+    for mid in (2000,2001,2004):
+        rel = f"Map{mid}.rxdata"
+        proposed = overrides["Data/"+rel]
+        mounted = plain(data/rel).read_bytes()
+        if proposed != mounted:
+            delta = canonical_difference(loads(proposed), loads(mounted), rel)
+            need(delta is None, "compiled Hoenn map semantics changed: " + (delta or ""))
+            print("MAPID_PHYSICAL_HOENN_MARSHAL_EQUIVALENT", rel, flush=True)
+        proven[str(mid)] = sha256(mounted).hexdigest()
+    return proven
+
+
 def compile_candidate(tmp, seven, mesa, revision):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -117,11 +158,9 @@ def compile_candidate(tmp, seven, mesa, revision):
     verify_compiled_prologue_controls(before_ids=old_ids,game_index=(data/"MapInfos.rxdata").read_bytes(),
         physical_ids=physical_ids,metadata_bytes=(data/"map_metadata.dat").read_bytes(),
         connection_bytes=(data/"map_connections.dat").read_bytes())
-    # Bind proof to the independently generated overlay, not to an already mounted map read.
-    hoenn_hashes = {str(mid): sha256(overrides[f"Data/Map{mid}.rxdata"]).hexdigest()
-                    for mid in (2000,2001,2004)}
-    need(all(sha256((data/f"Map{mid}.rxdata").read_bytes()).hexdigest()==h
-             for mid,h in hoenn_hashes.items()), "compiled Hoenn geometry drift")
+    # The native compiler may serialize the same map with different byte encoding.
+    # Bind only after comparing all typed terrain and event values to the detached export.
+    hoenn_hashes = verified_compiled_hoenn_hashes(data, overrides)
     install_built(runtime,dest,deploy.version(revision))
     print("MAPID_PHYSICAL_COMPILED_CANDIDATE_READY maps=991 seams=110 live_tests=0 user_install=0",flush=True)
     return hoenn_hashes
