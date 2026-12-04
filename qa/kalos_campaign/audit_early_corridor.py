@@ -116,8 +116,9 @@ def audit(edges):
     all_flags = set(DESTINATIONS)
     need(reachable(START, edges, all_flags) == CANONICAL_SCOPE,
          "An authored place is inaccessible in fully unlocked source graph")
-    need({edge for edge in edges if edge[0] in SERVICES} == {(s, FRONTIER) for s in SERVICES},
-         "An optional service has become a through-route or redirect")
+    service_edges = {(s, FRONTIER) for s in SERVICES} | {(FRONTIER, s) for s in SERVICES}
+    need({edge for edge in edges if set(edge).intersection(SERVICES)} == service_edges,
+         "Optional service bypasses the bridge or loses its own return")
     positive_returns = 0
     checks = 0
     for bits in product((False, True), repeat=len(all_flags)):
