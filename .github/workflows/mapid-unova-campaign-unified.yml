@@ -39,4 +39,5 @@ jobs:
           ruby qa/unova_campaign/test_un02_bianca_scene.rb
           ruby qa/unova_campaign/test_un02_juniper_lab.rb
           ruby qa/unova_campaign/test_un02_town_map.rb
+          ruby qa/unova_campaign/test_un02_route1_group.rb
           git diff --exit-code
