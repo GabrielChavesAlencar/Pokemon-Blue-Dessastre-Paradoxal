@@ -26,3 +26,15 @@ toque pôde ser alcançado por exatamente uma direção; os componentes
 caminháveis só ganharam os seis tiles permitidos. Nenhum arquivo foi
 gravado. Ainda falta testar os seis toques e os retornos no Game.exe,
 em outro workflow com slot Windows. A04 não foi fechada.
+
+## Roteiro nativo preparado
+
+O [workflow inativo](../../qa/mapid_lab/paldea_a04_roundtrip_native_workflow_draft.yml)
+pré-compila primeiro os 385 mapas de Decades e Kanto. Depois, sem salvar
+ou usar mapas fora do corredor, carrega Área Sul 1 uma vez em (16,26) e
+retorna pelo próprio trajeto ao mesmo piso. A prova espera 248 passos
+comuns, três batidas nos caps de Poco Path, santuário e Mesagoza e seis
+Player Touch, usando cada um exatamente uma vez. As chegadas, direção
+e identificação de cada evento são verificadas no motor. O preflight no
+arquivo FRLG fixou a sequência em
+`d237472c5d340daea8ef6c9b22b6dc7e6281a419ccb6720aa85680f0999e9b2d`.
