@@ -1,0 +1,88 @@
+{
+  "schema": "blue-mapid-galar-b01e-starter-scratch-v1",
+  "runtime_registered": false,
+  "no_save": true,
+  "predecessor": {
+    "run": 47331329398,
+    "artifact": 15839494419,
+    "commit": "d51a7b4823ed475cc1bcadeb42e63fd5d7dc42bd",
+    "role": "route_and_sprite_regression_only_not_offer_authority"
+  },
+  "actor": {
+    "map": 7000,
+    "at": [
+      27,
+      18
+    ],
+    "from": [
+      27,
+      19
+    ],
+    "faces": 8,
+    "sprite": "NPC_SWSH_Leon",
+    "blob": "28c1a7c27da23f9b7ce4a81905e68ec5b6f83401"
+  },
+  "starters": {
+    "GROOKEY": {
+      "type": "GRASS",
+      "blobs": {
+        "Graphics/Pokemon/Front/GROOKEY.png": "4ae901786361a4db5a59b864f11837ddc0bb951c",
+        "Graphics/Pokemon/Back/GROOKEY.png": "f4cd467accc67f69087dcb37ac03713c13dbc155",
+        "Graphics/Pokemon/Icons/GROOKEY.png": "9dbfa9ec9bef18de62efffec13ef23fbf3825e83",
+        "Graphics/Characters/Followers/GROOKEY.png": "83c5f26d0081da25345bd6b4a454ef9576f6aaa8"
+      },
+      "level": 5,
+      "moves": [
+        "SCRATCH",
+        "GROWL"
+      ]
+    },
+    "SCORBUNNY": {
+      "type": "FIRE",
+      "blobs": {
+        "Graphics/Pokemon/Front/SCORBUNNY.png": "89e532e94fabad2f10336ed0cdadba368a2536ac",
+        "Graphics/Pokemon/Back/SCORBUNNY.png": "8ee37c0112c3558adaa584fcd13218ba828ef005",
+        "Graphics/Pokemon/Icons/SCORBUNNY.png": "81782f604eed74c102e1ca89e6583a1a3a237d82",
+        "Graphics/Characters/Followers/SCORBUNNY.png": "865e8d00d94d646db494ed501d51ed893c75c9f1"
+      },
+      "level": 5,
+      "moves": [
+        "TACKLE",
+        "GROWL"
+      ]
+    },
+    "SOBBLE": {
+      "type": "WATER",
+      "blobs": {
+        "Graphics/Pokemon/Front/SOBBLE.png": "a8fa335f98cc18bcb3229c30ba400a0d722a31c0",
+        "Graphics/Pokemon/Back/SOBBLE.png": "cf9543c607662852827666efe5bd6dcb133afac3",
+        "Graphics/Pokemon/Icons/SOBBLE.png": "3114e01075e45731147c3b5d70d7d2d1ac2375a0",
+        "Graphics/Characters/Followers/SOBBLE.png": "3fe75d72768a1fb23c030c6bdafd08fa3bfbcaf9"
+      },
+      "level": 5,
+      "moves": [
+        "POUND",
+        "GROWL"
+      ]
+    }
+  },
+  "same_session": {
+    "contact_map": 7001,
+    "contact": [
+      14,
+      13
+    ],
+    "route": [
+      7000,
+      7011,
+      7001,
+      7011,
+      7000
+    ],
+    "return_at": [
+      27,
+      19
+    ]
+  },
+  "scope": "scratch_only_no_hop_no_weald"
+}

@@ -1,0 +1,24 @@
+name: "MapID Lab Galar | B01e inicial no pátio, protótipo parado"
+on:
+  push:
+    branches: [qa/mapid-galar-b01e-starter-scratch-parked]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01e-starter-scratch-static.yml'
+      - 'qa/mapid_lab/*galar_b01e_starter_scratch*'
+      - 'docs/galar/qa/B01E_STARTER_SCRATCH_PARKED.md'
+permissions:
+  contents: read
+jobs:
+  light:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c qa/mapid_lab/galar_b01e_starter_scratch.rb
+          ruby qa/mapid_lab/test_galar_b01e_starter_scratch.rb
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_b01e_starter_scratch_plan.py' -v
+          echo 'MAPID_GALAR_B01E_STARTER_SCRATCH_PREPARED_OK choices=3 runtime=0 saved=0'
