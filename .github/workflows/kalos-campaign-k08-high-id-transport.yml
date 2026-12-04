@@ -1,0 +1,40 @@
+name: "Kalos · validação MapID de Fly e táxi sem locomover"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k08-high-id-transport.yml'
+      - 'qa/kalos_campaign/k08_high_id_transport_fixture.py'
+      - 'tests/kalos_campaign_k08_high_id_transport.rb'
+      - 'scripts/regions/KalosRoute13Fly.rb'
+      - 'scripts/regions/KalosLumioseNorth.rb'
+permissions:
+  contents: read
+jobs:
+  source-transport-descriptors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/
+            /server/ruby_marshal.py
+            /qa/kalos_campaign/k08_high_id_transport_fixture.py
+            /tests/kalos_campaign_k08_high_id_transport.rb
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: b6315916340adb316231dd5329596bcc50d4bfe5
+          path: pinned-parent
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qa/mapid_lab/kalos_lab_candidate.json
+      - name: Confrontar geradores e registro autênticos, sem motor
+        env:
+          PYTHONPATH: ".:scripts/regions"
+        run: |
+          export KALOS_BINDINGS_DIR="$RUNNER_TEMP/kalos-transport-descriptor-fixture"
+          python3 -B qa/kalos_campaign/k08_high_id_transport_fixture.py "$KALOS_BINDINGS_DIR"
+          ruby tests/kalos_campaign_k08_high_id_transport.rb

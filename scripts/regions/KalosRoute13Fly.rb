@@ -5,6 +5,14 @@ module BlueKalosRoute13Fly
   POLICY_FILE = "Data/blue-kalos-fly-policy-ready.txt".freeze
   POLICY_VALUE = "BLUE_KALOS_FLY_POLICY_V1_READY".freeze
   LANDING_KEYS = %w[SHALOUR COUMARINE_ALTA].freeze
+  MAPID_LAB_LANDINGS = {
+    "SHALOUR" => [5140, 26, 7].freeze,
+    "COUMARINE_ALTA" => [5037, 23, 9].freeze
+  }.freeze
+  MAPID_LAB_CLINICS = {
+    "SHALOUR" => [5034, 1401, "KALOS_SHALOUR_NURSE", 7, 4].freeze,
+    "COUMARINE_ALTA" => [5038, 2001, "KALOS_COUMARINE_NURSE", 7, 4].freeze
+  }.freeze
   VISITS = "kalos_fly_center_visits".freeze
 
   def self.flags
@@ -29,11 +37,15 @@ module BlueKalosRoute13Fly
     return false unless rows.is_a?(Array)
     valid = rows.all? do |entry|
       entry.is_a?(Array) && entry.length == 5 && entry[1].is_a?(String) &&
-        entry[2].is_a?(Integer) && entry[2].between?(1, 999) &&
+        entry[2].is_a?(Integer) &&
         entry[3..4].all? { |value| value.is_a?(Integer) && value >= 0 }
     end
-    valid && rows.map { |entry| entry[0] } == LANDING_KEYS &&
-      rows.map { |entry| entry[2] }.uniq.size == LANDING_KEYS.size
+    return false unless valid && rows.map { |entry| entry[0] } == LANDING_KEYS &&
+                        rows.map { |entry| entry[2] }.uniq.size == LANDING_KEYS.size
+    # Never mix legacy aliases with the fixed MapID Lab layout, or infer
+    # an endpoint merely because its ID is within the larger Kalos block.
+    rows.all? { |entry| entry[2].between?(1, 999) } ||
+      rows.all? { |entry| MAPID_LAB_LANDINGS[entry[0]] == entry.drop(2) }
   end
 
   def self.route_open?
@@ -45,10 +57,22 @@ module BlueKalosRoute13Fly
     pbMessage(_INTL("A saída para a Rota 13 exige a Insígnia Planta de Ramos."))
   end
 
+  def self.clinic_contact?(key, clinic)
+    return true if clinic.is_a?(Integer) && clinic.between?(1, 999)
+    spec = MAPID_LAB_CLINICS[key]
+    return false unless spec && clinic == spec[0] && $game_map.respond_to?(:events) &&
+                        $game_player && $game_player.respond_to?(:pbFacingEvent)
+    _, id, name, x, y = spec
+    events = $game_map.events
+    event = events[id] if events.is_a?(Hash)
+    !!(event && event.id == id && event.map_id == clinic && event.name == name &&
+       [event.x, event.y] == [x, y] && $game_player.pbFacingEvent(true).equal?(event))
+  end
+
   def self.register(key, clinic)
     local = flags
     return false unless local && ready? && LANDING_KEYS.include?(key) && $game_map &&
-                        $game_map.map_id == clinic
+                        $game_map.map_id == clinic && clinic_contact?(key, clinic)
     visited = local[VISITS]
     return false unless visited.nil? || visited.is_a?(Hash)
     local[VISITS] ||= {}
