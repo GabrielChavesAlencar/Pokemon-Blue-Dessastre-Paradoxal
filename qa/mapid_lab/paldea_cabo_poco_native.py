@@ -15,6 +15,7 @@ from paldea_cabo_poco import (
     DIR, HERE, ID, ROOT, anchor_pallet, json_read, layout, need, read, serialize, stage_payload,
 )
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+from server.ruby_marshal import loads
 
 MARKER = "MAPID_PALDEA_CP02_NATIVE_CABO_POCO_TERRACES_AND_COAST_OK"
 BRANCH = "refs/heads/qa/mapid-pilot-paldea-cabo-poco"
@@ -111,8 +112,9 @@ def run(game, kanto_receipt, mesa, receipt):
     data = game / "Data"
     proof, error = data / "blue-paldea-cabo-poco-pass.txt", data / "blue-paldea-cabo-poco-error.txt"
     protected = ("Data/Map276.rxdata", "Data/Map278.rxdata", "Data/Tilesets.rxdata")
-    fingerprint = lambda: {name:hashlib.sha256(read(game, name)).hexdigest() for name in protected}
-    previous = fingerprint()
+    baseline = {name:read(game, name) for name in protected}
+    hashes = lambda items: {name:hashlib.sha256(raw).hexdigest() for name,raw in items.items()}
+    previous = hashes(baseline)
     for path in (data / "Map8000.rxdata", data / PROBE, data / ROUTE, proof, error):
         need(not os.path.lexists(path), "overlay or proof output already present")
     spec = json_read(HERE / "paldea_cabo_poco_layout.json")
@@ -126,6 +128,7 @@ def run(game, kanto_receipt, mesa, receipt):
     need(walks == 132 and denials == 6, "fixed itinerary changed; review all native coordinates")
     for name, payload in files.items():
         (game/name).write_bytes(payload)
+    need(all(read(game, name) == raw for name,raw in baseline.items()), "pilot overlay wrote protected Kanto files")
     shutil.copy2(Path(__file__).with_suffix(".rb"), data / PROBE)
     (data / ROUTE).write_bytes(serialize([staged["palette_id"], spec["landmarks"]["spawn"], steps]))
     scripts = data / "Scripts.rxdata"
@@ -163,15 +166,30 @@ def run(game, kanto_receipt, mesa, receipt):
         if proof.exists():
             need(proof.read_text(encoding="ascii") == f"{nonce},{MARKER},{ID},{walks},{denials}",
                  "wrong Game.exe receipt")
+            print(f"MAPID_PALDEA_CP02_ENGINE_WALK_RECEIPT_OK moves={walks} denied={denials}", flush=True)
             break
         if i == 2:
             raise RuntimeError("missing native proof after compile:\n"+tail)
-    need((data / "PluginScripts.rxdata").is_file() and not (data / "blue-compile-request.txt").exists()
-         and fingerprint() == previous and not any((profile/"saves").iterdir()),
-         "native proof changed the shared palette, a protected map, or saves")
+    need((data / "PluginScripts.rxdata").is_file(), "native compiler plugin cache missing")
+    need(not (data / "blue-compile-request.txt").exists(), "native compile request not consumed")
+    need(not any((profile/"saves").iterdir()), "native terrain proof wrote a save")
+    after = {name:read(game,name) for name in protected}
+    later = hashes(after)
+    reserialized = []
+    for name, raw in baseline.items():
+        changed = raw != after[name]
+        if not changed:
+            continue
+        before_object, after_object = loads(raw), loads(after[name])
+        fields = ([k for k,v in before_object.attrs.items() if after_object.attrs.get(k) != v]
+                  if hasattr(before_object,"attrs") and hasattr(after_object,"attrs") else [])
+        print(f"Compiler byte drift {name}: {previous[name]} -> {later[name]}; differing fields {fields}", flush=True)
+        need(before_object == after_object, f"native compiler changed protected RPG objects: {name} {fields}")
+        reserialized.append(name)
     staged.update(marker=MARKER, native_gameplay_tested=True, native_test_scope="C01 terrain only",
                   verified_move_count=walks, blocked_attempt_count=denials,
-                  launched_game_processes=i, protected_sha256=previous, save_files_written=0)
+                  launched_game_processes=i, protected_stage_sha256=previous, protected_runtime_sha256=later,
+                  protected_compiler_reserialized=reserialized, save_files_written=0)
     with receipt.open("x", encoding="utf8") as out:
         json.dump(staged, out, indent=2)
         out.write("\n")

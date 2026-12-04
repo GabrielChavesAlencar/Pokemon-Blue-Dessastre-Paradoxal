@@ -62,6 +62,8 @@ module PaldeaCaboPocoNative
          "debug=#{$DEBUG.inspect} through=#{$game_player.through.inspect}")
     @factory = $map_factory
     @walk = @blocked = 0
+    protected = ["Data/Map276.rxdata", "Data/Map278.rxdata", "Data/Tilesets.rxdata", "Data/Map8000.rxdata"]
+    before_walk = protected.map { |f| File.binread(f) }
     old_scene = $scene
     $scene = Scene_Map.new
     begin
@@ -73,6 +75,8 @@ module PaldeaCaboPocoNative
       end
       need(position == [ID,*spawn] && @walk == 132 && @blocked == 6 && Dir.empty?(saves),
            "native route did not finish at the exact spawn without a save")
+      need(protected.map { |f| File.binread(f) } == before_walk,
+           "walking rewrote a protected map or shared Kanto palette")
       File.binwrite("Data/blue-paldea-cabo-poco-pass.txt", [nonce,MARKER,ID,@walk,@blocked].join(","))
       puts MARKER
     ensure
