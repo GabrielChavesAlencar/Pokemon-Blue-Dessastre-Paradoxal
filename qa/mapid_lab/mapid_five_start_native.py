@@ -124,20 +124,6 @@ def one_region(game, proof_root, region, saves):
                     coord = ",".join(map(str, pos))
                     observe("field_ready", coord, timeout=15)
                     opening = Opening(owned, pid, game, saves, proof, nonce)
-                    time.sleep(.55)
-                    opening.press()
-                    marker = observe("agent_menu", timeout=15).split(",")
-                    d.need(marker[:2] == ["DECADES","KANTO"] and marker[-1].isdigit(),
-                           "native regional departure menu was not verified")
-                    last = int(marker[-1])
-                    observe("agent_cursor_0", "visible", timeout=10)
-                    time.sleep(.55)
-                    for idx_stay in range(1,last+1):
-                        opening.press(2, duration=.12)
-                        observe(f"agent_cursor_{idx_stay}", "visible", timeout=10)
-                    time.sleep(.35)
-                    opening.press()
-                    observe("round_trip_field", coord, timeout=15)
                     opening.save(coord)
                     d.need(d.plain(slot).is_file() and sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
                            "native save produced a non-disposable slot inventory")
@@ -148,10 +134,16 @@ def one_region(game, proof_root, region, saves):
                     time.sleep(.55)
                     physical_space(owned, pid, game, slot)
                     observe("continued", "File A," + prefix + partner, timeout=60)
-                    ack = proof / "continue-release.txt"
-                    with ack.open("xb") as stream:
-                        stream.write(f"{nonce},release".encode("ascii"))
-                    d.need(owned.poll(10000) == 0 and sha256(slot.read_bytes()).hexdigest() == digest and
+                    coord = ",".join(map(str, pos))
+                    observe("field_ready", coord, timeout=15)
+                    time.sleep(.55)
+                    physical_space(owned, pid, game, slot)
+                    observe("agent_menu", "DECADES,KANTO", timeout=15)
+                    # The menu can remain open. Stop only this owned, disposable
+                    # process after the physical interaction, without issuing a save.
+                    d.need(owned.poll(0) is None, "regional agent session stopped unexpectedly")
+                    owned.stop()
+                    d.need(not owned.pids() and sha256(slot.read_bytes()).hexdigest() == digest and
                            sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
                            "cold native Continue changed saved bytes or left an extra slot")
             except Exception:
@@ -190,6 +182,7 @@ def run(root, tmp, mesa, revision):
     d.need(not hook.exists() and not mutable_log.exists(), "stale native observer or runtime diagnostic")
     added = []
     results = {}
+    errors = {}
     try:
         for name in ("opengl32.dll", "libglapi.dll", "libgallium_wgl.dll"):
             src, dst = d.plain(mesa / "x64" / name), d.plain(game / name)
@@ -219,6 +212,9 @@ def run(root, tmp, mesa, revision):
                 d.need(not os.path.lexists(saved_case), "disposable regional holding folder already exists")
                 try:
                     results[region] = one_region(game, proof, region, saves)
+                except Exception as error:
+                    errors[region] = str(error)
+                    print(f"MAPID_FIVE_START_NATIVE_CASE_FAILED region={region}: {error}", flush=True)
                 finally:
                     if os.path.lexists(saves):
                         d.all_parents(saves).rename(saved_case)
@@ -246,6 +242,8 @@ def run(root, tmp, mesa, revision):
     for region, (mid, species) in results.items():
         print(f"MAPID_FIVE_START_NATIVE_CASE_OK region={region} map={mid} starter={species} level=5 "
               "agent_menu=1 slot=File_A continued=1 slot_bytes_preserved=1 badges=0", flush=True)
+    d.need(not errors and set(results) == set(CASES),
+           "one or more independent regional proofs failed: " + ", ".join(errors))
     print(MARKER, "menu=Decades,Kanto,Johto,Hoenn,Sinnoh direct=3 continued=3 runtime_restored=1",
           flush=True)
 

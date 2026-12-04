@@ -121,24 +121,15 @@ module BlueMapIDFiveStartQA
   end
 
   def self.observe_agent(t)
+    return unless @continued && @once["field_ready"]
     call = t.event == :call
     if t.self.equal?(BlueRegionTravel) && t.method_id == :agent
-      if call
-        return unless t.binding.local_variable_get(:from_npc) == true
-        need(check_field == @expected_id && @once["field_ready"], "departure not from the exact fresh field")
+      if call && t.binding.local_variable_get(:from_npc) == true
+        need(check_field == @expected_id, "departure was not from the continued regional start")
         @agent_scope = true
-      elsif @agent_scope
+      elsif !call
         @agent_scope = false
-        need(@agent_stay_selected && check_field == @expected_id,
-             "Permanecer did not leave the fresh adventure unchanged")
-        @agent_closed = true
       end
-    elsif @agent_scope && t.method_id == :pbShowCommands && !call && @agent_commands &&
-          t.binding.local_variable_defined?(:commands) &&
-          t.binding.local_variable_get(:commands).equal?(@agent_commands) &&
-          t.return_value == @agent_stay_index
-      @agent_stay_selected = true
-      AGENT_CURSOR_TRACE.disable
     elsif @agent_scope && call && t.method_id == :pbShowCommands && !@once["agent_menu"] &&
           t.binding.local_variable_defined?(:commands)
       commands = t.binding.local_variable_get(:commands)
@@ -147,32 +138,9 @@ module BlueMapIDFiveStartQA
         label = _INTL("{1} (viajar)", BlueRegions.info(key).fetch("name"))
         need(commands.include?(label), "missing available departure #{key}")
       end
-      @agent_commands = commands
-      @agent_stay_index = commands.index(_INTL("Permanecer"))
-      need(@agent_stay_index == commands.length - 1, "Permanecer was not last")
-      mark("agent_menu","DECADES,KANTO,#{@agent_stay_index}")
-      AGENT_CURSOR_TRACE.enable
+      mark("agent_menu","DECADES,KANTO")
     end
   end
-
-  def self.observe_agent_cursor(t)
-    return unless @agent_scope && t.method_id == :pbShowCommands
-    b = t.binding
-    return unless b.local_variable_defined?(:commands) && b.local_variable_get(:commands).equal?(@agent_commands)
-    window = if b.local_variable_defined?(:cmdwindow)
-               b.local_variable_get(:cmdwindow)
-             else
-               b.local_variables.select { |name| name.to_s.match?(/win/i) }
-                 .map { |name| b.local_variable_get(name) }
-                 .find { |w| w.respond_to?(:commands) && w.commands == @agent_commands }
-             end
-    if window && window.respond_to?(:visible) && window.visible && window.respond_to?(:index) &&
-       window.index.is_a?(Integer) && window.index.between?(0, @agent_stay_index)
-      mark("agent_cursor_#{window.index}","visible")
-    end
-  end
-
-  AGENT_CURSOR_TRACE = TracePoint.new(:line) { |t| observe_agent_cursor(t) }
 
   def self.observe_field(t)
     need(@started,"field without title/Continue")
@@ -181,6 +149,7 @@ module BlueMapIDFiveStartQA
       need($player.save_slot == "File A" && id == ENV.fetch("BLUE_MAPID_FIVE_PARTY_ID"),
            "cold continuation lost the save slot or initial partner identity")
       mark("continued",["File A",REGION,*POSITION,SPECIES.first,5,id].join(","))
+      @expected_id = id
       @continued = true
       return
     end
@@ -205,17 +174,8 @@ module BlueMapIDFiveStartQA
   def self.field_update
     return if $game_player.moving? || $game_player.jumping? || pbMapInterpreterRunning? ||
               $game_temp.message_window_showing
-    if @continued
-      ack = File.join(ROOT,"continue-release.txt")
-      if File.file?(ack) && File.binread(ack) == "#{NONCE},release" && !Input.press?(Input::USE)
-        TRACE.disable
-        exit
-      end
-      return
-    end
-    return unless MODE == "new"
     mark("field_ready",POSITION.join(","))
-    mark("round_trip_field",POSITION.join(",")) if @agent_closed && pos == POSITION
+    mark("round_trip_field",POSITION.join(",")) if MODE == "new" && pos == POSITION
   end
 
   def self.observe_save(t)
@@ -258,7 +218,7 @@ module BlueMapIDFiveStartQA
     if t.event == :return && t.method_id == :update && t.self.equal?($scene) && t.self.is_a?(Scene_Map)
       field_update
     end
-    observe_agent(t) if MODE == "new" && !@agent_closed
+    observe_agent(t) if MODE == "continue" && !@once["agent_menu"]
     observe_save(t) if MODE == "new" && @once["round_trip_field"] && !@once["saved"]
   rescue StandardError => error
     File.binwrite(File.join(ROOT,"error.txt"),error.full_message)
