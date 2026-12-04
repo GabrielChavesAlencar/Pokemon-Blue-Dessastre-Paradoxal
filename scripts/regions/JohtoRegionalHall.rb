@@ -34,22 +34,35 @@ module BlueJohtoRegionalHall
     ev if ev && ev.respond_to?(:name) && ev.name == PREFIX + name && [ev.x, ev.y] == at
   end
 
+  def self.door
+    actor(@binding[0], @binding[2], "DOOR", [8, 2]) if @binding
+  end
+  private_class_method :door
+
   def self.door_here?
-    @binding && actor(@binding[0], @binding[2], "DOOR", [8, 2]) &&
-      $game_player && [$game_player.x, $game_player.y] == [8, 2]
+    door && $game_player && [$game_player.x, $game_player.y] == [8, 2]
   end
 
+  def self.same_entry_context?(initial)
+    current = context
+    current && current[0].equal?(initial[0]) && current[1].equal?(initial[1])
+  end
+  private_class_method :same_entry_context?
+
   def self.enter
-    return false unless context && door_here? && !@busy &&
+    initial = context
+    portal, avatar = door, $game_player
+    return false unless initial && portal && door_here? && !@busy &&
                         defined?(BlueRegionTravel) && BlueRegionTravel.respond_to?(:move_to)
     goal = [@binding[1], *START]
     entered = false
     @busy = true
     begin
       pbFadeOutIn do
-        next unless context && door_here?
+        next unless same_entry_context?(initial) && door.equal?(portal) &&
+                    $game_player.equal?(avatar) && door_here?
         BlueRegionTravel.move_to(goal)
-        entered = $game_map && $game_player &&
+        entered = $game_map && $game_player.equal?(avatar) && same_entry_context?(initial) &&
                   [$game_map.map_id, $game_player.x, $game_player.y, $game_player.direction] == goal
       end
     ensure
