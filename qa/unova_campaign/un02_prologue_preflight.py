@@ -59,7 +59,7 @@ def simulate_paths(events):
             state = empty_state()
             for event in events:
                 key = event["key"]
-                if key.endswith("N_FIRST_BATTLE"):
+                if key == "UNOVA_U07_N_FIRST_BATTLE":
                     lost = apply_event(events, state, key, outcome="LOSS")
                     require(lost["state"] == state and not lost["effects"], "N loss must allow retry only")
                     try:
@@ -70,7 +70,7 @@ def simulate_paths(events):
                         raise ValueError("N loss cannot open the next contract")
                 result = apply_event(
                     events, state, key, starter=chosen if event["kind"] == "choice" else None,
-                    outcome=("WIN" if key.endswith("N_FIRST_BATTLE") else rival_outcome)
+                    outcome=("WIN" if key == "UNOVA_U07_N_FIRST_BATTLE" else rival_outcome)
                     if event["kind"] == "battle" else None,
                 )
                 state = result["state"]
