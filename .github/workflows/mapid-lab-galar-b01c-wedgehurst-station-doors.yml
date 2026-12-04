@@ -1,0 +1,24 @@
+name: "MapID Lab Galar | B01c source-only station door pair"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01c-wedgehurst-station-doors]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01c-wedgehurst-station-doors.yml'
+      - 'qa/mapid_lab/galar_b01c_wedgehurst_station_doors*'
+      - 'qa/mapid_lab/test_galar_b01c_wedgehurst_station_doors.py'
+permissions:
+  contents: read
+concurrency:
+  group: galar-b01c-wedgehurst-station-doors-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inert-doors:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
+      - run: python3 qa/mapid_lab/galar_b01c_wedgehurst_station_doors.py
