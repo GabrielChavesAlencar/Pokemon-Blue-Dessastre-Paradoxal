@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/mapid-lab-alola-iki-seam-gate.yml'
       - 'qa/mapid_lab/alola_seam_iki_gate*'
+      - 'qa/mapid_lab/alola_seam_iki_windows.*'
+      - '.github/workflows/mapid-lab-alola-seam-iki-native-parked.yml'
 permissions:
   contents: read
 concurrency:
@@ -22,6 +24,10 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             qa/mapid_lab/alola_seam_iki_gate*
+            qa/mapid_lab/alola_seam_iki_windows.*
+            qa/mapid_lab/alola_hau_campaign_native_runner.py
+            qa/mapid_lab/alola_hau_campaign_native_probe.rb
+            .github/workflows/mapid-lab-alola-seam-iki-native-parked.yml
             qa/mapid_lab/alola_hau_scaler_exemption.rb
             qa/mapid_lab/alola_hau_native_witness.rb
             qa/mapid_lab/alola_route_link_capsule.json
@@ -31,4 +37,9 @@ jobs:
           ruby -c qa/mapid_lab/alola_seam_iki_gate.rb
           ruby qa/mapid_lab/alola_seam_iki_gate_test.rb
           ! grep -E 'Game\.save|pbTransferPlayer|File\.binwrite|Game_Map\.prepend|\$game_variables|\$game_switches' qa/mapid_lab/alola_seam_iki_gate.rb
-          echo MAPID_ALOLA_AP06G_IKI_SEAM_NATIVE_RECIPE_CONTRACT_OK
+          ruby -c qa/mapid_lab/alola_seam_iki_windows.rb
+          python qa/mapid_lab/alola_seam_iki_windows.py --emit-ruby > "$RUNNER_TEMP/ap06g-generated.rb"
+          ruby -c "$RUNNER_TEMP/ap06g-generated.rb"
+          grep -F 'branches: [qa/mapid-alola-hau-iki-seam-native]' .github/workflows/mapid-lab-alola-seam-iki-native-parked.yml
+          ! grep -E -e 'workflow_dispatch|qa/mapid-pilot-alola-(iki|seam-contract)' .github/workflows/mapid-lab-alola-seam-iki-native-parked.yml
+          echo MAPID_ALOLA_AP06G_PARKED_EXECUTOR_AND_EXACT_WITNESS_OK
