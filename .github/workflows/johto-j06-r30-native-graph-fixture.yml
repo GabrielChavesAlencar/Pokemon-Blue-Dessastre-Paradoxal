@@ -1,0 +1,18 @@
+name: Johto J06 - bounded native path graph fixture
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths: ['tests/johto_j06_native_walk_graph.rb', 'tests/test_johto_j06_native_walk_graph.rb', '.github/workflows/johto-j06-r30-native-graph-fixture.yml']
+permissions:
+  contents: read
+jobs:
+  linear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c 'tests/johto_j06_native_walk_graph.rb'
+          ruby 'tests/test_johto_j06_native_walk_graph.rb' "$PWD/tests/johto_j06_native_walk_graph.rb"
