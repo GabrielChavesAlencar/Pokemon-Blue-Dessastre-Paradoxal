@@ -1,0 +1,26 @@
+name: "MapID Lab Galar | B01d limiares inertes e rascunho Windows"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b01d-native-parked]
+    paths:
+      - '.github/workflows/mapid-lab-galar-b01d-native-draft-static.yml'
+      - 'qa/mapid_lab/galar_b01d_*'
+      - 'qa/mapid_lab/test_galar_b01d_thresholds.py'
+      - 'docs/galar/qa/B01D_HOME_WEALD_WINDOWS_DRAFT.yml'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          test ! -e .github/workflows/mapid-lab-galar-b01d-sealed-native.yml
+          python3 -m py_compile qa/mapid_lab/galar_b01d_native_terrain.py
+          ruby -c qa/mapid_lab/galar_b01d_native_terrain.rb
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_*.py' -v
+          echo 'MAPID_GALAR_B01D_SOURCE_THRESHOLDS_INERT_OK proposed=2 active=0 engine=0'

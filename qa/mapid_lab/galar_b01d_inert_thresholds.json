@@ -1,0 +1,62 @@
+{
+  "schema": "blue-mapid-galar-b01d-inert-thresholds-v1",
+  "windows_evidence": "pending",
+  "integration": false,
+  "active_transfers": 0,
+  "home": {
+    "state": "proposed",
+    "from": {
+      "id": 7000,
+      "approach": [
+        8,
+        12
+      ],
+      "threshold": [
+        8,
+        11
+      ],
+      "facing": 8
+    },
+    "to": {
+      "id": 7021,
+      "approach": [
+        12,
+        11
+      ],
+      "threshold": [
+        12,
+        12
+      ],
+      "facing": 2
+    },
+    "mode": "future_guarded_local_door"
+  },
+  "weald": {
+    "state": "sealed",
+    "from": {
+      "id": 7000,
+      "approach": [
+        1,
+        18
+      ],
+      "threshold": [
+        0,
+        18
+      ],
+      "facing": 4
+    },
+    "to": {
+      "id": 7022,
+      "approach": [
+        33,
+        17
+      ],
+      "threshold": [
+        34,
+        17
+      ],
+      "facing": 6
+    },
+    "mode": "future_story_owned_gate"
+  }
+}
