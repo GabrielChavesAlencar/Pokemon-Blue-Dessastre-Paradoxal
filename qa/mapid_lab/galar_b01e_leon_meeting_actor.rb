@@ -1,5 +1,4 @@
 # Parked actor probe component; intentionally no entry point, save, warp or gift.
-require "digest"
 
 module BlueMapIDGalarLeonMeetingActor
   GRAPHIC = "NPC_SWSH_Leon".freeze
@@ -20,8 +19,10 @@ module BlueMapIDGalarLeonMeetingActor
     need(File.basename(profile).casecmp?("blue-mapid-galar-leon-meeting-profile") &&
       File.dirname(saves).casecmp?(profile) && Dir.empty?(saves), "not an empty disposable proof profile")
     sprite = File.binread("Graphics/Characters/#{GRAPHIC}.png")
-    need(sprite.bytesize < 200_000 && Digest::SHA1.hexdigest("blob #{sprite.bytesize}\0".b+sprite) == BLOB,
-      "sprite does not match the pinned Decades Leon Git blob")
+    original = File.join(profile,"leon-pinned-#{BLOB}.png")
+    need(sprite.bytesize > 0 && sprite.bytesize < 200_000 &&
+      File.file?(original) && sprite == File.binread(original),
+      "sprite does not match the verified Decades Leon bytes")
     need(raw.width == 38 && raw.height == 30 && raw.events.empty? && raw.encounter_list.empty?,
       "actor only is allowed in the sealed authored Wedgehurst terrain")
     e = RPG::Event.new(*AT)

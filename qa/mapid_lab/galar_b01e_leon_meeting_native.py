@@ -128,9 +128,13 @@ def run(game, prior, mesa, receipt, predecessor):
     sprite = game/"Graphics/Characters/NPC_SWSH_Leon.png"
     check(sprite.is_file() and not sprite.is_symlink() and sprite.stat().st_size < 200000,
           "the original Leon art is missing from the compiled sandbox")
-    blob = sprite.read_bytes()
-    check(sha1(f"blob {len(blob)}\0".encode()+blob).hexdigest() == "28c1a7c27da23f9b7ce4a81905e68ec5b6f83401",
-          "scratch sprite does not match the pinned Decades Git object")
+    original_sprite = ROOT/"game/Graphics/Characters/NPC_SWSH_Leon.png"
+    check(original_sprite.is_file() and not original_sprite.is_symlink()
+          and 0 < original_sprite.stat().st_size < 200000, "pinned source sprite is unavailable")
+    sprite_blob_id = "28c1a7c27da23f9b7ce4a81905e68ec5b6f83401"
+    source_blob = original_sprite.read_bytes()
+    check(sha1(f"blob {len(source_blob)}\0".encode()+source_blob).hexdigest() == sprite_blob_id
+          and sprite.read_bytes() == source_blob, "scratch sprite is not byte-identical to pinned Decades")
     scripts = data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
@@ -140,6 +144,8 @@ def run(game, prior, mesa, receipt, predecessor):
     check((game/"opengl32.dll").is_file(),"verified software renderer not found")
     profile = runner/"blue-mapid-galar-leon-meeting-profile"
     profile.mkdir()
+    with (profile/f"leon-pinned-{sprite_blob_id}.png").open("xb") as file:
+        file.write(source_blob)
     for f in ("appdata","local","home","saves"):
         (profile/f).mkdir()
     token = secrets.token_hex(12)
