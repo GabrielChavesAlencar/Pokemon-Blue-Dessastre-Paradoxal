@@ -57,7 +57,14 @@ module AlolaRoute01Windows
     $map_factory.setup(276)
     need($game_map.map_id == 276 && $game_map.width == 50 && $game_map.height == 20,
          "compiled Kanto Pallet tileset owner failed to boot")
-    puts "MAPID_ALOLA_AP03B_NATIVE_KANTO_BASELINE_OK"
+    phase = ENV.fetch("BLUE_ALOLA_ROUTE01_PHASE")
+    if phase == "baseline"
+      need(!File.exist?("Data/Map6010.rxdata") && Dir.empty?(saves),
+           "Route 1 must not exist during Kanto-only compilation")
+      File.binwrite("Data/blue-alola-route01-baseline.txt", [nonce, "MAPID_ALOLA_AP03B_NATIVE_KANTO_BASELINE_OK", 276, 278].join(","))
+      return
+    end
+    need(phase == "route" && File.exist?("Data/Map6010.rxdata"), "unknown or missing native stage")
     $game_system.encounter_disabled = true
     $map_factory.setup(ID)
     $game_player.moveto(32, 24)
