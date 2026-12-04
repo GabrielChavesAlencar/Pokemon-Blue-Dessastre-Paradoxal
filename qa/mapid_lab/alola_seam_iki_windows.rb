@@ -109,8 +109,8 @@ module AlolaIkiSeamNative
       source.events[1]=live
       AlolaIkiSeamNative.with_active(self) { step(direction,leg[3]) }
       @proof.arrival!(@touch,position,$game_player.direction)
-      need(!File.exist?("Data/Map6028.rxdata") && Dir.empty?(@saves),
-           "unexpected native map or save")
+      need(!File.exist?("Data/Map6028.rxdata"),"unowned Mahalo became mounted")
+      need(Dir.empty?(@saves),"unexpected scratch files after native arrival #{position.inspect}: #{Dir.children(@saves).sort.inspect}")
     ensure
       @instanced=@expected=nil
     end
@@ -147,7 +147,8 @@ module AlolaIkiSeamNative
         map.events.delete(1)
       end
       @installed.clear
-      need(!AlolaIkiSeamNative.active && Dir.empty?(@saves),"native receipt or save escaped scratch")
+      need(!AlolaIkiSeamNative.active,"active native touch escaped scratch")
+      need(Dir.empty?(@saves),"scratch files survived cleanup: #{Dir.children(@saves).sort.inspect}")
     end
   end
   def self.active

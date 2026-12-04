@@ -22,7 +22,7 @@ def exact(source, a, b):
 
 def native_probe(source):
     source = exact(source, "module AlolaHauCampaignNative",
-                   'require_relative "alola_seam_iki_windows"\nmodule AlolaHauCampaignNative')
+                   'require_relative "alola_seam_iki_windows"\nrequire_relative "alola_seam_iki_diagnose"\nmodule AlolaHauCampaignNative')
     source = exact(source, "  def self.money_trace; @money_trace; end",
                    "  def self.money_trace; @money_trace; end\n  def self.seam_probe; @seam; end")
     source = exact(source, "      AlolaHauCampaignNative.active.started(battle,true)",
@@ -57,6 +57,10 @@ def native_probe(source):
       end''')
     source = exact(source, '!File.exist?("Data/Map6010.rxdata"),"Route 1 was already mounted for baseline"',
         '!File.exist?("Data/Map6010.rxdata") && !File.exist?("Data/Map6000.rxdata"),"Alola map mounted before baseline"')
+    source = exact(source,"      win=exercise(1,saves)\n      loss=exercise(2,saves)",
+        '      AlolaIkiSeamSaveBoundary.install!\n'
+        '      fence=AlolaIkiSeamSaveBoundary::Fence.new(saves)\n'
+        '      win,loss=AlolaIkiSeamSaveBoundary.with(fence) { [exercise(1,saves),exercise(2,saves)] }')
     return exact(source,"MAPID_ALOLA_AP06F_SCRATCH_CAMPAIGN_FIXED_HAU_AND_CONTROL_OK",NATIVE_MARKER)
 
 
@@ -73,7 +77,7 @@ def native_runner(source):
          'not set(uncompiled_files).intersection({"map6000.rxdata","map6010.rxdata","map6028.rxdata"})'),
         ('helpers=("alola_hau_native_witness.rb","alola_hau_scaler_exemption.rb")',
          'helpers=("alola_hau_native_witness.rb","alola_hau_scaler_exemption.rb",\n'
-         '             "alola_seam_iki_gate.rb","alola_seam_iki_windows.rb")'),
+         '             "alola_seam_iki_gate.rb","alola_seam_iki_windows.rb","alola_seam_iki_diagnose.rb")'),
         ('for script in (PROBE,*helpers):\n        shutil.copy2(Path(__file__).with_name(script),data/script)',
          'for script in helpers:\n        shutil.copy2(Path(__file__).with_name(script),data/script)\n'
          '    (data/PROBE).write_text(AP06G_GENERATED_SOURCE,encoding="utf8")'),

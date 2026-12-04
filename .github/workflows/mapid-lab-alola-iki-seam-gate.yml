@@ -6,6 +6,7 @@ on:
       - '.github/workflows/mapid-lab-alola-iki-seam-gate.yml'
       - 'qa/mapid_lab/alola_seam_iki_gate*'
       - 'qa/mapid_lab/alola_seam_iki_windows*'
+      - 'qa/mapid_lab/alola_seam_iki_diagnose*'
       - '.github/workflows/mapid-lab-alola-seam-iki-native-parked.yml'
 permissions:
   contents: read
@@ -25,6 +26,7 @@ jobs:
           sparse-checkout: |
             qa/mapid_lab/alola_seam_iki_gate*
             qa/mapid_lab/alola_seam_iki_windows*
+            qa/mapid_lab/alola_seam_iki_diagnose*
             qa/mapid_lab/alola_hau_campaign_native_runner.py
             qa/mapid_lab/alola_hau_campaign_native_probe.rb
             .github/workflows/mapid-lab-alola-seam-iki-native-parked.yml
@@ -38,6 +40,7 @@ jobs:
           ruby qa/mapid_lab/alola_seam_iki_gate_test.rb
           if grep -E 'Game\.save|pbTransferPlayer|File\.binwrite|Game_Map\.prepend|\$game_variables|\$game_switches' qa/mapid_lab/alola_seam_iki_gate.rb; then exit 1; fi
           ruby -c qa/mapid_lab/alola_seam_iki_windows.rb
+          ruby qa/mapid_lab/alola_seam_iki_diagnose_test.rb
           python -m unittest discover -s qa/mapid_lab -p alola_seam_iki_windows_cli_test.py -v
           python qa/mapid_lab/alola_seam_iki_windows.py --emit-ruby > "$RUNNER_TEMP/ap06g-generated.rb"
           ruby -c "$RUNNER_TEMP/ap06g-generated.rb"
