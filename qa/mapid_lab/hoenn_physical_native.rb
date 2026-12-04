@@ -1,27 +1,37 @@
 # Staged only in an owned GitHub-hosted Windows runtime. Not a production receipt.
-require "json"
 require "digest"
 
 module BlueMapIDHoennBirchPhysical
-  def self.bind_verified_candidate!(map_sha256:, game_dir:, proof_dir:, nonce:)
-    return false if @bound
-    return false unless ENV["GITHUB_ACTIONS"] == "true" && ENV["RUNNER_OS"] == "Windows" &&
+  def self.bind_verified_candidate!(game_dir:, proof_dir:, nonce:)
+    raise "candidate bridge is already bound" if @bound
+    raise "candidate bridge is not in its authorized hosted Windows action" unless
+      ENV["GITHUB_ACTIONS"] == "true" && ENV["RUNNER_OS"] == "Windows" &&
+      ENV["RUNNER_ENVIRONMENT"] == "github-hosted" && ENV["BLUE_MAPID_PHYSICAL_NATIVE_AUTHORIZED"] == "1" &&
       ENV["GITHUB_REPOSITORY"] == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
       ENV["GITHUB_REF"] == "refs/heads/qa/mapid-physical-starters" && RUBY_PLATFORM.match?(/mingw|mswin/)
-    return false unless nonce.match?(/\A[0-9a-f]{32}\z/) &&
-      File.realpath(game_dir).casecmp?(File.realpath(Dir.pwd)) &&
-      File.realpath(proof_dir).downcase.tr("\\", "/").start_with?(File.realpath(ENV.fetch("RUNNER_TEMP")).downcase.tr("\\", "/") + "/")
-    marker = JSON.parse(File.binread(File.join(proof_dir, "candidate.json")))
-    return false unless marker == {"scope"=>"hosted-windows-disposable-only", "nonce"=>nonce,
-      "revision"=>ENV.fetch("GITHUB_SHA"), "maps"=>map_sha256} &&
-      installed_map_digests?(map_sha256) && donor_mom_valid? &&
-      Digest::SHA256.file("Graphics/Characters/Object_Ball.png").hexdigest == BALL_DIGEST &&
-      provider_ready? && defined?(PokemonMapFactory)
+    normalize = ->(path) { File.realpath(path).downcase.tr("\\", "/") }
+    raise "candidate runtime or proof directory escaped its owned Windows scope" unless
+      nonce.match?(/\A[0-9a-f]{32}\z/) && normalize.call(game_dir) == normalize.call(Dir.pwd) &&
+      normalize.call(proof_dir).start_with?(normalize.call(ENV.fetch("RUNNER_TEMP")) + "/")
+    # A strict wire format keeps this hosted-only witness independent of
+    # JSON's optional native extension in the embedded mkxp-z Ruby.
+    revision = ENV.fetch("GITHUB_SHA")
+    fields = File.binread(File.join(proof_dir, "candidate.txt")).lines(chomp: true)
+    raise "candidate marker/nonce/revision invalid" unless fields.size == 6 &&
+      revision.match?(/\A[0-9a-f]{40}\z/) && fields.shift(3) == ["MAPID_HOENN_HOSTED_DISPOSABLE_V1", nonce, revision]
+    digests = %w[2000 2001 2004].zip(fields).to_h do |mid, row|
+      parts = row.split("=", -1)
+      raise "candidate digest row invalid: #{mid}" unless parts.size == 2 && parts.first == mid
+      [mid, parts.last]
+    end
+    raise "candidate mounted maps differ from the independently composed digests" unless installed_map_digests?(digests)
+    raise "candidate mother sprite differs from its exact donor" unless donor_mom_valid?
+    raise "candidate ball sprite differs from its exact donor" unless
+      Digest::SHA256.file("Graphics/Characters/Object_Ball.png").hexdigest == BALL_DIGEST
+    raise "candidate opening provider is not available in the engine" unless provider_ready? && defined?(PokemonMapFactory)
     BlueHoennPilot.singleton_class.prepend(ExactGrantRecord)
     PokemonMapFactory.prepend(NorthGate)
     @bound = true
-  rescue KeyError, JSON::ParserError, SystemCallError, TypeError
-    false
   end
 end
 
@@ -55,10 +65,9 @@ module BlueMapIDHoennPhysicalQA
     save = File.realpath(ENV.fetch("BLUE_MAPID_FIVE_SAVES"))
     need(File.realpath(System.data_directory).casecmp?(save) && File.realpath(SaveData::SAVE_DIR).casecmp?(save) &&
          SaveData.get_newest_save_slot == (MODE == "new" ? nil : "File A"), "unexpected native save location")
-    manifest = JSON.parse(File.binread(File.join(ROOT, "candidate.json")))
     need(BlueMapIDHoennBirchPhysical.bind_verified_candidate!(
-      map_sha256: manifest.fetch("maps"), game_dir: ENV.fetch("BLUE_MAPID_HOENN_GAME"),
-      proof_dir: ROOT, nonce: NONCE), "exact disposable Hoenn bridge binding failed")
+      game_dir: ENV.fetch("BLUE_MAPID_HOENN_GAME"), proof_dir: ROOT, nonce: NONCE),
+      "exact disposable Hoenn bridge binding failed")
     TRACE.enable
   end
 
