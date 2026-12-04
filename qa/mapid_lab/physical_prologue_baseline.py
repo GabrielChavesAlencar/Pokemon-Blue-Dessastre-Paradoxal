@@ -12,7 +12,7 @@ from scripts.mapid_windows.acquire_inputs import acquire_inputs
 from scripts.mapid_windows.deployment import all_parents, need
 from scripts.mapid_windows.stage_checkout import stage_recipe
 from integrated_gate_a_native import compose, extend, stage_hoenn, stage_unova_witness, stage_kalos_witness
-from scripts.mapid_windows.runtime_kanto import prepare_kanto
+from scripts.mapid_windows.runtime_kanto import prepare as prepare_kanto
 from decades_9000_install import stage_decades
 from server.ruby_marshal import loads, text
 
