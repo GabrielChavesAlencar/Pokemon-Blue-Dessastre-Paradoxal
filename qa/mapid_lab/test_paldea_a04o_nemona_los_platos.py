@@ -2,6 +2,7 @@
 from copy import deepcopy
 import os
 from pathlib import Path
+from unittest.mock import Mock
 import unittest
 
 import paldea_a04o_nemona_los_platos as qa
@@ -51,6 +52,19 @@ class IntegratedNemonaRoadProof(unittest.TestCase):
         a[4]=a[3]
         with self.assertRaises(ValueError):
             qa.merge_area(maps(a),maps(b),edges)
+
+    def test_compound_native_receipt_requires_physical_return_and_nonce(self):
+        nonce="2"*24
+        path=Mock()
+        path.read_text.return_value=f"{nonce},{qa.battle.ROAD_MARKER},104,2,2"
+        facts=qa.battle.verify_round_trip(path,nonce)
+        self.assertEqual(facts["return_to"],[8001,27,11])
+        self.assertEqual(facts["blocked_gate_attempts"],2)
+        with self.assertRaises(ValueError):
+            qa.battle.verify_round_trip(path,"3"*24)
+        path.read_text.return_value=f"{nonce},{qa.battle.ROAD_MARKER},0,2,2"
+        with self.assertRaises(ValueError):
+            qa.battle.verify_round_trip(path,nonce)
 
     @unittest.skipUnless(os.getenv("BLUE_PALDEA_FRLG_ROOT"),"official Kanto extraction not provided")
     def test_exact_kanto_ground_has_realizable_two_way_detached_route(self):

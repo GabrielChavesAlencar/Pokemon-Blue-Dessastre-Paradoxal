@@ -243,6 +243,12 @@ module PaldeaNemonaFightNative
   def self.run
     nonce=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE")
     label=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_CASE")
+    road_mode=ENV.fetch("BLUE_PALDEA_A04O_WALK","0")=="1"
+    if road_mode
+      load "Data/paldea_a04o_nemona_los_platos_native.rb"
+      road=PaldeaA04oNativeRoad.sealed_input
+      need(label=="fuecoco_win","combined road is one exact representative branch")
+    end
     profile=File.realpath(ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
     need(nonce.match?(/\A[0-9a-f]{24}\z/) && File.dirname(saves).casecmp?(profile) &&
@@ -253,7 +259,8 @@ module PaldeaNemonaFightNative
     index=load_data("Data/MapInfos.rxdata")
     @case=cases.find { |row| row[0]==label }
     need(@case && plan==ENGINE::EXPECTED && index.fetch(8012).name=="South Province (Area One)" &&
-         [8000,8001,8002,8013,8014,8028,8029,8031].none? { |id| index.key?(id) },
+         [8000,8002,8013,8014,8028,8029,8031].none? { |id| index.key?(id) } &&
+         (road_mode ? index.fetch(8001).name=="Los Platos" : !index.key?(8001)),
          "missing exact case or unrelated map")
     start,cap,mark,actor_route=plan
     SaveData.initialize_bootup_values
@@ -267,8 +274,13 @@ module PaldeaNemonaFightNative
     $PokemonGlobal.surfing=false
     $PokemonGlobal.diving=false
     pbUpdateVehicle
-    $map_factory.setup(8012)
-    $game_player.moveto(*start)
+    if road_mode
+      $map_factory.setup(8001)
+      $game_player.moveto(27,11)
+    else
+      $map_factory.setup(8012)
+      $game_player.moveto(*start)
+    end
     starter=Pokemon.new(@case[1].to_sym,@case[2],$player)
     starter.learn_move(@case[3].to_sym)
     $player.party.replace([starter])
@@ -285,6 +297,7 @@ module PaldeaNemonaFightNative
     $scene=Scene_Map.new
     $scene.send(:createSpritesets)
     Graphics.transition(0)
+    approach_count=PaldeaA04oNativeRoad.before_battle(profile,road) if road_mode
     ENGINE.step(8,start,false)
     actor=$game_map.events.fetch(1)
     tile=$game_map.events.fetch(2)
@@ -304,7 +317,12 @@ module PaldeaNemonaFightNative
     $scene.updateMaps
     need(!tile.starting && !pbMapInterpreter.running? && @track[:invoked]==1 &&
          @track[:starts]==1 && !@armed && Dir.empty?(saves),"revisit re-triggered battle or wrote a save")
-    ENGINE.step(8,start,true)
+    if road_mode
+      PaldeaA04oNativeRoad.after_battle(profile,road,approach_count,nonce)
+      need(Dir.empty?(saves),"roundtrip created a save")
+    else
+      ENGINE.step(8,start,true)
+    end
     tera=@track[:tera].empty? ? "PAWMI_NOT_SENT" : "PAWMI_ELECTRIC"
     File.binwrite(File.join(profile,"result-#{label}.txt"),
        [nonce,MARKER,label,@track[:result],@track[:commands],tera,"revisit_once","cap_held_twice",@track[:payout],"wallet_restored"].join("\n")+"\n")

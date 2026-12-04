@@ -29,6 +29,30 @@ ADAPTERS=("paldea_nemona_fight_native_owner_guard.rb",
           "paldea_nemona_fight_native_copied_adapters.rb",
           "paldea_nemona_fight_native_payout_witness.rb")
 INDEX="Data/MapInfos.rxdata"
+ROAD_MARKER="MAPID_PALDEA_A04O_NATIVE_LOS_PLATOS_NEMONA_TOUCH_RETURN_OK"
+ROAD_DATA="blue-paldea-a04o-native-route.dat"
+ROAD_HELPER="paldea_a04o_nemona_los_platos_native.rb"
+ROAD_ENGINE="paldea_a04_roundtrip_native.rb"
+
+def road_rows(route):
+    def transfer(e):
+        return [e[k] for k in ("source","destination","event_id","approach","cap","arrival",
+                              "direction","arrive_facing")]
+    cabo.need(route["town_seed"]==[27,11] and route["closed_cap_attempt"]==[8,28,1] and
+              route["native_scene_touch"]==[2,28,2] and route["steps"]==102 and route["warps"]==2,
+              "wrong frozen route evidence")
+    rows=[route["town_out"],transfer(route["town_to_area"]),route["area_before_duel"],
+          route["area_after_duel"],transfer(route["area_to_town"]),route["town_return"]]
+    cabo.need([rows[i] for i in (1,4)]==[[8001,8012,3,[21,1],[21,0],[36,27],8,8],
+                   [8012,8001,103,[36,27],[36,28],[21,1],2,2]]
+              and [len(rows[i]) for i in (0,2,3,5)]==[16,34,33,16],"wrong signed compound roadmap")
+    return rows
+
+def verify_round_trip(path,nonce):
+    want=f"{nonce},{ROAD_MARKER},104,2,2"
+    cabo.need(path.read_text(encoding="ascii")==want,"missing exact nonce-bound native roundtrip")
+    return {"marker":ROAD_MARKER,"native_steps":104,"physical_touch_transfers":2,
+            "blocked_gate_attempts":2,"return_to":[8001,27,11]}
 
 
 def stage_events(raw):
@@ -111,7 +135,7 @@ def inject(raw):
     return b"\x04\x08"+dump(rows)
 
 
-def run(game,prior,mesa,receipt):
+def run(game,prior,mesa,receipt,road_test=False):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     game=game.resolve(strict=True)
     receipt=receipt.resolve()
@@ -122,9 +146,10 @@ def run(game,prior,mesa,receipt):
     cabo.need(original["marker"]==KANTO_MARKER and original["installed_in_sandbox"]==178,
               "missing exact Kanto predecessor")
     data=game/"Data"
-    ids={8012}
+    ids={8012,8001} if road_test else {8012}
+    dependencies=ADAPTERS+((ROAD_HELPER,ROAD_ENGINE) if road_test else ())
     error=data/"blue-paldea-nemona-fight-error.txt"
-    for path in (data/PROBE,data/ROUTE,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in ADAPTERS),*(data/f"Map{n}.rxdata" for n in ids)):
+    for path in (data/PROBE,data/ROUTE,data/ROAD_DATA,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in dependencies),*(data/f"Map{n}.rxdata" for n in ids)):
         cabo.need(not os.path.lexists(path),"old native fixture or occupied map path")
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
@@ -141,7 +166,8 @@ def run(game,prior,mesa,receipt):
     env={k:v for k,v in os.environ.items() if not any(t in k.upper() for t in ("TOKEN","SECRET"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),
         USERPROFILE=str(profile/"home"),BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE=str(profile),
-        BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+        BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null",
+        BLUE_PALDEA_A04O_WALK="1" if road_test else "0")
 
     def execute(mode,witness,expected,attempts,case=None):
         for i in range(1,attempts+1):
@@ -196,6 +222,15 @@ def run(game,prior,mesa,receipt):
     out,evidence=detached.compose(read_file,"installed",pose,donor_assets,story,gate,area,reg,catalog)
     ground,_=detached.binding.handoff.closed.area.prepare(read_file,"installed",area,reg,catalog)
     staged={INDEX:ground[INDEX],"Data/Map8012.rxdata":stage_events(out)}
+    road=None
+    if road_test:
+        import paldea_a04o_nemona_los_platos as combined
+        prior_battle=cabo.json_read(cabo.HERE/"paldea_a04n_a04o_verified_receipt.json")
+        staged,road=combined.compose(read_file,"installed",prior_battle)
+        area_events=cabo.loads(staged["Data/Map8012.rxdata"]).attrs["@events"]
+        original_events=cabo.loads(stage_events(out)).attrs["@events"]
+        cabo.need(all(area_events[i]==original_events[i] for i in (detached.ACTOR,detached.TOUCH)),
+                  "compound route changed the witnessed exact rival")
     final_index=cabo.loads(staged[INDEX])
     cabo.need(set(final_index)==set(old_index)|ids and all(final_index[k]==v for k,v in old_index.items()),
               "fixture changed compiled index records")
@@ -231,12 +266,14 @@ def run(game,prior,mesa,receipt):
     cabo.need(fingerprint()==before,"terrain staging wrote protected maps or palette")
     shutil.copy2(Path(__file__).with_suffix(".rb"),data/PROBE)
     shutil.copy2(Path(__file__).with_name("paldea_nemona_motion_native.rb"),data/"paldea_nemona_motion_native.rb")
-    for name in ADAPTERS:
+    for name in dependencies:
         shutil.copy2(Path(__file__).with_name(name),data/name)
+    if road:
+        (data/ROAD_DATA).write_bytes(cabo.serialize(road_rows(road["route"])))
     (data/ROUTE).write_bytes(cabo.serialize([checks,scenarios]))
     print("MAPID_PALDEA_A04N_EXACT_FIGHT_STAGED_IN_SCRATCH",flush=True)
     observed=[]
-    for c in CASES:
+    for c in (CASES[:1] if road_test else CASES):
         label=c["case"]
         lines=execute("battle",profile/f"result-{label}.txt",[nonce,MARKER],1,case=label)
         observed.append(verify_observed(lines,c))
@@ -244,19 +281,28 @@ def run(game,prior,mesa,receipt):
         cabo.need(fingerprint()==before and known_maps()==old_maps|{f"Data/Map{i}.rxdata" for i in ids} and
               all(cabo.read(game,name)==raw for name,raw in staged.items()),
               "battle touched protected engine tables, terrain, actor commands or index")
+    physical_route=verify_round_trip(profile/"roundtrip-ok.txt",nonce) if road_test else None
     import json
     with receipt.open("x",encoding="utf8") as out:
-        json.dump({"marker":MARKER,"native_battles":observed,"compiled_maps_preserved":len(old_maps),
-            "save_files_written":0,"portals_activated":0,"campaign_advanced":False,
+        json.dump({"marker":ROAD_MARKER if road_test else MARKER,"native_battles":observed,
+            **({"route":physical_route,"source_a04n":road["a04n"],"campaign_starter_integrated":False,
+                "external_portals_activated":0,"proof_only_internal_touch_tiles":6} if road_test else {}),
+            "compiled_maps_preserved":len(old_maps),
+            "save_files_written":0,"portals_activated":0 if not road_test else 6,"campaign_advanced":False,
             "same_exact_native_actor":True,"permanent_rewards_awarded":False,"official_rules_pins":roster_native.ARCHIVE_LOCK,
             "verified_sprite_hashes":{v["role"]:v["sha256"] for v in donor_assets["verified_roles"]}},
              out,indent=2)
         out.write("\n")
-    print(MARKER, "3 branches, authentic raw win/loss and Tera; no transfer",flush=True)
+    if road_test:
+        print(ROAD_MARKER,"104 steps, 2 genuine road transfers, 2 cap denials and Tera; no external route",flush=True)
+    else:
+        print(MARKER, "3 branches, authentic raw win/loss and Tera; no transfer",flush=True)
 
 
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--prepare-kanto":
         prepare_kanto(Path(sys.argv[2]))
+    elif len(sys.argv)==6 and sys.argv[1]=="--los-platos":
+        run(*(Path(arg) for arg in sys.argv[2:]),road_test=True)
     else:
         run(*(Path(arg) for arg in sys.argv[1:]))
