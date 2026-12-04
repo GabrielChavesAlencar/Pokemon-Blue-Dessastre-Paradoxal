@@ -1,7 +1,7 @@
 # Paldea C01 / D01: piloto de terreno de Cabo Poco
 
-**Estado:** desenho 2D autoral e exportação estática verificada. Não montado na
-versão experimental do jogo, não testado no motor, não publicado. Somente
+**Estado:** desenho 2D autoral, exportação estática e núcleo do terreno
+percorrido no Game.exe de QA. Não integrado ao instalador nem publicado. Somente
 `paldea:sv:cabo_poco` (8000), já reservado no registro MapID Lab. Nenhum MapID
 novo e nenhuma alteração de posição ou de acesso no instalador.
 
@@ -70,14 +70,13 @@ zero eventos e transferências. O arquivo recriado com o ID da paleta
 FRLG fonte (= 1) tem SHA-256
 `8c8f81cda80ab6dd6745c2317bc314873ecc0cacbf7725da2c7926f58a6f79ed`.
 Uma paleta de outro número no Lab gera outro hash do arquivo, sem mudar
-as células. Ainda falta conferir no motor Windows a aparência das
-camadas, a colisão real, o percurso e o retorno. A próxima configuração
-deve montar em cópia descartável, conferir que nenhum mapa/asset
-existente mudou, e só então decidir se o mapa pode contar como jogável.
+as células. Existe prova de colisão, percurso e retorno no motor Windows, abaixo.
+A comparação visual manual da versão 2D com as referências, a integração
+ao instalador e os eventos de campanha não fazem parte deste portão.
 Android, NPC regional, publicação, `main` e Blue-Story estão fora.
 
 
-### Portão Windows CP02 (separado, resultado ainda não comprovado)
+### Portão Windows CP02 aprovado no Game.exe de QA
 
 `paldea_cabo_poco_native.py` monta o mesmo lote sobre um Kanto reindexado
 descartável de 178 mapas no runner e só injeta a sonda no Game.exe de QA.
@@ -90,3 +89,10 @@ tenta seis movimentos que devem ser recusados: duas fachadas, a barreira
 para Poco Path, um desvio de cada escadaria e a borda do mar. Nenhuma
 transferência, reposição durante a caminhada ou gravação de save é aceita.
 O workflow fica em `.github/workflows/` no ramo QA isolado; não empacota nem publica o jogo.
+
+A [rodada 47251389067](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47251389067)
+aprovou os 132 passos, seis bloqueios e o marcador
+`MAPID_PALDEA_CP02_NATIVE_CABO_POCO_TERRACES_AND_COAST_OK`. Os 385 mapas
+preexistentes, a arte/paleta e as conexões não mudaram após a compilação
+da base; o jogo voltou à posição inicial, sem salvar nem transferir.
+Não foi provado acesso pelo NPC ou pelo Novo Jogo em uma instalação real.
