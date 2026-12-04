@@ -55,7 +55,7 @@ def check_approach(scene, doors, return_tile=EXTERIOR_RETURN, threshold=EXTERIOR
         require(distance(return_tile,p,clear) + 1 == paths[d], "round trip changed")
     return paths
 
-def facade():
+def facade(*, geometry=False):
     original, receipt = opening.generate()
     row = receipt["maps"][opening.NUVEMA]
     data = original[row["file"]]
@@ -96,6 +96,8 @@ def facade():
                 i = 20+2*(z*w*h+y*w+x)
                 if (x,y) not in footprint:
                     require(a[i:i+2] == b[i:i+2], "tile outside facade changed")
+    if geometry:
+        return data, clone
     return {"nuvema_baseline_sha256":sha256(data).hexdigest(), "facade_copy_sha256":sha256(clone).hexdigest(),
             "exterior_threshold": EXTERIOR_DOOR, "exterior_return":EXTERIOR_RETURN,
             "interior_arrival":ARRIVAL, "interior_threshold":DOOR, "walk_to_threshold_steps":paths,
