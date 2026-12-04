@@ -1,6 +1,7 @@
 """J19.2 Dark Cave local mouths, no east↔west connection or inherited HM guess."""
 from __future__ import annotations
 
+import hashlib
 from copy import deepcopy
 from dataclasses import dataclass
 
@@ -13,6 +14,7 @@ from johto_opening import add_event
 from johto_radio_occupation import _transfer
 from johto_route42_surf import _graph, _surface
 from johto_route44_ice_mouth import _ensure_geometry, _reject_native_shortcuts
+from stage import serialize
 
 R31 = "JOHTO_ROUTE_31"
 WEST = "JOHTO_DARK_CAVE_WEST"
@@ -75,11 +77,6 @@ def build(*, source_rows: list[dict], registry: dict[str, int], effective_maps: 
     ids = dict(registry)
     if len(set(ids.values())) != len(roles) or any(type(mid) is not int or not 1 <= mid <= 999 for mid in ids.values()):
         raise ValueError("Não atribua números ou renumere nenhum mapa")
-    if late is not None and ids[R46] in PROTECTED:
-        # J16's detached hashes cover the exact current maps. J19 cannot add
-        # an R46 event unless its separate native callback can consume a new
-        # reviewed receipt; do not let the historical route become a shortcut.
-        raise ValueError("A nova boca oeste de R46 exige outro recibo nativo isolado")
     rows = [(r.get("symbol"), (r.get("source_id"), r.get("destination_id")))
             for r in source_rows if r.get("symbol") in roles]
     if len(rows) != len(roles) or dict(rows) != {key: (ORIGIN[key], ids[key]) for key in roles}:
@@ -88,8 +85,9 @@ def build(*, source_rows: list[dict], registry: dict[str, int], effective_maps: 
     if not set(ids.values()) <= set(maps) or not dry_tags or dry_tags & {5, 6, 7, 8, 9, 12} or any(
             type(n) is not int or n < 0 for n in dry_tags):
         raise ValueError("Só use geometria efetiva e solo seco aprovado")
+    copies = []
     if blackthorn is not None:
-        verified_detached_copies(blackthorn, source_rows)
+        copies = verified_detached_copies(blackthorn, source_rows)
         _review_east(blackthorn, ids, maps)
     west = ids[WEST]
     _reject_native_shortcuts(effective_pbs, maps, {west}, {ids[R31], west, *([] if late is None else [ids[R46]])})
@@ -116,8 +114,19 @@ def build(*, source_rows: list[dict], registry: dict[str, int], effective_maps: 
         add_event(result[west], PREFIX + f"BACK{i}", pair.inside.trigger, _warp(
             mid, pair.outside.landing, pair.outside.facing))
         regs.append([mid, door.attrs["@id"], list(pair.outside.trigger), [west, *pair.inside.landing, pair.inside.facing]])
-    return {"maps": result, "files": {}, "ready": False,
+    output = {"maps": result, "files": {}, "ready": False,
             "status": "PARTIAL_PHYSICAL_MOUTHS_SOURCE_ONLY",
             "runtime": ("JohtoDarkCave.rb",), "existing_east_preserved": blackthorn is not None,
             "r46_staged_conditionally": late is not None, "no_intersector_path": True,
             "pending_registration": {"method": "BlueJohtoDarkCave.register", "links": regs}}
+    if late is not None:
+        # The detached integrator registers J16 first against the final
+        # patched files, then J19. Earlier/eastern map bytes are untouched.
+        prerequisite = deepcopy(blackthorn["pending_registration"])
+        if copies:
+            prerequisite["isolated_review"]["copies"] = [
+                [role, mid, hashlib.sha256(serialize(result[mid])).hexdigest() if role == R46 else digest]
+                for role, mid, digest in copies
+            ]
+        output["prerequisite_registration"] = prerequisite
+    return output

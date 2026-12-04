@@ -3,6 +3,9 @@ on:
   push:
     branches: [dot/johto-campaign-r45]
     paths:
+      - scripts/regions/JohtoBlackthornApproach.rb
+      - scripts/regions/JohtoDarkCave.rb
+      - tests/johto_dark_cave_detached_runtime.rb
       - .github/workflows/johto-j19-route45-check.yml
       - scripts/regions/johto_ice_depths.py
       - scripts/regions/johto_blackthorn_approach.py
@@ -23,3 +26,4 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p 'test_johto_route45_overlook_ownership.py' -v
           python3 -m unittest discover -s tests -p 'test_johto_blackthorn_runtime.py' -v
+          ruby tests/johto_dark_cave_detached_runtime.rb scripts/regions/JohtoBlackthornApproach.rb scripts/regions/JohtoDarkCave.rb

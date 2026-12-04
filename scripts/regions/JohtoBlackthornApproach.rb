@@ -50,20 +50,21 @@ module BlueJohtoBlackthornApproach
     return false if Dir.children(root).any? { |entry| entry.match?(/\.(?:rgssad|rgss2a|rgss3a)\z/i) }
     require "digest"
     require "digest/sha2"
-    verified = copies.all? do |_role, id, digest|
-      path = File.join(data_dir, format("Map%03d.rxdata", id))
-      before = File.lstat(path)
-      next false unless before.file? && !before.symlink? && before.nlink == 1 && File.realpath(path) == path &&
-                        Digest::SHA256.file(path).hexdigest == digest
-      after = File.lstat(path)
-      after.file? && !after.symlink? && after.nlink == 1 && File.realpath(path) == path &&
-        [before.dev, before.ino, before.size, before.mtime] == [after.dev, after.ino, after.size, after.mtime]
-    end
-    return false unless verified
+    return false unless copies.all? { |_role, id, digest| valid_detached_file?(data_dir, id, digest) }
     token = [root.freeze, copies.map { |role, id, digest| [role.dup.freeze, id, digest.dup.freeze].freeze }.freeze].freeze
     register_wires(links, copies.map { |row| row[1] }, token)
   rescue StandardError, LoadError
     false
+  end
+
+  def self.valid_detached_file?(data_dir, id, digest)
+    path = File.join(data_dir, format("Map%03d.rxdata", id))
+    before = File.lstat(path)
+    return false unless before.file? && !before.symlink? && before.nlink == 1 && File.realpath(path) == path &&
+                        Digest::SHA256.file(path).hexdigest == digest
+    after = File.lstat(path)
+    after.file? && !after.symlink? && after.nlink == 1 && File.realpath(path) == path &&
+      [before.dev, before.ino, before.size, before.mtime] == [after.dev, after.ino, after.size, after.mtime]
   end
 
   def self.register_wires(links, reviewed_ids, isolated_token)
@@ -112,6 +113,22 @@ module BlueJohtoBlackthornApproach
     !!(@binding && @binding[1][3][0] == map_id)
   end
 
+  # Dark Cave's optional R46 mouth may only bind to the exact preceding
+  # J16 route. Protected legacy IDs require the reviewed detached bytes.
+  def self.route46_map?(map_id)
+    return false unless @binding && @binding.size >= 4 && @binding[3][3][0] == map_id
+    return true if mid?(map_id)
+    return false unless @isolated_binding && File.realpath(Dir.pwd) == @isolated_binding[0]
+    row = @isolated_binding[1].find { |role, id, _sha| role == "JOHTO_ROUTE_46" && id == map_id }
+    return false unless row
+    data_dir = File.join(@isolated_binding[0], "Data")
+    return false unless File.lstat(data_dir).directory? && File.realpath(data_dir) == data_dir
+    return false if Dir.children(@isolated_binding[0]).any? { |entry| entry.match?(/\.(?:rgssad|rgss2a|rgss3a)\z/i) }
+    valid_detached_file?(data_dir, row[1], row[2])
+  rescue StandardError, LoadError
+    false
+  end
+
   def self.actor?(index)
     place, id, at, _ = @binding[index]
     return false unless $game_map && $game_map.map_id == place && $game_player &&
@@ -150,5 +167,5 @@ module BlueJohtoBlackthornApproach
     reached
   end
 
-  private_class_method :register_wires, :register_isolated
+  private_class_method :register_wires, :register_isolated, :valid_detached_file?
 end

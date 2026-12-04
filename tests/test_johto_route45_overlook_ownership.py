@@ -142,13 +142,19 @@ class JohtoDarkCaveDetachedTests(unittest.TestCase):
 
     def build(self, inputs):
         go4 = SimpleNamespace(attrs={"@id": 5, "@x": 5, "@y": 11})
+        def add(room, name, _point, _page):
+            if hasattr(room, "data"):
+                room.data += name.encode()
+            return SimpleNamespace(attrs={"@id": 1})
         with (patch.object(j16, "serialize", side_effect=lambda room: room.data),
+              patch.object(cave, "serialize", side_effect=lambda room: room.data),
+              patch.object(cave, "_independent"),
               patch.object(cave, "_map_event", return_value=go4),
               patch.object(cave, "_transfer") as transfer,
               patch.object(cave, "_ensure_geometry"),
               patch.object(cave, "_reject_native_shortcuts"),
               patch.object(cave, "event_page"), patch.object(cave, "_warp"),
-              patch.object(cave, "add_event", return_value=SimpleNamespace(attrs={"@id": 1})) as added):
+              patch.object(cave, "add_event", side_effect=add) as added):
             result = cave.build(**inputs)
             return result, transfer, added
 
@@ -166,15 +172,34 @@ class JohtoDarkCaveDetachedTests(unittest.TestCase):
         transfer.assert_called_once_with(data["blackthorn"]["maps"][676], cave.APPROACH + "BACK4", 675)
         self.assertEqual(added.call_count, 2)
 
-    def test_unproved_east_and_unregistered_historic_route46_fail_closed(self):
+    def test_unproved_east_fails_closed(self):
         data = self.inputs()
         data["blackthorn"]["maps"][676].data = b"tampered"
         with self.assertRaisesRegex(ValueError, "bytes"):
             self.build(data)
+    def test_route46_only_reseals_its_own_detached_map(self):
         data = self.inputs()
-        data.update(late=data["early"])
-        with self.assertRaisesRegex(ValueError, "recibo nativo"):
-            self.build(data)
+        before = deepcopy(data["blackthorn"])
+        data.update(late=cave.Passage(
+            outside=cave.Endpoint((2, 1), (2, 2), 2),
+            inside=cave.Endpoint((8, 4), (8, 5), 2),
+            outside_walk=((2, 2),), inside_walk=((8, 5),),
+        ), reviewed_water_tags=frozenset({5}))
+        result, transfer, added = self.build(data)
+        self.assertSetEqual(set(result["maps"]), {627, 628, 677})
+        self.assertTrue(result["r46_staged_conditionally"])
+        self.assertTrue(result["no_intersector_path"])
+        self.assertEqual(result["pending_registration"]["links"][-1], [677, 1, [2, 1], [628, 8, 5, 2]])
+        old_cert = before["pending_registration"]["isolated_review"]
+        new_cert = result["prerequisite_registration"]["isolated_review"]
+        self.assertEqual(new_cert["scope"], old_cert["scope"])
+        for row, previous in zip(new_cert["copies"], old_cert["copies"], strict=True):
+            self.assertEqual(row[:2], previous[:2])
+            self.assertEqual(row[2], digest(result["maps"][677].data) if row[1] == 677 else previous[2])
+        self.assertEqual(data["blackthorn"], before)
+        self.assertFalse(result["ready"])
+        self.assertEqual(added.call_count, 4)
+        transfer.assert_called_once()
 
     def test_existing_west_only_path_still_works(self):
         result, transfer, _added = self.build(self.inputs(with_blackthorn=False))

@@ -13,7 +13,8 @@ module BlueJohtoDarkCave
         row[3].size == 4 && row[3][0] == 628 && point?(row[3][1, 2]) && [2, 4, 6, 8].include?(row[3][3])
     } && links.first[0] == 627
     if links.size == 2
-      return false unless !(600..699).cover?(links.last[0]) && defined?(BlueJohtoBlackthornApproach)
+      return false unless defined?(BlueJohtoBlackthornApproach) &&
+                          BlueJohtoBlackthornApproach.route46_map?(links.last[0])
     end
     return false unless defined?(BlueJohtoPilot) && defined?(pbRgssExists?) &&
                         ([628] + links.map(&:first)).all? { |id| pbRgssExists?(format("Data/Map%03d.rxdata", id)) }
@@ -27,7 +28,8 @@ module BlueJohtoDarkCave
     state = BlueJohtoPilot.regional_state
     return nil unless state && state["johto_pilot"].is_a?(Hash)
     return state if i == 0
-    return nil unless defined?(BlueJohtoBlackthornApproach) && BlueJohtoBlackthornApproach.arrived?
+    return nil unless defined?(BlueJohtoBlackthornApproach) && BlueJohtoBlackthornApproach.arrived? &&
+                      BlueJohtoBlackthornApproach.route46_map?(@binding[i][0])
     path = BlueJohtoBlackthornApproach.read(state["johto_pilot"])
     state if path && path["route45"] && path["route46"]
   end
