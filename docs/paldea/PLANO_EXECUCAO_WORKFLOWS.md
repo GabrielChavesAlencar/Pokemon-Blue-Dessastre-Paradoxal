@@ -155,3 +155,6 @@ A04p: [cura gratuita da enfermeira de Los Platos](A04P_LOS_PLATOS_ENFERMEIRA_SEM
 
 
 A04r: [estradas, Nemona e enfermeira na mesma montagem](A04R_LOS_PLATOS_NEMONA_ENFERMEIRA_COMPOSTOS.md) em [Windows 47383173352](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47383173352). 104 passos reais, duas travessias, Tera de Pawmi, portão externo fechado e recuperação grátis no retorno dos dois PP gastos pelo mesmo Fuecoco. Nenhum save, viagem externa ou fase nova concluída.
+
+
+A04s: [catálogo e transação de fonte do Poké Mart de Los Platos](A04S_LOS_PLATOS_MERCADO_CATALOGO_FONTE.md), [CI leve 47384877934](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47384877934). 25 IDs/preços, nove níveis de estoque e dois conflitos no PBS cru identificados; caixa, LP nativo e a compra no jogo continuam não ativados. A04r continua intacto; A04 permanece parcial.
