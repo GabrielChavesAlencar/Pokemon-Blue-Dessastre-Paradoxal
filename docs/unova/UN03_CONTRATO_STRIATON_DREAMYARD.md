@@ -9,3 +9,5 @@
 | Rota 2 / rival | U08 cita Running Shoes; G03.3 cita Cheren de CH02 na **Rota 3**, e não como batalha de Striaton. | Fonte, time e condições desses eventos; não confundir o rival de Rota 2 nem reutilizar a batalha inicial. |
 
 Não há alteração em G01/G02/G03/G05, instalação, mapas, evento, insígnia, esmeralda, HM ou item real. Os objetos do ensaio são imutáveis e distintos do save; falha, empate, região errada, líder incorreto e repetição não concedem progresso. 4066/4067/4018 seguem referências; UN01 ainda precisa do aceite de fontes/arte antes de promover UN03.
+
+[Workflow 47436784297](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47436784297), tentativa 1, job 145403873281, revisão `58d325f5e6bf5ba3784650860fbdf18ac244e850`: `UNOVA_UN03_WHITE_BW1_PROGRESSION_PREFLIGHT_ONLY` e 109 testes Python. Não houve teste no motor. Próximo recorte independente: procurar a fonte exata das equipes do primeiro ginásio e dos eventos de Running Shoes/Cut/Dream Mist/C-Gear no material autorizado; nomes ou equipes de outras versões não confirmam a origem.
