@@ -11,7 +11,7 @@ module BlueMapIDGalarOpeningCombined
   HALL_TO_TOWN = [0,7001,11,12,2,0].freeze
   VECS = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   P_FOREST = "2444244444444".freeze
-  P_NORTH = "68666686668666666666686666866686688888448888884".freeze
+  P_NORTH = "86686686866886666888868888886666666866666".freeze
   R_NORTH = "88888686868888884448888886868886".freeze
   W_FRONT = "888888888888888844444".freeze
   HALL_TO_TICKET = "4888888444444448".freeze
@@ -21,7 +21,7 @@ module BlueMapIDGalarOpeningCombined
   TOWN_NORTH = "6666668868888888886".freeze
   W_SOUTH = "222222222222442222222222222224".freeze
   R_SOUTH = "22224242422222262662222242224224".freeze
-  P_HOME = "2222226266222222224444444444444444".freeze
+  P_HOME = "2222224444422224444222224444".freeze
 
   def self.need(ok,message)
     raise message unless ok
@@ -211,8 +211,8 @@ module BlueMapIDGalarOpeningCombined
       walk(R_SOUTH,[7011,14,24])
       drive(2,[7011,14,25]); drive(2,[7000,25,0]); drive(2,[7000,25,1])
       walk(P_HOME,[7000,12,16])
-      need(@steps == 302 && @blocked == 7 && @actions == 2 && @no_services == 4 &&
-           @crossings == 4 && Dir.empty?(saves),"native totals or save isolation changed")
+      need(@steps == 290 && @blocked == 7 && @actions == 2 && @no_services == 4 &&
+           @crossings == 4 && Dir.empty?(saves),"native totals or save isolation changed: steps=#{@steps} blockers=#{@blocked} actions=#{@actions} services=#{@no_services} crossings=#{@crossings} files=#{Dir.children(saves).size} autosave_steps=#{$player.autosave_steps.inspect}")
     ensure
       initial_bytes.each { |file,bytes| File.binwrite(file,bytes) }
       File.binwrite(GRAPH,original_graph)

@@ -21,7 +21,7 @@ BRANCH = "refs/heads/qa/mapid-galar-campaign-b01c-combined-native"
 DONOR = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
 MARKER = "MAPID_GALAR_B01C_COMBINED_OPENING_NATIVE_ROUNDTRIP_OK"
 IDS = {7000:"Postwick",7011:"Route 1",7001:"Wedgehurst",7023:"Wedgehurst Station"}
-SCENARIOS = "7000,7011,7001,7023,7001,7011,7000,302,4,2,7,4,0"
+SCENARIOS = "7000,7011,7001,7023,7001,7011,7000,290,4,2,7,4,0"
 MAPFILE = re.compile(r"Map[0-9]+\.rxdata\Z",re.IGNORECASE)
 
 
@@ -225,7 +225,7 @@ def run(game, prior, mesa, receipt, predecessor_dir):
     changes = [p.relative_to(game).as_posix() for p,d in prior_hashes.items() if sha(p) != d]
     check(not changes,"authenticated terrain, metadata, art or graph changed: "+", ".join(changes[:10]))
     payload = {"marker":MARKER,"commit":os.environ["GITHUB_SHA"],"maps":[7000,7011,7001,7023],
-               "order":[7000,7011,7001,7023,7001,7011,7000],"steps":302,"blocked":7,"native":True,"active_warps":0,
+               "order":[7000,7011,7001,7023,7001,7011,7000],"steps":290,"blocked":7,"native":True,"active_warps":0,
                "temporary_events_restored":True,"connection_graph_restored":True,"production_connections_changed":0,
                "native_seams":4,"native_actions":2,"service_denials":4,
                "created_saves":0,"preserved_index_rows":385,"preserved_base_maps":len(old_maps),
@@ -234,7 +234,7 @@ def run(game, prior, mesa, receipt, predecessor_dir):
     with receipt.open("x",encoding="utf-8") as f:
         json.dump(payload,f,indent=2)
         f.write("\n")
-    print(MARKER,"path=7000>7011>7001>7023>7001>7011>7000 steps=302 seams=4 actions=2 blocked=7 service_denials=4 saved=0 restored=1",flush=True)
+    print(MARKER,"path=7000>7011>7001>7023>7001>7011>7000 steps=290 seams=4 actions=2 blocked=7 service_denials=4 saved=0 restored=1",flush=True)
 
 
 if __name__ == "__main__":
