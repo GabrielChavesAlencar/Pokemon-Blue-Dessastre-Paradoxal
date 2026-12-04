@@ -1,0 +1,26 @@
+name: Johto J17/J20 - mascot pair decision only
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/JohtoMascotPair.rb'
+      - 'tests/johto_j17_mascot_pair.rb'
+      - '.github/workflows/johto-j17-j20-mascot-pair.yml'
+permissions:
+  contents: read
+jobs:
+  mascot-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c scripts/regions/JohtoMascotPair.rb
+          ruby tests/johto_j17_mascot_pair.rb "$PWD/scripts/regions/JohtoMascotPair.rb"
+      - run: |
+          python3 -m unittest discover -s tests -p 'test_johto_j17_kimono_source.py' -v
+          ruby tests/johto_j17_kimono_runtime.rb "$PWD/scripts/regions/JohtoKimonoInvite.rb" "$PWD/scripts/regions/JohtoKimonoChallenges.rb"
+          python3 -m unittest discover -s tests -p 'test_johto_legendaries_runtime.py' -v
