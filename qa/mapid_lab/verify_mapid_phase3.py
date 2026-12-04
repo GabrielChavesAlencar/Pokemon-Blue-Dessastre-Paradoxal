@@ -222,6 +222,9 @@ def run():
            "MAPID_SETUP_RUNTIME_COMPILED_NO_QA maps=990" in output and
            f"MAPID_SETUP_EXE_INSTALL_OK revision={first_revision}" in output,
            "clean executable install did not use the verified recipe")
+    if os.environ["GITHUB_REF"] == "refs/heads/qa/mapid-five-starts-install":
+        d.need("MAPID_SETUP_FIVE_STARTS_ADAPTER_STAGED johto=1002 hoenn=2000 sinnoh=3002 qa_hooks=0" in output,
+               "the installed runtime lacks the exact New Game adapter")
     print("MAPID_PHASE3_CLEAN_INSTALL_OK maps=990", flush=True)
     if not final_only:
         old_install_controls(old, new, root, revision)
