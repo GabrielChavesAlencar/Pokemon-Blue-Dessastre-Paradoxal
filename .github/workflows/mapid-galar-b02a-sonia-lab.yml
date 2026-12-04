@@ -1,0 +1,29 @@
+name: MapID Galar - salão selado do laboratório de Sonia
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02a-sonia-lab]
+    paths:
+      - '.github/workflows/mapid-galar-b02a-sonia-lab.yml'
+      - 'qa/mapid_lab/galar_sonia_lab*'
+      - 'qa/mapid_lab/test_galar_sonia_lab.py'
+      - 'docs/galar/LABORATORIO_SONIA_SELADO_B02A.md'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-galar-sonia-lab-source
+  cancel-in-progress: false
+jobs:
+  hall:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02a-sonia-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validar sala, aproximações, papel de Kanto e escada bloqueada
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest qa/mapid_lab/test_galar_sonia_lab.py -v
+          printf 'MAPID_GALAR_B02A_SONIA_LAB_HALL_LIGHT_OK maps=1 walkable=389 blocked=315 sealed_landmarks=3 events=0 warps=0 native=0 installed=0\n'

@@ -1,0 +1,75 @@
+{
+  "schema": "blue-mapid-galar-sonia-lab-ground-hall-sealed-v1",
+  "id": 7024,
+  "key": "galar:swsh:sonia_lab",
+  "size": [
+    32,
+    22
+  ],
+  "presentation": "original_partial_ground_hall_not_1_to_1",
+  "source_view": "https://archives.bulbagarden.net/wiki/File:Pokemon_Research_Lab_SwSh.png",
+  "landmarks": {
+    "vestibule": [
+      15,
+      20
+    ],
+    "central_aisle": [
+      16,
+      14
+    ],
+    "stair_approach": [
+      4,
+      11
+    ],
+    "left_shelves": [
+      10,
+      7
+    ],
+    "right_shelves": [
+      24,
+      7
+    ],
+    "window_side": [
+      25,
+      9
+    ]
+  },
+  "sealed": {
+    "future_street": [
+      15,
+      21
+    ],
+    "stair_end": [
+      4,
+      10
+    ],
+    "upper_gallery": [
+      15,
+      4
+    ]
+  },
+  "rows": [
+    "WNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNW",
+    "WUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUW",
+    "WUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUW",
+    "WUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUW",
+    "W..SSSSRRRRRRRRRRRRRRRRRRRRRRR.W",
+    "W..SSSS..BBBBB.........BBBBBB..W",
+    "W..SSSS..BBBBB.........BBBBBB..W",
+    "W..SSSS........................W",
+    "W..SSSS.....C.C.C.C.C.....DD...W",
+    "W..SSSS....TTTTTTTTTT.....DD...W",
+    "W..SSSS....TTTTTTTTTT..........W",
+    "W..........TTTTTTTTTT..........W",
+    "W...........C.C.C.C.C..........W",
+    "W..............................W",
+    "W..............................W",
+    "W..FF.....................FF...W",
+    "W..............................W",
+    "W..............................W",
+    "W..............................W",
+    "W..............................W",
+    "W............EEEEE.............W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ]
+}
