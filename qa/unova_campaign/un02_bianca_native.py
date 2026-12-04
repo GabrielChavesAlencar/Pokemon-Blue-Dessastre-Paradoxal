@@ -21,9 +21,9 @@ from un02_route2_passability import compile_route2_trial
 from un02_cheren_first_battle import (compile_cheren_first, TYPE as CHEREN_TYPE, SPRITE as CHEREN_SPRITE)
 
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
-SCENE=Path(__file__).with_name("un02_route2_native.rb")
+SCENE=Path(__file__).with_name("un02_bianca_native.rb")
 NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
-RESULT="UNOVA_UN02_ROUTE2_NATIVE_BLOCK_LOSS_WIN_ROUNDTRIP_OK"
+RESULT="UNOVA_UN02_FULL_PROLOGUE_ROUTE2_ROUNDTRIP_NO_FLAG_INJECTION_OK"
 
 def image_pins(game):
     return {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -106,24 +106,28 @@ def run(game, archive, mesa):
             hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
-        require(len(lines)==4 and lines[0]==nonce and lines[1].startswith("N:2,1|"),"fresh Route 2 witness missing")
-        blocks=list(map(int,lines[1].split("|",1)[1].split(",")))
-        require(len(blocks)==4 and min(blocks[:2])>0 and blocks[2]>=20 and blocks[3]>=0,"Route 2 walk witness incomplete")
+        require(len(lines)==14 and lines[0]==nonce,"fresh full prologue witness missing")
+        proof=re.fullmatch(r"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:([0-9]+),CORRIDOR:([0-9]+),SCRATCH:([0-9]+)",lines[1])
+        require(proof is not None,"native flag, capture and route evidence incomplete")
+        blocked,corridor,scratch_saves=map(int,proof.groups())
+        require(blocked>0 and corridor>=20,"Route 2 walk evidence incomplete")
         rows=[tuple(map(int,line.split(","))) for line in lines[2:]]
-        require([r[:4] for r in rows]==[(4005,4047,18,32),(4047,4005,15,1)] and
-                all(len(r)==5 and r[-1]>0 for r in rows),"wrong Route 2 landings")
+        expected=[(4000,4001,4,4),(4001,4002,7,9),(4002,4078,7,9),(4078,4002,4,17),
+                  (4002,4003,8,13),(4003,4002,23,9),(4002,4004,1,18),(4004,4005,1,12),
+                  (4005,4006,9,11),(4006,4005,24,9),(4005,4047,18,32),(4047,4005,15,1)]
+        require([r[:4] for r in rows]==expected and all(len(r)==5 and r[-1]>0 for r in rows),"wrong complete prologue landings")
         require(all(hashlib.sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()),
                 "base map files changed")
         require(all((game/p).read_bytes()==b for p,b in files.items()),"staged files changed during play")
         require(hashlib.sha256((game/"Data/items.dat").read_bytes()).hexdigest()==catalog,"donor item catalog rewritten")
-        scratch_saves=blocks[3]
         require(scratch_saves==sum(1 for _ in (profile/"saves").iterdir()),"scratch autosave witness mismatch")
-        report.update(tested_in_engine=True,native_transfers=rows,blocked_before_N_steps=blocks[0],
-                      blocked_after_loss_steps=blocks[1],n_results=[2,1],route_corridor_steps=blocks[2],
+        report.update(tested_in_engine=True,native_transfers=rows,steps_before_blocked_gate=blocked,
+                      route_corridor_steps=corridor,actual_palette_route_steps=source_report["route_actual_palette_steps"],
+                      route_fixture_maps=216,prior_opening_doors_preserved=12,progress_flags=13,flag_injection=False,
+                      trainer_results={"Bianca":1,"Cheren":1,"N":1},capture_demo=True,pokeballs_granted=5,
                       canal_state_unchanged=True,scratch_save_files=scratch_saves,personal_save_access=False,
-                      route2_mounted_in_scratch=True,striaton_closed=True,public_campaign_playable=False,
-                      plaza_precondition_injected_for_focused_test=True,prior_opening_doors=12,
-                      actual_palette_route_steps=source_report["route_actual_palette_steps"])
+                      campaign_scene_tested=True,route2_mounted_in_scratch=True,striaton_closed=True,
+                      public_campaign_playable=False)
         print(RESULT,json.dumps(report,sort_keys=True),flush=True)
 
 if __name__=="__main__":

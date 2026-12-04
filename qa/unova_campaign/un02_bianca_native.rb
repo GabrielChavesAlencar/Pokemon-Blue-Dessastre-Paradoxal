@@ -122,6 +122,19 @@ module BlueMapIDComposedQA
     end
   end
 
+  def self.attempt_blocked(door)
+    walked=start_door(door)
+    runner=start_interpreter(door.fetch("event"))
+    deadline=System.uptime+5
+    while runner.running?
+      runner.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"Route 2 opened before an actual N victory")
+      Graphics.update if runner.running?
+    end
+    require!(position==[4005,15,0] && walked>0,"blocked gate did not leave the player in Accumula")
+    walked
+  end
+
   def self.run_bianca
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -132,11 +145,12 @@ module BlueMapIDComposedQA
     Game.set_up_system
     cfg=load_data("Data/blue-mapid-un02-native-config.dat")
     infos=load_data("Data/MapInfos.rxdata")
-    require!(infos.is_a?(Hash) && infos.size==215 && infos.key?(4000) && !infos.key?(4047) && !File.file?("Data/Map4047.rxdata"),"UN02 complete fixture index drift")
+    require!(infos.is_a?(Hash) && infos.size==216 && infos.key?(4000) && infos[4047]&.parent_id==4005 &&
+             ![4018,4040,4066,4067].any? { |id| infos.key?(id) },"UN02 complete fixture index drift")
     edges=cfg.fetch("edges").to_h { |e| [e.values_at("source","destination"),e] }
     path=[[4000,4001],[4001,4002],[4002,4078],[4078,4002],[4002,4003],
-          [4003,4002],[4002,4004],[4004,4005],[4005,4006],[4006,4005]]
-    require!(edges.size==14 && path.all? { |p| edges.key?(p) },"UN02 opening door topology drift")
+          [4003,4002],[4002,4004],[4004,4005],[4005,4006],[4006,4005],[4005,4047],[4047,4005]]
+    require!(edges.size==16 && path.all? { |p| edges.key?(p) },"UN02 opening door topology drift")
     $data_system.start_map_id=4000
     $data_system.start_x=8
     $data_system.start_y=6
@@ -264,11 +278,26 @@ module BlueMapIDComposedQA
     walk.call(9)
     use_cue("Discurso Plasma BW1 QA",[18,16])
     mark.call(BlueUnovaPlasmaSpeech::DONE)
+    stage.call("real Plaza speech completed, Route 2 gate still blocked before N")
+    before_n_walk=attempt_blocked(edges.fetch(path[10]))
+    require!(!BlueUnovaBiancaScene.progress.key?(BlueUnovaFirstN::DONE),"gate attempt changed N progress")
+    stage.call("real victory against N")
     $blue_rival_expected=[:PURRLOIN,7]
     use_actor("N Accumula BW1 QA","NPC_FRLG_Ruin_Maniac",[20,15],90)
     mark.call(BlueUnovaFirstN::DONE)
     require!($blue_rival_native_results==[["Bianca",1],["Cheren",1],["N",1]] &&
              $blue_rival_native_rosters==3 && earned.size==13 && position==[4005,20,15],"incomplete native prologue")
+    stage.call("cross from Accumula to Route 2 and return in the same full session")
+    walk.call(10)
+    require!(position==[4047,18,32] && $game_map.width==32 && $game_map.height==34 &&
+             $game_map.events.size==1,"wrong Route 2 layout or landing")
+    route_steps=path_to([12,1])
+    require!(route_steps.length>=20,"Route 2 corridor missing")
+    route_steps.each { |direction| step(direction) }
+    require!(position==[4047,12,1] && !$game_player.passable?(12,1,8),"Striaton edge opened unexpectedly")
+    walk.call(11)
+    require!(position==[4005,15,1] && BlueUnovaBiancaScene.progress==earned.merge(BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY"),
+             "return landing or native campaign state changed")
     require!($PokemonGlobal.blue_unova_opening_qa==canal && $player.party.length==1 &&
              $player.party.first.equal?(starter) && $bag.quantity(item)==1 && $bag.quantity(:TOWNMAP)==1 &&
              $bag.quantity(:POKEBALL)==before_balls+5,"final state contaminated or reward lost")
@@ -279,8 +308,8 @@ module BlueMapIDComposedQA
              $blue_unova_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES,"native dialogue evidence incomplete")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     scratch_saves=Dir.children(saves).length
-    File.binwrite(File.join(profile,"bianca-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,SCRATCH:#{scratch_saves}"]+rows).join("\n"))
+    File.binwrite(File.join(profile,"route2-native.txt"),
+      ([ENV.fetch("BLUE_MAPID_NONCE"),"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:#{before_n_walk},CORRIDOR:#{route_steps.length},SCRATCH:#{scratch_saves}"]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end
