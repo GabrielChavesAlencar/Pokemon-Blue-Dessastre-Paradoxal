@@ -52,7 +52,7 @@ def native_walkable(world,tiles,p):
     try:
         return passable_point(world,tiles,*p)
     except ValueError as error:
-        if str(error) in ("EVENT_TILE_BLOCKED","EVENT_TILE_VOID"):
+        if str(error) in ("SINNOH_J04_BLOCKED:EVENT_TILE_BLOCKED","SINNOH_J04_BLOCKED:EVENT_TILE_VOID"):
             return False
         raise
 
