@@ -1,4 +1,4 @@
-name: MapID - Compilar o candidato físico descartável
+name: MapID - Iniciais físicos no Windows descartável
 on:
   push:
     branches: [qa/mapid-physical-starters]
@@ -14,7 +14,7 @@ jobs:
   compile-hosted:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-physical-starters'
     runs-on: windows-2022
-    timeout-minutes: 32
+    timeout-minutes: 45
     env:
       PYTHONUTF8: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Compilar os dados no Windows descartável, sem publicar
+      - name: Compilar e verificar os três eventos físicos no Windows descartável
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,5 +52,11 @@ jobs:
           $seven = "$env:ProgramFiles/7-Zip/7z.exe"
           & $seven x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar renderer descartável.' }
-          python -B qa/mapid_lab/physical_prologue_native_stage.py "$env:RUNNER_TEMP" "$seven" "$mesa" "$env:GITHUB_SHA"
-          if ($LASTEXITCODE -ne 0) { throw 'O motor não compilou o candidato dos prólogos.' }
+          if (Get-Command ruby -ErrorAction SilentlyContinue) {
+            foreach ($src in @("johto_physical_start_native", "hoenn_physical_native", "mapid_sinnoh_physical_native")) {
+              ruby -c "qa/mapid_lab/$src.rb"
+              if ($LASTEXITCODE -ne 0) { throw "Observador inválido: $src" }
+            }
+          }
+          python -B qa/mapid_lab/physical_prologue_field_tests.py "$env:RUNNER_TEMP" "$seven" "$mesa" "$env:GITHUB_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'A compilação ou a prova de campo não passou; confira os marcadores por região.' }

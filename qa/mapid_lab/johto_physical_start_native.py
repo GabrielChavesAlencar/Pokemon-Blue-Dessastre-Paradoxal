@@ -166,8 +166,7 @@ def run(root, tmp, mesa, revision):
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and revision == os.getenv("GITHUB_SHA") and
            mesa.is_relative_to(tmp), "Johto physical start proof is only for its hosted Windows branch")
     root = d.own(root)
-    localhost = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True)
-    d.need(root == localhost / "BlueMapIDLabDeployment", "not the installed isolated Lab root")
+    d.need(root == tmp / "BlueMapIDLabDeployment", "not the installed isolated Lab root")
     state_path = d.plain(root / "state.json")
     old_pointer = state_path.read_bytes()
     state = d.read_state(root)["current"]

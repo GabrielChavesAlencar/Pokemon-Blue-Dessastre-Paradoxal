@@ -87,10 +87,13 @@ end
 
 def compile_candidate(tmp, seven, mesa, revision):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+         os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
          os.getenv("GITHUB_REPOSITORY")==REPO and os.getenv("GITHUB_REF")==BRANCH and
          os.getenv("GITHUB_SHA")==revision and os.getenv("BLUE_MAPID_PHYSICAL_NATIVE_AUTHORIZED")=="1",
          "only the authorized hosted test can prepare this runtime")
-    dest=all_parents(Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment")
+    need(tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
+         tmp.drive.casefold() == ROOT.drive.casefold(), "QA temp and checkout must share a volume")
+    dest=all_parents(tmp/"BlueMapIDLabDeployment")
     need(not dest.exists(), "scratch runner unexpectedly has an installation")
     game,archive,spec=preflight(tmp,seven,Path(shutil.which("git")).resolve(strict=True))
     old_ids=tuple(sorted(loads((game/"Data/MapInfos.rxdata").read_bytes())))
@@ -114,8 +117,14 @@ def compile_candidate(tmp, seven, mesa, revision):
     verify_compiled_prologue_controls(before_ids=old_ids,game_index=(data/"MapInfos.rxdata").read_bytes(),
         physical_ids=physical_ids,metadata_bytes=(data/"map_metadata.dat").read_bytes(),
         connection_bytes=(data/"map_connections.dat").read_bytes())
+    # Bind proof to the independently generated overlay, not to an already mounted map read.
+    hoenn_hashes = {str(mid): sha256(overrides[f"Data/Map{mid}.rxdata"]).hexdigest()
+                    for mid in (2000,2001,2004)}
+    need(all(sha256((data/f"Map{mid}.rxdata").read_bytes()).hexdigest()==h
+             for mid,h in hoenn_hashes.items()), "compiled Hoenn geometry drift")
     install_built(runtime,dest,deploy.version(revision))
-    print("MAPID_PHYSICAL_COMPILED_CANDIDATE_READY maps=991 seams=110 live_tests=0 user_install=0")
+    print("MAPID_PHYSICAL_COMPILED_CANDIDATE_READY maps=991 seams=110 live_tests=0 user_install=0",flush=True)
+    return hoenn_hashes
 
 
 if __name__ == "__main__":

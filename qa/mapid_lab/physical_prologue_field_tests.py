@@ -82,7 +82,7 @@ def test_fields(tmp, seven, mesa, rev):
     # Source fetching uses the read-only workflow token; no game process inherits it.
     map_sha256 = compile_candidate(tmp, seven, mesa, rev)
     os.environ.pop("GH_TOKEN", None)
-    root = d.all_parents(Path(os.environ["LOCALAPPDATA"]) / "BlueMapIDLabDeployment")
+    root = d.all_parents(tmp / "BlueMapIDLabDeployment")
     selected = ("JOHTO", "HOENN", "SINNOH")
     steps = (lambda: johto.run(root, tmp, mesa, rev),
              lambda: hoenn_from_installed(root, tmp, mesa, rev, map_sha256),

@@ -227,7 +227,7 @@ def run(root, tmp, mesa, revision):
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and revision == os.getenv("GITHUB_SHA") and
            mesa.is_relative_to(tmp), "Sinnoh physical proof is only for this hosted Windows branch")
     root = d.own(root)
-    d.need(root == Path(os.environ["LOCALAPPDATA"]).resolve(strict=True) / "BlueMapIDLabDeployment",
+    d.need(root == tmp / "BlueMapIDLabDeployment",
            "wrong isolated MapID Lab root")
     state_path = d.plain(root / "state.json")
     pointer = state_path.read_bytes()
