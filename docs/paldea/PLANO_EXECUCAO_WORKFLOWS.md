@@ -122,8 +122,12 @@ célula, repetir o gate individual por cidade, prova, rota ou evento.
 - **Expansões:** programação e validado / **5**, fora dos 20 da base.
   Sem recalcular o histórico quando uma fase é repartida em tarefas.
 
-**Último marco:** A02b aprovada no Game.exe em exemplar isolado, com as
-arestas externas ainda fechadas. Campanha base: **2/20 (10%)** programados
-e **2/20 (10%)** validados em QA; **0/88** integrados ao instalador.
-Cabo Poco, Poco Path e Inlet Grotto têm terreno caminhável em QA, mas A03
-(a introdução com eventos, passagem pela gruta e farol) ainda não fechou.
+**Último marco:** o [teste Windows A04](A04_DRAFT_NATIVO_SEIS_CAPS_FECHADOS.md)
+comprovou 246 passos em Área Sul 1 e Los Platos, com as seis aproximações
+fechadas. São **5 terrenos caminháveis em QA** (Cabo Poco, Poco Path,
+Inlet Grotto, Área Sul 1 e Los Platos), sem contar ligações ou
+campanhas ainda fechadas. O último gate completo continua sendo A02b:
+**2/20 (10%)** programados e **2/20 (10%)** validados em QA;
+**0/88** integrados ao instalador. A03 ainda depende da introdução com
+eventos, gruta e farol. A04 ainda depende das viagens funcionais, dos
+serviços e de Mesagoza/academia.
