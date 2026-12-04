@@ -32,7 +32,6 @@ def face_sycamore(alias_id=nil)
   list=[Command.new(355,["BlueKalosPostViola.sycamore"]),Command.new(0,[])]
   event=Event.new(id,name,mid,x,y,list)
   $game_map=Map.new(mid,{id=>event})
-  # Keep coordinates used by the following deterministic Parfum fixture.
   $game_player=Actor.new(7,15,event)
   event
 end
@@ -73,6 +72,14 @@ def face_keeper(override=nil)
   event=Event.new(id,name,mid,x,y,list)
   $game_map=Map.new(mid,{id=>event})
   $game_player=Actor.new(7,15,event)
+  event
+end
+def face_parfum(role, map_id=BlueKalosCamphrier::PARFUM_MAP)
+  id,name,x,y,callback=BlueKalosCamphrier::PARFUM_CONTACTS.fetch(role)
+  list=[Command.new(355,["BlueKalosCamphrier.#{callback}"]),Command.new(0,[])]
+  event=Event.new(id,name,map_id,x,y,list)
+  $game_map=Map.new(map_id,{id=>event})
+  $game_player=Actor.new(x,y+1,event)
   event
 end
 def _INTL(text,*); text; end
@@ -120,6 +127,14 @@ castle_pin=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k04_camphrier_
 check(castle_pin["map_ids"]["SHABBONEAU"]==mid &&
       castle.scan("(#{num}, (#{x}, #{y}), \"#{name}\", \"keeper\")").length==1,
       "castle source or MapID role changed")
+garden=castle_source.split('"PARFUM_JARDIM": (',2).last.split("\n}",2).first
+check(castle_pin["map_ids"]["PARFUM_JARDIM"]==cam::PARFUM_MAP &&
+      cam::PARFUM_CONTACTS.size==5 && cam::PARFUM_CONTACTS.values.map(&:first).sort==[401,402,403,404,405],
+      "Parfum garden or event inventory drift")
+cam::PARFUM_CONTACTS.each_value do |id,name,x,y,callback|
+  check(garden.scan("(#{id}, (#{x}, #{y}), \"#{name}\", \"#{callback}\")").length==1,
+        "Parfum role changed in the event generator: #{name}")
+end
 Dir.mktmpdir("kalos-k04-source") do |fixture|
   Dir.chdir(fixture) do
     s=setup
@@ -196,20 +211,51 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     face_keeper(913)
     check(cam.keeper && f==before && !f.key?("palace_flute_loan"),
           "exact legacy contact replay changed receipt or issued flute")
-    old_map=$game_map
-    $confirm_hook=-> { $game_map=Object.new }
+    face_parfum(:butler)
+    check(!cam.butler && !f.key?("palace_flute_loan"),"butler lent flute before Furfrou")
+    valid=face_parfum(:shauna_west)
+    $game_player.event=valid.dup
+    check(!cam.shauna(:west) && !f.key?("furfrou_post"),"copy replaced real Shauna")
+    face_parfum(:shauna_west,5111)
+    check(!cam.shauna(:west) && !f.key?("furfrou_post"),"Route 6 copy treated as Parfum")
+    face_parfum(:shauna_east)
+    check(!cam.shauna(:west) && !f.key?("furfrou_post"),"the wrong Shauna post counted")
+    face_parfum(:shauna_west)
+    $confirm_hook=-> { $game_map=$game_map.dup }
     check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale map dialog wrote progress")
-    $game_map=old_map
+    face_parfum(:shauna_west)
     $confirm_hook=-> { s["current"]="HOENN" }
     check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale region dialog wrote progress")
     s["current"]="KALOS"
+    face_parfum(:shauna_west)
     $confirm_hook=-> { $game_player.y+=1 }
     check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale position wrote progress")
-    $game_player.y=15
-    check(cam.shauna(:west) && !cam.tracks(:west) && cam.tracks(:east) &&
-          f["furfrou_stage"]=="north" && !cam.butler,"wrong first labyrinth transfer")
-    check(cam.shauna(:east) && !cam.tracks(:east) && cam.tracks(:west) &&
-          f["furfrou_found"]==true && !cam.tracks(:west),"wrong second labyrinth transfer")
+    changing=face_parfum(:shauna_west)
+    $confirm_hook=-> { changing.list[0].parameters=["BlueKalosCamphrier.shauna(:east)"] }
+    check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale active page wrote progress")
+    face_parfum(:shauna_west,916)
+    $confirm_hook=-> { check(!cam.shauna(:west),"Shauna dialogue reentered") }
+    check(cam.shauna(:west) && f["furfrou_stage"]=="middle","legacy west post did not remain valid")
+    face_parfum(:tracks_west)
+    check(!cam.tracks(:west) && !cam.tracks(:east),"wrong first direction or callback advanced")
+    face_parfum(:tracks_east,5022)
+    check(!cam.tracks(:east) && f["furfrou_stage"]=="middle","town tracks advanced")
+    face_parfum(:tracks_east)
+    check(cam.tracks(:east) && f["furfrou_stage"]=="north" && !f.key?("furfrou_post"),
+          "wrong first labyrinth progression")
+    face_parfum(:shauna_east)
+    check(cam.shauna(:east),"second post did not confirm")
+    face_parfum(:tracks_east)
+    check(!cam.tracks(:east) && !f.key?("furfrou_found"),"wrong second tracks marked found")
+    face_parfum(:tracks_west)
+    check(cam.tracks(:west) && f["furfrou_found"]==true && !cam.tracks(:west),
+          "right second tracks not committed exactly once")
+    face_parfum(:butler,5139)
+    check(!cam.butler && !f.key?("palace_flute_loan"),"castle butler copy issued the flute")
+    invalid=face_parfum(:butler)
+    invalid.list[0].parameters=["BlueKalosCamphrier.keeper"]
+    check(!cam.butler && !f.key?("palace_flute_loan"),"wrong active page lent the flute")
+    face_parfum(:butler)
     seen=false
     $message_hook=-> (_) { seen=(f["palace_flute_loan"]==true); check(!cam.butler,"loan reentered") }
     check(cam.butler && seen && !cam.butler && !route.bridge_open?,
@@ -239,6 +285,7 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     check(BlueRegions.award(s,"KALOS","BUG"),"cannot seed BUG")
     f.update("sycamore_won"=>true,"sycamore_partner"=>"BULBASAUR",
              "shabboneau_briefed"=>true,"furfrou_found"=>true)
+    face_parfum(:butler)
     check(cam.butler && !route.bridge_open?,"capture fixture loan opened bridge")
     $outcome=4
     check(route.play_flute && route.bridge_open? && !route.play_flute &&
@@ -247,4 +294,4 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     check(!route.bridge_open?,"gate remained open outside Kalos")
   end
 end
-puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true castle=exact_keeper_and_stale_denied r06=authored_briefing_only parfum=two_steps_three_stale_denies flute=once bridge=ko_or_capture_once"
+puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true castle=exact_keeper_and_stale_denied r06=authored_briefing_only parfum=exact_five_contacts_two_steps_stale_denied flute=exact_butler_once bridge=ko_or_capture_once"

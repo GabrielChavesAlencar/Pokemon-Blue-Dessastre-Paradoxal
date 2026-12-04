@@ -4,6 +4,54 @@ module BlueKalosCamphrier
   CUT_HMS = [:HM01, :HMCUT].freeze
   CUT_RECEIPT = "parfum_cut_hm".freeze
 
+  # Stage-local authored roles. Lower legacy map numbers can be dynamic:
+  # the exact native page + event identity still has to match.
+  PARFUM_MAP = 5106
+  PARFUM_CONTACTS = {
+    butler:      [401, "KALOS_PARFUM_BUTLER", 17, 26, "butler"].freeze,
+    shauna_west: [402, "KALOS_SHAUNA_WEST",   7, 14, "shauna(:west)"].freeze,
+    shauna_east: [403, "KALOS_SHAUNA_EAST",  23, 14, "shauna(:east)"].freeze,
+    tracks_west: [404, "KALOS_TRACKS_WEST",  10,  9, "tracks(:west)"].freeze,
+    tracks_east: [405, "KALOS_TRACKS_EAST",  20,  9, "tracks(:east)"].freeze
+  }.freeze
+
+  def self.parfum_contact(role)
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    definition = PARFUM_CONTACTS[role]
+    return nil unless definition && local && r06_open? && map && map.respond_to?(:map_id) &&
+                      map.respond_to?(:events) && actor && actor.respond_to?(:pbFacingEvent) &&
+                      actor.respond_to?(:x) && actor.respond_to?(:y) && player
+    mid = map.map_id
+    return nil unless mid.is_a?(Integer) && (mid == PARFUM_MAP || mid.between?(1, 999))
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    id, name, x, y, callback = definition
+    event = events[id]
+    return nil unless event && event.id == id && event.map_id == mid && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list) && event.list.is_a?(Array)
+    ops = event.list.map { |command| [command.code, command.parameters] }
+    return nil unless ops == [[355, ["BlueKalosCamphrier.#{callback}"]], [0, []]]
+    [BlueKalosOpening.regional_state, local, map, actor, player, event, [actor.x, actor.y]]
+  end
+
+  def self.same_parfum_contact?(first, role)
+    now = parfum_contact(role)
+    now && now.last == first.last && now[0...-1].zip(first[0...-1]).all? { |a, b| a.equal?(b) }
+  end
+
+  def self.parfum_interaction(role)
+    return false if @parfum_interaction
+    contact = parfum_contact(role)
+    return false unless contact
+    @parfum_interaction = true
+    begin
+      yield contact
+    ensure
+      @parfum_interaction = false
+    end
+  end
+
   def self.cut_hm?(id)
     return false unless defined?(GameData::Item)
     item = GameData::Item.try_get(id)
@@ -19,12 +67,7 @@ module BlueKalosCamphrier
                         BlueRegions.known?("KALOS")
     state = BlueKalosOpening.regional_state
     return false unless state && BlueRegions.local_achievements(state, "KALOS").include?("BUG")
-    events = map.events if map.respond_to?(:events)
-    return false unless events.is_a?(Hash)
-    post = events[402]
-    !!(post && post.id == 402 && post.map_id == map.map_id &&
-       post.name == "KALOS_SHAUNA_WEST" && [post.x, post.y] == [7, 14] &&
-       actor.pbFacingEvent(true).equal?(post))
+    !!parfum_contact(:shauna_west)
   end
 
   def self.garden_cut_choice(local)
@@ -140,75 +183,77 @@ module BlueKalosCamphrier
   end
 
   def self.shauna(post)
-    return false if @cut_dialog
-    local = flags
-    return false unless local && r06_open? && [:west, :east].include?(post)
-    if post == :west
-      chosen = garden_cut_choice(local)
-      return chosen unless chosen == :shauna
+    return false if @cut_dialog || ![:west, :east].include?(post)
+    role = post == :west ? :shauna_west : :shauna_east
+    parfum_interaction(role) do |contact|
+      local = contact[1]
+      if post == :west
+        chosen = garden_cut_choice(local)
+        return chosen unless chosen == :shauna
+        return false unless same_parfum_contact?(contact, role)
+      end
+      return false if local["furfrou_found"] == true
+      side = post.to_s
+      if local["furfrou_stage"] == "north"
+        hint = _INTL("Shauna: Ele foi para a passagem norte! Deixe-me no posto leste e aproxime-se pelo oeste.")
+      else
+        hint = _INTL("Shauna: Deixe-me no posto oeste e aproxime-se das pegadas pelo leste.")
+      end
+      # The old response cannot apply to a replaced active event, player,
+      # location or puzzle step after the native prompt yields.
+      progress = [local["furfrou_stage"], local["furfrou_post"]]
+      return false unless pbConfirmMessage(_INTL("{1}\nPedir para Shauna guardar este posto?", hint))
+      return false unless same_parfum_contact?(contact, role) &&
+                          local["furfrou_found"] != true &&
+                          progress == [local["furfrou_stage"], local["furfrou_post"]]
+      local["furfrou_post"] = side
+      local["furfrou_stage"] = "middle" unless local["furfrou_stage"] == "north"
+      pbMessage(_INTL("Shauna: Vou ficar aqui. Vá pela outra passagem."))
+      true
     end
-    return false if local["furfrou_found"] == true
-    side = post.to_s
-    if local["furfrou_stage"] == "north"
-      hint = _INTL("Shauna: Ele foi para a passagem norte! Deixe-me no posto leste e aproxime-se pelo oeste.")
-    else
-      hint = _INTL("Shauna: Deixe-me no posto oeste e aproxime-se das pegadas pelo leste.")
-    end
-    # Menu callbacks may yield. A reply from an old region/map/position or
-    # a different puzzle step must not write into the original save record.
-    map, actor = $game_map, $game_player
-    origin = [actor.x, actor.y] if actor && actor.respond_to?(:x) && actor.respond_to?(:y)
-    progress = [local["furfrou_stage"], local["furfrou_post"]]
-    return false unless pbConfirmMessage(_INTL("{1}\nPedir para Shauna guardar este posto?", hint))
-    return false unless flags.equal?(local) && r06_open? && $game_map.equal?(map) &&
-                        $game_player.equal?(actor) &&
-                        (!origin || [actor.x, actor.y] == origin) &&
-                        local["furfrou_found"] != true &&
-                        progress == [local["furfrou_stage"], local["furfrou_post"]]
-    local["furfrou_post"] = side
-    local["furfrou_stage"] = "middle" unless local["furfrou_stage"] == "north"
-    pbMessage(_INTL("Shauna: Vou ficar aqui. Vá pela outra passagem."))
-    true
   end
 
   def self.tracks(side)
-    local = flags
-    return false unless local && r06_open? && [:west, :east].include?(side)
-    if local["furfrou_found"] == true
-      pbMessage(_INTL("As pegadas terminam aqui. Furfrou voltou para casa."))
-      return false
+    return false unless [:west, :east].include?(side)
+    role = side == :west ? :tracks_west : :tracks_east
+    parfum_interaction(role) do |contact|
+      local = contact[1]
+      if local["furfrou_found"] == true
+        pbMessage(_INTL("As pegadas terminam aqui. Furfrou voltou para casa."))
+        return false
+      end
+      case [local["furfrou_stage"], local["furfrou_post"], side]
+      when ["middle", "west", :east]
+        local["furfrou_stage"] = "north"
+        local.delete("furfrou_post")
+        pbMessage(_INTL("Furfrou correu para a passagem norte. Combine com Shauna um novo posto."))
+      when ["north", "east", :west]
+        local["furfrou_found"] = true
+        local.delete("furfrou_stage")
+        local.delete("furfrou_post")
+        pbMessage(_INTL("As duas saídas estão fechadas. Shauna alcançou Furfrou! Fale com o mordomo perto da entrada."))
+      else
+        pbMessage(_INTL("Furfrou ainda tem uma passagem livre. Fale com Shauna em um dos dois postos."))
+        return false
+      end
+      true
     end
-    case [local["furfrou_stage"], local["furfrou_post"], side]
-    when ["middle", "west", :east]
-      local["furfrou_stage"] = "north"
-      local.delete("furfrou_post")
-      pbMessage(_INTL("Furfrou correu para a passagem norte. Combine com Shauna um novo posto."))
-    when ["north", "east", :west]
-      local["furfrou_found"] = true
-      local.delete("furfrou_stage")
-      local.delete("furfrou_post")
-      pbMessage(_INTL("As duas saídas estão fechadas. Shauna alcançou Furfrou! Fale com o mordomo perto da entrada."))
-    else
-      pbMessage(_INTL("Furfrou ainda tem uma passagem livre. Fale com Shauna em um dos dois postos."))
-      return false
-    end
-    true
   end
 
   def self.butler
-    local = flags
-    return false unless local && r06_open?
-    if local["palace_flute_loan"] == true
-      pbMessage(_INTL("Mordomo: A flauta está emprestada para o guardião de Shabboneau."))
-      return false
-    elsif local["furfrou_found"] != true
-      pbMessage(_INTL("Mordomo: Ajude Shauna a encontrar Furfrou no labirinto do jardim."))
-      return false
+    parfum_interaction(:butler) do |contact|
+      local = contact[1]
+      if local["palace_flute_loan"] == true
+        pbMessage(_INTL("Mordomo: A flauta está emprestada para o guardião de Shabboneau."))
+        return false
+      elsif local["furfrou_found"] != true
+        pbMessage(_INTL("Mordomo: Ajude Shauna a encontrar Furfrou no labirinto do jardim."))
+        return false
+      end
+      # Local receipt, not a Bag item or proof of the bridge encounter.
+      local["palace_flute_loan"] = true
+      pbMessage(_INTL("Mordomo: Obrigado por encontrar Furfrou. Empresto a Flauta Poké ao guardião de Shabboneau."))
+      true
     end
-    # Story-owned receipt, not a global Bag item or proof of the bridge
-    # encounter. Record it before the message yields so retry is idempotent.
-    local["palace_flute_loan"] = true
-    pbMessage(_INTL("Mordomo: Obrigado por encontrar Furfrou. Empresto a Flauta Poké ao guardião de Shabboneau."))
-    true
   end
 end
