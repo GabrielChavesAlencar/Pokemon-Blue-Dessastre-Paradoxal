@@ -63,8 +63,10 @@ module BlueJohtoMascotPair
   # Callers will need real, verified ports: in particular a sealed regional
   # league completion receipt tied to this exact adventure and not merely
   # the winner's sprite, an in-memory Lance flag, or a Hall from another game.
-  def self.proof?(row, kind, adventure_key)
-    exact?(row, %w[region kind adventure_key committed]) &&
+  def self.proof?(row, kind, adventure_key, guardian: nil)
+    fields = %w[region kind adventure_key committed]
+    fields << "guardian" if guardian
+    exact?(row, fields) && (!guardian || row["guardian"] == guardian) &&
       row["region"] == REGION && row["kind"] == kind &&
       row["adventure_key"] == adventure_key && row["committed"].equal?(true)
   end
@@ -88,7 +90,7 @@ module BlueJohtoMascotPair
     row = review["rooms"][species]
     wing, bell = SOURCE[species][1, 2]
     if species == selection
-      return :campaign_not_certified unless proof?(kimono_ritual, "J17_KIMONO_AND_RITUAL", adventure_key)
+      return :campaign_not_certified unless proof?(kimono_ritual, "J17_KIMONO_AND_RITUAL", adventure_key, guardian: species)
       return :required_keys_missing unless bag_keys.include?(wing) && bag_keys.include?(bell)
     else
       return :johto_league_not_certified unless proof?(local_league, "J20_DURABLE_JOHTO_LEAGUE", adventure_key)

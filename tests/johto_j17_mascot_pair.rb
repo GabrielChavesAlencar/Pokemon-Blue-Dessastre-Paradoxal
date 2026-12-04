@@ -16,7 +16,7 @@ rooms = {
 review = {"schema"=>"johto-mascot-pair-v1", "region"=>"JOHTO",
           "mode"=>"EXPLICIT_CHOICE_NO_MIGRATION_DEFAULT", "shared_return"=>fixture_anchor, "rooms"=>rooms}
 story = "a" * 64
-ritual = {"region"=>"JOHTO", "kind"=>"J17_KIMONO_AND_RITUAL", "adventure_key"=>story, "committed"=>true}
+ritual = {"region"=>"JOHTO", "kind"=>"J17_KIMONO_AND_RITUAL", "guardian"=>"HOOH", "adventure_key"=>story, "committed"=>true}
 league = {"region"=>"JOHTO", "kind"=>"J20_DURABLE_JOHTO_LEAGUE", "adventure_key"=>story, "committed"=>true}
 bytes = JSON.generate(review)
 base = {reviewed_bytes: bytes, approved_sha256: Digest::SHA256.hexdigest(bytes), adventure_key: story,
@@ -28,7 +28,8 @@ check(call.call[:status] == :eligible, "HG primary")
 check(call.call[:role] == "BELL_TOWER_ROOF", "HG room")
 check(call.call(species: "LUGIA") == :johto_league_not_certified, "HG secondary before league")
 check(call.call(species: "LUGIA", local_league: league)[:role] == "WHIRL_ISLANDS_CHAMBER", "HG secondary after league")
-check(call.call(selection: "LUGIA", species: "LUGIA")[:role] == "WHIRL_ISLANDS_CHAMBER", "SS primary")
+check(call.call(selection: "LUGIA", species: "LUGIA",
+                kimono_ritual: ritual.merge("guardian"=>"LUGIA"))[:role] == "WHIRL_ISLANDS_CHAMBER", "SS primary")
 check(call.call(selection: "LUGIA") == :johto_league_not_certified, "SS secondary before league")
 check(call.call(selection: "LUGIA", local_league: league)[:role] == "BELL_TOWER_ROOF", "SS secondary after league")
 check(call.call[:return_to] == call.call(species: "LUGIA", local_league: league)[:return_to], "returns drift")
@@ -39,6 +40,8 @@ check(call.call(species: "SUICUNE") == :unsupported_species, "out of scope")
 check(call.call(region: "KANTO") == :wrong_adventure, "outside Johto")
 check(call.call(arrival: [1999, 2, 3, 2]) == :wrong_return, "wrong facing")
 check(call.call(arrival: [1999.0, 2, 3, 8]) == :wrong_return, "float accepted")
+check(call.call(selection: "LUGIA", species: "LUGIA") == :campaign_not_certified,
+      "different guardian ritual reused in same adventure")
 check(call.call(kimono_ritual: nil) == :campaign_not_certified, "no ritual")
 check(call.call(kimono_ritual: ritual.merge("committed"=>1)) == :campaign_not_certified, "wrong ritual boolean")
 check(call.call(kimono_ritual: ritual.merge("kind"=>"KIMONO_FIVE_WINS")) == :campaign_not_certified, "five wins substituted cert")

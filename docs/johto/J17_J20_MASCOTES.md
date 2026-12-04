@@ -43,7 +43,7 @@ Burned Tower ou seu porão com a arena de Ho-Oh. Não reservar novos IDs aqui.
    existentes. Escolher e revisar o retorno comum sem abrir um atalho que ignore
    história/Surf/Whirlpool, a guarita ou os portões de J16.
 2. Vincular uma escolha irreversível à identidade real da aventura, sem default
-   ou sobrescrita de saves antigos. Vincular a prova oficial J17 ao sino/ritual e a
+   ou sobrescrita de saves antigos. Vincular a prova oficial J17 ao mascote exato e ao sino/ritual e a
    prova J20 da Liga local ao registro durável da mesma aventura. Sem a prova
    J20, o segundo mascote continua fechado mesmo que Lance tenha sido derrotado.
 3. Ligar e testar callbacks nativos de batalha, fuga/perda, retorno e captura sem
