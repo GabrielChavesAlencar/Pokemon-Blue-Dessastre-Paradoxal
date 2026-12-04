@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import sys
 from urllib.request import Request, urlopen
 
@@ -14,7 +15,7 @@ from scripts.mapid_windows.install_prepared import install_built
 from scripts.mapid_windows.physical_prologue_package import verify_compiled_prologue_controls
 from scripts.mapid_windows.regional_start_stage import prepare as prepare_title
 from scripts.mapid_windows.runtime_prepare import finish_prepared
-from server.ruby_marshal import RubyObject, loads
+from server.ruby_marshal import RubyData, RubyObject, loads
 
 SCOPED_HOENN = "Graphics/Characters/NPC_RSE_Mom.png"
 ELM_META = "PBS/map_metadata_johto_elm_prologue.txt"
@@ -112,6 +113,52 @@ def canonical_difference(before, after, at="map"):
     return None
 
 
+HOENN_SIMPLE_DOORS = {
+    2000: {1: (b"HN_HouseFromLittleroot", 2004, 10, 10)},
+    2004: {1: (b"HN_StairDown", 2004, 10, 5), 2: (b"HN_StairUp", 2004, 28, 4)},
+}
+
+
+def verified_tone(value, channel):
+    if not isinstance(value, RubyData) or value.name != "Tone":
+        return False
+    code = {16:"<4f",32:"<4d"}.get(len(value.data))
+    return bool(code and struct.unpack(code,value.data)==(channel,channel,channel,0))
+
+
+def undress_compiled_simple_doors(mid, proposed, mounted):
+    # Essentials' Compiler_MapsAndEvents converts exactly a lone direct
+    # transfer into SE, fade, wait, same transfer, restore, terminator.
+    # No other event, including either Mom-locked exit, is normalized.
+    for event_id,(name,dest,x,y) in HOENN_SIMPLE_DOORS.get(mid,{}).items():
+        original = proposed.attrs["@events"][event_id]
+        actual = mounted.attrs["@events"][event_id]
+        label = f"Map{mid} event {event_id}"
+        need(original.attrs["@name"]==actual.attrs["@name"]==name and
+             len(original.attrs["@pages"])==len(actual.attrs["@pages"])==1,
+             label+" is not the reviewed physical door")
+        expected_page = original.attrs["@pages"][0]
+        current_page = actual.attrs["@pages"][0]
+        old = expected_page.attrs["@list"]
+        ops = current_page.attrs["@list"]
+        if canonical_difference(old,ops) is None:
+            continue
+        def opcode(command, code, params):
+            return canonical_difference(command,RubyObject("RPG::EventCommand",{
+                "@code":code,"@indent":0,"@parameters":params
+            })) is None
+        def effect(command,channel):
+            args = command.attrs.get("@parameters")
+            return type(args) is list and len(args)==2 and verified_tone(args[0],channel) and opcode(command,223,[args[0],6])
+        need(len(old)==2 and opcode(old[0],201,[0,dest,x,y,2,0]) and opcode(old[1],0,[]) and
+             len(ops)==6 and opcode(ops[0],250,[RubyObject("RPG::AudioFile",{"@name":b"Exit Door","@volume":80,"@pitch":100})])
+             and effect(ops[1],-255) and opcode(ops[2],106,[8]) and opcode(ops[3],201,[0,dest,x,y,2,1])
+             and effect(ops[4],0) and opcode(ops[5],0,[]),
+             label+" unexpected compiler-generated door sequence")
+        current_page.attrs["@list"] = old
+        print("MAPID_PHYSICAL_HOENN_NATIVE_DOOR_EFFECTS_OK",mid,event_id,dest,x,y,flush=True)
+
+
 def verified_compiled_hoenn_hashes(data, overrides):
     proven = {}
     for mid in (2000,2001,2004):
@@ -119,7 +166,9 @@ def verified_compiled_hoenn_hashes(data, overrides):
         proposed = overrides["Data/"+rel]
         mounted = plain(data/rel).read_bytes()
         if proposed != mounted:
-            delta = canonical_difference(loads(proposed), loads(mounted), rel)
+            expected_map, actual_map = loads(proposed), loads(mounted)
+            undress_compiled_simple_doors(mid, expected_map, actual_map)
+            delta = canonical_difference(expected_map, actual_map, rel)
             need(delta is None, "compiled Hoenn map semantics changed: " + (delta or ""))
             print("MAPID_PHYSICAL_HOENN_MARSHAL_EQUIVALENT", rel, flush=True)
         proven[str(mid)] = sha256(mounted).hexdigest()
