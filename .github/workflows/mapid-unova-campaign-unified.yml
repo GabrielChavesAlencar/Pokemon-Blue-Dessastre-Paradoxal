@@ -36,4 +36,5 @@ jobs:
           python qa/unova_campaign/un02_bianca_access.py
           python -m unittest discover -v -s tests -p 'test_unova_u07_events.py'
           python -m unittest discover -v -s qa/unova_campaign -p 'test_*.py'
+          ruby qa/unova_campaign/test_un02_bianca_scene.rb
           git diff --exit-code
