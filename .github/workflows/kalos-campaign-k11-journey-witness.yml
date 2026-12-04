@@ -1,0 +1,34 @@
+name: "Kalos · K11 testemunha Adventure/Journey sem instalar"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k11-journey-witness.yml'
+      - 'tests/kalos_campaign_k11_journey_witness.rb'
+      - 'qa/kalos_campaign/k11_journey_witness.rb'
+permissions:
+  contents: read
+jobs:
+  source-journey-witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosFlareLegendary.rb
+            /scripts/regions/KalosLeagueDiantha.rb
+            /scripts/regions/KalosLeagueHall.rb
+            /scripts/battle_polish/Journey.rb
+            /qa/kalos_campaign/k11_capture_acceptance.json
+            /qa/kalos_campaign/k11_journey_witness.rb
+            /tests/kalos_campaign_k11_legendary_state.rb
+            /tests/kalos_campaign_k11_journey_witness.rb
+      - name: Confirmar o Journey auditado e testar a instância efetiva
+        run: |
+          test "$(git hash-object scripts/battle_polish/Journey.rb)" = "3e4e0aa16a3bd3a1bb37de11b9cec8ed5ffc1bb4"
+          ruby -c qa/kalos_campaign/k11_journey_witness.rb
+          ruby tests/kalos_campaign_k11_journey_witness.rb
