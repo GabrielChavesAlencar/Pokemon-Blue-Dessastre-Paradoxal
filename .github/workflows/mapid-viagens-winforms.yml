@@ -14,7 +14,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 2
       - name: Compilar e conferir janela e receita original
         shell: powershell
         run: |
@@ -28,14 +27,15 @@ jobs:
           $pinFile = Join-Path $env:RUNNER_TEMP 'mapid-ui-recipe.txt'
           [IO.File]::WriteAllText($pinFile, $pin, [Text.Encoding]::ASCII)
           $production = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe'
-          $flags = @('/nologo','/target:winexe','/platform:x64','/main:BlueMapIDLabWindow','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
+          $flags = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
           & $csc @flags '/r:System.Web.Extensions.dll' '/r:System.IO.Compression.dll' "/out:$production" "/resource:$manifest,blue-mapid-tools.json" "/resource:$pinFile,blue-mapid-recipe.txt" $source $app
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar instalador.' }
-          $oldLines = @(git show "${pin}:scripts/mapid_windows/BlueMapIDLabSetup.cs")
-          if ($LASTEXITCODE -ne 0 -or $oldLines.Count -eq 0) { throw 'Fonte base não encontrada no pai fixado.' }
-          $old = [string]::Join("`n", $oldLines)
-          $new = [IO.File]::ReadAllText($source).Replace("`r`n", "`n").TrimEnd()
-          if ($new -cne $old.TrimEnd().Replace('private static int Main(string[] args)', 'internal static int Main(string[] args)')) { throw 'Lógica do instalador foi alterada.' }
+          $normalized = [IO.File]::ReadAllText($source).Replace("`r`n", "`n").TrimEnd().Replace('internal static int Main(string[] args)', 'private static int Main(string[] args)')
+          $hasher = [Security.Cryptography.SHA256]::Create()
+          try {
+            $coreSha = ([BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($normalized)))).Replace('-','').ToLowerInvariant()
+          } finally { $hasher.Dispose() }
+          if ($coreSha -cne '2f3d580a21ea70279a84f3b79e10ecc94d28e8334714faf731d681b9dc9544e7') { throw 'Installer core is not byte-equivalent to the pinned source.' }
           $pe = [IO.File]::ReadAllBytes($production)
           $peOfs = [BitConverter]::ToInt32($pe,60)
           if ([BitConverter]::ToUInt16($pe,$peOfs+24+68) -ne 2 -or [BitConverter]::ToUInt16($pe,$peOfs+4) -ne 34404) { throw 'Não corresponde a um executável Windows gráfico de 64 bits.' }
