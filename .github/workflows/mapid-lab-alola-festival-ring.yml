@@ -1,0 +1,34 @@
+name: Alola AL01e - recibo do Z-Power Ring
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-seam-contract]
+    paths:
+      - '.github/workflows/mapid-lab-alola-festival-ring.yml'
+      - 'qa/mapid_lab/alola_festival_ring_binding*'
+permissions:
+  contents: read
+jobs:
+  verify-bag-witness:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_festival_ring_binding*
+            qa/mapid_lab/alola_festival_hau_gate*
+            qa/mapid_lab/alola_welcome_iki_gate*
+            qa/mapid_lab/alola_bridge_rescue_rule.py
+            qa/mapid_lab/alola_hau_seed.py
+      - name: Conferir os dois blobs originais e as negativas da bolsa
+        run: |
+          set -euo pipefail
+          export ALOLA_PINNED_STOCK="$(mktemp -d "$RUNNER_TEMP/alola-ring.XXXXXXXX")"
+          stock='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          curl --proto '=https' --fail --silent --show-error --max-time 30 --retry 2 --output "$ALOLA_PINNED_STOCK/items.pbs" "$stock/PBS/items_zpower.txt"
+          curl --proto '=https' --fail --silent --show-error --max-time 30 --retry 2 --output "$ALOLA_PINNED_STOCK/mechanics.rb" "$stock/Plugins/%5BDBK_004%5D%20Z-Power/%5B007%5D%20Z-Move%20Mechanics.rb"
+          python -B -m unittest discover -s qa/mapid_lab -p 'alola_festival_ring_binding_test.py' -v
+          echo MAPID_ALOLA_IKI_FESTIVAL_RING_BAG_DELTA_OK

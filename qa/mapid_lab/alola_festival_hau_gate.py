@@ -81,6 +81,9 @@ class Festival:
     @property
     def stage(self): return self.__state
 
+    @property
+    def player(self): return self.__player
+
     def __cue(self,c,actor,action):
         require(type(c) is Cue and c.authority is self.__actors and c.campaign is self.__campaign and
                 c.site==IKI and c.actor==actor and c.action==action,"not the owned Iki festival scene")

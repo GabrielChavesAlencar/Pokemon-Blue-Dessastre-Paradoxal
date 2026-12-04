@@ -1,0 +1,9 @@
+# AL01e · prova do item e recibo da bolsa no festival de Iki
+
+**Regra de integração programada em isolamento; não instalada.** O segundo Hau, as três equipes e o rito de vitória vêm do [AL01d](alola_festival_hau_gate.md). O Z-Power Ring destinado a essa cerimônia é `ZPOWERRING`, não `ZRING`.
+
+No [PBS pinado do Decades](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS/items_zpower.txt), ambos são itens-chave separados, cada qual com a flag `ZRing`. O [plugin original](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Plugins/%5BDBK_004%5D%20Z-Power/%5B007%5D%20Z-Move%20Mechanics.rb) testa a família da flag na bolsa do jogador. Também exige compatibilidade de movimento, disponibilidade da ação e demais condições; obter o anel não concede um cristal nem contorna essas regras. A CI verifica os dois Git blobs exatos, sem copiar arquivos de terceiros ao repositório ou publicar artefatos.
+
+O novo verificador consome a cerimônia somente com recibo único da bolsa do mesmo jogador/campanha e a diferença exata `+1 ZPOWERRING`, sem tocar em qualquer outro item. Recusa anel equivalente já registrado pela flag, ring comum no lugar da recompensa, mudança alheia, quantidade errada, cena/jogador incorretos e repetição. Reconhecer **outros** anéis equivalentes na instalação futura depende de uma leitura autêntica do catálogo daquela revisão, não de adivinhar item pelo nome; os casos de teste são testemunhos descartáveis.
+
+Não concede item real, não modifica callbacks ou economia, não resolve derrota/reentrada no festival e não move IDs, mapa, save, cap de progresso ou publicador. O adaptador do evento autêntico de Hala, os atores e a execução no motor ainda pendem; este comprovante não muda o número de lotes completos ou de mapas integrados.
