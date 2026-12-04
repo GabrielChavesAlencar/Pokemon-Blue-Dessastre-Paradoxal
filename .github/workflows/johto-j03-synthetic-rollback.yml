@@ -1,0 +1,22 @@
+name: Johto J03 - synthetic rollback matrix
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - .github/workflows/johto-j03-synthetic-rollback.yml
+      - tests/test_johto_j03_rollback_matrix.py
+permissions:
+  contents: read
+jobs:
+  synthetic-rollback:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: New eight-swap failure matrix and concurrent writer guards
+        run: python3 -m unittest discover -s tests -p 'test_johto_j03_rollback_matrix.py' -v
+      - name: Existing Johto preview baseline regression
+        run: python3 -m unittest discover -s tests -p 'test_johto_main_preview.py' -v
