@@ -1,5 +1,5 @@
 module BlueMapIDComposedQA
-  class BiancaTestScene < Battle::Scene
+  class RivalTestScene < Battle::Scene
     def pbDisplayMessage(*); end
     def pbDisplayPausedMessage(*); end
     def pbDisplayBriefMessage(*); end
@@ -10,8 +10,8 @@ module BlueMapIDComposedQA
     def pbChooseTarget(*); 1; end
     def pbStartBattle(battle)
       team=battle.pbParty(1).map { |p| [p.species,p.level] }
-      raise "wrong native Bianca roster: #{team.inspect}" unless team==[[$blue_bianca_expected,5]]
-      $blue_bianca_native_rosters+=1
+      raise "wrong native BW1 rival roster: #{team.inspect}" unless team==[[$blue_rival_expected,5]]
+      $blue_rival_native_rosters+=1
       super
     end
   end
@@ -46,6 +46,21 @@ module BlueMapIDComposedQA
     end
   end
 
+  def self.fire_cheren_battle
+    actor=$game_map.events.values.find { |e| e.name=="Cheren primeira batalha BW1 QA" }
+    require!(actor && actor.trigger==0 && actor.character_name=="NPC_B1W1_Cheren","native Cheren actor missing")
+    path_to([12,6]).each { |direction| step(direction) }
+    $game_player.turn_up
+    require!($game_player.check_event_trigger_there([0]),"action button did not start Cheren")
+    interpreter=start_interpreter(actor.id)
+    deadline=System.uptime+90
+    while interpreter.running?
+      interpreter.update
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"Cheren battle did not return safely")
+      Graphics.update if interpreter.running?
+    end
+  end
+
   def self.run_bianca
     profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
@@ -56,7 +71,7 @@ module BlueMapIDComposedQA
     Game.set_up_system
     cfg=load_data("Data/blue-mapid-un02-native-config.dat")
     infos=load_data("Data/MapInfos.rxdata")
-    require!(infos.is_a?(Hash) && infos.size==215 && infos.key?(4000) && !infos.key?(4047) && !File.file?("Data/Map4047.rxdata"),"Bianca fixture index drift")
+    require!(infos.is_a?(Hash) && infos.size==215 && infos.key?(4000) && !infos.key?(4047) && !File.file?("Data/Map4047.rxdata"),"Cheren fixture index drift")
     edges=cfg.fetch("edges").to_h { |e| [e.values_at("source","destination"),e] }
     path=[[4000,4001],[4001,4000]]
     require!(edges.size==14 && path.all? { |p| edges.key?(p) },"bedroom stair topology drift")
@@ -73,84 +88,104 @@ module BlueMapIDComposedQA
     $player.party.clear
     canal={"partner"=>"TEPIG","reading"=>false,"reported"=>false}
     $PokemonGlobal.blue_unova_opening_qa=canal.dup
-    require!(GameData::TrainerType.exists?(:UNOVAIAN_B1W1_BIANCA),"compiled BW1 Bianca trainer type missing")
-    $blue_bianca_native_rosters=0
-    $blue_bianca_native_results=[]
-    $blue_bianca_messages=[]
-    $blue_bianca_gift_index=nil
+    require!([:UNOVAIAN_B1W1_BIANCA,:UNOVAIAN_B1W1_CHEREN].all? { |type| GameData::TrainerType.exists?(type) },
+             "compiled BW1 rival trainer types missing")
+    $blue_rival_native_rosters=0
+    $blue_rival_native_results=[]
+    $blue_cheren_messages=[]
+    $blue_gift_index=nil
+    $blue_rival_expected=nil
     BattleCreationHelperMethods.singleton_class.prepend(Module.new do
-      def create_battle_scene; BlueMapIDComposedQA::BiancaTestScene.new; end
+      def create_battle_scene; BlueMapIDComposedQA::RivalTestScene.new; end
     end)
     TrainerBattle.singleton_class.prepend(Module.new do
       def start_core(*args)
-        raise "wrong focused challenger" unless args.size==1 && args[0].name=="Bianca" &&
-                                                   args[0].trainer_type==:UNOVAIAN_B1W1_BIANCA
+        expected={"Bianca"=>:UNOVAIAN_B1W1_BIANCA,"Cheren"=>:UNOVAIAN_B1W1_CHEREN}
+        foe=args[0]
+        raise "wrong focused challenger" unless args.size==1 && expected[foe.name]==foe.trainer_type
+        raise "Cheren did not heal the team before combat" if foe.name=="Cheren" &&
+          !$player.party.reject(&:egg?).all? { |p| p.hp==p.totalhp && p.status==:NONE }
         outcome=super
-        $blue_bianca_native_results << outcome
+        $blue_rival_native_results << [foe.name,outcome]
         outcome
       end
     end)
-    def BlueUnovaFirstBianca.pbMessage(line)
-      $blue_bianca_messages << line
+    def BlueUnovaFirstBianca.pbMessage(_line); end
+    def BlueUnovaFirstCheren.pbMessage(line)
+      $blue_cheren_messages << line
     end
     def BlueUnovaStarterGift.pbMessage(_prompt,_choices,_default)
-      $blue_bianca_gift_index
+      $blue_gift_index
     end
     baseline=Marshal.dump([$PokemonGlobal,$player,$PokemonStorage])
     initial_money=$player.money
-    $player.party.replace([Pokemon.new(:PATRAT,2)])
-    File.binwrite(File.join(profile,"stage.txt"),"Bianca blocked before starter gift")
-    fire_bianca_battle
-    require!($blue_bianca_native_results.empty? && $blue_bianca_messages.empty? &&
-             BlueUnovaBiancaScene.progress.nil?,"Bianca challenged before the gift")
     receipts=[]
-    expected_map={"SNIVY"=>:OSHAWOTT,"TEPIG"=>:SNIVY,"OSHAWOTT"=>:TEPIG}
-    require!(BlueUnovaFirstBianca::COUNTER==expected_map,"wrong BW1 opponent mapping")
+    expected_map={"SNIVY"=>:TEPIG,"TEPIG"=>:OSHAWOTT,"OSHAWOTT"=>:SNIVY}
+    require!(BlueUnovaFirstCheren::COUNTER==expected_map,"wrong BW1 opponent mapping")
     [
-      [0,:SNIVY,:OSHAWOTT,2],
-      [1,:TEPIG,:SNIVY,1],
-      [2,:OSHAWOTT,:TEPIG,1]
+      [0,:SNIVY,:TEPIG,2],
+      [1,:TEPIG,:OSHAWOTT,1],
+      [2,:OSHAWOTT,:SNIVY,1]
     ].each do |index,starter,opp,decision|
       $PokemonGlobal,$player,$PokemonStorage=Marshal.load(baseline)
-      $blue_bianca_gift_index=index
-      $blue_bianca_expected=opp
-      File.binwrite(File.join(profile,"stage.txt"),"Bianca native #{starter} outcome #{decision}")
+      $blue_gift_index=index
+      File.binwrite(File.join(profile,"stage.txt"),"Cheren native #{starter} outcome #{decision}")
       fire_starter_gift
       p=$player.party.first
-      require!($player.party.size==1 && p && p.species==starter && p.level==5,"native gift failed before Bianca")
-      if decision==2
+      require!($player.party.size==1 && p && p.species==starter && p.level==5,"native gift failed before Cheren")
+      count=$blue_rival_native_results.size
+      if index==0
+        p.level=1
+        p.calc_stats
         p.moves.replace([Pokemon::Move.new(:SPLASH)])
         p.hp=1
+        before=Marshal.dump(p)
+        fire_cheren_battle
+        require!($blue_rival_native_results.empty? && $blue_cheren_messages.empty? && Marshal.dump(p)==before,
+                 "Cheren challenged or healed before Bianca")
+        $blue_rival_expected=:OSHAWOTT
+        fire_bianca_battle
+        require!($blue_rival_native_results==[["Bianca",2]] &&
+                 BlueUnovaBiancaScene.progress[BlueUnovaFirstBianca::DONE]==true,
+                 "the real Bianca loss did not unlock the rival sequence")
+        # Do not heal, replace or otherwise change the player after the real Bianca loss.
+        count+=1
       else
+        # Isolate the two additional Cheren teams without replaying Bianca's already proven branches.
+        BlueUnovaBiancaScene.progress[BlueUnovaFirstBianca::DONE]=true
         p.level=50
         p.calc_stats
-        p.heal
         p.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+        p.hp=1
+        p.status=:POISON
       end
-      count=$blue_bianca_native_results.size
-      fire_bianca_battle
-      expected={BlueUnovaStarterGift::DONE=>true,BlueUnovaStarterGift::SPECIES_KEY=>starter.to_s,BlueUnovaFirstBianca::DONE=>true}
-      require!($blue_bianca_native_results.size==count+1 && $blue_bianca_native_results.last==decision &&
-               BlueUnovaBiancaScene.progress==expected && position==[4000,10,6],
-               "unexpected actual result, progress or landing")
+      $blue_rival_expected=opp
+      fire_cheren_battle
+      expected={BlueUnovaStarterGift::DONE=>true,BlueUnovaStarterGift::SPECIES_KEY=>starter.to_s,
+                BlueUnovaFirstBianca::DONE=>true,BlueUnovaFirstCheren::DONE=>true}
+      require!($blue_rival_native_results.size==count+1 && $blue_rival_native_results.last==["Cheren",decision] &&
+               BlueUnovaBiancaScene.progress==expected && position==[4000,12,6],
+               "unexpected Cheren result, progress or landing")
       require!($player.money==initial_money && $player.party.size==1 && $player.party.first.species==starter,
-               "Bianca replaced the party or changed money")
+               "Cheren replaced the party or changed money")
       if index==0
         receipts << cross(scene,edges.fetch(path[0]))
         receipts << cross(scene,edges.fetch(path[1]))
       end
       $PokemonGlobal=Marshal.load(Marshal.dump($PokemonGlobal))
-      # Ensure the one-shot guard is tested even if a lost battle left no able Pokémon.
-      $player.party.first.heal
-      fire_bianca_battle
-      require!($blue_bianca_native_results.size==count+1 && BlueUnovaBiancaScene.progress==expected &&
-               $PokemonGlobal.blue_unova_opening_qa==canal,"Bianca repeated or changed Canal")
+      no_heal=Marshal.dump($player.party)
+      fire_cheren_battle
+      require!($blue_rival_native_results.size==count+1 && BlueUnovaBiancaScene.progress==expected &&
+               $PokemonGlobal.blue_unova_opening_qa==canal && Marshal.dump($player.party)==no_heal,
+               "Cheren repeated battle/heal or changed Canal")
     end
-    require!($blue_bianca_native_results==[2,1,1] && $blue_bianca_native_rosters==3 &&
-             $blue_bianca_messages==[BlueUnovaFirstBianca::CHALLENGE]*3 && Dir.empty?(saves),"incomplete native proof or save written")
+    require!($blue_rival_native_results==[["Bianca",2],["Cheren",2],["Cheren",1],["Cheren",1]] &&
+             $blue_rival_native_rosters==4 && $blue_cheren_messages==[BlueUnovaFirstCheren::CHALLENGE]*3 &&
+             Dir.empty?(saves),"incomplete actual rival proof or save written")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
+    results=$blue_rival_native_results.map { |name,outcome| "#{name}:#{outcome}" }.join(",")
     File.binwrite(File.join(profile,"bianca-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),$blue_bianca_native_results.join(",")]+rows).join("\n"))
+      ([ENV.fetch("BLUE_MAPID_NONCE"),results]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end

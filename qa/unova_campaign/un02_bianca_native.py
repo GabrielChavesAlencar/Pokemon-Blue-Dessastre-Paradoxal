@@ -16,11 +16,12 @@ from un02_bianca_mount import CONFIG, ENTRY, TILESETS, stage_bianca, unpack_sour
 from windows_boot import patch
 from un02_bianca_first_battle import CT_PBS, TYPE, SPRITE, compile_bianca_first, compile_through_starter
 from un01_rival_source import REVISION
+from un02_cheren_first_battle import (compile_cheren_first, TYPE as CHEREN_TYPE, SPRITE as CHEREN_SPRITE)
 
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
 SCENE=Path(__file__).with_name("un02_bianca_native.rb")
 NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
-RESULT="UNOVA_UN02_BIANCA_FIRST_BATTLE_NATIVE_ADVANCE_OK"
+RESULT="UNOVA_UN02_CHEREN_FIRST_BATTLE_NATIVE_AFTER_BIANCA_OK"
 
 def image_pins(game):
     return {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -49,11 +50,12 @@ def run(game, archive, mesa):
         # Check the canonical donor objects separately: checkout EOL rules must not affect the PBS pin.
         # Keep the donor checkout pristine for the UR03 baseline and for the engine.
         pins=temp/"bw1-pins"
-        for name in (CT_PBS, f"Graphics/Characters/{SPRITE}.png", f"Graphics/Trainers/{TYPE}.png"):
+        for name in (CT_PBS, f"Graphics/Characters/{SPRITE}.png", f"Graphics/Trainers/{TYPE}.png",
+                     f"Graphics/Characters/{CHEREN_SPRITE}.png", f"Graphics/Trainers/{CHEREN_TYPE}.png"):
             target=pins/name
             target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(subprocess.check_output(["git","-C",str(game),"show",f"{REVISION}:{name}"]))
-        files=compile_bianca_first(compile_through_starter(files,game),pins)
+        files=compile_cheren_first(compile_bianca_first(compile_through_starter(files,game),pins),pins)
         config=json.loads(files.pop(CONFIG))
         files[NATIVE_CONFIG]=serialize(rub({
             "edges":config["prior_doors"]+config["doors"],
@@ -75,7 +77,7 @@ def run(game, archive, mesa):
         require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
         parts=template.split(b"  def self.run\n")
         require(len(parts)==2,"historic native helper framing changed")
-        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+SCENE.with_name("un02_accumula_center.rb").read_bytes()+b"\n"+SCENE.with_name("un02_plasma_speech.rb").read_bytes()+b"\n"+SCENE.with_name("un02_starter_gift.rb").read_bytes()+b"\n"+SCENE.with_name("un02_n_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_bianca_first_battle.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
+        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+SCENE.with_name("un02_accumula_center.rb").read_bytes()+b"\n"+SCENE.with_name("un02_plasma_speech.rb").read_bytes()+b"\n"+SCENE.with_name("un02_starter_gift.rb").read_bytes()+b"\n"+SCENE.with_name("un02_n_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_bianca_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_cheren_first_battle.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
         scripts=game/"Data/Scripts.rxdata"
         scripts.write_bytes(patch(scripts.read_bytes(),main))
         profile=temp/"profile"
@@ -98,7 +100,7 @@ def run(game, archive, mesa):
             hint=status.read_text(encoding="utf-8",errors="replace")[:4000] if status.exists() else "no written stage"
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
-        require(len(lines)==4 and lines[0]==nonce and lines[1]=='2,1,1',"fresh native witness missing")
+        require(len(lines)==4 and lines[0]==nonce and lines[1]=='Bianca:2,Cheren:2,Cheren:1,Cheren:1',"fresh native witness missing")
         rows=[tuple(map(int,line.split(","))) for line in lines[2:]]
         expected=[(4000,4001,4,4),(4001,4000,14,3)]
         require([r[:4] for r in rows]==expected and all(len(r)==5 and r[4]>0 for r in rows),"wrong engine path/landing")
@@ -106,8 +108,9 @@ def run(game, archive, mesa):
                 "base map files changed")
         require(all((game/p).read_bytes()==b for p,b in files.items()),"staged files changed during play")
         require(not any((profile/"saves").iterdir()),"save written during native QA")
-        report.update(tested_in_engine=True,native_transfers=rows,results=[int(x) for x in lines[1].split(",")],
-                      all_three_bw1_weak_opponents=True,blocked_before_starter=True,no_repeat_after_reentry=True,
+        report.update(tested_in_engine=True,native_transfers=rows,results=lines[1].split(","),
+                      all_three_bw1_strong_opponents=True,blocked_before_bianca=True,no_repeat_after_reentry=True,
+                      actual_bianca_loss_followed_by_cheren=True,healed_by_cheren_without_qa_patch=True,
                       level=5,canal_state_unchanged=True,player_save_written=False,campaign_scene_tested=False)
         print(RESULT,json.dumps(report,sort_keys=True),flush=True)
 
