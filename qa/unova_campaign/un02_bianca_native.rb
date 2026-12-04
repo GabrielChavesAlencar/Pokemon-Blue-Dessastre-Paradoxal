@@ -1,20 +1,34 @@
 module BlueMapIDComposedQA
-  def self.fire_plasma_speech
-    actor=$game_map.events.values.find { |e| e.name=="Ghetsis BW1 QA" }
-    cue=$game_map.events.values.find { |e| e.name=="Discurso Plasma BW1 QA" }
-    require!(actor && actor.character_name=="NPC_FRLG_Mr_Fuji" && [actor.x,actor.y]==[18,15],
-             "native Ghetsis actor missing")
-    require!(cue && cue.trigger==1 && [cue.x,cue.y]==[18,16],"native plaza cue missing")
-    start_door({"event"=>cue.id,"source"=>4005,"threshold"=>[18,16]})
-    interpreter=start_interpreter(cue.id)
-    snapshot=Marshal.dump([$player.party,$bag,$PokemonStorage,$stats])
-    deadline=System.uptime+3
+  class NTestScene < Battle::Scene
+    def pbDisplayMessage(*); end
+    def pbDisplayPausedMessage(*); end
+    def pbDisplayBriefMessage(*); end
+    def pbCommandMenu(*); 0; end
+    def pbFightMenu(*)
+      raise "native battle refused the selected move" unless block_given? && yield(0)
+    end
+    def pbChooseTarget(*); 1; end
+    def pbStartBattle(battle)
+      team=battle.pbParty(1).map { |p| [p.species,p.level,p.moves.map(&:id),p.gender] }
+      raise "native battle used the wrong N team: #{team.inspect}" unless team==[[:PURRLOIN,7,[:SCRATCH,:GROWL],0]]
+      $blue_n_native_rosters+=1
+      super
+    end
+  end
+
+  def self.fire_first_n
+    actor=$game_map.events.values.find { |e| e.name=="N Accumula BW1 QA" }
+    require!(actor && actor.trigger==0 && actor.character_name=="NPC_FRLG_Ruin_Maniac","native N actor missing")
+    path_to([20,15]).each { |direction| step(direction) }
+    $game_player.turn_up
+    require!($game_player.check_event_trigger_there([0]),"action button did not start N")
+    interpreter=start_interpreter(actor.id)
+    deadline=System.uptime+90
     while interpreter.running?
       interpreter.update
-      require!(!$game_temp.player_transferring && System.uptime<deadline,"plaza speech did not finish safely")
+      require!(!$game_temp.player_transferring && System.uptime<deadline,"N battle did not return safely")
       Graphics.update if interpreter.running?
     end
-    require!(Marshal.dump([$player.party,$bag,$PokemonStorage,$stats])==snapshot,"plaza speech caused a battle or reward")
   end
 
   def self.run_bianca
@@ -27,7 +41,8 @@ module BlueMapIDComposedQA
     Game.set_up_system
     config=load_data("Data/blue-mapid-un02-native-config.dat")
     infos=load_data("Data/MapInfos.rxdata")
-    require!(infos.is_a?(Hash) && infos.size==215 && infos[4078]&.parent_id==4002,"wrong private map index")
+    require!(infos.is_a?(Hash) && infos.size==215 && !infos.key?(4047) && !File.file?("Data/Map4047.rxdata"),"Route 2 must stay unmounted")
+    require!(GameData::TrainerType.exists?(:KANTOIAN_FRLG_RUIN_MANIAC),"compiled temporary N trainer type missing")
     edges=config.fetch("edges").to_h { |e| [e.values_at("source","destination"),e] }
     path=[[4005,4006],[4006,4005]]
     require!(edges.size==14 && path.all? { |edge| edges.key?(edge) },"wrong Accumula door topology")
@@ -41,42 +56,60 @@ module BlueMapIDComposedQA
     $scene=scene
     scene.createSpritesets
     Graphics.transition(0)
-    $bag=PokemonBag.new
-    require!($bag.add(:POKEBALL,2),"could not seed reference bag item")
     $PokemonGlobal.instance_variable_set(:@blue_unova_bw1_prologue,{})
     canal={"partner"=>"SNIVY","reading"=>true,"reported"=>false}
     $PokemonGlobal.blue_unova_opening_qa=canal.dup
-    $blue_plasma_native_lines=[]
-    def BlueUnovaPlasmaSpeech.pbMessage(line)
-      $blue_plasma_native_lines << line
-    end
-    receipts=[]
-    (1..3).each do |visit|
-      File.binwrite(File.join(profile,"stage.txt"),"focused plaza visit #{visit}")
-      receipts << cross(scene,edges.fetch(path[0]))
-      require!($game_map.events.values.any? { |event| event.name=="deliver_report" &&
-               [event.x,event.y]==[10,4] },"Canal report post disappeared")
-      receipts << cross(scene,edges.fetch(path[1]))
-      if visit==2
-        # Inject the previously verified Center introduction only in this focused test.
-        BlueUnovaBiancaScene.progress[BlueUnovaPlasmaSpeech::PREVIOUS]=true
-      elsif visit==3
-        $PokemonGlobal,$bag=Marshal.load(Marshal.dump([$PokemonGlobal,$bag]))
+    $blue_n_native_rosters=0
+    $blue_n_native_results=[]
+    $blue_n_native_messages=[]
+    BattleCreationHelperMethods.singleton_class.prepend(Module.new do
+      def create_battle_scene; BlueMapIDComposedQA::NTestScene.new; end
+    end)
+    TrainerBattle.singleton_class.prepend(Module.new do
+      def start_core(*args)
+        raise "wrong focused challenger" unless args.size==1 && args[0].name=="N"
+        outcome=super
+        $blue_n_native_results << outcome
+        outcome
       end
-      fire_plasma_speech
-      state=BlueUnovaBiancaScene.progress
-      if visit==1
-        require!($blue_plasma_native_lines.empty? && state.empty?,"speech happened before Center")
-      else
-        require!($blue_plasma_native_lines==BlueUnovaPlasmaSpeech::LINES &&
-                 state=={BlueUnovaPlasmaSpeech::PREVIOUS=>true,BlueUnovaPlasmaSpeech::DONE=>true},
-                 "speech absent, repeated or unlocked N early")
-      end
-      require!($PokemonGlobal.blue_unova_opening_qa==canal && $bag.quantity(:POKEBALL)==2,"speech changed Canal or inventory")
+    end)
+    def BlueUnovaFirstN.pbMessage(line)
+      $blue_n_native_messages << line
     end
-    require!(position==[4005,18,16] && Dir.empty?(saves),"wrong final plaza position or save written")
-    rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
-    File.binwrite(File.join(profile,"bianca-native.txt"),([ENV.fetch("BLUE_MAPID_NONCE")]+rows).join("\n"))
+    losing=Pokemon.new(:MAGIKARP,2)
+    losing.moves.replace([Pokemon::Move.new(:SPLASH)])
+    losing.hp=1
+    $player.party.replace([losing])
+    receipt=[]
+    initial_money=$player.money
+    File.binwrite(File.join(profile,"stage.txt"),"N blocked before Plaza speech")
+    fire_first_n
+    require!($blue_n_native_results.empty? && BlueUnovaBiancaScene.progress.empty?,"N challenged before speech")
+    BlueUnovaBiancaScene.progress[BlueUnovaFirstN::PREVIOUS]=true
+    File.binwrite(File.join(profile,"stage.txt"),"N native loss")
+    fire_first_n
+    require!($blue_n_native_results==[2] && !BlueUnovaBiancaScene.progress.key?(BlueUnovaFirstN::DONE),
+             "loss advanced or did not produce the native loss decision")
+    require!(position==[4005,20,15],"loss blacked out instead of allowing retry")
+    winner=Pokemon.new(:MACHOP,50)
+    winner.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+    $player.party.replace([winner])
+    File.binwrite(File.join(profile,"stage.txt"),"N native retry victory")
+    fire_first_n
+    require!($blue_n_native_results==[2,1] && $blue_n_native_rosters==2 &&
+             BlueUnovaBiancaScene.progress=={BlueUnovaFirstN::PREVIOUS=>true,BlueUnovaFirstN::DONE=>true},
+             "native victory missing or more than N's own progress unlocked")
+    require!($player.money==initial_money,"N's temporary type changed money")
+    receipt << cross(scene,edges.fetch(path[0]))
+    require!($game_map.events.values.any? { |e| e.name=="deliver_report" },"Canal report event missing")
+    receipt << cross(scene,edges.fetch(path[1]))
+    $PokemonGlobal=Marshal.load(Marshal.dump($PokemonGlobal))
+    fire_first_n
+    require!($blue_n_native_results==[2,1] && $blue_n_native_messages==[BlueUnovaFirstN::CHALLENGE]*2 &&
+             $PokemonGlobal.blue_unova_opening_qa==canal && Dir.empty?(saves),"N repeated or touched Canal/saves")
+    rows=receipt.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
+    File.binwrite(File.join(profile,"bianca-native.txt"),
+      ([ENV.fetch("BLUE_MAPID_NONCE"),$blue_n_native_results.join(",")]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end
