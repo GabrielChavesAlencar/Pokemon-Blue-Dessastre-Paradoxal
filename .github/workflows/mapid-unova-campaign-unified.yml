@@ -42,4 +42,5 @@ jobs:
           ruby qa/unova_campaign/test_un02_route1_group.rb
           ruby qa/unova_campaign/test_un02_capture_reward.rb
           ruby -c qa/unova_campaign/un02_capture_demo.rb
+          ruby qa/unova_campaign/test_un02_accumula_center.rb
           git diff --exit-code
