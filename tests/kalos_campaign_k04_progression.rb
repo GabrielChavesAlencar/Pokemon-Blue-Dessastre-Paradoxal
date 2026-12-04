@@ -61,6 +61,8 @@ module WildBattle
   def self.start_core(mon)
     $encounters << mon
     $game_temp.battle_rules.clear
+    hook,$wild_hook=$wild_hook,nil
+    hook.call if hook
     $outcome
   end
 end
@@ -79,6 +81,15 @@ def face_parfum(role, map_id=BlueKalosCamphrier::PARFUM_MAP)
   list=[Command.new(355,["BlueKalosCamphrier.#{callback}"]),Command.new(0,[])]
   event=Event.new(id,name,map_id,x,y,list)
   $game_map=Map.new(map_id,{id=>event})
+  $game_player=Actor.new(x,y+1,event)
+  event
+end
+def face_bridge(map_id=nil)
+  canonical,id,name,x,y=BlueKalosRouteSeven::KEEPER_CONTACT
+  mid=map_id || canonical
+  list=[Command.new(355,["BlueKalosRouteSeven.play_flute"]),Command.new(0,[])]
+  event=Event.new(id,name,mid,x,y,list)
+  $game_map=Map.new(mid,{id=>event})
   $game_player=Actor.new(x,y+1,event)
   event
 end
@@ -107,7 +118,7 @@ def setup
   $game_player=Struct.new(:x,:y).new(7,15)
   $game_temp=Struct.new(:battle_rules).new({})
   $trainers=[]; $adds=[]; $encounters=[]; $confirm=true; $win=false; $skip=false
-  $message_hook=nil; $confirm_hook=nil; $battle_hook=nil; $no_delivery=false; $pick=0
+  $message_hook=nil; $confirm_hook=nil; $battle_hook=nil; $wild_hook=nil; $no_delivery=false; $pick=0
   $PokemonGlobal.blue_regions
 end
 cam = BlueKalosCamphrier
@@ -135,6 +146,11 @@ cam::PARFUM_CONTACTS.each_value do |id,name,x,y,callback|
   check(garden.scan("(#{id}, (#{x}, #{y}), \"#{name}\", \"#{callback}\")").length==1,
         "Parfum role changed in the event generator: #{name}")
 end
+bridge_source=File.read(File.join(ROOT,"scripts/regions/kalos_route_seven.py"))
+bridge_mid,bridge_event,bridge_name,bridge_x,bridge_y=route::KEEPER_CONTACT
+check(castle_pin["map_ids"]["R07_LESTE"]==bridge_mid &&
+      bridge_source.scan("\"R07_LESTE\": ((#{bridge_event}, (#{bridge_x}, #{bridge_y}), \"#{bridge_name}\", \"play_flute\")").length==1,
+      "the authored Route 7 bridge event changed")
 Dir.mktmpdir("kalos-k04-source") do |fixture|
   Dir.chdir(fixture) do
     s=setup
@@ -260,8 +276,24 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     $message_hook=-> (_) { seen=(f["palace_flute_loan"]==true); check(!cam.butler,"loan reentered") }
     check(cam.butler && seen && !cam.butler && !route.bridge_open?,
           "loan was not idempotent or opened without a result")
+    face_bridge
     check(!route.play_flute && $encounters.empty?, "battle fired without marker")
     File.write(route::READY_FILE,route::READY_VALUE)
+    face_bridge(5106)
+    check(!route.play_flute && $encounters.empty?,"garden copy started the native fight")
+    authored=face_bridge
+    $game_player.event=authored.dup
+    check(!route.play_flute && $encounters.empty?,"copied keeper started the native fight")
+    inactive=face_bridge
+    inactive.list[0].parameters=["BlueKalosRouteSeven.bridge_sign"]
+    check(!route.play_flute && $encounters.empty?,"wrong page started native fight")
+    face_bridge
+    $confirm_hook=-> { $game_player.y+=1 }
+    check(!route.play_flute && $encounters.empty?,"stale player position entered the battle")
+    face_bridge
+    $message_hook=->(_) { $game_map=$game_map.dup }
+    check(!route.play_flute && $encounters.empty?,"stale awakening entered native fight")
+    face_bridge(914)
     $skip=true
     check(!route.play_flute && $encounters.empty?, "skipped engine counted as a battle")
     $skip=false; $confirm=false
@@ -276,6 +308,11 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     check(!route.play_flute && !route.bridge_open? && $encounters.length==5,"invalid receipt retried")
     f.delete("r07_snorlax_result")
     $outcome=1
+    $wild_hook=-> { $player=$player.dup }
+    check(!route.play_flute && !route.bridge_open? && !f.key?("r07_snorlax_result") &&
+          $encounters.length==6,"native KO with a stale player opened the bridge")
+    $encounters.pop
+    face_bridge
     check(route.play_flute && route.bridge_open? && !route.play_flute &&
           f["r07_snorlax_result"]=="defeated" && $encounters.length==6,"KO or retry changed")
     check($encounters.all? { |pkmn| pkmn.species==:SNORLAX && pkmn.level==15 &&
@@ -288,10 +325,16 @@ Dir.mktmpdir("kalos-k04-source") do |fixture|
     face_parfum(:butler)
     check(cam.butler && !route.bridge_open?,"capture fixture loan opened bridge")
     $outcome=4
+    face_bridge
+    $wild_hook=-> { $game_player.event=$game_player.event.dup }
+    check(!route.play_flute && !route.bridge_open? && !f.key?("r07_snorlax_result") &&
+          $encounters.length==1,"native capture with a replaced contact opened the bridge")
+    $encounters.clear
+    face_bridge
     check(route.play_flute && route.bridge_open? && !route.play_flute &&
           f["r07_snorlax_result"]=="caught" && $encounters.length==1,"capture result not once")
     s["current"]="HOENN"
     check(!route.bridge_open?,"gate remained open outside Kalos")
   end
 end
-puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true castle=exact_keeper_and_stale_denied r06=authored_briefing_only parfum=exact_five_contacts_two_steps_stale_denied flute=exact_butler_once bridge=ko_or_capture_once"
+puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=real_contact_loss_win_defer_pick_once stale_context_denied=true positive_custody_required=true castle=exact_keeper_and_stale_denied r06=authored_briefing_only parfum=exact_five_contacts_two_steps_stale_denied flute=exact_butler_once bridge=exact_keeper_escape_closed_stale_denied_ko_or_capture_once"

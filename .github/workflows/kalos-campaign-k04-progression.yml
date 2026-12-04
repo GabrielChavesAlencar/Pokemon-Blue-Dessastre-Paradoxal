@@ -12,6 +12,7 @@ name: "Kalos · K04 Sycamore, Parfum e ponte"
       - 'scripts/regions/kalos_post_viola.py'
       - 'qa/kalos_campaign/k04_sycamore_mapid_slice.json'
       - 'scripts/regions/KalosRouteSeven.rb'
+      - 'scripts/regions/kalos_route_seven.py'
 permissions:
   contents: read
 jobs:
@@ -32,6 +33,7 @@ jobs:
             /scripts/regions/kalos_camphrier.py
             /qa/kalos_campaign/k04_camphrier_mapid_slice.json
             /scripts/regions/KalosRouteSeven.rb
+            /scripts/regions/kalos_route_seven.py
             /scripts/battle_polish/Regions.rb
             /site/public/data/regions.json
             /tests/kalos_campaign_k04_progression.rb
@@ -39,4 +41,5 @@ jobs:
         run: |
           ruby -c scripts/regions/KalosPostViola.rb
           ruby -c scripts/regions/KalosCamphrier.rb
+          ruby -c scripts/regions/KalosRouteSeven.rb
           ruby tests/kalos_campaign_k04_progression.rb

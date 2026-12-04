@@ -7,6 +7,34 @@ module BlueKalosRouteSeven
   RESULTS = {1 => "defeated", 4 => "caught"}.freeze
   MOVES = [:TACKLE, :DEFENSECURL, :AMNESIA, :LICK].freeze
 
+  # Authored R07 east contact. Legacy snapshots can use an allocated
+  # lower MapID, but still need the exact map event and its active page.
+  KEEPER_CONTACT = [5112, 501, "KALOS_R07_FLUTE_KEEPER", 6, 9].freeze
+
+  def self.keeper_contact
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return nil unless local && map && map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && actor.respond_to?(:pbFacingEvent) &&
+                      actor.respond_to?(:x) && actor.respond_to?(:y) && player
+    owner, id, name, x, y = KEEPER_CONTACT
+    mid = map.map_id
+    return nil unless mid.is_a?(Integer) && (mid == owner || mid.between?(1, 999))
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event = events[id]
+    return nil unless event && event.id == id && event.map_id == mid && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list) && event.list.is_a?(Array)
+    ops = event.list.map { |command| [command.code, command.parameters] }
+    return nil unless ops == [[355, ["BlueKalosRouteSeven.play_flute"]], [0, []]]
+    [local, map, actor, player, event, BlueKalosOpening.regional_state, [actor.x, actor.y]]
+  end
+
+  def self.same_keeper_contact?(before)
+    now = keeper_contact
+    now && now.last == before.last && now[0...-1].zip(before[0...-1]).all? { |a, b| a.equal?(b) }
+  end
+
   def self.flags
     return nil unless defined?(BlueKalosCamphrier) && BlueKalosCamphrier.r05_open?
     BlueKalosCamphrier.flags
@@ -68,8 +96,9 @@ module BlueKalosRouteSeven
 
   def self.play_flute
     return false if @engaged
-    local = flags
-    return false unless local
+    contact = keeper_contact
+    return false unless contact
+    local = contact.first
     return false if bridge_open?
     if local.key?("r07_snorlax_result")
       pbMessage(_INTL("O registro do Snorlax não pôde ser lido. O guardião não vai repetir um encontro já registrado."))
@@ -89,13 +118,14 @@ module BlueKalosRouteSeven
     @engaged = true
     begin
       prompt = _INTL("Guardião: Posso tocar a flauta? A ponte só fica livre se você derrotar ou capturar Snorlax.")
-      return false unless pbConfirmMessage(prompt) && encounter_context?(local, player, map, temp)
+      return false unless pbConfirmMessage(prompt) && same_keeper_contact?(contact) &&
+                          encounter_context?(local, player, map, temp)
       snorlax = foe
       return false unless snorlax
       pbMessage(_INTL("O guardião tocou a Flauta Poké. Snorlax despertou!"))
       # A map/party change or foreign rule during either dialog must not give
       # this script ownership of the next battle or grant it a skipped win.
-      return false unless encounter_context?(local, player, map, temp)
+      return false unless same_keeper_contact?(contact) && encounter_context?(local, player, map, temp)
       begin
         setBattleRule("single", "canRun", "cannotLose", "outcome", -1)
         encounter_rules = temp.battle_rules.dup
@@ -111,8 +141,8 @@ module BlueKalosRouteSeven
         end
         return false
       end
-      return false unless flags.equal?(local) && local["palace_flute_loan"] == true &&
-                          !local.key?("r07_snorlax_result")
+      return false unless same_keeper_contact?(contact) && $game_temp.equal?(temp) &&
+                          local["palace_flute_loan"] == true && !local.key?("r07_snorlax_result")
       local["r07_snorlax_result"] = result
       pbMessage(_INTL("Guardião: A ponte está livre. Você já pode seguir para oeste."))
       true
