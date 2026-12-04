@@ -2,7 +2,7 @@ name: Johto - regenerate the original authored Elm geometry privately
 on:
   push:
     branches: [dot/johto-campaign-r45]
-    paths: ['.github/workflows/johto-elm-regenerate-linux.yml', 'tests/check_johto_elm_regeneration.py','scripts/regions/johto_elm_qa_composition.py','scripts/regions/johto_elm_mapid_export.py','scripts/regions/JohtoElmMapIDPrologue.rb','tests/johto_elm_mapid_prologue_fixture.rb']
+    paths: ['.github/workflows/johto-elm-regenerate-linux.yml', 'tests/check_johto_elm_regeneration.py','scripts/regions/johto_elm_qa_composition.py','scripts/regions/johto_elm_mapid_export.py','scripts/regions/johto_elm_mapid_prepare.py','scripts/regions/JohtoElmMapIDPrologue.rb','tests/johto_elm_mapid_prologue_fixture.rb']
 permissions:
   contents: read
 jobs:

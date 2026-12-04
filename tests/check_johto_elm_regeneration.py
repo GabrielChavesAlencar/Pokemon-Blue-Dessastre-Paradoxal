@@ -161,6 +161,28 @@ def run(sandbox):
                       projected_palette=regen_args["current_tilesets"],
                       patched_town=export["files"]["Data/Map1002.rxdata"])
     artifact["spawn_and_access_qa"]=start
+    from johto_elm_mapid_prepare import prepare_elm_payload, map_inventory, write_new
+    from johto_elm_mapid_export import INHERITED_ASSETS
+    # Augment the geometry-only projection with the 207 existing stock
+    # binary maps. Simulate installer stage's partial author extraction.
+    for file in map_inventory(root/"game").values():
+        write_new(mounted/"Data"/file.name,file.read_bytes())
+    for rel in (BALL_SPRITE,ELM_SPRITE,*INHERITED_ASSETS):
+        write_new(mounted/rel,(root/"game"/rel).read_bytes())
+    partial=root/"runner-input"/geometry.ROOT
+    for rel in geometry.reviewed():
+        if rel.startswith("Data/"):
+            write_new(partial/rel,(source_root/rel).read_bytes())
+    area=root/"runner-adapter-scratch"
+    area.mkdir()
+    via=prepare_elm_payload(game_scratch=mounted,johto_extracted=partial,
+      johto_archive=root_work/geometry.source.CACHE_NAME,decades_reference=root/"game",
+      scratch_parent=area,sevenzip=Path(seven).resolve(),expected_count=281,recipe_project=preview.PROJECT)
+    if via["files"]!=export["files"] or via["proof"]["file_sha256"]!=export["proof"]["file_sha256"]:
+        raise ValueError("The runner adapter did not reproduce the exact export")
+    if list(area.iterdir()) or via["proof"]["runner_adapter"]["missing_members_from_verified_local_archive"]<1:
+        raise ValueError("Private output leaked or missing-member fall back was not tested")
+    artifact["runner_adapter_without_boot"]=via["proof"]["runner_adapter"]
     print(json.dumps({"marker":"JOHTO_ELM_REGENERATED_AND_QA_COMPOSED",
           "recipe":EXPECTED_RECIPE,"decades_commit":preview.BASE_REV,"lab_role":ROLE,
           "temporary_id_not_reserved":mid,"room_sha256":digest_out,"lab_graphic_sha256":graphic,
