@@ -46,7 +46,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'git init falhou' }
           git -C "$stock" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
           if ($LASTEXITCODE -ne 0) { throw 'git fetch falhou' }
-          git -C "$stock" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$stock" -c core.longpaths=true -c core.autocrlf=false checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
           if ($LASTEXITCODE -ne 0) { throw 'git checkout falhou' }
       - name: Baixar FRLG original e Mesa fixado
         shell: pwsh
