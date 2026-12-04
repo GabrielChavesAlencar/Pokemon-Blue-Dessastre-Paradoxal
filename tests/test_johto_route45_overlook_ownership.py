@@ -41,7 +41,7 @@ class JohtoRoute45OverlookOwnershipTests(unittest.TestCase):
         registration = {"method": "BlueJohtoBlackthornApproach.register", "links": links}
         historical = [[role, mid, digest(maps[mid].data)] for role, mid in ids.items() if mid in spur.PROTECTED]
         if historical:
-            registration.update(isolated_review={"scope": spur.SCOPE, "copies": historical},
+            registration.update(isolated_review={"scope": j16.SCOPE, "copies": historical},
                                 needs_reviewed_isolated_root=True)
         plan = {"ready": False, "preserves_ice_west_and_legacy": True, "no_waterfall_or_clair": True,
                 "logical_ids": ids, "maps": maps, "side_routes": tuple(r for r in ids if r != spur.CITY),
