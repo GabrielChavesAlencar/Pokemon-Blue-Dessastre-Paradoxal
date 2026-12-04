@@ -37,3 +37,13 @@ O teste estático rejeita destino de outro slot ou volta que cairia no
 gatilho. O Game.exe ainda precisa andar até as duas pontas no mesmo
 exemplar, disparar os dois eventos com passos reais, verificar chegada e
 orientação e voltar sem save. **A02 permanece aberta** até este teste.
+
+
+Rascunho da rodada nativa: `qa/mapid_lab/paldea_poco_seam_native_workflow_draft.yml`
+fica fora de `.github/workflows` até a liberação do slot. Depois de
+compilar Kanto sem os dois mapas e proteger os 385 arquivos anteriores,
+o runner fará 15 passos até a saída de Cabo Poco, 94 em Poco Path
+com duas tentativas negadas (Área Sul 1 e a descida), duas travessias
+reais Player Touch e 15 passos de volta ao ponto inicial. O roteiro foi
+recalculado com a máscara exata de Kanto, sem Game.exe neste ensaio.
+Nenhuma partida real vai receber essa receita.
