@@ -123,7 +123,17 @@ module BlueKalosCamphrier
     else
       hint = _INTL("Shauna: Deixe-me no posto oeste e aproxime-se das pegadas pelo leste.")
     end
+    # Menu callbacks may yield. A reply from an old region/map/position or
+    # a different puzzle step must not write into the original save record.
+    map, actor = $game_map, $game_player
+    origin = [actor.x, actor.y] if actor && actor.respond_to?(:x) && actor.respond_to?(:y)
+    progress = [local["furfrou_stage"], local["furfrou_post"]]
     return false unless pbConfirmMessage(_INTL("{1}\nPedir para Shauna guardar este posto?", hint))
+    return false unless flags.equal?(local) && r06_open? && $game_map.equal?(map) &&
+                        $game_player.equal?(actor) &&
+                        (!origin || [actor.x, actor.y] == origin) &&
+                        local["furfrou_found"] != true &&
+                        progress == [local["furfrou_stage"], local["furfrou_post"]]
     local["furfrou_post"] = side
     local["furfrou_stage"] = "middle" unless local["furfrou_stage"] == "north"
     pbMessage(_INTL("Shauna: Vou ficar aqui. Vá pela outra passagem."))
@@ -164,10 +174,10 @@ module BlueKalosCamphrier
       pbMessage(_INTL("Mordomo: Ajude Shauna a encontrar Furfrou no labirinto do jardim."))
       return false
     end
-    # Story-owned receipt, not a global Bag item or a substitute for the
-    # unimplemented Snorlax encounter.
-    pbMessage(_INTL("Mordomo: Obrigado por encontrar Furfrou. Empresto a Flauta Poké ao guardião de Shabboneau."))
+    # Story-owned receipt, not a global Bag item or proof of the bridge
+    # encounter. Record it before the message yields so retry is idempotent.
     local["palace_flute_loan"] = true
+    pbMessage(_INTL("Mordomo: Obrigado por encontrar Furfrou. Empresto a Flauta Poké ao guardião de Shabboneau."))
     true
   end
 end

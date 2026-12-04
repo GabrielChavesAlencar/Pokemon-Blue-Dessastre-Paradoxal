@@ -1,0 +1,152 @@
+# Local progression contracts; no engine, map mount or save files.
+require "json"
+require "tmpdir"
+require "fileutils"
+ROOT = File.expand_path("..", __dir__)
+class PokemonGlobalMetadata; end
+module BlueRegionData
+  REGISTRY = JSON.parse(File.read(File.join(ROOT, "site/public/data/regions.json")))
+end
+require_relative "../scripts/battle_polish/Regions"
+%w[KalosOpeningStory KalosPostViola KalosCamphrier KalosRouteSeven].each do |path|
+  require_relative "../scripts/regions/#{path}"
+end
+Pokemon = Struct.new(:species,:level,:item,:shiny,:super_shiny,:ability_index,:moves) do
+  def egg?; false; end
+  def fainted?; false; end
+  def forget_all_moves; self.moves = []; end
+  def learn_move(move); moves << move; end
+end
+Player = Struct.new(:party) do
+  def party_full?; party.length >= 6; end
+end
+module GameData
+  class Species
+    def self.try_get(id); Struct.new(:name).new(id.to_s); end
+  end
+  class Item
+    def self.try_get(id); id == :SITRUSBERRY ? id : nil; end
+  end
+  class Move
+    def self.try_get(id); id; end
+  end
+end
+module TrainerBattle
+  def self.start(*args); $trainers << args; $win; end
+end
+module BattleCreationHelperMethods
+  def self.skip_battle?; $skip; end
+end
+module WildBattle
+  def self.start_core(mon)
+    $encounters << mon
+    $game_temp.battle_rules.clear
+    $outcome
+  end
+end
+def setBattleRule(*rules); $game_temp.battle_rules[:fixture] = rules; end
+def _INTL(text,*); text; end
+def pbMessage(text, options=nil, *)
+  hook, $message_hook = $message_hook, nil
+  hook.call(text) if hook
+  options ? $pick : nil
+end
+def pbConfirmMessage(*)
+  hook, $confirm_hook = $confirm_hook, nil
+  hook.call if hook
+  $confirm
+end
+def pbAddPokemonSilent(id, level)
+  $adds << [id,level]
+  $player.party << Pokemon.new(id,level)
+  true
+end
+def check(ok,label); raise label unless ok; end
+def setup
+  $PokemonGlobal = PokemonGlobalMetadata.new
+  $PokemonGlobal.blue_regions = BlueRegions.new_state("KALOS")
+  $player=Player.new([Pokemon.new(:CHESPIN,10)])
+  $game_map=Object.new
+  $game_player=Struct.new(:x,:y).new(7,15)
+  $game_temp=Struct.new(:battle_rules).new({})
+  $trainers=[]; $adds=[]; $encounters=[]; $confirm=true; $win=false; $skip=false
+  $message_hook=nil; $confirm_hook=nil; $pick=0
+  $PokemonGlobal.blue_regions
+end
+cam = BlueKalosCamphrier
+post = BlueKalosPostViola
+route = BlueKalosRouteSeven
+Dir.mktmpdir("kalos-k04-source") do |fixture|
+  Dir.chdir(fixture) do
+    s=setup
+    f=BlueKalosOpening.flags
+    FileUtils.mkdir_p("Data")
+    File.write(post::READY_FILE,post::READY_VALUE)
+    check(!post.sycamore && !cam.r05_open? && $trainers.empty?, "bypassed BUG")
+    check(BlueRegions.award(s,"KALOS","BUG"),"fixture could not grant scoped prior BUG")
+    check(!post.sycamore && !cam.r05_open? && !f.key?("sycamore_won"),"loss opened R05")
+    $win=true
+    $player.party.concat(Array.new(5){Pokemon.new(:PIDGEY,5)})
+    check(!post.sycamore && f["sycamore_won"]==true &&
+          !cam.r05_open? && $adds.empty?, "full party lost battle receipt or opened R05")
+    check($trainers==Array.new(2,[:BLUE_KALOS_SYCAMORE,"Sycamore",0]),"wrong trainer")
+    $player.party.pop
+    $pick=3
+    check(!post.sycamore && !cam.r05_open? && $trainers.length==2,"canceled partner passed or rematched")
+    $pick=1
+    check(post.sycamore && !post.sycamore && cam.r05_open? && $adds==[[:CHARMANDER,10]],
+          "partner is not exact/once")
+    check(!cam.r06_open? && !cam.butler && !route.bridge_open?, "missing castle sequence")
+    check(cam.keeper && cam.r06_open? && !cam.tracks(:east) && !cam.butler,"wrong labyrinth state")
+    old_map=$game_map
+    $confirm_hook=-> { $game_map=Object.new }
+    check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale map dialog wrote progress")
+    $game_map=old_map
+    $confirm_hook=-> { s["current"]="HOENN" }
+    check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale region dialog wrote progress")
+    s["current"]="KALOS"
+    $confirm_hook=-> { $game_player.y+=1 }
+    check(!cam.shauna(:west) && !f.key?("furfrou_post"),"stale position wrote progress")
+    $game_player.y=15
+    check(cam.shauna(:west) && !cam.tracks(:west) && cam.tracks(:east) &&
+          f["furfrou_stage"]=="north" && !cam.butler,"wrong first labyrinth transfer")
+    check(cam.shauna(:east) && !cam.tracks(:east) && cam.tracks(:west) &&
+          f["furfrou_found"]==true && !cam.tracks(:west),"wrong second labyrinth transfer")
+    seen=false
+    $message_hook=-> (_) { seen=(f["palace_flute_loan"]==true); check(!cam.butler,"loan reentered") }
+    check(cam.butler && seen && !cam.butler && !route.bridge_open?,
+          "loan was not idempotent or opened without a result")
+    check(!route.play_flute && $encounters.empty?, "battle fired without marker")
+    File.write(route::READY_FILE,route::READY_VALUE)
+    $skip=true
+    check(!route.play_flute && $encounters.empty?, "skipped engine counted as a battle")
+    $skip=false; $confirm=false
+    check(!route.play_flute && $encounters.empty?, "decline still started encounter")
+    $confirm=true
+    [0,2,3,true,nil].each do |outcome|
+      $outcome=outcome
+      check(!route.play_flute && !route.bridge_open? && !f.key?("r07_snorlax_result"),
+            "unverified outcome opened the bridge: #{outcome.inspect}")
+    end
+    f["r07_snorlax_result"]="invalid"
+    check(!route.play_flute && !route.bridge_open? && $encounters.length==5,"invalid receipt retried")
+    f.delete("r07_snorlax_result")
+    $outcome=1
+    check(route.play_flute && route.bridge_open? && !route.play_flute &&
+          f["r07_snorlax_result"]=="defeated" && $encounters.length==6,"KO or retry changed")
+    check($encounters.all? { |pkmn| pkmn.species==:SNORLAX && pkmn.level==15 &&
+          pkmn.item==:SITRUSBERRY && pkmn.moves==route::MOVES },"constructed encounter changed")
+    # Separate synthetic state, with real award prerequisites, for the capture result.
+    s=setup; f=BlueKalosOpening.flags
+    check(BlueRegions.award(s,"KALOS","BUG"),"cannot seed BUG")
+    f.update("sycamore_won"=>true,"sycamore_partner"=>"BULBASAUR",
+             "shabboneau_briefed"=>true,"furfrou_found"=>true)
+    check(cam.butler && !route.bridge_open?,"capture fixture loan opened bridge")
+    $outcome=4
+    check(route.play_flute && route.bridge_open? && !route.play_flute &&
+          f["r07_snorlax_result"]=="caught" && $encounters.length==1,"capture result not once")
+    s["current"]="HOENN"
+    check(!route.bridge_open?,"gate remained open outside Kalos")
+  end
+end
+puts "KALOS_K04_SOURCE_PROGRESSION_OK sycamore=loss_win_defer_pick_once parfum=two_steps_three_stale_denies flute=once bridge=ko_or_capture_once"
