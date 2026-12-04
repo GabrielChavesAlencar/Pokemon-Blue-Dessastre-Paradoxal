@@ -39,8 +39,8 @@ LABELS = """      if mapid_lab_title? && [:johto, :hoenn, :sinnoh].include?(regi
 
 CHOICE = """      if mapid_lab_title? && [:johto, :hoenn, :sinnoh].include?(region)
         return :integrated if mapid_request_new_game(region)
-        pbMessage(_INTL("O início direto nesta região ainda não foi validado no MapID Lab. " +
-                        "Se já tiver um Pokémon, use o agente regional para viajar. Nenhum save foi alterado."))
+        pbMessage(_INTL("O prólogo desta região e a escolha do inicial no mapa ainda não estão disponíveis. " +
+                        "A seleção não abriu nem alterou um save."))
         next
       end
 """
