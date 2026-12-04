@@ -1,0 +1,135 @@
+{
+  "schema": "blue-mapid-galar-b01e-postwick-cast-source-v1",
+  "active_events": 0,
+  "encounter_or_gift_active": false,
+  "scope": "source_and_candidate_only",
+  "donor": {
+    "repository": "HazyCrazy/Pokemon-Decades",
+    "commit": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+    "trees": {
+      "characters": "b4d256e4161c52a78bc76a1befa8b89579907c91",
+      "trainers": "7153be1bd572eac800a5eff7fb58224aace222ec",
+      "followers": "c75a07d137b613e0a58ae2c8c16e6ab2d921b99f"
+    },
+    "pbs": {
+      "PBS/pokemon.txt": "039f1ec8e19aa0cd3328793ffeaf83a68ca9baef",
+      "PBS/trainer_types.txt": "0e75d392fffef2ed73fba5e256f42d0dd1c13d03",
+      "PBS/trainer_types_CTPBS.txt": "efe1085d4e5d8195bac3f3b8be1eb90ad41563ba",
+      "PBS/trainers_story_mode.txt": "c571b61202e53b47e792fbec5800a31eabfe3854",
+      "PBS/trainers.txt": "6a4ef92b4477c0980276710bfb02b3316c77fc9b",
+      "PBS/trainers_battle_mode.txt": "f074b22ca885b26fbdb96485be1b7623264876fd",
+      "PBS/moves.txt": "5f5f330bbbe8e886ea00e95c5c9c52fc7e9ed9d3"
+    }
+  },
+  "cast": {
+    "leon": {
+      "overworld": "NPC_SWSH_Leon",
+      "trainer_type": "GALARIAN_SWSH_LEON",
+      "story_event": false
+    },
+    "hop": {
+      "overworld": null,
+      "portrait": null,
+      "trainer_type": null
+    },
+    "mother": {
+      "overworld": "NPC_SWSH_Mom",
+      "story_event": false
+    }
+  },
+  "speaker_blobs": {
+    "Graphics/Characters/NPC_SWSH_Leon.png": "28c1a7c27da23f9b7ce4a81905e68ec5b6f83401",
+    "Graphics/Characters/NPC_SWSH_Mom.png": "c29e4c6823cf412416dbf2c3fa94281bdf575040",
+    "Graphics/Trainers/GALARIAN_SWSH_LEON.png": "6142f27ba5ab361c130238be7ab50af15ad52205"
+  },
+  "species": {
+    "GROOKEY": {
+      "type": "GRASS",
+      "blobs": {
+        "Graphics/Pokemon/Front/GROOKEY.png": "4ae901786361a4db5a59b864f11837ddc0bb951c",
+        "Graphics/Pokemon/Back/GROOKEY.png": "f4cd467accc67f69087dcb37ac03713c13dbc155",
+        "Graphics/Pokemon/Icons/GROOKEY.png": "9dbfa9ec9bef18de62efffec13ef23fbf3825e83",
+        "Graphics/Characters/Followers/GROOKEY.png": "83c5f26d0081da25345bd6b4a454ef9576f6aaa8"
+      }
+    },
+    "SCORBUNNY": {
+      "type": "FIRE",
+      "blobs": {
+        "Graphics/Pokemon/Front/SCORBUNNY.png": "89e532e94fabad2f10336ed0cdadba368a2536ac",
+        "Graphics/Pokemon/Back/SCORBUNNY.png": "8ee37c0112c3558adaa584fcd13218ba828ef005",
+        "Graphics/Pokemon/Icons/SCORBUNNY.png": "81782f604eed74c102e1ca89e6583a1a3a237d82",
+        "Graphics/Characters/Followers/SCORBUNNY.png": "865e8d00d94d646db494ed501d51ed893c75c9f1"
+      }
+    },
+    "SOBBLE": {
+      "type": "WATER",
+      "blobs": {
+        "Graphics/Pokemon/Front/SOBBLE.png": "a8fa335f98cc18bcb3229c30ba400a0d722a31c0",
+        "Graphics/Pokemon/Back/SOBBLE.png": "cf9543c607662852827666efe5bd6dcb133afac3",
+        "Graphics/Pokemon/Icons/SOBBLE.png": "3114e01075e45731147c3b5d70d7d2d1ac2375a0",
+        "Graphics/Characters/Followers/SOBBLE.png": "3fe75d72768a1fb23c030c6bdafd08fa3bfbcaf9"
+      }
+    },
+    "WOOLOO": {
+      "type": "NORMAL",
+      "blobs": {
+        "Graphics/Pokemon/Front/WOOLOO.png": "cfb5d5619170ae55d7e84f1f0f4f15ea85d2bf5b",
+        "Graphics/Pokemon/Back/WOOLOO.png": "ecf308fd954ac6c6cf7aa04b774aa1f3c315e46b",
+        "Graphics/Pokemon/Icons/WOOLOO.png": "613c6ac7490ac1b7b74d06c452847186010b6d0d",
+        "Graphics/Characters/Followers/WOOLOO.png": "a84305320f8b42240387b7cb2b1a2a10d86ea58f"
+      }
+    }
+  },
+  "first_battle": {
+    "WOOLOO": {
+      "level": 3,
+      "moves": [
+        "TACKLE"
+      ]
+    },
+    "GROOKEY": {
+      "level": 5,
+      "moves": [
+        "SCRATCH",
+        "GROWL"
+      ]
+    },
+    "SCORBUNNY": {
+      "level": 5,
+      "moves": [
+        "TACKLE",
+        "GROWL"
+      ]
+    },
+    "SOBBLE": {
+      "level": 5,
+      "moves": [
+        "POUND",
+        "GROWL"
+      ]
+    }
+  },
+  "choices": {
+    "GROOKEY": "SOBBLE",
+    "SCORBUNNY": "GROOKEY",
+    "SOBBLE": "SCORBUNNY"
+  },
+  "outside_candidate": {
+    "map_id": 7000,
+    "key": "galar:swsh:postwick",
+    "anchor": "training_court",
+    "xy": [
+      27,
+      19
+    ],
+    "after": "wedgehurst_leon_arrival_and_return_to_postwick",
+    "authorize_live_event": false
+  },
+  "excluded": [
+    "fictitious_hop_house_interior",
+    "substitute_rival",
+    "decades_default_level1_moves",
+    "automatic_open_of_weald",
+    "swap_leon_for_hop"
+  ]
+}
