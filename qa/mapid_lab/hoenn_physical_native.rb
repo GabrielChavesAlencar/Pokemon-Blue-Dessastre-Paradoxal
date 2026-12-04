@@ -137,7 +137,8 @@ module BlueMapIDHoennPhysicalQA
         need(@region_choice && @requested && t.return_value == :integrated,"Hoenn selection was not accepted")
         @selected = true
       end
-    elsif @choice_scope && m == :pbShowCommands && b.local_variable_defined?(:commands)
+    elsif @choice_scope && m == :pbShowCommands && b.local_variable_defined?(:commands) &&
+          b.local_variable_defined?(:defaultCmd)
       commands = b.local_variable_get(:commands)
       if call
         need(!@choices && b.local_variable_get(:defaultCmd) == 0 &&
@@ -150,7 +151,8 @@ module BlueMapIDHoennPhysicalQA
         @region_choice = true
       end
     elsif r.equal?(BlueMapIDLabRegionalStart) && m == :request_initial && !call
-      need(@choice_scope && @region_choice && t.return_value.equal?(true), "invalid regional provider request")
+      need(@choice_scope && @region_choice && b.local_variable_get(:region) == REGION &&
+           t.return_value.equal?(true), "invalid regional provider request")
       @requested = true
     elsif !call && r.equal?(Game) && m == :start_new
       @started = @selected
