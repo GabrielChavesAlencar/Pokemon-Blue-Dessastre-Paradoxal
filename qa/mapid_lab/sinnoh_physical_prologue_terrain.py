@@ -141,7 +141,8 @@ def run(artifact_dir, *, expected_ref=HEAD_REF, after_audit=None):
     need(sys.platform=="linux" and os.environ.get("GITHUB_ACTIONS")=="true"
          and os.environ.get("GITHUB_REPOSITORY")==REPO and os.environ.get("GITHUB_REF")==expected_ref
          and (expected_ref==HEAD_REF and after_audit is None or
-              expected_ref=="refs/heads/qa/mapid-sinnoh-physical-prologue-scene" and callable(after_audit))
+              expected_ref in {"refs/heads/qa/mapid-sinnoh-physical-prologue-scene",
+                               "refs/heads/qa/mapid-sinnoh-physical-prologue-home"} and callable(after_audit))
          and artifact_dir.resolve(strict=True).parent==runner and artifact_dir.name=="sinnoh-terrain-receipts",
          "Linux replay requires the isolated hosted scratch lane")
     out=runner/"sinnoh-exact-outdoor-terrain.json"
