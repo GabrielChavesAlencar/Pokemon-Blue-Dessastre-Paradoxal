@@ -1,0 +1,52 @@
+{
+  "schema": "blue-mapid-paldea-a04-closed-los-platos-handoff-v1",
+  "configuration": "source_only_all_caps_closed",
+  "confirmed_origins": {
+    "area_one": {
+      "id": 8012,
+      "key": "paldea:sv:province_01",
+      "terrain_commit": "79e48b5d55ceeafc8822306b31dfce5a0c1b4639",
+      "source_mode_rxdata_sha256": "4193f2da006d8e75637568c2b47090e5fe70c9e2523afe86dd059dc29fcf8fd0"
+    },
+    "los_platos": {
+      "id": 8001,
+      "key": "paldea:sv:los_platos",
+      "terrain_commit": "630f5c1a39d642a4b1f60668fce6994026e55a66",
+      "source_mode_rxdata_sha256": "abf45916be87f24980caccee9d57ccedb114674d2f2af9a3fa94b148fdd59427"
+    }
+  },
+  "source_reference": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_2#Road_to_Mesagoza",
+  "pairs": [
+    {
+      "role": "southern_town_entry",
+      "area_one_role": "los_platos_south",
+      "area_one_zone": "lower",
+      "town_role": "toward_poco_path_via_south_province",
+      "state": "closed"
+    },
+    {
+      "role": "west_road",
+      "area_one_role": "los_platos_west",
+      "area_one_zone": "upper",
+      "town_role": "mesagoza_via_west_road",
+      "state": "closed"
+    },
+    {
+      "role": "north_road",
+      "area_one_role": "los_platos_north",
+      "area_one_zone": "upper",
+      "town_role": "mesagoza_via_north_road",
+      "state": "closed"
+    }
+  ],
+  "banned_destinations": [
+    "paldea:sv:mesagoza",
+    "paldea:sv:poco_path",
+    "paldea:sv:inlet_grotto"
+  ],
+  "prerequisites": [
+    "runtime_both_maps_in_same_disposable_build",
+    "native_walk_to_all_six_closed_approaches",
+    "physical_return_verified_before_any_shared_integration"
+  ]
+}
