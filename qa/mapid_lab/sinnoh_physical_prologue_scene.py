@@ -19,10 +19,13 @@ ROWAN = "SN_NPC_ROWAN_BRIEFCASE"
 BALLS = ("SN_BALL_TURTWIG","SN_BALL_CHIMCHAR","SN_BALL_PIPLUP")
 
 
-def bind(stage, artifact_dir, terrain, auth, *, emit=True):
-    earlier=load(artifact_dir/"sinnoh-exact-outdoor-terrain.json")
-    need(earlier==json.loads(json.dumps(terrain)) and terrain["marker"]==TERRAIN_PROOF,
-         "exact outdoor predecessor disagrees")
+def bind(stage, artifact_dir, terrain, auth, *, emit=True, stock_bytes=None):
+    need(terrain["marker"]==TERRAIN_PROOF,"wrong terrain proof")
+    if artifact_dir is not None:
+        earlier=load(artifact_dir/"sinnoh-exact-outdoor-terrain.json")
+        need(earlier==json.loads(json.dumps(terrain)),"exact outdoor predecessor disagrees")
+    else:
+        need(not emit and stock_bytes is not None,"read-only reconstruction only")
     p=audit_sources()
     f=terrain["geometry_fingerprints"]
     def take(rel):
@@ -35,10 +38,14 @@ def bind(stage, artifact_dir, terrain, auth, *, emit=True):
     sprites={}
     for key in ("rowan","ball"):
         name, blob, expected_key=SHOT[key]
-        image=load(artifact_dir/(key+".json"))
-        raw=base64.b64decode("".join(image["content"].split()),validate=True)
+        if stock_bytes is None:
+            image=load(artifact_dir/(key+".json"))
+            raw=base64.b64decode("".join(image["content"].split()),validate=True)
+            need(image["sha"]==blob and image["size"]==len(raw),"stock pose receipt drift")
+        else:
+            raw=stock_bytes["Graphics/Characters/"+name]
         prev=auth["sprites"][key]
-        need(image["sha"]==blob and image["size"]==len(raw) and git_blob(raw)==blob and
+        need(git_blob(raw)==blob and
              prev["path"]=="Graphics/Characters/"+name and prev["event_contract"]==expected_key and
              prev["sha256"]==hashlib.sha256(raw).hexdigest() and prev["pose"]==png_pose(raw)
              and prev["runtime_render_observed"] is False,"authentic sprite drift")

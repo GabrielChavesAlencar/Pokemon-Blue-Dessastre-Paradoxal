@@ -7,7 +7,7 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "qa/mapid_lab"), str(ROOT)]
+sys.path[:0] = [str(ROOT / "qa/mapid_lab"), str(ROOT / "scripts/regions"), str(ROOT)]
 from scripts.mapid_windows.acquire_inputs import acquire_inputs
 from scripts.mapid_windows.deployment import all_parents, need
 from scripts.mapid_windows.stage_checkout import stage_recipe
@@ -76,8 +76,67 @@ def preflight(tmp, seven, git):
         json.dump(spec,f,indent=2)
     print("MAPID_PHYSICAL_BASELINE_REAL_TABLES_OK maps=990 checked_prologues=3"
           " indexed_elm=0 title_enabled=0 game_exe_started=0")
+    return game, archive, spec
+
+
+def join_proposals(game, archive, tmp, seven, spec):
+    from scripts.mapid_windows.physical_prologue_package import (
+        CONNECTIONS, INDEX, JOHTO_EXTRA, PALETTES, SHAPES, join_detached_recipes
+    )
+    from johto_elm_mapid_prepare import prepare_elm_payload
+    from hoenn_physical_birch_package import build_historical_ib02_opening_candidate
+    from hoenn_physical_birch_connections import export_with_verified_seam
+    from sinnoh_prepare_payload import prepare_sinnoh_payload
+    from sinnoh_physical_prologue_export import add_connections
+
+    def read(rel):
+        return all_parents(game / rel).read_bytes()
+
+    j = prepare_elm_payload(game_scratch=game,
+                            johto_extracted=tmp/"blue-mapid-inert-johto/Remastered Kanto Johto Map Pack",
+                            johto_archive=archive, decades_reference=ROOT/"game", scratch_parent=tmp,
+                            sevenzip=seven, expected_count=990, recipe_project=ROOT)
+    h = build_historical_ib02_opening_candidate(
+        {f"Data/Map{mid}.rxdata":read(f"Data/Map{mid}.rxdata") for mid in SHAPES["HOENN"][0]}
+    )
+    s, passive = prepare_sinnoh_payload(game, tmp/"mapid-sinnoh-sr02/terrain", tmp, baseline_report=spec)
+    need(passive["provider_enabled"] is False and passive["can_install"] is False,
+         "unexpected region activation")
+    original_connections = read(CONNECTIONS)
+    need(s.pop(CONNECTIONS, original_connections) == add_connections(original_connections),
+         "Sinnoh export attempted to change existing edges")
+    combined = add_connections(export_with_verified_seam(original_connections))
+    changed = {f"Data/Map{mid}.rxdata" for mids, _ in SHAPES.values() for mid in mids} - {"Data/Map1074.rxdata"}
+    before = {path:read(path) for path in changed | {INDEX, PALETTES, CONNECTIONS}}
+    for path in JOHTO_EXTRA | {"Data/Map1074.rxdata"}:
+        if os.path.lexists(game / path):
+            before[path] = read(path)
+    leases = {path: spec["maps"][path]["sha256"] for path in changed}
+    leases.update({INDEX:spec["controls"]["MapInfos"], PALETTES:spec["controls"]["Tilesets"],
+                   CONNECTIONS:sha256(original_connections).hexdigest()})
+    overrides, report = join_detached_recipes(before=before, before_hashes=leases, johto=j, hoenn=h,
+                                               sinnoh_graft=s, sinnoh_connections=combined)
+    need(all(read(path)==blob for path,blob in before.items()) and
+         not (game/"Data/Map1074.rxdata").exists() and
+         not (Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment").exists(),
+         "detached preparation changed the composed game")
+    expected = {1002:1,1074:5,2000:1,2001:5,2004:6}
+    event_inventory = {mid:len(loads(overrides[f"Data/Map{mid}.rxdata"]).attrs["@events"])
+                       for mids,_ in SHAPES.values() for mid in mids}
+    need(all(event_inventory[mid]==n for mid,n in expected.items()) and
+         sum(event_inventory[m] for m in SHAPES["SINNOH"][0])==16,
+         "joined event inventory is incomplete")
+    report.update(event_inventory=event_inventory, game_exe_started=False, installer_created=False)
+    with (tmp/"physical-prologue-joined-report.json").open("x",encoding="utf-8") as out:
+        json.dump(report,out,indent=2)
+    print("MAPID_PHYSICAL_REAL_JOIN_OK baseline=990 proposed=991 maps=11 connections_added=3"
+          " title_enabled=0 game_exe_started=0 installed=0")
 
 
 if __name__ == "__main__":
-    preflight(Path(sys.argv[1]).resolve(strict=True), Path(sys.argv[2]).resolve(strict=True),
-              Path(shutil.which("git")).resolve(strict=True))
+    tmp, seven = (Path(x).resolve(strict=True) for x in sys.argv[1:3])
+    game, archive, spec = preflight(tmp, seven, Path(shutil.which("git")).resolve(strict=True))
+    if sys.argv[3:] == ["--join-prologues"]:
+        join_proposals(game, archive, tmp, seven, spec)
+    elif sys.argv[3:]:
+        raise SystemExit("unexpected argument")

@@ -42,11 +42,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          python -B qa/mapid_lab/physical_prologue_baseline.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          python -B qa/mapid_lab/physical_prologue_baseline.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe" --join-prologues
           if ($LASTEXITCODE -ne 0) { throw 'A montagem estrutural não foi validada.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mapid-physical-prologue-baseline-receipt
-          path: ${{ runner.temp }}/physical-prologue-baseline-report.json
+          path: |
+            ${{ runner.temp }}/physical-prologue-baseline-report.json
+            ${{ runner.temp }}/physical-prologue-joined-report.json
           if-no-files-found: error
           retention-days: 3

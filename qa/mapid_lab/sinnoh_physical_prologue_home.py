@@ -23,7 +23,7 @@ WAYPOINT = {"SN_TOWN_TO_ROUTE201"}
 ID_SET = {3000,3001,3002,3003}
 
 
-def bind_home(stage, report_dir, check, auth):
+def bind_home(stage, report_dir, check, auth, *, stock_bytes=None):
     sprite_keys={"SN_NPC_MOTHER":"mother","SN_NPC_BARRY_INTRO":"barry"}
     world={}
     before={}
@@ -45,11 +45,15 @@ def bind_home(stage, report_dir, check, auth):
             page=event_page(warp=tuple(dest),touch=True)
         else:
             art=sprite_keys[key]
-            png=load(report_dir/(art+".json"))
-            raw=base64.b64decode("".join(png["content"].split()),validate=True)
             name,blob,expected=SHOT[art]
+            if stock_bytes is None:
+                png=load(report_dir/(art+".json"))
+                raw=base64.b64decode("".join(png["content"].split()),validate=True)
+                need(png["sha"]==blob and png["size"]==len(raw),"stock pose receipt drift")
+            else:
+                raw=stock_bytes["Graphics/Characters/"+name]
             att=auth["sprites"][art]
-            need(key==expected and git_blob(raw)==png["sha"]==blob and png["size"]==len(raw)
+            need(key==expected and git_blob(raw)==blob
                  and att["path"]=="Graphics/Characters/"+name and att["event_contract"]==key
                  and att["sha256"]==hashlib.sha256(raw).hexdigest() and att["pose"]==png_pose(raw),
                  "unverified house/Barry sprite")
@@ -92,7 +96,7 @@ def safe_path(clear,src,dest):
     return []
 
 
-def check_and_report(stage, report_dir, terrain, auth, *, emit=True):
+def check_and_report(stage, report_dir, terrain, auth, *, emit=True, stock_bytes=None):
     need(terrain["geometry_fingerprints"]==auth["geometry_fingerprints"],"SR04 hash set drift")
     p=audit_sources()
     source=(ROOT/"scripts/regions/install_sinnoh_experimental_windows.py").read_bytes()
@@ -168,7 +172,7 @@ def check_and_report(stage, report_dir, terrain, auth, *, emit=True):
     need(len(set(landings))==len(landings),"reciprocal door arrival would collide with another door")
     need(set(check["landings"])=={k for pair in PAIRS for k in pair} and authored==3,
          "missing a reciprocal pair or imported a house")
-    check["detached_overlay_digests"],overlay=bind_home(stage,report_dir,check,auth)
+    check["detached_overlay_digests"],overlay=bind_home(stage,report_dir,check,auth,stock_bytes=stock_bytes)
     check.update({"marker":PROOF,"scope":"real_exact_terrain_model_only","region":"SINNOH","source_anchors_unchanged":True,
                   "native_events_verified":0,"s13_pending_only":True,"approved_for_install":False})
     if not emit:
