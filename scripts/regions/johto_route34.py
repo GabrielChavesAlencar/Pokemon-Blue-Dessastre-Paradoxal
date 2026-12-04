@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from build_johto_events import event_page
-from johto_authored_ilex import SYMBOL as ILEX_SYMBOL
+from johto_authored_ilex import KIMONO_POINT, SYMBOL as ILEX_SYMBOL
 from johto_authored_well import ART_NAME
 from server.ruby_marshal import RubyObject, text
 
@@ -32,17 +32,58 @@ def _map_attrs(value):
     return value.attrs
 
 
-def _command(page, method: str) -> tuple[int, ...] | None:
+def _touch_script(page) -> str | None:
     if not isinstance(page, RubyObject) or page.name != "RPG::Event::Page":
         return None
-    scripts = [cmd.attrs.get("@parameters") for cmd in page.attrs.get("@list", [])
-               if cmd.attrs.get("@code") == 355]
-    if len(scripts) != 1 or not isinstance(scripts[0], list) or len(scripts[0]) != 1:
+    commands = page.attrs.get("@list", [])
+    if not isinstance(commands, list) or len(commands) != 2 or not all(isinstance(c, RubyObject) for c in commands):
         return None
-    line = text(scripts[0][0])
+    first, last = commands
+    params = first.attrs.get("@parameters")
+    if (first.attrs.get("@code") != 355 or last.attrs.get("@code") != 0
+            or not isinstance(params, list) or len(params) != 1):
+        return None
+    line = text(params[0])
+    if not isinstance(line, str) or not line.isascii() or page != event_page(script=line, touch=True):
+        return None
+    return line
+
+
+def _command(page, method: str) -> tuple[int, ...] | None:
+    line = _touch_script(page)
+    if line is None:
+        return None
+    # The only legitimate optional argument group is the authored Kimono
+    # scene observer on the outbound page, never a second transfer.
+    observer = r"(?:,([0-9]+),([0-9]+),([0-9]+))?" if method == "exit_north" else ""
     match = re.fullmatch(r"BlueJohtoIlexAuthored\." + method +
-                         r"\(([0-9]+),([0-9]+),([0-9]+),([0-9]+),([2468])\)", line)
-    return tuple(int(x) for x in match.groups()) if match else None
+                         r"\(([0-9]+),([0-9]+),([0-9]+),([0-9]+),([2468])" + observer + r"\)", line)
+    return tuple(int(x) for x in match.groups() if x is not None) if match else None
+
+
+def _verify_kimono(events: dict, forest_id: int, observer: tuple[int, ...]) -> None:
+    guides = [(eid, event) for eid, event in events.items()
+              if text(event.attrs.get("@name")) == "JH_ILEX_KIMONO_GUIDE"]
+    if not observer and not guides:
+        return
+    if len(observer) != 3 or len(guides) != 1:
+        raise ValueError("Observador Kimono ausente ou duplicado no corredor de Ilex")
+    guide_id, x, y = observer
+    native_id, event = guides[0]
+    pages = event.attrs.get("@pages", [])
+    if (type(native_id) is not int or guide_id <= 0 or native_id != guide_id
+            or event.attrs.get("@id") != guide_id or (x, y) != KIMONO_POINT
+            or (event.attrs.get("@x"), event.attrs.get("@y")) != (x, y)
+            or not isinstance(pages, list) or len(pages) != 2):
+        raise ValueError("Observador Kimono não corresponde ao evento autoral")
+    action = pages[0]
+    if not isinstance(action, RubyObject) or action.name != "RPG::Event::Page":
+        raise ValueError("Observador Kimono sem página de interação")
+    graphic = action.attrs.get("@graphic")
+    sprite = text(graphic.attrs.get("@character_name")) if isinstance(graphic, RubyObject) else ""
+    expected = f"BlueJohtoIlexAuthored.kimono_guide({forest_id},{guide_id},{x},{y})"
+    if not sprite or action != event_page(script=expected, sprite=sprite):
+        raise ValueError("Observador Kimono não corresponde à interação autoral")
 
 
 def _bound_rooms(ilex: dict, route34) -> None:
@@ -66,6 +107,7 @@ def _bound_rooms(ilex: dict, route34) -> None:
                 or not 0 <= point[2] < attrs["@width"]
                 or not 0 <= point[3] < attrs["@height"]):
             raise ValueError("Ilex e Rota 34 devem ter portas recíprocas com destinos revisados")
+    _verify_kimono(forest["@events"], forest_id, outbound[5:])
 
 
 def _guard_data(*groups) -> None:

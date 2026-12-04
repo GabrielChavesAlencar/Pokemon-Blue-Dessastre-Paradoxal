@@ -6,7 +6,7 @@ module BlueJohtoDayCare
   def self.story
     return nil unless defined?(BlueJohtoGoldenrod)
     flags = BlueJohtoGoldenrod.progress
-    flags if flags && flags["ilex_passed"] && flags["ilex_authored_tree_cut"]
+    flags if flags && flags["ilex_passed"] == true && flags["ilex_authored_tree_cut"] == true
   end
 
   def self.context(map_id)
@@ -50,17 +50,16 @@ module BlueJohtoDayCare
     slot = daycare.slots.find { |x| !x.filled? }
     return false unless slot
     party = $player.party
-    choices = party.each_index.select { |i| can_deposit?(party, i) }
+    choices = party.each_index.filter_map { |i| [i, party[i]] if can_deposit?(party, i) }
     if choices.empty?
       pbMessage(_INTL("Deixe ao menos um Pokémon em condições de batalhar com você."))
       return false
     end
     choice = pick(_INTL("Qual Pokémon você quer deixar na creche?"),
-                  choices.map { |i| party[i].name })
+                  choices.map { |_i, pokemon| pokemon.name })
     return false if choice.nil?
-    index = choices[choice]
-    pokemon = party[index]
-    return false unless pokemon && pbConfirmMessage(_INTL("Deixar {1} aos nossos cuidados?", pokemon.name))
+    index, pokemon = choices[choice]
+    return false unless party[index].equal?(pokemon) && pbConfirmMessage(_INTL("Deixar {1} aos nossos cuidados?", pokemon.name))
     return false unless party[index].equal?(pokemon) && can_deposit?(party, index) && !slot.filled?
     # Reuse native slot handling; the selected party member is moved, not
     # cloned or transferred into the pre-existing facility's slots.
@@ -82,17 +81,17 @@ module BlueJohtoDayCare
       pbMessage(_INTL("Sua equipe está cheia. Libere espaço para retirar um Pokémon."))
       return false
     end
-    choices = daycare.slots.select(&:filled?)
-    choice = pick(_INTL("Qual Pokémon você quer buscar?"), choices.map(&:choice_text))
+    choices = daycare.slots.filter_map { |slot| [slot, slot.pokemon, slot.cost] if slot.filled? }
+    choice = pick(_INTL("Qual Pokémon você quer buscar?"),
+                  choices.map { |slot, _pokemon, _cost| slot.choice_text })
     return false if choice.nil?
-    slot = choices[choice]
-    pokemon = slot.pokemon
-    cost = slot.cost
+    slot, pokemon, cost = choices[choice]
+    return false unless slot.pokemon.equal?(pokemon) && slot.cost == cost
     unless $player.money >= cost
-      pbMessage(_INTL("Você precisa de 1 para buscar {2}.", cost, pokemon.name))
+      pbMessage(_INTL("Você precisa de {1} para buscar {2}.", cost, pokemon.name))
       return false
     end
-    return false unless pbConfirmMessage(_INTL("Buscar {1} por 2?", pokemon.name, cost))
+    return false unless pbConfirmMessage(_INTL("Buscar {1} por {2}?", pokemon.name, cost))
     return false if $player.party_full? || $player.money < cost ||
                     !slot.pokemon.equal?(pokemon) || slot.cost != cost
     cash_before = $player.money

@@ -1,0 +1,25 @@
+name: Johto J08 - Ilex Route 34 and Day Care source behavior
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - 'scripts/regions/johto_route34.py'
+      - 'scripts/regions/JohtoDayCare.rb'
+      - 'tests/test_johto_j08_ilex_source.py'
+      - 'tests/johto_j08_daycare_runtime.rb'
+      - '.github/workflows/johto-j08-ilex-route34-source.yml'
+permissions:
+  contents: read
+jobs:
+  route-source-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/dot/johto-campaign-r45'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_johto_j08_ilex_source.py' -v
+      - run: ruby -c scripts/regions/JohtoDayCare.rb
+      - run: ruby tests/johto_j08_daycare_runtime.rb "$PWD/scripts/regions/JohtoDayCare.rb"
+      - run: python3 -m unittest discover -s tests -p 'test_johto_goldenrod_runtime.py' -v
