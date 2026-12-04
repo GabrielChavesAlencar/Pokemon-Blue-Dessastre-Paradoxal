@@ -1,0 +1,82 @@
+{
+  "schema": "blue-mapid-paldea-a03-grotto-story-scratch-v1",
+  "scope": "source_fixture_only",
+  "sources": {
+    "official_edition": "https://www.nintendo.com/us/store/products/70010000053966/",
+    "released_story": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_2",
+    "visual": "https://archives.bulbagarden.net/wiki/File:Inlet_Grotto_SV.png"
+  },
+  "version_guides": {
+    "scarlet": "KORAIDON",
+    "violet": "MIRAIDON"
+  },
+  "checkpoints": [
+    {
+      "phase": "BEACH_CONTACT",
+      "map_id": 8028,
+      "role": "lower_beach",
+      "observed": "guide_accepts_sandwich"
+    },
+    {
+      "phase": "FIRST_ROCK",
+      "map_id": 8029,
+      "role": "before_rock_1",
+      "observed": "guide_breaks_first_rock"
+    },
+    {
+      "phase": "HOUNDOUR_DISPERSED",
+      "map_id": 8029,
+      "role": "central_column",
+      "observed": "guide_repels_houndour"
+    },
+    {
+      "phase": "SECOND_ROCK",
+      "map_id": 8029,
+      "role": "before_rock_2",
+      "observed": "guide_breaks_second_rock"
+    },
+    {
+      "phase": "HOUNDOOM_RESCUE",
+      "map_id": 8029,
+      "role": "upper_chamber",
+      "observed": "guide_rescues_player_no_victory"
+    },
+    {
+      "phase": "UPPER_LEDGE_HANDOFF",
+      "map_id": 8029,
+      "role": "high_exit_approach",
+      "observed": "nemona_upper_ledge_receipt"
+    }
+  ],
+  "frozen_story_shapes": [
+    {
+      "phase": "FIRST_ROCK",
+      "name": "first_rock",
+      "span": [
+        10,
+        12,
+        15,
+        15
+      ]
+    },
+    {
+      "phase": "SECOND_ROCK",
+      "name": "second_rock",
+      "span": [
+        24,
+        24,
+        8,
+        10
+      ]
+    }
+  ],
+  "deferred": [
+    "player_start_choice",
+    "native_actors",
+    "mount_capability",
+    "battle_and_awards",
+    "true_beach_landing",
+    "true_upper_ledge_transfer",
+    "save"
+  ]
+}
