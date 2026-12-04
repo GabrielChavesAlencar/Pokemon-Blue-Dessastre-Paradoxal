@@ -1,0 +1,41 @@
+name: "Alola AP04b - revisão leve da trilha 6028"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-seam-contract]
+    paths:
+      - '.github/workflows/mapid-lab-alola-trail6028-light.yml'
+      - '.github/workflows/mapid-lab-alola-trail6028-native-parked.yml'
+      - 'qa/mapid_lab/alola_trail6028*'
+permissions:
+  contents: read
+jobs:
+  hashes-and-itinerary:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_trail6028*
+            qa/mapid_lab/alola_mahalo_stage.py
+            qa/mapid_lab/alola_mahalo_layout.json
+            qa/mapid_lab/alola_opening_topology.json
+            qa/mapid_lab/alola_iki_*
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            qa/mapid_lab/alola_seam_iki_diagnose*
+            server/ruby_marshal.py
+            .github/workflows/mapid-lab-alola-trail6028-native-parked.yml
+      - name: Verificar geometria, identidade, roteiro fechado e isolamento Windows
+        run: |
+          set -euo pipefail
+          python -B qa/mapid_lab/alola_trail6028_proof_spec.py
+          python -c 'from pathlib import Path; p=Path("qa/mapid_lab/alola_trail6028_windows.py"); compile(p.read_bytes(),str(p),"exec")'
+          ruby -c qa/mapid_lab/alola_trail6028_windows.rb
+          ruby qa/mapid_lab/alola_seam_iki_diagnose_test.rb
+          grep -F 'branches: [qa/mapid-alola-mahalo-trail-native]' .github/workflows/mapid-lab-alola-trail6028-native-parked.yml
+          if grep -E 'workflow_dispatch|qa/mapid-pilot-alola' .github/workflows/mapid-lab-alola-trail6028-native-parked.yml; then exit 1; fi
+          echo MAPID_ALOLA_AP04B_PARKED_NATIVE_RECIPE_READY
