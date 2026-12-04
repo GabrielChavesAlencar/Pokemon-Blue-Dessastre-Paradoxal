@@ -1,0 +1,9 @@
+# K03 · Abertura, Viola e encontros: prova de fonte
+
+[GitHub Actions 47310345558](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47310345558) · [revisão testada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/504b5b8a2f21ae463118eb45e8f1c759a30383af)
+
+- **E:** com as rotinas Ruby reais e um estado de campanha em memória, os três iniciais respeitaram cancelamento/confirmação e foram coletados uma vez. Carta entregue à mãe, parceiro capaz de lutar e Poké Bolas da Rota 2 obedeceram às regras; visitante manteve o Pokémon original. Sem alterar as outras insígnias.
+- **D:** o gerador PBS de Kalos passou a recusar MapIDs ausentes, inválidos ou repetidos para as tabelas de R02, Floresta e R03. Sem esse bloqueio, dois encontros `Land` podiam sair na mesma seção e o outro mapa ficava sem tabela. A amostra sintética verifica **3** seções distintas, pesos de **100** por tabela, **11** treinadores comuns e a equipe de Viola (Surskit 10 e Vivillon 12). Nenhum ativo/pacote externo foi lido.
+- **C:** contrato Ruby verificou bloqueio sem prontidão, perda sem BUG, vitória com BUG local (R04), nenhuma substituição da TM83 comum, uma única recompensa de Infestation caso a edição exponha a TM correta e não duplicação após a serialização em memória. Os **3/3** testes Python passaram. As interfaces de jogo (UI, Pokémon e resultado de batalha) são deliberadamente substituídas por fixtures; as regras de progresso e o registro regional reais são carregados.
+
+Este avanço é de programação e proteção das tabelas, não prova nativa de escola/rota/ginásio montados nem validação nova de save. Os MapIDs do teste são sintéticos; não foram reservados nem usados como destinos de produção. Não há nova aceitação de fase ou contagem de mapa jogável. A etapa integrada continua separada das provas Windows históricas.
