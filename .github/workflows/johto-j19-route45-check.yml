@@ -1,0 +1,22 @@
+name: Johto J19 - detached Route 45
+on:
+  push:
+    branches: [dot/johto-campaign-r45]
+    paths:
+      - .github/workflows/johto-j19-route45-check.yml
+      - scripts/regions/johto_route45_overlook.py
+      - tests/test_johto_route45_overlook_ownership.py
+permissions:
+  contents: read
+jobs:
+  detached-route45:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Johto J19 ownership and prior Blackthorn runtime contracts
+        run: |
+          python3 -m unittest discover -s tests -p 'test_johto_route45_overlook_ownership.py' -v
+          python3 -m unittest discover -s tests -p 'test_johto_blackthorn_runtime.py' -v
