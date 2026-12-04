@@ -47,3 +47,7 @@ A cena BW1 acrescenta dois atores e um gatilho na própria casa de QA. Exige a e
 A [rodada Windows 47342711253](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47342711253) provou no interpretador do Game.exe que o gatilho fica inativo antes da pré-condição do Xtransceiver, executa uma vez e não repete depois de sair, voltar e reabrir o estado em memória. A pré-condição foi injetada apenas no fixture, e a janela de diálogo não foi aberta (o teste observou as chamadas). Nenhum save foi gravado ou lido.
 
 A etapa de Juniper prepara a interação seguinte no laboratório 4003 sem tocar na porta original ou no NPC da missão Canal. Exige a visita a Bianca e habilita a Pokédex uma vez; a pele provisória é a já autorizada, sem copiar assets. O Town Map e o prólogo real ficam fora deste recorte.
+
+A [rodada Windows 47343355144](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47343355144) comprovou a Pokédex depois da visita a Bianca, uma vez, com três interações, persistência em memória e sem save. O mapa original e a missão Canal ficaram separados.
+
+A próxima interação BW1 coloca a mãe em (24,10), junto à saída do laboratório, usando o placeholder de Kanto permitido. Exige a Pokédex entregue por Juniper, oferece o item real `TOWNMAP` no máximo uma vez e não ocupa chegadas, portas ou a área de busca do agente. Falha ao adicionar o item não marca a entrega. É uma sobreposição de QA, não afeta a versão instalada e não abre a Rota 1 da campanha.
