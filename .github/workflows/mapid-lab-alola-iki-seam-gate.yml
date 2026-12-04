@@ -40,6 +40,7 @@ jobs:
           ruby qa/mapid_lab/alola_seam_iki_gate_test.rb
           if grep -E 'Game\.save|pbTransferPlayer|File\.binwrite|Game_Map\.prepend|\$game_variables|\$game_switches' qa/mapid_lab/alola_seam_iki_gate.rb; then exit 1; fi
           ruby -c qa/mapid_lab/alola_seam_iki_windows.rb
+          ruby qa/mapid_lab/alola_seam_iki_windows_caps_test.rb
           ruby qa/mapid_lab/alola_seam_iki_diagnose_test.rb
           python -m unittest discover -s qa/mapid_lab -p alola_seam_iki_windows_cli_test.py -v
           python qa/mapid_lab/alola_seam_iki_windows.py --emit-ruby > "$RUNNER_TEMP/ap06g-generated.rb"
