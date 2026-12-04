@@ -55,3 +55,21 @@ Burned Tower ou seu porão com a arena de Ho-Oh. Não reservar novos IDs aqui.
 ## Resultado da rodada destacada
 
 [GitHub Actions](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47327525863/job/145022416221): 4 caminhos de política em fixture, 2 arenas separadas, 1 endereço comum sintético, 0 montagens e 0 gravações. Inclui rejeição de ritual de outro mascote na mesma aventura, digest trocado, retorno divergente e conclusão de outra Liga. Regressões Kimono e lendários antigos passaram. Sem mudança no percentual de fases aceitas ou mapas jogáveis.
+
+## Retorno comum: candidato avaliado em Ecruteak
+
+[Rodada com os mapas oficiais fixados](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47327983318/job/145023998006).
+Ecruteak é o original 84, MapID 1006, terreno 82×64 sem eventos. Os mapas de
+R37, R38 e R42 também tiveram identidade, hash e tileset conferidos. No PBS autoral,
+entre essas três rotas há somente R37 Norte ↔ Ecruteak Sul, com duas células secas
+de passagem mútua na mesma borda. Não há aresta direta com R38/R42 nesse recorte.
+O critério antecipado de terreno 3×3 desimpedido acessível a partir de duas rotas
+autorais independentes produziu **0 candidatos**. Não foi escolhido piso nem
+direção e nenhuma rota foi aberta. Isso não invalida Ecruteak como possibilidade
+de design; significa que o retorno não pode ser deduzido deste terreno sozinho.
+
+Para continuar sem adivinhar, revisar o mapa **composto** de Ecruteak (eventos
+visíveis/invisíveis, acesso e capacidade de voltar ao fluxo normal), indicar o
+piso/orientação livres com recibo, e aprovar o circuito de ambas as arenas
+separadas. O comprovante durável da Liga ainda é um requisito independente para
+a segunda ida. Não usar guarita, Hall ou NPC regional como substituto.
