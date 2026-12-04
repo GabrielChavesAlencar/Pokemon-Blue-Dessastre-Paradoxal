@@ -2,6 +2,7 @@
 module BlueKalosRoute17Trail
   READY_FILE = "Data/blue-kalos-route17-approach-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_ROUTE17_APPROACH_V1_READY".freeze
+  RIDGE_FIND = [3902, "R17_RIDGELINE_FIND", 8, 4].freeze
 
   def self.flags
     return nil unless defined?(BlueKalosFrostCavern)
@@ -49,11 +50,33 @@ module BlueKalosRoute17Trail
     pbMessage(_INTL("A neve acumulada fecha a passagem. Volte pelo posto ao oeste."))
   end
 
+  def self.ridge_contact?(local, map, actor)
+    return false unless local && flags.equal?(local) && open? &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = RIDGE_FIND
+    event = events[id]
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.rare_candy
-    local = flags
-    return false unless local && open? && local["r17_ridge_rare_candy"] != true
-    return false unless GameData::Item.try_get(:RARECANDY) && pbReceiveItem(:RARECANDY)
-    local["r17_ridge_rare_candy"] = true
-    true
+    return false if @ridge_claim_active
+    local, map, actor, bag = flags, $game_map, $game_player, $bag
+    return false unless ridge_contact?(local, map, actor) && bag && bag.respond_to?(:quantity) &&
+                        !local.key?("r17_ridge_rare_candy")
+    item = GameData::Item.try_get(:RARECANDY)
+    return false unless item && item.respond_to?(:id) && item.id == :RARECANDY
+    @ridge_claim_active = true
+    begin
+      before = bag.quantity(:RARECANDY)
+      return false unless pbReceiveItem(:RARECANDY) && bag.quantity(:RARECANDY) == before + 1
+      local["r17_ridge_rare_candy"] = true
+      true
+    ensure
+      @ridge_claim_active = false
+    end
   end
 end
