@@ -1,0 +1,88 @@
+{
+  "schema": "blue-mapid-paldea-a02b-two-way-fixture-v1",
+  "native_approach_proofs": {
+    "cabo_poco": {
+      "run": 47251389067,
+      "commit": "1af8126b2f9422c9a94a54aa63e409c24fcad6cb"
+    },
+    "poco_path": {
+      "run": 47309161412,
+      "commit": "c71ef5fccfd82ce95db073fc001678287a7d838b"
+    }
+  },
+  "edges": [
+    {
+      "source": 8000,
+      "destination": 8028,
+      "approach": [
+        18,
+        2
+      ],
+      "threshold": [
+        18,
+        1
+      ],
+      "arrival": [
+        15,
+        30
+      ],
+      "direction": 8
+    },
+    {
+      "source": 8028,
+      "destination": 8000,
+      "approach": [
+        15,
+        30
+      ],
+      "threshold": [
+        15,
+        31
+      ],
+      "arrival": [
+        18,
+        2
+      ],
+      "direction": 2
+    }
+  ],
+  "retained_caps": [
+    {
+      "source": 8028,
+      "approach": [
+        22,
+        1
+      ],
+      "blocked": [
+        22,
+        0
+      ],
+      "role": "south_province_area_one"
+    },
+    {
+      "source": 8028,
+      "approach": [
+        33,
+        18
+      ],
+      "blocked": [
+        34,
+        18
+      ],
+      "role": "inlet_grotto_story_descent"
+    },
+    {
+      "source": 8000,
+      "approach": [
+        18,
+        1
+      ],
+      "blocked": [
+        18,
+        0
+      ],
+      "role": "physical_north_bound"
+    }
+  ],
+  "scope": "scratch_only_no_active_delivery"
+}
