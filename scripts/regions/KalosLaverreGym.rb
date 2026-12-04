@@ -10,6 +10,10 @@ module BlueKalosLaverreGym
   }.freeze
   SEALS = {west: ["laverre_west_seal", [:blossom, :kali]],
            east: ["laverre_east_seal", [:linnea, :katherine]]}.freeze
+  SEAL_EVENTS = {
+    west: [3303, "KALOS_FAIRY_WEST_SEAL", 5, 5].freeze,
+    east: [3303, "KALOS_FAIRY_EAST_SEAL", 16, 5].freeze
+  }.freeze
 
   def self.flags
     return nil unless defined?(BlueKalosLaverreServices)
@@ -49,10 +53,22 @@ module BlueKalosLaverreGym
     pbMessage(_INTL("As portas ligam as duas alas ao vestíbulo e uma à outra. Cada ala tem um selo. A porta da líder está na ala leste."))
   end
 
+  def self.seal_contact?(side, map, actor)
+    spec = SEAL_EVENTS[side]
+    return false unless spec && map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = spec
+    event = events[id]
+    !!(event && event.id == id && event.map_id == map.map_id && event.name == name &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.seal(side)
     local = flags
     info = SEALS[side]
-    return false unless local && info && gym_open?
+    return false unless local && info && gym_open? && seal_contact?(side, $game_map, $game_player)
     receipt, challengers = info
     return false if local[receipt] == true
     unless challengers.all? { |challenger| local[TRAINERS.fetch(challenger)[1]] == true }

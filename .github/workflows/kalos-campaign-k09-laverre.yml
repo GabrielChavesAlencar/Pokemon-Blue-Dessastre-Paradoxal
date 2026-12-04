@@ -1,0 +1,32 @@
+name: "Kalos · K09 Rota 14, selos de Laverre e Valerie"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k09-laverre.yml'
+      - 'tests/kalos_campaign_k09_laverre.rb'
+      - 'scripts/regions/KalosLaverreGym.rb'
+      - 'scripts/regions/kalos_laverre_gym.py'
+permissions:
+  contents: read
+jobs:
+  source-laverre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosPrismTower.rb
+            /scripts/regions/KalosLaverreTrail.rb
+            /scripts/regions/KalosLaverreServices.rb
+            /scripts/regions/KalosLaverreGym.rb
+            /scripts/regions/kalos_laverre_gym.py
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k09_laverre.rb
+      - name: Testar a entrada, os dois selos e Fairy sem motor
+        run: ruby tests/kalos_campaign_k09_laverre.rb
