@@ -32,7 +32,7 @@ class Bag:
 
 
 class ThanksAtIki:
-    def __init__(self,campaign,player,rescue_scene,actors,storage):
+    def __init__(self,campaign,player,rescue_scene,actors,storage,*,passport_save_owner=None):
         fields=(campaign,player,rescue_scene,actors,storage)
         require(all(type(x) is object for x in fields) and len(set(fields))==5,
                 "requires separate and exact detached owners")
@@ -42,6 +42,7 @@ class ThanksAtIki:
         self.__festival_claimed=False
         self.__new_passport_record=None
         self.__passport_claimed=False
+        self.__passport_save_owner=passport_save_owner
 
     @property
     def stage(self):
@@ -80,10 +81,11 @@ class ThanksAtIki:
             self.__new_passport_record=after
         self.__state="records_present"
 
-    def claim_new_passport_record(self,campaign,player,storage,record):
+    def claim_new_passport_record(self,campaign,player,storage,save_owner,record):
         """Consume the exact newly issued record, not an existing capability."""
         require(campaign is self.__campaign and player is self.__player and
-                storage is self.__storage and type(record) is Records and
+                storage is self.__storage and save_owner is not None and save_owner is self.__passport_save_owner and
+                type(record) is Records and
                 record is self.__new_passport_record and not self.__passport_claimed,
                 "not an unconsumed new passport for the own Iki return")
         self.__passport_claimed=True

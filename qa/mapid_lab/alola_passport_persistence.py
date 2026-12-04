@@ -78,5 +78,5 @@ class PassportProjection:
                 slot.pokedex is record.pokedex and slot.trainer_card is not record.passport,
                 "passport already present or missing exact Pokédex and distinct passport receipt")
         issued=replace(slot,passport=self.__expected())
-        iki.claim_new_passport_record(self.__campaign,self.__player,self.__authority,record)
+        iki.claim_new_passport_record(self.__campaign,self.__player,self.__authority,self.__owner,record)
         return issued

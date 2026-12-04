@@ -3,7 +3,7 @@ import json
 import unittest
 
 from alola_bridge_rescue_rule import Refused
-from alola_welcome_iki_gate import IKI
+from alola_welcome_iki_gate import IKI, ThanksAtIki
 from alola_welcome_iki_gate_test import TestIkiPostRescue as Fixture
 from alola_passport_persistence import DetachedSlot, MENU_ENTRY, PassportProjection, SaveOwner
 
@@ -13,6 +13,8 @@ class PassportTests(unittest.TestCase):
         case=self.case=Fixture()
         case.setUp()
         self.keys=SaveOwner("1"*32,"2"*32,"3"*32,"ULTRA_MOON")
+        case.state=ThanksAtIki(case.c,case.player,case.rs,case.actor,case.storage,
+                               passport_save_owner=self.keys)
         self.model=PassportProjection(case.storage,case.player,case.c,self.keys)
         self.seed=DetachedSlot(case.storage,case.player,case.c,self.keys,
                                "ALOLA",object(),case.d)
@@ -63,6 +65,9 @@ class PassportTests(unittest.TestCase):
                 replace(self.seed,owner=replace(self.keys,journey_key="4"*32)),
                 replace(self.seed,owner=replace(self.keys,edition="ULTRA_SUN"))):
             with self.assertRaises(Refused): self.model.issue(other,c.state,c.both)
+        stolen_owner=replace(self.keys,save_key="4"*32)
+        impostor=PassportProjection(c.storage,c.player,c.c,stolen_owner)
+        with self.assertRaises(Refused): impostor.issue(replace(self.seed,owner=stolen_owner),c.state,c.both)
         with self.assertRaises(Refused): self.model.issue(self.seed,c.state,replace(c.both))
         self.assertEqual(self.model.entry(self.model.issue(self.seed,c.state,c.both)),MENU_ENTRY)
 
