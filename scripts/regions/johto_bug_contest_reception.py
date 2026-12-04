@@ -52,6 +52,17 @@ def _door(room, proof, target):
         raise ValueError("Não altere as entradas ou saídas nativas anteriores")
 
 
+def reception_command(mid: int, actor_id: int, actor_name: str, xy, reading):
+    # Convert only the already reviewed event name to inert ASCII; never
+    # interpolate a donor-controlled Ruby string into the event callback.
+    encoded_actor = actor_name.encode("utf-8").hex()
+    if not 2 <= len(encoded_actor) <= 510:
+        raise ValueError("Nome autoral do balcão fora do limite de identidade")
+    x, y = xy
+    sx, sy = reading
+    return f'BlueJohtoBugContestReception.ask({mid},{actor_id},{x},{y},{sx},{sy},"{encoded_actor}")'
+
+
 def build(*, stage_rows: list[dict], reviewed_native_roles: dict[str, int],
           route35, gatehouse, native_tilesets: list, approved_actor_sprites: frozenset[str],
           review: Review | None) -> dict:
@@ -118,7 +129,7 @@ def build(*, stage_rows: list[dict], reviewed_native_roles: dict[str, int],
         raise ValueError("O visitante precisa alcançar o balcão e a mesma saída a pé")
     copy = deepcopy(gatehouse)
     target = _event(copy, review.actor_name, review.actor_id).attrs
-    cmd = f"BlueJohtoBugContestReception.ask({mid},{review.actor_id},{x},{y},{sx},{sy})"
+    cmd = reception_command(mid, review.actor_id, review.actor_name, review.actor_xy, review.reading_xy)
     target["@pages"][0].attrs["@list"].insert(0, command(355, cmd.encode("ascii")))
     return {"status": "SOURCE_ONLY_BUG_CONTEST_RECEPTION_NOT_INSTALLED", "ready": False,
             "maps": {mid: copy}, "files": {}, "runtime": ("JohtoPilot.rb", "JohtoBugContestReception.rb"),
