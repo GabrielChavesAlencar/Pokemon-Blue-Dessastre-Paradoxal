@@ -1,4 +1,4 @@
-name: Unova - UN02 introdução no Centro Pokémon de Accumula no Game.exe
+name: Unova - UN02 discurso Plasma em Accumula no Game.exe
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -13,6 +13,7 @@ on:
       - 'qa/unova_campaign/un02_capture_reward.*'
       - 'qa/unova_campaign/un02_capture_demo.rb'
       - 'qa/unova_campaign/un02_accumula_center.*'
+      - 'qa/unova_campaign/un02_plasma_speech.*'
 permissions:
   contents: read
 concurrency:
@@ -59,7 +60,7 @@ jobs:
           & "$env:ProgramFiles/7-Zip/7z.exe" x $mesaArchive "-o$mesa" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração Mesa falhou' }
           "$env:ProgramFiles/7-Zip" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      - name: Validar introdução única no Centro e preservar o posto Canal
+      - name: Validar o discurso Plasma sem iniciar a batalha de N
         shell: pwsh
         run: |
           python qa/unova_campaign/un02_bianca_native.py "$env:RUNNER_TEMP/blue-un02-stock" "$env:RUNNER_TEMP/blue-un02-frlg.rar" "$env:RUNNER_TEMP/blue-un02-mesa"
