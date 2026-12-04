@@ -1,8 +1,18 @@
 # Detached engine boundary fixture; no actual files or slots.
+module BlueStory
+  def self.choose_mode(mode); $PokemonGlobal.blue_story_mode = mode; end
+  def self.story?; $PokemonGlobal.blue_story_mode == :story; end
+end
+module BlueCampaign
+  def self.default_mechanics_for(r); {"test_region"=>r}; end
+  def self.active?; BlueStory.story?; end
+end
 module BlueRegions
+  def self.active?; BlueCampaign.active?; end
   def self.new_state(r); {"current"=>r, "initial"=>r, "leagues"=>[], "achievements"=>{}}; end
 end
 module BlueRegionStart
+  def self.native_decades_start; $data_system.to_a + [2]; end
   def self.with_new_game
     s = $data_system.to_a
     yield
@@ -53,7 +63,8 @@ def game
   $player = Struct.new(:party).new([])
   $game_player = Avatar.new
   $game_player.transparent = true
-  $PokemonGlobal = Struct.new(:blue_regions).new(nil)
+  $PokemonGlobal = Struct.new(:blue_regions,:blue_story_mode,:blue_campaign_started,:blue_campaign_mechanics,
+                              :blue_campaign_departure,:blue_traditional_starters).new
   $data_system = Struct.new(:start_map_id,:start_x,:start_y).new(9001,9,7)
   $pairs = M::RUNTIME_POINTS.to_h { |r,p| [r, [p["arrival"],p["agent"]]] }
 end
@@ -77,7 +88,10 @@ M::RUNTIME_POINTS.each do |r, pt|
       BlueRegionStart.select_and_prepare
       check($data_system.to_a == pt["arrival"][0,3], "wrong native start")
       check($player.party.map { |mon| [mon.species,mon.level,mon.owner] } == [[species.to_sym,5,$player]], "starter differs")
-      check($PokemonGlobal.blue_regions == BlueRegions.new_state(r), "fresh flags differ")
+      check($PokemonGlobal.blue_regions == BlueRegions.new_state(r).merge("decades_first_arrival"=>[9001,9,7,2]), "fresh flags differ")
+      check(BlueStory.story? && BlueRegions.active? && $PokemonGlobal.blue_campaign_started &&
+            !$PokemonGlobal.blue_campaign_departure && $PokemonGlobal.blue_traditional_starters &&
+            $PokemonGlobal.blue_campaign_mechanics == {"test_region"=>r}, "normal travel/campaign scope inactive")
       check($labels == pt["starter_roster"]+["Voltar"] && !$game_player.transparent && $game_player.refreshes == 1, "avatar/menu")
       check($bag == {"POTION"=>1}, "normal bag changed")
       BlueRegionStart.select_and_prepare

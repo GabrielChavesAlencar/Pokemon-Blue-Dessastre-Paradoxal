@@ -88,13 +88,19 @@ module BlueMapIDLabRegionalStart
     point = checked_point(region)
     choices = roster(region)
     valid = @lab_scope && point && choices && choices.any? { |id, _| id == starter } &&
-      defined?(BlueRegions) && BlueRegions.respond_to?(:new_state) &&
+      defined?(BlueRegions) && BlueRegions.respond_to?(:new_state) && BlueRegions.respond_to?(:active?) &&
+      defined?(BlueStory) && BlueStory.respond_to?(:choose_mode) &&
+      defined?(BlueCampaign) && BlueCampaign.respond_to?(:default_mechanics_for) &&
+      BlueRegionStart.respond_to?(:native_decades_start) &&
       defined?($PokemonGlobal) && $PokemonGlobal && defined?($player) && $player &&
       defined?($game_player) && $game_player && defined?($data_system) && $data_system &&
       $player.respond_to?(:party) && $player.party.is_a?(Array) && !$player.party.frozen? && $player.party.empty? &&
       defined?(Pokemon) && defined?(pbAddToPartySilent) &&
       $game_player.respond_to?(:transparent=) && $game_player.respond_to?(:refresh_charset) &&
-      $PokemonGlobal.respond_to?(:blue_regions=) &&
+      [:blue_regions, :blue_story_mode, :blue_campaign_started, :blue_campaign_mechanics,
+       :blue_campaign_departure, :blue_traditional_starters].all? { |field|
+        $PokemonGlobal.respond_to?(field) && $PokemonGlobal.respond_to?("#{field}=")
+      } &&
       [:start_map_id=, :start_x=, :start_y=].all? { |m| $data_system.respond_to?(m) }
     raise "MapID Lab: início não validado. Nenhuma aventura foi gravada." unless valid
 
@@ -102,8 +108,19 @@ module BlueMapIDLabRegionalStart
     raise "MapID Lab: estado inicial inválido." unless fresh.is_a?(Hash) &&
       fresh["current"] == region && fresh["initial"] == region && fresh["leagues"] == [] &&
       fresh["achievements"].is_a?(Hash) && fresh["achievements"].values.all? { |list| list == [] }
-    # Preserve vanilla story-mode selection; do not run regional prologues,
-    # clone arrival-party data, invent badges or mark the starter quest won.
+    # Use the normal campaign defaults without BlueCampaign.begin_journey,
+    # which calls Bag.clear. This is a fresh profile, not intro/quest completion.
+    defaults = BlueCampaign.default_mechanics_for(region)
+    return_point = BlueRegionStart.native_decades_start
+    raise "MapID Lab: o retorno nativo a Decades não foi validado." unless return_point.is_a?(Array) &&
+      return_point.length == 4 && return_point.all? { |v| v.instance_of?(Integer) } &&
+      return_point[0] == 9001 && return_point[1] >= 0 && return_point[2] >= 0 && return_point[3] == 2 &&
+      defaults.is_a?(Hash)
+    fresh["decades_first_arrival"] = return_point.dup
+    metadata = $PokemonGlobal
+    fields = [:blue_regions, :blue_story_mode, :blue_campaign_started, :blue_campaign_mechanics,
+              :blue_campaign_departure, :blue_traditional_starters]
+    prior_metadata = fields.to_h { |field| [field, metadata.public_send(field)] }
     party = $player.party
     mon = Pokemon.new(starter, 5, $player)
     committed = false
@@ -112,13 +129,22 @@ module BlueMapIDLabRegionalStart
              party.first.equal?(mon) && mon.species == starter && mon.level == 5
         raise "MapID Lab: não foi possível preparar o Pokémon inicial."
       end
+      metadata.blue_regions = fresh
+      BlueStory.choose_mode(:story)
+      metadata.blue_traditional_starters = true
+      metadata.blue_campaign_started = true
+      metadata.blue_campaign_mechanics = defaults
+      metadata.blue_campaign_departure = false
+      raise "MapID Lab: modo história não ativado." unless BlueRegions.active?
       $game_player.transparent = false
       $game_player.refresh_charset
-      $PokemonGlobal.blue_regions = fresh
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = point[0,3]
       committed = true
     ensure
-      party.pop if !committed && party.length == 1 && party.first.equal?(mon)
+      unless committed
+        party.pop if party.length == 1 && party.first.equal?(mon)
+        prior_metadata.each { |field, value| metadata.public_send("#{field}=", value) }
+      end
     end
     true
   end
