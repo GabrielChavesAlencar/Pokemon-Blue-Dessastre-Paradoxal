@@ -32,7 +32,12 @@ FRLG autorizado, a paleta real deu **1.887 células caminháveis**;
 confirmados os **30 tiles de escadaria**, nenhum vazamento pelo
 perímetro e nenhum caminho lateral da praça para a academia que
 contorne as escadas. SHA-256 do RXDATA de origem:
-`4747d2920161581ef60c593033391287b1fabd95e04a203164f39d10512abe54`.
+`b2c7b134a8134ddbd0f5ab7bc25982633b4e76c1571b573e0256d4b864ad7c34`.
 Permanece pendente validar o chão em Game.exe, ligar os dois pontos
 exatos do portão sul e montar as portas laterais e serviços.
-Os quatro caps continuam fechados. A04 não foi promovida.
+A primeira rodada Windows encontrou uma sobreposição decorativa
+passável em cima do cap da academia. A arte passável foi removida desse
+cap; o telhado da mesma fachada usa os tiles sólidos equivalentes, e o
+audit agora confere a camada mais alta para não esconder outra passagem.
+Nenhum portão, coordenada, serviço ou escadaria externa mudou. A04 não
+foi promovida.

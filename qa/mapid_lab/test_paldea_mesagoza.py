@@ -60,13 +60,20 @@ class Mesagoza(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"physically blocked"):
             city.audit(self.d,a,p)
 
+    def test_passable_foreground_over_academy_cap_fails_closed(self):
+        a,p=self.fixture()
+        a[2][26+8*54]=2026
+        self.assertEqual(p[2026],0)
+        with self.assertRaisesRegex(ValueError,"passable top layer"):
+            city.audit(self.d,a,p)
+
     @unittest.skipUnless(os.getenv("BLUE_PALDEA_FRLG_ROOT"),"official Kanto extraction not provided")
     def test_source_verified_mask_architecture_has_no_active_event(self):
         root=Path(os.environ["BLUE_PALDEA_FRLG_ROOT"])
         data,r=city.prepare(lambda name:city.cabo.read(root,name),"source",self.d,self.reg,self.catalog)
         self.assertEqual(set(data),{"Data/MapInfos.rxdata","Data/Map8002.rxdata"})
         self.assertEqual(r["walkable_cells_static"],1887)
-        self.assertEqual(r["map_sha256"],"4747d2920161581ef60c593033391287b1fabd95e04a203164f39d10512abe54")
+        self.assertEqual(r["map_sha256"],"b2c7b134a8134ddbd0f5ab7bc25982633b4e76c1571b573e0256d4b864ad7c34")
         self.assertEqual(r["previous_index_entries_preserved"],221)
         self.assertEqual(r["warps"],0)
         self.assertEqual(r["active_services"],0)

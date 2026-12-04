@@ -13,7 +13,7 @@ INDEX=closed.INDEX
 PINS={
   8001:closed.PINS["los_platos"]["source_mode_rxdata_sha256"],
   8012:closed.PINS["area_one"]["source_mode_rxdata_sha256"],
-  8002:"4747d2920161581ef60c593033391287b1fabd95e04a203164f39d10512abe54",
+  8002:"b2c7b134a8134ddbd0f5ab7bc25982633b4e76c1571b573e0256d4b864ad7c34",
 }
 BOUNDARY={"exterior":(8012,"mesagoza_south_gate",(28,1),(28,0),8,2),
           "interior":(8002,"south_gate",(26,42),(26,43),2,8)}

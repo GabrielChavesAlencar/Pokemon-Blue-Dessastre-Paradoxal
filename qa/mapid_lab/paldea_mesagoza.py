@@ -23,7 +23,7 @@ STONE=1185
 CAP=1668
 PAVED=(652,653,654,655)
 TREE=((872,873,874),(880,881,882),(888,889,890))
-SHELL=((1960,1961,*([1962]*9),1963,1964),
+SHELL=((1968,1969,*([1970]*9),1971,1972),
        (1968,1969,*([1970]*9),1971,1972),
        (1976,1977,*([1978]*9),1979,1980),
        (1984,1985,*([1986]*9),1987,1988),
@@ -95,12 +95,9 @@ def terrain(doc):
         for dx,tile in enumerate(row):
             at=i(ox+dx,oy+dy)
             cabo.need(not planes[1][at] and not planes[2][at],"facade overlaps other built geometry")
-            if dy==0:
-                planes[1][at],planes[2][at]=STONE,tile
-            else:
-                planes[1][at]=tile
-                # Solid backing is never dependent on suggested door art.
-                planes[2][at]=0
+            # Essentials may stop at the topmost priority-zero tile. Do
+            # not put a passable roof or door above a wall and count on it.
+            planes[1][at]=tile
     for stamp,origins in ((TREE,doc["trees"]),(((1446,1447),),doc["benches"]),
                           (((1185,),(1185,)),doc["wall_pillars"])):
         for x,y in origins:
@@ -114,8 +111,7 @@ def terrain(doc):
         at=i(x,y)
         cabo.need(planes[1][at]!=0,"boundary not anchored to a wall")
         planes[1][at]=CAP
-        if role=="academy_front":
-            planes[2][at]=2026  # Kanto entrance artwork, over a solid cap.
+
     return planes
 
 
@@ -143,9 +139,17 @@ def audit(doc,planes,passage):
     cabo.need(all(allows(a,15) and a in reached and seed in reach(a) for a in MARKS.values()),
               "missing geography or physically blocked plaza, gates or academy landing")
     cabo.need(all(0<x<w-1 and 0<y<h-1 for x,y in reached),"outer border leaked")
+    def first_mask(x,y):
+        at=x+y*w
+        return next((passage[row[at]]&15 for row in reversed(planes) if row[at]),None)
+
+    ox,oy=doc["schoolshell"]
+    cabo.need(all(first_mask(ox+dx,oy+dy)==15
+        for dy,row in enumerate(SHELL) for dx in range(len(row))),
+        "passable top layer may mask an academy facade barrier in the engine")
     for role,approach,cap,_,_ in BOUNDARIES:
         j=cap[0]+cap[1]*w
-        cabo.need(approach in reached and cap not in reached and planes[1][j]==CAP and not allows(cap,15),
+        cabo.need(approach in reached and cap not in reached and planes[1][j]==CAP and first_mask(*cap)==15 and not allows(cap,15),
                  f"unsealed {role}")
     sx0,sx1,sy0,sy1=doc["stairs"]
     stairs={(x,y) for y in range(sy0,sy1+1) for x in range(sx0,sx1+1)}
