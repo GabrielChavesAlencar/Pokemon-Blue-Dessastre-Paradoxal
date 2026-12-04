@@ -121,6 +121,32 @@ def run(sandbox):
         artifact["elm_sprite_from_pinned_decades"]=digest(elf)
     else:
         artifact["elm_sprite_from_pinned_decades"]=None
+    from johto_elm_mapid_export import export_payload, BALL_SPRITE, ELM_SPRITE
+    catalog=frozenset(row_id for row_id in loads(contents["Data/MapInfos.rxdata"]))
+    existing={x.relative_to(root/"game").as_posix():x.read_bytes()
+              for folder in ("Graphics/Characters","Graphics/Autotiles","Graphics/Panoramas",
+                             "Graphics/Fogs","Graphics/Battlebacks")
+              for x in (root/"game"/folder).glob("*.png") if x.is_file() and not x.is_symlink()}
+    regen_args=dict(current_index=contents["Data/MapInfos.rxdata"],current_tilesets=contents["Data/Tilesets.rxdata"],
+      current_1002=contents["Data/Map1002.rxdata"],current_map_ids=catalog,expected_current_count=281,
+      source_79=(source_root/"Data/Map079.rxdata").read_bytes(),
+      source_tilesets=(source_root/"Data/Tilesets.rxdata").read_bytes(),legacy_room=map_path.read_bytes(),
+      legacy_town=(out/"Data"/f"Map{old_town:03d}.rxdata").read_bytes(),
+      legacy_opening_tilesets=(out/"Data/Tilesets.rxdata").read_bytes(),legacy_room_id=mid,legacy_town_id=old_town,
+      authored_lab_art=(out/"Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png").read_bytes(),
+      decoded_story=story,decoded_warps=warps,authorized_sprites={k:existing[k] for k in (BALL_SPRITE,ELM_SPRITE)},
+      existing_assets=existing)
+    export=export_payload(**regen_args)
+    if export["proof"]["after_index"]!=282 or "Graphics/Characters/Object_Ball.png" in export["files"]:
+        raise ValueError("Export tried to duplicate native asset or miscounted output maps")
+    # Never allow an occupied physical ID, even if it is not indexed.
+    try:
+        export_payload(**(regen_args | {"current_map_ids":catalog | {1074}}))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Occupied 1074 was accepted")
+    artifact["installer_export_qa"]=export["proof"]
     print(json.dumps({"marker":"JOHTO_ELM_REGENERATED_AND_QA_COMPOSED",
           "recipe":EXPECTED_RECIPE,"decades_commit":preview.BASE_REV,"lab_role":ROLE,
           "temporary_id_not_reserved":mid,"room_sha256":digest_out,"lab_graphic_sha256":graphic,

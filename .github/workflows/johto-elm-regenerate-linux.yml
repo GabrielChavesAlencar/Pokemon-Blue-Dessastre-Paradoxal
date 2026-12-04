@@ -2,7 +2,7 @@ name: Johto - regenerate the original authored Elm geometry privately
 on:
   push:
     branches: [dot/johto-campaign-r45]
-    paths: ['.github/workflows/johto-elm-regenerate-linux.yml', 'tests/check_johto_elm_regeneration.py','scripts/regions/johto_elm_qa_composition.py','scripts/regions/JohtoElmMapIDPrologue.rb','tests/johto_elm_mapid_prologue_fixture.rb']
+    paths: ['.github/workflows/johto-elm-regenerate-linux.yml', 'tests/check_johto_elm_regeneration.py','scripts/regions/johto_elm_qa_composition.py','scripts/regions/johto_elm_mapid_export.py','scripts/regions/JohtoElmMapIDPrologue.rb','tests/johto_elm_mapid_prologue_fixture.rb']
 permissions:
   contents: read
 jobs:
@@ -35,6 +35,6 @@ jobs:
           git -C "$game" config core.autocrlf false
           git -C "$game" -c http.version=HTTP/1.1 fetch -q --no-tags --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
           git -C "$game" sparse-checkout init --no-cone
-          printf '%s\n' '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' '/Graphics/Characters/NPC_HGSS_Professor_Elm.png' '/Graphics/Autotiles/water2.png' '/Graphics/Autotiles/Waterfall2.png' '/Graphics/Autotiles/Tall Grass.png' | git -C "$game" sparse-checkout set --no-cone --stdin
+          printf '%s\n' '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' '/Graphics/Characters/NPC_HGSS_Professor_Elm.png' '/Graphics/Autotiles/*.png' '/Graphics/Panoramas/*.png' '/Graphics/Fogs/*.png' '/Graphics/Battlebacks/*.png' | git -C "$game" sparse-checkout set --no-cone --stdin
           git -C "$game" -c http.version=HTTP/1.1 checkout -q --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
           PYTHONPATH="$PWD/mapid-source" python3 tests/check_johto_elm_regeneration.py --sandbox "$sandbox"
