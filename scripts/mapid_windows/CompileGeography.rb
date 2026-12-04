@@ -28,6 +28,37 @@ module BlueMapIDCompileGeography
     expected.size
   end
 
+  def self.compile_elm_start(src)
+    need(File.binread(src) == "[1074]\nName = Elm Laboratory\nOutdoor = false\nBicycle = false\n\n",
+         "unexpected Elm metadata input")
+    index = load_data("Data/MapInfos.rxdata")
+    catalog = GameData::MapMetadata::DATA
+    need(index.key?(1074) && File.file?("Data/Map1074.rxdata") && !catalog.key?(1074),
+         "Elm metadata not from the prologue overlay or already occupied")
+    original = catalog.dup
+    baseline = original.transform_values { |row| Marshal.dump(row) }
+    path = "Data/map_metadata.dat"
+    before = File.binread(path)
+    begin
+      Compiler.send(:compile_map_metadata,src)
+      record = catalog[1074]
+      need(catalog.keys==[1074] && record && record.real_name=="Elm Laboratory" && !record.outdoor_map,
+           "native compiler did not read the exact Elm entry")
+      catalog.replace(original.merge(1074=>record))
+      GameData::MapMetadata.save
+      GameData::MapMetadata.load
+      proven = GameData::MapMetadata::DATA
+      need(proven.keys.sort==(baseline.keys+[1074]).sort &&
+           baseline.all? { |id,raw| Marshal.dump(proven.fetch(id))==raw } &&
+           Marshal.dump(proven.fetch(1074))==Marshal.dump(record), "Elm merge changed existing metadata")
+    rescue StandardError
+      File.binwrite(path,before)
+      GameData::MapMetadata::DATA.replace(original)
+      raise
+    end
+    true
+  end
+
   def self.compile_hoenn(src)
     original=GameData::MapMetadata::DATA.dup
     need(!original.key?(2002) && !original.key?(2003) &&

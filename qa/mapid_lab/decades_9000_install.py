@@ -254,7 +254,7 @@ def stage_decades(checkout, game, scratch):
           "legacy_missing_transfers=2", json.dumps(counts, sort_keys=True), flush=True)
 
 
-def verify_compiled_decades(data, *, nuvema_metadata=False):
+def verify_compiled_decades(data, *, nuvema_metadata=False, physical_ids=None):
     manifest = json.loads(PINS.read_text(encoding="utf-8"))
     old = {int(n) for n in manifest["maps"]}
     current = {9000 + mid for mid in old}
@@ -265,7 +265,10 @@ def verify_compiled_decades(data, *, nuvema_metadata=False):
          str(key) == f'{row["@map"]}_{row["@version"]}' and row["@id"] == key for key, row in records),
          "Decades encounter compilation changed identity, count or version")
     metadata = loads(plain(data / "map_metadata.dat").read_bytes())
-    expected_metadata = 371 if nuvema_metadata else 370
+    physical = physical_ids is not None
+    expected_metadata = (371 if nuvema_metadata else 370) + int(physical)
+    expected_count = 991 if physical else 990
+    expected_connections = 110 if physical else 107
     need(len(metadata) == expected_metadata and (4002 in metadata) == nuvema_metadata,
          f"unexpected native metadata inventory: total={len(metadata)}, Nuvema={4002 in metadata}")
     if nuvema_metadata:
@@ -278,10 +281,11 @@ def verify_compiled_decades(data, *, nuvema_metadata=False):
     town_points = [pt for region in towns.values() for pt in region.attrs["@point"]]
     destinations = [pt[4] for pt in town_points if len(pt) > 4 and pt[4]]
     base_destinations = [id_ for id_ in destinations if id_ in current]
-    need(len(world) == 990 and current <= world and not old & world and
+    need(len(world) == expected_count and (not physical or world==set(physical_ids)) and
+         (1074 in metadata) == physical and current <= world and not old & world and
          len(set(metadata) & current) == 184 and home == [9032,12,16,2] and
          len(compiled) == 789 and len(destinations) == len(base_destinations) == 101 and
-         len(connections) == 107 and all(row[0] in world and row[3] in world for row in connections),
+         len(connections) == expected_connections and all(row[0] in world and row[3] in world for row in connections),
          "compiled Decades ownership, metadata, Home, TownMap or connection endpoints differ")
     print("MAPID_QA_DECADES_9000_COMPILED maps=990 encounters=749 metadata=184 "
           "home=9032 connections_all_owned=1", flush=True)

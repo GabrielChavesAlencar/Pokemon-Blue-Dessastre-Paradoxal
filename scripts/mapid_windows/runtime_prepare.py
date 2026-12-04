@@ -36,7 +36,16 @@ def need(ok, why):
 
 NUVEMA_METADATA = True
 
-def inject(raw, nonce, hoenn_qa=False):
+def inject(raw, nonce, hoenn_qa=False, *, physical_ids=None):
+    if physical_ids is None:
+        index_proof = 'load_data("Data/MapInfos.rxdata").size == 990'
+        physical_compile = ""
+    else:
+        need(len(physical_ids)==991 and list(physical_ids)==sorted(set(physical_ids)) and
+             all(type(mid) is int and 1<=mid<=10000 for mid in physical_ids) and 1074 in physical_ids,
+             "unexpected physical prologue index proof")
+        index_proof = 'load_data("Data/MapInfos.rxdata").keys.sort == [' + ",".join(map(str,physical_ids)) + ']'
+        physical_compile = 'BlueMapIDCompileGeography.compile_elm_start("Data/blue-mapid-elm-metadata.txt")'
     mar=Marshal(raw)
     scripts=mar.read()
     main=[r for r in scripts if r[1]==b"Main"]
@@ -54,7 +63,7 @@ def inject(raw, nonce, hoenn_qa=False):
       File.binwrite("{STAGE}", "geography")
       raise "wrong build context" unless ENV["BLUE_MAPID_SETUP_NONCE"] == "{nonce}"
       raise "compiler has not consumed request" if File.exist?("Data/blue-compile-request.txt")
-      raise "invalid indexed maps" unless load_data("Data/MapInfos.rxdata").size == 990
+      raise "invalid indexed maps" unless {index_proof}
       load "{SCRIPT}"
       counts = [
         BlueMapIDCompileGeography.compile_johto("Data/blue-mapid-ia02-johto-connections.txt"),
@@ -65,6 +74,7 @@ def inject(raw, nonce, hoenn_qa=False):
       ]
       raise "unexpected compiled regions" unless counts == [42,2,2,1,20]
       {'BlueMapIDCompileGeography.compile_nuvema' if NUVEMA_METADATA else ''}
+      {physical_compile}
 {verification}      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
     rescue Exception => e
       File.binwrite("{ERROR}",e.full_message)
@@ -87,7 +97,7 @@ def isolate_mkxp(game):
     path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
 
 
-def run_native(game,tmp,mesa):
+def run_native(game,tmp,mesa,*,physical_ids=None):
     data=game/"Data"
     scripts=plain(data/"Scripts.rxdata")
     prior=scripts.read_bytes()
@@ -125,7 +135,7 @@ def run_native(game,tmp,mesa):
                 out.write((source / "integrated_gate_b_hoenn.rb").read_bytes())
                 out.write(b"\n")
                 out.write((source / "hoenn_start_native.rb").read_bytes())
-        scripts.write_bytes(inject(prior,nonce,hoenn_qa))
+        scripts.write_bytes(inject(prior,nonce,hoenn_qa,physical_ids=physical_ids))
         for i in range(2):
             log=profile/("engine-"+str(i)+".log")
             with log.open("xb") as stream:
