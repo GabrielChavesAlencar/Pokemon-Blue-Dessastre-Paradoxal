@@ -7,6 +7,7 @@ module BlueKalosCyllageField
   ORIGIN = [24, 12].freeze
   TARGET = [24, 11].freeze
   STAND = [24, 13].freeze
+  SIDE_REWARD_EVENT = [1002, "KALOS_R10_THUNDERWAVE", 28, 11].freeze
 
   def self.flags
     return nil unless defined?(BlueKalosCyllage) && BlueKalosCyllage.coast_open?
@@ -135,14 +136,33 @@ module BlueKalosCyllageField
     true
   end
 
+  def self.side_reward_contact?(map, actor)
+    return false unless map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = SIDE_REWARD_EVENT
+    event = events[id]
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.side_reward
-    local = flags
+    return false if @side_reward_active
+    local, map, actor, bag = flags, $game_map, $game_player, $bag
     return false unless local && route_open? && local["r10_boulder_moved"] == true
-    return false if local["r10_tm73_received"] == true
+    return false if local.key?("r10_tm73_received")
+    return false unless bag && bag.respond_to?(:quantity) && side_reward_contact?(map, actor)
     tm = GameData::Item.try_get(:TM73)
     return false unless tm && tm.respond_to?(:move) && tm.move == :THUNDERWAVE
-    return false unless pbReceiveItem(:TM73)
-    local["r10_tm73_received"] = true
-    true
+    @side_reward_active = true
+    begin
+      before = bag.quantity(:TM73)
+      return false unless pbReceiveItem(:TM73) && bag.quantity(:TM73) == before + 1
+      local["r10_tm73_received"] = true
+      true
+    ensure
+      @side_reward_active = false
+    end
   end
 end
