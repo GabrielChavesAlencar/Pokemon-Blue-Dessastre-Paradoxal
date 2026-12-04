@@ -1,0 +1,17 @@
+name: MapID - Iniciais nos eventos físicos
+on:
+  push:
+    branches: [qa/mapid-physical-starters]
+permissions:
+  contents: read
+jobs:
+  physical-starters-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provar contrato do menu sem abrir o jogo
+        run: |
+          ruby -c scripts/mapid_windows/RegionalStartRuntime.rb
+          ruby tests/mapid_title_physical_start.rb

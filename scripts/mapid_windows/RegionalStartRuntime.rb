@@ -1,17 +1,8 @@
 # frozen_string_literal: true
 # Explicitly staged/opted in by the Windows MapID Lab runtime composition only.
 module BlueMapIDLabRegionalStart
-  RUNTIME_POINTS = {
-    "JOHTO" => {"arrival"=>[1002,13,35,2].freeze, "agent"=>[1002,13,36,8].freeze,
-                "starter_roster"=>%w[CHIKORITA CYNDAQUIL TOTODILE].freeze}.freeze,
-    "HOENN" => {"arrival"=>[2000,10,10,2].freeze, "agent"=>[2000,10,11,8].freeze,
-                "starter_roster"=>%w[TREECKO TORCHIC MUDKIP].freeze}.freeze,
-    "SINNOH" => {"arrival"=>[3002,18,18,2].freeze, "agent"=>[3002,18,19,8].freeze,
-                 "starter_roster"=>%w[TURTWIG CHIMCHAR PIPLUP].freeze}.freeze
-  }.freeze
-  LABELS = {"JOHTO"=>"Johto", "HOENN"=>"Hoenn", "SINNOH"=>"Sinnoh"}.freeze
-  TRAVEL_METHODS = {"JOHTO"=>:lab_johto_points, "HOENN"=>:lab_hoenn_points,
-                    "SINNOH"=>:sinnoh_points}.freeze
+  REGION_MAPS = {"JOHTO" => (1000...2000), "HOENN" => (2000...3000),
+                 "SINNOH" => (3000...4000)}.freeze
 
   def self.enable!
     return false unless defined?(BlueRegionStart) && BlueRegionStart.respond_to?(:select_and_prepare) &&
@@ -22,74 +13,42 @@ module BlueMapIDLabRegionalStart
     @lab_enabled = true
   end
 
-  def self.roster(region)
-    c = RUNTIME_POINTS[region]
-    return nil unless c && defined?(GameData::Species) && GameData::Species.respond_to?(:try_get)
-    records = c["starter_roster"].map do |id|
-      row = GameData::Species.try_get(id.to_sym)
-      return nil unless row && row.respond_to?(:id) && row.id == id.to_sym &&
-                        row.respond_to?(:name) && row.name.is_a?(String) && !row.name.empty?
-      [row.id, row.name]
-    end
-    records
-  rescue StandardError
-    nil
-  end
-
-  # The native title has not loaded fresh per-save globals yet. Inspect the
-  # installed map data, without instantiating Game_Map/Game_Event at the title.
-  def self.title_point(region)
-    c = RUNTIME_POINTS[region]
-    method = TRAVEL_METHODS[region]
-    return nil unless @lab_enabled.equal?(true) && c && method && defined?(BlueRegionTravel) &&
+  # Unlike a travel receipt, a prologue is ready only if the runtime
+  # has mounted the owned start, physical event and route to that event.
+  # The provider belongs to the installer overlay, not to a save file.
+  def self.scene_point(region)
+    range = REGION_MAPS[region]
+    return nil unless @lab_enabled.equal?(true) && range && defined?(BlueRegionTravel) &&
       BlueRegionTravel.respond_to?(:installed?) && BlueRegionTravel.installed? &&
-      BlueRegionTravel.respond_to?(method) && !File.exist?("Data/blue-compile-request.txt") &&
+      defined?(BlueMapIDRegionalPrologue) &&
+      BlueMapIDRegionalPrologue.respond_to?(:verified_spawn) &&
+      !File.exist?("Data/blue-compile-request.txt") &&
       !%w[Kanto Johto Hoenn Sinnoh].any? { |name| File.exist?("#{name} pilot.json") }
-    arrival, agent = c.values_at("arrival", "agent")
-    id = arrival[0]
-    index = load_data("Data/MapInfos.rxdata")
-    name = case region
-           when "JOHTO" then "BlueLab_johto_New Bark Town"
-           when "HOENN" then BlueRegionTravel::LAB_LITTLEROOT_NAME
-           when "SINNOH" then BlueRegionTravel::LAB_TWINLEAF_NAME
-           end
-    return nil unless index.is_a?(Hash) && index.size == 990 && index[id]&.name == name
+    raw = BlueMapIDRegionalPrologue.verified_spawn(region)
+    return nil unless raw.is_a?(Array) && raw.size == 4 && raw.all? { |n| n.instance_of?(Integer) }
+    id, x, y, direction = raw
+    return nil unless range.cover?(id) && x >= 0 && y >= 0 && direction == 2
     path = sprintf("Data/Map%03d.rxdata", id)
     return nil unless pbRgssExists?(path)
     map = load_data(path)
-    return nil unless [arrival, agent].all? { |_, x, y, _|
-      x.between?(0, map.width - 1) && y.between?(0, map.height - 1) &&
-        map.events.values.none? { |event| event.x == x && event.y == y }
-    }
-    arrival
-  rescue StandardError
-    nil
-  end
-
-  def self.checked_point(region)
-    arrival = title_point(region)
-    return nil unless arrival
-    pair = BlueRegionTravel.public_send(TRAVEL_METHODS.fetch(region))
-    pair.eql?([arrival, RUNTIME_POINTS.fetch(region).fetch("agent")]) ? arrival : nil
+    return nil unless x < map.width && y < map.height &&
+      map.events.values.none? { |event| event.x == x && event.y == y }
+    raw.dup.freeze
   rescue StandardError
     nil
   end
 
   def self.available?(region)
-    !!(title_point(region) && roster(region))
+    !!scene_point(region)
   end
 
-  # Title selects in memory only. Closing/backing out never starts a new game,
-  # touches global campaign state, opens a save slot, or grants a Pokémon.
+  # The title only chooses a region. It does not offer, grant or register
+  # any starter. A fresh save must begin with an empty party.
   def self.request_initial(region)
     @lab_request = nil
-    return false unless title_point(region) && (choices = roster(region))
-    index = pbMessage(_INTL("Escolha seu Pokémon inicial de {1}.", LABELS.fetch(region)),
-                      choices.map(&:last) + [_INTL("Voltar")], choices.length)
-    return false unless index.instance_of?(Integer) && (0...choices.length).cover?(index)
-    chosen = choices[index].first
-    return false unless title_point(region) && roster(region)&.map(&:first) == choices.map(&:first)
-    @lab_request = [region.dup.freeze, chosen].freeze
+    point = scene_point(region)
+    return false unless point
+    @lab_request = [region.dup.freeze, point].freeze
     true
   end
 
@@ -111,10 +70,9 @@ module BlueMapIDLabRegionalStart
     end
   end
 
-  def self.apply_fresh(region, starter)
-    point = checked_point(region)
-    choices = roster(region)
-    valid = @lab_scope && point && choices && choices.any? { |id, _| id == starter } &&
+  def self.apply_fresh(region, witnessed_point)
+    point = scene_point(region)
+    valid = @lab_scope && point && point == witnessed_point &&
       defined?(BlueRegions) && BlueRegions.respond_to?(:new_state) && BlueRegions.respond_to?(:active?) &&
       defined?(BlueStory) && BlueStory.respond_to?(:choose_mode) &&
       defined?(BlueCampaign) && BlueCampaign.respond_to?(:default_mechanics_for) &&
@@ -122,7 +80,6 @@ module BlueMapIDLabRegionalStart
       defined?($PokemonGlobal) && $PokemonGlobal && defined?($player) && $player &&
       defined?($game_player) && $game_player && defined?($data_system) && $data_system &&
       $player.respond_to?(:party) && $player.party.is_a?(Array) && !$player.party.frozen? && $player.party.empty? &&
-      defined?(Pokemon) && defined?(pbAddToPartySilent) &&
       $game_player.respond_to?(:transparent=) && $game_player.respond_to?(:refresh_charset) &&
       [:blue_regions, :blue_story_mode, :blue_campaign_started, :blue_campaign_mechanics,
        :blue_campaign_departure, :blue_traditional_starters].all? { |field|
@@ -148,14 +105,9 @@ module BlueMapIDLabRegionalStart
     fields = [:blue_regions, :blue_story_mode, :blue_campaign_started, :blue_campaign_mechanics,
               :blue_campaign_departure, :blue_traditional_starters]
     prior_metadata = fields.to_h { |field| [field, metadata.public_send(field)] }
-    party = $player.party
-    mon = Pokemon.new(starter, 5, $player)
+    prior_start = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     committed = false
     begin
-      unless pbAddToPartySilent(mon) && $player.party.equal?(party) && party.length == 1 &&
-             party.first.equal?(mon) && mon.species == starter && mon.level == 5
-        raise "MapID Lab: não foi possível preparar o Pokémon inicial."
-      end
       metadata.blue_regions = fresh
       BlueStory.choose_mode(:story)
       metadata.blue_traditional_starters = true
@@ -169,7 +121,7 @@ module BlueMapIDLabRegionalStart
       committed = true
     ensure
       unless committed
-        party.pop if party.length == 1 && party.first.equal?(mon)
+        $data_system.start_map_id, $data_system.start_x, $data_system.start_y = prior_start
         prior_metadata.each { |field, value| metadata.public_send("#{field}=", value) }
       end
     end
