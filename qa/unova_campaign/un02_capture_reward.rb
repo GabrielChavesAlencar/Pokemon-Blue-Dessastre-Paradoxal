@@ -10,15 +10,18 @@ module BlueUnovaCaptureTutorial
   def self.play
     return false if @playing
     state=BlueUnovaBiancaScene.progress
-    # Only an independently verified demonstration may eventually set PROOF.
-    # Walking here, seeing the group, or finishing Canal cannot set it.
-    return false unless state && state[GROUP]==true && state[PROOF]==true && state[DONE].nil?
+    # Walking here, seeing the group, or finishing Canal does not mint PROOF.
+    return false unless state && state[GROUP]==true && state[DONE].nil?
     return false unless $game_map && $game_map.map_id==4004 && $game_player &&
                         [$game_player.x,$game_player.y]==APPROACH && $game_player.direction==8
     return false unless $bag && $bag.respond_to?(:quantity) && $bag.respond_to?(:can_add?) && $bag.respond_to?(:add)
     return false unless $bag.can_add?(ITEM,COUNT)
     @playing=true
     begin
+      unless state[PROOF]==true
+        return false unless defined?(BlueUnovaCaptureDemo) && BlueUnovaCaptureDemo.run==true
+        state[PROOF]=true
+      end
       pbMessage(MESSAGE)
       before=$bag.quantity(ITEM)
       return false unless $bag.add(ITEM,COUNT) && $bag.quantity(ITEM)==before+COUNT

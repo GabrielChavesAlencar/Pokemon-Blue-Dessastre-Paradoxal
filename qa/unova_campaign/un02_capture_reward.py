@@ -27,7 +27,8 @@ ART="NPC_DPP_Professor_Oak"
 NATIVE_METHODS=("pbBattleTutorial","pbCatchTutorial","pbThrowPokeBall","pbThrow","pbThrowSuccess",
                 "pbStorePokemon","pbStartBattle","pbSetBattleRule","pbStartScene","pbAddPokemonSilent",
                 "pbOnAllBattlersFainted","pbAnimation","pbEndBattle","pbStartBattleSendOut",
-                "pbStartBattleCore","pbRecordAndStoreCaughtPokemon","pbWildBattle")
+                "pbStartBattleCore","pbRecordAndStoreCaughtPokemon","pbWildBattle","pbSetUpSides",
+                "pbDisplayMessage","pbDisplayPausedMessage","pbDisplayBriefMessage","pbGainExp")
 
 def inspect_api(stock):
     data=(stock/"Data/Scripts.rxdata").read_bytes()
@@ -50,6 +51,8 @@ def inspect_api(stock):
             match=re.search(r"^\s*def\s+(?:self\.)?"+name+r"\b[^\r\n]{0,130}",text,re.M)
             if match:
                 matches[name].append({"section":title,"signature":match[0].strip()})
+    require(all(matches[k] for k in ("pbSetUpSides","pbStartBattleSendOut","pbThrowPokeBall","pbThrowSuccess","pbEndBattle")),
+            "required native demo engine methods missing")
     return {"searched_sections":len(scripts), "method_definitions":matches,
             "tutorial_keyword_sections":tutorial_sections, "engine_demo_verified":False}
 

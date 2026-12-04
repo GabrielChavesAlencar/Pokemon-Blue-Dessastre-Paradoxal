@@ -9,6 +9,7 @@ on:
       - 'qa/unova_campaign/un02_town_map.*'
       - 'qa/unova_campaign/un02_route1_group.*'
       - 'qa/unova_campaign/un02_capture_reward.*'
+      - 'qa/unova_campaign/un02_capture_demo.rb'
 permissions:
   contents: read
 jobs:
