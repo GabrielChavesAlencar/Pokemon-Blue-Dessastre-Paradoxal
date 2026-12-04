@@ -20,6 +20,7 @@ from pathlib import Path
 from audit_johto import ROOT, checksum, read_map_data
 from build_johto_elm_lab_v1 import table_values
 from build_johto_events import EVENT_CLASSES, event_page, ruby
+from build_johto_warps_v1 import EXPECTED as WARP_OWNERS
 from stage import serialize
 from server.ruby_marshal import RubyData, RubyObject, loads, text
 
@@ -147,7 +148,7 @@ def walkable(grid: dict, x: int, y: int, *, cells: list[int] | None = None) -> b
     return True
 
 
-def audit_existing_warps(stage: dict, preview: Path, ids: dict, rooms: dict) -> list[dict]:
+def audit_existing_warps(preview: Path, ids: dict, rooms: dict) -> list[dict]:
     path = preview / "johto-warp-preview.json"
     report = read_json(path)
     if ((report.get("schema"), report.get("region"), report.get("status"),
@@ -160,39 +161,57 @@ def audit_existing_warps(stage: dict, preview: Path, ids: dict, rooms: dict) -> 
     actual = {}
     for sym, (world, _) in rooms.items():
         events = world.attrs.get("@events")
-        if not isinstance(events,dict):
+        if not isinstance(events, dict):
             fail("Eventos RMXP malformados: " + sym)
         for eid, ev in events.items():
-            if type(eid) is not int or not isinstance(ev,RubyObject) or ev.name != "RPG::Event":
+            if (type(eid) is not int or not isinstance(ev, RubyObject) or ev.name != "RPG::Event"
+                    or type(ev.attrs.get("@id")) is not int or ev.attrs["@id"] != eid):
                 fail("Evento não-confiável antes da etapa 08")
             name = text(ev.attrs.get("@name"))
             if name in actual:
                 fail("Evento duplicado: " + name)
             if name not in WARP_KEYS:
                 fail("Evento externo/desconhecido antes da etapa 08: " + name)
-            pages = ev.attrs.get("@pages")
-            if not isinstance(pages,list) or len(pages)!=1:
-                fail("Warp tem páginas não auditadas")
-            commands = pages[0].attrs.get("@list")
-            if not isinstance(commands,list) or [c.attrs.get("@code") for c in commands] != [201,0]:
-                fail("Warp sem comando 201 único")
-            actual[name] = (sym, ev, commands[0])
+            actual[name] = (sym, ev)
     if set(actual) != set(WARP_KEYS):
         fail("Etapa 07 foi alterada: faltam/excedem warps")
     checked = {}
+    occupied = {sym: set() for sym in rooms}
     for row in rows:
-        key,source,target = row.get("key"), row.get("source"), row.get("target")
-        if key not in WARP_KEYS or source not in ids or target not in ids or key in checked:
+        if not isinstance(row, dict):
+            fail("Linha de warp malformada na prova anterior")
+        key, source, target = row.get("key"), row.get("source"), row.get("target")
+        if (not isinstance(key, str) or key in checked or WARP_OWNERS.get(key) != (source, target)
+                or row.get("verified_in_engine") is not False):
             fail("Warp inesperado na prova anterior")
-        sym,ev,cmd = actual[key]
-        if (sym!=source or row.get("source_id")!=ids[source] or
-                row.get("destination_id")!=ids[target] or
-                (ev.attrs.get("@x"), ev.attrs.get("@y")) != (row.get("x"),row.get("y")) or
-                cmd.attrs.get("@parameters")[:4]!=[
-                    0,ids[target],row.get("arrival_x"),row.get("arrival_y")
-                ]):
+        sym, ev = actual[key]
+        if any(type(row.get(field)) is not int for field in
+               ("x", "y", "arrival_x", "arrival_y", "source_id", "destination_id")):
+            fail("Warp da etapa 07 com ID/coordenada inválida: " + key)
+        xy, landing = (row["x"], row["y"]), (row["arrival_x"], row["arrival_y"])
+        if (sym != source or row["source_id"] != ids[source] or row["destination_id"] != ids[target]
+                or (ev.attrs.get("@x"), ev.attrs.get("@y")) != xy
+                or any(type(ev.attrs.get(field)) is not int for field in ("@x", "@y"))
+                or xy in occupied[source] or not walkable(rooms[source][1], *xy)
+                or not walkable(rooms[target][1], *landing)):
             fail("Warp da etapa 07 adulterado: " + key)
+        # Verify the complete producer page, not only the 201 opcode and
+        # first four parameters. Hashes from the mutable prior report alone
+        # cannot catch a self-consistent but dead or wrongly facing door.
+        expected_page = event_page(warp=(ids[target], *landing), touch=True)
+        pages = ev.attrs.get("@pages")
+        if (not isinstance(pages, list) or len(pages) != 1 or not isinstance(pages[0], RubyObject)
+                or serialize(pages[0], EVENT_CLASSES) != serialize(expected_page, EVENT_CLASSES)):
+            fail("Página de toque/transferência da etapa 07 adulterada: " + key)
+        occupied[source].add(xy)
         checked[key] = row
+    for key, row in checked.items():
+        reverse_key = row.get("reverse_key")
+        reverse = checked.get(reverse_key) if isinstance(reverse_key, str) else None
+        if (not reverse or reverse.get("reverse_key") != key
+                or (reverse["source"], reverse["target"]) != (row["target"], row["source"])
+                or (row["arrival_x"], row["arrival_y"]) in occupied[row["target"]]):
+            fail("Retorno ausente ou chegada sobre warp: " + key)
     digests = report.get("warped_map_sha256", {})
     for sym,(world,_) in rooms.items():
         mid = ids[sym]
@@ -232,7 +251,7 @@ def compile_story(spec: dict, preview: Path, sprites: Path) -> tuple[dict, dict[
     rooms = {}
     for sym in sorted(required):
         rooms[sym]=load_map(preview,tiles,ids[sym])
-    old_warps = audit_existing_warps(stage,preview,ids,rooms)
+    old_warps = audit_existing_warps(preview,ids,rooms)
     if not sprites.is_dir() or sprites.is_symlink():
         fail("Graphics/Characters nativo ausente/ligado")
     for sprite in ("NPC_GSC_Mom","NPC_HGSS_Professor_Elm","NPC_HGSS_Silver","Object_Ball"):

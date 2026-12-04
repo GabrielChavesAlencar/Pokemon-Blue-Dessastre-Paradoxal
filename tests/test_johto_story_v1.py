@@ -152,6 +152,80 @@ class JohtoStoryEventsOfflineTests(unittest.TestCase):
                          b"BlueJohtoPilot.choose_starter_from_ball(:TOTODILE)")
         self.assertFalse(any(b"BlueJohtoPilot.choose_starter("==value for value in scripts.values()))
 
+    def rewrite_warp(self, key, mutate, mutate_report=None):
+        proof_file = self.preview/"johto-warp-preview.json"
+        proof = json.loads(proof_file.read_text("utf-8"))
+        row = next(w for w in proof["warps"] if w["key"] == key)
+        candidate = self.preview/"Data"/f"Map{row['source_id']:03d}.rxdata"
+        obj = read_map_data(candidate)
+        ev = next(e for e in obj.attrs["@events"].values() if e.attrs["@name"] == key.encode("ascii"))
+        mutate(ev)
+        candidate.write_bytes(serialize(obj, EVENT_CLASSES))
+        if mutate_report is not None:
+            mutate_report(row, proof)
+        # A self-consistent updated report still may not authorize a bad warp.
+        proof["warped_map_sha256"][str(row["source_id"])] = checksum(candidate)
+        proof_file.write_text(json.dumps(proof), encoding="utf-8")
+
+    def test_stage08_refuses_dead_or_wrongly_facing_doors_with_updated_hash(self):
+        key = "JH_TOWN_TO_ELM_LAB"
+        for field in ("action", "solid", "conditional", "facing", "fade", "extra_parameter"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                self.preview, self.sprites, _ = make_fixture(Path(tmp))
+
+                def mutate(ev):
+                    page = ev.attrs["@pages"][0].attrs
+                    params = page["@list"][0].attrs["@parameters"]
+                    if field == "action":
+                        page["@trigger"] = 0
+                    elif field == "solid":
+                        page["@through"] = False
+                    elif field == "conditional":
+                        page["@condition"].attrs["@self_switch_valid"] = True
+                    elif field == "facing":
+                        params[4] = 8
+                    elif field == "fade":
+                        params[5] = 1
+                    else:
+                        params.append(99)
+
+                self.rewrite_warp(key, mutate)
+                with self.assertRaisesRegex(ValueError, "Página de toque/transferência"):
+                    compile_story(STORY_SPEC, self.preview, self.sprites)
+
+    def test_stage08_refuses_self_consistent_destination_owner_switch(self):
+        key = "JH_TOWN_TO_ELM_LAB"
+
+        def mutate(ev):
+            ev.attrs["@pages"][0].attrs["@list"][0].attrs["@parameters"][1] = 675
+
+        def alter_proof(row, _):
+            row.update(target="JOHTO_NEW_BARK_PLAYER_HOME_1F", destination_id=675)
+
+        self.rewrite_warp(key, mutate, alter_proof)
+        with self.assertRaisesRegex(ValueError, "Warp inesperado"):
+            compile_story(STORY_SPEC, self.preview, self.sprites)
+
+    def test_stage08_refuses_landings_on_the_return_trigger_and_broken_pairing(self):
+        key = "JH_TOWN_TO_ELM_LAB"
+        for bad_kind in ("loop", "pair"):
+            with self.subTest(bad_kind=bad_kind), tempfile.TemporaryDirectory() as tmp:
+                self.preview, self.sprites, _ = make_fixture(Path(tmp))
+
+                def mutate(ev):
+                    if bad_kind == "loop":
+                        ev.attrs["@pages"][0].attrs["@list"][0].attrs["@parameters"][2:4] = [9, 12]
+
+                def alter_proof(row, _):
+                    if bad_kind == "loop":
+                        row.update(arrival_x=9, arrival_y=12)
+                    else:
+                        row["reverse_key"] = key
+
+                self.rewrite_warp(key, mutate, alter_proof)
+                with self.assertRaisesRegex(ValueError, "Retorno ausente ou chegada sobre warp"):
+                    compile_story(STORY_SPEC, self.preview, self.sprites)
+
     def test_incorrect_static_ball_fails_closed(self):
         obj=read_map_data(self.preview/"Data/Map676.rxdata")
         shape,cells=self.decode_table(obj.attrs["@data"].data)
