@@ -9,6 +9,7 @@ import subprocess
 import sys
 import zlib
 from collections import deque
+import re
 
 from kanto_reindexed_build import MARKER as KANTO_MARKER, stage_verified
 from paldea_cabo_poco import (
@@ -87,8 +88,19 @@ def inject(raw):
     hook = "    Game.set_up_system"
     need(script.count(hook) == 1 and "PaldeaCaboPocoNative" not in script, "unexpected proof hook")
     test = '''    begin
-      load "Data/paldea_cabo_poco_native.rb"
-      PaldeaCaboPocoNative.run
+      case ENV.fetch("BLUE_PALDEA_CABO_POCO_MODE")
+      when "prepare"
+        root = File.realpath(ENV.fetch("BLUE_PALDEA_CABO_POCO_PROFILE"))
+        nonce = ENV.fetch("BLUE_PALDEA_CABO_POCO_NONCE")
+        raise "invalid Kanto-only compile fixture" unless File.basename(root).casecmp?("blue-paldea-cabo-poco-profile") &&
+          nonce.match?(/\\A[0-9a-f]{24}\\z/) && !File.exist?("Data/Map8000.rxdata")
+        File.binwrite(File.join(root,"prepare.txt"), [nonce, "KANTO_COMPILED_WITHOUT_8000"].join(","))
+      when "walk"
+        load "Data/paldea_cabo_poco_native.rb"
+        PaldeaCaboPocoNative.run
+      else
+        raise "unknown Cabo Poco proof mode"
+      end
     rescue Exception => error
       File.binwrite("Data/blue-paldea-cabo-poco-error.txt", error.full_message)
       exit! 1
@@ -111,26 +123,8 @@ def run(game, kanto_receipt, mesa, receipt):
          "missing verified Kanto predecessor")
     data = game / "Data"
     proof, error = data / "blue-paldea-cabo-poco-pass.txt", data / "blue-paldea-cabo-poco-error.txt"
-    protected = ("Data/Map276.rxdata", "Data/Map278.rxdata", "Data/Tilesets.rxdata")
-    baseline = {name:read(game, name) for name in protected}
-    hashes = lambda items: {name:hashlib.sha256(raw).hexdigest() for name,raw in items.items()}
-    previous = hashes(baseline)
     for path in (data / "Map8000.rxdata", data / PROBE, data / ROUTE, proof, error):
         need(not os.path.lexists(path), "overlay or proof output already present")
-    spec = json_read(HERE / "paldea_cabo_poco_layout.json")
-    files, staged = stage_payload(lambda rel:read(game, rel), "installed", spec,
-                                  json_read(HERE / "extended_registry.json"),
-                                  json_read(HERE / "paldea_lab_candidate.json"))
-    _, _, passage, _ = anchor_pallet(lambda rel:read(game, rel), "installed")
-    steps = plan_route(spec, layout(spec), passage)
-    walks = sum(row[3] for row in steps)
-    denials = len(steps) - walks
-    need(walks == 132 and denials == 6, "fixed itinerary changed; review all native coordinates")
-    for name, payload in files.items():
-        (game/name).write_bytes(payload)
-    need(all(read(game, name) == raw for name,raw in baseline.items()), "pilot overlay wrote protected Kanto files")
-    shutil.copy2(Path(__file__).with_suffix(".rb"), data / PROBE)
-    (data / ROUTE).write_bytes(serialize([staged["palette_id"], spec["landmarks"]["spawn"], steps]))
     scripts = data / "Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     for f in ("opengl32.dll", "libglapi.dll", "libgallium_wgl.dll"):
@@ -147,49 +141,90 @@ def run(game, kanto_receipt, mesa, receipt):
     env.update(APPDATA=str(profile/"appdata"), LOCALAPPDATA=str(profile/"local"),
                USERPROFILE=str(profile/"home"), BLUE_PALDEA_CABO_POCO_PROFILE=str(profile),
                BLUE_PALDEA_CABO_POCO_NONCE=nonce, GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+
+    def execute(mode, witness, expected, attempts):
+        for i in range(1, attempts+1):
+            logfile = profile / f"process-{mode}-{i}.txt"
+            with logfile.open("xb") as log:
+                proc = subprocess.Popen([str(game/"Game.exe")], cwd=game, stdin=subprocess.DEVNULL,
+                                        stdout=log, stderr=subprocess.STDOUT,
+                                        env={**env,"BLUE_PALDEA_CABO_POCO_MODE":mode})
+                try:
+                    status = proc.wait(timeout=180)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    status = "timeout"
+            if error.exists():
+                raise RuntimeError(error.read_text(encoding="utf8", errors="replace")[-9000:])
+            tail = logfile.read_text(encoding="utf8", errors="replace")[-7000:]
+            need(status == 0, f"Game.exe failed ({mode}/{status}):\n{tail}")
+            if witness.exists():
+                need(witness.read_text(encoding="ascii") == expected, "wrong Game.exe receipt")
+                return i
+            need(i < attempts, f"missing Game.exe evidence ({mode}):\n{tail}")
+        raise AssertionError("unreachable recipe")
+
+    def clean_runtime():
+        need((data / "PluginScripts.rxdata").is_file(), "native compiler plugin cache missing")
+        need(not (data / "blue-compile-request.txt").exists(), "native compile request not consumed")
+        need(not any((profile/"saves").iterdir()), "native terrain proof wrote a save")
+
+    # Establish the exact post-compile Kanto baseline BEFORE mounting the
+    # new terrain: the stock compiler can normalize map events on first boot.
+    compiled = execute("prepare", profile/"prepare.txt", f"{nonce},KANTO_COMPILED_WITHOUT_8000", 2)
+    clean_runtime()
+    need(not (data / "Map8000.rxdata").exists(), "Cabo Poco present during Kanto-only compile")
+    print("MAPID_PALDEA_KANTO_BASE_PRECOMPILED_BEFORE_OVERLAY", flush=True)
+
+    spec = json_read(HERE / "paldea_cabo_poco_layout.json")
+    files, staged = stage_payload(lambda rel:read(game, rel), "installed", spec,
+                                  json_read(HERE / "extended_registry.json"),
+                                  json_read(HERE / "paldea_lab_candidate.json"))
+    _, _, passage, art = anchor_pallet(lambda rel:read(game, rel), "installed")
+    steps = plan_route(spec, layout(spec), passage)
+    walks = sum(row[3] for row in steps)
+    denials = len(steps) - walks
+    need(walks == 132 and denials == 6, "fixed itinerary changed; review all native coordinates")
+
+    def map_names():
+        return {f"Data/{p.name}" for p in data.iterdir()
+                if re.fullmatch(r"Map[0-9]+\.rxdata",p.name,re.IGNORECASE)}
+
+    baseline_maps = map_names()
+    need(len(baseline_maps) == 385 and "Data/Map8000.rxdata" not in baseline_maps,
+         "expected exactly 207 Decades and 178 audited Kanto maps")
+    protected = sorted(baseline_maps | {"Data/Tilesets.rxdata", "Data/map_connections.dat",
+                                        f"Graphics/Tilesets/{art}.png"})
+    fingerprints = lambda: {
+        name:hashlib.sha256(read(game,name)).hexdigest() for name in protected
+    }
+    previous = fingerprints()
+    connections = loads(read(game,"Data/map_connections.dat"))
+    need(isinstance(connections,list) and
+         all(isinstance(row,list) and len(row) >= 4 and ID not in (row[0],row[3]) for row in connections),
+         "compiled predecessor already links Cabo Poco")
+    for name, payload in files.items():
+        (game/name).write_bytes(payload)
+    need(fingerprints() == previous, "pilot overlay wrote protected compiled files")
+    shutil.copy2(Path(__file__).with_suffix(".rb"), data / PROBE)
+    (data / ROUTE).write_bytes(serialize([staged["palette_id"], spec["landmarks"]["spawn"], steps]))
     print("MAPID_PALDEA_CP02_OVERLAY_STAGED", flush=True)
-    for i in (1, 2):
-        logfile = profile / f"process-{i}.txt"
-        with logfile.open("xb") as log:
-            proc = subprocess.Popen([str(game/"Game.exe")], cwd=game, stdin=subprocess.DEVNULL,
-                                    stdout=log, stderr=subprocess.STDOUT, env=env)
-            try:
-                status = proc.wait(timeout=180)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
-                status = "timeout"
-        if error.exists():
-            raise RuntimeError(error.read_text(encoding="utf8", errors="replace")[-9000:])
-        tail = logfile.read_text(encoding="utf8", errors="replace")[-7000:]
-        need(status == 0, f"Game.exe failed ({status}):\n{tail}")
-        if proof.exists():
-            need(proof.read_text(encoding="ascii") == f"{nonce},{MARKER},{ID},{walks},{denials}",
-                 "wrong Game.exe receipt")
-            print(f"MAPID_PALDEA_CP02_ENGINE_WALK_RECEIPT_OK moves={walks} denied={denials}", flush=True)
-            break
-        if i == 2:
-            raise RuntimeError("missing native proof after compile:\n"+tail)
-    need((data / "PluginScripts.rxdata").is_file(), "native compiler plugin cache missing")
-    need(not (data / "blue-compile-request.txt").exists(), "native compile request not consumed")
-    need(not any((profile/"saves").iterdir()), "native terrain proof wrote a save")
-    after = {name:read(game,name) for name in protected}
-    later = hashes(after)
-    reserialized = []
-    for name, raw in baseline.items():
-        changed = raw != after[name]
-        if not changed:
-            continue
-        before_object, after_object = loads(raw), loads(after[name])
-        fields = ([k for k,v in before_object.attrs.items() if after_object.attrs.get(k) != v]
-                  if hasattr(before_object,"attrs") and hasattr(after_object,"attrs") else [])
-        print(f"Compiler byte drift {name}: {previous[name]} -> {later[name]}; differing fields {fields}", flush=True)
-        need(before_object == after_object, f"native compiler changed protected RPG objects: {name} {fields}")
-        reserialized.append(name)
+    executed = execute("walk", proof, f"{nonce},{MARKER},{ID},{walks},{denials}", 1)
+    print(f"MAPID_PALDEA_CP02_ENGINE_WALK_RECEIPT_OK moves={walks} denied={denials}", flush=True)
+
+    clean_runtime()
+    need(map_names() == baseline_maps | {"Data/Map8000.rxdata"}, "native walk changed map inventory")
+    later = fingerprints()
+    differences = [name for name in protected if previous[name] != later[name]]
+    need(not differences, f"native proof modified compiled maps or shared assets: {differences[:12]}")
+    for name, payload in files.items():
+        need(read(game,name) == payload, f"native proof rewrote staged map or index: {name}")
     staged.update(marker=MARKER, native_gameplay_tested=True, native_test_scope="C01 terrain only",
                   verified_move_count=walks, blocked_attempt_count=denials,
-                  launched_game_processes=i, protected_stage_sha256=previous, protected_runtime_sha256=later,
-                  protected_compiler_reserialized=reserialized, save_files_written=0)
+                  kanto_compile_attempts=compiled, walk_process_attempts=executed,
+                  previous_maps_preserved=len(baseline_maps), protected_asset_count=len(protected),
+                  save_files_written=0)
     with receipt.open("x", encoding="utf8") as out:
         json.dump(staged, out, indent=2)
         out.write("\n")

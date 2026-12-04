@@ -81,7 +81,9 @@ Android, NPC regional, publicação, `main` e Blue-Story estão fora.
 
 `paldea_cabo_poco_native.py` monta o mesmo lote sobre um Kanto reindexado
 descartável de 178 mapas no runner e só injeta a sonda no Game.exe de QA.
-Compara os hashes de Pallet, Viridian e da tabela de tilesets antes/depois.
+Compila primeiro o Kanto sozinho. Depois compara os bytes de 385 mapas,
+a tabela de tilesets, a arte de Kanto e as conexões, a partir desse
+exemplar compilado.
 O trajeto fixo requer 132 movimentos no motor, incluindo a ida e a volta
 por cada escadaria, as duas fachadas, o quintal, a quadra e a areia. Também
 tenta seis movimentos que devem ser recusados: duas fachadas, a barreira
