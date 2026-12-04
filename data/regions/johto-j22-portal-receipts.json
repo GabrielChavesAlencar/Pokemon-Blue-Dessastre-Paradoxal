@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "region": "JOHTO",
+  "scope": "detached_campaign_status",
+  "receipt_policy": "Metadados e marcadores conferidos na execução/primeira tentativa pelos jobs GitHub Actions da origem. Este arquivo não revalida autenticação offline nem autoriza instalação/publicação.",
+  "existing_portal_scope": {
+    "source": "site/public/data/johto-pilot.json",
+    "stage": "authored_pilot_catalog",
+    "campaign_playable": false,
+    "public_release": false
+  },
+  "recommended_pilot_note": "Catálogo de referência da prévia New Bark a Violet. Equipes e encontros exibem níveis-base do catálogo e não comprovam compilação ou campanha jogável. A chegada via NPC foi testada separadamente no MapID Lab Windows; ela não valida a campanha.",
+  "receipts": [
+    {
+      "id": "mapid_lab_terrain",
+      "run_id": 46880453721,
+      "job_id": 143457781433,
+      "head_sha": "e1ed2628b8390fffe8eb43821e0ca97a81f21b61",
+      "run_attempt": 1,
+      "kind": "native_terrain_lab",
+      "accepted_campaign_phase_ids": [],
+      "marker": "MAPID_JOHTO_JR06B_NATIVE_74_LOADS_42_CONNECTIONS_TWO_SEAMS_OK",
+      "meaning": "74 mapas abriram, 42 conexões compilaram, 2 travessias foram testadas; não comprova progressão"
+    },
+    {
+      "id": "mapid_lab_npc_travel",
+      "run_id": 47191916158,
+      "job_id": 144559431225,
+      "head_sha": "5e2618daf3cdaf729ef1b6666cb4ee3d01c15fdf",
+      "run_attempt": 1,
+      "kind": "native_travel_lab",
+      "accepted_campaign_phase_ids": [],
+      "marker": "arrived_JOHTO=1002,13,35,party_preserved=1,badges=0",
+      "meaning": "Agente chega a New Bark 1002; não percorre a abertura da campanha"
+    },
+    {
+      "id": "campaign_authored_encounters",
+      "run_id": 47310231864,
+      "job_id": 144963405120,
+      "head_sha": "b570273756b3e524f53ebf91053dde591818bb03",
+      "run_attempt": 1,
+      "kind": "authored_source_only",
+      "accepted_campaign_phase_ids": [],
+      "marker": "JOHTO_J21_INTENDED_ENCOUNTER_PBS_ONLY",
+      "meaning": "7 chaves, 11 métodos e 36 slots pretendidos; zero métodos observados no motor"
+    }
+  ]
+}

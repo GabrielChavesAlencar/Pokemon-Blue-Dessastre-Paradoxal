@@ -75,3 +75,7 @@ Os gates abaixo são critérios de saída, não declaração de que os lotes pas
 | Progresso, QA e publicação | objetivo verificável de cada matriz, sem contagem por arquivos | Acesso por NPC separado do total de mapas e da história; testes estáticos separados de gameplay; publicação só depois de aceite, com link/versão/hash. |
 
 **Próximo gate físico do Ice Path/Dark Cave:** pontos de gatilho, chegada e retorno legítimos e reprodutíveis no terreno, incluindo trilhos de gelo/rochas e separação de água, gelo, pontes e desníveis. A fonte oficial contém zero eventos nos mapas do recorte. Não vou transformar o gráfico local em coordenadas oficiais, nem usar um pacote antigo como prova do moderno; manter o restante do desenvolvimento em paralelo.
+
+### J22/J23: classificação separada das provas de status
+
+[Auditoria destacada de portal e evidências](J22_STATUS_PORTAL_RECIBOS.md): a chegada via NPC, os 74 carregamentos de terrenos do laboratório e o PBS J21 fonte não promovem fases da campanha. O recorte 04–16 segue 0/13 jogáveis e 0/13 com QA integral, sem deploy.
