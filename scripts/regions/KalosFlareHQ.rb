@@ -2,6 +2,7 @@
 module BlueKalosFlareHQ
   READY_FILE = "Data/blue-kalos-flare-hq-perimeter-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_FLARE_HQ_PERIMETER_V1_READY".freeze
+  DOSSIER_EVENT = [4302, "HQ_LOCATION_DOSSIER", 12, 4].freeze
   TRAINERS = {
     xerosic: [:BLUE_KALOS_FLARE_XEROSIC, "Xerosic"],
     sentry: [:BLUE_KALOS_HQ_SENTRY, "Entrada"],
@@ -61,8 +62,9 @@ module BlueKalosFlareHQ
   end
 
   def self.dossier
-    local = flags
-    return false unless local && archive_open?
+    local, map, actor = flags, $game_map, $game_player
+    return false unless local && archive_open? &&
+                        BlueKalosLysandreEntry.event_contact?(DOSSIER_EVENT, map, actor)
     unless won?(local, :xerosic)
       pbMessage(_INTL("Xerosic ainda controla este arquivo."))
       return false

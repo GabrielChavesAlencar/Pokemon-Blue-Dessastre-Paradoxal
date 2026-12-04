@@ -1,0 +1,32 @@
+name: "Kalos · K11 estante, credenciais e dossiê comuns"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k11-prebranch.yml'
+      - 'tests/kalos_campaign_k11_prebranch.rb'
+      - 'scripts/regions/KalosLysandreEntry.rb'
+      - 'scripts/regions/KalosFlareHQ.rb'
+      - 'scripts/regions/kalos_lysandre_entry.py'
+      - 'scripts/regions/kalos_flare_hq.py'
+permissions:
+  contents: read
+jobs:
+  source-prebranch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosLysandreEntry.rb
+            /scripts/regions/KalosLysandreWings.rb
+            /scripts/regions/KalosFlareHQ.rb
+            /scripts/regions/kalos_lysandre_entry.py
+            /scripts/regions/kalos_flare_hq.py
+            /tests/kalos_campaign_k11_prebranch.rb
+      - name: Testar o caminho comum antes da decisão X/Y sem motor
+        run: ruby tests/kalos_campaign_k11_prebranch.rb

@@ -2,6 +2,7 @@
 module BlueKalosLysandreEntry
   READY_FILE = "Data/blue-kalos-lysandre-entry-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_LYSANDRE_ENTRY_V1_READY".freeze
+  SHELF_EVENT = [4103, "LYSANDRE_SHELF", 12, 4].freeze
   TRAINERS = {
     server: [:BLUE_KALOS_LYSANDRE_STAFF_M, "Balcao", "kalos_lysandre_server_won"],
     barista: [:BLUE_KALOS_LYSANDRE_STAFF_F, "Salao", "kalos_lysandre_barista_won"],
@@ -64,19 +65,39 @@ module BlueKalosLysandreEntry
     pbMessage(_INTL("Notícia da Flare: há movimentação no Café Lysandre. A fachada fica no lado sudeste da Avenida Sul de Lumiose."))
   end
 
+  # Common route before any version-specific choice at the Flare HQ.
+  def self.event_contact?(spec, map, actor)
+    return false unless map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    events = map.events
+    return false unless events.is_a?(Hash)
+    id, name, x, y = spec
+    event = events[id]
+    !!(event && event.id == id && event.name == name && event.map_id == map.map_id &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.shelf
-    local = flags
-    return false unless local && cafe_open?
+    return false if @shelf_active
+    local, map, actor = flags, $game_map, $game_player
+    return false unless local && cafe_open? && event_contact?(SHELF_EVENT, map, actor)
     return lab_blocked unless staff_clear?(local)
     if local["kalos_lysandre_shelf_open"] == true
       pbMessage(_INTL("A abertura atrás da estante está livre."))
       return false
     end
-    return false unless pbConfirmMessage(_INTL("A estante esconde um trinco. Abrir?"))
-    return false unless flags.equal?(local) && cafe_open? && staff_clear?(local)
-    local["kalos_lysandre_shelf_open"] = true
-    pbMessage(_INTL("A passagem secreta para a recepção se abriu."))
-    true
+    @shelf_active = true
+    begin
+      return false unless pbConfirmMessage(_INTL("A estante esconde um trinco. Abrir?"))
+      return false unless flags.equal?(local) && cafe_open? && staff_clear?(local) &&
+                          local["kalos_lysandre_shelf_open"] != true &&
+                          event_contact?(SHELF_EVENT, map, actor)
+      local["kalos_lysandre_shelf_open"] = true
+      pbMessage(_INTL("A passagem secreta para a recepção se abriu."))
+      true
+    ensure
+      @shelf_active = false
+    end
   end
 
   def self.reception
