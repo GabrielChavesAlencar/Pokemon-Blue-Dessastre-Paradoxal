@@ -242,34 +242,65 @@ module BlueKalosBallFactory
     true
   end
 
+  def self.president_contact?(local, map, actor, player)
+    return false unless local && flags.equal?(local) && factory_open? &&
+                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player)
+    events = map.events
+    event = events[3404] if events.is_a?(Hash)
+    !!(event && event.id == 3404 && event.map_id == map.map_id &&
+       ["PRESIDENCIA", "KALOS_FACTORY_PRESIDENCIA"].include?(event.name) &&
+       [event.x, event.y] == [12, 4] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.president
-    local = flags
-    return false unless local && factory_open?
+    return false if @president_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return false unless president_contact?(local, map, actor, player)
     unless combat_complete?
       pbMessage(_INTL("Presidente: A Flare ainda está ocupando o escritório. A produção não pode voltar."))
       return false
     end
-    unless factory_safe?
-      local[PREFIX + "restored"] = true
-      pbMessage(_INTL("Presidente: A fábrica está segura. Vou retomar a produção e agradecer com dois presentes."))
-    end
-    given_now = false
-    pending = false
-    REWARDS.each do |item, receipt|
-      next if local[PREFIX + receipt] == true
-      return given_now unless flags.equal?(local) && factory_safe?
-      if GameData::Item.try_get(item) && pbReceiveItem(item)
-        local[PREFIX + receipt] = true
-        given_now = true
-      else
-        pending = true
+    @president_active = true
+    begin
+      unless factory_safe?
+        local[PREFIX + "restored"] = true
+        pbMessage(_INTL("Presidente: A fábrica está segura. Vou retomar a produção e agradecer com dois presentes."))
       end
+      given_now = false
+      pending = false
+      REWARDS.each do |item, receipt|
+        key = PREFIX + receipt
+        next if local[key] == true
+        return given_now unless president_contact?(local, map, actor, player) && factory_safe?
+        bag = $bag
+        entry = GameData::Item.try_get(item) if defined?(GameData::Item)
+        unless entry && entry.id == item && bag && bag.respond_to?(:quantity) && bag.respond_to?(:add_all)
+          pending = true
+          next
+        end
+        before = bag.quantity(item)
+        unless before.is_a?(Integer) && before >= 0 && bag.add_all(item, 1)
+          pending = true
+          next
+        end
+        # Native add_all is synchronous and has no UI. Record the delivery before dialogue.
+        return given_now unless $bag.equal?(bag) && bag.quantity(item) == before + 1 &&
+                                president_contact?(local, map, actor, player) && factory_safe?
+        local[key] = true
+        given_now = true
+        pbMessage(_INTL("Presidente: Você recebeu {1}.", entry.portion_name))
+      end
+      return given_now unless president_contact?(local, map, actor, player) && factory_safe?
+      if pending
+        pbMessage(_INTL("Presidente: O que não coube fica guardado aqui. Volte com espaço na mochila."))
+      elsif !given_now
+        pbMessage(_INTL("Presidente: A fábrica já voltou ao trabalho, e você recebeu os dois presentes."))
+      end
+      given_now
+    ensure
+      @president_active = false
     end
-    if pending
-      pbMessage(_INTL("Presidente: O que não coube fica guardado aqui. Volte com espaço na mochila."))
-    elsif !given_now
-      pbMessage(_INTL("Presidente: A fábrica já voltou ao trabalho, e você recebeu os dois presentes."))
-    end
-    given_now
   end
 end

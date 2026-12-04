@@ -168,3 +168,57 @@ assert("repeat launched another battle") {
     $launches.uniq == [[[:BLUE_KALOS_FACTORY_SCIENTIST, "Celosia", 0], [:BLUE_KALOS_FACTORY_SCIENTIST, "Bryony", 0]]]
 }
 puts "KALOS_FACTORY_PAIR_PRODUCTION_CONTRACT_OK"
+
+module GameData
+  module Item
+    Entry = Struct.new(:id, :portion_name)
+    def self.try_get(item); Entry.new(item, item.to_s); end
+  end
+end
+Bag = Struct.new(:items, :blocked) do
+  def quantity(item); items.fetch(item, 0); end
+  def add_all(item, count)
+    return false if blocked.include?(item)
+    items[item] = quantity(item) + count
+    true
+  end
+end
+def F.factory_open?; true; end
+def pbMessage(message)
+  if $interrupt_gift && message == "Presidente: Você recebeu {1}."
+    $interrupt_gift = false
+    raise "gift message interrupted"
+  end
+end
+$bag = Bag.new({}, [])
+president = Evt.new(3404, "KALOS_FACTORY_PRESIDENCIA", $game_map.map_id, 12, 4)
+$game_map.events[president.id] = president
+assert("cannot restore or deliver away from presidency") { !F.president && !F.factory_safe? && $bag.items.empty? }
+$game_player.event = president
+$flags["kalos_factory_bryony_won"] = false
+assert("cannot restore or deliver before both scientist victories") { !F.president && !F.factory_safe? && $bag.items.empty? }
+$flags["kalos_factory_bryony_won"] = true
+$bag.blocked = [:BIGNUGGET]
+$interrupt_gift = true
+begin
+  F.president
+  raise "gift UI interruption not exercised"
+rescue RuntimeError => e
+  raise unless e.message == "gift message interrupted"
+end
+assert("interruption must not forget already delivered gift") {
+  F.factory_safe? && $flags["kalos_factory_master_ball_given"] && $bag.quantity(:MASTERBALL) == 1
+}
+assert("full pocket neither grants item nor writes receipt") {
+  !F.president && $bag.quantity(:MASTERBALL) == 1 &&
+    $bag.quantity(:BIGNUGGET).zero? && !$flags["kalos_factory_big_nugget_given"]
+}
+$bag.blocked.clear
+assert("retry must deliver only the previously pending gift") {
+  F.president && $flags["kalos_factory_big_nugget_given"] &&
+    $bag.items == { MASTERBALL: 1, BIGNUGGET: 1 }
+}
+assert("repeated conversation cannot duplicate gifts") {
+  !F.president && $bag.items == { MASTERBALL: 1, BIGNUGGET: 1 }
+}
+puts "KALOS_FACTORY_PRESIDENCY_REWARD_CONTRACT_OK"
