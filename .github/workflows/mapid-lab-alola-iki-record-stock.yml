@@ -1,0 +1,36 @@
+name: Alola AL01f - recursos e registros do retorno a Iki
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-seam-contract]
+    paths:
+      - '.github/workflows/mapid-lab-alola-iki-record-stock.yml'
+      - 'qa/mapid_lab/alola_iki_stock_record_evidence*'
+permissions:
+  contents: read
+jobs:
+  source-only-iki-records:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            server/ruby_marshal.py
+            qa/mapid_lab/alola_iki_stock_record_evidence*
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_welcome_iki_gate.py
+            qa/mapid_lab/alola_bridge_rescue_rule.py
+      - name: Auditar uma folha autêntica e a fonte de disponibilidade dos registros
+        run: |
+          set -euo pipefail
+          export ALOLA_IKI_STOCK="$(mktemp -d "$RUNNER_TEMP/alola-stock-iki.XXXXXXXX")"
+          src='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          for res in Data/Scripts.rxdata Data/PluginScripts.rxdata Graphics/Characters/NPC_USUM_Kukui.png; do
+            curl --proto '=https' --fail --silent --show-error --max-time 30 --retry 2 --output "$ALOLA_IKI_STOCK/${res##*/}" "$src/$res"
+          done
+          PYTHONPATH="$PWD" python -B -m unittest discover -s qa/mapid_lab -p 'alola_iki_stock_record_evidence_test.py' -v
+          PYTHONPATH="$PWD" python -B qa/mapid_lab/alola_iki_stock_record_evidence.py "$ALOLA_IKI_STOCK" qa/mapid_lab/alola_iki_layout.json
+          echo MAPID_ALOLA_IKI_STOCK_KUKUI_DEX_SOURCE_OK
