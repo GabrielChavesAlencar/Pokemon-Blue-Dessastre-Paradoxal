@@ -1,0 +1,37 @@
+name: "Blue MapID Lab AP06d - revisão leve da prova estacionada"
+on:
+  push:
+    branches: [qa/mapid-pilot-alola-iki]
+    paths:
+      - '.github/workflows/mapid-lab-alola-hau-native-check.yml'
+      - 'qa/mapid_lab/alola_hau_native_*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-ap06d-alola-hau-native-preflight
+  cancel-in-progress: true
+jobs:
+  parked-check:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hau_native_*
+            .github/workflows/mapid-lab-alola-hau-native-parked.yml
+      - name: Validar sintaxe e testemunha sem rodar o jogo
+        run: |
+          python -c 'from pathlib import Path; f=Path("qa/mapid_lab/alola_hau_native_runner.py"); compile(f.read_bytes(),str(f),"exec")'
+          ruby -c qa/mapid_lab/alola_hau_native_probe.rb
+          ruby -c qa/mapid_lab/alola_hau_native_witness.rb
+          ruby qa/mapid_lab/alola_hau_native_witness_test.rb
+      - name: Garantir que o ramo de implementação nunca inicia Windows
+        run: |
+          grep -F 'branches: [qa/mapid-pilot-alola-hau-native]' .github/workflows/mapid-lab-alola-hau-native-parked.yml
+          ! grep -F 'refs/heads/qa/mapid-pilot-alola-iki' .github/workflows/mapid-lab-alola-hau-native-parked.yml
