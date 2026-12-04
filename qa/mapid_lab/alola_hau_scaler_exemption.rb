@@ -43,7 +43,14 @@ module AlolaFirstHauRoster
   # Invalid cases yield to unchanged normal rules rather than turning them off.
   def self.with_attempt(map:, player:, interpreter:, event:, attempt:, trainer:)
     previous=Thread.current[STATE_KEY]
-    return yield if previous
+    if previous
+      Thread.current[STATE_KEY]=nil
+      begin
+        return yield
+      ensure
+        Thread.current[STATE_KEY]=previous
+      end
+    end
     return yield unless attempt.is_a?(Attempt) && attempt.match==MATCH &&
       [:ULTRA_SUN,:ULTRA_MOON].include?(attempt.edition) && attempt.status==:first_rival_pending &&
       attempt.receipt.nil? && attempt.accepted.equal?(true) && attempt.used.equal?(false) &&

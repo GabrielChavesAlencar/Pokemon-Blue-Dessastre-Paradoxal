@@ -58,7 +58,7 @@ end
 class TestHauExemption < Minitest::Test
   G=AlolaFirstHauRoster
   P=AlolaHauScalerSourceProbe
-  def setUp
+  def setup
     @actor=Actor.new(2,8,5,"NPC_USUM_Hau",0,[Cmd.new(355,[G::CALLBACK]),Cmd.new(0,[])])
     @map=Map.new(6010,{2=>@actor})
     @player=Player.new(7,5)
@@ -162,6 +162,10 @@ class TestHauExemption < Minitest::Test
     a=attempt
     test_class=adapters(true)
     scoped(a,t) do
+      # A nested call is not entitled to borrow the active owner's scope.
+      scoped(attempt,t) do
+        assert_equal 35,battle(test_class,t).foe_party.first.level
+      end
       assert_equal 5,battle(test_class,t).foe_party.first.level
       assert_equal 35,battle(test_class,t).foe_party.first.level
     end
