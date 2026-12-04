@@ -138,3 +138,7 @@ Koraidon/Miraidon e revisita após a Liga](VARIANTES_KORAIDON_MIRAIDON_MESMO_SAV
 Os marcos de Liga local, três arcos, The Way Home e Kitakami não são
 equivalentes; essa regra não impede a execução da A04 e não altera a
 métrica enquanto não houver implementação jogável.
+
+A4l: [aproximação real de Nemona no Windows](A04L_NEMONA_MOVIMENTO_NATIVO_ESTACIONADO.md)
+com sprite autenticado e portão bloqueado antes e depois. Não rodou
+batalha, não abriu a passagem e não aumentou o total de mapas.
