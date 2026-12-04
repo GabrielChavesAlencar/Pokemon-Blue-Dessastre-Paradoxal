@@ -230,7 +230,8 @@ class Opening:
                 self.checkpoint("hoenn_available_JOHTO")
                 self.checkpoint("hoenn_arrival")
                 if branch in ("refs/heads/qa/mapid-regional-travel-sinnoh",
-                              "refs/heads/qa/mapid-regional-travel-unova"):
+                              "refs/heads/qa/mapid-regional-travel-unova",
+                              "refs/heads/qa/mapid-regional-travel-kalos"):
                     self.travel(2000, "HOENN", "SINNOH")
                     self.checkpoint("sinnoh_arrival")
                     if branch.endswith(("-unova", "-kalos")):
