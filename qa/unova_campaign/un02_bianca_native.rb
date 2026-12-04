@@ -218,7 +218,10 @@ module BlueMapIDComposedQA
                  "Bianca scene absent, reordered or repeated")
       end
     end
-    require!(position==[4002,28,16] && walk_scene>0 && visits==3 && lab_visits==3 && mom_visits==3 && route_visits==4 && Dir.empty?(saves),"wrong final landing or save unexpectedly written")
+    require!(position==[4002,28,16],"wrong final landing: #{position.inspect}")
+    counts=[walk_scene,visits,lab_visits,mom_visits,route_visits]
+    require!(walk_scene>0 && counts.drop(1)==[3,3,3,4],"native stage counters disagreed: #{counts.inspect}")
+    require!(Dir.empty?(saves),"scratch profile wrote #{Dir.children(saves).size} save entries")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     File.binwrite(File.join(profile,"bianca-native.txt"),
       ([ENV.fetch("BLUE_MAPID_NONCE"),walk_scene.to_s,lab_visits.to_s,mom_visits.to_s,route_visits.to_s]+rows).join("\n"))
