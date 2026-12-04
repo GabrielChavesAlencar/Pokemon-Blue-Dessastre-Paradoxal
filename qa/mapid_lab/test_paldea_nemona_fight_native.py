@@ -23,9 +23,9 @@ class BattleNativeProofDraft(unittest.TestCase):
 
     def test_escaped_hp_bypass_duplicate_and_pawmi_without_tera_will_not_pass(self):
         c=qa.CASES[0]
-        base=[c["case"],"1","2","PAWMI_ELECTRIC","revisit_once","cap_held_twice"]
+        base=[c["case"],"1","2","PAWMI_ELECTRIC","revisit_once","cap_held_twice","270","wallet_restored"]
         self.assertEqual(qa.verify_observed(base,c)["native_decision"],1)
-        for i,value in enumerate(["quaxly_loss","3","0","PAWMI_NOT_SENT","replayed","cap_removed"]):
+        for i,value in enumerate(["quaxly_loss","3","0","PAWMI_NOT_SENT","replayed","cap_removed","540","not_restored"]):
             bad=base[:]
             bad[i]=value
             with self.subTest(i=i), self.assertRaises(ValueError):

@@ -1,10 +1,14 @@
 # Windows scratch observer; core battle engine owns every attack and outcome.
 load "Data/paldea_nemona_motion_native.rb"
+require_relative "paldea_nemona_fight_native_copied_adapters"
+require_relative "paldea_nemona_fight_native_payout_witness"
 
 module PaldeaNemonaFightNative
   MARKER="MAPID_PALDEA_A04N_NEMONA_NATIVE_REAL_WIN_LOSS_TERA_GATE_CLOSED_OK"
   TYPE=:PALDEAN_SV_NEMONA
   ENGINE=PaldeaNemonaMotionNative
+  OWNER=PaldeaA04nNemonaExactOwner
+  PAYOUT=PaldeaA04nPayoutWitness
   attr_reader :armed
 
   def self.need(v,why)
@@ -46,7 +50,9 @@ module PaldeaNemonaFightNative
         "HP, decision, or canLose before first command: #{[foes.map(&:hp),battle.decision,battle.canLose].inspect}")
       check.need(foes.last.tera_type==:ELECTRIC && !foes.first.terastal_able?,
         "Tera restrictions differ: #{foes.map { |p| [p.species,p.tera_type,p.terastal_able?] }.inspect}")
-      check.need(!battle.moneyGain,"stock battle preparation would award rewards; modifiers #{flags.inspect}")
+      check.need(battle.moneyGain && battle.internalBattle && !battle.expGain,
+        "actual Journey payout preparation or native noExp rule differs: #{flags.inspect}")
+      battle.extend(PaldeaNemonaFightNative::PAYOUT::Observer)
       PaldeaNemonaFightNative.track[:starts]+=1
     end
 
@@ -144,19 +150,33 @@ module PaldeaNemonaFightNative
     trainer=prepare_trainer(@case)
     @track[:built_foes]=trainer.party.map { |p| snapshot(p) }
     need(!BattleCreationHelperMethods.skip_battle?,"native battle would skip")
-    before_money=$player.money
+    before_wallet=[$player.money,$stats.battle_money_gained,$stats.battle_money_lost]
+    before_bag=Marshal.dump($bag)
+    before_variable_one=$game_variables[1]
+    before_party=$player.party.map { |p| [p.object_id,p.species,p.level,p.exp,p.item_id] }
+    interpreter=pbMapInterpreter
+    attempt=OWNER::Attempt.new(marker: :a04n_detached_only,starter:@case[1].to_sym,
+                                event:$game_map.events.fetch(2),used:false)
     setBattleRule("single")
     setBattleRule("canLose")
     setBattleRule("cannotRun")
     setBattleRule("noPartner")
     setBattleRule("noExp")
     setBattleRule("noMoney")
+    setBattleRule("outcomeVar",0) # do not reuse the existing campaign result variable
     @active=true
     previous_pos=xy($game_player)
-    result=TrainerBattle.start_core(trainer)
+    result=nil
+    witnessed=OWNER.with_attempt(map:$game_map,hero:$game_player,interpreter:interpreter,
+                                 attempt:attempt,trainer:trainer) do
+      PAYOUT.measure(player:$player,stats:$stats,attempt:attempt) { result=TrainerBattle.start_core(trainer) }
+    end
+    need(witnessed.is_a?(Array) && witnessed[0]==result && attempt.used,"missing one owned RAM-only native payout")
+    @track[:payout]=witnessed[2]
     @active=false
     ENGINE.closed_scene
-    need(xy($game_player)==previous_pos && $player.money==before_money &&
+    need(xy($game_player)==previous_pos && before_wallet==[$player.money,$stats.battle_money_gained,$stats.battle_money_lost] &&
+         $game_variables[1]==before_variable_one && before_bag==Marshal.dump($bag) && before_party==$player.party.map { |p| [p.object_id,p.species,p.level,p.exp,p.item_id] } &&
          $player.able_pokemon_count==1 && result==@case[4] &&
          @track[:commands]>0 && @track[:starts]==1 && @track[:ended]==[[result,true]] &&
          @track[:raw_scene_decisions]==[[result,result]],
@@ -208,6 +228,10 @@ module PaldeaNemonaFightNative
     start,cap,mark,actor_route=plan
     SaveData.initialize_bootup_values
     Game.start_new
+    # Native selection in disposable setup only; nothing changes this during either battle.
+    BlueStory.choose_mode(:story) unless BlueCampaign.active?
+    need(BlueCampaign.active? && BlueStory.stage==0 && $player.badge_count==0,
+         "exact fresh Journey wallet assumptions missing")
     $DEBUG=false
     $game_system.encounter_disabled=true
     $PokemonGlobal.surfing=false
@@ -241,7 +265,7 @@ module PaldeaNemonaFightNative
     interp=pbMapInterpreter
     interp.setup_starting_event
     need(interp.running? && interp.instance_variable_get(:@event_id)==2,"wrong live touch handler")
-    wait_field(interp)
+    PaldeaA04nCopiedAdapters.bind_native_scratch_only { wait_field(interp) }
     need(@track[:result]==@case[4] && @track[:invoked]==1 && $game_self_switches[[8012,2,"A"]] &&
         !tile.starting && xy(actor)==actor_route.last,"did not complete one self-contained native scene")
     ENGINE.step(8,start,true)
@@ -253,8 +277,8 @@ module PaldeaNemonaFightNative
     ENGINE.step(8,start,true)
     tera=@track[:tera].empty? ? "PAWMI_NOT_SENT" : "PAWMI_ELECTRIC"
     File.binwrite(File.join(profile,"result-#{label}.txt"),
-       [nonce,MARKER,label,@track[:result],@track[:commands],tera,"revisit_once","cap_held_twice"].join("\n")+"\n")
-    puts "#{MARKER} #{label} result=#{@track[:result]} commands=#{@track[:commands]} #{tera}"
+       [nonce,MARKER,label,@track[:result],@track[:commands],tera,"revisit_once","cap_held_twice",@track[:payout],"wallet_restored"].join("\n")+"\n")
+    puts "#{MARKER} #{label} result=#{@track[:result]} commands=#{@track[:commands]} #{tera} volatile_payout=#{@track[:payout]}"
   ensure
     @active=false
     @armed=false

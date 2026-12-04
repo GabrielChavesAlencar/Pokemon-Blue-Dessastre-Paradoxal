@@ -25,6 +25,9 @@ BRANCH="refs/heads/qa/mapid-pilot-paldea-cabo-poco"
 PROFILE="blue-paldea-nemona-fight-profile"
 PROBE="paldea_nemona_fight_native.rb"
 ROUTE="blue-paldea-nemona-fight-native-route.dat"
+ADAPTERS=("paldea_nemona_fight_native_owner_guard.rb",
+          "paldea_nemona_fight_native_copied_adapters.rb",
+          "paldea_nemona_fight_native_payout_witness.rb")
 INDEX="Data/MapInfos.rxdata"
 
 
@@ -64,13 +67,17 @@ def case_rows(plan):
 
 
 def verify_observed(lines,case):
-    label,r,count,tera,rewalk,deny=lines
+    label,r,count,tera,rewalk,deny,amount,wallet=lines
     turns=int(count)
+    delta=int(amount)
+    expected_delta=(270,) if case["decision"]==1 else (-40,0)
     cabo.need(label==case["case"] and int(r)==case["decision"] and turns>=1 and
         tera in ("PAWMI_ELECTRIC","PAWMI_NOT_SENT") and (int(r)==2 or tera=="PAWMI_ELECTRIC") and
-        rewalk=="revisit_once" and deny=="cap_held_twice","wrong raw battle, Tera, revisit or cap evidence")
+        rewalk=="revisit_once" and deny=="cap_held_twice" and wallet=="wallet_restored" and
+        delta in expected_delta,"wrong raw battle, Tera, revisit, cap or wallet evidence")
     return {"case":label,"native_decision":int(r),"commands":turns,"tera":tera,
-            "second_touch_replayed":False,"gate_closed_before_and_after":True}
+            "second_touch_replayed":False,"gate_closed_before_and_after":True,
+            "volatile_journey_payout":delta,"wallet_restored":True}
 
 def inject(raw):
     stream=Marshal(raw)
@@ -117,7 +124,7 @@ def run(game,prior,mesa,receipt):
     data=game/"Data"
     ids={8012}
     error=data/"blue-paldea-nemona-fight-error.txt"
-    for path in (data/PROBE,data/ROUTE,error,data/"paldea_nemona_motion_native.rb",*(data/f"Map{n}.rxdata" for n in ids)):
+    for path in (data/PROBE,data/ROUTE,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in ADAPTERS),*(data/f"Map{n}.rxdata" for n in ids)):
         cabo.need(not os.path.lexists(path),"old native fixture or occupied map path")
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
@@ -206,7 +213,14 @@ def run(game,prior,mesa,receipt):
     conn=cabo.loads(cabo.read(game,connections))
     cabo.need(isinstance(conn,list) and all(isinstance(row,list) and len(row)>=4 and
         not (ids & set((row[0],row[3]))) for row in conn),"a target already has real connections")
-    share={connections,"Data/Tilesets.rxdata",f"Graphics/Tilesets/{art}.png",*active_sprite_paths}
+    adapter_sources={f"Plugins/ZZZZ Blue Story and Presentation/{name}"
+                     for name in ("Campaign.rb","Story.rb")}
+    for runtime in adapter_sources:
+        raw=cabo.read(game,runtime)
+        original=cabo.read(cabo.ROOT,"scripts/battle_polish/"+Path(runtime).name)
+        cabo.need(raw.replace(b"\r\n",b"\n")==original.replace(b"\r\n",b"\n"),
+                  "compiled Journey adapter source differs from checked-in source")
+    share={*adapter_sources,connections,"Data/Tilesets.rxdata",f"Graphics/Tilesets/{art}.png",*active_sprite_paths}
     share|={p.relative_to(game).as_posix() for p in data.glob("*.dat")}
     share|={p.relative_to(game).as_posix() for p in (game/"PBS").rglob("*.txt")}
     fingerprint=lambda: {rel:hashlib.sha256(cabo.read(game,rel)).hexdigest()
@@ -217,6 +231,8 @@ def run(game,prior,mesa,receipt):
     cabo.need(fingerprint()==before,"terrain staging wrote protected maps or palette")
     shutil.copy2(Path(__file__).with_suffix(".rb"),data/PROBE)
     shutil.copy2(Path(__file__).with_name("paldea_nemona_motion_native.rb"),data/"paldea_nemona_motion_native.rb")
+    for name in ADAPTERS:
+        shutil.copy2(Path(__file__).with_name(name),data/name)
     (data/ROUTE).write_bytes(cabo.serialize([checks,scenarios]))
     print("MAPID_PALDEA_A04N_EXACT_FIGHT_STAGED_IN_SCRATCH",flush=True)
     observed=[]
@@ -232,7 +248,7 @@ def run(game,prior,mesa,receipt):
     with receipt.open("x",encoding="utf8") as out:
         json.dump({"marker":MARKER,"native_battles":observed,"compiled_maps_preserved":len(old_maps),
             "save_files_written":0,"portals_activated":0,"campaign_advanced":False,
-            "same_exact_native_actor":True,"rewards_awarded":False,"official_rules_pins":roster_native.ARCHIVE_LOCK,
+            "same_exact_native_actor":True,"permanent_rewards_awarded":False,"official_rules_pins":roster_native.ARCHIVE_LOCK,
             "verified_sprite_hashes":{v["role"]:v["sha256"] for v in donor_assets["verified_roles"]}},
              out,indent=2)
         out.write("\n")

@@ -6,9 +6,10 @@ module PaldeaA04nCopiedAdapters
     raise "expected exactly one adapter anchor" unless src.scan(from).length==1
     src.sub(from,to)
   end
-  def self.copy(layer)
-    file={campaign:"Campaign.rb",story:"Story.rb"}.fetch(layer)
-    source=File.binread(File.join(ROOT,"scripts","battle_polish",file)).gsub("\r\n","\n")
+  FILES={campaign:"Campaign.rb",story:"Story.rb"}.freeze
+
+  def self.text(layer,source)
+    source=source.gsub("\r\n","\n")
     name="  module Teams\n"
     raise "missing unique teams adapter" unless source.scan(name).length==1
     start=source.index(name)
@@ -27,8 +28,38 @@ module PaldeaA04nCopiedAdapters
     else
       body=swap(body,"        if @blue_story_cap\n","        if @blue_story_cap && !fixed_nemona\n")
     end
+    body
+  end
+
+  def self.copy(layer)
+    file=FILES.fetch(layer)
+    body=text(layer,File.binread(File.join(ROOT,"scripts","battle_polish",file)))
     isolated=Module.new
     isolated.module_eval(body,"#{file}:in_memory_A04n",1)
     isolated.const_get(:Teams)
+  end
+
+  def self.bind_native_scratch_only
+    layers={campaign:BlueCampaign::Teams,story:BlueStory::Teams}
+    originals={}
+    layers.each do |kind, mod|
+      prior=mod.instance_method(:initialize)
+      name=FILES.fetch(kind)
+      raise "missing actual compiled Teams adapter: #{name}" unless Battle.ancestors.include?(mod) &&
+                prior.source_location && prior.source_location.first.end_with?(name)
+      originals[mod]=prior
+      # Same module identity -> super traverses the original genuine hook chain once.
+      text_lines=text(kind,File.binread(File.join("Plugins","ZZZZ Blue Story and Presentation",name))).lines
+      raise "unexpected copied module boundary" unless text_lines.first.strip=="module Teams" &&
+                text_lines.last.strip=="end"
+      mod.module_eval(text_lines[1...-1].join,"#{name}:Paldea_scratch_owner",1)
+      mod.send(:private,:initialize)
+    end
+    yield
+  ensure
+    originals&.each do |mod,orig|
+      mod.send(:define_method,:initialize,orig)
+      mod.send(:private,:initialize)
+    end
   end
 end
