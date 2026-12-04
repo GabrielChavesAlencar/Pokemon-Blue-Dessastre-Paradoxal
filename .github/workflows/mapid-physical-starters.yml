@@ -15,3 +15,4 @@ jobs:
         run: |
           ruby -c scripts/mapid_windows/RegionalStartRuntime.rb
           ruby tests/mapid_title_physical_start.rb
+          python3 -m unittest discover -s tests -p test_mapid_physical_prologue_package.py
