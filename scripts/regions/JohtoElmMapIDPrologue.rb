@@ -9,6 +9,8 @@ module BlueJohtoElmMapIDPrologue
   }.freeze
   STARTERS = [:CHIKORITA,:CYNDAQUIL,:TOTODILE].freeze
   FACING = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
+  EXIT_AT = [9,12].freeze
+  EXIT_TO = [1002,5,22,2].freeze
 
   # Explicit staging should supply immutable source-owner binding after audit.
   # No hard-coded 1074, no implicit legacy alias, no lazy runtime activation.
@@ -18,8 +20,12 @@ module BlueJohtoElmMapIDPrologue
                         actors.values.all? { |id| id.instance_of?(Integer) && id.positive? } &&
                         actors.values.uniq.size == ACTORS.size
     plan = [lab, actors.dup.freeze].freeze
-    return @binding == plan if @binding
-    @binding = plan
+    return false if @binding && @binding != plan
+    @binding ||= plan
+    # Source-only fixtures don't have a Scene_Map; the staged game does.
+    if defined?(Scene_Map) && Scene_Map.method_defined?(:transfer_player)
+      Scene_Map.prepend(PhysicalExit) unless Scene_Map.ancestors.include?(PhysicalExit)
+    end
     true
   end
 
@@ -104,6 +110,73 @@ module BlueJohtoElmMapIDPrologue
     ensure
       party.pop if !committed && mon && party.length == 1 && party.first.equal?(mon)
       @busy = false
+    end
+  end
+  def self.exit_partner
+    return nil unless defined?(BlueMapIDLabRegionalStart) && defined?(BlueJohtoPilot) &&
+      $player && $player.party.is_a?(Array) && $player.party.length == 1 &&
+      BlueMapIDLabRegionalStart.prologue_in_progress?("JOHTO") &&
+      !BlueMapIDLabRegionalStart.prologue_pending?("JOHTO")
+    world = BlueJohtoPilot.regional_state
+    return nil unless world.is_a?(Hash)
+    partner = $player.party.first
+    return nil unless partner && STARTERS.include?(partner.species) && partner.level == 5 && !partner.fainted?
+    species = partner.species.to_s
+    phase = world[BlueMapIDLabRegionalStart::PROLOGUE]
+    flags = world["johto_pilot"]
+    return nil unless phase == {"version"=>1,"region"=>"JOHTO","phase"=>"starter_received","starter"=>species} &&
+      flags.is_a?(Hash) && flags["elm_intro"] == true && flags["starter_received"] == true && flags["starter"] == species
+    [world,$player,partner]
+  end
+  private_class_method :exit_partner
+
+  # Essentials v21.1 command_201 queues its direct destination, increments the
+  # interpreter index, and yields before Scene_Map#transfer_player. Capture
+  # only that authored event and discard the ticket when the engine returns.
+  def self.exit_ticket(scene)
+    return nil unless @binding && $scene.equal?(scene) && $game_map &&
+      $game_map.map_id == @binding[0] && $game_player && $game_temp &&
+      $game_temp.player_transferring == true && defined?(pbMapInterpreter) &&
+      [$game_temp.player_new_map_id,$game_temp.player_new_x,$game_temp.player_new_y,
+       $game_temp.player_new_direction] == EXIT_TO
+    interpreter = pbMapInterpreter
+    return nil unless interpreter && interpreter.running?
+    door = interpreter.get_self
+    return nil unless door && door.equal?($game_map.events[door.id]) &&
+      [door.x,door.y] == EXIT_AT && [1,2].include?(door.trigger)
+    player_xy = [$game_player.x,$game_player.y]
+    delta = FACING[$game_player.direction]
+    return nil unless player_xy == EXIT_AT ||
+      (delta && [player_xy[0]+delta[0],player_xy[1]+delta[1]] == EXIT_AT)
+    commands = interpreter.instance_variable_get(:@list)
+    following = interpreter.instance_variable_get(:@index)
+    return nil unless commands.is_a?(Array) && commands.equal?(door.list) && following.is_a?(Integer) &&
+      following.positive? && following < commands.length
+    transfer = commands[following-1]
+    return nil unless transfer && transfer.code == 201 && transfer.parameters.is_a?(Array) &&
+      transfer.parameters.length == 6 && transfer.parameters[0,5] == [0,*EXIT_TO] &&
+      [0,1].include?(transfer.parameters[5])
+    party = exit_partner
+    party && [scene,$game_temp,$game_player,*party].freeze
+  end
+
+  def self.finish_exit(scene,ticket)
+    return false unless ticket && $scene.equal?(scene) && $game_map &&
+      $game_temp && $game_temp.player_transferring == false && $game_player &&
+      [$game_map.map_id,$game_player.x,$game_player.y,$game_player.direction] == EXIT_TO
+    party = exit_partner
+    return false unless party
+    current = [scene,$game_temp,$game_player,*party]
+    return false unless current.zip(ticket).all? { |observed,original| observed.equal?(original) }
+    BlueMapIDLabRegionalStart.finish_prologue!("JOHTO") == true
+  end
+
+  module PhysicalExit
+    def transfer_player(*args, &block)
+      ticket = BlueJohtoElmMapIDPrologue.exit_ticket(self)
+      result = super
+      BlueJohtoElmMapIDPrologue.finish_exit(self,ticket) if ticket
+      result
     end
   end
 end

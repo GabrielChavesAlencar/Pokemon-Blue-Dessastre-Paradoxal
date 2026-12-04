@@ -1,0 +1,20 @@
+name: Johto physical Elm exit contract
+on:
+  push:
+    branches: [qa/mapid-johto-physical-exit-fix]
+    paths:
+      - .github/workflows/mapid-johto-physical-exit-fixture.yml
+      - scripts/regions/JohtoElmMapIDPrologue.rb
+      - tests/johto_elm_physical_exit_fixture.rb
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Ruby source and fake-engine boundary
+        run: |
+          ruby -c scripts/regions/JohtoElmMapIDPrologue.rb
+          ruby tests/johto_elm_physical_exit_fixture.rb
