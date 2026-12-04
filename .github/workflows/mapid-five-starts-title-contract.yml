@@ -1,0 +1,32 @@
+name: MapID - menu de início regional separado
+on:
+  push:
+    branches: [qa/mapid-five-starts-title]
+    paths:
+      - '.github/workflows/mapid-five-starts-title-contract.yml'
+      - 'scripts/mapid_windows/regional_title_adapter.py'
+      - 'qa/mapid_lab/mapid_five_start_title_contract.rb'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-five-starts-title'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/battle_polish
+            scripts/mapid_windows
+            qa/mapid_lab
+      - name: Testar a escolha de região sem montar o jogo
+        run: |
+          set -eu
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          python3 scripts/mapid_windows/regional_title_adapter.py scripts/battle_polish/TitleKanto.rb "$dir/TitleKanto.rb"
+          ruby -c "$dir/TitleKanto.rb"
+          ruby qa/mapid_lab/mapid_five_start_title_contract.rb "$dir/TitleKanto.rb"
+          git diff --exit-code
