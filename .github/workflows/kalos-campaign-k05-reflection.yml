@@ -1,0 +1,31 @@
+name: "Kalos · K05 Geosenge e entrada dos Reflexos"
+'on':
+  push:
+    branches: [qa/kalos-campaign-factory-contract]
+    paths:
+      - '.github/workflows/kalos-campaign-k05-reflection.yml'
+      - 'tests/kalos_campaign_k05_reflection.rb'
+      - 'scripts/regions/KalosGeosenge.rb'
+      - 'scripts/regions/KalosReflection.rb'
+permissions:
+  contents: read
+jobs:
+  source-reflection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosCyllage.rb
+            /scripts/regions/KalosCyllageField.rb
+            /scripts/regions/KalosGeosenge.rb
+            /scripts/regions/KalosReflection.rb
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k05_reflection.rb
+      - name: Testar regras de Geosenge e Reflexos sem motor
+        run: ruby tests/kalos_campaign_k05_reflection.rb

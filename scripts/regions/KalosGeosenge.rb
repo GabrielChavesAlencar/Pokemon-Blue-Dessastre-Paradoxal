@@ -71,7 +71,30 @@ module BlueKalosGeosenge
     false
   end
 
+  def self.battle_position(actor)
+    return nil unless actor && actor.respond_to?(:x) && actor.respond_to?(:y) &&
+                      actor.respond_to?(:direction)
+    [actor.x, actor.y, actor.direction]
+  end
+
+  def self.battle_source?(key, local, map, actor, player, temp, position)
+    return false unless local && flags.equal?(local) && map && $game_map.equal?(map) &&
+                        actor && $game_player.equal?(actor) && position &&
+                        battle_position(actor) == position &&
+                        player && $player.equal?(player) && temp && $game_temp.equal?(temp)
+    return false if key == :korrina && !geo_open?
+    return false if [:emanuel, :gerardine].include?(key) && !r11_open?
+    true
+  end
+
+  def self.battle_available?(temp)
+    ready? && BlueKalosOpening.has_partner? && temp.respond_to?(:battle_rules) &&
+      temp.battle_rules.is_a?(Hash) && temp.battle_rules.empty? &&
+      !BattleCreationHelperMethods.skip_battle?
+  end
+
   def self.battle(key)
+    return false if @battle_active
     local = flags
     info = TRAINERS[key]
     return false unless local && info
@@ -80,26 +103,40 @@ module BlueKalosGeosenge
       pbMessage(_INTL("Korrina: Nos vemos em Shalour!")) if key == :korrina
       return false
     end
-    return false if key == :korrina && !geo_open?
-    return false if [:emanuel, :gerardine].include?(key) && !r11_open?
-    return false unless ready? && BlueKalosOpening.has_partner? && $game_temp &&
-                        $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
-    if key == :korrina
-      pbMessage(_INTL("Korrina: Meus Lucario querem enfrentar sua equipe!"))
-      return false if BattleCreationHelperMethods.skip_battle?
-    end
-    setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+    map, actor, player, temp = $game_map, $game_player, $player, $game_temp
+    position = battle_position(actor)
+    return false unless battle_source?(key, local, map, actor, player, temp, position) &&
+                        battle_available?(temp)
+    @battle_active = true
     begin
-      decision = TrainerBattle.start_core(kind, name, version)
-    rescue StandardError
-      $game_temp.clear_battle_rules
-      raise
+      if key == :korrina
+        pbMessage(_INTL("Korrina: Meus Lucario querem enfrentar sua equipe!"))
+        # The dialogue may yield to other callbacks. Do not commandeer their
+        # battle rules or start a match in an old map/player context.
+        return false unless battle_source?(key, local, map, actor, player, temp, position) &&
+                            local[outcome_key] != true && battle_available?(temp)
+      end
+      setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+      rules = temp.battle_rules
+      owned_rules = rules.dup
+      begin
+        decision = TrainerBattle.start_core(kind, name, version)
+      rescue StandardError
+        # Clear only this battle's still-owned rules, never another callback's.
+        if $game_temp.equal?(temp) && temp.battle_rules.equal?(rules) && rules == owned_rules
+          temp.clear_battle_rules
+        end
+        raise
+      end
+      return false unless decision == 1 && local[outcome_key] != true &&
+                          battle_source?(key, local, map, actor, player, temp, position)
+      local[outcome_key] = true
+      if key == :korrina
+        pbMessage(_INTL("Korrina: Boa batalha! A próxima vez será em Shalour."))
+      end
+      true
+    ensure
+      @battle_active = false
     end
-    return false unless decision == 1 && flags.equal?(local)
-    local[outcome_key] = true
-    if key == :korrina
-      pbMessage(_INTL("Korrina: Boa batalha! A próxima vez será em Shalour."))
-    end
-    true
   end
 end
