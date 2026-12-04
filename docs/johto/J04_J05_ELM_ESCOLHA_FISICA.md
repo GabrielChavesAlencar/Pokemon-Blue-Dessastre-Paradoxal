@@ -161,3 +161,24 @@ até a porta 1002(5,21), e 20 passos de volta desde a chegada na cidade
 São trilhas estáticas verificadas no mapa, não observação no motor.
 O título só escolhe região: nada nesta prova concede um inicial, ativa
 uma porta pública, modifica saves ou confirma saída do prólogo no jogo.
+
+### Preparação a partir da montagem do instalador
+
+A função `scripts/regions/johto_elm_mapid_prepare.py::prepare_elm_payload`
+recebe a cópia de jogo já montada, os arquivos autorais de Johto extraídos
+e o 7z oficial já disponível localmente, um espelho verificado do Decades,
+uma pasta temporária exclusiva e o caminho absoluto do 7-Zip. Confira
+`expected_count=990` para a integração. A função abre as entradas só
+para leitura, cria/limpa uma pasta temporária separada para o gerador e
+devolve todo o plano como bytes em memória, sem aplicar nada. Se faltarem
+membros no diretório extraído, extrai **só os previstos** do 7z local após
+conferir SHA; não tenta baixar fontes. O instalador decide como e quando
+gravar, compilar no motor, registrar as ações, confirmar a saída e validar
+a contagem 991.
+
+[47406419707](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47406419707/job/145298061371)
+confirmou em Linux 76 membros reaproveitados e 14 recuperados do 7z. Os sete
+arquivos reproduziram byte a byte os do export QA 281→282. Revalidou a
+origem do início adaptado e as duas caminhadas de 21/20 passos estáticos.
+Não gravou no jogo, não iniciou Game.exe e não usou saves. A preparação de
+fontes para a fixture faz downloads oficiais; a função em si não tem rede.
