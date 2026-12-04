@@ -1,0 +1,21 @@
+name: MapID Galar - aproximações seladas do laboratório de Sonia
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02a-sonia-threshold]
+    paths:
+      - '.github/workflows/mapid-galar-b02a-sonia-threshold.yml'
+      - 'qa/mapid_lab/test_galar_sonia_threshold.py'
+      - 'docs/galar/WEDGEHURST_SONIA_LIMIAR_B02A.md'
+permissions:
+  contents: read
+jobs:
+  thresholds:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02a-sonia-threshold'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar as duas aproximações e a identidade dos mapas sem abrir a porta
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_sonia_threshold.py
