@@ -196,7 +196,7 @@ def one_session(game, proof, saves, mode, *, prior=None):
             observe("ball_prompt")
             time.sleep(1.0)
             driver.press()
-            observe("ball_confirmed")
+            driver.checkpoint("ball_confirmed", seconds=25, advance=True)
             driver.checkpoint("ball_recorded", seconds=35, advance=True)
             starter = observe("starter_ready")
             d.need(starter.split(",")[0] == "3005" and starter.split(",")[3:5] == ["TURTWIG", "5"] and
@@ -223,6 +223,7 @@ def one_session(game, proof, saves, mode, *, prior=None):
 def run(root, tmp, mesa, revision):
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and
            os.getenv("GITHUB_REPOSITORY") == REPO and os.getenv("GITHUB_REF") == REF and
+           os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
            tmp == Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and revision == os.getenv("GITHUB_SHA") and
            mesa.is_relative_to(tmp), "Sinnoh physical proof is only for this hosted Windows branch")
     root = d.own(root)

@@ -85,7 +85,7 @@ def one_region(game, proof_root, saves):
     saves.mkdir(exist_ok=False)
     slot = saves / "File A.rxdata"
     case_env = {k: v for k, v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD"))}
-    case_env.update(BLUE_MAPID_JOHTO_PHYSICAL_SAVES=str(saves),
+    case_env.update(BLUE_MAPID_PHYSICAL_PROLOGUE_QA="1", BLUE_MAPID_JOHTO_PHYSICAL_SAVES=str(saves),
                     GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
     pid_new = None
     partner = None
