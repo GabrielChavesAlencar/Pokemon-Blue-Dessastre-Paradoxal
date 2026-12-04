@@ -14,6 +14,18 @@ SHAPES = {
     "SINNOH": (frozenset({3000, 3001, 3002, 3003, 3005, 3009}), 3000),
 }
 DRAFT_NEW_IDS = frozenset({1074})
+SPAWNS = {"JOHTO": (1002, 13, 34, 2), "HOENN": (2004, 25, 6, 2), "SINNOH": (3000, 9, 8, 2)}
+INDEX = "Data/MapInfos.rxdata"
+PALETTES = "Data/Tilesets.rxdata"
+CONNECTIONS = "PBS/map_connections.txt"
+JOHTO_EXTRA = frozenset({
+    "Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png",
+    "Graphics/Characters/NPC_HGSS_Professor_Elm.png",
+    "Graphics/Characters/Object_Ball.png",
+    "Data/blue-mapid-johto-elm-prologue.rb",
+    "PBS/map_metadata_johto_elm_prologue.txt",
+})
+
 MAP_PATH = re.compile(r"Data/Map([1-9][0-9]{3})\.rxdata\Z")
 
 
@@ -118,3 +130,71 @@ def checked_shared_tables(before_index, after_index, before_palettes, after_pale
             lab.attrs.get("@tileset_id") == tid,
             "Elm map does not own its newly appended palette")
     return tuple(sorted(before)), tuple(sorted(after)), tid
+
+def join_detached_recipes(*, before, before_hashes, johto, hoenn, sinnoh_graft, sinnoh_connections):
+    """Join regional exports using leases from a separately verified IB02 stage.
+
+    `sinnoh_graft` must already have passed the integrated-palette bridge.
+    World and source reports are read-only inputs. Return proposed bytes and
+    receipts in memory only; there is deliberately no menu provider or writer.
+    """
+    from qa.mapid_lab.sinnoh_physical_prologue_export import add_connections
+
+    def digest_ok(path):
+        raw = before.get(path)
+        require(type(raw) is bytes and before_hashes.get(path) == sha256(raw).hexdigest(),
+                "base stage bytes do not match receipt: " + path)
+
+    require(isinstance(before, Mapping) and isinstance(before_hashes, Mapping) and
+            type(johto) is dict and johto.keys() == {"files", "proof"}, "missing detached recipe")
+    jfiles, jproof = johto["files"], johto["proof"]
+    jmaps = {f"Data/Map{i}.rxdata" for i in SHAPES["JOHTO"][0]}
+    require(type(jfiles) is dict and jmaps | {INDEX, PALETTES,
+            "Data/blue-mapid-johto-elm-prologue.rb", "PBS/map_metadata_johto_elm_prologue.txt"}
+            <= jfiles.keys() <= jmaps | {INDEX, PALETTES} | JOHTO_EXTRA and
+            all(type(b) is bytes and b for b in jfiles.values()) and
+            jproof.get("scope") == "ELM_QA_BINARY_PAYLOAD_UNINSTALLED" and
+            jproof.get("runtime_enabled") is False and jproof.get("before_index") == 990 and
+            jproof.get("after_index") == 991 and
+            jproof.get("file_sha256") == {k: sha256(v).hexdigest() for k,v in jfiles.items()},
+            "Elm export is not the verified detached 990→991 delta")
+    for path, key in ((INDEX, "MapInfos"), (PALETTES, "Tilesets"), ("Data/Map1002.rxdata", "Map1002")):
+        digest_ok(path)
+        require(jproof["input_hashes"].get(key) == before_hashes[path], "Elm source is from another projection")
+    for asset in jfiles.keys() & JOHTO_EXTRA:
+        require(asset not in before, "refusing to overwrite a shared asset or Ruby source: " + asset)
+
+    hm, hfiles = hoenn.manifest(), hoenn.map_bytes
+    require(hm["installed"] is False and hm["native_verified"] is False and
+            hm["actual_receipt_allowed"] is False and
+            tuple(hm["spawn"][k] for k in ("map_id","x","y")) == SPAWNS["HOENN"][:3] and
+            hfiles.keys() == hm["map_entries"].keys(), "Hoenn is not the detached house/Birch export")
+    for path, blob in hfiles.items():
+        digest_ok(path)
+        row = hm["map_entries"][path]
+        require(row["source_projected_sha256"] == before_hashes[path] and
+                row["candidate_sha256"] == sha256(blob).hexdigest(), "Hoenn source/candidate hash drift")
+
+    digest_ok(CONNECTIONS)
+    require(sinnoh_connections == add_connections(before[CONNECTIONS]),
+            "Sinnoh connections must preserve all existing links and add only the two exact seams")
+    before_ids, after_ids, tid = checked_shared_tables(before[INDEX], jfiles[INDEX],
+                                                       before[PALETTES], jfiles[PALETTES],
+                                                       jfiles["Data/Map1074.rxdata"])
+    groups = {"JOHTO": {"spawn": SPAWNS["JOHTO"], "maps": {p:jfiles[p] for p in jmaps}},
+              "HOENN": {"spawn": SPAWNS["HOENN"], "maps": hfiles},
+              "SINNOH": {"spawn": SPAWNS["SINNOH"], "maps": sinnoh_graft}}
+    leases = {}
+    for payload in groups.values():
+        for path in payload["maps"]:
+            if path == "Data/Map1074.rxdata":
+                leases[path] = None
+            else:
+                digest_ok(path)
+                leases[path] = before_hashes[path]
+    proposed, report = draft_overlay(baseline_ids=before_ids, composed_ids=after_ids, regions=groups,
+                                     old_maps=before, leases=leases)
+    proposed.update({path: blob for path,blob in jfiles.items() if path not in jmaps})
+    proposed[CONNECTIONS] = sinnoh_connections
+    report.update(added_tileset_id=tid, proposal_sha256={p:sha256(b).hexdigest() for p,b in sorted(proposed.items())})
+    return proposed, report
