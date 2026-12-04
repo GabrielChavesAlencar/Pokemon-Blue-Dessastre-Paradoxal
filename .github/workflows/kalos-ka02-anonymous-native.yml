@@ -1,0 +1,174 @@
+name: 'Kalos KA02: abrir onze mapas e validar vinte passagens isoladas'
+'on':
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/kalos-ka02-anonymous-native.yml
+      - qa/kalos_opening/materialize.py
+      - qa/kalos_opening/fixture_links.py
+      - qa/kalos_opening/boot_native.py
+      - qa/kalos_opening/check_native.rb
+permissions:
+  contents: read
+concurrency:
+  group: kalos-anonymous-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  anonymous-kalos-maps:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: 88839ad83f27ab4ead3e50588ddac74662c1a5dd
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Conferir que este PR só adiciona auditoria
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          test "$actual" = "$(printf '%s\n' '.github/workflows/kalos-ka02-anonymous-native.yml' 'qa/kalos_opening/boot_native.py' 'qa/kalos_opening/check_native.rb' 'qa/kalos_opening/fixture_links.py' 'qa/kalos_opening/materialize.py')"
+          dest="$(cygpath "$RUNNER_TEMP")/kalos-opening"
+          mkdir -p "$dest"
+          cp docs/kalos/KA02_PRIMEIRO_TRECHO_TILES.json qa/kalos_opening/{check_opening_tiles.py,materialize.py,boot_native.py,check_native.rb,fixture_links.py} "$dest/"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 68757df54c34f2556745a2d0201c1f4ae23ec575
+          path: kalos-layouts
+          persist-credentials: false
+          sparse-checkout: docs/kalos
+      - name: Copiar somente as quatro grades fixadas
+        shell: bash
+        working-directory: kalos-layouts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 68757df54c34f2556745a2d0201c1f4ae23ec575
+          dest="$(cygpath "$RUNNER_TEMP")/kalos-opening"
+          cp docs/kalos/{KA02_CORREDOR_PROTOTIPO,KA02_ROTA1_AQUACORDE_TILES,KA02_ROTA2_FLORESTA_TILES,KA02_ROTA3_SANTALUNE_TILES}.json "$dest/"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 88839ad83f27ab4ead3e50588ddac74662c1a5dd
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar os dois checkouts fixados
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - name: Validar identidade da receita Android publicada
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/tags/android-source-world-67-88839ad
+          test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
+          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-67-88839ad --jq .target_commitish)"
+          test "$tag" = "$PRODUCT"
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root 67 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 67 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 67 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+      - name: Validar saves antes e depois de acrescentar onze mapas na cópia descartável
+        run: |
+          $env:PYTHONPATH = "$($pwd.Path);$($pwd.Path)/scripts/regions;$($pwd.Path)/scripts/official_rules"
+          $qa = Join-Path $env:RUNNER_TEMP 'kalos-opening'
+          $out = Join-Path $env:RUNNER_TEMP 'kalos-native-drafts'
+          ruby -c (Join-Path $qa 'check_native.rb')
+          if ($LASTEXITCODE -ne 0) { throw 'Teste nativo com sintaxe inválida.' }
+          python (Join-Path $qa 'materialize.py') $env:BLUE_QA_ROOT (Join-Path $qa 'KA02_PRIMEIRO_TRECHO_TILES.json') $out $qa
+          if ($LASTEXITCODE -ne 0) { throw 'Geometria não materializada.' }
+          python (Join-Path $qa 'boot_native.py') $env:BLUE_QA_ROOT $out
+          if ($LASTEXITCODE -ne 0) { throw 'As provas no motor não foram concluídas.' }
