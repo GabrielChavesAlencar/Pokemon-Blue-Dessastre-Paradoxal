@@ -15,3 +15,7 @@ As placas ficam nas colunas 6, 11 e 16, nas linhas 22 e 13. Resposta errada não
 ## Próxima verificação em fonte
 
 A receita provisória de paleta autoral do piloto gera três espécimes `RPG::Map` **somente em memória**, com as cortinas fechadas, a primeira aberta e ambas abertas. A prova compara as 2.139 células com o modelo da planta, verifica ida e volta pelo caminho e exige bordas fechadas. Não são gravados índices, arquivos de mapa, eventos de navegação, placas de interação ou ligações à cidade. Não confundir colisão em formato nativo com jogo rodando no motor.
+
+## Proposta de travessia, ainda desligada
+
+A prova seguinte usa cópias em memória para um par de ida e volta: cidade (22,6) → saguão (11,29) e saguão (11,30) → cidade (22,7). Os pares não reutilizam o próprio gatilho como chegada. A praça ainda liga as direções Rota 2 e Dreamyard, e a entrada hipotética não permite alcançar o líder sem resolver as cortinas. Os desenhos originais continuam sem essa porta. Não há evento `Transfer Player`, MapID reservado, mapa montado nem acesso pelo jogo.
