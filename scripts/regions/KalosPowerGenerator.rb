@@ -93,17 +93,46 @@ module BlueKalosPowerGenerator
     command_open? && (key == :admin || won?(local, :admin))
   end
 
+  # The command room reuses these numbers from the generator gallery.
+  # Distinguish the owner, original battle page and the player-facing object.
+  COMMAND_MAP_ID = 5156
+  COMMAND_CONTACTS = {
+    admin: [2701, "KALOS_POWER_ADMIN", 9, 13].freeze,
+    aliana: [2702, "KALOS_POWER_ALIANA", 15, 10].freeze
+  }.freeze
+
+  def self.command_battle_contact(key, map, actor)
+    return nil unless COMMAND_CONTACTS.key?(key) && map && $game_map.equal?(map) &&
+                      map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
+    mid = map.map_id
+    return nil unless mid.is_a?(Integer) && (mid == COMMAND_MAP_ID || mid.between?(1, 999))
+    id, name, x, y = COMMAND_CONTACTS.fetch(key)
+    event = map.events[id] if map.events.is_a?(Hash)
+    return nil unless event && event.id == id && event.map_id == mid && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list)
+    page = event.list
+    return nil unless page.is_a?(Array) &&
+                      page.map { |c| [c.code, c.parameters] } ==
+                        [[355, ["BlueKalosPowerGenerator.battle(:#{key})"]], [0, []]]
+    [event, page]
+  end
+
   def self.battle(key)
     return false if @battle_active
     local = flags
     info = TRAINERS[key]
     return false unless local && info && generator_open?
+    map, actor, player, temp = $game_map, $game_player, $player, $game_temp
+    is_command = COMMAND_CONTACTS.key?(key)
+    contact = command_battle_contact(key, map, actor) if is_command
+    return false if is_command && !contact
     if key == :aliana && command_open? && !won?(local, :admin)
       pbMessage(_INTL("Aliana: O administrador ainda não terminou com você."))
       return false
     end
     return false unless battle_gate?(local, key)
-    map, actor, player, temp = $game_map, $game_player, $player, $game_temp
     return false unless defined?(TrainerBattle) && TrainerBattle.respond_to?(:start_core) &&
                         defined?(BattleCreationHelperMethods) &&
                         BattleCreationHelperMethods.respond_to?(:skip_battle?) &&
@@ -126,6 +155,10 @@ module BlueKalosPowerGenerator
       end
       return false unless result == 1 && $game_temp.equal?(temp) && $game_map.equal?(map) &&
                           $game_player.equal?(actor) && $player.equal?(player) && battle_gate?(local, key)
+      if is_command
+        current = command_battle_contact(key, map, actor)
+        return false unless current && current[0].equal?(contact[0]) && current[1].equal?(contact[1])
+      end
       local[result_key] = true
       if key == :aliana
         pbMessage(_INTL("A Equipe Flare recuou. Agora o console pode restabelecer a transmissão."))
@@ -138,7 +171,7 @@ module BlueKalosPowerGenerator
 
   # 5156 is the existing MapID reservation. Detached legacy Kalos proofs use
   # small IDs but must still run the original console page, never another block.
-  GRID_CONTACT = [5156, 2703, "KALOS_POWER_GRID_CONTROL", 13, 6].freeze
+  GRID_CONTACT = [COMMAND_MAP_ID, 2703, "KALOS_POWER_GRID_CONTROL", 13, 6].freeze
 
   def self.grid_contact
     local, map, actor, player, bag = flags, $game_map, $game_player, $player, $bag
