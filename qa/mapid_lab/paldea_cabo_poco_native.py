@@ -23,6 +23,7 @@ BRANCH = "refs/heads/qa/mapid-pilot-paldea-cabo-poco"
 A04Z_BRANCH = "refs/heads/qa/mapid-paldea-a04z-south-gate-proof"
 PILOT_REPOSITORY = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 ACADEMY_BRANCH = "refs/heads/qa/mapid-paldea-a04ab-academy-native"
+FIRST_MOM_BRANCH = "refs/heads/qa/mapid-paldea-a03p-first-mom-native-draft"
 HOME_BRANCH = "refs/heads/qa/mapid-paldea-a03l-player-home-native-draft"
 RESPAWN_BRANCH = "refs/heads/qa/mapid-paldea-a04ac-los-platos-stock-respawn"
 PROBE = "paldea_cabo_poco_native.rb"
@@ -236,26 +237,27 @@ def run(game, kanto_receipt, mesa, receipt):
     print(MARKER)
 
 
-def kanto_prepare_runner(*, allow_a04z=False, allow_academy=False, allow_respawn=False, allow_home=False):
+def kanto_prepare_runner(*, allow_a04z=False, allow_academy=False, allow_respawn=False, allow_home=False, allow_first_mom=False):
     if os.name != "nt" or os.getenv("GITHUB_ACTIONS") != "true":
         return False
     ref = os.getenv("GITHUB_REF")
     if ref == BRANCH:
         return True
     return (((allow_a04z and ref == A04Z_BRANCH) or (allow_academy and ref == ACADEMY_BRANCH)
-             or (allow_respawn and ref == RESPAWN_BRANCH) or (allow_home and ref == HOME_BRANCH))
+             or (allow_respawn and ref == RESPAWN_BRANCH) or (allow_home and ref == HOME_BRANCH)
+             or (allow_first_mom and ref == FIRST_MOM_BRANCH))
             and os.getenv("GITHUB_REPOSITORY") == PILOT_REPOSITORY
             and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted")
 
 
-def prepare_kanto(receipt, *, allow_a04z=False, allow_academy=False, allow_respawn=False, allow_home=False):
+def prepare_kanto(receipt, *, allow_a04z=False, allow_academy=False, allow_respawn=False, allow_home=False, allow_first_mom=False):
     work = (ROOT/".blue-work").resolve(strict=True)
     source = (work/"frlg-source/Essentials FRLG").resolve(strict=True)
     out = work/"kanto-mapid-reindexed-178"
     base = (ROOT/"game").resolve(strict=True)
     runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     need(kanto_prepare_runner(allow_a04z=allow_a04z, allow_academy=allow_academy,
-                              allow_respawn=allow_respawn, allow_home=allow_home)
+                              allow_respawn=allow_respawn, allow_home=allow_home, allow_first_mom=allow_first_mom)
          and work.parent == ROOT and base.parent == ROOT and source.is_relative_to(work)
          and not os.path.lexists(out) and receipt.resolve().parent == runner and not os.path.lexists(receipt),
          "Kanto build requires a clean pilot runner")

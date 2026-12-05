@@ -1,6 +1,6 @@
 # Draft only; no bootstrap starts or arms this module.
 module PaldeaA03nPhysicalIntro
-  BRANCH="refs/heads/qa/mapid-paldea-a03o-single-action-controller"
+  BRANCH="refs/heads/qa/mapid-paldea-a03p-first-mom-native-draft"
   ROWS={
     451=>[8027,22,8,22,9,8,"FRLG_Pilot_NPC 28",0].freeze,
     452=>[8027,22,16,22,17,8,"NPC_FRLG_Gentleman",0].freeze,
@@ -52,7 +52,8 @@ module PaldeaA03nPhysicalIntro
   end
 
   def self.activate_one(id)
-    return false unless @order && @watch && @order.next_id==id && !@operation && !@poisoned &&
+    return false unless id==451 && ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" &&
+      @order && @watch && @order.next_id==id && !@operation && !@poisoned &&
       defined?(PaldeaA03oSingleAction) && $player.object_id==@watch[0] && Dir.empty?(@watch[1])
     @operation=PaldeaA03oSingleAction::Transaction.new(@order,id,PaldeaA03oSingleAction::NativeAction.new(id,@watch))
     begin

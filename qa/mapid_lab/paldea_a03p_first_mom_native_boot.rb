@@ -1,0 +1,128 @@
+# No app entry point. Only loaded by parked A03p Windows fixture.
+module PaldeaA03pFirstMomBoot
+  HOME=PaldeaA03lHomeNative
+  INTRO=PaldeaA03nPhysicalIntro
+  MARKER="MAPID_PALDEA_A03P_FIRST_MOM_NATIVE_ACTION_NO_WRITE_OK"
+
+  # Permit a single Use only after the real letter-by-letter message has
+  # finished. No trigger during walking, a menu, another message, or a pause.
+  class DialogueGate
+    attr_reader :shown,:used
+    def initialize
+      @shown=@used=0
+    end
+    def watch(window,text,letterbyletter,commands)
+      raise "not the exact one-line Mom dialogue" unless @shown==0 && !@window &&
+        text==INTRO::LINES.fetch(451) && letterbyletter==true && commands.nil?
+      @window=window
+      @shown+=1
+      begin
+        yield
+      ensure
+        @window=nil
+      end
+    end
+    def dismiss?(key,use_key,caller_site)
+      return false unless @window && @used==0 && key==use_key && caller_site &&
+        caller_site.base_label=="pbMessageDisplay" && caller_site.lineno==641 &&
+        !@window.busy? && @window.waitcount==0
+      @used=1
+      true
+    end
+  end
+
+  module UseAtEndOfMessage
+    def trigger?(key,*args,&block)
+      gate=PaldeaA03pFirstMomBoot.live_gate
+      return true if gate && gate.dismiss?(key,Input::USE,caller_locations(1,1).first)
+      super
+    end
+  end
+  module ExactMomWindow
+    def pbMessageDisplay(window,message,letterbyletter=true,commandProc=nil,&block)
+      gate=PaldeaA03pFirstMomBoot.live_gate
+      return super unless gate
+      gate.watch(window,message,letterbyletter,commandProc) { super(window,message,letterbyletter,commandProc,&block) }
+    end
+  end
+
+  def self.live_gate
+    return nil unless @gate && HOME.first_mom_fixture? &&
+      HOME::WALK.position==[8027,22,9] && $game_player.direction==8
+    i=pbMapInterpreter
+    e=$game_map.events[451]
+    return nil unless e && i.running? && i.instance_variable_get(:@event_id)==451 &&
+      i.get_self.equal?(e) && $game_self_switches[[8027,451,"C"]]
+    @gate
+  end
+
+  def self.need(ok,why)
+    raise "A03p first Mom: #{why}" unless ok
+  end
+  def self.protected
+    Marshal.dump([$player.party,$player.money,$player.badge_count,$bag,$PokemonGlobal.blue_regions,
+      [$PokemonGlobal.pokecenterMapId,$PokemonGlobal.pokecenterX,$PokemonGlobal.pokecenterY,$PokemonGlobal.pokecenterDirection],
+      $game_switches,$game_variables,$game_self_switches.instance_variable_get(:@data)])
+  end
+
+  def self.prove(profile,nonce,saves)
+    need(method(:pbMessageDisplay).source_location&.last==405 &&
+      $game_player.method(:check_event_trigger_there).source_location&.last==353,
+      "native message/action entry was wrapped or replaced")
+    before=protected
+    need(INTRO.start(profile,nonce),"could not arm a disposable no-party introduction")
+    trace=HOME.walk_to_first_mom(profile)
+    need(trace==[29,1,2] && before==protected,"physical route changed protected state")
+    need(!INTRO.activate_one(452),"second scene became available before Mom")
+    need(!$game_player.check_event_trigger_there([0]) && !pbMapInterpreter.running?,
+      "cold Mom page responded before the requested action")
+    Input.singleton_class.prepend(UseAtEndOfMessage)
+    Object.prepend(ExactMomWindow)
+    @gate=DialogueGate.new
+    need(INTRO.activate_one(451),"native Mom Action did not complete and restore")
+    need(@gate.shown==1 && @gate.used==1,"not precisely one rendered message and one authorized Use")
+    @gate=nil
+    need(!INTRO.activate_one(451) && !INTRO.activate_one(452) &&
+      !$game_player.check_event_trigger_there([0]) && !pbMapInterpreter.running? &&
+      HOME::WALK.position==[8027,22,9] && $game_player.direction==8 &&
+      !$game_map.events.values.any?(&:starting) && before==protected && Dir.empty?(saves),
+      "dialogue replay, next scene, attempted save or persistent state drift")
+    File.binwrite(File.join(profile,"first-mom-native-ok.txt"),
+      [nonce,MARKER,29,1,2,"1 Mom Action","1 Use in exact message","no save or state mutation"].join("\n")+"\n")
+  ensure
+    @gate=nil
+  end
+
+  def self.run
+    profile=File.realpath(ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE"))
+    nonce=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE")
+    saves=File.realpath(File.join(profile,"saves"))
+    need(HOME.first_mom_fixture? && ENV["BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE"]=="home" &&
+      File.basename(profile).casecmp?("blue-paldea-prologue-action-profile") &&
+      File.dirname(saves).casecmp?(profile) && Dir.empty?(saves) && nonce.match?(/\A[0-9a-f]{24}\z/),
+      "not an empty hosted Mom renderer")
+    index=load_data("Data/MapInfos.rxdata")
+    need(index.size==387 && index.fetch(8000).name=="Cabo Poco" &&
+      index.fetch(8027).name=="Casa do jogador","wrong owned geometry")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,saves.freeze)
+    SaveData.initialize_bootup_values
+    Game.start_new  # stock scratch initialization only, never a real Paldea owner
+    $DEBUG=false
+    $game_system.encounter_disabled=true
+    before=protected
+    $map_factory.setup(8027)
+    $game_player.moveto(9,6)
+    need(before==protected && $player.party.empty?,"physical inspection seed changed state")
+    old_scene=$scene
+    $scene=Scene_Map.new
+    begin
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      prove(profile,nonce,saves)
+    ensure
+      $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+      $scene=old_scene
+    end
+  end
+end

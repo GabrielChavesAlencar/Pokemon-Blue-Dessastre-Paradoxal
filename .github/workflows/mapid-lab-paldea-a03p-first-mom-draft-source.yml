@@ -1,0 +1,38 @@
+name: "Blue MapID Lab A03p — primeiro encontro com a mãe (só fonte)"
+on:
+  push:
+    branches: [qa/mapid-paldea-a03p-first-mom-native-draft]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a03p-first-mom-draft-source.yml'
+      - 'docs/paldea/A03P_MAE_PRIMEIRO_ACTION_NATIVO_ESTACIONADO.md'
+      - 'qa/mapid_lab/paldea_a03p_*'
+      - 'qa/mapid_lab/test_paldea_a03p_*'
+      - 'qa/mapid_lab/paldea_a03l_player_home_native_boot.py'
+      - 'qa/mapid_lab/paldea_a03l_player_home_native.rb'
+      - 'qa/mapid_lab/paldea_a03n_physical_prologue.rb'
+      - 'qa/mapid_lab/paldea_a03o_single_action.rb'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /server/
+            /scripts/
+      - run: |
+          python3 -B qa/mapid_lab/test_paldea_a03p_first_mom_stage.py -v
+          python3 -B qa/mapid_lab/test_paldea_a03l_player_home_boot.py -v
+          ruby -c qa/mapid_lab/paldea_a03l_player_home_native.rb
+          ruby -c qa/mapid_lab/paldea_a03n_physical_prologue.rb
+          ruby -c qa/mapid_lab/paldea_a03o_single_action.rb
+          ruby -c qa/mapid_lab/paldea_a03p_first_mom_native_boot.rb
+          ruby qa/mapid_lab/test_paldea_a03o_single_action.rb
+          ruby qa/mapid_lab/test_paldea_a03p_dialogue_gate.rb

@@ -35,8 +35,10 @@ NEW_DISPATCH = '''      when "home"
         PaldeaA03lHomeBoot.run'''
 
 
-def inject(raw):
+def inject(raw, fixture=None):
     """Reuse the validated A04ab compiler witness hook without any battle."""
+    if fixture:
+        fixture.verify_stock(raw)
     injected=precompile.inject(raw,academy=home.academy)
     stream=Marshal(injected)
     rows=stream.read()
@@ -46,11 +48,12 @@ def inject(raw):
     cabo.need(src.count(OLD_DISPATCH)==1 and src.count('!File.exist?("Data/Map8012.rxdata")')==1
               and src.count("KANTO_ONLY_PRECOMPILE")==1 and NEW_DISPATCH not in src,
               "A04ab bootstrap changed; no read-only Paldea precompile")
-    src=src.replace(OLD_DISPATCH,NEW_DISPATCH).replace(
+    dispatch=fixture.DISPATCH if fixture else NEW_DISPATCH
+    src=src.replace(OLD_DISPATCH,dispatch).replace(
         '!File.exist?("Data/Map8012.rxdata")',
         'ENV.fetch("BLUE_PALDEA_HOME_8027_QA","0")=="1" && !File.exist?("Data/Map8000.rxdata") && !File.exist?("Data/Map8027.rxdata")'
     ).replace("KANTO_ONLY_PRECOMPILE",PREPARE.decode("ascii"))
-    cabo.need("PaldeaNemonaFightNative.run" not in src and src.count(NEW_DISPATCH)==1,
+    cabo.need("PaldeaNemonaFightNative.run" not in src and src.count(dispatch)==1,
               "unexpected fight dispatch retained")
     main[0][2]=RubyString(zlib.compress(src.encode("utf8")))
     return b"\x04\x08"+dump(rows)
@@ -68,11 +71,12 @@ def verify_witness(raw,nonce):
             "owner_unchanged":True,"save_files_written":0}
 
 
-def check_game(game,prior,mesa,out):
+def check_game(game,prior,mesa,out,fixture=None):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     expected=(cabo.ROOT/".blue-work/kanto-mapid-reindexed-178").resolve(strict=True)
     game=game.resolve(strict=True)
-    cabo.need(kanto_prepare_runner(allow_home=True) and os.getenv("GITHUB_REF")==home.BRANCH and
+    cabo.need(kanto_prepare_runner(allow_home=fixture is None,allow_first_mom=fixture is not None) and
+              os.getenv("GITHUB_REF")== (fixture.BRANCH if fixture else home.BRANCH) and
               os.getenv("GITHUB_REPOSITORY")==PILOT_REPOSITORY and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
               game==expected and game.is_relative_to(cabo.ROOT) and out.resolve().parent==runner and
               prior.resolve(strict=True).parent==runner and mesa.resolve(strict=True).parent==runner and
@@ -88,12 +92,14 @@ def build_profile(runner,name):
     return profile
 
 
-def launch(game,profile,nonce,mode,witness,expected_parser,attempts):
+def launch(game,profile,nonce,mode,witness,expected_parser,attempts,fixture=None):
     env={k:v for k,v in os.environ.items() if not any(n in k.upper() for n in ("TOKEN","SECRET"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
         BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE=str(profile),BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE=nonce,
         BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE=mode,BLUE_PALDEA_A04AB_ACADEMY="1" if mode=="prepare" else "0",
         BLUE_PALDEA_HOME_8027_QA="1",GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    if fixture and mode=="home":
+        env.update(BLUE_PALDEA_HOME_PROLOGUE_QA="1",BLUE_PALDEA_A03P_FIRST_MOM="1")
     for i in range(1,attempts+1):
         with (profile/f"process-{mode}-{i}.txt").open("xb") as log:
             p=subprocess.Popen([str(game/"Game.exe")],cwd=game,stdin=subprocess.DEVNULL,
@@ -125,19 +131,20 @@ def prepare_marker(raw,nonce):
     cabo.need(raw==nonce.encode("ascii")+b","+PREPARE,"wrong Kanto-only precompile witness")
 
 
-def run(game,prior,mesa,receipt):
-    runner,game=check_game(game,prior,mesa,receipt)
+def run(game,prior,mesa,receipt,fixture=None):
+    runner,game=check_game(game,prior,mesa,receipt,fixture)
     original=cabo.json_read(prior)
     cabo.need(original["marker"]==KANTO_MARKER and original["installed_in_sandbox"]==178,
               "missing validated 178-map Kanto predecessor")
     data=game/"Data"
     read=lambda rel:cabo.read(game,rel)
     scripts=data/"Scripts.rxdata"
-    probe_files=(home.academy.COMPILER_PROBE,RUNTIME,PROBE,WALK)
+    runtime_files=fixture.RUNTIME_FILES if fixture else (RUNTIME,PROBE,WALK)
+    probe_files=(home.academy.COMPILER_PROBE,*runtime_files)
     for rel in (ERROR,home.ROUTE,*(f"Data/{n}" for n in probe_files),*(f"Data/Map{n}.rxdata" for n in TARGETS)):
         cabo.need(not os.path.lexists(game/rel),"existing home fixture or occupied physical map path")
     before_museum=home.academy.before_compile(read,original)
-    compiled_hook=inject(read("Data/Scripts.rxdata"))
+    compiled_hook=inject(read("Data/Scripts.rxdata"),fixture)
     scripts.write_bytes(compiled_hook)
     shutil.copy2(Path(__file__).with_name(home.academy.COMPILER_PROBE),data/home.academy.COMPILER_PROBE)
     for n in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
@@ -163,6 +170,8 @@ def run(game,prior,mesa,receipt):
     j=lambda n:cabo.json_read(cabo.HERE/n)
     files,proof=home.stage(read,j("extended_registry.json"),j("paldea_lab_candidate.json"),
                        j("paldea_cabo_poco_layout.json"),before_museum,compiler_bytes)
+    if fixture:
+        files=fixture.with_mom(read,files)
     overlay_index=cabo.loads(files[INDEX])
     cabo.need(set(files)=={INDEX,home.ROUTE,*[f"Data/Map{n}.rxdata" for n in TARGETS]} and
               (set(overlay_index)-set(prior_index))==TARGETS and
@@ -176,34 +185,43 @@ def run(game,prior,mesa,receipt):
     stable=fingerprint()
     for rel,raw in files.items():
         (game/rel).write_bytes(raw)
-    for n in (RUNTIME,PROBE,WALK):
+    for n in runtime_files:
         shutil.copy2(Path(__file__).with_name(n),data/n)
     cabo.need(stable==fingerprint(),"scratch staging wrote a protected predecessor")
-    renderer=build_profile(runner,WALK_PROFILE)
-    observed,_=launch(game,renderer,secrets.token_hex(12),"home",renderer/"home-8027-ok.txt",verify_witness,1)
+    renderer=build_profile(runner,fixture.PROFILE if fixture else WALK_PROFILE)
+    witness=renderer/(fixture.WITNESS if fixture else "home-8027-ok.txt")
+    observed,_=launch(game,renderer,secrets.token_hex(12),"home",witness,
+                      fixture.verify_witness if fixture else verify_witness,1,fixture)
     ready(game,compiler)
     ready(game,renderer)
     cabo.need(stable==fingerprint() and names(data)==compiled_maps|{f"Data/Map{n}.rxdata" for n in TARGETS}
               and all(read(rel)==v for rel,v in files.items()),"native proof rewrote a map, index or shared input")
     with receipt.open("x",encoding="utf8") as f:
-        json.dump({"marker":home.MARKER,"map_ids":sorted(TARGETS),"precompile_attempts":builds,
+        json.dump({"marker":fixture.MARKER if fixture else home.MARKER,"map_ids":sorted(TARGETS),"precompile_attempts":builds,
                    "preserved_compiled_map_files":385,"unchanged_mapinfo_entries":385,
                    "museum_compiler_receipt":proof["museum"],"native":observed,
                    "checkpoint_or_owner_enabled":False,"published":False,"campaign_accepted":False},f,indent=2)
         f.write("\n")
-    print(home.MARKER,"native 106 steps, four door/stair touches, six cold refusals, no save or regional ownership change")
+    if fixture:
+        print(fixture.MARKER,"one real Mom Action, 29 native steps, one staircase touch, no save, no starter or owner")
+    else:
+        print(home.MARKER,"native 106 steps, four door/stair touches, six cold refusals, no save or regional ownership change")
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prepare-kanto",type=Path)
+    p.add_argument("--first-mom",action="store_true")
     p.add_argument("paths",type=Path,nargs="*")
     args=p.parse_args()
+    fixture=None
+    if args.first_mom:
+        import paldea_a03p_first_mom_native_stage as fixture
     if args.prepare_kanto is not None and not args.paths:
-        cabo.need(os.getenv("GITHUB_REF")==home.BRANCH,"wrong hosted home branch")
-        prepare_kanto(args.prepare_kanto,allow_home=True)
+        cabo.need(os.getenv("GITHUB_REF")== (fixture.BRANCH if fixture else home.BRANCH),"wrong hosted home branch")
+        prepare_kanto(args.prepare_kanto,allow_home=fixture is None,allow_first_mom=fixture is not None)
     elif args.prepare_kanto is None and len(args.paths)==4:
-        run(*args.paths)
+        run(*args.paths,fixture=fixture)
     else:
         p.error("choose only --prepare-kanto RECEIPT or GAME PRIOR MESA RECEIPT")
 

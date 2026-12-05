@@ -16,9 +16,24 @@ module PaldeaA03lHomeNative
     raise "A03l home: #{message}" unless ok
   end
 
+  def self.first_mom_fixture?
+    ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" && ENV["GITHUB_REF"]=="refs/heads/qa/mapid-paldea-a03p-first-mom-native-draft" &&
+      ENV["GITHUB_REPOSITORY"]=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
+      ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_ENVIRONMENT"]=="github-hosted"
+  end
+
   def self.event_for(key,hot=false)
     mid,_x,_y,_d,cx,cy,to,tx,ty,dir=ROWS.fetch(key)
-    need($game_map.map_id==mid && $game_map.events.keys.sort==KEYS[mid],"incorrect room/event owner")
+    keys=KEYS.fetch(mid)
+    if first_mom_fixture? && mid==8027
+      mom=$game_map.events[451]
+      need(mom && [mom.x,mom.y,mom.trigger,mom.tile_id]==[22,8,0,0] &&
+        mom.character_name.to_s.empty? && !mom.starting && !$game_self_switches[[mid,451,"C"]] &&
+        mom.list.map { |op| [op.code,op.indent,op.parameters] }==[[0,0,[]]],
+        "Mom cold-page exception does not match the exact A03p fixture")
+      keys=keys+[451]
+    end
+    need($game_map.map_id==mid && $game_map.events.keys.sort==keys,"incorrect room/event owner")
     e=$game_map.events.fetch(key)
     required=hot ? [[111,0,[12,"PaldeaA03lHomeNative.approve_real_touch?"]],
                     [201,1,[0,to,tx,ty,dir,0]],[412,0,[]],[0,0,[]]] : [[0,0,[]]]
@@ -102,6 +117,33 @@ module PaldeaA03lHomeNative
          !$game_temp.player_transferring && !interp.running? && !$game_map.events.values.any?(&:starting),
          "wrong arrival or instant retrigger")
     1
+  end
+
+  def self.walk_to_first_mom(profile)
+    need(first_mom_fixture? && ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
+      File.basename(profile).casecmp?("blue-paldea-prologue-action-profile") &&
+      WALK.position==[8027,9,6] && $player.party.empty? && !@identity && !@leg,
+      "not the isolated physical start of the Mom route")
+    fixture=load_data("Data/blue-paldea-home-native-route.dat")
+    needed=(5..9).map { |y| [2,26,y,true] }+(22..25).to_a.reverse.map { |x| [4,x,9,true] }
+    need(fixture[0]==ROWS && fixture[1].fetch("down")[1].take(9)==needed,
+      "route to first Mom differs from A03l")
+    @identity=[$player.object_id,$player.party.map(&:object_id).freeze].freeze
+    up=WALK.walk(profile,"A03p bedroom to upper stair",fixture[1].fetch("up")[1])
+    refusals=deny(profile,401)
+    touches=cross(profile,401)
+    refusals+=deny(profile,402)
+    down=WALK.walk(profile,"A03p floor to kitchen",needed)
+    $game_player.turn_generic(8)
+    need(up==[20,0] && down==[9,0] && touches==1 && refusals==2 &&
+      WALK.position==[8027,22,9] && $game_player.direction==8 && !pbMapInterpreter.running? &&
+      !$game_temp.player_transferring && !$game_map.events.values.any?(&:starting),
+      "first Mom approach was not walked in the engine")
+    [29,touches,refusals]
+  ensure
+    @identity=nil
+    @leg=nil
+    @consumed=false
   end
 
   def self.prove(profile,nonce)
