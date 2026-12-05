@@ -1,0 +1,105 @@
+name: "Kalos Factory · prova leve do alvo Calem"
+'on':
+  push:
+    branches: [qa/kalos-factory-calem-target-source]
+    paths: ['.github/workflows/kalos-factory-calem-target-source-check.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_campaign/native_two_cases.rb
+      - name: Verificar seletor original, alvo próprio e recusas sem abrir o jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/verified-game-source"
+          mkdir "$root"
+          pin='ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          for file in 'Data/Scripts.rxdata' 'PBS/moves.txt'; do
+            curl -fsSL --retry 2 --max-time 60 "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/$pin/$file" -o "$root/$(basename "$file")"
+          done
+          test "$(git hash-object "$root/Scripts.rxdata")" = '0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35'
+          test "$(git hash-object "$root/moves.txt")" = '5f5f330bbbe8e886ea00e95c5c9c52fc7e9ed9d3'
+          p="$GITHUB_WORKSPACE/qa/kalos_campaign/native_two_cases.rb"
+          ruby -c "$p"
+          KALOS_FACTORY_QA_CASE=calem-defeat ruby -r zlib -r "$p" - "$root" <<'RUBY'
+          proof=KalosLaverreFactoryScientistsWindowsProof
+          class << proof
+            def trace(message); (@filtered ||= []) << message; end
+          end
+          root=ARGV.fetch(0)
+          move=File.read(File.join(root,"moves.txt")).split("[SPLASH]",2).fetch(1).split("[",2).first
+          raise "stock Splash schema drifted" unless ["Target = User","TotalPP = 1","FunctionCode = DoesNothingUnusableInGravity"].all? { |line| move.lines.map(&:strip).include?(line) }
+
+          module System
+            def self.uptime; 1.0; end
+          end
+          module Input
+            USE=:use
+            BACK=:back
+            def self.trigger?(_key); false; end
+          end
+          Input.singleton_class.prepend(proof::NativeTargetInput)
+          module GameData
+            TargetRow=Struct.new(:id,:num_targets)
+            class Target
+              ROW=TargetRow.new(:User,0)
+              def self.get(id); raise "foreign target row" unless id==:User; ROW; end
+            end
+          end
+          Move=Struct.new(:id)
+          Battler=Struct.new(:species,:name) { def fainted?; false; end }
+          Driver=Struct.new(:battlers,:choices) { def pbOwnedByPlayer?(i); i==0; end }
+          Window=Struct.new(:index) do
+            attr_reader :mode
+            def setDetails(text,mode)
+              @mode=mode
+              raise "exact native target display lost" unless text==["Magikarp",nil,nil]
+            end
+          end
+          class Scene
+            TARGET_BOX=38
+            attr_reader :battle,:window,:pressed
+            def initialize
+              @window=Window.new
+              @sprites={"targetWindow"=>@window}
+              @battle=Driver.new([Battler.new(:MAGIKARP,"Magikarp"),Battler.new(:MANECTRIC,"Manectric"),Battler.new(:MEOWSTIC,"Meowstic")],
+                                 [[:UseMove,0,Move.new(:SPLASH),-1]])
+              @pressed=0
+            end
+            def pbShowWindow(w); raise "expected native target box" unless w==TARGET_BOX; end
+            def pbSelectBattler(*); end
+            def pbPlayDecisionSE; @pressed+=1; end
+            def pbUpdate(_window)
+              raise "use leaked into a non-selector method" if Input.trigger?(Input::USE)
+            end
+          end
+          exact=Marshal.load(File.binread(File.join(root,"Scripts.rxdata"))).find { |row| row[1]=="Scene_ChooseCommands" }
+          source=Zlib::Inflate.inflate(exact.fetch(2)).gsub("\r\n","\n")
+          %w[pbCreateTargetTexts pbFirstTarget pbChooseTarget].each do |name|
+            Scene.class_eval(source[/^  def #{name}\(.*?^  end$/m] or raise "native selector source absent", "VerifiedStockTarget", 1)
+          end
+          scene=Scene.new
+          scene.extend(proof::NativeInputs)
+          self_target=GameData::Target.get(:User)
+          raise "target input leaked before" if Input.trigger?(Input::USE)
+          raise "not real stock selector" unless scene.pbChooseTarget(0,self_target)==0 && scene.window.mode==1 && scene.pressed==1 &&
+             proof::CALEM_TARGETS==[0] && scene.battle.choices[0][3]==-1 && !Input.trigger?(Input::USE)
+          scene.battle.choices[0][2]=Move.new(:TACKLE)
+          begin
+            scene.pbChooseTarget(0,self_target)
+            raise "unexpected alternate move accepted"
+          rescue RuntimeError => error
+            raise unless error.message.end_with?("native Splash target/ownership changed")
+          end
+          raise "rejected path consumed input" unless scene.pressed==1 && proof::CALEM_TARGETS==[0] && !Input.trigger?(Input::USE)
+          puts "KALOS_FACTORY_CALEM_TARGET_SOURCE_OK stock_selector=1 self_targets=1 stock_pp=1 alternate_refused=1 input_leak=0 outcome=0 native=0"
+          RUBY
