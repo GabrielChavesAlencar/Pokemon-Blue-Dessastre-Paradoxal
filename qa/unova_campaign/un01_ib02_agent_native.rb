@@ -370,6 +370,7 @@ module BlueUnovaIB02QA
     @cheren_healed=false
     @stat_confirmations=0
     @capture_demos=0
+    @capture_throws=0
     BlueUnovaCaptureDemo::Scene.prepend(DemoSceneAnswers)
     BlueUnovaCaptureDemo.singleton_class.prepend(WatchCaptureDemo)
     Input.singleton_class.prepend(NativeStatsInput)
@@ -411,7 +412,7 @@ module BlueUnovaIB02QA
     def pbDisplayBriefMessage(*); end
     def pbThrow(*args)
       value=super
-      BlueUnovaIB02QA.trace_line("native demo throw flag=#{throw_animated.inspect}")
+      BlueUnovaIB02QA.record_demo_throw(throw_animated)
       value
     end
     def pbThrowSuccess(*args)
@@ -451,8 +452,14 @@ module BlueUnovaIB02QA
     end
   end
 
+  def self.record_demo_throw(throw_animated)
+    W.require!(throw_animated,"native Poké Ball throw did not animate")
+    @capture_throws+=1
+    trace_line("native demo animated throw #{@capture_throws}")
+  end
+
   def self.record_demo(result)
-    W.require!(result==true,"native animated Patrat demonstration did not finish")
+    W.require!(@capture_throws.between?(1,BlueUnovaRoute1Demo::MAX_THROWS) && result==true,"native animated Patrat demonstration did not finish")
     @capture_demos+=1
   end
 
@@ -487,6 +494,7 @@ module BlueUnovaIB02QA
                prologue.fetch("spawn")==[4000,8,6],"owned prologue config missing")
     load "Data/blue-unova-ib02-story.rb"
     BlueUnovaBedroomPrize.install
+    BlueUnovaRoute1Demo.install
     BlueUnovaMomXtransceiver.load_overlay_item!
     check_story_catalog
     $data_system.start_map_id=9077
@@ -710,7 +718,7 @@ module BlueUnovaIB02QA
                  @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),
                  @cheren_healed ? 1 : 0,1,@stat_confirmations,town_before,1,
                  @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
-                 @story_lines[BlueUnovaRouteGroup].length,1].join(","))
+                 @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws].join(","))
     end
   ensure
     scene.dispose if scene

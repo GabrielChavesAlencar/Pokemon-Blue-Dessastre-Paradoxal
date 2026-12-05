@@ -72,6 +72,8 @@ def compose(game):
     config={b"edges":edges,b"spawn":[4000,8,6],b"owner":b"unova-ib02"}
     bridge=(SOURCE/"un01_ib02_bedroom_prize.rb").read_bytes().replace(b"\r\n",b"\n")
     require(MODULE.findall(bridge)==[b"BlueUnovaBedroomPrize"],"wrong integration helper")
-    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts+[bridge,route])+b"\n"
+    demo=(SOURCE/"un01_ib02_route1_demo.rb").read_bytes().replace(b"\r\n",b"\n")
+    require(MODULE.findall(demo)==[b"BlueUnovaRoute1Demo"],"wrong Route 1 demo bridge")
+    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts+[bridge,route,demo])+b"\n"
     return raw,{"modules":len(declared),"scripted_actors":len(art),"script_sha256":sha256(raw).hexdigest(),
-                "audited_directions":len(edges),"integration_helpers":2},config
+                "audited_directions":len(edges),"integration_helpers":3},config
