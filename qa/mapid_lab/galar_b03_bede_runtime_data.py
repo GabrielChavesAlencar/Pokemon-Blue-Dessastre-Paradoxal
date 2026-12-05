@@ -1,5 +1,5 @@
 """Hosted Windows draft for the inert Bede visual; requires the heavy-test slot."""
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -125,6 +125,22 @@ def inject(data):
     return b"\x04\x08"+dump(rows)
 
 
+def verify_mounted_projection(base,raw,terrain,actor,slot):
+    """Native cave is merged into slot 33; source-only proofs refer to FRLG slot 6."""
+    check(slot==33,f"unexpected Kanto cave palette slot {slot}; expected exact 385-map native fixture")
+    before=sha256(base).hexdigest()
+    after=sha256(raw).hexdigest()
+    check(before=="99830060f3fedd2ef25247c039812153ff556d2379807cb0bfa5d2ab30293309"
+          and after=="ea1aa24c0d461eb54c4b1592494b21f2c1e7347c54e3e2ca9acfcf909035d13c",
+          f"native first-mine preimage/overlay differs: before={before}; after={after}")
+    check(terrain["id"]==actor["map"]==MAP_ID and terrain["sealed"]==3 and terrain["events"]==0
+          and terrain["atlas_sha256"]==mine.ATLAS_SHA and terrain["map_sha256"]==actor["before_sha256"]==before
+          and actor["map_sha256"]==after and actor["local_event_id"]==1 and actor["event_commands"]==[0]
+          and actor["doors_opened"]==actor["story_receipts_written"]==actor["saves_written"]==0
+          and actor["restored_preimage"] is True and actor["battle_started"] is False,
+          "sealed Bede provenance, exact inert event or restoration receipt changed")
+
+
 def run(game,baseline_file,mesa,output):
     runner=runner_for(output)
     game=game.resolve(strict=True)
@@ -217,11 +233,11 @@ def run(game,baseline_file,mesa,output):
         portrait=game/"Graphics/Characters/trainer_PSYCHIC_M.png"
         saved_portrait_sha=sha(portrait)
         detached=runner/"galar-bede-sealed-mine-source"
-        mine.stage(game,detached,mine.read("galar_mine01_layout.json"))
+        terrain=mine.stage(game,detached,mine.read("galar_mine01_layout.json"))
         base_bytes=(detached/"Map7026.rxdata").read_bytes()
         raw,proof=project(base_bytes,game,read_plan())
-        check(proof["doors_opened"]==proof["story_receipts_written"]==0 and proof["restored_preimage"]
-              and proof["map"]==MAP_ID and proof["map_sha256"]=="054447c803a16be73f665eba73943a202ffffd3ce628d38180fc479ff9295372","sealed projection no longer authoritative")
+        slot=loads((data/f"Map{mine.KANTO_CAVE}.rxdata").read_bytes()).attrs["@tileset_id"]
+        verify_mounted_projection(base_bytes,raw,terrain,proof,slot)
         with minepath.open("xb") as f:
             f.write(raw)
         mounted=True
