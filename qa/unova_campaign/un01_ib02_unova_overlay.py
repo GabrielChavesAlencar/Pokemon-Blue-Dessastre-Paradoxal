@@ -61,14 +61,25 @@ def build(temp, stage, receipt, projected, frlg_archive):
     with TemporaryDirectory(dir=temp,prefix="unova-992-source-") as f:
         scratch=Path(f)
         donor=scratch/"stock"
-        # Borrow read-only objects from the pinned checkout for this short-lived
-        # donor. A non-local clone repacks the entire game on Windows; a shared
-        # local clone has its own index and working files without that repack.
-        # The source is kept for the lifetime of this context.
-        subprocess.run(["git","-c","core.longpaths=true","clone","--local","--shared",
-                        "--no-checkout","--quiet",str(ROOT/"game"),str(donor)],check=True,timeout=45)
-        subprocess.run(["git","-C",str(donor),"-c","core.longpaths=true","checkout",
-                        "--detach",REVISION],check=True,timeout=240)
+        # On this shallow Windows donor, even local-clone flags fell back to
+        # packing. Initialize an independent Git directory and borrow only the
+        # verified objects; there is no clone, fetch, or repack on this path.
+        source=ROOT/"game"
+        rev=subprocess.check_output(["git","--no-replace-objects","-C",str(source),
+                                     "rev-parse","--verify","HEAD"],text=True,timeout=20).strip()
+        objects=source/".git"/"objects"
+        require(rev==REVISION and objects.is_dir() and objects.resolve(strict=True)==objects,
+                "unexpected pinned donor object directory")
+        subprocess.run(["git","-c","core.longpaths=true","init","--quiet",str(donor)],
+                       check=True,timeout=25)
+        git=["git","--no-replace-objects","-C",str(donor),"-c","core.longpaths=true","-c","gc.auto=0"]
+        info=donor/".git"/"objects"/"info"
+        info.mkdir(exist_ok=True)
+        with (info/"alternates").open("x",encoding="utf-8",newline="\n") as f:
+            f.write(objects.as_posix()+"\n")
+        subprocess.run([*git,"cat-file","-e",f"{REVISION}^{{commit}}"],check=True,timeout=20)
+        subprocess.run([*git,"checkout","--quiet","--detach",REVISION],check=True,timeout=300)
+        print("UNOVA_IB02_PINNED_DONOR_READY",flush=True)
         isolated=compile_isolated(donor,scratch,frlg_archive)
     trial=loads(isolated[ENTRY])
     idx=dict(old_index)
