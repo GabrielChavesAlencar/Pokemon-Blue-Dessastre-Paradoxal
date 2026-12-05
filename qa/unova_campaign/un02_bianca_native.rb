@@ -334,14 +334,20 @@ module BlueMapIDComposedQA
              data.fetch(:map_factory).map.map_id==4005,"native slot did not store Route 2 return and running")
     stage.call("actual Game.load from scratch slot and repeat cue")
     previous_player=$player
+    saved_bytes=File.binread(slot)
     scene.dispose
     scene=nil
+    # Decades tracks loaded values within a process; mirror the proven UR03 reload.
+    SaveData.mark_values_as_unloaded
     Game.load(data)
+    require!($scene.is_a?(Scene_Map),"native reload did not produce a map scene")
+    require!(!$player.equal?(previous_player) && $player.has_running_shoes,"real load did not rehydrate the player or shoes")
+    require!(position==[4005,15,1],"real load returned to #{position.inspect} instead of Accumula")
+    require!(BlueUnovaBiancaScene.progress==expected_progress,"real load lost BW1 progress")
+    require!($PokemonSystem.runstyle==initial_runstyle,"real load changed run preference")
+    require!(saved_bytes==File.binread(slot),"native reload rewrote the scratch slot")
+    $scene.createSpritesets
     scene=$scene
-    require!(scene.is_a?(Scene_Map) && !$player.equal?(previous_player) && $player.has_running_shoes &&
-             $PokemonSystem.runstyle==initial_runstyle && position==[4005,15,1] &&
-             BlueUnovaBiancaScene.progress==expected_progress,"real load lost running, flags or landing")
-    scene.createSpritesets
     Graphics.transition(0)
     $game_system.encounter_disabled=true
     walk.call(10)
