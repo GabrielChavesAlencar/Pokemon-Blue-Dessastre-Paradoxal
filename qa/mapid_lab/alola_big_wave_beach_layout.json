@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "scope": "sealed_big_wave_beach",
+  "key": "alola:usum:big_wave_beach",
+  "reference_id": 6035,
+  "size": [
+    41,
+    34
+  ],
+  "ports": {
+    "route2_east": false,
+    "sea_west": false,
+    "sandy_cave": false
+  },
+  "anchors": {
+    "east_approach": [
+      39,
+      7
+    ],
+    "ramp_head": [
+      30,
+      10
+    ],
+    "ramp_foot": [
+      30,
+      13
+    ],
+    "central_beach": [
+      23,
+      20
+    ],
+    "shore_view": [
+      6,
+      22
+    ],
+    "sandy_cave_approach": [
+      12,
+      30
+    ]
+  },
+  "water": [
+    1,
+    1,
+    4,
+    32
+  ],
+  "ramp": [
+    30,
+    11
+  ],
+  "cave_cap": [
+    11,
+    31,
+    13,
+    32
+  ],
+  "effects": 0
+}

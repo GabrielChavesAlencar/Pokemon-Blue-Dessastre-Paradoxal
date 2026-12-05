@@ -1,0 +1,7 @@
+# Alola AL01t — Big Wave Beach, exterior selado
+
+A praia existe apenas em Ultra Sun/Ultra Moon. A [captura original do cartucho](https://www.gamerguides.com/assets/media/17/134/pokemon_usum_030_big_wave_beach_right.jpg), [prancha USUM da praia](https://www.media.pokekalos.fr/img/jeux/usul/guide/plage-big-wave.jpg) e [guia com aproximação do motel da Rota 2](https://www.pokeballinsider.com/pokemon-ultra-sun-ultra-moon-walkthrough/verdant-cavern/) sustentam a sequência: trilha da Rota 2, descida para a faixa ampla de areia, mar de um lado e acesso separado à Sandy Cave. As tendas e placas são referências, não conteúdo incorporado. Nenhum pixel, escala, evento ou geometria do original foi copiado.
+
+Adaptação nova 41×34: cap oriental da Rota 2, uma descida seca com três tiles de largura, faixa de areia e mar a oeste, aproximação de Sandy Cave no recorte inferior sem entrada. São orientações aproximadas para desenho, não alinhamentos para ligação. O mar usa o autotile Outside original de Kanto, autenticado por SHA e com toda a borda bloqueada. Não há Mantine, Surf, transporte, tendas, serviço de PB, portal, encontros, música, teleporte, evento, save, montagem ou publicação.
+
+[Registro](../../qa/mapid_lab/extended_registry.json): **6035** já reservado e o [catálogo regional](../../qa/mapid_lab/alola_lab_candidate.json) permanece `reference_only`. Sem novo ID ou efeito nos demais recortes. A prancha separa a manutenção da praia da futura prova do que fica em Sandy Cave; este código não materializa a caverna.
