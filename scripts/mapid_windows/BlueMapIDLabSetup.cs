@@ -690,7 +690,10 @@ internal static class BlueMapIDLabSetup
             Need(process.Start(), "Não foi possível iniciar a montagem.");
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
-            int minutes = phase2 ? 40 : 25;
+            // An official install compiles the full game locally. Keep a bound,
+            // but allow more time on slower desktops than for a recipe-only check.
+            int minutes = phase2 ? 40 : (assemblyArguments == null ? 25 : 75);
+            Progress("Montando e verificando o jogo neste computador.");
             if (!WaitForStage(process, minutes * 60000, "montagem e verificação do jogo"))
             {
                 process.Kill();
