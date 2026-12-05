@@ -26,7 +26,19 @@ module BlueUnovaBedroomPrize
     end
   end
 
+  module BuildRoute2WithoutPrize
+    def build_foe(starter)
+      foe=super
+      return nil unless foe
+      raise "unexpected Route 2 Bianca trainer" unless foe.name=="Bianca" && foe.trainer_type==BlueUnovaRoute2Bianca::TYPE
+      foe.extend(ZeroMoney)
+      foe
+    end
+  end
+
   def self.install
+    route2=BlueUnovaRoute2Bianca.singleton_class
+    route2.prepend(BuildRoute2WithoutPrize) unless route2.ancestors.include?(BuildRoute2WithoutPrize)
     sc=BlueUnovaFirstN.singleton_class
     sc.prepend(BuildNWithoutPrize) unless sc.ancestors.include?(BuildNWithoutPrize)
     [BlueUnovaFirstBianca,BlueUnovaFirstCheren].each do |handler|

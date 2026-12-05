@@ -335,6 +335,15 @@ module BlueUnovaIB02QA
   def self.check_native_challenger(args)
     trace_line("native battle entered #{@challenger}")
     foe=args.first
+    if @challenger=="Bianca Rota 2"
+      authored=foe.party.map { |pkmn| [pkmn.species,pkmn.level,pkmn.moves.map(&:id)] }
+      W.require!(args.size==1 && foe.name=="Bianca" && foe.trainer_type==BlueUnovaRoute2Bianca::TYPE &&
+                 foe.base_money.zero? && foe.clone.base_money.zero? && $game_map.map_id==4047 &&
+                 authored==[[:LILLIPUP,6,[:LEER,:TACKLE,:ODORSLEUTH]],
+                            [:OSHAWOTT,7,[:TACKLE,:TAILWHIP,:WATERGUN]]] && foe.items==[:POTION] &&
+                 BlueCampaign.trainer_level(foe)==7,"wrong authored or scaled Route 2 Bianca team")
+      return
+    end
     W.require!(@challenger && args.size==1 && foe.name==@challenger &&
                foe.trainer_type==RIVALS.fetch(@challenger).first &&
                foe.base_money==0 && foe.clone.base_money==0,"unexpected real BW1 challenger or prize")
@@ -352,6 +361,11 @@ module BlueUnovaIB02QA
   def self.check_native_roster(party)
     team=party.map { |pkmn| [pkmn.species,pkmn.level] }
     trace_line("native roster #{@challenger}: #{team.inspect}")
+    if @challenger=="Bianca Rota 2"
+      W.require!(team==[[:LILLIPUP,7],[:OSHAWOTT,7]],"native Route 2 Bianca roster #{team.inspect}")
+      @route2_bianca_rosters+=1
+      return
+    end
     W.require!(team==[RIVALS.fetch(@challenger).last(2)],"unexpected real BW1 rival roster #{team.inspect}")
     if @challenger=="N"
       mon=party.first
@@ -373,6 +387,7 @@ module BlueUnovaIB02QA
   def self.setup_rival_drivers
     @story_lines=Hash.new { |hash,key| hash[key]=[] }
     @rival_results=[]
+    @route2_bianca_rosters=0
     @rosters=0
     @cheren_healed=false
     @stat_confirmations=0
@@ -386,7 +401,7 @@ module BlueUnovaIB02QA
     [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver,BlueUnovaBiancaScene,
      BlueUnovaJuniperLab,BlueUnovaTownMap,BlueUnovaRoute1Entry,BlueUnovaRouteGroup,
      BlueUnovaCaptureTutorial,BlueUnovaAccumulaCenter,BlueUnovaPlasmaSpeech,
-     BlueUnovaFirstN,BlueUnovaRoute2Shoes].each do |handler|
+     BlueUnovaFirstN,BlueUnovaRoute2Shoes,BlueUnovaRoute2Bianca].each do |handler|
       handler.define_singleton_method(:pbMessage) { |line| BlueUnovaIB02QA.observe_story_line(self,line) }
     end
   end
@@ -721,6 +736,37 @@ module BlueUnovaIB02QA
     W.require!(north==[4047,12,1] && !$game_player.passable?(12,1,8),"Striaton unexpectedly opened")
     $game_player.move_generic(8,true)
     W.require!(W.position==north && !$game_temp.player_transferring,"unexpected transfer to Striaton")
+    marker("actual Route 2 Bianca loss then a native rematch")
+    @challenger="Bianca Rota 2"
+    route2_action=BlueUnovaRoute2Bianca
+    route2_label=[["Bianca",1],["Cheren",1],["N",1]]
+    # Only one able Pokémon can fight the loss control, avoiding a forced
+    # party-selection menu; the engine still decides each battle normally.
+    use_actor(route2_action,route2_action::APPROACH,4047,110) do
+      control,other=$player.party
+      control.level=10
+      control.calc_stats
+      control.hp=1
+      control.moves.replace([Pokemon::Move.new(:SPLASH)])
+      other.hp=0
+    end
+    expected_battles=route2_label+[["Bianca Rota 2",2]]
+    W.require!(@rival_results==expected_battles && BlueUnovaBiancaScene.progress==flags,
+               "Route 2 loss did not preserve the open retry and closed north")
+    marker("actual Route 2 Bianca rematch; a win advances its own flag only")
+    use_actor(route2_action,route2_action::APPROACH,4047,105) do
+      fixture=$player.party.first
+      fixture.level=10
+      fixture.calc_stats
+      fixture.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+      $player.party.each(&:heal)
+    end
+    @challenger=nil
+    expected_battles<<["Bianca Rota 2",1]
+    flags[route2_action::DONE]=true
+    W.require!(@rival_results==expected_battles && @route2_bianca_rosters==2 &&
+               BlueUnovaBiancaScene.progress==flags && $player.money==money,
+               "Route 2 rematch, balance or outcome differs")
     walk_door(edges,4047,4005)
     walk_door(edges,4005,4004)
     walk_door(edges,4004,4002)
@@ -754,7 +800,7 @@ module BlueUnovaIB02QA
     use_actor(BlueUnovaStarterGift,BlueUnovaStarterGift::APPROACH,4000)
     use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000)
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
-    W.require!(@starter_choices==1 && @rival_results==[["Bianca",1],["Cheren",1],["N",1]] &&
+    W.require!(@starter_choices==1 && @rival_results==expected_battles &&
                $bag.quantity(:XTRANSCEIVER)==1 && $player.party.map(&:personalID)==party_ids &&
                BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
                "reloaded gift duplicated a reward or changed Canal")
@@ -799,14 +845,16 @@ module BlueUnovaIB02QA
     W.require!(BlueUnovaBiancaScene.progress==flags && @story_lines[BlueUnovaFirstN]==[BlueUnovaFirstN::CHALLENGE] &&
                @story_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES &&
                @story_lines[BlueUnovaAccumulaCenter]==BlueUnovaAccumulaCenter::LINES &&
-               @rival_results==[["Bianca",1],["Cheren",1],["N",1]],"Accumula scene or N repeated after reload")
+               @rival_results==expected_battles,"Accumula scene or N repeated after reload")
     marker("reenter Route 2 after File A reload without repeating the running shoes")
     walk_door(edges,4005,4047)
     use_story_cue(BlueUnovaRoute2Shoes,BlueUnovaRoute2Shoes::CUE,4047)
     W.require!($player.has_running_shoes && $PokemonSystem.runstyle==run_preference &&
                BlueUnovaBiancaScene.progress==flags && @story_lines[BlueUnovaRoute2Shoes]==[shoes_line],
                "the native reload lost or repeated the running shoes")
-    W.require!(BlueUnovaBiancaScene.progress[BlueUnovaRoute2Bianca::DONE].nil?,"an unrequested Bianca event ran")
+    use_actor(route2_action,route2_action::APPROACH,4047)
+    W.require!(BlueUnovaBiancaScene.progress==flags && @rival_results==expected_battles &&
+               @story_lines[route2_action].size==2,"Route 2 battle repeated after native reload")
     walk_door(edges,4047,4005)
     walk_door(edges,4005,4004)
     walk_door(edges,4004,4002)
@@ -826,7 +874,7 @@ module BlueUnovaIB02QA
                  @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
                  @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws,
                  @story_lines[BlueUnovaAccumulaCenter].length,@story_lines[BlueUnovaPlasmaSpeech].length,1,
-                 shoes_before,corridor.length,1].join(","))
+                 shoes_before,corridor.length,1,@route2_bianca_rosters,1].join(","))
     end
   ensure
     scene.dispose if scene

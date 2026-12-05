@@ -204,10 +204,10 @@ def run(temp, overlay, mesa):
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+
                                "\n".join(traces)+"\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
-        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==27 and
-                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","1:1:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==29 and
+                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","1:1:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
                 proof[12] in {"0","1"} and proof[13:20]==["1","3","1","1","5","2","1"] and proof[20] in {"1","2","3","4","5"} and proof[21:24]==["2","2","1"] and
-                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26]=="1" and
+                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1"] and
                 re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){33}",proof[6]) is not None,
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
@@ -219,7 +219,7 @@ def run(temp, overlay, mesa):
     scripts.write_bytes(original)
     print("UNOVA_IB02_STORY_BUNDLE_NATIVE_LOAD_ONLY",
           json.dumps({**bundle_receipt,"xtransceiver_in_memory":True,"shared_catalogs_unchanged":True,
-                      "story_events_played":"starter_gift,rivals,xtransceiver,bianca_home,juniper,town_map,route1_group,capture,center,plasma,n_first,route2_shoes","published":False},sort_keys=True),flush=True)
+                      "story_events_played":"starter_gift,rivals,xtransceiver,bianca_home,juniper,town_map,route1_group,capture,center,plasma,n_first,route2_shoes,route2_bianca","published":False},sort_keys=True),flush=True)
     print("UNOVA_IB02_ARRIVAL_HOME_STARTER_NATIVE_RELOAD_OK",
           json.dumps({"doors":[4002,4001,4000,4001,4002,4003,4002,4078,4002,4003,4002,4004,4005,4006,4005,4047,4005,4004,4002,
                                      4001,4000,4001,4002,4078,4002,4003,4002,4004,4005,4006,4005,4047,4005,4004,4002],"door_steps":[int(n) for n in proof[6].split(":")],
@@ -247,9 +247,14 @@ def run(temp, overlay, mesa):
     print("UNOVA_IB02_ROUTE2_SHOES_NORTH_CLOSED_NATIVE_RELOAD_OK",
           json.dumps({"route":4047,"route_round_trips":2,"corridor_steps":int(proof[25]),
                       "running_preexisting":bool(int(proof[24])),"running_enabled":True,"shoe_event_once":True,
-                      "preference_unchanged":True,"striaton_closed":True,"bianca_route2_not_played":True,
+                      "preference_unchanged":True,"striaton_closed":True,"bianca_route2_not_played":False,
                       "door_traversals":34,"disk_reload":1,"canal_unchanged":True,
                       "personal_saves":0,"published":False},sort_keys=True),flush=True)
+    print("UNOVA_IB02_ROUTE2_BIANCA_LOSS_WIN_NATIVE_RELOAD_OK",
+          json.dumps({"route":4047,"authored_opponents":["LILLIPUP:6","OSHAWOTT:7"],
+                      "effective_opponents":["LILLIPUP:7","OSHAWOTT:7"],"native_results":[2,1],
+                      "first_loss_did_not_advance":True,"repeats":0,"striaton_closed":True,
+                      "disk_reload":1,"personal_saves":0,"published":False},sort_keys=True),flush=True)
     print(TAG,json.dumps({"maps":len(ids),"route":[9077,4002,9077],"steps":int(proof[2]),
                          "disk_reload":1,"travel_menu_choices":2,"existing_maps_outside_unova_untouched":len(unchanged),
                          "candidate_story_scripts_mounted":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
