@@ -1,0 +1,33 @@
+name: "Blue MapID Lab A04ac - recibo de respawn isolado"
+on:
+  push:
+    branches: [qa/mapid-paldea-a04ac-los-platos-stock-respawn]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a04ac-respawn-source-only.yml'
+      - 'docs/paldea/A04AC_LOS_PLATOS_PONTO_RETORNO_ESTACIONADO.md'
+      - 'qa/mapid_lab/paldea_a04ac*'
+      - 'qa/mapid_lab/test_paldea_a04ac*'
+      - 'qa/mapid_lab/paldea_nemona_fight_native.*'
+      - 'qa/mapid_lab/paldea_cabo_poco_native.py'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/test_paldea_a04ac_los_platos_respawn.py -v
+          python3 -B -m py_compile qa/mapid_lab/paldea_cabo_poco_native.py qa/mapid_lab/paldea_nemona_fight_native.py
+          ruby -c qa/mapid_lab/paldea_a04ac_los_platos_respawn_native.rb
+          ruby -c qa/mapid_lab/paldea_nemona_fight_native.rb

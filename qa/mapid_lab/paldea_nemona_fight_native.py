@@ -105,12 +105,17 @@ def verify_observed(lines,case):
             "second_touch_replayed":False,"gate_closed_before_and_after":True,
             "volatile_journey_payout":delta,"wallet_restored":True}
 
-def inject(raw,academy=None):
+def inject(raw,academy=None,respawn=None):
     stream=Marshal(raw)
     rows=stream.read()
     main=[item for item in rows if item[1]==b"Main"]
     cabo.need(len(main)==1 and stream.i==len(raw),"unexpected Game.exe Main archive")
     script=zlib.decompress(main[0][2]).decode("utf8")
+    if respawn:
+        for label,expected in respawn.STOCK_SCRIPTS.items():
+            chunks=[row for row in rows if row[1]==label]
+            cabo.need(len(chunks)==1 and hashlib.sha256(zlib.decompress(chunks[0][2])).hexdigest()==expected,
+                      f"unsupported stock respawn script: {label.decode('ascii')}")
     hook="    Game.set_up_system"
     cabo.need(script.count(hook)==1 and "PaldeaNemonaFightNative" not in script,"unexpected proof hook")
     if academy:
@@ -156,8 +161,13 @@ def inject(raw,academy=None):
     return b"\x04\x08"+dump(rows)
 
 
-def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test=False,academy_test=False):
-    gate = academy = None
+def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test=False,
+        academy_test=False,respawn_test=False):
+    gate=academy=respawn=None
+    cabo.need(not respawn_test or (road_test and nurse_test and not (south_gate_test or academy_test)),
+              "isolated stock respawn requires only the completed native Los Platos itinerary")
+    if respawn_test:
+        import paldea_a04ac_los_platos_respawn as respawn
     cabo.need(not academy_test or south_gate_test,"Academy proof requires the proven south route")
     if academy_test:
         import paldea_a04ab_academy_stage as academy
@@ -167,9 +177,9 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     game=game.resolve(strict=True)
     receipt=receipt.resolve()
-    cabo.need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and (not gate or (os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
+    cabo.need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and (not (gate or respawn) or (os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
                            and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted"))
-         and os.getenv("GITHUB_REF")==(academy.BASE if academy else gate.BASE if gate else BRANCH)
+         and os.getenv("GITHUB_REF")==(respawn.BASE if respawn else academy.BASE if academy else gate.BASE if gate else BRANCH)
          and game==(cabo.ROOT/".blue-work/kanto-mapid-reindexed-178").resolve()
          and receipt.parent==runner and not os.path.lexists(receipt),"runner/branch-only sealed proof")
     original=cabo.json_read(prior)
@@ -180,7 +190,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     cabo.need(not nurse_test or road_test,"nurse must use the verified roundtrip")
     dependencies=ADAPTERS+((ROAD_HELPER,ROAD_ENGINE) if road_test else ())+(
         NURSE_HELPERS if nurse_test else ()) + ((gate.PROBE,ROAD_ENGINE) if gate else ()) + (
-        (academy.PROBE,) if academy else ())
+        (academy.PROBE,) if academy else ()) + ((respawn.PROBE,) if respawn else ())
     error=data/"blue-paldea-nemona-fight-error.txt"
     for path in (data/PROBE,data/ROUTE,data/ROAD_DATA,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in dependencies),*(data/f"Map{n}.rxdata" for n in ids)):
         cabo.need(not os.path.lexists(path),"old native fixture or occupied map path")
@@ -191,7 +201,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
                   "existing Museum compiler observer")
         academy_before=academy.before_compile(read_file,original)
     scripts=data/"Scripts.rxdata"
-    scripts.write_bytes(inject(scripts.read_bytes(),academy=academy))
+    scripts.write_bytes(inject(scripts.read_bytes(),academy=academy,respawn=respawn))
     if academy:
         shutil.copy2(Path(__file__).with_name(academy.COMPILER_PROBE),compilation_probe)
     for s in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
@@ -211,7 +221,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
         BLUE_PALDEA_A04O_WALK="1" if road_test else "0",
         BLUE_PALDEA_A04R_WITH_NURSE="1" if nurse_test else "0",
         BLUE_PALDEA_A04Z_SOUTH_GATE="1" if gate else "0",
-        BLUE_PALDEA_A04AB_ACADEMY="1" if academy else "0")
+        BLUE_PALDEA_A04AB_ACADEMY="1" if academy else "0",
+        BLUE_PALDEA_A04AC_RESPAWN="1" if respawn else "0")
 
     def execute(mode,witness,expected,attempts,case=None):
         for i in range(1,attempts+1):
@@ -330,7 +341,10 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     for name in dependencies:
         shutil.copy2(Path(__file__).with_name(name),data/name)
     if road:
-        (data/ROAD_DATA).write_bytes(cabo.serialize(road_rows(road["route"])))
+        trail=road_rows(road["route"])
+        if respawn:
+            respawn.check_route(trail)
+        (data/ROAD_DATA).write_bytes(cabo.serialize(trail))
     (data/ROUTE).write_bytes(cabo.serialize([checks,scenarios]))
     print("MAPID_PALDEA_A04N_EXACT_FIGHT_STAGED_IN_SCRATCH",flush=True)
     observed=[]
@@ -359,13 +373,16 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
                   "did not confirm free healing of two real PP spent by the same Fuecoco")
         nurse_result={"declines":1,"accepts":1,"spent_in_native_duel_pp_restored":2,
                       "fixed_actor_event_id":201,"other_services_or_respawn":False}
+    if respawn:
+        result=respawn.verify(cabo.read(profile,"los-platos-respawn-ok.txt").decode("ascii"),nonce)
     if gate:
         cabo.need([r["decision"] for r in gate_proofs]==[1,2],"both native outcomes must authorize the same QA-only passage")
     import json
     if academy:
         cabo.need(len(academy_proofs)==2,"both witnessed battles must retain the closed-school roundtrip")
     with receipt.open("x",encoding="utf8") as out:
-        json.dump({"marker":academy.MARKER if academy else gate.MARKER if gate else NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
+        json.dump({"marker":respawn.MARKER if respawn else academy.MARKER if academy else gate.MARKER if gate else NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
+            **({"stock_respawn":result} if respawn else {}),
             **({"native_academy_roundtrips":academy_proofs,"academy_static_walk_predecessor":"A04aa",
                 "museum_compiler_receipt":museum_proof,
                 "school_scene_started":False,"treasure_hunt_started":False,"academy_reserved_maps_installed":0}
@@ -382,7 +399,9 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
             "verified_sprite_hashes":{v["role"]:v["sha256"] for v in donor_assets["verified_roles"]}},
              out,indent=2)
         out.write("\n")
-    if academy:
+    if respawn:
+        print(respawn.MARKER,"physical departure, temporary depleted party, native point/heal/return, no save or regional policy",flush=True)
+    elif academy:
         print(academy.MARKER,"two 92-step Academy walks, four Academy touches, six closed-door refusals, no school or save",flush=True)
     elif gate:
         print(gate.MARKER,"two completed native cases, four physical touch transfers, six closed-cap denials, no saves",flush=True)
@@ -396,7 +415,9 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
 
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--prepare-kanto":
-        prepare_kanto(Path(sys.argv[2]), allow_a04z=True, allow_academy=True)
+        prepare_kanto(Path(sys.argv[2]), allow_a04z=True, allow_academy=True, allow_respawn=True)
+    elif len(sys.argv)==6 and sys.argv[1]=="--los-platos-stock-respawn-only":
+        run(*(Path(arg) for arg in sys.argv[2:]),road_test=True,nurse_test=True,respawn_test=True)
     elif len(sys.argv)==6 and sys.argv[1]=="--mesagoza-academy-only":
         run(*(Path(arg) for arg in sys.argv[2:]),south_gate_test=True,academy_test=True)
     elif len(sys.argv)==6 and sys.argv[1]=="--mesagoza-south-only":

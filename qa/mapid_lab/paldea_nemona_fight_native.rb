@@ -247,7 +247,9 @@ module PaldeaNemonaFightNative
     combo_mode=ENV.fetch("BLUE_PALDEA_A04R_WITH_NURSE","0")=="1"
     gate_mode=ENV.fetch("BLUE_PALDEA_A04Z_SOUTH_GATE","0")=="1"
     academy_mode=ENV.fetch("BLUE_PALDEA_A04AB_ACADEMY","0")=="1"
-    need((!combo_mode || road_mode) && (!gate_mode || !(road_mode || combo_mode)) && (!academy_mode || gate_mode),
+    respawn_mode=ENV.fetch("BLUE_PALDEA_A04AC_RESPAWN","0")=="1"
+    need((!combo_mode || road_mode) && (!gate_mode || !(road_mode || combo_mode)) &&
+         (!academy_mode || gate_mode) && (!respawn_mode || (road_mode && combo_mode && !gate_mode && !academy_mode)),
          "separate controlled route fixtures")
     load "Data/paldea_a04z_mesagoza_south_native.rb" if gate_mode
     load "Data/paldea_a04ab_academy_native.rb" if academy_mode
@@ -343,6 +345,10 @@ module PaldeaNemonaFightNative
       if combo_mode
         load "Data/paldea_a04p_los_platos_center_native.rb"
         PaldeaLosPlatosCenterNative.check_returned_fuecoco(profile,nonce,original_party_ids)
+        if respawn_mode
+          load "Data/paldea_a04ac_los_platos_respawn_native.rb"
+          PaldeaA04acLosPlatosRespawn.prove(profile,nonce,road,original_party_ids)
+        end
       end
       need(Dir.empty?(saves),"roundtrip created a save")
     else
