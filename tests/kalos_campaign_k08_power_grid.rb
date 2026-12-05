@@ -18,10 +18,11 @@ class Mon
   def egg?; false; end
   def fainted?; false; end
 end
-Actor=Struct.new(:event) do
+Actor=Struct.new(:event,:x,:y) do
   def pbFacingEvent(_); event; end
 end
-Event=Struct.new(:id,:name,:map_id,:x,:y)
+Event=Struct.new(:id,:name,:map_id,:x,:y,:list)
+Command=Struct.new(:code,:parameters)
 Temp=Struct.new(:battle_rules) do
   def clear_battle_rules; battle_rules.clear; end
 end
@@ -85,10 +86,11 @@ Dir.mktmpdir("kalos-k08-grid-source") do |fixture|
     plant::TRAINERS.each_value { |_,_,key| local[key]=true }
     local[plant::PASS]=true
     $player=Struct.new(:party,:badges).new([Mon.new],Array.new(8,true))
-    # Fixture event identities only; the synthetic MapID is not a reservation.
-    console=Event.new(2703,"KALOS_POWER_GRID_CONTROL",5906,13,6)
-    $game_map=Struct.new(:map_id,:events).new(5906,{2703=>console})
-    $game_player=Actor.new(console)
+    # Existing command-room reservation; this still writes no map or game data.
+    page=[Command.new(355,["BlueKalosPowerGenerator.restore_grid"]),Command.new(0,[])]
+    console=Event.new(2703,"KALOS_POWER_GRID_CONTROL",5156,13,6,page)
+    $game_map=Struct.new(:map_id,:events).new(5156,{2703=>console})
+    $game_player=Actor.new(console,13,7)
     $game_temp=Temp.new({})
     $bag=Bag.new({}); $attempts=[]; $dispatched=[]
     $result=1; $skip=false; $confirm=true; $space=false
