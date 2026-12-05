@@ -1,0 +1,21 @@
+name: MapID Android integrated inert script QA
+on:
+  push:
+    branches: ['qa/mapid-m03-joiplay-pilot-source']
+    paths:
+      - 'qa/mapid_lab/android_m03_inert_observer_assembly.py'
+      - '.github/workflows/mapid-m03-inert-observer-assembly.yml'
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Rehearse the two isolated boot modes without game execution
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL --max-time 60 -o "$RUNNER_TEMP/decades-scripts.rxdata" 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata'
+          python3 qa/mapid_lab/android_m03_inert_observer_assembly.py "$RUNNER_TEMP/decades-scripts.rxdata"
