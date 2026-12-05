@@ -1,0 +1,24 @@
+name: MapID Galar - sintaxe e rota da futura prova Windows
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02c-wild-area-native-draft]
+    paths:
+      - '.github/workflows/mapid-galar-b02c-wild-area-native-draft-static.yml'
+      - 'qa/mapid_lab/galar_b02c_wild_area_native.*'
+      - 'qa/mapid_lab/test_galar_b02c_wild_area_native_draft.py'
+      - 'docs/galar/qa/B02C_WILD_AREA_WINDOWS_DRAFT.yml'
+permissions:
+  contents: read
+jobs:
+  parked:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02c-wild-area-native-draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir Ruby e compilar a trilha esperada sem jogo
+        run: |
+          ruby -c qa/mapid_lab/galar_b02c_wild_area_native.rb
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_b02c_wild_area_native_draft.py
