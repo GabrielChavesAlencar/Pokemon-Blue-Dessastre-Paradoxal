@@ -1,4 +1,4 @@
-name: Unova - colisões nativas do circuito sem MapID
+name: Unova - circuito sem MapID e equipes BW1 no motor
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -8,6 +8,7 @@ on:
       - 'qa/unova_campaign/un03_striaton_gym_engine.rb'
       - 'qa/unova_campaign/un03_striaton_gym_native_geometry.py'
       - 'qa/unova_campaign/un03_striaton_circuit_specimen.py'
+      - 'qa/unova_campaign/un03_bw1_exact_moves.json'
 permissions:
   contents: read
 jobs:

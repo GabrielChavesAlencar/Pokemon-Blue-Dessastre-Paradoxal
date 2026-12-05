@@ -79,6 +79,32 @@ module BlueUnovaNativeGym
     [cells,legs.join(":"),back]
   end
 
+  def self.prove_rosters
+    Game.initialize
+    rows=load_data(FIXTURE+"/bw1-rosters.dat")
+    choices={"SNIVY"=>["CHILI",:PANSEAR,:INCINERATE],
+             "OSHAWOTT"=>["CILAN",:PANSAGE,:VINEWHIP],
+             "TEPIG"=>["CRESS",:PANPOUR,:WATERGUN]}
+    need(rows.size==3 && rows.map(&:first).sort==choices.keys.sort,"duplicate or missing gym starter")
+    members=0
+    moves=0
+    rows.each do |starter,leader,items,team|
+      chosen,species,attack=choices.fetch(starter)
+      need(leader==chosen && items==["POTION"] && GameData::Item.exists?(:POTION),"wrong leader or item")
+      expected=[[:LILLIPUP,12,[:BITE,:WORKUP]], [species,14,[attack,:WORKUP]]]
+      native=team.map do |id,lv,ids,held|
+        need(held.nil?,"unexpected carried item")
+        mon=Pokemon.new(id.to_sym,lv)
+        mon.moves.replace(ids.map { |move| Pokemon::Move.new(move.to_sym) })
+        members+=1
+        moves+=mon.moves.length
+        [mon.species,mon.level,mon.moves.map(&:id)]
+      end
+      need(native==expected,"native body of BW1 team differs")
+    end
+    [rows.size,members,moves]
+  end
+
   def self.prove(profile)
     cfg=load_data(FIXTURE+"/layout.dat")
     nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
@@ -114,8 +140,9 @@ module BlueUnovaNativeGym
       distances<<(dist || "none")
     end
     circuit=prove_circuit(cfg.fetch("circuit"),tiles)
+    roster=prove_rosters
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
-      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit].join(","))
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster].join(","))
     end
   end
 end

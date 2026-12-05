@@ -17,7 +17,7 @@ from un03_striaton_gym_floorplan import ENTRY, HEIGHT, LEADER_TALK, WIDTH, tile_
 from un03_striaton_gym_native_geometry import geometry_variant
 from windows_boot import patch
 
-MARKER="UNOVA_UN03_UNINDEXED_CIRCUIT_NATIVE_COLLISION_OK"
+MARKER="UNOVA_UN03_GYM_ROSTERS_NATIVE_OBJECTS_ONLY"
 
 
 def write(path,raw):
@@ -44,6 +44,16 @@ def prove():
     owned=game/"QA_UnovaGymSpecimen"
     owned.mkdir()
     nonce=secrets.token_hex(16)
+    trainer_data=json.loads(Path(__file__).with_name("un03_bw1_exact_moves.json").read_bytes())
+    require(trainer_data["version"]=="BW1_WHITE","wrong source edition")
+    gym_rows=[row for row in trainer_data["rows"] if row["battle"]=="GYM_1"]
+    require({(r["starter"],r["actor"],r["source_trainer_id"]) for r in gym_rows}==
+            {("SNIVY","CHILI",11),("OSHAWOTT","CILAN",12),("TEPIG","CRESS",13)} and len(gym_rows)==3,
+            "wrong authored gym variants")
+    values=[[r["starter"].encode(),r["actor"].encode(),[v.encode() for v in r["trainer_items"]],
+             [[m["species"].encode(),m["level"],[v.encode() for v in m["moves"]],m["held_item"]]
+              for m in r["party"]]] for r in gym_rows]
+    write(owned/"bw1-rosters.dat",serialize(values))
     circuit_files,circuit=build_circuit(png,tiles)
     for name,raw in circuit_files.items():
         write(owned/("circuit-"+name),raw)
@@ -86,13 +96,15 @@ def prove():
         cells=sum(map(len,circuit[b"masks"].values()))
         legs=":".join(str(row[-1]) for row in circuit[b"legs"])
         home=circuit[b"home"]
-        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home}" and
+        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12" and
                 not any((profile/"saves").iterdir()),"gym native collision receipt or save scope changed")
     require(sha256(index.read_bytes()).hexdigest()==before and
             sorted(p.name for p in (game/"Data").glob("Map*.rxdata"))==existing_maps,
             "source map index or installed geography changed")
     scripts.write_bytes(original)
-    print(MARKER,json.dumps({"gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
+    print(MARKER,json.dumps({"version":"BW1_WHITE","native_species_members":6,"native_exact_moves":12,
+                             "trainer_variants":3,"trainer_types_registered":0,"battles_executed":0,
+                             "gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
                              "southern_return_steps":home,"circuit_still_unmounted":True,
                              "gym_variants":3,"open_walk_steps":expected,
                              "allocated_map_ids":0,"map_events_mounted":0,"engine_collision_tested":True,
