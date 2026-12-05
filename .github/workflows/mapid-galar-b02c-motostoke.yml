@@ -1,0 +1,25 @@
+name: MapID Galar - terreno selado do Motostoke
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02c-motostoke]
+    paths:
+      - 'qa/mapid_lab/galar_meetup_spot.py'
+      - 'qa/mapid_lab/galar_rolling_fields.py'
+      - 'qa/mapid_lab/galar_east_lake_axewell.py'
+      - '.github/workflows/mapid-galar-b02c-motostoke.yml'
+      - 'qa/mapid_lab/galar_motostoke*'
+      - 'qa/mapid_lab/test_galar_motostoke.py'
+      - 'docs/galar/MOTOSTOKE_SELADO_B02C.md'
+permissions:
+  contents: read
+jobs:
+  city:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02c-motostoke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar dois patamares, elevadores selados e mapa serializado
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_motostoke.py
