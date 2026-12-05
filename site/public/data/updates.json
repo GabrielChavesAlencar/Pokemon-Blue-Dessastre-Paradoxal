@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "fd31f93067e985ea362ede50d44166cee131f625",
+      "date": "2026-12-05T14:53:03-03:00",
+      "title": "feat(editor): oferecer executável e publicar patches regionais",
+      "category": "Novidades"
+    },
+    {
       "sha": "53ac458df69e237fbf65d945dd11ddde9896b8cc",
       "date": "2026-12-05T14:36:50-03:00",
       "title": "fix(editor): aceitar caminhos equivalentes no Windows",
