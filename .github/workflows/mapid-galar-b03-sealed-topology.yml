@@ -1,0 +1,24 @@
+name: MapID Galar - auditoria topologica selada B03
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03-sealed-topology]
+    paths:
+      - '.github/workflows/mapid-galar-b03-sealed-topology.yml'
+      - 'qa/mapid_lab/galar_b03_sealed_topology*'
+      - 'qa/mapid_lab/test_galar_b03_sealed_topology.py'
+      - 'docs/galar/B03_TOPOLOGIA_SELADA.md'
+permissions:
+  contents: read
+jobs:
+  audit-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03-sealed-topology'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir hashes, declives, oito limiares selados e recusas
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_b03_sealed_topology.py
+      - name: Registrar somente a topologia e lacunas
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/galar_b03_sealed_topology.py
