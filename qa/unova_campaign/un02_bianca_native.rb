@@ -307,6 +307,10 @@ module BlueMapIDComposedQA
     require!($player.has_running_shoes && $PokemonSystem.runstyle==initial_runstyle &&
              $blue_unova_lines[shoes]==expected_shoes_lines && BlueUnovaBiancaScene.progress[shoes::DONE],
              "first native cue did not grant or preserve running exactly once")
+    route_steps=path_to([12,1])
+    require!(route_steps.length>=20,"Route 2 corridor missing")
+    route_steps.each { |direction| step(direction) }
+    require!(position==[4047,12,1] && !$game_player.passable?(12,1,8),"Striaton edge opened unexpectedly")
     stage.call("Route 2 native Bianca loss, retry and win")
     bianca=BlueUnovaRoute2Bianca
     def BlueUnovaRoute2Bianca.pbMessage(line)
@@ -326,10 +330,6 @@ module BlueMapIDComposedQA
              $blue_rival_native_rosters==5 && BlueUnovaBiancaScene.progress[bianca::DONE],
              "native win did not resolve Bianca")
     expected_progress=earned.merge(BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY",shoes::DONE=>true,bianca::DONE=>true)
-    route_steps=path_to([12,1])
-    require!(route_steps.length>=20,"Route 2 corridor missing")
-    route_steps.each { |direction| step(direction) }
-    require!(position==[4047,12,1] && !$game_player.passable?(12,1,8),"Striaton edge opened unexpectedly")
     walk.call(11)
     require!(position==[4005,15,1] && BlueUnovaBiancaScene.progress==expected_progress,
              "return landing or native campaign state changed")
