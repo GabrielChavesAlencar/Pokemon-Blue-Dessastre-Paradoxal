@@ -27,16 +27,45 @@ module BlueGalarBedeFieldProbe
       !$game_temp.player_transferring && !$game_temp.message_window_showing
   end
 
+  def self.block_state
+    p=$game_player
+    {tile: pos, real: [p.real_x,p.real_y], direction: p.direction,
+     moving: p.moving?, jumping: p.jumping?, bumping: p.instance_variable_get(:@bumping),
+     bumps: $stats.bump_count, running: pbMapInterpreter.running?,
+     transfer: $game_temp.player_transferring, message: $game_temp.message_window_showing,
+     starting: $game_map.events.values.any?(&:starting)}
+  end
+
   def self.block(ix,iy,dir,tag)
-    $game_player.moveto(ix,iy)
-    before=pos
-    need(before==[MAP_ID,ix,iy] && idle? && !$game_player.passable?(ix,iy,dir),
-         "#{tag}: native collision no longer blocks #{before.inspect} direction #{dir}")
-    $game_player.move_generic(dir,true)
-    Graphics.update
-    $scene.updateMaps
-    $scene.updateSpritesets
-    need(pos==before && idle? && !$game_player.moving?,"#{tag}: blocker caused movement or logic")
+    p=$game_player
+    p.moveto(ix,iy)
+    before=block_state
+    need(before[:tile]==[MAP_ID,ix,iy] && idle? &&
+         !before[:moving] && !before[:jumping] && !before[:bumping] && !before[:starting] &&
+         !p.passable?(ix,iy,dir),
+         "#{tag}: native collision precondition failed: #{before.inspect}; direction=#{dir}")
+    p.move_generic(dir,true)
+    verify=lambda do |state|
+      need(state[:tile]==before[:tile] && state[:real]==before[:real] &&
+           state[:direction]==dir && state[:bumps]==before[:bumps]+1 &&
+           !state[:jumping] && idle? && !state[:starting],
+           "#{tag}: blocked input changed position or logic: before=#{before.inspect}; now=#{state.inspect}")
+    end
+    started=block_state
+    verify.call(started)
+    need(started[:moving] && started[:bumping],"#{tag}: native bump animation did not start: #{started.inspect}")
+    deadline=System.uptime+2.0
+    180.times do
+      Graphics.update
+      p.update
+      $scene.updateMaps
+      $scene.updateSpritesets
+      state=block_state
+      verify.call(state)
+      return if !state[:moving] && !state[:bumping]
+      break if System.uptime>=deadline
+    end
+    raise "#{tag}: native bump animation did not settle: #{block_state.inspect}"
   end
 
   def self.run
