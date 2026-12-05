@@ -1,0 +1,101 @@
+{
+  "schema": "blue-mapid-galar-east-lake-axewell-sealed-v1",
+  "id": 7042,
+  "key": "galar:swsh:east_lake_axewell",
+  "size": [
+    58,
+    38
+  ],
+  "marks": {
+    "rolling_fields": [
+      39,
+      36
+    ],
+    "west_lake_axewell": [
+      1,
+      4
+    ],
+    "motostoke": [
+      34,
+      1
+    ],
+    "north_lake_miloch": [
+      56,
+      6
+    ],
+    "motostoke_stair_foot": [
+      34,
+      4
+    ],
+    "isthmus": [
+      37,
+      21
+    ],
+    "shore_west_grass": [
+      8,
+      7
+    ],
+    "optional_axews_eye": [
+      16,
+      22
+    ]
+  },
+  "sealed": {
+    "rolling_fields": [
+      39,
+      37
+    ],
+    "west_lake_axewell": [
+      0,
+      4
+    ],
+    "motostoke": [
+      34,
+      0
+    ],
+    "north_lake_miloch": [
+      57,
+      6
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "B..............................QQQQQQQ...................B",
+    "B..............................QQQQQQQ...................B",
+    "B.............................QQQQQQQQQPPPPPPPPPPPPPP....B",
+    "BPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQQQQQQQQQPPPPPPPPPPPPPPPPPPB",
+    "B..GGGGGGGGG..............PPPQQQQQQQQQQQPPPPPPPPPPPPPPPPPB",
+    "B..GGGGGGGGG..............PPPPPPPPPPPPP...........PPPPPPPB",
+    "B..GGGGGGGGGGGGGGGGGG........GG....PPPP...........PPPPPPPB",
+    "B.........GGGGGGGGGGG........GG....PPPP..................B",
+    "B.......AAAAAAAAAAAAAAAAAAAAAAA....PPPP..................B",
+    "B.......AAAAAAAAAAAAAAAAAAAAAAA....PPPP..................B",
+    "B.......AAAAAAAAAAAAAAAAAAAAAAA....PPPP..................B",
+    "B.......AAAAAAAAAAAAAAAAAAAAAAA....PPPP.............MMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....PPPP......GGG....MMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....PPPP......GGG....MMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.PPPP......GGG....MMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.PPPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.PPPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..PPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAAIIIIIIAAAAAAAAAAAAAA..PPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAAIIIIIIAAAAAAAAAAAAAA..PPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAIIIIIIIIAAAAAAAAAAAAA..PPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAIIIIIIIIAAAAAAAAAAAAA..PPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAIIIIIIIIAAAAAAAAAAAAA..PPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAAIIIIIIAAAAAAAAAAAAAA..PPPP.........MMMMMMMMB",
+    "BBAAAAAAAAAAAAIIIIIIAAAAAAAAAAAAAA..PPPP.......MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..PPPP.......MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..PPPPPP.....MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..PPPPPP.....MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP.....MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP.....MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP.....MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP.....MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP.....MMMMMMMMMMB",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP...............B",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP...............B",
+    "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...PPPP...............B",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}
