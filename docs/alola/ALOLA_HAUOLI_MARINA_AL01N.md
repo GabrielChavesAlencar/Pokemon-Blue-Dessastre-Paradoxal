@@ -1,0 +1,13 @@
+# AL01n · Marina de Hau’oli e composição futura de 6001
+
+O [percurso correspondente em Ultra Sun/Ultra Moon](https://www.gamerguides.com/pokemon-ultra-sun-and-moon/guide/walkthrough/melemele-island/hauoli-city-part-2/marina) distingue o terminal a oeste da descida a leste que termina junto ao cais. O [panorama USUM](https://archives.bulbagarden.net/wiki/File:Hau%27oli_City_USUM.png) separa este setor do comércio e da orla; a [captura da marina no catálogo USUM](https://www.serebii.net/ultrasunultramoon/totemstickers.shtml) serve como referência visual, assim como as cenas do guia. Há uma fachada exterior e uma parte baixa; a arte do navio é uma dependência à parte e não está representada por navio de Kanto, sprite emprestado ou placeholder.
+
+O desenho em **40 × 32** usa Outside e Sea without shore já existentes em Kanto, um largo superior à frente da fachada, descida oriental e um cais inferior terminado por borda física. A escolha das proporções e da escada no lugar da rampa 3DS é **autoral**. A contenção do mar é um limite temporário de QA. Nada abre a porta do terminal, a borda da cidade ou a travessia marítima. Não há barcos, bilhetes, lojas, itens, atores, Surf, eventos ou transferências. Nenhum conteúdo de outra edição ou doador foi importado.
+
+## Uma cidade, três recortes, nenhum ID novo
+
+1. **Orla AL01l** e **primeiro trecho comercial AL01m** continuam arquivos autorais separados e fechados. O plano de composição puramente estático considera a origem do comércio (0,0) e da orla (48,25). A face oeste da orla e a face leste do comércio passam a ficar lado a lado, na linha 35, com as duas extremidades sólidas. Isso só prova alinhamento de grade da adaptação, não conexão acionada.
+2. **Comércio → Marina** requer confirmar toda a via cívica após a junção T (saída e curva, prefeitura/polícia conforme a vista) antes de posicionar a Marina. O projeto não liga a Marina à orla pela água nem "fecha" o trecho faltante com teleporte. Esta etapa deixa o setor da Marina sem deslocamento global e sem costura.
+3. Depois de revisar a continuidade visual, combinar as três matrizes autorais no **único** futuro mapa C02, com os recortes e o segmento cívico sobre a mesma grade e paleta. Rodar prova de colisão, conexão pedonal recíproca interna e bloqueios negativos antes de montar o mapa num perfil descartável. Só então auditar 6001 no cadastro fixado, índice e disco alvo; não ocupar a reserva com um recorte, não alocar sub-IDs e não atualizar mapa instalado ou save por esta etapa.
+
+A Escola 6030 e sua fila Windows são independentes. Todo o workflow da Marina usa Linux, dados em memória e a paleta Kanto autenticada por hash; nenhum mapa foi montado.

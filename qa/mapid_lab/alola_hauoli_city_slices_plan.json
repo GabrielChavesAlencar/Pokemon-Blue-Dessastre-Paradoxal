@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "scope": "detached_single_city_plan",
+  "city_reference": 6001,
+  "followup": "survey_civic_continuation_before_marina",
+  "slices": [
+    "beachfront",
+    "shopping",
+    "marina"
+  ],
+  "internal": [
+    {
+      "key": "beachfront_to_shopping",
+      "left": {
+        "slice": "shopping",
+        "offset": [
+          0,
+          0
+        ],
+        "stand": "beachfront_approach",
+        "edge": "east"
+      },
+      "right": {
+        "slice": "beachfront",
+        "offset": [
+          48,
+          25
+        ],
+        "stand": "west_road",
+        "edge": "west"
+      },
+      "state": "alignable_not_open"
+    },
+    {
+      "key": "shopping_to_marina",
+      "missing": "civic_continuation",
+      "state": "unmapped_sealed"
+    }
+  ],
+  "referenced_ids": [
+    6001
+  ],
+  "installed": false
+}

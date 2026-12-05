@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "scope": "sealed_marina_terminal_forecourt",
+  "key": "alola:usum:hauoli_city",
+  "reference_id": 6001,
+  "size": [
+    40,
+    32
+  ],
+  "ports": {
+    "city_road": false,
+    "terminal": false,
+    "water": false
+  },
+  "anchors": {
+    "city_road_stand": [
+      34,
+      1
+    ],
+    "terminal_stand": [
+      13,
+      12
+    ],
+    "west_forecourt": [
+      8,
+      13
+    ],
+    "east_ramp_head": [
+      31,
+      14
+    ],
+    "east_ramp_foot": [
+      31,
+      17
+    ],
+    "quay_stop": [
+      31,
+      24
+    ]
+  },
+  "ramp": [
+    31,
+    15
+  ],
+  "water": [
+    1,
+    26,
+    38,
+    30
+  ],
+  "shore_guard_y": 25,
+  "facade": [
+    11,
+    8
+  ],
+  "plants": [
+    [
+      7,
+      18
+    ],
+    [
+      12,
+      21
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      36,
+      22
+    ]
+  ],
+  "events": 0
+}
