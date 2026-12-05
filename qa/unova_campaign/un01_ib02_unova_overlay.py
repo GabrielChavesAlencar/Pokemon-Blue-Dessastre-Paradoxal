@@ -60,7 +60,15 @@ def build(temp, stage, receipt, projected):
     require(sha256(baseline[ENTRY]).hexdigest()==receipt["index_sha256"] and
             len(old_index)==990 and not {4047,4078}&old_index.keys(),"baseline identity or ownership drift")
     with TemporaryDirectory(dir=temp,prefix="unova-992-source-") as f:
-        isolated=compile_isolated(ROOT/"game",Path(f))
+        scratch=Path(f)
+        donor=scratch/"stock"
+        # IB02 preparation may write to its checkout. Read only the pinned Git
+        # objects into a separate clean source tree; do not reset the original.
+        subprocess.run(["git","-c","core.longpaths=true","clone","--no-local","--no-checkout",
+                        "--quiet",str(ROOT/"game"),str(donor)],check=True,timeout=150)
+        subprocess.run(["git","-C",str(donor),"-c","core.longpaths=true","checkout",
+                        "--detach",REVISION],check=True,timeout=150)
+        isolated=compile_isolated(donor,scratch)
     trial=loads(isolated[ENTRY])
     idx=dict(old_index)
     order=max(v.attrs["@order"] for v in idx.values())

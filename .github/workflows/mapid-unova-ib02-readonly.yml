@@ -6,6 +6,7 @@ on:
       - '.github/workflows/mapid-unova-ib02-readonly.yml'
       - 'qa/unova_campaign/un01_ib02_hosted_baseline.py'
       - 'qa/unova_campaign/un01_ib02_index_audit.py'
+      - 'qa/unova_campaign/un01_ib02_unova_overlay.py'
 permissions:
   contents: read
 concurrency:
