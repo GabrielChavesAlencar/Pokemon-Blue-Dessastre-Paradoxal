@@ -59,7 +59,7 @@ def _file(path):
 def _game_map(game: Path, mid: int):
     if type(mid) is not int or not 1 <= mid <= 999:
         raise EditorError("Selecione um MapID válido.")
-    if (game / "Data").resolve() != game / "Data":
+    if not library.has_local_data(game):
         raise EditorError("A pasta Data do perfil está redirecionada.")
     target = game / "Data" / f"Map{mid:03}.rxdata"
     _file(target)
@@ -450,6 +450,7 @@ def remote(project: Path, mid: int):
 
 class Session:
     def __init__(self, project:Path, game:Path, extra=(), region=None):
+        project, game = project.resolve(), game.resolve()
         self.project,self.game=project,game
         self.profiles=library.profiles(project,game,extra)
         if region:

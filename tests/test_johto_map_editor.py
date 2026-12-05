@@ -114,8 +114,14 @@ class JohtoMapStudioTests(unittest.TestCase):
         shared, isolated = [row for row in session.list_maps() if row["id"] == 604]
         self.assertEqual((shared["region"], isolated["region"]), ("JOHTO", "KANTO"))
         self.assertEqual(isolated["story"], "Rock Tunnel")
-        self.assertEqual(session.select(shared["profile"], 604), (self.game, True))
-        self.assertEqual(session.select(isolated["profile"], 604), (other, False))
+        self.assertEqual(session.select(shared["profile"], 604), (self.game.resolve(), True))
+        self.assertEqual(session.select(isolated["profile"], 604), (other.resolve(), False))
+
+    def test_game_path_alias_does_not_redirect_data(self):
+        alias = self.game / "Saves" / ".."
+        session = Session(self.root, alias)
+        self.assertEqual(session.select("principal", 674)[0], self.game.resolve())
+        self.assertEqual(details(self.root, alias, 674)["map_hash"], sha(self.original))
 
     def test_create_edit_and_duplicate_events_on_non_johto_map(self):
         original_events = self.room.attrs["@events"]

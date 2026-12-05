@@ -32,8 +32,15 @@ def region_labels(project):
     return {**labels, UNKNOWN: "Sem região identificada"}
 
 
+def has_local_data(game):
+    # Windows may pass an 8.3 alias for the game directory (including %TEMP%).
+    # Resolve that directory first, then detect redirects of its Data child.
+    data = game.resolve() / "Data"
+    return data.resolve() == data
+
+
 def installed_game(game):
-    return ((game / "Data").resolve() == game / "Data"
+    return (has_local_data(game)
             and (game / "Data/Tilesets.rxdata").is_file())
 
 
@@ -148,7 +155,7 @@ def _tag(name):
 
 def catalog(game, fallback="DECADES", *, project=None):
     data = game / "Data"
-    if data.resolve() != data:
+    if not has_local_data(game):
         raise ValueError("A pasta Data do perfil está redirecionada.")
     files = {int(path.name[3:6]): path for path in data.glob("Map*.rxdata")
              if MAP_FILE.fullmatch(path.name) and path.is_file() and not path.is_symlink()
