@@ -1,0 +1,18 @@
+name: "Kalos · Fábrica · rodada nativa descartável"
+'on':
+  push:
+    branches: [qa/kalos-factory-native-qa]
+    paths: [.github/workflows/kalos-k09-factory-native-opt-in.yml]
+permissions:
+  contents: read
+jobs:
+  scoped-pair:
+    if: >-
+      github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
+      github.ref == 'refs/heads/qa/kalos-factory-native-qa' &&
+      github.event_name == 'push' &&
+      github.event.before == '6628b02bc7f83007e2da8b9b5ad43c04fbf75b55' &&
+      github.event.head_commit.message == 'Kalos Factory native only disposable pair'
+    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-k09-factory-native-qa.yml@6628b02bc7f83007e2da8b9b5ad43c04fbf75b55
+    with:
+      approved_native: true
