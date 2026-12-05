@@ -1,0 +1,44 @@
+name: "Alola AL01v - triagem neutra da paleta para o Prado"
+on:
+  push:
+    branches: [qa/mapid-alola-kanto-flower-proof]
+    paths:
+      - 'qa/mapid_lab/alola_kanto_flower_audit.py'
+      - '.github/workflows/mapid-lab-alola-kanto-flower-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-al01v-alola-neutral-palette
+  cancel-in-progress: true
+jobs:
+  flower-screen:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_kanto_flower_audit.py
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            qa/mapid_lab/registry.py
+            qa/mapid_lab/extended_registry.json
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/ensure_source.py
+            scripts/regions/pbs.py
+            server/ruby_marshal.py
+            data/regions/kanto-source.json
+      - name: "Preparar a referência Kanto com SHA"
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install libarchive-tools python3-pil
+          python -B scripts/regions/ensure_source.py
+      - name: "Produzir somente índices e descritores numéricos"
+        run: /usr/bin/python3 -B qa/mapid_lab/alola_kanto_flower_audit.py --frlg '.blue-work/frlg-source/Essentials FRLG'
