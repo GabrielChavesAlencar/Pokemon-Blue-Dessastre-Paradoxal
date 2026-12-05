@@ -31,6 +31,7 @@ jobs:
           sparse-checkout: |
             /scripts/windows/dependencies.json
             /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/BlueMapIDLabWindow.cs
             /scripts/mapid_windows/deployment.py
       - name: Check out this immutable Kalos audit revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -55,8 +56,8 @@ jobs:
             throw 'An approved, real MapID caller on a disposable hosted runner is required.'
           }
           $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
-          if ($event.before -cne '4427399185fb36576af1d2c127a170a67dccc9b7' -or
-              $event.head_commit.message -cne 'Kalos R12 physical 991 read-only opt-in') {
+          if ($event.before -cne '137b1ed485c95f5cbd4f4303e3506496e6a00aff' -or
+              $event.head_commit.message -cne 'Kalos R12 physical 991 read-only GUI build retry') {
             throw 'Only the reviewed one-push opt-in qualifies.'
           }
           $local = [Environment]::GetFolderPath('LocalApplicationData')
@@ -73,12 +74,13 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
           $manifest = (Resolve-Path pinned-recipe/scripts/windows/dependencies.json).Path
           $setup = (Resolve-Path pinned-recipe/scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $window = (Resolve-Path pinned-recipe/scripts/mapid_windows/BlueMapIDLabWindow.cs).Path
           [IO.File]::WriteAllText($recipePin, $env:PARENT_RECIPE, [Text.Encoding]::ASCII)
           $argsCsc = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow',
                        '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll',
                        '/r:System.IO.Compression.dll',"/out:$exe",
                        "/resource:$manifest,blue-mapid-tools.json","/resource:$recipePin,blue-mapid-recipe.txt")
-          & $csc @argsCsc $setup
+          & $csc @argsCsc "$setup" "$window"
           if ($LASTEXITCODE -ne 0) { throw 'Installer did not compile.' }
           Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
           if ((Get-FileHash -LiteralPath $mesa -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {

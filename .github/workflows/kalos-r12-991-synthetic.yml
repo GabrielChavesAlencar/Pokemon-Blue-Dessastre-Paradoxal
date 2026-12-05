@@ -20,3 +20,15 @@ jobs:
             /qa/kalos_r12_corridor/check_physical_991_read_only.py
             /tests/test_kalos_r12_991_read_only.py
       - run: PYTHONPATH=. python3 -B tests/test_kalos_r12_991_read_only.py -v
+      - name: Parse hosted setup PowerShell without executing it
+        shell: pwsh
+        run: |
+          $workflow = Get-Content -LiteralPath .github/workflows/kalos-r12-991-read-only.yml -Raw
+          $parts = $workflow -split '(?m)^        run: \|\r?\n',2
+          if ($parts.Count -ne 2) { throw 'Expected one hosted PowerShell body' }
+          $body = $parts[1] -replace '(?m)^          ', ''
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseInput($body,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+          Write-Output 'KALOS_R12_991_HOSTED_POWERSHELL_PARSE_OK'
