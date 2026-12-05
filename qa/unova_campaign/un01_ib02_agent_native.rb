@@ -138,7 +138,7 @@ module BlueUnovaIB02QA
     W.require!(line==BlueUnovaStarterGift::LINE && options==ready && @starter_choices.zero?,
                "unexpected or repeated native starter menu")
     @starter_choices+=1
-    BlueUnovaStarterGift::OPTIONS.index(:SNIVY)
+    BlueUnovaStarterGift::OPTIONS.index(@starter)
   end
 
   def self.walk_door(edges,from,to)
@@ -280,11 +280,18 @@ module BlueUnovaIB02QA
     end
   end
 
-  RIVALS={
-    "Bianca"=>[:UNOVAIAN_B1W1_BIANCA,:OSHAWOTT,5],
-    "Cheren"=>[:UNOVAIAN_B1W1_CHEREN,:TEPIG,5],
-    "N"=>[:KANTOIAN_FRLG_RUIN_MANIAC,:PURRLOIN,7]
+  STARTER_RIVALS={
+    :SNIVY=>[:OSHAWOTT,:TEPIG,[:TACKLE,:TAILWHIP,:WATERGUN]],
+    :TEPIG=>[:SNIVY,:OSHAWOTT,[:TACKLE,:LEER,:VINEWHIP]],
+    :OSHAWOTT=>[:TEPIG,:SNIVY,[:TACKLE,:TAILWHIP,:EMBER]]
   }.freeze
+
+  def self.rival_expectations
+    bianca,cheren,_moves=STARTER_RIVALS.fetch(@starter)
+    {"Bianca"=>[:UNOVAIAN_B1W1_BIANCA,bianca,5],
+     "Cheren"=>[:UNOVAIAN_B1W1_CHEREN,cheren,5],
+     "N"=>[:KANTOIAN_FRLG_RUIN_MANIAC,:PURRLOIN,7]}
+  end
 
   def self.trace_line(line)
     File.open(File.join(@profile,"stage.txt"),"ab") { |log| log.write("\n"+line.to_s) }
@@ -355,14 +362,14 @@ module BlueUnovaIB02QA
       W.require!(args.size==1 && foe.name=="Bianca" && foe.trainer_type==BlueUnovaRoute2Bianca::TYPE &&
                  foe.base_money.zero? && foe.clone.base_money.zero? && $game_map.map_id==4047 &&
                  authored==[[:LILLIPUP,6,[:LEER,:TACKLE,:ODORSLEUTH]],
-                            [:OSHAWOTT,7,[:TACKLE,:TAILWHIP,:WATERGUN]]] && foe.items==[:POTION] &&
+                            [STARTER_RIVALS.fetch(@starter)[0],7,STARTER_RIVALS.fetch(@starter)[2]]] && foe.items==[:POTION] &&
                  BlueCampaign.trainer_level(foe)==7,"wrong authored or scaled Route 2 Bianca team")
       return
     end
     W.require!(@challenger && args.size==1 && foe.name==@challenger &&
-               foe.trainer_type==RIVALS.fetch(@challenger).first &&
+               foe.trainer_type==rival_expectations.fetch(@challenger).first &&
                foe.base_money==0 && foe.clone.base_money==0,"unexpected real BW1 challenger or prize")
-    _type,expected,level=RIVALS.fetch(@challenger)
+    _type,expected,level=rival_expectations.fetch(@challenger)
     W.require!(foe.party.map { |pkmn| [pkmn.species,pkmn.level] }==[[expected,level]] &&
                BlueCampaign.trainer_level(foe)==level,
                "wrong authored roster or shared scaling: #{foe.party.map { |p| [p.species,p.level] }.inspect}, actual scaled level #{BlueCampaign.trainer_level(foe)}")
@@ -377,11 +384,11 @@ module BlueUnovaIB02QA
     team=party.map { |pkmn| [pkmn.species,pkmn.level] }
     trace_line("native roster #{@challenger}: #{team.inspect}")
     if @challenger=="Bianca Rota 2"
-      W.require!(team==[[:LILLIPUP,7],[:OSHAWOTT,7]],"native Route 2 Bianca roster #{team.inspect}")
+      W.require!(team==[[:LILLIPUP,7],[STARTER_RIVALS.fetch(@starter)[0],7]],"native Route 2 Bianca roster #{team.inspect}")
       @route2_bianca_rosters+=1
       return
     end
-    W.require!(team==[RIVALS.fetch(@challenger).last(2)],"unexpected real BW1 rival roster #{team.inspect}")
+    W.require!(team==[rival_expectations.fetch(@challenger).last(2)],"unexpected real BW1 rival roster #{team.inspect}")
     if @challenger=="N"
       mon=party.first
       W.require!(mon.moves.map(&:id)==BlueUnovaFirstN::MOVES && mon.gender==0,
@@ -562,6 +569,8 @@ module BlueUnovaIB02QA
                "native regional map/scene hooks were not installed at startup")
     cfg=load_data("Data/blue-unova-ib02-agent.cfg")
     @ids=cfg.fetch("ids")
+    @starter=cfg.fetch("starter").to_sym
+    W.require!(STARTER_RIVALS.key?(@starter),"unexpected starter in native QA config")
     W.require!(nonce==cfg.fetch("nonce") && qa_index?(load_data("Data/MapInfos.rxdata")),
                "runtime did not observe exact approved Unova IDs")
     marker("load only candidate BW1 handlers and temporary key item")
@@ -619,13 +628,13 @@ module BlueUnovaIB02QA
     walk_door(edges,4002,4001)
     walk_door(edges,4001,4000)
     BlueUnovaStarterGift.singleton_class.prepend(StarterAnswer)
-    marker("select Snivy through the original gift actor")
+    marker("select #{@starter} through the original gift actor")
     use_actor(BlueUnovaStarterGift,BlueUnovaStarterGift::APPROACH,4000)
-    flags={BlueUnovaStarterGift::DONE=>true,BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY"}
-    chosen=$player.party.find { |pkmn| pkmn.species==:SNIVY }
+    flags={BlueUnovaStarterGift::DONE=>true,BlueUnovaStarterGift::SPECIES_KEY=>@starter.to_s}
+    chosen=$player.party.find { |pkmn| pkmn.species==@starter }
     W.require!(chosen && chosen.level==5 && @starter_choices==1 &&
                BlueUnovaBiancaScene.progress==flags && $player.party.length==2,
-               "gift must grant a single level-5 Snivy with native flags")
+               "gift must grant the chosen level-5 starter with native flags")
     party_ids=[identity,chosen.personalID]
     setup_rival_drivers
     money=$player.money
@@ -867,7 +876,8 @@ module BlueUnovaIB02QA
     use_actor(BlueUnovaStarterGift,BlueUnovaStarterGift::APPROACH,4000)
     use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000)
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
-    W.require!(@starter_choices==1 && @rival_results==expected_battles &&
+    W.require!(@starter_choices==1 && $player.party.count { |pkmn| pkmn.personalID==chosen.personalID && pkmn.species==@starter }==1 &&
+               @rival_results==expected_battles &&
                $bag.quantity(:XTRANSCEIVER)==1 && $player.party.map(&:personalID)==party_ids &&
                BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
                "reloaded gift duplicated a reward or changed Canal")
@@ -942,7 +952,7 @@ module BlueUnovaIB02QA
                  @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
                  @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws,
                  @story_lines[BlueUnovaAccumulaCenter].length,@story_lines[BlueUnovaPlasmaSpeech].length,1,
-                 shoes_before,corridor.length,1,@route2_bianca_rosters,1,@verified_portraits.size,@cheren_switches].join(","))
+                 shoes_before,corridor.length,1,@route2_bianca_rosters,1,@verified_portraits.size,@cheren_switches,@starter].join(","))
     end
   ensure
     scene.dispose if scene

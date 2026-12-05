@@ -167,8 +167,12 @@ def run(temp, overlay, mesa):
           json.dumps({**bundle_receipt,"type_catalog":type_catalogs[0]},sort_keys=True),flush=True)
     write_new(game/"Data/blue-unova-ib02-story.rb",bundle)
     write_new(game/"Data/blue-mapid-un02-native-config.dat",serialize(story_config))
+    starter=os.environ.get("BLUE_UNOVA_QA_STARTER","SNIVY")
+    rivals={"SNIVY":("OSHAWOTT","TEPIG"),"TEPIG":("SNIVY","OSHAWOTT"),"OSHAWOTT":("TEPIG","SNIVY")}
+    require(starter in rivals,"unsupported scratch starter")
+    bianca,cheren=rivals[starter]
     nonce=secrets.token_hex(16)
-    write_new(game/"Data/blue-unova-ib02-agent.cfg",serialize({b"ids":ids,b"nonce":nonce.encode("ascii")}))
+    write_new(game/"Data/blue-unova-ib02-agent.cfg",serialize({b"ids":ids,b"nonce":nonce.encode("ascii"),b"starter":starter.encode("ascii")}))
     write_new(game/"Data/blue-unova-ib02-agent-guard.rb",native_guard())
     write_new(game/"Data/blue-unova-ib02-agent-probe.rb",diagnostic_script())
     scripts=game/"Data/Scripts.rxdata"
@@ -206,10 +210,10 @@ def run(temp, overlay, mesa):
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+
                                "\n".join(traces)+"\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
-        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==31 and
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==32 and
                 proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","2:2:2:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
                 proof[12] in {"0","1"} and proof[13:20]==["1","3","1","1","5","2","1"] and proof[20] in {"1","2","3","4","5"} and proof[21:24]==["2","2","1"] and
-                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","2","1"] and
+                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","2","1",starter] and
                 re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){33}",proof[6]) is not None,
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
@@ -225,10 +229,10 @@ def run(temp, overlay, mesa):
     print("UNOVA_IB02_ARRIVAL_HOME_STARTER_NATIVE_RELOAD_OK",
           json.dumps({"doors":[4002,4001,4000,4001,4002,4003,4002,4078,4002,4003,4002,4004,4005,4006,4005,4047,4005,4004,4002,
                                      4001,4000,4001,4002,4078,4002,4003,4002,4004,4005,4006,4005,4047,4005,4004,4002],"door_steps":[int(n) for n in proof[6].split(":")],
-                      "starter":"SNIVY","level":5,"grants":1,"from_npc":True,"disk_reload":1,
+                      "starter":starter,"level":5,"grants":1,"from_npc":True,"disk_reload":1,
                       "canal_unchanged":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
     print("UNOVA_IB02_BEDROOM_BOTH_LOSSES_XTRANSCEIVER_NATIVE_RELOAD_OK",
-          json.dumps({"opponents":["OSHAWOTT:5","TEPIG:5"],"native_results":[2,2],
+          json.dumps({"opponents":[f"{bianca}:5",f"{cheren}:5"],"native_results":[2,2],
                       "cheren_loss_advances":True,"native_forced_switches":int(proof[30]),
                       "bianca_loss_advances":True,"bianca_rematch_blocked":True,"xtransceiver_absent_before_cheren":True,
                       "cheren_healed_before_battle":True,"xtransceiver_grants":1,
@@ -256,14 +260,18 @@ def run(temp, overlay, mesa):
                       "door_traversals":34,"disk_reload":1,"canal_unchanged":True,
                       "personal_saves":0,"published":False},sort_keys=True),flush=True)
     print("UNOVA_IB02_ROUTE2_BIANCA_LOSS_WIN_NATIVE_RELOAD_OK",
-          json.dumps({"route":4047,"authored_opponents":["LILLIPUP:6","OSHAWOTT:7"],
-                      "effective_opponents":["LILLIPUP:7","OSHAWOTT:7"],"native_results":[2,1],
+          json.dumps({"route":4047,"authored_opponents":["LILLIPUP:6",f"{bianca}:7"],
+                      "effective_opponents":["LILLIPUP:7",f"{bianca}:7"],"native_results":[2,1],
                       "first_loss_did_not_advance":True,"repeats":0,"striaton_closed":True,
                       "disk_reload":1,"personal_saves":0,"published":False},sort_keys=True),flush=True)
     print("UNOVA_IB02_KANTO_VISUAL_PLACEHOLDERS_NATIVE_OK",
           json.dumps({"direct_source":"Decades pinned checkout","assets_verified":4,"portraits_resolved":int(proof[29]),
                       "bw1_identity_unchanged":True,"authored_files_copied":0,
                       "rights_for_public_distribution_proven":False,"published":False},sort_keys=True),flush=True)
+    print("UNOVA_IB02_CHOSEN_STARTER_END_TO_END_NATIVE_OK",
+          json.dumps({"starter":starter,"opponents_in_bedroom":[bianca,cheren],"bianca_route2_partner":bianca,
+                      "one_grant":True,"same_starter_after_reload":True,"native_save_fixture":True,
+                      "published":False,"personal_saves":0},sort_keys=True),flush=True)
     print(TAG,json.dumps({"maps":len(ids),"route":[9077,4002,9077],"steps":int(proof[2]),
                          "disk_reload":1,"travel_menu_choices":2,"existing_maps_outside_unova_untouched":len(unchanged),
                          "candidate_story_scripts_mounted":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
