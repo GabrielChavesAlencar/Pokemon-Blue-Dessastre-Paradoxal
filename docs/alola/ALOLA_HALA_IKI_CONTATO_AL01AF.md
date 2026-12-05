@@ -1,0 +1,7 @@
+# AL01af — ponto de contato Hala em Iki, ator inerte em memória
+
+O [gameplay de Ultra Moon](https://www.youtube.com/watch?v=yzU-lgj8oKM) e o [percurso Ultra de Iki](https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/walkthrough/melemele-island/halas-grand-trial) localizam o **contato inicial** de Hala nas proximidades da escada que leva à parte superior da vila. É a preparação para a Grande Prova, não o evento anterior do agradecimento no tablado AL01h. Não interpretamos o mapa 3D como grade XP nem afirmamos a posição efetiva da arena no jogo Blue.
+
+A prova liga o substituto temporário, não o Hala original, ao lado da escada autoral em (15,15) no mapa **6000**, olhando para o ponto da conversa (14,15). A ideia em 2D mantém livre o eixo (14,13) da escada e a volta seca de dez passos a (14,25), o ponto interno sul. A passagem sul/norte continua fechada; não comprova a chegada ou retorno da rota externa.
+
+O processo cria e reinspeciona um evento RPG::Event apenas em uma cópia **em memória**, sem saída de arquivos. O único comando RGSS é o finalizador 0, sem diálogo, movimento automático, chamada Ruby, transferência, batalhas, item ou progressão; flags condicionais não habilitam campanha. O mapa de referência 6000 permanece sem eventos e com o mesmo conteúdo. Não há modificações em dados, arte, IDs globais, produção, mapas instalados ou saves. Depois de aprovação da fila nativa, uma etapa separada pode confirmar direção, contato e retorno no motor descartável; não é permissão automática de batalha.
