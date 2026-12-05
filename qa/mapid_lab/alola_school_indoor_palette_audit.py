@@ -13,13 +13,11 @@ from server.ruby_marshal import loads,text
 
 ROLE=re.compile(r"indoor|interior|inside|school|museum|lab|cent(?:er|re)|office|hall|gate|station",re.I)
 TEACHING=re.compile(r"school|museum|labo|class|office|hall",re.I)
-NAME=re.compile(r"[A-Za-z0-9 _\-(),'&.!+]+")
-
-
-def metadata(name):
-    # Filesystem names must not escape the authorized authenticated data root.
-    need(type(name) is str and len(name)<=100 and NAME.fullmatch(name) is not None,
-         "unsupported named case in matching palette")
+def asset_name(name):
+    # Only sheet names become paths; map and palette titles are JSON labels.
+    need(type(name) is str and 0<len(name)<=100 and name==Path(name).name and
+         name not in (".","..") and "\\" not in name and ":" not in name and name.isprintable(),
+         "unsupported authenticated sheet filename")
     return name
 
 
@@ -45,7 +43,7 @@ def pieces(root):
         obj=entry.attrs
         title,art=(text(obj[k]) for k in ("@name","@tileset_name"))
         if ROLE.search(title) or ROLE.search(art):
-            named[slot]=(obj,metadata(title),metadata(art))
+            named[slot]=(obj,title,asset_name(art))
     need(bool(named),"no named indoor candidate in authenticated Kanto")
     usage=defaultdict(Counter)
     exact_title=defaultdict(Counter)
@@ -58,7 +56,7 @@ def pieces(root):
         info_name=text(info.attrs["@name"])
         if TEACHING.search(info_name):
             # Original names identify candidate roles only, never assert a tile's artwork.
-            exact_title[slot][metadata(info_name)] += 1
+            exact_title[slot][info_name] += 1
         counts[slot]+=1
         flags,priority,terrain=(named[slot][0][x].data for x in ("@passages","@priorities","@terrain_tags"))
         data=obj["@data"].data
