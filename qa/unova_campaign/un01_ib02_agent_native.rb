@@ -153,6 +153,9 @@ module BlueUnovaIB02QA
     W.require!(nonce==cfg.fetch("nonce") && qa_index?(load_data("Data/MapInfos.rxdata")),
                "runtime did not observe exact approved Unova IDs")
     marker("load only candidate BW1 handlers and temporary key item")
+    prologue=load_data("Data/blue-mapid-un02-native-config.dat")
+    W.require!(prologue.fetch("owner")=="unova-ib02" && prologue.fetch("edges").length==16 &&
+               prologue.fetch("spawn")==[4000,8,6],"owned prologue config missing")
     load "Data/blue-unova-ib02-story.rb"
     BlueUnovaMomXtransceiver.load_overlay_item!
     check_story_catalog

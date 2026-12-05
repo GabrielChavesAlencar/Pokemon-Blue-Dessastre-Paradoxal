@@ -148,7 +148,7 @@ def run(temp, overlay, mesa):
     runtime.rename(game)
     ids,changed,unchanged=native_index(game,overlay)
     from un01_ib02_story_bundle import compose
-    bundle,bundle_receipt=compose(game)
+    bundle,bundle_receipt,story_config=compose(game)
     data=game/"Data"
     type_catalogs=[n for n in ("trainer_types.dat","trainertypes.dat") if (data/n).is_file()]
     require(len(type_catalogs)==1,"native trainer-type catalog missing or ambiguous")
@@ -156,6 +156,7 @@ def run(temp, overlay, mesa):
     print("UNOVA_IB02_STORY_BUNDLE_PREFLIGHT_ONLY",
           json.dumps({**bundle_receipt,"type_catalog":type_catalogs[0]},sort_keys=True),flush=True)
     write_new(game/"Data/blue-unova-ib02-story.rb",bundle)
+    write_new(game/"Data/blue-mapid-un02-native-config.dat",serialize(story_config))
     nonce=secrets.token_hex(16)
     write_new(game/"Data/blue-unova-ib02-agent.cfg",serialize({b"ids":ids,b"nonce":nonce.encode("ascii")}))
     write_new(game/"Data/blue-unova-ib02-agent-guard.rb",native_guard())

@@ -31,12 +31,19 @@ def compose(game):
         declared.add(modules[0])
         scripts.append(raw)
     calls,art=set(),set()
+    edges=[]
     for number in sorted(MAPS):
         world=loads((game/f"Data/Map{number}.rxdata").read_bytes())
         for event in world.attrs["@events"].values():
             for page in event.attrs["@pages"]:
                 direct=set()
                 for cmd in page.attrs["@list"]:
+                    if page.attrs["@trigger"]==1 and cmd.attrs["@code"]==201:
+                        mode,target,x,y,*_=cmd.attrs["@parameters"]
+                        require(mode==0 and target in MAPS,"prologue door escaped its verified ownership")
+                        edges.append({b"source":number,b"event":event.attrs["@id"],
+                                      b"threshold":[event.attrs["@x"],event.attrs["@y"]],
+                                      b"destination":target,b"arrival":[x,y]})
                     if cmd.attrs["@code"] in (111,355,655):
                         for arg in cmd.attrs["@parameters"]:
                             if isinstance(arg,bytes):
@@ -55,5 +62,11 @@ def compose(game):
     require(calls<=declared|LEGACY and declared-{b"BlueUnovaCaptureDemo"}<=calls,
             "compiled handler mismatch: missing="+repr(sorted(calls-declared-LEGACY))+
             " unused="+repr(sorted(declared-calls)))
+    topology={(edge[b"source"],edge[b"destination"]) for edge in edges}
+    require(len(edges)==len(topology)==16 and
+            {(4002,4001),(4001,4000),(4000,4001),(4001,4002)}<=topology and
+            all((dst,src) in topology for src,dst in topology),"prologue doors are not the owned reciprocal graph")
+    config={b"edges":edges,b"spawn":[4000,8,6],b"owner":b"unova-ib02"}
     raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts)+b"\n"
-    return raw,{"modules":len(declared),"scripted_actors":len(art),"script_sha256":sha256(raw).hexdigest()}
+    return raw,{"modules":len(declared),"scripted_actors":len(art),"script_sha256":sha256(raw).hexdigest(),
+                "audited_directions":len(edges)},config
