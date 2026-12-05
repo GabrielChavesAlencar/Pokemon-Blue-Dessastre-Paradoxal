@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "scope": "sealed_shopping_first_stretch",
+  "key": "alola:usum:hauoli_city",
+  "reference_id": 6001,
+  "size": [
+    48,
+    38
+  ],
+  "ports": {
+    "beachfront": false,
+    "t_junction_continuation": false,
+    "building_doors": false
+  },
+  "anchors": {
+    "beachfront_approach": [
+      46,
+      35
+    ],
+    "tourist_bureau": [
+      35,
+      32
+    ],
+    "apparel": [
+      34,
+      27
+    ],
+    "salon": [
+      34,
+      22
+    ],
+    "mall": [
+      34,
+      17
+    ],
+    "pokemon_center": [
+      35,
+      8
+    ],
+    "t_junction": [
+      28,
+      11
+    ],
+    "t_west": [
+      7,
+      11
+    ],
+    "t_east": [
+      40,
+      11
+    ]
+  },
+  "facades": {
+    "tourist_bureau": [
+      33,
+      28
+    ],
+    "apparel": [
+      32,
+      23
+    ],
+    "salon": [
+      32,
+      18
+    ],
+    "mall": [
+      32,
+      13
+    ],
+    "pokemon_center": [
+      33,
+      4
+    ]
+  },
+  "lawns": [
+    {
+      "box": [
+        12,
+        26,
+        21,
+        32
+      ],
+      "gate": [
+        21,
+        29
+      ]
+    },
+    {
+      "box": [
+        11,
+        16,
+        21,
+        22
+      ],
+      "gate": [
+        21,
+        19
+      ]
+    }
+  ],
+  "events": 0
+}
