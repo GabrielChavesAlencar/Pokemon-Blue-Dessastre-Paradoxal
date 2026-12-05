@@ -1,0 +1,7 @@
+# AL01w — chegada seca à Baía de Kala’e
+
+[Captura original USUM](https://archives.bulbagarden.net/wiki/File:Kala%27e_Bay_USUM.png), [prancha da edição Ultra](https://www.pokebip.com/pages/jeux-video/pokemon_ultra_soleil_ultra_lune/guide_des_lieux/maps/baie-kalae.jpg) e [guia USUM da chegada pela Seaward Cave](https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/walkthrough/melemele-island/seaward-cave/ultra-recon-squad-dulsesoliera) permitem distinguir a chegada por terra nas rochas, a orla da baía e os setores além da água. Este recorte representa **apenas a margem seca logo após a caverna**. Não reproduz a praia remota sudoeste, ilhas, natação ou interior da caverna.
+
+Composição inédita de 34×27 com dois pontos de observação, curva de terra, chão de areia e mar cenográfico. O mar e a boca da caverna permanecem fisicamente bloqueados. As coordenadas são autorais, não medidas nem candidatas a costura. Paleta de Kanto verificada pelo SHA da arte, do autotile marítimo e pelas tabelas de passagem/prioridade/terreno. Nada do material consultado é copiado, baixado via jogo ou redistribuído pelo mapa.
+
+**6038** já reservado e marcado `reference_only`; não sobrepõe **6037** (Seaward Cave), **6036** (Melemele Meadow) nem abre ligação. Sem nadador, pesca, Surf/Ride, itens, áudio, encontros, operações de save ou testes no Windows. O prado continua sem flor Kanto visualmente autenticada com tags de terreno neutras.

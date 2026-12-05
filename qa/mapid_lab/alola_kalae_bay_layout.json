@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "sealed_kalae_arrival_shore",
+  "key": "alola:usum:kalae_bay",
+  "reference_id": 6038,
+  "size": [
+    34,
+    27
+  ],
+  "ports": {
+    "seaward_cave": false,
+    "bay_water": false
+  },
+  "anchors": {
+    "cave_forecourt": [
+      14,
+      4
+    ],
+    "rocky_bend": [
+      18,
+      10
+    ],
+    "water_view": [
+      23,
+      19
+    ]
+  },
+  "effects": 0
+}

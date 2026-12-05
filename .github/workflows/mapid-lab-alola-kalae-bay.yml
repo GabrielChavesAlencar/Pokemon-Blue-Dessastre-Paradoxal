@@ -1,0 +1,50 @@
+name: "Alola AL01w - chegada seca à Baía de Kala’e"
+on:
+  push:
+    branches: [qa/mapid-alola-kalae-bay]
+    paths:
+      - 'qa/mapid_lab/alola_kalae_bay*'
+      - '.github/workflows/mapid-lab-alola-kalae-bay.yml'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-al01w-alola-kalae-bay
+  cancel-in-progress: true
+jobs:
+  kalae-bay:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_kalae_bay*
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            qa/mapid_lab/registry.py
+            qa/mapid_lab/extended_registry.json
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/ensure_source.py
+            scripts/regions/pbs.py
+            server/ruby_marshal.py
+            data/regions/kanto-source.json
+      - name: "Verificar chegada seca e bordas seladas"
+        run: |
+          python -B -m unittest discover -s qa/mapid_lab -p alola_kalae_bay_test.py -v
+          python -B qa/mapid_lab/alola_kalae_bay.py
+      - name: "Preparar só a referência autenticada de Kanto"
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+      - name: "Auditar máscara e paleta reais em todas as células"
+        run: python -B qa/mapid_lab/alola_kalae_bay.py --frlg '.blue-work/frlg-source/Essentials FRLG'
