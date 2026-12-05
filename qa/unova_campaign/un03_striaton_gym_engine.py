@@ -17,7 +17,7 @@ from un03_striaton_gym_floorplan import ENTRY, HEIGHT, LEADER_TALK, WIDTH, tile_
 from un03_striaton_gym_native_geometry import geometry_variant
 from windows_boot import patch
 
-MARKER="UNOVA_UN03_GYM_ROSTERS_NATIVE_OBJECTS_ONLY"
+MARKER="UNOVA_UN03_DREAMYARD_NATIVE_BAG_CONTRACT_ONLY"
 
 
 def write(path,raw):
@@ -37,6 +37,8 @@ def prove():
     require(rev==REVISION and game.resolve(strict=True)==game and not game.is_symlink(),"unverified engine")
     index=game/"Data/MapInfos.rxdata"
     before=sha256(index.read_bytes()).hexdigest()
+    items=game/"Data/items.dat"
+    before_items=sha256(items.read_bytes()).hexdigest()
     existing_maps=sorted(p.name for p in (game/"Data").glob("Map*.rxdata"))
     require(len(existing_maps)==208,"expected 207 original maps plus their index")
     png,_,tiles=palette()
@@ -96,14 +98,17 @@ def prove():
         cells=sum(map(len,circuit[b"masks"].values()))
         legs=":".join(str(row[-1]) for row in circuit[b"legs"])
         home=circuit[b"home"]
-        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12" and
+        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1" and
                 not any((profile/"saves").iterdir()),"gym native collision receipt or save scope changed")
     require(sha256(index.read_bytes()).hexdigest()==before and
+            sha256(items.read_bytes()).hexdigest()==before_items and
             sorted(p.name for p in (game/"Data").glob("Map*.rxdata"))==existing_maps,
             "source map index or installed geography changed")
     scripts.write_bytes(original)
     print(MARKER,json.dumps({"version":"BW1_WHITE","native_species_members":6,"native_exact_moves":12,
-                             "trainer_variants":3,"trainer_types_registered":0,"battles_executed":0,
+                             "trainer_variants":3,"native_bag":True,"contract_milestones":6,
+                             "denied_paths":13,"item_quantities":[1,1,1],"scratch_key_items":2,
+                             "stock_catalog_unchanged":True,"c_gear_network":False,"trainer_types_registered":0,"battles_executed":0,
                              "gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
                              "southern_return_steps":home,"circuit_still_unmounted":True,
                              "gym_variants":3,"open_walk_steps":expected,

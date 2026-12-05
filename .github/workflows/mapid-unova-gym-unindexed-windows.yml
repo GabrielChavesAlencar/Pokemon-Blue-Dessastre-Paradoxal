@@ -1,4 +1,4 @@
-name: Unova - circuito sem MapID e equipes BW1 no motor
+name: Unova - Dreamyard e equipe BW1 no motor de QA
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -44,7 +44,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de QA inesperado.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
           if ($LASTEXITCODE) { throw 'Falha ao extrair renderer de QA' }
-      - name: Verificar colisões sem MapID ou montagem
+      - name: Verificar colisões, equipes e mochila sem montar mapas
         env:
           PYTHONUTF8: '1'
           PYTHONDONTWRITEBYTECODE: '1'

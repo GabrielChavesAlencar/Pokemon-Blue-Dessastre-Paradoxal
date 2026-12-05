@@ -105,6 +105,88 @@ module BlueUnovaNativeGym
     [rows.size,members,moves]
   end
 
+  # This QA contract drives a fresh native bag, not a map event or a save.
+  class DreamyardTrial
+    MIST=:UNOVA_QA_DREAM_MIST
+    GEAR=:UNOVA_QA_C_GEAR
+    attr_reader :bag, :state
+
+    def initialize(bag)
+      @bag=bag
+      @state={}
+    end
+
+    def go(action,location:,region: :UNOVA,compatible: false,outcome: nil)
+      return false unless region==:UNOVA && !@state[action]
+      prerequisite,item=case action
+      when :trio then [location==:gym && outcome==:win,nil]
+      when :fennel_cut then [location==:lab && @state[:trio],:HM01]
+      when :yard_exterior then [location==:yard,nil]
+      when :yard_tree
+        [location==:yard && @state[:yard_exterior] && @state[:fennel_cut] &&
+         @bag.quantity(:HM01)==1 && compatible,nil]
+      when :rescue then [location==:inner_yard && @state[:yard_tree] && outcome==:win,MIST]
+      when :fennel_return
+        [location==:lab && @state[:rescue] && @bag.quantity(MIST)==1,GEAR]
+      else return false
+      end
+      return false unless prerequisite
+      if item
+        count=@bag.quantity(item)
+        return false if count>1 || (count==1 && item!=:HM01)
+        return false if count==0 && !@bag.add(item,1)
+        return false unless @bag.quantity(item)==1
+      end
+      @state[action]=true
+    end
+  end
+
+  def self.prove_dreamyard
+    hm=GameData::Item.get(:HM01)
+    need(hm.move==:CUT && GameData::Move.exists?(:CUT),"catalog HM01 does not teach Cut")
+    pocket=GameData::Item.get(:TOWNMAP).pocket
+    {DreamyardTrial::MIST=>"Dream Mist QA",DreamyardTrial::GEAR=>"C-Gear QA"}.each do |id,label|
+      need(!GameData::Item.exists?(id),"scratch key item collides")
+      GameData::Item.register({id: id, real_name: label, real_name_plural: label,
+        pocket: pocket, price: 0, field_use: 0, battle_use: 0, consumable: false,
+        flags: ["KeyItem"], real_description: "QA only"})
+      need(GameData::Item.get(id).is_key_item?,"scratch item is not a native key item")
+    end
+    t=DreamyardTrial.new(PokemonBag.new)
+    foreign=DreamyardTrial.new(PokemonBag.new)
+    need(foreign.bag.add(:HM01,1) && foreign.go(:yard_exterior,location: :yard),
+         "could not prepare foreign HM control")
+    rejected=[
+      [t,:fennel_cut,{location: :lab}],
+      [t,:fennel_return,{location: :lab}],
+      [t,:trio,{location: :gym,outcome: :loss}],
+      [t,:trio,{location: :gym,outcome: :win,region: :KANTO}],
+      [foreign,:yard_tree,{location: :yard,compatible: true}],
+      [t,:rescue,{location: :inner_yard,outcome: :win}]
+    ]
+    reject=->(rows) { rows.each { |trial,action,opts| need(!trial.go(action,**opts),"unexpected Dreamyard acceptance: #{action}") }; rows.size }
+    denied=reject.call(rejected)
+    need(t.go(:yard_exterior,location: :yard),"first outside visit must not require Cut")
+    need(t.go(:trio,location: :gym,outcome: :win),"missing Trio contract")
+    need(t.go(:fennel_cut,location: :lab) && t.bag.quantity(:HM01)==1,"Fennel HM grant failed")
+    denied+=reject.call([[t,:yard_tree,{location: :yard,compatible: false}],
+                         [t,:fennel_cut,{location: :lab}]])
+    need(t.go(:yard_tree,location: :yard,compatible: true),"correct Cut scenario did not open")
+    denied+=reject.call([[t,:rescue,{location: :inner_yard,outcome: :loss}],
+                         [t,:fennel_return,{location: :lab}]])
+    need(t.go(:rescue,location: :inner_yard,outcome: :win),"Dream Mist was not obtained after rescue")
+    denied+=reject.call([[t,:fennel_return,{location: :inner_yard}],
+                         [t,:rescue,{location: :inner_yard,outcome: :win}]])
+    need(t.go(:fennel_return,location: :lab),"return to Fennel did not grant C-Gear")
+    denied+=reject.call([[t,:fennel_return,{location: :lab}]])
+    need(foreign.go(:trio,location: :gym,outcome: :win) &&
+         foreign.go(:fennel_cut,location: :lab) && foreign.bag.quantity(:HM01)==1 &&
+         foreign.go(:yard_tree,location: :yard,compatible: true),"local HM recognition duplicated the existing copy")
+    quantities=[:HM01,DreamyardTrial::MIST,DreamyardTrial::GEAR].map { |id| t.bag.quantity(id) }
+    need(quantities==[1,1,1] && denied==13 && t.state.size==6,"incorrect terminal state")
+    [t.state.size,denied,quantities.join(":")]
+  end
+
   def self.prove(profile)
     cfg=load_data(FIXTURE+"/layout.dat")
     nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
@@ -141,8 +223,9 @@ module BlueUnovaNativeGym
     end
     circuit=prove_circuit(cfg.fetch("circuit"),tiles)
     roster=prove_rosters
+    dreamyard=prove_dreamyard
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
-      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster].join(","))
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard].join(","))
     end
   end
 end

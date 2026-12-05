@@ -1,0 +1,7 @@
+# UN03: ensaio de Cut, Dream Mist e C-Gear
+
+Base: [guia oficial BW1, pp. 71–75](https://www.scribd.com/doc/122913737/Pokemon-Black-and-Pokemon-White-Official-Game-Guide-pdf), conforme a [reconciliação já registrada](UN03_FONTES_E_BLOQUEIOS.md). A área **externa** admite visita antes de Cut. Na história, Fennel entrega HM01 depois da Trio; a área interna exige a árvore liberada; o episódio de Munna precede o retorno à Fennel para o C-Gear. Nenhum diálogo ou asset do guia foi copiado.
+
+Escopo: a prova usa a mochila nativa e HM01/Cut do catálogo original, e mede duas chaves temporárias registradas só na memória do Game.exe. As entradas de local, vitória e compatibilidade vêm de uma simulação, não de eventos, batalhas ou verificações de campo instalados. Ter um HM vindo de outra região não habilita a árvore; a entrega local pode reconhecer uma cópia já existente sem duplicá-la. O teste não decide consumo de Dream Mist na campanha e não torna C-Gear requisito de G01/CH03. Sem rede, save, alterações do catálogo em disco ou novos MapIDs. Conserva 4066, 4067 e 4018 como referências.
+
+Pré-requisito aprovado: [Windows 47552630515](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47552630515), revisão `4f6a9879d8e4efd49e3df69c3e368f7e47876bad`, job 145775550221: 3 equipes White BW1, 6 Pokémon, 12 golpes nativos exatos; nenhuma batalha executada ou treinador registrado.
