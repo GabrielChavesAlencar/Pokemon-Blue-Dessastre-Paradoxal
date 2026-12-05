@@ -1,0 +1,48 @@
+name: "Kalos · entrada e saída autorais da Fábrica (fonte)"
+'on':
+  push:
+    branches: [qa/kalos-factory-entrance-handoff]
+    paths:
+      - '.github/workflows/kalos-factory-entrance-handoff-light.yml'
+      - 'qa/kalos_campaign/check_factory_entrance_handoff.py'
+      - 'tests/kalos_factory_entrance_handoff.rb'
+permissions:
+  contents: read
+jobs:
+  dry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_campaign/check_factory_entrance_handoff.py
+            /tests/kalos_factory_entrance_handoff.rb
+            /scripts/battle_polish/Regions.rb
+            /scripts/regions/
+            /site/public/data/regions.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /server/
+            /data/regions/kalos/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+          path: integrated-recipe
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/kalos_lab_candidate.json
+            /qa/mapid_lab/extended_registry.json
+      - name: Verificar reservas, tiles originais, sete páginas e contrato de campanha
+        run: |
+          python3 -B qa/kalos_campaign/check_factory_entrance_handoff.py kalos-provenance integrated-recipe
+          ruby tests/kalos_factory_entrance_handoff.rb
