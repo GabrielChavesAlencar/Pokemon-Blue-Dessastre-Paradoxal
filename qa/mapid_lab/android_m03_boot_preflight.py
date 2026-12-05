@@ -1,4 +1,4 @@
-"""Verify an early, read-only m03 boot guard; no game or exports."""
+"""Check an early Android probe that writes only its diagnostic receipt."""
 import re
 import subprocess
 import sys
@@ -64,11 +64,11 @@ if __name__ == "__main__":
         root.mkdir()
         for d in ("M03-Synthetic-Saves", "M03-Evidence"):
             (root / d).mkdir()
-        (root / "m03-profile-owner").write_text(nonce + "\\n", encoding="ascii")
+        (root / "m03-profile-owner").write_text(nonce + "\n", encoding="ascii")
         src = probe_source(helper, nonce, str(root))
         report = root / "M03-Evidence/ui-preflight.txt"
         subprocess.run(["ruby"], input=src, check=True, capture_output=True)
-        expected = f"MAPID_M03_REAL_PATH_OK\\nnonce={nonce}\\nsave_writes=0\\n"
+        expected = f"MAPID_M03_REAL_PATH_OK\nnonce={nonce}\nsave_writes=0\n"
         need(report.read_text(encoding="ascii") == expected and
              not list((root / "M03-Synthetic-Saves").iterdir()), "wrong report or save touched")
         second = subprocess.run(["ruby"], input=src, capture_output=True)
