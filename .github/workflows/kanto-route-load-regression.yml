@@ -60,3 +60,5 @@ jobs:
           ruby -I. tests/region_travel_runtime.rb tests/regions_data_fixture.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionTravel.rb
           ruby tests/kanto_music_runtime.rb scripts/music/BlueMusic.rb
           ruby tests/kanto_hm_gate_runtime.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionalPolicy.rb site/public/data/regions.json
+          ruby -c qa/mapid_lab/kanto_route_load_probe.rb
+          python -B -m unittest discover -s qa/mapid_lab -p test_kanto_route_load_metrics.py
