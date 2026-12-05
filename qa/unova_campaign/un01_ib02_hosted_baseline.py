@@ -23,7 +23,8 @@ def run():
     if not git.is_file() or not seven.is_file():
         raise RuntimeError("hosted build tools missing")
     archive=acquire_inputs(temp,seven,git)
-    stage_recipe(temp,seven,token=os.getenv("GH_TOKEN"),portable=True,johto_archive=archive)
+    # GitHub RUNNER_TEMP uses the hosted recipe path, not a portable setup checkout.
+    stage_recipe(temp,seven,token=os.getenv("GH_TOKEN"),portable=False,johto_archive=archive)
     receipt=attest(temp/"blue-mapid-ib02-stage")
     print("UNOVA_IB02_DISPOSABLE_INDEX_ATTESTED",json.dumps(receipt,sort_keys=True),flush=True)
 
