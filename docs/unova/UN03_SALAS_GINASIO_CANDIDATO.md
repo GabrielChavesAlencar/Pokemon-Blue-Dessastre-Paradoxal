@@ -1,0 +1,13 @@
+# Striaton: planta autoral do ginásio, ainda sem mapa
+
+Rascunho funcional de 23 × 31 células: entrada ao sul, guia no saguão, duas salas de teste e espaço da batalha ao norte. O desenho é original para o projeto. Não se afirma que essas são as dimensões, posições ou artes do interior de Black/White. A ideia de responder com vantagem de tipo e o vínculo com o primeiro ginásio já constam das referências de BW1 registradas em [UN03](UN03_FONTES_E_BLOQUEIOS.md).
+
+| Ponto na planta | Célula | Papel no ensaio |
+|---|---|---|
+| Entrada e retorno | (11,29) | Deve permanecer acessível; sem transferências nesta etapa. |
+| Guia | (6,26) | Posição sugerida para explicar a regra, sem criar NPC ou casa. |
+| Primeira cortina | (11,18) | Símbolo fogo; placa de água abre só esta passagem. |
+| Segunda cortina | (11,9) | Símbolo água; placa de grama abre passagem ao líder. |
+| Ponto da batalha futura | (11,5) | Alcançável só depois das duas respostas. |
+
+As placas ficam nas colunas 6, 11 e 16, nas linhas 22 e 13. Resposta errada não avança; não se aciona a segunda sala a distância; voltar pela entrada não exige resolver nada de novo. Seleção de líder, equipes, batalha, medalha, esmeralda, Fennel e Cut continuam nos seus contratos separados. O ensaio não atribui MapID, não monta evento, não toca na Rota 2 e não representa aceitação ou campanha jogável. **4067 permanece só referência**, assim como 4066 e 4018. A próxima prova de geometria, quando elegível, deve escolher uma paleta de interior de uso comprovado e validar as duas direções sem abrir acesso da campanha.
