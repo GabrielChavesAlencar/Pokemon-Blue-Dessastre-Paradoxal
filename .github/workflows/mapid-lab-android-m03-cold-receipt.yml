@@ -1,0 +1,25 @@
+name: "MapID Android M03 - validar recibos de continuar"
+on:
+  push:
+    branches: [qa/mapid-m03-joiplay-pilot-source]
+    paths:
+      - '.github/workflows/mapid-lab-android-m03-cold-receipt.yml'
+      - 'qa/mapid_lab/*android_cold_continue.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-android-m03-cold-receipt
+  cancel-in-progress: false
+jobs:
+  receipt:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-joiplay-pilot-source'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar somente recibos sintéticos, sem iniciar o JoiPlay
+        run: |
+          python3 qa/mapid_lab/test_verify_android_cold_continue.py -v
+          echo 'MAPID_M03_COLD_RECEIPT_CONTRACT_OK synthetic=true native=false'
