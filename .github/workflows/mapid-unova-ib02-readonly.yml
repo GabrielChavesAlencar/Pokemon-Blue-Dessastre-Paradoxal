@@ -1,0 +1,41 @@
+name: Unova - auditoria do índice integrado descartável
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-ib02-readonly.yml'
+      - 'qa/unova_campaign/un01_ib02_hosted_baseline.py'
+      - 'qa/unova_campaign/un01_ib02_index_audit.py'
+permissions:
+  contents: read
+concurrency:
+  group: unova-ib02-baseline-audit
+  cancel-in-progress: false
+jobs:
+  index-audit:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduzir a montagem em scratch e auditar só Unova
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          python qa/unova_campaign/un01_ib02_hosted_baseline.py
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na auditoria Unova do índice IB02.' }
