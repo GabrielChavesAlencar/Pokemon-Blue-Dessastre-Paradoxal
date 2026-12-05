@@ -1,0 +1,99 @@
+{
+  "donor_revision": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "coverage": "QA_REFERENCES_ONLY",
+  "public_redistribution_proven": false,
+  "can_install": false,
+  "scopes": {
+    "preserved_qa_pilot": [
+      4000,
+      4001,
+      4002,
+      4003,
+      4004,
+      4005,
+      4006
+    ],
+    "private_overlay_only": [
+      4047,
+      4078
+    ],
+    "closed_references": [
+      4018,
+      4040,
+      4066,
+      4067
+    ]
+  },
+  "assets": [
+    {
+      "path": "Graphics/Characters/NPC_DPP_Professor_Oak.png",
+      "git_blob": "7efddccf45da35e96e1b21e656de479fdc555ca5",
+      "bytes": 4394,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Characters/NPC_FRLG_Daisy_Oak.png",
+      "git_blob": "c5cdc2a919fdf17db9680f8bd53e48a124c1af3b",
+      "bytes": 7158,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Characters/NPC_FRLG_Gentleman.png",
+      "git_blob": "589032fc7fe0f664b5bd376162591afb16b71795",
+      "bytes": 7613,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Characters/NPC_FRLG_Ruin_Maniac.png",
+      "git_blob": "068915efdb70aed291ff25aaedd9d5fdeb7fe052",
+      "bytes": 7881,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Characters/NPC_FRLG_Mr_Fuji.png",
+      "git_blob": "cca2c2a555a881dc549bc4743eb4de4f859017fb",
+      "bytes": 7370,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Trainers/KANTOIAN_FRLG_RUIN_MANIAC.png",
+      "git_blob": "a131ee53996794d2bb5f29030d623c6c19fd0bb7",
+      "bytes": 2591,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Characters/NPC_FRLG_Lass.png",
+      "git_blob": "7edcf29025f696a979eaf49e446ac29dfca8787f",
+      "bytes": 7570,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Trainers/KANTOIAN_FRLG_LASS.png",
+      "git_blob": "07ae026cdd525bf1ef0abc98474dac9eadaed4b0",
+      "bytes": 2537,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Characters/NPC_LGPE_Super_Nerd.png",
+      "git_blob": "f552f247ac530fec2cf6b1280f984ee14cc2b6b6",
+      "bytes": 7598,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    },
+    {
+      "path": "Graphics/Trainers/KANTOIAN_LGPE_SUPER_NERD.png",
+      "git_blob": "536b9a8d5421e3c5cbaab5751ae6e4b3ebbffadf",
+      "bytes": 2625,
+      "handling": "REFERENCE_IN_DONOR_NO_REBUNDLE",
+      "rights_evidence": null
+    }
+  ]
+}

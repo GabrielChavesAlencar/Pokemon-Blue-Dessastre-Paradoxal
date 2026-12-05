@@ -18,3 +18,9 @@ A campanha publicada permanece intacta. O teste independente que pode produzir n
 ## Regressão de Bianca no quarto em 05/12/2026
 
 [Windows 47555777728](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47555777728), job 145785545863, revisão `c76b3bf98b4771516fb7a76e92a39b36430d415b`: derrota real aceitou o duelo de Bianca uma vez, sem revanche; Cheren curou e venceu-se a batalha seguinte, depois a mãe entregou um Xtransceiver. Save de QA reaberto sem repetição. O próximo contraexemplo é distinto: Cheren também pode vencer o jogador, sem travar a entrega. Esse cenário deve usar o seletor da equipe de QA nos pontos em que o motor pedir, sem ignorar a cura ou injetar resultado de batalha.
+
+## As duas derrotas no quarto estão verificadas
+
+[Windows 47558966152](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47558966152), job 145795571674, revisão `43f0cf18ed652be1df679df9022c4dc1509c732f`: duas derrotas reais; Cheren curou o time antes de lutar, o motor fez uma troca forçada e as duas lutas avançaram o prólogo. A mãe entregou o Xtransceiver uma vez e reabrir File A não repetiu nada. Isso resolve a lacuna mecânica dos rivais desta matriz em Windows no 992, não a licença de arte nem um teste Android. Foram preservados os 983 mapas fora de Unova na cópia.
+
+Para a próxima decisão de uso: o [inventário dos dez placeholders](../../qa/unova_campaign/un01_reuse_preflight.json) separa a identidade fixa no Decades da autorização por arquivo. A checagem lê só metadados da árvore Git do doador, não exporta imagens nem monta MapIDs. O `Credits.txt` da fonte tem créditos gerais, sem associar termos aos nomes exatos da Lass FRLG e do Super Nerd de Kanto. Um teste verde desse inventário não é aceite de publicação. A arte final BW1 pode esperar; o que fica aberto é anterior à entrega pública: verificar uso da arte provisória ou substituí-la por material aprovado.
