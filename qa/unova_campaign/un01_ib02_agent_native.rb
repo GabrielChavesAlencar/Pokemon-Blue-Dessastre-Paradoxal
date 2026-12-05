@@ -623,22 +623,34 @@ module BlueUnovaIB02QA
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
     W.require!(@rival_results.empty? && @story_lines[BlueUnovaFirstCheren].empty? &&
                BlueUnovaBiancaScene.progress==flags,"Cheren challenged before Bianca")
-    marker("actual Bianca battle in bedroom")
+    marker("actual Bianca loss in bedroom must still advance")
     @challenger="Bianca"
-    use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000,90)
+    use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000,110) do
+      control,other=$player.party
+      control.hp=1
+      control.moves.replace([Pokemon::Move.new(:SPLASH)])
+      other.hp=0
+    end
     flags[BlueUnovaFirstBianca::DONE]=true
-    W.require!(@rival_results==[["Bianca",1]] && BlueUnovaBiancaScene.progress==flags,
-               "Bianca's real battle did not advance the sequence")
+    W.require!(@rival_results==[["Bianca",2]] && BlueUnovaBiancaScene.progress==flags &&
+               $player.money==money && $bag.quantity(:XTRANSCEIVER)==0,
+               "Bianca's real loss did not advance the sequence exactly once")
+    @challenger=nil
+    use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000)
+    W.require!(@rival_results==[["Bianca",2]] && @story_lines[BlueUnovaFirstBianca].size==1 &&
+               BlueUnovaBiancaScene.progress==flags,
+               "a loss in the bedroom allowed an unintended Bianca rematch")
     marker("actual Cheren heal and battle in bedroom")
     @challenger="Cheren"
     # Damage the fixture only when the native event calls Cheren's handler.
     # Poisoning it while walking can run the unrelated field faint dialog.
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000,90) do
-      trace_line("Cheren event began")
+      trace_line("Cheren event began after native Bianca loss")
+      control.moves.replace([Pokemon::Move.new(:EARTHQUAKE)])
       $player.party.each { |pkmn| pkmn.hp=1; pkmn.status=:PARALYSIS }
     end
     flags[BlueUnovaFirstCheren::DONE]=true
-    W.require!(@rival_results==[["Bianca",1],["Cheren",1]] && @rosters==2 &&
+    W.require!(@rival_results==[["Bianca",2],["Cheren",1]] && @rosters==2 &&
                @cheren_healed && BlueUnovaBiancaScene.progress==flags && $player.money==money,
                "Cheren heal/battle/flags/money differs: results=#{@rival_results.inspect} rosters=#{@rosters} " +
                "healed=#{@cheren_healed} flags=#{BlueUnovaBiancaScene.progress.inspect} money=#{money}->#{$player.money}")
@@ -701,7 +713,7 @@ module BlueUnovaIB02QA
     use_actor(BlueUnovaFirstN,BlueUnovaFirstN::APPROACH,4005)
     W.require!(BlueUnovaBiancaScene.progress==flags &&
                @story_lines[BlueUnovaPlasmaSpeech].empty? && @story_lines[BlueUnovaFirstN].empty? &&
-               @rival_results==[["Bianca",1],["Cheren",1]],"Plasma or N ignored the BW1 sequence")
+               @rival_results==[["Bianca",2],["Cheren",1]],"Plasma or N ignored the BW1 sequence")
     walk_door(edges,4005,4006)
     use_actor(BlueUnovaAccumulaCenter,BlueUnovaAccumulaCenter::POSITION,4006)
     flags[BlueUnovaAccumulaCenter::DONE]=true
@@ -724,7 +736,7 @@ module BlueUnovaIB02QA
       other.hp=0
     end
     @challenger=nil
-    n_retry=[["Bianca",1],["Cheren",1],["N",2]]
+    n_retry=[["Bianca",2],["Cheren",1],["N",2]]
     W.require!(@rival_results==n_retry && @rosters==3 &&
                BlueUnovaBiancaScene.progress==flags && $player.money==money &&
                Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
