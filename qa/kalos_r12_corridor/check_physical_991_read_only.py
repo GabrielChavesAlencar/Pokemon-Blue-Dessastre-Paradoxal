@@ -32,11 +32,17 @@ def sha(raw):
     return sha256(raw).hexdigest()
 
 
-def verify_parent(verifier, version):
+def verify_parent(verifier, version, *, rejected_stdout=None):
     verifier.all_parents(version)
-    observed = sha(verifier.plain(version / "manifest.json").read_bytes())
+    manifest = verifier.plain(version / "manifest.json")
+    need(manifest.is_file() and manifest.stat().st_size <= 32*1024*1024,"Unexpected runtime manifest size")
+    raw = manifest.read_bytes()
+    observed = sha(raw)
     if observed != PIN:
         print(f"KALOS_R12_991_PARENT_PIN_MISMATCH observed={observed} no_export=1", flush=True)
+        if rejected_stdout is not None:
+            from physical_991_mismatch_diagnostic import emit_untrusted
+            emit_untrusted(raw, REV, rejected_stdout)
         raise ValueError("Pinned physical runtime differs; no map inspected")
     verifier.verify(version, REV, PIN)
 
@@ -129,7 +135,7 @@ def run(exe, verifier_path):
          "MAPID_SETUP_RUNTIME_COMPILED_NO_QA maps=991 johto_edges=42 hoenn_records=4 "
          "unova_tables=1 kalos_doors=20 installed=0" in lines, "Missing actual compile/setup evidence")
     version = deployment / "versions" / REV
-    verify_parent(verifier, version)
+    verify_parent(verifier, version, rejected_stdout=lines)
     state = verifier.read_state(deployment)
     need(state and state["previous"] is None and
          state["current"] == {"revision": REV, "manifest_sha256": PIN}, "Unexpected installation state")

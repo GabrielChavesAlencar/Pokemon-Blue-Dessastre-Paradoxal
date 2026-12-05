@@ -43,6 +43,7 @@ jobs:
           sparse-checkout: |
             /server/ruby_marshal.py
             /qa/kalos_r12_corridor/check_physical_991_read_only.py
+            /qa/kalos_r12_corridor/physical_991_mismatch_diagnostic.py
       - name: Compile official setup, rebuild once and authenticate before auditing
         env:
           AUDIT_WORKFLOW_SHA: ${{ job.workflow_sha }}
