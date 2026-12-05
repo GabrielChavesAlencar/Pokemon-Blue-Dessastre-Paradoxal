@@ -14,6 +14,7 @@ from kanto_reindexed_continue import physical_space
 from native_title_retry import assert_owned_save
 import native_startup_fault as faults
 from windows_owned_job import OwnedWindowsJob, windows_for
+from windows_default_audio_endpoint import query_default_render_endpoint
 
 BASELINE = "373fccf77f6ee08d6aec00f288531dec65a9e0f5"
 MARKER = "MAPID_NATIVE_STARTUP_ABA_DIAGNOSTIC"
@@ -96,7 +97,7 @@ def observe_one(job, pid, game, slot, proof, nonce):
     raise RuntimeError("bounded native startup did not reach title")
 
 
-def launch(game, saves, proof, label):
+def launch(game, saves, proof, label, backend):
     proof.mkdir()
     saves.mkdir(parents=True, exist_ok=False)
     slot = d.plain(saves / "File A.rxdata")
@@ -106,11 +107,15 @@ def launch(game, saves, proof, label):
            if not any(x in k.upper() for x in ("TOKEN", "SECRET", "PASSWORD")) and
            not k.upper().startswith("ALSOFT_") and
            k.upper() not in ("SDL_AUDIODRIVER", "AUDIODEV")}
-    # A, B and A use the same approved hosted graphics fixture and the
-    # Windows audio device selected by OpenAL. Do not mask audio with null.
-    env.update(GALLIUM_DRIVER="llvmpipe", ALSOFT_LOGLEVEL="3",
-               BLUE_MAPID_IDENTITY_SAVES=str(saves), BLUE_MAPID_IDENTITY_PROOF=str(proof),
-               BLUE_MAPID_IDENTITY_NONCE=nonce)
+    # Each A/B/A sequence uses one unchanged backend. Real-endpoint tests
+    # never switch to null. Explicit headless diagnosis mirrors the existing
+    # successful hosted native proof and makes no speaker-output claim.
+    env.update(GALLIUM_DRIVER="llvmpipe", BLUE_MAPID_IDENTITY_SAVES=str(saves),
+               BLUE_MAPID_IDENTITY_PROOF=str(proof), BLUE_MAPID_IDENTITY_NONCE=nonce)
+    if backend == "standard_hosted_headless":
+        env["ALSOFT_DRIVERS"] = "null"
+    else:
+        env["ALSOFT_LOGLEVEL"] = "3"
     with (proof / "native.log").open("xb") as log, OwnedWindowsJob() as owned:
         started = time.monotonic()
         pid = owned.start(game / "Game.exe", game, env, log, ())
@@ -165,6 +170,16 @@ def run(tmp, mesa, revision):
     current, previous = state["current"],state["previous"]
     d.need(current["revision"] == revision and previous and previous["revision"] == BASELINE,
            "requires actual current candidate and retained 373fccf installation")
+    backend = os.getenv("BLUE_MAPID_QA_NATIVE_STARTUP_BACKEND", "real_endpoint")
+    d.need(backend in ("real_endpoint", "standard_hosted_headless"), "unknown startup audio mode")
+    if backend == "real_endpoint":
+        result = query_default_render_endpoint()
+        print("MAPID_STARTUP_DEFAULT_WASAPI " + json.dumps(result, sort_keys=True), flush=True)
+        if result["state"] != "present":
+            print("MAPID_NATIVE_STARTUP_ABA_UNAVAILABLE backend=real_endpoint state=" + result["state"],
+                  flush=True)
+            raise RuntimeError("real-endpoint startup discriminator unavailable; not a native pass")
+    print("MAPID_NATIVE_STARTUP_ABA_BACKEND " + backend, flush=True)
     profiles = {"before":previous,"candidate":current,"after":previous}
     proof = tmp / "blue-mapid-native-startup-aba"
     saves = d.all_parents(Path(os.environ["APPDATA"]) / SAVE_DIR)
@@ -179,7 +194,7 @@ def run(tmp, mesa, revision):
         d.verify(folder,row["revision"],row["manifest_sha256"])
         try:
             with observe_game(game, mesa):
-                result[label] = launch(game,saves,proof/label,label)
+                result[label] = launch(game,saves,proof/label,label,backend)
         finally:
             if saves.exists():
                 d.all_parents(saves).rename(held)
@@ -188,7 +203,7 @@ def run(tmp, mesa, revision):
     for row in (current,previous):
         blob = d.plain(root / "versions" / row["revision"] / "manifest.json").read_bytes()
         d.need(sha256(blob).hexdigest() == row["manifest_sha256"], "retained manifest drift")
-    print(MARKER + " " + json.dumps(result, sort_keys=True), flush=True)
+    print(MARKER + " " + json.dumps({"backend": backend, **result}, sort_keys=True), flush=True)
     d.need(all(x.startswith("title_") for x in result.values()),
            "same-guest native startup discriminator failed or was inconclusive; do not publish")
 
