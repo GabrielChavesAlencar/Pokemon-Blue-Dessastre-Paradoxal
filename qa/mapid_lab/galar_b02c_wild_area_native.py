@@ -1,5 +1,5 @@
 """Hosted-only native draft; no Windows workflow is enabled by this source."""
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -21,6 +21,7 @@ DONOR = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
 MARKER = "MAPID_GALAR_B02C_WILD_AREA_NATIVE_ROUNDTRIP_OK"
 IDS = {7038:"Meetup Spot",7039:"Rolling Fields",7042:"East Lake Axewell",7002:"Motostoke"}
 SCENARIO = "7038,7039,7042,7002,7042,7039,7038,318,6,2,0"
+AUTOSAVE_SOURCE_SHA = "623dcdf5cc1498cf22bdd41a17c3bd51f12ea9eb3215d107794db65321171d44"
 MAPFILE = re.compile(r"Map[0-9]+\.rxdata\Z",re.IGNORECASE)
 
 
@@ -133,6 +134,13 @@ def run(game, prior, mesa, receipt):
     check(baseline["marker"] == KANTO_MARKER and baseline["installed_in_sandbox"] == 178 and
           baseline["stock_preserved"] == 207,"missing Kanto structural treekeep receipt")
     data = game/"Data"
+    # Exact immutable Decades plugin; there is no native option for this callback.
+    # The Ruby observer removes only its in-memory registration, never edits the plugin.
+    autosave = game/"Plugins/Auto Multi Save/Auto Multi Save.rb"
+    check(autosave.is_file() and not autosave.is_symlink() and
+          sha256(autosave.read_bytes().replace(b"\r\n",b"\n")).hexdigest()==AUTOSAVE_SOURCE_SHA,
+          "stock Decades autosave source differs from the reviewed revision")
+    autosave_disk_sha = sha(autosave)
     probe = data/"galar_b02c_wild_area_native.rb"
     check(not probe.exists(),"probe already present")
     probe.write_bytes(Path(__file__).with_suffix(".rb").read_bytes())
@@ -170,7 +178,10 @@ def run(game, prior, mesa, receipt):
             report = profile/"error.txt"
             tail = log.read_text(encoding="utf-8",errors="replace")[-3800:]
             if report.is_file():
-                raise RuntimeError(f"{mode} native scene failed: " +
+                stage = profile/"stage.txt"
+                stage_note = stage.read_text(encoding="utf8").strip() if stage.is_file() else "not reached"
+                artifacts = sum(1 for _ in (profile/"saves").iterdir())
+                raise RuntimeError(f"{mode} native scene failed (stage={stage_note}; isolated save files={artifacts}): " +
                                    report.read_text(encoding="utf-8",errors="replace")[-6000:] + "\n" + tail)
             check(status == 0,f"{mode} did not exit cleanly ({status}):\n{tail}")
             evidence = profile/target
@@ -222,7 +233,7 @@ def run(game, prior, mesa, receipt):
     check(loads(index.read_bytes())==ix,"index changed during native walk")
     actual={p for p in data.iterdir() if MAPFILE.fullmatch(p.name)}
     check(actual=={*old_maps,*(data/f"Map{mid}.rxdata" for mid in IDS)},"map inventory changed")
-    protected={**old_maps,**old_controls,**old_art,
+    protected={**old_maps,**old_controls,**old_art,autosave:autosave_disk_sha,
                **{data/f"Map{mid}.rxdata":digest for mid,(_,digest) in staged.items()}}
     check(all(sha(file)==digest for file,digest in protected.items()),
           "stock map, graph, palette, metadata or candidate terrain changed after walking")
@@ -230,6 +241,7 @@ def run(game, prior, mesa, receipt):
              "outbound":[7038,7039,7042,7002],"return":[7002,7042,7039,7038],
              "steps":318,"native_seams":6,"blocked":2,
              "created_saves":0,"connection_graph_restored":True,
+             "stock_autosave_isolated_in_probe_process":True,"stock_autosave_file_unchanged":True,
              "preserved_maps":len(old_maps),"preserved_index_rows":385,
              "clean_compile_attempts":attempts,"production_links":0,"publication":False}
     with receipt.open("x",encoding="utf8") as f:

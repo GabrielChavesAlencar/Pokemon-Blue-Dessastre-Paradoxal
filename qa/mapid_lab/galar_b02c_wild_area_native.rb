@@ -15,6 +15,26 @@ module BlueMapIDGalarWildAreaCorridor
     raise message unless ok
   end
 
+  # Fail rather than let any unexpected save writer run in the disposable fixture.
+  # This guard is not shipped or loaded by a normal game.
+  module SaveRefusal
+    def save_to_file(*)
+      raise "unexpected SaveData.save_to_file during Galar terrain-only proof"
+    end
+  end
+
+  def self.isolate_stock_autosave
+    removed=EventHandlers.remove(:on_player_step_taken,:auto_save)
+    need(removed.is_a?(Proc) && removed.source_location==["[Auto Multi Save] Auto Multi Save.rb",37],
+         "unexpected native autosave callback on pinned fixture")
+    SaveData.singleton_class.prepend(SaveRefusal)
+  end
+
+  def self.no_saves(saves, save_count, label)
+    need(Dir.empty?(saves) && $game_system.save_count==save_count,
+         "#{label}: unexpected save; files=#{Dir.children(saves).size}, save_count=#{$game_system.save_count}")
+  end
+
   def self.trace(msg)
     puts msg
     File.binwrite(File.join(@profile,"stage.txt"),msg+"\n")
@@ -49,7 +69,8 @@ module BlueMapIDGalarWildAreaCorridor
     $scene.updateMaps
     $scene.updateSpritesets
     Graphics.update
-    need(pos == (blocked ? before : want) && idle?, "wrong position after native movement")
+    need(pos == (blocked ? before : want) && idle?,
+         "wrong native position: from #{before.inspect}, d=#{d}, want=#{want.inspect}, got=#{pos.inspect}, blocked=#{blocked}")
     if blocked
       @blocked += 1
     else
@@ -103,7 +124,10 @@ module BlueMapIDGalarWildAreaCorridor
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
+    isolate_stock_autosave
     Game.start_new
+    save_count=$game_system.save_count
+    no_saves(saves,save_count,"initial placement")
     $game_system.encounter_disabled=true
     begin
       trace("compile only the three detached Wild Area links")
@@ -131,7 +155,9 @@ module BlueMapIDGalarWildAreaCorridor
         drive(d,[id,x,y])
         order << id unless previous==id
       end
-      need(pos==FINISH && order==IDS,"wrong outward map order or first-visit endpoint")
+      need(pos==FINISH && order==IDS && @steps==159 && @crossings==3 && @blocked==1,
+           "wrong outward witness: pos=#{pos.inspect}, order=#{order.inspect}, steps=#{@steps}, seams=#{@crossings}, blocks=#{@blocked}")
+      no_saves(saves,save_count,"outbound")
       trace("reject sealed lift Action and walk back across all three seams")
       closed_north
       rows.last(159).each do |d,id,x,y|
@@ -139,14 +165,16 @@ module BlueMapIDGalarWildAreaCorridor
         drive(d,[id,x,y])
         order << id unless previous==id
       end
-      need(pos==START && order==IDS+IDS.reverse.drop(1) && @steps==318 && @crossings==6 &&
-           @blocked==2 && Dir.empty?(saves),"native movement, denial, or save safety differs")
+      need(pos==START && order==IDS+IDS.reverse.drop(1) && @steps==318 && @crossings==6 && @blocked==2,
+           "wrong return witness: pos=#{pos.inspect}, order=#{order.inspect}, steps=#{@steps}, seams=#{@crossings}, blocks=#{@blocked}")
+      no_saves(saves,save_count,"round trip")
     ensure
       File.binwrite(GRAPH,original)
       MapFactoryHelper.clear
       $scene.send(:disposeSpritesets) if $scene && $scene.respond_to?(:disposeSpritesets,true)
     end
-    need(File.binread(GRAPH)==original && Dir.empty?(saves),"scratch graph or save floor not preserved")
+    need(File.binread(GRAPH)==original,"scratch graph not preserved")
+    no_saves(saves,save_count,"after graph restoration")
     File.binwrite(File.join(@profile,"terrain.txt"),[token,MARKER,*order,@steps,@crossings,@blocked,0].join(","))
   end
 end
