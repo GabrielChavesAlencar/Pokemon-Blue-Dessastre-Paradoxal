@@ -17,6 +17,24 @@ jobs:
           sparse-checkout: |
             /.github/workflows/kalos-r12-991-update-replay.yml
             /qa/kalos_r12_corridor/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '8a09bdd9cd257794236366a690b5a14623422e3d'
+          path: csharp-old
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/BlueMapIDLabWindow.cs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+          path: csharp-new
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/BlueMapIDLabWindow.cs
       - name: Check immutable gates and PowerShell syntax without launching Windows
         shell: bash
         run: |
@@ -26,7 +44,14 @@ jobs:
             raise "unexpected trigger" unless d.fetch("on").keys==["workflow_call"]
             s=d.fetch("jobs").fetch("replay").fetch("steps")
             raise "untrusted releases" if s.any? { |x| x.fetch("uses","").include?("upload") }
-            print s.last.fetch("run")
+            run=s.last.fetch("run")
+            references=run.scan(/\/r:[A-Za-z.]+\.dll/)
+            raise "compile references differ from exact historical successful job" unless references==[
+              "/r:System.Windows.Forms.dll","/r:System.Drawing.dll","/r:System.Web.Extensions.dll",
+              "/r:System.IO.Compression.dll"]
+            raise "wrong real compile command" unless run.include?("& $csc @argsCsc") &&
+              run.include?("/main:BlueMapIDLabWindow") && run.include?("$src,$window")
+            print run
           ' .github/workflows/kalos-r12-991-update-replay.yml > "$RUNNER_TEMP/kalos-replay-parser.ps1"
           pwsh -NoProfile -NonInteractive -Command '
             $t=$null; $e=$null
@@ -34,6 +59,16 @@ jobs:
               (Join-Path $env:RUNNER_TEMP "kalos-replay-parser.ps1"), [ref]$t,[ref]$e) > $null
             if ($e.Count -ne 0) { throw ($e | Out-String) }
           '
+          for root in csharp-old csharp-new; do
+            setup="$root/scripts/mapid_windows/BlueMapIDLabSetup.cs"
+            window="$root/scripts/mapid_windows/BlueMapIDLabWindow.cs"
+            test "$(git hash-object "$setup")" = '287861e08ce4fed1ca32ed9a383f893f41a227e6'
+            test "$(git hash-object "$window")" = '8125f49808f7c517ba113265cbaab55ac22401e1'
+            grep -F 'using System.IO.Compression;' "$setup"
+            grep -F 'new ZipArchive(input, ZipArchiveMode.Read)' "$setup"
+            grep -F 'class BlueMapIDLabWindow' "$window"
+          done
+          echo 'KALOS_R12_991_CSC_REFERENCE_PARITY_OK historical_job=145548691343 csharp_checkouts=2 references=4 zip_archive=1 gui_entry=1 executable_run=0'
           PYTHONPATH=qa/kalos_r12_corridor python3 -B - <<'PY'
           from contextlib import redirect_stdout
           from io import StringIO
