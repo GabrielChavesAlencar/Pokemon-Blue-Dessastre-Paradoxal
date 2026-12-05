@@ -44,7 +44,7 @@ Rode uma etapa dependente só depois do log e SHA certos. Se falhar, mantenha a 
 - UN00 passou em [47327521024](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47327521024) (7 terrenos, 12 portas, 78 reservas, 71 só referência; seis testes).
 - [Matriz QA independente dos dois dragões](RESHIRAM_ZEKROM_CONTRATO_QA.md): não fecha UN09/10 nem substitui UN01+; não há instalação, sprite ou nova travessia.
 
-- UN01 (auditoria de fonte): [47328850741](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47328850741), commit `5a4c95bddb0fe4f646c8a573411450e9d6c60572`, 19 testes. Quatro PNGs BW1 e dois tipos confirmados; [direitos e Juniper BW1](UN01_FONTES_RIVAIS_BW1.md) impedem instalação.
+- UN01 (auditoria de fonte): [47328850741](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47328850741), commit `5a4c95bddb0fe4f646c8a573411450e9d6c60572`, 19 testes. Quatro PNGs BW1 e dois tipos identificados; os PNGs históricos seguem fora da distribuição. [Provisórios originais](UN01_SPRITES_PROVISORIOS_ORIGINAIS.md) já passaram no motor Windows no candidato de QA; a [paleta da casa](UN01_UN03_GATES_E_EVIDENCIA_QA.md) é uma decisão separada.
 - UN02: [pré-validação independente em memória](UN02_PREFLIGHT_PROLOGO_WHITE.md), sem criar eventos nem abrir UN03.
 
 - Decisão de aquisição para Unova: buscar/validar diretamente na fonte fixada, sem redistribuir arquivos do doador. Essa decisão não altera a evidência de motor nem habilita eventos ou MapIDs.
