@@ -202,6 +202,68 @@ module BlueUnovaNativeGym
     [t.state.size,denied,quantities.join(":")]
   end
 
+  def self.prove_gym_loss_retry
+    id=:UNOVA_QA_CHILI
+    need(!GameData::TrainerType.exists?(id),"QA trainer type already exists")
+    GameData::TrainerType.register({id: id, real_name: "Gym Leader QA", gender: 0,
+                                    base_money: 0, skill_level: 32})
+    row=load_data(FIXTURE+"/bw1-rosters.dat").find { |row| row[0]=="SNIVY" }
+    need(row && row[1]=="CHILI","wrong first-gym specimen")
+    basic_scene=Class.new(Battle::DebugSceneNoVisuals) do
+      attr_reader :rounds, :result
+      def pbBeginCommandPhase
+        @rounds=(@rounds || 0)+1
+        raise "scratch battle did not terminate" if @rounds>12
+      end
+      def pbCommandMenu(*); 0; end
+      def pbFightMenu(*)
+        raise "scratch move was unusable" unless yield 0
+      end
+      def pbEndBattle(value); @result=value; end
+    end
+    $game_switches ||= Game_Switches.new
+    $game_variables ||= Game_Variables.new
+    $PokemonGlobal ||= PokemonGlobalMetadata.new
+    $PokemonTemp ||= PokemonTemp.new
+    $player=Player.new("QA",id)
+    $bag=PokemonBag.new
+    order=DreamyardTrial.new($bag)
+    attempts=[[:MAGIKARP,1,:SPLASH],[:BLASTOISE,50,:SURF]].map do |species,lv,move|
+      mon=Pokemon.new(species,lv)
+      mon.hp=1 if species==:MAGIKARP
+      mon.moves.replace([Pokemon::Move.new(move)])
+      $player.party.replace([mon])
+      foe=NPCTrainer.new("Chili",id)
+      foe.party.replace(row[3].map do |species,level,moves,_|
+        member=Pokemon.new(species.to_sym,level)
+        member.moves.replace(moves.map { |id| Pokemon::Move.new(id.to_sym) })
+        member
+      end)
+      foe.items=row[2].map(&:to_sym)
+      foe.lose_text="QA"
+      foe.win_text="QA"
+      scene=basic_scene.new
+      battle=Battle.new(scene,$player.party,foe.party,$player,foe)
+      battle.items=[foe.items.dup]
+      # Direct detached battle, not the Blue campaign wrapper or its economy.
+      battle.internalBattle=false
+      battle.moneyGain=false
+      battle.expGain=false
+      decision=battle.pbStartBattle
+      need(scene.result==decision && scene.rounds && scene.rounds>0,"native battle was not played")
+      won=order.go(:trio,location: :gym,outcome: (decision==1 ? :win : :loss))
+      if species==:MAGIKARP
+        need(decision==2 && mon.fainted? && !won && order.state.empty?,"loss awarded progress")
+      else
+        need(decision==1 && foe.party.all?(&:fainted?) && won &&
+             !order.go(:trio,location: :gym,outcome: :win),"retry did not grant exactly one local test latch")
+      end
+      decision
+    end
+    need(attempts==[2,1] && order.state=={trio:true},"wrong native decision sequence")
+    ["2:1",1]
+  end
+
   def self.prove(profile)
     cfg=load_data(FIXTURE+"/layout.dat")
     nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
@@ -239,8 +301,9 @@ module BlueUnovaNativeGym
     circuit=prove_circuit(cfg.fetch("circuit"),tiles)
     roster=prove_rosters
     dreamyard=prove_dreamyard
+    battle=prove_gym_loss_retry
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
-      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard].join(","))
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle].join(","))
     end
   end
 end

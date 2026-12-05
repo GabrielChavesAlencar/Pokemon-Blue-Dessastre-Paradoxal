@@ -1,4 +1,4 @@
-name: Unova - Dreamyard e equipe BW1 no motor de QA
+name: Unova - derrota e revanche nativas no ginásio de QA
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
