@@ -57,8 +57,8 @@ jobs:
             throw 'An approved, real MapID caller on a disposable hosted runner is required.'
           }
           $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
-          if ($event.before -cne '137b1ed485c95f5cbd4f4303e3506496e6a00aff' -or
-              $event.head_commit.message -cne 'Kalos R12 physical 991 read-only GUI build retry') {
+          if ($event.before -cne 'da481ea07189faf0e3402e71581f11a9e2cfc9ae' -or
+              $event.head_commit.message -cne 'Kalos R12 physical 991 rejected manifest diagnostic') {
             throw 'Only the reviewed one-push opt-in qualifies.'
           }
           $local = [Environment]::GetFolderPath('LocalApplicationData')
