@@ -61,19 +61,21 @@ jobs:
           $env:BLUE_MAPID_HOENN_VERIFIED_BGM_QA = '1'
           $qaLog = Join-Path $env:RUNNER_TEMP 'mapid-physical-exe-proof.log'
           python -B qa/mapid_lab/verify_mapid_physical_exe.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $qaLog
-          if ($LASTEXITCODE -ne 0) { throw 'A prova do executável físico não passou.' }
-          $hits = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -match '^MAPID_PHYSICAL_EXE_PARITY_OK( |$)' })
-          if ($hits.Count -ne 1) { throw 'Falta prova do instalador real, atalho ou campo Hoenn.' }
-          foreach ($proof in @('MAPID_HOSTED_UPDATE_SAVE_PRESERVED_OK','MAPID_HOENN_BGM_NATIVE_OK home=1 littleroot=1 route101=1')) {
-            if (@(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq $proof }).Count -ne 1) { throw "Prova ausente: $proof" }
-          }
+          $physicalExit = $LASTEXITCODE
+          $updates = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq 'MAPID_HOSTED_UPDATE_SAVE_PRESERVED_OK' })
+          if ($updates.Count -ne 1) { throw 'A instalação ou preservação do save não foi provada; não iniciar outro jogo.' }
           $identLog = Join-Path $env:RUNNER_TEMP 'mapid-regional-identity-proof.log'
           python -B qa/mapid_lab/regional_identity_native.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $identLog
-          if ($LASTEXITCODE -ne 0) { throw 'A prova de personagem, nome e Continuar não passou.' }
+          $identityExit = $LASTEXITCODE
+          $hits = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -match '^MAPID_PHYSICAL_EXE_PARITY_OK( |$)' })
+          $audio = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq 'MAPID_HOENN_BGM_NATIVE_OK home=1 littleroot=1 route101=1' })
           $identity = @(Get-Content -LiteralPath $identLog | Where-Object { $_ -ceq 'MAPID_REGIONAL_IDENTITY_NATIVE_OK regions=3 choices=6 typed_names=6 continued=6 runtime_restored=1' })
-          if ($identity.Count -ne 1) { throw 'Falta prova das seis escolhas de personagem.' }
+          if ($physicalExit -ne 0 -or $hits.Count -ne 1 -or $audio.Count -ne 1 -or $identityExit -ne 0 -or $identity.Count -ne 1) {
+            throw "Não entregar: provas físicas=$physicalExit, áudio=$($audio.Count), identidade=$identityExit."
+          }
           $sha = (Get-FileHash -LiteralPath (Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt'),"MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha")
+          Write-Host "MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha"
       - name: Cifrar somente o instalador validado para o destinatário
         shell: pwsh
         run: |
