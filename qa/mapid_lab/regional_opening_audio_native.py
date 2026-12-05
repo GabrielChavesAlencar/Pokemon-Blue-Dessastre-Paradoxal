@@ -40,39 +40,42 @@ class Walker(Opening):
         while time.monotonic() < deadline:
             self.check_process()
             if out.is_file():
-                nonce, pos, facing, steps, direction = out.read_text(encoding="ascii").split("|")
+                nonce, pos, facing, steps, direction, next_tile = out.read_text(encoding="ascii").split("|")
                 d.need(nonce == self.nonce, "unrelated physical route response")
                 return tuple(map(int, pos.split(","))), int(facing), \
-                    [int(x) for x in steps.split(",") if x], int(direction) if direction else None
+                    [int(x) for x in steps.split(",") if x], int(direction) if direction else None, next_tile
             time.sleep(.06)
         raise RuntimeError("physical route observer did not respond: " + name)
 
     def reach(self, goal, mid, *, action=False):
         last, stalls = None, 0
-        for _ in range(26):
-            pos, facing, steps, direction = self.ask(goal)
+        for iteration in range(150):
+            pos, facing, steps, direction, next_tile = self.ask(goal)
             d.need(pos[0] == mid and direction in (2, 4, 6, 8) and
                    all(x in (2, 4, 6, 8) for x in steps),
-                   f"no authenticated physical itinerary to {goal}: {pos}")
-            if last == pos:
-                stalls += 1
-                d.need(stalls < 3, f"physical input did not move toward {goal}: {pos}")
-            else:
-                stalls = 0
+                   f"no authenticated physical itinerary to {goal}: {pos} next={next_tile}")
+            stalls = stalls + 1 if pos == last else 0
+            if iteration == 0 or not steps or stalls:
+                print(f"MAPID_AUDIO_NATIVE_APPROACH goal={goal} pos={pos} facing={facing} "
+                      f"path={len(steps)} next={next_tile} stalls={stalls}", flush=True)
+            d.need(stalls < 3, f"physical input did not move toward {goal}: {pos}, "
+                   f"facing={facing}, next={next_tile}")
             last = pos
             if not steps:
                 if action:
                     if facing != direction:
-                        self.press(direction, duration=.07)
+                        self.press(direction, duration=.095)
                         new_pos, new_facing, *_ = self.ask(goal)
                         d.need(new_pos == pos and new_facing == direction,
                                "native NPC facing altered the address")
                     self.press()
                 else:
-                    self.press(direction, duration=.10)
+                    self.press(direction, duration=.30)
                 return
-            for step in steps[:8]:
-                self.press(step, duration=.09)
+            # Essentials first turns, then requires 75ms of sampled input.
+            # One 240ms physical key and a fresh settled path avoids the old
+            # 90ms pulse/cumulative assumptions at a turn or boundary.
+            self.press(steps[0], duration=.24)
         raise RuntimeError("physical route exceeded bounded walking input: " + goal)
 
 
@@ -236,6 +239,7 @@ def run(tmp, mesa, revision):
     d.need(not any(os.path.lexists(x) for x in (proof, saves)),
            "refusing existing hosted profile or scratch proof")
     proof.mkdir()
+    failures = []
     try:
         with install_observer(game, mesa):
             for region in ("JOHTO", "SINNOH"):
@@ -245,6 +249,12 @@ def run(tmp, mesa, revision):
                 saves.mkdir(parents=True)
                 try:
                     prove(game, saves, proof / region.lower(), region)
+                except (OSError, RuntimeError, ValueError) as error:
+                    failures.append(region)
+                    print(f"MAPID_REGION_BGM_NATIVE_REGION_FAILED region={region}: {error}",
+                          flush=True)
+                else:
+                    print(f"MAPID_REGION_BGM_NATIVE_REGION_OK region={region}", flush=True)
                 finally:
                     if saves.exists():
                         d.all_parents(saves).rename(held)
@@ -253,6 +263,7 @@ def run(tmp, mesa, revision):
                sha256(previous_manifest.read_bytes()).hexdigest() == previous["manifest_sha256"],
                "audio observer changed the installed pointer or prior manifest")
         d.verify(folder, revision, current["manifest_sha256"])
+    d.need(not failures, "independent regional audio proof failed: " + ",".join(failures))
     print(MARKER, "johto=3 sinnoh=4 maps=7 native_asset_play=7 saves_created=0 runtime_restored=1",
           flush=True)
 

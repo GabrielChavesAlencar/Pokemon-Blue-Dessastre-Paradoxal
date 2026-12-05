@@ -98,10 +98,10 @@ module BlueMapIDHostedRegionalAudioQA
           return [steps,dir] if nxt == aim
           if kind == :seam && !$game_map.valid?(*nxt)
             mapped = $map_factory.getFacingTileFromPos(from,cell[0],cell[1],dir)
-            return [steps,dir] if mapped&.first == dest && $game_player.passable?(*cell,dir)
+            return [steps,dir] if mapped&.first == dest && $game_player.can_move_from_coordinate?(*cell,dir)
           end
           next if blocked[nxt] || seen[nxt] || !$game_map.valid?(*nxt)
-          next unless $game_player.passable?(*cell,dir)
+          next unless $game_player.can_move_from_coordinate?(*cell,dir)
           seen[nxt] = true
           queue << [nxt,steps+[dir]]
         end
@@ -118,7 +118,13 @@ module BlueMapIDHostedRegionalAudioQA
       spec = ROUTES.fetch(name)
       itinerary = plan(name,spec)
       steps,direction = itinerary
-      payload = [nonce,pos.join(","),$game_player.direction,Array(steps).join(","),direction].join("|")
+      next_dir = Array(steps).first || direction
+      mid,px,py = pos
+      mapped = next_dir && $map_factory.getFacingTileFromPos(mid,px,py,next_dir)
+      terrain = mapped && $map_factory.getTerrainTag(*mapped)
+      can_move = next_dir && $game_player.can_move_in_direction?(next_dir)
+      next_tile = [next_dir,Array(mapped).join(","),can_move,terrain&.id,terrain&.ledge].join(";")
+      payload = [nonce,pos.join(","),$game_player.direction,Array(steps).join(","),direction,next_tile].join("|")
       path = File.join(root,"audio-path-#{@request}.txt")
       File.open(path+".tmp","wbx") { |file| file.write(payload) }
       File.rename(path+".tmp",path)
