@@ -61,6 +61,7 @@ jobs:
           ruby qa/unova_campaign/test_un02_n_first_battle.rb
           ruby qa/unova_campaign/test_un02_starter_gift.rb
           ruby qa/unova_campaign/test_un02_route2_shoes.rb
+          ruby qa/unova_campaign/test_un03_route2_bianca.rb
           git diff --exit-code
 
       - name: Disponibilizar apenas as prévias autorais (sem dados de jogo)
