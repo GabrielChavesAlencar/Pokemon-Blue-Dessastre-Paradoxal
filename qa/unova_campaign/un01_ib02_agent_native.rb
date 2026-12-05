@@ -127,6 +127,62 @@ module BlueUnovaIB02QA
     @destination=nil
   end
 
+  module StarterAnswer
+    def pbMessage(line,options,*_args)
+      BlueUnovaIB02QA.choose_starter(line,options)
+    end
+  end
+
+  def self.choose_starter(line,options)
+    ready=BlueUnovaStarterGift::OPTIONS.map { |key| GameData::Species.get(key).name }+["Voltar"]
+    W.require!(line==BlueUnovaStarterGift::LINE && options==ready && @starter_choices.zero?,
+               "unexpected or repeated native starter menu")
+    @starter_choices+=1
+    BlueUnovaStarterGift::OPTIONS.index(:SNIVY)
+  end
+
+  def self.walk_door(edges,from,to)
+    settle_field
+    door=edges.fetch([from,to])
+    steps=W.start_door(door)
+    limit=System.uptime+15
+    until $game_map.map_id==to && !$game_temp.player_transferring && !pbMapInterpreterRunning?
+      pump_field
+      W.require!(System.uptime<limit && [from,to].include?($game_map.map_id),
+                 "the verified door did not lead from #{from} to #{to}")
+    end
+    W.require!(W.position==[to,*door.fetch("arrival")] && steps>0,"on-foot prologue arrival changed")
+    @prologue_door_steps<<steps
+  end
+
+  def self.open_gift
+    settle_field
+    actor=$game_map.events.values.find do |event|
+      event.trigger==0 && Array(event.list).any? do |cmd|
+        cmd.code==355 && cmd.parameters[0].to_s=="BlueUnovaStarterGift.play"
+      end
+    end
+    W.require!(actor && [actor.x,actor.y]==[8,5],"native BW1 gift actor missing")
+    W.path_to(BlueUnovaStarterGift::APPROACH).each { |dir| W.step(dir) }
+    $game_player.turn_up
+    W.require!($game_player.check_event_trigger_there([0]) && actor.starting,
+               "native interaction did not schedule the gift actor")
+    calls=0
+    limit=System.uptime+14
+    trace=TracePoint.new(:call) do |call|
+      next unless call.self.equal?(BlueUnovaStarterGift) && call.method_id==:play
+      W.require!(pbMapInterpreter.instance_variable_get(:@event_id)==actor.id,
+                 "starter gift did not run inside its native event")
+      calls+=1
+    end
+    trace.enable do
+      until calls==1 && !pbMapInterpreterRunning?
+        pump_field
+        W.require!(System.uptime<limit && $game_map.map_id==4000,"starter event did not finish in the bedroom")
+      end
+    end
+  end
+
   def self.prepare_profile
     @profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
     @saves=File.realpath(File.join(@profile,"saves"))
@@ -194,13 +250,32 @@ module BlueUnovaIB02QA
                "initial Nuvema arrival, native courier or party differs")
     expected=[["DECADES","UNOVA",9077,4002]]
     W.require!(BlueRegions.snapshot.fetch("travel_history")==expected,"wrong inbound travel history")
-    marker("write and reload File A inside this runner")
+    @prologue_door_steps=[]
+    @starter_choices=0
+    edges=prologue.fetch("edges").to_h { |door| [door.values_at("source","destination"),door] }
+    canal=Marshal.dump($PokemonGlobal.blue_unova_opening_qa)
+    W.require!(BlueUnovaBiancaScene.progress.nil? && $bag.quantity(:XTRANSCEIVER)==0 &&
+               !$player.has_pokedex,"beginning already has BW1 flags or rewards")
+    marker("reach the bedroom by the two doors from Nuvema")
+    walk_door(edges,4002,4001)
+    walk_door(edges,4001,4000)
+    BlueUnovaStarterGift.singleton_class.prepend(StarterAnswer)
+    marker("select Snivy through the original gift actor")
+    open_gift
+    flags={BlueUnovaStarterGift::DONE=>true,BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY"}
+    chosen=$player.party.find { |pkmn| pkmn.species==:SNIVY }
+    W.require!(chosen && chosen.level==5 && @starter_choices==1 &&
+               BlueUnovaBiancaScene.progress==flags && $player.party.length==2,
+               "gift must grant a single level-5 Snivy with native flags")
+    party_ids=[identity,chosen.personalID]
+    saved_at=W.position
+    marker("write and reload the bedroom File A inside this runner")
     slot=SaveData.get_full_path("File A")
     W.require!(File.dirname(File.expand_path(slot)).casecmp?(saves) &&
                !File.exist?(slot) && Game.save("File A",safe:true),"scratch save failed")
     save=SaveData.read_from_file(slot)
-    W.require!(SaveData.valid?(save) && save.fetch(:map_factory).map.map_id==4002 &&
-               save.fetch(:player).party.map(&:personalID)==[identity],"invalid Nuvema save")
+    W.require!(SaveData.valid?(save) && save.fetch(:map_factory).map.map_id==4000 &&
+               save.fetch(:player).party.map(&:personalID)==party_ids,"invalid bedroom save")
     file=File.binread(slot)
     old_player=$player
     scene.dispose
@@ -209,25 +284,34 @@ module BlueUnovaIB02QA
     Game.load(save)
     check_story_catalog
     W.require!($scene.is_a?(Scene_Map) && !$player.equal?(old_player) &&
-               W.position==points.first.first(3) && $player.save_slot=="File A" &&
-               $player.party.map(&:personalID)==[identity] &&
+               W.position==saved_at && $player.save_slot=="File A" &&
+               $player.party.map(&:personalID)==party_ids && BlueUnovaBiancaScene.progress==flags &&
                BlueRegions.snapshot.fetch("travel_history")==expected &&
-               File.binread(slot)==file,"Game.load did not preserve Nuvema trip")
+               File.binread(slot)==file,"Game.load did not preserve the bedroom and gift")
     $scene.createSpritesets
     scene=$scene
     Graphics.transition(0)
     $game_system.encounter_disabled=true
-    marker("walk to Nuvema agent and return to Decades")
+    marker("interact after reload without duplicating the starter")
+    open_gift
+    W.require!(@starter_choices==1 && $player.party.map(&:personalID)==party_ids &&
+               BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
+               "reloaded gift duplicated a reward or changed Canal")
+    marker("walk the two return doors and then use the Nuvema agent")
+    walk_door(edges,4000,4001)
+    walk_door(edges,4001,4002)
     outbound,_=trip("DECADES",9077)
     expected << ["UNOVA","DECADES",4002,9077]
     state=BlueRegions.snapshot
     W.require!(W.position==origin && state["initial"]=="DECADES" &&
                state.fetch("travel_history")==expected && state["leagues"].empty? &&
-               $player.badge_count.zero? && $player.party.map(&:personalID)==[identity] &&
+               $player.badge_count.zero? && $player.party.map(&:personalID)==party_ids &&
+               BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal &&
                @choices==2 && inbound+outbound>0,
                "native return, party or travel history differs")
     File.open(File.join(@profile,"agent-proof.txt"),"wbx") do |out|
-      out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1].join(","))
+      out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1,
+                 @prologue_door_steps.join(":"),@starter_choices].join(","))
     end
   ensure
     scene.dispose if scene
