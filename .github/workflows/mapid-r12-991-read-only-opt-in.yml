@@ -1,4 +1,4 @@
-name: "Kalos R12 physical 991 rejected manifest diagnostic"
+name: "Kalos R12 replay exact historical 991 update"
 'on':
   push:
     branches: [qa/mapid-regional-travel-kalos]
@@ -6,13 +6,13 @@ name: "Kalos R12 physical 991 rejected manifest diagnostic"
 permissions:
   contents: read
 jobs:
-  approved-physical-build:
+  scoped-replay:
     if: >-
       github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
       github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' &&
       github.event_name == 'push' &&
-      github.event.before == 'da481ea07189faf0e3402e71581f11a9e2cfc9ae' &&
-      github.event.head_commit.message == 'Kalos R12 physical 991 rejected manifest diagnostic'
-    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-991-read-only.yml@7763dba702a8ae18ccc108cbc807d6427bbbf0c7
+      github.event.before == '143a41886931afd82a85218722b26b8450d6f45e' &&
+      github.event.head_commit.message == 'Kalos R12 replay exact historical 991 update'
+    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-991-update-replay.yml@0f7412bd68da92023cc5c3bbfb04894cb4665b33
     with:
-      build_and_audit: true
+      approved_owned_runner: true
