@@ -100,6 +100,28 @@ def run(tmp, mesa, rev):
            "MAPID_SETUP_OFFICIAL_RECIPE_CHECKOUT_OK" not in second and verify_current(deploy,rev)==state and
            (link_path.stat().st_mtime_ns,sha256(link_path.read_bytes()).hexdigest())==stamped,
            "an unchanged install repeated checkout, assembly or shortcut rewrite")
+    if os.getenv("BLUE_MAPID_QA_NATIVE_STARTUP_DISCRIMINATOR") == "1":
+        # Verify the requested audio immediately after the verified upgrade.
+        # Both hosted observers are disposable and no result bypasses release gates.
+        from mapid_five_start_native import SAVE_DIR
+        from native_startup_discriminator import run as compare_hosted_title
+        from regional_opening_audio_native import run as witness_opening_audio
+        from traceback import print_exc
+        live_profile = d.all_parents(Path(os.environ["APPDATA"]) / SAVE_DIR)
+        failures = []
+        for label, check in (("opening_audio", witness_opening_audio),
+                             ("startup_aba", compare_hosted_title)):
+            d.need(not os.path.lexists(live_profile),
+                   "refusing another game while an active profile remains")
+            try:
+                check(tmp, mesa, rev)
+            except (ValueError, RuntimeError, OSError) as error:
+                failures.append(label)
+                print(f"MAPID_INDEPENDENT_HOSTED_PROBE_FAILED {label}: {error}", flush=True)
+                print_exc()
+            d.need(not os.path.lexists(live_profile) and verify_current(deploy,rev)==state,
+                   "hosted probe left an active profile or mutated the installed runtime")
+        d.need(not failures, "hosted opening audio or startup proof failed: " + ",".join(failures))
     # Keep QA observer external: use the release's normal boot and binding, then trace it.
     hoenn_from_installed(deploy,tmp,mesa,rev,hashes,portable=True)
     d.need(verify_current(deploy,rev)==state, "play proof mutated the installed runtime")
