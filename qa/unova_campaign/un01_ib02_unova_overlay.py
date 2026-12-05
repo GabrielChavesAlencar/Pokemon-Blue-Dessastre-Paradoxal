@@ -62,12 +62,14 @@ def build(temp, stage, receipt, projected):
     with TemporaryDirectory(dir=temp,prefix="unova-992-source-") as f:
         scratch=Path(f)
         donor=scratch/"stock"
-        # IB02 preparation may write to its checkout. Read only the pinned Git
-        # objects into a separate clean source tree; do not reset the original.
-        subprocess.run(["git","-c","core.longpaths=true","clone","--no-local","--no-checkout",
-                        "--quiet",str(ROOT/"game"),str(donor)],check=True,timeout=150)
+        # Borrow read-only objects from the pinned checkout for this short-lived
+        # donor. A non-local clone repacks the entire game on Windows; a shared
+        # local clone has its own index and working files without that repack.
+        # The source is kept for the lifetime of this context.
+        subprocess.run(["git","-c","core.longpaths=true","clone","--local","--shared",
+                        "--no-checkout","--quiet",str(ROOT/"game"),str(donor)],check=True,timeout=45)
         subprocess.run(["git","-C",str(donor),"-c","core.longpaths=true","checkout",
-                        "--detach",REVISION],check=True,timeout=150)
+                        "--detach",REVISION],check=True,timeout=240)
         isolated=compile_isolated(donor,scratch)
     trial=loads(isolated[ENTRY])
     idx=dict(old_index)
