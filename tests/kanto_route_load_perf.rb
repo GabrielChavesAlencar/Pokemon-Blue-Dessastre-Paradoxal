@@ -11,6 +11,10 @@ files = {
   :travel => "scripts/battle_polish/RegionTravel.rb",
   :policy => "scripts/battle_polish/RegionalPolicy.rb"
 }
+module Compiler
+  def self.main; end
+end
+
 load region_start
 files.each_value { |path| load File.join(root, path) }
 
