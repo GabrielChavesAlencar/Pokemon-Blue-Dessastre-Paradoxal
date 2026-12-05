@@ -78,18 +78,14 @@ jobs:
           python -B qa/mapid_lab/verify_mapid_physical_exe.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $qaLog
           $physicalExit = $LASTEXITCODE
           $updates = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq 'MAPID_HOSTED_UPDATE_SAVE_PRESERVED_OK' })
-          if ($updates.Count -ne 1 -or $physicalExit -ne 0) { throw 'Instalação ou prova de abertura/regressão não passou; não iniciar outro jogo.' }
-          $identLog = Join-Path $env:RUNNER_TEMP 'mapid-regional-identity-proof.log'
-          python -B qa/mapid_lab/regional_identity_native.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $identLog
-          $identityExit = $LASTEXITCODE
           $hits = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -match '^MAPID_PHYSICAL_EXE_PARITY_OK( |$)' })
           $audio = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq 'MAPID_HOENN_BGM_NATIVE_OK home=1 littleroot=1 route101=1' })
-          $identity = @(Get-Content -LiteralPath $identLog | Where-Object { $_ -ceq 'MAPID_REGIONAL_IDENTITY_NATIVE_OK regions=3 choices=6 typed_names=6 continued=6 runtime_restored=1' })
-          if ($physicalExit -ne 0 -or $hits.Count -ne 1 -or $audio.Count -ne 1 -or $identityExit -ne 0 -or $identity.Count -ne 1) {
-            throw "Não entregar: provas físicas=$physicalExit, áudio=$($audio.Count), identidade=$identityExit."
-          }
+          $identity = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq 'MAPID_REGIONAL_IDENTITY_NATIVE_OK regions=3 choices=6 typed_names=6 continued=6 runtime_restored=1' })
           $bgm = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq 'MAPID_REGIONAL_OPENING_BGM_NATIVE_OK johto=3 sinnoh=4 maps=7 native_asset_play=7 saves_created=0 runtime_restored=1' })
-          if ($bgm.Count -ne 1) { throw 'Não entregar: reprodução nativa de Johto e Sinnoh não comprovada.' }
+          $startup = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq 'MAPID_INDEPENDENT_HOSTED_PROBE_OK startup_aba' })
+          if ($physicalExit -ne 0 -or $updates.Count -ne 1 -or $hits.Count -ne 1 -or $audio.Count -ne 1 -or $identity.Count -ne 1 -or $bgm.Count -ne 1 -or $startup.Count -ne 1) {
+            throw "Não entregar: atualização=$($updates.Count) provas=$physicalExit, Hoenn=$($audio.Count), identidade=$($identity.Count), Johto/Sinnoh=$($bgm.Count), inicialização WASAPI=$($startup.Count)."
+          }
           $sha = (Get-FileHash -LiteralPath (Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt'),"MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha")
           Write-Host "MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha"

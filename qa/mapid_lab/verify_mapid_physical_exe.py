@@ -63,6 +63,34 @@ $obj=(New-Object -ComObject WScript.Shell).CreateShortcut($link)
     return json.loads(output)
 
 
+
+def independent_probes(checks, fence, endpoint_unavailable):
+    """Every independent result is collected unless ownership/integrity is lost."""
+    from traceback import print_exc
+    outcomes = {}
+    fence()
+    for label, check in checks:
+        try:
+            check()
+        except endpoint_unavailable:
+            if label != "startup_aba":
+                raise  # Bad classification must not be treated as ancillary.
+            outcomes[label] = "unavailable"
+            print(f"MAPID_INDEPENDENT_HOSTED_PROBE_UNAVAILABLE {label} no_default_endpoint", flush=True)
+        except (ValueError, RuntimeError, OSError) as error:
+            outcomes[label] = "failed"
+            print(f"MAPID_INDEPENDENT_HOSTED_PROBE_FAILED {label}: {error}", flush=True)
+            print_exc()
+        else:
+            outcomes[label] = "passed"
+            print(f"MAPID_INDEPENDENT_HOSTED_PROBE_OK {label}", flush=True)
+        # This fence is intentionally *outside* the recoverable failure block.
+        # An observer that leaves a save profile or mutates an installation
+        # prevents any other process from running against that installation.
+        fence()
+    return outcomes
+
+
 def run(tmp, mesa, rev):
     d.need(os.name=="nt" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
            os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REPOSITORY")==REPO and
@@ -101,30 +129,36 @@ def run(tmp, mesa, rev):
            (link_path.stat().st_mtime_ns,sha256(link_path.read_bytes()).hexdigest())==stamped,
            "an unchanged install repeated checkout, assembly or shortcut rewrite")
     if os.getenv("BLUE_MAPID_QA_NATIVE_STARTUP_DISCRIMINATOR") == "1":
-        # Verify the requested audio immediately after the verified upgrade.
-        # Both hosted observers are disposable and no result bypasses release gates.
         from mapid_five_start_native import SAVE_DIR
-        from native_startup_discriminator import run as compare_hosted_title
+        from native_startup_discriminator import RealAudioEndpointUnavailable, run as compare_hosted_title
         from regional_opening_audio_native import run as witness_opening_audio
-        from traceback import print_exc
+        from regional_identity_native import run as witness_identity
+
+        d.need(os.getenv("BLUE_MAPID_QA_NATIVE_STARTUP_BACKEND", "real_endpoint") == "real_endpoint",
+               "installer delivery requires genuine real-endpoint A/B/A, never a headless fallback")
         live_profile = d.all_parents(Path(os.environ["APPDATA"]) / SAVE_DIR)
-        failures = []
-        for label, check in (("opening_audio", witness_opening_audio),
-                             ("startup_aba", compare_hosted_title)):
-            d.need(not os.path.lexists(live_profile),
-                   "refusing another game while an active profile remains")
-            try:
-                check(tmp, mesa, rev)
-            except (ValueError, RuntimeError, OSError) as error:
-                failures.append(label)
-                print(f"MAPID_INDEPENDENT_HOSTED_PROBE_FAILED {label}: {error}", flush=True)
-                print_exc()
-            d.need(not os.path.lexists(live_profile) and verify_current(deploy,rev)==state,
+        pointer = d.plain(deploy/"state.json")
+        stamped_pointer = pointer.read_bytes()
+
+        def fence():
+            d.need(not os.path.lexists(live_profile) and pointer.read_bytes() == stamped_pointer and
+                   verify_current(deploy,rev)==state,
                    "hosted probe left an active profile or mutated the installed runtime")
-        d.need(not failures, "hosted opening audio or startup proof failed: " + ",".join(failures))
-    # Keep QA observer external: use the release's normal boot and binding, then trace it.
-    hoenn_from_installed(deploy,tmp,mesa,rev,hashes,portable=True)
-    d.need(verify_current(deploy,rev)==state, "play proof mutated the installed runtime")
+
+        checks = (
+            ("opening_audio", lambda: witness_opening_audio(tmp, mesa, rev)),
+            ("hoenn_physical", lambda: hoenn_from_installed(deploy,tmp,mesa,rev,hashes,portable=True)),
+            ("regional_identity", lambda: witness_identity(tmp, mesa, rev)),
+            ("startup_aba", lambda: compare_hosted_title(tmp, mesa, rev)),
+        )
+        outcomes = independent_probes(checks, fence, RealAudioEndpointUnavailable)
+        print("MAPID_INDEPENDENT_HOSTED_PROBE_RESULTS " + json.dumps(outcomes,sort_keys=True), flush=True)
+        d.need(all(outcomes.get(label) == "passed" for label,_ in checks),
+               "delivery requires all independent hosted proofs; see exact probe results")
+    else:
+        # Keep the existing physical-only proof available on its older QA branch.
+        hoenn_from_installed(deploy,tmp,mesa,rev,hashes,portable=True)
+        d.need(verify_current(deploy,rev)==state, "play proof mutated the installed runtime")
     print("MAPID_PHYSICAL_EXE_PARITY_OK maps=991 links=110 desktop_direct=1 unchanged_repeat=1 hoenn_real_release_continue=1",
           flush=True)
 

@@ -97,6 +97,10 @@ def observe_one(job, pid, game, slot, proof, nonce):
     raise RuntimeError("bounded native startup did not reach title")
 
 
+class RealAudioEndpointUnavailable(RuntimeError):
+    """The actual hosted Windows lacks the default WASAPI render endpoint."""
+
+
 def launch(game, saves, proof, label, backend):
     proof.mkdir()
     saves.mkdir(parents=True, exist_ok=False)
@@ -178,7 +182,9 @@ def run(tmp, mesa, revision):
         if result["state"] != "present":
             print("MAPID_NATIVE_STARTUP_ABA_UNAVAILABLE backend=real_endpoint state=" + result["state"],
                   flush=True)
-            raise RuntimeError("real-endpoint startup discriminator unavailable; not a native pass")
+            if result["state"] == "no_default_endpoint" and result["hresult"] == "0x80070490":
+                raise RealAudioEndpointUnavailable("no default WASAPI endpoint; not a native pass")
+            raise RuntimeError("real-endpoint query failed; not a native pass")
     print("MAPID_NATIVE_STARTUP_ABA_BACKEND " + backend, flush=True)
     profiles = {"before":previous,"candidate":current,"after":previous}
     proof = tmp / "blue-mapid-native-startup-aba"
