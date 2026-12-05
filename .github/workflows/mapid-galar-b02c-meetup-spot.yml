@@ -1,0 +1,22 @@
+name: MapID Galar - terreno selado do Meetup Spot
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02c-meetup-spot]
+    paths:
+      - '.github/workflows/mapid-galar-b02c-meetup-spot.yml'
+      - 'qa/mapid_lab/galar_meetup_spot*'
+      - 'qa/mapid_lab/test_galar_meetup_spot.py'
+      - 'docs/galar/MEETUP_SPOT_SELADO_B02C.md'
+permissions:
+  contents: read
+jobs:
+  meetup:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02c-meetup-spot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar circuito seco, fachada, reserva e mapa serializado
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_meetup_spot.py
