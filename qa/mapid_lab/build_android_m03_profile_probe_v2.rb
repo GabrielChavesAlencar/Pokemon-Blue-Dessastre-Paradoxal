@@ -16,8 +16,17 @@ module BlueM03PhoneProbe
       nonce = #{nonce.inspect}
       attempt = #{attempt.inspect}
       # Validate the launch folder before using the engine's data-path accessor.
-      root = File.realpath(Dir.pwd)
-      exit(42) unless expected_roots.include?(root) && File.lstat(root).directory?
+      begin
+        cwd = Dir.pwd
+      rescue SystemCallError
+        cwd = nil
+      end
+      # JoiPlay can supply a virtual (or empty) working directory.
+      # The diagnostic only accesses the fixed, separately owned QA root.
+      exit(42) if cwd && cwd.start_with?("/") && !expected_roots.include?(cwd)
+      root = expected_roots.first
+      exit(42) unless File.lstat(root).directory?
+      cwd_status = expected_roots.include?(cwd) ? "expected" : "unavailable"
       marker = File.join(root, "m03-profile-owner")
       marker_stat = File.lstat(marker)
       exit(42) unless marker_stat.file? && marker_stat.size == nonce.bytesize + 1 &&
@@ -35,7 +44,7 @@ module BlueM03PhoneProbe
       begin
         File.open(output, File::WRONLY | File::CREAT | File::EXCL, 0o600) do |f|
           f.write("suite=isolation-only-v2\\nnonce=" + nonce + "\\nattempt=" + attempt +
-            "\\nclassification=" + classification.to_s + "\\nactual_save_path_checked=false\\nsave_writes=0\\n")
+            "\\nclassification=" + classification.to_s + "\\ncwd_status=" + cwd_status + "\\nactual_save_path_checked=false\\nsave_writes=0\\n")
         end
       rescue Errno::EEXIST
         # A second launch must preserve the original receipt.

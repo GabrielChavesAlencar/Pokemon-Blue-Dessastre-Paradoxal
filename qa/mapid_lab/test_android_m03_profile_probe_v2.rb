@@ -23,9 +23,10 @@ class AndroidPhoneProbeV2Test < Minitest::Test
     FileUtils.remove_entry(@tmp)
   end
 
-  def run_probe(engine_path, cwd: @root, fail_if_access: false)
+  def run_probe(engine_path, cwd: @root, fail_if_access: false, virtual_cwd: false)
     accessor = fail_if_access ? 'raise "runtime accessor was called"' : engine_path.inspect
     runner = "module System; def self.data_directory; #{accessor}; end; end;\n" + @main
+    runner = "class << Dir; def pwd; \"\"; end; end;\n" + runner if virtual_cwd
     stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-e", runner, chdir: cwd)
     assert_equal "", stdout
     [status.exitstatus, stderr]
@@ -35,6 +36,13 @@ class AndroidPhoneProbeV2Test < Minitest::Test
     assert_equal [0, ""], run_probe(@data + "/")
     assert_includes File.read(@receipt), "classification=qa_appdata_empty"
     assert_includes File.read(@receipt), "actual_save_path_checked=false\nsave_writes=0"
+    assert_empty Dir.children(@data)
+  end
+
+  def test_empty_virtual_cwd_uses_only_the_fixed_owned_directory
+    assert_equal [0, ""], run_probe(@data, virtual_cwd: true)
+    assert_includes File.read(@receipt), "cwd_status=unavailable"
+    assert_includes File.read(@receipt), "actual_save_path_checked=false"
     assert_empty Dir.children(@data)
   end
 
