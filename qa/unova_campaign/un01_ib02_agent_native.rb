@@ -386,7 +386,7 @@ module BlueUnovaIB02QA
     [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver,BlueUnovaBiancaScene,
      BlueUnovaJuniperLab,BlueUnovaTownMap,BlueUnovaRoute1Entry,BlueUnovaRouteGroup,
      BlueUnovaCaptureTutorial,BlueUnovaAccumulaCenter,BlueUnovaPlasmaSpeech,
-     BlueUnovaFirstN].each do |handler|
+     BlueUnovaFirstN,BlueUnovaRoute2Shoes].each do |handler|
       handler.define_singleton_method(:pbMessage) { |line| BlueUnovaIB02QA.observe_story_line(self,line) }
     end
   end
@@ -704,6 +704,24 @@ module BlueUnovaIB02QA
     W.require!(@rival_results==[["Bianca",1],["Cheren",1],["N",1]] && @rosters==3 &&
                BlueUnovaBiancaScene.progress==flags && $player.money==money,
                "actual first N win did not advance or changed the no-prize balance")
+    marker("walk into Route 2 after N, trigger the running shoes, and check the closed north")
+    shoes_before=$player.has_running_shoes ? 1 : 0
+    run_preference=$PokemonSystem.runstyle
+    walk_door(edges,4005,4047)
+    use_story_cue(BlueUnovaRoute2Shoes,BlueUnovaRoute2Shoes::CUE,4047)
+    flags[BlueUnovaRoute2Shoes::DONE]=true
+    shoes_line=shoes_before==1 ? BlueUnovaRoute2Shoes::ALREADY : BlueUnovaRoute2Shoes::GIFT
+    W.require!($player.has_running_shoes && $PokemonSystem.runstyle==run_preference &&
+               BlueUnovaBiancaScene.progress==flags && @story_lines[BlueUnovaRoute2Shoes]==[shoes_line],
+               "native shoes flag, ability or preference differs")
+    corridor=W.path_to([12,1])
+    W.require!(corridor.length>=30,"Route 2 corridor was not fully traversable")
+    corridor.each { |dir| W.step(dir) }
+    north=W.position
+    W.require!(north==[4047,12,1] && !$game_player.passable?(12,1,8),"Striaton unexpectedly opened")
+    $game_player.move_generic(8,true)
+    W.require!(W.position==north && !$game_temp.player_transferring,"unexpected transfer to Striaton")
+    walk_door(edges,4047,4005)
     walk_door(edges,4005,4004)
     walk_door(edges,4004,4002)
     walk_door(edges,4002,4001)
@@ -782,6 +800,14 @@ module BlueUnovaIB02QA
                @story_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES &&
                @story_lines[BlueUnovaAccumulaCenter]==BlueUnovaAccumulaCenter::LINES &&
                @rival_results==[["Bianca",1],["Cheren",1],["N",1]],"Accumula scene or N repeated after reload")
+    marker("reenter Route 2 after File A reload without repeating the running shoes")
+    walk_door(edges,4005,4047)
+    use_story_cue(BlueUnovaRoute2Shoes,BlueUnovaRoute2Shoes::CUE,4047)
+    W.require!($player.has_running_shoes && $PokemonSystem.runstyle==run_preference &&
+               BlueUnovaBiancaScene.progress==flags && @story_lines[BlueUnovaRoute2Shoes]==[shoes_line],
+               "the native reload lost or repeated the running shoes")
+    W.require!(BlueUnovaBiancaScene.progress[BlueUnovaRoute2Bianca::DONE].nil?,"an unrequested Bianca event ran")
+    walk_door(edges,4047,4005)
     walk_door(edges,4005,4004)
     walk_door(edges,4004,4002)
     outbound,_=trip("DECADES",9077)
@@ -799,7 +825,8 @@ module BlueUnovaIB02QA
                  @cheren_healed ? 1 : 0,1,@stat_confirmations,town_before,1,
                  @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
                  @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws,
-                 @story_lines[BlueUnovaAccumulaCenter].length,@story_lines[BlueUnovaPlasmaSpeech].length,1].join(","))
+                 @story_lines[BlueUnovaAccumulaCenter].length,@story_lines[BlueUnovaPlasmaSpeech].length,1,
+                 shoes_before,corridor.length,1].join(","))
     end
   ensure
     scene.dispose if scene
