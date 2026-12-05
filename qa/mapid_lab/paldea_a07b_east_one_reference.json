@@ -1,0 +1,49 @@
+{
+  "status": "reference_only",
+  "palette_candidate": "Kanto Outside (A07a); no tiles selected for 8021",
+  "ids": {
+    "artazon": 8004,
+    "area_one": 8021,
+    "area_two": 8022,
+    "levincia": 8005
+  },
+  "source": {
+    "game_map": "https://archives.bulbagarden.net/wiki/File:Paldea_East_Province_(Area_One)_Map.png",
+    "game_capture": "https://www.youtube.com/watch?v=rkPoOZ5oYZU&t=13924s",
+    "game_levincia_map": "https://archives.bulbagarden.net/wiki/File:Paldea_Levincia_Map.png"
+  },
+  "routes": {
+    "artazon-east-center_to_area-one-center": {
+      "kind": "dirt_road",
+      "direction": "north_from_area_one_approach",
+      "endpoints": null,
+      "status": "reference_only"
+    },
+    "area-one-road_to_area-two": {
+      "kind": "schedar_controlled_road",
+      "direction": "north",
+      "endpoints": null,
+      "status": "closed"
+    },
+    "area-one-coast_to_area-two": {
+      "kind": "eastern_shallows",
+      "direction": "north_along_coast",
+      "endpoints": null,
+      "status": "closed"
+    },
+    "area-two_to_levincia": {
+      "kind": "south_city_approach",
+      "direction": "toward_levincia_south",
+      "endpoints": null,
+      "status": "reference_only"
+    }
+  },
+  "excluded": [
+    "automatic_warp",
+    "direct_dry_artazon_levincia",
+    "unmapped_shallow_water_walk",
+    "invented_artazon_east_cap",
+    "unproven_ride_grant",
+    "unproven_team_star_unlock"
+  ]
+}

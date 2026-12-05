@@ -1,0 +1,32 @@
+name: "Blue MapID Lab A07b - Provincia Leste 1 em referencia"
+on:
+  push:
+    branches: [qa/mapid-paldea-a07b-east-one-reference]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a07b-east-one-reference.yml'
+      - 'qa/mapid_lab/paldea_a07b_east_one_reference.json'
+      - 'qa/mapid_lab/test_paldea_a07b_east_one_reference.py'
+      - 'docs/paldea/A07B_PROVINCIA_LESTE_1_SOMENTE_REFERENCIA.md'
+      - 'qa/mapid_lab/paldea_artazon*'
+      - 'qa/mapid_lab/extended_registry.json'
+      - 'qa/mapid_lab/paldea_lab_candidate.json'
+permissions:
+  contents: read
+jobs:
+  light-east-one-source-inventory:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/planned_regions_lab_projection.py paldea
+          python3 -B qa/mapid_lab/test_paldea_a07b_east_one_reference.py -v
