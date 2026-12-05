@@ -28,3 +28,9 @@ Para a próxima decisão de uso: o [inventário dos dez placeholders](../../qa/u
 ## Percurso com Tepig
 
 [Windows 47561804690](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47561804690), job 145804548077, revisão `20a4c2bf00f9fb18be1c64a502da867328af8edc`: Tepig concedido uma vez e preservado após Continue; Bianca usou Snivy no quarto e na Rota 2, Cheren usou Oshawott no quarto. Os 983 mapas de fora de Unova permaneceram intactos. Snivy já estava coberto pelo [Windows 47558966152](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47558966152), e a próxima rodada exercita Oshawott para não presumir as três ramificações a partir de uma só. Tudo na cópia descartável de 992 mapas, não no perfil distribuído.
+
+## Os três iniciais passaram no motor Windows de QA
+
+[Windows 47564552974](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47564552974), job 145813240233, revisão `bea931fbd5b8dfc5a97603cbf76a85dc4d5d65ec`: Oshawott único após Continue, Bianca com Tepig no quarto e na Rota 2, Cheren com Snivy. Junto aos recibos já registrados de Snivy e Tepig, a escolha e o retorno foram exercitados nos três percursos do candidato de 992 mapas. Não vale como teste Android.
+
+A prova de paridade seguinte usa só metadados **inventados**, sem fabricar ROM/instalação/manifesto de release. Ela chama os filtros reais de caminhos e deltas do atualizador Android, e exige que o conjunto de 983 entradas de fora de Unova permaneça idêntico. Uma aprovação não comprova que JoiPlay carrega MapIDs de quatro dígitos, que Continue funciona no Android ou que o atualizador tem rollback atômico. Não altera o atualizador nem abre canal de distribuição.

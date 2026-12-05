@@ -37,6 +37,7 @@ jobs:
           python qa/unova_campaign/un01_rollout_readiness.py "$tree"
           python qa/unova_campaign/un01_reuse_preflight.py "$tree"
           python qa/unova_campaign/un01_integrated_agent_shape.py
+          PYTHONPATH=. python qa/unova_campaign/un02_android_parity_preflight.py
           python qa/unova_campaign/legendary_pair_contract.py
           python qa/unova_campaign/un02_prologue_preflight.py
           python qa/unova_campaign/un02_route2_preflight.py
