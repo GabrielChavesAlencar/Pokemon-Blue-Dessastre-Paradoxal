@@ -14,6 +14,7 @@ module BlueKalosPowerGenerator
   def self.power_online?; $grid; end # The actual power rule was proved separately.
 end
 require_relative "../scripts/regions/KalosPrismTower"
+require_relative "../scripts/regions/KalosLaverreTrail"
 class Mon
   def egg?; false; end
   def fainted?; false; end
@@ -57,6 +58,7 @@ def pbReceiveItem(id)
 end
 def check(ok,label); raise label unless ok; end
 tower=BlueKalosPrismTower
+trail=BlueKalosLaverreTrail
 data=File.read(File.join(ROOT,"scripts/regions/kalos_prism_tower.py"))
 tower::QUIZ_EVENTS.each_with_index do |(id,name,x,y),idx|
   check(data.scan("(#{id}, (#{x}, #{y}), \"#{name}\", \"quiz(#{idx})\")").length==1,
@@ -86,6 +88,7 @@ Dir.mktmpdir("kalos-k08-prism-source") do |fixture|
     $received=[]; $accept=true; $move=:THUNDERBOLT; $grid=false
     FileUtils.mkdir_p("Data")
     File.write(tower::READY_FILE,tower::READY_VALUE)
+    File.write(trail::READY_FILE,trail::READY_VALUE)
     check(!tower.entry_open? && !tower.quiz(0) && !tower.arena_open? && !tower.clemont &&
           $fights.empty?,"power-off did not close gates")
     $grid=true
@@ -137,7 +140,8 @@ Dir.mktmpdir("kalos-k08-prism-source") do |fixture|
       check(tower.quiz(i) && !tower.quiz(i) && local[tower.key(i)]==true &&
             $fights.last==[kind,names[$answer],0],"correct win missing or duplicated")
     end
-    check(tower.arena_open? && !tower.voltage_open?,"four stations awarded leader badge")
+    check(tower.arena_open? && !tower.voltage_open? && !trail.route_open?,
+          "four stations opened Route 14 without a real leader result")
     kind=[:BLUE_KALOS_PRISM_LEADER,"Clemont",0]
     check(!tower.clemont && !$fights.include?(kind),"quiz tile reached leader after four wins")
 
@@ -198,6 +202,16 @@ Dir.mktmpdir("kalos-k08-prism-source") do |fixture|
     $accept=true
     check(tower.clemont && !tower.clemont && $received==[:TM24] && $fights.count(kind)==3,
           "TM24 retry duplicated reward or leader rematch")
+    check(trail.route_open?,"legitimate local Voltage did not open the authored Route 14 gate")
+    regional_wins=state["achievements"]["KALOS"]
+    state["achievements"]["KALOS"]=[]
+    check(local["prism_clemont_won"]==true && !trail.route_open?,
+          "leader marker alone bypassed the local badge")
+    state["achievements"]["KALOS"]=regional_wins
+    $grid=false
+    check(tower.voltage_open? && !trail.route_open?,"loss of transmission did not close the eastern exit")
+    $grid=true
+    check(trail.route_open?,"restoring the same legitimate transmission/badge did not reopen the gate")
   end
 end
-puts "KALOS_K08_SOURCE_PRISM_OK blackout=closed stations=4 pbs=12 wrong_answers=no_clear stale_predecessor_or_contact=denied clemont_contact=authored stale_intro_or_battle=denied voltage=kalos_only tm24=contact_once"
+puts "KALOS_K08_SOURCE_PRISM_OK blackout=closed stations=4 pbs=12 wrong_answers=no_clear stale_predecessor_or_contact=denied clemont_contact=authored stale_intro_or_battle=denied voltage=kalos_only tm24=contact_once r14=power_and_local_voltage"
