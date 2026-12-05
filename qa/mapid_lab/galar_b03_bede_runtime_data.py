@@ -21,7 +21,7 @@ from galar_b03_bede_mine_roster import CANON, TEAM, TYPE, png_info, raw_differen
 
 FRONT_SHA="a47086921dd6cccef8046a3386f625bcd0bf8972ef8f06c5d81d96f71acb3ec0"
 NEW_MARKER="MAPID_GALAR_B03_BEDE_RUNTIME_DATA_OK"
-COMPILED=("moves.dat","pokemon.dat","types.dat","trainer_types.dat","trainers.dat")
+COMPILED=("moves.dat","species.dat","types.dat","trainer_types.dat","trainers.dat")
 
 def expectation():
     work=(ROOT/".blue-work/official-rules").resolve(strict=True)
