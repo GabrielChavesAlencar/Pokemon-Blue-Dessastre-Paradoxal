@@ -5,8 +5,9 @@ on:
     paths:
       - '.github/workflows/mapid-lab-paldea-a03l-home-native-draft-source.yml'
       - 'docs/paldea/A03L_CASA_RASCUNHO_NATIVO_SEM_EXECUCAO.md'
+      - 'qa/mapid_lab/paldea_cabo_poco_native.py'
       - 'qa/mapid_lab/paldea_a03l_player_home_native*'
-      - 'qa/mapid_lab/test_paldea_a03l_player_home_native_stage.py'
+      - 'qa/mapid_lab/test_paldea_a03l_*'
 permissions:
   contents: read
 jobs:
@@ -22,8 +23,9 @@ jobs:
           sparse-checkout: |
             /qa/mapid_lab/
             /server/
-            /scripts/regions/
-            /scripts/official_rules/
+            /scripts/
       - run: |
           python3 -B qa/mapid_lab/test_paldea_a03l_player_home_native_stage.py -v
+          python3 -B qa/mapid_lab/test_paldea_a03l_player_home_boot.py -v
           ruby -c qa/mapid_lab/paldea_a03l_player_home_native.rb
+          ruby -c qa/mapid_lab/paldea_a03l_player_home_native_boot.rb
