@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "map": {
+    "symbol": "LAB_FOSSEIS",
+    "width": 17,
+    "height": 13,
+    "palette_role": "7",
+    "geometry_sha256": "3ecd07321c299f7403a63f4bb154def44db78a2de6c669cb684c0c97fe60a6f8",
+    "key": "kalos:xy:lab_fosseis",
+    "id": 5070,
+    "opening": false
+  },
+  "inventory_revision": "ffeeb42bddcac45de338f75c41f106293ae8ef76",
+  "inventory_path": "qa/mapid_lab/kalos_lab_candidate.json",
+  "event": {
+    "id": 701,
+    "name": "KALOS_FOSSIL_ASSISTANT",
+    "x": 8,
+    "y": 4,
+    "callback": "BlueKalosAmbrette.lab_restore"
+  }
+}

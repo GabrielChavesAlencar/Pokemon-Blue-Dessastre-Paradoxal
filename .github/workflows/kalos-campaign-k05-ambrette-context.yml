@@ -1,0 +1,30 @@
+name: "Kalos · K05 restauração local em Ambrette"
+'on':
+  push:
+    branches: [qa/kalos-k05-ambrette-restore-context]
+    paths:
+      - '.github/workflows/kalos-campaign-k05-ambrette-context.yml'
+      - 'qa/kalos_campaign/k05_ambrette_mapid_slice.json'
+      - 'scripts/regions/KalosAmbrette.rb'
+      - 'scripts/regions/kalos_ambrette.py'
+      - 'tests/kalos_campaign_k05_ambrette.rb'
+permissions:
+  contents: read
+jobs:
+  source-ambrette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_campaign/k05_ambrette_mapid_slice.json
+            /scripts/regions/KalosAmbrette.rb
+            /scripts/regions/kalos_ambrette.py
+            /tests/kalos_campaign_k05_ambrette.rb
+      - name: Verificar a restauração dos dois fósseis sem rodar o jogo
+        run: |
+          ruby -c scripts/regions/KalosAmbrette.rb
+          ruby tests/kalos_campaign_k05_ambrette.rb

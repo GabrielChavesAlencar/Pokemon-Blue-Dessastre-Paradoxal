@@ -4,6 +4,7 @@ module BlueKalosAmbrette
   REFUND = "ambrette_fossil_refund_due".freeze
   AERODACTYLITE = :AERODACTYLITE
   STONE_RECEIPT = "ambrette_aerodactylite_received".freeze
+  LAB_RESTORE_CONTACT = [5070, 701, "KALOS_FOSSIL_ASSISTANT", 8, 4].freeze
 
 
   def self.flags
@@ -86,7 +87,37 @@ module BlueKalosAmbrette
     !aerodactylite_known?(player, bag, storage, global)
   end
 
-  def self.lab_service_choice(local, player, bag)
+  def self.lab_contact
+    local, map, actor, player, bag = flags, $game_map, $game_player, $player, $bag
+    return nil unless local && map && map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && actor.respond_to?(:pbFacingEvent) && actor.respond_to?(:x) && actor.respond_to?(:y) &&
+                      player && player.respond_to?(:party) && player.respond_to?(:party_full?) &&
+                      bag && bag.respond_to?(:quantity)
+    owner, id, name, x, y = LAB_RESTORE_CONTACT
+    mid = map.map_id
+    # Historic independently mounted Kalos fixtures use small IDs but still
+    # need the exact local event/page; never accept another regional block.
+    return nil unless mid.is_a?(Integer) && (mid == owner || mid.between?(1, 999))
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event, party = events[id], player.party
+    return nil unless event && event.id == id && event.map_id == mid && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list) && event.list.is_a?(Array) && party.is_a?(Array)
+    ops = event.list.map { |command| [command.code, command.parameters] }
+    return nil unless ops == [[355, ["BlueKalosAmbrette.lab_restore"]], [0, []]]
+    [local, map, actor, player, event, party, bag, [actor.x, actor.y]]
+  end
+
+  def self.same_lab_contact?(original, members)
+    current = lab_contact
+    return false unless current && current.last == original.last &&
+                        current[0...-1].zip(original[0...-1]).all? { |a, b| a.equal?(b) }
+    party = current[5]
+    party.length == members.length && party.zip(members).all? { |a, b| a.equal?(b) }
+  end
+
+  def self.lab_service_choice(local, player, bag, contact, members)
     map, storage, global = $game_map, $PokemonStorage, $PokemonGlobal
     return :restore unless map && aerodactylite_available?(local, player, bag, storage, global)
     return false if @stone_dialog
@@ -98,7 +129,7 @@ module BlueKalosAmbrette
       return false unless choice == 1
       item = GameData::Item.try_get(AERODACTYLITE)
       return false unless item && pbConfirmMessage(_INTL("Pesquisador: Quer levar {1}?", item.name))
-      return false unless $game_map.equal?(map) && $player.equal?(player) && $bag.equal?(bag) &&
+      return false unless same_lab_contact?(contact, members) && $game_map.equal?(map) &&
                           $PokemonStorage.equal?(storage) && $PokemonGlobal.equal?(global) &&
                           aerodactylite_available?(local, player, bag, storage, global)
       return false unless pbReceiveItem(AERODACTYLITE)
@@ -112,59 +143,68 @@ module BlueKalosAmbrette
   end
 
   def self.lab_restore
-    return false if @stone_dialog
-    local = flags
-    return false unless local && defined?($player) && $player &&
-                        defined?($bag) && $bag
-    bag = $bag
-    if local.key?(REFUND)
-      fossil = FOSSILS.keys.find { |key| key.to_s == local[REFUND] }
-      return false unless fossil && GameData::Item.try_get(fossil)
-      reimbursed = fossil_refund(local, bag, fossil)
-      pbMessage(reimbursed ? _INTL("Seu fóssil foi devolvido.") :
-                              _INTL("Abra espaço na Bolsa para receber seu fóssil."))
-      return reimbursed
-    end
-    player = $player
-    action = lab_service_choice(local, player, bag)
-    return action unless action == :restore
-    return false unless $player.equal?(player) && $bag.equal?(bag) && flags.equal?(local)
-    available = FOSSILS.keys.select do |fossil|
-      GameData::Item.try_get(fossil) && bag.has?(fossil) &&
-        GameData::Species.try_get(FOSSILS.fetch(fossil))
-    end
-    if available.empty?
-      pbMessage(_INTL("Pesquisador: Traga um Fóssil Mandíbula ou um Fóssil Vela da Caverna Cintilante."))
-      return false
-    end
-    if $player.party_full?
-      pbMessage(_INTL("Pesquisador: Deixe uma vaga livre na equipe antes de restaurar um fóssil."))
-      return false
-    end
-    options = available.map { |fossil| GameData::Item.get(fossil).name } << _INTL("Cancelar")
-    choice = pbMessage(_INTL("Qual fóssil deseja restaurar?"), options, -1)
-    return false unless choice.is_a?(Integer) && choice.between?(0, available.length - 1)
-    fossil = available.fetch(choice)
-    species = FOSSILS.fetch(fossil)
-    name = GameData::Species.get(species).name
-    return false unless pbConfirmMessage(_INTL("Restaurar {1}?", name))
-    return false unless $bag.equal?(bag) && !$player.party_full? && flags.equal?(local)
-    # Creating the Pokémon before removing the fossil makes lookup/generation
-    # failures non-destructive. The native party-only API never sends it to a Box.
-    restored = Pokemon.new(species, 20)
-    party = $player.party
-    return false unless bag.remove(fossil, 1)
+    return false if @lab_active || @stone_dialog
+    contact = lab_contact
+    return false unless contact
+    local, player, party, bag = contact.values_at(0, 3, 5, 6)
+    members = party.dup
+    @lab_active = true
     begin
-      pbAddToPartySilent(restored)
+      if local.key?(REFUND)
+        fossil = FOSSILS.keys.find { |key| key.to_s == local[REFUND] }
+        return false unless fossil && GameData::Item.try_get(fossil)
+        reimbursed = fossil_refund(local, bag, fossil)
+        pbMessage(reimbursed ? _INTL("Seu fóssil foi devolvido.") :
+                                _INTL("Abra espaço na Bolsa para receber seu fóssil."))
+        return reimbursed
+      end
+      action = lab_service_choice(local, player, bag, contact, members)
+      return action unless action == :restore
+      return false unless same_lab_contact?(contact, members)
+      quantities = FOSSILS.keys.to_h { |id| [id, bag.quantity(id)] }
+      available = FOSSILS.keys.select do |fossil|
+        quantities.fetch(fossil) > 0 && GameData::Item.try_get(fossil) &&
+          GameData::Species.try_get(FOSSILS.fetch(fossil))
+      end
+      if available.empty?
+        pbMessage(_INTL("Pesquisador: Traga um Fóssil Mandíbula ou um Fóssil Vela da Caverna Cintilante."))
+        return false
+      end
+      if player.party_full?
+        pbMessage(_INTL("Pesquisador: Deixe uma vaga livre na equipe antes de restaurar um fóssil."))
+        return false
+      end
+      options = available.map { |fossil| GameData::Item.get(fossil).name } << _INTL("Cancelar")
+      choice = pbMessage(_INTL("Qual fóssil deseja restaurar?"), options, -1)
+      return false unless choice.is_a?(Integer) && choice.between?(0, available.length - 1)
+      fossil = available.fetch(choice)
+      species = FOSSILS.fetch(fossil)
+      return false unless same_lab_contact?(contact, members) && !player.party_full? &&
+                          bag.quantity(fossil) == quantities.fetch(fossil)
+      name = GameData::Species.get(species).name
+      return false unless pbConfirmMessage(_INTL("Restaurar {1}?", name))
+      return false unless same_lab_contact?(contact, members) && !player.party_full? &&
+                          bag.quantity(fossil) == quantities.fetch(fossil)
+      # Creating the Pokémon before removing the fossil makes lookup/generation
+      # failures non-destructive. The native party-only API never sends it to a Box.
+      restored = Pokemon.new(species, 20)
+      return false unless same_lab_contact?(contact, members) && !player.party_full? &&
+                          bag.quantity(fossil) == quantities.fetch(fossil)
+      return false unless bag.remove(fossil, 1)
+      begin
+        pbAddToPartySilent(restored)
+      ensure
+        fossil_refund(local, bag, fossil) unless party.any? { |member| member.equal?(restored) }
+      end
+      unless party.any? { |member| member.equal?(restored) }
+        pbMessage(local.key?(REFUND) ? _INTL("Restauro interrompido. Volte para recuperar o fóssil.") :
+                                      _INTL("Restauro interrompido. Seu fóssil foi devolvido."))
+        return false
+      end
+      pbMessage(_INTL("O Laboratório de Ambrette restaurou {1}!", name))
+      true
     ensure
-      fossil_refund(local, bag, fossil) unless party.any? { |member| member.equal?(restored) }
+      @lab_active = false
     end
-    unless party.any? { |member| member.equal?(restored) }
-      pbMessage(local.key?(REFUND) ? _INTL("Restauro interrompido. Volte para recuperar o fóssil.") :
-                                    _INTL("Restauro interrompido. Seu fóssil foi devolvido."))
-      return false
-    end
-    pbMessage(_INTL("O Laboratório de Ambrette restaurou {1}!", name))
-    true
   end
 end
