@@ -1,0 +1,35 @@
+name: "Kalos · K05 Grant e caminho de Strength"
+'on':
+  push:
+    branches: [qa/kalos-k05-ambrette-restore-context]
+    paths:
+      - '.github/workflows/kalos-campaign-k05-grant-context.yml'
+      - 'qa/kalos_campaign/k05_cyllage_mapid_slice.json'
+      - 'scripts/regions/KalosCyllage.rb'
+      - 'scripts/regions/KalosCyllageField.rb'
+      - 'tests/kalos_campaign_k05_grant_strength.rb'
+permissions:
+  contents: read
+jobs:
+  source-grant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_campaign/k05_cyllage_mapid_slice.json
+            /scripts/regions/KalosCyllage.rb
+            /scripts/regions/KalosCyllageField.rb
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/kalos_cyllage.py
+            /scripts/regions/kalos_cyllage_field.py
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k05_grant_strength.rb
+      - name: Verificar insígnia, MT e evento no ginásio e manter a Rota 10
+        run: |
+          ruby -c scripts/regions/KalosCyllage.rb
+          ruby tests/kalos_campaign_k05_grant_strength.rb

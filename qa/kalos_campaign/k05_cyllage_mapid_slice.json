@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "map": {
+    "symbol": "GINASIO_CYLLAGE",
+    "width": 25,
+    "height": 23,
+    "palette_role": "36",
+    "geometry_sha256": "3b278b39dbc0ff8f970f6ac89679a79bc57aaa4785fba8d827d2b1af3ba07ece",
+    "key": "kalos:xy:ginasio_cyllage",
+    "id": 5057,
+    "opening": false
+  },
+  "inventory_revision": "ffeeb42bddcac45de338f75c41f106293ae8ef76",
+  "inventory_path": "qa/mapid_lab/kalos_lab_candidate.json",
+  "event": {
+    "id": 905,
+    "name": "KALOS_LEADER_GRANT",
+    "x": 12,
+    "y": 3,
+    "callback": "BlueKalosCyllage.grant"
+  }
+}

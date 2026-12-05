@@ -8,6 +8,7 @@ module BlueKalosCyllage
   READY_FILE = "Data/blue-kalos-cyllage-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_CYLLAGE_V1_READY".freeze
   GRANT = :BLUE_KALOS_GRANT
+  GRANT_CONTACT = [5057, 905, "KALOS_LEADER_GRANT", 12, 3].freeze
   TRAINERS = {
     Didier: :BLUE_KALOS_CYLLAGE_ACE_M, Manon: :BLUE_KALOS_CYLLAGE_ACE_F,
     Craig: :BLUE_KALOS_CYLLAGE_HIKER, Bernard: :BLUE_KALOS_CYLLAGE_HIKER
@@ -221,42 +222,80 @@ module BlueKalosCyllage
     true
   end
 
-  def self.rock_tomb(local)
-    return false if local["cyllage_tm39_received"] == true
+  def self.grant_contact
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return nil unless local && coast_open? && map && map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && actor.respond_to?(:pbFacingEvent) && actor.respond_to?(:x) && actor.respond_to?(:y) &&
+                      player && defined?(BlueRegions)
+    owner, id, name, x, y = GRANT_CONTACT
+    mid = map.map_id
+    return nil unless mid.is_a?(Integer) && (mid == owner || mid.between?(1, 999))
+    events = map.events
+    return nil unless events.is_a?(Hash)
+    event = events[id]
+    return nil unless event && event.id == id && event.map_id == mid && event.name == name &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list) && event.list.is_a?(Array)
+    ops = event.list.map { |cmd| [cmd.code, cmd.parameters] }
+    return nil unless ops == [[355, ["BlueKalosCyllage.grant"]], [0, []]]
+    state = BlueKalosOpening.regional_state
+    return nil unless state && BlueRegions.known?(REGION) && BlueRegions.unlocked(state).include?(REGION) &&
+                      state["achievements"].is_a?(Hash) && BlueRegions.info(REGION)["milestones"].include?(BADGE)
+    old = state["achievements"][REGION]
+    return nil unless old.nil? || old.is_a?(Array)
+    [local, map, actor, player, event, state, $bag, [actor.x, actor.y]]
+  end
+
+  def self.same_grant_contact?(before)
+    current = grant_contact
+    !!(current && current.last == before.last &&
+       current[0...-1].zip(before[0...-1]).all? { |a, b| a.equal?(b) })
+  end
+
+  def self.rock_tomb(contact)
+    local, state, bag = contact.values_at(0, 5, 6)
+    return false unless same_grant_contact?(contact) && local["cyllage_grant_won"] == true &&
+                        !local.key?("cyllage_tm39_received") &&
+                        BlueRegions.local_achievements(state, REGION).include?(BADGE) &&
+                        bag && bag.respond_to?(:quantity)
     tm = GameData::Item.try_get(:TM39)
-    unless tm && tm.respond_to?(:move) && tm.move == :ROCKTOMB
+    unless tm && tm.respond_to?(:move) && tm.id == :TM39 && tm.move == :ROCKTOMB
       pbMessage(_INTL("A MT de Rock Tomb ainda não está disponível nesta edição."))
       return false
     end
+    return false unless bag.quantity(:TM39) == 0
     unless pbReceiveItem(:TM39)
       pbMessage(_INTL("Grant: Volte quando houver espaço para receber a MT."))
       return false
     end
+    return false unless same_grant_contact?(contact) && !local.key?("cyllage_tm39_received") &&
+                        bag.quantity(:TM39) == 1
     local["cyllage_tm39_received"] = true
     true
   end
 
   def self.grant
-    local = flags
-    return false unless local && coast_open? && defined?(BlueRegions)
-    state = BlueKalosOpening.regional_state
-    return false unless state && BlueRegions.known?(REGION) &&
-      BlueRegions.unlocked(state).include?(REGION) && state["achievements"].is_a?(Hash) &&
-      BlueRegions.info(REGION)["milestones"].include?(BADGE)
-    old = state["achievements"][REGION]
-    return false unless old.nil? || old.is_a?(Array)
-    if BlueRegions.local_achievements(state, REGION).include?(BADGE)
-      return rock_tomb(local) if local["cyllage_grant_won"] == true && local["cyllage_tm39_received"] != true
-      pbMessage(_INTL("Grant: A Insígnia Penhasco já marca sua vitória."))
-      return false
+    return false if @grant_active
+    contact = grant_contact
+    return false unless contact
+    local, state = contact.values_at(0, 5)
+    @grant_active = true
+    begin
+      if BlueRegions.local_achievements(state, REGION).include?(BADGE)
+        return rock_tomb(contact) if local["cyllage_grant_won"] == true && !local.key?("cyllage_tm39_received")
+        pbMessage(_INTL("Grant: A Insígnia Penhasco já marca sua vitória."))
+        return false
+      end
+      pbMessage(_INTL("Grant: Vamos ver até onde você chegou na escalada!"))
+      return false unless same_grant_contact?(contact) && battle(GRANT, "Grant") &&
+                          same_grant_contact?(contact)
+      return false unless BlueRegions.award(state, REGION, BADGE) == true
+      local["cyllage_grant_won"] = true
+      pbMessage(_INTL("Grant: Você conquistou a Insígnia Penhasco!"))
+      rock_tomb(contact)
+      true
+    ensure
+      @grant_active = false
     end
-    pbMessage(_INTL("Grant: Vamos ver até onde você chegou na escalada!"))
-    return false unless battle(GRANT, "Grant") && flags.equal?(local) &&
-                        BlueKalosOpening.regional_state.equal?(state)
-    return false unless BlueRegions.award(state, REGION, BADGE) == true
-    local["cyllage_grant_won"] = true
-    pbMessage(_INTL("Grant: Você conquistou a Insígnia Penhasco!"))
-    rock_tomb(local)
-    true
   end
 end

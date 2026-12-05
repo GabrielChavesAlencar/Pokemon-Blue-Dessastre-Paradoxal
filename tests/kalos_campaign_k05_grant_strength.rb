@@ -30,6 +30,8 @@ module TrainerBattle
   def self.start_core(*args)
     $calls << args
     $game_temp.battle_rules.clear
+    hook, $battle_hook = $battle_hook, nil
+    hook.call if hook
     $outcome
   end
 end
@@ -41,14 +43,20 @@ end
 Actor=Struct.new(:x,:y,:direction,:facing) do
   def pbFacingEvent(_); facing; end
 end
-Event=Struct.new(:id,:name,:map_id,:x,:y)
+Command=Struct.new(:code,:parameters)
+Event=Struct.new(:id,:name,:map_id,:x,:y,:list)
+WorldMap=Struct.new(:map_id,:events)
 Bag=Struct.new(:items) do
   def quantity(id); items.fetch(id,0); end
   def has?(id); quantity(id)>0; end
 end
 def setBattleRule(*rules); $game_temp.battle_rules[:fixture]=rules; end
 def _INTL(text,*); text; end
-def pbMessage(*); nil; end
+def pbMessage(*)
+  hook, $message_hook = $message_hook, nil
+  hook.call if hook
+  nil
+end
 def pbReceiveItem(id)
   $claims << id
   return false unless $accept
@@ -69,8 +77,15 @@ def setup
   $game_temp=Struct.new(:battle_rules).new({})
   $items={HM04:Item.new(:HM04,:STRENGTH,true),TM39:Item.new(:TM39,:SOMETHING_ELSE,false),
           TM73:Item.new(:TM73,:SOMETHING_ELSE,false)}
-  $calls=[]; $claims=[]
+  $calls=[]; $claims=[]; $message_hook=nil; $battle_hook=nil
+  face_grant
   $PokemonGlobal.blue_regions
+end
+def face_grant(mid=5057)
+  _,id,name,x,y=BlueKalosCyllage::GRANT_CONTACT
+  event=Event.new(id,name,mid,x,y,[Command.new(355,["BlueKalosCyllage.grant"]),Command.new(0,[])])
+  $game_map=WorldMap.new(mid,{id=>event})
+  $game_player=Actor.new(x,y+1,8,event)
 end
 town=BlueKalosCyllage
 field=BlueKalosCyllageField
@@ -78,6 +93,12 @@ producer=File.read(File.join(ROOT,"scripts/regions/kalos_cyllage_field.py"))
 id,name,x,y=field::SIDE_REWARD_EVENT
 binding="(#{id}, (#{x}, #{y}), \"#{name}\", \"side_reward\")"
 check(producer.scan(binding).length==1,"authored side reward disagrees")
+gym=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k05_cyllage_mapid_slice.json")))
+grant_producer=File.read(File.join(ROOT,"scripts/regions/kalos_cyllage.py"))
+grant_mid,grant_id,grant_name,grant_x,grant_y=town::GRANT_CONTACT
+check(gym.fetch("map")["symbol"]=="GINASIO_CYLLAGE" && gym.fetch("map")["id"]==grant_mid &&
+      grant_producer.include?("(#{grant_id}, (#{grant_x}, #{grant_y}), \"#{grant_name}\", \"grant\")"),
+      "the authored Grant gym event disagrees")
 Dir.mktmpdir("kalos-k05-strength-source") do |fixture|
   Dir.chdir(fixture) do
     state=setup
@@ -90,6 +111,21 @@ Dir.mktmpdir("kalos-k05-strength-source") do |fixture|
     $skip=true
     check(!town.grant && $calls.empty?, "engine skip dispatched Grant")
     $skip=false
+    $outcome=1
+    face_grant(5045)
+    check(!town.grant && $calls.empty?,"Grant was invoked outside his gym")
+    face_grant
+    $game_player.facing.list[0].parameters=["BlueKalosCyllage.center"]
+    check(!town.grant && $calls.empty?,"another gym event called Grant")
+    face_grant(917)
+    $message_hook=-> { $game_player.x+=1 }
+    check(!town.grant && $calls.empty?,"Grant started after the player moved during dialog")
+    face_grant
+    $battle_hook=-> { $game_map=$game_map.dup }
+    check(!town.grant && $calls.size==1 && !f.key?("cyllage_grant_won") && !field.route_open?,
+          "stale victory wrote CLIFF")
+    $calls.clear
+    face_grant
     $outcome=2
     check(!town.grant && !field.route_open? && !f.key?("cyllage_grant_won"), "loss granted CLIFF")
     $outcome=1
@@ -100,6 +136,7 @@ Dir.mktmpdir("kalos-k05-strength-source") do |fixture|
     $items[:TM39].move=:ROCKTOMB; $accept=false
     check(!town.grant && !f.key?("cyllage_tm39_received") && field.route_open?, "full bag cleared CLIFF")
     $accept=true
+    $reward_hook=-> { check(!town.grant,"Grant reward can reenter") }
     check(town.grant && !town.grant && $bag.quantity(:TM39)==1 && $calls.length==2, "TM39 not idempotent")
     # Model the authored boulder; coordinates and native movedEvents must agree.
     map_id=5902
@@ -144,4 +181,4 @@ Dir.mktmpdir("kalos-k05-strength-source") do |fixture|
     check(!field.route_open? && !field.authorized_push?(boulder,token),"progress leaked outside Kalos")
   end
 end
-puts "KALOS_K05_SOURCE_GRANT_STRENGTH_OK cliff=kalos_only route10=guarded hm=local_move_and_party boulder=target_and_moved_events reward=1002:28,11_once"
+puts "KALOS_K05_SOURCE_GRANT_STRENGTH_OK cliff=kalos_only route10=guarded hm=local_move_and_party boulder=target_and_moved_events reward=1002:28,11_once grant=5057:905_exact_no_stale_victory"
