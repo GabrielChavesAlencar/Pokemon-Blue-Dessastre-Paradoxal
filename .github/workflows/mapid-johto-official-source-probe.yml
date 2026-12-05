@@ -1,0 +1,36 @@
+name: Probe the official Johto sources (read-only)
+on:
+  push:
+    branches: [qa/mapid-johto-official-source-probe]
+    paths: ['.github/workflows/mapid-johto-official-source-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: ${{ github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-official-source-probe' }}
+    runs-on: windows-2022
+    timeout-minutes: 8
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify exact checkout and three source-only controls
+        shell: pwsh
+        run: |
+          $head = git rev-parse --verify HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Checkout inesperado.' }
+          python -B -m unittest -v qa.mapid_lab.test_probe_johto_official_sources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Probe the official archive and four pinned recordings
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          python -B -m qa.mapid_lab.probe_johto_official_sources
+          exit $LASTEXITCODE
