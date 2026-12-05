@@ -1,0 +1,67 @@
+name: "MapID Android M03 - proteger observador de save"
+on:
+  push:
+    branches: [qa/mapid-m03-joiplay-pilot-source]
+    paths:
+      - '.github/workflows/mapid-lab-android-m03-observer.yml'
+      - 'qa/mapid_lab/android_m03_observer.rb'
+permissions:
+  contents: read
+jobs:
+  observer:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-joiplay-pilot-source'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provar guardas com objetos de teste, não com jogo
+        shell: bash
+        run: |
+          ruby -c qa/mapid_lab/android_m03_observer.rb
+          ruby -r ./qa/mapid_lab/android_m03_observer.rb - <<'RB'
+          require 'tmpdir'
+          def rejects(contains)
+            yield
+            abort "expected rejection: #{contains}"
+          rescue RuntimeError => e
+            raise unless e.message.include?(contains)
+          end
+          token = 'a' * 24
+          other = 'b' * 24
+          Dir.mktmpdir do |sandbox|
+            Dir.chdir(sandbox) do
+              dir = File.join(sandbox, 'BlueMapIDM03-' + token)
+              evidence = File.join(sandbox, 'BlueMapIDM03Evidence')
+              Dir.mkdir(dir)
+              Dir.mkdir(evidence)
+              module System; end
+              System.define_singleton_method(:data_directory) { dir }
+              module SaveData; end
+              slot = File.join(dir, 'Game.rxdata')
+              SaveData.const_set(:FILE_PATH, slot)
+              rejects('invalid evidence') { BlueM03Observer.bind(token, other, dir) }
+              BlueM03Observer.bind(token, other, evidence)
+              rejects('cannot rebind') { BlueM03Observer.bind(token, 'c' * 24, evidence) }
+              $game_map = Struct.new(:map_id).new(999)
+              $game_player = Struct.new(:x, :y).new(5, 6)
+              $game_self_switches = { [10000, 3, 'A'] => true }
+              rejects('wrong map') { BlueM03Observer.before_save }
+              $game_map.map_id = 10000
+              BlueM03Observer.before_save
+              File.write(slot, 'synthetic-slot')
+              rejects('overwrite') { BlueM03Observer.before_save }
+              BlueM03Observer.after_ui('saved')
+              abort 'wrong witness' unless File.read(File.join(evidence, 'ui-save.txt')).include?(',saved,10000,5,6,3,A,1')
+              begin
+                BlueM03Observer.after_ui('saved')
+                abort 'duplicate evidence accepted'
+              rescue Errno::EEXIST
+              end
+              $game_self_switches.clear
+              rejects('wrong map') { BlueM03Observer.after_ui('resumed') }
+            end
+          end
+          puts 'MAPID_M03_OBSERVER_GUARDS_OK synthetic=true native=false'
+          RB
