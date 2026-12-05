@@ -1,0 +1,44 @@
+name: "Kalos K09 · sintaxe e guardas da prova nativa"
+'on':
+  push:
+    branches: [qa/kalos-k05-ambrette-restore-context]
+    paths:
+      - '.github/workflows/kalos-k09-factory-native*.yml'
+      - 'qa/kalos_campaign/native_two_cases.rb'
+      - 'qa/kalos_campaign/factory_native_qa.py'
+      - 'tests/test_kalos_factory_native_draft.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/kalos-k09-factory-native-qa.yml
+            /qa/kalos_campaign/native_two_cases.rb
+            /qa/kalos_campaign/factory_native_qa.py
+            /qa/kalos_campaign/check_factory_qa_backs.py
+            /qa/kalos_campaign/check_walking_fallback.py
+            /tests/test_kalos_factory_native_draft.py
+            /scripts/regions/KalosBallFactory.rb
+      - run: |
+          ruby -c qa/kalos_campaign/native_two_cases.rb
+          ruby -c scripts/regions/KalosBallFactory.rb
+          PYTHONPATH=qa/kalos_campaign python3 -B tests/test_kalos_factory_native_draft.py -v
+      - name: Parse the hosted commands without running Windows
+        shell: pwsh
+        run: |
+          $y=Get-Content .github/workflows/kalos-k09-factory-native-qa.yml -Raw
+          $parts=[regex]::Matches($y,'(?m)^        run: \|\r?\n((?:^          [^\r\n]*\r?\n)+)')
+          if ($parts.Count -ne 3) { throw 'Missing PowerShell step' }
+          foreach ($p in $parts) {
+            $tokens=$null; $errors=$null
+            [System.Management.Automation.Language.Parser]::ParseInput($p.Groups[1].Value,[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors.Count) { throw ($errors | Out-String) }
+          }
+          Write-Output 'KALOS_FACTORY_NATIVE_DRAFT_POWERSHELL_PARSE_OK'
