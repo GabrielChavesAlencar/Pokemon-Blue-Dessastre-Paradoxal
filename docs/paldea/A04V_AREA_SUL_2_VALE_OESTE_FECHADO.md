@@ -1,0 +1,12 @@
+# A04v · Vale oeste da Área Sul 2, dois extremos fechados
+
+Desenho original 2D **56 × 38** de um recorte entre o portão oeste de Mesagoza e a aproximação leste de Cortondo, no **8013** já reservado para `paldea:sv:province_02`. A região é um vale a oeste da cidade; a estrada segue para Cortondo, a torre de observação fica ao norte do Centro e as oliveiras aparecem em fileiras. Conferência visual: [captura do percurso de Scarlet](https://www.youtube.com/watch?v=zn6q0OJ1e5k), [captura do olival em Violet](https://www.youtube.com/watch?v=zA2Z7pUl_jA) e [contexto rural no site Pokémon](https://www.pokemon.com/uk/features/reminisce-on-pokemon-scarlet-and-violet-with-the-pokemon-tcg). As capturas são referências, não arte ou geometria incorporada. O traçado em tiles é uma adaptação, não uma escala oficial. Partes ao sul/noroeste que não fazem parte desse corredor ainda não foram desenhadas.
+
+| Saída planejada | Aproximação → bloqueio físico | Vizinho não conectado |
+| --- | --- | --- |
+| Portão oeste de Mesagoza, no lado leste do vale | (54,20) → (55,20) | 8002 |
+| Leste de Cortondo, no extremo sudoeste do recorte | (10,36) → (10,37) | 8003 |
+
+A paleta Outside do arquivo Kanto FRLG já autorizado foi autenticada por hash da imagem, da tabela de passagem e da tabela de prioridades. O corredor seco tem **1.747 células acessíveis**, cinco marcos alcançáveis com volta, dez poses de árvores no olival e dois limites selados. A torre e o Centro são apenas fachadas fechadas. O telhado passável de prioridade alta fica sobre uma base sólida; os testes rejeitam portas que abram por decoração ou um caminho que torne a visita ao pé da torre impossível. O candidato serializado é determinístico (`1de6432d173b96768523e11386bd841f97cfe5684b1ad680c47a8f7873fbebe2`), deixa intactos **221 registros** anteriores e não escreve o índice real. O recibo registra apenas hashes, números de tiles e passabilidade, sem gravar ou redistribuir o pacote FRLG.
+
+Nenhuma fala, serviço, estado da Caça ao Tesouro, desafio do Olivão, luta, encontro, trilha, transição, mapa instalado ou save foi ligado. Não incrementa os **2/20 portões de campanha** nem o total integrado. Para montar a conexão oeste real, confirmar a liberação narrativa do portão e validar dois sentidos no Windows de QA; a próxima geometria independente é a chegada da **Área Sul 3** pelo portão leste, também selada enquanto esses requisitos estiverem pendentes.

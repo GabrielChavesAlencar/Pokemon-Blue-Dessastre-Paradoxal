@@ -1,0 +1,29 @@
+name: "Blue MapID Lab A04v - Área Sul 2 (terreno estático)"
+on:
+  push:
+    branches: [qa/mapid-paldea-a04v-area-two]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-area-two-static.yml'
+      - 'qa/mapid_lab/paldea_area_two*'
+      - 'qa/mapid_lab/test_paldea_area_two.py'
+      - 'docs/paldea/A04V_AREA_SUL_2_VALE_OESTE_FECHADO.md'
+permissions:
+  contents: read
+jobs:
+  light-area-two:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/planned_regions_lab_projection.py paldea
+          python3 -B qa/mapid_lab/test_paldea_area_two.py -v
