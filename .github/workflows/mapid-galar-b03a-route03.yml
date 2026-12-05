@@ -1,0 +1,22 @@
+name: MapID Galar - terreno selado da Rota 3
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03a-route03]
+    paths:
+      - '.github/workflows/mapid-galar-b03a-route03.yml'
+      - 'qa/mapid_lab/galar_route03*'
+      - 'qa/mapid_lab/test_galar_route03.py'
+      - 'docs/galar/ROTA_3_SELADA_B03A.md'
+permissions:
+  contents: read
+jobs:
+  validate-route:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03a-route03'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir reservas, ramificacoes, barreiras e mapa serializado
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_route03.py
