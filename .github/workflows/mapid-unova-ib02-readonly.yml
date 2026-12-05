@@ -11,6 +11,7 @@ on:
       - 'qa/unova_campaign/un01_ib02_agent_native.rb'
       - 'qa/unova_campaign/un01_ib02_story_bundle.py'
       - 'qa/unova_campaign/un01_ib02_bedroom_prize.rb'
+      - 'qa/unova_campaign/un01_ib02_route1_entry.rb'
 permissions:
   contents: read
 concurrency:

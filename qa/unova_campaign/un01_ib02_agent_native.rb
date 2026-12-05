@@ -369,13 +369,65 @@ module BlueUnovaIB02QA
     @rosters=0
     @cheren_healed=false
     @stat_confirmations=0
+    @capture_demos=0
+    BlueUnovaCaptureDemo::Scene.prepend(DemoSceneAnswers)
+    BlueUnovaCaptureDemo.singleton_class.prepend(WatchCaptureDemo)
     Input.singleton_class.prepend(NativeStatsInput)
     BattleCreationHelperMethods.singleton_class.prepend(RivalSceneFactory)
     TrainerBattle.singleton_class.prepend(RivalResults)
     [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver,BlueUnovaBiancaScene,
-     BlueUnovaJuniperLab,BlueUnovaTownMap].each do |handler|
+     BlueUnovaJuniperLab,BlueUnovaTownMap,BlueUnovaRoute1Entry,BlueUnovaRouteGroup,
+     BlueUnovaCaptureTutorial].each do |handler|
       handler.define_singleton_method(:pbMessage) { |line| BlueUnovaIB02QA.observe_story_line(self,line) }
     end
+  end
+
+  def self.verify_route_still_locked(edges)
+    settle_field
+    door=edges.fetch([4002,4004])
+    steps=W.start_door(door)
+    calls=0
+    limit=System.uptime+14
+    trace=TracePoint.new(:call) do |event|
+      next unless event.self.equal?(BlueUnovaRoute1Entry) && event.method_id==:block
+      W.require!(pbMapInterpreter.instance_variable_get(:@event_id)==door.fetch("event"),
+                 "wrong early Route 1 event")
+      calls+=1
+    end
+    trace.enable do
+      until calls==1 && !pbMapInterpreterRunning?
+        pump_field
+        W.require!(System.uptime<limit && $game_map.map_id==4002 &&
+                   !$game_temp.player_transferring,"Route 1 opened before the Town Map")
+      end
+    end
+    W.require!(steps>0 && @story_lines[BlueUnovaRoute1Entry]==[BlueUnovaRoute1Entry::LINE],
+               "no native blocked Route 1 proof")
+  end
+
+  module DemoSceneAnswers
+    def pbDisplayMessage(*); end
+    def pbDisplayPausedMessage(*); end
+    def pbDisplayBriefMessage(*); end
+  end
+
+  module WatchCaptureDemo
+    def run
+      before=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
+      identities=before.map(&:object_id)
+      contents=Marshal.dump(before)
+      result=super
+      after=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
+      raise "native capture demo changed original save state" unless identities==after.map(&:object_id) &&
+                                                                    contents==Marshal.dump(after)
+      BlueUnovaIB02QA.record_demo(result)
+      result
+    end
+  end
+
+  def self.record_demo(result)
+    W.require!(result==true,"native animated Patrat demonstration did not finish")
+    @capture_demos+=1
   end
 
   def self.prepare_profile
@@ -529,9 +581,29 @@ module BlueUnovaIB02QA
     flags[BlueUnovaJuniperLab::DONE]=true
     W.require!($player.has_pokedex && BlueUnovaBiancaScene.progress==flags,"Juniper did not grant Pokédex")
     walk_door(edges,4003,4002)
+    marker("the actual Route 1 door remains blocked before the Town Map")
+    verify_route_still_locked(edges)
     use_actor(BlueUnovaTownMap,BlueUnovaTownMap::APPROACH,4002)
     flags[BlueUnovaTownMap::DONE]=true
     W.require!($bag.quantity(:TOWNMAP)==1 && BlueUnovaBiancaScene.progress==flags,"Town Map grant was not exactly one")
+    marker("leave for Route 1 with native Town Map, then meet the group")
+    walk_door(edges,4002,4004)
+    balls_before=$bag.quantity(:POKEBALL)
+    use_actor(BlueUnovaCaptureTutorial,BlueUnovaCaptureTutorial::APPROACH,4004)
+    W.require!(@capture_demos.zero? && $bag.quantity(:POKEBALL)==balls_before &&
+               BlueUnovaBiancaScene.progress==flags,"capture tutorial opened before the group")
+    use_story_cue(BlueUnovaRouteGroup,BlueUnovaRouteGroup::CUE,4004)
+    flags[BlueUnovaRouteGroup::DONE]=true
+    W.require!(BlueUnovaBiancaScene.progress==flags &&
+               @story_lines[BlueUnovaRouteGroup]==BlueUnovaRouteGroup::LINES,"Route 1 group event failed")
+    marker("animated Patrat capture then exactly five balls")
+    use_actor(BlueUnovaCaptureTutorial,BlueUnovaCaptureTutorial::APPROACH,4004,80)
+    flags[BlueUnovaCaptureTutorial::PROOF]=true
+    flags[BlueUnovaCaptureTutorial::DONE]=true
+    W.require!(@capture_demos==1 && $bag.quantity(:POKEBALL)==balls_before+5 &&
+               BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
+               "capture demo, Poké Balls or Canal independence differs")
+    walk_door(edges,4004,4002)
     walk_door(edges,4002,4001)
     walk_door(edges,4001,4000)
     saved_at=W.position
@@ -589,6 +661,15 @@ module BlueUnovaIB02QA
                @story_lines[BlueUnovaJuniperLab]==[BlueUnovaJuniperLab::MESSAGE] &&
                @story_lines[BlueUnovaTownMap]==[BlueUnovaTownMap::MESSAGE],
                "Bianca, Juniper or Town Map repeated after a real reload")
+    marker("revisit Route 1 after File A reload without repeating the group or capture")
+    walk_door(edges,4002,4004)
+    use_story_cue(BlueUnovaRouteGroup,BlueUnovaRouteGroup::CUE,4004)
+    use_actor(BlueUnovaCaptureTutorial,BlueUnovaCaptureTutorial::APPROACH,4004)
+    W.require!(@capture_demos==1 && $bag.quantity(:POKEBALL)==balls_before+5 &&
+               @story_lines[BlueUnovaRouteGroup]==BlueUnovaRouteGroup::LINES &&
+               @story_lines[BlueUnovaCaptureTutorial]==[BlueUnovaCaptureTutorial::MESSAGE] &&
+               BlueUnovaBiancaScene.progress==flags,"group, demonstration or reward repeated after reload")
+    walk_door(edges,4004,4002)
     outbound,_=trip("DECADES",9077)
     expected << ["UNOVA","DECADES",4002,9077]
     state=BlueRegions.snapshot
@@ -602,7 +683,8 @@ module BlueUnovaIB02QA
       out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1,
                  @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),
                  @cheren_healed ? 1 : 0,1,@stat_confirmations,town_before,1,
-                 @story_lines[BlueUnovaBiancaScene].length,1].join(","))
+                 @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
+                 @story_lines[BlueUnovaRouteGroup].length,1].join(","))
     end
   ensure
     scene.dispose if scene

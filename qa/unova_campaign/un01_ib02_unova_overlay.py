@@ -33,6 +33,24 @@ def signature(tile):
 def normalized(doors):
     return {(d["source"],d["event"],tuple(d["threshold"]),d["destination"],tuple(d["arrival"])) for d in doors}
 
+def preserve_canal_and_add_bw1_entry(files):
+    rel="Data/Map4002.rxdata"
+    world=loads(files[rel])
+    config=json.loads(files[CONFIG])
+    route,=[d for d in config["prior_doors"] if (d["source"],d["destination"])==(4002,4004)]
+    event=world.attrs["@events"][route["event"]]
+    page,=event.attrs["@pages"]
+    commands=page.attrs["@list"]
+    require(page.attrs["@trigger"]==1 and len(commands)==6 and
+            [c.attrs["@code"] for c in commands]==[111,201,411,355,412,0] and
+            commands[0].attrs["@parameters"]==[12,b"BlueUnovaOpeningStory.checked_in?"] and
+            commands[3].attrs["@parameters"]==[b"BlueUnovaOpeningStory.block_route"],
+            "legacy Canal door contract changed")
+    commands[0].attrs["@parameters"]=[12,b"BlueUnovaRoute1Entry.allowed?"]
+    commands[3].attrs["@parameters"]=[b"BlueUnovaRoute1Entry.block"]
+    return {**files,rel:serialize(world,EVENT_CLASSES)}
+
+
 def compile_isolated(stock, scratch, archive):
     files,_=stage_bianca(stock,scratch,unpack_source(archive,scratch))
     pins=scratch/"bw1-pins"
@@ -45,7 +63,7 @@ def compile_isolated(stock, scratch, archive):
     files=compile_xtransceiver(compile_cheren_first(
         compile_bianca_first(compile_through_starter(files,stock),pins),pins),stock)
     files,_=compile_route2_trial(files,stock)
-    return stage_route2_bianca(stage_route2_shoes(files))
+    return preserve_canal_and_add_bw1_entry(stage_route2_bianca(stage_route2_shoes(files)))
 
 def build(temp, stage, receipt, projected, frlg_archive):
     require(stage==temp/"blue-mapid-ib02-stage" and stage.is_dir() and not stage.is_symlink(),

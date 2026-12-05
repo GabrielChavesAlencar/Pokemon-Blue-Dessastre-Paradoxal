@@ -59,7 +59,10 @@ def compose(game):
                                 (game/f"Graphics/Characters/{actor}.png").is_file(),
                                 "scripted actor missing from verified runtime: "+actor)
                         art.add(actor)
-    require(calls<=declared|LEGACY and declared-{b"BlueUnovaCaptureDemo"}<=calls,
+    route=(SOURCE/"un01_ib02_route1_entry.rb").read_bytes().replace(b"\r\n",b"\n")
+    require(MODULE.findall(route)==[b"BlueUnovaRoute1Entry"] and b"BlueUnovaRoute1Entry" in calls,
+            "owned BW1 Route 1 guard missing")
+    require(calls<=declared|LEGACY|{b"BlueUnovaRoute1Entry"} and declared-{b"BlueUnovaCaptureDemo"}<=calls,
             "compiled handler mismatch: missing="+repr(sorted(calls-declared-LEGACY))+
             " unused="+repr(sorted(declared-calls)))
     topology={(edge[b"source"],edge[b"destination"]) for edge in edges}
@@ -69,6 +72,6 @@ def compose(game):
     config={b"edges":edges,b"spawn":[4000,8,6],b"owner":b"unova-ib02"}
     bridge=(SOURCE/"un01_ib02_bedroom_prize.rb").read_bytes().replace(b"\r\n",b"\n")
     require(MODULE.findall(bridge)==[b"BlueUnovaBedroomPrize"],"wrong integration helper")
-    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts+[bridge])+b"\n"
+    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts+[bridge,route])+b"\n"
     return raw,{"modules":len(declared),"scripted_actors":len(art),"script_sha256":sha256(raw).hexdigest(),
-                "audited_directions":len(edges),"integration_helpers":1},config
+                "audited_directions":len(edges),"integration_helpers":2},config
