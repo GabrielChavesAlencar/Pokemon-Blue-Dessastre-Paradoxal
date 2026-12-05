@@ -1,0 +1,23 @@
+name: MapID Galar - terreno selado do Rolling Fields
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02c-rolling-fields]
+    paths:
+      - 'qa/mapid_lab/galar_meetup_spot.py'
+      - '.github/workflows/mapid-galar-b02c-rolling-fields.yml'
+      - 'qa/mapid_lab/galar_rolling_fields*'
+      - 'qa/mapid_lab/test_galar_rolling_fields.py'
+      - 'docs/galar/ROLLING_FIELDS_SELADO_B02C.md'
+permissions:
+  contents: read
+jobs:
+  fields:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02c-rolling-fields'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar percurso seco, lagos, reserva e mapa serializado
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_rolling_fields.py
