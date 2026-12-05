@@ -1,0 +1,9 @@
+# AL01i · exterior fechado da Escola de Treinadores
+
+A [captura do cartucho USUM](https://media.pokemoncentral.it/wiki/a/a6/Scuola_per_Allenatori_USUL.png) mostra a fachada larga, os dois campos em frente e o acesso pelo lado da estrada. O [mapa de referência do trecho Melemele em USUM](https://pokemon.gamepedia.jp/usum/archives/13271) e as [cenas de jogo da escola](https://www.youtube.com/watch?v=nMaz9RqcmT4) sustentam a divisão da entrada, do pátio e do espaço oeste. Os links são referências visuais: nenhum pixel, modelo, mapa ou evento foi copiado.
+
+Foi desenhado um terreno novo **36 × 29** com Kanto Outside: entrada central, dois campos de terra, fachada alongada, grama ocidental com acesso único e limites fechados. O tamanho, os pontos e as posições da grade são escolhas da adaptação 2D, não coordenadas do 3DS. Cercas/vegetação usam peças já auditadas; a marcação dos campos e o revestimento da escola não reproduzem texturas originais. As plantas são decoração, não atores; não há encontro, diálogo, item, placar, batalha, história ou porta funcional.
+
+**6030** é a referência **já existente no AP01**, ainda não promovida. Nenhum ID novo, índice do jogo ou instalador mudou. A saída para a Rota 1 e a porta da escola ficam bloqueadas; a fachada norte não substitui interiores. Não adianta um lote do roadmap global nem muda o vínculo Iki–Mahalo.
+
+Sem o motor, o workflow testa máscara, dois campos abertos, perímetro, acesso único à grama e round-trip Marshal com slot sintético. O exportador opcional escreve só num novo diretório descartável e exige titularidade ausente no índice e disco, arte & tabelas Kanto por SHA256 e colisão verificada célula a célula na paleta real. Próxima prova: montagem isolada usando a paleta real, caminhada do acesso aos dois campos e bloqueios da rota/interior, durante a fila Windows. Isso ainda não é um mapa montado/jogável.

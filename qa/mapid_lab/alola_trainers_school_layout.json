@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "kind": "blue_authored_sealed_school_exterior",
+  "reference_id": 6030,
+  "key": "alola:usum:trainers_school",
+  "size": [
+    36,
+    29
+  ],
+  "ports": {
+    "south": {
+      "key": "alola:usum:route_01",
+      "enabled": false
+    },
+    "school_door": {
+      "key": "internal:pending_trainers_school",
+      "enabled": false
+    }
+  },
+  "anchors": {
+    "route_approach": [
+      17,
+      27
+    ],
+    "school_door_stand": [
+      17,
+      11
+    ],
+    "west_court_center": [
+      10,
+      17
+    ],
+    "east_court_center": [
+      25,
+      17
+    ],
+    "fenced_grass_entry": [
+      4,
+      20
+    ],
+    "fenced_grass_point": [
+      3,
+      12
+    ]
+  },
+  "facade_origin": [
+    12,
+    7
+  ],
+  "courts": {
+    "west": [
+      7,
+      14,
+      13,
+      20
+    ],
+    "east": [
+      22,
+      14,
+      28,
+      20
+    ]
+  },
+  "grassy_enclosure": [
+    2,
+    8,
+    5,
+    19
+  ],
+  "decorations": [
+    [
+      7,
+      12
+    ],
+    [
+      13,
+      12
+    ],
+    [
+      22,
+      12
+    ],
+    [
+      28,
+      12
+    ],
+    [
+      7,
+      22
+    ],
+    [
+      28,
+      22
+    ],
+    [
+      30,
+      16
+    ],
+    [
+      30,
+      18
+    ],
+    [
+      32,
+      8
+    ],
+    [
+      33,
+      8
+    ]
+  ],
+  "enabled_events": 0
+}

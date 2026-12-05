@@ -1,0 +1,36 @@
+name: "Alola AL01i - pátio autoral da Escola de Treinadores"
+on:
+  push:
+    branches: [qa/mapid-alola-trainers-school-exterior]
+    paths:
+      - '.github/workflows/mapid-lab-alola-trainers-school.yml'
+      - 'qa/mapid_lab/alola_trainers_school*'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-al01i-alola-school-light
+  cancel-in-progress: true
+jobs:
+  school:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_trainers_school*
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/pbs.py
+            server/ruby_marshal.py
+      - name: "Verificar pátio, serializador e limites, sem Game.exe"
+        run: |
+          python -B -m unittest discover -s qa/mapid_lab -p alola_trainers_school_test.py -v
+          python -B qa/mapid_lab/alola_trainers_school.py
