@@ -1,0 +1,28 @@
+name: MapID Galar - campo temporario Kanto para Hop
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03-hop-field-alias]
+    paths:
+      - '.github/workflows/mapid-galar-b03-hop-field-alias.yml'
+      - 'qa/mapid_lab/galar_b03_hop_field_alias.*'
+      - 'qa/mapid_lab/test_galar_b03_hop_field_alias.py'
+      - 'docs/galar/B03_HOP_SPRITE_TEMPORARIO_KANTO.md'
+permissions:
+  contents: read
+jobs:
+  test-walk:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03-hop-field-alias'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir a unica folha da fonte fixada
+        run: |
+          set -eu
+          export BLUE_GALAR_QA_HOP_ROOT="$RUNNER_TEMP/galar-hop-walk-fixture"
+          mkdir -p "$BLUE_GALAR_QA_HOP_ROOT/Graphics/Characters"
+          curl -fLsS --proto '=https' --retry 1 --max-time 15 --max-filesize 4096 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/trainer_YOUNGSTER.png' -o "$BLUE_GALAR_QA_HOP_ROOT/Graphics/Characters/trainer_YOUNGSTER.png"
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_b03_hop_field_alias.py
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/galar_b03_hop_field_alias.py "$BLUE_GALAR_QA_HOP_ROOT"

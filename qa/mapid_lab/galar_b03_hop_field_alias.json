@@ -1,0 +1,29 @@
+{
+  "schema": "blue-galar-b03-hop-kanto-field-qa-v1",
+  "actor": "Hop",
+  "fallback_only": true,
+  "graphic": "trainer_YOUNGSTER",
+  "size": [
+    128,
+    192
+  ],
+  "frame": [
+    32,
+    48
+  ],
+  "file_bytes": 3188,
+  "sha256": "85fc5a7fa596cd8237026eb0fcfc6fedff92a9cdb3bdc4218422c19b358475d9",
+  "baseline_rev": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "modes": [
+    {
+      "map": 7002,
+      "stage": "hop_west_victory"
+    },
+    {
+      "map": 7003,
+      "stage": "hop_turffield_welcome"
+    }
+  ],
+  "production": false,
+  "events": 0
+}
