@@ -1,0 +1,29 @@
+name: "Blue MapID Lab A05a - referencia da Academia sem ativacao"
+on:
+  push:
+    branches: [qa/mapid-paldea-a05a-school-source-contract]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a05a-school-prerequisites.yml'
+      - 'docs/paldea/A05A_ACADEMIA_PRE_REQUISITOS_SEM_ATIVACAO.md'
+      - 'qa/mapid_lab/paldea_a05a_school_prerequisites.*'
+      - 'qa/mapid_lab/test_paldea_a05a_school_prerequisites.py'
+      - 'qa/mapid_lab/paldea_lab_candidate.json'
+      - 'scripts/battle_polish/RegionalRespawn.rb'
+      - 'site/public/data/regions.json'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/battle_polish/RegionalRespawn.rb
+            /site/public/data/regions.json
+      - run: python3 -B qa/mapid_lab/test_paldea_a05a_school_prerequisites.py -v

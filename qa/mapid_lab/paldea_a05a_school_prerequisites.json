@@ -1,0 +1,276 @@
+{
+  "schema": "paldea-a05a-school-requirements-v1",
+  "mode": "reference_only",
+  "writes_game_state": false,
+  "contents_installed": false,
+  "artifact_sources": {
+    "decades_git": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+    "mapinfos_git_blob": "6901f5fa54bcb3ee7d4fe98d40b2912185501b30",
+    "characters_tree": "b4d256e4161c52a78bc76a1befa8b89579907c91"
+  },
+  "rooms": {
+    "city_stair_foot": {
+      "reserved_map_id": 8002,
+      "physical_school_binding": false
+    },
+    "entrance_hall": {
+      "reserved_map_id": 8031,
+      "physical_school_binding": false
+    },
+    "homeroom_1a": {
+      "reserved_map_id": null,
+      "physical_school_binding": false
+    },
+    "staff_room": {
+      "reserved_map_id": null,
+      "physical_school_binding": false
+    },
+    "cafeteria": {
+      "reserved_map_id": null,
+      "physical_school_binding": false
+    },
+    "director_office": {
+      "reserved_map_id": null,
+      "physical_school_binding": false
+    },
+    "player_dorm": {
+      "reserved_map_id": null,
+      "physical_school_binding": false
+    },
+    "schoolyard": {
+      "reserved_map_id": null,
+      "physical_school_binding": false
+    },
+    "academy_front": {
+      "reserved_map_id": 8002,
+      "physical_school_binding": false
+    },
+    "city_south_gate": {
+      "reserved_map_id": 8002,
+      "physical_school_binding": false
+    }
+  },
+  "roles": {
+    "nemona": {
+      "status": "prior_verified_repo_asset",
+      "candidate": "Graphics/Characters/NPC_SV_Nemona.png",
+      "git_blob": "32ec094f4e4e537c5b30d338d6a68fd6da6f95e7"
+    },
+    "geeta": {
+      "status": "metadata_only",
+      "candidate": "Graphics/Characters/NPC_SV_Geeta.png",
+      "git_blob": "cb74b96faf7d5753769855bb234073e6b52877cb"
+    },
+    "sada": {
+      "status": "metadata_only_no_video_pose",
+      "candidate": "Graphics/Characters/NPC_SV_Sada.png",
+      "git_blob": "4d9d2909c6087d611419f9127d2ee0a8a0257412"
+    },
+    "turo": {
+      "status": "metadata_only_no_video_pose",
+      "candidate": "Graphics/Characters/NPC_SV_Turo.png",
+      "git_blob": "9200cf27674d11cecc075a9467d1c7110926c442"
+    },
+    "clavell": {
+      "status": "exact_actor_not_bound"
+    },
+    "jacq": {
+      "status": "exact_actor_not_bound"
+    },
+    "arven": {
+      "status": "exact_actor_not_bound"
+    },
+    "penny": {
+      "status": "exact_actor_not_bound"
+    },
+    "team_star_two_grunts": {
+      "status": "exact_stair_actors_not_bound"
+    },
+    "cassiopeia": {
+      "status": "remote_anonymous_no_actor_sprite_required"
+    }
+  },
+  "graph": {
+    "mesagoza_south_arrival": {
+      "at": "city_south_gate",
+      "after": [],
+      "roles": []
+    },
+    "penny_approach": {
+      "at": "city_stair_foot",
+      "after": [
+        "mesagoza_south_arrival"
+      ],
+      "roles": [
+        "penny",
+        "team_star_two_grunts"
+      ]
+    },
+    "first_grunt_resolved": {
+      "at": "city_stair_foot",
+      "after": [
+        "penny_approach"
+      ],
+      "roles": [
+        "team_star_two_grunts"
+      ]
+    },
+    "tera_orb_once": {
+      "at": "city_stair_foot",
+      "after": [
+        "first_grunt_resolved"
+      ],
+      "roles": [
+        "nemona"
+      ]
+    },
+    "second_grunt_resolved": {
+      "at": "city_stair_foot",
+      "after": [
+        "tera_orb_once"
+      ],
+      "roles": [
+        "team_star_two_grunts"
+      ]
+    },
+    "entrance_greeting": {
+      "at": "entrance_hall",
+      "after": [
+        "second_grunt_resolved"
+      ],
+      "roles": [
+        "nemona",
+        "clavell"
+      ]
+    },
+    "first_homeroom": {
+      "at": "homeroom_1a",
+      "after": [
+        "entrance_greeting"
+      ],
+      "roles": [
+        "jacq",
+        "nemona"
+      ]
+    },
+    "victory_briefing": {
+      "at": "staff_room",
+      "after": [
+        "first_homeroom"
+      ],
+      "roles": [
+        "nemona",
+        "geeta"
+      ]
+    },
+    "legends_briefing": {
+      "at": "cafeteria",
+      "after": [
+        "first_homeroom"
+      ],
+      "roles": [
+        "arven"
+      ]
+    },
+    "starfall_call_early": {
+      "at": "cafeteria",
+      "after": [
+        "legends_briefing"
+      ],
+      "roles": [
+        "cassiopeia"
+      ]
+    },
+    "director_video": {
+      "at": "director_office",
+      "after": [
+        "victory_briefing",
+        "legends_briefing",
+        "starfall_call_early"
+      ],
+      "roles": [
+        "clavell",
+        "chosen_variant_professor"
+      ]
+    },
+    "dorm_rest": {
+      "at": "player_dorm",
+      "after": [
+        "director_video"
+      ],
+      "roles": [
+        "nemona"
+      ]
+    },
+    "clavell_yard_announcement": {
+      "at": "schoolyard",
+      "after": [
+        "dorm_rest"
+      ],
+      "roles": [
+        "clavell"
+      ]
+    },
+    "academy_front_return": {
+      "at": "academy_front",
+      "after": [
+        "clavell_yard_announcement"
+      ],
+      "roles": []
+    },
+    "academy_front_briefing": {
+      "at": "academy_front",
+      "after": [
+        "academy_front_return"
+      ],
+      "roles": [
+        "nemona",
+        "arven"
+      ]
+    },
+    "starfall_call_late": {
+      "at": "academy_front",
+      "after": [
+        "academy_front_briefing",
+        "starfall_call_early"
+      ],
+      "roles": [
+        "cassiopeia"
+      ]
+    },
+    "ride_intro": {
+      "at": "academy_front",
+      "after": [
+        "starfall_call_late"
+      ],
+      "roles": [
+        "chosen_variant_partner"
+      ]
+    }
+  },
+  "variants": {
+    "scarlet": {
+      "professor": "sada",
+      "partner": "koraidon"
+    },
+    "violet": {
+      "professor": "turo",
+      "partner": "miraidon"
+    }
+  },
+  "local_room_selector_not_fly": true,
+  "portals": {
+    "north_school_link_only_a04ab_scratch": true,
+    "east_8014_active": false,
+    "west_8013_active": false
+  },
+  "not_runtime_inputs": [
+    "badge_or_katy_sufficient",
+    "academy_door_as_story",
+    "tera_orb_from_foreign_bag",
+    "gps_or_npc_travel_as_receipt",
+    "one_cassiopeia_call_sufficient",
+    "generic_actor",
+    "ride_intro_grants_titan_abilities"
+  ]
+}
