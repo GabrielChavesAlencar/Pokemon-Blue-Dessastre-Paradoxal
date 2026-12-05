@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from source_inventory import ROOT, loads, require
 from stage import serialize
 from un01_qa_agent_candidate import verify_candidate
+from un01_ib02_kanto_art import ACTORS, attest_art, substitute_map_art
 from un01_rival_source import REVISION
 from un02_bianca_mount import CONFIG, ENTRY, TILESETS, EVENT_CLASSES, PALETTE_FILE, stage_bianca, unpack_source
 from un02_bianca_first_battle import CT_PBS, TYPE, SPRITE, compile_bianca_first, compile_through_starter
@@ -134,6 +135,8 @@ def build(temp, stage, receipt, projected, frlg_archive):
     evidence=verify_candidate(old_index,idx,original_doors=old,candidate_doors=doors,
                               nb_name=old_index[4002].attrs["@name"],nc_name=idx[4002].attrs["@name"])
     changed={ENTRY:index_data,TILESETS:tile_data,PALETTE_FILE:isolated[PALETTE_FILE]}
+    attest_art(ROOT/"game")
+    art_counts=dict.fromkeys(ACTORS,0)
     for n in sorted(MAPS):
         path=f"Data/Map{n}.rxdata"
         world=loads(isolated[path])
@@ -145,9 +148,11 @@ def build(temp, stage, receipt, projected, frlg_archive):
         else:
             require(not (stage/path).exists(),"new physical map already exists")
         world.attrs["@tileset_id"]=slots[world.attrs["@tileset_id"]]
+        substitute_map_art(world,n,art_counts)
         raw=serialize(world,EVENT_CLASSES)
         require(loads(raw).attrs==world.attrs,"overlay map failed serialization: "+str(n))
         changed[path]=raw
+    require(all(count>=2 for count in art_counts.values()),"missing BW1 art bindings")
     for d in doors:
         game=loads(changed[f"Data/Map{d['source']}.rxdata"])
         event=game.attrs["@events"][d["event"]]
@@ -168,4 +173,5 @@ def build(temp, stage, receipt, projected, frlg_archive):
     return {**evidence,"payload_maps":sorted(MAPS),"scratch_overlay_files":len(changed),
             "nuvema":4002,"untouched_baseline_tilesets":len(old_tiles),
             "compiled_pilot_palette":integrated_pilot,"private_house_palette":slots[source_house],
-            "story_scripts_mounted":False,"agent_runtime_tested":False}
+            "story_scripts_mounted":False,"agent_runtime_tested":False,
+            "overworld_placeholders":{k.decode("ascii"):v for k,v in art_counts.items()}}

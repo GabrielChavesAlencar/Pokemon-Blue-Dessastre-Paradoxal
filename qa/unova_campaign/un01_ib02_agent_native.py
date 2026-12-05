@@ -156,6 +156,8 @@ def run(temp, overlay, mesa):
     runtime.rename(game)
     ids,changed,unchanged=native_index(game,overlay)
     from un01_ib02_story_bundle import compose
+    from un01_ib02_kanto_art import attest_art
+    attest_art(game)
     bundle,bundle_receipt,story_config=compose(game)
     data=game/"Data"
     type_catalogs=[n for n in ("trainer_types.dat","trainertypes.dat") if (data/n).is_file()]
@@ -204,10 +206,10 @@ def run(temp, overlay, mesa):
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+
                                "\n".join(traces)+"\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
-        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==29 and
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==30 and
                 proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","1:1:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
                 proof[12] in {"0","1"} and proof[13:20]==["1","3","1","1","5","2","1"] and proof[20] in {"1","2","3","4","5"} and proof[21:24]==["2","2","1"] and
-                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1"] and
+                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","2"] and
                 re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){33}",proof[6]) is not None,
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
@@ -255,6 +257,10 @@ def run(temp, overlay, mesa):
                       "effective_opponents":["LILLIPUP:7","OSHAWOTT:7"],"native_results":[2,1],
                       "first_loss_did_not_advance":True,"repeats":0,"striaton_closed":True,
                       "disk_reload":1,"personal_saves":0,"published":False},sort_keys=True),flush=True)
+    print("UNOVA_IB02_KANTO_VISUAL_PLACEHOLDERS_NATIVE_OK",
+          json.dumps({"direct_source":"Decades pinned checkout","assets_verified":4,"portraits_resolved":int(proof[29]),
+                      "bw1_identity_unchanged":True,"authored_files_copied":0,
+                      "rights_for_public_distribution_proven":False,"published":False},sort_keys=True),flush=True)
     print(TAG,json.dumps({"maps":len(ids),"route":[9077,4002,9077],"steps":int(proof[2]),
                          "disk_reload":1,"travel_menu_choices":2,"existing_maps_outside_unova_untouched":len(unchanged),
                          "candidate_story_scripts_mounted":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)

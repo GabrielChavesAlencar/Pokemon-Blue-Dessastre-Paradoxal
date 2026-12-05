@@ -335,6 +335,12 @@ module BlueUnovaIB02QA
   def self.check_native_challenger(args)
     trace_line("native battle entered #{@challenger}")
     foe=args.first
+    if BlueUnovaKantoPlaceholders::PORTRAITS.key?(foe.trainer_type)
+      stem=BlueUnovaKantoPlaceholders::PORTRAITS.fetch(foe.trainer_type)
+      path=GameData::TrainerType.front_sprite_filename(foe.trainer_type)
+      W.require!(path && File.basename(path,".png")==stem,"native placeholder portrait mismatch")
+      @verified_portraits[foe.trainer_type]=stem
+    end
     if @challenger=="Bianca Rota 2"
       authored=foe.party.map { |pkmn| [pkmn.species,pkmn.level,pkmn.moves.map(&:id)] }
       W.require!(args.size==1 && foe.name=="Bianca" && foe.trainer_type==BlueUnovaRoute2Bianca::TYPE &&
@@ -388,6 +394,7 @@ module BlueUnovaIB02QA
     @story_lines=Hash.new { |hash,key| hash[key]=[] }
     @rival_results=[]
     @route2_bianca_rosters=0
+    @verified_portraits={}
     @rosters=0
     @cheren_healed=false
     @stat_confirmations=0
@@ -545,6 +552,7 @@ module BlueUnovaIB02QA
     load "Data/blue-unova-ib02-story.rb"
     BlueUnovaBedroomPrize.install
     BlueUnovaRoute1Demo.install
+    BlueUnovaKantoPlaceholders.install
     BlueUnovaMomXtransceiver.load_overlay_item!
     check_story_catalog
     $data_system.start_map_id=9077
@@ -869,6 +877,7 @@ module BlueUnovaIB02QA
                BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal &&
                @choices==2 && inbound+outbound>0,
                "native return, party or travel history differs")
+    W.require!(@verified_portraits==BlueUnovaKantoPlaceholders::PORTRAITS,"expected both Kanto aliases in native battles")
     File.open(File.join(@profile,"agent-proof.txt"),"wbx") do |out|
       out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1,
                  @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),
@@ -876,7 +885,7 @@ module BlueUnovaIB02QA
                  @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
                  @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws,
                  @story_lines[BlueUnovaAccumulaCenter].length,@story_lines[BlueUnovaPlasmaSpeech].length,1,
-                 shoes_before,corridor.length,1,@route2_bianca_rosters,1].join(","))
+                 shoes_before,corridor.length,1,@route2_bianca_rosters,1,@verified_portraits.size].join(","))
     end
   ensure
     scene.dispose if scene

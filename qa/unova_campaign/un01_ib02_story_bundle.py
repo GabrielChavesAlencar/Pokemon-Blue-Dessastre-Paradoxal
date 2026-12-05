@@ -91,6 +91,8 @@ def compose(game):
     require(MODULE.findall(bridge)==[b"BlueUnovaBedroomPrize"],"wrong integration helper")
     demo=(SOURCE/"un01_ib02_route1_demo.rb").read_bytes().replace(b"\r\n",b"\n")
     require(MODULE.findall(demo)==[b"BlueUnovaRoute1Demo"],"wrong Route 1 demo bridge")
-    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts+[bridge,route,demo])+b"\n"
+    graphics=(SOURCE/"un01_ib02_kanto_art.rb").read_bytes().replace(b"\r\n",b"\n")
+    require(MODULE.findall(graphics)==[b"BlueUnovaKantoPlaceholders"],"wrong visual alias")
+    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts+[bridge,route,demo,graphics])+b"\n"
     return raw,{"modules":len(declared),"scripted_actors":len(art),"script_sha256":sha256(raw).hexdigest(),
-                "audited_directions":len(edges),"integration_helpers":3},config
+                "audited_directions":len(edges),"integration_helpers":4},config

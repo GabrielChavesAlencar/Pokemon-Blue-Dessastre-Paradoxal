@@ -13,6 +13,8 @@ on:
       - 'qa/unova_campaign/un01_ib02_bedroom_prize.rb'
       - 'qa/unova_campaign/un01_ib02_route1_entry.rb'
       - 'qa/unova_campaign/un01_ib02_route1_demo.rb'
+      - 'qa/unova_campaign/un01_ib02_kanto_art.py'
+      - 'qa/unova_campaign/un01_ib02_kanto_art.rb'
 permissions:
   contents: read
 concurrency:
