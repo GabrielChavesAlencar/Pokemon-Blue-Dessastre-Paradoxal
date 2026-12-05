@@ -1,0 +1,47 @@
+name: "Alola AL01ab - auditoria de pisos internos para a Escola"
+on:
+  push:
+    branches: [qa/mapid-alola-school-indoor-palette-audit]
+    paths:
+      - 'qa/mapid_lab/alola_school_indoor_palette_audit.py'
+      - '.github/workflows/mapid-lab-alola-school-indoor-palette-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-al01ab-alola-school-indoor
+  cancel-in-progress: true
+jobs:
+  indoor:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_school_indoor_palette_audit.py
+            qa/mapid_lab/alola_trainers_school_layout.json
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            qa/mapid_lab/registry.py
+            qa/mapid_lab/extended_registry.json
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/ensure_source.py
+            scripts/regions/pbs.py
+            server/ruby_marshal.py
+            data/regions/kanto-source.json
+      - name: "Preparar apenas referência Kanto autenticada"
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+      - name: "Relatar somente o nome, assinatura e tiles candidatos"
+        run: python -B qa/mapid_lab/alola_school_indoor_palette_audit.py --frlg '.blue-work/frlg-source/Essentials FRLG'
