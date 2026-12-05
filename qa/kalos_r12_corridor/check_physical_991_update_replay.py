@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from physical_991_mismatch_diagnostic import emit_untrusted
+from physical_991_mismatch_diagnostic import emit_untrusted, summarize_manifest
 
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 REF = "refs/heads/qa/mapid-regional-travel-kalos"
@@ -58,7 +58,7 @@ def verify_version(d, deployment, revision, raw_pin, lines):
         emit_untrusted(raw, revision, lines)
         raise ValueError("External manifest pin differs; no map or save inspected")
     d.verify(version, revision, PINS[revision])
-    return {"revision": revision, "manifest_sha256": PINS[revision]}
+    return {"revision": revision, "manifest_sha256": PINS[revision]}, raw
 
 
 def perform(d, deployment, setup, no_save):
@@ -66,7 +66,7 @@ def perform(d, deployment, setup, no_save):
     for revision in (OLD, NEW):
         lines = setup(revision)
         observed = evidence(lines, revision)
-        current = verify_version(d, deployment, revision, observed, lines)
+        current, current_raw = verify_version(d, deployment, revision, observed, lines)
         need(d.read_state(deployment) == {"schema":d.OWNER,"current":current,"previous":previous},
              "unexpected installer deployment pointer")
         if previous is not None:
@@ -74,6 +74,12 @@ def perform(d, deployment, setup, no_save):
             d.verify(deployment / "versions" / OLD, OLD, PINS[OLD])
         no_save()
         previous = current
+    # Only the final verified bytes, and only after both receipts, pointers,
+    # full inventories and save fences have passed. Reuse the refusal
+    # classifier verbatim so the results can be compared domain by domain.
+    domains = summarize_manifest(current_raw, NEW)
+    for domain, count, size, digest in domains:
+        print(f"KALOS_991_DIAG_TRUSTED_DOMAIN domain={domain} files={count} bytes={size} sha256={digest} trusted=1",flush=True)
     print("KALOS_R12_991_UPDATE_REPLAY_EXACT_OK maps=991 links=110 prior_verified=1 warm_archives=2 no_save=1 no_gameplay=1 no_export=1",flush=True)
 
 
