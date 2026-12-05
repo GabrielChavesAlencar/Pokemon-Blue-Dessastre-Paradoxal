@@ -212,6 +212,12 @@ module BlueUnovaIB02QA
       result=super
       BlueUnovaIB02QA.record_rival_result(result)
       result
+    rescue StandardError => error
+      profile=ENV.fetch("BLUE_MAPID_PROFILE")
+      File.open(File.join(profile,"stage.txt"),"ab") do |log|
+        log.write("\nRIVAL_NATIVE_CAUSE: "+error.full_message)
+      end
+      raise
     end
   end
 
@@ -354,12 +360,14 @@ module BlueUnovaIB02QA
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
     W.require!(@rival_results.empty? && @story_lines[BlueUnovaFirstCheren].empty? &&
                BlueUnovaBiancaScene.progress==flags,"Cheren challenged before Bianca")
+    marker("actual Bianca battle in bedroom")
     @challenger="Bianca"
     use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000,90)
     flags[BlueUnovaFirstBianca::DONE]=true
     W.require!(@rival_results==[["Bianca",1]] && BlueUnovaBiancaScene.progress==flags,
                "Bianca's real battle did not advance the sequence")
     $player.party.each { |pkmn| pkmn.hp=1; pkmn.status=:POISON }
+    marker("actual Cheren heal and battle in bedroom")
     @challenger="Cheren"
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000,90)
     flags[BlueUnovaFirstCheren::DONE]=true

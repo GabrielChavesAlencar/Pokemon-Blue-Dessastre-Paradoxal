@@ -111,7 +111,15 @@ def patched_main(raw):
       Game.set_up_system
       BlueUnovaIB02QA.play
     rescue Exception => e
-      note=([e.class.to_s,e.message]+Array(e.backtrace).first(10)).join("\\n")
+      parts=[]
+      error=e
+      4.times do
+        break unless error
+        parts<<error.class.to_s<<error.message
+        parts.concat(Array(error.backtrace).first(8))
+        error=error.cause
+      end
+      note=parts.join("\\n")
       path=File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"stage.txt")
       File.open(path,"ab") { |f| f.write("\\n"+note) }
       warn note
@@ -187,7 +195,7 @@ def run(temp, overlay, mesa):
         receipt=profile/"agent-proof.txt"
         if rc!=0 or not receipt.is_file():
             stage=profile/"stage.txt"
-            detail=stage.read_text(encoding="utf-8",errors="replace")[-5000:] if stage.is_file() else "before Ruby"
+            detail=stage.read_text(encoding="utf-8",errors="replace")[-9500:] if stage.is_file() else "before Ruby"
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
         require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==11 and
