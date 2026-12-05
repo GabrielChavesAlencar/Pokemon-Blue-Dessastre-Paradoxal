@@ -1,0 +1,8 @@
+# A03q · Primeiro encontro com Clavell na sala, somente fonte
+A primeira conversa com a mãe na cozinha já foi confirmada no motor: [A03p 47520641877](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47520641877/job/145676009621). Esta fase não repete ou amplia aquele resultado.
+
+- Segue a ordem já documentada em [A03n](A03N_PROLOGO_FISICO_CENAS_QA.md): Mãe → Clavell dentro da casa → mesa do quarto (chapéu/mochila) → exterior; o parceiro não é escolhido aqui. A próxima cena a provar é apenas a primeira conversa de Clavell. A fala em português é uma adaptação para este projeto, não uma transcrição.
+- Casa 8027: conversa a partir de (22,17), de frente para 452 em (22,16). A partir de (22,9), use o corredor (25,9)→(25,17)→(22,17): 14 passos secos, sem atravessar o ator ou o móvel em (23,16). Nenhuma parede, saída, escada ou entrada é movida.
+- O sprite verdadeiro não foi confirmado para reuso. Usa-se provisoriamente em QA o PNG Kanto existente de 16 quadros, `NPC_FRLG_Gentleman.png`, blob Decades `589032fc7fe0f664b5bd376162591afb16b71795`. Não representa a arte original de Clavell.
+- O fixture adiciona somente a página fria 452, sem autorun, teleporte, item, checkpoint, titularidade ou escrita de save. Não altera a página 451 e não instala mapa, não ativa região nem sobe a barra de mapas.
+- Próximo candidato nativo: após um novo primeiro Action 451 real, andar esse corredor, confirmar que 452 frio não responde, e armar só sua página, restaurando-a após a única despedida nativa. Negar a ordem prematura e o evento 453; não liberar o equipamento, a saída ou o inicial nesta rodada. Nenhum teste Windows é ativado neste ramo.
