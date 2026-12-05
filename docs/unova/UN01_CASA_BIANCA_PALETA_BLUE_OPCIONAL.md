@@ -1,0 +1,5 @@
+# Casa da Bianca: alternativa sem copiar o tileset FRLG
+
+O candidato da casa atual continua no 4078 de QA e segue usando o recorte FRLG. O novo desenho é uma **alternativa opcional**, não uma troca automática: mantém o espaço de 15×11, ponto de chegada, marcas de conversa e a saída, usando só a paleta autoral que já está no piloto Blue. Nenhum asset FRLG é necessário para esse desenho. Isso não comprova direitos sobre sprites Kanto de personagens.
+
+[Ubuntu 47571732266](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47571732266), revisão `ccfca0dda5454090fcb670f9f85c475434a6fee2`, job 145835884186: `UNOVA_UN01_BIANCA_AUTHORIAL_PALETTE_FALLBACK_SOURCE_ONLY`, 128 testes Python no pacote. A prévia é um [SVG separado](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47571732266/artifacts/15953608833), não uma captura in-game. O ensaio seguinte usa o mesmo motor, sem MapID, para ver se a saída funciona nesse desenho. Sem instalação, evento, mudança no 4078 ou distribuição de assets do doador.

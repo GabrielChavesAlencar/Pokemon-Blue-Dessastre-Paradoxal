@@ -540,6 +540,28 @@ module BlueUnovaNativeGym
     [steps.join(":"),1]
   end
 
+  def self.prove_bianca_palette_fallback(tiles)
+    raw=load_data(FIXTURE+"/bianca-blue-room.dat")
+    probe=map_probe(raw,tiles)
+    need(raw.width==15 && raw.height==11,"fallback room geometry changed")
+    arrival=[7,9]
+    scene=[7,5]
+    door=[7,10]
+    actors=[[7,4],[9,4]]
+    cells=(0...raw.width).flat_map do |x|
+      (0...raw.height).filter_map do |y|
+        if (x==0 || x==raw.width-1 || y==0 || y==raw.height-1) && probe.passableStrict?(x,y,2)
+          [x,y]
+        end
+      end
+    end
+    need(cells==[door] && distance(probe,arrival,door)==1 &&
+         distance(probe,arrival,scene)==4 && distance(probe,scene,arrival)==4 &&
+         actors.all? { |cell| distance(probe,scene,cell) && distance(probe,cell,arrival) },
+         "fallback room does not preserve scene placement and its sole exit")
+    [4,4,1]
+  end
+
   def self.prove(profile)
     cfg=load_data(FIXTURE+"/layout.dat")
     nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
@@ -581,9 +603,10 @@ module BlueUnovaNativeGym
     roster=prove_rosters
     dreamyard=prove_dreamyard
     yard_walk=prove_dreamyard_walk(tiles)
+    fallback_house=prove_bianca_palette_fallback(tiles)
     battle=prove_gym_loss_retry(challenge_position,exit_position,opened)
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
-      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle,*plates,*yard_walk].join(","))
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle,*plates,*yard_walk,*fallback_house].join(","))
     end
   end
 end
