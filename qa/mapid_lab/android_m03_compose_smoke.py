@@ -20,20 +20,56 @@ from windows_boot import DONOR, need
 CACHE = "pluginscripts.rxdata"
 
 
-def binding(root, archives, boots):
-    need(set(archives) == set(boots) == {"new", "continue"} and
-         len(set(boots.values())) == 2, "boot tokens must differ")
+def shared_snapshot(root):
+    """Fingerprint immutable QA inputs without reading the synthetic slot."""
+    mutable = {"M03-Synthetic-Saves/Game.rxdata": 16 * 1024 * 1024,
+               "M03-Evidence/ui-saved.txt": 16384, "M03-Evidence/ui-resumed.txt": 16384}
     files = {}
     for path in sorted(root.rglob("*")):
         need(not path.is_symlink(), "linked QA input")
-        if not path.is_file():
-            continue
         rel = path.relative_to(root).as_posix()
+        report_area = rel.split("/", 1)[0] in {"M03-Synthetic-Saves", "M03-Evidence"}
+        if path.is_dir():
+            need(not report_area or "/" not in rel, "nested QA directory")
+            continue
+        need(path.is_file() and path.stat().st_nlink == 1, "nonexclusive QA file")
+        if report_area:
+            need(rel in mutable and 0 < path.stat().st_size <= mutable[rel], "unexpected mutable entry")
+            continue
         if rel == "Data/Scripts.rxdata":
             continue
         with path.open("rb") as stream:
             files[rel] = hashlib.file_digest(stream, "sha256").hexdigest()
-    shared = sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode())
+    return sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()), files
+
+
+def snapshot_selftest(work):
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(dir=work, prefix="m03-snapshot-qa-") as name:
+        root = Path(name)
+        for d in ("Data", "M03-Synthetic-Saves", "M03-Evidence"):
+            (root / d).mkdir()
+        m = root / "Data/Map10000.rxdata"
+        m.write_bytes(b"test map")
+        initial, _ = shared_snapshot(root)
+        (root / "Data/Scripts.rxdata").write_bytes(b"separate boot")
+        (root / "M03-Synthetic-Saves/Game.rxdata").write_bytes(b"synthetic save")
+        (root / "M03-Evidence/ui-saved.txt").write_bytes(b"synthetic report")
+        need(shared_snapshot(root)[0] == initial, "test files changed immutable snapshot")
+        m.write_bytes(b"drift")
+        need(shared_snapshot(root)[0] != initial, "map drift was not detected")
+        (root / "M03-Synthetic-Saves/Backup.rxdata").write_bytes(b"unexpected")
+        try:
+            shared_snapshot(root)
+        except ValueError:
+            return
+        raise ValueError("unexpected save was ignored")
+
+
+def binding(root, archives, boots):
+    need(set(archives) == set(boots) == {"new", "continue"} and
+         len(set(boots.values())) == 2, "boot tokens must differ")
+    shared, files = shared_snapshot(root)
     hashes = {mode: sha256(value) for mode, value in archives.items()}
     need(len(set(hashes.values())) == 2 and
          sha256((root / "Data/Scripts.rxdata").read_bytes()) == hashes["new"],
@@ -50,6 +86,7 @@ def main(donor, overlay):
          os.getenv("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
          os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-m03-joiplay-pilot-source", "hosted QA only")
     work = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    snapshot_selftest(work)
     donor = donor.resolve(strict=True)
     overlay = overlay.resolve(strict=True)
     need(donor.parent == work and overlay.parent == work / "blue-m03-stage", "invalid input location")
@@ -106,6 +143,7 @@ def main(donor, overlay):
     manifests = binding(root, {"new": archive, "continue": continuation}, boots)
     need(manifests["new"]["shared"] == manifests["continue"]["shared"],
          "boots do not refer to the same shared files")
+    print("MAPID_M03_SHARED_SNAPSHOT_OK mutable_allowlist=3 map_drift=detected backup=refused native=false")
     print("MAPID_M03_BOOT_PAIR_BOUND modes=2 spawn=999,10,6 shared_manifest=1 distinct_scripts=2 native=false armed=false")
     print(f"MAPID_M03_PLUGIN_FREE_SMOKE_COMPOSED maps=7 skipped={skipped} save_slots=0 ui_hooks=2 boot_modes=2 main_armed=false native=false")
 
