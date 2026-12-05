@@ -76,9 +76,14 @@ module BlueMusic
   end
   # Kanto-only compiled map scope. Never write to the Decades music config.
   KANTO_PATH='Data/blue-kanto-music.txt'
-  def self.kanto_region?
+  def self.kanto_region?(map_audio = false)
     return false unless defined?(BlueRegionalPolicy) && BlueRegionalPolicy.respond_to?(:state)
-    state=BlueRegionalPolicy.state
+    state = if map_audio && defined?(BlueRegionStart) &&
+               BlueRegionStart.respond_to?(:with_kanto_map_music_registry)
+              BlueRegionStart.with_kanto_map_music_registry { BlueRegionalPolicy.state }
+            else
+              BlueRegionalPolicy.state
+            end
     return true if state.is_a?(Hash) && state['current']=='KANTO'
     # The disposable standalone pilot has Kanto pilot.json, but deliberately
     # has no Data/blue-kanto-install.json (required by RegionalPolicy.state).
@@ -172,7 +177,7 @@ module BlueMusic
     [{},{},{},{},{},{},{}]
   end
   def self.kanto_audio_for(kind,key)
-    return nil unless kanto_region?
+    return nil unless kanto_region?(kind == 'map')
     scope,maps,battles,transports,defaults=kanto_data
     map_id=(kind=='map' ? key : ($game_map && $game_map.map_id))
     return nil unless map_id && scope.key?(map_id.to_i)

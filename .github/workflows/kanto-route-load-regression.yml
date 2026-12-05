@@ -1,0 +1,62 @@
+name: Kanto · custo das transições conectadas (somente fonte)
+on:
+  push:
+    branches: [qa/mapid-kanto-route-load-perf]
+    paths:
+      - '.github/workflows/kanto-route-load-regression.yml'
+      - 'scripts/music/BlueMusic.rb'
+      - 'scripts/battle_polish/RegionStart.rb'
+      - 'scripts/battle_polish/RegionTravel.rb'
+      - 'scripts/battle_polish/RegionalPolicy.rb'
+      - 'tests/kanto_route_load_perf.rb'
+permissions:
+  contents: read
+jobs:
+  route-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-route-load-perf'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comparar os hooks e a verificação real de 182 IDs, sem Game.exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          exact=424a6226e14617e2dd89a07e9b03bf44ef75b9bf
+          proof="$(mktemp -d)"
+          mkdir "$proof/base"
+          git archive "$exact" scripts/battle_polish/RegionStart.rb scripts/battle_polish/RegionTravel.rb scripts/battle_polish/RegionalPolicy.rb scripts/music/BlueMusic.rb | tar -x -C "$proof/base"
+          export PYTHONPATH="$PWD/qa/mapid_lab:$PWD/scripts/regions:$PWD"
+          python - "$proof" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          from kanto_reindexed_k06_native import render_gate
+          root = Path(sys.argv[1])
+          c = json.loads(Path("qa/mapid_lab/kanto_remap_candidate.json").read_bytes())
+          expected = {r["source_id"]:r["candidate_id"] for r in c["maps"].values()}
+          expected.update({r["source_id"]:r["candidate_id"]
+                           for r in c["supplements"]["k06_celadon_services"]["maps"].values()})
+          for folder, key in ((root/"base", "baseline"), (Path.cwd(), "candidate")):
+              source = (folder/"scripts/battle_polish/RegionStart.rb").read_text(encoding="utf-8-sig")
+              ruby, labels = render_gate(source, expected, qa=False)
+              if labels or "BLUE_MAPID_KR04D_NONCE" in ruby:
+                  raise SystemExit("unexpected QA gate in final runtime representation")
+              (root/(key+".rb")).write_text(ruby, encoding="utf-8")
+          PY
+          for source in scripts/battle_polish/{RegionStart,RegionTravel,RegionalPolicy}.rb scripts/music/BlueMusic.rb tests/kanto_route_load_perf.rb "$proof/"{baseline,candidate}.rb; do
+            ruby -c "$source"
+          done
+          registry=qa/mapid_lab/kanto_remap_candidate.json
+          ruby tests/kanto_route_load_perf.rb "$proof/base" "$proof/baseline.rb" "$registry" --baseline
+          ruby tests/kanto_route_load_perf.rb . "$proof/candidate.rb" "$registry"
+          ruby tests/region_map_transition_perf_runtime.rb scripts/battle_polish/RegionTravel.rb
+          ruby -I. tests/region_travel_runtime.rb tests/regions_data_fixture.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionTravel.rb
+          ruby tests/kanto_music_runtime.rb scripts/music/BlueMusic.rb
+          ruby tests/kanto_hm_gate_runtime.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionalPolicy.rb site/public/data/regions.json

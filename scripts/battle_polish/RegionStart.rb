@@ -396,6 +396,48 @@ module BlueRegionStart
     nil
   end
 
+  # Map setup and autoplay can run consecutively for several connected
+  # maps. Cache only a successful map-audio lookup; the title, travel,
+  # field moves and party rules keep using the full installation gate.
+  def self.with_kanto_map_music_registry
+    previous = Thread.current[:blue_kanto_map_music_registry]
+    Thread.current[:blue_kanto_map_music_registry] = true
+    yield
+  ensure
+    Thread.current[:blue_kanto_map_music_registry] = previous
+  end
+
+  def self.kanto_map_music_generation(spawn)
+    paths = ["Data", KANTO_INSTALL, "Data/blue-kanto-ready.txt"]
+    stamps = paths.map.with_index do |path, i|
+      info = File.lstat(path)
+      return nil unless i.zero? ? info.directory? : info.file?
+      # A recent directory change can share a timestamp on removable
+      # storage. Do not cache until that directory generation has settled.
+      return nil if i.zero? && Time.now - info.mtime < 2
+      [info.dev, info.ino, info.mode, info.size, info.mtime, info.ctime]
+    end
+    [spawn.dup, *stamps]
+  rescue IOError, SystemCallError
+    nil
+  end
+
+  def self.kanto_map_music_integrated?(spawn)
+    generation = kanto_map_music_generation(spawn)
+    return true if generation && generation == @kanto_map_music_generation
+    @kanto_map_music_generation = nil
+    maps = kanto_compact_maps(spawn)
+    return false unless maps
+    # Only cache plain filesystem maps. An RGSS archive or symbolic path
+    # may change without changing the Data directory's generation.
+    if generation && maps.values.all? { |id|
+      File.lstat(sprintf("Data/Map%03d.rxdata", id)).file? rescue false
+    } && kanto_map_music_generation(spawn) == generation
+      @kanto_map_music_generation = generation
+    end
+    true
+  end
+
   # Kanto must be genuinely merged into the MAIN installation before its
   # New Game option can start within the Decades executable. A standalone
   # pilot or a stray start marker is never sufficient.
@@ -421,6 +463,7 @@ module BlueRegionStart
     # No Ruby JSON dependency here: JoiPlay may expose a partial JSON
     # implementation which reports success but returns unusable data. The
     # 142/145-map scan above is stricter and is tied to the installer ready gate.
+    return kanto_map_music_integrated?(spawn) if Thread.current[:blue_kanto_map_music_registry]
     !kanto_compact_maps(spawn).nil?
   rescue StandardError
     false

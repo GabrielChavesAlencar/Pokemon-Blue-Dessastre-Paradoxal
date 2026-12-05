@@ -186,7 +186,14 @@ module BlueRegionalPolicy
   def self.auto_deposit
     current = state
     return false unless current && $player && $PokemonStorage
-    forbidden = $player.party.select { |pkmn| restricted?(pkmn) }
+    # state already verified the installation and active mode for a
+    # normal regional save. A standalone Kanto pilot did not pass that
+    # gate, so retain its existing no-auto-deposit behavior.
+    return true unless BlueRegions.active?
+    if File.file?("Kanto pilot.json")
+      return true unless defined?(BlueRegionTravel) && BlueRegionTravel.installed?
+    end
+    forbidden = $player.party.select { |pkmn| BlueRegionTravel.restricted_in_snapshot?(pkmn, current) }
     return true if forbidden.empty?
     survivors = $player.party.reject { |pkmn| forbidden.any? { |s| s.equal?(pkmn) } }
     return false unless survivors.any? { |pkmn| !pkmn.egg? && !pkmn.fainted? }

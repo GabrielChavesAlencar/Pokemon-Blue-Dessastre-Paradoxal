@@ -567,8 +567,13 @@ module BlueRegionTravel
       history = stored["travel_history"]
       return false unless history.is_a?(Array) && !history.empty?
     end
-    state = BlueRegions.snapshot
-    return false unless state && BlueRegions.known?(state["current"])
+    restricted_in_snapshot?(pkmn, BlueRegions.snapshot)
+  end
+
+  # Used only after the caller has validated an installed, active regional
+  # state. Reuse the same party rule without scanning the installation again.
+  def self.restricted_in_snapshot?(pkmn, state)
+    return false unless pkmn && state && BlueRegions.known?(state["current"])
     !BlueRegions.allow_specials?(state, state["current"], $player.badges) && special?(pkmn)
   end
 
