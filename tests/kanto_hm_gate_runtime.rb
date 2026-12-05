@@ -162,8 +162,9 @@ Dir.mktmpdir("kanto-hm-") do |folder|
     $bag.add(:HM04)
     check(pbPushThisBoulder && $boulder_pushed, "earned Strength cannot push boulder")
 
-    # Additional Kanto field HMs also require the badge, item and compatible species.
-    [[:FLASH, "BOULDER", :HM05], [:ROCKSMASH, "MARSH", :HM06],
+    # Two further Kanto HMs require the badge, item and compatible species.
+    # Flash is covered end-to-end in mapid_kanto_flash_runtime.rb.
+    [[:ROCKSMASH, "MARSH", :HM06],
      [:WATERFALL, "VOLCANO", :HM07]].each do |move, badge, item|
       check(BlueRegionalPolicy.field_result(move) == :badge, "#{move} without badge")
       BlueRegions.award($PokemonGlobal.blue_regions, "KANTO", badge)
@@ -193,4 +194,4 @@ Dir.mktmpdir("kanto-hm-") do |folder|
     check($player.get_pokemon_with_move(:SURF).nil?, "legacy move slot behavior changed")
   end
 end
-puts "PASS: isolated Kanto 7 HMs need regional badge + owned HM + compatible party Pokemon; no move slot required"
+puts "PASS: isolated Kanto 6 HMs need regional badge + owned HM + compatible party Pokemon; no move slot required"

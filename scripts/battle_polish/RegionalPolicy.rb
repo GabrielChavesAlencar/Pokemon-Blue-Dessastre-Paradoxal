@@ -14,7 +14,7 @@ module BlueRegionalPolicy
     :FLY=>[:HM02, :HMFLY],
     :SURF=>[:HM03, :HMSURF],
     :STRENGTH=>[:HM04, :HMSTRENGTH],
-    :FLASH=>[:HM05, :HMFLASH],
+    :FLASH=>[:HMFLASH, :HM05].freeze,
     :ROCKSMASH=>[:HM06, :HMROCKSMASH],
     :WATERFALL=>[:HM07, :HMWATERFALL]
   }.freeze
@@ -46,6 +46,12 @@ module BlueRegionalPolicy
   # The regional badge/event is checked FIRST. For the isolated Kanto
   # pilot, the tool is the actual HM item in the Bag, AND an able party
   # member whose species can learn the move. No move slot is required.
+  def self.flash_hm?(item_id)
+    return false unless defined?(GameData::Item) && GameData::Item.respond_to?(:try_get)
+    item = GameData::Item.try_get(item_id)
+    !!(item && item.is_HM? && item.move == :FLASH)
+  end
+
   def self.hm_owned?(move)
     move_id = move.to_s.upcase.to_sym
     return false unless $bag && defined?(GameData::Item)
@@ -53,7 +59,8 @@ module BlueRegionalPolicy
     # using GameData's canonical Move metadata (Rock Climb, Defog, Dive).
     ids = KANTO_HM_ITEMS.fetch(move_id, [])
     return true if ids.any? { |item|
-      GameData::Item.exists?(item) && $bag.has?(item)
+      identified = move_id == :FLASH ? flash_hm?(item) : GameData::Item.exists?(item)
+      identified && $bag.has?(item)
     }
     return false unless GameData::Item.respond_to?(:each)
     # Use the block form: some Essentials registry iterators return nil
@@ -152,6 +159,28 @@ module BlueRegionalPolicy
     return true if BlueHoennPilot.dive_position_ready?
     pbMessage(_INTL("Aqui não há passagem entre a superfície e o fundo do mar.")) if show_message
     false
+  end
+
+  # Essentials' party menu enumerates equipped moves only. A separate
+  # overworld command runs the same native animation/lighting callbacks
+  # for an eligible teammate without modifying its move slots.
+  def self.kanto_flash_menu_pokemon
+    return nil unless state&.fetch("current") == "KANTO" &&
+                      $game_map && $game_map.metadata&.dark_map &&
+                      $PokemonGlobal && !$PokemonGlobal.flashUsed
+    darkness = $game_temp && $game_temp.darkness_sprite
+    return nil unless darkness && !darkness.disposed?
+    return nil unless field_result(:FLASH) == :allowed
+    compatible_pokemon(:FLASH)
+  end
+
+  def self.use_kanto_flash_from_menu(menu)
+    pokemon = kanto_flash_menu_pokemon
+    return false unless pokemon && pbCanUseHiddenMove?(pokemon, :FLASH) &&
+                        pbConfirmUseHiddenMove(pokemon, :FLASH)
+    menu.pbEndScene
+    pbUseHiddenMove(pokemon, :FLASH)
+    true
   end
 
   def self.with_field(move)
@@ -376,6 +405,14 @@ module BlueRegionalPolicy
     Battle::CatchAndStoreMixin.prepend(CaughtPokemon)
     EventHandlers.add(:on_enter_map, :blue_region_auto_deposit,
                       proc { |*args| BlueRegionalPolicy.auto_deposit })
+    if defined?(MenuHandlers)
+      MenuHandlers.add(:pause_menu, :blue_kanto_flash, {
+        "name" => _INTL("Usar Flash"),
+        "order" => 32,
+        "condition" => proc { !!BlueRegionalPolicy.kanto_flash_menu_pokemon },
+        "effect" => proc { |menu| BlueRegionalPolicy.use_kanto_flash_from_menu(menu) }
+      })
+    end
     @installed = true
   end
 end
