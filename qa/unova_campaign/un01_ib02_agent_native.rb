@@ -38,11 +38,20 @@ module BlueUnovaIB02QA
 
   def self.npc
     agents=$game_map.events.values.select do |e|
-      e.trigger==0 && (e.list || []).any? do |cmd|
-        cmd.code==355 && cmd.parameters==["BlueRegionTravel.agent(true)"]
+      e.trigger==0 && Array(e.list).any? do |cmd|
+        cmd.code==355 && cmd.parameters[0].to_s=="BlueRegionTravel.agent(true)"
       end
     end
-    W.require!(agents.size==1,"wrong physical agent count on #{$game_map.map_id}: #{agents.size}")
+    unless agents.size==1
+      recognized=$game_map.events.values.filter_map do |event|
+        next unless event.name.to_s.match?(/agente/i) ||
+                    Array(event.list).any? { |c| c.code==355 && c.parameters[0].to_s.include?("BlueRegionTravel") }
+        [event.id,event.name,event.trigger,event.x,event.y]
+      end
+      raise "wrong physical agent count on #{$game_map.map_id}: #{agents.size}; " +
+            "region=#{BlueRegions.snapshot&.fetch('current',nil)} expected=#{BlueRegionTravel.agent_map_id(BlueRegions.snapshot&.fetch('current',nil))} " +
+            "candidate_events=#{recognized.inspect}"
+    end
     agents.fetch(0)
   end
 
