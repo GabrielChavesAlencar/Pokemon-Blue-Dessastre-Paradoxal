@@ -1,0 +1,94 @@
+name: "MapID Galar - Bede duelo descartavel vitoria e derrota no Game.exe isolado"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03-bede-native-duel-draft]
+    paths:
+      - '.github/workflows/mapid-galar-b03-bede-native-duel.yml'
+      - 'qa/mapid_lab/galar_b03_bede_native_duel.*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: blue-mapid-heavy-windows
+  cancel-in-progress: false
+jobs:
+  visual-native:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03-bede-native-duel-draft'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    env:
+      PYTHONUTF8: '1'
+      BLUE_GALAR_BEDE_NATIVE_AUTHORIZED: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verificar a prova estática fixada sem baixar assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $proved = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/47512945312" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $proved.status -ne 'completed' -or $proved.conclusion -ne 'success' -or $proved.head_sha -ne 'c8bb79b9c344646e97e905907490712e978c234d') { throw 'Comprovação GameData de Bede diferente.' }
+          $visual = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/47507194547" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $visual.status -ne 'completed' -or $visual.conclusion -ne 'success' -or $visual.head_sha -ne '0cb976113997609b18a47776e186e24e48849d42') { throw 'Prova visual anterior diferente.' }
+          $src = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/47507793173" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $src.status -ne 'completed' -or $src.conclusion -ne 'success' -or $src.head_sha -ne '078b72a8c1fbe056cf8a511d78151affc5ba536b') { throw 'Prova de fonte diferente.' }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar alocação explícita de IDs no piloto
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      - name: Construir Base Decades e piloto Kanto descartáveis
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'A base fixada de QA não pôde ser preparada.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
+          python scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+      - name: Reconstruir os mapas com o cadastro candidato, em outra pasta
+        run: |
+          python qa/mapid_lab/galar_b03_bede_native_duel.py --prepare-kanto "$env:RUNNER_TEMP/blue-galar-bede-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem verificação estrutural completa do candidato.' }
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-galar-bede-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-galar-bede-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Baixar apenas a frente autorizada de Brumirage sem alterar os bytes
+        run: |
+          $front = Join-Path $env:RUNNER_TEMP 'blue-bede-credited-front.png'
+          if (Test-Path $front) { throw 'Retrato já existe no runner.' }
+          Invoke-WebRequest -UseBasicParsing 'https://play.pokemonshowdown.com/sprites/trainers/bede.png' -OutFile $front
+          if ((Get-FileHash $front -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'a47086921dd6cccef8046a3386f625bcd0bf8972ef8f06c5d81d96f71acb3ec0') { throw 'Retrato não autenticado.' }
+      - name: Observar dados restaurados, time real e três saídas bloqueadas no Game.exe descartável
+        run: |
+          ruby -c qa/mapid_lab/galar_b03_bede_native_duel.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador Ruby inválido.' }
+          python qa/mapid_lab/galar_b03_bede_native_duel.py .blue-work/kanto-mapid-reindexed-178 "$env:RUNNER_TEMP/blue-galar-bede-kanto.json" "$env:RUNNER_TEMP/blue-galar-bede-mesa" "$env:RUNNER_TEMP/blue-galar-bede-native.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação de Bede visível e inerte no Game.exe.' }
+      - name: Anexar só recibo de teste
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-galar-b03-bede-field-native-proof
+          path: ${{ runner.temp }}/blue-galar-bede-native.json
+          if-no-files-found: error
+          retention-days: 5
