@@ -374,6 +374,40 @@ module BlueUnovaNativeGym
     nil
   end
 
+  # Command 355 runs through the native interpreter with no map or event id.
+  # The listener exists only until that one interpreter completes.
+  def self.detached_plate_signal(name)
+    port=@detached_plate_listener
+    return false unless port
+    port.call(name)
+  end
+
+  def self.dispatch_detached_plate(probe,name,&listener)
+    need(%w[FIRE WATER GRASS].include?(name) && !@detached_plate_listener &&
+         probe.map_id==0 && probe.events.empty?,"plate command must remain detached")
+    prior_map,prior_temp=$game_map,$game_temp
+    begin
+      $game_map=probe
+      $game_temp=Game_Temp.new
+      list=[RPG::EventCommand.new(355,0,["BlueUnovaNativeGym.detached_plate_signal(#{name.inspect})"]),
+            RPG::EventCommand.new(0,0,[])]
+      called=0
+      @detached_plate_listener=->(signal) do
+        called+=1
+        listener.call(signal)
+      end
+      interpreter=Interpreter.new(0,false)
+      interpreter.setup(list,0,0)
+      interpreter.update
+      need(called==1 && !interpreter.running? && probe.events.empty?,
+           "native interpreter did not run exactly one detached plate command")
+    ensure
+      @detached_plate_listener=nil
+      $game_map=prior_map
+      $game_temp=prior_temp
+    end
+  end
+
   def self.prove_native_plates(probes)
     entry=[11,29]
     leader=[11,5]
@@ -388,6 +422,21 @@ module BlueUnovaNativeGym
     pos=entry
     stage=0
     touched=[]
+    interpreter_calls=0
+    dispatch=->(name) do
+      dispatch_detached_plate(probes.fetch(stage),name) do |signal|
+        interpreter_calls+=1
+        if stage==0 && pos==water && signal=="WATER"
+          touched<<signal
+          stage=1
+        elsif stage==1 && pos==grass && signal=="GRASS"
+          touched<<signal
+          stage=2
+        end
+      end
+    end
+    dispatch.call("GRASS")
+    need(stage==0,"remote plate opened a curtain")
     visit=->(goal,avoid=[]) do
       path=native_path(probes.fetch(stage),pos,goal,avoid)
       need(path && path.length>0,"native plate route became unreachable at #{goal.inspect}")
@@ -398,13 +447,8 @@ module BlueUnovaNativeGym
         need(current.passableStrict?(*pos,dir) && current.passableStrict?(*next_cell,10-dir),
              "native plate progression includes an invalid step")
         pos=next_cell
-        if stage==0 && pos==water
-          touched<<"WATER"
-          stage=1
-        elsif stage==1 && pos==grass
-          touched<<"GRASS"
-          stage=2
-        end
+        dispatch.call("WATER") if stage==0 && pos==water
+        dispatch.call("GRASS") if stage==1 && pos==grass
       end
       need(pos==goal,"native movement did not end on its requested tile")
       path.length
@@ -412,17 +456,22 @@ module BlueUnovaNativeGym
     lengths=[]
     lengths<<visit.call(guide,[water,grass])
     lengths<<visit.call(wrong1,[water,grass])
+    dispatch.call("FIRE")
     need(stage==0 && native_path(probes[0],pos,entry,[water]),"wrong first plate traps or advances")
     lengths<<visit.call(water,[grass])
+    dispatch.call("WATER")
     need(stage==1 && native_path(probes[1],pos,leader,[]).nil?,"one curtain admits the leader")
     lengths<<visit.call(wrong2,[grass])
+    dispatch.call("FIRE")
     need(stage==1,"wrong second plate advances")
     lengths<<visit.call(grass)
+    dispatch.call("GRASS")
     need(stage==2 && pos!=leader && touched==["WATER","GRASS"],"bad second plate transition")
     lengths<<visit.call(leader)
     lengths<<visit.call(entry)
     need(pos==entry && lengths==[8,4,5,14,10,13,24],"wrong native plate or exit walk: #{lengths.inspect}")
-    [touched.join(":"),lengths.join(":")]
+    need(interpreter_calls==7 && touched.size==2,"detached plate command count changed")
+    [touched.join(":"),lengths.join(":"),interpreter_calls]
   end
 
   def self.prove(profile)

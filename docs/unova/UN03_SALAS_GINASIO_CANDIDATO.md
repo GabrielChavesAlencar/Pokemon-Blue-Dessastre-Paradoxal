@@ -27,3 +27,7 @@ Um ensaio independente combina apenas as plantas em memória: Rota 2 → Striato
 ## Diagnóstico do motor
 
 O Game.exe apontou que uma janela decorativa herdada da planta genérica encobria a parede na célula (3,1): camada inferior de parede bloqueada, mas camada superior passável com prioridade zero. Foram removidas as decorações herdadas **apenas da amostra de colisão**, sem mudar a paleta compartilhada, o tileset de Kanto ou mapa instalado. A confirmação passa pelo mesmo motor.
+
+## Caminhada e comandos de placas no motor isolado
+
+[Windows 47567853940](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47567853940), job 145823605159, revisão `e16eb5011c64b5181302901929b9b9121bd679a5`: `UNOVA_UN03_GYM_PLATE_WALK_NATIVE_UNINDEXED_ONLY`. Passos reais de colisão do motor, ordem Água/Planta, 24 passos de volta. O mapa não foi montado. A rodada seguinte usa o interpretador nativo para despachar comandos de teste: dois acertos e cinco recusas (distância, ordem ou repetição), sem instalar gatilho de placa nem registrar mapa ou evento. Não é prova de toque em um evento de campanha.
