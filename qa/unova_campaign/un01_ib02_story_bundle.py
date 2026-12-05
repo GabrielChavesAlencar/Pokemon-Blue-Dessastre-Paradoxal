@@ -19,6 +19,23 @@ MODULE=re.compile(rb"(?m)^module (BlueUnova[A-Za-z0-9_]+)\b")
 CALL=re.compile(rb"\b(BlueUnova[A-Za-z0-9_]+)(?=[:.])")
 SOURCE=Path(__file__).resolve().parent
 
+def integrated_demo(raw):
+    # The integrated wild-battle pipeline may replace the seed Pokémon.
+    # Configure and identify the actual Patrat after the native send-out.
+    start=b"      battle.send(:pbStartBattleSendOut,sendouts)\n"
+    identity=b"caught[0].equal?(target)"
+    require(raw.count(start)==1 and raw.count(identity)==1,"Patrat demonstration framing drift")
+    setup=b"""      lesson_target=battle.battlers[1]
+      return false unless lesson_target && lesson_target.pokemon &&
+                          lesson_target.pokemon.species==:PATRAT && !lesson_target.fainted?
+      active_patrat_id=lesson_target.pokemon.personalID
+      lesson_target.hp=1
+      lesson_target.status=:SLEEP
+"""
+    verdict=b"caught[0].species==:PATRAT && caught[0].personalID==active_patrat_id && caught[0].poke_ball==:POKEBALL"
+    return raw.replace(start,start+setup,1).replace(identity,verdict,1)
+
+
 def compose(game):
     scripts=[]
     declared=set()
@@ -29,7 +46,7 @@ def compose(game):
                 b"Game.start_new" not in raw and b"SaveData::SAVE_DIR" not in raw,
                 "invalid or duplicate candidate handler: "+name)
         declared.add(modules[0])
-        scripts.append(raw)
+        scripts.append(integrated_demo(raw) if name=="un02_capture_demo.rb" else raw)
     calls,art=set(),set()
     edges=[]
     for number in sorted(MAPS):

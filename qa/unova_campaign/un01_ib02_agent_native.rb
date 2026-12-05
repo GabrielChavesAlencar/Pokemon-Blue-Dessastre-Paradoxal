@@ -438,7 +438,12 @@ module BlueUnovaIB02QA
           end
         when :pbCaptureCalc
           if event.event==:return
-            BlueUnovaIB02QA.trace_line("native demo capture calculation: #{event.return_value.inspect}")
+            battler=event.binding.local_variables.filter_map do |name|
+              value=event.binding.local_variable_get(name)
+              value if value.is_a?(Battle::Battler)
+            end.first
+            state=battler ? " specimen=#{battler.pokemon.species} hp=#{battler.hp} status=#{battler.status}" : ""
+            BlueUnovaIB02QA.trace_line("native demo capture calculation: #{event.return_value.inspect}#{state}")
           end
         end
       end
