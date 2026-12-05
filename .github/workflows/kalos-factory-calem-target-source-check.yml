@@ -85,7 +85,9 @@ jobs:
           exact=Marshal.load(File.binread(File.join(root,"Scripts.rxdata"))).find { |row| row[1]=="Scene_ChooseCommands" }
           source=Zlib::Inflate.inflate(exact.fetch(2)).gsub("\r\n","\n")
           %w[pbCreateTargetTexts pbFirstTarget pbChooseTarget].each do |name|
-            Scene.class_eval(source[/^  def #{name}\(.*?^  end$/m] or raise "native selector source absent", "VerifiedStockTarget", 1)
+            snippet=source[/^  def #{name}\(.*?^  end$/m]
+            raise "native selector source absent" unless snippet
+            Scene.class_eval(snippet, "VerifiedStockTarget", 1)
           end
           scene=Scene.new
           scene.extend(proof::NativeInputs)
