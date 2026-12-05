@@ -23,6 +23,8 @@ jobs:
           python-version: '3.12'
       - name: Consultar o endpoint WASAPI padrão sem ativá-lo
         shell: python
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: |
           import json
           import os
