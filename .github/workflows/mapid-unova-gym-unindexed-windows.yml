@@ -1,4 +1,4 @@
-name: Unova - derrota e revanche nativas no ginásio de QA
+name: Unova - derrota e revanche nativas nos três líderes de QA
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]

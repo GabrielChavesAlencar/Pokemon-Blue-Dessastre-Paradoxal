@@ -202,13 +202,12 @@ module BlueUnovaNativeGym
     [t.state.size,denied,quantities.join(":")]
   end
 
-  def self.prove_gym_loss_retry
-    id=:UNOVA_QA_CHILI
+  def self.prove_one_gym(row, finisher)
+    leader=row[1]
+    id=(:"UNOVA_QA_#{leader}")
     need(!GameData::TrainerType.exists?(id),"QA trainer type already exists")
     GameData::TrainerType.register({id: id, real_name: "Gym Leader QA", gender: 0,
                                     base_money: 0, skill_level: 32})
-    row=load_data(FIXTURE+"/bw1-rosters.dat").find { |row| row[0]=="SNIVY" }
-    need(row && row[1]=="CHILI","wrong first-gym specimen")
     basic_scene=Class.new(Battle::DebugSceneNoVisuals) do
       attr_reader :rounds, :result
       def pbBeginCommandPhase
@@ -228,12 +227,12 @@ module BlueUnovaNativeGym
     $player=Player.new("QA",id)
     $bag=PokemonBag.new
     order=DreamyardTrial.new($bag)
-    attempts=[[:MAGIKARP,1,:SPLASH],[:BLASTOISE,50,:SURF]].map do |species,lv,move|
+    attempts=[[:MAGIKARP,1,:SPLASH],finisher].map do |species,lv,move|
       mon=Pokemon.new(species,lv)
       mon.hp=1 if species==:MAGIKARP
       mon.moves.replace([Pokemon::Move.new(move)])
       $player.party.replace([mon])
-      foe=NPCTrainer.new("Chili",id)
+      foe=NPCTrainer.new(leader.capitalize,id)
       foe.party.replace(row[3].map do |species,level,moves,_|
         member=Pokemon.new(species.to_sym,level)
         member.moves.replace(moves.map { |id| Pokemon::Move.new(id.to_sym) })
@@ -261,7 +260,24 @@ module BlueUnovaNativeGym
       decision
     end
     need(attempts==[2,1] && order.state=={trio:true},"wrong native decision sequence")
-    ["2:1",1]
+    attempts.join(":")
+  end
+
+  def self.prove_gym_loss_retry
+    rows=load_data(FIXTURE+"/bw1-rosters.dat").to_h { |row| [row[0],row] }
+    specs={
+      "SNIVY"=>["CHILI",[:BLASTOISE,50,:SURF]],
+      "OSHAWOTT"=>["CILAN",[:BLASTOISE,50,:ICEBEAM]],
+      "TEPIG"=>["CRESS",[:RAICHU,50,:THUNDERBOLT]]
+    }
+    need(rows.keys.sort==specs.keys.sort,"wrong battle sample")
+    outcomes=specs.map do |starter,(leader,finisher)|
+      row=rows.fetch(starter)
+      need(row[1]==leader,"starter selected the wrong battle")
+      prove_one_gym(row,finisher)
+    end
+    need(outcomes==["2:1"]*3,"one or more leaders allowed a wrong result")
+    [outcomes.join("/"),outcomes.size]
   end
 
   def self.prove(profile)

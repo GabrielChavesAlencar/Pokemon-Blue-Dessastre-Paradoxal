@@ -17,7 +17,7 @@ from un03_striaton_gym_floorplan import ENTRY, HEIGHT, LEADER_TALK, WIDTH, tile_
 from un03_striaton_gym_native_geometry import geometry_variant
 from windows_boot import patch
 
-MARKER="UNOVA_UN03_GYM_DETACHED_NATIVE_LOSS_RETRY_OK"
+MARKER="UNOVA_UN03_ALL_GYM_LEADERS_DETACHED_NATIVE_LOSS_RETRY_OK"
 
 
 def write(path,raw):
@@ -98,7 +98,7 @@ def prove():
         cells=sum(map(len,circuit[b"masks"].values()))
         legs=":".join(str(row[-1]) for row in circuit[b"legs"])
         home=circuit[b"home"]
-        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1,1" and
+        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1/2:1/2:1,3" and
                 not any((profile/"saves").iterdir()),"gym native collision receipt or save scope changed")
     require(sha256(index.read_bytes()).hexdigest()==before and
             sha256(items.read_bytes()).hexdigest()==before_items and
@@ -108,8 +108,9 @@ def prove():
     print(MARKER,json.dumps({"version":"BW1_WHITE","native_species_members":6,"native_exact_moves":12,
                              "trainer_variants":3,"native_bag":True,"contract_milestones":6,
                              "denied_paths":13,"item_quantities":[1,1,1],"scratch_key_items":2,
-                             "stock_catalog_unchanged":True,"c_gear_network":False,"scratch_trainer_types":1,"battles_executed":2,"results":[2,1],
-                             "symbolic_trio_claims":1,"campaign_balance_used":False,
+                             "stock_catalog_unchanged":True,"c_gear_network":False,"scratch_trainer_types":3,"battles_executed":6,
+                             "results_by_leader":{"CHILI":[2,1],"CILAN":[2,1],"CRESS":[2,1]},
+                             "symbolic_trio_claims":3,"campaign_balance_used":False,
                              "gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
                              "southern_return_steps":home,"circuit_still_unmounted":True,
                              "gym_variants":3,"open_walk_steps":expected,
