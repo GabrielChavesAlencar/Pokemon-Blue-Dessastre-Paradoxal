@@ -1,0 +1,48 @@
+name: Unova - colisões nativas do rascunho de ginásio
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-gym-unindexed-windows.yml'
+      - 'qa/unova_campaign/un03_striaton_gym_engine.py'
+      - 'qa/unova_campaign/un03_striaton_gym_engine.rb'
+permissions:
+  contents: read
+jobs:
+  collision-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar motor original e renderizador de QA
+        shell: pwsh
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $stock = Join-Path $env:RUNNER_TEMP 'blue-unova-gym-stock'
+          git init --quiet $stock
+          if ($LASTEXITCODE) { throw 'Falha ao preparar checkout descartável' }
+          git -C $stock config core.longpaths true
+          git -C $stock fetch --quiet --depth=1 --no-tags 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE) { throw 'Falha na fonte original do motor' }
+          git -C $stock checkout --quiet --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE) { throw 'Falha ao abrir revisão fixada' }
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-unova-gym-mesa.7z'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-unova-gym-mesa'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de QA inesperado.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE) { throw 'Falha ao extrair renderer de QA' }
+      - name: Verificar colisões sem MapID ou montagem
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python qa/unova_campaign/un03_striaton_gym_engine.py

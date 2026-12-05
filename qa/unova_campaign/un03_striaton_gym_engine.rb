@@ -1,0 +1,73 @@
+# Actual RGSS Game_Map passage checker on unindexed, private memory probes.
+module BlueUnovaNativeGym
+  FIXTURE="QA_UnovaGymSpecimen"
+  DIRS={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
+
+  def self.need(ok,message)
+    raise message unless ok
+  end
+
+  def self.distance(probe,a,b)
+    seen={a=>0}
+    queue=[a]
+    until queue.empty?
+      xy=queue.shift
+      return seen[xy] if xy==b
+      DIRS.each do |d,(dx,dy)|
+        nxt=[xy[0]+dx,xy[1]+dy]
+        next if seen.key?(nxt) || !probe.valid?(*nxt)
+        next unless probe.passableStrict?(*xy,d) && probe.passableStrict?(*nxt,10-d)
+        seen[nxt]=seen[xy]+1
+        queue<<nxt
+      end
+    end
+    nil
+  end
+
+  def self.prove(profile)
+    cfg=load_data(FIXTURE+"/layout.dat")
+    nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
+    need(cfg.fetch("nonce")==nonce && nonce.match?(/\A[0-9a-f]{32}\z/) &&
+         Dir.empty?(File.join(profile,"saves")),"invalid private specimen")
+    tiles=load_data(FIXTURE+"/tiles.dat")
+    distances=[]
+    count=0
+    cfg.fetch("states").each_with_index do |mask,n|
+      raw=load_data(FIXTURE+"/curtain-#{n}.dat")
+      need(raw.is_a?(RPG::Map) && raw.width==23 && raw.height==31 &&
+           raw.events.empty? && raw.encounter_list.empty? && raw.tileset_id==1,"invalid native specimen")
+      palette=tiles.fetch(raw.tileset_id)
+      probe=Game_Map.new
+      need(probe.map_id==0,"unindexed probe was mounted")
+      probe.instance_variable_set(:@map,raw)
+      probe.instance_variable_set(:@events,{})
+      probe.instance_variable_set(:@passages,palette.passages)
+      probe.instance_variable_set(:@priorities,palette.priorities)
+      probe.instance_variable_set(:@terrain_tags,palette.terrain_tags)
+      raw.height.times do |y|
+        raw.width.times do |x|
+          need(DIRS.keys.all? { |d| probe.passableStrict?(x,y,d)==mask.fetch(x+y*raw.width) },
+               "native collision differs at #{[x,y].inspect} in state #{n}")
+          count+=1
+        end
+      end
+      a,b=cfg.values_at("entry","leader")
+      dist=distance(probe,a,b)
+      need(distance(probe,b,a)==dist && (n<2 ? dist.nil? : dist==24),"wrong physical corridor")
+      distances<<(dist || "none")
+    end
+    File.open(File.join(profile,"collision.txt"),"wbx") do |out|
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length].join(","))
+    end
+  end
+end
+
+begin
+  $DEBUG=false
+  profile=File.realpath(ENV.fetch("BLUE_UNOVA_NATIVE_GYM"))
+  BlueUnovaNativeGym.prove(profile)
+rescue Exception => error
+  File.binwrite(File.join(ENV.fetch("BLUE_UNOVA_NATIVE_GYM"),"error.txt"),error.full_message)
+  exit! 1
+end
+exit
