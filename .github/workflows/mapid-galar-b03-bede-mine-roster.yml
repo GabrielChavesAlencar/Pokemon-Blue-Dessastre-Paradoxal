@@ -1,0 +1,33 @@
+name: "Galar B03 Bede first-Mine roster - source only"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03-bede-mine-roster]
+    paths:
+      - '.github/workflows/mapid-galar-b03-bede-mine-roster.yml'
+      - 'qa/mapid_lab/*galar_b03_bede_mine_roster*'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test isolated roster ordering and refusal controls
+        run: python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_b03_bede_mine_roster.py' -v
+      - name: Audit exact pinned PBS and unchanged credited artwork without storing or redistributing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          I=$(mktemp -d)
+          trap 'rm -rf -- "$I"' EXIT
+          D=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          curl --proto '=https' -fsSL --max-time 45 --retry 2 --max-filesize 3000000 "$D/PBS/pokemon.txt" -o "$I/species.txt"
+          curl --proto '=https' -fsSL --max-time 45 --retry 2 --max-filesize 3000000 "$D/PBS/moves.txt" -o "$I/moves.txt"
+          curl --proto '=https' -fsSL --max-time 45 --retry 2 --max-filesize 3000000 "$D/PBS/trainer_types.txt" -o "$I/types.txt"
+          curl --proto '=https' -fsSL --max-time 45 --retry 2 --max-filesize 3000000 "$D/PBS/trainers.txt" -o "$I/trainers.txt"
+          curl --proto '=https' -fsSL --max-time 30 --retry 2 --max-filesize 100000 'https://play.pokemonshowdown.com/sprites/trainers/bede.png' -o "$I/portrait.png"
+          python3 qa/mapid_lab/galar_b03_bede_mine_roster.py "$I"
