@@ -40,8 +40,11 @@ module GameData
   end
 end
 def _INTL(text,*); text; end
-def pbMessage(_text, choices=nil, *)
-  return nil unless choices
+def pbMessage(text, choices=nil, *)
+  unless choices
+    $on_line.call(text) if $on_line
+    return nil
+  end
   hook,$on_menu=$on_menu,nil; hook.call if hook
   $answer
 end
@@ -60,6 +63,9 @@ tower::QUIZ_EVENTS.each_with_index do |(id,name,x,y),idx|
   kind,names=tower::OPPONENTS[idx]
   names.each { |name| check(data.include?("(\"#{kind}\", \"#{name}\","),"quiz opponent absent in PBS") }
 end
+id,name,x,y=tower::CLEMONT_EVENT
+check(data.scan("(#{id}, (#{x}, #{y}), \"#{name}\", \"clemont\")").length==1,
+      "Clemont authored contact differs")
 answers=["Pikachu","Fletchling","Panpour","Vivillon"]
 answers.each_with_index do |answer,i|
   check(tower.question(i)[1][tower::CORRECT[i]]==answer,"author's current answer text changed")
@@ -131,18 +137,55 @@ Dir.mktmpdir("kalos-k08-prism-source") do |fixture|
             $fights.last==[kind,names[$answer],0],"correct win missing or duplicated")
     end
     check(tower.arena_open? && !tower.voltage_open?,"four stations awarded leader badge")
+    kind=[:BLUE_KALOS_PRISM_LEADER,"Clemont",0]
+    check(!tower.clemont && !$fights.include?(kind),"quiz tile reached leader after four wins")
+
+    # 5153 is the canonical reserved Arena, not a new install/reservation.
+    id,name,x,y=tower::CLEMONT_EVENT
+    mapid=5153
+    arena=Event.new(id,name,mapid,x,y)
+    arena_map=Struct.new(:map_id,:events).new(mapid,{id=>arena})
+    $game_map=arena_map
+    $game_player.event=arena.dup
+    check(!tower.clemont && !$fights.include?(kind),"copied object reached Clemont")
+    $game_player.event=arena
+    arena.x=x+1
+    check(!tower.clemont && !$fights.include?(kind),"wrong arena tile launched battle")
+    arena.x=x
+    arena.map_id=5155
+    check(!tower.clemont && !$fights.include?(kind),"foreign quiz map ID passed arena guard")
+    arena.map_id=mapid
+    $on_line=->(line) { $game_player.event=nil if line.include?("estratégia") }
+    check(!tower.clemont && !$fights.include?(kind),"stale contact after intro launched battle")
+    $game_player.event=arena
+    $on_line=nil
     $outcome=2
-    check(!tower.clemont && !tower.voltage_open?, "leader defeat gave Voltage")
-    $outcome=1; $move=:WRONG
+    check(!tower.clemont && !tower.voltage_open? && $fights.count(kind)==1,"leader defeat gave Voltage")
+
+    $outcome=1
+    $on_battle=-> { $game_player.event=nil }
+    check(!tower.clemont && !tower.voltage_open? && $fights.count(kind)==2,"won after losing contact set badge")
+    $game_player.event=arena
+    $on_line=->(line) do
+      if line.include?("estratégia")
+        check(!tower.clemont,"nested battle call accepted")
+      elsif line.include?("conquistou")
+        $game_player.event=nil
+      end
+    end
     check(tower.clemont && tower.voltage_open? && $received.empty? &&
           state["achievements"]=={"KALOS"=>["VOLTAGE"]} && $player.badges==prior,
-          "Clemont reward leaked to wrong move or badge scope changed")
+          "Clemont win was not local or notified prize outside the arena")
+    $on_line=nil
+    check(!tower.clemont && $received.empty?,"remote TM retry accepted after an actual win")
+    $game_player.event=arena
+    $move=:WRONG
+    check(!tower.clemont && $received.empty?,"wrong item move was accepted")
     $move=:THUNDERBOLT; $accept=false
     check(!tower.clemont && !local.key?("prism_tm24_received"),"full bag set Thunderbolt")
     $accept=true
-    check(tower.clemont && !tower.clemont && $received==[:TM24] &&
-          $fights.count([:BLUE_KALOS_PRISM_LEADER,"Clemont",0])==2,
+    check(tower.clemont && !tower.clemont && $received==[:TM24] && $fights.count(kind)==3,
           "TM24 retry duplicated reward or leader rematch")
   end
 end
-puts "KALOS_K08_SOURCE_PRISM_OK blackout=closed stations=4 pbs=12 wrong_answers=no_clear stale_predecessor_or_contact=denied voltage=kalos_only tm24=once"
+puts "KALOS_K08_SOURCE_PRISM_OK blackout=closed stations=4 pbs=12 wrong_answers=no_clear stale_predecessor_or_contact=denied clemont_contact=authored stale_intro_or_battle=denied voltage=kalos_only tm24=contact_once"
