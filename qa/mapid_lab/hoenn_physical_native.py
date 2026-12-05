@@ -266,9 +266,11 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
         clean_env["BLUE_MAPID_PHYSICAL_PROLOGUE_QA"] = "1"
     clean_env.update(BLUE_MAPID_FIVE_SAVES=str(saves), BLUE_MAPID_HOENN_GAME=str(game),
                      GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
-    fixes = installed and os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-iniciais-hoenn-fixes"
+    fixes = installed and os.getenv("GITHUB_REF") in (
+        "refs/heads/qa/mapid-iniciais-hoenn-fixes", "refs/heads/qa/mapid-physical-installer-parity")
     if fixes:
         clean_env["BLUE_MAPID_HOENN_FIXES_QA"] = "1"
+    expect_bgm = installed and os.getenv("BLUE_MAPID_HOENN_VERIFIED_BGM_QA") == "1"
     launch = {}
     for mode in ("new", "continue"):
         proof = root / mode
@@ -309,6 +311,8 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
                         launch["identity"] = observe("identity")
                     observe("initial", "HOENN,2004,25,6,2,empty", timeout=75)
                     observe("field_ready", "2004,25,6")
+                    if expect_bgm:
+                        observe("verified_bgm_2004", "BLUE_HOENN_Littleroot", timeout=20)
                     opening.walk_to(2004, 5, "use")
                     d.need(opening.checkpoint("clock", seconds=30, advance=True) == "2004,26,4", "wrong clock observation")
                     opening.walk_to(2004, 1, "touch")
@@ -322,8 +326,13 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
                            "wrong physical mother observation")
                     opening.walk_to(2004, 3, "touch")
                     observe("left_home", "2000,5,9")
+                    if expect_bgm:
+                        observe("verified_bgm_2000", "BLUE_HOENN_Littleroot", timeout=20)
                     opening.walk_to(2000, "north", "edge")
                     d.need(observe("seam").startswith("2001,"), "wrong destination at physical Route 101 seam")
+                    if expect_bgm:
+                        observe("verified_bgm_2001", "BLUE_HOENN_f4e32dc5c357be3d", timeout=20)
+                        print("MAPID_HOENN_BGM_NATIVE_OK home=1 littleroot=1 route101=1", flush=True)
                     opening.walk_to(2001, 1, "touch")
                     d.need(opening.checkpoint("birch", seconds=30, advance=True) == "2001,10,18", "wrong Birch trigger")
                     opening.walk_to(2001, 5, "use")

@@ -319,6 +319,15 @@ module BlueMapIDHoennPhysicalQA
       mark("field_ready",pos.join(","))
       return
     end
+    if ENV["BLUE_MAPID_HOENN_VERIFIED_BGM_QA"] == "1"
+      map_id = $game_map.map_id
+      expected = {2004 => "BLUE_HOENN_Littleroot", 2000 => "BLUE_HOENN_Littleroot",
+                  2001 => "BLUE_HOENN_f4e32dc5c357be3d"}[map_id]
+      active = BlueMusic.current_bgm if expected && defined?(BlueMusic)
+      if active && active.respond_to?(:name) && active.name == expected
+        mark("verified_bgm_#{map_id}", expected)
+      end
+    end
     mark("field_ready",pos.join(","))
     mark("downstairs",pos.join(",")) if pos == [2004,10,5] && @marks["clock"]
     if @exit && pos[0] == 2000

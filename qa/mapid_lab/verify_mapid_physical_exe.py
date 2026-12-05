@@ -14,6 +14,41 @@ from scripts.mapid_windows.hoenn_physical_release_adapter import RECEIPT_PATH, v
 from server.ruby_marshal import loads
 
 
+BASELINE = "8a09bdd9cd257794236366a690b5a14623422e3d"
+
+
+def install_over_previous(tmp, deploy, exe):
+    """Exercise both real installers; the save sentinel is never opened by the game."""
+    from mapid_five_start_native import SAVE_DIR
+    older = d.plain(tmp / "Blue-MapID-Lab-Previous.exe")
+    baseline_log = run_setup(older, "--install")
+    d.need("MAPID_SETUP_PHYSICAL_PORTABLE_READY maps=991 connections=110" in baseline_log,
+           "baseline did not install the delivered physical recipe")
+    previous = verify_current(deploy, BASELINE)
+    profile = d.all_parents(Path(os.environ["APPDATA"]) / SAVE_DIR)
+    d.need(not os.path.lexists(profile), "expected a disposable profile before update")
+    profile.mkdir(parents=True)
+    slot = profile / "File A.rxdata"
+    sentinel = b"MapID hosted update: disposable save preservation sentinel\n"
+    try:
+        with slot.open("xb") as stream:
+            stream.write(sentinel)
+        timestamp = slot.stat().st_mtime_ns
+        log = run_setup(exe, "--install")
+        d.need(d.plain(slot).read_bytes() == sentinel and slot.stat().st_mtime_ns == timestamp,
+               "updating changed the disposable save")
+        d.need(d.read_state(deploy)["previous"] == previous,
+               "installer lost the previous verified version")
+        d.verify(deploy / "versions" / BASELINE, BASELINE, previous["manifest_sha256"])
+        print("MAPID_HOSTED_UPDATE_SAVE_PRESERVED_OK", flush=True)
+        return log
+    finally:
+        if slot.is_file() and not slot.is_symlink() and slot.read_bytes() == sentinel:
+            slot.unlink()
+        if profile.is_dir() and not any(profile.iterdir()):
+            profile.rmdir()
+
+
 def desktop_link():
     command = """$ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
@@ -37,7 +72,7 @@ def run(tmp, mesa, rev):
     deploy = d.all_parents(Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment")
     exe = d.plain(tmp/"Blue-MapID-Lab.exe")
     d.need(not deploy.exists(), "clean actual executable case requires an empty hosted Lab")
-    log = run_setup(exe,"--install")
+    log = install_over_previous(tmp, deploy, exe)
     d.need("MAPID_SETUP_PHYSICAL_PORTABLE_READY maps=991 connections=110" in log and
            "MAPID_SETUP_DESKTOP_LINK_OK direct_game=1" in log, "portable world or desktop link missing")
     state = verify_current(deploy,rev)

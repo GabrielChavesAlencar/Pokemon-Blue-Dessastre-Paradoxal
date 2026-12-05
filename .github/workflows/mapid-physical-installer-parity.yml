@@ -1,4 +1,4 @@
-name: MapID Windows - Instalador com iniciais físicos
+name: MapID Windows - Atualização dos inícios regionais
 on:
   push:
     branches: [qa/mapid-physical-installer-parity]
@@ -8,7 +8,7 @@ jobs:
   setup:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-physical-installer-parity'
     runs-on: windows-2022
-    timeout-minutes: 72
+    timeout-minutes: 96
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -18,9 +18,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verificar transações e retomada sem jogo
-        if: github.event_name == 'workflow_dispatch'
         shell: pwsh
-        run: python -B scripts/mapid_windows/test_deployment.py
+        run: |
+          python -B scripts/mapid_windows/test_deployment.py
+          if ($LASTEXITCODE -ne 0) { throw 'Os testes de transação falharam.' }
+          python -B -m scripts.mapid_windows.test_hoenn_verified_bgm
+          if ($LASTEXITCODE -ne 0) { throw 'Os testes da montagem de BGM falharam.' }
       - name: Instalar pelo executável e provar o início físico
         shell: pwsh
         run: |
@@ -45,10 +48,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar $name." }
           }
           Build-Setup 'Blue-MapID-Lab.exe' $env:GITHUB_SHA
-          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
-            Build-Setup 'Blue-MapID-Baseline.exe' '301ae9712d4f85a8826deb05cab256816576dac7'
-            Build-Setup 'Blue-MapID-Download-QA.exe' $env:GITHUB_SHA -fault
-          }
+          Build-Setup 'Blue-MapID-Lab-Previous.exe' '8a09bdd9cd257794236366a690b5a14623422e3d'
           $env:LC_ALL = 'C'
           $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
           $ProgressPreference = 'SilentlyContinue'
@@ -58,11 +58,20 @@ jobs:
           & "$env:ProgramFiles/7-Zip/7z.exe" x $env:BLUE_MAPID_SETUP_HOSTED_MESA "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar renderer de QA.' }
           $env:BLUE_MAPID_PHYSICAL_NATIVE_AUTHORIZED = '1'
+          $env:BLUE_MAPID_HOENN_VERIFIED_BGM_QA = '1'
           $qaLog = Join-Path $env:RUNNER_TEMP 'mapid-physical-exe-proof.log'
           python -B qa/mapid_lab/verify_mapid_physical_exe.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $qaLog
           if ($LASTEXITCODE -ne 0) { throw 'A prova do executável físico não passou.' }
           $hits = @(Get-Content -LiteralPath $qaLog | Where-Object { $_ -match '^MAPID_PHYSICAL_EXE_PARITY_OK( |$)' })
           if ($hits.Count -ne 1) { throw 'Falta prova do instalador real, atalho ou campo Hoenn.' }
+          foreach ($proof in @('MAPID_HOSTED_UPDATE_SAVE_PRESERVED_OK','MAPID_HOENN_BGM_NATIVE_OK home=1 littleroot=1 route101=1')) {
+            if (@(Get-Content -LiteralPath $qaLog | Where-Object { $_ -ceq $proof }).Count -ne 1) { throw "Prova ausente: $proof" }
+          }
+          $identLog = Join-Path $env:RUNNER_TEMP 'mapid-regional-identity-proof.log'
+          python -B qa/mapid_lab/regional_identity_native.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $identLog
+          if ($LASTEXITCODE -ne 0) { throw 'A prova de personagem, nome e Continuar não passou.' }
+          $identity = @(Get-Content -LiteralPath $identLog | Where-Object { $_ -ceq 'MAPID_REGIONAL_IDENTITY_NATIVE_OK regions=3 choices=6 typed_names=6 continued=6 runtime_restored=1' })
+          if ($identity.Count -ne 1) { throw 'Falta prova das seis escolhas de personagem.' }
           $sha = (Get-FileHash -LiteralPath (Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt'),"MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha")
       - name: Cifrar somente o instalador validado para o destinatário
