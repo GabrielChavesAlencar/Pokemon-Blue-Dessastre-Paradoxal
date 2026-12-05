@@ -155,7 +155,7 @@ module BlueStory
               # current 350/450/540 BST tier, but only within its original
               # family. Keep caps for all other strong/author-made species.
               if defined?(BlueEvolutionScaling) &&
-                 defined?(BlueCampaign) && !BlueCampaign.boss?(t) &&
+                 !BlueEvolutionScaling.authored_trainer_team?(t) &&
                  BlueEvolutionScaling.legitimate_trainer_form?(p)
                 Marshal.load(Marshal.dump(p))
               else

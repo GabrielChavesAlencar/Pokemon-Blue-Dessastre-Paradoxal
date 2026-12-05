@@ -79,6 +79,13 @@ GameData::Species.new(:VENUSAUR,525,:IVYSAUR)
 GameData::Species.new(:RATTATA,253,nil,[[:RATICATE,:Level,20]])
 GameData::Species.new(:RATICATE,413,:RATTATA)
 GameData::Species.new(:DRAGONITE,600)
+# Exact restored Kanto species edges from site/public/data/details.json:
+# the restored Machoke catalog contains two methods to the SAME target.
+GameData::Species.new(:MACHOP,305,nil,[[:MACHOKE,:Level,28]])
+GameData::Species.new(:MACHOKE,405,:MACHOP,[[:MACHAMP,:Trade,nil],[:MACHAMP,:Item,:LINKINGCORD]])
+GameData::Species.new(:MACHAMP,505,:MACHOKE)
+GameData::Species.new(:DROWZEE,328,nil,[[:HYPNO,:Level,26]])
+GameData::Species.new(:HYPNO,483,:DROWZEE)
 load File.expand_path(ARGV.fetch(0))   # EvolutionScaling.rb
 load File.expand_path(ARGV.fetch(1))   # Story.rb
 load File.expand_path(ARGV.fetch(2))   # Campaign.rb
@@ -123,3 +130,58 @@ master,_=battler(:BLUE_KANTO_LASS,:BULBASAUR)
 check(master.level==27 && master.species==:IVYSAUR,
       "Master 90% team failed its post-scaling evolution")
 puts "PASS: actual prepend-chain, 70/90%, BST exception, authored first boss, no PBS mutation"
+
+def rocket_team(type,name,version)
+  original = [:MACHOP,:DROWZEE].map { |species| Pokemon.new(species,17) }
+  trainer = Trainer.new(type,name,version,original)
+  live = Battle.new(nil,nil,nil,nil,[trainer]).captured_trainers.fetch(0).party
+  check(original.map { |p| [p.species,p.level] } == [[:MACHOP,17],[:DROWZEE,17]],
+        "#{type} modified the original authored team")
+  live.map { |p| [p.species,p.level] }
+end
+cerulean_grunt = [:BLUE_KANTO_ROCKET,"Grunt",6]
+$player.badge_count=0
+$player.party[0].level=44
+check(rocket_team(*cerulean_grunt)==[[:MACHOP,30],[:DROWZEE,30]],"early Cerulean roster evolved too soon")
+$player.party[0].level=47
+check(rocket_team(*cerulean_grunt)==[[:MACHOP,32],[:HYPNO,32]],"Hypno was not reached before Machamp")
+$player.party[0].level=48
+check(rocket_team(*cerulean_grunt)==[[:MACHAMP,33],[:HYPNO,33]],
+      "Linking Cord must permit the exact restored Machamp even before the trade threshold")
+$player.party[0].level=50
+ordinary = [cerulean_grunt,[:BLUE_KANTO_ROCKETBOSS,"Giovanni",0],
+            [:BLUE_KANTO_RIVAL,"Blue",0],[:BLUE_SINNOH_ADMIN,"Mars",0],
+            [:BLUE_JOHTO_ROCKET_PROTON,"Proton",0],[:BLUE_KANTO_SWIMMER,"Luis",0],
+            [:BLUE_KALOS_KORRINA_ROUTE,"Korrina",0],
+            [:BLUE_KANTO_ROCKET_LEADER,"Rocket Leader",0],
+            [:JOHTOIAN_HGSS_BLACK_BELT,"Luis (2v2 Full Power)",0],
+            [:HOENNIAN_ORAS_COLLECTOR,"Collector",0]]
+ordinary.each { |row|
+  check(rocket_team(*row)==[[:MACHAMP,35],[:HYPNO,35]],
+        "#{row[0]} did not follow normal evolution and legitimate BST passage")
+}
+[[:BLUE_KANTO_ROCKETBOSS,"Giovanni"], [:JOHTOIAN_HGSS_BLACK_BELT,"Luis"]].each do |type,name|
+  check(BlueCampaign.boss?(Trainer.new(type,name,0,[])),
+        "non-evolution boss classification must stay unchanged for #{type}")
+end
+protected_teams = [
+  [:BLUE_KANTO_LEADER,"Giovanni",0],
+  [:BLUE_KANTO_ELITE_LORELEI,"Lorelei",0],
+  [:BLUE_KANTO_CHAMPION_BLUE,"Blue",0],
+  [:BLUE_HOENN_ROXANNE,"Roxanne",427],
+  [:BLUE_JOHTO_BUGSY,"Bugsy",0],
+  [:BLUE_KALOS_VIOLA,"Viola",0],
+  [:LEADERROARK,"Roark",0],
+  [:HOENNIAN_ORAS_COLLECTOR,"Danny (Zenith Power)",0]
+]
+protected_teams.each { |row|
+  check(rocket_team(*row)==[[:MACHOP,35],[:DROWZEE,35]],"authored #{row[0]} roster evolved")
+}
+$player.badge_count=11
+check(rocket_team(*cerulean_grunt)==[[:MACHAMP,45],[:HYPNO,45]],"Master Cerulean roster did not evolve by the final level")
+protected_teams.each { |row|
+  check(rocket_team(*row)==[[:MACHOP,45],[:DROWZEE,45]],"Master authored #{row[0]} roster evolved")
+}
+$PokemonGlobal.blue_story_mode=:battle
+check(rocket_team(*cerulean_grunt)==[[:MACHOP,17],[:DROWZEE,17]],"evolution leaked into Battle Mode")
+puts "PASS: Cerulean thresholds, ordinary bosses, legacy/region protected teams and untouched originals"
