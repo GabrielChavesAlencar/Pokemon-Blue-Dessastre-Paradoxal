@@ -45,6 +45,7 @@ jobs:
           python qa/unova_campaign/un03_striaton_dreamyard_preview.py "$RUNNER_TEMP/blue-unova-striaton-preview"
           python qa/unova_campaign/un03_striaton_dreamyard_passability.py
           python qa/unova_campaign/un03_striaton_story_preflight.py
+          python qa/unova_campaign/un03_striaton_gym_plate_draft.py
           python qa/unova_campaign/un03_bw1_guide_rosters.py
           python qa/unova_campaign/un03_bw1_exact_moves.py
           python qa/unova_campaign/un03_bw1_engine_pbs.py "$tree"
