@@ -3,8 +3,8 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 import json
 
-from generate_sinnoh_original_j10a import FENCE, PATH, TREE, at
 from source_inventory import require
+from generate_sinnoh_original_j10a import FENCE, PATH, TREE, at
 from un02_route2_passability import native_walkable, tile_path
 from un03_striaton_dreamyard_passability import borders, map_objects, palette
 from un03_striaton_dreamyard_preview import (

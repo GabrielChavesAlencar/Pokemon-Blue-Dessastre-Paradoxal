@@ -1,8 +1,8 @@
 import unittest
+from un03_dreamyard_tree_draft import TREE_TILE, drafts, geometry, prove
 from generate_sinnoh_original_j10a import at
 from un03_striaton_dreamyard_preview import preview
 from un03_striaton_dreamyard_passability import map_objects, palette
-from un03_dreamyard_tree_draft import TREE_TILE, drafts, geometry, prove
 
 class DreamyardCutDraft(unittest.TestCase):
     def test_real_palette_and_return(self):
