@@ -1,0 +1,22 @@
+name: MapID Galar - interior selado de Magnolia
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02a-magnolia-house]
+    paths:
+      - '.github/workflows/mapid-galar-b02a-magnolia-house.yml'
+      - 'qa/mapid_lab/galar_magnolia_house*'
+      - 'qa/mapid_lab/test_galar_magnolia_house.py'
+      - 'docs/galar/CASA_MAGNOLIA_SELADA_B02A.md'
+permissions:
+  contents: read
+jobs:
+  house:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02a-magnolia-house'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar sala, circulação, porta selada e arquivo do mapa
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_magnolia_house.py

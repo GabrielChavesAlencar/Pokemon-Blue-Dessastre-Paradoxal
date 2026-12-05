@@ -1,0 +1,61 @@
+{
+  "schema": "blue-mapid-galar-magnolia-house-sealed-v1",
+  "id": 7025,
+  "key": "galar:swsh:professor_magnolia_home",
+  "size": [
+    24,
+    18
+  ],
+  "marks": {
+    "entrance": [
+      11,
+      16
+    ],
+    "central_aisle": [
+      11,
+      13
+    ],
+    "table_south": [
+      11,
+      11
+    ],
+    "table_west": [
+      8,
+      8
+    ],
+    "table_east": [
+      15,
+      8
+    ],
+    "kitchen_front": [
+      18,
+      5
+    ]
+  },
+  "sealed": {
+    "route_2_door": [
+      11,
+      17
+    ]
+  },
+  "rows": [
+    "WNNNNNNNNNNNNNNNNNNNNNNW",
+    "W......................W",
+    "W..BBBBBB.......DDDDD..W",
+    "W..BBBBBB.......DDDDD..W",
+    "W...............DDDDD..W",
+    "W......................W",
+    "W........C.C.C.........W",
+    "W........TTTTTT........W",
+    "W........TTTTTT........W",
+    "W........TTTTTT........W",
+    "W.........C.C.C........W",
+    "W......................W",
+    "W..F................F..W",
+    "W......................W",
+    "W......................W",
+    "W......................W",
+    "W........EEEEE.........W",
+    "WWWWWWWWWWWWWWWWWWWWWWWW"
+  ]
+}
