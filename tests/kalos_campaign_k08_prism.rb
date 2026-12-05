@@ -158,6 +158,13 @@ Dir.mktmpdir("kalos-k08-prism-source") do |fixture|
     $on_line=->(line) { $game_player.event=nil if line.include?("estratégia") }
     check(!tower.clemont && !$fights.include?(kind),"stale contact after intro launched battle")
     $game_player.event=arena
+    $on_line=->(line) do
+      if line.include?("estratégia")
+        $game_player.event=arena_map.events[id]=arena.dup
+      end
+    end
+    check(!tower.clemont && !$fights.include?(kind),"same-shape event replacement launched battle")
+    $game_player.event=arena_map.events[id]=arena
     $on_line=nil
     $outcome=2
     check(!tower.clemont && !tower.voltage_open? && $fights.count(kind)==1,"leader defeat gave Voltage")
