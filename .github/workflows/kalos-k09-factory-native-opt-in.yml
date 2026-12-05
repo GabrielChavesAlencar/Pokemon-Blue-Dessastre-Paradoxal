@@ -11,8 +11,8 @@ jobs:
       github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
       github.ref == 'refs/heads/qa/kalos-factory-native-qa' &&
       github.event_name == 'push' &&
-      github.event.before == '90b1a1574be22535ac7d921e51919851b4f3a576' &&
-      github.event.head_commit.message == 'Kalos Factory native retry portable SHA only'
-    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-k09-factory-native-qa.yml@77f9f3dacbec018d8d43b2027d77ba0356738da8
+      github.event.before == '8b67752ef2a6d787c72772951a8cae29c5919d55' &&
+      github.event.head_commit.message == 'Kalos Factory native retry Calem stock Splash only'
+    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-k09-factory-native-qa.yml@660d29ef5779f0c744a60c8f65deecbde5eb3f54
     with:
       approved_native: true
