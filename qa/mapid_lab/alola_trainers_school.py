@@ -148,19 +148,12 @@ def map_bytes(d,layers,tile_id):
     return result
 
 
-def export(game,out,d,kanto,layers,blocked):
-    infos = loads(read(game,"Data/MapInfos.rxdata"))
-    filename = f"Map{ID}.rxdata"
-    need(ID not in infos and not any(p.name.casefold()==filename.casefold() for p in (game/"Data").iterdir())
-         and kanto in infos,"existing school owner or missing Kanto role; do not stage")
-    donor = loads(read(game,f"Data/Map{kanto:03}.rxdata"))
-    tilesets = loads(read(game,"Data/Tilesets.rxdata"))
-    tile_id = donor.attrs["@tileset_id"]
+def audit_palette(root,tilesets,tile_id,d,layers,blocked):
     need(type(tile_id) is int and 0<tile_id<len(tilesets),"invalid audited Kanto tile slot")
     palette = tilesets[tile_id].attrs
     name = palette["@tileset_name"].decode("ascii")
     need(re.fullmatch(r"(?:[A-Za-z0-9]+_)*Outside",name),"expected Kanto Outside palette")
-    art = read(game,f"Graphics/Tilesets/{name}.png")
+    art = read(root,f"Graphics/Tilesets/{name}.png")
     need(hashlib.sha256(art).hexdigest()==PALETTE_HASHES["art"],"Kanto Outside sheet does not match")
     for attr,digest in PALETTE_HASHES.items():
         if attr!="art":
@@ -181,6 +174,33 @@ def export(game,out,d,kanto,layers,blocked):
             if not struct.unpack_from("<H",prior,20+2*t)[0]:
                 break
         need(allowed == ((i%w,i//w) not in blocked),"actual tile collision differs")
+    return name
+
+
+def verify_original_palette(source,d,layers,blocked):
+    # Read the authenticated source only; never write or copy its map geometry.
+    index=loads(read(source,"Data/MapInfos.rxdata"))
+    need(5 in index and ID not in index,"missing original role 5 or unexpected school ownership")
+    role=loads(read(source,"Data/Map005.rxdata"))
+    tile_id=role.attrs["@tileset_id"]
+    palette=audit_palette(source,loads(read(source,"Data/Tilesets.rxdata")),tile_id,d,layers,blocked)
+    raw=map_bytes(d,layers,tile_id)
+    obj=loads(raw)
+    need(obj.attrs["@tileset_id"]==tile_id,"verified palette did not round-trip")
+    return {"reference_id":ID,"palette":palette,"actual_frlg_palette_slot":tile_id,
+            "cells_audited":d["size"][0]*d["size"][1],"written_to_game":False,"native":False,
+            "map_sha256":hashlib.sha256(raw).hexdigest()}
+
+
+def export(game,out,d,kanto,layers,blocked):
+    infos = loads(read(game,"Data/MapInfos.rxdata"))
+    filename = f"Map{ID}.rxdata"
+    need(ID not in infos and not any(p.name.casefold()==filename.casefold() for p in (game/"Data").iterdir())
+         and kanto in infos,"existing school owner or missing Kanto role; do not stage")
+    donor = loads(read(game,f"Data/Map{kanto:03}.rxdata"))
+    tilesets = loads(read(game,"Data/Tilesets.rxdata"))
+    tile_id = donor.attrs["@tileset_id"]
+    audit_palette(game,tilesets,tile_id,d,layers,blocked)
     need(not out.is_symlink(),"symlink output")
     out=out.resolve()
     need(not out.exists() and not out.is_relative_to(game) and not game.is_relative_to(out),
@@ -208,12 +228,19 @@ def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--game",type=Path,help="Read-only disposable Kanto baseline")
     cli.add_argument("--output",type=Path,help="New scratch result outside the test game")
+    cli.add_argument("--frlg-palette-proof",type=Path,help="Read-only exact verified Kanto source from ensure_source")
     args=cli.parse_args()
     if (args.game is None)!=(args.output is None):
         cli.error("use both --game and --output, or neither")
     d,kanto=load_plan()
     layers,blocked=geometry(d)
     floor=finish(d,layers,blocked)
+    if args.frlg_palette_proof is not None:
+        if args.game is not None:
+            cli.error("palette proof and overlay export are separate modes")
+        print("MAPID_ALOLA_TRAINERS_SCHOOL_PALETTE_OK",json.dumps(verify_original_palette(
+            args.frlg_palette_proof.resolve(strict=True),d,layers,blocked),sort_keys=True))
+        return
     if args.game is not None:
         print("MAPID_ALOLA_TRAINERS_SCHOOL_STAGED",json.dumps(export(
             args.game.resolve(strict=True),args.output,d,kanto,layers,blocked),sort_keys=True))
