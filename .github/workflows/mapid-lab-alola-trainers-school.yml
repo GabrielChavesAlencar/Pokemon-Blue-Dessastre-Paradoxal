@@ -32,5 +32,6 @@ jobs:
             server/ruby_marshal.py
       - name: "Verificar pátio, serializador e limites, sem Game.exe"
         run: |
-          python -B -m unittest discover -s qa/mapid_lab -p alola_trainers_school_test.py -v
+          python -B -m unittest discover -s qa/mapid_lab -p 'alola_trainers_school*_test.py' -v
           python -B qa/mapid_lab/alola_trainers_school.py
+          python -B qa/mapid_lab/alola_trainers_school_itinerary.py
