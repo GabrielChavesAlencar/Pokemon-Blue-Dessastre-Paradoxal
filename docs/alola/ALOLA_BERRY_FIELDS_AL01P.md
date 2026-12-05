@@ -1,0 +1,7 @@
+# AL01p · Berry Fields (USUM), exterior 6034 selado
+
+A [vista do jogo Ultra](https://archives.bulbagarden.net/wiki/File:Berry_fields_USUM.png) mostra terreno cultivado dividido, passagem de terra, árvores e casa na borda. O [guia japonês da mesma edição](https://pente.koro-pokemon.com/usum/map-berry-fields.shtml) registra a entrada a partir da Rota 2 e a casa. A [vista da Rota 2](https://www.pokekalos.fr/jeux/3ds/ultrasoleilultralune/articles-route-2-535.html) situa o ramal, mas não dá alinhamento jogável de bordas. Usar como referências apenas; nenhum material, dado de mapa ou evento é importado.
+
+A grade autoral de **36×31** preserva acesso, caminho central, quatro recortes de solo visualmente cultivado e fachada simples na borda. Proporções, número de parcelas nesta adaptação e coordenadas são autorais. A varanda, variedades de árvores, utensílios e texturas originais não são copiados. A cerca conceitual usa vegetação existente de Kanto; é um fechamento de QA. Nenhuma baga, plantio, colheita, item, porta, funcionário, Delibird, treino, batalha ou encontro é ativado.
+
+**6034** já existe como referência AP01 reservada. Não muda o registro, não instala mapa, não abre a Rota 2 e não presume que artifícios de Hau'oli ou Escola funcionem. O Linux testa os recortes / percurso e todas as células com a folha, máscaras, prioridades e terrenos do Kanto pinado. A serialização fica em memória; o próximo teste eventual de montagem e caminho nativo tem de usar perfil descartável e manter as portas fechadas.

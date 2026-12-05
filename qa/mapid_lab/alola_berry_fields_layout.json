@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "scope": "sealed_berry_fields_exterior",
+  "key": "alola:usum:berry_fields",
+  "reference_id": 6034,
+  "size": [
+    36,
+    31
+  ],
+  "caps": {
+    "route_02": false,
+    "farmhouse": false
+  },
+  "anchors": {
+    "route02_stand": [
+      4,
+      29
+    ],
+    "field_lane": [
+      18,
+      25
+    ],
+    "northfield": [
+      18,
+      12
+    ],
+    "house_stand": [
+      26,
+      9
+    ]
+  },
+  "house": [
+    24,
+    5
+  ],
+  "beds": [
+    [
+      6,
+      13,
+      14,
+      16
+    ],
+    [
+      22,
+      13,
+      30,
+      16
+    ],
+    [
+      6,
+      20,
+      14,
+      24
+    ],
+    [
+      22,
+      20,
+      30,
+      24
+    ]
+  ],
+  "plants": [
+    [
+      4,
+      9
+    ],
+    [
+      6,
+      9
+    ],
+    [
+      4,
+      13
+    ],
+    [
+      5,
+      19
+    ],
+    [
+      15,
+      25
+    ],
+    [
+      25,
+      27
+    ],
+    [
+      32,
+      14
+    ],
+    [
+      32,
+      22
+    ],
+    [
+      31,
+      5
+    ],
+    [
+      10,
+      5
+    ]
+  ],
+  "enabled_events": 0
+}
