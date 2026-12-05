@@ -1,0 +1,24 @@
+name: "Bede Ruby standard-library-free wire preflight"
+on:
+  push:
+    branches: [qa/mapid-galar-bede-wire-preflight]
+    paths: ['.github/workflows/mapid-galar-bede-wire-preflight.yml','qa/mapid_lab/*bede*wire*']
+permissions:
+  contents: read
+jobs:
+  wire:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prove byte-equivalent Python/Ruby output with Ruby require disabled
+        run: |
+          test ! -e .github/workflows/mapid-galar-b03-bede-runtime-data.yml
+          python3 -m py_compile qa/mapid_lab/galar_b03_bede_runtime_data.py
+          cat qa/mapid_lab/galar_b03_bede_field_native.rb qa/mapid_lab/galar_b03_bede_runtime_data.rb | ruby --disable-gems -c
+          python3 qa/mapid_lab/test_galar_bede_wire_fixture.py input | ruby --disable-gems qa/mapid_lab/test_galar_bede_wire_fixture.rb > "$RUNNER_TEMP/bede-wire-actual.tsv"
+          python3 qa/mapid_lab/test_galar_bede_wire_fixture.py expected > "$RUNNER_TEMP/bede-wire-expected.tsv"
+          cmp "$RUNNER_TEMP/bede-wire-expected.tsv" "$RUNNER_TEMP/bede-wire-actual.tsv"

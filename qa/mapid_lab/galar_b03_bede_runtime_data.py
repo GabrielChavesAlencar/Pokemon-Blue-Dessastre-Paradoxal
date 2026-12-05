@@ -49,6 +49,32 @@ MARKER="MAPID_GALAR_B03_BEDE_FIELD_NATIVE_OK"
 WITNESS="7026,1,trainer_PSYCHIC_M,32,48,1,3,0,0"
 
 
+WIRE_MAGIC="BLUE-BEDE-1"
+MOVE_FIELDS=("name","type","category","power","accuracy","pp","priority","target","function","flags","effect")
+NUMERIC={"category","power","accuracy","pp","priority","effect"}
+
+def wire(lines):
+    rows=[]
+    for row in lines:
+        fields=[str(v) for v in row]
+        check(all(all(32<=ord(c)<=126 for c in s) for s in fields),"not a safe ASCII wire record")
+        rows.append("\t".join(fields))
+    return ("\n".join(rows)+"\n").encode("ascii")
+
+def encode_expectations(data):
+    lines=[[WIRE_MAGIC]]
+    check(set(data["moves"])==set(CANON),"incorrect move ID set")
+    for key,move in sorted(data["moves"].items()):
+        check(set(move)==set(MOVE_FIELDS),"incorrect move property set")
+        lines.append(["MOVE",key,*[",".join(move[key]) if key=="flags" else move[key] for key in MOVE_FIELDS]])
+    for species,level,gender,moves in data["party"]:
+        lines.append(["MON",species,level,gender,",".join(moves)])
+    return wire(lines)
+
+def encode_result(nonce,party):
+    return wire([["BLUE-BEDE-RESULT-1",nonce,7,80,80],
+                 *[["MON",sid,level,gender,",".join(ms)] for sid,level,gender,ms in party]])
+
 def sha(path):
     with path.open("rb") as f:
         return file_digest(f,"sha256").hexdigest()
@@ -178,7 +204,7 @@ def run(game,baseline_file,mesa,output):
         old_maps,controls,art=snapshot(game,data)
         compiled={data/name:sha(data/name) for name in COMPILED}
         expected=expectation()
-        (profile/"moves-and-party.json").write_text(json.dumps(expected),encoding="ascii")
+        (profile/"moves-and-party.tsv").write_bytes(encode_expectations(expected))
         with front.open("xb") as f:
             front_mounted=True
             f.write(front_raw)
@@ -205,8 +231,8 @@ def run(game,baseline_file,mesa,output):
                             expanded=False,scroll_x=0,scroll_y=0)
         index.write_bytes(serialize(amended))
         actor_pid,_=exec_game("actor","visual.txt",f"{token},{MARKER},{WITNESS}")
-        found=json.loads((profile/"runtime-data-result.json").read_bytes())
-        check(found=={"nonce":token,"moves":7,"party":expected["party"],"front":[80,80]} and sha(front)==FRONT_SHA,
+        found=(profile/"runtime-data-result.tsv").read_bytes()
+        check(found==encode_result(token,expected["party"]) and sha(front)==FRONT_SHA,
               "unexpected native Bede GameData result")
         check(actor_pid!=compile_pid and not list((profile/"saves").iterdir()),"probe reused process or wrote saves")
         check(loads(index.read_bytes())==amended and sha(minepath)==proof["map_sha256"],
