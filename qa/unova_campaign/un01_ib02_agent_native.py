@@ -190,9 +190,9 @@ def run(temp, overlay, mesa):
             detail=stage.read_text(encoding="utf-8",errors="replace")[-5000:] if stage.is_file() else "before Ruby"
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
-        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==8 and
-                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7]=="1" and
-                re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){3}",proof[6]) is not None,
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==11 and
+                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:]==["1","1:1","1","1"] and
+                re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){5}",proof[6]) is not None,
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
             "runtime changed a map outside Unova")
@@ -203,11 +203,16 @@ def run(temp, overlay, mesa):
     scripts.write_bytes(original)
     print("UNOVA_IB02_STORY_BUNDLE_NATIVE_LOAD_ONLY",
           json.dumps({**bundle_receipt,"xtransceiver_in_memory":True,"shared_catalogs_unchanged":True,
-                      "story_events_played":"starter_gift","published":False},sort_keys=True),flush=True)
+                      "story_events_played":"starter_gift,rivals,xtransceiver","published":False},sort_keys=True),flush=True)
     print("UNOVA_IB02_ARRIVAL_HOME_STARTER_NATIVE_RELOAD_OK",
-          json.dumps({"doors":[4002,4001,4000,4001,4002],"door_steps":[int(n) for n in proof[6].split(":")],
+          json.dumps({"doors":[4002,4001,4000,4001,4000,4001,4002],"door_steps":[int(n) for n in proof[6].split(":")],
                       "starter":"SNIVY","level":5,"grants":1,"from_npc":True,"disk_reload":1,
                       "canal_unchanged":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
+    print("UNOVA_IB02_RIVALS_XTRANSCEIVER_NATIVE_RELOAD_OK",
+          json.dumps({"opponents":["OSHAWOTT:5","TEPIG:5"],"native_results":[1,1],
+                      "cheren_healed_before_battle":True,"xtransceiver_grants":1,
+                      "rival_repeats":0,"reloaded":1,"canal_unchanged":True,
+                      "personal_saves":0,"published":False},sort_keys=True),flush=True)
     print(TAG,json.dumps({"maps":len(ids),"route":[9077,4002,9077],"steps":int(proof[2]),
                          "disk_reload":1,"travel_menu_choices":2,"existing_maps_outside_unova_untouched":len(unchanged),
                          "candidate_story_scripts_mounted":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)

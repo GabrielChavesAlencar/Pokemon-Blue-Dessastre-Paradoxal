@@ -155,31 +155,104 @@ module BlueUnovaIB02QA
     @prologue_door_steps<<steps
   end
 
-  def self.open_gift
+  def self.use_actor(handler,approach,map,seconds=14)
     settle_field
+    W.require!($game_map.map_id==map,"story action on the wrong map")
     actor=$game_map.events.values.find do |event|
       event.trigger==0 && Array(event.list).any? do |cmd|
-        cmd.code==355 && cmd.parameters[0].to_s=="BlueUnovaStarterGift.play"
+        cmd.code==355 && cmd.parameters[0].to_s=="#{handler.name}.play"
       end
     end
-    W.require!(actor && [actor.x,actor.y]==[8,5],"native BW1 gift actor missing")
-    W.path_to(BlueUnovaStarterGift::APPROACH).each { |dir| W.step(dir) }
+    W.require!(actor && [actor.x,actor.y]==[approach.first,approach.last-1],
+               "native BW1 actor missing: #{handler.name}")
+    W.path_to(approach).each { |dir| W.step(dir) }
     $game_player.turn_up
     W.require!($game_player.check_event_trigger_there([0]) && actor.starting,
-               "native interaction did not schedule the gift actor")
+               "native interaction did not schedule #{handler.name}")
     calls=0
-    limit=System.uptime+14
+    limit=System.uptime+seconds
     trace=TracePoint.new(:call) do |call|
-      next unless call.self.equal?(BlueUnovaStarterGift) && call.method_id==:play
+      next unless call.self.equal?(handler) && call.method_id==:play
       W.require!(pbMapInterpreter.instance_variable_get(:@event_id)==actor.id,
-                 "starter gift did not run inside its native event")
+                 "story action did not run inside its native event")
       calls+=1
     end
     trace.enable do
       until calls==1 && !pbMapInterpreterRunning?
         pump_field
-        W.require!(System.uptime<limit && $game_map.map_id==4000,"starter event did not finish in the bedroom")
+        W.require!(System.uptime<limit && $game_map.map_id==map,"#{handler.name} did not finish on its own map")
       end
+    end
+  end
+
+  class RivalScene < Battle::Scene
+    def pbDisplayMessage(*); end
+    def pbDisplayPausedMessage(*); end
+    def pbDisplayBriefMessage(*); end
+    def pbCommandMenu(*); 0; end
+    def pbFightMenu(*)
+      raise "native battle refused the selected move" unless block_given? && yield(0)
+    end
+    def pbChooseTarget(*); 1; end
+    def pbStartBattle(battle)
+      BlueUnovaIB02QA.check_native_roster(battle.pbParty(1).map { |pkmn| [pkmn.species,pkmn.level] })
+      super
+    end
+  end
+
+  module RivalSceneFactory
+    def create_battle_scene
+      BlueUnovaIB02QA::RivalScene.new
+    end
+  end
+
+  module RivalResults
+    def start_core(*args)
+      BlueUnovaIB02QA.check_native_challenger(args)
+      result=super
+      BlueUnovaIB02QA.record_rival_result(result)
+      result
+    end
+  end
+
+  RIVALS={
+    "Bianca"=>[:UNOVAIAN_B1W1_BIANCA,:OSHAWOTT],
+    "Cheren"=>[:UNOVAIAN_B1W1_CHEREN,:TEPIG]
+  }.freeze
+
+  def self.check_native_challenger(args)
+    foe=args.first
+    W.require!(@challenger && args.size==1 && foe.name==@challenger &&
+               foe.trainer_type==RIVALS.fetch(@challenger).first,"unexpected real BW1 challenger")
+    if @challenger=="Cheren"
+      W.require!($player.party.all? { |pkmn| pkmn.hp==pkmn.totalhp && pkmn.status==:NONE },
+                 "Cheren did not heal before the engine started the battle")
+      @cheren_healed=true
+    end
+  end
+
+  def self.check_native_roster(team)
+    W.require!(team==[[RIVALS.fetch(@challenger).last,5]],"unexpected real BW1 rival roster")
+    @rosters+=1
+  end
+
+  def self.record_rival_result(result)
+    @rival_results<<[@challenger,result]
+  end
+
+  def self.observe_story_line(handler,line)
+    @story_lines[handler]<<line
+  end
+
+  def self.setup_rival_drivers
+    @story_lines=Hash.new { |hash,key| hash[key]=[] }
+    @rival_results=[]
+    @rosters=0
+    @cheren_healed=false
+    BattleCreationHelperMethods.singleton_class.prepend(RivalSceneFactory)
+    TrainerBattle.singleton_class.prepend(RivalResults)
+    [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver].each do |handler|
+      handler.define_singleton_method(:pbMessage) { |line| BlueUnovaIB02QA.observe_story_line(self,line) }
     end
   end
 
@@ -261,13 +334,46 @@ module BlueUnovaIB02QA
     walk_door(edges,4001,4000)
     BlueUnovaStarterGift.singleton_class.prepend(StarterAnswer)
     marker("select Snivy through the original gift actor")
-    open_gift
+    use_actor(BlueUnovaStarterGift,BlueUnovaStarterGift::APPROACH,4000)
     flags={BlueUnovaStarterGift::DONE=>true,BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY"}
     chosen=$player.party.find { |pkmn| pkmn.species==:SNIVY }
     W.require!(chosen && chosen.level==5 && @starter_choices==1 &&
                BlueUnovaBiancaScene.progress==flags && $player.party.length==2,
                "gift must grant a single level-5 Snivy with native flags")
     party_ids=[identity,chosen.personalID]
+    setup_rival_drivers
+    money=$player.money
+    # Change only the anonymous prior-region fixture for deterministic wins.
+    # Snivy is still the real level-5 gift; no campaign flags or outcomes are injected.
+    control=$player.party.first
+    control.level=50
+    control.calc_stats
+    control.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+    control.heal
+    marker("Cheren stays blocked until Bianca; then two real BW1 rival battles")
+    use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
+    W.require!(@rival_results.empty? && @story_lines[BlueUnovaFirstCheren].empty? &&
+               BlueUnovaBiancaScene.progress==flags,"Cheren challenged before Bianca")
+    @challenger="Bianca"
+    use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000,90)
+    flags[BlueUnovaFirstBianca::DONE]=true
+    W.require!(@rival_results==[["Bianca",1]] && BlueUnovaBiancaScene.progress==flags,
+               "Bianca's real battle did not advance the sequence")
+    $player.party.each { |pkmn| pkmn.hp=1; pkmn.status=:POISON }
+    @challenger="Cheren"
+    use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000,90)
+    flags[BlueUnovaFirstCheren::DONE]=true
+    W.require!(@rival_results==[["Bianca",1],["Cheren",1]] && @rosters==2 &&
+               @cheren_healed && BlueUnovaBiancaScene.progress==flags && $player.money==money,
+               "Cheren's actual heal, battle or progression differs")
+    @challenger=nil
+    marker("walk downstairs and receive the mother's Xtransceiver")
+    walk_door(edges,4000,4001)
+    use_actor(BlueUnovaMomXtransceiver,BlueUnovaMomXtransceiver::APPROACH,4001)
+    flags[BlueUnovaMomXtransceiver::DONE]=true
+    W.require!($bag.quantity(:XTRANSCEIVER)==1 && BlueUnovaBiancaScene.progress==flags,
+               "mother did not grant exactly one real key item")
+    walk_door(edges,4001,4000)
     saved_at=W.position
     marker("write and reload the bedroom File A inside this runner")
     slot=SaveData.get_full_path("File A")
@@ -292,13 +398,22 @@ module BlueUnovaIB02QA
     scene=$scene
     Graphics.transition(0)
     $game_system.encounter_disabled=true
-    marker("interact after reload without duplicating the starter")
-    open_gift
-    W.require!(@starter_choices==1 && $player.party.map(&:personalID)==party_ids &&
+    marker("interact after reload without repeating the starter or rivals")
+    use_actor(BlueUnovaStarterGift,BlueUnovaStarterGift::APPROACH,4000)
+    use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000)
+    use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
+    W.require!(@starter_choices==1 && @rival_results==[["Bianca",1],["Cheren",1]] &&
+               $bag.quantity(:XTRANSCEIVER)==1 && $player.party.map(&:personalID)==party_ids &&
                BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
                "reloaded gift duplicated a reward or changed Canal")
     marker("walk the two return doors and then use the Nuvema agent")
     walk_door(edges,4000,4001)
+    use_actor(BlueUnovaMomXtransceiver,BlueUnovaMomXtransceiver::APPROACH,4001)
+    W.require!($bag.quantity(:XTRANSCEIVER)==1 &&
+               @story_lines[BlueUnovaMomXtransceiver]==[BlueUnovaMomXtransceiver::MESSAGE] &&
+               @story_lines[BlueUnovaFirstBianca]==[BlueUnovaFirstBianca::CHALLENGE] &&
+               @story_lines[BlueUnovaFirstCheren]==[BlueUnovaFirstCheren::CHALLENGE],
+               "a rival or mother repeated an actual event")
     walk_door(edges,4001,4002)
     outbound,_=trip("DECADES",9077)
     expected << ["UNOVA","DECADES",4002,9077]
@@ -311,7 +426,8 @@ module BlueUnovaIB02QA
                "native return, party or travel history differs")
     File.open(File.join(@profile,"agent-proof.txt"),"wbx") do |out|
       out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1,
-                 @prologue_door_steps.join(":"),@starter_choices].join(","))
+                 @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),
+                 @cheren_healed ? 1 : 0,1].join(","))
     end
   ensure
     scene.dispose if scene
