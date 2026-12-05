@@ -78,7 +78,7 @@ jobs:
             [IO.File]::WriteAllText($pin, $revision, (New-Object Text.UTF8Encoding($false)))
             $argsCsc = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow',
                          '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll',
-                         "/out:$exe","/resource:$manifest,blue-mapid-tools.json","/resource:$pin,blue-mapid-recipe.txt",
+                         '/r:System.IO.Compression.dll',"/out:$exe","/resource:$manifest,blue-mapid-tools.json","/resource:$pin,blue-mapid-recipe.txt",
                          $src,$window)
             & $csc @argsCsc
             if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Falha na compilação C#.' }
