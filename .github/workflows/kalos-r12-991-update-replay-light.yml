@@ -1,0 +1,107 @@
+name: "Kalos · verificação leve da repetição 991"
+'on':
+  push:
+    branches: [qa/kalos-r12-update-replay-design]
+    paths: ['.github/workflows/kalos-r12-991-update-replay-light.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/kalos-r12-991-update-replay.yml
+            /qa/kalos_r12_corridor/
+      - name: Check immutable gates and PowerShell syntax without launching Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -ryaml -e '
+            d=YAML.safe_load_file(ARGV[0])
+            raise "unexpected trigger" unless d.fetch("on").keys==["workflow_call"]
+            s=d.fetch("jobs").fetch("replay").fetch("steps")
+            raise "untrusted releases" if s.any? { |x| x.fetch("uses","").include?("upload") }
+            print s.last.fetch("run")
+          ' .github/workflows/kalos-r12-991-update-replay.yml > "$RUNNER_TEMP/kalos-replay-parser.ps1"
+          pwsh -NoProfile -NonInteractive -Command '
+            $t=$null; $e=$null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $env:RUNNER_TEMP "kalos-replay-parser.ps1"), [ref]$t,[ref]$e) > $null
+            if ($e.Count -ne 0) { throw ($e | Out-String) }
+          '
+          PYTHONPATH=qa/kalos_r12_corridor python3 -B - <<'PY'
+          from contextlib import redirect_stdout
+          from io import StringIO
+          import json
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from types import SimpleNamespace
+          from unittest.mock import patch
+          import check_physical_991_update_replay as q
+          from physical_991_mismatch_diagnostic import wire
+
+          def log(rev, pin, forced_warm=None):
+              warm = int(rev == q.NEW) if forced_warm is None else forced_warm
+              outcome = "installed" if rev == q.OLD else "updated"
+              return [f"MAPID_SETUP_PINNED_ARCHIVE_CACHE johto={warm} frlg={warm}",
+                      f"MAPID_SETUP_EXE_INSTALL_OK revision={rev} scratch_removed=1", q.NATIVE,
+                      f"MAPID_SETUP_PHYSICAL_PORTABLE_READY maps=991 connections=110 receipt_sha256={'a'*64}",
+                      f"MAPID_SETUP_RUNTIME_TRANSACTION_OK {outcome} revision={rev} runtime_sha256={pin}"]
+
+          def refused(fn, expected):
+              try:
+                  fn()
+              except ValueError as exc:
+                  assert expected in str(exc), str(exc)
+              else:
+                  raise AssertionError("invalid replay was accepted")
+
+          for rev in (q.OLD,q.NEW):
+              assert q.evidence(log(rev,q.PINS[rev]),rev)==q.PINS[rev]
+              refused(lambda:q.evidence(log(rev,q.PINS[rev],int(rev==q.OLD)),rev),"cold/warm")
+              refused(lambda:q.evidence(log(rev,q.PINS[rev])*2,rev),"cold/warm")
+              refused(lambda:q.evidence(log(rev,q.PINS[rev])[:-1],rev),"transaction")
+          def record(rev):
+              return {"revision":rev,"manifest_sha256":q.PINS[rev]}
+          calls=[]
+          class Verifier:
+              OWNER="blue-mapid-lab-deployment-v1"
+              plain=staticmethod(lambda p:p)
+              all_parents=staticmethod(lambda p:p)
+              def read_state(self,_):
+                  return {"schema":self.OWNER,"current":record(calls[-1]),
+                          "previous":None if calls[-1]==q.OLD else record(q.OLD)}
+              def verify(self,*args):
+                  checks.append(args[1])
+          checks=[]
+          verifier=Verifier()
+          def setup(rev):
+              calls.append(rev)
+              return log(rev,q.PINS[rev])
+          with patch.object(q,"verify_version",side_effect=lambda _,__,rev,*rest:record(rev)), redirect_stdout(StringIO()) as report:
+              q.perform(verifier,Path("synthetic"),setup,lambda:None)
+              assert "UPDATE_REPLAY_EXACT_OK" in report.getvalue()
+          assert calls==[q.OLD,q.NEW] and checks==[q.OLD]
+          with TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              old=root/"versions"/q.OLD
+              old.mkdir(parents=True)
+              raw=wire({"schema":verifier.OWNER,"revision":q.OLD,"files":{}})
+              (old/"manifest.json").write_bytes(raw)
+              seen=q.sha256(raw).hexdigest()
+              calls.clear()
+              def foreign(rev):
+                  calls.append(rev)
+                  return log(rev,seen)
+              with redirect_stdout(StringIO()) as report:
+                  refused(lambda:q.perform(verifier,root,foreign,lambda:None),"External manifest")
+              assert calls==[q.OLD] and checks==[q.OLD]
+              assert "PIN_MISMATCH" in report.getvalue() and "EXACT_OK" not in report.getvalue()
+              refused(lambda:q.verify_version(verifier,root,q.OLD,"a"*64,[]),"disagree")
+          print("KALOS_R12_991_UPDATE_REPLAY_LIGHT_OK receipt_cases=8 rejection_first_pin=1 prior_recheck=1 parser=1 native=0")
+          PY
