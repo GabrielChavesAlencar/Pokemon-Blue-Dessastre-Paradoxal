@@ -210,7 +210,7 @@ module BlueUnovaIB02QA
   module RivalResults
     def start_core(*args)
       BlueUnovaIB02QA.check_native_challenger(args)
-      result=super
+      result=BlueUnovaIB02QA.trace_rival_flow { super }
       BlueUnovaIB02QA.record_rival_result(result)
       result
     rescue StandardError => error
@@ -229,6 +229,32 @@ module BlueUnovaIB02QA
 
   def self.trace_line(line)
     File.open(File.join(@profile,"stage.txt"),"ab") { |log| log.write("\n"+line.to_s) }
+  end
+
+  WATCHED_RIVAL_METHODS=%i[pbStartBattle pbStartBattleCore pbEndBattle pbBattleLoop pbCommandPhase
+    pbCommandMenu pbFightMenu pbChooseTarget pbRegisterMove pbAttackPhase pbEndOfRoundPhase
+    pbAnimation pbCommonAnimation pbHitAndHPLossAnimation pbGainExp pbGainExpOne pbLevelUp
+    pbDisplayLevelUp pbLearnMove pbEvolution pbEvolutionScene pbDisplayConfirmMessage
+    pbDisplayPausedMessage pbDisplayBriefMessage pbDisplayMessage pbMessage pbMessageDisplay
+    pbShowCommands pbMessageWaitForInput pbWaitForInput pbPartyScreen pbChoosePokemon
+    pbSwitchInBetween pbSwitch pbReplace pbVictory pbShowOpponent pbHideOpponent].to_h { |m| [m,true] }.freeze
+
+  def self.trace_rival_flow
+    return yield unless @challenger=="Cheren"
+    limit=System.uptime+105
+    frames=0
+    trace=TracePoint.new(:call,:return,:c_call) do |event|
+      method=event.method_id
+      if WATCHED_RIVAL_METHODS[method]
+        trace_line("Cheren engine #{event.event}: #{event.defined_class}##{method}")
+      elsif method==:update && event.event!=:return && event.self.equal?(Graphics)
+        frames+=1
+        if frames%100==0 && System.uptime>limit
+          raise "Cheren engine exceeded its UI input budget"
+        end
+      end
+    end
+    trace.enable { yield }
   end
 
   def self.check_native_challenger(args)
