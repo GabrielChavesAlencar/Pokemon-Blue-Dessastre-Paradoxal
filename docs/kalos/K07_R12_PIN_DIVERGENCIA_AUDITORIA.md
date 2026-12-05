@@ -1,0 +1,20 @@
+# R12 · Auditoria do pin do pai reconstruído
+
+O [teste build-only 47483253969](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47483253969/job/145558892706) refez com sucesso a revisão exata `b6315916340adb316231dd5329596bcc50d4bfe5`, 990 mapas e 20 portas iniciais, mas parou no teste de integridade: `KALOS_R12_PARENT_PIN_MISMATCH no_export=1`.
+
+| Evidência | SHA-256 do manifesto publicado apenas no log |
+| --- | --- |
+| [Pai testemunhado no job original 144745255073](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47244814393/job/144745255073) | `399d194e9e66d12b1662dee6b5a911bdb338eedfa6945f06fdda86b9bf76e376` |
+| Reconstrução recusada, job 145558892706 | `0395171c15e37ce0605aed25c86c9b70486039a16d673bbdb6d7412cc7fe59be` |
+
+A diferença comprova que pelo menos uma linha de arquivo mudou entre as árvores (nome relativo, tamanho ou SHA dos bytes). O [manifesto original](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/scripts/mapid_windows/deployment.py) é JSON canônico e ordenado, com esquema, revisão e lista de arquivos. Ele **não** inclui datas de modificação, caminhos absolutos, metadados do EXE do instalador ou ordem de enumeração externa. Os dois jobs usaram a mesma imagem Windows, a mesma receita e mesma versão de renderer; os logs concordam nos controles das fontes, sem constituir prova dos bytes finais. O Python externo usado pelo workflow antigo não substitui a distribuição fixada que o próprio instalador chama. O [compilador hospedado](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b6315916340adb316231dd5329596bcc50d4bfe5/scripts/mapid_windows/runtime_prepare.py) restaura os bytes originais de Scripts.rxdata após o nonce temporário e remove o recibo. O código de plugins do [Decades fixado](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata) usa ordenação para a lista de fontes e datas só para decidir recompilação ou registrar exceções. Essas observações **não** identificam um arquivo culpado. Logs de runtime, estado do compilador e catálogos são linhas para conferir, não causas atribuídas.
+
+Os logs não contêm inventários de SHA por arquivo. O artefato histórico continha só o envelope cifrado do launcher, 38.323 bytes; não continha o jogo compilado nem o manifesto. A consulta atual de artefatos não retornou uma árvore original. Não foi identificada uma cópia durável autorizada com o pin original. Não se presume que um instalador antigo recrie a árvore idêntica.
+
+## Próxima prova legítima
+
+1. Se as duas cópias exatas dos **manifest.json** forem recuperadas em armazenamento aprovado, o [comparador diagnóstico](../../qa/kalos_r12_corridor/compare_witnessed_manifests.py) só as aceita com os dois SHA de log independentes, compara as linhas sem criar arquivos e reporta nomes de controles permitidos, classes e IDs afetados. Este resultado **não autentica arquivos de jogo** e jamais autoriza exportação, montagem ou mudança de pin.
+2. Para concluir o gate antigo, a árvore **original inteira** (não só o manifesto) deve ser localizada em ambiente aprovado, passar no verificador com o pin original e ter o doador FRLG autenticado. Só então, com vaga e aprovação do coordenador, executar o build-only/exportador destacado no scratch. Sem a árvore original, manter a rota selada.
+3. Se a árvore original não for recuperável, a investigação futura pode medir duas compilações limpas da mesma receita em scratch, sequencialmente e sem jogo/saves, extraindo apenas hashes de controles antes/depois da compilação. Isso localiza diferenças reproduzíveis da receita, não prova identidade com a árvore perdida. Qualquer nova trilha autenticada exigiria aprovação explícita separada e uma prova de procedência externa própria; não reaproveitar o SHA recusado deste documento como autorização.
+
+Nenhum pin, regra do instalador, save, mapa ou workflow Windows foi alterado por esta auditoria. O teste Linux usa apenas dados sintéticos.
