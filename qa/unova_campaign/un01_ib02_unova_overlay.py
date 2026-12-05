@@ -33,8 +33,7 @@ def signature(tile):
 def normalized(doors):
     return {(d["source"],d["event"],tuple(d["threshold"]),d["destination"],tuple(d["arrival"])) for d in doors}
 
-def compile_isolated(stock, scratch):
-    archive=ROOT/".blue-work/frlg-source/FRLG.rar"
+def compile_isolated(stock, scratch, archive):
     files,_=stage_bianca(stock,scratch,unpack_source(archive,scratch))
     pins=scratch/"bw1-pins"
     for rel in (CT_PBS,f"Graphics/Characters/{SPRITE}.png",f"Graphics/Trainers/{TYPE}.png",
@@ -48,7 +47,7 @@ def compile_isolated(stock, scratch):
     files,_=compile_route2_trial(files,stock)
     return stage_route2_bianca(stage_route2_shoes(files))
 
-def build(temp, stage, receipt, projected):
+def build(temp, stage, receipt, projected, frlg_archive):
     require(stage==temp/"blue-mapid-ib02-stage" and stage.is_dir() and not stage.is_symlink(),
             "unexpected materialization source")
     output=temp/"blue-unova-992-overlay"
@@ -70,7 +69,7 @@ def build(temp, stage, receipt, projected):
                         "--no-checkout","--quiet",str(ROOT/"game"),str(donor)],check=True,timeout=45)
         subprocess.run(["git","-C",str(donor),"-c","core.longpaths=true","checkout",
                         "--detach",REVISION],check=True,timeout=240)
-        isolated=compile_isolated(donor,scratch)
+        isolated=compile_isolated(donor,scratch,frlg_archive)
     trial=loads(isolated[ENTRY])
     idx=dict(old_index)
     order=max(v.attrs["@order"] for v in idx.values())
