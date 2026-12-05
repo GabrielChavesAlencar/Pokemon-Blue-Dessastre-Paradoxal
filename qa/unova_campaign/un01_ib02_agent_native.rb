@@ -169,6 +169,23 @@ module BlueUnovaIB02QA
     $game_player.turn_up
     W.require!($game_player.check_event_trigger_there([0]) && actor.starting,
                "native interaction did not schedule #{handler.name}")
+    finish_story_event(handler,actor,map,seconds,&before_play)
+  end
+
+  def self.use_story_cue(handler,tile,map,seconds=14)
+    settle_field
+    W.require!($game_map.map_id==map,"story cue on the wrong map")
+    actor=$game_map.events.values.find do |event|
+      event.trigger==1 && [event.x,event.y]==tile && Array(event.list).any? do |cmd|
+        cmd.code==355 && cmd.parameters[0].to_s=="#{handler.name}.play"
+      end
+    end
+    W.require!(actor,"native story cue missing: #{handler.name}")
+    W.start_door({"source"=>map,"event"=>actor.id,"threshold"=>tile})
+    finish_story_event(handler,actor,map,seconds)
+  end
+
+  def self.finish_story_event(handler,actor,map,seconds,&before_play)
     calls=0
     limit=System.uptime+seconds
     trace=TracePoint.new(:call) do |call|
@@ -355,7 +372,8 @@ module BlueUnovaIB02QA
     Input.singleton_class.prepend(NativeStatsInput)
     BattleCreationHelperMethods.singleton_class.prepend(RivalSceneFactory)
     TrainerBattle.singleton_class.prepend(RivalResults)
-    [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver].each do |handler|
+    [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver,BlueUnovaBiancaScene,
+     BlueUnovaJuniperLab,BlueUnovaTownMap].each do |handler|
       handler.define_singleton_method(:pbMessage) { |line| BlueUnovaIB02QA.observe_story_line(self,line) }
     end
   end
@@ -487,6 +505,34 @@ module BlueUnovaIB02QA
     flags[BlueUnovaMomXtransceiver::DONE]=true
     W.require!($bag.quantity(:XTRANSCEIVER)==1 && BlueUnovaBiancaScene.progress==flags,
                "mother did not grant exactly one real key item")
+    marker("check that the Town Map and Juniper wait for Bianca's visit")
+    walk_door(edges,4001,4002)
+    town_before=$bag.quantity(:TOWNMAP)
+    W.require!([0,1].include?(town_before),"unexpected starting Town Map quantity")
+    use_actor(BlueUnovaTownMap,BlueUnovaTownMap::APPROACH,4002)
+    walk_door(edges,4002,4003)
+    use_actor(BlueUnovaJuniperLab,BlueUnovaJuniperLab::APPROACH,4003)
+    W.require!(!$player.has_pokedex && $bag.quantity(:TOWNMAP)==town_before &&
+               BlueUnovaBiancaScene.progress==flags &&
+               @story_lines[BlueUnovaJuniperLab].empty? && @story_lines[BlueUnovaTownMap].empty?,
+               "Town Map or Juniper ignored the visit prerequisites")
+    walk_door(edges,4003,4002)
+    marker("Bianca's house scene, then native Juniper Pokédex and the Town Map")
+    walk_door(edges,4002,4078)
+    use_story_cue(BlueUnovaBiancaScene,BlueUnovaBiancaScene::CUE,4078)
+    flags[BlueUnovaBiancaScene::VISIT]=true
+    W.require!(BlueUnovaBiancaScene.progress==flags &&
+               @story_lines[BlueUnovaBiancaScene]==BlueUnovaBiancaScene::LINES,"Bianca's house scene did not complete")
+    walk_door(edges,4078,4002)
+    walk_door(edges,4002,4003)
+    use_actor(BlueUnovaJuniperLab,BlueUnovaJuniperLab::APPROACH,4003)
+    flags[BlueUnovaJuniperLab::DONE]=true
+    W.require!($player.has_pokedex && BlueUnovaBiancaScene.progress==flags,"Juniper did not grant Pokédex")
+    walk_door(edges,4003,4002)
+    use_actor(BlueUnovaTownMap,BlueUnovaTownMap::APPROACH,4002)
+    flags[BlueUnovaTownMap::DONE]=true
+    W.require!($bag.quantity(:TOWNMAP)==1 && BlueUnovaBiancaScene.progress==flags,"Town Map grant was not exactly one")
+    walk_door(edges,4002,4001)
     walk_door(edges,4001,4000)
     saved_at=W.position
     marker("write and reload the bedroom File A inside this runner")
@@ -529,6 +575,20 @@ module BlueUnovaIB02QA
                @story_lines[BlueUnovaFirstCheren]==[BlueUnovaFirstCheren::CHALLENGE],
                "a rival or mother repeated an actual event")
     walk_door(edges,4001,4002)
+    marker("revisit three native story triggers after reload")
+    use_actor(BlueUnovaTownMap,BlueUnovaTownMap::APPROACH,4002)
+    walk_door(edges,4002,4078)
+    use_story_cue(BlueUnovaBiancaScene,BlueUnovaBiancaScene::CUE,4078)
+    walk_door(edges,4078,4002)
+    walk_door(edges,4002,4003)
+    use_actor(BlueUnovaJuniperLab,BlueUnovaJuniperLab::APPROACH,4003)
+    walk_door(edges,4003,4002)
+    W.require!(BlueUnovaBiancaScene.progress==flags && $player.has_pokedex &&
+               $bag.quantity(:TOWNMAP)==1 && $bag.quantity(:XTRANSCEIVER)==1 &&
+               @story_lines[BlueUnovaBiancaScene]==BlueUnovaBiancaScene::LINES &&
+               @story_lines[BlueUnovaJuniperLab]==[BlueUnovaJuniperLab::MESSAGE] &&
+               @story_lines[BlueUnovaTownMap]==[BlueUnovaTownMap::MESSAGE],
+               "Bianca, Juniper or Town Map repeated after a real reload")
     outbound,_=trip("DECADES",9077)
     expected << ["UNOVA","DECADES",4002,9077]
     state=BlueRegions.snapshot
@@ -541,7 +601,8 @@ module BlueUnovaIB02QA
     File.open(File.join(@profile,"agent-proof.txt"),"wbx") do |out|
       out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1,
                  @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),
-                 @cheren_healed ? 1 : 0,1,@stat_confirmations].join(","))
+                 @cheren_healed ? 1 : 0,1,@stat_confirmations,town_before,1,
+                 @story_lines[BlueUnovaBiancaScene].length,1].join(","))
     end
   ensure
     scene.dispose if scene
