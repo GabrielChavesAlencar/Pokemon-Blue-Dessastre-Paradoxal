@@ -17,7 +17,7 @@ from un03_striaton_gym_floorplan import ENTRY, HEIGHT, LEADER_TALK, WIDTH, tile_
 from un03_striaton_gym_native_geometry import geometry_variant
 from windows_boot import patch
 
-MARKER="UNOVA_UN03_ALL_GYM_LEADERS_DETACHED_NATIVE_LOSS_RETRY_OK"
+MARKER="UNOVA_UN03_REGIONAL_TRIO_NATIVE_SERVICE_QA_ONLY"
 
 
 def write(path,raw):
@@ -45,6 +45,18 @@ def prove():
     states=map_objects({str(n):geometry_variant(n) for n in range(3)},png)
     owned=game/"QA_UnovaGymSpecimen"
     owned.mkdir()
+    registry=json.loads((ROOT/"site/public/data/regions.json").read_bytes())
+    require(registry["regions"]["UNOVA"]["milestones"][0]=="TRIO","central Unova milestone changed")
+    def ruby_text(value):
+        if isinstance(value,str):
+            return value.encode("utf-8")
+        if isinstance(value,list):
+            return [ruby_text(v) for v in value]
+        if isinstance(value,dict):
+            return {ruby_text(k):ruby_text(v) for k,v in value.items()}
+        return value
+    write(owned/"blue-region-source.dat",serialize(ruby_text(registry)))
+    write(owned/"blue-regions-source.rb",(ROOT/"scripts/battle_polish/Regions.rb").read_bytes())
     nonce=secrets.token_hex(16)
     trainer_data=json.loads(Path(__file__).with_name("un03_bw1_exact_moves.json").read_bytes())
     require(trainer_data["version"]=="BW1_WHITE","wrong source edition")
@@ -98,7 +110,7 @@ def prove():
         cells=sum(map(len,circuit[b"masks"].values()))
         legs=":".join(str(row[-1]) for row in circuit[b"legs"])
         home=circuit[b"home"]
-        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1/2:1/2:1,3" and
+        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1/2:1/2:1,3,3" and
                 not any((profile/"saves").iterdir()),"gym native collision receipt or save scope changed")
     require(sha256(index.read_bytes()).hexdigest()==before and
             sha256(items.read_bytes()).hexdigest()==before_items and
@@ -110,7 +122,8 @@ def prove():
                              "denied_paths":13,"item_quantities":[1,1,1],"scratch_key_items":2,
                              "stock_catalog_unchanged":True,"c_gear_network":False,"scratch_trainer_types":3,"battles_executed":6,
                              "results_by_leader":{"CHILI":[2,1],"CILAN":[2,1],"CRESS":[2,1]},
-                             "symbolic_trio_claims":3,"campaign_balance_used":False,
+                             "regional_trio_claims_in_memory":3,"crystal_delta_per_trial":1,
+                             "native_decades_badges_unchanged":True,"campaign_balance_used":False,
                              "gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
                              "southern_return_steps":home,"circuit_still_unmounted":True,
                              "gym_variants":3,"open_walk_steps":expected,

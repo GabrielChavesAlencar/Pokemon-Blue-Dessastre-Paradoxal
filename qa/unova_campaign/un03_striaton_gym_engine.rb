@@ -227,6 +227,16 @@ module BlueUnovaNativeGym
     $player=Player.new("QA",id)
     $bag=PokemonBag.new
     order=DreamyardTrial.new($bag)
+    progress=BlueRegions.new_state("KANTO")
+    BlueRegions.info("KANTO").fetch("milestones").each { |badge| BlueRegions.award(progress,"KANTO",badge) }
+    foreign=Marshal.dump(progress)
+    need(!BlueRegions.award(progress,"UNOVA","TRIO") && Marshal.dump(progress)==foreign,
+         "foreign region awarded Trio")
+    progress["current"]="UNOVA"
+    baseline=BlueRegions.crystal_total(progress,2)
+    before=Marshal.dump(progress)
+    badges_before=$player.badges.dup
+    need(baseline>=8 && !BlueRegions.allow_specials?(progress,"UNOVA"),"foreign progress unlocked Unova")
     attempts=[[:MAGIKARP,1,:SPLASH],finisher].map do |species,lv,move|
       mon=Pokemon.new(species,lv)
       mon.hp=1 if species==:MAGIKARP
@@ -252,10 +262,19 @@ module BlueUnovaNativeGym
       need(scene.result==decision && scene.rounds && scene.rounds>0,"native battle was not played")
       won=order.go(:trio,location: :gym,outcome: (decision==1 ? :win : :loss))
       if species==:MAGIKARP
-        need(decision==2 && mon.fainted? && !won && order.state.empty?,"loss awarded progress")
+        need(decision==2 && mon.fainted? && !won && order.state.empty? &&
+             Marshal.dump(progress)==before && BlueRegions.crystal_total(progress,2)==baseline,
+             "loss awarded progress")
       else
         need(decision==1 && foe.party.all?(&:fainted?) && won &&
              !order.go(:trio,location: :gym,outcome: :win),"retry did not grant exactly one local test latch")
+        need(BlueRegions.award(progress,"UNOVA","TRIO") && !BlueRegions.award(progress,"UNOVA","TRIO"),
+             "shared regional service did not award exactly one Trio")
+        copy=Marshal.load(Marshal.dump(progress))
+        need(BlueRegions.local_achievements(copy,"UNOVA")==["TRIO"] &&
+             BlueRegions.crystal_total(copy,2)==baseline+1 && !BlueRegions.allow_specials?(copy,"UNOVA") &&
+             !BlueRegions.award(copy,"UNOVA","TRIO") && $player.badges==badges_before,
+             "local Trio, one crystal, or replay policy changed")
       end
       decision
     end
@@ -264,6 +283,12 @@ module BlueUnovaNativeGym
   end
 
   def self.prove_gym_loss_retry
+    need(!defined?(BlueRegionData) && !defined?(BlueRegions),"regional fixture would overwrite a loaded service")
+    registry=load_data(FIXTURE+"/blue-region-source.dat")
+    data=Module.new
+    data.const_set(:REGISTRY,registry)
+    Object.const_set(:BlueRegionData,data)
+    load File.expand_path(FIXTURE+"/blue-regions-source.rb",Dir.pwd)
     rows=load_data(FIXTURE+"/bw1-rosters.dat").to_h { |row| [row[0],row] }
     specs={
       "SNIVY"=>["CHILI",[:BLASTOISE,50,:SURF]],
@@ -277,7 +302,7 @@ module BlueUnovaNativeGym
       prove_one_gym(row,finisher)
     end
     need(outcomes==["2:1"]*3,"one or more leaders allowed a wrong result")
-    [outcomes.join("/"),outcomes.size]
+    [outcomes.join("/"),outcomes.size,3]
   end
 
   def self.prove(profile)

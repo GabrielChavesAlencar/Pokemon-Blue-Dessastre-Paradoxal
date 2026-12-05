@@ -1,4 +1,4 @@
-name: Unova - derrota e revanche nativas nos três líderes de QA
+name: Unova - Trio e esmeralda pelo serviço regional em QA
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
