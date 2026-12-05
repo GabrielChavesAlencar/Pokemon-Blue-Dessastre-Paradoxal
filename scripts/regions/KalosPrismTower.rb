@@ -145,6 +145,7 @@ module BlueKalosPrismTower
 
   # Clemont shares event number 2901 with several rooms. Use the real
   # arena page/contact, never the number alone or the value of a badge.
+  CLEMONT_ARENA = 5153
   CLEMONT_EVENT = [2901, "KALOS_LEADER_CLEMONT", 10, 4].freeze
   def self.clemont_contact(local, state, map, actor, player)
     return false unless local && flags.equal?(local) && arena_open? && defined?(BlueRegions) &&
@@ -157,11 +158,19 @@ module BlueKalosPrismTower
     old = state["achievements"][REGION]
     return false unless (old.nil? || old.is_a?(Array)) && map.events.is_a?(Hash)
     id,name,x,y=CLEMONT_EVENT
+    mid=map.map_id
+    # Existing detached legacy previews can use only a small native alias;
+    # extended runtime must be the exact reserved Prism Arena (5153).
+    return nil unless mid.is_a?(Integer) && (mid == CLEMONT_ARENA || mid.between?(1,999))
     event=map.events[id]
-    if event && event.id == id && event.map_id == map.map_id && event.name == name &&
-       [event.x,event.y] == [x,y] && actor.pbFacingEvent(true).equal?(event)
-      event
-    end
+    return nil unless event && event.id == id && event.map_id == mid && event.name == name &&
+                      [event.x,event.y] == [x,y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list)
+    page=event.list
+    return nil unless page.is_a?(Array) &&
+                      page.map { |c| [c.code,c.parameters] } ==
+                        [[355,["BlueKalosPrismTower.clemont"]],[0,[]]]
+    event
   end
 
   def self.thunderbolt(contact, event)
