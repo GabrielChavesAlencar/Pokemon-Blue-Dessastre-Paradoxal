@@ -42,10 +42,12 @@ on:
       - scripts/install_game.py
       - web/johto-map-editor.html
       - EDITAR_MAPAS_JOHTO.bat
+      - EDITAR_MAPAS.bat
       - CONECTAR_GITHUB_EDITOR_JOHTO.bat
       - docs/JOHTO_MAP_STUDIO.md
       - tests/test_blue_story_johto_editor_installer.py
       - scripts/regions/johto_map_editor.py
+      - scripts/regions/map_studio_*.py
       - tests/test_johto_map_editor.py
       - tests/test_blue_story_github_cli.py
       - scripts/battle_polish/TitleKanto.rb
@@ -54,6 +56,13 @@ on:
   pull_request:
     paths:
       - scripts/windows/**
+      - scripts/regions/johto_map_editor.py
+      - scripts/regions/johto_map_patches.py
+      - scripts/regions/map_studio_*.py
+      - web/johto-map-editor.html
+      - EDITAR_MAPAS.bat
+      - EDITAR_MAPAS_JOHTO.bat
+      - tests/test_johto_map_editor.py
       - data/regions/sinnoh-shared-mapids.json
       - scripts/install_game.py
       - scripts/regions/sinnoh_shared.py

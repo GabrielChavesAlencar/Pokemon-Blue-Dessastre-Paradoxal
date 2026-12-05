@@ -14,6 +14,7 @@ sys.path.insert(0,str(ROOT / "scripts/regions"))
 
 from server.ruby_marshal import RubyData, loads
 from build_johto_elm_lab_v1 import table_values
+from build_johto_events import ruby
 from stage import serialize
 from test_johto_bedroom_hgss import fixtures
 from johto_map_editor import (details, save_changes, publish, Session,
@@ -21,6 +22,7 @@ from johto_map_editor import (details, save_changes, publish, Session,
 import johto_map_editor as editor
 import johto_map_patches as patcher
 import johto_qa
+from map_studio_events import event_details
 
 
 class JohtoMapStudioTests(unittest.TestCase):
@@ -88,6 +90,100 @@ class JohtoMapStudioTests(unittest.TestCase):
             "changes":[{"x":4,"y":5,"z":1,"from":400,"to":0}]})
         self.assertTrue(undo["saved"])
         self.assertEqual(len(patcher.read_patch(self.root,674)["edits"]),1)
+
+    def test_catalog_keeps_shared_ids_separate_and_groups_native_story(self):
+        other = self.root / ".blue-work/region-profiles/kanto/game"
+        (other / "Data").mkdir(parents=True)
+        native = serialize(self.room, johto_qa.EVENT_CLASSES)
+        (other / "Data/Map604.rxdata").write_bytes(native)
+        (other / "Data/Tilesets.rxdata").write_bytes(serialize(self.tilesets))
+        (other / "Data/MapInfos.rxdata").write_bytes(serialize({
+            604: ruby("RPG::MapInfo", name=b"Rota 9", parent_id=20, order=2),
+            20: ruby("RPG::MapInfo", name=b"Rock Tunnel", parent_id=0, order=1),
+        }))
+        self.write("Data/Map604.rxdata", native)
+        self.write("Data/MapInfos.rxdata", serialize({
+            604: ruby("RPG::MapInfo", name=b"[Johto preview] Goldenrod City", parent_id=0, order=1),
+        }))
+        self.write("Data/blue-johto-main-preview.json", json.dumps({
+            "region": "JOHTO", "map_ids": [604],
+            "file_hashes": {"Data/Map604.rxdata": sha(native)},
+        }).encode())
+        self.write("Data/blue-kanto-install.json", b'{"maps":{"115":604}}')
+        session = Session(self.root, self.game)
+        shared, isolated = [row for row in session.list_maps() if row["id"] == 604]
+        self.assertEqual((shared["region"], isolated["region"]), ("JOHTO", "KANTO"))
+        self.assertEqual(isolated["story"], "Rock Tunnel")
+        self.assertEqual(session.select(shared["profile"], 604), (self.game, True))
+        self.assertEqual(session.select(isolated["profile"], 604), (other, False))
+
+    def test_create_edit_and_duplicate_events_on_non_johto_map(self):
+        original_events = self.room.attrs["@events"]
+        source = next(key for key, row in original_events.items()
+                      if row.attrs["@name"] == b"JH_HOME2F_TO_1F")
+        self.write("Data/Map300.rxdata", self.original)
+        self.write("Data/Map301.rxdata", serialize(self.home, johto_qa.EVENT_CLASSES))
+        first = details(self.root, self.game, 300, legacy=False)
+        payload = {
+            "map_id": 300, "map_hash": first["map_hash"], "patch_hash": None, "changes": [],
+            "event_operations": [
+                {"id": -1, "name": "NPC de teste", "x": 0, "y": 0, "pages": {"0": {
+                    "sprite": "npc", "commands": [
+                        {"code": 101, "indent": 0, "parameters": ["Olá!"]},
+                        {"code": 201, "indent": 0, "parameters": [0, 301, 1, 1, 2, 0]},
+                    ],
+                }}},
+                {"id": -2, "source": source, "name": "Cópia da porta", "x": 1, "y": 0},
+            ],
+        }
+        saved = save_changes(self.root, self.game, payload, legacy=False)
+        updated = loads((self.game / "Data/Map300.rxdata").read_bytes()).attrs["@events"]
+        npc_id = saved["assigned"][-1]
+        clone = updated[saved["assigned"][-2]]
+        self.assertEqual(updated[source], original_events[source])
+        self.assertEqual(clone.attrs["@pages"], updated[source].attrs["@pages"])
+        self.assertNotEqual(clone.attrs["@id"], source)
+        self.assertEqual(event_details(updated[npc_id])[0]["commands"][0]["parameters"], ["Olá!"])
+        self.assertEqual(Path(saved["backup"], "Map300.rxdata").read_bytes(), self.original)
+        self.assertFalse((self.root / "data/regions/johto-map-edits/Map300.json").exists())
+
+        payload.update({"map_hash": saved["map_hash"], "event_operations": [
+            {"id": npc_id, "name": "NPC editado", "x": 0, "y": 1,
+             "pages": {"0": {"trigger": 1, "conditions": {
+                 "switch1": 5, "switch2": None, "variable": [6, 2], "self_switch": "A",
+             }}}},
+        ]})
+        modified = save_changes(self.root, self.game, payload, legacy=False)
+        self.assertEqual(modified["events"], 1)
+        updated = loads((self.game / "Data/Map300.rxdata").read_bytes()).attrs["@events"]
+        self.assertEqual(updated[npc_id].attrs["@name"], b"NPC editado")
+        self.assertEqual(event_details(updated[npc_id])[0]["trigger"], 1)
+        self.assertEqual(event_details(updated[npc_id])[0]["conditions"]["self_switch"], "A")
+        with self.assertRaisesRegex(EditorError, "Mapa alterado"):
+            save_changes(self.root, self.game, payload, legacy=False)
+
+    def test_advanced_johto_event_save_preserves_original_publishable_patch(self):
+        self.write("Data/blue-johto-main-preview.json", json.dumps({
+            "region": "JOHTO", "file_hashes": {"Data/Map674.rxdata": sha(self.original)},
+        }).encode())
+        before = details(self.root, self.game, 674)
+        payload = {"map_id": 674, "map_hash": before["map_hash"], "patch_hash": None,
+                   "changes": [{"x": 4, "y": 5, "z": 1, "from": 0, "to": 400}]}
+        saved = save_changes(self.root, self.game, payload)
+        previous = next(row for row in before["events"] if row["name"] == "JH_HOME2F_TO_1F")
+        payload.update({"map_hash": saved["map_hash"], "patch_hash": saved["patch_hash"],
+                        "changes": [], "event_operations": [
+                            {"id": previous["id"], "name": "Evento autoral", "x": previous["x"],
+                             "y": previous["y"], "pages": {"0": {"commands": [
+                                 {"code": 101, "indent": 0, "parameters": ["Texto local"]}]}}},
+                        ]})
+        local = save_changes(self.root, self.game, payload)
+        self.assertEqual(local["patch_hash"], saved["patch_hash"])
+        self.assertFalse(patcher.sync_installed(self.root, self.game)["changed"])
+        after = details(self.root, self.game, 674)
+        edited = next(row for row in after["events"] if row["id"] == previous["id"])
+        self.assertTrue(edited["local_only"])
+        self.assertEqual(edited["name"], "Evento autoral")
 
     def test_invalid_foreign_map_and_stale_write_are_rejected(self):
         with self.assertRaisesRegex(ValueError,"600"):

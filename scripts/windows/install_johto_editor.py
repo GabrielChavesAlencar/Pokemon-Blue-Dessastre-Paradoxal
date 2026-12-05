@@ -1,4 +1,4 @@
-"""Install an auto-updated Johto Map Studio folder beside Blue-Story.exe.
+"""Install the auto-updated Blue Map Studio beside Blue-Story.exe.
 
 The official GitHub main source is first synced by Bootstrap.cs into the
 managed project. This installer mirrors only PUBLIC editor source assets, not
@@ -22,10 +22,13 @@ MARKER = ".blue-johto-studio.json"
 SOURCES = {
     "editor/johto_map_editor.py": "scripts/regions/johto_map_editor.py",
     "editor/johto_map_patches.py": "scripts/regions/johto_map_patches.py",
+    "editor/map_studio_catalog.py": "scripts/regions/map_studio_catalog.py",
+    "editor/map_studio_events.py": "scripts/regions/map_studio_events.py",
     "editor/johto-map-editor.html": "web/johto-map-editor.html",
     "docs/JOHTO_MAP_STUDIO.md": "docs/JOHTO_MAP_STUDIO.md",
 }
 ENTRYPOINTS = {
+    "EDITAR_MAPAS.bat": "EDITAR_MAPAS.bat",
     "EDITAR_MAPAS_JOHTO.bat": "EDITAR_MAPAS_JOHTO.bat",
     "CONECTAR_GITHUB_EDITOR_JOHTO.bat": "CONECTAR_GITHUB_EDITOR_JOHTO.bat",
 }
@@ -67,18 +70,18 @@ def _files(project: Path) -> dict[str, bytes]:
         _checked_source(project, canonical)
         files[name] = _batch(project, canonical)
     files["LEIA-ME.txt"] = (
-        "JOHTO MAP STUDIO - Blue: Dessastre Paradoxal\r\n"
+        "BLUE MAP STUDIO - Dessastre Paradoxal\r\n"
         "\r\n"
         "Este editor foi baixado automaticamente pela main do GitHub.\r\n"
-        "Execute EDITAR_MAPAS_JOHTO.bat para abrir o editor no navegador.\r\n"
-        "Use Publicar este mapa na main: o Blue-Story instala o GitHub e pede autorizacao no navegador, quando necessario.\r\n"
+        "Execute EDITAR_MAPAS.bat para ver os mapas e editar eventos no navegador.\r\n"
+        "A publicacao de patches de Johto pode pedir autorizacao no navegador.\r\n"
         "\r\n"
         f"O jogo, mapas, backups e patches sao mantidos SOMENTE em:\r\n{project}\r\n"
         "Os arquivos na subpasta editor/ sao copia de referencia do codigo,\r\n"
         "atualizados pelo Blue-Story. Nao edite manualmente essas copias.\r\n"
-        "O editor funciona offline para desenhar, mas publicar exige GitHub.\r\n"
+        "A visualizacao e a edicao de mapas funcionam offline.\r\n"
         "Feche Game.exe antes de salvar as edicoes do mapa.\r\n"
-        "Se Johto nao estiver instalada, instale a regiao pelo Blue-Story primeiro.\r\n"
+        "As regioes exibem os mapas disponiveis nos perfis instalados.\r\n"
     ).encode("utf-8")
     return files
 

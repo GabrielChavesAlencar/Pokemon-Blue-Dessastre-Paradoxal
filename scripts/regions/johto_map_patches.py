@@ -72,7 +72,11 @@ def validate_patch_format(data: dict, mid: int):
         if key in seen or row["before"] == row["after"]:
             raise PatchError("Patch Johto duplicado ou sem mudança")
         seen.add(key)
-    moves = data.get("events", [])
+    validate_event_moves(data.get("events", []), limit=300)
+    return data
+
+
+def validate_event_moves(moves, *, limit=10000):
     if not isinstance(moves, list) or len(moves) > 150:
         raise PatchError("Lista de eventos Johto inválida")
     seen_events = set()
@@ -89,7 +93,7 @@ def validate_patch_format(data: dict, mid: int):
         for key in ("before", "after"):
             point = move[key]
             if (not isinstance(point, list) or len(point) != 2
-                    or any(type(n) is not int or not 0 <= n < 300 for n in point)):
+                    or any(type(n) is not int or not 0 <= n < limit for n in point)):
                 raise PatchError("Posição de evento fora dos limites")
         for key in ("warp_before", "warp_after"):
             dest = move[key]
@@ -102,7 +106,6 @@ def validate_patch_format(data: dict, mid: int):
             raise PatchError("O editor não pode criar transferências nem trocar a região de destino")
         if move["before"] == move["after"] and move["warp_before"] == move["warp_after"]:
             raise PatchError("Evento sem alteração no patch")
-    return data
 
 
 def encode_patch(data: dict) -> bytes:
@@ -111,8 +114,8 @@ def encode_patch(data: dict) -> bytes:
                        indent=2) + "\n").encode("utf-8")
 
 
-def _protected_positions(map_obj, mid):
-    protected = {(6, 7)} if mid == 674 else set()
+def _protected_positions(map_obj, mid, extra=()):
+    protected = set(extra)
     for event in map_obj.attrs.get("@events", {}).values():
         if not isinstance(event, RubyObject):
             raise PatchError("Evento desconhecido no mapa Johto")
@@ -127,33 +130,38 @@ def _protected_positions(map_obj, mid):
     return protected
 
 
-def inspect_map(map_obj, tilesets, mid):
-    map_id(mid)
-    if not isinstance(map_obj, RubyObject) or map_obj.name != "RPG::Map":
-        raise PatchError("Map Johto não é um arquivo RPG::Map válido")
-    a = map_obj.attrs
-    tid = a.get("@tileset_id")
+def native_tileset(map_obj, tilesets):
+    tid = map_obj.attrs.get("@tileset_id")
     if not isinstance(tilesets, list) or type(tid) is not int or not 0 < tid < len(tilesets):
-        raise PatchError("Índice do tileset Johto inválido")
+        raise PatchError("Índice do tileset inválido")
     tileset = tilesets[tid]
     if not isinstance(tileset, RubyObject):
-        raise PatchError("Tileset Johto inválido")
-    name = text(tileset.attrs.get("@tileset_name"))
+        raise PatchError("Tileset inválido")
+    return tileset.attrs
+
+
+def inspect_native_map(map_obj, tilesets):
+    if not isinstance(map_obj, RubyObject) or map_obj.name != "RPG::Map":
+        raise PatchError("O arquivo não é um mapa RPG::Map válido")
+    a = map_obj.attrs
+    tileset = native_tileset(map_obj, tilesets)
+    name = text(tileset.get("@tileset_name"))
     (width, height, depth), cells = table_values(a["@data"].data, 3)
     if (width, height, depth) != (a["@width"], a["@height"], 3):
         raise PatchError("Dimensões nativas do mapa divergentes")
-    _, flags = table_values(tileset.attrs["@passages"].data, 1)
+    _, flags = table_values(tileset["@passages"].data, 1)
     return name, width, height, list(cells), flags
 
 
-def apply_patch(map_obj, tilesets, mid: int, patch: dict):
-    """Idempotent. Refuse cells that other changes edited since the patch base."""
-    data = validate_patch_format(patch, mid)
-    name, w, h, cells, flags = inspect_map(map_obj, tilesets, mid)
-    if data["tileset"] != name:
-        raise PatchError(f"Map{mid}: tileset alterado, patch não aplicado ({name})")
+def inspect_map(map_obj, tilesets, mid):
+    map_id(mid)
+    return inspect_native_map(map_obj, tilesets)
+
+
+def apply_event_moves(map_obj, mid, w, h, moves, validate_warp=None):
+    validate_event_moves(moves)
     events_updated = 0
-    for row in data.get("events", []):
+    for row in moves:
         eid = row["id"]
         event = map_obj.attrs.get("@events", {}).get(eid)
         if not isinstance(event, RubyObject) or text(event.attrs.get("@name")) != row["name"]:
@@ -186,16 +194,22 @@ def apply_patch(map_obj, tilesets, mid: int, patch: dict):
             event.attrs["@x"], event.attrs["@y"] = new
             events_updated += 1
         if commands and current_warp != row["warp_after"]:
+            if validate_warp:
+                validate_warp(*row["warp_after"])
             commands[0].attrs["@parameters"][2:4] = row["warp_after"][1:3]
             events_updated += 1
-    protected = _protected_positions(map_obj, mid)
+    return events_updated
+
+
+def apply_native_tiles(map_obj, mid, w, h, cells, flags, edits, extra=()):
+    protected = _protected_positions(map_obj, mid, extra)
     changes = []
-    for item in data["edits"]:
+    for item in edits:
         x, y, z = item["x"], item["y"], item["z"]
-        if x >= w or y >= h:
+        if not 0 <= x < w or not 0 <= y < h or not 0 <= z < 3:
             raise PatchError(f"Map{mid}: coordenada fora do tamanho do mapa")
         old, new = item["before"], item["after"]
-        if new >= len(flags) and new != 0:
+        if not 0 <= new <= 65535 or new >= len(flags) and new != 0:
             raise PatchError(f"Map{mid}: tile não existe nesse tileset: {new}")
         if (x, y) in protected and new and (flags[new] & 15) == 15:
             raise PatchError(f"Map{mid}: tile sólido bloquearia spawn/evento/warp em {x},{y}")
@@ -208,7 +222,18 @@ def apply_patch(map_obj, tilesets, mid: int, patch: dict):
         changes.append((x, y, z, new))
     if changes:
         set_tiles(map_obj, changes)
-    return len(changes) + events_updated
+    return len(changes)
+
+
+def apply_patch(map_obj, tilesets, mid: int, patch: dict):
+    """Idempotent. Refuse cells that other changes edited since the patch base."""
+    data = validate_patch_format(patch, mid)
+    name, w, h, cells, flags = inspect_map(map_obj, tilesets, mid)
+    if data["tileset"] != name:
+        raise PatchError(f"Map{mid}: tileset alterado, patch não aplicado ({name})")
+    events_updated = apply_event_moves(map_obj, mid, w, h, data.get("events", []))
+    spawn = {(6, 7)} if mid == 674 else ()
+    return events_updated + apply_native_tiles(map_obj, mid, w, h, cells, flags, data["edits"], spawn)
 
 
 def apply_project_patches(maps: dict, tilesets: list, project: Path):
@@ -256,14 +281,19 @@ def sync_installed(project: Path, game: Path):
         path = game / "Data" / f"Map{mid:03}.rxdata"
         if not path.is_file() or path.is_symlink():
             raise PatchError(f"Map{mid:03} não instalado; não criar mapa fictício")
-        obj = loads(path.read_bytes())
+        raw = path.read_bytes()
+        patch_hash = digest(patch_path(project, mid).read_bytes())
+        if (manifest.get("map_studio_local_events", {}).get(str(mid))
+                and manifest.get("editor_map_patches", {}).get(str(mid)) == patch_hash
+                and manifest["file_hashes"].get(f"Data/Map{mid:03}.rxdata") == digest(raw)):
+            continue
+        obj = loads(raw)
         written = apply_patch(obj, sets, mid, data)
         counts[mid] = written
         if written:
             new_blobs[path] = serialize(obj, johto_qa.EVENT_CLASSES)
             manifest["file_hashes"][f"Data/Map{mid:03}.rxdata"] = digest(new_blobs[path])
-        manifest.setdefault("editor_map_patches", {})[str(mid)] = digest(
-            patch_path(project, mid).read_bytes())
+        manifest.setdefault("editor_map_patches", {})[str(mid)] = patch_hash
     old_proof = json.loads(proof.read_text("utf-8"))
     if not new_blobs and old_proof.get("editor_map_patches") == manifest.get("editor_map_patches"):
         return {"changed": False, "maps": [], "reason": "Mapas já atualizados"}

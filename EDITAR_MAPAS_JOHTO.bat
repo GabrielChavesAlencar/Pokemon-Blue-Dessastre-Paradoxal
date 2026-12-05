@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
-title Johto Map Studio - Blue Dessastre Paradoxal
+title Blue Map Studio - Dessastre Paradoxal
 echo ===============================================================
-echo    JOHTO MAP STUDIO - EDITOR VISUAL DE MAPAS NO WINDOWS
+echo    BLUE MAP STUDIO - MAPAS E EVENTOS
 echo ===============================================================
 echo.
 if not exist "game\Game.exe" (
@@ -23,12 +23,16 @@ if not exist "scripts\regions\johto_map_editor.py" (
   exit /b 1
 )
 set "PYTHON="
+set "PY_ARGS="
 for /d %%P in ("%CD%\tools\python-*") do (
   if exist "%%~fP\python.exe" set "PYTHON=%%~fP\python.exe"
 )
 if not defined PYTHON (
   where py >nul 2>nul
-  if not errorlevel 1 set "PYTHON=py -3"
+  if not errorlevel 1 (
+    set "PYTHON=py"
+    set "PY_ARGS=-3"
+  )
 )
 if not defined PYTHON (
   where python >nul 2>nul
@@ -45,12 +49,11 @@ echo Editor: http://127.0.0.1:8771
 echo.
 echo  - Feche Game.exe antes de salvar o mapa.
 echo  - O editor cria backups automaticamente.
-echo  - Para publicar na main: instale GitHub CLI e execute gh auth login.
-echo  - O GitHub recebe somente patches JSON, nunca saves ou RXDATA.
+echo  - O GitHub recebe somente patches JSON compativeis de Johto.
 echo.
 echo Para encerrar o editor, feche esta janela ou pressione Ctrl+C.
 echo.
-%PYTHON% scripts\regions\johto_map_editor.py --game-dir game --port 8771
+"%PYTHON%" %PY_ARGS% scripts\regions\johto_map_editor.py --game-dir game --port 8771
 set "RESULT=%ERRORLEVEL%"
 if not "%RESULT%"=="0" (
  echo.

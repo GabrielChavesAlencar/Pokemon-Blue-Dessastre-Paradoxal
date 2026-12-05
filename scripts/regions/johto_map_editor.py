@@ -1,9 +1,7 @@
-"""Local visual Johto tile editor (http://127.0.0.1:8771/).
+"""Local RPG Maker XP map and event editor (http://127.0.0.1:8771/).
 
-Saves real RPG Maker XP Map600–699 files with backups. Publishes only a JSON
-tile-delta to the repository's main branch with the user's existing GitHub CLI
-authentication. Never publishes games, third-party tilesets, personal saves,
-or local event script content. Never opens a remote listener.
+Saves native maps with backups. The original Johto JSON patch publishing
+workflow remains available for compatible maps in the managed installation.
 """
 from __future__ import annotations
 
@@ -29,11 +27,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts/regions"))
 
 from server.ruby_marshal import RubyObject, loads, text
-from build_johto_elm_lab_v1 import table_values
-from johto_opening import set_tiles
 from stage import serialize
 import johto_qa
 import johto_map_patches as patches
+import map_studio_catalog as library
+import map_studio_events as event_editor
 
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 UI = ROOT / "web/johto-map-editor.html"
@@ -59,11 +57,14 @@ def _file(path):
 
 
 def _game_map(game: Path, mid: int):
-    mid = patches.map_id(mid)
+    if type(mid) is not int or not 1 <= mid <= 999:
+        raise EditorError("Selecione um MapID válido.")
+    if (game / "Data").resolve() != game / "Data":
+        raise EditorError("A pasta Data do perfil está redirecionada.")
     target = game / "Data" / f"Map{mid:03}.rxdata"
     _file(target)
     if target.stat().st_size > MAX_MAP_BYTES:
-        raise EditorError("Mapa Johto maior que o limite de segurança")
+        raise EditorError("Mapa maior que o limite do editor")
     raw = target.read_bytes()
     obj = loads(raw)
     if not isinstance(obj, RubyObject) or obj.name != "RPG::Map":
@@ -82,50 +83,58 @@ def _tilesets(game: Path):
 
 
 def catalog(game: Path):
-    path = game / "Data/MapInfos.rxdata"
-    infos = loads(path.read_bytes()) if path.is_file() and not path.is_symlink() else {}
-    if not isinstance(infos, dict):
-        infos = {}
-    result = []
-    for mid in range(600, 700):
-        target = game / "Data" / f"Map{mid:03}.rxdata"
-        if target.is_file() and not target.is_symlink():
-            entry = infos.get(mid)
-            name = text(entry.attrs.get("@name")) if isinstance(entry, RubyObject) else ""
-            result.append({"id": mid, "name": name or f"Map{mid:03}"})
-    return result
+    return library.catalog(game.resolve())
 
 
-def details(project: Path, game: Path, mid: int):
+def details(project: Path, game: Path, mid: int, *, legacy=True):
     _, raw, obj = _game_map(game, mid)
     tilesets = _tilesets(game)
-    name, width, height, cells, flags = patches.inspect_map(obj, tilesets, mid)
+    name, width, height, cells, flags = patches.inspect_native_map(obj, tilesets)
+    graphics = patches.native_tileset(obj, tilesets)
+    local_events = _johto_local_events(game, mid) if legacy else set()
     events = []
     for key, event in sorted(obj.attrs["@events"].items()):
         if not isinstance(event, RubyObject):
             continue
-        warp = None
+        warps = []
         for page in event.attrs.get("@pages", []):
             for command in page.attrs.get("@list", []):
                 if command.attrs.get("@code") == 201:
                     args = command.attrs.get("@parameters", [])
                     if len(args) >= 4 and args[0] == 0:
-                        warp = {"map": args[1], "x": args[2], "y": args[3]}
-                    break
-            if warp:
-                break
-        events.append({"id": event.attrs.get("@id", key),
-                       "name": text(event.attrs.get("@name"))[:100],
+                        warps.append({"map": args[1], "x": args[2], "y": args[3]})
+        events.append({"id": key,
+                       "name": text(event.attrs.get("@name")),
                        "x": event.attrs["@x"], "y": event.attrs["@y"],
-                       "pages": len(event.attrs.get("@pages", [])), "warp": warp})
-    patch_path = patches.patch_path(project, mid)
-    patch = patches.read_patch(project, mid)
+                       "pages": len(event.attrs.get("@pages", [])),
+                       "local_only": key in local_events,
+                       "warp": warps[0] if len(warps) == 1 else None,
+                       "transfer_count": len(warps)})
+    patch = patches.read_patch(project, mid) if legacy else None
     return {"id": mid, "width": width, "height": height, "depth": 3,
             "cells": cells, "tileset": name, "flags": list(flags),
             "events": events, "map_hash": sha(raw),
-            "patch_hash": sha(patch_path.read_bytes()) if patch else None,
+            "autotiles": [text(item) for item in graphics.get("@autotile_names", [])],
+            "publishable": legacy,
+            "patch_hash": sha(patches.patch_path(project, mid).read_bytes()) if patch else None,
             "saved_edits": len(patch["edits"]) if patch else 0,
             "source_path": str(game / "Data" / f"Map{mid:03}.rxdata")}
+
+
+def _check_warp(game, mid, x, y):
+    _, _, destination = _game_map(game, mid)
+    if not 0 <= x < destination.attrs["@width"] or not 0 <= y < destination.attrs["@height"]:
+        raise EditorError(f"Destino ({x}, {y}) fora do Map{mid:03}.")
+
+
+def _spawn(game, mid):
+    path = game / "Data/System.rxdata"
+    if not path.is_file() or path.is_symlink():
+        return set()
+    attrs = loads(path.read_bytes()).attrs
+    if attrs.get("@start_map_id") == mid:
+        return {(attrs.get("@start_x"), attrs.get("@start_y"))}
+    return set()
 
 
 def _running_game():
@@ -181,101 +190,138 @@ def _atomic_changes(blobs: dict[Path, bytes], backups: Path):
             path.unlink(missing_ok=True)
 
 
-def save_changes(project: Path, game: Path, payload: dict):
-    mid = patches.map_id(payload.get("map_id"))
+def save_changes(project: Path, game: Path, payload: dict, *, legacy=True):
+    mid = payload.get("map_id")
+    if legacy:
+        patches.map_id(mid)
     if _running_game():
         raise EditorError("Feche o Game.exe antes de salvar. O jogo pode carregar o mapa antigo.", 409)
     operations = payload.get("changes")
     event_ops = payload.get("event_changes", [])
+    advanced = payload.get("event_operations", [])
     if not isinstance(operations, list) or len(operations) > patches.MAX_EDITS:
         raise EditorError("Lista de desenhos inválida ou grande demais")
-    if not isinstance(event_ops, list) or len(event_ops) > 150:
-        raise EditorError("Lista de eventos inválida")
+    patches.validate_event_moves(event_ops)
     with LOCK:
         map_path, old_bytes, obj = _game_map(game, mid)
-        if payload.get("map_hash") != sha(old_bytes):
+        before = sha(old_bytes)
+        if payload.get("map_hash") != before:
             raise EditorError("Mapa alterado desde a abertura. Recarregue antes de salvar.", 409)
         sets = _tilesets(game)
-        name, width, height, cells, flags = patches.inspect_map(obj, sets, mid)
-        patch_path = patches.patch_path(project, mid)
-        existing = patches.read_patch(project, mid)
+        name, width, height, cells, flags = patches.inspect_native_map(obj, sets)
+        existing = patches.read_patch(project, mid) if legacy else None
+        patch_path = patches.patch_path(project, mid) if legacy else None
         prior = sha(patch_path.read_bytes()) if existing else None
         if prior != payload.get("patch_hash"):
             raise EditorError("Patch mudou desde a abertura. Recarregue antes de salvar.", 409)
-        merged = {(e["x"], e["y"], e["z"]): dict(e)
-                  for e in existing["edits"]} if existing else {}
         if existing and existing["tileset"] != name:
             raise EditorError("Tileset mudou; não juntar patches de versões diferentes.", 409)
-        merged_events = {row["id"]: dict(row)
-                         for row in existing.get("events", [])} if existing else {}
-        for row in event_ops:
-            if not isinstance(row, dict) or set(row) != {
-                    "id", "name", "before", "after", "warp_before", "warp_after"}:
-                raise EditorError("Evento editado com campos inválidos")
-            previous = merged_events.get(row["id"])
-            initial = previous["before"] if previous else row["before"]
-            initial_warp = previous["warp_before"] if previous else row["warp_before"]
-            if row["after"] == initial and row["warp_after"] == initial_warp:
-                merged_events.pop(row["id"], None)
-            else:
-                merged_events[row["id"]] = {**row, "before": initial,
-                                           "warp_before": initial_warp}
-        for item in operations:
-            if not isinstance(item, dict) or set(item) != {"x","y","z","from","to"} or any(type(v) is not int for v in item.values()):
+        edits = []
+        edited_cells = set()
+        for row in operations:
+            if (not isinstance(row, dict) or set(row) != {"x", "y", "z", "from", "to"}
+                    or any(type(value) is not int for value in row.values())):
                 raise EditorError("Cada alteração deve conter x,y,z,from,to inteiros")
-            x,y,z,old,new = (item[k] for k in ("x","y","z","from","to"))
+            x, y, z, old, new = (row[key] for key in ("x", "y", "z", "from", "to"))
             if not 0 <= x < width or not 0 <= y < height or not 0 <= z < 3:
                 raise EditorError("Coordenadas fora do mapa")
-            index = x + width * (y + height * z)
-            if old != cells[index]:
-                raise EditorError("Tile atual diverge do editor; atualize a página.",409)
-            if new == old:
-                continue
-            previous = merged.get((x,y,z))
-            original = previous["before"] if previous else old
-            if new == original:
-                merged.pop((x,y,z), None)
-            else:
-                merged[(x,y,z)] = {"x":x,"y":y,"z":z,
-                                   "before":original,"after":new}
-        # Apply the delta to the full in-memory map BEFORE any filesystem writes.
-        new_patch = {"schema":patches.SCHEMA, "map_id":mid, "tileset":name,
-                     "edits":sorted(merged.values(),key=lambda r:(r["z"],r["y"],r["x"])),
-                     "events":sorted(merged_events.values(),key=lambda r:r["id"])}
-        patches.validate_patch_format(new_patch, mid)
-        if not operations and not event_ops:
-            raise EditorError("Nada para salvar")
-        # Current installed map may already include earlier changes; apply
-        # only the submitted differences, but enforce collision and events.
-        delta = {"schema":1,"map_id":mid,"tileset":name,"edits":[
-            {"x":a["x"],"y":a["y"],"z":a["z"],
-             "before":a["from"],"after":a["to"]}
-            for a in operations if a["from"] != a["to"]],
-            "events": event_ops}
-        updated = patches.apply_patch(obj, sets, mid, delta)
+            position = x, y, z
+            if position in edited_cells or old != cells[x + width * (y + height * z)]:
+                raise EditorError("Tile atual diverge do editor ou aparece duas vezes.", 409)
+            edited_cells.add(position)
+            if new != old:
+                edits.append({"x": x, "y": y, "z": z, "before": old, "after": new})
+        blobs = {}
+        local_events = _johto_local_events(game, mid) if legacy and event_ops else set()
+        patch_moves = [row for row in event_ops if row["id"] not in local_events]
+        if legacy and (edits or patch_moves):
+            new_patch = _merge_patch(existing, mid, name, edits, patch_moves)
+            blobs[patch_path] = patches.encode_patch(new_patch)
+        def validate_warp(destination, x, y):
+            _check_warp(game, destination, x, y)
+        event_count = patches.apply_event_moves(obj, mid, width, height, event_ops,
+                                                None if legacy else validate_warp)
+        changed_events, assigned = event_editor.apply_events(obj, advanced, width, height,
+                                                             validate_warp)
+        spawn = _spawn(game, mid)
+        if legacy and mid == 674:
+            spawn.add((6, 7))
+        tile_count = patches.apply_native_tiles(obj, mid, width, height, cells, flags, edits, spawn)
+        updated = tile_count + event_count + changed_events
         if not updated:
             raise EditorError("Nenhuma alteração nova")
         native = serialize(obj, johto_qa.EVENT_CLASSES)
-        # Refuse any accidental changes to non-tile attributes/event scripts.
-        verified = loads(native)
-        if not event_ops and verified.attrs["@events"] != loads(old_bytes).attrs["@events"]:
+        if not event_ops and not advanced and loads(native).attrs["@events"] != loads(old_bytes).attrs["@events"]:
             raise EditorError("Validação falhou: eventos nativos foram alterados")
-        blobs = {map_path: native, patch_path: patches.encode_patch(new_patch)}
-        proof = game / "Data/blue-johto-main-preview.json"
-        if proof.is_file() and not proof.is_symlink():
-            data = json.loads(proof.read_text("utf-8"))
-            if data.get("region") != "JOHTO" or not isinstance(data.get("file_hashes"),dict):
-                raise EditorError("Manifesto de Johto inesperado; não alterar")
-            data["file_hashes"][f"Data/Map{mid:03}.rxdata"] = sha(native)
-            data.setdefault("editor_map_patches",{})[str(mid)] = sha(blobs[patch_path])
-            blobs[proof] = (json.dumps(data,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
-        backup = project / ".blue-backups" / ("johto-editor-" + uuid.uuid4().hex)
-        _atomic_changes(blobs,backup)
-        return {"saved":True,"map_id":mid,"count":updated,
-                "patch":str(patch_path.relative_to(project)),
-                "map_hash":sha(native),"patch_hash":sha(blobs[patch_path]),
-                "backup":str(backup),
-                "note":"Mapa local atualizado; publicar na main é uma ação separada"}
+        blobs[map_path] = native
+        proof = _updated_johto_proof(game, map_path, before, native,
+                                     blobs.get(patch_path), legacy,
+                                     [assigned.get(row["id"],row["id"]) for row in advanced])
+        if proof:
+            blobs.update(proof)
+        backup = project / ".blue-backups" / ("map-studio-" + uuid.uuid4().hex)
+        _atomic_changes(blobs, backup)
+        return {"saved": True, "map_id": mid, "count": updated, "tiles": tile_count,
+                "events": event_count + changed_events, "assigned": assigned,
+                "patch": str(patch_path.relative_to(project)) if legacy else None,
+                "map_hash": sha(native),
+                "patch_hash": sha(blobs[patch_path]) if patch_path in blobs else prior,
+                "backup": str(backup)}
+
+
+def _merge_patch(existing, mid, name, edits, moves):
+    previous = existing or {"edits": [], "events": []}
+    merged = {(row["x"], row["y"], row["z"]): row for row in previous["edits"]}
+    for row in edits:
+        key = row["x"], row["y"], row["z"]
+        initial = merged.get(key, row)["before"]
+        if row["after"] == initial:
+            merged.pop(key, None)
+        else:
+            merged[key] = {**row, "before": initial}
+    merged_events = {row["id"]: row for row in previous.get("events", [])}
+    for row in moves:
+        first = merged_events.get(row["id"], row)
+        initial = first["before"]
+        initial_warp = first["warp_before"]
+        if row["after"] == initial and row["warp_after"] == initial_warp:
+            merged_events.pop(row["id"], None)
+        else:
+            merged_events[row["id"]] = {**row, "before": initial, "warp_before": initial_warp}
+    return {"schema": patches.SCHEMA, "map_id": mid, "tileset": name,
+            "edits": sorted(merged.values(), key=lambda row: (row["z"], row["y"], row["x"])),
+            "events": sorted(merged_events.values(), key=lambda row: row["id"])}
+
+
+def _johto_local_events(game, mid):
+    proof = game / "Data/blue-johto-main-preview.json"
+    if not proof.is_file() or proof.is_symlink():
+        return set()
+    data = json.loads(proof.read_text("utf-8"))
+    return set(data.get("map_studio_local_events", {}).get(str(mid), []))
+
+
+def _updated_johto_proof(game, map_path, before, native, patch_bytes, legacy, event_ids):
+    proof = game / "Data/blue-johto-main-preview.json"
+    if not proof.is_file() or proof.is_symlink():
+        return {}
+    data = json.loads(proof.read_text("utf-8"))
+    hashes = data.get("file_hashes")
+    relative = "Data/" + map_path.name
+    if data.get("region") != "JOHTO" or not isinstance(hashes, dict):
+        if legacy:
+            raise EditorError("Manifesto de Johto inesperado; não alterar")
+        return {}
+    if not legacy and hashes.get(relative) != before:
+        return {}
+    hashes[relative] = sha(native)
+    mid = str(int(map_path.stem[3:]))
+    if patch_bytes is not None:
+        data.setdefault("editor_map_patches", {})[mid] = sha(patch_bytes)
+    if event_ids:
+        edited = data.setdefault("map_studio_local_events", {})
+        edited[mid] = sorted(set(edited.get(mid, [])) | set(event_ids))
+    return {proof: (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")}
 
 
 def gh_binary(project: Path):
@@ -403,14 +449,46 @@ def remote(project: Path, mid: int):
 
 
 class Session:
-    def __init__(self, project:Path, game:Path):
+    def __init__(self, project:Path, game:Path, extra=(), region=None):
         self.project,self.game=project,game
+        self.profiles=library.profiles(project,game,extra)
+        if region:
+            self.profiles["principal"]=(game, library.REGIONS[region], region)
+        self.maps={}
         self.token=secrets.token_hex(24)
         self.publish_baseline={}
         self.auth_lock=threading.Lock()
         self.auth_process=None
         self.auth_code=None
         self.auth_error=None
+
+    def list_maps(self):
+        with LOCK:
+            if not self.maps:
+                for profile, (game, label, region) in self.profiles.items():
+                    for row in library.catalog(game, region, project=self.project):
+                        self.maps[(profile, row["id"])] = {
+                            **row, "profile": profile, "profile_name": label,
+                        }
+            return list(self.maps.values())
+
+    def select(self, profile, mid):
+        if not isinstance(profile, str) or type(mid) is not int:
+            raise EditorError("Selecione um mapa válido.")
+        self.list_maps()
+        row = self.maps.get((profile, mid))
+        if row is None:
+            raise EditorError("Mapa não encontrado nesse perfil.", 404)
+        game = self.profiles[profile][0]
+        legacy = (row["johto_patch"] and profile == "principal" and game == self.project / "game")
+        if legacy:
+            proof = game / "Data/blue-johto-main-preview.json"
+            legacy = proof.is_file() and not proof.is_symlink()
+            if legacy:
+                data = json.loads(proof.read_text("utf-8"))
+                path = _file(game / "Data" / f"Map{mid:03}.rxdata")
+                legacy = data.get("file_hashes", {}).get("Data/" + path.name) == sha(path.read_bytes())
+        return game, legacy
 
 
 def publish(session: Session, mid:int, expected_sha, expected_patch_hash):
@@ -457,10 +535,10 @@ def publish(session: Session, mid:int, expected_sha, expected_patch_hash):
 
 def make_handler(session: Session):
     class Handler(BaseHTTPRequestHandler):
-        server_version="JohtoMapEditor/1.0"
+        server_version="BlueMapStudio/2.0"
 
         def log_message(self, format, *args):
-            sys.stderr.write("[JOHTO EDITOR] "+format%args+"\n")
+            sys.stderr.write("[MAP STUDIO] "+format%args+"\n")
 
         def json_response(self,status,data):
             raw=json.dumps(data,ensure_ascii=False).encode("utf-8")
@@ -481,38 +559,78 @@ def make_handler(session: Session):
             self.end_headers()
             self.wfile.write(body)
 
-        def query_id(self):
+        def query(self):
+            return parse_qs(urlsplit(self.path).query)
+
+        def query_map(self):
+            args = self.query()
             try:
-                return patches.map_id(int(parse_qs(urlsplit(self.path).query)["id"][0]))
-            except (ValueError,KeyError,IndexError,TypeError) as exc:
-                raise EditorError("Selecione um mapa Johto válido") from exc
+                mid = int(args["id"][0])
+            except (ValueError, KeyError) as exc:
+                raise EditorError("Selecione um mapa válido.") from exc
+            game, legacy = session.select(args.get("profile", ["principal"])[0], mid)
+            return game, mid, legacy
+
+        def check_host(self):
+            if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+                raise EditorError("Endereço do editor local inválido.", 403)
 
         def do_GET(self):
             try:
+                self.check_host()
                 path=urlsplit(self.path).path
                 if path in ("/","/index.html"):
                     self.binary(_file(UI).read_bytes(),"text/html; charset=utf-8")
                 elif path=="/api/maps":
-                    self.json_response(200,{"maps":catalog(session.game)})
+                    self.json_response(200,{"maps":session.list_maps(),
+                                            "regions":library.region_labels(session.project)})
                 elif path=="/api/map":
-                    self.json_response(200,details(session.project,session.game,self.query_id()))
+                    game, mid, legacy = self.query_map()
+                    self.json_response(200, details(session.project,game,mid,legacy=legacy))
+                elif path=="/api/event":
+                    game, mid, _ = self.query_map()
+                    _, raw, obj = _game_map(game, mid)
+                    args = self.query()
+                    if args.get("hash", [""])[0] != sha(raw):
+                        raise EditorError("Mapa alterado. Recarregue antes de editar.", 409)
+                    chosen = obj.attrs["@events"].get(int(args["event"][0]))
+                    if chosen is None:
+                        raise EditorError("Evento não encontrado.", 404)
+                    self.json_response(200, {"pages":event_editor.event_details(chosen)})
                 elif path=="/api/tileset":
-                    mid=self.query_id()
-                    _,_,obj=_game_map(session.game,mid)
-                    sets=_tilesets(session.game)
-                    name,_,_,_,_=patches.inspect_map(obj,sets,mid)
-                    if not re.fullmatch(r"[A-Za-z0-9_ ().-]{1,120}",name):
+                    game, mid, _ = self.query_map()
+                    _,_,obj=_game_map(game,mid)
+                    tile = patches.native_tileset(obj, _tilesets(game))
+                    slot = self.query().get("slot")
+                    directory = "Tilesets"
+                    name = text(tile.get("@tileset_name"))
+                    if slot:
+                        autos = tile.get("@autotile_names", [])
+                        index = int(slot[0])
+                        if not 0 <= index < len(autos):
+                            raise EditorError("Slot de autotile inválido.")
+                        directory = "Autotiles"
+                        name = text(autos[index])
+                    if not name or len(name) > 180 or name in (".", "..") or any(
+                            c in name for c in ('/', '\\', ':', '\x00')):
                         raise EditorError("Nome gráfico de tileset inválido")
-                    folder=(session.game/"Graphics/Tilesets").resolve()
+                    folder=(game/"Graphics"/directory).resolve()
+                    if not folder.is_relative_to(game):
+                        raise EditorError("Pasta gráfica fora da instalação")
                     png=(folder/(name+".png")).resolve()
                     if png.parent!=folder:
                         raise EditorError("Arquivo gráfico fora da instalação")
-                    raw=_file(png).read_bytes()
-                    if len(raw)>32_000_000 or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+                    _file(png)
+                    if png.stat().st_size > 32_000_000:
+                        raise EditorError("PNG de tileset muito grande")
+                    raw=png.read_bytes()
+                    if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
                         raise EditorError("PNG de tileset inválido")
                     self.binary(raw,"image/png")
                 elif path=="/api/remote":
-                    mid=self.query_id()
+                    _, mid, legacy = self.query_map()
+                    if not legacy:
+                        raise EditorError("Este mapa usa salvamento local.", 403)
                     status=remote(session.project,mid)
                     # Não perder uma baseline íntegra após salvar novas edições locais.
                     baseline=session.publish_baseline.get(mid)
@@ -528,6 +646,7 @@ def make_handler(session: Session):
 
         def do_POST(self):
             try:
+                self.check_host()
                 parsed=urlsplit(self.path).path
                 origin=self.headers.get("Origin","")
                 expected=f"http://127.0.0.1:{self.server.server_port}"
@@ -544,9 +663,13 @@ def make_handler(session: Session):
                 if parsed=="/api/auth/start":
                     self.json_response(200,start_auth(session))
                 elif parsed=="/api/save":
-                    result=save_changes(session.project,session.game,body)
+                    game, legacy = session.select(body.get("profile", "principal"), body.get("map_id"))
+                    result=save_changes(session.project,game,body,legacy=legacy)
                     self.json_response(200,result)
                 elif parsed=="/api/publish":
+                    _, legacy = session.select(body.get("profile", "principal"), body.get("map_id"))
+                    if not legacy:
+                        raise EditorError("Este mapa usa salvamento local.", 403)
                     result=publish(session,body.get("map_id"),
                                    body.get("remote_sha"),body.get("patch_hash"))
                     self.json_response(200,result)
@@ -569,19 +692,28 @@ def make_handler(session: Session):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-dir",type=Path,default=ROOT/"game")
+    parser.add_argument("--region", choices=library.REGIONS,
+                        help="Região dos mapas sem identificação no diretório principal.")
+    parser.add_argument("--profile", action="append", default=[], metavar="REGIAO=PASTA",
+                        help="Adiciona outro projeto RPG Maker XP com Data e Graphics.")
     parser.add_argument("--port",type=int,default=8771)
     parser.add_argument("--no-browser",action="store_true")
     args=parser.parse_args(argv)
     if not 1024<=args.port<=65535:
         parser.error("Porta inválida")
     game=args.game_dir.resolve()
-    if not game.is_dir() or not (game/"Game.exe").is_file():
-        parser.error("Instale o Game.exe pelo Blue-Story antes de editar mapas")
+    if not library.installed_game(game):
+        parser.error("Informe uma pasta de jogo com Data/Tilesets.rxdata")
+    extra = []
+    for value in args.profile:
+        region, _, path = value.partition("=")
+        if region.upper() not in library.REGIONS or not path or not library.installed_game(Path(path).resolve()):
+            parser.error("Use --profile REGIAO=PASTA com Data/Tilesets.rxdata na pasta indicada")
+        extra.append((region.upper(), Path(path)))
     server=ThreadingHTTPServer(("127.0.0.1",args.port),
-                               make_handler(Session(ROOT,game)))
+                               make_handler(Session(ROOT,game,extra,args.region)))
     url=f"http://127.0.0.1:{args.port}/"
-    print("Editor visual Johto:",url,flush=True)
-    print("Publicar na main exige GitHub CLI com 'gh auth login'.",flush=True)
+    print("Blue Map Studio:",url,flush=True)
     if not args.no_browser:
         webbrowser.open(url)
     try:
