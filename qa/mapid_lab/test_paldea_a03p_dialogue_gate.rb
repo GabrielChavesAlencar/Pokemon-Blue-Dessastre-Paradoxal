@@ -29,7 +29,7 @@ proof.assert_native_entries(correct_message,correct_action)
     proof.assert_native_entries(message,action)
     raise "unverified method was allowed"
   rescue RuntimeError => e
-    raise unless e.message.start_with?(reason)
+    raise unless e.message.start_with?("A03p first Mom: #{reason}:")
   end
 end
 raise "used input outside renderer" if gate.dismiss?(10,10,good)
