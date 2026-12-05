@@ -1,0 +1,26 @@
+name: MapID Android audit of stock save plugins
+on:
+  push:
+    branches: ['qa/mapid-m03-joiplay-pilot-source']
+    paths:
+      - 'qa/mapid_lab/android_m03_audit_stock_save_plugins.py'
+      - '.github/workflows/mapid-m03-stock-save-plugin-audit.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: m03-stock-audit
+          sparse-checkout: Plugins
+          persist-credentials: false
+      - name: Read only pinned stock plugin Ruby sources
+        run: python3 qa/mapid_lab/android_m03_audit_stock_save_plugins.py "$GITHUB_WORKSPACE/m03-stock-audit"
