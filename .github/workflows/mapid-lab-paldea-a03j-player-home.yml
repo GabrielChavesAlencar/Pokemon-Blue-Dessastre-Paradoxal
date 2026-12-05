@@ -1,0 +1,30 @@
+name: "Blue MapID Lab A03j - casa 8027, dois andares selados"
+on:
+  push:
+    branches: [qa/mapid-paldea-a03j-player-home-source]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a03j-player-home.yml'
+      - 'docs/paldea/A03J_CASA_DO_JOGADOR_8027_DOIS_ANDARES.md'
+      - 'qa/mapid_lab/paldea_a03j_player_home.py'
+      - 'qa/mapid_lab/test_paldea_a03j_player_home.py'
+      - 'qa/mapid_lab/paldea_academy_foyer*'
+      - 'qa/mapid_lab/paldea_cabo_poco_layout.json'
+      - 'qa/mapid_lab/paldea_lab_candidate.json'
+      - 'qa/mapid_lab/extended_registry.json'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /server/
+            /scripts/regions/
+      - run: python3 -B qa/mapid_lab/test_paldea_a03j_player_home.py -v
