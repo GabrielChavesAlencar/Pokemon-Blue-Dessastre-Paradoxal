@@ -104,6 +104,8 @@ jobs:
           def record(rev):
               return {"revision":rev,"manifest_sha256":q.PINS[rev]}
           calls=[]
+          checks=[]
+          save_checks=[]
           class Verifier:
               OWNER="blue-mapid-lab-deployment-v1"
               plain=staticmethod(lambda p:p)
@@ -113,30 +115,68 @@ jobs:
                           "previous":None if calls[-1]==q.OLD else record(q.OLD)}
               def verify(self,*args):
                   checks.append(args[1])
-          checks=[]
           verifier=Verifier()
+          fixture_paths={q.OLD:"Graphics/old_only_test.png",q.NEW:"Data/Map5049.rxdata"}
+          rows={rev:{p:{"size":27,"sha256":"a"*64}} for rev,p in fixture_paths.items()}
+          def fixture(rev):
+              return wire({"schema":verifier.OWNER,"revision":rev,"files":rows[rev]})
           def setup(rev):
               calls.append(rev)
               return log(rev,q.PINS[rev])
-          with patch.object(q,"verify_version",side_effect=lambda _,__,rev,*rest:record(rev)), redirect_stdout(StringIO()) as report:
-              q.perform(verifier,Path("synthetic"),setup,lambda:None)
-              assert "UPDATE_REPLAY_EXACT_OK" in report.getvalue()
-          assert calls==[q.OLD,q.NEW] and checks==[q.OLD]
+          def fake_verified(_,__,rev,*rest):
+              return record(rev),fixture(rev)
+          def no_save():
+              save_checks.append(calls[-1])
+          def no_trusted_summary(output):
+              assert "KALOS_991_DIAG_TRUSTED_DOMAIN" not in output
+              assert "KALOS_R12_991_UPDATE_REPLAY_EXACT_OK" not in output
+
+          with patch.object(q,"verify_version",side_effect=fake_verified), redirect_stdout(StringIO()) as report:
+              q.perform(verifier,Path("synthetic"),setup,no_save)
+          trusted=report.getvalue().splitlines()
+          assert calls==[q.OLD,q.NEW] and checks==[q.OLD] and save_checks==[q.OLD,q.NEW]
+          want=q.sha256(wire(rows[q.NEW])).hexdigest()
+          assert len(trusted)==2 and trusted[0]==f"KALOS_991_DIAG_TRUSTED_DOMAIN domain=maps files=1 bytes=27 sha256={want} trusted=1"
+          assert "UPDATE_REPLAY_EXACT_OK" in trusted[1]
+          assert all(p not in report.getvalue() for p in fixture_paths.values())
+
+          def bad_fence():
+              if calls[-1]==q.NEW: raise ValueError("nonempty profile")
+          calls.clear()
+          with patch.object(q,"verify_version",side_effect=fake_verified), redirect_stdout(StringIO()) as report:
+              refused(lambda:q.perform(verifier,Path("synthetic"),setup,bad_fence),"nonempty profile")
+          no_trusted_summary(report.getvalue())
+          calls.clear()
+          with patch.object(q,"verify_version",side_effect=fake_verified), \
+               patch.object(verifier,"verify",side_effect=ValueError("old inventory mismatch")), redirect_stdout(StringIO()) as report:
+              refused(lambda:q.perform(verifier,Path("synthetic"),setup,no_save),"old inventory")
+          no_trusted_summary(report.getvalue())
+          orig=q.verify_version
           with TemporaryDirectory() as tmp:
               root=Path(tmp)
-              old=root/"versions"/q.OLD
-              old.mkdir(parents=True)
-              raw=wire({"schema":verifier.OWNER,"revision":q.OLD,"files":{}})
-              (old/"manifest.json").write_bytes(raw)
-              seen=q.sha256(raw).hexdigest()
+              for rev in (q.OLD,q.NEW):
+                  version=root/"versions"/rev
+                  version.mkdir(parents=True)
+                  (version/"manifest.json").write_bytes(fixture(rev))
               calls.clear()
               def foreign(rev):
                   calls.append(rev)
-                  return log(rev,seen)
+                  return log(rev,q.sha256(fixture(rev)).hexdigest())
               with redirect_stdout(StringIO()) as report:
-                  refused(lambda:q.perform(verifier,root,foreign,lambda:None),"External manifest")
-              assert calls==[q.OLD] and checks==[q.OLD]
-              assert "PIN_MISMATCH" in report.getvalue() and "EXACT_OK" not in report.getvalue()
+                  refused(lambda:q.perform(verifier,root,foreign,no_save),"External manifest")
+              assert calls==[q.OLD]
+              assert all(s in report.getvalue() for s in ("PIN_MISMATCH","DECLARED_DOMAIN","trusted=0"))
+              no_trusted_summary(report.getvalue())
               refused(lambda:q.verify_version(verifier,root,q.OLD,"a"*64,[]),"disagree")
-          print("KALOS_R12_991_UPDATE_REPLAY_LIGHT_OK receipt_cases=8 rejection_first_pin=1 prior_recheck=1 parser=1 native=0")
+
+              calls.clear()
+              def mismatch_at_new(*args):
+                  return fake_verified(*args) if args[2]==q.OLD else orig(*args)
+              with patch.object(q,"verify_version",side_effect=mismatch_at_new), redirect_stdout(StringIO()) as report:
+                  refused(lambda:q.perform(verifier,root,foreign,no_save),"External manifest")
+              assert calls==[q.OLD,q.NEW]
+              assert all(s in report.getvalue() for s in ("PIN_MISMATCH","DECLARED_DOMAIN","trusted=0"))
+              assert all(p not in report.getvalue() for p in fixture_paths.values())
+              no_trusted_summary(report.getvalue())
+          print("KALOS_R12_991_UPDATE_REPLAY_LIGHT_OK receipt_cases=8 accepted_new_domains=1 prior_recheck=1 mismatch_arms=2 late_fences=2 parser=1 native=0")
           PY
