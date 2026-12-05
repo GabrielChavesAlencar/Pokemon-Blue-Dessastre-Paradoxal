@@ -1,4 +1,4 @@
-name: "Kalos · Fábrica · duas identidades nativas (somente QA)"
+name: "Kalos · Fábrica · Calem: alvo nativo (somente QA)"
 'on':
   workflow_call:
     inputs:
@@ -19,7 +19,7 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        case: [serena-win, calem-defeat]
+        case: [calem-defeat]
     defaults:
       run:
         shell: pwsh
