@@ -1,0 +1,36 @@
+name: "MapID Android M03 - compor cópia descartável"
+on:
+  push:
+    branches: [qa/mapid-m03-joiplay-pilot-source]
+    paths:
+      - '.github/workflows/mapid-lab-android-m03-runtime.yml'
+      - 'qa/mapid_lab/compose_android_m03_boot_probe.py'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-lab-android-m03-runtime
+  cancel-in-progress: false
+jobs:
+  compose:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-joiplay-pilot-source'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compor jogo isolado e verificar sintaxe do bloqueio inicial, sem executá-lo
+        shell: bash
+        run: |
+          set -euo pipefail
+          donor="$RUNNER_TEMP/blue-m03-donor"
+          git init "$donor"
+          git -C "$donor" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$donor" config remote.origin.promisor true
+          git -C "$donor" config remote.origin.partialclonefilter blob:none
+          git -C "$donor" sparse-checkout set --cone Data Graphics Audio Fonts PBS Plugins
+          git -C "$donor" fetch --quiet --no-tags --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$donor" checkout --quiet --detach FETCH_HEAD
+          ruby qa/mapid_lab/prepare_android_pilot_overlay.rb "$donor" "$RUNNER_TEMP/blue-mapid-m03-overlay-runtime" "$RUNNER_TEMP"
+          python3 qa/mapid_lab/compose_android_m03_boot_probe.py "$donor" "$RUNNER_TEMP/blue-mapid-m03-overlay-runtime" "$RUNNER_TEMP/blue-m03-runtime-probe" "$RUNNER_TEMP/m03-isolation-syntax.rb"
+          ruby -c "$RUNNER_TEMP/m03-isolation-syntax.rb"

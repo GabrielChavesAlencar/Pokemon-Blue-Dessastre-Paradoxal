@@ -79,8 +79,8 @@ def run():
             cli_dest = sdk / "cmdline-tools/latest"
             shutil.copytree(cli_source, cli_dest)
             require_avdmanager = cli_dest / "bin/avdmanager"
-            subprocess.run([str(require_avdmanager), "create", "avd", "-n", AVD, "-k", PACKAGE, "-f"],
-                           input="no\n", text=True, env=env, check=True, timeout=40)
+            subprocess.run([str(require_avdmanager), "create", "avd", "-n", AVD, "-k", PACKAGE, "-d", "pixel_6", "-f"],
+                           stdin=subprocess.DEVNULL, env=env, check=True, timeout=40)
             known = subprocess.check_output([str(adb), "devices"], env=env, text=True, timeout=20)
             need(len(known.strip().splitlines()) == 1, "runner_already_has_android_device")
             stage = "software_guest_boot"
