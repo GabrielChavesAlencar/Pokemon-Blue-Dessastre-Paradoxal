@@ -68,7 +68,9 @@ def run():
             stage = "verified_emulator_download"
             pack = work / "tool.zip"
             download(pack)
-            emulator = unpack(pack, sdk)
+            tool_root = work / "verified-tool"
+            tool_root.mkdir(mode=0o700)
+            emulator = unpack(pack, tool_root)
             pack.unlink()
             stage = "avd_configure"
             subprocess.run([str(avdmanager), "create", "avd", "-n", AVD, "-k", PACKAGE, "-f"],
