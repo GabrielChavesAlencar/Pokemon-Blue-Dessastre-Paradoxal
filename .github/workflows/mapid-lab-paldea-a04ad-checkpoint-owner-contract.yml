@@ -1,0 +1,30 @@
+name: "Blue MapID Lab A04ad - contrato do dono do checkpoint"
+on:
+  push:
+    branches: [qa/mapid-paldea-a04ad-checkpoint-owner-contract]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a04ad-checkpoint-owner-contract.yml'
+      - 'docs/paldea/A04AD_PROPRIEDADE_CHECKPOINT_SEM_ATIVACAO.md'
+      - 'qa/mapid_lab/paldea_a04ad_checkpoint_owner_contract.*'
+      - 'qa/mapid_lab/test_paldea_a04ad_checkpoint_owner_contract.py'
+      - 'qa/mapid_lab/paldea_lab_candidate.json'
+      - 'qa/mapid_lab/kanto_remap_candidate.json'
+      - 'site/public/data/regions.json'
+      - 'scripts/battle_polish/RegionalRespawn.rb'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/battle_polish/RegionalRespawn.rb
+            /site/public/data/regions.json
+      - run: python3 -B qa/mapid_lab/test_paldea_a04ad_checkpoint_owner_contract.py -v
