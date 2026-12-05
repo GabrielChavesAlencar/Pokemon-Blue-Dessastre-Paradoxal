@@ -146,7 +146,7 @@ module BlueKalosPrismTower
   # Clemont shares event number 2901 with several rooms. Use the real
   # arena page/contact, never the number alone or the value of a badge.
   CLEMONT_EVENT = [2901, "KALOS_LEADER_CLEMONT", 10, 4].freeze
-  def self.clemont_context?(local, state, map, actor, player)
+  def self.clemont_contact(local, state, map, actor, player)
     return false unless local && flags.equal?(local) && arena_open? && defined?(BlueRegions) &&
                         state && BlueKalosOpening.regional_state.equal?(state) &&
                         BlueRegions.known?(REGION) && BlueRegions.unlocked(state).include?(REGION) &&
@@ -158,12 +158,15 @@ module BlueKalosPrismTower
     return false unless (old.nil? || old.is_a?(Array)) && map.events.is_a?(Hash)
     id,name,x,y=CLEMONT_EVENT
     event=map.events[id]
-    !!(event && event.id == id && event.map_id == map.map_id && event.name == name &&
-       [event.x,event.y] == [x,y] && actor.pbFacingEvent(true).equal?(event))
+    if event && event.id == id && event.map_id == map.map_id && event.name == name &&
+       [event.x,event.y] == [x,y] && actor.pbFacingEvent(true).equal?(event)
+      event
+    end
   end
 
-  def self.thunderbolt(local, state, map, actor, player)
-    return false unless clemont_context?(local, state, map, actor, player) && voltage_open?
+  def self.thunderbolt(contact, event)
+    return false unless event && clemont_contact(*contact).equal?(event) && voltage_open?
+    local=contact[0]
     return false if local["prism_tm24_received"] == true
     tm = GameData::Item.try_get(:TM24)
     return false unless tm && tm.respond_to?(:move) && tm.move == :THUNDERBOLT
@@ -185,21 +188,23 @@ module BlueKalosPrismTower
   def self.clemont
     return false if @clemont_active
     local,state,map,actor,player=flags,BlueKalosOpening.regional_state,$game_map,$game_player,$player
-    return false unless clemont_context?(local, state, map, actor, player)
+    contact=[local,state,map,actor,player]
+    event=clemont_contact(*contact)
+    return false unless event
     @clemont_active = true
     begin
       if BlueRegions.local_achievements(state, REGION).include?(BADGE)
-        return thunderbolt(local, state, map, actor, player)
+        return thunderbolt(contact, event)
       end
       pbMessage(_INTL("Clemont: Vamos colocar sua estratégia à prova!"))
-      return false unless clemont_context?(local, state, map, actor, player) &&
+      return false unless clemont_contact(*contact).equal?(event) &&
                           !BlueRegions.local_achievements(state, REGION).include?(BADGE)
       return false unless native_win?(:BLUE_KALOS_PRISM_LEADER, "Clemont") &&
-                          clemont_context?(local, state, map, actor, player)
+                          clemont_contact(*contact).equal?(event)
       return false unless BlueRegions.award(state, REGION, BADGE) == true
       local["prism_clemont_won"] = true
       pbMessage(_INTL("Clemont: Você conquistou a Insígnia Voltage!"))
-      thunderbolt(local, state, map, actor, player)
+      thunderbolt(contact, event)
       true
     ensure
       @clemont_active = false
