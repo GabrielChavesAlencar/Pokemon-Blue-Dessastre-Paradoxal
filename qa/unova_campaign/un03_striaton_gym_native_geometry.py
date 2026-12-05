@@ -11,6 +11,10 @@ def geometry_variant(solved):
     for y in range(HEIGHT):
         for x in range(WIDTH):
             at(scene,1,x,y,0 if tile_open((x,y),solved) else WALL)
+            # The generic indoor template draws passable priority-zero window
+            # art on layer 2. RGSS sees that layer first and can ignore a wall
+            # below it. This collision-only sketch has no upper decoration.
+            at(scene,2,x,y,0)
     plates=[p for room in ROOMS for p in room.plates]
     for x,y in plates:
         at(scene,0,x,y,RUG)

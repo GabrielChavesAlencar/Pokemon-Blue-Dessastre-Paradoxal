@@ -23,3 +23,7 @@ A prova seguinte usa cópias em memória para um par de ida e volta: cidade (22,
 ## Circuito de circulação candidato
 
 Um ensaio independente combina apenas as plantas em memória: Rota 2 → Striaton → saguão → Striaton → Dreamyard → Striaton → Rota 2, com chegada distinta em cada lado e caminho de volta ao sul. O norte da Rota 2 existente e o líder continuam fechados. Isto valida a distribuição dos caminhos para futura ligação, não autoriza nem implementa os portais no jogo.
+
+## Diagnóstico do motor
+
+O Game.exe apontou que uma janela decorativa herdada da planta genérica encobria a parede na célula (3,1): camada inferior de parede bloqueada, mas camada superior passável com prioridade zero. Foram removidas as decorações herdadas **apenas da amostra de colisão**, sem mudar a paleta compartilhada, o tileset de Kanto ou mapa instalado. A confirmação passa pelo mesmo motor.

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/mapid-unova-gym-unindexed-windows.yml'
       - 'qa/unova_campaign/un03_striaton_gym_engine.py'
       - 'qa/unova_campaign/un03_striaton_gym_engine.rb'
+      - 'qa/unova_campaign/un03_striaton_gym_native_geometry.py'
 permissions:
   contents: read
 jobs:
