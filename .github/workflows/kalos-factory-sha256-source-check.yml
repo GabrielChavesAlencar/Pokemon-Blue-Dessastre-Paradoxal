@@ -1,0 +1,67 @@
+name: "Kalos Factory · verificação SHA isolada"
+'on':
+  push:
+    branches: [qa/kalos-factory-sha256-source]
+    paths:
+      - '.github/workflows/kalos-factory-sha256-source-check.yml'
+      - 'qa/kalos_campaign/native_two_cases.rb'
+permissions:
+  contents: read
+jobs:
+  vectors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_campaign/native_two_cases.rb
+      - name: Validate syntax, vectors, two authentic asset byte sets, and refusal
+        shell: bash
+        run: |
+          set -euo pipefail
+          h="$GITHUB_WORKSPACE/qa/kalos_campaign/native_two_cases.rb"
+          ruby -c "$h"
+          cd "$(mktemp -d)"
+          mkdir -p verified-back-inputs Graphics/Trainers
+          pin='ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          source="https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/$pin/Graphics/Trainers"
+          male=BLUE_KALOS_FACTORY_ALLY_M_back.png
+          female=BLUE_KALOS_FACTORY_ALLY_F_back.png
+          curl -fsSL --retry 2 --max-time 35 --max-filesize 1048576 "$source/POKEMONTRAINER_Red_back.png" -o "verified-back-inputs/$male"
+          curl -fsSL --retry 2 --max-time 35 --max-filesize 1048576 "$source/POKEMONTRAINER_Leaf_back.png" -o "verified-back-inputs/$female"
+          KALOS_FACTORY_QA_CASE=serena-win ruby -r "$h" - <<'RUBY'
+          require "digest/sha2"  # Reference verifier for this test only.
+          proof=KalosLaverreFactoryScientistsWindowsProof
+          sha=proof::FactoryQA_SHA256
+          raise "standard vectors failed" unless sha.verified?
+          [1,55,56,63,64,65,127,128,129,4097].each do |length|
+            bytes=Array.new(length) { |i| ((i*17)^200)&255 }.pack("C*")
+            raise "wrong SHA vector #{length}" unless Digest::SHA256.hexdigest(bytes)==sha.hexdigest(bytes)
+          end
+          pins=proof::BACK_SHA
+          files=pins.keys.to_h { |name| [name,File.binread("verified-back-inputs/#{name}")] }
+          raise "wrong original png" unless pins.all? { |n,d| sha.hexdigest(files[n])==d }
+          bad=pins.keys.last
+          File.open("verified-back-inputs/#{bad}","ab") { |f| f.write("altered") }
+          begin
+            proof.stage_backs!(Dir.pwd)
+            raise "altered image accepted"
+          rescue RuntimeError => e
+            raise unless e.message.end_with?("unverified bitmap")
+          end
+          raise "partial alias write" unless Dir.children("Graphics/Trainers").empty?
+          File.binwrite("verified-back-inputs/#{bad}",files.fetch(bad))
+          proof.stage_backs!(Dir.pwd)
+          raise "staging changed bytes" unless files.all? { |n,raw| File.binread("Graphics/Trainers/#{n}")==raw }
+          begin
+            proof.stage_backs!(Dir.pwd)
+            raise "collision accepted"
+          rescue RuntimeError => e
+            raise unless e.message.end_with?("provisional back collision")
+          end
+          raise "collision altered bytes" unless files.all? { |n,raw| File.binread("Graphics/Trainers/#{n}")==raw }
+          puts "KALOS_FACTORY_SHA256_PORTABLE_SOURCE_OK vectors=13 authentic_png=2 tamper_refused=1 alias_collision_refused=1 native=0"
+          RUBY
