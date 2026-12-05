@@ -114,6 +114,8 @@ def prepare(scratch, seven, archive, *, mesa=None):
             f.write(blob)
     get_verified_asset(game, hoenn)
     prepare_title(game)
+    from scripts.mapid_windows.hoenn_verified_bgm import stage as stage_hoenn_bgm
+    stage_hoenn_bgm(game, scratch)
     append_verified_provider(game, report, ids, installed=True)
     runtime = finish_prepared(game, scratch, mesa=mesa, physical_ids=ids)
     data = runtime/"Data"
