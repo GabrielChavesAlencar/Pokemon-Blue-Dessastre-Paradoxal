@@ -83,8 +83,6 @@ def prove():
         write(owned/f"dreamyard-stage-{name}.dat",build_rxdata({**scene,"tileset_id":LOCAL_TILESET_SLOT},png))
     for n in range(3):
         # Names are intentionally not loadable by indexed Game_Map#setup.
-        from un03_striaton_dreamyard_passability import LOCAL_TILESET_SLOT
-        from author_sinnoh_playable_j10 import build_rxdata
         raw=build_rxdata({**geometry_variant(n),"tileset_id":LOCAL_TILESET_SLOT},png)
         require(states[str(n)].attrs["@width"]==WIDTH,"state roundtrip changed dimensions")
         write(owned/f"curtain-{n}.dat",raw)
