@@ -230,6 +230,10 @@ module BlueUnovaIB02QA
     foe=args.first
     W.require!(@challenger && args.size==1 && foe.name==@challenger &&
                foe.trainer_type==RIVALS.fetch(@challenger).first,"unexpected real BW1 challenger")
+    expected=RIVALS.fetch(@challenger).last
+    W.require!(foe.party.map { |pkmn| [pkmn.species,pkmn.level] }==[[expected,5]] &&
+               BlueCampaign.trainer_level(foe)==5,
+               "wrong authored roster or shared scaling: #{foe.party.map { |p| [p.species,p.level] }.inspect}, actual scaled level #{BlueCampaign.trainer_level(foe)}")
     if @challenger=="Cheren"
       W.require!($player.party.all? { |pkmn| pkmn.hp==pkmn.totalhp && pkmn.status==:NONE },
                  "Cheren did not heal before the engine started the battle")
@@ -238,7 +242,7 @@ module BlueUnovaIB02QA
   end
 
   def self.check_native_roster(team)
-    W.require!(team==[[RIVALS.fetch(@challenger).last,5]],"unexpected real BW1 rival roster")
+    W.require!(team==[[RIVALS.fetch(@challenger).last,5]],"unexpected real BW1 rival roster #{team.inspect}")
     @rosters+=1
   end
 
@@ -349,12 +353,14 @@ module BlueUnovaIB02QA
     party_ids=[identity,chosen.personalID]
     setup_rival_drivers
     money=$player.money
-    # Change only the anonymous prior-region fixture for deterministic wins.
-    # Snivy is still the real level-5 gift; no campaign flags or outcomes are injected.
+    # Normal integrated scaling is 70% of the highest party level. A level-8
+    # fixture gives the authored level 5 in the actual engine too, without
+    # disabling scaling, touching the actual gift, or injecting story flags.
     control=$player.party.first
-    control.level=50
+    control.level=8
+    control.iv.each_key { |stat| control.iv[stat]=31 }
     control.calc_stats
-    control.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+    control.moves.replace([Pokemon::Move.new(:EARTHQUAKE)])
     control.heal
     marker("Cheren stays blocked until Bianca; then two real BW1 rival battles")
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
@@ -373,7 +379,8 @@ module BlueUnovaIB02QA
     flags[BlueUnovaFirstCheren::DONE]=true
     W.require!(@rival_results==[["Bianca",1],["Cheren",1]] && @rosters==2 &&
                @cheren_healed && BlueUnovaBiancaScene.progress==flags && $player.money==money,
-               "Cheren's actual heal, battle or progression differs")
+               "Cheren heal/battle/flags/money differs: results=#{@rival_results.inspect} rosters=#{@rosters} " +
+               "healed=#{@cheren_healed} flags=#{BlueUnovaBiancaScene.progress.inspect} money=#{money}->#{$player.money}")
     @challenger=nil
     marker("walk downstairs and receive the mother's Xtransceiver")
     walk_door(edges,4000,4001)
