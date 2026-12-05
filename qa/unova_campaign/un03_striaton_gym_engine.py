@@ -11,13 +11,15 @@ from tempfile import TemporaryDirectory
 from source_inventory import ROOT, require
 from stage import serialize
 from un01_rival_source import REVISION
-from un03_striaton_dreamyard_passability import map_objects, palette
+from un03_striaton_dreamyard_passability import map_objects, palette, LOCAL_TILESET_SLOT
+from un03_striaton_dreamyard_preview import preview as territory_preview
+from un03_dreamyard_tree_draft import drafts as dreamyard_drafts
 from un03_striaton_circuit_specimen import build_circuit
 from un03_striaton_gym_floorplan import ENTRY, HEIGHT, LEADER_TALK, WIDTH, tile_open, walk
 from un03_striaton_gym_native_geometry import geometry_variant
 from windows_boot import patch
 
-MARKER="UNOVA_UN03_GYM_DETACHED_NATIVE_CHALLENGE_EXIT_OK"
+MARKER="UNOVA_UN03_DREAMYARD_TREE_RETURN_NATIVE_UNINDEXED_ONLY"
 
 
 def write(path,raw):
@@ -75,6 +77,10 @@ def prove():
           b"entry":list(ENTRY),b"leader":list(LEADER_TALK),
           b"states":[[tile_open((x,y),n) for y in range(HEIGHT) for x in range(WIDTH)] for n in range(3)]}))
     write(owned/"tiles.dat",serialize(tiles))
+    from author_sinnoh_playable_j10 import build_rxdata
+    _,territory=territory_preview()
+    for name,scene in dreamyard_drafts(territory).items():
+        write(owned/f"dreamyard-stage-{name}.dat",build_rxdata({**scene,"tileset_id":LOCAL_TILESET_SLOT},png))
     for n in range(3):
         # Names are intentionally not loadable by indexed Game_Map#setup.
         from un03_striaton_dreamyard_passability import LOCAL_TILESET_SLOT
@@ -110,7 +116,7 @@ def prove():
         cells=sum(map(len,circuit[b"masks"].values()))
         legs=":".join(str(row[-1]) for row in circuit[b"legs"])
         home=circuit[b"home"]
-        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1/2:1/2:1,3,3,hm:badge:event:pokemon:allowed:pokemon:region:hm,6,6,WATER:GRASS,8:4:5:14:10:13:24,7" and
+        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1/2:1/2:1,3,3,hm:badge:event:pokemon:allowed:pokemon:region:hm,6,6,WATER:GRASS,8:4:5:14:10:13:24,7,25:25:31,1" and
                 not any((profile/"saves").iterdir()),"gym native collision receipt or save scope changed")
     require(sha256(index.read_bytes()).hexdigest()==before and
             sha256(items.read_bytes()).hexdigest()==before_items and
@@ -127,7 +133,8 @@ def prove():
                              "cut_engine_compatibility_checked":True,"native_plate_order":["WATER","GRASS"],
                              "native_plate_leg_steps":[8,4,5,14,10,13,24],"plates_installed":False,"detached_native_script_commands":7,
                              "accepted_plate_transitions":2,"mounted_event_triggers":0,"leader_commands_rejected_at_exit":6,
-                             "postbattle_native_exit_walks":6,"postbattle_exit_steps":24,"native_tree_event_installed":False,"campaign_balance_used":False,
+                             "postbattle_native_exit_walks":6,"postbattle_exit_steps":24,"dreamyard_native_paths":[25,25,31],
+                             "native_dreamyard_tree_mandatory":True,"fennel_exterior_only":True,"native_tree_event_installed":False,"campaign_balance_used":False,
                              "gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
                              "southern_return_steps":home,"circuit_still_unmounted":True,
                              "gym_variants":3,"open_walk_steps":expected,

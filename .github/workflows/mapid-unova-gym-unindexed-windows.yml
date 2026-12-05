@@ -1,4 +1,4 @@
-name: Unova - desafio e saída do ginásio sem MapID
+name: Unova - barreira e retorno de Dreamyard sem MapID
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -8,6 +8,7 @@ on:
       - 'qa/unova_campaign/un03_striaton_gym_engine.rb'
       - 'qa/unova_campaign/un03_striaton_gym_native_geometry.py'
       - 'qa/unova_campaign/un03_striaton_circuit_specimen.py'
+      - 'qa/unova_campaign/un03_dreamyard_tree_draft.py'
       - 'qa/unova_campaign/un03_bw1_exact_moves.json'
 permissions:
   contents: read

@@ -497,6 +497,49 @@ module BlueUnovaNativeGym
     [[touched.join(":"),lengths.join(":"),interpreter_calls],challenge_position,entry,probes.fetch(stage)]
   end
 
+  def self.prove_dreamyard_walk(tiles)
+    views=%w[closed open city].to_h do |mode|
+      raw=load_data(FIXTURE+"/dreamyard-stage-#{mode}.dat")
+      [mode,map_probe(raw,tiles)]
+    end
+    closed,opened,city=views.values_at("closed","open","city")
+    entrance=[1,12]
+    west=[17,12]
+    tree=[18,12]
+    east=[19,12]
+    munna=[26,12]
+    return_landing=[34,10]
+    fennel=[8,15]
+    need(!closed.passableStrict?(*tree,6) && opened.passableStrict?(*tree,6) &&
+         native_path(closed,entrance,munna,[]).nil? &&
+         native_path(closed,munna,entrance,[]).nil? &&
+         native_path(opened,entrance,munna,[tree]).nil?,
+         "native Dreamyard barrier can be bypassed")
+    follow=->(map,start,goal,expected) do
+      directions=native_path(map,start,goal,[])
+      need(directions && directions.length==expected,"wrong native Dreamyard path #{goal.inspect}")
+      cell=start
+      directions.each do |dir|
+        dx,dy=DIRS.fetch(dir)
+        nxt=[cell[0]+dx,cell[1]+dy]
+        need(map.passableStrict?(*cell,dir) && map.passableStrict?(*nxt,10-dir),
+             "Dreamyard path uses a blocked direction")
+        cell=nxt
+      end
+      need(cell==goal,"Dreamyard path stopped short")
+      directions.length
+    end
+    need(closed.passableStrict?(*west,4) && closed.passableStrict?(*east,6) &&
+         native_path(closed,entrance,west,[]) &&
+         native_path(closed,west,entrance,[]) &&
+         native_path(opened,entrance,[0,12],[]).length==1 &&
+         native_path(city,return_landing,[35,10],[]).length==1,
+         "approach or reciprocal seam is blocked")
+    steps=[follow.call(opened,entrance,munna,25),follow.call(opened,munna,entrance,25),
+           follow.call(city,return_landing,fennel,31)]
+    [steps.join(":"),1]
+  end
+
   def self.prove(profile)
     cfg=load_data(FIXTURE+"/layout.dat")
     nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
@@ -537,9 +580,10 @@ module BlueUnovaNativeGym
     circuit=prove_circuit(cfg.fetch("circuit"),tiles)
     roster=prove_rosters
     dreamyard=prove_dreamyard
+    yard_walk=prove_dreamyard_walk(tiles)
     battle=prove_gym_loss_retry(challenge_position,exit_position,opened)
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
-      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle,*plates].join(","))
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle,*plates,*yard_walk].join(","))
     end
   end
 end
