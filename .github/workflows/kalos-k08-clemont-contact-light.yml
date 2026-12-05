@@ -8,6 +8,7 @@ name: "Kalos · contatos da Usina e da Torre Prisma"
       - 'tests/kalos_campaign_k08_prism.rb'
       - 'scripts/regions/KalosPowerGenerator.rb'
       - 'tests/kalos_campaign_k08_power_grid.rb'
+      - 'qa/kalos_campaign/check_k08_north_prism_ports.py'
 permissions:
   contents: read
 jobs:
@@ -25,6 +26,7 @@ jobs:
             /server/ruby_marshal.py
             /site/public/data/regions.json
             /qa/kalos_campaign/k08_high_id_transport_fixture.py
+            /qa/kalos_campaign/check_k08_north_prism_ports.py
             /tests/kalos_campaign_k08_high_id_transport.rb
             /tests/kalos_campaign_k08_power_entry.rb
             /tests/kalos_campaign_k08_power_grid.rb
@@ -36,7 +38,9 @@ jobs:
           ref: b6315916340adb316231dd5329596bcc50d4bfe5
           path: pinned-parent
           sparse-checkout-cone-mode: false
-          sparse-checkout: /qa/mapid_lab/kalos_lab_candidate.json
+          sparse-checkout: |
+            /qa/mapid_lab/kalos_lab_candidate.json
+            /qa/mapid_lab/extended_registry.json
       - name: Contrato de origem de Clemont e regressões K08 sem motor
         env:
           PYTHONPATH: '.:scripts/regions'
@@ -44,6 +48,7 @@ jobs:
           set -eu
           ruby -c scripts/regions/KalosPrismTower.rb
           ruby -c scripts/regions/KalosPowerGenerator.rb
+          python3 -B qa/kalos_campaign/check_k08_north_prism_ports.py . pinned-parent
           ruby tests/kalos_campaign_k08_prism.rb
           ruby tests/kalos_campaign_k08_power_entry.rb
           ruby tests/kalos_campaign_k08_power_grid.rb
