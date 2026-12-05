@@ -1,0 +1,25 @@
+name: MapID Android no-save phone probe
+on:
+  push:
+    branches: ['qa/mapid-m03-joiplay-pilot-source']
+    paths:
+      - 'qa/mapid_lab/*android_m03_profile_probe_v2.rb'
+      - '.github/workflows/mapid-m03-profile-probe-v2.yml'
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify no-save probe on synthetic profile
+        run: |
+          ruby -c qa/mapid_lab/build_android_m03_profile_probe_v2.rb
+          ruby qa/mapid_lab/test_android_m03_profile_probe_v2.rb
+          ruby qa/mapid_lab/build_android_m03_profile_probe_v2.rb b1b1b1b1b1b1b1b1b1b1b1b1 a2a2a2a2a2a2a2a2a2a2a2a2 "$RUNNER_TEMP/phone-probe"
+          test -s "$RUNNER_TEMP/phone-probe/Data/Scripts.rxdata"
+          test -s "$RUNNER_TEMP/phone-probe/m03-profile-owner"
+          echo 'MAPID_M03_PHONE_PROBE_V2_OK synthetic=true native=false save_access=false'
