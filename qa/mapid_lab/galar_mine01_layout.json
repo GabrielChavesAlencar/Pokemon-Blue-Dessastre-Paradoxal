@@ -1,0 +1,113 @@
+{
+  "schema": "blue-mapid-galar-mine01-sealed-v1",
+  "id": 7026,
+  "key": "galar:swsh:galar_mine",
+  "size": [
+    52,
+    42
+  ],
+  "marks": {
+    "route_3": [
+      37,
+      40
+    ],
+    "route_4": [
+      37,
+      1
+    ],
+    "route_3_cliff": [
+      10,
+      40
+    ],
+    "first_fork": [
+      24,
+      31
+    ],
+    "second_fork": [
+      28,
+      14
+    ],
+    "lower_track": [
+      38,
+      26
+    ],
+    "upper_track": [
+      35,
+      10
+    ],
+    "lower_bridge": [
+      32,
+      22
+    ],
+    "upper_bridge": [
+      32,
+      14
+    ],
+    "ore_alcove": [
+      16,
+      14
+    ],
+    "north_battle_approach": [
+      37,
+      6
+    ]
+  },
+  "sealed": {
+    "route_3": [
+      37,
+      41
+    ],
+    "route_4": [
+      37,
+      0
+    ],
+    "route_3_cliff": [
+      10,
+      41
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV............PPP..VVVVVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV..O.........PPP..VVVVVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV............PPP..VVVVVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV............PPP..VVVVVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV...........TTPP..VVVVVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV...........TTPP..VVVVVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV...........TT........VVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV...O.......TT....A...VVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVV......PPP..TT........VVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVV....PPP..TT.....A..VVVVVVB",
+    "BVVVVVVVVVVVVVV....VVVVVVV....PPP..TT........VVVVVVB",
+    "BVVVVVVVVVVVVVV..O.VVVVVVV....PPP..TT........VVVVVVB",
+    "BVVVVVVVVVVVVVV...............PPP..TT........VVVVVVB",
+    "BVVVVVVVVVVVVVV....PPPPPPPPPPPPPP..TT........VVVVVVB",
+    "BVVVVVVVVVVVVVV...............PXXX...........VVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVWWWWWXXXWWWWWWWWWWWVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVWWWWWWWWWXXXWWWWWWWWWWWWWVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVWWWWWWWWWXXXWWWWWWWWWWWWWVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVWWWWWWWWWXXXWWWWWWWWWWWWWVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVWWWWWXXXWWWWWWWWWWWVVVVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVVVV..XXX.............VVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVVVV..PPP.............VVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVVVVA.PPP.............VVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVVVV..PPP..........A..VVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVVVV..PPP.............VVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVVVV..PTTTTTTTTTTTT...VVVVB",
+    "BVVVVVVVVVVVVVVVVVVVVVVVVVVVV..PTTTTTTTTTTTT...VVVVB",
+    "BVVVVVVV.......VVVVVVV.........PPP.............VVVVB",
+    "BVVVVVVV.......VVVVVVV....O....................VVVVB",
+    "BVVVVVVV..O.................................O..VVVVB",
+    "BVVVVVVV....PPPPPPPPPPPPPPPPPPPPPPPP...........VVVVB",
+    "BVVVVVVV....P.PPPPPPPPPPPPPPPPPPPPPP...........VVVVB",
+    "BVVVVVVV.PPP........................PPP........VVVVB",
+    "BVVVVVVV.PPP...VVVVVVV..............PPP........VVVVB",
+    "BVVVVVVV.PPP...VVVVVVVVVVVVWVVVVVV..PPP.VVVVVVVVVVVB",
+    "BVVVVVVV.PPP...VVVVVVVVVVVVVVVVVVV..PPP.VVVVVVVVVVVB",
+    "BVVVVVVV.PPP...VVVVVVVVVVVVVVVVVVV..PPP.VVVVVVVVVVVB",
+    "BVVVVVVV.PPP...VVVVVVVVVVVVVVVVVVV..PPP.VVVVVVVVVVVB",
+    "BVVVVVVV.PPP...VVVVVVVVVVVVVVVVVVV..PPP.VVVVVVVVVVVB",
+    "BVVVVVVV.PPP...VVVVVVVVVVVVVVVVVVV..PPP.VVVVVVVVVVVB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}
