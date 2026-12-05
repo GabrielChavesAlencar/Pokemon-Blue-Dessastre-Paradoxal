@@ -4,6 +4,7 @@ on:
     branches: ['qa/mapid-m03-joiplay-pilot-source']
     paths:
       - 'qa/mapid_lab/android_m03_compose_smoke.py'
+      - 'qa/mapid_lab/android_m03_walk_preflight.rb'
       - '.github/workflows/mapid-m03-compose-smoke.yml'
 permissions:
   contents: read
@@ -31,3 +32,4 @@ jobs:
           mkdir "$stage"
           ruby qa/mapid_lab/prepare_android_pilot_overlay.rb "$donor" "$stage/blue-mapid-m03-overlay-runtime" "$stage"
           python3 qa/mapid_lab/android_m03_compose_smoke.py "$donor" "$stage/blue-mapid-m03-overlay-runtime"
+          ruby qa/mapid_lab/android_m03_walk_preflight.rb "$stage/blue-mapid-m03-overlay-runtime"
