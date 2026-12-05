@@ -1,5 +1,4 @@
 # Detached Windows QA. The current Factory script is read unchanged.
-require 'digest'
 module KalosLaverreFactoryScientistsWindowsProof
   MARKER="KALOS_FACTORY_NATIVE_QA_PROVISIONAL_BACK_CASE_OK".freeze
   COUNTS={"T"=>4,"O"=>1,"C"=>1,"B"=>1,"R"=>1,"Q"=>1}.freeze
@@ -33,13 +32,74 @@ module KalosLaverreFactoryScientistsWindowsProof
   def self.mode; @mode; end
   def self.expected; @expected.fetch(@mode); end
   def self.completed; @completed; end
+  # Stock mkxp-z can load Digest while omitting Digest::SHA256. Keep this
+  # disposable verifier self-contained; it is never part of the game script.
+  module FactoryQA_SHA256
+    MASK = 0xffffffff
+    STATE = %w[6a09e667 bb67ae85 3c6ef372 a54ff53a 510e527f 9b05688c 1f83d9ab 5be0cd19].map { |h| h.to_i(16) }.freeze
+    ROUND = %w[
+      428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5
+      d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174
+      e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da
+      983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967
+      27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85
+      a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070
+      19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3
+      748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2
+    ].map { |h| h.to_i(16) }.freeze
+    VECTORS = {
+      ""=>"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "abc"=>"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"=>
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    }.freeze
+
+    def self.ror(x,n)
+      (x >> n) | ((x << (32 - n)) & MASK)
+    end
+
+    def self.hexdigest(raw)
+      count=raw.bytesize
+      raise "Invalid QA SHA-256 input" if count>=8*1024*1024
+      message=raw.b + "\x80".b + ("\0" * ((55 - count) % 64)) + [0,count*8].pack("N2")
+      state=STATE.dup
+      0.step(message.bytesize-1,64) do |offset|
+        words=message.byteslice(offset,64).unpack("N16")
+        16.upto(63) do |i|
+          x,y=words[i-15],words[i-2]
+          s0=ror(x,7)^ror(x,18)^(x>>3)
+          s1=ror(y,17)^ror(y,19)^(y>>10)
+          words[i]=(words[i-16]+s0+words[i-7]+s1)&MASK
+        end
+        a,b,c,d,e,f,g,h=state
+        ROUND.each_with_index do |constant,i|
+          s1=ror(e,6)^ror(e,11)^ror(e,25)
+          choice=(e&f)^((~e)&g)
+          t1=(h+s1+choice+constant+words[i])&MASK
+          s0=ror(a,2)^ror(a,13)^ror(a,22)
+          majority=(a&b)^(a&c)^(b&c)
+          t2=(s0+majority)&MASK
+          a,b,c,d,e,f,g,h=(t1+t2)&MASK,a,b,c,(d+t1)&MASK,e,f,g
+        end
+        state=state.zip([a,b,c,d,e,f,g,h]).map { |x,y| (x+y)&MASK }
+      end
+      state.pack("N8").unpack1("H*")
+    end
+
+    def self.verified?
+      VECTORS.all? { |raw,expected| hexdigest(raw)==expected }
+    end
+  end
+
   def self.stage_backs!(root)
+    check(FactoryQA_SHA256.verified?,"SHA-256 known-answer vectors failed")
     pending=BACK_SHA.to_h do |name,sha|
       src=File.join(root,"verified-back-inputs",name)
       dest="Graphics/Trainers/#{name}"
       check(!File.exist?(dest) && !File.symlink?(dest) && File.file?(src) && !File.symlink?(src),"provisional back collision")
+      check(File.size(src)<8*1024*1024,"provisional bitmap exceeded expected bound")
       raw=File.binread(src)
-      check(Digest::SHA256.hexdigest(raw)==sha,"unverified bitmap")
+      check(FactoryQA_SHA256.hexdigest(raw)==sha,"unverified bitmap")
       [dest,raw]
     end
     pending.each { |dest,raw| File.open(dest,"wbx") { |f| f.write(raw) } }
