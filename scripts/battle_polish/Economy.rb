@@ -1,6 +1,10 @@
 # Official Emerald retail anchors; other tiers are Blue's explicit balance choices.
 # Reference: https://github.com/pret/pokeemerald/blob/master/src/data/items.h
 module BlueCampaign
+  # These are the amounts advertised by the current Potion item descriptions.
+  # Max Potion and Full Restore intentionally keep their native full-heal effects.
+  FIXED_POTION_HP = { POTION: 20, SUPERPOTION: 60, HYPERPOTION: 120 }.freeze
+
   RETAIL={POKEBALL:200,GREATBALL:600,ULTRABALL:1200,PREMIERBALL:200,
     POTION:300,SUPERPOTION:700,HYPERPOTION:1200,MAXPOTION:2500,FULLRESTORE:3000,
     ANTIDOTE:100,BURNHEAL:250,ICEHEAL:250,AWAKENING:250,PARALYZEHEAL:200,
@@ -167,4 +171,18 @@ module BlueCampaign
       result
     end
   end
+end
+
+# Decades' ordinary field handler heals 60 while its bag says 20; Super/Hyper
+# vary by engine-generation settings even though their bag text is fixed.
+# Keep the native healing helpers, not a direct HP write: the field helper
+# rejects fainted/full targets, and the battle path keeps its own use checks,
+# animation and battler/party synchronization. Do not change copied aliases.
+BlueCampaign::FIXED_POTION_HP.each do |id, amount|
+  ItemHandlers::UseOnPokemon.add(id, proc { |_item, _qty, pkmn, scene|
+    next pbHPItem(pkmn, amount, scene)
+  })
+  ItemHandlers::BattleUseOnPokemon.add(id, proc { |_item, pkmn, battler, _choices, scene|
+    next pbBattleHPItem(pkmn, battler, amount, scene)
+  })
 end

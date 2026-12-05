@@ -19,6 +19,9 @@ class PolishInstallTests(unittest.TestCase):
             root=Path(tmp);game=self.fixture(root);before={p:p.read_bytes() for p in game.rglob('*') if p.is_file()}
             self.assertEqual(polish.install(root,game),len(polish.FILES)+1);self.assertEqual(polish.install(root,game),0)
             self.assertTrue(all(p.read_bytes()==raw for p,raw in before.items()))
+            source=root/'scripts/battle_polish/Economy.rb'
+            runtime=game/'Plugins/ZZZZ Blue Story and Presentation/Economy.rb'
+            self.assertEqual(runtime.read_bytes(), source.read_bytes())
     def test_master_team_rules_are_isolated_and_native_smoke_covers_them(self):
         import subprocess
         ruby=shutil.which('ruby')
