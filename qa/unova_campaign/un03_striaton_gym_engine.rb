@@ -46,8 +46,16 @@ module BlueUnovaNativeGym
       probe.instance_variable_set(:@terrain_tags,palette.terrain_tags)
       raw.height.times do |y|
         raw.width.times do |x|
-          need(DIRS.keys.all? { |d| probe.passableStrict?(x,y,d)==mask.fetch(x+y*raw.width) },
-               "native collision differs at #{[x,y].inspect} in state #{n}")
+          expected=mask.fetch(x+y*raw.width)
+          actual=DIRS.keys.to_h { |d| [d,probe.passableStrict?(x,y,d)] }
+          unless actual.values.all? { |v| v==expected }
+            stack=(0..2).map { |layer| raw.data[x,y,layer] }
+            rules=stack.map { |id| [palette.passages[id],palette.priorities[id],palette.terrain_tags[id]] }
+            method=probe.method(:passableStrict?)
+            raise "native collision differs at #{[x,y].inspect} state #{n}: " +
+                  "expected=#{expected.inspect} actual=#{actual.inspect} layers=#{stack.inspect} " +
+                  "rules=#{rules.inspect} native_method=#{method.owner}:#{method.source_location.inspect}"
+          end
           count+=1
         end
       end
