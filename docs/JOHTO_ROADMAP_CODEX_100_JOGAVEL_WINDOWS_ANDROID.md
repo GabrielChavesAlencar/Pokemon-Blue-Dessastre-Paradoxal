@@ -5,6 +5,20 @@
 **Alvo:** campanha HeartGold/SoulSilver adaptada ao Blue/Decades, no mesmo Game.exe, com novo jogo, exploração integral, oito ginásios, Liga, pós-jogo, viagem regional, saves e publicação Windows + Android. Crystal é complemento somente quando compatível.  
 **Natureza:** plano de execução, não certificado de gameplay nem recibo de instalação. J00–J23 são novos lotes verticais, distintos das antigas fases 01–16 e da barra offline 12/12.
 
+## Revisão dos mapas de Johto: interiores primeiro
+
+**Status: planejado.** Em 05/12/2026, Gabriel pediu uma revisão ampla dos mapas de Johto e apontou os interiores como o problema mais forte. O escopo é toda a região, não só New Bark ou um mapa piloto. A revisão é por lote e não transforma uma prévia em mapa pronto ou testado.
+
+| Ordem | Entrega | Critério de conclusão |
+| --- | --- | --- |
+| JV00 | Inventariar todos os exteriores e interiores existentes por MapID, com captura atual, referência HGSS/GSC autorizada e problema específico por mapa. | Separar `revisar`, `refazer`, `manter` e `não necessário`; registrar a justificativa, saída, evento e dependência de história de cada interior funcional. Inventário não conta como revisão concluída. |
+| JV01 | Fazer um lote piloto de interiores funcionais: casa do protagonista, laboratório de Elm, um Centro Pokémon e uma loja. | Comparar antes/depois: proporção das salas, móveis, camadas e colisão, visibilidade das portas e qualidade dos encontros com NPCs; provar entrada e saída, interação e retorno à cidade no Windows descartável. |
+| JV02 | Revisar os demais interiores por cidade, começando por ginásios, centros, lojas e prédios de história. | Cada local necessário passa por entrada e volta normais, serviços e eventos mantidos, sem travas. Não criar casas decorativas de NPCs sem história, item, serviço ou evento. Antes de fundir ou retirar um interior existente, conferir todos os destinos e saves que possam apontar para ele e tratar a migração separadamente. |
+| JV03 | Revisar exteriores: cidades, rotas, cavernas e ligações. | Melhorar escala, composição, vegetação, marcos e leitura de caminhos, preservando a geografia reconhecível de Johto e um estilo coerente com o jogo. Validar passagens, encontros, corta-caminhos e saídas bloqueadas. |
+| JV04 | Revalidar os lotes e registrar o resultado. | Comparar capturas equivalentes e provas de antes/depois. Informar `interiores revisados / total no escopo` e `exteriores revisados / total no escopo` separadamente, além de programação e teste no jogo. Não inflar a métrica contando só documentação ou desenho estático. |
+
+**Proteções:** preservar MapIDs, saves, eventos, colisões e destinos de transferências por padrão; alterações de jogabilidade ou layout que exigirem mover portas e eventos devem ter uma etapa de migração e teste própria. Usar ativos do projeto ou fontes com permissão verificável, sem importar pacotes não autorizados. O pedido é de planejamento: não inicia redesenho em massa nem bloqueia a correção de áudio e as demais frentes. O [roadmap visual compartilhado](POLIMENTO_VISUAL_MAPAS_REGIONAIS.md) define a comparação de prévias e os critérios comuns.
+
 ## 0. Instrução permanente ao Codex
 
 Você é o executor: leia AGENTS.md se existir, este roadmap, a main atual e os PRs em andamento. Implemente funcionalidades reais no repositório; não entregue apenas planos, manifestos vazios, mocks ou novas barras. Retome o primeiro lote incompleto com evidência; não reinicie o trabalho já aprovado. Priorize PR pequeno por fluxo funcional (porta + NPC + PBS + teste + migração + publicação), reutilize código existente, faça commits rastreáveis. Não altere Kanto, Gary, Decades, Hoenn, Sinnoh, Unova, regras globais ou saves para facilitar Johto.

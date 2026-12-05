@@ -31,3 +31,11 @@ Os IDs acima identificam os desenhos que já existem; não são novas reservas. 
 - [Alola](ALOLA_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md)
 - [Galar](GALAR_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md)
 - [Paldea](PALDEA_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md)
+
+## Johto: revisão estrutural e visual separada
+
+A revisão de Johto é mais ampla que polir uma rota: passar por toda a região,
+com prioridade para interiores funcionais. O [roadmap de Johto](JOHTO_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md#revisão-dos-mapas-de-johto-interiores-primeiro)
+lista o inventário, o piloto, os lotes de interiores e exteriores, e a medição
+separada. Não iniciar redesenho em massa nem contabilizar esta documentação
+como mapas revisados.
