@@ -1,0 +1,26 @@
+name: "MapID Johto/Sinnoh · verificação estrutural de áudio"
+'on':
+  push:
+    branches: [qa/mapid-regional-opening-audio]
+    paths:
+      - 'scripts/mapid_windows/**'
+      - '.github/workflows/mapid-regional-opening-audio-source.yml'
+permissions:
+  contents: read
+jobs:
+  audio-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: .:scripts/regions
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify provenance gates, bindings and file ownership
+        run: |
+          python -B -m unittest scripts.mapid_windows.test_johto_verified_bgm scripts.mapid_windows.test_sinnoh_opening_bgm scripts.mapid_windows.test_regional_opening_audio
+          python -B -c "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text(),str(p)) for p in ['scripts/mapid_windows/physical_prologue_release.py','scripts/mapid_windows/assemble_sources.py']]"

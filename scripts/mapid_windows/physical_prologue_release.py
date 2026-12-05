@@ -20,6 +20,8 @@ from physical_prologue_native_stage import (
 from scripts.mapid_windows.physical_prologue_package import verify_compiled_prologue_controls
 from scripts.mapid_windows.regional_start_stage import prepare as prepare_title
 from scripts.mapid_windows.runtime_prepare import finish_prepared
+from scripts.mapid_windows.regional_opening_audio import inject_johto, stage_sinnoh
+from scripts.mapid_windows.sinnoh_opening_bgm import verify_compiled as verify_sinnoh_bgm
 
 # Verified from the exact hosted job and commit before beginning package assembly.
 # The final build must again prove equivalent compiled controls and source bytes.
@@ -107,6 +109,7 @@ def prepare(scratch, seven, archive, *, mesa=None):
     ids = tuple(sorted(loads(overrides["Data/MapInfos.rxdata"])))
     need(len(ids)==991 and set(ids)==set(old_ids)|{1074} and johto["proposed_mapid"]==1074
          and sinnoh["provider_enabled"] is False, "physical install map identities differ")
+    sinnoh_bgm = stage_sinnoh(game, scratch, overrides)
     for path, blob in overrides.items():
         dest = plain(game/("Data/blue-mapid-elm-metadata.txt" if path==ELM_META else path))
         need(dest.resolve().is_relative_to(game), "physical map escaped isolated build")
@@ -116,8 +119,11 @@ def prepare(scratch, seven, archive, *, mesa=None):
     prepare_title(game)
     from scripts.mapid_windows.hoenn_verified_bgm import stage as stage_hoenn_bgm
     stage_hoenn_bgm(game, scratch)
+    inject_johto(game, scratch)
     append_verified_provider(game, report, ids, installed=True)
     runtime = finish_prepared(game, scratch, mesa=mesa, physical_ids=ids)
+    if sinnoh_bgm is not None:
+        verify_sinnoh_bgm(runtime, sinnoh_bgm)
     data = runtime/"Data"
     resolved_ids = [int(path.stem[3:]) for path in data.iterdir()
                     if path.suffix==".rxdata" and path.stem.startswith("Map") and path.stem[3:].isdigit()]
