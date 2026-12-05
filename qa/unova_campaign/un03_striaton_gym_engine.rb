@@ -350,6 +350,81 @@ module BlueUnovaNativeGym
     [outcomes.map(&:first).join("/"),outcomes.size,3,outcomes.first.last]
   end
 
+  def self.native_path(probe,a,b,avoid)
+    previous={a=>nil}
+    queue=[a]
+    until queue.empty?
+      cell=queue.shift
+      if cell==b
+        dirs=[]
+        while previous[cell]
+          cell,dir=previous[cell]
+          dirs<<dir
+        end
+        return dirs.reverse
+      end
+      DIRS.each do |d,(dx,dy)|
+        nxt=[cell[0]+dx,cell[1]+dy]
+        next if previous.key?(nxt) || avoid.include?(nxt) || !probe.valid?(*nxt)
+        next unless probe.passableStrict?(*cell,d) && probe.passableStrict?(*nxt,10-d)
+        previous[nxt]=[cell,d]
+        queue<<nxt
+      end
+    end
+    nil
+  end
+
+  def self.prove_native_plates(probes)
+    entry=[11,29]
+    leader=[11,5]
+    water=[11,22]
+    grass=[16,13]
+    guide=[6,26]
+    wrong1=[6,22]
+    wrong2=[6,13]
+    need(probes.size==3 && native_path(probes[0],entry,leader,[]).nil? &&
+         native_path(probes[0],entry,grass,[]).nil?,"native locked room permits a bypass")
+    # Only a physical entry on the proper plate changes the private state.
+    pos=entry
+    stage=0
+    touched=[]
+    visit=->(goal,avoid=[]) do
+      path=native_path(probes.fetch(stage),pos,goal,avoid)
+      need(path && path.length>0,"native plate route became unreachable at #{goal.inspect}")
+      path.each do |dir|
+        dx,dy=DIRS.fetch(dir)
+        next_cell=[pos[0]+dx,pos[1]+dy]
+        current=probes.fetch(stage)
+        need(current.passableStrict?(*pos,dir) && current.passableStrict?(*next_cell,10-dir),
+             "native plate progression includes an invalid step")
+        pos=next_cell
+        if stage==0 && pos==water
+          touched<<"WATER"
+          stage=1
+        elsif stage==1 && pos==grass
+          touched<<"GRASS"
+          stage=2
+        end
+      end
+      need(pos==goal,"native movement did not end on its requested tile")
+      path.length
+    end
+    lengths=[]
+    lengths<<visit.call(guide,[water,grass])
+    lengths<<visit.call(wrong1,[water,grass])
+    need(stage==0 && native_path(probes[0],pos,entry,[water]),"wrong first plate traps or advances")
+    lengths<<visit.call(water,[grass])
+    need(stage==1 && native_path(probes[1],pos,leader,[]).nil?,"one curtain admits the leader")
+    lengths<<visit.call(wrong2,[grass])
+    need(stage==1,"wrong second plate advances")
+    lengths<<visit.call(grass)
+    need(stage==2 && pos!=leader && touched==["WATER","GRASS"],"bad second plate transition")
+    lengths<<visit.call(leader)
+    lengths<<visit.call(entry)
+    need(pos==entry && lengths==[8,4,5,14,10,13,24],"wrong native plate or exit walk: #{lengths.inspect}")
+    [touched.join(":"),lengths.join(":")]
+  end
+
   def self.prove(profile)
     cfg=load_data(FIXTURE+"/layout.dat")
     nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
@@ -357,6 +432,7 @@ module BlueUnovaNativeGym
          Dir.empty?(File.join(profile,"saves")),"invalid private specimen")
     tiles=load_data(FIXTURE+"/tiles.dat")
     distances=[]
+    gym_probes=[]
     count=0
     cfg.fetch("states").each_with_index do |mask,n|
       raw=load_data(FIXTURE+"/curtain-#{n}.dat")
@@ -364,6 +440,7 @@ module BlueUnovaNativeGym
            raw.events.empty? && raw.encounter_list.empty? && raw.tileset_id==1,"invalid native specimen")
       palette=tiles.fetch(raw.tileset_id)
       probe=map_probe(raw,tiles)
+      gym_probes<<probe
       raw.height.times do |y|
         raw.width.times do |x|
           expected=mask.fetch(x+y*raw.width)
@@ -384,12 +461,13 @@ module BlueUnovaNativeGym
       need(distance(probe,b,a)==dist && (n<2 ? dist.nil? : dist==24),"wrong physical corridor")
       distances<<(dist || "none")
     end
+    plates=prove_native_plates(gym_probes)
     circuit=prove_circuit(cfg.fetch("circuit"),tiles)
     roster=prove_rosters
     dreamyard=prove_dreamyard
     battle=prove_gym_loss_retry
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
-      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle].join(","))
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle,*plates].join(","))
     end
   end
 end

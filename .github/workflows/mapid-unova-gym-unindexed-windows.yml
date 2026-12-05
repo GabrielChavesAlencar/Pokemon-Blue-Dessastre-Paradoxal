@@ -1,4 +1,4 @@
-name: Unova - portões regionais de Cut no motor em QA
+name: Unova - caminhada nas placas do ginásio sem MapID
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]

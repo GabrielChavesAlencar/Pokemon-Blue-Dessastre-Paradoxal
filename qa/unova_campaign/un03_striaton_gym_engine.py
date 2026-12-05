@@ -17,7 +17,7 @@ from un03_striaton_gym_floorplan import ENTRY, HEIGHT, LEADER_TALK, WIDTH, tile_
 from un03_striaton_gym_native_geometry import geometry_variant
 from windows_boot import patch
 
-MARKER="UNOVA_UN03_REGIONAL_CUT_LOCAL_GUARDS_NATIVE_QA_ONLY"
+MARKER="UNOVA_UN03_GYM_PLATE_WALK_NATIVE_UNINDEXED_ONLY"
 
 
 def write(path,raw):
@@ -110,7 +110,7 @@ def prove():
         cells=sum(map(len,circuit[b"masks"].values()))
         legs=":".join(str(row[-1]) for row in circuit[b"legs"])
         home=circuit[b"home"]
-        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1/2:1/2:1,3,3,hm:badge:event:pokemon:allowed:pokemon:region:hm" and
+        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home},3,6,12,6,13,1:1:1,2:1/2:1/2:1,3,3,hm:badge:event:pokemon:allowed:pokemon:region:hm,WATER:GRASS,8:4:5:14:10:13:24" and
                 not any((profile/"saves").iterdir()),"gym native collision receipt or save scope changed")
     require(sha256(index.read_bytes()).hexdigest()==before and
             sha256(items.read_bytes()).hexdigest()==before_items and
@@ -124,7 +124,8 @@ def prove():
                              "results_by_leader":{"CHILI":[2,1],"CILAN":[2,1],"CRESS":[2,1]},
                              "regional_trio_claims_in_memory":3,"crystal_delta_per_trial":1,
                              "native_decades_badges_unchanged":True,"cut_guard_checks":24,
-                             "cut_engine_compatibility_checked":True,"native_tree_event_installed":False,"campaign_balance_used":False,
+                             "cut_engine_compatibility_checked":True,"native_plate_order":["WATER","GRASS"],
+                             "native_plate_leg_steps":[8,4,5,14,10,13,24],"plates_installed":False,"native_tree_event_installed":False,"campaign_balance_used":False,
                              "gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
                              "southern_return_steps":home,"circuit_still_unmounted":True,
                              "gym_variants":3,"open_walk_steps":expected,
