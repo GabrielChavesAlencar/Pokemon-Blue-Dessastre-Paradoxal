@@ -105,9 +105,10 @@ def run():
             path = console / "emulator.log"
             with path.open("wb") as log:
                 handle = subprocess.Popen([str(emulator), "@" + AVD, "-port", "5580",
-                    "-accel", "off", "-no-snapshot", "-no-window", "-no-audio",
+                    "-accel", "off", "-no-metrics", "-no-snapshot", "-no-window", "-no-audio",
                     "-no-boot-anim", "-gpu", "swiftshader_indirect", "-memory", "3072"],
-                    env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+                    env=dict(env, ANDROID_I_WANT_MY_TCG="yes"), stdin=subprocess.DEVNULL,
+                    stdout=log, stderr=subprocess.STDOUT)
                 try:
                     end = time.monotonic() + 360
                     while time.monotonic() < end:
