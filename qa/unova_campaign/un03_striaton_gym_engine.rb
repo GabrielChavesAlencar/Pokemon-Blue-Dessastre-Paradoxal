@@ -156,10 +156,14 @@ module BlueUnovaNativeGym
     # Make explicit the two storage pockets used by the scratch bags only.
     make_bag=-> do
       bag=PokemonBag.new
+      # PokemonBag#pockets rearranges to the menu count on every read.
+      # Keep this capacity extension local to the raw scratch storage.
+      slots=bag.instance_variable_get(:@pockets)
+      need(slots.is_a?(Array),"unexpected native bag storage: #{slots.class}")
       [hm.pocket,pocket].uniq.each do |index|
         need(index.is_a?(Integer) && index>0 && index<=16,"invalid donor item pocket")
-        bag.pockets[index] ||= []
-        need(bag.pockets[index].is_a?(Array) && bag.pockets[index].empty?,"scratch bag is not empty")
+        slots[index] ||= []
+        need(slots[index].is_a?(Array) && slots[index].empty?,"scratch pocket #{index} is not empty")
       end
       bag
     end
