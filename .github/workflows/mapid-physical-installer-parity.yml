@@ -1,4 +1,4 @@
-name: MapID Windows - Atualização dos inícios regionais
+name: MapID Windows - Áudio de Johto e Sinnoh no instalador
 on:
   push:
     branches: [qa/mapid-physical-installer-parity]
@@ -9,10 +9,18 @@ jobs:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-physical-installer-parity'
     runs-on: windows-2022
     timeout-minutes: 96
+    env:
+      PYTHONPATH: .;scripts/regions
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Fixar fonte do instalador anterior
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 373fccf77f6ee08d6aec00f288531dec65a9e0f5
+          path: previous-recipe
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -24,6 +32,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Os testes de transação falharam.' }
           python -B -m scripts.mapid_windows.test_hoenn_verified_bgm
           if ($LASTEXITCODE -ne 0) { throw 'Os testes da montagem de BGM falharam.' }
+          python -B -m unittest scripts.mapid_windows.test_johto_verified_bgm scripts.mapid_windows.test_sinnoh_opening_bgm scripts.mapid_windows.test_regional_opening_audio
+          if ($LASTEXITCODE -ne 0) { throw 'As verificações da montagem regional de áudio falharam.' }
       - name: Instalar pelo executável e provar o início físico
         shell: pwsh
         run: |
@@ -32,10 +42,13 @@ jobs:
           $env:PYTHONIOENCODING = 'utf-8'
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
-          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
-          $window = (Resolve-Path scripts/mapid_windows/BlueMapIDLabWindow.cs).Path
-          function Build-Setup([string]$name, [string]$revision, [switch]$fault) {
+          $previous = '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+          $oldHead = git -C previous-recipe rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $oldHead -cne $previous) { throw 'Receita anterior inesperada.' }
+          function Build-Setup([string]$root, [string]$name, [string]$revision, [switch]$fault) {
+            $manifest = (Resolve-Path (Join-Path $root 'scripts/windows/dependencies.json')).Path
+            $source = (Resolve-Path (Join-Path $root 'scripts/mapid_windows/BlueMapIDLabSetup.cs')).Path
+            $window = (Resolve-Path (Join-Path $root 'scripts/mapid_windows/BlueMapIDLabWindow.cs')).Path
             $exe = Join-Path $env:RUNNER_TEMP $name
             $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-phase3-recipe.txt'
             [IO.File]::WriteAllText($pin, $revision, [Text.Encoding]::ASCII)
@@ -47,8 +60,8 @@ jobs:
             & $csc @argsCsc "$source" "$window"
             if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar $name." }
           }
-          Build-Setup 'Blue-MapID-Lab.exe' $env:GITHUB_SHA
-          Build-Setup 'Blue-MapID-Lab-Previous.exe' '8a09bdd9cd257794236366a690b5a14623422e3d'
+          Build-Setup '.' 'Blue-MapID-Lab.exe' $env:GITHUB_SHA
+          Build-Setup 'previous-recipe' 'Blue-MapID-Lab-Previous.exe' $previous
           $env:LC_ALL = 'C'
           $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
           $ProgressPreference = 'SilentlyContinue'
@@ -73,6 +86,11 @@ jobs:
           if ($physicalExit -ne 0 -or $hits.Count -ne 1 -or $audio.Count -ne 1 -or $identityExit -ne 0 -or $identity.Count -ne 1) {
             throw "Não entregar: provas físicas=$physicalExit, áudio=$($audio.Count), identidade=$identityExit."
           }
+          $bgmLog = Join-Path $env:RUNNER_TEMP 'mapid-regional-opening-bgm-proof.log'
+          python -B qa/mapid_lab/regional_opening_audio_native.py "$env:RUNNER_TEMP" "$mesa" "$env:GITHUB_SHA" | Tee-Object -FilePath $bgmLog
+          $bgmExit = $LASTEXITCODE
+          $bgm = @(Get-Content -LiteralPath $bgmLog | Where-Object { $_ -ceq 'MAPID_REGIONAL_OPENING_BGM_NATIVE_OK johto=3 sinnoh=4 maps=7 native_asset_play=7 saves_created=0 runtime_restored=1' })
+          if ($bgmExit -ne 0 -or $bgm.Count -ne 1) { throw 'Não entregar: reprodução nativa de Johto e Sinnoh não comprovada.' }
           $sha = (Get-FileHash -LiteralPath (Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'mapid-ui-proof.txt'),"MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha")
           Write-Host "MAPID_GUI_WINDOW_AND_EXACT_RECIPE_OK $sha"

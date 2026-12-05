@@ -14,7 +14,7 @@ from scripts.mapid_windows.hoenn_physical_release_adapter import RECEIPT_PATH, v
 from server.ruby_marshal import loads
 
 
-BASELINE = "8a09bdd9cd257794236366a690b5a14623422e3d"
+BASELINE = "373fccf77f6ee08d6aec00f288531dec65a9e0f5"
 
 
 def install_over_previous(tmp, deploy, exe):
@@ -75,6 +75,9 @@ def run(tmp, mesa, rev):
     log = install_over_previous(tmp, deploy, exe)
     d.need("MAPID_SETUP_PHYSICAL_PORTABLE_READY maps=991 connections=110" in log and
            "MAPID_SETUP_DESKTOP_LINK_OK direct_game=1" in log, "portable world or desktop link missing")
+    d.need("MAPID_JOHTO_VERIFIED_FIELD_BGM_STAGED maps=6/75 tracks=5/5 new_bark=1 elm=1 route29=1 cherrygrove=1" in log and
+           "MAPID_SINNOH_OPENING_BGM_STAGED maps=10/10 tracks=7/7 daytime=4 nighttime=3" in log,
+           "installer did not stage all required regional music; do not deliver")
     state = verify_current(deploy,rev)
     game = deploy/"versions"/rev/"runtime"
     data = game/"Data"
@@ -92,6 +95,8 @@ def run(tmp, mesa, rev):
     stamped=(link_path.stat().st_mtime_ns,sha256(link_path.read_bytes()).hexdigest())
     second=run_setup(exe,"--install")
     d.need("MAPID_SETUP_PHYSICAL_PORTABLE_READY" not in second and
+           "MAPID_JOHTO_VERIFIED_FIELD_BGM_STAGED" not in second and
+           "MAPID_SINNOH_OPENING_BGM_STAGED" not in second and
            "MAPID_SETUP_OFFICIAL_RECIPE_CHECKOUT_OK" not in second and verify_current(deploy,rev)==state and
            (link_path.stat().st_mtime_ns,sha256(link_path.read_bytes()).hexdigest())==stamped,
            "an unchanged install repeated checkout, assembly or shortcut rewrite")

@@ -24,3 +24,8 @@ jobs:
         run: |
           python -B -m unittest scripts.mapid_windows.test_johto_verified_bgm scripts.mapid_windows.test_sinnoh_opening_bgm scripts.mapid_windows.test_regional_opening_audio
           python -B -c "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text(),str(p)) for p in ['scripts/mapid_windows/physical_prologue_release.py','scripts/mapid_windows/assemble_sources.py']]"
+      - name: Check staged native observer syntax
+        run: |
+          python -B -c "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text(),str(p)) for p in ['qa/mapid_lab/verify_mapid_physical_exe.py','qa/mapid_lab/regional_opening_audio_native.py']]"
+          ruby -c qa/mapid_lab/regional_opening_audio_native.rb
+          pwsh -NoLogo -NoProfile -Command '$content=Get-Content -Raw .github/workflows/mapid-physical-installer-parity.yml; $body=[regex]::Matches($content,"(?ms)^        run: \|\n((?:^ {10}[^\n]*\n)+)"); if($body.Count -lt 3) { throw "parity blocks missing" }; foreach($m in $body) { [void][scriptblock]::Create($m.Groups[1].Value) }'
