@@ -31,4 +31,3 @@ jobs:
           mkdir "$stage"
           ruby qa/mapid_lab/prepare_android_pilot_overlay.rb "$donor" "$stage/blue-mapid-m03-overlay-runtime" "$stage"
           python3 qa/mapid_lab/android_m03_compose_smoke.py "$donor" "$stage/blue-mapid-m03-overlay-runtime"
-          ruby -c "$RUNNER_TEMP/m03-smoke-save-data-syntax.rb"

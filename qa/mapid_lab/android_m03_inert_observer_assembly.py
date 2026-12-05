@@ -55,7 +55,8 @@ def assemble(stock, directory_helper, observer, nonce, boot, mode, expected_sha=
         [row[0], row[1], RubyString(zlib.compress(replacements[row[0]]))] if row[0] in replacements else row
         for row in original
     ]
-    decoded = rows_(b"\x04\x08" + dump(result))
+    image = b"\x04\x08" + dump(result)
+    decoded = rows_(image)
     need(len(original) == len(decoded), "section count changed")
     actual_changes = set()
     for before, after in zip(original, decoded):
@@ -65,15 +66,15 @@ def assemble(stock, directory_helper, observer, nonce, boot, mode, expected_sha=
             need(zlib.decompress(after[2]) == replacements[before[0]], "incorrect section after assembly")
     need(actual_changes == set(replacements), "unexpected changed sections")
     need(zlib.decompress(decoded[main[0]][2]) == DISABLED_MAIN, "gameplay must remain disabled")
-    return len(actual_changes)
+    return image, len(actual_changes)
 
 
 def main(stock):
     base = Path(__file__).parent
     args = (stock, (base/"android_m03_explicit_save_root.rb").read_bytes(),
             (base/"android_m03_explicit_observer.rb").read_bytes())
-    assert assemble(*args, "a1"*12, "b2"*12, "new") == 4
-    assert assemble(*args, "a1"*12, "c3"*12, "continue", "fe"*32) == 4
+    assert assemble(*args, "a1"*12, "b2"*12, "new")[1] == 4
+    assert assemble(*args, "a1"*12, "c3"*12, "continue", "fe"*32)[1] == 4
     for boot, mode, sha in [("a1"*12, "new", None), ("b2"*12, "continue", None)]:
         try:
             assemble(*args, "a1"*12, boot, mode, sha)
