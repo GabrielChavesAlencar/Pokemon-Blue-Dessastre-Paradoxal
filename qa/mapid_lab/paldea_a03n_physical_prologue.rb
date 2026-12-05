@@ -1,6 +1,6 @@
 # Draft only; no bootstrap starts or arms this module.
 module PaldeaA03nPhysicalIntro
-  BRANCH="refs/heads/qa/mapid-paldea-a03n-physical-prologue-source"
+  BRANCH="refs/heads/qa/mapid-paldea-a03o-single-action-controller"
   ROWS={
     451=>[8027,22,8,22,9,8,"FRLG_Pilot_NPC 28",0].freeze,
     452=>[8027,22,16,22,17,8,"NPC_FRLG_Gentleman",0].freeze,
@@ -51,6 +51,18 @@ module PaldeaA03nPhysicalIntro
     true
   end
 
+  def self.activate_one(id)
+    return false unless @order && @watch && @order.next_id==id && !@operation && !@poisoned &&
+      defined?(PaldeaA03oSingleAction) && $player.object_id==@watch[0] && Dir.empty?(@watch[1])
+    @operation=PaldeaA03oSingleAction::Transaction.new(@order,id,PaldeaA03oSingleAction::NativeAction.new(id,@watch))
+    begin
+      @operation.drive
+    ensure
+      @poisoned=true if @operation.unsafe?
+      @operation=nil
+    end
+  end
+
   def self.contact(id)
     row=ROWS[id]
     return false unless row && @order && @watch && @order.next_id==id &&
@@ -64,6 +76,7 @@ module PaldeaA03nPhysicalIntro
       e.character_name.to_s==graphic && e.tile_id==tile && $game_self_switches[[mid,id,"C"]] &&
       e.list.map { |c| [c.code,c.indent,c.parameters] }==[[355,0,["PaldeaA03nPhysicalIntro.contact(#{id})"]],[0,0,[]]]
     seen = [$game_map.map_id,$game_player.x,$game_player.y,$game_player.direction]
-    @order.accept(id,seen) { pbMessage(LINES.fetch(id)) }
+    return false unless @operation
+    @operation.observe(id,seen) { pbMessage(LINES.fetch(id)) }
   end
 end
