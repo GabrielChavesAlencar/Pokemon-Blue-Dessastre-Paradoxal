@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "scope": "sealed_route01_outskirts_school_approach",
+  "reference_id": 6010,
+  "key": "alola:usum:route_01",
+  "size": [
+    38,
+    26
+  ],
+  "ports": {
+    "school_courtyard": false,
+    "center_door": false
+  },
+  "anchors": {
+    "school_gate_approach": [
+      1,
+      15
+    ],
+    "center_step": [
+      26,
+      12
+    ],
+    "road_between": [
+      14,
+      16
+    ]
+  },
+  "center_facade": [
+    24,
+    8
+  ],
+  "effects": 0
+}
