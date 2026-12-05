@@ -23,6 +23,7 @@ from kanto_native_opening import Opening
 from mapid_five_start_native import REPO, SAVE_DIR, SELECTION_LABELS
 from kanto_reindexed_continue import physical_key, physical_space
 from windows_owned_job import OwnedWindowsJob, windows_for
+from native_title_retry import MAX_TITLE_ATTEMPTS, PreTitleWindowLost, assert_owned_save, safe_pre_title
 
 REF = "refs/heads/qa/mapid-physical-starters"
 MARKER = "MAPID_HOENN_PHYSICAL_BIRCH_NATIVE_OK"
@@ -273,99 +274,114 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
     expect_bgm = installed and os.getenv("BLUE_MAPID_HOENN_VERIFIED_BGM_QA") == "1"
     launch = {}
     for mode in ("new", "continue"):
-        proof = root / mode
-        proof.mkdir()
-        nonce = secrets.token_hex(16)
-        with (proof / "candidate.txt").open("xb") as f:
-            fields = ["MAPID_HOENN_HOSTED_DISPOSABLE_V1", nonce, os.environ["GITHUB_SHA"],
-                      *(f"{mid}={map_sha256[mid]}" for mid in ("2000", "2001", "2004"))]
-            f.write(("\n".join(fields) + "\n").encode("ascii"))
-        env = dict(clean_env, BLUE_MAPID_FIVE_PROOF=str(proof), BLUE_MAPID_FIVE_NONCE=nonce, BLUE_MAPID_FIVE_MODE=mode)
-        if mode == "continue":
-            env.update(BLUE_MAPID_FIVE_PARTY_ID=launch["id"], BLUE_MAPID_HOENN_SAVED_POINT=launch["point"])
-            if fixes:
-                env["BLUE_MAPID_HOENN_IDENTITY"] = launch["identity"]
-        with (proof / "native.log").open("xb") as log, OwnedWindowsJob() as owned:
-            pid = owned.start(game / "Game.exe", game, env, log, ())
-            opening = HoennOpening(owned, pid, game, saves, proof, nonce)
-
-            def observe(key, expected=None, *, timeout=45, advance=False):
-                return wait(owned, pid, game, slot, proof, nonce, key, expected=expected,
-                            timeout=timeout, advance_title=advance)
-
+        expected_sha = launch["save_digest"] if mode == "continue" else None
+        for attempt in range(1, MAX_TITLE_ATTEMPTS + 1):
+            assert_owned_save(saves, slot, expected_sha)
+            attempt_root = root if attempt == 1 else root / f"retry-{mode}-{attempt}" / "hoenn"
             try:
-                if mode == "new":
-                    launch["pid"] = pid
-                    observe("title", "New Game", timeout=80, advance=True)
-                    time.sleep(.55)
-                    opening.press()
-                    observe("region_menu", SELECTION_LABELS)
-                    time.sleep(.55)
-                    for _ in range(3):
-                        opening.press(2, duration=.12)
-                        time.sleep(.20)
-                    opening.press()
+                proof = attempt_root / mode
+                proof.mkdir(parents=True)
+                nonce = secrets.token_hex(16)
+                with (proof / "candidate.txt").open("xb") as f:
+                    fields = ["MAPID_HOENN_HOSTED_DISPOSABLE_V1", nonce, os.environ["GITHUB_SHA"],
+                              *(f"{mid}={map_sha256[mid]}" for mid in ("2000", "2001", "2004"))]
+                    f.write(("\n".join(fields) + "\n").encode("ascii"))
+                env = dict(clean_env, BLUE_MAPID_FIVE_PROOF=str(proof), BLUE_MAPID_FIVE_NONCE=nonce, BLUE_MAPID_FIVE_MODE=mode)
+                if mode == "continue":
+                    env.update(BLUE_MAPID_FIVE_PARTY_ID=launch["id"], BLUE_MAPID_HOENN_SAVED_POINT=launch["point"])
                     if fixes:
-                        observe("character", "native", timeout=50)
-                        opening.name()
-                        launch["identity"] = observe("identity")
-                    observe("initial", "HOENN,2004,25,6,2,empty", timeout=75)
-                    observe("field_ready", "2004,25,6")
-                    if expect_bgm:
-                        observe("verified_bgm_2004", "BLUE_HOENN_Littleroot", timeout=20)
-                    opening.walk_to(2004, 5, "use")
-                    d.need(opening.checkpoint("clock", seconds=30, advance=True) == "2004,26,4", "wrong clock observation")
-                    opening.walk_to(2004, 1, "touch")
-                    observe("downstairs", "2004,10,5")
-                    opening.walk_to(2004, 3, "touch")
-                    d.need(opening.checkpoint("blocked_exit", seconds=30, advance=True) == "2004,10,10",
-                           "leaving before talking to Mom was not physically blocked")
-                    opening.walk_to(2004, 6, "use_side" if fixes else "use")
-                    mother = opening.checkpoint("mother", seconds=30, advance=True)
-                    d.need(mother in (("2004,3,8", "2004,5,8") if fixes else ("2004,4,9",)),
-                           "wrong physical mother observation")
-                    opening.walk_to(2004, 3, "touch")
-                    observe("left_home", "2000,5,9")
-                    if expect_bgm:
-                        observe("verified_bgm_2000", "BLUE_HOENN_Littleroot", timeout=20)
-                    opening.walk_to(2000, "north", "edge")
-                    d.need(observe("seam").startswith("2001,"), "wrong destination at physical Route 101 seam")
-                    if expect_bgm:
-                        observe("verified_bgm_2001", "BLUE_HOENN_f4e32dc5c357be3d", timeout=20)
-                        print("MAPID_HOENN_BGM_NATIVE_OK home=1 littleroot=1 route101=1", flush=True)
-                    opening.walk_to(2001, 1, "touch")
-                    d.need(opening.checkpoint("birch", seconds=30, advance=True) == "2001,10,18", "wrong Birch trigger")
-                    opening.walk_to(2001, 5, "use")
-                    observe("ball_open", "2001,10,17")
-                    verdict = opening.play_rival()
-                    d.need(verdict == "victory", "native battle didn't return a completed Birch rescue")
-                    observe("battle_enemy", "ZIGZAGOON,2")
-                    observe("battle_end", "victory")
-                    mid, x, y, identity = observe("rescue_done").split(",")
-                    d.need(mid == "2001" and identity.isascii() and identity.isdigit(), "bad native physical save witness")
-                    observe("native_grant", "MUDKIP,5," + identity)
-                    launch.update(id=identity, point=",".join((mid, x, y)))
-                    d.need(not slot.exists(), "file was saved before the native pause menu")
-                    opening.save_birch(launch["point"])
-                    d.need(d.plain(slot).is_file() and sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
-                           "unexpected disposable save inventory")
-                    launch["save_digest"] = sha256(slot.read_bytes()).hexdigest()
-                else:
-                    d.need(launch["pid"] != pid, "Continue did not start a separate process")
-                    observe("title", "File A", timeout=80, advance=True)
-                    time.sleep(.55)
-                    opening.press()
-                    observe("continued", f"File A,HOENN,{launch['point']},MUDKIP,5,{launch['id']}", timeout=60)
-                    observe("field_ready", launch["point"], timeout=20)
-            except Exception:
-                try:
-                    report_failure(owned, pid, proof, nonce)
-                except (OSError, RuntimeError) as diagnostic_error:
-                    print("HOENN_DIAGNOSTICS_UNAVAILABLE", type(diagnostic_error).__name__, flush=True)
-                raise
-            finally:
-                if owned.pids():
-                    owned.stop()
+                        env["BLUE_MAPID_HOENN_IDENTITY"] = launch["identity"]
+                with (proof / "native.log").open("xb") as log, OwnedWindowsJob() as owned:
+                    pid = owned.start(game / "Game.exe", game, env, log, ())
+                    opening = HoennOpening(owned, pid, game, saves, proof, nonce)
+
+                    def observe(key, expected=None, *, timeout=45, advance=False):
+                        return wait(owned, pid, game, slot, proof, nonce, key, expected=expected,
+                                    timeout=timeout, advance_title=advance)
+
+                    try:
+                        safe_pre_title(wait, owned, pid, game, slot, proof, nonce,
+                                       "New Game" if mode == "new" else "File A")
+                        if mode == "new":
+                            launch["pid"] = pid
+                            time.sleep(.55)
+                            opening.press()
+                            observe("region_menu", SELECTION_LABELS)
+                            time.sleep(.55)
+                            for _ in range(3):
+                                opening.press(2, duration=.12)
+                                time.sleep(.20)
+                            opening.press()
+                            if fixes:
+                                observe("character", "native", timeout=50)
+                                opening.name()
+                                launch["identity"] = observe("identity")
+                            observe("initial", "HOENN,2004,25,6,2,empty", timeout=75)
+                            observe("field_ready", "2004,25,6")
+                            if expect_bgm:
+                                observe("verified_bgm_2004", "BLUE_HOENN_Littleroot", timeout=20)
+                            opening.walk_to(2004, 5, "use")
+                            d.need(opening.checkpoint("clock", seconds=30, advance=True) == "2004,26,4", "wrong clock observation")
+                            opening.walk_to(2004, 1, "touch")
+                            observe("downstairs", "2004,10,5")
+                            opening.walk_to(2004, 3, "touch")
+                            d.need(opening.checkpoint("blocked_exit", seconds=30, advance=True) == "2004,10,10",
+                                   "leaving before talking to Mom was not physically blocked")
+                            opening.walk_to(2004, 6, "use_side" if fixes else "use")
+                            mother = opening.checkpoint("mother", seconds=30, advance=True)
+                            d.need(mother in (("2004,3,8", "2004,5,8") if fixes else ("2004,4,9",)),
+                                   "wrong physical mother observation")
+                            opening.walk_to(2004, 3, "touch")
+                            observe("left_home", "2000,5,9")
+                            if expect_bgm:
+                                observe("verified_bgm_2000", "BLUE_HOENN_Littleroot", timeout=20)
+                            opening.walk_to(2000, "north", "edge")
+                            d.need(observe("seam").startswith("2001,"), "wrong destination at physical Route 101 seam")
+                            if expect_bgm:
+                                observe("verified_bgm_2001", "BLUE_HOENN_f4e32dc5c357be3d", timeout=20)
+                                print("MAPID_HOENN_BGM_NATIVE_OK home=1 littleroot=1 route101=1", flush=True)
+                            opening.walk_to(2001, 1, "touch")
+                            d.need(opening.checkpoint("birch", seconds=30, advance=True) == "2001,10,18", "wrong Birch trigger")
+                            opening.walk_to(2001, 5, "use")
+                            observe("ball_open", "2001,10,17")
+                            verdict = opening.play_rival()
+                            d.need(verdict == "victory", "native battle didn't return a completed Birch rescue")
+                            observe("battle_enemy", "ZIGZAGOON,2")
+                            observe("battle_end", "victory")
+                            mid, x, y, identity = observe("rescue_done").split(",")
+                            d.need(mid == "2001" and identity.isascii() and identity.isdigit(), "bad native physical save witness")
+                            observe("native_grant", "MUDKIP,5," + identity)
+                            launch.update(id=identity, point=",".join((mid, x, y)))
+                            d.need(not slot.exists(), "file was saved before the native pause menu")
+                            opening.save_birch(launch["point"])
+                            d.need(d.plain(slot).is_file() and sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
+                                   "unexpected disposable save inventory")
+                            launch["save_digest"] = sha256(slot.read_bytes()).hexdigest()
+                        else:
+                            d.need(launch["pid"] != pid, "Continue did not start a separate process")
+                            time.sleep(.55)
+                            opening.press()
+                            observe("continued", f"File A,HOENN,{launch['point']},MUDKIP,5,{launch['id']}", timeout=60)
+                            observe("field_ready", launch["point"], timeout=20)
+                    except Exception:
+                        try:
+                            report_failure(owned, pid, proof, nonce)
+                        except (OSError, RuntimeError) as diagnostic_error:
+                            print("HOENN_DIAGNOSTICS_UNAVAILABLE", type(diagnostic_error).__name__, flush=True)
+                        raise
+                    finally:
+                        if owned.pids():
+                            owned.stop()
+                        d.need(not owned.pids(), "owned Hoenn process remained")
+            except PreTitleWindowLost:
+                assert_owned_save(saves, slot, expected_sha)
+                if attempt == MAX_TITLE_ATTEMPTS:
+                    raise
+                print(f"MAPID_HOSTED_PRETITLE_RETRY mode={mode} attempt={attempt + 1} saved_bytes_unchanged=1",
+                      flush=True)
+                time.sleep(1)
+            else:
+                break
     d.need(sha256(slot.read_bytes()).hexdigest() == launch["save_digest"] and
            sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"], "cold Continue mutated disposable saves")
     print(MARKER, "empty_spawn=2004,25,6 clock=1 pre_mom_exit_denied=1 mom=1 seam=2001 starter=MUDKIP level=5 "

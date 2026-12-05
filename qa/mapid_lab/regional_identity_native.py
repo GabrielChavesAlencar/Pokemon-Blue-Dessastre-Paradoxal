@@ -14,6 +14,7 @@ from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 from kanto_native_opening import Opening
 from kanto_reindexed_continue import physical_key, physical_space
 from windows_owned_job import OwnedWindowsJob
+from native_title_retry import MAX_TITLE_ATTEMPTS, PreTitleWindowLost, assert_owned_save, safe_pre_title
 from mapid_five_start_native import REPO, SAVE_DIR, wait
 
 
@@ -124,65 +125,81 @@ def one_case(game, proof, saves, region, option):
                BLUE_MAPID_IDENTITY_OPTION=str(option), GALLIUM_DRIVER="llvmpipe",
                ALSOFT_DRIVERS="null")
     for mode in ("new", "continue"):
-        case = proof / mode
-        case.mkdir()
-        nonce = secrets.token_hex(16)
-        runenv = {**env, "BLUE_MAPID_IDENTITY_PROOF": str(case),
-                  "BLUE_MAPID_IDENTITY_NONCE": nonce, "BLUE_MAPID_IDENTITY_MODE": mode}
-        if mode == "continue":
-            runenv["BLUE_MAPID_IDENTITY_SAVED"] = ident
-        with (case / "native.log").open("xb") as log, OwnedWindowsJob() as job:
-            started = time.monotonic()
-            pid = job.start(game / "Game.exe", game, runenv, log, ())
-            opening = Opening(job, pid, game, saves, case, nonce)
-
-            def cue(key, expected=None, *, timeout=45, advance=False):
-                value = wait(job, pid, game, slot, case, nonce, key, expected=expected,
-                             timeout=timeout, advance_title=advance)
-                print(f"MAPID_IDENTITY_STAGE region={region} choice={option} mode={mode} stage={key}", flush=True)
-                return value
-
+        expected_sha = digest if mode == "continue" else None
+        for attempt in range(1, MAX_TITLE_ATTEMPTS + 1):
+            assert_owned_save(saves, slot, expected_sha)
+            attempt_root = proof if attempt == 1 else proof / f"retry-{mode}-{attempt}" / proof.name
             try:
-                if mode == "new":
-                    fresh_pid = pid
-                    cue("title", "New Game", timeout=80, advance=True)
-                    time.sleep(.55)
-                    opening.press()
-                    cue("region_menu", "ready")
-                    time.sleep(.55)
-                    for _ in range(menu):
-                        opening.press(2, duration=.12)
-                    opening.press()
-                    enter_identity(opening, option)
-                    ident = cue("initial", timeout=65)
-                    char, name = ident.split(",")
-                    d.need(char.isascii() and char.isdigit() and name == "AB"[option] and
-                           not slot.exists(), "bad native identity or premature save")
-                    cue("field_ready", coordinate)
-                    opening.save(coordinate)
-                    d.need(d.plain(slot).is_file() and
-                           sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
-                           "native initial save did not produce only File A")
-                    digest = sha256(slot.read_bytes()).hexdigest()
-                else:
-                    d.need(pid != fresh_pid, "Continue did not cold start")
-                    cue("title", "File A", timeout=80, advance=True)
-                    time.sleep(.55)
-                    opening.press()
-                    cue("continued", ident, timeout=65)
-                    cue("field_ready", coordinate)
-                    d.need(job.poll(0) is None, "Continue stopped the owned game")
-            except Exception:
-                try:
-                    report_failure(case, nonce, job, region, option, mode, started)
-                except Exception as diagnostic_error:
-                    print(f"MAPID_IDENTITY_DIAGNOSTIC_ERROR {type(diagnostic_error).__name__}: {diagnostic_error}",
-                          flush=True)
-                raise
-            finally:
-                if job.pids():
-                    job.stop()
-                d.need(not job.pids(), "owned game process remained")
+                case = attempt_root / mode
+                case.mkdir(parents=True)
+                nonce = secrets.token_hex(16)
+                runenv = {**env, "BLUE_MAPID_IDENTITY_PROOF": str(case),
+                          "BLUE_MAPID_IDENTITY_NONCE": nonce, "BLUE_MAPID_IDENTITY_MODE": mode}
+                if mode == "continue":
+                    runenv["BLUE_MAPID_IDENTITY_SAVED"] = ident
+                with (case / "native.log").open("xb") as log, OwnedWindowsJob() as job:
+                    started = time.monotonic()
+                    pid = job.start(game / "Game.exe", game, runenv, log, ())
+                    opening = Opening(job, pid, game, saves, case, nonce)
+
+                    def cue(key, expected=None, *, timeout=45, advance=False):
+                        value = wait(job, pid, game, slot, case, nonce, key, expected=expected,
+                                     timeout=timeout, advance_title=advance)
+                        print(f"MAPID_IDENTITY_STAGE region={region} choice={option} mode={mode} stage={key}", flush=True)
+                        return value
+
+                    try:
+                        safe_pre_title(wait, job, pid, game, slot, case, nonce,
+                                       "New Game" if mode == "new" else "File A")
+                        print(f"MAPID_IDENTITY_STAGE region={region} choice={option} mode={mode} stage=title",
+                              flush=True)
+                        if mode == "new":
+                            fresh_pid = pid
+                            time.sleep(.55)
+                            opening.press()
+                            cue("region_menu", "ready")
+                            time.sleep(.55)
+                            for _ in range(menu):
+                                opening.press(2, duration=.12)
+                            opening.press()
+                            enter_identity(opening, option)
+                            ident = cue("initial", timeout=65)
+                            char, name = ident.split(",")
+                            d.need(char.isascii() and char.isdigit() and name == "AB"[option] and
+                                   not slot.exists(), "bad native identity or premature save")
+                            cue("field_ready", coordinate)
+                            opening.save(coordinate)
+                            d.need(d.plain(slot).is_file() and
+                                   sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
+                                   "native initial save did not produce only File A")
+                            digest = sha256(slot.read_bytes()).hexdigest()
+                        else:
+                            d.need(pid != fresh_pid, "Continue did not cold start")
+                            time.sleep(.55)
+                            opening.press()
+                            cue("continued", ident, timeout=65)
+                            cue("field_ready", coordinate)
+                            d.need(job.poll(0) is None, "Continue stopped the owned game")
+                    except Exception:
+                        try:
+                            report_failure(case, nonce, job, region, option, mode, started)
+                        except Exception as diagnostic_error:
+                            print(f"MAPID_IDENTITY_DIAGNOSTIC_ERROR {type(diagnostic_error).__name__}: {diagnostic_error}",
+                                  flush=True)
+                        raise
+                    finally:
+                        if job.pids():
+                            job.stop()
+                        d.need(not job.pids(), "owned game process remained")
+            except PreTitleWindowLost:
+                assert_owned_save(saves, slot, expected_sha)
+                if attempt == MAX_TITLE_ATTEMPTS:
+                    raise
+                print(f"MAPID_HOSTED_PRETITLE_RETRY mode={mode} attempt={attempt + 1} saved_bytes_unchanged=1",
+                      flush=True)
+                time.sleep(1)
+            else:
+                break
     d.need(sha256(slot.read_bytes()).hexdigest() == digest and
            sorted(p.name for p in saves.glob("*.rxdata")) == ["File A.rxdata"],
            "cold Continue touched save bytes or created a slot")
