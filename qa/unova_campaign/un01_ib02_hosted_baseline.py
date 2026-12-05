@@ -16,6 +16,7 @@ def run():
     from scripts.mapid_windows.acquire_inputs import acquire_inputs
     from scripts.mapid_windows.stage_checkout import stage_recipe
     from un01_ib02_index_audit import run as attest
+    from un01_ib02_index_projection import project
     import json
     temp=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     seven=(Path(os.environ["ProgramFiles"])/"7-Zip"/"7z.exe").resolve(strict=True)
@@ -25,8 +26,11 @@ def run():
     archive=acquire_inputs(temp,seven,git)
     # GitHub RUNNER_TEMP uses the hosted recipe path, not a portable setup checkout.
     stage_recipe(temp,seven,token=os.getenv("GH_TOKEN"),portable=False,johto_archive=archive)
-    receipt=attest(temp/"blue-mapid-ib02-stage")
+    stage=temp/"blue-mapid-ib02-stage"
+    receipt=attest(stage)
     print("UNOVA_IB02_DISPOSABLE_INDEX_ATTESTED",json.dumps(receipt,sort_keys=True),flush=True)
+    result=project((stage/"Data/MapInfos.rxdata").read_bytes(),receipt)
+    print("UNOVA_IB02_REAL_BASELINE_INDEX_PROJECTION_QA_ONLY",json.dumps(result,sort_keys=True),flush=True)
 
 if __name__=="__main__":
     run()
