@@ -12,6 +12,8 @@ jobs:
       github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' &&
       !(github.event.before == 'b6315916340adb316231dd5329596bcc50d4bfe5' &&
       github.event.head_commit.message == 'Kalos R12 isolated build-only opt-in')
+      && !(github.event_name == 'push' && github.event.before == '4427399185fb36576af1d2c127a170a67dccc9b7' &&
+      github.event.head_commit.message == 'Kalos R12 physical 991 read-only opt-in')
     runs-on: windows-2022
     timeout-minutes: 72
     steps:
