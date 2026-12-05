@@ -4,6 +4,7 @@ import time
 
 from scripts.mapid_windows import deployment as d
 from windows_owned_job import windows_for
+from native_startup_fault import report_startup_fault
 
 MAX_TITLE_ATTEMPTS = 2
 _ALLOWED_PROOF = {"candidate.txt", "bootstrap.txt", "native.log"}
@@ -26,7 +27,14 @@ def safe_pre_title(wait, job, pid, game, slot, proof, nonce, expected):
     try:
         return wait(job, pid, game, slot, proof, nonce, "title", expected=expected,
                     timeout=80, advance_title=True)
-    except ValueError as exc:
+    except (RuntimeError, ValueError) as exc:
+        try:
+            report_startup_fault(job, pid, game, proof)
+        except (OSError, ValueError) as diagnostic_error:
+            print(f"MAPID_HOSTED_NATIVE_STARTUP_DIAGNOSTIC_UNAVAILABLE {type(diagnostic_error).__name__}",
+                  flush=True)
+        if not isinstance(exc, ValueError):
+            raise
         # This exact error arises after keydown reached our original HWND and
         # keyup succeeded. A dialog, another window, a code exception or any
         # native menu cue is not recovery-eligible. Never simulate another key here.
@@ -46,6 +54,11 @@ def safe_pre_title(wait, job, pid, game, slot, proof, nonce, expected):
             if status is not None or time.monotonic() >= deadline:
                 break
             time.sleep(.10)
+        try:
+            report_startup_fault(job, pid, game, proof)
+        except (OSError, ValueError) as diagnostic_error:
+            print(f"MAPID_HOSTED_NATIVE_STARTUP_DIAGNOSTIC_UNAVAILABLE {type(diagnostic_error).__name__}",
+                  flush=True)
         print(f"MAPID_HOSTED_PRETITLE_WINDOW_LOST exit={status} key_up=1 native_cue=0",
               flush=True)
         raise PreTitleWindowLost("owned SDL window vanished before title; startup key released") from exc
