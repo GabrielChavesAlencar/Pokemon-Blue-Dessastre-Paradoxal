@@ -1,0 +1,22 @@
+name: "Kalos R12 991 synthetic guard"
+'on':
+  push:
+    branches: [qa/kalos-r12-manifest-audit]
+    paths: ['.github/workflows/kalos-r12-991*.yml', 'qa/kalos_r12_corridor/check_physical_991_read_only.py', 'tests/test_kalos_r12_991_read_only.py']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/kalos-r12-991-read-only.yml
+            /server/ruby_marshal.py
+            /qa/kalos_r12_corridor/check_physical_991_read_only.py
+            /tests/test_kalos_r12_991_read_only.py
+      - run: PYTHONPATH=. python3 -B tests/test_kalos_r12_991_read_only.py -v

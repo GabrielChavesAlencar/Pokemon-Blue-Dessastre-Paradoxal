@@ -1,0 +1,91 @@
+name: "Kalos · R12 physical 991 hosted read-only"
+'on':
+  workflow_call:
+    inputs:
+      build_and_audit:
+        type: boolean
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: kalos-r12-991-physical-read-only
+  cancel-in-progress: false
+jobs:
+  build-and-audit:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' && inputs.build_and_audit
+    runs-on: windows-2022
+    timeout-minutes: 62
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PARENT_RECIPE: '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+    steps:
+      - name: Check out the immutable installer recipe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+          path: pinned-recipe
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/windows/dependencies.json
+            /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/deployment.py
+      - name: Check out this immutable Kalos audit revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ job.workflow_sha }}
+          path: kalos-audit
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /server/ruby_marshal.py
+            /qa/kalos_r12_corridor/check_physical_991_read_only.py
+      - name: Compile official setup, rebuild once and authenticate before auditing
+        env:
+          AUDIT_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          LC_ALL: C
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or
+              $env:GITHUB_REF -cne 'refs/heads/qa/mapid-regional-travel-kalos' -or
+              $env:GITHUB_REPOSITORY -cne 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' -or $env:GITHUB_EVENT_NAME -cne 'push') {
+            throw 'An approved, real MapID caller on a disposable hosted runner is required.'
+          }
+          $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+          if ($event.before -cne '4427399185fb36576af1d2c127a170a67dccc9b7' -or
+              $event.head_commit.message -cne 'Kalos R12 physical 991 read-only opt-in') {
+            throw 'Only the reviewed one-push opt-in qualifies.'
+          }
+          $local = [Environment]::GetFolderPath('LocalApplicationData')
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab-R12-991.exe'
+          $recipePin = Join-Path $env:RUNNER_TEMP 'blue-mapid-recipe.txt'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          foreach ($p in @((Join-Path $local 'BlueMapIDLabSetupCache'),(Join-Path $local 'BlueMapIDLabDeployment'),$exe,$recipePin,$mesa)) {
+            if (Test-Path -LiteralPath $p) { throw 'This runner is not fresh.' }
+          }
+          $recipeSha = git -C pinned-recipe rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $recipeSha -cne $env:PARENT_RECIPE) { throw 'Installer recipe pin differs.' }
+          $auditSha = git -C kalos-audit rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $auditSha -cne $env:AUDIT_WORKFLOW_SHA) { throw 'Audit revision differs.' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $manifest = (Resolve-Path pinned-recipe/scripts/windows/dependencies.json).Path
+          $setup = (Resolve-Path pinned-recipe/scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          [IO.File]::WriteAllText($recipePin, $env:PARENT_RECIPE, [Text.Encoding]::ASCII)
+          $argsCsc = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow',
+                       '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll',
+                       '/r:System.IO.Compression.dll',"/out:$exe",
+                       "/resource:$manifest,blue-mapid-tools.json","/resource:$recipePin,blue-mapid-recipe.txt")
+          & $csc @argsCsc $setup
+          if ($LASTEXITCODE -ne 0) { throw 'Installer did not compile.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'Exact hosted native compiler renderer did not verify.'
+          }
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = $mesa
+          $env:PYTHONPATH = (Resolve-Path kalos-audit).Path
+          $verifier = (Resolve-Path pinned-recipe/scripts/mapid_windows/deployment.py).Path
+          python -B kalos-audit/qa/kalos_r12_corridor/check_physical_991_read_only.py "$exe" "$verifier"
+          if ($LASTEXITCODE -ne 0) { throw 'Strict physical parent audit failed; no export performed.' }
