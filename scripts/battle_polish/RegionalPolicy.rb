@@ -178,9 +178,26 @@ module BlueRegionalPolicy
     pokemon = kanto_flash_menu_pokemon
     return false unless pokemon && pbCanUseHiddenMove?(pokemon, :FLASH) &&
                         pbConfirmUseHiddenMove(pokemon, :FLASH)
+    # In the bundled Voltseon menu, a true return makes its own loop dispose
+    # the scene. Hide it during the animation, but never dispose it twice.
+    if menu.respond_to?(:pbHideMenu) && menu.respond_to?(:pbShowMenu)
+      menu.pbHideMenu
+      return true if pbUseHiddenMove(pokemon, :FLASH)
+      menu.pbShowMenu
+      return false
+    end
     menu.pbEndScene
     pbUseHiddenMove(pokemon, :FLASH)
     true
+  end
+
+  module FlashMenuIcon
+    def from_current_menu_theme(data, default = nil)
+      # Voltseon resolves one bitmap per pause entry, including custom ones.
+      # Reuse its already installed Bag icon (with the current theme).
+      return super("menu_bag") if data == "menu_blue_kanto_flash"
+      super
+    end
   end
 
   def self.with_field(move)
@@ -412,6 +429,9 @@ module BlueRegionalPolicy
     Battle::CatchAndStoreMixin.prepend(CaughtPokemon)
     EventHandlers.add(:on_enter_map, :blue_region_auto_deposit,
                       proc { |*args| BlueRegionalPolicy.auto_deposit })
+    if defined?(PokemonSystem) && PokemonSystem.method_defined?(:from_current_menu_theme)
+      PokemonSystem.prepend(FlashMenuIcon)
+    end
     if defined?(MenuHandlers)
       MenuHandlers.add(:pause_menu, :blue_kanto_flash, {
         "name" => _INTL("Usar Flash"),

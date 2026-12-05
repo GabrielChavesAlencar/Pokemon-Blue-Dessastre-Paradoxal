@@ -6,6 +6,9 @@ module MenuHandlers
   ITEMS = {}
   def self.add(menu, key, command); ITEMS[[menu,key]] = command; end
 end
+class PokemonSystem
+  def from_current_menu_theme(data, default = nil); "fixture/#{default || data}"; end
+end
 require_relative "kanto_hm_gate_runtime"
 class PokemonGlobalMetadata
   attr_accessor :pcItemStorage, :flashUsed
@@ -65,6 +68,12 @@ Metadata = Struct.new(:dark_map)
 Temp = Struct.new(:darkness_sprite)
 Darkness = Struct.new(:disposed) { def disposed?; disposed; end }
 Menu = Struct.new(:closed) { def pbEndScene; self.closed = true; end }
+class VoltseonMenu
+  attr_reader :hidden, :shown
+  def pbHideMenu; @hidden = true; end
+  def pbShowMenu; @shown = true; end
+  def pbEndScene; raise "only the Voltseon loop may dispose the scene"; end
+end
 
 Dir.mktmpdir("mapid-kanto-flash") do |dir|
   Dir.chdir(dir) do
@@ -124,6 +133,15 @@ Dir.mktmpdir("mapid-kanto-flash") do |dir|
           "native field use did not run")
     check(!$voltorb.hasMove?(:FLASH) && $bag.quantity(:HMFLASH) == 1 &&
           !action["condition"].call, "Flash mutated moves/items or remained actionable after use")
+
+    $PokemonGlobal.flashUsed = false
+    custom = VoltseonMenu.new
+    check(action["effect"].call(custom) && custom.hidden && !custom.shown &&
+          $PokemonGlobal.flashUsed, "bundled menu did not hand off close correctly")
+    sys = PokemonSystem.new
+    check(sys.from_current_menu_theme("menu_blue_kanto_flash") == "fixture/menu_bag" &&
+          sys.from_current_menu_theme("menu_party") == "fixture/menu_party",
+          "only the custom Flash entry needs an existing theme icon")
 
     # Repair genuinely flagged old rewards without treating arbitrary
     # Waterfall possession or the previous grant as Flash ownership.
