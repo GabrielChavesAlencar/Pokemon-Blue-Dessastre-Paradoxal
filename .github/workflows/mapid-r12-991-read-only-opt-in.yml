@@ -1,4 +1,4 @@
-name: "Kalos R12 physical 991 read-only opt-in"
+name: "Kalos R12 physical 991 read-only GUI build retry"
 'on':
   push:
     branches: [qa/mapid-regional-travel-kalos]
@@ -11,8 +11,8 @@ jobs:
       github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
       github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' &&
       github.event_name == 'push' &&
-      github.event.before == '4427399185fb36576af1d2c127a170a67dccc9b7' &&
-      github.event.head_commit.message == 'Kalos R12 physical 991 read-only opt-in'
-    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-991-read-only.yml@70fc93f53f27b0754ff6f53d8818fed124a2d85c
+      github.event.before == '137b1ed485c95f5cbd4f4303e3506496e6a00aff' &&
+      github.event.head_commit.message == 'Kalos R12 physical 991 read-only GUI build retry'
+    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-991-read-only.yml@e08518baf54f7576f6f366592e8c08170c23b78c
     with:
       build_and_audit: true

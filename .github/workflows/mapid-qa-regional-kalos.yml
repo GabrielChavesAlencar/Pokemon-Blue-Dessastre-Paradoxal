@@ -14,6 +14,8 @@ jobs:
       github.event.head_commit.message == 'Kalos R12 isolated build-only opt-in')
       && !(github.event_name == 'push' && github.event.before == '4427399185fb36576af1d2c127a170a67dccc9b7' &&
       github.event.head_commit.message == 'Kalos R12 physical 991 read-only opt-in')
+      && !(github.event_name == 'push' && github.event.before == '137b1ed485c95f5cbd4f4303e3506496e6a00aff' &&
+      github.event.head_commit.message == 'Kalos R12 physical 991 read-only GUI build retry')
     runs-on: windows-2022
     timeout-minutes: 72
     steps:
