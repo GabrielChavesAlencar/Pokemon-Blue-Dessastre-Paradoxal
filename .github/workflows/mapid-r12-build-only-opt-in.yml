@@ -1,0 +1,18 @@
+name: "Kalos · R12 build-only do pai autenticado"
+'on':
+  push:
+    branches: [qa/mapid-regional-travel-kalos]
+    paths: [.github/workflows/mapid-r12-build-only-opt-in.yml]
+permissions:
+  contents: read
+jobs:
+  approved-hosted-build:
+    if: >-
+      github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
+      github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' &&
+      github.event_name == 'push' &&
+      github.event.before == 'b6315916340adb316231dd5329596bcc50d4bfe5' &&
+      github.event.head_commit.message == 'Kalos R12 isolated build-only opt-in'
+    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-parent-build-only.yml@f1791eedbaf46598d2869359993c6a747f83707a
+    with:
+      build_and_audit: true

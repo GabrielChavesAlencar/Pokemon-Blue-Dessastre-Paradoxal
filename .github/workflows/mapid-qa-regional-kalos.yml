@@ -7,7 +7,11 @@ permissions:
   contents: read
 jobs:
   setup:
-    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-regional-travel-kalos'
+    if: >-
+      github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
+      github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' &&
+      !(github.event.before == 'b6315916340adb316231dd5329596bcc50d4bfe5' &&
+      github.event.head_commit.message == 'Kalos R12 isolated build-only opt-in')
     runs-on: windows-2022
     timeout-minutes: 72
     steps:
