@@ -35,6 +35,7 @@ jobs:
           git init --bare --quiet "$tree"
           git -C "$tree" fetch --quiet --depth=1 --filter=blob:none https://github.com/HazyCrazy/Pokemon-Decades.git ff6091b23603b3298ad72a7584b02a51e1d01c0e
           python qa/unova_campaign/un01_rollout_readiness.py "$tree"
+          python qa/unova_campaign/un01_integrated_agent_shape.py
           python qa/unova_campaign/legendary_pair_contract.py
           python qa/unova_campaign/un02_prologue_preflight.py
           python qa/unova_campaign/un02_route2_preflight.py
