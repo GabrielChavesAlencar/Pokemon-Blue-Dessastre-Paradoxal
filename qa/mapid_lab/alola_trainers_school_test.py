@@ -42,7 +42,7 @@ class TrainersSchool(unittest.TestCase):
 
     def test_no_west_fence_bypass_and_courts_remain_open(self):
         with self.assertRaisesRegex(ValueError,"bypass"):
-            finish(self.d,self.layers,self.blocked-{(6,12)})
+            finish(self.d,self.layers,self.blocked-{(6,13)})
         with self.assertRaisesRegex(ValueError,"court"):
             finish(self.d,self.layers,self.blocked|{(8,15)})
 
