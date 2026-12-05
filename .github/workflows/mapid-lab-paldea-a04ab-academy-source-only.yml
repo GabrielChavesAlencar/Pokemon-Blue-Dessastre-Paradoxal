@@ -31,6 +31,7 @@ jobs:
           python3 -B qa/mapid_lab/test_paldea_a04aa_academy_approach.py -v
           python3 -B qa/mapid_lab/test_paldea_a04ab_academy_stage.py -v
           python3 -B -m py_compile qa/mapid_lab/paldea_cabo_poco_native.py qa/mapid_lab/paldea_nemona_fight_native.py
+          ruby -c qa/mapid_lab/paldea_a04ab_museum_compiler_witness.rb
           ruby -c qa/mapid_lab/paldea_a04ab_academy_native.rb
           ruby -c qa/mapid_lab/paldea_a04z_mesagoza_south_native.rb
           ruby -c qa/mapid_lab/paldea_nemona_fight_native.rb

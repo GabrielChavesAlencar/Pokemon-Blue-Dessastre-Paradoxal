@@ -11,6 +11,9 @@ from build_johto_events import EVENT_CLASSES, command, event_page, ruby
 
 BASE="refs/heads/qa/mapid-paldea-a04ab-academy-native"
 PROBE="paldea_a04ab_academy_native.rb"
+COMPILER_PROBE="paldea_a04ab_museum_compiler_witness.rb"
+COMPILER_WITNESS="academy-museum-precompile-witness.bin"
+COMPILER_EVENTS_SHA="ec31fce14606d1fc4f0ace1ba9b34b0535020b85d87c23f7fceadd13c42e5e35"
 MARKER="MAPID_PALDEA_A04AB_ACADEMY_NATIVE_TWO_WAY_NO_SCENE_OK"
 MUSEUM=300
 MUSEUM_KEY="kanto:frlg:pewter_museum"
@@ -51,8 +54,51 @@ def museum_map(read,index,verified_sha):
     return cabo.obj(cabo.loads(raw),"RPG::Map")
 
 
-def installed_museum(read,index,verified_sha):
-    src=museum_map(read,index,verified_sha)
+def before_compile(read,kanto_receipt):
+    ownership()
+    digests=kanto_receipt.get("map_sha256")
+    cabo.need(isinstance(digests,dict) and isinstance(digests.get(str(MUSEUM)),str),
+              "no verified Kanto Museum map digest")
+    index=cabo.loads(read(walk.INDEX))
+    digest=digests[str(MUSEUM)]
+    return index[MUSEUM],museum_map(read,index,digest),digest
+
+
+def witness_bytes(raw,nonce):
+    prefix=nonce.encode("ascii")+b"\n"
+    cabo.need(raw.startswith(prefix) and len(raw)>len(prefix),
+              "Map300 native compiler witness has the wrong runner nonce or no recorded map")
+    return raw[len(prefix):]
+
+
+def after_compile(read,index,before,compiler_write):
+    original_info,original,original_sha=before
+    cabo.need(index.get(MUSEUM)==original_info,"Map300 index metadata changed in precompile")
+    raw=read(f"Data/Map{MUSEUM}.rxdata")
+    final_sha=sha256(raw).hexdigest()
+    cabo.need((compiler_write is None and final_sha==original_sha) or compiler_write==raw,
+              f"unexpected Map300 rewrite without exact compiler save witness pre={original_sha} post={final_sha}")
+    src=cabo.obj(cabo.loads(raw),"RPG::Map")
+    changed=[key for key in original.keys()|src.keys() if key!="@events" and
+             (key not in original or key not in src or original[key]!=src[key])]
+    cabo.need(not changed,f"Map300 compiler changed non-event fields: {sorted(changed)}")
+    old_events=original["@events"]
+    new_events=src["@events"]
+    cabo.need(type(old_events) is dict and type(new_events) is dict and
+              new_events.keys()<=old_events.keys(),"Map300 compiler introduced a new event owner")
+    for key,event in new_events.items():
+        cur=cabo.obj(event,"RPG::Event")
+        start=cabo.obj(old_events[key],"RPG::Event")
+        cabo.need(tuple(cur[k] for k in ("@id","@x","@y"))==
+                  tuple(start[k] for k in ("@id","@x","@y")) and cur["@id"]==key,
+                  "Map300 compiler relocated or rekeyed an event")
+    return src,{"compiler_save_witnessed":compiler_write is not None,
+                "precompile_sha256":original_sha,"compiled_sha256":final_sha,
+                "event_count_before":len(old_events),"event_count_after":len(new_events)}
+
+
+def installed_museum(read,index,before,compiler_write):
+    src,evidence=after_compile(read,index,before,compiler_write)
     tiles=cabo.loads(read("Data/Tilesets.rxdata"))
     slot=src["@tileset_id"]
     cabo.need(type(slot) is int and 0<slot<len(tiles),"no installed Museum palette")
@@ -66,7 +112,7 @@ def installed_museum(read,index,verified_sha):
     cabo.need(sha256(data).hexdigest()==foyer.ART_SHA and unpack_from(">2I",data,16)==(256,736)
               and all(sha256(s[k].data).hexdigest()==v for k,v in foyer.TABLES.items()),
               "Museum art or collision fingerprints differ from A04x")
-    return (slot,art_path,*(cabo.table(s[k],1,568,1,1) for k in ("@passages","@priorities")))
+    return (slot,art_path,*(cabo.table(s[k],1,568,1,1) for k in ("@passages","@priorities")),evidence)
 
 
 def transfer(mid):
@@ -116,7 +162,7 @@ def overlay(raw,mid,passages):
     return result
 
 
-def stage(read,previous,registry,catalog,kanto_receipt):
+def stage(read,previous,registry,catalog,before,compiler_write):
     ownership()
     foyer.ownership(registry,catalog)
     old=cabo.loads(read(walk.INDEX))
@@ -125,10 +171,7 @@ def stage(read,previous,registry,catalog,kanto_receipt):
               all(sandbox[k]==v for k,v in old.items()) and
               set(previous)=={walk.INDEX,walk.CITY_MAP,"Data/Map8012.rxdata"},
               "unexpected A04z-only predecessor")
-    digests=kanto_receipt.get("map_sha256")
-    cabo.need(isinstance(digests,dict) and isinstance(digests.get(str(MUSEUM)),str),
-              "no verified Kanto Museum map digest")
-    slot,art,fp,prio=installed_museum(read,old,digests[str(MUSEUM)])
+    slot,art,fp,prio,evidence=installed_museum(read,old,before,compiler_write)
     _old,outside,cp,_name=cabo.anchor_pallet(read,"installed",expected_open_id=foyer.ID)
     layout=cabo.json_read(cabo.HERE/walk.city.LAYOUT)
     city=cabo.loads(previous[walk.CITY_MAP]).attrs
@@ -147,7 +190,7 @@ def stage(read,previous,registry,catalog,kanto_receipt):
     cabo.need(cabo.loads(index)=={**sandbox,foyer.ID:title},"Academy changed protected index entries")
     return {**previous,walk.INDEX:index,
             walk.CITY_MAP:overlay(previous[walk.CITY_MAP],walk.city.ID,cp),
-            foyer.MAP:overlay(hall,foyer.ID,fp)},art
+            foyer.MAP:overlay(hall,foyer.ID,fp)},art,evidence
 
 
 def verify_witness(value,nonce,case):

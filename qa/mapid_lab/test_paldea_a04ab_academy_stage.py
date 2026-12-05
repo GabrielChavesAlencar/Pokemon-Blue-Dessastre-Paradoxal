@@ -45,6 +45,56 @@ class ClosedAcademyPair(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"canonical Museu de Pewter name"):
                     a.museum_map(get,index,expected)
 
+    def test_native_rewrite_cannot_substitute_map_or_relocate_events(self):
+        original=deepcopy(self.maps[8031])
+        original.attrs["@events"]={a.ID:a.fixture_event(8031)}
+        before_raw=a.cabo.serialize(original,a.EVENT_CLASSES)
+        info=a.cabo.RubyObject("RPG::MapInfo",{"@name":b"Museu de Pewter"})
+        index={a.MUSEUM:info}
+        before=(deepcopy(info),deepcopy(original.attrs),sha256(before_raw).hexdigest())
+        compiled=deepcopy(original)
+        compiled.attrs["@events"][a.ID].attrs["@name"]=b"fixture renamed by compiler"
+        post_raw=a.cabo.serialize(compiled,a.EVENT_CLASSES)
+        get=lambda _:post_raw
+        nonce="012345678901234567890123"
+        actual=a.witness_bytes(nonce.encode()+b"\n"+post_raw,nonce)
+        fields,proof=a.after_compile(get,index,before,actual)
+        self.assertTrue(proof["compiler_save_witnessed"])
+        self.assertEqual(fields["@data"],original.attrs["@data"])
+        self.assertEqual(a.after_compile(lambda _:before_raw,index,before,None)[1]["compiled_sha256"],
+                         before[2])
+        for absent in (None,before_raw):
+            with self.subTest(witness=absent):
+                with self.assertRaisesRegex(ValueError,"without exact compiler save witness"):
+                    a.after_compile(get,index,before,absent)
+        with self.assertRaisesRegex(ValueError,"wrong runner nonce"):
+            a.witness_bytes(b"wrong\n"+post_raw,nonce)
+        for field in ("@data","@width","@tileset_id"):
+            with self.subTest(field=field):
+                decoy=deepcopy(compiled)
+                if field=="@data":
+                    table=decoy.attrs[field]
+                    payload=table.data[:-1]+bytes([table.data[-1]^1])
+                    decoy.attrs[field]=a.cabo.RubyData(table.name,payload)
+                else:
+                    decoy.attrs[field]+=1
+                bad=a.cabo.serialize(decoy,a.EVENT_CLASSES)
+                with self.assertRaisesRegex(ValueError,"non-event fields"):
+                    a.after_compile(lambda _:bad,index,before,bad)
+        moved=deepcopy(compiled)
+        moved.attrs["@events"][a.ID].attrs["@x"]+=1
+        bad=a.cabo.serialize(moved,a.EVENT_CLASSES)
+        with self.assertRaisesRegex(ValueError,"relocated or rekeyed"):
+            a.after_compile(lambda _:bad,index,before,bad)
+        injected=deepcopy(compiled)
+        injected.attrs["@events"][999]=a.fixture_event(8031)
+        bad=a.cabo.serialize(injected,a.EVENT_CLASSES)
+        with self.assertRaisesRegex(ValueError,"new event owner"):
+            a.after_compile(lambda _:bad,index,before,bad)
+        other={a.MUSEUM:a.cabo.RubyObject("RPG::MapInfo",{"@name":b"other"})}
+        with self.assertRaisesRegex(ValueError,"index metadata changed"):
+            a.after_compile(get,other,before,actual)
+
     def test_staging_never_changes_the_caps_or_existing_events(self):
         for mid in a.ROWS:
             with self.subTest(mid=mid):

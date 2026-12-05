@@ -105,7 +105,7 @@ def verify_observed(lines,case):
             "second_touch_replayed":False,"gate_closed_before_and_after":True,
             "volatile_journey_payout":delta,"wallet_restored":True}
 
-def inject(raw):
+def inject(raw,academy=None):
     stream=Marshal(raw)
     rows=stream.read()
     main=[item for item in rows if item[1]==b"Main"]
@@ -113,6 +113,25 @@ def inject(raw):
     script=zlib.decompress(main[0][2]).decode("utf8")
     hook="    Game.set_up_system"
     cabo.need(script.count(hook)==1 and "PaldeaNemonaFightNative" not in script,"unexpected proof hook")
+    if academy:
+        compiler=[item for item in rows if item[1]==b"Compiler_MapsAndEvents"]
+        cabo.need(len(compiler)==1 and hashlib.sha256(zlib.decompress(compiler[0][2])).hexdigest()==
+                  academy.COMPILER_EVENTS_SHA, "unsupported Map300 compiler source; sandbox remains sealed")
+        step="    Compiler.main"
+        cabo.need(script.count(step)==1 and academy.COMPILER_PROBE not in script,
+                  "unexpected Map300 compiler observer hook")
+        script=script.replace(step,'''    if ENV.fetch("BLUE_PALDEA_A04AB_ACADEMY","0")=="1" &&
+        ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE")=="prepare"
+      begin
+        load "Data/paldea_a04ab_museum_compiler_witness.rb"
+        Compiler.main
+      rescue Exception => error
+        File.binwrite("Data/blue-paldea-nemona-fight-error.txt", error.full_message)
+        exit! 1
+      end
+    else
+      Compiler.main
+    end''')
     test='''    begin
       case ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE")
       when "prepare"
@@ -165,8 +184,16 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     error=data/"blue-paldea-nemona-fight-error.txt"
     for path in (data/PROBE,data/ROUTE,data/ROAD_DATA,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in dependencies),*(data/f"Map{n}.rxdata" for n in ids)):
         cabo.need(not os.path.lexists(path),"old native fixture or occupied map path")
+    read_file=lambda rel:cabo.read(game,rel)
+    if academy:
+        compilation_probe=data/academy.COMPILER_PROBE
+        cabo.need(not os.path.lexists(compilation_probe),
+                  "existing Museum compiler observer")
+        academy_before=academy.before_compile(read_file,original)
     scripts=data/"Scripts.rxdata"
-    scripts.write_bytes(inject(scripts.read_bytes()))
+    scripts.write_bytes(inject(scripts.read_bytes(),academy=academy))
+    if academy:
+        shutil.copy2(Path(__file__).with_name(academy.COMPILER_PROBE),compilation_probe)
     for s in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         dll=mesa/"x64"/s
         if dll.is_file():
@@ -220,7 +247,10 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     builds=execute("prepare",profile/"prepare.txt",f"{nonce},KANTO_ONLY_PRECOMPILE",2)
     clean()
     print("MAPID_PALDEA_A04N_KANTO_COMPILED_WITHOUT_ACTOR",flush=True)
-    read_file=lambda rel:cabo.read(game,rel)
+    if academy:
+        witness=profile/academy.COMPILER_WITNESS
+        compiler_write=(academy.witness_bytes(cabo.read(profile,academy.COMPILER_WITNESS),nonce)
+                        if os.path.lexists(witness) else None)
     pose,story,gate_config,area,reg,catalog=detached.local_inputs()
     old_index,_,_,art=cabo.anchor_pallet(read_file,"installed",expected_open_id=8012)
     expected_absent={8000,8001,8002,8012,8013,8014,8028,8029,8031}
@@ -256,7 +286,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     if gate:
         staged=gate.stage(read_file,staged,reg,catalog)
     if academy:
-        staged,museum_art=academy.stage(read_file,staged,reg,catalog,original)
+        staged,museum_art,museum_proof=academy.stage(read_file,staged,reg,catalog,
+                                                   academy_before,compiler_write)
     final_index=cabo.loads(staged[INDEX])
     cabo.need(set(final_index)==set(old_index)|ids and all(final_index[k]==v for k,v in old_index.items()),
               "fixture changed compiled index records")
@@ -336,6 +367,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     with receipt.open("x",encoding="utf8") as out:
         json.dump({"marker":academy.MARKER if academy else gate.MARKER if gate else NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
             **({"native_academy_roundtrips":academy_proofs,"academy_static_walk_predecessor":"A04aa",
+                "museum_compiler_receipt":museum_proof,
                 "school_scene_started":False,"treasure_hunt_started":False,"academy_reserved_maps_installed":0}
                if academy else {}),
             **({"native_south_gate_roundtrips":gate_proofs,"fixture_transfers":4,"installed_external_links":0,
