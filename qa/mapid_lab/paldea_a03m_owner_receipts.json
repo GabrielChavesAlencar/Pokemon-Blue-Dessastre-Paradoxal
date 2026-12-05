@@ -1,0 +1,34 @@
+{
+  "home_roundtrip": {
+    "run": 47508015820,
+    "job": 145636628357,
+    "head": "54faae5b17b91263f06c96401c2318107769497d",
+    "branch": "qa/mapid-paldea-a03l-player-home-native-draft",
+    "artifact": 15927542902,
+    "artifact_digest": "9d3bf9e5720ee8656b9a0dacebf76ffc0cd72028f966d46ab61464a437876353",
+    "log_marker": "MAPID_PALDEA_A03L_HOME_NATIVE_ROUNDTRIP_NO_OWNER_OK",
+    "counts": {
+      "steps": 106,
+      "transfers": 4,
+      "cold_refusals": 6,
+      "save_writes": 0
+    },
+    "scope": "home_geometry_and_native_traversal_no_region_start_or_checkpoint"
+  },
+  "nurse_healing": {
+    "run": 47383173352,
+    "job": 145216411563,
+    "head": "2f844c53ee0e180a316be1db4c6fa7d6caf1cc3c",
+    "branch": "qa/mapid-pilot-paldea-cabo-poco",
+    "artifact": 15865600687,
+    "artifact_digest": "7726f9deafdf7ecb49202b724aa97e60de6ecef6add6a516589ce0b3aa037c9c",
+    "log_marker": "MAPID_PALDEA_A04R_NEMONA_RETURN_FREE_NURSE_OK",
+    "counts": {
+      "steps": 104,
+      "transfers": 2,
+      "spent_pp_restored": 2,
+      "save_writes": 0
+    },
+    "scope": "native_service_does_not_record_a_checkpoint"
+  }
+}
