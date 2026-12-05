@@ -50,7 +50,7 @@ jobs:
       - name: Verify Johto Map Studio native save, backup, patch replay and direct main publish
         run: python -m unittest discover -s tests -p 'test_johto_map_editor.py' -v
       - name: Check Johto editor Python syntax
-        run: python -m py_compile scripts/regions/johto_map_editor.py scripts/regions/johto_map_patches.py scripts/regions/map_studio_catalog.py scripts/regions/map_studio_events.py
+        run: python -m py_compile scripts/regions/johto_map_editor.py scripts/regions/johto_map_patches.py scripts/regions/map_studio_catalog.py scripts/regions/map_studio_events.py scripts/regions/map_studio_history.py
       - name: Validate Johto Map Studio browser controls and JS syntax
         run: python tests/check_johto_map_editor_ui.py
       - name: Verify Johto original preview layout regressions

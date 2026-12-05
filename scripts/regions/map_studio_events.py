@@ -35,12 +35,13 @@ def _commands(page):
 
 
 def _conditions(page):
-    values = page.attrs["@condition"].attrs
+    condition = page.attrs.get("@condition")
+    values = condition.attrs if condition else {}
     return {
-        "switch1": values["@switch1_id"] if values["@switch1_valid"] else None,
-        "switch2": values["@switch2_id"] if values["@switch2_valid"] else None,
-        "variable": [values["@variable_id"], values["@variable_value"]] if values["@variable_valid"] else None,
-        "self_switch": text(values["@self_switch_ch"]) if values["@self_switch_valid"] else "",
+        "switch1": values["@switch1_id"] if values.get("@switch1_valid") else None,
+        "switch2": values["@switch2_id"] if values.get("@switch2_valid") else None,
+        "variable": [values["@variable_id"], values["@variable_value"]] if values.get("@variable_valid") else None,
+        "self_switch": text(values["@self_switch_ch"]) if values.get("@self_switch_valid") else "",
     }
 
 
@@ -50,12 +51,13 @@ def event_details(event):
         rows = []
         for i, step in enumerate(_commands(page)):
             a = step.attrs
-            rows.append({"code": a["@code"], "indent": a["@indent"], "parameters": [
+            rows.append({"code": a["@code"], "indent": a.get("@indent", 0), "parameters": [
                 _json_value(value, {"original": [i, j]})
-                for j, value in enumerate(a["@parameters"])
+                for j, value in enumerate(a.get("@parameters", []))
             ]})
-        pages.append({"trigger": page.attrs["@trigger"],
-                      "sprite": text(page.attrs["@graphic"].attrs["@character_name"]),
+        graphic = page.attrs.get("@graphic")
+        pages.append({"trigger": page.attrs.get("@trigger", 0),
+                      "sprite": text(graphic.attrs.get("@character_name")) if graphic else "",
                       "conditions": _conditions(page),
                       "commands": rows})
     return pages
@@ -119,6 +121,8 @@ def _command_list(rows, originals, validate_warp):
 def _edit_conditions(page, values):
     if not isinstance(values, dict) or set(values) != {"switch1", "switch2", "variable", "self_switch"}:
         raise ValueError("Condições de página inválidas.")
+    if "@condition" not in page.attrs:
+        page.attrs["@condition"] = _blank_page().attrs["@condition"]
     condition = page.attrs["@condition"].attrs
     for key in ("switch1", "switch2"):
         value = values[key]
@@ -167,6 +171,8 @@ def _edit_pages(event, edits, validate_warp):
                     or any(char in sprite for char in ('/', '\\', ':', '\x00'))
                     or sprite in (".", "..")):
                 raise ValueError("Nome de gráfico de evento inválido.")
+            if "@graphic" not in a:
+                a["@graphic"] = _blank_page().attrs["@graphic"]
             graphic = a["@graphic"].attrs
             graphic["@character_name"] = sprite.encode("utf-8")
             graphic["@tile_id"] = 0

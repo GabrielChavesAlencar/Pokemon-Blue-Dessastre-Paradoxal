@@ -1,6 +1,7 @@
 """Map Studio: real RMXP tile mapping, safety, rollback, direct main API."""
 from __future__ import annotations
 
+import base64
 import json
 import struct
 import sys
@@ -14,7 +15,7 @@ sys.path.insert(0,str(ROOT / "scripts/regions"))
 
 from server.ruby_marshal import RubyData, loads
 from build_johto_elm_lab_v1 import table_values
-from build_johto_events import ruby
+from build_johto_events import command, ruby
 from stage import serialize
 from test_johto_bedroom_hgss import fixtures
 from johto_map_editor import (details, save_changes, publish, Session,
@@ -23,6 +24,7 @@ import johto_map_editor as editor
 import johto_map_patches as patcher
 import johto_qa
 from map_studio_events import event_details
+import map_studio_history as history
 
 
 class JohtoMapStudioTests(unittest.TestCase):
@@ -190,6 +192,63 @@ class JohtoMapStudioTests(unittest.TestCase):
         edited = next(row for row in after["events"] if row["id"] == previous["id"])
         self.assertTrue(edited["local_only"])
         self.assertEqual(edited["name"], "Evento autoral")
+
+    def test_publish_regional_history_and_apply_without_exporting_source_commands(self):
+        source = loads(self.original)
+        eid, existing = next((eid, event) for eid, event in source.attrs["@events"].items()
+                             if event.attrs["@name"] == b"JH_HOME2F_TO_1F")
+        existing.attrs["@pages"][0].attrs["@list"].insert(0, command(355, b"PRIVATE_SOURCE_SCRIPT"))
+        native = serialize(source, johto_qa.EVENT_CLASSES)
+        self.write("Data/Map300.rxdata", native)
+        projected = event_details(existing)[0]["commands"]
+        projected.insert(1, {"code": 101, "indent": 0, "parameters": ["Texto autoral"]})
+        session = Session(self.root, self.game)
+        result = save_changes(self.root, self.game, {
+            "map_id": 300, "map_hash": sha(native), "patch_hash": None,
+            "changes": [{"x": 4, "y": 5, "z": 1, "from": 0, "to": 400}],
+            "event_operations": [
+                {"id": eid, "name": "JH_HOME2F_TO_1F",
+                 "x": existing.attrs["@x"], "y": existing.attrs["@y"],
+                 "pages": {"0": {"commands": projected}}},
+                {"id": -1, "source": eid, "name": "JH_HOME2F_TO_1F (cópia)", "x": 1, "y": 0},
+            ],
+        }, legacy=False, journal_region="KANTO")
+        published = {"commit": {"html_url": "https://github.com/example/game/commit/test"}}
+        with patch.object(editor, "github_authenticated", return_value=True), \
+                patch.object(editor, "_gh", side_effect=[None, published]) as gh:
+            answer = editor.publish_history(session, self.game, 300, result["map_hash"])
+        body = json.loads(gh.call_args.kwargs["body"])
+        uploaded = base64.b64decode(body["content"])
+        self.assertEqual(body["branch"], "main")
+        self.assertIn("kanto/campanha/Map300-", answer["file"])
+        self.assertIn("Texto autoral".encode(), uploaded)
+        self.assertNotIn(b"PRIVATE_SOURCE_SCRIPT", uploaded)
+        self.assertNotIn(b"JH_HOME2F_TO_1F", uploaded)
+
+        other = self.root / "replay" / "game"
+        (other / "Data").mkdir(parents=True)
+        (other / "Data/Map300.rxdata").write_bytes(native)
+        (other / "Data/Tilesets.rxdata").write_bytes(serialize(self.tilesets))
+        saved = history.history_path(self.root, self.game, 300)
+        replay = editor.apply_history(self.root, other, saved)
+        self.assertTrue(replay["applied"])
+        self.assertEqual((other / "Data/Map300.rxdata").read_bytes(),
+                         (self.game / "Data/Map300.rxdata").read_bytes())
+        self.assertFalse(editor.apply_history(self.root, other, saved)["applied"])
+
+        remote = {"type": "file", "content": body["content"], "sha": "remote-sha"}
+        with patch.object(editor, "github_authenticated", return_value=True), \
+                patch.object(editor, "_gh", return_value=remote) as gh:
+            self.assertTrue(editor.publish_history(session, self.game, 300, result["map_hash"])["already"])
+            self.assertEqual(gh.call_count, 1)
+        diverged = history.decode(uploaded)
+        diverged["transactions"][0]["event_operations"].clear()
+        remote["content"] = base64.b64encode(history.encode(diverged)).decode()
+        with patch.object(editor, "github_authenticated", return_value=True), \
+                patch.object(editor, "_gh", return_value=remote) as gh:
+            with self.assertRaisesRegex(ValueError, "main tem alterações diferentes"):
+                editor.publish_history(session, self.game, 300, result["map_hash"])
+            self.assertEqual(gh.call_count, 1)
 
     def test_invalid_foreign_map_and_stale_write_are_rejected(self):
         with self.assertRaisesRegex(ValueError,"600"):

@@ -24,6 +24,7 @@ SOURCES = {
     "editor/johto_map_patches.py": "scripts/regions/johto_map_patches.py",
     "editor/map_studio_catalog.py": "scripts/regions/map_studio_catalog.py",
     "editor/map_studio_events.py": "scripts/regions/map_studio_events.py",
+    "editor/map_studio_history.py": "scripts/regions/map_studio_history.py",
     "editor/johto-map-editor.html": "web/johto-map-editor.html",
     "docs/JOHTO_MAP_STUDIO.md": "docs/JOHTO_MAP_STUDIO.md",
 }
@@ -74,7 +75,7 @@ def _files(project: Path) -> dict[str, bytes]:
         "\r\n"
         "Este editor foi baixado automaticamente pela main do GitHub.\r\n"
         "Execute EDITAR_MAPAS.bat para ver os mapas e editar eventos no navegador.\r\n"
-        "A publicacao de patches de Johto pode pedir autorizacao no navegador.\r\n"
+        "Salvar e publicar na main pode pedir autorizacao no navegador.\r\n"
         "\r\n"
         f"O jogo, mapas, backups e patches sao mantidos SOMENTE em:\r\n{project}\r\n"
         "Os arquivos na subpasta editor/ sao copia de referencia do codigo,\r\n"

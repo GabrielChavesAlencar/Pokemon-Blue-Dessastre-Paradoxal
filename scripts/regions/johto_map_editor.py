@@ -1,8 +1,4 @@
-"""Local RPG Maker XP map and event editor (http://127.0.0.1:8771/).
-
-Saves native maps with backups. The original Johto JSON patch publishing
-workflow remains available for compatible maps in the managed installation.
-"""
+"""Local RPG Maker XP editor with backup and GitHub map patches."""
 from __future__ import annotations
 
 import argparse
@@ -32,6 +28,7 @@ import johto_qa
 import johto_map_patches as patches
 import map_studio_catalog as library
 import map_studio_events as event_editor
+import map_studio_history as history
 
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 UI = ROOT / "web/johto-map-editor.html"
@@ -111,11 +108,13 @@ def details(project: Path, game: Path, mid: int, *, legacy=True):
                        "warp": warps[0] if len(warps) == 1 else None,
                        "transfer_count": len(warps)})
     patch = patches.read_patch(project, mid) if legacy else None
+    saved = history.live_history(history.history_path(project, game, mid), sha(raw))
     return {"id": mid, "width": width, "height": height, "depth": 3,
             "cells": cells, "tileset": name, "flags": list(flags),
             "events": events, "map_hash": sha(raw),
             "autotiles": [text(item) for item in graphics.get("@autotile_names", [])],
             "publishable": legacy,
+            "history_saved": saved is not None,
             "patch_hash": sha(patches.patch_path(project, mid).read_bytes()) if patch else None,
             "saved_edits": len(patch["edits"]) if patch else 0,
             "source_path": str(game / "Data" / f"Map{mid:03}.rxdata")}
@@ -190,11 +189,12 @@ def _atomic_changes(blobs: dict[Path, bytes], backups: Path):
             path.unlink(missing_ok=True)
 
 
-def save_changes(project: Path, game: Path, payload: dict, *, legacy=True):
+def save_changes(project: Path, game: Path, payload: dict, *, legacy=True,
+                 journal_region=None, map_bytes=None, replay_legacy=False):
     mid = payload.get("map_id")
     if legacy:
         patches.map_id(mid)
-    if _running_game():
+    if map_bytes is None and _running_game():
         raise EditorError("Feche o Game.exe antes de salvar. O jogo pode carregar o mapa antigo.", 409)
     operations = payload.get("changes")
     event_ops = payload.get("event_changes", [])
@@ -204,6 +204,8 @@ def save_changes(project: Path, game: Path, payload: dict, *, legacy=True):
     patches.validate_event_moves(event_ops)
     with LOCK:
         map_path, old_bytes, obj = _game_map(game, mid)
+        if map_bytes is not None:
+            old_bytes, obj = map_bytes, loads(map_bytes)
         before = sha(old_bytes)
         if payload.get("map_hash") != before:
             raise EditorError("Mapa alterado desde a abertura. Recarregue antes de salvar.", 409)
@@ -240,11 +242,11 @@ def save_changes(project: Path, game: Path, payload: dict, *, legacy=True):
         def validate_warp(destination, x, y):
             _check_warp(game, destination, x, y)
         event_count = patches.apply_event_moves(obj, mid, width, height, event_ops,
-                                                None if legacy else validate_warp)
+                                                None if legacy or replay_legacy else validate_warp)
         changed_events, assigned = event_editor.apply_events(obj, advanced, width, height,
                                                              validate_warp)
         spawn = _spawn(game, mid)
-        if legacy and mid == 674:
+        if (legacy or replay_legacy) and mid == 674:
             spawn.add((6, 7))
         tile_count = patches.apply_native_tiles(obj, mid, width, height, cells, flags, edits, spawn)
         updated = tile_count + event_count + changed_events
@@ -254,9 +256,15 @@ def save_changes(project: Path, game: Path, payload: dict, *, legacy=True):
         if not event_ops and not advanced and loads(native).attrs["@events"] != loads(old_bytes).attrs["@events"]:
             raise EditorError("Validação falhou: eventos nativos foram alterados")
         blobs[map_path] = native
+        event_ids = [assigned.get(row["id"], row["id"]) for row in advanced]
+        if map_bytes is not None:
+            return native, event_ids
+        if journal_region:
+            step = history.transaction(payload, loads(old_bytes), before, sha(native), legacy)
+            journal, record, _ = history.next_history(project, game, mid, journal_region, step)
+            blobs[journal] = record
         proof = _updated_johto_proof(game, map_path, before, native,
-                                     blobs.get(patch_path), legacy,
-                                     [assigned.get(row["id"],row["id"]) for row in advanced])
+                                     blobs.get(patch_path), legacy, event_ids)
         if proof:
             blobs.update(proof)
         backup = project / ".blue-backups" / ("map-studio-" + uuid.uuid4().hex)
@@ -265,8 +273,41 @@ def save_changes(project: Path, game: Path, payload: dict, *, legacy=True):
                 "events": event_count + changed_events, "assigned": assigned,
                 "patch": str(patch_path.relative_to(project)) if legacy else None,
                 "map_hash": sha(native),
+                "history_saved": bool(journal_region),
                 "patch_hash": sha(blobs[patch_path]) if patch_path in blobs else prior,
                 "backup": str(backup)}
+
+
+def apply_history(project, game, path):
+    data = history.read(path)
+    mid = data["map_id"]
+    if _running_game():
+        raise EditorError("Feche o Game.exe antes de aplicar o patch.", 409)
+    with LOCK:
+        map_path, raw, _ = _game_map(game, mid)
+        original_hash = sha(raw)
+        steps = data["transactions"]
+        installed = [data["base_hash"], *(row["after"] for row in steps)]
+        if original_hash not in installed:
+            raise EditorError("O mapa instalado diverge da base deste patch.", 409)
+        first = len(installed) - 1 - installed[::-1].index(original_hash)
+        if first == len(steps):
+            return {"map_id": mid, "applied": False}
+        event_ids = set()
+        for step in steps[first:]:
+            payload = history.expand(step, loads(raw))
+            payload.update({"map_id": mid, "map_hash": step["before"]})
+            raw, affected = save_changes(project, game, payload, legacy=False, map_bytes=raw,
+                                         replay_legacy=step["legacy"])
+            if sha(raw) != step["after"]:
+                raise EditorError("Resultado do patch não confere com a versão publicada.", 409)
+            event_ids.update(affected)
+        blobs = {map_path: raw, history.history_path(project, game, mid): history.encode(data)}
+        blobs.update(_updated_johto_proof(game, map_path, original_hash, raw,
+                                         None, False, event_ids))
+        backup = project / ".blue-backups" / ("map-studio-replay-" + uuid.uuid4().hex)
+        _atomic_changes(blobs, backup)
+        return {"map_id": mid, "applied": True, "backup": str(backup)}
 
 
 def _merge_patch(existing, mid, name, edits, moves):
@@ -467,7 +508,7 @@ class Session:
         with LOCK:
             if not self.maps:
                 for profile, (game, label, region) in self.profiles.items():
-                    for row in library.catalog(game, region, project=self.project):
+                    for row in library.catalog(game, region, project=ROOT):
                         self.maps[(profile, row["id"])] = {
                             **row, "profile": profile, "profile_name": label,
                         }
@@ -534,6 +575,38 @@ def publish(session: Session, mid:int, expected_sha, expected_patch_hash):
                 "sha":next_sha}
 
 
+def publish_history(session, game, mid, expected_map_hash):
+    with LOCK:
+        raw = _file(game / "Data" / f"Map{mid:03}.rxdata").read_bytes()
+        map_hash = sha(raw)
+        if map_hash != expected_map_hash:
+            raise EditorError("Mapa alterado desde a abertura. Reabra antes de publicar.", 409)
+        data = history.live_history(history.history_path(session.project, game, mid), map_hash)
+        if data is None:
+            raise EditorError("Salve uma edição neste mapa antes de publicar.", 409)
+        if not github_authenticated(session.project):
+            raise EditorError("GITHUB_AUTH_REQUIRED: autorize sua conta no navegador.", 401)
+        relative = history.remote_path(data)
+        resource = f"repos/{REPO}/contents/{relative}"
+        current = _gh(session.project, [resource + "?ref=main"], allow_404=True)
+        body = {"message": f"feat(mapas): editar {data['region']} Map{mid:03}",
+                "content": base64.b64encode(history.encode(data)).decode("ascii"), "branch": "main"}
+        if current is not None:
+            if not isinstance(current, dict) or current.get("type") != "file":
+                raise EditorError("Caminho remoto não é um arquivo de patch.", 409)
+            remote_data = history.decode(base64.b64decode(current.get("content", "")))
+            if history.check_remote_prefix(data, remote_data):
+                return {"published": True, "already": True, "branch": "main",
+                        "file": relative, "url": f"https://github.com/{REPO}/blob/main/{relative}"}
+            body["sha"] = current["sha"]
+        result = _gh(session.project, ["--method", "PUT", resource, "--input", "-"],
+                     body=json.dumps(body))
+        if not isinstance(result, dict) or not result.get("commit", {}).get("html_url"):
+            raise EditorError("GitHub não confirmou o commit do mapa.", 502)
+        return {"published": True, "branch": "main", "file": relative,
+                "url": result["commit"]["html_url"]}
+
+
 def make_handler(session: Session):
     class Handler(BaseHTTPRequestHandler):
         server_version="BlueMapStudio/2.0"
@@ -584,7 +657,8 @@ def make_handler(session: Session):
                     self.binary(_file(UI).read_bytes(),"text/html; charset=utf-8")
                 elif path=="/api/maps":
                     self.json_response(200,{"maps":session.list_maps(),
-                                            "regions":library.region_labels(session.project)})
+                                            "regions":library.region_labels(ROOT),
+                                            "installed_path":str(session.game)})
                 elif path=="/api/map":
                     game, mid, legacy = self.query_map()
                     self.json_response(200, details(session.project,game,mid,legacy=legacy))
@@ -642,7 +716,7 @@ def make_handler(session: Session):
                     self.json_response(200,auth_status(session))
                 else:
                     self.json_response(404,{"error":"Rota não encontrada"})
-            except (EditorError,patches.PatchError,ValueError,OSError,KeyError) as err:
+            except (EditorError,patches.PatchError,ValueError,OSError,KeyError,TypeError) as err:
                 self.json_response(getattr(err,"code",400),{"error":str(err)})
 
         def do_POST(self):
@@ -664,19 +738,24 @@ def make_handler(session: Session):
                 if parsed=="/api/auth/start":
                     self.json_response(200,start_auth(session))
                 elif parsed=="/api/save":
-                    game, legacy = session.select(body.get("profile", "principal"), body.get("map_id"))
-                    result=save_changes(session.project,game,body,legacy=legacy)
+                    profile, mid = body.get("profile", "principal"), body.get("map_id")
+                    game, legacy = session.select(profile, mid)
+                    region = session.maps[profile, mid]["region"]
+                    result=save_changes(session.project,game,body,legacy=legacy,journal_region=region)
                     self.json_response(200,result)
                 elif parsed=="/api/publish":
-                    _, legacy = session.select(body.get("profile", "principal"), body.get("map_id"))
-                    if not legacy:
-                        raise EditorError("Este mapa usa salvamento local.", 403)
-                    result=publish(session,body.get("map_id"),
-                                   body.get("remote_sha"),body.get("patch_hash"))
+                    mid = body.get("map_id")
+                    game, legacy = session.select(body.get("profile", "principal"), mid)
+                    if body.get("mode") == "johto":
+                        if not legacy:
+                            raise EditorError("O mapa não aceita o patch anterior de Johto.", 403)
+                        result=publish(session,mid,body.get("remote_sha"),body.get("patch_hash"))
+                    else:
+                        result=publish_history(session,game,mid,body.get("map_hash"))
                     self.json_response(200,result)
                 else:
                     self.json_response(404,{"error":"Rota não encontrada"})
-            except (EditorError,patches.PatchError,ValueError,OSError,KeyError,json.JSONDecodeError) as err:
+            except (EditorError,patches.PatchError,ValueError,OSError,KeyError,TypeError) as err:
                 self.json_response(getattr(err,"code",400),{"error":str(err)})
 
     # Insert the random session-only anti-CSRF secret as a response header on
@@ -692,7 +771,11 @@ def make_handler(session: Session):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game-dir",type=Path,default=ROOT/"game")
+    parser.add_argument("--project-dir",type=Path,
+                        help="Raiz da instalação Blue-Story com game, tools e perfis.")
+    parser.add_argument("--game-dir",type=Path)
+    parser.add_argument("--apply-map-edit",type=Path,metavar="PATCH",
+                        help="Reaplica um patch JSON publicado sobre o mapa compatível.")
     parser.add_argument("--region", choices=library.REGIONS,
                         help="Região dos mapas sem identificação no diretório principal.")
     parser.add_argument("--profile", action="append", default=[], metavar="REGIAO=PASTA",
@@ -702,9 +785,24 @@ def main(argv=None):
     args=parser.parse_args(argv)
     if not 1024<=args.port<=65535:
         parser.error("Porta inválida")
-    game=args.game_dir.resolve()
+    project = args.project_dir
+    if project is None:
+        project = ROOT
+        local = os.environ.get("LOCALAPPDATA")
+        if local and args.game_dir is None:
+            managed = (Path(local) / "PokemonBlueDessastreParadoxal").resolve()
+            if library.installed_game(managed / "game"):
+                project = managed
+    project = project.resolve()
+    game = (args.game_dir or project / "game").resolve()
     if not library.installed_game(game):
-        parser.error("Informe uma pasta de jogo com Data/Tilesets.rxdata")
+        parser.error("Instale o Blue-Story ou informe uma pasta com Data/Tilesets.rxdata.")
+    if args.apply_map_edit:
+        try:
+            print(json.dumps(apply_history(project, game, args.apply_map_edit), ensure_ascii=False))
+        except (EditorError, ValueError, OSError, KeyError, TypeError) as error:
+            parser.error(str(error))
+        return 0
     extra = []
     for value in args.profile:
         region, _, path = value.partition("=")
@@ -712,7 +810,7 @@ def main(argv=None):
             parser.error("Use --profile REGIAO=PASTA com Data/Tilesets.rxdata na pasta indicada")
         extra.append((region.upper(), Path(path)))
     server=ThreadingHTTPServer(("127.0.0.1",args.port),
-                               make_handler(Session(ROOT,game,extra,args.region)))
+                               make_handler(Session(project,game,extra,args.region)))
     url=f"http://127.0.0.1:{args.port}/"
     print("Blue Map Studio:",url,flush=True)
     if not args.no_browser:

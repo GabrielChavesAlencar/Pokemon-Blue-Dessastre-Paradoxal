@@ -20,7 +20,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 button{background:#25344d;border:1px solid #3b506d;color:#e5edfb;border-radius:9px;padding:9px 11px;cursor:pointer;transition:.13s;font-size:12px}
 button:hover:not(:disabled){background:#354766}button:disabled{opacity:.43;cursor:not-allowed}
 button.primary{background:var(--blue);border-color:var(--blue);color:#081423;font-weight:700}
-button.gold{background:#e4af4c;border-color:#e4af4c;color:#211501;font-weight:700}
 .row{display:flex;gap:7px;align-items:center}.row>*{flex:1;min-width:0}
 .tilesTools{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .tilesTools button.active,.layers button.active{border-color:#67a4ff;background:#24467b;box-shadow:inset 0 0 0 1px #67a4ff}
@@ -31,6 +30,7 @@ button.gold{background:#e4af4c;border-color:#e4af4c;color:#211501;font-weight:70
 .mapButton.active{background:#173b6c;border-color:#508cff}
 .mapButton small{display:block;color:#8ea6c6;margin-top:2px}
 .small{font-size:11px;color:var(--muted);line-height:1.5}
+#installationPath{overflow-wrap:anywhere}
 .hint{border:1px solid #35445d;background:#182337;border-radius:9px;padding:10px;font-size:11px;color:#bdcee7;line-height:1.5}
 .good{color:var(--good)}.bad{color:var(--bad)}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
@@ -73,6 +73,7 @@ dialog textarea{resize:vertical;margin-top:4px}#commandJson{font-family:Consolas
 <label>Buscar mapa <input id="search" placeholder="Nome, área ou MapID"></label>
 </div>
 <div id="mapList" class="mapList"></div>
+<p id="installationPath" class="small"></p>
 <hr>
 <h2>Ferramentas</h2>
 <div class="tilesTools" id="tools"><button data-tool="brush" class="active">✏️ Pintar</button><button data-tool="erase">⌫ Apagar</button><button data-tool="pick">◉ Capturar</button><button data-tool="event">◈ Evento</button></div>
@@ -81,13 +82,15 @@ dialog textarea{resize:vertical;margin-top:4px}#commandJson{font-family:Consolas
 <div class="row" style="margin-top:13px"><button id="undo">↶ Desfazer</button><button id="redo">↷ Refazer</button></div>
 <div class="row" style="margin-top:8px"><button id="grid" class="active">▦ Grade</button><button id="eventsToggle" class="active">◉ Eventos</button></div>
 <hr>
-<button id="save" class="primary" style="width:100%;padding:13px" disabled>Salvar no jogo + backup</button>
+<button id="publish" class="primary" style="width:100%;padding:13px" disabled>Salvar e publicar na main</button>
+<button id="save" style="width:100%;margin-top:8px" disabled>Salvar só no jogo</button>
 <p class="small">Feche o Game.exe antes de salvar.</p>
-<div id="publishPanel" hidden>
-<button id="publish" class="gold" style="width:100%;margin-top:8px" disabled>Publicar este mapa na main</button>
-<div id="remoteStatus" class="status">GitHub: verificando automaticamente...</div>
+<div id="publishStatus" class="status" aria-live="polite">O GitHub recebe o patch das alterações. O editor guarda backup do mapa na instalação.</div>
 <div id="githubAuth" class="status" style="display:none" aria-live="polite"></div>
-<p class="small">O patch de Johto inclui tiles, posições e destinos compatíveis. Criações, cópias e edições de páginas ficam no jogo local.</p>
+<div id="publishPanel" hidden>
+<button id="publishJohto" style="width:100%;margin-top:8px" disabled>Publicar patch de compatibilidade Johto</button>
+<div id="remoteStatus" class="status">GitHub: verificando automaticamente...</div>
+<p class="small">Este patch também funciona nas versões anteriores do Blue-Story.</p>
 </div>
 </aside>
 <section class="center">
@@ -507,13 +510,16 @@ function refreshControls(){
  $('dirty').className=dirty?'bad':'good';
  $('save').disabled=!dirty||busy;
  $('publishPanel').hidden=!map?.publishable;
- $('publish').disabled=busy||!map?.publishable||
+ $('publish').disabled=busy||!map||(!dirty&&!map.history_saved);
+ $('publishJohto').disabled=busy||!map?.publishable||
    (!currentDiff().length&&!eventDiff().some(row=>row.before)&&!map?.patch_hash);
  $('newEvent').disabled=busy||!map;
  $('undo').disabled=!history.length;$('redo').disabled=!future.length;
 }
 async function loadMaps(){
  const result=await get('/api/maps');catalog=result.maps;regions=result.regions;
+ $('installationPath').title=result.installed_path;
+ $('installationPath').textContent='Instalação: '+result.installed_path;
  const regionSelect=$('region');
  for(const [key,name] of Object.entries(regions)){
    const count=catalog.filter(item=>item.region===key).length;
@@ -593,6 +599,8 @@ async function openMap(item){
    const url='/api/tileset?'+query(item),data=await get('/api/map?'+query(item));
    [atlas,...autotiles]=await Promise.all([loadImage(url),...data.autotiles.map((name,i)=>name?loadImage(url+'&slot='+i):null)]);
    map={...data,profile:item.profile};cells=[...data.cells];initial=[...cells];
+   $('publishStatus').textContent=data.history_saved?'Há um patch salvo para este mapa.':'Salve o mapa para publicar as alterações.';
+   $('githubAuth').style.display='none';
    eventBaseline=structuredClone(data.events);drafts.clear();nextDraft=-1;
    history=[];future=[];stroke=null;tile=384;layer=0;
    chooseEvent(null);
@@ -667,6 +675,7 @@ async function saveMap(){
    const saved=await post('/api/save',{profile:map.profile,map_id:map.id,changes:diff,
      event_changes:moves.filter(row=>row.before),event_operations:operations,map_hash:map.map_hash,patch_hash:map.patch_hash});
    map.map_hash=saved.map_hash;map.patch_hash=saved.patch_hash;
+   map.history_saved=saved.history_saved;
    const localIds=new Set(operations.map(row=>row.id));
    for(const e of map.events){
      if(map.publishable&&localIds.has(e.id))e.local_only=true;
@@ -705,30 +714,37 @@ async function authorizeGithubInApp(){
   }
   throw Error('A autorização do GitHub expirou. Clique em Publicar para tentar novamente.');
 }
-async function publishMap(){
-  if(!map?.publishable||busy)return;
-  if(!confirm('Salvar as edições pendentes (com backup) e publicar o Map'+map.id+' na MAIN do GitHub?'))return;
+async function publishMap(mode){
+  if(!map||busy)return;
+  const legacy=mode==='johto';
+  const status=$(legacy?'remoteStatus':'publishStatus');
   if(dirty){
     await saveMap();
     if(dirty)return; // Erro de salvamento: nunca publicar uma versão incompleta.
   }
-  if(!map.patch_hash){warning('Nenhuma alteração deste mapa para publicar.');return}
+  if(legacy?!map.patch_hash:!map.history_saved){warning('Nenhuma alteração deste mapa para publicar.');return}
   busy=true;refreshControls();setStatus('Publicando alteração na main...');
+  status.textContent='Enviando patch ao GitHub...';
   try{
-    const payload=()=>({profile:map.profile,map_id:map.id,patch_hash:map.patch_hash,remote_sha:remoteSha});
+    const payload=()=>({mode,profile:map.profile,map_id:map.id,map_hash:map.map_hash,
+      patch_hash:map.patch_hash,remote_sha:remoteSha});
     let result;
     try{result=await post('/api/publish',payload())}
     catch(error){
       if(!error.message.startsWith('GITHUB_AUTH_REQUIRED'))throw error;
       await authorizeGithubInApp();
-      await checkRemote();
+      if(legacy)await checkRemote();
       result=await post('/api/publish',payload());
     }
-    remoteSha=result.sha;remoteReady=true;
+    if(legacy){remoteSha=result.sha;remoteReady=true}
     $('githubAuth').style.display='none';
-    $('remoteStatus').textContent='Publicado na branch MAIN: '+result.url;
-    setStatus('Commit publicado na main. Suas alterações estarão nas próximas atualizações.');
-  }catch(error){warning(error.message);setStatus('Falha na publicação',true)}
+    const link=document.createElement('a');
+    link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent=result.already?'Ver patch na main':'Ver commit na main';
+    status.replaceChildren(link);
+    warning('');
+    setStatus(result.already?'Patch já publicado.':'Commit publicado na main.');
+  }catch(error){status.textContent='Edição salva no jogo. Publicação pendente.';warning(error.message);setStatus('Falha na publicação',true)}
   finally{busy=false;refreshControls()}
 }
 mapCanvas.addEventListener('pointerdown',event=>{if(event.button!==0||!map||busy)return;stroke=new Map();mapCanvas.setPointerCapture(event.pointerId);const p=mapPoint(event);strokePaint(p.x,p.y)});
@@ -768,7 +784,9 @@ $('story').onchange=renderMapList;
 $('zoom').onchange=event=>{zoom=Number(event.target.value);render()};
 $('grid').onclick=()=>{grid=!grid;$('grid').classList.toggle('active',grid);render()};
 $('eventsToggle').onclick=()=>{eventsVisible=!eventsVisible;$('eventsToggle').classList.toggle('active',eventsVisible);render()};
-$('undo').onclick=undo;$('redo').onclick=redo;$('save').onclick=saveMap;$('publish').onclick=publishMap;
+$('undo').onclick=undo;$('redo').onclick=redo;$('save').onclick=saveMap;
+$('publish').onclick=()=>publishMap('mapa');
+$('publishJohto').onclick=()=>publishMap('johto');
 window.addEventListener('keydown',e=>{
  if(!(e.ctrlKey||e.metaKey)||$('eventDialog').open||e.target.matches('input, textarea, select'))return;
  const shortcuts={z:undo,y:redo,s:saveMap};
