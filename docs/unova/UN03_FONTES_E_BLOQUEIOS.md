@@ -24,3 +24,7 @@ O resultado negativo do Decades continua válido para arquivos doadores. O [guia
 ### Recorte de QA: tênis da Rota 2
 
 Primeiro validar a regra Ruby em fonte. Depois, no perfil descartável de 216 mapas, acoplar um único evento de toque em (18,31) apenas à Rota 2 de teste, sem registrar novo ID, mudar soleiras ou substituir as portas. Provar no Windows: bloqueio antes de N permanece; cruzar do Accumula e acionar o evento; retornar e cruzar de novo sem nova entrega; reabrir save descartável, conferir a corrida, o progresso anterior e a não repetição. Incluir perfil que já podia correr e configurações de corrida intactas. Android/JoiPlay requer gate próprio depois da prova nativa; não presumir equivalência de entrada ou de salvamento. Nenhuma etapa exige save pessoal.
+
+## Aceite por encontro, em fonte
+
+O guia oficial BW1, pp. 67, 69 e 70, sustenta nove variantes de equipes (três por encontro): Bianca da Rota 2 tem Lillipup nível 6 e o inicial em desvantagem nível 7; o Cheren da Escola tem Purrloin e o inicial em vantagem, ambos nível 8; o líder do primeiro ginásio tem Lillipup nível 12 e o macaco em vantagem nível 14. A tabela registra só os golpes destacados na p. 70, não inventa slots faltantes. A luta da Escola é uma referência separada, não substitui Cheren da Rota 3 no CH02. Sem PBS, mudança de contrato partilhado, montagem, balanceamento do Blue ou prova nativa de batalhas novas.

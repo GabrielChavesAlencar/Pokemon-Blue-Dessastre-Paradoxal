@@ -1,0 +1,67 @@
+{
+  "version": "BW1_WHITE",
+  "basis": "official_guide_observed_roster_not_pbs",
+  "native_ready": false,
+  "first_gym": {
+    "route": "STRIATON_GYM",
+    "guide_page": 70,
+    "by_starter": {
+      "SNIVY": {
+        "opponent": "CHILI",
+        "ace": "PANSEAR",
+        "highlight": "INCINERATE"
+      },
+      "TEPIG": {
+        "opponent": "CRESS",
+        "ace": "PANPOUR",
+        "highlight": "WATERGUN"
+      },
+      "OSHAWOTT": {
+        "opponent": "CILAN",
+        "ace": "PANSAGE",
+        "highlight": "VINEWHIP"
+      }
+    },
+    "lead": {
+      "species": "LILLIPUP",
+      "level": 12,
+      "highlight": "WORKUP"
+    },
+    "ace_level": 14
+  },
+  "route2_bianca": {
+    "route": "UNOVA_ROUTE_02",
+    "guide_page": 67,
+    "lead": {
+      "species": "LILLIPUP",
+      "level": 6
+    },
+    "partner_level": 7,
+    "partner_by_starter": {
+      "SNIVY": "OSHAWOTT",
+      "TEPIG": "SNIVY",
+      "OSHAWOTT": "TEPIG"
+    }
+  },
+  "school_cheren": {
+    "route": "STRIATON_TRAINERS_SCHOOL",
+    "guide_page": 69,
+    "partner_level": 8,
+    "partner_by_starter": {
+      "SNIVY": "TEPIG",
+      "TEPIG": "OSHAWOTT",
+      "OSHAWOTT": "SNIVY"
+    },
+    "other": {
+      "species": "PURRLOIN",
+      "level": 8
+    }
+  },
+  "unresolved": [
+    "full_movesets",
+    "battle_data_pins",
+    "asset_rights",
+    "runtime_events",
+    "public_campaign_integration"
+  ]
+}
