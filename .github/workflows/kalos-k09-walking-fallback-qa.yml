@@ -1,0 +1,31 @@
+name: "Kalos K09 · candidatos de caminhada"
+'on':
+  push:
+    branches: [qa/kalos-k05-ambrette-restore-context]
+    paths:
+      - 'qa/kalos_campaign/check_walking_fallback.py'
+      - '.github/workflows/kalos-k09-walking-fallback-qa.yml'
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qa/kalos_campaign/check_walking_fallback.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: kalos-readonly-stock
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Graphics/Characters/trainer_YOUNGSTER.png
+            /Graphics/Characters/NPC_FRLG_Lass.png
+      - name: Conferir somente os dois candidatos que já existem na base
+        run: python3 -B qa/kalos_campaign/check_walking_fallback.py kalos-readonly-stock
