@@ -223,7 +223,7 @@ module BlueUnovaIB02QA
       BlueUnovaIB02QA.with_level_popup { super }
     end
     def pbStartBattle(battle)
-      BlueUnovaIB02QA.check_native_roster(battle.pbParty(1).map { |pkmn| [pkmn.species,pkmn.level] })
+      BlueUnovaIB02QA.check_native_roster(battle.pbParty(1))
       super
     end
   end
@@ -272,8 +272,9 @@ module BlueUnovaIB02QA
   end
 
   RIVALS={
-    "Bianca"=>[:UNOVAIAN_B1W1_BIANCA,:OSHAWOTT],
-    "Cheren"=>[:UNOVAIAN_B1W1_CHEREN,:TEPIG]
+    "Bianca"=>[:UNOVAIAN_B1W1_BIANCA,:OSHAWOTT,5],
+    "Cheren"=>[:UNOVAIAN_B1W1_CHEREN,:TEPIG,5],
+    "N"=>[:KANTOIAN_FRLG_RUIN_MANIAC,:PURRLOIN,7]
   }.freeze
 
   def self.trace_line(line)
@@ -337,9 +338,9 @@ module BlueUnovaIB02QA
     W.require!(@challenger && args.size==1 && foe.name==@challenger &&
                foe.trainer_type==RIVALS.fetch(@challenger).first &&
                foe.base_money==0 && foe.clone.base_money==0,"unexpected real BW1 challenger or prize")
-    expected=RIVALS.fetch(@challenger).last
-    W.require!(foe.party.map { |pkmn| [pkmn.species,pkmn.level] }==[[expected,5]] &&
-               BlueCampaign.trainer_level(foe)==5,
+    _type,expected,level=RIVALS.fetch(@challenger)
+    W.require!(foe.party.map { |pkmn| [pkmn.species,pkmn.level] }==[[expected,level]] &&
+               BlueCampaign.trainer_level(foe)==level,
                "wrong authored roster or shared scaling: #{foe.party.map { |p| [p.species,p.level] }.inspect}, actual scaled level #{BlueCampaign.trainer_level(foe)}")
     if @challenger=="Cheren"
       W.require!($player.party.all? { |pkmn| pkmn.hp==pkmn.totalhp && pkmn.status==:NONE },
@@ -348,9 +349,15 @@ module BlueUnovaIB02QA
     end
   end
 
-  def self.check_native_roster(team)
+  def self.check_native_roster(party)
+    team=party.map { |pkmn| [pkmn.species,pkmn.level] }
     trace_line("native roster #{@challenger}: #{team.inspect}")
-    W.require!(team==[[RIVALS.fetch(@challenger).last,5]],"unexpected real BW1 rival roster #{team.inspect}")
+    W.require!(team==[RIVALS.fetch(@challenger).last(2)],"unexpected real BW1 rival roster #{team.inspect}")
+    if @challenger=="N"
+      mon=party.first
+      W.require!(mon.moves.map(&:id)==BlueUnovaFirstN::MOVES && mon.gender==0,
+                 "integrated N moves/gender changed: #{mon.moves.map(&:id).inspect}, gender=#{mon.gender}")
+    end
     @rosters+=1
   end
 
@@ -378,7 +385,8 @@ module BlueUnovaIB02QA
     TrainerBattle.singleton_class.prepend(RivalResults)
     [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver,BlueUnovaBiancaScene,
      BlueUnovaJuniperLab,BlueUnovaTownMap,BlueUnovaRoute1Entry,BlueUnovaRouteGroup,
-     BlueUnovaCaptureTutorial].each do |handler|
+     BlueUnovaCaptureTutorial,BlueUnovaAccumulaCenter,BlueUnovaPlasmaSpeech,
+     BlueUnovaFirstN].each do |handler|
       handler.define_singleton_method(:pbMessage) { |line| BlueUnovaIB02QA.observe_story_line(self,line) }
     end
   end
@@ -466,6 +474,28 @@ module BlueUnovaIB02QA
   def self.record_demo(result)
     W.require!(@capture_throws.between?(1,BlueUnovaRoute1Demo::MAX_THROWS) && result==true,"native animated Patrat demonstration did not finish")
     @capture_demos+=1
+  end
+
+  def self.verify_route2_locked(edges)
+    settle_field
+    door=edges.fetch([4005,4047])
+    walked=W.start_door(door)
+    locked=0
+    limit=System.uptime+15
+    trace=TracePoint.new(:return) do |event|
+      next unless event.self.equal?(BlueUnovaRoute2Passage) && event.method_id==:unlocked?
+      W.require!(!event.return_value && pbMapInterpreter.instance_variable_get(:@event_id)==door.fetch("event"),
+                 "Rota 2 opened before winning against N")
+      locked+=1
+    end
+    trace.enable do
+      until locked==1 && !pbMapInterpreterRunning?
+        pump_field
+        W.require!(System.uptime<limit && $game_map.map_id==4005 && !$game_temp.player_transferring,
+                   "Rota 2 blocked or wrong route event")
+      end
+    end
+    W.require!(walked>0,"did not walk to the Rota 2 threshold")
   end
 
   def self.prepare_profile
@@ -642,6 +672,39 @@ module BlueUnovaIB02QA
     W.require!(@capture_demos==1 && $bag.quantity(:POKEBALL)==balls_before+5 &&
                BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
                "capture demo, Poké Balls or Canal independence differs")
+    marker("Accumula: Plasma and N wait for the native Center introduction")
+    walk_door(edges,4004,4005)
+    use_story_cue(BlueUnovaPlasmaSpeech,BlueUnovaPlasmaSpeech::CUE,4005)
+    use_actor(BlueUnovaFirstN,BlueUnovaFirstN::APPROACH,4005)
+    W.require!(BlueUnovaBiancaScene.progress==flags &&
+               @story_lines[BlueUnovaPlasmaSpeech].empty? && @story_lines[BlueUnovaFirstN].empty? &&
+               @rival_results==[["Bianca",1],["Cheren",1]],"Plasma or N ignored the BW1 sequence")
+    walk_door(edges,4005,4006)
+    use_actor(BlueUnovaAccumulaCenter,BlueUnovaAccumulaCenter::POSITION,4006)
+    flags[BlueUnovaAccumulaCenter::DONE]=true
+    W.require!(BlueUnovaBiancaScene.progress==flags &&
+               @story_lines[BlueUnovaAccumulaCenter]==BlueUnovaAccumulaCenter::LINES,"Center introduction did not register")
+    walk_door(edges,4006,4005)
+    use_story_cue(BlueUnovaPlasmaSpeech,BlueUnovaPlasmaSpeech::CUE,4005)
+    flags[BlueUnovaPlasmaSpeech::DONE]=true
+    W.require!(BlueUnovaBiancaScene.progress==flags &&
+               @story_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES,"speech did not register")
+    verify_route2_locked(edges)
+    marker("real first N battle in Accumula")
+    # Only the prior-region fixture changes, to keep the global 70% scaling at level 7.
+    control=$player.party.first
+    control.level=10
+    control.calc_stats
+    control.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+    control.heal
+    @challenger="N"
+    use_actor(BlueUnovaFirstN,BlueUnovaFirstN::APPROACH,4005,95)
+    @challenger=nil
+    flags[BlueUnovaFirstN::DONE]=true
+    W.require!(@rival_results==[["Bianca",1],["Cheren",1],["N",1]] && @rosters==3 &&
+               BlueUnovaBiancaScene.progress==flags && $player.money==money,
+               "actual first N win did not advance or changed the no-prize balance")
+    walk_door(edges,4005,4004)
     walk_door(edges,4004,4002)
     walk_door(edges,4002,4001)
     walk_door(edges,4001,4000)
@@ -673,7 +736,7 @@ module BlueUnovaIB02QA
     use_actor(BlueUnovaStarterGift,BlueUnovaStarterGift::APPROACH,4000)
     use_actor(BlueUnovaFirstBianca,BlueUnovaFirstBianca::APPROACH,4000)
     use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000)
-    W.require!(@starter_choices==1 && @rival_results==[["Bianca",1],["Cheren",1]] &&
+    W.require!(@starter_choices==1 && @rival_results==[["Bianca",1],["Cheren",1],["N",1]] &&
                $bag.quantity(:XTRANSCEIVER)==1 && $player.party.map(&:personalID)==party_ids &&
                BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
                "reloaded gift duplicated a reward or changed Canal")
@@ -708,6 +771,18 @@ module BlueUnovaIB02QA
                @story_lines[BlueUnovaRouteGroup]==BlueUnovaRouteGroup::LINES &&
                @story_lines[BlueUnovaCaptureTutorial]==[BlueUnovaCaptureTutorial::MESSAGE] &&
                BlueUnovaBiancaScene.progress==flags,"group, demonstration or reward repeated after reload")
+    marker("revisit Accumula and Center without replaying Plasma or N")
+    walk_door(edges,4004,4005)
+    use_story_cue(BlueUnovaPlasmaSpeech,BlueUnovaPlasmaSpeech::CUE,4005)
+    use_actor(BlueUnovaFirstN,BlueUnovaFirstN::APPROACH,4005)
+    walk_door(edges,4005,4006)
+    use_actor(BlueUnovaAccumulaCenter,BlueUnovaAccumulaCenter::POSITION,4006)
+    walk_door(edges,4006,4005)
+    W.require!(BlueUnovaBiancaScene.progress==flags && @story_lines[BlueUnovaFirstN]==[BlueUnovaFirstN::CHALLENGE] &&
+               @story_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES &&
+               @story_lines[BlueUnovaAccumulaCenter]==BlueUnovaAccumulaCenter::LINES &&
+               @rival_results==[["Bianca",1],["Cheren",1],["N",1]],"Accumula scene or N repeated after reload")
+    walk_door(edges,4005,4004)
     walk_door(edges,4004,4002)
     outbound,_=trip("DECADES",9077)
     expected << ["UNOVA","DECADES",4002,9077]
@@ -723,7 +798,8 @@ module BlueUnovaIB02QA
                  @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),
                  @cheren_healed ? 1 : 0,1,@stat_confirmations,town_before,1,
                  @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
-                 @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws].join(","))
+                 @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws,
+                 @story_lines[BlueUnovaAccumulaCenter].length,@story_lines[BlueUnovaPlasmaSpeech].length,1].join(","))
     end
   ensure
     scene.dispose if scene

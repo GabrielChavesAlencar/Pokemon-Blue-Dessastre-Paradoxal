@@ -1,4 +1,4 @@
-# Bridge the two no-prize bedroom battles to the existing campaign payout hook.
+# Bridge the no-prize opening battles to the existing campaign payout hook.
 # Scope is the objects built by these exact handlers in the Unova QA overlay.
 module BlueUnovaBedroomPrize
   module ZeroMoney
@@ -17,7 +17,18 @@ module BlueUnovaBedroomPrize
     end
   end
 
+  module BuildNWithoutPrize
+    def build_foe
+      foe=super
+      raise "unexpected Unova opening N trainer" unless foe.name=="N" && foe.trainer_type==BlueUnovaFirstN::TYPE
+      foe.extend(ZeroMoney)
+      foe
+    end
+  end
+
   def self.install
+    sc=BlueUnovaFirstN.singleton_class
+    sc.prepend(BuildNWithoutPrize) unless sc.ancestors.include?(BuildNWithoutPrize)
     [BlueUnovaFirstBianca,BlueUnovaFirstCheren].each do |handler|
       sc=handler.singleton_class
       sc.prepend(BuildWithoutPrize) unless sc.ancestors.include?(BuildWithoutPrize)
