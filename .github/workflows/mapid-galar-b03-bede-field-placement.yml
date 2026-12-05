@@ -1,0 +1,29 @@
+name: MapID Galar - colocacao de Bede na mina selada
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03-bede-field-placement]
+    paths:
+      - '.github/workflows/mapid-galar-b03-bede-field-placement.yml'
+      - 'qa/mapid_lab/galar_b03_bede_field_placement.py'
+      - 'qa/mapid_lab/test_galar_b03_bede_field_placement.py'
+      - 'docs/galar/B03_BEDE_COLOCACAO_DESCARTAVEL.md'
+permissions:
+  contents: read
+jobs:
+  verify-actor:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03-bede-field-placement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Gerar e verificar um evento descartavel sem ativacao
+        run: |
+          set -eu
+          export BLUE_GALAR_B03_BEDE_SOURCE="$RUNNER_TEMP/galar-bede-kanto-sprite-source"
+          mkdir -p "$BLUE_GALAR_B03_BEDE_SOURCE/Graphics/Characters"
+          curl -fLsS --proto '=https' --retry 1 --max-time 15 --max-filesize 4096 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/trainer_PSYCHIC_M.png' -o "$BLUE_GALAR_B03_BEDE_SOURCE/Graphics/Characters/trainer_PSYCHIC_M.png"
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_b03_bede_field_placement.py
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/galar_b03_bede_field_placement.py "$BLUE_GALAR_B03_BEDE_SOURCE" "$RUNNER_TEMP/galar-bede-detached-map"
+          test -f "$RUNNER_TEMP/galar-bede-detached-map/Map7026.rxdata"
