@@ -20,3 +20,5 @@ jobs:
           ruby -c scripts/battle_polish/RegionalPolicy.rb
           ruby tests/mapid_kanto_flash_runtime.rb
           ruby -I. tests/region_policy_runtime.rb tests/regions_data_fixture.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionalPolicy.rb scripts/battle_polish/RegionTravel.rb
+      - name: Conferir fontes e metadados reais da revisão oficial do Decades
+        run: PYTHONPATH=. python3 tests/mapid_kanto_flash_stock_contract.py
