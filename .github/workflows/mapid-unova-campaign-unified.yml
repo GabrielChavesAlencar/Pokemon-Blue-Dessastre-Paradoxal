@@ -43,6 +43,7 @@ jobs:
           python qa/unova_campaign/un03_striaton_dreamyard_passability.py
           python qa/unova_campaign/un03_striaton_story_preflight.py
           python qa/unova_campaign/un03_bw1_guide_rosters.py
+          python qa/unova_campaign/un03_bw1_exact_moves.py
           python qa/unova_campaign/un03_bw1_donor_inventory.py "$tree"
           python qa/unova_campaign/un02_bianca_house_draft.py
           python qa/unova_campaign/un02_bianca_access.py

@@ -1,0 +1,275 @@
+{
+  "version": "BW1_WHITE",
+  "native_ready": false,
+  "source_a": "https://github.com/Scotts-Thoughts/pokemon-data/blob/96107bb60fc031b699602483ce67fe201443af1d/trainers/black_white.js",
+  "source_b": "https://github.com/JonatanUHC/PokeFeur/blob/012259145f9f29fb33d64ecc218dff1c966bb1fd/bw_vanilla_data.js",
+  "rows": [
+    {
+      "source_trainer_id": 11,
+      "starter": "SNIVY",
+      "battle": "GYM_1",
+      "actor": "CHILI",
+      "trainer_items": [
+        "POTION"
+      ],
+      "party": [
+        {
+          "species": "LILLIPUP",
+          "level": 12,
+          "moves": [
+            "BITE",
+            "WORKUP"
+          ],
+          "held_item": null
+        },
+        {
+          "species": "PANSEAR",
+          "level": 14,
+          "moves": [
+            "INCINERATE",
+            "WORKUP"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 12,
+      "starter": "OSHAWOTT",
+      "battle": "GYM_1",
+      "actor": "CILAN",
+      "trainer_items": [
+        "POTION"
+      ],
+      "party": [
+        {
+          "species": "LILLIPUP",
+          "level": 12,
+          "moves": [
+            "BITE",
+            "WORKUP"
+          ],
+          "held_item": null
+        },
+        {
+          "species": "PANSAGE",
+          "level": 14,
+          "moves": [
+            "VINEWHIP",
+            "WORKUP"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 13,
+      "starter": "TEPIG",
+      "battle": "GYM_1",
+      "actor": "CRESS",
+      "trainer_items": [
+        "POTION"
+      ],
+      "party": [
+        {
+          "species": "LILLIPUP",
+          "level": 12,
+          "moves": [
+            "BITE",
+            "WORKUP"
+          ],
+          "held_item": null
+        },
+        {
+          "species": "PANPOUR",
+          "level": 14,
+          "moves": [
+            "WATERGUN",
+            "WORKUP"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 287,
+      "starter": "SNIVY",
+      "battle": "CHEREN_SCHOOL",
+      "actor": "CHEREN",
+      "trainer_items": [],
+      "party": [
+        {
+          "species": "TEPIG",
+          "level": 8,
+          "moves": [
+            "TACKLE",
+            "TAILWHIP",
+            "EMBER"
+          ],
+          "held_item": "ORANBERRY"
+        },
+        {
+          "species": "PURRLOIN",
+          "level": 8,
+          "moves": [
+            "SCRATCH",
+            "GROWL",
+            "ASSIST"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 288,
+      "starter": "TEPIG",
+      "battle": "CHEREN_SCHOOL",
+      "actor": "CHEREN",
+      "trainer_items": [],
+      "party": [
+        {
+          "species": "OSHAWOTT",
+          "level": 8,
+          "moves": [
+            "TACKLE",
+            "TAILWHIP",
+            "WATERGUN"
+          ],
+          "held_item": "ORANBERRY"
+        },
+        {
+          "species": "PURRLOIN",
+          "level": 8,
+          "moves": [
+            "SCRATCH",
+            "GROWL",
+            "ASSIST"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 289,
+      "starter": "OSHAWOTT",
+      "battle": "CHEREN_SCHOOL",
+      "actor": "CHEREN",
+      "trainer_items": [],
+      "party": [
+        {
+          "species": "SNIVY",
+          "level": 8,
+          "moves": [
+            "TACKLE",
+            "LEER",
+            "VINEWHIP"
+          ],
+          "held_item": "ORANBERRY"
+        },
+        {
+          "species": "PURRLOIN",
+          "level": 8,
+          "moves": [
+            "SCRATCH",
+            "GROWL",
+            "ASSIST"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 498,
+      "starter": "SNIVY",
+      "battle": "BIANCA_ROUTE_2",
+      "actor": "BIANCA",
+      "trainer_items": [
+        "POTION"
+      ],
+      "party": [
+        {
+          "species": "LILLIPUP",
+          "level": 6,
+          "moves": [
+            "LEER",
+            "TACKLE",
+            "ODORSLEUTH"
+          ],
+          "held_item": null
+        },
+        {
+          "species": "OSHAWOTT",
+          "level": 7,
+          "moves": [
+            "TACKLE",
+            "TAILWHIP",
+            "WATERGUN"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 499,
+      "starter": "TEPIG",
+      "battle": "BIANCA_ROUTE_2",
+      "actor": "BIANCA",
+      "trainer_items": [
+        "POTION"
+      ],
+      "party": [
+        {
+          "species": "LILLIPUP",
+          "level": 6,
+          "moves": [
+            "LEER",
+            "TACKLE",
+            "ODORSLEUTH"
+          ],
+          "held_item": null
+        },
+        {
+          "species": "SNIVY",
+          "level": 7,
+          "moves": [
+            "TACKLE",
+            "LEER",
+            "VINEWHIP"
+          ],
+          "held_item": null
+        }
+      ]
+    },
+    {
+      "source_trainer_id": 500,
+      "starter": "OSHAWOTT",
+      "battle": "BIANCA_ROUTE_2",
+      "actor": "BIANCA",
+      "trainer_items": [
+        "POTION"
+      ],
+      "party": [
+        {
+          "species": "LILLIPUP",
+          "level": 6,
+          "moves": [
+            "LEER",
+            "TACKLE",
+            "ODORSLEUTH"
+          ],
+          "held_item": null
+        },
+        {
+          "species": "TEPIG",
+          "level": 7,
+          "moves": [
+            "TACKLE",
+            "TAILWHIP",
+            "EMBER"
+          ],
+          "held_item": null
+        }
+      ]
+    }
+  ]
+}
