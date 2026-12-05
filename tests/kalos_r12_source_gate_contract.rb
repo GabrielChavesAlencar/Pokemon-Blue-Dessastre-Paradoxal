@@ -63,14 +63,22 @@ end
 Bag = Struct.new(:items) do
   def has?(item); items.include?(item); end
 end
-Evt = Struct.new(:id, :name, :map_id, :x, :y)
+Command = Struct.new(:code, :parameters)
+Evt = Struct.new(:id, :name, :map_id, :x, :y, :list)
 Map = Struct.new(:map_id, :events)
-Actor = Struct.new(:event) do
+Actor = Struct.new(:event, :x, :y) do
   def pbFacingEvent(strict); raise "no facing contract" unless strict; event; end
 end
 def _INTL(*p); p.first; end
-def pbMessage(*); end
-def pbConfirmMessage(*); $confirm; end
+def pbMessage(*)
+  hook, $message_hook=$message_hook,nil
+  hook.call if hook
+end
+def pbConfirmMessage(*)
+  hook, $confirm_hook=$confirm_hook,nil
+  hook.call if hook
+  $confirm
+end
 def pbReceiveItem(item); $bag.items << item; true; end
 def pbAddToPartySilent(pokemon); $player.party << pokemon; true; end
 def require_check(text)
@@ -83,10 +91,22 @@ $PokemonGlobal = Struct.new(:blue_regions).new(state)
 $local = { "shalour_korrina_won" => true }
 $bag, $player = Bag.new([]), Player.new([])
 $machine_move = :SURF
-rival = Evt.new(1701, "KALOS_R12_RIVAL_SURF", 5140, 32, 12)
-breeder = Evt.new(1701, "KALOS_R12_BREEDER", 5120, 4, 12)
+handset=JSON.parse(File.read(File.join(ROOT,"qa/kalos_campaign/k07_surf_handoff_mapid_slice.json")))
+producer=File.read(File.join(ROOT,"scripts/regions/kalos_route12_surf.py"))
+F::CONTACTS.each do |key,(mid,id,name,x,y,callback)|
+  row=handset.fetch(key.to_s)
+  require_check("handoff owner and event drifted") {
+    row.fetch("map")["id"]==mid && row.fetch("event")==[id,name,x,y,callback] &&
+      producer.include?("(#{id}, (#{x}, #{y}), \"#{name}\", \"#{callback}\")")
+  }
+end
+def page(callback, mega=true)
+  [Command.new(355,["BlueKalosRoute12Surf.#{callback}(#{mega})"]),Command.new(0,[])]
+end
+rival = Evt.new(1701, "KALOS_R12_RIVAL_SURF", 5140, 32, 12, page("give_hm"))
+breeder = Evt.new(1701, "KALOS_R12_BREEDER", 5120, 4, 12, page("lapras"))
 town, west = Map.new(5140, { 1701 => rival }), Map.new(5120, { 1701 => breeder })
-$game_player = Actor.new(rival)
+$game_player = Actor.new(rival,32,13)
 $game_map = town
 
 Dir.mktmpdir("kalos-r12-contract") do |tmp|
@@ -118,6 +138,20 @@ Dir.mktmpdir("kalos-r12-contract") do |tmp|
     $game_player.event = rival.dup
     require_check("must face exact registered event") { !F.give_hm(true) && $bag.items.empty? }
     $game_player.event = rival
+    $game_map = Map.new(5119, { 1701 => rival })
+    rival.map_id=5119
+    require_check("R12 east cannot impersonate Shalour handoff") { !F.give_hm(true) && $bag.items.empty? }
+    $game_map=town
+    rival.map_id=5140
+    require_check("a caller cannot weaken the compiled true Tower requirement") {
+      !F.give_hm(false) && $bag.items.empty?
+    }
+    rival.list=page("lapras")
+    require_check("a different event page cannot give the MO") { !F.give_hm(true) && $bag.items.empty? }
+    rival.list=page("give_hm")
+    $message_hook=-> { $game_player.x+=1 }
+    require_check("position changed during the rival's dialogue") { !F.give_hm(true) && $bag.items.empty? }
+    $game_player.x=32
     require_check("local HM must register and not duplicate") {
       F.give_hm(true) && F.route_open?(true) && !F.give_hm(true) && $bag.items == [:HM03] &&
         $local[F::HM_KEY] == "HM03"
@@ -129,16 +163,30 @@ Dir.mktmpdir("kalos-r12-contract") do |tmp|
     $fixture_install = true
     $game_map = west
     $game_player.event = breeder
+    $game_player.x, $game_player.y = 4, 13
     $confirm = false
     require_check("declining Lapras must not add party or receipt") { !F.lapras(true) && $player.party.empty? && !$local["r12_lapras_received"] }
     $confirm = true
     $player.party = Array.new(6) { Pokemon.new(:PIDGEY, 12) }
     require_check("Lapras gift must never overflow party or write to PC") { !F.lapras(true) && $player.party.size == 6 }
     $player.party.pop
+    $confirm_hook=-> { $player.party[0]=$player.party[0].dup }
+    require_check("party changed within the same array during confirmation") {
+      !F.lapras(true) && $player.party.size==5 && !$local.key?("r12_lapras_received")
+    }
+    $confirm_hook=-> { $bag=Bag.new([:HM03]) }
+    require_check("another bag replaced the original during confirmation") {
+      !F.lapras(true) && $player.party.size==5 && !$local.key?("r12_lapras_received")
+    }
+    $confirm_hook=-> { breeder.list=page("lapras", false) }
+    require_check("breeder phase changed before delivery") {
+      !F.lapras(true) && $player.party.size==5 && !$local.key?("r12_lapras_received")
+    }
+    breeder.list=page("lapras")
     require_check("one compatible local Lapras after freeing a slot") {
       F.lapras(true) && !F.lapras(true) && $player.party.size == 6 &&
         $player.party.last.species == :LAPRAS && $local["r12_lapras_received"]
     }
   end
 end
-puts "KALOS_R12_REAL_SOURCE_GATE_AND_HM_CONTRACT_OK"
+puts "KALOS_R12_REAL_SOURCE_GATE_AND_HM_CONTRACT_OK exact_map_pages=2 stale_dialog=1 weaker_tower_denied=1"

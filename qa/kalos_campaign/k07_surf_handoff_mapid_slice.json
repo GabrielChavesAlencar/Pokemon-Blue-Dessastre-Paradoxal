@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "inventory_revision": "ffeeb42bddcac45de338f75c41f106293ae8ef76",
+  "inventory_path": "qa/mapid_lab/kalos_lab_candidate.json",
+  "rival": {
+    "map": {
+      "symbol": "SHALOUR",
+      "width": 37,
+      "height": 25,
+      "palette_role": "5",
+      "geometry_sha256": "35e55edd88830ff12d0070c798a9d0a4d8815234d8e99c08c65fe8374489b8aa",
+      "key": "kalos:xy:shalour",
+      "id": 5140,
+      "opening": false
+    },
+    "event": [
+      1701,
+      "KALOS_R12_RIVAL_SURF",
+      32,
+      12,
+      "give_hm"
+    ]
+  },
+  "breeder": {
+    "map": {
+      "symbol": "R12_OESTE",
+      "width": 31,
+      "height": 23,
+      "palette_role": "5",
+      "geometry_sha256": "4b185bd2513c2438599dbacf140f5eda6c5a5e5753d47b0e050585ce27bc051e",
+      "key": "kalos:xy:r12_oeste",
+      "id": 5120,
+      "opening": false
+    },
+    "event": [
+      1701,
+      "KALOS_R12_BREEDER",
+      4,
+      12,
+      "lapras"
+    ]
+  }
+}

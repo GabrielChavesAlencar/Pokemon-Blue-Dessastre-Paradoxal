@@ -6,6 +6,10 @@ module BlueKalosRoute12Surf
   READY_VALUE = "BLUE_KALOS_R12_SURF_V1_READY".freeze
   HM_IDS = [:HM03, :HMSURF].freeze
   HM_KEY = "shalour_surf_hm".freeze
+  CONTACTS = {
+    rival: [5140, 1701, "KALOS_R12_RIVAL_SURF", 32, 12, "give_hm"].freeze,
+    breeder: [5120, 1701, "KALOS_R12_BREEDER", 4, 12, "lapras"].freeze
+  }.freeze
 
   def self.flags
     return nil unless defined?(BlueKalosReflection)
@@ -61,26 +65,39 @@ module BlueKalosRoute12Surf
     end
   end
 
-  def self.surf_contact?(local, map, actor, player, name, tile)
-    return false unless local && flags.equal?(local) && ready? && player && $player.equal?(player) &&
-                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
-                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent)
-    events = map.events
-    return false unless events.is_a?(Hash)
-    event = events[1701]
-    !!(event && event.id == 1701 && event.name == name && event.map_id == map.map_id &&
-       [event.x, event.y] == tile && actor.pbFacingEvent(true).equal?(event))
+  def self.contact_position(actor)
+    [actor.x, actor.y] if actor && actor.respond_to?(:x) && actor.respond_to?(:y)
   end
 
-  def self.handoff_allowed?(local, map, actor, player, bag, mega_required)
-    surf_contact?(local, map, actor, player, "KALOS_R12_RIVAL_SURF", [32, 12]) &&
+  def self.surf_contact?(local, map, actor, player, key, mega_required, position)
+    return false unless mega_required == true || mega_required == false
+    return false unless local && flags.equal?(local) && ready? && player && $player.equal?(player) &&
+                        map && $game_map.equal?(map) && map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        position && contact_position(actor) == position
+    owner, id, name, x, y, callback = CONTACTS.fetch(key)
+    mid = map.map_id
+    return false unless mid.is_a?(Integer) && (mid == owner || mid.between?(1, 999))
+    events = map.events
+    return false unless events.is_a?(Hash)
+    event = events[id]
+    return false unless event && event.id == id && event.name == name && event.map_id == mid &&
+                        [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                        event.respond_to?(:list) && event.list.is_a?(Array)
+    ops = event.list.map { |cmd| [cmd.code, cmd.parameters] }
+    ops == [[355, ["BlueKalosRoute12Surf.#{callback}(#{mega_required})"]], [0, []]]
+  end
+
+  def self.handoff_allowed?(local, map, actor, player, bag, mega_required, position)
+    surf_contact?(local, map, actor, player, :rival, mega_required, position) &&
       rumble? && post_tower_complete?(mega_required) && bag && $bag.equal?(bag)
   end
 
   def self.give_hm(mega_required = true)
     return false if @surf_handoff
     local, map, actor, player, bag = flags, $game_map, $game_player, $player, $bag
-    return false unless surf_contact?(local, map, actor, player, "KALOS_R12_RIVAL_SURF", [32, 12])
+    position = contact_position(actor)
+    return false unless surf_contact?(local, map, actor, player, :rival, mega_required, position)
     return route_blocked(mega_required) unless rumble? && post_tower_complete?(mega_required) && bag
     if route_open?(mega_required)
       pbMessage(_INTL("Seu rival: Ensine Surf a um Pokémon apto da equipe. Use o golpe na margem da enseada da Rota 12."))
@@ -99,12 +116,12 @@ module BlueKalosRoute12Surf
     @surf_handoff = true
     begin
       pbMessage(_INTL("Seu rival: Você venceu Korrina! Esta MO pode ajudar na travessia da Rota 12."))
-      return false unless handoff_allowed?(local, map, actor, player, bag, mega_required) && surf_item?(hm)
+      return false unless handoff_allowed?(local, map, actor, player, bag, mega_required, position) && surf_item?(hm)
       unless bag.has?(hm)
         return false if local.key?(HM_KEY) || HM_IDS.any? { |id| surf_item?(id) && bag.has?(id) }
         return false unless pbReceiveItem(hm)
       end
-      return false unless handoff_allowed?(local, map, actor, player, bag, mega_required) &&
+      return false unless handoff_allowed?(local, map, actor, player, bag, mega_required, position) &&
                           surf_item?(hm) && bag.has?(hm)
       local[HM_KEY] = hm.to_s
     ensure
@@ -115,8 +132,9 @@ module BlueKalosRoute12Surf
 
   def self.lapras(mega_required = true)
     return false if @lapras_handoff
-    local, map, actor, player = flags, $game_map, $game_player, $player
-    return false unless surf_contact?(local, map, actor, player, "KALOS_R12_BREEDER", [4, 12]) &&
+    local, map, actor, player, bag = flags, $game_map, $game_player, $player, $bag
+    position = contact_position(actor)
+    return false unless surf_contact?(local, map, actor, player, :breeder, mega_required, position) &&
                         route_open?(mega_required) && !local.key?("r12_lapras_received")
     if player.party_full?
       pbMessage(_INTL("Criador: Abra espaço na equipe e volte para buscar Lapras."))
@@ -124,12 +142,14 @@ module BlueKalosRoute12Surf
     end
     return false unless GameData::Species.try_get(:LAPRAS)
     party = player.party
+    members = party.dup
     @lapras_handoff = true
     begin
       return false unless pbConfirmMessage(_INTL("Criador: Você aceita cuidar do meu Lapras?"))
-      return false unless surf_contact?(local, map, actor, player, "KALOS_R12_BREEDER", [4, 12]) &&
-                          route_open?(mega_required) && !local.key?("r12_lapras_received") &&
-                          player.party.equal?(party) && !player.party_full?
+      return false unless surf_contact?(local, map, actor, player, :breeder, mega_required, position) &&
+                          $bag.equal?(bag) && route_open?(mega_required) && !local.key?("r12_lapras_received") &&
+                          player.party.equal?(party) && !player.party_full? &&
+                          members.length == party.length && members.zip(party).all? { |a, b| a.equal?(b) }
       gift = Pokemon.new(:LAPRAS, 30)
       return false unless gift.respond_to?(:compatible_with_move?) && gift.compatible_with_move?(:SURF)
       pbAddToPartySilent(gift)
