@@ -1,0 +1,21 @@
+name: "Bede restored data preflight only"
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03-bede-runtime-data-draft]
+    paths: ['.github/workflows/mapid-galar-b03-bede-runtime-data-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          test ! -e '.github/workflows/mapid-galar-b03-bede-runtime-data.yml'
+          python3 -m py_compile qa/mapid_lab/galar_b03_bede_runtime_data.py
+          cat qa/mapid_lab/galar_b03_bede_field_native.rb qa/mapid_lab/galar_b03_bede_runtime_data.rb | ruby -c
+          python3 -m unittest discover -s qa/mapid_lab -p 'test_galar_b03_bede_mine_roster.py' -v
