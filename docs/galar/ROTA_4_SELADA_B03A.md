@@ -1,0 +1,9 @@
+# Galar B03a · Rota 4 selada (7014)
+
+O [guia oficial de Galar](https://assets.pokemon.com/assets/cms2/pdf/video-game/sword-shield/Galar_Tour_Brochure_US.pdf#page=10) descreve os campos e muros de pedra seca. A [captura do jogo original](https://archives.bulbagarden.net/wiki/File:Galar_Route_4_SwSh.png), o [mapa regional do cartucho](https://archives.bulbagarden.net/wiki/File:Galar_Route_4_Map.png) e o [traçado registrado](https://bulbapedia.bulbagarden.net/wiki/Galar_Route_4#Route_description) confirmam a saída da mina ao sul, Turffield ao norte e estrada central independente dos campos laterais; o [percurso ilustrado](https://marriland.com/sword-shield/walkthrough/grass-badge/route-4/) também documenta o rio sem travessia exigida. A malha **52 × 36** é autoral; não importa mapas, pixels, assets ou scripts de Sword/Shield.
+
+- **1.357 células secas; 43 passos** no corredor de terra, sem cortar nenhum campo. A rota tem três recintos de pedra com uma abertura interna por cercado, **449 tiles de solo neutro** (adaptação visual Kanto de terra/relva baixa, **não** a relva dourada original) e 145 tiles de água isolados pelo barranco. A relva de encontro 390 não é usada.
+- Cap ao sul (35,35) para a primeira Galar Mine (7026); ao norte (25,0) para Turffield (7003). Ambos inteiramente fechados. A aproximação da curandeira, o acampamento e a chegada do Milo/Wooloo são posições de terreno, não eventos.
+- O mapa usa a paleta autorizada Outside de Kanto (SHA-256 `269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650`), com tabelas RMXP fixadas. A serialização canônica no slot 1 é `811be58d9ca19620260fc21be7f13d2968a368f77fe754f87db4c0b63cf094c1`. A exportação destacada confere reserva e colisões de 7014, sem tocar cadastro, mapas instalados ou saves.
+
+Sem teleporte, eventos, encontros, itens, música, pesca, cura, Milo, Wooloo, combate, integração ou Game.exe. Nenhuma nova reserva. Não aceita B03 e não cria atalho até Turffield.

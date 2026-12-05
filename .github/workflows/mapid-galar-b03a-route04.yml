@@ -1,0 +1,22 @@
+name: MapID Galar - terreno selado da Rota 4
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03a-route04]
+    paths:
+      - '.github/workflows/mapid-galar-b03a-route04.yml'
+      - 'qa/mapid_lab/galar_route04*'
+      - 'qa/mapid_lab/test_galar_route04.py'
+      - 'docs/galar/ROTA_4_SELADA_B03A.md'
+permissions:
+  contents: read
+jobs:
+  validate-route:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03a-route04'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir via seca, tres campos neutros e duas saidas fechadas
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_route04.py
