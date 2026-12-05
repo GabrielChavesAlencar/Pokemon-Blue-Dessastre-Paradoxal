@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "2c13faef364001f3eef98c5be510da9e995dad81",
+      "date": "2026-12-05T16:24:50-03:00",
+      "title": "feat(editor): ordenar história e abrir perfis MapID Lab",
+      "category": "Novidades"
+    },
+    {
       "sha": "fd31f93067e985ea362ede50d44166cee131f625",
       "date": "2026-12-05T14:53:03-03:00",
       "title": "feat(editor): oferecer executável e publicar patches regionais",
