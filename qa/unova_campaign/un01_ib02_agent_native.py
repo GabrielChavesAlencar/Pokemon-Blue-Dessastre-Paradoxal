@@ -1,0 +1,170 @@
+"""Prove only the Unova courier in the disposable 992-map Windows game."""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import subprocess
+import tempfile
+import zlib
+
+from source_inventory import ROOT, git_blob, loads, require
+from stage import serialize
+from un02_bianca_mount import ENTRY, TILESETS, PALETTE_FILE, EVENT_CLASSES
+from un01_ib02_unova_overlay import MAPS, PILOT, HOUSE, palette_id, signature
+from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+
+TAG="UNOVA_IB02_AGENT_992_NATIVE_ROUNDTRIP_RELOAD_OK"
+QA_ROOT=Path(__file__).resolve().parent
+CANDIDATES=(4078,4047)
+RESERVES={4018,4040,4066,4067}
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def write_new(path, raw):
+    with path.open("xb") as out:
+        out.write(raw)
+
+
+def native_index(game, overlay):
+    data=game/"Data"
+    infos_path=game/ENTRY
+    tiles_path=game/TILESETS
+    original=loads(infos_path.read_bytes())
+    source=loads((overlay/ENTRY).read_bytes())
+    require(len(original)==990 and len(source)==992 and 9077 in original and
+            not (set(CANDIDATES)|RESERVES)&original.keys(), "runtime map ownership changed")
+    require({p for p in original if 4000<=p<5000}==set(range(4000,4007)),
+            "native base Unova ownership changed")
+    proposed=dict(original)
+    last=max(row.attrs["@order"] for row in original.values())
+    for inc,(n,parent) in enumerate(zip(CANDIDATES,(4002,4005)),1):
+        entry=source[n]
+        require(entry.attrs["@parent_id"]==parent,"wrong candidate map parent")
+        entry.attrs["@order"]=last+inc
+        proposed[n]=entry
+    idx=serialize(proposed)
+    reloaded=loads(idx)
+    require(len(reloaded)==992 and all(reloaded[n]==v for n,v in original.items()),
+            "original runtime index entries changed")
+
+    original_tiles=loads(tiles_path.read_bytes())
+    overlay_tiles=loads((overlay/TILESETS).read_bytes())
+    tiles=list(original_tiles)
+    native_pilot=palette_id(tiles,PILOT)
+    overlay_pilot=palette_id(overlay_tiles,PILOT)
+    require(signature(tiles[native_pilot])==signature(overlay_tiles[overlay_pilot]),"native palette drift")
+    require(not any(t and t.attrs.get("@tileset_name")==HOUSE for t in tiles),"house already in runtime")
+    house=overlay_tiles[palette_id(overlay_tiles,HOUSE)]
+    old_house=house.attrs["@id"]
+    house.attrs["@id"]=len(tiles)
+    tiles.append(house)
+    tile_data=serialize(tiles)
+    require(loads(tile_data)[:-1]==original_tiles,"prior runtime palette entries changed")
+    slots={overlay_pilot:native_pilot,old_house:house.attrs["@id"]}
+    keep={p.name:digest(p.read_bytes()) for p in data.glob("Map*.rxdata")
+          if (m:=re.fullmatch(r"Map([0-9]+)\.rxdata",p.name)) and int(m[1]) not in MAPS}
+    require(len(keep)==983,"other native map inventory changed")
+    paths={ENTRY:idx,TILESETS:tile_data,PALETTE_FILE:(overlay/PALETTE_FILE).read_bytes()}
+    for n in sorted(MAPS):
+        rel=f"Data/Map{n}.rxdata"
+        world=loads((overlay/rel).read_bytes())
+        world.attrs["@tileset_id"]=slots[world.attrs["@tileset_id"]]
+        paths[rel]=serialize(world,EVENT_CLASSES)
+        require((game/rel).is_file()==(n not in CANDIDATES),"native map target ownership differs")
+    for rel,raw in paths.items():
+        if rel in (ENTRY,TILESETS) or rel in {f"Data/Map{n}.rxdata" for n in range(4000,4007)}:
+            (game/rel).write_bytes(raw)
+        else:
+            write_new(game/rel,raw)
+    return sorted(proposed),paths,keep
+
+
+def diagnostic_script():
+    template=(ROOT/"qa/mapid_lab/unova_lab_native_doors.rb").read_bytes().replace(b"\r\n",b"\n")
+    require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
+    parts=template.split(b"  def self.run\n")
+    require(len(parts)==2,"historic native helper framing changed")
+    return parts[0]+b"end\n"+(QA_ROOT/"un01_ib02_agent_native.rb").read_bytes()
+
+def patched_main(raw):
+    mar=Marshal(raw)
+    rows=mar.read()
+    main=[r for r in rows if r[1]==b"Main"]
+    require(mar.i==len(raw) and len(main)==1,"native script archive drift")
+    main[0][2]=RubyString(zlib.compress(diagnostic_script()))
+    return b"\x04\x08"+dump(rows)
+
+
+def native_guard():
+    text=(ROOT/"scripts/mapid_windows/JohtoTravel.rb").read_text(encoding="utf-8-sig")
+    body,=re.findall(r"(?ms)^  def self\.unova_points\n.*?^  end\n",text)
+    old="index.is_a?(Hash) && index.size == 990 &&"
+    require(body.count(old)==1 and "metadata.outdoor_map" in body and "[30,23]" in body,
+            "stock travel guard shape changed")
+    body=body.replace(old,"BlueUnovaIB02QA.qa_index?(index) &&",1)
+    return ("module BlueRegionTravel\n"+body+"end\n").encode("utf-8")
+
+
+def run(temp, overlay, mesa):
+    require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+            os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-campaign-unified" and
+            os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+            temp==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
+            ROOT==Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True), "hosted Unova runtime only")
+    from scripts.mapid_windows.runtime_prepare import prepare
+    runtime=prepare(temp,mesa=mesa)
+    require(runtime==ROOT/".blue-work/kanto-mapid-reindexed-182","not a disposable prepared game")
+    # This runner-only tree is moved to a short path before any 992 patch.
+    game=temp/"blue-unova-native"
+    require(not game.exists(),"native scratch already exists")
+    runtime.rename(game)
+    ids,changed,unchanged=native_index(game,overlay)
+    nonce=secrets.token_hex(16)
+    write_new(game/"Data/blue-unova-ib02-agent.cfg",serialize({b"ids":ids,b"nonce":nonce.encode("ascii")}))
+    write_new(game/"Data/blue-unova-ib02-agent-guard.rb",native_guard())
+    scripts=game/"Data/Scripts.rxdata"
+    original=scripts.read_bytes()
+    scripts.write_bytes(patched_main(original))
+    for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+        source=mesa/"x64"/name
+        if source.is_file():
+            write_new(game/name,source.read_bytes())
+    require((game/"opengl32.dll").is_file(),"verified renderer missing")
+    with tempfile.TemporaryDirectory(dir=temp,prefix="ua-") as local:
+        profile=Path(local)
+        for d in ("appdata","localappdata","saves"):
+            (profile/d).mkdir()
+        env={k:v for k,v in os.environ.items() if not any(t in k.upper() for t in ("TOKEN","SECRET","PASSWORD"))}
+        env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"localappdata"),
+                   USERPROFILE=str(profile),BLUE_MAPID_PROFILE=str(profile),BLUE_MAPID_NONCE=nonce,
+                   GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+        log=profile/"native.log"
+        with log.open("xb") as out:
+            try:
+                rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
+                                  stdout=out,stderr=subprocess.STDOUT,timeout=300,check=False).returncode
+            except subprocess.TimeoutExpired:
+                rc="timeout"
+        receipt=profile/"agent-proof.txt"
+        if rc!=0 or not receipt.is_file():
+            stage=profile/"stage.txt"
+            detail=stage.read_text(encoding="utf-8",errors="replace")[-5000:] if stage.is_file() else "before Ruby"
+            raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+log.read_text(errors="replace")[-2400:])
+        proof=receipt.read_text(encoding="ascii").strip().split(",")
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==5 and
+                proof[2].isdigit() and int(proof[2])>0 and proof[3:]==["1","2"],
+                "native itinerary/reload receipt mismatch")
+    require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
+            "runtime changed a map outside Unova")
+    require(all((game/rel).read_bytes()==raw for rel,raw in changed.items()),
+            "engine changed the compiled Unova overlay")
+    scripts.write_bytes(original)
+    print(TAG,json.dumps({"maps":len(ids),"route":[9077,4002,9077],"steps":int(proof[2]),
+                         "disk_reload":1,"travel_menu_choices":2,"existing_maps_outside_unova_untouched":len(unchanged),
+                         "candidate_story_scripts_mounted":False,"personal_saves":0,"published":False},sort_keys=True),flush=True)

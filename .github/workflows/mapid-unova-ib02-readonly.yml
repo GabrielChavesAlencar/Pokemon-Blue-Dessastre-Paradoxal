@@ -1,4 +1,4 @@
-name: Unova - auditoria do índice integrado descartável
+name: Unova - overlay integrado e agente descartável
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -7,6 +7,8 @@ on:
       - 'qa/unova_campaign/un01_ib02_hosted_baseline.py'
       - 'qa/unova_campaign/un01_ib02_index_audit.py'
       - 'qa/unova_campaign/un01_ib02_unova_overlay.py'
+      - 'qa/unova_campaign/un01_ib02_agent_native.py'
+      - 'qa/unova_campaign/un01_ib02_agent_native.rb'
 permissions:
   contents: read
 concurrency:
@@ -16,7 +18,7 @@ jobs:
   index-audit:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 44
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -33,10 +35,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Reproduzir a montagem em scratch e auditar só Unova
+
+      - name: Preparar o mesmo renderer verificado das provas MapID
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $packed = Join-Path $env:RUNNER_TEMP 'blue-unova-ib02-mesa.7z'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-unova-ib02-mesa'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $packed
+          if ((Get-FileHash $packed -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de QA inesperado.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $packed "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair renderer de QA.' }
+      - name: Compilar overlay e verificar só a viagem nativa de Unova
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           python qa/unova_campaign/un01_ib02_hosted_baseline.py
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na auditoria Unova do índice IB02.' }
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na prova descartável do agente de Unova.' }
