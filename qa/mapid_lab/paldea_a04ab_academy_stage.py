@@ -13,6 +13,9 @@ BASE="refs/heads/qa/mapid-paldea-a04ab-academy-native"
 PROBE="paldea_a04ab_academy_native.rb"
 MARKER="MAPID_PALDEA_A04AB_ACADEMY_NATIVE_TWO_WAY_NO_SCENE_OK"
 MUSEUM=300
+MUSEUM_KEY="kanto:frlg:pewter_museum"
+# pilot.install_runtime writes LOCATION_NAMES[PEWTER_MUSEUM], not the donor's MapInfo name.
+MUSEUM_INSTALLED_NAME="Museu de Pewter"
 ID=302
 COND=b"PaldeaA04abAcademy.approve_real_touch?"
 ROWS={
@@ -23,9 +26,9 @@ ROWS={
 
 def ownership():
     match=cabo.json_read(cabo.HERE/"kanto_remap_candidate.json")
-    rows=[r for r in match["maps"].values() if r["source_id"]==29 or r["candidate_id"]==MUSEUM]
-    cabo.need(len(rows)==1 and (rows[0]["source_id"],rows[0]["candidate_id"],rows[0]["preview_only"])==
-              (29,MUSEUM,False),"Kanto Museum owner changed")
+    rows=[(k,r) for k,r in match["maps"].items() if r["source_id"]==29 or r["candidate_id"]==MUSEUM]
+    cabo.need(rows==[(MUSEUM_KEY,{"source_id":29,"candidate_id":MUSEUM,"preview_only":False})],
+              "Kanto Museum owner changed")
     pair=ring.endpoints()[-1]
     cabo.need(pair["role"]=="academy_front" and pair["state"]=="closed","A04y no longer has the closed hall pair")
     for label in ("city","neighbor"):
@@ -38,10 +41,18 @@ def ownership():
                   "A04ab proposed landing or approach does not match the authored closed pair")
 
 
-def installed_museum(read,index):
+def museum_map(read,index,verified_sha):
     info=cabo.obj(index[MUSEUM],"RPG::MapInfo")
-    cabo.need(cabo.text(info["@name"]).endswith("Pewter Museum"),"Kanto Map300 is not Pewter Museum")
-    src=cabo.obj(cabo.loads(read("Data/Map300.rxdata")),"RPG::Map")
+    cabo.need(cabo.text(info["@name"])==MUSEUM_INSTALLED_NAME,
+              "Kanto Map300 does not carry the canonical Museu de Pewter name")
+    raw=read(f"Data/Map{MUSEUM}.rxdata")
+    cabo.need(sha256(raw).hexdigest()==verified_sha,
+              "compiled Museum map differs from the verified Kanto source-29 build receipt")
+    return cabo.obj(cabo.loads(raw),"RPG::Map")
+
+
+def installed_museum(read,index,verified_sha):
+    src=museum_map(read,index,verified_sha)
     tiles=cabo.loads(read("Data/Tilesets.rxdata"))
     slot=src["@tileset_id"]
     cabo.need(type(slot) is int and 0<slot<len(tiles),"no installed Museum palette")
@@ -105,7 +116,7 @@ def overlay(raw,mid,passages):
     return result
 
 
-def stage(read,previous,registry,catalog):
+def stage(read,previous,registry,catalog,kanto_receipt):
     ownership()
     foyer.ownership(registry,catalog)
     old=cabo.loads(read(walk.INDEX))
@@ -114,7 +125,10 @@ def stage(read,previous,registry,catalog):
               all(sandbox[k]==v for k,v in old.items()) and
               set(previous)=={walk.INDEX,walk.CITY_MAP,"Data/Map8012.rxdata"},
               "unexpected A04z-only predecessor")
-    slot,art,fp,prio=installed_museum(read,old)
+    digests=kanto_receipt.get("map_sha256")
+    cabo.need(isinstance(digests,dict) and isinstance(digests.get(str(MUSEUM)),str),
+              "no verified Kanto Museum map digest")
+    slot,art,fp,prio=installed_museum(read,old,digests[str(MUSEUM)])
     _old,outside,cp,_name=cabo.anchor_pallet(read,"installed",expected_open_id=foyer.ID)
     layout=cabo.json_read(cabo.HERE/walk.city.LAYOUT)
     city=cabo.loads(previous[walk.CITY_MAP]).attrs

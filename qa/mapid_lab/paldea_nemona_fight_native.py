@@ -256,7 +256,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     if gate:
         staged=gate.stage(read_file,staged,reg,catalog)
     if academy:
-        staged,museum_art=academy.stage(read_file,staged,reg,catalog)
+        staged,museum_art=academy.stage(read_file,staged,reg,catalog,original)
     final_index=cabo.loads(staged[INDEX])
     cabo.need(set(final_index)==set(old_index)|ids and all(final_index[k]==v for k,v in old_index.items()),
               "fixture changed compiled index records")

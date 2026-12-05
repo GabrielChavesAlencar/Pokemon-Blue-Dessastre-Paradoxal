@@ -1,5 +1,6 @@
 """A04ab near-term native fixture invariants, no Game.exe or archived files."""
 from copy import deepcopy
+from hashlib import sha256
 import unittest
 
 import paldea_a04ab_academy_stage as a
@@ -27,6 +28,22 @@ class ClosedAcademyPair(unittest.TestCase):
         a.ownership()
         self.assertEqual(a.transfer(8002),[0,8031,15,22,8,0])
         self.assertEqual(a.transfer(8031),[0,8002,26,9,2,0])
+
+    def test_museum_label_and_bytes_must_match_the_installed_builder(self):
+        data=a.cabo.pack({"width":a.foyer.W,"height":a.foyer.H},18,a.foyer.geometry())
+        expected=sha256(data).hexdigest()
+        get=lambda path:{"Data/Map300.rxdata":data}[path]
+        info=a.cabo.RubyObject("RPG::MapInfo",{"@name":b"Museu de Pewter"})
+        index={300:info}
+        self.assertEqual(a.museum_map(get,index,expected)["@tileset_id"],18)
+        with self.assertRaisesRegex(ValueError,"verified Kanto source-29 build receipt"):
+            a.museum_map(get,index,"0"*64)
+        for alias in (b"Pewter Museum", b"[Kanto preview] Museu de Pewter",
+                      b"Museu de Pewter Annex"):
+            with self.subTest(alias=alias):
+                info.attrs["@name"]=alias
+                with self.assertRaisesRegex(ValueError,"canonical Museu de Pewter name"):
+                    a.museum_map(get,index,expected)
 
     def test_staging_never_changes_the_caps_or_existing_events(self):
         for mid in a.ROWS:
