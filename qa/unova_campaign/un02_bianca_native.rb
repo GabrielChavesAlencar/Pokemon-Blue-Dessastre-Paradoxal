@@ -287,16 +287,29 @@ module BlueMapIDComposedQA
     mark.call(BlueUnovaFirstN::DONE)
     require!($blue_rival_native_results==[["Bianca",1],["Cheren",1],["N",1]] &&
              $blue_rival_native_rosters==3 && earned.size==13 && position==[4005,20,15],"incomplete native prologue")
-    stage.call("cross from Accumula to Route 2 and return in the same full session")
+    stage.call("Route 2 first arrival and one native shoes cue")
+    shoes=BlueUnovaRoute2Shoes
+    def BlueUnovaRoute2Shoes.pbMessage(line)
+      $blue_unova_lines[BlueUnovaRoute2Shoes] << line
+    end
+    preexisting=$player.has_running_shoes ? 1 : 0
+    initial_runstyle=$PokemonSystem.runstyle
+    expected_shoes_lines=[preexisting==1 ? shoes::ALREADY : shoes::GIFT]
     walk.call(10)
     require!(position==[4047,18,32] && $game_map.width==32 && $game_map.height==34 &&
-             $game_map.events.size==1,"wrong Route 2 layout or landing")
+             $game_map.events.size==2,"wrong Route 2 layout or landing")
+    require!(!BlueUnovaBiancaScene.progress.key?(shoes::DONE),"shoes registered before native cue")
+    use_cue("Tenis de Corrida BW1 QA",shoes::CUE)
+    require!($player.has_running_shoes && $PokemonSystem.runstyle==initial_runstyle &&
+             $blue_unova_lines[shoes]==expected_shoes_lines && BlueUnovaBiancaScene.progress[shoes::DONE],
+             "first native cue did not grant or preserve running exactly once")
+    expected_progress=earned.merge(BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY",shoes::DONE=>true)
     route_steps=path_to([12,1])
     require!(route_steps.length>=20,"Route 2 corridor missing")
     route_steps.each { |direction| step(direction) }
     require!(position==[4047,12,1] && !$game_player.passable?(12,1,8),"Striaton edge opened unexpectedly")
     walk.call(11)
-    require!(position==[4005,15,1] && BlueUnovaBiancaScene.progress==earned.merge(BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY"),
+    require!(position==[4005,15,1] && BlueUnovaBiancaScene.progress==expected_progress,
              "return landing or native campaign state changed")
     require!($PokemonGlobal.blue_unova_opening_qa==canal && $player.party.length==1 &&
              $player.party.first.equal?(starter) && $bag.quantity(item)==1 && $bag.quantity(:TOWNMAP)==1 &&
@@ -306,10 +319,41 @@ module BlueMapIDComposedQA
              $blue_unova_lines[BlueUnovaRouteGroup]==BlueUnovaRouteGroup::LINES &&
              $blue_unova_lines[BlueUnovaAccumulaCenter]==BlueUnovaAccumulaCenter::LINES &&
              $blue_unova_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES,"native dialogue evidence incomplete")
+    stage.call("Route 2 reentry and manual scratch save in Accumula")
+    walk.call(10)
+    use_cue("Tenis de Corrida BW1 QA",shoes::CUE)
+    walk.call(11)
+    require!(position==[4005,15,1] && $blue_unova_lines[shoes]==expected_shoes_lines &&
+             BlueUnovaBiancaScene.progress==expected_progress && $player.has_running_shoes,
+             "reentry repeated the shoes gift or lost state")
+    slot=SaveData.get_full_path("File A")
+    require!(File.dirname(File.expand_path(slot)).downcase==saves.downcase &&
+             !File.exist?(slot) && Game.save("File A",safe:true),"native scratch File A failed")
+    data=SaveData.read_from_file(slot)
+    require!(SaveData.valid?(data) && data.fetch(:player).has_running_shoes &&
+             data.fetch(:map_factory).map.map_id==4005,"native slot did not store Route 2 return and running")
+    stage.call("actual Game.load from scratch slot and repeat cue")
+    previous_player=$player
+    scene.dispose
+    scene=nil
+    Game.load(data)
+    scene=$scene
+    require!(scene.is_a?(Scene_Map) && !$player.equal?(previous_player) && $player.has_running_shoes &&
+             $PokemonSystem.runstyle==initial_runstyle && position==[4005,15,1] &&
+             BlueUnovaBiancaScene.progress==expected_progress,"real load lost running, flags or landing")
+    scene.createSpritesets
+    Graphics.transition(0)
+    $game_system.encounter_disabled=true
+    walk.call(10)
+    use_cue("Tenis de Corrida BW1 QA",shoes::CUE)
+    walk.call(11)
+    require!(position==[4005,15,1] && $blue_unova_lines[shoes]==expected_shoes_lines && $player.has_running_shoes &&
+             BlueUnovaBiancaScene.progress==expected_progress && $PokemonGlobal.blue_unova_opening_qa==canal,
+             "native reload repeated the shoes gift or changed Canal/flags")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     scratch_saves=Dir.children(saves).length
     File.binwrite(File.join(profile,"route2-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:#{before_n_walk},CORRIDOR:#{route_steps.length},SCRATCH:#{scratch_saves}"]+rows).join("\n"))
+      ([ENV.fetch("BLUE_MAPID_NONCE"),"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:#{before_n_walk},CORRIDOR:#{route_steps.length},SCRATCH:#{scratch_saves},SHOES:#{preexisting}:1,RELOAD:1,REENTRY:2"]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end
