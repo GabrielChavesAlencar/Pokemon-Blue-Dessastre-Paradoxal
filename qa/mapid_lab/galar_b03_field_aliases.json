@@ -1,0 +1,48 @@
+{
+  "schema": "blue-galar-b03-kanto-walk-aliases-qa-v1",
+  "slot": "field_walk",
+  "labels_only": true,
+  "composed_into_game": false,
+  "mounted_overlay_events": 0,
+  "frlg_archive_sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+  "baseline_repo": "HazyCrazy/Pokemon-Decades",
+  "baseline_rev": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+  "rows": [
+    {
+      "actor": "Bede",
+      "stage": "bede_mine_victory",
+      "map_context": 7026,
+      "graphic": "trainer_PSYCHIC_M",
+      "size": [
+        128,
+        192
+      ],
+      "frame": [
+        32,
+        48
+      ],
+      "file_bytes": 3332,
+      "same_frlg_decades": true,
+      "sha256": "d93b51ae6fca50035b60a6414b67b3b449ce7d4914342f6881fed919d107d83e",
+      "placeholder": true
+    },
+    {
+      "actor": "Milo",
+      "stage": "milo_wooloo_scene",
+      "map_context": 7014,
+      "graphic": "trainer_POKEMONRANGER_M",
+      "size": [
+        128,
+        192
+      ],
+      "frame": [
+        32,
+        48
+      ],
+      "file_bytes": 3027,
+      "same_frlg_decades": true,
+      "sha256": "0f9dfc958bbf79831e252ea93721c469d01f0b691009eb96a920d059d81eeeb5",
+      "placeholder": true
+    }
+  ]
+}
