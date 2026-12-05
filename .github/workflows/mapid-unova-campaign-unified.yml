@@ -52,6 +52,7 @@ jobs:
           python qa/unova_campaign/un03_bw1_engine_pbs.py "$tree"
           python qa/unova_campaign/un03_bw1_donor_inventory.py "$tree"
           python qa/unova_campaign/un02_bianca_house_draft.py
+          python qa/unova_campaign/un01_bianca_blue_fallback.py "$RUNNER_TEMP/blue-unova-house-blue-preview"
           python qa/unova_campaign/un02_bianca_access.py
           python -m unittest discover -v -s tests -p 'test_unova_u07_events.py'
           python -m unittest discover -v -s qa/unova_campaign -p 'test_*.py'
@@ -82,5 +83,13 @@ jobs:
         with:
           name: unova-striaton-dreamyard-previa-autoral
           path: ${{ runner.temp }}/blue-unova-striaton-preview
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Disponibilizar desenho opcional da casa da Bianca
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-bianca-casa-alternativa-blue
+          path: ${{ runner.temp }}/blue-unova-house-blue-preview/casa-bianca-previa.svg
           if-no-files-found: error
           retention-days: 14
