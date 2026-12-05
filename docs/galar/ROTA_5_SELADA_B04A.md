@@ -1,0 +1,10 @@
+# Galar B04a · Rota 5 selada (7015)
+
+O [mapa do cartucho](https://archives.bulbagarden.net/wiki/File:Galar_Route_5_Map.png), a [captura de Sword/Shield](https://archives.bulbagarden.net/wiki/File:Galar_Route_5_SwSh.png) e o [percurso original](https://marriland.com/sword-shield/walkthrough/water-badge/route-5/) fundamentam a adaptação: Turffield a oeste, Hulbury a leste, creche antes da ponte de pedra e desvio inferior com acampamento e lago. O [registro geográfico](https://bulbapedia.bulbagarden.net/wiki/Galar_Route_5#Route_description) distingue a rota suspensa da Wild Area embaixo. As coordenadas são uma composição original em 2D, sem importar mapas, pixels, eventos ou áudio do jogo de referência.
+
+- **78 × 42 tiles; 1.499 células secas; 79 passos** pela estrada sem atravessar o desvio ou campos neutros. A ponte tem 78 tiles Kanto de laje e parapeitos contínuos. Cortar qualquer coluna do tabuleiro impede a travessia: não há ligação, beira alcançável ou atalho para a Wild Area/Bridge Field.
+- Desvio inferior de **217 células independentes** quando as duas rampas desenhadas são removidas do modelo; qualquer rampa serve para ida e volta. O lago de 35 células fica protegido e sem acesso; os campos de piso neutro não carregam relva de encontros. Acampamento, árvore de bagas, médico e Hop têm só pontos visuais do terreno.
+- Três limiares selados: oeste (0,19), leste (77,23) e fachada da creche (19,12). A creche da Rota 5 não é a creche de Bridge Field: nenhuma reserva nova ou interior foi atribuído a ela. Mantém 7003, 7004, 7015 e 7049 como identidades distintas do registro.
+- A paleta Outside de Kanto foi verificada por leitura do arquivo autorizado; a forma canônica no slot 1 da proposta é `da89f9642a259def2dc568f2c39f78fe97e51a26371fcafc26c3070bafac6fff`. O exportador opcional escreve uma cópia destacada e recibo em pasta nova e veta colisões; os testes Linux só serializam em memória.
+
+Sem liberação de saída, encontro, item, ovos, Team Yell, médico, bicicleta, Hop ou Game.exe. Nada altera as condições anteriores de Milo/Estádio nem libera o trajeto no produto. B04 ainda não foi aceito.

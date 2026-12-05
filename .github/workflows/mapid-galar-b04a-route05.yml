@@ -1,0 +1,22 @@
+name: MapID Galar - terreno selado da Rota 5
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b04a-route05]
+    paths:
+      - '.github/workflows/mapid-galar-b04a-route05.yml'
+      - 'qa/mapid_lab/galar_route05*'
+      - 'qa/mapid_lab/test_galar_route05.py'
+      - 'docs/galar/ROTA_5_SELADA_B04A.md'
+permissions:
+  contents: read
+jobs:
+  validate-route:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b04a-route05'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir deck unico, desvio inferior, creche selada e reservas
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_route05.py
