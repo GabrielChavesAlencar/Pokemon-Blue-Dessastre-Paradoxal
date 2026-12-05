@@ -1,0 +1,22 @@
+name: MapID Kanto - contrato da MO Flash
+on:
+  push:
+    branches: [qa/mapid-kanto-playtest-fixes]
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provar bolso, item persistente, reparação e uso sem equipar
+        run: |
+          python3 -m unittest discover -s tests -p 'test_mapid_kanto_flash_machine.py' -v
+          ruby -c scripts/regions/KantoK04Field.rb
+          ruby -c scripts/battle_polish/RegionalPolicy.rb
+          ruby tests/mapid_kanto_flash_runtime.rb
+          ruby -I. tests/region_policy_runtime.rb tests/regions_data_fixture.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionalPolicy.rb scripts/battle_polish/RegionTravel.rb

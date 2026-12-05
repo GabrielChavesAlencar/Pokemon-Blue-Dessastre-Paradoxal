@@ -1,7 +1,7 @@
 name: Kanto · custo das transições conectadas (somente fonte)
 on:
   push:
-    branches: [qa/mapid-kanto-route-load-perf]
+    branches: [qa/mapid-kanto-playtest-fixes]
     paths:
       - '.github/workflows/kanto-route-load-regression.yml'
       - 'scripts/music/BlueMusic.rb'
@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   route-source:
-    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-route-load-perf'
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-playtest-fixes'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

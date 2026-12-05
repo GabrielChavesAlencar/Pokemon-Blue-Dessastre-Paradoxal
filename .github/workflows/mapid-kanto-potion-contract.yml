@@ -1,7 +1,7 @@
 name: MapID Kanto - contrato de cura das poções
 on:
   push:
-    branches: [qa/mapid-kanto-potion-contract]
+    branches: [qa/mapid-kanto-playtest-fixes]
     paths:
       - '.github/workflows/mapid-kanto-potion-contract.yml'
       - 'scripts/battle_polish/Economy.rb'

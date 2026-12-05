@@ -52,7 +52,12 @@ class MockBag
 end
 module GameData
   module Item
-    def self.exists?(item); [:HM03, :HM05].include?(item); end
+    def self.exists?(item); [:HM03, :HM05, :HMFLASH].include?(item); end
+    def self.try_get(item)
+      move = { HM03: :SURF, HM05: :WATERFALL, HMFLASH: :FLASH }[item]
+      return nil unless move
+      Struct.new(:move) { def is_HM?; true; end }.new(move)
+    end
   end
 end
 class Player
@@ -182,13 +187,17 @@ Dir.mktmpdir("blue-regional-policy-") do |dir|
     assert(BlueRegionalPolicy.restricted?(special),"Kanto should lock Legendary")
     assert(BlueRegionalPolicy.restricted?(paradox),"Kanto should lock Paradox")
     assert(!BlueRegionalPolicy.restricted?(normal),"Kanto should allow normal Pokémon")
-    assert(!HiddenMoveHandlers.triggerCanUseMove(:FLASH,normal,true),"Flash allowed without Boulder")
+    assert(!HiddenMoveHandlers.triggerCanUseMove(:FLASH,normal,true),"Flash allowed without Thunder")
     assert(BlueRegions.award($PokemonGlobal.blue_regions,"KANTO","BOULDER"),"Boulder not awarded")
     assert(!BlueRegions.award($PokemonGlobal.blue_regions,"KANTO","BOULDER"),"Boulder awarded twice")
     assert(!HiddenMoveHandlers.triggerCanUseMove(:FLASH,normal,true),"Flash allowed without HM and party")
     $bag.add(:HM05)
     $player.party << normal
-    assert(HiddenMoveHandlers.triggerCanUseMove(:FLASH,normal,true),"Boulder HM05 Pikachu should allow Flash")
+    assert(!HiddenMoveHandlers.triggerCanUseMove(:FLASH,normal,true),"Boulder and Waterfall cannot allow Flash")
+    assert(BlueRegions.award($PokemonGlobal.blue_regions,"KANTO","THUNDER"),"Thunder not awarded")
+    assert(!HiddenMoveHandlers.triggerCanUseMove(:FLASH,normal,true),"Waterfall cannot count as Flash")
+    $bag.add(:HMFLASH)
+    assert(HiddenMoveHandlers.triggerCanUseMove(:FLASH,normal,true),"Thunder and a real Flash HM should allow Pikachu")
     assert(!HiddenMoveHandlers.triggerCanUseMove(:SURF,normal,true),"Surf allowed without Soul")
     assert(BlueRegions.award($PokemonGlobal.blue_regions,"KANTO","SOUL"),"Soul not awarded")
     assert(!HiddenMoveHandlers.triggerUseMove(:SURF,normal),"Surf allowed without HM and compatible Pokemon")

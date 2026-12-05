@@ -16,11 +16,18 @@ O comando de campo é permitido somente se, nesta ordem:
 | Fly | Thunder (Lt. Surge) | HM02 |
 | Surf | Soul (Koga) | HM03 |
 | Strength | Rainbow (Erika) | HM04 |
-| Flash | Boulder (Brock) | HM05 |
+| Flash | Thunder (Lt. Surge) | HMFLASH |
 | Rock Smash | Marsh (Sabrina) | HM06 |
 | Waterfall | Volcano (Blaine) | HM07 |
 
 O quadro reflete o registro regional já existente em `site/public/data/regions.json`, sem conceder itens ou insígnias automaticamente. Para movimentos sem regra local de Kanto, o validador não cria permissões adicionais.
+
+## Flash no instalador MapID
+
+- HM05 do Decades continua sendo Waterfall; TM70 continua sendo o TR de Flash. A nova MO reutilizável `HMFLASH` usa a mesma aba de máquinas. Nenhum item existente é trocado ou removido.
+- O ajudante da Rota 2 ainda pede dez espécies na Pokédex de Kanto e dá apenas uma unidade. Quem já recebeu a recompensa incorreta pode voltar ao ajudante para obter a MO certa sem perder Waterfall. Ele reconhece uma MO Flash verdadeira na Bolsa ou no PC.
+- Na caverna escura, escolha **Usar Flash** no menu de pausa. Com a Insígnia do Trovão de Kanto, a MO na Bolsa e um Pokémon apto na equipe (por exemplo, Voltorb), o motor ilumina o mapa sem mudar nenhum dos quatro golpes. A MO também ensina o golpe normalmente a quem puder aprendê-lo.
+- A compatibilidade do Voltorb é verificada na instalação: é nativa da [base Essentials v21.1](https://github.com/Maruno17/pokemon-essentials/blob/v21.1/PBS/pokemon.txt). O instalador só repõe esse movimento ensinável se estiver ausente na tabela de Voltorb já restaurada. As demais espécies usam a compatibilidade do próprio jogo.
 
 ## Implementação
 

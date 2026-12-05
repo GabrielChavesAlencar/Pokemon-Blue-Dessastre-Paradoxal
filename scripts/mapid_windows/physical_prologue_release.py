@@ -22,6 +22,7 @@ from scripts.mapid_windows.regional_start_stage import prepare as prepare_title
 from scripts.mapid_windows.runtime_prepare import finish_prepared
 from scripts.mapid_windows.regional_opening_audio import inject_johto, stage_sinnoh
 from scripts.mapid_windows.sinnoh_opening_bgm import verify_compiled as verify_sinnoh_bgm
+from scripts.mapid_windows import kanto_flash_machine
 
 # Verified from the exact hosted job and commit before beginning package assembly.
 # The final build must again prove equivalent compiled controls and source bytes.
@@ -122,7 +123,9 @@ def prepare(scratch, seven, archive, *, mesa=None):
     stage_hoenn_bgm(game, scratch)
     inject_johto(game, scratch)
     append_verified_provider(game, report, ids, installed=True)
+    pocket = kanto_flash_machine.stage(game)
     runtime = finish_prepared(game, scratch, mesa=mesa, physical_ids=ids)
+    kanto_flash_machine.verify_compiled(runtime, pocket)
     verify_sinnoh_bgm(runtime, sinnoh_bgm)
     data = runtime/"Data"
     resolved_ids = [int(path.stem[3:]) for path in data.iterdir()
