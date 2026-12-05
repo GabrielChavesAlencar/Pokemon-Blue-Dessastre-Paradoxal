@@ -195,10 +195,42 @@ module BlueUnovaIB02QA
       raise "native battle refused the selected move" unless block_given? && yield(0)
     end
     def pbChooseTarget(*); 1; end
+    def pbLevelUp(*args)
+      @unova_qa_level_popup=true
+      super
+    ensure
+      @unova_qa_level_popup=false
+    end
+    def pbTopRightWindow(*args,&block)
+      return super unless @unova_qa_level_popup
+      BlueUnovaIB02QA.with_level_popup { super }
+    end
     def pbStartBattle(battle)
       BlueUnovaIB02QA.check_native_roster(battle.pbParty(1).map { |pkmn| [pkmn.species,pkmn.level] })
       super
     end
+  end
+
+  module NativeStatsInput
+    def trigger?(key,*args)
+      return true if BlueUnovaIB02QA.acknowledge_level_popup?(key)
+      super
+    end
+  end
+
+  def self.with_level_popup
+    prior=@level_popup
+    @level_popup=true
+    yield
+  ensure
+    @level_popup=prior
+  end
+
+  def self.acknowledge_level_popup?(key)
+    return false unless @level_popup && key==Input::USE
+    @stat_confirmations+=1
+    trace_line("native level stats window acknowledged #{@challenger}")
+    true
   end
 
   module RivalSceneFactory
@@ -318,6 +350,8 @@ module BlueUnovaIB02QA
     @rival_results=[]
     @rosters=0
     @cheren_healed=false
+    @stat_confirmations=0
+    Input.singleton_class.prepend(NativeStatsInput)
     BattleCreationHelperMethods.singleton_class.prepend(RivalSceneFactory)
     TrainerBattle.singleton_class.prepend(RivalResults)
     [BlueUnovaFirstBianca,BlueUnovaFirstCheren,BlueUnovaMomXtransceiver].each do |handler|
@@ -505,7 +539,7 @@ module BlueUnovaIB02QA
     File.open(File.join(@profile,"agent-proof.txt"),"wbx") do |out|
       out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1,
                  @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),
-                 @cheren_healed ? 1 : 0,1].join(","))
+                 @cheren_healed ? 1 : 0,1,@stat_confirmations].join(","))
     end
   ensure
     scene.dispose if scene

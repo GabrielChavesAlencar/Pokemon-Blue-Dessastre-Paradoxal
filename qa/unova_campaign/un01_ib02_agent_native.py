@@ -204,8 +204,8 @@ def run(temp, overlay, mesa):
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+
                                "\n".join(traces)+"\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
-        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==11 and
-                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:]==["1","1:1","1","1"] and
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==12 and
+                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","1:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
                 re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){5}",proof[6]) is not None,
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
@@ -225,6 +225,7 @@ def run(temp, overlay, mesa):
     print("UNOVA_IB02_RIVALS_XTRANSCEIVER_NATIVE_RELOAD_OK",
           json.dumps({"opponents":["OSHAWOTT:5","TEPIG:5"],"native_results":[1,1],
                       "cheren_healed_before_battle":True,"xtransceiver_grants":1,
+                      "native_stats_confirmations":int(proof[11]),
                       "rival_repeats":0,"reloaded":1,"canal_unchanged":True,
                       "personal_saves":0,"published":False},sort_keys=True),flush=True)
     print(TAG,json.dumps({"maps":len(ids),"route":[9077,4002,9077],"steps":int(proof[2]),
