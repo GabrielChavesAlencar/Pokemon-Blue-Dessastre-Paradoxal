@@ -73,7 +73,13 @@ def run():
             emulator = unpack(pack, tool_root)
             pack.unlink()
             stage = "avd_configure"
-            subprocess.run([str(avdmanager), "create", "avd", "-n", AVD, "-k", PACKAGE, "-f"],
+            # The SDK command-line tools resolve the SDK relative to their own
+            # launcher. Give avdmanager the same isolated tree as sdkmanager.
+            cli_source = Path(avdmanager).resolve(strict=True).parents[1]
+            cli_dest = sdk / "cmdline-tools/latest"
+            shutil.copytree(cli_source, cli_dest)
+            require_avdmanager = cli_dest / "bin/avdmanager"
+            subprocess.run([str(require_avdmanager), "create", "avd", "-n", AVD, "-k", PACKAGE, "-f"],
                            input="no\n", text=True, env=env, check=True, timeout=40)
             known = subprocess.check_output([str(adb), "devices"], env=env, text=True, timeout=20)
             need(len(known.strip().splitlines()) == 1, "runner_already_has_android_device")
