@@ -2,6 +2,8 @@
 
 Not the release recipe. No plugins, no game execution, no save, no upload.
 """
+import hashlib
+import json
 import os
 from pathlib import Path
 import secrets
@@ -10,10 +12,37 @@ import sys
 
 from android_m03_inert_observer_assembly import assemble, rows_
 from compose_android_m03_boot_probe import entries, git, profiles, sha256
+from android_m03_fixture_spawn_draft import START
+import zlib
 from verify_android_pilot_overlay import IDS, verify
 from windows_boot import DONOR, need
 
 CACHE = "pluginscripts.rxdata"
+
+
+def binding(root, archives, boots):
+    need(set(archives) == set(boots) == {"new", "continue"} and
+         len(set(boots.values())) == 2, "boot tokens must differ")
+    files = {}
+    for path in sorted(root.rglob("*")):
+        need(not path.is_symlink(), "linked QA input")
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        if rel == "Data/Scripts.rxdata":
+            continue
+        with path.open("rb") as stream:
+            files[rel] = hashlib.file_digest(stream, "sha256").hexdigest()
+    shared = sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode())
+    hashes = {mode: sha256(value) for mode, value in archives.items()}
+    need(len(set(hashes.values())) == 2 and
+         sha256((root / "Data/Scripts.rxdata").read_bytes()) == hashes["new"],
+         "wrong script binding")
+    need(all(name in files for name in ("Game.exe", "mkxp.json", "Data/MapInfos.rxdata",
+                                       "Data/Map10000.rxdata", "m03-profile-owner")),
+         "missing required shared file")
+    return {mode: {"shared": shared, "scripts": hashes[mode], "boot": boots[mode]}
+            for mode in archives}
 
 
 def main(donor, overlay):
@@ -32,9 +61,16 @@ def main(donor, overlay):
     helper = Path(__file__).with_name("android_m03_explicit_save_root.rb").read_bytes()
     observer = Path(__file__).with_name("android_m03_explicit_observer.rb").read_bytes()
     original = (donor / "Data/Scripts.rxdata").read_bytes()
-    archive, new_count = assemble(original, helper, observer, nonce, secrets.token_hex(12), "new")
-    # Continue is only compiled and indexed. Do not create a surrogate save or store the canary digest.
-    _, continue_count = assemble(original, helper, observer, nonce, secrets.token_hex(12), "continue", "a4" * 32)
+    boots = {mode: secrets.token_hex(12) for mode in ("new", "continue")}
+    archive, new_count = assemble(original, helper, observer, nonce, boots["new"], "new",
+                                  fixture_spawn=True)
+    # Continue stays inert. No surrogate save is created for the plumbing check.
+    continuation, continue_count = assemble(original, helper, observer, nonce, boots["continue"],
+                                            "continue", "a4" * 32, fixture_spawn=True)
+    for data, count in ((archive, 1), (continuation, 0)):
+        title = [zlib.decompress(row[2]) for row in rows_(data) if row[1] == b"UI_Load"]
+        need(len(title) == 1 and title[0].count(START) == count and
+             title[0].count(b"Game.load(@save_data)") == 1, "boot mode changed title behavior")
     need(new_count == continue_count == 4 and len(rows_(archive)) == len(rows_(original)),
          "exact bundled observers not verified")
 
@@ -67,6 +103,10 @@ def main(donor, overlay):
     need(not any((root / "Plugins").iterdir()) and not any((root / "M03-Synthetic-Saves").iterdir()) and
          not any(p.name.lower() == CACHE or p.is_symlink() for p in root.rglob("*")), "candidate guard failed")
     need(not git(donor, "status", "--porcelain"), "upstream donor was changed")
+    manifests = binding(root, {"new": archive, "continue": continuation}, boots)
+    need(manifests["new"]["shared"] == manifests["continue"]["shared"],
+         "boots do not refer to the same shared files")
+    print("MAPID_M03_BOOT_PAIR_BOUND modes=2 spawn=999,10,6 shared_manifest=1 distinct_scripts=2 native=false armed=false")
     print(f"MAPID_M03_PLUGIN_FREE_SMOKE_COMPOSED maps=7 skipped={skipped} save_slots=0 ui_hooks=2 boot_modes=2 main_armed=false native=false")
 
 

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import zlib
 
+from android_m03_fixture_spawn_draft import START, add_spawn
 from android_m03_pinned_save_bind import SAVE_SECTION, rewrite_section
 from android_m03_ui_hook_draft import PINS, section_, with_hooks
 from windows_boot import Marshal, RubyString, SCRIPT_SHA, dump, need
@@ -30,13 +31,23 @@ def compile_check(code):
     subprocess.run(["ruby", "-c"], input=code, stdout=subprocess.DEVNULL, check=True)
 
 
-def assemble(stock, directory_helper, observer, nonce, boot, mode, expected_sha=None):
+def assemble(stock, directory_helper, observer, nonce, boot, mode, expected_sha=None, *, fixture_spawn=False):
     need(hashlib.sha256(stock).hexdigest() == SCRIPT_SHA, "wrong original archive")
     need(ID_PATTERN.fullmatch(boot) is not None and ID_PATTERN.fullmatch(nonce) is not None and boot != nonce,
          "wrong boot or run token")
     original = rows_(stock)
     save_source, load_source = (section_(original, name) for name in ("UI_Save", "UI_Load"))
     save_ui, load_ui = with_hooks(save_source, load_source)
+    if fixture_spawn and mode == "new":
+        spawn_lines = add_spawn(load_source).splitlines(keepends=True)
+        i = next(i for i, line in enumerate(spawn_lines) if line.strip() == START)
+        inserted, anchor = spawn_lines[i:i + 2]
+        need(anchor.strip() == b"Game.start_new" and load_ui.count(anchor) == 1,
+             "New Game anchor changed when applying Continue witness")
+        both = load_ui.replace(anchor, inserted + anchor, 1)
+        need(both.count(inserted) == 1 and both.replace(inserted, b"", 1) == load_ui,
+             "New Game edit must leave the Continue witness untouched")
+        load_ui = both
     target = [i for i, row in enumerate(original) if row[:2] == [SAVE_SECTION, b"SaveData"]]
     main = [i for i, row in enumerate(original) if row[1] == b"Main"]
     need(len(target) == len(main) == 1, "ambiguous SaveData or Main")
