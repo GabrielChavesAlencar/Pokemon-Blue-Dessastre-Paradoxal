@@ -137,21 +137,27 @@ def inject(raw):
     return b"\x04\x08"+dump(rows)
 
 
-def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
+def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test=False):
+    gate = None
+    if south_gate_test:
+        import paldea_a04z_mesagoza_south_gate as gate
+    cabo.need(not south_gate_test or not (road_test or nurse_test),"south gate and the earlier town route are separate fixtures")
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     game=game.resolve(strict=True)
     receipt=receipt.resolve()
-    cabo.need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==BRANCH
+    cabo.need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and (not gate or (os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
+                           and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted"))
+         and os.getenv("GITHUB_REF")==(gate.BASE if gate else BRANCH)
          and game==(cabo.ROOT/".blue-work/kanto-mapid-reindexed-178").resolve()
          and receipt.parent==runner and not os.path.lexists(receipt),"runner/branch-only sealed proof")
     original=cabo.json_read(prior)
     cabo.need(original["marker"]==KANTO_MARKER and original["installed_in_sandbox"]==178,
               "missing exact Kanto predecessor")
     data=game/"Data"
-    ids={8012,8001} if road_test else {8012}
+    ids=gate.IDS if gate else {8012,8001} if road_test else {8012}
     cabo.need(not nurse_test or road_test,"nurse must use the verified roundtrip")
     dependencies=ADAPTERS+((ROAD_HELPER,ROAD_ENGINE) if road_test else ())+(
-        NURSE_HELPERS if nurse_test else ())
+        NURSE_HELPERS if nurse_test else ()) + ((gate.PROBE,ROAD_ENGINE) if gate else ())
     error=data/"blue-paldea-nemona-fight-error.txt"
     for path in (data/PROBE,data/ROUTE,data/ROAD_DATA,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in dependencies),*(data/f"Map{n}.rxdata" for n in ids)):
         cabo.need(not os.path.lexists(path),"old native fixture or occupied map path")
@@ -172,7 +178,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
         USERPROFILE=str(profile/"home"),BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE=str(profile),
         BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null",
         BLUE_PALDEA_A04O_WALK="1" if road_test else "0",
-        BLUE_PALDEA_A04R_WITH_NURSE="1" if nurse_test else "0")
+        BLUE_PALDEA_A04R_WITH_NURSE="1" if nurse_test else "0",
+        BLUE_PALDEA_A04Z_SOUTH_GATE="1" if gate else "0")
 
     def execute(mode,witness,expected,attempts,case=None):
         for i in range(1,attempts+1):
@@ -241,6 +248,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
         original_events=cabo.loads(stage_events(out)).attrs["@events"]
         cabo.need(all(area_events[i]==original_events[i] for i in (detached.ACTOR,detached.TOUCH)),
                   "compound route changed the witnessed exact rival")
+    if gate:
+        staged=gate.stage(read_file,staged,reg,catalog)
     final_index=cabo.loads(staged[INDEX])
     cabo.need(set(final_index)==set(old_index)|ids and all(final_index[k]==v for k,v in old_index.items()),
               "fixture changed compiled index records")
@@ -285,10 +294,15 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
     (data/ROUTE).write_bytes(cabo.serialize([checks,scenarios]))
     print("MAPID_PALDEA_A04N_EXACT_FIGHT_STAGED_IN_SCRATCH",flush=True)
     observed=[]
-    for c in (CASES[:1] if road_test else CASES):
+    gate_proofs=[]
+    selected=CASES[:2] if gate else CASES[:1] if road_test else CASES
+    for c in selected:
         label=c["case"]
         lines=execute("battle",profile/f"result-{label}.txt",[nonce,MARKER],1,case=label)
         observed.append(verify_observed(lines,c))
+        if gate:
+            value=(profile/f"south-{label}.txt").read_text(encoding="ascii")
+            gate_proofs.append(gate.verify_witness(value,nonce,c))
         clean()
         cabo.need(fingerprint()==before and known_maps()==old_maps|{f"Data/Map{i}.rxdata" for i in ids} and
               all(cabo.read(game,name)==raw for name,raw in staged.items()),
@@ -301,9 +315,13 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
                   "did not confirm free healing of two real PP spent by the same Fuecoco")
         nurse_result={"declines":1,"accepts":1,"spent_in_native_duel_pp_restored":2,
                       "fixed_actor_event_id":201,"other_services_or_respawn":False}
+    if gate:
+        cabo.need([r["decision"] for r in gate_proofs]==[1,2],"both native outcomes must authorize the same QA-only passage")
     import json
     with receipt.open("x",encoding="utf8") as out:
-        json.dump({"marker":NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
+        json.dump({"marker":gate.MARKER if gate else NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
+            **({"native_south_gate_roundtrips":gate_proofs,"fixture_transfers":4,"installed_external_links":0,
+                "campaign_starter_integrated":False,"other_city_caps_remained_closed":True} if gate else {}),
             "native_battles":observed,**({"native_healing_after_same_battle":nurse_result,
             "base_native_runs":road["base_native_runs"],"exact_town_events":road["exact_local_map8001_events"]} if nurse_test else {}),
             **({"route":physical_route,"source_a04n":road["a04n"],"campaign_starter_integrated":False,
@@ -314,7 +332,9 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
             "verified_sprite_hashes":{v["role"]:v["sha256"] for v in donor_assets["verified_roles"]}},
              out,indent=2)
         out.write("\n")
-    if nurse_test:
+    if gate:
+        print(gate.MARKER,"two completed native cases, four physical touch transfers, six closed-cap denials, no saves",flush=True)
+    elif nurse_test:
         print(NURSE_MARKER,"104 steps, 2 native roads, Nemona/Tera and two real PP restored free after return",flush=True)
     elif road_test:
         print(ROAD_MARKER,"104 steps, 2 genuine road transfers, 2 cap denials and Tera; no external route",flush=True)
@@ -325,6 +345,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False):
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--prepare-kanto":
         prepare_kanto(Path(sys.argv[2]))
+    elif len(sys.argv)==6 and sys.argv[1]=="--mesagoza-south-only":
+        run(*(Path(arg) for arg in sys.argv[2:]),south_gate_test=True)
     elif len(sys.argv)==6 and sys.argv[1] in ("--los-platos","--los-platos-with-nurse"):
         run(*(Path(arg) for arg in sys.argv[2:]),road_test=True,nurse_test=sys.argv[1]=="--los-platos-with-nurse")
     else:

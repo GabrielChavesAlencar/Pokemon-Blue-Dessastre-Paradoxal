@@ -245,7 +245,10 @@ module PaldeaNemonaFightNative
     label=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_CASE")
     road_mode=ENV.fetch("BLUE_PALDEA_A04O_WALK","0")=="1"
     combo_mode=ENV.fetch("BLUE_PALDEA_A04R_WITH_NURSE","0")=="1"
-    need(!combo_mode || road_mode,"nurse requires the authorized compound route")
+    gate_mode=ENV.fetch("BLUE_PALDEA_A04Z_SOUTH_GATE","0")=="1"
+    need((!combo_mode || road_mode) && (!gate_mode || !(road_mode || combo_mode)),
+         "separate controlled route fixtures")
+    load "Data/paldea_a04z_mesagoza_south_native.rb" if gate_mode
     if road_mode
       load "Data/paldea_a04o_nemona_los_platos_native.rb"
       road=PaldeaA04oNativeRoad.sealed_input
@@ -260,8 +263,11 @@ module PaldeaNemonaFightNative
     plan,cases=load_data("Data/blue-paldea-nemona-fight-native-route.dat")
     index=load_data("Data/MapInfos.rxdata")
     @case=cases.find { |row| row[0]==label }
+    blocked=[8000,8013,8014,8028,8029,8031]
+    blocked<<8002 unless gate_mode
     need(@case && plan==ENGINE::EXPECTED && index.fetch(8012).name=="South Province (Area One)" &&
-         [8000,8002,8013,8014,8028,8029,8031].none? { |id| index.key?(id) } &&
+         blocked.none? { |id| index.key?(id) } &&
+         (!gate_mode || (PaldeaA04zSouthGate::EXPECTED[label]==@case[4] && index.fetch(8002).name=="Mesagoza")) &&
          (road_mode ? index.fetch(8001).name=="Los Platos" : !index.key?(8001)),
          "missing exact case or unrelated map")
     start,cap,mark,actor_route=plan
@@ -301,7 +307,11 @@ module PaldeaNemonaFightNative
     $scene.send(:createSpritesets)
     Graphics.transition(0)
     approach_count=PaldeaA04oNativeRoad.before_battle(profile,road) if road_mode
-    ENGINE.step(8,start,false)
+    if gate_mode
+      PaldeaA04zSouthGate.probe_closed(profile,"A04z cold cap before Nemona")
+    else
+      ENGINE.step(8,start,false)
+    end
     actor=$game_map.events.fetch(1)
     tile=$game_map.events.fetch(2)
     need(xy(actor)==actor_route.first && actor.character_name=="NPC_SV_Nemona" &&
@@ -315,7 +325,11 @@ module PaldeaNemonaFightNative
     need(@track[:result]==@case[4] && @track[:invoked]==1 && $game_self_switches[[8012,2,"A"]] &&
         !tile.starting && xy(actor)==actor_route.last,"did not complete one self-contained native scene")
     ENGINE.step(8,start,true)
-    ENGINE.step(8,start,false)
+    if gate_mode
+      PaldeaA04zSouthGate.probe_closed(profile,"A04z cap still closed before binding real result")
+    else
+      ENGINE.step(8,start,false)
+    end
     ENGINE.step(2,mark,true)
     $scene.updateMaps
     need(!tile.starting && !pbMapInterpreter.running? && @track[:invoked]==1 &&
@@ -329,6 +343,7 @@ module PaldeaNemonaFightNative
       need(Dir.empty?(saves),"roundtrip created a save")
     else
       ENGINE.step(8,start,true)
+      PaldeaA04zSouthGate.prove(profile,nonce,label,@track,original_party_ids) if gate_mode
     end
     tera=@track[:tera].empty? ? "PAWMI_NOT_SENT" : "PAWMI_ELECTRIC"
     File.binwrite(File.join(profile,"result-#{label}.txt"),
