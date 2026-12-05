@@ -224,7 +224,7 @@ module BlueUnovaNativeGym
     $game_switches ||= Game_Switches.new
     $game_variables ||= Game_Variables.new
     $PokemonGlobal ||= PokemonGlobalMetadata.new
-    $PokemonTemp ||= PokemonTemp.new
+    $game_temp ||= Game_Temp.new
     $player=Player.new("QA",id)
     $bag=PokemonBag.new
     order=DreamyardTrial.new($bag)
