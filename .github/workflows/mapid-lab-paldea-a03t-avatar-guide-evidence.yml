@@ -1,0 +1,20 @@
+name: "Blue MapID Lab A03t - arte proposta e catálogo compilado (só fonte)"
+on:
+  push:
+    branches: [qa/mapid-paldea-a03t-avatar-guide-evidence]
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-paldea-a03t-avatar-guide-evidence'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /server/
+      - run: python3 -B qa/mapid_lab/test_paldea_a03t_avatar_guide_evidence.py -v
