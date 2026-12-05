@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "map": {
+    "symbol": "TORRE_MESTRA_TERREO",
+    "width": 29,
+    "height": 24,
+    "palette_role": "7",
+    "geometry_sha256": "11c7f261c4af87c4383a6003e35f1e49312b2705406ebeeff245bd39accdc064",
+    "key": "kalos:xy:torre_mestra_terreo",
+    "id": 5152,
+    "opening": false
+  },
+  "inventory_revision": "ffeeb42bddcac45de338f75c41f106293ae8ef76",
+  "inventory_path": "qa/mapid_lab/kalos_lab_candidate.json",
+  "event": {
+    "id": 1602,
+    "name": "KALOS_TOWER_RIVAL",
+    "x": 11,
+    "y": 12,
+    "callback": "BlueKalosShalourTower.rival"
+  }
+}

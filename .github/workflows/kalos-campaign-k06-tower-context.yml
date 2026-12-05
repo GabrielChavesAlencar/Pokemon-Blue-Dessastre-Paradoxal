@@ -1,0 +1,37 @@
+name: "Kalos · K06 rival local na Torre Mestra"
+'on':
+  push:
+    branches: [qa/kalos-k05-ambrette-restore-context]
+    paths:
+      - '.github/workflows/kalos-campaign-k06-tower-context.yml'
+      - 'tests/kalos_campaign_k06_shalour.rb'
+      - 'qa/kalos_campaign/k06_tower_mapid_slice.json'
+      - 'scripts/regions/kalos_shalour_tower.py'
+      - 'scripts/regions/KalosShalourTower.rb'
+      - 'scripts/regions/KalosShalourGym.rb'
+      - 'scripts/regions/kalos_shalour_gym.py'
+permissions:
+  contents: read
+jobs:
+  source-shalour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosOpeningStory.rb
+            /scripts/regions/KalosShalourTower.rb
+            /scripts/regions/KalosShalourGym.rb
+            /scripts/regions/kalos_shalour_gym.py
+            /scripts/regions/kalos_shalour_tower.py
+            /qa/kalos_campaign/k06_tower_mapid_slice.json
+            /scripts/battle_polish/Regions.rb
+            /site/public/data/regions.json
+            /tests/kalos_campaign_k06_shalour.rb
+      - name: Testar progressão de Shalour sem motor
+        run: |
+          ruby -c scripts/regions/KalosShalourTower.rb
+          ruby tests/kalos_campaign_k06_shalour.rb
