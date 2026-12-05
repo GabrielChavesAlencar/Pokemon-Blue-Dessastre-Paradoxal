@@ -1,4 +1,4 @@
-name: Unova - Rota 2 tênis de corrida e Continue
+name: Unova - Rota 2 Bianca e Continue
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -23,6 +23,8 @@ on:
       - 'qa/unova_campaign/un02_route2_passability.*'
       - 'qa/unova_campaign/un02_route2_shoes.rb'
       - 'qa/unova_campaign/un02_route2_shoes_mount.py'
+      - 'qa/unova_campaign/un03_route2_bianca.rb'
+      - 'qa/unova_campaign/un03_route2_bianca_mount.py'
 permissions:
   contents: read
 concurrency:
@@ -69,7 +71,7 @@ jobs:
           & "$env:ProgramFiles/7-Zip/7z.exe" x $mesaArchive "-o$mesa" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Extração Mesa falhou' }
           "$env:ProgramFiles/7-Zip" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      - name: Provar a entrega única dos tênis com reentrada e Continue
+      - name: Provar Bianca da Rota 2 com derrota, vitória e Continue
         shell: pwsh
         run: |
           python qa/unova_campaign/un02_bianca_native.py "$env:RUNNER_TEMP/blue-un02-stock" "$env:RUNNER_TEMP/blue-un02-frlg.rar" "$env:RUNNER_TEMP/blue-un02-mesa"

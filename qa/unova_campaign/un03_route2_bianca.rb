@@ -1,7 +1,7 @@
 # Original Blue dialogue and an isolated BW1 battle; never a Striaton transfer.
 module BlueUnovaRoute2Bianca
   MAP_ID = 4047
-  APPROACH = [12, 2].freeze
+  APPROACH = [13, 2].freeze
   DONE = "UNOVA_U08_BIANCA_ROUTE2".freeze
   TYPE = :UNOVAIAN_B1W1_BIANCA
   PARTNER = {

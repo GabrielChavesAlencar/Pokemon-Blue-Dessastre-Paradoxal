@@ -18,13 +18,14 @@ from un02_bianca_first_battle import CT_PBS, TYPE, SPRITE, compile_bianca_first,
 from un01_rival_source import REVISION
 from un02_mom_xtransceiver import compile_xtransceiver, audit_item_source
 from un02_route2_passability import compile_route2_trial
+from un03_route2_bianca_mount import stage_route2_bianca
 from un02_route2_shoes_mount import stage_route2_shoes
 from un02_cheren_first_battle import (compile_cheren_first, TYPE as CHEREN_TYPE, SPRITE as CHEREN_SPRITE)
 
 HELPER=ROOT/"qa/mapid_lab/unova_lab_native_doors.rb"
 SCENE=Path(__file__).with_name("un02_bianca_native.rb")
 NATIVE_CONFIG="Data/blue-mapid-un02-native-config.dat"
-RESULT="UNOVA_UN02_ROUTE2_RUNNING_SHOES_NATIVE_REENTRY_AND_CONTINUE_OK"
+RESULT="UNOVA_UN03_ROUTE2_BIANCA_NATIVE_LOSS_RETRY_CONTINUE_OK"
 
 def image_pins(game):
     return {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -63,7 +64,7 @@ def run(game, archive, mesa):
         files=compile_xtransceiver(compile_cheren_first(
             compile_bianca_first(compile_through_starter(files,game),pins),pins),game)
         files,source_report=compile_route2_trial(files,game)
-        files=stage_route2_shoes(files)
+        files=stage_route2_bianca(stage_route2_shoes(files))
         config=json.loads(files.pop(CONFIG))
         files[NATIVE_CONFIG]=serialize(rub({
             "edges":config["prior_doors"]+config["doors"]+config["route2_trial_doors"],
@@ -85,7 +86,7 @@ def run(game, archive, mesa):
         require(git_blob(template)=="3607f24045fe5fabc9180cfaa61fdd3868c241c6","historic native helper drift")
         parts=template.split(b"  def self.run\n")
         require(len(parts)==2,"historic native helper framing changed")
-        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_demo.rb").read_bytes()+b"\n"+SCENE.with_name("un02_accumula_center.rb").read_bytes()+b"\n"+SCENE.with_name("un02_plasma_speech.rb").read_bytes()+b"\n"+SCENE.with_name("un02_starter_gift.rb").read_bytes()+b"\n"+SCENE.with_name("un02_n_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_bianca_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_cheren_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_mom_xtransceiver.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route2_passability.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route2_shoes.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
+        main=parts[0]+b"end\n"+SCENE.with_name("un02_bianca_scene.rb").read_bytes()+b"\n"+SCENE.with_name("un02_juniper_lab.rb").read_bytes()+b"\n"+SCENE.with_name("un02_town_map.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route1_group.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_reward.rb").read_bytes()+b"\n"+SCENE.with_name("un02_capture_demo.rb").read_bytes()+b"\n"+SCENE.with_name("un02_accumula_center.rb").read_bytes()+b"\n"+SCENE.with_name("un02_plasma_speech.rb").read_bytes()+b"\n"+SCENE.with_name("un02_starter_gift.rb").read_bytes()+b"\n"+SCENE.with_name("un02_n_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_bianca_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_cheren_first_battle.rb").read_bytes()+b"\n"+SCENE.with_name("un02_mom_xtransceiver.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route2_passability.rb").read_bytes()+b"\n"+SCENE.with_name("un02_route2_shoes.rb").read_bytes()+b"\n"+SCENE.with_name("un03_route2_bianca.rb").read_bytes()+b"\n"+files["Data/blue-mapid-ur03-story.rb"]+b"\n"+SCENE.read_bytes()
         scripts=game/"Data/Scripts.rxdata"
         scripts.write_bytes(patch(scripts.read_bytes(),main))
         profile=temp/"profile"
@@ -109,7 +110,7 @@ def run(game, archive, mesa):
             raise RuntimeError(f"Game.exe did not prove the roundtrip ({rc}): {hint}; "+log.read_text(errors="replace")[-1800:])
         lines=witness.read_text().splitlines()
         require(len(lines)==18 and lines[0]==nonce,"fresh full prologue witness missing")
-        proof=re.fullmatch(r"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:([0-9]+),CORRIDOR:([0-9]+),SCRATCH:([0-9]+),SHOES:(0|1):1,RELOAD:1,REENTRY:2",lines[1])
+        proof=re.fullmatch(r"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:([0-9]+),CORRIDOR:([0-9]+),SCRATCH:([0-9]+),SHOES:(0|1):1,RELOAD:1,REENTRY:2,ROUTE2_BIANCA:2:1",lines[1])
         require(proof is not None,"native flag, capture and route evidence incomplete")
         blocked,corridor,scratch_saves,preexisting=map(int,proof.groups())
         require(blocked>0 and corridor>=20,"Route 2 walk evidence incomplete")
@@ -130,7 +131,7 @@ def run(game, archive, mesa):
                       trainer_results={"Bianca":1,"Cheren":1,"N":1},capture_demo=True,pokeballs_granted=5,
                       canal_state_unchanged=True,scratch_save_files=scratch_saves,personal_save_access=False,
                       campaign_scene_tested=True,route2_mounted_in_scratch=True,striaton_closed=True,running_shoes=True,preexisting_running=bool(preexisting),
-                      shoes_events=1,shoes_reentries=2,real_scratch_continue=True,
+                      route2_bianca_native_decisions=[2,1],route2_bianca_reentry_no_repeat=True,shoes_events=1,shoes_reentries=2,real_scratch_continue=True,
                       public_campaign_playable=False)
         print(RESULT,json.dumps(report,sort_keys=True),flush=True)
 

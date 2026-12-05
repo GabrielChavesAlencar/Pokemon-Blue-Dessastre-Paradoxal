@@ -41,7 +41,7 @@ trial=BlueUnovaRoute2Bianca
 rows=JSON.parse(File.read(File.join(__dir__,"un03_bw1_exact_moves.json"))).fetch("rows")
 $DEBUG=false
 $game_map=Struct.new(:map_id).new(4047)
-$game_player=Struct.new(:x,:y,:direction).new(12,2,8)
+$game_player=Struct.new(:x,:y,:direction).new(13,2,8)
 $player=Struct.new(:able_pokemon_count).new(1)
 rows.select { |r| r.fetch("battle")=="BIANCA_ROUTE_2" }.each do |row|
   $PokemonGlobal=Object.new

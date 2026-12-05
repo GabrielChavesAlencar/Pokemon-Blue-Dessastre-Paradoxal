@@ -10,7 +10,11 @@ module BlueMapIDComposedQA
     def pbChooseTarget(*); 1; end
     def pbStartBattle(battle)
       team=battle.pbParty(1).map { |p| [p.species,p.level] }
-      expected=[$blue_rival_expected]
+      expected=$blue_rival_expected.first.is_a?(Array) ? $blue_rival_expected : [$blue_rival_expected]
+      if expected.length==2
+        moves=battle.pbParty(1).map { |mon| mon.moves.map(&:id) }
+        raise "wrong Route 2 Bianca moves" unless moves==[[:LEER,:TACKLE,:ODORSLEUTH],[:TACKLE,:TAILWHIP,:WATERGUN]]
+      end
       raise "wrong native BW1 roster: #{team.inspect}" unless team==expected
       if $blue_rival_expected.first==:PURRLOIN
         mon=battle.pbParty(1).first
@@ -297,13 +301,31 @@ module BlueMapIDComposedQA
     expected_shoes_lines=[preexisting==1 ? shoes::ALREADY : shoes::GIFT]
     walk.call(10)
     require!(position==[4047,18,32] && $game_map.width==32 && $game_map.height==34 &&
-             $game_map.events.size==2,"wrong Route 2 layout or landing")
+             $game_map.events.size==3,"wrong Route 2 layout or landing")
     require!(!BlueUnovaBiancaScene.progress.key?(shoes::DONE),"shoes registered before native cue")
     use_cue("Tenis de Corrida BW1 QA",shoes::CUE)
     require!($player.has_running_shoes && $PokemonSystem.runstyle==initial_runstyle &&
              $blue_unova_lines[shoes]==expected_shoes_lines && BlueUnovaBiancaScene.progress[shoes::DONE],
              "first native cue did not grant or preserve running exactly once")
-    expected_progress=earned.merge(BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY",shoes::DONE=>true)
+    stage.call("Route 2 native Bianca loss, retry and win")
+    bianca=BlueUnovaRoute2Bianca
+    def BlueUnovaRoute2Bianca.pbMessage(line)
+      $blue_unova_lines[BlueUnovaRoute2Bianca] << line
+    end
+    $blue_rival_expected=[[:LILLIPUP,6],[:OSHAWOTT,7]]
+    loss=Pokemon.new(:MAGIKARP,2)
+    loss.moves.replace([Pokemon::Move.new(:SPLASH)])
+    loss.hp=1
+    $player.party.replace([loss])
+    use_actor("Bianca Rota 2 BW1 QA","NPC_B1W1_Bianca",bianca::APPROACH,90)
+    require!($blue_rival_native_results.last==["Bianca",2] && !BlueUnovaBiancaScene.progress.key?(bianca::DONE),
+             "native loss did not preserve retry")
+    $player.party.replace([starter])
+    use_actor("Bianca Rota 2 BW1 QA","NPC_B1W1_Bianca",bianca::APPROACH,90)
+    require!($blue_rival_native_results.last(2)==[["Bianca",2],["Bianca",1]] &&
+             $blue_rival_native_rosters==5 && BlueUnovaBiancaScene.progress[bianca::DONE],
+             "native win did not resolve Bianca")
+    expected_progress=earned.merge(BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY",shoes::DONE=>true,bianca::DONE=>true)
     route_steps=path_to([12,1])
     require!(route_steps.length>=20,"Route 2 corridor missing")
     route_steps.each { |direction| step(direction) }
@@ -322,6 +344,7 @@ module BlueMapIDComposedQA
     stage.call("Route 2 reentry and manual scratch save in Accumula")
     walk.call(10)
     use_cue("Tenis de Corrida BW1 QA",shoes::CUE)
+    use_actor("Bianca Rota 2 BW1 QA","NPC_B1W1_Bianca",bianca::APPROACH)
     walk.call(11)
     require!(position==[4005,15,1] && $blue_unova_lines[shoes]==expected_shoes_lines &&
              BlueUnovaBiancaScene.progress==expected_progress && $player.has_running_shoes,
@@ -352,14 +375,17 @@ module BlueMapIDComposedQA
     $game_system.encounter_disabled=true
     walk.call(10)
     use_cue("Tenis de Corrida BW1 QA",shoes::CUE)
+    use_actor("Bianca Rota 2 BW1 QA","NPC_B1W1_Bianca",bianca::APPROACH)
     walk.call(11)
+    require!($blue_unova_lines[bianca].length==2 && $blue_rival_native_rosters==5,
+             "reentry repeated the Route 2 Bianca fight")
     require!(position==[4005,15,1] && $blue_unova_lines[shoes]==expected_shoes_lines && $player.has_running_shoes &&
              BlueUnovaBiancaScene.progress==expected_progress && $PokemonGlobal.blue_unova_opening_qa==canal,
              "native reload repeated the shoes gift or changed Canal/flags")
     rows=receipts.map { |r| [r.fetch("from"),*r.fetch("to"),r.fetch("steps")].join(",") }
     scratch_saves=Dir.children(saves).length
     File.binwrite(File.join(profile,"route2-native.txt"),
-      ([ENV.fetch("BLUE_MAPID_NONCE"),"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:#{before_n_walk},CORRIDOR:#{route_steps.length},SCRATCH:#{scratch_saves},SHOES:#{preexisting}:1,RELOAD:1,REENTRY:2"]+rows).join("\n"))
+      ([ENV.fetch("BLUE_MAPID_NONCE"),"FLAGS:13,RIVALS:1:1:1,DEMO:1,BALLS:5,PRE_N:#{before_n_walk},CORRIDOR:#{route_steps.length},SCRATCH:#{scratch_saves},SHOES:#{preexisting}:1,RELOAD:1,REENTRY:2,ROUTE2_BIANCA:2:1"]+rows).join("\n"))
   ensure
     scene.dispose if scene
   end
