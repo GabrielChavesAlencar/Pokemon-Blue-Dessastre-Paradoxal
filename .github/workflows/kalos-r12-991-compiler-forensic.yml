@@ -1,0 +1,42 @@
+name: "Kalos R12 · compilador congelado e ordem de tempos"
+'on':
+  push:
+    branches: [qa/kalos-r12-manifest-audit]
+    paths:
+      - '.github/workflows/kalos-r12-991-compiler-forensic.yml'
+      - 'qa/kalos_r12_corridor/check_stock_compiler_freshness.py'
+permissions:
+  contents: read
+jobs:
+  source-forensic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_r12_corridor/check_stock_compiler_freshness.py
+            /server/ruby_marshal.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+          path: recipe-pinned
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/launch_game.py
+            /scripts/mapid_windows/runtime_prepare.py
+            /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/deployment.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: stock-compiler
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Data/Scripts.rxdata
+      - name: Read stock scripts and exercise only the theoretical freshness boundary
+        run: PYTHONPATH=. python3 -B qa/kalos_r12_corridor/check_stock_compiler_freshness.py recipe-pinned stock-compiler
