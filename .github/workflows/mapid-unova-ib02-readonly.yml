@@ -9,6 +9,7 @@ on:
       - 'qa/unova_campaign/un01_ib02_unova_overlay.py'
       - 'qa/unova_campaign/un01_ib02_agent_native.py'
       - 'qa/unova_campaign/un01_ib02_agent_native.rb'
+      - 'qa/unova_campaign/un01_ib02_story_bundle.py'
 permissions:
   contents: read
 concurrency:

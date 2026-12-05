@@ -137,6 +137,12 @@ module BlueUnovaIB02QA
     marker("native engine boot after plugin compiler")
   end
 
+  def self.check_story_catalog
+    W.require!(GameData::Item.get(:XTRANSCEIVER).is_key_item? &&
+               [:UNOVAIAN_B1W1_BIANCA,:UNOVAIAN_B1W1_CHEREN].all? { |t| GameData::TrainerType.exists?(t) },
+               "BW1 trainer types or temporary key item missing")
+  end
+
   def self.play
     saves,nonce=@saves,@nonce
     W.require!(Game_Map.ancestors.include?(BlueRegionTravel::DecadesTownAgent) &&
@@ -146,6 +152,10 @@ module BlueUnovaIB02QA
     @ids=cfg.fetch("ids")
     W.require!(nonce==cfg.fetch("nonce") && qa_index?(load_data("Data/MapInfos.rxdata")),
                "runtime did not observe exact approved Unova IDs")
+    marker("load only candidate BW1 handlers and temporary key item")
+    load "Data/blue-unova-ib02-story.rb"
+    BlueUnovaMomXtransceiver.load_overlay_item!
+    check_story_catalog
     $data_system.start_map_id=9077
     $data_system.start_x=19
     $data_system.start_y=17
@@ -194,6 +204,7 @@ module BlueUnovaIB02QA
     scene=nil
     SaveData.mark_values_as_unloaded
     Game.load(save)
+    check_story_catalog
     W.require!($scene.is_a?(Scene_Map) && !$player.equal?(old_player) &&
                W.position==points.first.first(3) && $player.save_slot=="File A" &&
                $player.party.map(&:personalID)==[identity] &&
@@ -213,7 +224,7 @@ module BlueUnovaIB02QA
                @choices==2 && inbound+outbound>0,
                "native return, party or travel history differs")
     File.open(File.join(@profile,"agent-proof.txt"),"wbx") do |out|
-      out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices].join(","))
+      out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1].join(","))
     end
   ensure
     scene.dispose if scene

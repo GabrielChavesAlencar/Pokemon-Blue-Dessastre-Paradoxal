@@ -147,6 +147,11 @@ def run(temp, overlay, mesa):
     require(not game.exists(),"native scratch already exists")
     runtime.rename(game)
     ids,changed,unchanged=native_index(game,overlay)
+    from un01_ib02_story_bundle import compose
+    bundle,bundle_receipt=compose(game)
+    catalogs={n:digest((game/"Data"/n).read_bytes())
+              for n in ("items.dat","trainertypes.dat","trainers.dat")}
+    write_new(game/"Data/blue-unova-ib02-story.rb",bundle)
     nonce=secrets.token_hex(16)
     write_new(game/"Data/blue-unova-ib02-agent.cfg",serialize({b"ids":ids,b"nonce":nonce.encode("ascii")}))
     write_new(game/"Data/blue-unova-ib02-agent-guard.rb",native_guard())
@@ -180,14 +185,19 @@ def run(temp, overlay, mesa):
             detail=stage.read_text(encoding="utf-8",errors="replace")[-5000:] if stage.is_file() else "before Ruby"
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
-        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==5 and
-                proof[2].isdigit() and int(proof[2])>0 and proof[3:]==["1","2"],
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==6 and
+                proof[2].isdigit() and int(proof[2])>0 and proof[3:]==["1","2","1"],
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
             "runtime changed a map outside Unova")
     require(all((game/rel).read_bytes()==raw for rel,raw in changed.items()),
             "engine changed the compiled Unova overlay")
+    require(all(digest((game/"Data"/n).read_bytes())==d for n,d in catalogs.items()),
+            "runtime rewrote shared item or trainer catalogs")
     scripts.write_bytes(original)
+    print("UNOVA_IB02_STORY_BUNDLE_NATIVE_LOAD_ONLY",
+          json.dumps({**bundle_receipt,"xtransceiver_in_memory":True,"shared_catalogs_unchanged":True,
+                      "story_events_played":False,"published":False},sort_keys=True),flush=True)
     print(TAG,json.dumps({"maps":len(ids),"route":[9077,4002,9077],"steps":int(proof[2]),
                          "disk_reload":1,"travel_menu_choices":2,"existing_maps_outside_unova_untouched":len(unchanged),
-                         "candidate_story_scripts_mounted":False,"personal_saves":0,"published":False},sort_keys=True),flush=True)
+                         "candidate_story_scripts_mounted":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
