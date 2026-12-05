@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "8b928167fff69ba7432fc919f6a9c8f63d44510e",
+      "date": "2026-12-05T14:33:56-03:00",
+      "title": "feat(editor): unificar mapas regionais e editar eventos",
+      "category": "Novidades"
+    },
+    {
       "sha": "7bc61ec5033d92946b5757a502df2d1e92861ed5",
       "date": "2026-12-03T09:21:30-03:00",
       "title": "feat(site): destacar nove regiões, mapa interativo e lendários (#472)",
