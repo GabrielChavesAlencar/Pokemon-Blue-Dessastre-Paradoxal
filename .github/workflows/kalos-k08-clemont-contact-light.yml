@@ -25,6 +25,7 @@ jobs:
             /scripts/battle_polish/Regions.rb
             /server/ruby_marshal.py
             /site/public/data/regions.json
+            /data/regions/kalos/
             /qa/kalos_campaign/k08_high_id_transport_fixture.py
             /qa/kalos_campaign/check_k08_north_prism_ports.py
             /tests/kalos_campaign_k08_high_id_transport.rb
