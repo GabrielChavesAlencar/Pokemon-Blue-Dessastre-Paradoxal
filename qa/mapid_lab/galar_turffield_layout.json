@@ -1,0 +1,103 @@
+{
+  "schema": "blue-mapid-galar-turffield-sealed-v1",
+  "id": 7003,
+  "key": "galar:swsh:turffield",
+  "size": [
+    62,
+    44
+  ],
+  "marks": {
+    "route_4": [
+      36,
+      42
+    ],
+    "route_5": [
+      60,
+      24
+    ],
+    "stadium": [
+      39,
+      17
+    ],
+    "center": [
+      31,
+      37
+    ],
+    "western_viewpoint": [
+      15,
+      14
+    ],
+    "western_walk": [
+      24,
+      22
+    ],
+    "east_bridge": [
+      52,
+      24
+    ]
+  },
+  "sealed": {
+    "route_4": [
+      36,
+      43
+    ],
+    "route_5": [
+      61,
+      24
+    ],
+    "stadium": [
+      39,
+      16
+    ],
+    "center": [
+      31,
+      36
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "B.................................................FRRRF......B",
+    "B.................................................FRRRF......B",
+    "B..FFFFFFFFFFFFFFFFFFF............................FRRRF......B",
+    "B..F.................F............................FRRRF......B",
+    "B..F.....QQQQ........F............................FRRRF......B",
+    "B..F....Q....QQ......F............................FRRRF......B",
+    "B..F...........Q.....F............................FRRRF......B",
+    "B..F......QQ.QQQ.....F............................FRRRF......B",
+    "B..F....QQ..Q....QQ..F..........SSSSSSSSSSSSSSS...FRRRF......B",
+    "B..F...Q....QQ.QQ....F..........SSSSSSSSSSSSSSS...FRRRF......B",
+    "B..F..........Q......F..........SSSSSSSSSSSSSSS...FRRRF......B",
+    "B..FFFFFFFFF......FFFF..........SSSSSSSSSSSSSSS...FRRRF......B",
+    "B.............PPP...............SSSSSSSSSSSSSSS...FRRRF......B",
+    "B.............PPP...............SSSSSSSSSSSSSSS...FRRRF......B",
+    "B.............PPP...............SSSSSSSSSSSSSSS...FRRRF......B",
+    "B.............PPP...............SSSSSSSDSSSSSSS...FRRRF......B",
+    "B.............PPP.....................PPP.........FRRRF......B",
+    "B.FFFFFFFFFFFFPPP..FFFFFFFFFF.........PPP.........FRRRF......B",
+    "B.............PPP.....................PPP.........FRRRF......B",
+    "B.............PPP.....................PPP.........FRRRF......B",
+    "B.............PPPPPPPPPPPP............PPP.........FRRRF......B",
+    "B.............PPPPPPPPPPPP............PPP.........FRRRF......B",
+    "B.............PPPPPPPPPPPP............PPP.........XXXXX......B",
+    "B......................PPP............PPPPPPPPPPPPXXXXXPPPPPPB",
+    "B......................PPP............PPP.........XXXXX......B",
+    "B.FFFFFFFF.......FFFFFFPPP............PPP.........FRRRF......B",
+    "B......................PPPPPPPPPPPPPPPPPP.........FRRRF......B",
+    "B......................PPPPPPPPPPPPPPPPPP.........FRRRF......B",
+    "B......................PPPPPPPPPPPPPPPPPP.........FRRRF......B",
+    "B...FFFFFFFFFFFFFFFFF..............PPPPPP.........FRRRF......B",
+    "B....F..............F..............PPP............FRRRF......B",
+    "B....F..............F........CCCCC.PPP............FRRRF......B",
+    "B....F..............F........CCCCC.PPP............FRRRF......B",
+    "B...FFFFFFFFFFFFFFFF.........CCCCC.PPP............FRRRF......B",
+    "B............................CCCCC.PPP............FRRRF......B",
+    "B............................CCDCC.PPP............FRRRF......B",
+    "B..............................PPPPPPP............FRRRF......B",
+    "B..................................PPP............FRRRF......B",
+    "B..................................PPP............FRRRF......B",
+    "B..................................PPP............FRRRF......B",
+    "B..................................PPP............FRRRF......B",
+    "B..................................PPP............FRRRF......B",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

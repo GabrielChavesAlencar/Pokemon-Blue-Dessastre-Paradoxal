@@ -1,0 +1,22 @@
+name: MapID Galar - exterior selado de Turffield
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03b-turffield]
+    paths:
+      - '.github/workflows/mapid-galar-b03b-turffield.yml'
+      - 'qa/mapid_lab/galar_turffield*'
+      - 'qa/mapid_lab/test_galar_turffield.py'
+      - 'docs/galar/TURFFIELD_SELADO_B03B.md'
+permissions:
+  contents: read
+jobs:
+  validate-town:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03b-turffield'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir exterior, quatro barreiras, ponte e mirante
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_turffield.py
