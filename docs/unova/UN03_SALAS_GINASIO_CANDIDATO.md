@@ -11,3 +11,7 @@ Rascunho funcional de 23 × 31 células: entrada ao sul, guia no saguão, duas s
 | Ponto da batalha futura | (11,5) | Alcançável só depois das duas respostas. |
 
 As placas ficam nas colunas 6, 11 e 16, nas linhas 22 e 13. Resposta errada não avança; não se aciona a segunda sala a distância; voltar pela entrada não exige resolver nada de novo. Seleção de líder, equipes, batalha, medalha, esmeralda, Fennel e Cut continuam nos seus contratos separados. O ensaio não atribui MapID, não monta evento, não toca na Rota 2 e não representa aceitação ou campanha jogável. **4067 permanece só referência**, assim como 4066 e 4018. A próxima prova de geometria, quando elegível, deve escolher uma paleta de interior de uso comprovado e validar as duas direções sem abrir acesso da campanha.
+
+## Próxima verificação em fonte
+
+A receita provisória de paleta autoral do piloto gera três espécimes `RPG::Map` **somente em memória**, com as cortinas fechadas, a primeira aberta e ambas abertas. A prova compara as 2.139 células com o modelo da planta, verifica ida e volta pelo caminho e exige bordas fechadas. Não são gravados índices, arquivos de mapa, eventos de navegação, placas de interação ou ligações à cidade. Não confundir colisão em formato nativo com jogo rodando no motor.
