@@ -3,7 +3,7 @@ module PaldeaA03oSingleAction
   INTRO=PaldeaA03nPhysicalIntro
   CAPS={8027=>{401=>[17,19,394,391].freeze,402=>[26,3,394,391].freeze,
                403=>[26,25,394,0].freeze}.freeze,
-        8000=>{404=>[10,11,1994,0].freeze}.freeze
+        8000=>{404=>[10,11,1994,0].freeze}.freeze}.freeze
 
   class Transaction
     def initialize(order,id,adapter)
