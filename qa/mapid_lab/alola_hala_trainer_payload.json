@@ -1,0 +1,58 @@
+{
+  "scope": "detached_pbs_fixture_only",
+  "map": 6000,
+  "event": 1,
+  "trainer_key": [
+    "GENTLEMAN",
+    "Hala QA Melemele",
+    0
+  ],
+  "event_opcodes": [
+    0
+  ],
+  "activate": false,
+  "grant_rewards": false,
+  "region_travel": false,
+  "official_items": [
+    "ZRING"
+  ],
+  "portrait": "KANTO_GENTLEMAN_BATTLE_FRONT_FALLBACK",
+  "party": [
+    {
+      "species": "MACHOP",
+      "level": 15,
+      "ability": "GUTS",
+      "item": null,
+      "gender": "male",
+      "moves": [
+        "KARATECHOP",
+        "REVENGE",
+        "FOCUSENERGY"
+      ]
+    },
+    {
+      "species": "MAKUHITA",
+      "level": 15,
+      "ability": "THICKFAT",
+      "item": null,
+      "gender": "male",
+      "moves": [
+        "ARMTHRUST",
+        "SANDATTACK",
+        "FAKEOUT"
+      ]
+    },
+    {
+      "species": "CRABRAWLER",
+      "level": 16,
+      "ability": "IRONFIST",
+      "item": "FIGHTINIUMZ",
+      "gender": "male",
+      "moves": [
+        "PURSUIT",
+        "POWERUPPUNCH",
+        "LEER"
+      ]
+    }
+  ]
+}

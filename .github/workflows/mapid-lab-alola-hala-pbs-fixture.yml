@@ -1,0 +1,51 @@
+name: "Alola AL01ah - candidato PBS de Hala em memória"
+on:
+  push:
+    branches: [qa/mapid-alola-hala-pbs-fixture]
+    paths:
+      - 'qa/mapid_lab/alola_hala_trainer_payload*'
+      - '.github/workflows/mapid-lab-alola-hala-pbs-fixture.yml'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-al01ah-alola-hala-pbs
+  cancel-in-progress: true
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hala_trainer_payload*
+            qa/mapid_lab/alola_hala_grand_trial_contract*
+            qa/mapid_lab/alola_hala_iki_contact_fixture.py
+            qa/mapid_lab/alola_trainers_school.py
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/pbs.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_trainers_school_layout.json
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            qa/mapid_lab/registry.py
+            qa/mapid_lab/extended_registry.json
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/ensure_source.py
+            scripts/regions/pbs.py
+            server/ruby_marshal.py
+            data/regions/kanto-source.json
+      - name: "Validar elenco Ultra sem ativar a batalha"
+        run: |
+          python -B -m unittest discover -s qa/mapid_lab -p alola_hala_trainer_payload_test.py -v
+          python -B qa/mapid_lab/alola_hala_trainer_payload.py
+      - name: "Conferir o data pack fixado e o retrato Kanto já presente"
+        run: python -B qa/mapid_lab/alola_hala_trainer_payload.py --verify-stock
