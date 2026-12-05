@@ -14,3 +14,7 @@ A campanha publicada permanece intacta. O teste independente que pode produzir n
 ## Regressão de N em 05/12/2026
 
 [Windows 47554700822](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47554700822), job 145782142124, revisão `2e36999ded6cb34608b10f6fed99db7918c50973`: resultados reais 2,1 contra N; Rota 2 fechada antes e depois da derrota, aberta só após ganhar. Purrloin nível 7, Scratch/Growl, carteira e Canal intactos, 34 travessias, File A descartável reaberto sem repetir a batalha. O candidato comprovou ida e volta do agente e não tocou 983 mapas de fora de Unova. Este recibo supersede a lacuna de N na tabela. A próxima regressão é distinta: no quarto, a derrota para Bianca **deve** avançar a sequência, sem revanche; Cheren cura o time antes de lutar e só depois a mãe entrega Xtransceiver.
+
+## Regressão de Bianca no quarto em 05/12/2026
+
+[Windows 47555777728](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47555777728), job 145785545863, revisão `c76b3bf98b4771516fb7a76e92a39b36430d415b`: derrota real aceitou o duelo de Bianca uma vez, sem revanche; Cheren curou e venceu-se a batalha seguinte, depois a mãe entregou um Xtransceiver. Save de QA reaberto sem repetição. O próximo contraexemplo é distinto: Cheren também pode vencer o jogador, sem travar a entrega. Esse cenário deve usar o seletor da equipe de QA nos pontos em que o motor pedir, sem ignorar a cura ou injetar resultado de batalha.

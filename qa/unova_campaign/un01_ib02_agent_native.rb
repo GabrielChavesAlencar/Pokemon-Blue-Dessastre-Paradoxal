@@ -212,6 +212,15 @@ module BlueUnovaIB02QA
       raise "native battle refused the selected move" unless block_given? && yield(0)
     end
     def pbChooseTarget(*); 1; end
+    def pbPartyScreen(idxBattler,canCancel=false,*args,&choice)
+      return super unless BlueUnovaIB02QA.cheren_forced_switch?
+      battle=@battle
+      raise "unexpected forced switch prompt" unless choice && !canCancel &&
+        battle.battlers[idxBattler].fainted? && battle.pbParty(0).map(&:fainted?)==[true,false]
+      raise "native engine rejected the healthy replacement" unless choice.call(1,nil)
+      BlueUnovaIB02QA.record_cheren_switch
+      1
+    end
     def pbLevelUp(*args)
       @unova_qa_level_popup=true
       super
@@ -390,7 +399,17 @@ module BlueUnovaIB02QA
     @story_lines[handler]<<line
   end
 
+  def self.cheren_forced_switch?
+    @challenger=="Cheren" && @cheren_loss_arm
+  end
+
+  def self.record_cheren_switch
+    @cheren_switches+=1
+  end
+
   def self.setup_rival_drivers
+    @cheren_switches=0
+    @cheren_loss_arm=false
     @story_lines=Hash.new { |hash,key| hash[key]=[] }
     @rival_results=[]
     @route2_bianca_rosters=0
@@ -642,15 +661,24 @@ module BlueUnovaIB02QA
                "a loss in the bedroom allowed an unintended Bianca rematch")
     marker("actual Cheren heal and battle in bedroom")
     @challenger="Cheren"
-    # Damage the fixture only when the native event calls Cheren's handler.
-    # Poisoning it while walking can run the unrelated field faint dialog.
-    use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000,90) do
+    # Restrict only the QA party's moves. Cheren's untouched native heal and
+    # the engine's attacks/fainting decide the outcome, including replacement.
+    prepared_moves=$player.party.map { |pkmn| pkmn.moves.dup }
+    @cheren_loss_arm=true
+    use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000,115) do
       trace_line("Cheren event began after native Bianca loss")
-      control.moves.replace([Pokemon::Move.new(:EARTHQUAKE)])
-      $player.party.each { |pkmn| pkmn.hp=1; pkmn.status=:PARALYSIS }
+      $player.party.each do |pkmn|
+        pkmn.hp=1
+        pkmn.status=:PARALYSIS
+        pkmn.moves.replace([Pokemon::Move.new(:SPLASH)])
+      end
     end
+    @cheren_loss_arm=false
+    W.require!(@cheren_switches==1 && $player.able_pokemon_count>0,
+               "Cheren loss did not replace the fainted lead or prevented continuation")
+    $player.party.zip(prepared_moves).each { |pkmn,moves| pkmn.moves.replace(moves) }
     flags[BlueUnovaFirstCheren::DONE]=true
-    W.require!(@rival_results==[["Bianca",2],["Cheren",1]] && @rosters==2 &&
+    W.require!(@rival_results==[["Bianca",2],["Cheren",2]] && @rosters==2 &&
                @cheren_healed && BlueUnovaBiancaScene.progress==flags && $player.money==money,
                "Cheren heal/battle/flags/money differs: results=#{@rival_results.inspect} rosters=#{@rosters} " +
                "healed=#{@cheren_healed} flags=#{BlueUnovaBiancaScene.progress.inspect} money=#{money}->#{$player.money}")
@@ -713,7 +741,7 @@ module BlueUnovaIB02QA
     use_actor(BlueUnovaFirstN,BlueUnovaFirstN::APPROACH,4005)
     W.require!(BlueUnovaBiancaScene.progress==flags &&
                @story_lines[BlueUnovaPlasmaSpeech].empty? && @story_lines[BlueUnovaFirstN].empty? &&
-               @rival_results==[["Bianca",2],["Cheren",1]],"Plasma or N ignored the BW1 sequence")
+               @rival_results==[["Bianca",2],["Cheren",2]],"Plasma or N ignored the BW1 sequence")
     walk_door(edges,4005,4006)
     use_actor(BlueUnovaAccumulaCenter,BlueUnovaAccumulaCenter::POSITION,4006)
     flags[BlueUnovaAccumulaCenter::DONE]=true
@@ -736,7 +764,7 @@ module BlueUnovaIB02QA
       other.hp=0
     end
     @challenger=nil
-    n_retry=[["Bianca",2],["Cheren",1],["N",2]]
+    n_retry=[["Bianca",2],["Cheren",2],["N",2]]
     W.require!(@rival_results==n_retry && @rosters==3 &&
                BlueUnovaBiancaScene.progress==flags && $player.money==money &&
                Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
@@ -914,7 +942,7 @@ module BlueUnovaIB02QA
                  @story_lines[BlueUnovaBiancaScene].length,1,@capture_demos,5,
                  @story_lines[BlueUnovaRouteGroup].length,1,@capture_throws,
                  @story_lines[BlueUnovaAccumulaCenter].length,@story_lines[BlueUnovaPlasmaSpeech].length,1,
-                 shoes_before,corridor.length,1,@route2_bianca_rosters,1,@verified_portraits.size].join(","))
+                 shoes_before,corridor.length,1,@route2_bianca_rosters,1,@verified_portraits.size,@cheren_switches].join(","))
     end
   ensure
     scene.dispose if scene

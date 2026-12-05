@@ -206,10 +206,10 @@ def run(temp, overlay, mesa):
             raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+
                                "\n".join(traces)+"\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
-        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==30 and
-                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","2:1:2:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
+        require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==31 and
+                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","2:2:2:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
                 proof[12] in {"0","1"} and proof[13:20]==["1","3","1","1","5","2","1"] and proof[20] in {"1","2","3","4","5"} and proof[21:24]==["2","2","1"] and
-                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","2"] and
+                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","2","1"] and
                 re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){33}",proof[6]) is not None,
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
@@ -227,9 +227,10 @@ def run(temp, overlay, mesa):
                                      4001,4000,4001,4002,4078,4002,4003,4002,4004,4005,4006,4005,4047,4005,4004,4002],"door_steps":[int(n) for n in proof[6].split(":")],
                       "starter":"SNIVY","level":5,"grants":1,"from_npc":True,"disk_reload":1,
                       "canal_unchanged":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
-    print("UNOVA_IB02_BEDROOM_BIANCA_LOSS_CHEREN_HEAL_XTRANSCEIVER_NATIVE_OK",
-          json.dumps({"opponents":["OSHAWOTT:5","TEPIG:5"],"native_results":[2,1],
-                      "bianca_loss_advances":True,"bianca_rematch_blocked":True,"xtransceiver_blocked_before_cheren":True,
+    print("UNOVA_IB02_BEDROOM_BOTH_LOSSES_XTRANSCEIVER_NATIVE_RELOAD_OK",
+          json.dumps({"opponents":["OSHAWOTT:5","TEPIG:5"],"native_results":[2,2],
+                      "cheren_loss_advances":True,"native_forced_switches":int(proof[30]),
+                      "bianca_loss_advances":True,"bianca_rematch_blocked":True,"xtransceiver_absent_before_cheren":True,
                       "cheren_healed_before_battle":True,"xtransceiver_grants":1,
                       "native_stats_confirmations":int(proof[11]),
                       "rival_repeats":0,"reloaded":1,"canal_unchanged":True,
