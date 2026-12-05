@@ -1,4 +1,4 @@
-name: Unova - diagnóstico de fonte da cópia integrada
+name: Unova - disponibilidade da fonte e sintaxe da prova nativa
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -22,4 +22,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python qa/unova_campaign/un01_ib02_source_health.py
+      - name: Comprovar sintaxe sem abrir o jogo
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          ruby -c qa/unova_campaign/un01_ib02_agent_native.rb
+          PYTHONPATH=qa/unova_campaign python -c 'import sys; from un01_ib02_agent_native import native_guard; sys.stdout.buffer.write(native_guard())' | ruby -c
+          python -c 'from pathlib import Path; compile(Path("qa/unova_campaign/un01_ib02_hosted_baseline.py").read_bytes(), "hosted_baseline", "exec")'
+          echo UNOVA_IB02_NATIVE_PROBE_SYNTAX_ONLY
+      - name: Verificar a disponibilidade do arquivo oficial fixado
+        run: python qa/unova_campaign/un01_ib02_source_health.py
