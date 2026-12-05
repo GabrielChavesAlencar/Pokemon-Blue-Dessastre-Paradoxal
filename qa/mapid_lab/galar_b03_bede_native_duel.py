@@ -2,6 +2,7 @@
 from hashlib import file_digest, sha256
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import shutil
