@@ -1,0 +1,34 @@
+name: MapID Kanto - contrato de cura das poções
+on:
+  push:
+    branches: [qa/mapid-kanto-potion-contract]
+    paths:
+      - '.github/workflows/mapid-kanto-potion-contract.yml'
+      - 'scripts/battle_polish/Economy.rb'
+      - 'qa/potion/**'
+      - 'tests/test_battle_polish.py'
+permissions:
+  contents: read
+jobs:
+  fixed-potions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar integração do plugin sem alterar dados de jogo
+        run: PYTHONPATH=. python3 -B tests/test_battle_polish.py PolishInstallTests.test_installs_only_own_plugin_and_preserves_campaign
+      - name: Reproduzir o bug e verificar as descrições e os handlers do jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          dir="$(mktemp -d "$RUNNER_TEMP/blue-potion-contract.XXXXXXXX")"
+          curl --fail --location --retry 2 --max-time 45 "$base/Data/Scripts.rxdata" -o "$dir/Scripts.rxdata"
+          curl --fail --location --retry 2 --max-time 45 "$base/PBS/items.txt" -o "$dir/items.txt"
+          python3 -B qa/potion/extract_mapid_contract.py "$dir/Scripts.rxdata" "$dir/items.txt" "$dir/native.rb" "$dir/advertised.json"
+          ruby -c scripts/battle_polish/Economy.rb
+          for mode in 0 1; do
+            POTION_TEST_REBALANCE="$mode" ruby qa/potion/check_mapid_contract.rb "$dir/native.rb" scripts/battle_polish/Economy.rb "$dir/advertised.json"
+          done
