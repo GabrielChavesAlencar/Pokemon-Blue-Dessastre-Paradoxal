@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "edition": "USUM",
+  "school_exterior_id": 6030,
+  "interior_id": null,
+  "integration": false,
+  "required_pre_joseph": [
+    "hiromi",
+    "joey",
+    "mia"
+  ],
+  "students": {
+    "hiromi": {
+      "loc": "outer_walk",
+      "species": "BONSLY",
+      "form": 0,
+      "level": 7,
+      "item": null
+    },
+    "joey": {
+      "loc": "fenced_lawn",
+      "species": "GRIMER",
+      "form": 1,
+      "level": 7,
+      "item": null
+    },
+    "mia": {
+      "loc": "west_classroom_1f",
+      "species": "METAPOD",
+      "form": 0,
+      "level": 7,
+      "item": "ORANBERRY"
+    },
+    "joseph": {
+      "loc": "outdoor_court",
+      "species": "EKANS",
+      "form": 0,
+      "level": 8,
+      "item": null
+    }
+  },
+  "teacher": {
+    "loc": "stairs_2f",
+    "level": 10,
+    "local_starter_counter": {
+      "ROWLET": "LITTEN",
+      "LITTEN": "POPPLIO",
+      "POPPLIO": "ROWLET"
+    }
+  },
+  "door_roles": {
+    "side": "initial_classroom_path",
+    "front": "after_all_four_to_2f"
+  },
+  "rewards_enabled": false
+}
