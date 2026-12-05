@@ -1,0 +1,29 @@
+name: "Alola AL01ak - verificacao de pre-requisitos Story"
+on:
+  push:
+    branches: [qa/mapid-alola-hala-story-prerequisites]
+    paths:
+      - 'qa/mapid_lab/alola_hala_story_readiness*'
+      - '.github/workflows/mapid-lab-alola-hala-story-prerequisites.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hala_story_readiness*
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/extended_registry.json
+            qa/mapid_lab/alola_verdant_trial_source_contract.json
+            qa/mapid_lab/alola_hala_grand_trial_contract.json
+      - name: "Validar edicoes, donos e dados de fonte, sem conceder recompensas"
+        run: |
+          python -B -m unittest discover -s qa/mapid_lab -p alola_hala_story_readiness_test.py -v
+          python -B qa/mapid_lab/alola_hala_story_readiness.py --verify-stock
