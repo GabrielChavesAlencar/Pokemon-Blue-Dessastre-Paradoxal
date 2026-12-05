@@ -216,7 +216,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     clean()
     print("MAPID_PALDEA_A04N_KANTO_COMPILED_WITHOUT_ACTOR",flush=True)
     read_file=lambda rel:cabo.read(game,rel)
-    pose,story,gate,area,reg,catalog=detached.local_inputs()
+    pose,story,gate_config,area,reg,catalog=detached.local_inputs()
     old_index,_,_,art=cabo.anchor_pallet(read_file,"installed",expected_open_id=8012)
     expected_absent={8000,8001,8002,8012,8013,8014,8028,8029,8031}
     cabo.need(not expected_absent & old_index.keys(),"only the closed Area One actor context is allowed")
@@ -231,7 +231,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     for row in donor_assets["verified_roles"]:
         if row["path"] in active_sprite_paths:
             donor.verify_digest(read_file(row["path"]),row)
-    out,evidence=detached.compose(read_file,"installed",pose,donor_assets,story,gate,area,reg,catalog)
+    out,evidence=detached.compose(read_file,"installed",pose,donor_assets,story,gate_config,area,reg,catalog)
     ground,_=detached.binding.handoff.closed.area.prepare(read_file,"installed",area,reg,catalog)
     staged={INDEX:ground[INDEX],"Data/Map8012.rxdata":stage_events(out)}
     road=None
@@ -254,7 +254,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     cabo.need(set(final_index)==set(old_index)|ids and all(final_index[k]==v for k,v in old_index.items()),
               "fixture changed compiled index records")
     checks=[pose["gate_approach"],pose["closed_gate"],pose["player_point"],pose["candidate_actor_steps"]]
-    scenarios=case_rows(detached.roster(story,gate))
+    scenarios=case_rows(detached.roster(story,gate_config))
     cabo.need(cabo.json_read(cabo.ROOT/".blue-work/official-rules/references.json")==roster_native.ARCHIVE_LOCK,
          "no authenticated official rules roots for the actual battle")
 
