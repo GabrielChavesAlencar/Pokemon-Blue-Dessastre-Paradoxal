@@ -1,4 +1,4 @@
-name: "Kalos R12 replay exact historical 991 update"
+name: "Kalos R12 replay historical ZipArchive reference"
 'on':
   push:
     branches: [qa/mapid-regional-travel-kalos]
@@ -11,8 +11,8 @@ jobs:
       github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
       github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' &&
       github.event_name == 'push' &&
-      github.event.before == '143a41886931afd82a85218722b26b8450d6f45e' &&
-      github.event.head_commit.message == 'Kalos R12 replay exact historical 991 update'
-    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-991-update-replay.yml@0f7412bd68da92023cc5c3bbfb04894cb4665b33
+      github.event.before == '67cf1fb0cec7ca74ff84129aa317b8821062b421' &&
+      github.event.head_commit.message == 'Kalos R12 replay historical ZipArchive reference'
+    uses: GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/kalos-r12-991-update-replay.yml@babd354ec47fcc1e1b6b82b01516c0b1ded71dab
     with:
       approved_owned_runner: true
