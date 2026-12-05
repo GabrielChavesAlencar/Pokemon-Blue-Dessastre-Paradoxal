@@ -53,6 +53,8 @@ def run():
             licenses = system_sdk / "licenses"
             need(licenses.is_dir(), "runner_sdk_license_not_provisioned")
             shutil.copytree(licenses, sdk / "licenses")
+            shutil.copytree(system_sdk / "platform-tools", sdk / "platform-tools")
+            adb = sdk / "platform-tools/adb"
             env = dict(os.environ, HOME=str(home), ANDROID_PREFS_ROOT=str(home),
                        ANDROID_USER_HOME=str(home), ANDROID_EMULATOR_HOME=str(home),
                        ANDROID_AVD_HOME=str(avdhome), ANDROID_HOME=str(sdk), ANDROID_SDK_ROOT=str(sdk))
