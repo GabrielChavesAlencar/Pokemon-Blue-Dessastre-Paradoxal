@@ -35,3 +35,7 @@ de DLC em revisão separada, não prometer funcionalidade desligada.
 Toda entrega futura exige [GD04](GALAR_GD04_VALIDACAO_E_HANDOFF.md):
 mesma revisão Windows e Android pela fonte sem novo ZIP geral. Não
 avançar GL00–GL09 nesta etapa; tudo permanece `planned`/`NOT_RUN`.
+
+## Polimento visual depois do percurso jogável
+
+Começar por Rota 1 (7011), Postwick–Wedgehurst. Depois de validar o percurso e as conexões no motor, seguir o [roadmap de polimento de mapas regionais](POLIMENTO_VISUAL_MAPAS_REGIONAIS.md). Revisar composição e legibilidade com os tiles de Kanto sem alterar IDs, passabilidade, passagens ou eventos. Esta etapa é futura e não bloqueia o desenvolvimento atual.

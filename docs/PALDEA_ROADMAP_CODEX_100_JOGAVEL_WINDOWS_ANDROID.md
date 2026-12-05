@@ -44,3 +44,7 @@ duas campanhas ou dois registros de progresso.
 O [handoff PD04](PALDEA_PD04_VALIDACAO_E_HANDOFF.md) define aceitação;
 um lote exige Windows e Android pela fonte do mesmo produto antes do
 próximo. Nada de PL00–PL09 foi implementado. Tudo `planned`/`NOT_RUN`.
+
+## Polimento visual depois do percurso jogável
+
+Começar por Poco Path (8028), corredor inicial de Cabo Poco. Depois de validar o percurso e as conexões no motor, seguir o [roadmap de polimento de mapas regionais](POLIMENTO_VISUAL_MAPAS_REGIONAIS.md). Revisar composição e legibilidade com os tiles de Kanto sem alterar IDs, passabilidade, passagens ou eventos. Esta etapa é futura e não bloqueia o desenvolvimento atual.

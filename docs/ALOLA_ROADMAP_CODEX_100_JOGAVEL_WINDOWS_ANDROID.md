@@ -55,3 +55,7 @@ variações de Altar e Liga são estados próprios, não rotas numeradas.
 | Serviços 3DS × Blue | Fazer equivalentes offline só se projetados e autorizados; não exigir conexão desativada, nem inventar progresso por serviço indisponível. |
 
 Não iniciar AL00–AL09 neste trabalho documental.
+
+## Polimento visual depois do percurso jogável
+
+Começar por Rota 1 (6010), subida para Iki. Depois de validar o percurso e as conexões no motor, seguir o [roadmap de polimento de mapas regionais](POLIMENTO_VISUAL_MAPAS_REGIONAIS.md). Revisar composição e legibilidade com os tiles de Kanto sem alterar IDs, passabilidade, passagens ou eventos. Esta etapa é futura e não bloqueia o desenvolvimento atual.
