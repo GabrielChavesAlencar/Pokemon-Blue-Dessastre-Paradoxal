@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "scope": "sealed_beachfront_slice",
+  "key": "alola:usum:hauoli_city",
+  "reference_id": 6001,
+  "size": [
+    42,
+    30
+  ],
+  "ports": {
+    "route_01_east": false,
+    "shopping_west": false,
+    "sea": false
+  },
+  "anchors": {
+    "east_road": [
+      40,
+      10
+    ],
+    "west_road": [
+      1,
+      10
+    ],
+    "street_center": [
+      20,
+      10
+    ],
+    "ramp_head": [
+      31,
+      14
+    ],
+    "ramp_foot": [
+      31,
+      17
+    ],
+    "sand_view": [
+      19,
+      21
+    ],
+    "sea_stop": [
+      19,
+      23
+    ]
+  },
+  "facades": [
+    [
+      7,
+      5
+    ],
+    [
+      29,
+      5
+    ]
+  ],
+  "promenade": [
+    1,
+    9,
+    40,
+    13
+  ],
+  "ramp": [
+    31,
+    15
+  ],
+  "seawall_y": 24,
+  "water": [
+    1,
+    25,
+    40,
+    28
+  ],
+  "beach_plants": [
+    [
+      8,
+      19
+    ],
+    [
+      15,
+      22
+    ],
+    [
+      26,
+      20
+    ],
+    [
+      36,
+      21
+    ]
+  ],
+  "events": 0
+}
