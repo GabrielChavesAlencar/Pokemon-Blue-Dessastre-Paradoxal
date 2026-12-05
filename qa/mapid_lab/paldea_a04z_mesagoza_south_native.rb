@@ -35,7 +35,9 @@ module PaldeaA04zSouthGate
 
   def self.event_check(mid,hot=false)
     row=ENDS.fetch(mid)
-    need($game_map.map_id==mid && $game_map.events.keys.sort==KEYS.fetch(mid),"wrong fixture map or event inventory")
+    academy=(mid==8002 && ENV.fetch("BLUE_PALDEA_A04AB_ACADEMY","0")=="1")
+    keys=academy ? [301,302] : KEYS.fetch(mid)
+    need($game_map.map_id==mid && $game_map.events.keys.sort==keys,"wrong fixture map or event inventory")
     event=$game_map.events.fetch(GATE)
     want=[0,row[0],row[5],row[6],row[8],0]
     key=[mid,GATE,"D"]
@@ -151,6 +153,10 @@ module PaldeaA04zSouthGate
     @ticket={hero:$player.object_id,party:party_ids.freeze,outcome:want}.freeze
     count=cross(profile,8012)
     no_other_city_gate
+    if ENV.fetch("BLUE_PALDEA_A04AB_ACADEMY","0")=="1"
+      PaldeaA04abAcademy.prove(profile,nonce,label,want,party_ids)
+      no_other_city_gate
+    end
     count+=cross(profile,8002)
     @ticket=nil
     probe_closed(profile,"A04z verify return cap resealed")

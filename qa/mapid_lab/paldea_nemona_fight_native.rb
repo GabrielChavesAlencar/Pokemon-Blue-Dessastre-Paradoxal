@@ -246,9 +246,11 @@ module PaldeaNemonaFightNative
     road_mode=ENV.fetch("BLUE_PALDEA_A04O_WALK","0")=="1"
     combo_mode=ENV.fetch("BLUE_PALDEA_A04R_WITH_NURSE","0")=="1"
     gate_mode=ENV.fetch("BLUE_PALDEA_A04Z_SOUTH_GATE","0")=="1"
-    need((!combo_mode || road_mode) && (!gate_mode || !(road_mode || combo_mode)),
+    academy_mode=ENV.fetch("BLUE_PALDEA_A04AB_ACADEMY","0")=="1"
+    need((!combo_mode || road_mode) && (!gate_mode || !(road_mode || combo_mode)) && (!academy_mode || gate_mode),
          "separate controlled route fixtures")
     load "Data/paldea_a04z_mesagoza_south_native.rb" if gate_mode
+    load "Data/paldea_a04ab_academy_native.rb" if academy_mode
     if road_mode
       load "Data/paldea_a04o_nemona_los_platos_native.rb"
       road=PaldeaA04oNativeRoad.sealed_input
@@ -263,10 +265,12 @@ module PaldeaNemonaFightNative
     plan,cases=load_data("Data/blue-paldea-nemona-fight-native-route.dat")
     index=load_data("Data/MapInfos.rxdata")
     @case=cases.find { |row| row[0]==label }
-    blocked=[8000,8013,8014,8028,8029,8031]
+    blocked=[8000,8013,8014,8028,8029]
+    blocked<<8031 unless academy_mode
     blocked<<8002 unless gate_mode
     need(@case && plan==ENGINE::EXPECTED && index.fetch(8012).name=="South Province (Area One)" &&
          blocked.none? { |id| index.key?(id) } &&
+         (!academy_mode || index.fetch(8031).name=="Academy Entrance Hall") &&
          (!gate_mode || (PaldeaA04zSouthGate::EXPECTED[label]==@case[4] && index.fetch(8002).name=="Mesagoza")) &&
          (road_mode ? index.fetch(8001).name=="Los Platos" : !index.key?(8001)),
          "missing exact case or unrelated map")

@@ -22,6 +22,7 @@ MARKER = "MAPID_PALDEA_CP02_NATIVE_CABO_POCO_TERRACES_AND_COAST_OK"
 BRANCH = "refs/heads/qa/mapid-pilot-paldea-cabo-poco"
 A04Z_BRANCH = "refs/heads/qa/mapid-paldea-a04z-south-gate-proof"
 PILOT_REPOSITORY = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
+ACADEMY_BRANCH = "refs/heads/qa/mapid-paldea-a04ab-academy-native"
 PROBE = "paldea_cabo_poco_native.rb"
 ROUTE = "blue-paldea-cabo-poco-native-route.dat"
 # Waypoints force each staircase tile to be walked in each direction. Direction
@@ -233,24 +234,24 @@ def run(game, kanto_receipt, mesa, receipt):
     print(MARKER)
 
 
-def kanto_prepare_runner(*, allow_a04z=False):
+def kanto_prepare_runner(*, allow_a04z=False, allow_academy=False):
     if os.name != "nt" or os.getenv("GITHUB_ACTIONS") != "true":
         return False
     ref = os.getenv("GITHUB_REF")
     if ref == BRANCH:
         return True
-    return (allow_a04z and ref == A04Z_BRANCH
+    return (((allow_a04z and ref == A04Z_BRANCH) or (allow_academy and ref == ACADEMY_BRANCH))
             and os.getenv("GITHUB_REPOSITORY") == PILOT_REPOSITORY
             and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted")
 
 
-def prepare_kanto(receipt, *, allow_a04z=False):
+def prepare_kanto(receipt, *, allow_a04z=False, allow_academy=False):
     work = (ROOT/".blue-work").resolve(strict=True)
     source = (work/"frlg-source/Essentials FRLG").resolve(strict=True)
     out = work/"kanto-mapid-reindexed-178"
     base = (ROOT/"game").resolve(strict=True)
     runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
-    need(kanto_prepare_runner(allow_a04z=allow_a04z)
+    need(kanto_prepare_runner(allow_a04z=allow_a04z, allow_academy=allow_academy)
          and work.parent == ROOT and base.parent == ROOT and source.is_relative_to(work)
          and not os.path.lexists(out) and receipt.resolve().parent == runner and not os.path.lexists(receipt),
          "Kanto build requires a clean pilot runner")

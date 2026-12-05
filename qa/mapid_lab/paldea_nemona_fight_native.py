@@ -137,8 +137,11 @@ def inject(raw):
     return b"\x04\x08"+dump(rows)
 
 
-def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test=False):
-    gate = None
+def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test=False,academy_test=False):
+    gate = academy = None
+    cabo.need(not academy_test or south_gate_test,"Academy proof requires the proven south route")
+    if academy_test:
+        import paldea_a04ab_academy_stage as academy
     if south_gate_test:
         import paldea_a04z_mesagoza_south_gate as gate
     cabo.need(not south_gate_test or not (road_test or nurse_test),"south gate and the earlier town route are separate fixtures")
@@ -147,17 +150,18 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     receipt=receipt.resolve()
     cabo.need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and (not gate or (os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
                            and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted"))
-         and os.getenv("GITHUB_REF")==(gate.BASE if gate else BRANCH)
+         and os.getenv("GITHUB_REF")==(academy.BASE if academy else gate.BASE if gate else BRANCH)
          and game==(cabo.ROOT/".blue-work/kanto-mapid-reindexed-178").resolve()
          and receipt.parent==runner and not os.path.lexists(receipt),"runner/branch-only sealed proof")
     original=cabo.json_read(prior)
     cabo.need(original["marker"]==KANTO_MARKER and original["installed_in_sandbox"]==178,
               "missing exact Kanto predecessor")
     data=game/"Data"
-    ids=gate.IDS if gate else {8012,8001} if road_test else {8012}
+    ids=gate.IDS|{8031} if academy else gate.IDS if gate else {8012,8001} if road_test else {8012}
     cabo.need(not nurse_test or road_test,"nurse must use the verified roundtrip")
     dependencies=ADAPTERS+((ROAD_HELPER,ROAD_ENGINE) if road_test else ())+(
-        NURSE_HELPERS if nurse_test else ()) + ((gate.PROBE,ROAD_ENGINE) if gate else ())
+        NURSE_HELPERS if nurse_test else ()) + ((gate.PROBE,ROAD_ENGINE) if gate else ()) + (
+        (academy.PROBE,) if academy else ())
     error=data/"blue-paldea-nemona-fight-error.txt"
     for path in (data/PROBE,data/ROUTE,data/ROAD_DATA,error,data/"paldea_nemona_motion_native.rb",*(data/n for n in dependencies),*(data/f"Map{n}.rxdata" for n in ids)):
         cabo.need(not os.path.lexists(path),"old native fixture or occupied map path")
@@ -179,7 +183,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
         BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null",
         BLUE_PALDEA_A04O_WALK="1" if road_test else "0",
         BLUE_PALDEA_A04R_WITH_NURSE="1" if nurse_test else "0",
-        BLUE_PALDEA_A04Z_SOUTH_GATE="1" if gate else "0")
+        BLUE_PALDEA_A04Z_SOUTH_GATE="1" if gate else "0",
+        BLUE_PALDEA_A04AB_ACADEMY="1" if academy else "0")
 
     def execute(mode,witness,expected,attempts,case=None):
         for i in range(1,attempts+1):
@@ -250,6 +255,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
                   "compound route changed the witnessed exact rival")
     if gate:
         staged=gate.stage(read_file,staged,reg,catalog)
+    if academy:
+        staged,museum_art=academy.stage(read_file,staged,reg,catalog)
     final_index=cabo.loads(staged[INDEX])
     cabo.need(set(final_index)==set(old_index)|ids and all(final_index[k]==v for k,v in old_index.items()),
               "fixture changed compiled index records")
@@ -277,6 +284,8 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     if nurse_test:
         active_sprite_paths.add(compound.HEAL_SPRITE)
     share={*adapter_sources,connections,"Data/Tilesets.rxdata",f"Graphics/Tilesets/{art}.png",*active_sprite_paths}
+    if academy:
+        share.add(museum_art)
     share|={p.relative_to(game).as_posix() for p in data.glob("*.dat")}
     share|={p.relative_to(game).as_posix() for p in (game/"PBS").rglob("*.txt")}
     fingerprint=lambda: {rel:hashlib.sha256(cabo.read(game,rel)).hexdigest()
@@ -295,6 +304,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     print("MAPID_PALDEA_A04N_EXACT_FIGHT_STAGED_IN_SCRATCH",flush=True)
     observed=[]
     gate_proofs=[]
+    academy_proofs=[]
     selected=CASES[:2] if gate else CASES[:1] if road_test else CASES
     for c in selected:
         label=c["case"]
@@ -303,6 +313,9 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
         if gate:
             value=(profile/f"south-{label}.txt").read_text(encoding="ascii")
             gate_proofs.append(gate.verify_witness(value,nonce,c))
+        if academy:
+            value=(profile/f"academy-{label}.txt").read_text(encoding="ascii")
+            academy_proofs.append(academy.verify_witness(value,nonce,c))
         clean()
         cabo.need(fingerprint()==before and known_maps()==old_maps|{f"Data/Map{i}.rxdata" for i in ids} and
               all(cabo.read(game,name)==raw for name,raw in staged.items()),
@@ -318,8 +331,13 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
     if gate:
         cabo.need([r["decision"] for r in gate_proofs]==[1,2],"both native outcomes must authorize the same QA-only passage")
     import json
+    if academy:
+        cabo.need(len(academy_proofs)==2,"both witnessed battles must retain the closed-school roundtrip")
     with receipt.open("x",encoding="utf8") as out:
-        json.dump({"marker":gate.MARKER if gate else NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
+        json.dump({"marker":academy.MARKER if academy else gate.MARKER if gate else NURSE_MARKER if nurse_test else ROAD_MARKER if road_test else MARKER,
+            **({"native_academy_roundtrips":academy_proofs,"academy_static_walk_predecessor":"A04aa",
+                "school_scene_started":False,"treasure_hunt_started":False,"academy_reserved_maps_installed":0}
+               if academy else {}),
             **({"native_south_gate_roundtrips":gate_proofs,"fixture_transfers":4,"installed_external_links":0,
                 "campaign_starter_integrated":False,"other_city_caps_remained_closed":True} if gate else {}),
             "native_battles":observed,**({"native_healing_after_same_battle":nurse_result,
@@ -332,7 +350,9 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
             "verified_sprite_hashes":{v["role"]:v["sha256"] for v in donor_assets["verified_roles"]}},
              out,indent=2)
         out.write("\n")
-    if gate:
+    if academy:
+        print(academy.MARKER,"two 92-step Academy walks, four Academy touches, six closed-door refusals, no school or save",flush=True)
+    elif gate:
         print(gate.MARKER,"two completed native cases, four physical touch transfers, six closed-cap denials, no saves",flush=True)
     elif nurse_test:
         print(NURSE_MARKER,"104 steps, 2 native roads, Nemona/Tera and two real PP restored free after return",flush=True)
@@ -344,7 +364,9 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
 
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--prepare-kanto":
-        prepare_kanto(Path(sys.argv[2]), allow_a04z=True)
+        prepare_kanto(Path(sys.argv[2]), allow_a04z=True, allow_academy=True)
+    elif len(sys.argv)==6 and sys.argv[1]=="--mesagoza-academy-only":
+        run(*(Path(arg) for arg in sys.argv[2:]),south_gate_test=True,academy_test=True)
     elif len(sys.argv)==6 and sys.argv[1]=="--mesagoza-south-only":
         run(*(Path(arg) for arg in sys.argv[2:]),south_gate_test=True)
     elif len(sys.argv)==6 and sys.argv[1] in ("--los-platos","--los-platos-with-nurse"):
