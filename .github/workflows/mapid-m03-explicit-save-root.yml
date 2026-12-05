@@ -1,0 +1,22 @@
+name: MapID Android explicit QA save folder
+on:
+  push:
+    branches: ['qa/mapid-m03-joiplay-pilot-source']
+    paths:
+      - 'qa/mapid_lab/*android_m03_explicit_save_root.rb'
+      - '.github/workflows/mapid-m03-explicit-save-root.yml'
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate synthetic save folder contract
+        run: |
+          ruby -c qa/mapid_lab/android_m03_explicit_save_root.rb
+          ruby qa/mapid_lab/test_android_m03_explicit_save_root.rb
+          echo 'MAPID_M03_EXPLICIT_SAVE_ROOT_OK synthetic=true native=false installed=false'
