@@ -68,12 +68,16 @@ module BlueMapIDRegionalIdentityQA
     elsif defined?(CharacterSelectionScene) && r.is_a?(CharacterSelectionScene) && m == :pbMidScene
       need(MODE == "new" && @selected, "character selector outside the regional New Game")
       if call
+        mark("character_enter",r.instance_variable_get(:@index))
         need(r.instance_variable_get(:@index) == 0 && r.instance_variable_get(:@overworld).size >= 2,
              "the native character selector did not open with two choices and index 0")
-        @selector_index = r.instance_variable_get(:@overworld).index(CHARACTER)
+        choices = r.instance_variable_get(:@overworld)
+        mark("character_options",choices.join("|"))
+        @selector_index = choices.index(CHARACTER)
         need(@selector_index.is_a?(Integer), "authentic regional character is absent from the native menu")
         mark("character", @selector_index)
       else
+        mark("character_return",t.return_value)
         need(t.return_value == @selector_index, "native character confirmed the wrong option")
         mark("choice", @selector_index)
       end

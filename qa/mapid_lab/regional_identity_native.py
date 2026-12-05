@@ -29,15 +29,22 @@ def inject(raw):
     d.need(stream.i == len(raw) and len(entries) == 1, "unexpected installed Main archive")
     entry = entries[0]
     source = zlib.decompress(entry[2]).decode("utf-8")
-    anchor = "    Game.set_up_system"
+    anchor = "    # MAPID_PHYSICAL_RELEASE_PROVIDERS_BOUND"
     d.need(source.count(anchor) == 1 and "BlueMapIDRegionalIdentityQA" not in source, "invalid native bootstrap")
     hook = '''
-    begin
-      load "Data/regional_identity_native.rb"
-      BlueMapIDRegionalIdentityQA.install
-    rescue StandardError => error
-      File.binwrite(File.join(ENV.fetch("BLUE_MAPID_IDENTITY_PROOF"),"error.txt"),error.full_message)
-      exit! 1
+    if ENV["BLUE_MAPID_IDENTITY_PROOF"]
+      proof = ENV.fetch("BLUE_MAPID_IDENTITY_PROOF")
+      nonce = ENV.fetch("BLUE_MAPID_IDENTITY_NONCE")
+      begin
+        File.binwrite(File.join(proof,"bootstrap.txt"),nonce + ",main_enter")
+        load "Data/regional_identity_native.rb"
+        File.binwrite(File.join(proof,"bootstrap.txt"),nonce + ",sidecar_loaded")
+        BlueMapIDRegionalIdentityQA.install
+        File.binwrite(File.join(proof,"bootstrap.txt"),nonce + ",observer_installed")
+      rescue LoadError, SyntaxError, StandardError => error
+        File.binwrite(File.join(proof,"error.txt"),error.full_message)
+        exit! 1
+      end
     end
 '''
     entry[2] = RubyString(zlib.compress(source.replace(anchor, anchor + hook).encode("utf-8")))
@@ -84,6 +91,27 @@ def enter_identity(opening, option):
            "native character index or typed name differs")
 
 
+
+def report_failure(case, nonce, job, region, option, mode, started):
+    """Print bounded runner-only evidence before closing the owned process."""
+    print(f"MAPID_IDENTITY_DIAGNOSTIC region={region} choice={option} mode={mode} "
+          f"elapsed={time.monotonic() - started:.1f}s exit={job.poll(0)}", flush=True)
+    for path in sorted(case.glob("*.txt"))[:24]:
+        with path.open("rb") as stream:
+            line = stream.read(2500).decode("utf-8", errors="replace").strip()
+        if path.name == "error.txt":
+            print(f"MAPID_IDENTITY_RUBY_ERROR {line}", flush=True)
+        elif line.startswith(nonce + ","):
+            print(f"MAPID_IDENTITY_CUE {path.stem}={line[len(nonce) + 1:]}", flush=True)
+    log = case / "native.log"
+    if log.is_file():
+        with log.open("rb") as stream:
+            stream.seek(max(0, log.stat().st_size - 5000))
+            tail = stream.read(5000).decode("utf-8", errors="replace").strip()
+        if tail:
+            print(f"MAPID_IDENTITY_NATIVE_LOG {tail}", flush=True)
+
+
 def one_case(game, proof, saves, region, option):
     menu, pos = CASES[region]
     coordinate = ",".join(map(str, pos))
@@ -104,12 +132,15 @@ def one_case(game, proof, saves, region, option):
         if mode == "continue":
             runenv["BLUE_MAPID_IDENTITY_SAVED"] = ident
         with (case / "native.log").open("xb") as log, OwnedWindowsJob() as job:
+            started = time.monotonic()
             pid = job.start(game / "Game.exe", game, runenv, log, ())
             opening = Opening(job, pid, game, saves, case, nonce)
 
             def cue(key, expected=None, *, timeout=45, advance=False):
-                return wait(job, pid, game, slot, case, nonce, key, expected=expected,
-                            timeout=timeout, advance_title=advance)
+                value = wait(job, pid, game, slot, case, nonce, key, expected=expected,
+                             timeout=timeout, advance_title=advance)
+                print(f"MAPID_IDENTITY_STAGE region={region} choice={option} mode={mode} stage={key}", flush=True)
+                return value
 
             try:
                 if mode == "new":
@@ -141,6 +172,13 @@ def one_case(game, proof, saves, region, option):
                     cue("continued", ident, timeout=65)
                     cue("field_ready", coordinate)
                     d.need(job.poll(0) is None, "Continue stopped the owned game")
+            except Exception:
+                try:
+                    report_failure(case, nonce, job, region, option, mode, started)
+                except Exception as diagnostic_error:
+                    print(f"MAPID_IDENTITY_DIAGNOSTIC_ERROR {type(diagnostic_error).__name__}: {diagnostic_error}",
+                          flush=True)
+                raise
             finally:
                 if job.pids():
                     job.stop()
