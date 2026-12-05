@@ -56,7 +56,7 @@ jobs:
       - name: Compilar overlay e verificar só a viagem nativa de Unova
         env:
           GH_TOKEN: ${{ github.token }}
-          BLUE_UNOVA_QA_STARTER: TEPIG
+          BLUE_UNOVA_QA_STARTER: OSHAWOTT
         shell: pwsh
         run: |
           python qa/unova_campaign/un01_ib02_hosted_baseline.py
