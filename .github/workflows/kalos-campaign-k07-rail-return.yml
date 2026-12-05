@@ -1,0 +1,39 @@
+name: "Kalos · K07 retorno pela estação de Coumarine"
+'on':
+  push:
+    branches: [qa/kalos-k05-ambrette-restore-context]
+    paths:
+      - '.github/workflows/kalos-campaign-k07-rail-return.yml'
+      - 'tests/kalos_campaign_k07_rail.rb'
+      - 'tests/kalos_k07_rail_pages.py'
+      - 'scripts/regions/kalos_coumarine_rail.py'
+      - 'scripts/regions/KalosCoumarineRail.rb'
+permissions:
+  contents: read
+jobs:
+  source-rail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/
+            /server/ruby_marshal.py
+            /tests/kalos_campaign_k07_rail.rb
+            /tests/kalos_k07_rail_pages.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: b6315916340adb316231dd5329596bcc50d4bfe5
+          path: pinned-parent
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qa/mapid_lab/kalos_lab_candidate.json
+      - name: Testar os dois MapIDs e a autorização de subida sem motor
+        run: |
+          ruby -c scripts/regions/KalosCoumarineRail.rb
+          export KALOS_RAIL_SOURCE_PAGES="$RUNNER_TEMP/kalos-rail-source-pages.json"
+          PYTHONPATH=.:scripts/regions python3 -B tests/kalos_k07_rail_pages.py > "$KALOS_RAIL_SOURCE_PAGES"
+          ruby tests/kalos_campaign_k07_rail.rb

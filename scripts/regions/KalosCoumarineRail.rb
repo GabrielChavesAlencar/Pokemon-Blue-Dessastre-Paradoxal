@@ -50,13 +50,18 @@ module BlueKalosCoumarineRail
     return nil unless portal && portal.respond_to?(:list) && portal.id == 2 &&
                       portal.map_id == map.map_id && portal.name == name &&
                       [portal.x, portal.y] == platform && portal.list.is_a?(Array)
-    transfers = portal.list.select { |command| command.code == 201 }
-    return nil unless transfers.length == 1
-    args = transfers.first.parameters
+    gate, transfer, branch_end, condition_end, page_end = portal.list
+    return nil unless portal.list.length == 5 &&
+                      portal.list.all? { |cmd| cmd.respond_to?(:code) && cmd.respond_to?(:indent) && cmd.respond_to?(:parameters) } &&
+                      portal.list.map { |cmd| [cmd.code, cmd.indent] } ==
+                        [[111, 0], [201, 1], [0, 1], [412, 0], [0, 0]] &&
+                      gate.parameters == [12, "BlueKalosCoumarineRail.board?(:#{destination})"] &&
+                      [branch_end, condition_end, page_end].all? { |cmd| cmd.parameters == [] }
+    args = transfer.parameters
     return nil unless args.is_a?(Array) && args.length == 6 &&
                       args.all? { |n| n.is_a?(Integer) } && args[0] == 0 &&
                       station_ids?(destination, map.map_id, args[1]) &&
-                      args[2, 2] == arrival && args[4] == 2
+                      args[2, 2] == arrival && args[4, 2] == [2, 0]
     path = sprintf("Data/Map%03d.rxdata", args[1])
     return nil unless (defined?(pbRgssExists?) ? pbRgssExists?(path) : File.file?(path))
     [portal, args.dup]
@@ -67,7 +72,9 @@ module BlueKalosCoumarineRail
     return false unless PLATFORMS.key?(destination) && defined?(BlueKalosOpening)
     state = BlueKalosOpening.regional_state
     map, actor, temp = $game_map, $game_player, $game_temp
-    return false unless state && map && actor && temp && !temp.player_transferring
+    return false unless state && map && actor && actor.respond_to?(:x) && actor.respond_to?(:y) &&
+                        temp && !temp.player_transferring
+    position = [actor.x, actor.y]
     # The descent is an escape route. It needs a valid physical station and
     # native transfer, not the readiness marker or the outbound story record.
     local = flags if destination == :hill
@@ -86,6 +93,7 @@ module BlueKalosCoumarineRail
       return false unless BlueKalosOpening.regional_state.equal?(state) &&
                           $game_map.equal?(map) && $game_player.equal?(actor) &&
                           $game_temp.equal?(temp) && !temp.player_transferring &&
+                          [actor.x, actor.y] == position &&
                           actor.can_map_transfer_with_follower?
       return false if destination == :hill && !uphill_allowed?(local, map.map_id)
       current = station_transfer(destination, map)

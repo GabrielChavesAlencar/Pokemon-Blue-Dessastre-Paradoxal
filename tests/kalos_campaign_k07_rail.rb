@@ -18,14 +18,15 @@ module BlueKalosCoumarineCoast
   def self.flags; BlueKalosOpening.flags; end
 end
 require_relative "../scripts/regions/KalosCoumarineRail"
-Command=Struct.new(:code,:parameters)
+Command=Struct.new(:code,:parameters,:indent)
 Portal=Struct.new(:id,:map_id,:name,:x,:y,:list)
 Map=Struct.new(:map_id,:events)
-Actor=Struct.new(:event,:can_travel) do
+Actor=Struct.new(:event,:can_travel,:x,:y) do
   def pbFacingEvent(_); event; end
   def can_map_transfer_with_follower?; can_travel; end
 end
 Temp=Struct.new(:player_transferring)
+GENERATED=JSON.parse(File.read(ENV.fetch("KALOS_RAIL_SOURCE_PAGES")))
 def _INTL(text,*); text; end
 def pbMessage(*); nil; end
 def pbConfirmMessage(*)
@@ -39,9 +40,12 @@ def setup(direction,from,to)
   $PokemonGlobal=PokemonGlobalMetadata.new
   $PokemonGlobal.blue_regions={"version"=>1,"current"=>"KALOS"}
   name,tile,arrival=BlueKalosCoumarineRail::PLATFORMS.fetch(direction)
-  portal=Portal.new(2,from,name,*tile,[Command.new(111,[]),Command.new(201,[0,to,*arrival,2,0])])
+  source=GENERATED.fetch(direction.to_s)
+  list=source.fetch("commands").map { |code,indent,params| Command.new(code,params.dup,indent) }
+  list[1].parameters[1]=to
+  portal=Portal.new(2,from,name,*tile,list)
   $game_map=Map.new(from,{2=>portal})
-  $game_player=Actor.new(portal,true)
+  $game_player=Actor.new(portal,true,*source.fetch("standing"))
   $game_temp=Temp.new(false)
   $surf_queries=[]; $surf_allowed=false
   $confirm=true; $confirm_hook=nil; $prompts=0
@@ -54,6 +58,12 @@ check(pairs.size==2,"canonical station identity not unique")
 ids=pairs.to_h { |row| [row.fetch("symbol"),row.fetch("id")] }
 marina=ids.fetch("COUMARINE_ESTACAO_MARINA"); high=ids.fetch("COUMARINE_ESTACAO_ALTA")
 check(rail::MAPID_LAB_STATIONS=={hill:[marina,high],harbor:[high,marina]},"runtime pair diverges from pinned registry")
+GENERATED.each do |direction, row|
+  _, tile, arrival = rail::PLATFORMS.fetch(direction.to_sym)
+  check([row["from"],row["to"]] == rail::MAPID_LAB_STATIONS.fetch(direction.to_sym) &&
+        row["platform"] == tile && row.fetch("commands").fetch(1).fetch(2)[2,2] == arrival,
+        "generator and runtime disagree on #{direction}")
+end
 Dir.mktmpdir("kalos-k07-stations-fixture") do |fixture|
   Dir.chdir(fixture) do
     FileUtils.mkdir_p("Data")
@@ -79,7 +89,7 @@ Dir.mktmpdir("kalos-k07-stations-fixture") do |fixture|
     $surf_queries.clear
     check(rail.board?(:hill) && $surf_queries==[true,true] && $prompts==1,
           "correct mounted transfer descriptor refused")
-    $confirm_hook=-> { portal.list.last.parameters[1]=5042 }
+    $confirm_hook=-> { portal.list[1].parameters[1]=5042 }
     check(!rail.board?(:hill),"alternate registered Kalos ID consumed, expected exact station")
     [[marina,marina],[marina,23],[marina,999],[marina,5000],[marina,5003],
      [marina,5042],[marina,6000],[marina,9999],[marina,10000],[23,high],[high,marina]].each do |a,b|
@@ -88,18 +98,30 @@ Dir.mktmpdir("kalos-k07-stations-fixture") do |fixture|
             "invalid pair #{a}->#{b} was accepted")
     end
     portal=setup(:hill,marina,high); $surf_allowed=true
-    baseline=portal.list.last.parameters.dup
-    portal.list.last.parameters[2]+=1
+    baseline=portal.list[1].parameters.dup
+    portal.list[1].parameters[2]+=1
     check(!rail.board?(:hill), "wrong destination tile allowed")
-    portal.list.last.parameters.replace(baseline)
-    portal.list << portal.list.last
+    portal.list[1].parameters.replace(baseline)
+    portal.list << portal.list[1]
     check(!rail.board?(:hill), "duplicate Transfer Player allowed")
     portal.list.pop
+    portal.list[1].indent=0
+    check(!rail.board?(:hill),"unconditional Transfer Player accepted")
+    portal.list[1].indent=1
+    portal.list[1].parameters[5]=1
+    check(!rail.board?(:hill),"wrong authored arrival fade accepted")
+    portal.list[1].parameters[5]=0
     File.unlink(sprintf("Data/Map%03d.rxdata",high))
     check(!rail.board?(:hill), "missing destination fixture accepted")
     portal=setup(:harbor,high,marina)
     File.unlink(rail::READY_FILE)
     check(rail.board?(:harbor) && $surf_queries.empty?, "return escape blocked by forward story")
+    $confirm_hook=-> { $game_player.y+=1 }
+    check(!rail.board?(:harbor) && $surf_queries.empty?, "return after leaving platform still dispatched")
+    portal=setup(:harbor,high,marina)
+    $confirm_hook=-> { portal.list[0].parameters[1]="BlueKalosCoumarineRail.board?(:hill)" }
+    check(!rail.board?(:harbor),"return page changed to uphill while the player confirmed")
+    setup(:harbor,high,marina)
     $confirm=false
     check(!rail.board?(:harbor), "return cancellation still dispatched")
     setup(:hill,23,25)
@@ -109,4 +131,4 @@ Dir.mktmpdir("kalos-k07-stations-fixture") do |fixture|
     check(rail.board?(:harbor) && $surf_queries.empty?, "legacy return no longer accepted")
   end
 end
-puts "KALOS_K07_SOURCE_RAIL_MAPID_OK canonical=5041_to_5040_and_return surf=before_after escape=preserved legacy=unchanged cross_block=denied"
+puts "KALOS_K07_SOURCE_RAIL_MAPID_OK canonical=5041_to_5040_and_return surf=before_after escape=preserved return_page_exact=1 stale_platform_denied=1 legacy=unchanged cross_block=denied"
