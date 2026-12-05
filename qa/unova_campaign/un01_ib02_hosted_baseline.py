@@ -17,6 +17,7 @@ def run():
     from scripts.mapid_windows.stage_checkout import stage_recipe
     from un01_ib02_index_audit import run as attest
     from un01_ib02_index_projection import project
+    from un01_ib02_unova_overlay import build
     import json
     temp=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     seven=(Path(os.environ["ProgramFiles"])/"7-Zip"/"7z.exe").resolve(strict=True)
@@ -31,6 +32,8 @@ def run():
     print("UNOVA_IB02_DISPOSABLE_INDEX_ATTESTED",json.dumps(receipt,sort_keys=True),flush=True)
     result=project((stage/"Data/MapInfos.rxdata").read_bytes(),receipt)
     print("UNOVA_IB02_REAL_BASELINE_INDEX_PROJECTION_QA_ONLY",json.dumps(result,sort_keys=True),flush=True)
+    overlay=build(temp,stage,receipt,result)
+    print("UNOVA_IB02_PRIVATE_992_OVERLAY_COMPILED_ONLY",json.dumps(overlay,sort_keys=True),flush=True)
 
 if __name__=="__main__":
     run()
