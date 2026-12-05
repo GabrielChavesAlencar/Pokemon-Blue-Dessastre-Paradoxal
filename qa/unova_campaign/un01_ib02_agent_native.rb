@@ -351,8 +351,8 @@ module BlueUnovaIB02QA
   def self.check_native_challenger(args)
     trace_line("native battle entered #{@challenger}")
     foe=args.first
-    if BlueUnovaKantoPlaceholders::PORTRAITS.key?(foe.trainer_type)
-      stem=BlueUnovaKantoPlaceholders::PORTRAITS.fetch(foe.trainer_type)
+    if BlueUnovaOriginalPlaceholders::PORTRAITS.key?(foe.trainer_type)
+      stem=BlueUnovaOriginalPlaceholders::PORTRAITS.fetch(foe.trainer_type)
       path=GameData::TrainerType.front_sprite_filename(foe.trainer_type)
       W.require!(path && File.basename(path,".png")==stem,"native placeholder portrait mismatch")
       @verified_portraits[foe.trainer_type]=stem
@@ -580,7 +580,8 @@ module BlueUnovaIB02QA
     load "Data/blue-unova-ib02-story.rb"
     BlueUnovaBedroomPrize.install
     BlueUnovaRoute1Demo.install
-    BlueUnovaKantoPlaceholders.install
+    BlueUnovaOriginalPlaceholders.install
+    BlueUnovaOriginalPlaceholders.native_bitmap_checks
     BlueUnovaMomXtransceiver.load_overlay_item!
     check_story_catalog
     $data_system.start_map_id=9077
@@ -944,7 +945,7 @@ module BlueUnovaIB02QA
                BlueUnovaBiancaScene.progress==flags && Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal &&
                @choices==2 && inbound+outbound>0,
                "native return, party or travel history differs")
-    W.require!(@verified_portraits==BlueUnovaKantoPlaceholders::PORTRAITS,"expected both Kanto aliases in native battles")
+    W.require!(@verified_portraits==BlueUnovaOriginalPlaceholders::PORTRAITS,"expected three original aliases in native battles")
     File.open(File.join(@profile,"agent-proof.txt"),"wbx") do |out|
       out.write([nonce,"9077:4002:9077",inbound+outbound,1,@choices,1,
                  @prologue_door_steps.join(":"),@starter_choices,@rival_results.map(&:last).join(":"),

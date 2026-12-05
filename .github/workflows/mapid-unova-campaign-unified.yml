@@ -37,6 +37,8 @@ jobs:
           python qa/unova_campaign/un01_rollout_readiness.py "$tree"
           python qa/unova_campaign/un01_reuse_preflight.py "$tree"
           python qa/unova_campaign/un01_integrated_agent_shape.py
+          python qa/unova_campaign/un01_ib02_original_art.py "$RUNNER_TEMP/blue-unova-original-sprites-preview"
+          ruby -c qa/unova_campaign/un01_ib02_original_art.rb
           PYTHONPATH=. python qa/unova_campaign/un02_android_parity_preflight.py
           python qa/unova_campaign/legendary_pair_contract.py
           python qa/unova_campaign/un02_prologue_preflight.py
@@ -91,5 +93,13 @@ jobs:
         with:
           name: unova-bianca-casa-alternativa-blue
           path: ${{ runner.temp }}/blue-unova-house-blue-preview/casa-bianca-previa.svg
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Disponibilizar prévia dos sprites provisórios originais
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-sprites-provisorios-originais
+          path: ${{ runner.temp }}/blue-unova-original-sprites-preview
           if-no-files-found: error
           retention-days: 14

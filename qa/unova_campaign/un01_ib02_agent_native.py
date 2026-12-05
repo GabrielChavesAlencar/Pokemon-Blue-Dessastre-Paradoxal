@@ -156,8 +156,11 @@ def run(temp, overlay, mesa):
     runtime.rename(game)
     ids,changed,unchanged=native_index(game,overlay)
     from un01_ib02_story_bundle import compose
-    from un01_ib02_kanto_art import attest_art
-    attest_art(game)
+    from un01_ib02_original_art import assets, audit
+    art_report=audit()
+    art_files=assets()
+    for rel,raw in art_files.items():
+        write_new(game/rel,raw)
     bundle,bundle_receipt,story_config=compose(game)
     data=game/"Data"
     type_catalogs=[n for n in ("trainer_types.dat","trainertypes.dat") if (data/n).is_file()]
@@ -213,7 +216,7 @@ def run(temp, overlay, mesa):
         require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==32 and
                 proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","2:2:2:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
                 proof[12] in {"0","1"} and proof[13:20]==["1","3","1","1","5","2","1"] and proof[20] in {"1","2","3","4","5"} and proof[21:24]==["2","2","1"] and
-                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","2","1",starter] and
+                proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","3","1",starter] and
                 re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){33}",proof[6]) is not None,
                 "native itinerary/reload receipt mismatch")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in unchanged.items()),
@@ -222,6 +225,8 @@ def run(temp, overlay, mesa):
             "engine changed the compiled Unova overlay")
     require(all(digest((game/"Data"/n).read_bytes())==d for n,d in catalogs.items()),
             "runtime rewrote shared item or trainer catalogs")
+    require(all((game/rel).read_bytes()==raw for rel,raw in art_files.items()),
+            "native run modified provisional image bytes")
     scripts.write_bytes(original)
     print("UNOVA_IB02_STORY_BUNDLE_NATIVE_LOAD_ONLY",
           json.dumps({**bundle_receipt,"xtransceiver_in_memory":True,"shared_catalogs_unchanged":True,
@@ -264,10 +269,10 @@ def run(temp, overlay, mesa):
                       "effective_opponents":["LILLIPUP:7",f"{bianca}:7"],"native_results":[2,1],
                       "first_loss_did_not_advance":True,"repeats":0,"striaton_closed":True,
                       "disk_reload":1,"personal_saves":0,"published":False},sort_keys=True),flush=True)
-    print("UNOVA_IB02_KANTO_VISUAL_PLACEHOLDERS_NATIVE_OK",
-          json.dumps({"direct_source":"Decades pinned checkout","assets_verified":4,"portraits_resolved":int(proof[29]),
-                      "bw1_identity_unchanged":True,"authored_files_copied":0,
-                      "rights_for_public_distribution_proven":False,"published":False},sort_keys=True),flush=True)
+    print("UNOVA_UN01_ORIGINAL_PLACEHOLDERS_NATIVE_992_OK",
+          json.dumps({**art_report,"native_bitmaps":len(art_files),"portraits_in_real_battles":int(proof[29]),
+                      "bw1_identity_unchanged":True,"door_traversals":34,"native_reloads":1,
+                      "other_maps_preserved":len(unchanged),"published":False},sort_keys=True),flush=True)
     print("UNOVA_IB02_CHOSEN_STARTER_END_TO_END_NATIVE_OK",
           json.dumps({"starter":starter,"opponents_in_bedroom":[bianca,cheren],"bianca_route2_partner":bianca,
                       "one_grant":True,"same_starter_after_reload":True,"native_save_fixture":True,
