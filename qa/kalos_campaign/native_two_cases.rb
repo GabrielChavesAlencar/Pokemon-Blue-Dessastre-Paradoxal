@@ -163,6 +163,39 @@ module KalosLaverreFactoryScientistsWindowsProof
     end
   end
 
+  # The stock non-single command phase opens even :User/0 target boxes.
+  # Confirm its real cursor once from the stock selector, never choose a foe
+  # for Splash or write a battle choice/turn/outcome from the QA harness.
+  CALEM_TARGETS=[]
+  def self.with_calem_splash_confirm
+    check(!WIN && @calem_cursor.nil?,"unexpected/nested native target input")
+    @calem_cursor={deadline:System.uptime+8,used:false}
+    begin
+      index=yield
+      check(@calem_cursor[:used],"native Splash target did not consume Use")
+      index
+    ensure
+      @calem_cursor=nil
+    end
+  end
+  def self.check_calem_target_deadline!
+    check(System.uptime<@calem_cursor[:deadline],"native Splash target not confirmable") if @calem_cursor
+  end
+  def self.confirm_calem_splash?
+    return false if !@calem_cursor || @calem_cursor[:used]
+    check_calem_target_deadline!
+    @calem_cursor[:used]=true
+  end
+  module NativeTargetInput
+    def trigger?(key)
+      if key==Input::USE && caller_locations(1,1).first&.base_label=="pbChooseTarget" &&
+         KalosLaverreFactoryScientistsWindowsProof.confirm_calem_splash?
+        return true
+      end
+      super
+    end
+  end
+
   module NativeInputs
     def pbStartBattle(battle)
       super
@@ -202,6 +235,7 @@ module KalosLaverreFactoryScientistsWindowsProof
     # Acknowledge only actual pauses of this scene's current native message.
     def pbUpdate(cw=nil)
       result=super
+      KalosLaverreFactoryScientistsWindowsProof.check_calem_target_deadline! unless WIN
       scope=@qa_message_scope
       return result unless scope && cw && cw.equal?(scope.fetch(:window))
       KalosLaverreFactoryScientistsWindowsProof.check(System.uptime<scope.fetch(:deadline),
@@ -240,7 +274,24 @@ module KalosLaverreFactoryScientistsWindowsProof
     def pbDisplayPausedMessage(text,&block); pbDisplayMessage(text,false,&block); end
     def pbDisplayConfirmMessage(*); false; end
     def pbShowCommands(*); raise "Unmodeled native factory scientists battle UI"; end
-    def pbChooseTarget(idx,target_data,*)
+    def pbChooseTarget(idx,target_data,*args)
+      unless WIN
+        choice=@battle.choices[idx]
+        battler=@battle.battlers[idx]
+        texts=pbCreateTargetTexts(idx,target_data)
+        first=pbFirstTarget(idx,target_data)
+        KalosLaverreFactoryScientistsWindowsProof.check(@battle.pbOwnedByPlayer?(idx) &&
+          battler && !battler.fainted? && battler.species==:MAGIKARP && choice[0]==:UseMove &&
+          choice[2] && choice[2].id==:SPLASH &&
+          target_data.equal?(GameData::Target.get(:User)) && target_data.num_targets==0 &&
+          first==idx && texts.each_index.select { |i| texts[i] && !texts[i].empty? }==[idx],
+          "native Splash target/ownership changed")
+        result=KalosLaverreFactoryScientistsWindowsProof.with_calem_splash_confirm { super(idx,target_data,*args) }
+        KalosLaverreFactoryScientistsWindowsProof.check(result==first,"native Splash cursor selected wrong target")
+        CALEM_TARGETS << result
+        KalosLaverreFactoryScientistsWindowsProof.trace("KALOS_FACTORY_CALEM_SPLASH_NATIVE_TARGET_OK idx=#{idx} stock_cursor=1")
+        return result
+      end
       target=@battle.allOtherSideBattlers(idx).select { |b| b.hp>0 }.min_by(&:index)
       KalosLaverreFactoryScientistsWindowsProof.check(@battle.pbOwnedByPlayer?(idx) && target &&
         target_data.num_targets==1,"unexpected native double target")
@@ -400,6 +451,7 @@ module KalosLaverreFactoryScientistsWindowsProof
     factory.define_singleton_method(:pbMessage) { |text,*| KalosLaverreFactoryScientistsWindowsProof.record(text) }
     check(factory.method(:pbConfirmMessage).owner==Object,"original confirmation receiver unavailable")
     factory.define_singleton_method(:pbConfirmMessage) { |text,*| KalosLaverreFactoryScientistsWindowsProof.confirm(text) }
+    Input.singleton_class.prepend(NativeTargetInput) unless WIN
     PBDebug.singleton_class.prepend(FaultWitness)
     TrainerBattle.singleton_class.prepend(LoaderWitness)
     BattleCreationHelperMethods.singleton_class.prepend(SceneWitness)
@@ -475,7 +527,7 @@ module KalosLaverreFactoryScientistsWindowsProof
             phase=1
           else
             total=$player.money-money
-            check(result[0,2]==[2,2] && result[3].any? { |hp| hp>0 } && @dialogue==[no_art] &&
+            check(!CALEM_TARGETS.empty? && result[0,2]==[2,2] && result[3].any? { |hp| hp>0 } && @dialogue==[no_art] &&
               Marshal.dump(flags)==phases[0] && !factory.combat_complete? &&
               !factory.factory_safe? && total<=0 && $stats.battle_money_gained==money_stat &&
               PAYOUT_MESSAGES.empty?,"natural defeat must return without a win, payout, or receipt")
