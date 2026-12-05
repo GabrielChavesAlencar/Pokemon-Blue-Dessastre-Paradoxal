@@ -75,7 +75,8 @@ def check_game(game,prior,mesa,out,fixture=None):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     expected=(cabo.ROOT/".blue-work/kanto-mapid-reindexed-178").resolve(strict=True)
     game=game.resolve(strict=True)
-    cabo.need(kanto_prepare_runner(allow_home=fixture is None,allow_first_mom=fixture is not None) and
+    cabo.need(kanto_prepare_runner(allow_home=fixture is None,allow_first_mom=fixture is not None and not hasattr(fixture,"CLAVELL_MODE"),
+                                allow_clavell=fixture is not None and hasattr(fixture,"CLAVELL_MODE")) and
               os.getenv("GITHUB_REF")== (fixture.BRANCH if fixture else home.BRANCH) and
               os.getenv("GITHUB_REPOSITORY")==PILOT_REPOSITORY and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
               game==expected and game.is_relative_to(cabo.ROOT) and out.resolve().parent==runner and
@@ -99,7 +100,8 @@ def launch(game,profile,nonce,mode,witness,expected_parser,attempts,fixture=None
         BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE=mode,BLUE_PALDEA_A04AB_ACADEMY="1" if mode=="prepare" else "0",
         BLUE_PALDEA_HOME_8027_QA="1",GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     if fixture and mode=="home":
-        env.update(BLUE_PALDEA_HOME_PROLOGUE_QA="1",BLUE_PALDEA_A03P_FIRST_MOM="1")
+        env.update(BLUE_PALDEA_HOME_PROLOGUE_QA="1",BLUE_PALDEA_A03P_FIRST_MOM="0",BLUE_PALDEA_A03Q_CLAVELL="0")
+        env["BLUE_PALDEA_A03Q_CLAVELL" if hasattr(fixture,"CLAVELL_MODE") else "BLUE_PALDEA_A03P_FIRST_MOM"]="1"
     for i in range(1,attempts+1):
         with (profile/f"process-{mode}-{i}.txt").open("xb") as log:
             p=subprocess.Popen([str(game/"Game.exe")],cwd=game,stdin=subprocess.DEVNULL,
@@ -185,6 +187,8 @@ def run(game,prior,mesa,receipt,fixture=None):
     if fixture:
         cabo.need(read(fixture.FRONT_ACTION_PLUGIN)==hotfix,"compiler changed the verified Action hotfix source")
         shared.add(fixture.FRONT_ACTION_PLUGIN)
+        if hasattr(fixture,"CLAVELL_MODE"):
+            shared.add(fixture.CLAVELL_PNG)
     shared|={p.relative_to(game).as_posix() for p in data.glob("*.dat")}
     shared|={p.relative_to(game).as_posix() for p in (game/"PBS").rglob("*.txt")}
     fingerprint=lambda:{rel:hashlib.sha256(read(rel)).hexdigest() for rel in sorted(compiled_maps|shared)}
@@ -209,7 +213,7 @@ def run(game,prior,mesa,receipt,fixture=None):
                    "checkpoint_or_owner_enabled":False,"published":False,"campaign_accepted":False},f,indent=2)
         f.write("\n")
     if fixture:
-        print(fixture.MARKER,"one real Mom Action, 29 native steps, one staircase touch, no save, no starter or owner")
+        print(fixture.MARKER,f"native evidence: {observed}; no starter or owner")
     else:
         print(home.MARKER,"native 106 steps, four door/stair touches, six cold refusals, no save or regional ownership change")
 
@@ -217,15 +221,20 @@ def run(game,prior,mesa,receipt,fixture=None):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prepare-kanto",type=Path)
-    p.add_argument("--first-mom",action="store_true")
+    scene=p.add_mutually_exclusive_group()
+    scene.add_argument("--first-mom",action="store_true")
+    scene.add_argument("--clavell",action="store_true")
     p.add_argument("paths",type=Path,nargs="*")
     args=p.parse_args()
     fixture=None
     if args.first_mom:
         import paldea_a03p_first_mom_native_stage as fixture
+    elif args.clavell:
+        import paldea_a03q_clavell_native_stage as fixture
     if args.prepare_kanto is not None and not args.paths:
         cabo.need(os.getenv("GITHUB_REF")== (fixture.BRANCH if fixture else home.BRANCH),"wrong hosted home branch")
-        prepare_kanto(args.prepare_kanto,allow_home=fixture is None,allow_first_mom=fixture is not None)
+        prepare_kanto(args.prepare_kanto,allow_home=fixture is None,allow_first_mom=args.first_mom,
+                      allow_clavell=args.clavell)
     elif args.prepare_kanto is None and len(args.paths)==4:
         run(*args.paths,fixture=fixture)
     else:

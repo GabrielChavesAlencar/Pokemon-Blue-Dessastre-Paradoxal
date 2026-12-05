@@ -23,3 +23,9 @@ jobs:
           python3 -B qa/mapid_lab/test_paldea_a03p_first_mom_stage.py -v
           ruby qa/mapid_lab/test_paldea_a03o_single_action.rb
           ruby qa/mapid_lab/test_paldea_a03p_dialogue_gate.rb
+          python3 -B qa/mapid_lab/test_paldea_a03q_clavell_native_stage.py -v
+          python3 -B qa/mapid_lab/test_paldea_a03l_player_home_boot.py -v
+          ruby -c qa/mapid_lab/paldea_a03p_first_mom_native_boot.rb
+          ruby -c qa/mapid_lab/paldea_a03q_clavell_native_boot.rb
+          ruby -c qa/mapid_lab/paldea_a03o_single_action.rb
+          ruby qa/mapid_lab/test_paldea_a03q_clavell_scope.rb

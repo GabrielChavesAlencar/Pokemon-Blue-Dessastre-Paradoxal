@@ -89,14 +89,14 @@ module PaldeaA03oSingleAction
     def ready?
       return false unless ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_ENVIRONMENT"]=="github-hosted" &&
         ENV["GITHUB_REPOSITORY"]=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
-        ENV["GITHUB_REF"]==INTRO::BRANCH && ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
-        ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" && @id==451 && @map_id==8027 &&
+        ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
+        PaldeaA03lHomeNative.intro_ids.include?(@id) && @map_id==8027 &&
         $scene.is_a?(Scene_Map) && $player.object_id==@watch[0] && $player.party.empty? &&
         File.realpath(SaveData::SAVE_DIR).casecmp?(@watch[1]) && Dir.empty?(@watch[1]) && !$DEBUG &&
         !$game_player.through && !$game_temp.player_transferring && !$game_temp.in_battle &&
         $game_temp.common_event_id==0 && @flags.is_a?(Hash) && pose==[@map_id,@x,@y,@dir] &&
         !@interp.running? && @event && [@event.x,@event.y]==[@ax,@ay]
-      eids=[451]
+      eids=PaldeaA03lHomeNative.intro_ids
       $game_map.events.keys.sort==(eids+CAPS.fetch(@map_id).keys).sort &&
         owners.none? { |k| @flags.key?(k) } && eids.all? { |k| dormant($game_map.events[k]) } && caps_cold?
     end

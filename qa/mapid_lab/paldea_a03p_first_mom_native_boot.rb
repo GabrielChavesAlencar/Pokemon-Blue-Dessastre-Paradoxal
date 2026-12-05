@@ -11,13 +11,15 @@ module PaldeaA03pFirstMomBoot
   # Permit a single Use only after the real letter-by-letter message has
   # finished. No trigger during walking, a menu, another message, or a pause.
   class DialogueGate
-    attr_reader :shown,:used
-    def initialize
+    attr_reader :shown,:used,:id
+    def initialize(id=451)
+      raise "unapproved prologue dialogue gate" unless [451,452].include?(id)
+      @id=id
       @shown=@used=0
     end
     def watch(window,text,letterbyletter,commands)
       raise "not the exact one-line Mom dialogue" unless @shown==0 && !@window &&
-        text==INTRO::LINES.fetch(451) && letterbyletter==true && commands.nil?
+        text==INTRO::LINES.fetch(@id) && letterbyletter==true && commands.nil?
       @window=window
       @shown+=1
       begin
@@ -51,12 +53,14 @@ module PaldeaA03pFirstMomBoot
   end
 
   def self.live_gate
-    return nil unless @gate && HOME.first_mom_fixture? &&
-      HOME::WALK.position==[8027,22,9] && $game_player.direction==8
+    return nil unless @gate && HOME.intro_ids.include?(@gate.id)
+    id=@gate.id
+    mid,_ax,_ay,x,y,d=INTRO::ROWS.fetch(id)
+    return nil unless HOME::WALK.position==[mid,x,y] && $game_player.direction==d
     i=pbMapInterpreter
-    e=$game_map.events[451]
-    return nil unless e && i.running? && i.instance_variable_get(:@event_id)==451 &&
-      i.get_self.equal?(e) && $game_self_switches[[8027,451,"C"]]
+    e=$game_map.events[id]
+    return nil unless e && i.running? && i.instance_variable_get(:@event_id)==id &&
+      i.get_self.equal?(e) && $game_self_switches[[mid,id,"C"]]
     @gate
   end
 
@@ -108,6 +112,9 @@ module PaldeaA03pFirstMomBoot
       HOME::WALK.position==[8027,22,9] && $game_player.direction==8 &&
       !$game_map.events.values.any?(&:starting) && before==protected && Dir.empty?(saves),
       "dialogue replay, next scene, attempted save or persistent state drift")
+    if HOME.intro_ids==[451,452]
+      return PaldeaA03qClavellBoot.continue_after_mom(profile,nonce,saves,before)
+    end
     File.binwrite(File.join(profile,"first-mom-native-ok.txt"),
       [nonce,MARKER,29,1,2,"1 Mom Action","1 Use in exact message","no save or state mutation",
        "#{HOTFIX_SITE}:636","#{MESSAGES_PATH}:641"].join("\n")+"\n")
@@ -115,11 +122,22 @@ module PaldeaA03pFirstMomBoot
     @gate=nil
   end
 
+  def self.clavell_gate
+    need(HOME.intro_ids==[451,452] && !@gate,"unexpected second dialogue")
+    @gate=DialogueGate.new(452)
+    begin
+      yield
+      need(@gate.shown==1 && @gate.used==1,"not precisely one Clavell dialogue and one authorized Use")
+    ensure
+      @gate=nil
+    end
+  end
+
   def self.run
     profile=File.realpath(ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_PROFILE"))
     nonce=ENV.fetch("BLUE_PALDEA_A04N_NEMONA_FIGHT_NONCE")
     saves=File.realpath(File.join(profile,"saves"))
-    need(HOME.first_mom_fixture? && ENV["BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE"]=="home" &&
+    need(HOME.intro_ids.include?(451) && ENV["BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE"]=="home" &&
       File.basename(profile).casecmp?("blue-paldea-prologue-action-profile") &&
       File.dirname(saves).casecmp?(profile) && Dir.empty?(saves) && nonce.match?(/\A[0-9a-f]{24}\z/),
       "not an empty hosted Mom renderer")

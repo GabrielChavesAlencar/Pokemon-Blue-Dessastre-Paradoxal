@@ -16,22 +16,31 @@ module PaldeaA03lHomeNative
     raise "A03l home: #{message}" unless ok
   end
 
-  def self.first_mom_fixture?
-    ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" && ENV["GITHUB_REF"]=="refs/heads/qa/mapid-paldea-a03p-first-mom-native-draft" &&
-      ENV["GITHUB_REPOSITORY"]=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
+  def self.intro_ids
+    return [] unless ENV["GITHUB_REPOSITORY"]=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
       ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_ENVIRONMENT"]=="github-hosted"
+    case ENV["GITHUB_REF"]
+    when "refs/heads/qa/mapid-paldea-a03p-first-mom-native-draft"
+      return [451] if ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" && ENV["BLUE_PALDEA_A03Q_CLAVELL"]!="1"
+    when "refs/heads/qa/mapid-paldea-a03q-clavell-source"
+      return [451,452] if ENV["BLUE_PALDEA_A03Q_CLAVELL"]=="1" && ENV["BLUE_PALDEA_A03P_FIRST_MOM"]!="1"
+    end
+    []
   end
 
   def self.event_for(key,hot=false)
     mid,_x,_y,_d,cx,cy,to,tx,ty,dir=ROWS.fetch(key)
     keys=KEYS.fetch(mid)
-    if first_mom_fixture? && mid==8027
-      mom=$game_map.events[451]
-      need(mom && [mom.x,mom.y,mom.trigger,mom.tile_id]==[22,8,0,0] &&
-        mom.character_name.to_s.empty? && !mom.starting && !$game_self_switches[[mid,451,"C"]] &&
-        mom.list.map { |op| [op.code,op.indent,op.parameters] }==[[0,0,[]]],
-        "Mom cold-page exception does not match the exact A03p fixture")
-      keys=keys+[451]
+    if mid==8027
+      intro_ids.each do |id|
+        e=$game_map.events[id]
+        ax,ay=(id==451 ? [22,8] : [22,16])
+        need(e && [e.x,e.y,e.trigger,e.tile_id]==[ax,ay,0,0] &&
+          e.character_name.to_s.empty? && !e.starting && !$game_self_switches[[mid,id,"C"]] &&
+          e.list.map { |op| [op.code,op.indent,op.parameters] }==[[0,0,[]]],
+          "prologue cold page #{id} does not match the exact house fixture")
+      end
+      keys=keys+intro_ids
     end
     need($game_map.map_id==mid && $game_map.events.keys.sort==keys,"incorrect room/event owner")
     e=$game_map.events.fetch(key)
@@ -120,7 +129,7 @@ module PaldeaA03lHomeNative
   end
 
   def self.walk_to_first_mom(profile)
-    need(first_mom_fixture? && ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
+    need(intro_ids.include?(451) && ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
       File.basename(profile).casecmp?("blue-paldea-prologue-action-profile") &&
       WALK.position==[8027,9,6] && $player.party.empty? && !@identity && !@leg,
       "not the isolated physical start of the Mom route")

@@ -41,7 +41,7 @@ module PaldeaA03nPhysicalIntro
     saves=File.realpath(File.join(profile,"saves"))
     return false unless ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_ENVIRONMENT"]=="github-hosted" &&
       ENV["GITHUB_REPOSITORY"]=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
-      ENV["GITHUB_REF"]==BRANCH && ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
+      PaldeaA03lHomeNative.intro_ids.include?(451) && ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
       File.basename(profile).casecmp?("blue-paldea-prologue-action-profile") &&
       File.dirname(saves).casecmp?(profile) && File.realpath(SaveData::SAVE_DIR).casecmp?(saves) &&
       Dir.empty?(saves) && nonce.match?(/\A[0-9a-f]{24}\z/) && !@order && $scene.is_a?(Scene_Map) &&
@@ -52,7 +52,7 @@ module PaldeaA03nPhysicalIntro
   end
 
   def self.activate_one(id)
-    return false unless id==451 && ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" &&
+    return false unless PaldeaA03lHomeNative.intro_ids.include?(id) &&
       @order && @watch && @order.next_id==id && !@operation && !@poisoned &&
       defined?(PaldeaA03oSingleAction) && $player.object_id==@watch[0] && Dir.empty?(@watch[1])
     @operation=PaldeaA03oSingleAction::Transaction.new(@order,id,PaldeaA03oSingleAction::NativeAction.new(id,@watch))
@@ -66,7 +66,7 @@ module PaldeaA03nPhysicalIntro
 
   def self.contact(id)
     row=ROWS[id]
-    return false unless row && @order && @watch && @order.next_id==id &&
+    return false unless row && PaldeaA03lHomeNative.intro_ids.include?(id) && @order && @watch && @order.next_id==id &&
       $player.object_id==@watch[0] && $player.party.empty? && Dir.empty?(@watch[1]) &&
       !$DEBUG && !$game_player.through && !$game_temp.player_transferring && !$game_temp.in_battle
     mid,ax,ay,px,py,dir,graphic,tile=row
