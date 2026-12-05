@@ -19,3 +19,7 @@ A receita provisória de paleta autoral do piloto gera três espécimes `RPG::Ma
 ## Proposta de travessia, ainda desligada
 
 A prova seguinte usa cópias em memória para um par de ida e volta: cidade (22,6) → saguão (11,29) e saguão (11,30) → cidade (22,7). Os pares não reutilizam o próprio gatilho como chegada. A praça ainda liga as direções Rota 2 e Dreamyard, e a entrada hipotética não permite alcançar o líder sem resolver as cortinas. Os desenhos originais continuam sem essa porta. Não há evento `Transfer Player`, MapID reservado, mapa montado nem acesso pelo jogo.
+
+## Circuito de circulação candidato
+
+Um ensaio independente combina apenas as plantas em memória: Rota 2 → Striaton → saguão → Striaton → Dreamyard → Striaton → Rota 2, com chegada distinta em cada lado e caminho de volta ao sul. O norte da Rota 2 existente e o líder continuam fechados. Isto valida a distribuição dos caminhos para futura ligação, não autoriza nem implementa os portais no jogo.
