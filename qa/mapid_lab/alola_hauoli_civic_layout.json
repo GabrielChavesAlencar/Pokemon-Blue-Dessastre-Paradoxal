@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "scope": "detached_civic_cct",
+  "key": "alola:usum:hauoli_city",
+  "reference_id": 6001,
+  "size": [
+    46,
+    30
+  ],
+  "ports": {
+    "commercial_contact": false,
+    "marina_contact": false,
+    "all_buildings": false
+  },
+  "anchors": {
+    "commercial_stand": [
+      44,
+      7
+    ],
+    "civic_turn": [
+      25,
+      7
+    ],
+    "city_hall": [
+      34,
+      14
+    ],
+    "malasada": [
+      40,
+      14
+    ],
+    "police": [
+      10,
+      19
+    ],
+    "marina_stand": [
+      1,
+      21
+    ]
+  },
+  "facades": {
+    "city_hall": [
+      32,
+      10
+    ],
+    "malasada": [
+      38,
+      10
+    ],
+    "police": [
+      8,
+      15
+    ]
+  },
+  "plants": [
+    [
+      29,
+      16
+    ],
+    [
+      35,
+      18
+    ],
+    [
+      40,
+      18
+    ],
+    [
+      42,
+      19
+    ],
+    [
+      13,
+      24
+    ],
+    [
+      18,
+      23
+    ]
+  ],
+  "event_count": 0,
+  "source_orientation": "camera_relative_unresolved"
+}

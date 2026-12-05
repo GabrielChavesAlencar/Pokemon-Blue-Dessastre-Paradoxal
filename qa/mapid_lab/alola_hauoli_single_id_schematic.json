@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "key": "alola:usum:hauoli_city",
+  "reference_ids": [
+    6001
+  ],
+  "mode": "schematic_not_composed_for_game",
+  "packing_size": [
+    90,
+    89
+  ],
+  "offsets": {
+    "beachfront": [
+      48,
+      25
+    ],
+    "shopping": [
+      0,
+      0
+    ],
+    "civic": [
+      0,
+      40
+    ],
+    "marina": [
+      48,
+      57
+    ]
+  },
+  "relations": {
+    "beachfront_to_shopping": "edge_aligned_sealed",
+    "shopping_to_civic": "source_order_schematic_sealed",
+    "civic_to_marina": "source_order_schematic_sealed"
+  },
+  "opened_caps": 0,
+  "allow_export": false
+}
