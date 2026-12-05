@@ -1,0 +1,30 @@
+name: "Alola AL01am - terrain option for the sealed Iki porch"
+on:
+  push:
+    branches: [qa/mapid-alola-tauros-porch-alternative]
+    paths:
+      - 'qa/mapid_lab/alola_tauros_porch_alternative.py'
+      - '.github/workflows/mapid-lab-alola-tauros-porch-alternative.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_tauros_porch_alternative.py
+            qa/mapid_lab/alola_tauros_source_audit.py
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            qa/mapid_lab/extended_registry.json
+            server/ruby_marshal.py
+      - name: Provar o bolsao selado sem ativacao
+        run: python -B qa/mapid_lab/alola_tauros_porch_alternative.py
