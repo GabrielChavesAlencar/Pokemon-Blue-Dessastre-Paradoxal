@@ -1,0 +1,31 @@
+name: 'Alola AL01ai - sintaxe do compilador isolado Hala (Linux)'
+on:
+  push:
+    branches: [qa/mapid-alola-hala-compile-native-draft]
+    paths:
+      - 'qa/mapid_lab/alola_hala_compile_windows*'
+      - '.github/workflows/mapid-lab-alola-hala-compile-native-*'
+permissions:
+  contents: read
+jobs:
+  parked-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hala_compile_windows*
+            .github/workflows/mapid-lab-alola-hala-compile-native-*
+      - name: "Checar sintaxe e manter Windows isolado no ramo futuro"
+        run: |
+          python -c 'import ast,pathlib; ast.parse(pathlib.Path("qa/mapid_lab/alola_hala_compile_windows.py").read_text())'
+          ruby -c qa/mapid_lab/alola_hala_compile_windows.rb
+          python - <<'PY'
+          from pathlib import Path
+          p = Path(".github/workflows/mapid-lab-alola-hala-compile-native-parked.yml").read_text()
+          assert "branches: [qa/mapid-alola-hala-compile-native]" in p and "refs/heads/qa/mapid-alola-hala-compile-native'" in p
+          assert "qa/mapid-alola-hala-compile-native-draft" not in p and "workflow_dispatch" not in p
+          print("MAPID_ALOLA_AL01AI_PARKED_COMPILER_PREFLIGHT_OK")
+          PY
