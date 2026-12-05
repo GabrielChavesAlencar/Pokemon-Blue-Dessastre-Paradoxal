@@ -409,6 +409,16 @@ module BlueUnovaIB02QA
     def pbDisplayMessage(*); end
     def pbDisplayPausedMessage(*); end
     def pbDisplayBriefMessage(*); end
+    def pbThrow(*args)
+      value=super
+      BlueUnovaIB02QA.trace_line("native demo throw flag=#{throw_animated.inspect}")
+      value
+    end
+    def pbThrowSuccess(*args)
+      value=super
+      BlueUnovaIB02QA.trace_line("native demo success animation flag=#{success_animated.inspect}")
+      value
+    end
   end
 
   module WatchCaptureDemo
@@ -416,7 +426,23 @@ module BlueUnovaIB02QA
       before=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
       identities=before.map(&:object_id)
       contents=Marshal.dump(before)
-      result=super
+      trace=TracePoint.new(:call,:return) do |event|
+        next unless event.self.is_a?(Battle)
+        case event.method_id
+        when :pbThrowPokeBall
+          if event.event==:return
+            battle=event.self
+            caught=Array(battle.instance_variable_get(:@caughtPokemon)).map { |mon| [mon.species,mon.level] }
+            BlueUnovaIB02QA.trace_line("native demo throw returned from #{event.defined_class}: decision=#{battle.decision} caught=#{caught.inspect}")
+          end
+        when :pbCaptureCalc
+          if event.event==:return
+            BlueUnovaIB02QA.trace_line("native demo capture calculation: #{event.return_value.inspect}")
+          end
+        end
+      end
+      result=nil
+      trace.enable { result=super }
       after=[$player,$PokemonStorage,$bag,$stats,$PokemonGlobal]
       raise "native capture demo changed original save state" unless identities==after.map(&:object_id) &&
                                                                     contents==Marshal.dump(after)
