@@ -75,8 +75,12 @@ def run():
             stage = "avd_local_config"
             # Follow the AOSP tools/base bazel/avd launcher model, using only
             # this runner's dedicated AVD and the already verified system image.
-            api = re.search(r"(?m)^AndroidVersion\.ApiLevel\s*=\s*(\d+)\s*$", props)
-            need(api is not None and api.group(1) == "36", "unsupported_avd_api")
+            # The official minor-API package has already been pinned by
+            # catalog, install path, revision and ABI. Some packages use a
+            # different API property name. Measure the API again inside Android.
+            api_rows = [line.partition("=")[2].strip() for line in props.splitlines()
+                        if line.partition("=")[0].strip() == "AndroidVersion.ApiLevel"]
+            need(len(api_rows) <= 1 and all(v in {"36", "36.1"} for v in api_rows), "unsupported_avd_api")
             avd_dir = avdhome / (AVD + ".avd")
             avd_dir.mkdir(mode=0o700)
             root_config = {"avd.ini.encoding": "UTF-8", "path": str(avd_dir), "target": "android-36"}
@@ -114,7 +118,9 @@ def run():
                             if status.returncode == 0 and status.stdout.strip() == "1":
                                 abi = subprocess.check_output([str(adb), "-s", SERIAL, "shell",
                                       "getprop", "ro.product.cpu.abi"], env=env, text=True, timeout=10).strip()
-                                need(abi == "x86_64", "guest_abi_mismatch")
+                                api = subprocess.check_output([str(adb), "-s", SERIAL, "shell",
+                                      "getprop", "ro.build.version.sdk"], env=env, text=True, timeout=10).strip()
+                                need(abi == "x86_64" and api in {"36", "36.1"}, "guest_abi_or_api_mismatch")
                                 print("MAPID_M03_SOFTWARE_GUEST_READY abi=x86_64 apps_installed=false joiplay_native=false",
                                       flush=True)
                                 return
