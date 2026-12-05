@@ -18,6 +18,9 @@ RUNTIME_FILES=("paldea_a04_roundtrip_native.rb","paldea_a03l_player_home_native.
 DISPATCH='''      when "home"
 '''+''.join(f'        load "Data/{name}"\n' for name in RUNTIME_FILES)+'''        PaldeaA03pFirstMomBoot.run'''
 MESSAGES_SHA="82abdb33dfad9d735c4342ca63fa72483b1a34bb01bd2a1e034b03afa8207ec3"
+PLUGIN_MANAGER_SHA="d91af25b3a44b94fddff49e68f23e743a75bdc46e053ae7c72713f5b07335f77"
+FRONT_ACTION_PLUGIN="Plugins/v21.1 Hotfixes/Misc bug fixes.rb"
+FRONT_ACTION_SHA="70d265e74b8f78fcc8c0c1541a7b41cd3e16b2333da5e5365dffd02e6a2f0dc1"
 MOM_GRAPHIC="Graphics/Characters/FRLG_Pilot_NPC 28.png"
 MAP="Data/Map8027.rxdata"
 MOM=451
@@ -29,9 +32,18 @@ def verify_stock(raw):
     action.verify_sections(raw)
     stream=Marshal(raw)
     rows=stream.read()
-    msg=[zlib.decompress(row[2]) for row in rows if row[1]==b"Messages"]
-    intro.cabo.need(stream.i==len(raw) and len(msg)==1 and sha256(msg[0]).hexdigest()==MESSAGES_SHA,
-                    "unrecognized native message implementation")
+    intro.cabo.need(stream.i==len(raw) and len(rows)>88,"incomplete native bundle")
+    for position,name,digest in ((8,b"PluginManager",PLUGIN_MANAGER_SHA),(88,b"Messages",MESSAGES_SHA)):
+        intro.cabo.need(rows[position][1]==name and sum(row[1]==name for row in rows)==1 and
+                        sha256(zlib.decompress(rows[position][2])).hexdigest()==digest,
+                        f"unrecognized native section {name.decode('ascii')}")
+
+def verify_front_hotfix(raw):
+    # Git on Windows can materialize the same pinned text as CRLF. Preserve
+    # the actual materialized bytes and compare them with the compiled entry.
+    lf=raw.replace(b"\r\n",b"\n")
+    intro.cabo.need(raw in (lf,lf.replace(b"\n",b"\r\n")) and
+                    sha256(lf).hexdigest()==FRONT_ACTION_SHA,"unrecognized Decades Action hotfix source")
 
 
 def with_mom(read,files):
@@ -56,8 +68,10 @@ def with_mom(read,files):
 
 
 def verify_witness(raw,nonce):
-    want=[nonce,MARKER,"29","1","2","1 Mom Action","1 Use in exact message","no save or state mutation"]
+    want=[nonce,MARKER,"29","1","2","1 Mom Action","1 Use in exact message","no save or state mutation",
+          "[v21.1 Hotfixes] Misc bug fixes.rb:636","Section088:641"]
     intro.cabo.need(raw.decode("ascii").replace("\r\n","\n")=="\n".join(want)+"\n",
                     "missing nonce-bound first Mom action evidence")
     return {"ordinary_steps":29,"native_stairs":1,"cold_stair_refusals":2,"dialogs":1,
-            "usenative_dismissals":1,"save_writes":0,"story_owner_or_checkpoint_changes":False}
+            "usenative_dismissals":1,"save_writes":0,"story_owner_or_checkpoint_changes":False,
+            "action_source":want[-2],"action_source_sha256_lf":FRONT_ACTION_SHA,"dialogue_close_source":want[-1]}

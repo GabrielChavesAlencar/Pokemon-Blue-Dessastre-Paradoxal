@@ -3,6 +3,10 @@ module PaldeaA03pFirstMomBoot
   HOME=PaldeaA03lHomeNative
   INTRO=PaldeaA03nPhysicalIntro
   MARKER="MAPID_PALDEA_A03P_FIRST_MOM_NATIVE_ACTION_NO_WRITE_OK"
+  MESSAGES_PATH="Section088".freeze
+  HOTFIX_PLUGIN="v21.1 Hotfixes".freeze
+  HOTFIX_FILE="Misc bug fixes.rb".freeze
+  HOTFIX_SITE="[#{HOTFIX_PLUGIN}] #{HOTFIX_FILE}".freeze
 
   # Permit a single Use only after the real letter-by-letter message has
   # finished. No trigger during walking, a menu, another message, or a pause.
@@ -24,7 +28,7 @@ module PaldeaA03pFirstMomBoot
     end
     def dismiss?(key,use_key,caller_site)
       return false unless @window && @used==0 && key==use_key && caller_site &&
-        caller_site.base_label=="pbMessageDisplay" && caller_site.lineno==641 &&
+        caller_site.path==MESSAGES_PATH && caller_site.base_label=="pbMessageDisplay" && caller_site.lineno==641 &&
         !@window.busy? && @window.waitcount==0
       @used=1
       true
@@ -65,10 +69,27 @@ module PaldeaA03pFirstMomBoot
       $game_switches,$game_variables,$game_self_switches.instance_variable_get(:@data)])
   end
 
+  def self.assert_native_entries(message,action)
+    need(message.owner==Object && message.source_location==[MESSAGES_PATH,405] && !message.super_method,
+      "unexpected message owner/site: #{message.owner.inspect} #{message.source_location.inspect}")
+    need(action.owner==Game_Player && action.source_location==[HOTFIX_SITE,636] && !action.super_method,
+      "unexpected action owner/site: #{action.owner.inspect} #{action.source_location.inspect}")
+  end
+
+  def self.verify_loaded_hotfix
+    # Python pins the checked-in source before either exe starts and protects it
+    # through this run. Check the real compressed PluginManager entry as well.
+    hotfix=load_data("Data/PluginScripts.rxdata").select { |row| row[0]==HOTFIX_PLUGIN }
+    need(hotfix.length==1 && hotfix[0][1][:version]=="1.0.9","unexpected installed Action hotfix")
+    scripts=hotfix[0][2].select { |entry| entry[0].tr("\\","/").split("/").last==HOTFIX_FILE }
+    need(scripts.length==1 && scripts[0][0]==HOTFIX_FILE &&
+      Zlib::Inflate.inflate(scripts[0][1])==File.binread("Plugins/#{HOTFIX_PLUGIN}/#{HOTFIX_FILE}"),
+      "loaded Action hotfix differs from verified source")
+  end
+
   def self.prove(profile,nonce,saves)
-    need(method(:pbMessageDisplay).source_location&.last==405 &&
-      $game_player.method(:check_event_trigger_there).source_location&.last==353,
-      "native message/action entry was wrapped or replaced")
+    verify_loaded_hotfix
+    assert_native_entries(method(:pbMessageDisplay),$game_player.method(:check_event_trigger_there))
     before=protected
     need(INTRO.start(profile,nonce),"could not arm a disposable no-party introduction")
     trace=HOME.walk_to_first_mom(profile)
@@ -88,7 +109,8 @@ module PaldeaA03pFirstMomBoot
       !$game_map.events.values.any?(&:starting) && before==protected && Dir.empty?(saves),
       "dialogue replay, next scene, attempted save or persistent state drift")
     File.binwrite(File.join(profile,"first-mom-native-ok.txt"),
-      [nonce,MARKER,29,1,2,"1 Mom Action","1 Use in exact message","no save or state mutation"].join("\n")+"\n")
+      [nonce,MARKER,29,1,2,"1 Mom Action","1 Use in exact message","no save or state mutation",
+       "#{HOTFIX_SITE}:636","#{MESSAGES_PATH}:641"].join("\n")+"\n")
   ensure
     @gate=nil
   end

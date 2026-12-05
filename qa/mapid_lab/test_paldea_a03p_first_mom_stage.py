@@ -40,16 +40,29 @@ class FirstMomSource(unittest.TestCase):
         self.assertEqual([x.attrs["@code"] for x in cold["@list"]],[0])
         self.assertEqual([x.attrs["@code"] for x in hot["@list"]],[355,0])
 
+    def test_front_action_hotfix_refuses_changed_or_mixed_lines(self):
+        source=b"action\nline\n"
+        with patch.object(m,"FRONT_ACTION_SHA",sha256(source).hexdigest()):
+            m.verify_front_hotfix(source)
+            m.verify_front_hotfix(source.replace(b"\n",b"\r\n"))
+            with self.assertRaisesRegex(ValueError,"unrecognized Decades Action hotfix source"):
+                m.verify_front_hotfix(b"action\r\nline\n")
+            with self.assertRaisesRegex(ValueError,"unrecognized Decades Action hotfix source"):
+                m.verify_front_hotfix(b"other\nline\n")
+
     def test_no_wrapper_replacement_and_strict_native_marker(self):
         self.assertIn('load "Data/paldea_a03p_first_mom_native_boot.rb"',m.DISPATCH)
         self.assertNotIn("Battle",m.DISPATCH)
         nonce="a"*24
-        ok=f"{nonce}\n{m.MARKER}\n29\n1\n2\n1 Mom Action\n1 Use in exact message\nno save or state mutation\n".encode()
+        ok=(f"{nonce}\n{m.MARKER}\n29\n1\n2\n1 Mom Action\n1 Use in exact message\nno save or state mutation\n"
+            "[v21.1 Hotfixes] Misc bug fixes.rb:636\nSection088:641\n").encode()
         self.assertEqual(m.verify_witness(ok,nonce)["dialogs"],1)
         with self.assertRaisesRegex(ValueError,"nonce-bound"):
             m.verify_witness(ok.replace(b"1 Mom Action",b"2 Mom Action"),nonce)
         with self.assertRaisesRegex(ValueError,"nonce-bound"):
             m.verify_witness(ok,"b"*24)
+        with self.assertRaisesRegex(ValueError,"nonce-bound"):
+            m.verify_witness(ok.replace(b"rb:636",b"rb:267"),nonce)
         print("MAPID_PALDEA_A03P_FIRST_MOM_PARKED_STAGE_PREFLIGHT_OK")
 
 

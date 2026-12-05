@@ -143,6 +143,9 @@ def run(game,prior,mesa,receipt,fixture=None):
     probe_files=(home.academy.COMPILER_PROBE,*runtime_files)
     for rel in (ERROR,home.ROUTE,*(f"Data/{n}" for n in probe_files),*(f"Data/Map{n}.rxdata" for n in TARGETS)):
         cabo.need(not os.path.lexists(game/rel),"existing home fixture or occupied physical map path")
+    hotfix=read(fixture.FRONT_ACTION_PLUGIN) if fixture else None
+    if fixture:
+        fixture.verify_front_hotfix(hotfix)
     before_museum=home.academy.before_compile(read,original)
     compiled_hook=inject(read("Data/Scripts.rxdata"),fixture)
     scripts.write_bytes(compiled_hook)
@@ -179,6 +182,9 @@ def run(game,prior,mesa,receipt,fixture=None):
     _,_,_,art=cabo.anchor_pallet(read,"installed",expected_open_id=8000)
     shared={"Data/Tilesets.rxdata","Data/PluginScripts.rxdata","Data/Scripts.rxdata",
             f"Graphics/Tilesets/{art}.png",proof["indoor_graphic"]}
+    if fixture:
+        cabo.need(read(fixture.FRONT_ACTION_PLUGIN)==hotfix,"compiler changed the verified Action hotfix source")
+        shared.add(fixture.FRONT_ACTION_PLUGIN)
     shared|={p.relative_to(game).as_posix() for p in data.glob("*.dat")}
     shared|={p.relative_to(game).as_posix() for p in (game/"PBS").rglob("*.txt")}
     fingerprint=lambda:{rel:hashlib.sha256(read(rel)).hexdigest() for rel in sorted(compiled_maps|shared)}
