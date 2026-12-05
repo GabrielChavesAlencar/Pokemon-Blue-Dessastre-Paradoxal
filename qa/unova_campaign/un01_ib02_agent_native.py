@@ -196,7 +196,13 @@ def run(temp, overlay, mesa):
         if rc!=0 or not receipt.is_file():
             stage=profile/"stage.txt"
             detail=stage.read_text(encoding="utf-8",errors="replace")[-9500:] if stage.is_file() else "before Ruby"
-            raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+log.read_text(errors="replace")[-2400:])
+            traces=[]
+            for name in ("cheren-watch.txt","cheren-tail.txt"):
+                evidence=profile/name
+                if evidence.is_file():
+                    traces.append(name+"\n"+evidence.read_text(encoding="utf-8",errors="replace")[-5500:])
+            raise RuntimeError(f"Unova native courier failed ({rc}): {detail}\n"+
+                               "\n".join(traces)+"\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
         require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==11 and
                 proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:]==["1","1:1","1","1"] and

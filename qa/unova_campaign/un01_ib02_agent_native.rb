@@ -243,8 +243,29 @@ module BlueUnovaIB02QA
     return yield unless @challenger=="Cheren"
     limit=System.uptime+105
     frames=0
+    finished_xp=false
+    tail_count=0
+    tail=File.join(@profile,"cheren-tail.txt")
+    main=Thread.current
+    watch=Thread.new do
+      4.times do
+        sleep 20
+        stack=Array(main.backtrace).first(26).join("\n")
+        File.binwrite(File.join(@profile,"cheren-watch.txt"),stack)
+      end
+    end
     trace=TracePoint.new(:call,:return,:c_call) do |event|
+      next unless Thread.current.equal?(main)
       method=event.method_id
+      if event.event==:return && method==:pbGainExp &&
+         event.defined_class.to_s=="BluePartyExperience::NativeExpAll"
+        finished_xp=true
+      elsif finished_xp && event.event!=:return && tail_count<110
+        tail_count+=1
+        File.open(tail,"ab") do |file|
+          file.puts("#{event.event} #{event.defined_class}##{method} #{event.path}:#{event.lineno}")
+        end
+      end
       if WATCHED_RIVAL_METHODS[method]
         trace_line("Cheren engine #{event.event}: #{event.defined_class}##{method}")
       elsif method==:update && event.event!=:return && event.self.equal?(Graphics)
@@ -254,7 +275,11 @@ module BlueUnovaIB02QA
         end
       end
     end
-    trace.enable { yield }
+    answer=nil
+    trace.enable { answer=yield }
+    answer
+  ensure
+    watch.kill if watch
   end
 
   def self.check_native_challenger(args)
