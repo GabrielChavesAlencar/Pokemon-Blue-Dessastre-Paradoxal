@@ -30,7 +30,6 @@ jobs:
       GIT_CONFIG_VALUE_0: 'true'
       GIT_CONFIG_KEY_1: core.autocrlf
       GIT_CONFIG_VALUE_1: 'false'
-      FACTORY_WORKFLOW_SHA: ${{ job.workflow_sha }}
       FACTORY_CASE: ${{ matrix.case }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -72,7 +71,7 @@ jobs:
         run: |
           ruby -c factory-qa/qa/kalos_campaign/native_two_cases.rb
           if ($LASTEXITCODE -ne 0) { throw 'Sintaxe da prova Windows inválida.' }
-      - name: Obter a fonte oficial Descades uma vez no perfil isolado
+      - name: Obter a fonte oficial Decades uma vez no perfil isolado
         run: |
           $pin = 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
           $game = Join-Path $env:RUNNER_TEMP 'Kalos-Windows-Stock'
@@ -86,6 +85,8 @@ jobs:
           $seenPin = git -C $game rev-parse HEAD
           if ($LASTEXITCODE -ne 0 -or $seenPin -ne $pin) { throw 'Revisão de Decades mudou.' }
       - name: Rodar somente a variante autorizada no perfil frio
+        env:
+          FACTORY_WORKFLOW_SHA: ${{ job.workflow_sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
