@@ -61,6 +61,31 @@ def verify(record, expected_run, expected_build):
             "map": MAP, "position": TILE, "self_switch": EVENT}
 
 
+def verify_bound(record, expected_run, manifest_pair):
+    """Check independently captured build identities around the stopped runtime."""
+    keys(manifest_pair, "new continue")
+    new, resume = manifest_pair["new"], manifest_pair["continue"]
+    for entry in (new, resume):
+        keys(entry, "shared scripts boot")
+        need(digest(entry["shared"]) and digest(entry["scripts"]) and
+             isinstance(entry["boot"], str) and NONCE.fullmatch(entry["boot"]),
+             "invalid external build identity")
+    need(new["shared"] == resume["shared"] and new["scripts"] != resume["scripts"]
+         and new["boot"] != resume["boot"], "expected identical shared contents and distinct launches")
+    keys(record, "run build session first second boundary builds")
+    phases = record["builds"]
+    keys(phases, "before_swap after_swap")
+    for label, expected in (("before_swap", new), ("after_swap", resume)):
+        keys(phases[label], "shared scripts")
+        need(phases[label] == {k: expected[k] for k in ("shared", "scripts")},
+             "observed shared files or script archive differ from pinned inputs")
+    result = verify({k: item for k, item in record.items() if k != "builds"},
+                    expected_run, new["shared"])
+    need(record["first"]["boot_token"] == new["boot"] and
+         record["second"]["boot_token"] == resume["boot"], "boots not bound to expected mode")
+    return dict(result, marker="MAPID_M03_BOUND_COLD_RECEIPT_CONSISTENT")
+
+
 def main():
     import argparse
     p = argparse.ArgumentParser(description=__doc__)

@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from verify_android_cold_continue import verify
+from verify_android_cold_continue import verify, verify_bound
 
 RUN = "a"*24
 BUILD = "b"*64
@@ -56,6 +56,45 @@ class ColdContinue(unittest.TestCase):
         record["native_attested"] = True
         with self.assertRaises(ValueError):
             verify(record, RUN, BUILD)
+
+
+class BoundColdContinue(unittest.TestCase):
+    def setUp(self):
+        self.pair = {"new": dict(shared=BUILD, scripts="1"*64, boot="d"*24),
+                     "continue": dict(shared=BUILD, scripts="2"*64, boot="e"*24)}
+        self.record = sample()
+        self.record["builds"] = {"before_swap": dict(shared=BUILD, scripts="1"*64),
+                                 "after_swap": dict(shared=BUILD, scripts="2"*64)}
+
+    def test_bound_receipt_still_does_not_attest_execution(self):
+        self.assertFalse(verify_bound(self.record, RUN, self.pair)["native_attested"])
+
+    def test_reject_wrong_boot_archives_and_shared_files(self):
+        for zone, field, value in (
+            ("after_swap", "scripts", "1"*64),
+            ("after_swap", "shared", "3"*64),
+            ("before_swap", "scripts", "2"*64),
+            ("before_swap", "shared", "3"*64),
+        ):
+            with self.subTest(zone=zone, field=field):
+                record = deepcopy(self.record)
+                record["builds"][zone][field] = value
+                with self.assertRaises(ValueError):
+                    verify_bound(record, RUN, self.pair)
+
+    def test_reject_relabelled_witness_and_changed_save(self):
+        self.record["second"]["boot_token"] = "f"*24
+        with self.assertRaises(ValueError):
+            verify_bound(self.record, RUN, self.pair)
+        self.record["second"]["boot_token"] = "e"*24
+        self.record["second"]["save_sha256"] = "0"*64
+        with self.assertRaises(ValueError):
+            verify_bound(self.record, RUN, self.pair)
+
+    def test_reject_unseparated_modes(self):
+        self.pair["continue"]["scripts"] = self.pair["new"]["scripts"]
+        with self.assertRaises(ValueError):
+            verify_bound(self.record, RUN, self.pair)
 
 
 if __name__ == "__main__":
