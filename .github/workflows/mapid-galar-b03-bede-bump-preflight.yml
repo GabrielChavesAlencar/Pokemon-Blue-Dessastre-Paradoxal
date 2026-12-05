@@ -1,0 +1,21 @@
+name: "Galar Bede stationary-bump preflight only"
+on:
+  push:
+    branches: [qa/mapid-galar-b03-bede-bump-preflight]
+    paths: ['.github/workflows/mapid-galar-b03-bede-bump-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  guards:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Syntax and synthetic negative cases, without invoking the game
+        run: |
+          test ! -e .github/workflows/mapid-galar-b03-bede-field-native.yml
+          ruby -c qa/mapid_lab/galar_b03_bede_field_native.rb
+          ruby qa/mapid_lab/test_galar_b03_bede_stationary_bump_preflight.rb
