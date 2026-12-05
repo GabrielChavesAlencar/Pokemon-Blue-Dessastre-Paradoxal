@@ -61,6 +61,8 @@ def main(scratch, seven, git, revision=None, *, phase2=False):
         from scripts.mapid_windows.install_prepared import recover_built
         if recover_built(area.parent.parent / "BlueMapIDLabDeployment", revision):
             return
+        from scripts.mapid_windows.johto_verified_bgm import preflight as preflight_johto_audio
+        preflight_johto_audio(scratch)
     archive = acquire_inputs(scratch, seven, git, archive_cache=cache)
     stage_recipe(scratch, seven, portable=True, johto_archive=archive)
     if phase2:
