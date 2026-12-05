@@ -102,7 +102,7 @@ def main(donor, overlay, output, guard_source):
          os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-m03-joiplay-pilot-source", "isolated GitHub only")
     work = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     donor, overlay = donor.resolve(strict=True), overlay.resolve(strict=True)
-    need(all(p.parent == work for p in (donor, overlay)) and output.parent.resolve(strict=True) == work
+    need(donor.parent == work and overlay.parent == work / "blue-m03-stage" and output.parent.resolve(strict=True) == work
          and output.name == "blue-m03-runtime-probe" and guard_source == work / "m03-isolation-syntax.rb",
          "unchecked output location")
     need(not output.exists() and not output.is_symlink() and not guard_source.exists()

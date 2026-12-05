@@ -72,15 +72,27 @@ def run():
             tool_root.mkdir(mode=0o700)
             emulator = unpack(pack, tool_root)
             pack.unlink()
-            stage = "avd_configure"
-            # The SDK command-line tools resolve the SDK relative to their own
-            # launcher. Give avdmanager the same isolated tree as sdkmanager.
-            cli_source = Path(avdmanager).resolve(strict=True).parents[1]
-            cli_dest = sdk / "cmdline-tools/latest"
-            shutil.copytree(cli_source, cli_dest)
-            require_avdmanager = cli_dest / "bin/avdmanager"
-            subprocess.run([str(require_avdmanager), "create", "avd", "-n", AVD, "-k", PACKAGE, "-d", "pixel_6", "-f"],
-                           stdin=subprocess.DEVNULL, env=env, check=True, timeout=40)
+            stage = "avd_local_config"
+            # Follow the AOSP tools/base bazel/avd launcher model, using only
+            # this runner's dedicated AVD and the already verified system image.
+            api = re.search(r"(?m)^AndroidVersion\.ApiLevel\s*=\s*(\d+)\s*$", props)
+            need(api is not None and api.group(1) == "36", "unsupported_avd_api")
+            avd_dir = avdhome / (AVD + ".avd")
+            avd_dir.mkdir(mode=0o700)
+            root_config = {"avd.ini.encoding": "UTF-8", "path": str(avd_dir), "target": "android-36"}
+            config = {
+                "abi.type": "x86_64", "hw.cpu.arch": "x86_64", "PlayStore.enabled": "false",
+                "avd.ini.encoding": "UTF-8", "image.sysdir.1": str(sdk / IMAGE_REL) + "/",
+                "hw.lcd.width": "720", "hw.lcd.height": "1280", "hw.lcd.density": "320",
+                "hw.mainKeys": "no", "hw.sdCard": "no", "disk.dataPartition.size": "4G",
+            }
+            for dest, values in ((avdhome / (AVD + ".ini"), root_config),
+                                 (avd_dir / "config.ini", config)):
+                with dest.open("x", encoding="utf8") as fh:
+                    fh.writelines(f"{k}={v}\n" for k, v in values.items())
+            available = subprocess.check_output([str(emulator), "-list-avds"], env=env, timeout=25, text=True)
+            need(available.splitlines().count(AVD) == 1, "emulator_did_not_find_local_avd")
+            print("MAPID_M03_LOCAL_AVD_CONFIGURED", flush=True)
             known = subprocess.check_output([str(adb), "devices"], env=env, text=True, timeout=20)
             need(len(known.strip().splitlines()) == 1, "runner_already_has_android_device")
             stage = "software_guest_boot"

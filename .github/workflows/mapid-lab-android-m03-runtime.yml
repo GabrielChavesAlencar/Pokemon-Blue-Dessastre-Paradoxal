@@ -31,6 +31,8 @@ jobs:
           git -C "$donor" sparse-checkout set --cone Data Graphics Audio Fonts PBS Plugins
           git -C "$donor" fetch --quiet --no-tags --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
           git -C "$donor" checkout --quiet --detach FETCH_HEAD
-          ruby qa/mapid_lab/prepare_android_pilot_overlay.rb "$donor" "$RUNNER_TEMP/blue-mapid-m03-overlay-runtime" "$RUNNER_TEMP"
-          python3 qa/mapid_lab/compose_android_m03_boot_probe.py "$donor" "$RUNNER_TEMP/blue-mapid-m03-overlay-runtime" "$RUNNER_TEMP/blue-m03-runtime-probe" "$RUNNER_TEMP/m03-isolation-syntax.rb"
+          stage="$RUNNER_TEMP/blue-m03-stage"
+          mkdir "$stage"
+          ruby qa/mapid_lab/prepare_android_pilot_overlay.rb "$donor" "$stage/blue-mapid-m03-overlay-runtime" "$stage"
+          python3 qa/mapid_lab/compose_android_m03_boot_probe.py "$donor" "$stage/blue-mapid-m03-overlay-runtime" "$RUNNER_TEMP/blue-m03-runtime-probe" "$RUNNER_TEMP/m03-isolation-syntax.rb"
           ruby -c "$RUNNER_TEMP/m03-isolation-syntax.rb"
