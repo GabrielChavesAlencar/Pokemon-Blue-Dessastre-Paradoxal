@@ -21,7 +21,8 @@ end
 Actor=Struct.new(:event) do
   def pbFacingEvent(_); event; end
 end
-Event=Struct.new(:id,:name,:map_id,:x,:y)
+Event=Struct.new(:id,:name,:map_id,:x,:y,:list)
+Command=Struct.new(:code,:parameters)
 module TrainerBattle
   def self.start_core(*args)
     $fights << args
@@ -143,7 +144,8 @@ Dir.mktmpdir("kalos-k08-prism-source") do |fixture|
     # 5153 is the canonical reserved Arena, not a new install/reservation.
     id,name,x,y=tower::CLEMONT_EVENT
     mapid=5153
-    arena=Event.new(id,name,mapid,x,y)
+    page=[Command.new(355,["BlueKalosPrismTower.clemont"]),Command.new(0,[])]
+    arena=Event.new(id,name,mapid,x,y,page)
     arena_map=Struct.new(:map_id,:events).new(mapid,{id=>arena})
     $game_map=arena_map
     $game_player.event=arena.dup
@@ -152,9 +154,12 @@ Dir.mktmpdir("kalos-k08-prism-source") do |fixture|
     arena.x=x+1
     check(!tower.clemont && !$fights.include?(kind),"wrong arena tile launched battle")
     arena.x=x
-    arena.map_id=5155
-    check(!tower.clemont && !$fights.include?(kind),"foreign quiz map ID passed arena guard")
-    arena.map_id=mapid
+    arena.map_id=arena_map.map_id=5155
+    check(!tower.clemont && !$fights.include?(kind),"exact cloned arena contact worked in foreign quiz MapID")
+    arena.map_id=arena_map.map_id=mapid
+    arena.list=[Command.new(355,["BlueKalosPowerGenerator.restore_grid"]),Command.new(0,[])]
+    check(!tower.clemont && !$fights.include?(kind),"Usina event page admitted leader")
+    arena.list=page
     $on_line=->(line) { $game_player.event=nil if line.include?("estratégia") }
     check(!tower.clemont && !$fights.include?(kind),"stale contact after intro launched battle")
     $game_player.event=arena
