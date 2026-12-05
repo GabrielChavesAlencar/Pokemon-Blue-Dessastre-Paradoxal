@@ -10,7 +10,8 @@ module BlueMapIDRegionalIdentityQA
   REGION = ENV.fetch("BLUE_MAPID_IDENTITY_REGION")
   MODE = ENV.fetch("BLUE_MAPID_IDENTITY_MODE")
   OPTION = Integer(ENV.fetch("BLUE_MAPID_IDENTITY_OPTION"))
-  NAME = %w[A B].fetch(OPTION)
+  GRID_NAME = %w[A B].fetch(OPTION)
+  KEYBOARD_NAME = %w[ax by].fetch(OPTION)
   POSITION = STARTS.fetch(REGION)
   CHARACTER = "trainer_PLAYER_TRAINER_#{CHARACTERS.fetch(REGION).fetch(OPTION)}"
   @once = {}
@@ -33,8 +34,9 @@ module BlueMapIDRegionalIdentityQA
   end
 
   def self.identity
-    need($player && $player.character_ID.is_a?(Integer) && $player.name == NAME,
-         "the real protagonist did not receive the chosen character and typed name")
+    expected = MODE == "new" ? @typed_name : ENV.fetch("BLUE_MAPID_IDENTITY_SAVED").split(",",2).last
+    need([GRID_NAME,KEYBOARD_NAME].include?(expected) && $player && $player.character_ID.is_a?(Integer) &&
+         $player.name == expected, "the real protagonist did not receive the chosen character and typed name")
     metadata = GameData::PlayerMetadata.get($player.character_ID)
     need(metadata.walk_charset == CHARACTER, "wrong regional protagonist graphics in the saved profile")
     [$player.character_ID,$player.name].join(",")
@@ -118,16 +120,38 @@ module BlueMapIDRegionalIdentityQA
         need(r.instance_variable_get(:@cursorpos) == 0,"unexpected starting letter cursor")
         mark("name_grid","0")
       else
-        need(t.return_value == NAME,"grid did not return the typed name")
-        mark("typed_name",t.return_value)
+        @typed_name = t.return_value
+        need(@typed_name == GRID_NAME,"grid did not return the typed name")
+        mark("typed_name",@typed_name)
       end
-    elsif defined?(PokemonEntryScene) && r.is_a?(PokemonEntryScene) && m == :pbEntry
+    elsif defined?(PokemonEntryScene) && r.is_a?(PokemonEntryScene) && m == :pbEntry1
       need(@once["choice"],"name prompt opened before native character confirmation")
       if call
+        @keyboard_entry = r.instance_variable_get(:@sprites).fetch("entry")
+        initial = @keyboard_entry.text
+        mark("keyboard_initial_hex",initial.b.unpack1("H*"))
+        need(initial.empty?,"native keyboard did not open with an empty entry")
         mark("name_keyboard","native")
       else
-        need(t.return_value == NAME,"keyboard did not return the typed name")
-        mark("typed_name",t.return_value)
+        @typed_name = t.return_value
+        mark("keyboard_return_hex",@typed_name.b.unpack1("H*"))
+        need(@once["keyboard_full"] && @typed_name == KEYBOARD_NAME,
+             "native keyboard did not return the committed typed name #{@typed_name.inspect}")
+        mark("typed_name",@typed_name)
+      end
+    elsif !call && @keyboard_entry && r.equal?(@keyboard_entry) && m == :update
+      typed = @keyboard_entry.text
+      unless typed.empty?
+        mark("keyboard_first_hex",typed.b.unpack1("H*"))
+        if typed == KEYBOARD_NAME[0]
+          mark("keyboard_prefix",typed)
+        elsif typed == KEYBOARD_NAME
+          need(@once["keyboard_prefix"],"native keyboard skipped the first typed-letter witness")
+          mark("keyboard_full",typed)
+        else
+          mark("keyboard_unexpected_hex",typed.b.unpack1("H*"))
+          need(false,"native keyboard buffer contained #{typed.inspect}, expected #{KEYBOARD_NAME.inspect}")
+        end
       end
     elsif !call && r.equal?(Game) && m == :start_new
       need(@selected,"Game.start_new bypassed the regional menu")

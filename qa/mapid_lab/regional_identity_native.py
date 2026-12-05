@@ -80,7 +80,13 @@ def enter_identity(opening, option):
         if opening.cue("name_keyboard") is not None:
             time.sleep(.45)
             args = opening.job, opening.pid, opening.game, opening.slot
-            physical_key(*args, vk=ord(name), scancode=(0x1E, 0x30)[option])
+            name = ("ax", "by")[option]
+            scancodes = ((0x1E, 0x2D), (0x30, 0x15))[option]
+            for i, (letter, code) in enumerate(zip(name, scancodes)):
+                physical_key(*args, vk=ord(letter.upper()), scancode=code)
+                marker = ("keyboard_prefix", "keyboard_full")[i]
+                d.need(opening.checkpoint(marker, seconds=8) == name[:i + 1],
+                       "native keyboard did not observe the exact typed text")
             physical_key(*args, vk=0x0D, scancode=0x1C)
             break
         opening.press()
@@ -90,6 +96,7 @@ def enter_identity(opening, option):
     d.need(opening.checkpoint("choice") == str(index) and
            opening.checkpoint("typed_name", seconds=20) == name,
            "native character index or typed name differs")
+    return name
 
 
 
@@ -162,10 +169,10 @@ def one_case(game, proof, saves, region, option):
                             for _ in range(menu):
                                 opening.press(2, duration=.12)
                             opening.press()
-                            enter_identity(opening, option)
+                            typed_name = enter_identity(opening, option)
                             ident = cue("initial", timeout=65)
                             char, name = ident.split(",")
-                            d.need(char.isascii() and char.isdigit() and name == "AB"[option] and
+                            d.need(char.isascii() and char.isdigit() and name == typed_name and
                                    not slot.exists(), "bad native identity or premature save")
                             cue("field_ready", coordinate)
                             opening.save(coordinate)
