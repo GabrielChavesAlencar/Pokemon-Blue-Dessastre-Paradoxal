@@ -1,0 +1,43 @@
+name: "Alola AL01s - fronteira documental Verdant Cavern"
+on:
+  push:
+    branches: [qa/mapid-alola-verdant-approach]
+    paths:
+      - 'docs/alola/ALOLA_VERDANT_CAVERN_APROXIMACAO_AL01S.md'
+      - '.github/workflows/mapid-lab-alola-verdant-approach.yml'
+permissions:
+  contents: read
+jobs:
+  evidence-guard:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            qa/mapid_lab
+            docs/alola
+            .github/workflows
+      - name: "Confirmar mudança só documental e IDs inalterados"
+        run: |
+          python -B - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          from qa.mapid_lab.registry import parse, validate
+          path = 'docs/alola/ALOLA_VERDANT_CAVERN_APROXIMACAO_AL01S.md'
+          expected = {path, '.github/workflows/mapid-lab-alola-verdant-approach.yml'}
+          changed = set(subprocess.check_output(['git','diff','--name-only','d2f230d31b2008cca5ce1fa49b66e571ee381208','HEAD'], text=True).splitlines())
+          assert changed == expected, changed
+          root = Path('qa/mapid_lab')
+          registry = parse((root / 'extended_registry.json').read_bytes())
+          owners = validate(registry)
+          rows = json.loads((root / 'alola_lab_candidate.json').read_text(encoding='utf8'))['maps']
+          for n, key in ((6032,'alola:usum:verdant_cavern'),(6011,'alola:usum:route_02')):
+              row, = (r for r in rows if r['id'] == n or r['key'] == key)
+              assert (row['id'],row['key'],row['state']) == (n,key,'reference_only')
+              assert owners[n] == key and registry['maps'][key]['state'] == 'reserved'
+          print('ALOLA_AL01S_DOSSIER_ONLY_OK 2 reservations unchanged; 0 runtime changes')
+          PY
