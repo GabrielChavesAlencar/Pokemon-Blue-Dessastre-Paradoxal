@@ -67,6 +67,8 @@ def compose(game):
             {(4002,4001),(4001,4000),(4000,4001),(4001,4002)}<=topology and
             all((dst,src) in topology for src,dst in topology),"prologue doors are not the owned reciprocal graph")
     config={b"edges":edges,b"spawn":[4000,8,6],b"owner":b"unova-ib02"}
-    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts)+b"\n"
+    bridge=(SOURCE/"un01_ib02_bedroom_prize.rb").read_bytes().replace(b"\r\n",b"\n")
+    require(MODULE.findall(bridge)==[b"BlueUnovaBedroomPrize"],"wrong integration helper")
+    raw=b"# Candidate Unova BW1 handlers; disposable QA only.\n"+b"\n".join(scripts+[bridge])+b"\n"
     return raw,{"modules":len(declared),"scripted_actors":len(art),"script_sha256":sha256(raw).hexdigest(),
-                "audited_directions":len(edges)},config
+                "audited_directions":len(edges),"integration_helpers":1},config

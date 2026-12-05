@@ -318,7 +318,8 @@ module BlueUnovaIB02QA
     trace_line("native battle entered #{@challenger}")
     foe=args.first
     W.require!(@challenger && args.size==1 && foe.name==@challenger &&
-               foe.trainer_type==RIVALS.fetch(@challenger).first,"unexpected real BW1 challenger")
+               foe.trainer_type==RIVALS.fetch(@challenger).first &&
+               foe.base_money==0 && foe.clone.base_money==0,"unexpected real BW1 challenger or prize")
     expected=RIVALS.fetch(@challenger).last
     W.require!(foe.party.map { |pkmn| [pkmn.species,pkmn.level] }==[[expected,5]] &&
                BlueCampaign.trainer_level(foe)==5,
@@ -389,6 +390,7 @@ module BlueUnovaIB02QA
     W.require!(prologue.fetch("owner")=="unova-ib02" && prologue.fetch("edges").length==16 &&
                prologue.fetch("spawn")==[4000,8,6],"owned prologue config missing")
     load "Data/blue-unova-ib02-story.rb"
+    BlueUnovaBedroomPrize.install
     BlueUnovaMomXtransceiver.load_overlay_item!
     check_story_catalog
     $data_system.start_map_id=9077

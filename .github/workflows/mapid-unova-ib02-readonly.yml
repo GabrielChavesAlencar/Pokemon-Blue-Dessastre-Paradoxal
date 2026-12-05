@@ -10,6 +10,7 @@ on:
       - 'qa/unova_campaign/un01_ib02_agent_native.py'
       - 'qa/unova_campaign/un01_ib02_agent_native.rb'
       - 'qa/unova_campaign/un01_ib02_story_bundle.py'
+      - 'qa/unova_campaign/un01_ib02_bedroom_prize.rb'
 permissions:
   contents: read
 concurrency:
