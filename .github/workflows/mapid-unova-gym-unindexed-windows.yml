@@ -1,4 +1,4 @@
-name: Unova - colisões nativas do rascunho de ginásio
+name: Unova - colisões nativas do circuito sem MapID
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -7,6 +7,7 @@ on:
       - 'qa/unova_campaign/un03_striaton_gym_engine.py'
       - 'qa/unova_campaign/un03_striaton_gym_engine.rb'
       - 'qa/unova_campaign/un03_striaton_gym_native_geometry.py'
+      - 'qa/unova_campaign/un03_striaton_circuit_specimen.py'
 permissions:
   contents: read
 jobs:

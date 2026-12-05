@@ -24,6 +24,61 @@ module BlueUnovaNativeGym
     nil
   end
 
+  def self.map_probe(raw,tiles)
+    need(raw.is_a?(RPG::Map) && raw.events.empty? && raw.encounter_list.empty? &&
+         raw.tileset_id==1,"invalid native specimen")
+    palette=tiles.fetch(raw.tileset_id)
+    probe=Game_Map.new
+    need(probe.map_id==0,"unindexed probe was mounted")
+    probe.instance_variable_set(:@map,raw)
+    probe.instance_variable_set(:@events,{})
+    probe.instance_variable_set(:@passages,palette.passages)
+    probe.instance_variable_set(:@priorities,palette.priorities)
+    probe.instance_variable_set(:@terrain_tags,palette.terrain_tags)
+    probe
+  end
+
+  def self.prove_circuit(cfg,tiles)
+    probes={}
+    cells=0
+    cfg.fetch("masks").each do |name,mask|
+      need(%w[route city gym yard route-closed].include?(name),"wrong circuit alias")
+      raw=load_data(FIXTURE+"/circuit-#{name}.dat")
+      probe=map_probe(raw,tiles)
+      probes[name]=probe
+      raw.height.times do |y|
+        raw.width.times do |x|
+          expected=mask.fetch(x+y*raw.width)
+          need(DIRS.keys.all? { |d| probe.passableStrict?(x,y,d)==expected },
+               "circuit cell #{name} #{[x,y].inspect} has different engine passage")
+          cells+=1
+        end
+      end
+    end
+    need(probes.size==5 && !probes.fetch("route-closed").passableStrict?(*cfg.fetch("gate_north"),2) &&
+         distance(probes.fetch("gym"),cfg.fetch("gym_entry"),cfg.fetch("gym_leader")).nil?,
+         "original north or candidate leader opened")
+    home=cfg.fetch("start")
+    position=home
+    legs=cfg.fetch("legs").map do |src,dst,threshold,entry,landing,waypoints,expected|
+      probe=probes.fetch(src)
+      need(threshold!=entry && distance(probe,threshold,entry)==1 && waypoints.last==threshold,
+           "threshold and landing are not independent")
+      steps=waypoints.sum do |goal|
+        distance=distance(probe,position,goal)
+        need(distance && distance>0,"circuit leg became unreachable")
+        position=goal
+        distance
+      end
+      need(steps==expected && probes.fetch(dst).passableStrict?(*landing,2),"circuit leg changed")
+      position=landing
+      steps
+    end
+    back=distance(probes.fetch("route"),position,home)
+    need(legs.size==6 && back==cfg.fetch("home"),"missing southern return")
+    [cells,legs.join(":"),back]
+  end
+
   def self.prove(profile)
     cfg=load_data(FIXTURE+"/layout.dat")
     nonce=ENV.fetch("BLUE_UNOVA_NATIVE_NONCE")
@@ -37,13 +92,7 @@ module BlueUnovaNativeGym
       need(raw.is_a?(RPG::Map) && raw.width==23 && raw.height==31 &&
            raw.events.empty? && raw.encounter_list.empty? && raw.tileset_id==1,"invalid native specimen")
       palette=tiles.fetch(raw.tileset_id)
-      probe=Game_Map.new
-      need(probe.map_id==0,"unindexed probe was mounted")
-      probe.instance_variable_set(:@map,raw)
-      probe.instance_variable_set(:@events,{})
-      probe.instance_variable_set(:@passages,palette.passages)
-      probe.instance_variable_set(:@priorities,palette.priorities)
-      probe.instance_variable_set(:@terrain_tags,palette.terrain_tags)
+      probe=map_probe(raw,tiles)
       raw.height.times do |y|
         raw.width.times do |x|
           expected=mask.fetch(x+y*raw.width)
@@ -64,8 +113,9 @@ module BlueUnovaNativeGym
       need(distance(probe,b,a)==dist && (n<2 ? dist.nil? : dist==24),"wrong physical corridor")
       distances<<(dist || "none")
     end
+    circuit=prove_circuit(cfg.fetch("circuit"),tiles)
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
-      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length].join(","))
+      out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit].join(","))
     end
   end
 end

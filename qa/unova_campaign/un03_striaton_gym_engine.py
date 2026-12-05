@@ -12,11 +12,12 @@ from source_inventory import ROOT, require
 from stage import serialize
 from un01_rival_source import REVISION
 from un03_striaton_dreamyard_passability import map_objects, palette
+from un03_striaton_circuit_specimen import build_circuit
 from un03_striaton_gym_floorplan import ENTRY, HEIGHT, LEADER_TALK, WIDTH, tile_open, walk
 from un03_striaton_gym_native_geometry import geometry_variant
 from windows_boot import patch
 
-MARKER="UNOVA_UN03_GYM_UNINDEXED_NATIVE_COLLISION_OK"
+MARKER="UNOVA_UN03_UNINDEXED_CIRCUIT_NATIVE_COLLISION_OK"
 
 
 def write(path,raw):
@@ -43,7 +44,10 @@ def prove():
     owned=game/"QA_UnovaGymSpecimen"
     owned.mkdir()
     nonce=secrets.token_hex(16)
-    write(owned/"layout.dat",serialize({b"nonce":nonce.encode(),
+    circuit_files,circuit=build_circuit(png,tiles)
+    for name,raw in circuit_files.items():
+        write(owned/("circuit-"+name),raw)
+    write(owned/"layout.dat",serialize({b"nonce":nonce.encode(),b"circuit":circuit,
           b"entry":list(ENTRY),b"leader":list(LEADER_TALK),
           b"states":[[tile_open((x,y),n) for y in range(HEIGHT) for x in range(WIDTH)] for n in range(3)]}))
     write(owned/"tiles.dat",serialize(tiles))
@@ -79,13 +83,18 @@ def prove():
             detail=err.read_text(encoding="utf-8",errors="replace")[-5000:] if err.is_file() else ""
             raise RuntimeError("native gym proof failed: "+detail+(profile/"engine.log").read_text(errors="replace")[-1800:])
         expected=walk(ENTRY,LEADER_TALK,2)
-        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0" and
+        cells=sum(map(len,circuit[b"masks"].values()))
+        legs=":".join(str(row[-1]) for row in circuit[b"legs"])
+        home=circuit[b"home"]
+        require(proof.read_text(encoding="ascii").strip()==f"{nonce},2139,none:none:{expected},0,{cells},{legs},{home}" and
                 not any((profile/"saves").iterdir()),"gym native collision receipt or save scope changed")
     require(sha256(index.read_bytes()).hexdigest()==before and
             sorted(p.name for p in (game/"Data").glob("Map*.rxdata"))==existing_maps,
             "source map index or installed geography changed")
     scripts.write_bytes(original)
-    print(MARKER,json.dumps({"cells":2139,"variants":3,"open_walk_steps":expected,
+    print(MARKER,json.dumps({"gym_cells":2139,"circuit_cells":cells,"legs":[row[-1] for row in circuit[b"legs"]],
+                             "southern_return_steps":home,"circuit_still_unmounted":True,
+                             "gym_variants":3,"open_walk_steps":expected,
                              "allocated_map_ids":0,"map_events_mounted":0,"engine_collision_tested":True,
                              "native_campaign_tested":False,"personal_saves":0,"published":False},sort_keys=True),flush=True)
 
