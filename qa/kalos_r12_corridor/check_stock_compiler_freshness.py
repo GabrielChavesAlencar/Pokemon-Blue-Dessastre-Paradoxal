@@ -37,7 +37,8 @@ def embedded(stock):
     scripts=[]
     for row in rows:
         need(type(row) is list and len(row)==3 and isinstance(row[2],bytes),"unexpected stock script row")
-        scripts.append(zlib.decompress(row[2]).decode("utf8",errors="replace"))
+        if row[2]:
+            scripts.append(zlib.decompress(row[2]).decode("utf8",errors="replace"))
     checks=[s for s in scripts if "latestTextTime" in s and "latestDataTime" in s and "compile_all(mustCompile)" in s]
     need(len(checks)==1,"could not find one stock compiler freshness rule")
     source=checks[0]
@@ -54,7 +55,7 @@ def check_recipe(recipe):
     launch=(recipe/"scripts/launch_game.py").read_text(encoding="utf8")
     prepare=(recipe/"scripts/mapid_windows/runtime_prepare.py").read_text(encoding="utf8")
     deploy=(recipe/"scripts/mapid_windows/deployment.py").read_text(encoding="utf8")
-    setup=(recipe/"scripts/mapid_windows/BlueMapIDLabSetup.cs").read_text(encoding="utf8-sig")
+    setup=(recipe/"scripts/mapid_windows/BlueMapIDLabSetup.cs").read_text(encoding="utf-8-sig")
     prefix=next(line for line in launch.splitlines() if 'prefix="if File.file?' in line)
     need("$DEBUG = true" in prefix and "File.delete" in prefix and "$full_compile" not in prefix,
          "recipe bootstrap now forces compiler differently")
