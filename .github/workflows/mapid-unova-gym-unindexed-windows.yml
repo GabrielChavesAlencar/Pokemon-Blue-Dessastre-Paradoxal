@@ -1,4 +1,4 @@
-name: Unova - comandos das placas do ginásio sem MapID
+name: Unova - desafio e saída do ginásio sem MapID
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]

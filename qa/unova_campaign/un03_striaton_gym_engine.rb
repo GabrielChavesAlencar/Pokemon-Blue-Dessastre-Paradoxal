@@ -245,7 +245,7 @@ module BlueUnovaNativeGym
     decisions.join(":")
   end
 
-  def self.prove_one_gym(row, finisher)
+  def self.prove_one_gym(row, finisher, position, return_point, probe)
     leader=row[1]
     id=(:"UNOVA_QA_#{leader}")
     need(!GameData::TrainerType.exists?(id),"QA trainer type already exists")
@@ -302,7 +302,18 @@ module BlueUnovaNativeGym
       battle.internalBattle=false
       battle.moneyGain=false
       battle.expGain=false
-      decision=battle.pbStartBattle
+      decision=nil
+      current=return_point
+      challenge=->(signal) do
+        if signal=="LEADER" && current==position
+          need(decision.nil?,"duplicate native gym battle")
+          decision=battle.pbStartBattle
+        end
+      end
+      dispatch_detached_gym(probe,"LEADER",&challenge)
+      need(decision.nil? && scene.result.nil?,"challenge was accepted from the exit")
+      current=position
+      dispatch_detached_gym(probe,"LEADER",&challenge)
       need(scene.result==decision && scene.rounds && scene.rounds>0,"native battle was not played")
       won=order.go(:trio,location: :gym,outcome: (decision==1 ? :win : :loss))
       if species==:MAGIKARP
@@ -321,13 +332,24 @@ module BlueUnovaNativeGym
              "local Trio, one crystal, or replay policy changed")
         cut_result=prove_regional_cut(copy)
       end
+      escape=native_path(probe,position,return_point,[])
+      need(escape && escape.size==24,"challenge result blocked the direction back to the exit")
+      cell=position
+      escape.each do |dir|
+        dx,dy=DIRS.fetch(dir)
+        goal=[cell[0]+dx,cell[1]+dy]
+        need(probe.passableStrict?(*cell,dir) && probe.passableStrict?(*goal,10-dir),
+             "challenge exit contains an invalid step")
+        cell=goal
+      end
+      need(cell==return_point,"postbattle walk did not finish at the exit")
       decision
     end
     need(attempts==[2,1] && order.state=={trio:true},"wrong native decision sequence")
     [attempts.join(":"),cut_result]
   end
 
-  def self.prove_gym_loss_retry
+  def self.prove_gym_loss_retry(position,return_point,probe)
     need(!defined?(BlueRegionData) && !defined?(BlueRegions),"regional fixture would overwrite a loaded service")
     registry=load_data(FIXTURE+"/blue-region-source.dat")
     data=Module.new
@@ -344,10 +366,10 @@ module BlueUnovaNativeGym
     outcomes=specs.map do |starter,(leader,finisher)|
       row=rows.fetch(starter)
       need(row[1]==leader,"starter selected the wrong battle")
-      prove_one_gym(row,finisher)
+      prove_one_gym(row,finisher,position,return_point,probe)
     end
     need(outcomes.map(&:first)==["2:1"]*3 && outcomes.map(&:last).uniq.size==1,"one or more leaders allowed a wrong result")
-    [outcomes.map(&:first).join("/"),outcomes.size,3,outcomes.first.last]
+    [outcomes.map(&:first).join("/"),outcomes.size,3,outcomes.first.last,6,6]
   end
 
   def self.native_path(probe,a,b,avoid)
@@ -376,23 +398,23 @@ module BlueUnovaNativeGym
 
   # Command 355 runs through the native interpreter with no map or event id.
   # The listener exists only until that one interpreter completes.
-  def self.detached_plate_signal(name)
-    port=@detached_plate_listener
+  def self.detached_gym_signal(name)
+    port=@detached_gym_listener
     return false unless port
     port.call(name)
   end
 
-  def self.dispatch_detached_plate(probe,name,&listener)
-    need(%w[FIRE WATER GRASS].include?(name) && !@detached_plate_listener &&
+  def self.dispatch_detached_gym(probe,name,&listener)
+    need(%w[FIRE WATER GRASS LEADER].include?(name) && !@detached_gym_listener &&
          probe.map_id==0 && probe.events.empty?,"plate command must remain detached")
     prior_map,prior_temp=$game_map,$game_temp
     begin
       $game_map=probe
       $game_temp=Game_Temp.new
-      list=[RPG::EventCommand.new(355,0,["BlueUnovaNativeGym.detached_plate_signal(#{name.inspect})"]),
+      list=[RPG::EventCommand.new(355,0,["BlueUnovaNativeGym.detached_gym_signal(#{name.inspect})"]),
             RPG::EventCommand.new(0,0,[])]
       called=0
-      @detached_plate_listener=->(signal) do
+      @detached_gym_listener=->(signal) do
         called+=1
         listener.call(signal)
       end
@@ -402,7 +424,7 @@ module BlueUnovaNativeGym
       need(called==1 && !interpreter.running? && probe.events.empty?,
            "native interpreter did not run exactly one detached plate command")
     ensure
-      @detached_plate_listener=nil
+      @detached_gym_listener=nil
       $game_map=prior_map
       $game_temp=prior_temp
     end
@@ -424,7 +446,7 @@ module BlueUnovaNativeGym
     touched=[]
     interpreter_calls=0
     dispatch=->(name) do
-      dispatch_detached_plate(probes.fetch(stage),name) do |signal|
+      dispatch_detached_gym(probes.fetch(stage),name) do |signal|
         interpreter_calls+=1
         if stage==0 && pos==water && signal=="WATER"
           touched<<signal
@@ -468,10 +490,11 @@ module BlueUnovaNativeGym
     dispatch.call("GRASS")
     need(stage==2 && pos!=leader && touched==["WATER","GRASS"],"bad second plate transition")
     lengths<<visit.call(leader)
+    challenge_position=pos
     lengths<<visit.call(entry)
     need(pos==entry && lengths==[8,4,5,14,10,13,24],"wrong native plate or exit walk: #{lengths.inspect}")
     need(interpreter_calls==7 && touched.size==2,"detached plate command count changed")
-    [touched.join(":"),lengths.join(":"),interpreter_calls]
+    [[touched.join(":"),lengths.join(":"),interpreter_calls],challenge_position,entry,probes.fetch(stage)]
   end
 
   def self.prove(profile)
@@ -510,11 +533,11 @@ module BlueUnovaNativeGym
       need(distance(probe,b,a)==dist && (n<2 ? dist.nil? : dist==24),"wrong physical corridor")
       distances<<(dist || "none")
     end
-    plates=prove_native_plates(gym_probes)
+    plates,challenge_position,exit_position,opened=prove_native_plates(gym_probes)
     circuit=prove_circuit(cfg.fetch("circuit"),tiles)
     roster=prove_rosters
     dreamyard=prove_dreamyard
-    battle=prove_gym_loss_retry
+    battle=prove_gym_loss_retry(challenge_position,exit_position,opened)
     File.open(File.join(profile,"collision.txt"),"wbx") do |out|
       out.write([nonce,count,distances.join(":"),Dir.children(File.join(profile,"saves")).length,*circuit,*roster,*dreamyard,*battle,*plates].join(","))
     end
