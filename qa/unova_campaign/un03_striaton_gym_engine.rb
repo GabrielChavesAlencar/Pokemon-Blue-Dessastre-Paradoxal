@@ -202,6 +202,49 @@ module BlueUnovaNativeGym
     [t.state.size,denied,quantities.join(":")]
   end
 
+  # Adapter contract for a future Fennel event, not a map event or global handler.
+  def self.cut_path(state,bag,mon)
+    return :region unless state["current"]=="UNOVA"
+    return :badge unless BlueRegions.local_achievements(state,"UNOVA").include?("TRIO")
+    return :hm unless bag.has?(:HM01)
+    result=BlueRegions.field_access(state,"UNOVA","CUT",true)
+    return result unless result==:allowed
+    return :pokemon unless mon && !mon.egg? && !mon.fainted? && mon.compatible_with_move?(:CUT)
+    :allowed
+  end
+
+  def self.prove_regional_cut(progress)
+    active=Marshal.load(Marshal.dump(progress))
+    local=BlueRegions.new_state("UNOVA")
+    hm=GameData::Item.get(:HM01)
+    pocket=hm.pocket
+    bag=PokemonBag.new
+    storage=bag.instance_variable_get(:@pockets)
+    need(storage.is_a?(Array) && pocket.is_a?(Integer) && pocket>0 && pocket<=16,"invalid QA HM pocket")
+    storage[pocket] ||= []
+    mon=Pokemon.new(:BULBASAUR,10)
+    other=Pokemon.new(:MAGIKARP,10)
+    need(mon.compatible_with_move?(:CUT) && !other.compatible_with_move?(:CUT),"wrong party controls")
+    empty=cut_path(active,bag,mon)
+    need(bag.add(:HM01,1),"no native HM in control bag")
+    before=[cut_path(local,bag,mon),cut_path(active,bag,mon)]
+    # This is deliberately a testimony from the scratch Fennel step, not a live event.
+    active.fetch("field_events")["UNOVA"]=["CUT_LOCAL"]
+    after=[cut_path(active,bag,other),cut_path(active,bag,mon)]
+    mon.hp=0
+    fainted=cut_path(active,bag,mon)
+    mon.heal
+    migrated=Marshal.load(Marshal.dump(active))
+    need(cut_path(migrated,bag,mon)==:allowed,"reload of scratch state lost the local Cut decision")
+    migrated["current"]="KANTO"
+    foreign=cut_path(migrated,bag,mon)
+    need(bag.remove(:HM01,1),"could not remove physical HM in control")
+    removed=cut_path(active,bag,mon)
+    decisions=[empty,*before,*after,fainted,foreign,removed]
+    need(decisions==[:hm,:badge,:event,:pokemon,:allowed,:pokemon,:region,:hm],"regional Cut bypass")
+    decisions.join(":")
+  end
+
   def self.prove_one_gym(row, finisher)
     leader=row[1]
     id=(:"UNOVA_QA_#{leader}")
@@ -237,6 +280,7 @@ module BlueUnovaNativeGym
     before=Marshal.dump(progress)
     badges_before=$player.badges.dup
     need(baseline>=8 && !BlueRegions.allow_specials?(progress,"UNOVA"),"foreign progress unlocked Unova")
+    cut_result=nil
     attempts=[[:MAGIKARP,1,:SPLASH],finisher].map do |species,lv,move|
       mon=Pokemon.new(species,lv)
       mon.hp=1 if species==:MAGIKARP
@@ -275,11 +319,12 @@ module BlueUnovaNativeGym
              BlueRegions.crystal_total(copy,2)==baseline+1 && !BlueRegions.allow_specials?(copy,"UNOVA") &&
              !BlueRegions.award(copy,"UNOVA","TRIO") && $player.badges==badges_before,
              "local Trio, one crystal, or replay policy changed")
+        cut_result=prove_regional_cut(copy)
       end
       decision
     end
     need(attempts==[2,1] && order.state=={trio:true},"wrong native decision sequence")
-    attempts.join(":")
+    [attempts.join(":"),cut_result]
   end
 
   def self.prove_gym_loss_retry
@@ -301,8 +346,8 @@ module BlueUnovaNativeGym
       need(row[1]==leader,"starter selected the wrong battle")
       prove_one_gym(row,finisher)
     end
-    need(outcomes==["2:1"]*3,"one or more leaders allowed a wrong result")
-    [outcomes.join("/"),outcomes.size,3]
+    need(outcomes.map(&:first)==["2:1"]*3 && outcomes.map(&:last).uniq.size==1,"one or more leaders allowed a wrong result")
+    [outcomes.map(&:first).join("/"),outcomes.size,3,outcomes.first.last]
   end
 
   def self.prove(profile)

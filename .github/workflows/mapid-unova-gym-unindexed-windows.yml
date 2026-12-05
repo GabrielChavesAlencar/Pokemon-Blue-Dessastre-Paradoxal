@@ -1,4 +1,4 @@
-name: Unova - Trio e esmeralda pelo serviço regional em QA
+name: Unova - portões regionais de Cut no motor em QA
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
