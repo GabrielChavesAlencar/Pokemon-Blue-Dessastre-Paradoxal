@@ -713,18 +713,35 @@ module BlueUnovaIB02QA
     W.require!(BlueUnovaBiancaScene.progress==flags &&
                @story_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES,"speech did not register")
     verify_route2_locked(edges)
-    marker("real first N battle in Accumula")
+    marker("real first N loss must preserve the Rota 2 gate and wallet")
+    @challenger="N"
+    use_actor(BlueUnovaFirstN,BlueUnovaFirstN::APPROACH,4005,110) do
+      control,other=$player.party
+      control.level=10
+      control.calc_stats
+      control.hp=1
+      control.moves.replace([Pokemon::Move.new(:SPLASH)])
+      other.hp=0
+    end
+    @challenger=nil
+    n_retry=[["Bianca",1],["Cheren",1],["N",2]]
+    W.require!(@rival_results==n_retry && @rosters==3 &&
+               BlueUnovaBiancaScene.progress==flags && $player.money==money &&
+               Marshal.dump($PokemonGlobal.blue_unova_opening_qa)==canal,
+               "actual first N loss changed the state, balance or Canal")
+    verify_route2_locked(edges)
+    marker("real first N rematch in Accumula")
     # Only the prior-region fixture changes, to keep the global 70% scaling at level 7.
     control=$player.party.first
     control.level=10
     control.calc_stats
     control.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
-    control.heal
+    $player.party.each(&:heal)
     @challenger="N"
     use_actor(BlueUnovaFirstN,BlueUnovaFirstN::APPROACH,4005,95)
     @challenger=nil
     flags[BlueUnovaFirstN::DONE]=true
-    W.require!(@rival_results==[["Bianca",1],["Cheren",1],["N",1]] && @rosters==3 &&
+    W.require!(@rival_results==n_retry+[["N",1]] && @rosters==4 &&
                BlueUnovaBiancaScene.progress==flags && $player.money==money,
                "actual first N win did not advance or changed the no-prize balance")
     marker("walk into Route 2 after N, trigger the running shoes, and check the closed north")
@@ -747,7 +764,7 @@ module BlueUnovaIB02QA
     marker("actual Route 2 Bianca loss then a native rematch")
     @challenger="Bianca Rota 2"
     route2_action=BlueUnovaRoute2Bianca
-    route2_label=[["Bianca",1],["Cheren",1],["N",1]]
+    route2_label=n_retry+[["N",1]]
     # Only one able Pokémon can fight the loss control, avoiding a forced
     # party-selection menu; the engine still decides each battle normally.
     use_actor(route2_action,route2_action::APPROACH,4047,110) do
@@ -852,7 +869,7 @@ module BlueUnovaIB02QA
     walk_door(edges,4005,4006)
     use_actor(BlueUnovaAccumulaCenter,BlueUnovaAccumulaCenter::POSITION,4006)
     walk_door(edges,4006,4005)
-    W.require!(BlueUnovaBiancaScene.progress==flags && @story_lines[BlueUnovaFirstN]==[BlueUnovaFirstN::CHALLENGE] &&
+    W.require!(BlueUnovaBiancaScene.progress==flags && @story_lines[BlueUnovaFirstN]==[BlueUnovaFirstN::CHALLENGE]*2 &&
                @story_lines[BlueUnovaPlasmaSpeech]==BlueUnovaPlasmaSpeech::LINES &&
                @story_lines[BlueUnovaAccumulaCenter]==BlueUnovaAccumulaCenter::LINES &&
                @rival_results==expected_battles,"Accumula scene or N repeated after reload")

@@ -207,7 +207,7 @@ def run(temp, overlay, mesa):
                                "\n".join(traces)+"\n"+log.read_text(errors="replace")[-2400:])
         proof=receipt.read_text(encoding="ascii").strip().split(",")
         require(proof[:2]==[nonce,"9077:4002:9077"] and len(proof)==30 and
-                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","1:1:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
+                proof[2].isdigit() and int(proof[2])>0 and proof[3:6]==["1","2","1"] and proof[7:11]==["1","1:1:2:1:2:1","1","1"] and proof[11].isdigit() and int(proof[11])>0 and
                 proof[12] in {"0","1"} and proof[13:20]==["1","3","1","1","5","2","1"] and proof[20] in {"1","2","3","4","5"} and proof[21:24]==["2","2","1"] and
                 proof[24] in {"0","1"} and proof[25].isdigit() and int(proof[25])>=30 and proof[26:]==["1","2","1","2"] and
                 re.fullmatch(r"[1-9][0-9]*(?::[1-9][0-9]*){33}",proof[6]) is not None,
@@ -241,9 +241,10 @@ def run(temp, overlay, mesa):
           json.dumps({"route":4004,"blocked_before_town_map":True,"group_lines":2,"native_animated_patrat":1,"native_throws":int(proof[20]),
                       "additional_pokeballs":5,"repeats":0,"door_traversals":34,"disk_reload":1,
                       "canal_unchanged":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
-    print("UNOVA_IB02_ACCUMULA_PLASMA_N_NATIVE_RELOAD_OK",
+    print("UNOVA_IB02_ACCUMULA_PLASMA_N_LOSS_RETRY_NATIVE_RELOAD_OK",
           json.dumps({"center_lines":2,"plasma_lines":2,"n_opponent":"PURRLOIN:7",
-                      "n_moves":["SCRATCH","GROWL"],"native_n_result":1,"route2_blocked_before_n":True,
+                      "n_moves":["SCRATCH","GROWL"],"native_n_results":[2,1],"route2_blocked_before_n":True,
+                      "route2_still_blocked_after_loss":True,"wallet_unchanged":True,
                       "route2_traversed":True,"repeats":0,"door_traversals":34,"disk_reload":1,
                       "canal_unchanged":True,"personal_saves":0,"published":False},sort_keys=True),flush=True)
     print("UNOVA_IB02_ROUTE2_SHOES_NORTH_CLOSED_NATIVE_RELOAD_OK",
