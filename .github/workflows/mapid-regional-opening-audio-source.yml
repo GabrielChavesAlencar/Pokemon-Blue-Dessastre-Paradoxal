@@ -30,7 +30,7 @@ jobs:
           python-version: '3.12'
       - name: Verify provenance gates, bindings and file ownership
         run: |
-          python -B -m unittest scripts.mapid_windows.test_johto_verified_bgm scripts.mapid_windows.test_sinnoh_opening_bgm scripts.mapid_windows.test_regional_opening_audio
+          python -B -m unittest scripts.mapid_windows.test_johto_verified_bgm scripts.mapid_windows.test_sinnoh_opening_bgm scripts.mapid_windows.test_regional_opening_audio scripts.mapid_windows.test_johto_audio_preflight_order
           python -B -c "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text(),str(p)) for p in ['scripts/mapid_windows/physical_prologue_release.py','scripts/mapid_windows/assemble_sources.py']]"
       - name: Check staged native observer syntax
         run: |

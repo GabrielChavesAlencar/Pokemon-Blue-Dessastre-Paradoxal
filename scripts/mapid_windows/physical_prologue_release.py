@@ -110,6 +110,7 @@ def prepare(scratch, seven, archive, *, mesa=None):
     need(len(ids)==991 and set(ids)==set(old_ids)|{1074} and johto["proposed_mapid"]==1074
          and sinnoh["provider_enabled"] is False, "physical install map identities differ")
     sinnoh_bgm = stage_sinnoh(game, scratch, overrides)
+    need(sinnoh_bgm is not None, "Músicas obrigatórias de Sinnoh não verificadas; instalação anterior preservada.")
     for path, blob in overrides.items():
         dest = plain(game/("Data/blue-mapid-elm-metadata.txt" if path==ELM_META else path))
         need(dest.resolve().is_relative_to(game), "physical map escaped isolated build")
@@ -122,8 +123,7 @@ def prepare(scratch, seven, archive, *, mesa=None):
     inject_johto(game, scratch)
     append_verified_provider(game, report, ids, installed=True)
     runtime = finish_prepared(game, scratch, mesa=mesa, physical_ids=ids)
-    if sinnoh_bgm is not None:
-        verify_sinnoh_bgm(runtime, sinnoh_bgm)
+    verify_sinnoh_bgm(runtime, sinnoh_bgm)
     data = runtime/"Data"
     resolved_ids = [int(path.stem[3:]) for path in data.iterdir()
                     if path.suffix==".rxdata" and path.stem.startswith("Map") and path.stem[3:].isdigit()]
