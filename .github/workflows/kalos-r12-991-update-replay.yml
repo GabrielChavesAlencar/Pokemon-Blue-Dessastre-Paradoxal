@@ -1,0 +1,93 @@
+name: "Kalos · repetição da atualização física 991 (somente auditoria)"
+'on':
+  workflow_call:
+    inputs:
+      approved_owned_runner:
+        required: true
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-regional-travel-kalos' && inputs.approved_owned_runner
+    runs-on: windows-2022
+    timeout-minutes: 68
+    env:
+      LC_ALL: C
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '${{ job.workflow_sha }}'
+          path: audit
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/kalos_r12_corridor/check_physical_991_update_replay.py
+            /qa/kalos_r12_corridor/physical_991_mismatch_diagnostic.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '8a09bdd9cd257794236366a690b5a14623422e3d'
+          path: previous-recipe
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/BlueMapIDLabWindow.cs
+            /scripts/windows/dependencies.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+          path: current-recipe
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/mapid_windows/BlueMapIDLabSetup.cs
+            /scripts/mapid_windows/BlueMapIDLabWindow.cs
+            /scripts/mapid_windows/deployment.py
+            /scripts/windows/dependencies.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar e verificar cada instalador na própria revisão
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          function Build-Replay([string]$checkout, [string]$exeName, [string]$revision) {
+            $head = git -C $checkout rev-parse HEAD
+            if ($LASTEXITCODE -ne 0 -or $head -cne $revision) { throw 'Revisão exata ausente.' }
+            $src = (Resolve-Path "$checkout/scripts/mapid_windows/BlueMapIDLabSetup.cs").Path
+            $window = (Resolve-Path "$checkout/scripts/mapid_windows/BlueMapIDLabWindow.cs").Path
+            $manifest = (Resolve-Path "$checkout/scripts/windows/dependencies.json").Path
+            foreach ($pair in @(
+              @{ Path=$src; Blob='287861e08ce4fed1ca32ed9a383f893f41a227e6' },
+              @{ Path=$window; Blob='8125f49808f7c517ba113265cbaab55ac22401e1' },
+              @{ Path=$manifest; Blob='a41ea4208c3f4fe25dd7eab7df0e10fe96ed3f88' }
+            )) {
+              $hash = git hash-object --no-filters $pair.Path
+              if ($LASTEXITCODE -ne 0 -or $hash -cne $pair.Blob) { throw 'Entrada do compilador difere.' }
+            }
+            $exe = Join-Path $env:RUNNER_TEMP $exeName
+            $pin = Join-Path $env:RUNNER_TEMP "kalos-replay-$revision.txt"
+            if ((Test-Path -LiteralPath $exe) -or (Test-Path -LiteralPath $pin)) { throw 'Saída já existe.' }
+            [IO.File]::WriteAllText($pin, $revision, (New-Object Text.UTF8Encoding($false)))
+            $argsCsc = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow',
+                         '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll',
+                         "/out:$exe","/resource:$manifest,blue-mapid-tools.json","/resource:$pin,blue-mapid-recipe.txt",
+                         $src,$window)
+            & $csc @argsCsc
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Falha na compilação C#.' }
+          }
+          Build-Replay 'previous-recipe' 'Blue-MapID-Lab-Previous.exe' '8a09bdd9cd257794236366a690b5a14623422e3d'
+          Build-Replay 'current-recipe' 'Blue-MapID-Lab.exe' '373fccf77f6ee08d6aec00f288531dec65a9e0f5'
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          if (Test-Path -LiteralPath $env:BLUE_MAPID_SETUP_HOSTED_MESA) { throw 'Saída Mesa já existe.' }
+          curl.exe --fail --location --max-time 300 --retry 2 --retry-max-time 420 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -o $env:BLUE_MAPID_SETUP_HOSTED_MESA
+          if ($LASTEXITCODE -ne 0 -or
+              (Get-FileHash -LiteralPath $env:BLUE_MAPID_SETUP_HOSTED_MESA -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'Renderer Windows inesperado.'
+          }
+          python -B audit/qa/kalos_r12_corridor/check_physical_991_update_replay.py
+          if ($LASTEXITCODE -ne 0) { throw 'Repetição da atualização recusada.' }
