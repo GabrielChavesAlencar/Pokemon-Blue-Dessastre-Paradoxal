@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "scope": "sealed_farthest_hollow",
+  "key": "alola:usum:ten_carat_hill",
+  "reference_id": 6040,
+  "size": [
+    40,
+    31
+  ],
+  "caps": {
+    "main_cave": false,
+    "upper_shelf_door": false,
+    "pocket": false
+  },
+  "anchors": {
+    "cave_approach": [
+      2,
+      24
+    ],
+    "west_path": [
+      7,
+      24
+    ],
+    "hollow_floor": [
+      19,
+      18
+    ],
+    "upper_view": [
+      27,
+      7
+    ],
+    "isolated_shelf": [
+      35,
+      13
+    ]
+  },
+  "events": 0
+}

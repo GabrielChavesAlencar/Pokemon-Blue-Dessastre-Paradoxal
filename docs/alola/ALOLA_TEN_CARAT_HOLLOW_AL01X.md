@@ -1,0 +1,7 @@
+# Alola AL01x — Farthest Hollow, clareira aberta de Ten Carat Hill
+
+O [atlas de Alola](../ALOLA_AD05_ATLAS_VISUAL_E_TILES_KANTO.md) separa ramais opcionais do caminho principal. Aqui 6040 é o **exterior da clareira** da mesma área, não uma prova do caminho pela caverna ou da liberação por Tauros.
+
+Referências: [captura do terreno SMUSUM](https://archives.bulbagarden.net/wiki/File:Ten_Carat_Hill_Farthest_Hollow_SMUSUM.png), [prancha japonesa da edição Ultra](https://www2.koro-pokemon.com/imgusum/map/map-ten-karatto-hiru.png) e [sequência da edição USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/ten-carat-hill). Identificam a bacia a céu aberto após a caverna, paredes naturais, desnível no contorno do terreno e platô separado acessível por outro ramal da caverna.
+
+A adaptação 40×31 é inteiramente nova com paleta Kanto Outside. A única subida seca é uma escada do tileset já testado; não afirma replicar a mecânica de saltos/escorregamento. O platô separado não tem comunicação com o fundo. Todas as aproximações externas permanecem fechadas e não há grama de encontro, montaria, Flyinium, itens, treinador, teleporte, música ou prova de save. Nada da referência visual foi copiado como geometria ou imagem. 6040 segue reservado/`reference_only`. Sem nova reserva, montagem, alteração de instalador ou teste Windows. A futura integração depende de verificar o acesso de caverna e seu próprio controle de progressão; este recorte não abre essa etapa.
