@@ -75,7 +75,7 @@ module BlueMapIDRegionalIdentityQA
         mark("character", @selector_index)
       else
         need(t.return_value == @selector_index, "native character confirmed the wrong option")
-        mark("choice", OPTION)
+        mark("choice", @selector_index)
       end
     elsif MODE == "continue"
       raise "Continue entered New Game" if call && r.equal?(BlueKantoTitle) && m == :choose_start_region
@@ -105,6 +105,9 @@ module BlueMapIDRegionalIdentityQA
       need(@menu_scope && @region_choice && t.return_value.equal?(true) &&
            b.local_variable_get(:region) == REGION,"invalid regional provider request")
       @request = true
+    elsif !call && defined?(PokemonEntryScene2) && r.is_a?(PokemonEntryScene2) &&
+          m == :pbChangeTab && @once["name_grid"] && !@once["typed_name"]
+      mark("first_letter_tab",r.instance_variable_get(:@mode))
     elsif defined?(PokemonEntryScene2) && r.is_a?(PokemonEntryScene2) && m == :pbEntry
       need(@once["choice"],"name prompt opened before native character confirmation")
       if call

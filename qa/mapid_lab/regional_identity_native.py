@@ -63,6 +63,8 @@ def enter_identity(opening, option):
             if option:
                 opening.press(6)  # B next to A in the upper-case grid.
             opening.press()
+            d.need(opening.checkpoint("first_letter_tab", seconds=10) == "1",
+                   "native letter was not accepted or the automatic lowercase fade did not complete")
             opening.press(8)
             opening.press(4, duration=.08)  # A/B share the first mode control; Left wraps to OK.
             opening.press()
