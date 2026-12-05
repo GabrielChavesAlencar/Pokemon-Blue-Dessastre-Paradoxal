@@ -27,6 +27,35 @@ from scripts.mapid_windows.runtime_prepare import finish_prepared
 HOENN_PROOF = ("df979c626fa8211f309a1134c8fdf1a0387d1651", 47429715314, 145379481945)
 INSTALLED_HOENN = "Data/blue-mapid-hoenn-physical-provider.rb"
 PUBLICATION_MARKER = "MAPID_SETUP_PHYSICAL_PORTABLE_READY"
+OPENING_AUDIO = {
+    "HGSS 104 New Bark Town.ogg": "e3e353226501cb896b804f5046c7226bbdb8dab3cba5f99ddcadcbd7f668fca9",
+    "BLUE_HOENN_Littleroot.ogg": "ba73ae5d1a5506020daab4153cc3e8f35492f7fc787f0f5e9bbdd4d803159305",
+}
+
+
+def stage_verified_opening_audio(runtime, scratch):
+    # An explicit local QA build can provide these exact previously used
+    # files. Regular source acquisition and distribution carry no audio copy.
+    source = plain(scratch / "verified-opening-audio")
+    if not source.exists():
+        return
+    need(source.is_dir(), "expected isolated opening audio input directory")
+    existing = {item.name for item in source.iterdir()}
+    need(bool(existing) and existing <= OPENING_AUDIO.keys(), "unexpected opening audio input")
+    copies = []
+    for name in sorted(existing):
+        raw = plain(source / name).read_bytes()
+        need(raw[:4] == b"OggS" and sha256(raw).hexdigest() == OPENING_AUDIO[name],
+             "opening audio differs from its verified earlier QA copy: " + name)
+        target = all_parents(runtime / "Audio" / "BGM" / name)
+        if target.exists():
+            need(target.is_file() and target.read_bytes() == raw, "opening audio destination collision")
+        else:
+            copies.append((target, raw))
+    for target, raw in copies:
+        with target.open("xb") as stream:
+            stream.write(raw)
+
 
 
 def native_boot(data):
@@ -44,6 +73,7 @@ def native_boot(data):
     unless BlueMapIDHoennPhysicalRelease.bind_verified_release!
       raise "MapID Lab: a abertura de Hoenn não corresponde à instalação. Execute o instalador antes de abrir um save."
     end
+    BlueMapIDLabRegionalStart.enable_opening_music!
     # MAPID_PHYSICAL_RELEASE_PROVIDERS_BOUND
 """
     row[2] = RubyString(zlib.compress(main.replace(entry,entry+inject).encode("utf-8")))
@@ -93,6 +123,7 @@ def prepare(scratch, seven, archive, *, mesa=None):
         physical_ids=resolved_ids,metadata_bytes=(data/"map_metadata.dat").read_bytes(),
         connection_bytes=(data/"map_connections.dat").read_bytes())
     map_hashes = verified_compiled_hoenn_hashes(data, overrides)
+    stage_verified_opening_audio(runtime, scratch)
     seal = seal_hoenn(runtime, map_hashes)
     # Elm adapter source is compiled into the signed installation inventory;
     # do not also carry the standalone intermediate copy.

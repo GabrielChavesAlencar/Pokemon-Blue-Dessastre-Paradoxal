@@ -188,7 +188,7 @@ def guard(game, proof_root, saves, map_sha256, *, installed=False):
     d.need(os.name == "nt" and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_OS") == "Windows" and
            os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
            os.getenv("GITHUB_REPOSITORY") == REPO and
-           os.getenv("GITHUB_REF") == ("refs/heads/qa/mapid-physical-installer-parity" if installed else REF),
+           os.getenv("GITHUB_REF") in (("refs/heads/qa/mapid-physical-installer-parity", "refs/heads/qa/mapid-iniciais-hoenn-fixes") if installed else (REF,)),
            "Hoenn native proof is only for its hosted Windows branch")
     temp = d.all_parents(Path(os.environ["RUNNER_TEMP"]))
     deployment = d.all_parents(Path(os.environ["LOCALAPPDATA"]) / "BlueMapIDLabDeployment")
@@ -266,6 +266,9 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
         clean_env["BLUE_MAPID_PHYSICAL_PROLOGUE_QA"] = "1"
     clean_env.update(BLUE_MAPID_FIVE_SAVES=str(saves), BLUE_MAPID_HOENN_GAME=str(game),
                      GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+    fixes = installed and os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-iniciais-hoenn-fixes"
+    if fixes:
+        clean_env["BLUE_MAPID_HOENN_FIXES_QA"] = "1"
     launch = {}
     for mode in ("new", "continue"):
         proof = root / mode
@@ -278,6 +281,8 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
         env = dict(clean_env, BLUE_MAPID_FIVE_PROOF=str(proof), BLUE_MAPID_FIVE_NONCE=nonce, BLUE_MAPID_FIVE_MODE=mode)
         if mode == "continue":
             env.update(BLUE_MAPID_FIVE_PARTY_ID=launch["id"], BLUE_MAPID_HOENN_SAVED_POINT=launch["point"])
+            if fixes:
+                env["BLUE_MAPID_HOENN_IDENTITY"] = launch["identity"]
         with (proof / "native.log").open("xb") as log, OwnedWindowsJob() as owned:
             pid = owned.start(game / "Game.exe", game, env, log, ())
             opening = HoennOpening(owned, pid, game, saves, proof, nonce)
@@ -298,6 +303,10 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
                         opening.press(2, duration=.12)
                         time.sleep(.20)
                     opening.press()
+                    if fixes:
+                        observe("character", "native", timeout=50)
+                        opening.name()
+                        launch["identity"] = observe("identity")
                     observe("initial", "HOENN,2004,25,6,2,empty", timeout=75)
                     observe("field_ready", "2004,25,6")
                     opening.walk_to(2004, 5, "use")
@@ -307,8 +316,10 @@ def one_region(game, proof_root, saves, map_sha256, *, installed=False):
                     opening.walk_to(2004, 3, "touch")
                     d.need(opening.checkpoint("blocked_exit", seconds=30, advance=True) == "2004,10,10",
                            "leaving before talking to Mom was not physically blocked")
-                    opening.walk_to(2004, 6, "use")
-                    d.need(opening.checkpoint("mother", seconds=30, advance=True) == "2004,4,9", "wrong mother observation")
+                    opening.walk_to(2004, 6, "use_side" if fixes else "use")
+                    mother = opening.checkpoint("mother", seconds=30, advance=True)
+                    d.need(mother in (("2004,3,8", "2004,5,8") if fixes else ("2004,4,9",)),
+                           "wrong physical mother observation")
                     opening.walk_to(2004, 3, "touch")
                     observe("left_home", "2000,5,9")
                     opening.walk_to(2000, "north", "edge")

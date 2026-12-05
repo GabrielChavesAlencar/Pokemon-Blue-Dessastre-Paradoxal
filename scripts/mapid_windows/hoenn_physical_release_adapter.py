@@ -93,6 +93,20 @@ def render_provider(root):
     start = bridge.index("  def self.bind!(receipt)\n")
     end = bridge.index("  def self.provider_ready?\n", start)
     bridge = (bridge[:start] + bridge[end:]).replace('require "digest"\n', "", 1)
+    # Keep the donor bridge pin. The installed map/event identity and gate
+    # predicates stay fixed; only Mom's action can be triggered from another
+    # adjacent square while facing her, as Essentials allows.
+    south_only = "[$game_player.x,$game_player.y,$game_player.direction]==[ex,ey+1,8]"
+    if bridge.count(south_only) != 1:
+        raise ValueError("reviewed Hoenn home interaction boundary changed")
+    bridge = bridge.replace(south_only, """(
+          if kind == :mother
+            delta = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}[$game_player.direction]
+            delta && [$game_player.x + delta[0],$game_player.y + delta[1]] == [ex,ey]
+          else
+            [$game_player.x,$game_player.y,$game_player.direction] == [ex,ey+1,8]
+          end
+        )""")
     crypto = _source(root, "qa/mapid_lab/hoenn_physical_native_digest.rb", DIGEST_BLOB)
     crypto = crypto.split('\nif $PROGRAM_NAME == __FILE__', 1)[0].replace(
         "BlueMapIDHoennCandidateDigests", "BlueMapIDHoennReleaseDigests")

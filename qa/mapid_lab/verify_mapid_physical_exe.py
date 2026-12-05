@@ -31,7 +31,7 @@ $obj=(New-Object -ComObject WScript.Shell).CreateShortcut($link)
 def run(tmp, mesa, rev):
     d.need(os.name=="nt" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
            os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REPOSITORY")==REPO and
-           os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-physical-installer-parity" and
+           os.getenv("GITHUB_REF") in ("refs/heads/qa/mapid-physical-installer-parity","refs/heads/qa/mapid-iniciais-hoenn-fixes") and
            tmp==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and
            rev==os.getenv("GITHUB_SHA") and mesa.is_relative_to(tmp), "hosted parity runner only")
     deploy = d.all_parents(Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment")

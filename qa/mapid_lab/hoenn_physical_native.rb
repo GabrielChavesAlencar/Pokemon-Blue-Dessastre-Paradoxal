@@ -164,6 +164,10 @@ module BlueMapIDHoennPhysicalQA
     end
   end
 
+  def self.identity
+    [$player.character_ID, $player.name.b.unpack1("H*")].join(",")
+  end
+
   def self.first_field
     need(@started, "map scene without native New Game or Continue")
     regional_field!
@@ -171,12 +175,21 @@ module BlueMapIDHoennPhysicalQA
       need(pos == HOME && $game_player.direction == 2 && $player.party.empty? &&
            phase == {"version"=>1,"region"=>REGION,"phase"=>"pending"} &&
            SaveData.get_newest_save_slot.nil?, "starter granted before physical event or incorrect bedroom spawn")
+      if ENV["BLUE_MAPID_HOENN_FIXES_QA"] == "1"
+        need(@marks["character"] && @chosen_identity == identity && $player.party.empty?,
+             "initial field lost the selected name or character")
+      end
       mark("initial","HOENN,2004,25,6,2,empty")
     else
       continue_id = ENV.fetch("BLUE_MAPID_FIVE_PARTY_ID")
       continued_from = ENV.fetch("BLUE_MAPID_HOENN_SAVED_POINT")
       need($player.save_slot == "File A" && pos.join(",") == continued_from &&
            partner_id == continue_id, "cold Continue changed Hoenn partner or save position")
+      if ENV["BLUE_MAPID_HOENN_FIXES_QA"] == "1"
+        need(identity == ENV.fetch("BLUE_MAPID_HOENN_IDENTITY") && !@marks["character"],
+             "Continue changed the protagonist or reopened selection")
+        mark("identity_continued", identity)
+      end
       mark("continued", ["File A",REGION,*pos,SPECIES,5,continue_id].join(","))
     end
   end
@@ -197,7 +210,8 @@ module BlueMapIDHoennPhysicalQA
         end
       when :home_mother
         if !call && t.return_value.equal?(true)
-          need(@marks["clock"] && pos == [2004,4,9] && flags["met_mother"] && $player.party.empty?,
+          positions = ENV["BLUE_MAPID_HOENN_FIXES_QA"] == "1" ? [[2004,3,8],[2004,5,8]] : [[2004,4,9]]
+          need(@marks["clock"] && positions.include?(pos) && flags["met_mother"] && $player.party.empty?,
                "mother completion did not follow the clock")
           mark("mother",pos.join(","))
         end
@@ -321,7 +335,7 @@ module BlueMapIDHoennPhysicalQA
     path = File.join(ROOT,"request-#{@serial}.txt")
     return unless File.file?(path)
     nonce, mid, event, action = File.binread(path).strip.split("|",4)
-    need(nonce == NONCE && %w[touch use edge].include?(action),"bad read-only route request")
+    need(nonce == NONCE && %w[touch use edge use_side].include?(action),"bad read-only route request")
     target = nil
     steps = final = nil
     if Integer(mid) == pos.first
@@ -356,6 +370,7 @@ module BlueMapIDHoennPhysicalQA
           # Bump a solid door from above or interact with the clock/Mom/ball from below.
           return [path,dir] if action == "touch" && (![3,4].include?(target.id) || pos[0] != 2004 || dir == 2)
           return [path,dir] if action == "use" && dir == 8
+          return [path,dir] if action == "use_side" && [4,6].include?(dir)
           next
         end
         next if forbidden[dest] || visited[dest] || !$game_map.valid?(*dest)
@@ -374,6 +389,20 @@ module BlueMapIDHoennPhysicalQA
         first_field
         @field = true
       else
+        if ENV["BLUE_MAPID_HOENN_FIXES_QA"] == "1"
+          if call && defined?(CharacterSelectionScene) && r.is_a?(CharacterSelectionScene) && m == :pbMidScene
+            need(MODE == "new", "Continue opened character selection")
+            mark("character", "native")
+          elsif call && defined?(PokemonEntryScene2) && r.is_a?(PokemonEntryScene2) && m == :pbEntry
+            mark("name_cursor",b.local_variable_defined?(:cursorpos) ? b.local_variable_get(:cursorpos) : r.instance_variable_get(:@cursorpos))
+          elsif call && defined?(PokemonEntryScene) && r.is_a?(PokemonEntryScene) && m == :pbEntry
+            mark("name_keyboard", "native")
+          elsif !call && m == :pbTrainerName && @marks["character"]
+            need($player.name.is_a?(String) && !$player.name.strip.empty?, "empty name from native menu")
+            @chosen_identity = identity
+            mark("identity", @chosen_identity)
+          end
+        end
         observe_title(t,r,m,b,call)
       end
       return

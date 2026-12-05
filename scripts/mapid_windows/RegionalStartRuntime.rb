@@ -122,7 +122,20 @@ module BlueMapIDLabRegionalStart
     ensure
       @lab_scope = nil
       @lab_request = nil
+      @lab_choose_identity = false
     end
+  end
+
+  def self.choose_fresh_identity
+    return unless @lab_scope && @lab_choose_identity
+    @lab_choose_identity = false
+    # The native selector changes the character and invokes pbTrainerName.
+    # The starter transaction belongs to the installed field event.
+    pbCharacterSelect
+    $game_player.refresh_charset
+    $game_player.transparent = false
+    raise "MapID Lab: perfil inicial inválido." unless
+      $player.name.is_a?(String) && !$player.name.strip.empty? && $player.party.empty?
   end
 
   def self.apply_fresh(region, witnessed_point)
@@ -175,6 +188,7 @@ module BlueMapIDLabRegionalStart
       $game_player.refresh_charset
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = point[0,3]
       committed = true
+      @lab_choose_identity = true
     ensure
       unless committed
         $data_system.start_map_id, $data_system.start_x, $data_system.start_y = prior_start
@@ -184,9 +198,38 @@ module BlueMapIDLabRegionalStart
     true
   end
 
+  # Regional fallback applies only when native autoplay is silent and the
+  # player has no explicit map setting (including mute). No map bytes change.
+  OPENING_BGM = {1002=>["HGSS 104 New Bark Town",85].freeze,
+                 2000=>["BLUE_HOENN_Littleroot",80].freeze,
+                 2004=>["BLUE_HOENN_Littleroot",80].freeze}.freeze
+
+  module OpeningMusic
+    def apply_map(game_map)
+      super
+      audio = BlueMapIDLabRegionalStart::OPENING_BGM[game_map.map_id]
+      return unless audio && !entry("map",game_map.map_id)
+      map = game_map.instance_variable_get(:@map)
+      track, volume = audio
+      path = "Audio/BGM/#{track}.ogg"
+      return unless map && !map.autoplay_bgm && File.file?(path) && !File.symlink?(path)
+      map.bgm = RPG::AudioFile.new(track,volume,100)
+      map.autoplay_bgm = true
+    end
+  end
+
+  def self.enable_opening_music!
+    return unless defined?(BlueMusic) && BlueMusic.respond_to?(:apply_map) && BlueMusic.respond_to?(:entry)
+    BlueMusic.singleton_class.prepend(OpeningMusic) unless BlueMusic.singleton_class.ancestors.include?(OpeningMusic)
+  end
+
   module FreshStart
     def with_new_game
-      BlueMapIDLabRegionalStart.around_fresh { super }
+      BlueMapIDLabRegionalStart.around_fresh do
+        result = super
+        BlueMapIDLabRegionalStart.choose_fresh_identity
+        result
+      end
     end
 
     def select_and_prepare
