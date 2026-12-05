@@ -1,8 +1,15 @@
 # Source-only. No save, map materialization, distributor or Game.exe.
 require "minitest/autorun"
 require_relative "../scripts/regions/KalosPowerGenerator"
+require_relative "../scripts/regions/KalosLumioseNorth"
+require_relative "../scripts/regions/KalosPrismTower"
 
 Grid = BlueKalosPowerGenerator
+module BlueKalosOpening
+  def self.regional_state; $flags; end
+end
+def BlueKalosLumioseNorth.ready?; true; end
+def BlueKalosPrismTower.ready?; true; end
 module BlueKalosPowerPlant
   def self.flags; $flags; end
   def self.hall_open?; true; end
@@ -156,6 +163,20 @@ class KalosPowerContext < Minitest::Test
     $bag=original
     refute Grid.restore_grid
     assert_equal [1,0],[original.writes,other.writes]
+  end
+
+  def test_real_lumiose_and_prism_handlers_depend_on_local_grid_not_reward
+    refute BlueKalosLumioseNorth.north_open?
+    refute BlueKalosPrismTower.entry_open?
+    $bag.capacity=1
+    assert Grid.restore_grid
+    assert Grid.power_online?
+    refute $flags.key?(Grid::MASKED_REWARD)
+    assert BlueKalosLumioseNorth.north_open?
+    assert BlueKalosPrismTower.entry_open?
+    $flags.delete(Grid::TRAINERS[:aliana][3])
+    refute BlueKalosLumioseNorth.north_open?
+    refute BlueKalosPrismTower.entry_open?
   end
 
   def test_missing_victory_or_runtime_keeps_grid_cold

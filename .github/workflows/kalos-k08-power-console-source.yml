@@ -5,6 +5,8 @@ name: "Kalos K08 console de transmissão (fonte)"
     paths:
       - '.github/workflows/kalos-k08-power-console-source.yml'
       - 'scripts/regions/KalosPowerGenerator.rb'
+      - 'scripts/regions/KalosLumioseNorth.rb'
+      - 'scripts/regions/KalosPrismTower.rb'
       - 'tests/kalos_k08_power_console_source.rb'
 permissions:
   contents: read
@@ -19,9 +21,11 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/regions/KalosPowerGenerator.rb
+            /scripts/regions/KalosLumioseNorth.rb
+            /scripts/regions/KalosPrismTower.rb
             /tests/kalos_k08_power_console_source.rb
       - name: Sintaxe e contrato do console original
         run: |
           ruby -c scripts/regions/KalosPowerGenerator.rb
           ruby tests/kalos_k08_power_console_source.rb
-          echo 'KALOS_K08_GRID_SOURCE_ONLY_OK console=5156:2703 exact_page=1 full_bag_retry=1 reward_once=1 native_engine=0'
+          echo 'KALOS_K08_GRID_SOURCE_ONLY_OK console=5156:2703 exact_page=1 full_bag_retry=1 reward_once=1 north_prism_gate=1 native_engine=0'
