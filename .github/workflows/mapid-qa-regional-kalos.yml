@@ -20,6 +20,8 @@ jobs:
       github.event.head_commit.message == 'Kalos R12 physical 991 rejected manifest diagnostic')
       && !(github.event_name == 'push' && github.event.before == '143a41886931afd82a85218722b26b8450d6f45e' &&
       github.event.head_commit.message == 'Kalos R12 replay exact historical 991 update')
+      && !(github.event_name == 'push' && github.event.before == '67cf1fb0cec7ca74ff84129aa317b8821062b421' &&
+      github.event.head_commit.message == 'Kalos R12 replay authenticated domain evidence')
     runs-on: windows-2022
     timeout-minutes: 72
     steps:
