@@ -1,0 +1,7 @@
+# A03r · Voltar à mesa do quarto, só fonte
+O teste nativo A03q confirmou mãe e Clavell nessa ordem, 43 passos e nenhuma escrita de save: [47524670032](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47524670032/job/145688370431). [A03n](A03N_PROLOGO_FISICO_CENAS_QA.md) documenta o retorno à mochila/chapéu no quarto depois da primeira conversa com Clavell.
+
+- 8027, evento frio 453: a mesa em (9,5), de frente a partir de (9,6), no andar superior. O piso/mesa de Kanto continua sólido (tile 526, passagem 15), sem sprite novo. Nenhum mapa ou ID muda.
+- Da sala, o trajeto volta 23 passos pelo corredor original até (26,4), usa a mesma escada 402 que retorna a (16,19), e caminha outros 20 passos. Não há warp direto conveniente à mesa nem abertura da porta de casa.
+- A página de interação não equipa, não dá itens, não faz ligação com o exterior e não altera titularidade, respawn, save ou status da campanha. É uma fala de adaptação, não o compromisso de que mochila ou figurino já foram obtidos.
+- O candidato Windows deverá preservar a pilha já verificada e provar o comportamento nativo com a mesa sólida. Em Decades, a correção v21.1 apenas verifica que personagem/evento estão no mesmo mapa antes de chamar o `Game_Event#over_trigger?` nativo; não devemos desviar seu resultado nem simular a ativação da mesa. Até a rodada nativa, são **43 passos estáticos** mais a escada inversa já verificada em separado na A03l. Nenhuma nova fase ou mapa foi contabilizado.
