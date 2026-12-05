@@ -1,0 +1,26 @@
+name: MapID Galar - composição destacada do corredor sul
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b02c-wild-area-corridor]
+    paths:
+      - '.github/workflows/mapid-galar-b02c-wild-area-corridor.yml'
+      - 'qa/mapid_lab/galar_b02c_wild_area_corridor*'
+      - 'qa/mapid_lab/test_galar_b02c_wild_area_corridor.py'
+      - 'qa/mapid_lab/galar_meetup_spot*'
+      - 'qa/mapid_lab/galar_rolling_fields*'
+      - 'qa/mapid_lab/galar_east_lake_axewell*'
+      - 'qa/mapid_lab/galar_motostoke*'
+      - 'docs/galar/CORREDOR_SUL_WILD_AREA_DESTACADO_B02C.md'
+permissions:
+  contents: read
+jobs:
+  detached:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b02c-wild-area-corridor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar seis tiles, três emendas e retorno antes de integrar
+        run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_galar_b02c_wild_area_corridor.py
