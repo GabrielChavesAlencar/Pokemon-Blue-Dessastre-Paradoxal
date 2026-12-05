@@ -23,7 +23,7 @@ CACHE = "pluginscripts.rxdata"
 def shared_snapshot(root):
     """Fingerprint immutable QA inputs without reading the synthetic slot."""
     mutable = {"M03-Synthetic-Saves/Game.rxdata": 16 * 1024 * 1024,
-               "M03-Evidence/ui-saved.txt": 16384, "M03-Evidence/ui-resumed.txt": 16384}
+               "M03-Evidence/ui-preflight.txt": 256, "M03-Evidence/ui-saved.txt": 16384, "M03-Evidence/ui-resumed.txt": 16384}
     files = {}
     for path in sorted(root.rglob("*")):
         need(not path.is_symlink(), "linked QA input")
@@ -143,7 +143,7 @@ def main(donor, overlay):
     manifests = binding(root, {"new": archive, "continue": continuation}, boots)
     need(manifests["new"]["shared"] == manifests["continue"]["shared"],
          "boots do not refer to the same shared files")
-    print("MAPID_M03_SHARED_SNAPSHOT_OK mutable_allowlist=3 map_drift=detected backup=refused native=false")
+    print("MAPID_M03_SHARED_SNAPSHOT_OK mutable_allowlist=4 map_drift=detected backup=refused native=false")
     print("MAPID_M03_BOOT_PAIR_BOUND modes=2 spawn=999,10,6 shared_manifest=1 distinct_scripts=2 native=false armed=false")
     print(f"MAPID_M03_PLUGIN_FREE_SMOKE_COMPOSED maps=7 skipped={skipped} save_slots=0 ui_hooks=2 boot_modes=2 main_armed=false native=false")
 
