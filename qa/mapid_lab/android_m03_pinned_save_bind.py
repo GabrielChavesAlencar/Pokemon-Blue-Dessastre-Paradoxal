@@ -13,6 +13,7 @@ from windows_boot import Marshal, RubyString, SCRIPT_SHA, need
 
 SAVE_SECTION = 352320
 SECTION_SHA = "124d9c4633a7179cb75d79127f6517215941fdd7925a4b7c1ea254a1b837bc87"
+NEWLINE = b"\r\n"
 TOKEN = re.compile(r"[0-9a-f]{24,32}", re.ASCII)
 OLD = (
     b'  FILE_PATH = if File.directory?(System.data_directory)\n'
@@ -20,7 +21,7 @@ OLD = (
     b'              else\n'
     b'                "./Game.rxdata"\n'
     b'              end'
-)
+).replace(b"\n", NEWLINE)
 
 
 def digest(value):
@@ -58,8 +59,8 @@ def inspect_archive(stock, helper):
     nonce = "bd" * 12
     for mode, slot_digest in (("new", None), ("continue", "45" * 32)):
         patched, binding = rewrite_section(section, helper, nonce, mode, slot_digest)
-        body = patched.split(b"module SaveData\n", 1)[1]
-        original_body = section.split(b"module SaveData\n", 1)[1]
+        body = patched.split(b"module SaveData" + NEWLINE, 1)[1]
+        original_body = section.split(b"module SaveData" + NEWLINE, 1)[1]
         need(body.replace(binding, OLD, 1) == original_body,
              "changed SaveData code outside the tested slot")
         need(body.count(binding) == 1, "expected a unique explicit slot")
@@ -77,7 +78,7 @@ def inspect_archive(stock, helper):
     # Identify remaining call sites that need source review before any real boot.
     path_refs = []
     for row in rows:
-        if row[0] != SAVE_SECTION and b"Game.rxdata" in zlib.decompress(row[2]):
+        if row[0] != SAVE_SECTION and row[2] and b"Game.rxdata" in zlib.decompress(row[2]):
             path_refs.append(row[0])
     print("M03_DIRECT_SAVE_PATH_REFERENCE_SECTIONS", ",".join(map(str, path_refs)) or "none")
     print("MAPID_M03_PINNED_SAVE_BIND_OK modes=2 negative=4 native=false installed=false")
