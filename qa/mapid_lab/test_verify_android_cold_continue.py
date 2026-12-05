@@ -1,4 +1,9 @@
 from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from verify_android_cold_continue import verify, verify_bound
@@ -90,6 +95,22 @@ class BoundColdContinue(unittest.TestCase):
         self.record["second"]["save_sha256"] = "0"*64
         with self.assertRaises(ValueError):
             verify_bound(self.record, RUN, self.pair)
+
+    def test_cli_routes_bound_receipts_to_new_verifier(self):
+        with TemporaryDirectory() as temp:
+            path, manifest = Path(temp) / "receipt.json", Path(temp) / "manifest.json"
+            path.write_text(json.dumps(self.record))
+            manifest.write_text(json.dumps(self.pair))
+            cli = [sys.executable, str(Path(__file__).with_name("verify_android_cold_continue.py")),
+                   str(path), "--run", RUN, "--manifest-pair", str(manifest)]
+            result = subprocess.run(cli, check=True, capture_output=True, text=True)
+            self.assertEqual(json.loads(result.stdout)["marker"], "MAPID_M03_BOUND_COLD_RECEIPT_CONSISTENT")
+            self.record["builds"]["after_swap"]["scripts"] = "0"*64
+            path.write_text(json.dumps(self.record))
+            result = subprocess.run(cli, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("differ from pinned inputs", result.stderr)
+            self.assertEqual(result.stdout, "")
 
     def test_reject_unseparated_modes(self):
         self.pair["continue"]["scripts"] = self.pair["new"]["scripts"]

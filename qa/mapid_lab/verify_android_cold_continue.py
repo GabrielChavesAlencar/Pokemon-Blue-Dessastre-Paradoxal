@@ -91,12 +91,19 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("receipt", type=Path)
     p.add_argument("--run", required=True)
-    p.add_argument("--build-sha256", required=True)
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--build-sha256")
+    mode.add_argument("--manifest-pair", type=Path)
     a = p.parse_args()
-    need(not a.receipt.is_symlink() and a.receipt.is_file() and
-         a.receipt.stat().st_size <= 16384, "need a small plain receipt file")
-    print(json.dumps(verify(json.loads(a.receipt.read_bytes()), a.run, a.build_sha256),
-                     sort_keys=True))
+    def read_json(path):
+        need(not path.is_symlink() and path.is_file() and
+             0 < path.stat().st_size <= 16384, "need a small plain JSON file")
+        return json.loads(path.read_bytes())
+
+    record = read_json(a.receipt)
+    result = (verify_bound(record, a.run, read_json(a.manifest_pair))
+              if a.manifest_pair else verify(record, a.run, a.build_sha256))
+    print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == "__main__":
