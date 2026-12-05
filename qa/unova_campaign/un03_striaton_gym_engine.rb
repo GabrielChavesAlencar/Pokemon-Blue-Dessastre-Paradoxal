@@ -152,8 +152,19 @@ module BlueUnovaNativeGym
         flags: ["KeyItem"], real_description: "QA only"})
       need(GameData::Item.get(id).is_key_item?,"scratch item is not a native key item")
     end
-    t=DreamyardTrial.new(PokemonBag.new)
-    foreign=DreamyardTrial.new(PokemonBag.new)
+    # This pre-title harness does not load the donor's normal bag UI bootstrap.
+    # Make explicit the two storage pockets used by the scratch bags only.
+    make_bag=-> do
+      bag=PokemonBag.new
+      [hm.pocket,pocket].uniq.each do |index|
+        need(index.is_a?(Integer) && index>0 && index<=16,"invalid donor item pocket")
+        bag.pockets[index] ||= []
+        need(bag.pockets[index].is_a?(Array) && bag.pockets[index].empty?,"scratch bag is not empty")
+      end
+      bag
+    end
+    t=DreamyardTrial.new(make_bag.call)
+    foreign=DreamyardTrial.new(make_bag.call)
     need(foreign.bag.add(:HM01,1) && foreign.go(:yard_exterior,location: :yard),
          "could not prepare foreign HM control")
     rejected=[
