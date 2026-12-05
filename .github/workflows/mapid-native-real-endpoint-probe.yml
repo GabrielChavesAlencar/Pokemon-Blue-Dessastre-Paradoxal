@@ -1,0 +1,38 @@
+# INACTIVE DRAFT: GitHub ignores workflows outside .github/workflows.
+# If separately authorized, copy only onto its named QA branch. No game launch.
+name: "MapID QA · consultar saída de áudio nativa existente"
+'on':
+  push:
+    branches: [qa/mapid-native-real-endpoint-probe]
+    paths:
+      - '.github/workflows/mapid-native-real-endpoint-probe.yml'
+permissions:
+  contents: read
+jobs:
+  read-default-endpoint:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-native-real-endpoint-probe'
+    runs-on: windows-2025
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Consultar o endpoint WASAPI padrão sem ativá-lo
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+          from qa.mapid_lab.windows_default_audio_endpoint import query_default_render_endpoint
+          if (os.name != "nt" or os.getenv("GITHUB_ACTIONS") != "true" or
+              os.getenv("RUNNER_ENVIRONMENT") != "github-hosted" or
+              os.getenv("GITHUB_REPOSITORY") != "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" or
+              os.getenv("GITHUB_REF") != "refs/heads/qa/mapid-native-real-endpoint-probe"):
+              raise SystemExit("Refusing a non-allowlisted endpoint inventory.")
+          result = query_default_render_endpoint()
+          print("MAPID_WINDOWS_2025_ENDPOINT_ONLY " + json.dumps(result, sort_keys=True))
+          sys.exit(0 if result["state"] == "present" else 2)
