@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import struct
 import sys
 import tempfile
@@ -32,6 +33,9 @@ class JohtoMapStudioTests(unittest.TestCase):
         folder=tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root=Path(folder.name)
+        environment = patch.dict(os.environ, {"LOCALAPPDATA": str(self.root)})
+        environment.start()
+        self.addCleanup(environment.stop)
         self.game=self.root/"game"
         (self.game/"Data").mkdir(parents=True)
         (self.game/"Saves").mkdir()
@@ -124,6 +128,64 @@ class JohtoMapStudioTests(unittest.TestCase):
         session = Session(self.root, alias)
         self.assertEqual(session.select("principal", 674)[0], self.game.resolve())
         self.assertEqual(details(self.root, alias, 674)["map_hash"], sha(self.original))
+
+    def test_story_uses_campaign_order_instead_of_map_id_or_name(self):
+        entries = {
+            600: ("[Johto preview] New Bark Town", 0, 50),
+            601: ("[Johto preview] Cherrygrove City", 0, 10),
+            603: ("[Johto preview] Azalea Town", 0, 5),
+            625: ("[Johto preview] Route 29", 0, 40),
+            674: ("[Johto draft] JOHTO_NEW_BARK_PLAYER_HOME_2F", 600, 1),
+        }
+        native = serialize(self.room, johto_qa.EVENT_CLASSES)
+        for mid in entries:
+            self.write(f"Data/Map{mid:03}.rxdata", native)
+        self.write("Data/MapInfos.rxdata", serialize({
+            mid: ruby("RPG::MapInfo", name=name.encode(), parent_id=parent, order=order)
+            for mid, (name, parent, order) in entries.items()
+        }))
+        rows = catalog(self.game)
+        self.assertEqual([row["id"] for row in rows if row["region"] == "JOHTO"], [600, 674, 625, 601, 603])
+
+    def test_catalog_reads_only_the_active_verified_mapid_lab_runtime(self):
+        root = self.root / "BlueMapIDLabDeployment"
+        schema = "blue-mapid-lab-deployment-v1"
+        revision = "a" * 40
+        active = root / "versions" / revision
+        runtime = active / "runtime"
+        data = runtime / "Data"
+        data.mkdir(parents=True)
+        (root / ".mapid-deployment").write_text(schema, "ascii")
+        native = serialize(self.room, johto_qa.EVENT_CLASSES)
+        names = {4002: "UNOVA_NUVEMA_TOWN", 4005: "UNOVA_ACCUMULA_TOWN",
+                 5000: "QUARTO", 5002: "VANIVILLE", 5012: "ANISTAR", 5004: "AQUACORDE"}
+        index = serialize({mid: ruby("RPG::MapInfo", name=name.encode(), parent_id=0, order=i)
+                           for i, (mid, name) in enumerate(names.items())})
+        (data / "MapInfos.rxdata").write_bytes(index)
+        (data / "Tilesets.rxdata").write_bytes(serialize(self.tilesets))
+        for mid in (*names, 5009):
+            (data / f"Map{mid}.rxdata").write_bytes(native)
+        package = json.dumps({
+            "schema": schema, "revision": revision, "files": {
+                "Data/MapInfos.rxdata": {"sha256": sha(index)}, "Data/Tilesets.rxdata": {},
+                **{f"Data/Map{mid}.rxdata": {} for mid in names},
+            },
+        }).encode()
+        (active / "manifest.json").write_bytes(package)
+        pointer = {"schema": schema, "current": {
+            "revision": revision, "manifest_sha256": sha(package),
+        }}
+        (root / "state.json").write_text(json.dumps(pointer), "utf-8")
+        session = Session(self.root, self.game)
+        rows = [row for row in session.list_maps() if row["profile"] == "mapid-lab"]
+        self.assertEqual([row["id"] for row in rows if row["region"] == "KALOS"], [5002, 5000, 5004, 5012])
+        self.assertEqual([row["id"] for row in rows if row["region"] == "UNOVA"], [4002, 4005])
+        self.assertTrue(all(row["read_only"] for row in rows))
+        self.assertEqual(details(self.root, runtime, 5002, legacy=False)["map_hash"], sha(native))
+        with self.assertRaisesRegex(EditorError, "consulta"):
+            session.writable("mapid-lab", 5002)
+        (active / "manifest.json").write_bytes(package + b" ")
+        self.assertNotIn("mapid-lab", Session(self.root, self.game).profiles)
 
     def test_create_edit_and_duplicate_events_on_non_johto_map(self):
         original_events = self.room.attrs["@events"]

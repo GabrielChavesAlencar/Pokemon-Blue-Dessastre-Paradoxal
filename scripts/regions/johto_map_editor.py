@@ -54,7 +54,7 @@ def _file(path):
 
 
 def _game_map(game: Path, mid: int):
-    if type(mid) is not int or not 1 <= mid <= 999:
+    if type(mid) is not int or not 1 <= mid <= 9999:
         raise EditorError("Selecione um MapID válido.")
     if not library.has_local_data(game):
         raise EditorError("A pasta Data do perfil está redirecionada.")
@@ -279,6 +279,8 @@ def save_changes(project: Path, game: Path, payload: dict, *, legacy=True,
 
 
 def apply_history(project, game, path):
+    if library.mapid_runtime_path(game):
+        raise EditorError("O Blue MapID Lab é uma instalação verificada de consulta.", 403)
     data = history.read(path)
     mid = data["map_id"]
     if _running_game():
@@ -496,6 +498,11 @@ class Session:
         self.profiles=library.profiles(project,game,extra)
         if region:
             self.profiles["principal"]=(game, library.REGIONS[region], region)
+        self.deployment = library.deployment_runtime(os.environ.get("LOCALAPPDATA"))
+        if self.deployment:
+            runtime = self.deployment[0]
+            profile = next((key for key, item in self.profiles.items() if item[0] == runtime), "mapid-lab")
+            self.profiles[profile] = (runtime, "Blue MapID Lab", library.UNKNOWN)
         self.maps={}
         self.token=secrets.token_hex(24)
         self.publish_baseline={}
@@ -508,7 +515,8 @@ class Session:
         with LOCK:
             if not self.maps:
                 for profile, (game, label, region) in self.profiles.items():
-                    for row in library.catalog(game, region, project=ROOT):
+                    files = self.deployment[1] if self.deployment and game == self.deployment[0] else None
+                    for row in library.catalog(game, region, project=ROOT, deployment_files=files):
                         self.maps[(profile, row["id"])] = {
                             **row, "profile": profile, "profile_name": label,
                         }
@@ -522,7 +530,8 @@ class Session:
         if row is None:
             raise EditorError("Mapa não encontrado nesse perfil.", 404)
         game = self.profiles[profile][0]
-        legacy = (row["johto_patch"] and profile == "principal" and game == self.project / "game")
+        legacy = (not row["read_only"] and row["johto_patch"]
+                  and profile == "principal" and game == self.project / "game")
         if legacy:
             proof = game / "Data/blue-johto-main-preview.json"
             legacy = proof.is_file() and not proof.is_symlink()
@@ -530,6 +539,12 @@ class Session:
                 data = json.loads(proof.read_text("utf-8"))
                 path = _file(game / "Data" / f"Map{mid:03}.rxdata")
                 legacy = data.get("file_hashes", {}).get("Data/" + path.name) == sha(path.read_bytes())
+        return game, legacy
+
+    def writable(self, profile, mid):
+        game, legacy = self.select(profile, mid)
+        if self.maps[profile, mid]["read_only"]:
+            raise EditorError("Este perfil está disponível para consulta.", 403)
         return game, legacy
 
 
@@ -661,7 +676,10 @@ def make_handler(session: Session):
                                             "installed_path":str(session.game)})
                 elif path=="/api/map":
                     game, mid, legacy = self.query_map()
-                    self.json_response(200, details(session.project,game,mid,legacy=legacy))
+                    profile = self.query().get("profile", ["principal"])[0]
+                    data = details(session.project,game,mid,legacy=legacy)
+                    data["read_only"] = session.maps[profile, mid]["read_only"]
+                    self.json_response(200, data)
                 elif path=="/api/event":
                     game, mid, _ = self.query_map()
                     _, raw, obj = _game_map(game, mid)
@@ -739,13 +757,13 @@ def make_handler(session: Session):
                     self.json_response(200,start_auth(session))
                 elif parsed=="/api/save":
                     profile, mid = body.get("profile", "principal"), body.get("map_id")
-                    game, legacy = session.select(profile, mid)
+                    game, legacy = session.writable(profile, mid)
                     region = session.maps[profile, mid]["region"]
                     result=save_changes(session.project,game,body,legacy=legacy,journal_region=region)
                     self.json_response(200,result)
                 elif parsed=="/api/publish":
                     mid = body.get("map_id")
-                    game, legacy = session.select(body.get("profile", "principal"), mid)
+                    game, legacy = session.writable(body.get("profile", "principal"), mid)
                     if body.get("mode") == "johto":
                         if not legacy:
                             raise EditorError("O mapa não aceita o patch anterior de Johto.", 403)

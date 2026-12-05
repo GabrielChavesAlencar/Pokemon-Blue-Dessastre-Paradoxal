@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
 header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;justify-content:space-between;gap:16px;background:#101827}
 header h1{font-size:17px;margin:0;font-weight:700}header small{display:block;margin-top:3px;color:var(--muted);font-size:11px;letter-spacing:.6px}
-main{height:calc(100vh - 66px);min-height:580px;display:grid;grid-template-columns:255px minmax(0,1fr) 300px;overflow:hidden}
+main{height:calc(100vh - 66px);min-height:580px;display:grid;grid-template-columns:255px minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr);overflow:hidden}
 aside{overflow:auto;background:var(--panel);padding:16px;border-right:1px solid var(--line)}
 aside:last-child{border-right:0;border-left:1px solid var(--line)}
 h2{font-size:12px;letter-spacing:1px;color:#c3d0e5;text-transform:uppercase;margin:14px 0 10px}
@@ -34,11 +34,14 @@ button.primary{background:var(--blue);border-color:var(--blue);color:#081423;fon
 .hint{border:1px solid #35445d;background:#182337;border-radius:9px;padding:10px;font-size:11px;color:#bdcee7;line-height:1.5}
 .good{color:var(--good)}.bad{color:var(--bad)}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-.center{display:flex;flex-direction:column;min-width:0}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0}
 .toolbar{min-height:54px;background:#101a2a;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:8px 14px;flex-wrap:wrap}
 .toolbar strong{font-size:13px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toolbar span{font-size:11px;color:var(--muted)}.toolbar select{width:auto;padding:7px;font-size:12px}
-.mapViewport{flex:1;overflow:auto;min-width:0;position:relative;background-color:#0b1627;background-image:linear-gradient(45deg,#101e32 25%,transparent 25%),linear-gradient(-45deg,#101e32 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#101e32 75%),linear-gradient(-45deg,transparent 75%,#101e32 75%);background-size:48px 48px;background-position:0 0,0 24px,24px -24px,-24px 0;padding:35px}
+.mapViewport{flex:1;overflow:auto;min-width:0;min-height:0;position:relative;background-color:#0b1627;background-image:linear-gradient(45deg,#101e32 25%,transparent 25%),linear-gradient(-45deg,#101e32 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#101e32 75%),linear-gradient(-45deg,transparent 75%,#101e32 75%);background-size:48px 48px;background-position:0 0,0 24px,24px -24px,-24px 0;padding:35px}
+.mapStage{display:grid;place-items:center;width:max-content;height:max-content;min-width:100%;min-height:100%;touch-action:none}
+.mapViewport.hand,.mapViewport.hand #mapCanvas{cursor:grab}
+.mapViewport.dragging,.mapViewport.dragging #mapCanvas{cursor:grabbing;user-select:none}
 #mapCanvas{image-rendering:pixelated;display:block;cursor:crosshair;box-shadow:0 15px 60px #0007;touch-action:none;background:#1d293a}
 #mapCanvas.eraser{cursor:cell}
 .footer{display:flex;justify-content:space-between;padding:9px 15px;background:#101a2a;border-top:1px solid var(--line);gap:10px;font-size:11px;color:#a9b9d1}
@@ -68,15 +71,16 @@ dialog textarea{resize:vertical;margin-top:4px}#commandJson{font-family:Consolas
 <aside>
 <h2>Explorar mapas</h2>
 <div class="filters">
+<label>Instalação <select id="profileFilter"><option value="">Todas as instalações</option></select></label>
 <label>Região <select id="region"><option value="">Todas as regiões</option></select></label>
-<label>História ou área <select id="story"><option value="">Todas</option></select></label>
+<label>Etapa da história <select id="story"><option value="">Todas</option></select></label>
 <label>Buscar mapa <input id="search" placeholder="Nome, área ou MapID"></label>
 </div>
 <div id="mapList" class="mapList"></div>
 <p id="installationPath" class="small"></p>
 <hr>
 <h2>Ferramentas</h2>
-<div class="tilesTools" id="tools"><button data-tool="brush" class="active">✏️ Pintar</button><button data-tool="erase">⌫ Apagar</button><button data-tool="pick">◉ Capturar</button><button data-tool="event">◈ Evento</button></div>
+<div class="tilesTools" id="tools"><button data-tool="brush" class="active">✏️ Pintar</button><button data-tool="erase">⌫ Apagar</button><button data-tool="pick">◉ Capturar</button><button data-tool="event">◈ Evento</button><button data-tool="hand" title="Arraste a vista ou segure Espaço">✋ Mover mapa</button></div>
 <h2>Camada ativa</h2>
 <div class="row layers" id="layers"><button class="active" data-layer="0">Piso · 0</button><button data-layer="1">Meio · 1</button><button data-layer="2">Topo · 2</button></div>
 <div class="row" style="margin-top:13px"><button id="undo">↶ Desfazer</button><button id="redo">↷ Refazer</button></div>
@@ -94,8 +98,8 @@ dialog textarea{resize:vertical;margin-top:4px}#commandJson{font-family:Consolas
 </div>
 </aside>
 <section class="center">
-<div class="toolbar"><strong id="title">Escolha um mapa</strong><span id="size"></span><div style="flex:1"></div><label style="margin:0">Zoom <select id="zoom"><option value=".5">50%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><span id="dirty"></span></div>
-<div id="viewport" class="mapViewport"><canvas id="mapCanvas" width="400" height="250"></canvas></div>
+<div class="toolbar"><strong id="title">Escolha um mapa</strong><span id="size"></span><div style="flex:1"></div><button id="recenter">Centralizar</button><label style="margin:0">Zoom <select id="zoom"><option value=".01">1%</option><option value=".05">5%</option><option value=".1">10%</option><option value=".25">25%</option><option value=".5">50%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><span id="dirty"></span></div>
+<div id="viewport" class="mapViewport"><div class="mapStage"><canvas id="mapCanvas" width="400" height="250"></canvas></div></div>
 <div class="footer"><span id="coords">X — · Y —</span><span id="layerInfo">Camada: Piso</span><strong id="state">Aguardando...</strong></div>
 </section>
 <aside>
@@ -156,6 +160,8 @@ const mapCanvas=$('mapCanvas'), mapCtx=mapCanvas.getContext('2d'),paletteCanvas=
 mapCtx.imageSmoothingEnabled=false;pctx.imageSmoothingEnabled=false;pv.imageSmoothingEnabled=false;
 let catalog=[],regions={},map=null,cells=[],initial=[],atlas=null,autotiles=[],layer=0,tile=384,tool='brush',zoom=1,grid=true,eventsVisible=true;
 let history=[],future=[],stroke=null,dirty=false,busy=false,remoteSha=null,remoteReady=false;
+const viewport=$('viewport');
+let hand=null,spaceHeld=false;
 let eventBaseline=[],selectedEvent=null,drafts=new Map(),nextDraft=-1;
 let eventForm=null,formPage=0;
 const TILE=32,SWATCH=24;
@@ -212,11 +218,40 @@ function render(){
    for(let y=0;y<h;y++)for(let x=0;x<w;x++)paintTile(mapCtx,tileAt(x,y,z),x*size,y*size,size);
    mapCtx.globalAlpha=1;
  }
- if(grid){mapCtx.strokeStyle='rgba(211,229,255,.15)';mapCtx.lineWidth=.6;mapCtx.beginPath();
+ if(grid&&zoom>=.25){mapCtx.strokeStyle='rgba(211,229,255,.15)';mapCtx.lineWidth=.6;mapCtx.beginPath();
    for(let x=0;x<=w;x++){mapCtx.moveTo(x*size+.5,0);mapCtx.lineTo(x*size+.5,h*size)}
    for(let y=0;y<=h;y++){mapCtx.moveTo(0,y*size+.5);mapCtx.lineTo(w*size,y*size+.5)}
    mapCtx.stroke()}
- if(eventsVisible){for(const e of map.events){mapCtx.fillStyle=e.id===selectedEvent?'#fff':e.warp?'#3dd7c6':'#ffd071';mapCtx.beginPath();mapCtx.arc((e.x+.5)*size,(e.y+.5)*size,Math.max(3,size*.21),0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#0a1423';mapCtx.lineWidth=1.4;mapCtx.stroke()}}
+ if(eventsVisible&&zoom>=.25){for(const e of map.events){mapCtx.fillStyle=e.id===selectedEvent?'#fff':e.warp?'#3dd7c6':'#ffd071';mapCtx.beginPath();mapCtx.arc((e.x+.5)*size,(e.y+.5)*size,Math.max(2,size*.21),0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#0a1423';mapCtx.lineWidth=1.4;mapCtx.stroke()}}
+}
+function centerView(x,y){
+ const frame=viewport.getBoundingClientRect(),canvas=mapCanvas.getBoundingClientRect();
+ viewport.scrollLeft+=canvas.left-frame.left+(x+.5)*TILE*zoom-viewport.clientWidth/2;
+ viewport.scrollTop+=canvas.top-frame.top+(y+.5)*TILE*zoom-viewport.clientHeight/2;
+}
+function centerMap(){
+ if(!map)return;
+ const positions=map.events.filter(e=>e.x>=0&&e.y>=0&&e.x<map.width&&e.y<map.height);
+ const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)];
+ const x=positions.length?median(positions.map(e=>e.x)):(map.width-1)/2;
+ const y=positions.length?median(positions.map(e=>e.y)):(map.height-1)/2;
+ centerView(x,y);
+}
+function changeZoom(value,keepCenter=true){
+ const frame=viewport.getBoundingClientRect(),canvas=mapCanvas.getBoundingClientRect();
+ const x=(frame.left+viewport.clientWidth/2-canvas.left)/(TILE*zoom)-.5;
+ const y=(frame.top+viewport.clientHeight/2-canvas.top)/(TILE*zoom)-.5;
+ zoom=Number(value);
+ const select=$('zoom');
+ select.selectedIndex=[...select.options].findIndex(option=>Number(option.value)===zoom);
+ render();
+ if(keepCenter)centerView(Math.max(0,Math.min(x,map.width-1)),Math.max(0,Math.min(y,map.height-1)));
+}
+function fitMap(){
+ const limit=Math.min((viewport.clientWidth-72)/(TILE*map.width),(viewport.clientHeight-72)/(TILE*map.height),1);
+ const fitting=[...$('zoom').options].map(option=>Number(option.value)).filter(scale=>scale<=limit);
+ changeZoom(fitting.at(-1)??.01,false);
+ centerMap();
 }
 function renderPalette(){
  if(!atlas){paletteCanvas.height=0;renderSelected();return}
@@ -256,7 +291,7 @@ function chooseEvent(id){
  const e=map?.events.find(x=>x.id===id);
  const box=$('eventEditor');
  box.style.display=e?'block':'none';
- const disabled=!e||e.name==='JH_NEW_GAME_PROFILE';
+ const disabled=!e||map.read_only||e.name==='JH_NEW_GAME_PROFILE';
  $('editEvent').disabled=disabled;
  $('duplicateEvent').disabled=disabled||e.id<0;
  if(!e){renderEventList();return}
@@ -278,12 +313,12 @@ function renderEventList(){
    const desc=document.createElement('small');desc.textContent=e.warp?
      'Transferência → Map'+e.warp.map+' ('+e.warp.x+','+e.warp.y+')':
      (e.id>0?'Evento #'+e.id:'Evento novo')+' · '+e.pages+' pág.';
-   button.append(title,desc);button.onclick=()=>{chooseEvent(e.id);const s=TILE*zoom;const vp=$('viewport');vp.scrollLeft=(e.x+.5)*s-vp.clientWidth/2;vp.scrollTop=(e.y+.5)*s-vp.clientHeight/2};
+   button.append(title,desc);button.onclick=()=>{chooseEvent(e.id);centerView(e.x,e.y)};
    list.appendChild(button)
  }
 }
 function changeEvent(e,x,y,warpX,warpY){
- if(!map||!e||busy)return;
+ if(!map||map.read_only||!e||busy)return;
  if(e.name==='JH_NEW_GAME_PROFILE'){warning('O evento de inicialização do personagem não pode ser movido.');return}
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=map.width||y>=map.height){warning('Posição do evento fora do mapa.');return}
  if(map.events.some(other=>other.id!==e.id&&other.x===x&&other.y===y)){warning('Outro evento ocupa esta posição.');return}
@@ -312,7 +347,7 @@ function freePosition(origin){
  throw Error('Todas as posições deste mapa estão ocupadas.');
 }
 async function openEventForm(mode){
- if(!map||busy)return;
+ if(!map||map.read_only||busy)return;
  const origin=mode==='new'?null:selected();
  if(mode!=='new'&&(!origin||origin.name==='JH_NEW_GAME_PROFILE'))return;
  busy=true;refreshControls();
@@ -506,37 +541,55 @@ function currentDiff(){
 }
 function refreshControls(){
  dirty=currentDiff().length>0||eventDiff().length>0||drafts.size>0;
- $('dirty').textContent=dirty?'● Alterações não salvas':'✓ Salvo';
+ $('dirty').textContent=map?.read_only?'Somente consulta':dirty?'● Alterações não salvas':'✓ Salvo';
  $('dirty').className=dirty?'bad':'good';
- $('save').disabled=!dirty||busy;
+ $('save').disabled=!dirty||busy||map?.read_only;
  $('publishPanel').hidden=!map?.publishable;
- $('publish').disabled=busy||!map||(!dirty&&!map.history_saved);
+ $('publish').disabled=busy||!map||map.read_only||(!dirty&&!map.history_saved);
  $('publishJohto').disabled=busy||!map?.publishable||
    (!currentDiff().length&&!eventDiff().some(row=>row.before)&&!map?.patch_hash);
- $('newEvent').disabled=busy||!map;
+ $('newEvent').disabled=busy||!map||map.read_only;
+ for(const button of $('tools').querySelectorAll('[data-tool]')){
+   button.disabled=!map||(map.read_only&&!['hand','pick'].includes(button.dataset.tool));
+ }
  $('undo').disabled=!history.length;$('redo').disabled=!future.length;
 }
 async function loadMaps(){
  const result=await get('/api/maps');catalog=result.maps;regions=result.regions;
  $('installationPath').title=result.installed_path;
  $('installationPath').textContent='Instalação: '+result.installed_path;
- const regionSelect=$('region');
- for(const [key,name] of Object.entries(regions)){
-   const count=catalog.filter(item=>item.region===key).length;
-   if(key==='SEM_REGIAO'&&!count)continue;
-   regionSelect.add(new Option(name+' ('+count+')',key));
+ const profileFilter=$('profileFilter');
+ for(const [key,label] of new Map(catalog.map(item=>[item.profile,item.profile_name]))){
+   profileFilter.add(new Option(label,key));
  }
- renderStories();
+ renderRegions();
  if(!catalog.length){setStatus('Nenhum mapa disponível nesta instalação',true);return}
  const favorite=catalog.find(x=>x.id===674&&x.region==='JOHTO'&&x.profile==='principal');
  await openMap(favorite||catalog[0]);
 }
 const searchKey=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const storyName=item=>item.story||'Campanha e mapas avulsos';
-const regionMaps=()=>catalog.filter(item=>!$('region').value||item.region===$('region').value);
+const profileMaps=()=>catalog.filter(item=>!$('profileFilter').value||item.profile===$('profileFilter').value);
+const regionMaps=()=>profileMaps().filter(item=>!$('region').value||item.region===$('region').value);
+function timeline(items){
+ const regionOrder=Object.keys(regions);
+ return items.sort((a,b)=>regionOrder.indexOf(a.region)-regionOrder.indexOf(b.region)||
+   a.story_order-b.story_order||Number(b.story_hub)-Number(a.story_hub)||a.order-b.order||a.id-b.id);
+}
+function renderRegions(){
+ const regionSelect=$('region'),previous=regionSelect.value,maps=profileMaps();
+ regionSelect.replaceChildren(new Option('Todas as regiões',''));
+ for(const [key,name] of Object.entries(regions)){
+   const count=maps.filter(item=>item.region===key).length;
+   if(key==='SEM_REGIAO'&&!count)continue;
+   regionSelect.add(new Option(name+' ('+count+')',key));
+ }
+ regionSelect.value=previous;
+ renderStories();
+}
 function renderStories(){
  const select=$('story');select.replaceChildren(new Option('Todas',''));
- for(const story of [...new Set(regionMaps().map(storyName))].sort((a,b)=>a.localeCompare(b,'pt-BR'))){
+ for(const story of new Set(timeline(regionMaps()).map(storyName))){
    select.add(new Option(story,story));
  }
  renderMapList();
@@ -544,9 +597,9 @@ function renderStories(){
 function renderMapList(){
  const terms=searchKey($('search').value.trim()).split(/\s+/),list=$('mapList');
  list.replaceChildren();
- const matches=regionMaps().filter(item=>{
+ const matches=timeline(regionMaps()).filter(item=>{
    const id=String(item.id).padStart(3,'0');
-   const haystack=searchKey('Map'+id+' '+item.id+' '+item.name+' '+storyName(item)+' '+regions[item.region]);
+   const haystack=searchKey('Map'+id+' '+item.id+' '+item.name+' '+storyName(item)+' '+item.area+' '+regions[item.region]);
    return (!$('story').value||storyName(item)===$('story').value)&&terms.every(term=>haystack.includes(term));
  });
  const groups=new Map();
@@ -555,8 +608,7 @@ function renderMapList(){
    if(!groups.has(category))groups.set(category,[]);
    groups.get(category).push(item);
  }
- const ordered=[...groups].sort((a,b)=>Object.keys(regions).indexOf(a[1][0].region)-Object.keys(regions).indexOf(b[1][0].region));
- for(const [category,items] of ordered){
+ for(const [category,items] of groups){
    const heading=document.createElement('h3');heading.textContent=category;list.appendChild(heading);
    for(const item of items){
      const button=document.createElement('button');
@@ -599,10 +651,12 @@ async function openMap(item){
    const url='/api/tileset?'+query(item),data=await get('/api/map?'+query(item));
    [atlas,...autotiles]=await Promise.all([loadImage(url),...data.autotiles.map((name,i)=>name?loadImage(url+'&slot='+i):null)]);
    map={...data,profile:item.profile};cells=[...data.cells];initial=[...cells];
-   $('publishStatus').textContent=data.history_saved?'Há um patch salvo para este mapa.':'Salve o mapa para publicar as alterações.';
+   $('publishStatus').textContent=data.read_only?'Perfil do instalador disponível para consulta.':
+     data.history_saved?'Há um patch salvo para este mapa.':'Salve o mapa para publicar as alterações.';
    $('githubAuth').style.display='none';
    eventBaseline=structuredClone(data.events);drafts.clear();nextDraft=-1;
    history=[];future=[];stroke=null;tile=384;layer=0;
+   if(data.read_only)setTool('hand');
    chooseEvent(null);
    if(!atlas||data.autotiles.some((name,i)=>name&&!autotiles[i]))warning('Parte dos gráficos deste mapa está ausente na pasta Graphics.');
    $('atlasName').textContent=data.tileset||'Tileset sem nome';
@@ -611,7 +665,7 @@ async function openMap(item){
    $('size').textContent=data.width+' × '+data.height+' · 3 camadas';
    renderEventList();
    document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('active',Number(b.dataset.layer)===layer));
-   render();renderPalette();renderMapList();setStatus('Mapa carregado.');
+   fitMap();renderPalette();renderMapList();setStatus('Mapa carregado.');
    remoteSha=null;remoteReady=false;dirty=false;
  }catch(error){warning(error.message);setStatus('Não foi possível abrir o mapa',true)}
  finally{busy=false;refreshControls()}
@@ -622,7 +676,7 @@ function mapPoint(event){
  return {x:Math.floor((event.clientX-box.left)/size),y:Math.floor((event.clientY-box.top)/size)};
 }
 function strokePaint(x,y){
- if(!map||!stroke||busy||x<0||y<0||x>=map.width||y>=map.height)return;
+ if(!map||!stroke||busy||tool==='hand'||(map.read_only&&tool!=='pick')||x<0||y<0||x>=map.width||y>=map.height)return;
  const v=tool==='erase'?0:tile,k=index(x,y,layer);
  if(tool==='event'){
    const clicked=map.events.find(e=>e.x===x&&e.y===y);
@@ -631,7 +685,7 @@ function strokePaint(x,y){
    if(e)changeEvent(e,x,y,e.warp?.x,e.warp?.y);
    return;
  }
- if(tool==='pick'){tile=cells[k];tool='brush';document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));renderPalette();return}
+ if(tool==='pick'){tile=cells[k];setTool(map.read_only?'hand':'brush');renderPalette();return}
  if(cells[k]===v)return;
  if(!stroke.has(k))stroke.set(k,{k,from:cells[k],to:v});
  else stroke.get(k).to=v;
@@ -663,7 +717,7 @@ function redo(){
  history.push(actions);chooseEvent(selectedEvent);render();refreshControls();
 }
 async function saveMap(){
- if(!map||busy||!dirty)return;
+ if(!map||map.read_only||busy||!dirty)return;
  const diff=currentDiff(),moves=eventDiff();
  const operations=moves.filter(row=>!row.before);
  for(const [id,draft] of drafts){
@@ -715,7 +769,7 @@ async function authorizeGithubInApp(){
   throw Error('A autorização do GitHub expirou. Clique em Publicar para tentar novamente.');
 }
 async function publishMap(mode){
-  if(!map||busy)return;
+  if(!map||map.read_only||busy)return;
   const legacy=mode==='johto';
   const status=$(legacy?'remoteStatus':'publishStatus');
   if(dirty){
@@ -747,10 +801,34 @@ async function publishMap(mode){
   }catch(error){status.textContent='Edição salva no jogo. Publicação pendente.';warning(error.message);setStatus('Falha na publicação',true)}
   finally{busy=false;refreshControls()}
 }
-mapCanvas.addEventListener('pointerdown',event=>{if(event.button!==0||!map||busy)return;stroke=new Map();mapCanvas.setPointerCapture(event.pointerId);const p=mapPoint(event);strokePaint(p.x,p.y)});
+function setTool(value){
+ tool=value;
+ document.querySelectorAll('[data-tool]').forEach(button=>button.classList.toggle('active',button.dataset.tool===tool));
+ mapCanvas.classList.toggle('eraser',tool==='erase');
+ viewport.classList.toggle('hand',tool==='hand'||spaceHeld);
+}
+viewport.addEventListener('pointerdown',event=>{
+ if(!map||busy||hand||stroke||!(event.button===1||event.button===0&&(tool==='hand'||spaceHeld)))return;
+ event.preventDefault();
+ hand={id:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+ viewport.setPointerCapture(hand.id);
+ viewport.classList.add('dragging');
+},true);
+viewport.addEventListener('pointermove',event=>{
+ if(hand?.id!==event.pointerId)return;
+ viewport.scrollLeft=hand.left+hand.x-event.clientX;
+ viewport.scrollTop=hand.top+hand.y-event.clientY;
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+ viewport.addEventListener(type,event=>{
+   if(hand?.id!==event.pointerId)return;
+   hand=null;viewport.classList.remove('dragging');
+ });
+}
+mapCanvas.addEventListener('pointerdown',event=>{if(event.button!==0||!map||busy||hand||tool==='hand'||spaceHeld)return;stroke=new Map();mapCanvas.setPointerCapture(event.pointerId);const p=mapPoint(event);strokePaint(p.x,p.y)});
 mapCanvas.addEventListener('pointermove',event=>{if(!map)return;const p=mapPoint(event);$('coords').textContent='X '+p.x+' · Y '+p.y+' · Tile '+(p.x>=0&&p.y>=0&&p.x<map.width&&p.y<map.height?tileAt(p.x,p.y,layer):'—');if(stroke)strokePaint(p.x,p.y)});
 mapCanvas.addEventListener('pointerup',endStroke);mapCanvas.addEventListener('pointercancel',endStroke);
-paletteCanvas.onclick=event=>{if(!map)return;const rect=paletteCanvas.getBoundingClientRect();const col=Math.floor((event.clientX-rect.left)/SWATCH),row=Math.floor((event.clientY-rect.top)/SWATCH);const id=384+row*8+col;if(col>=0&&col<8&&id<map.flags.length){tile=id;tool='brush';document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='brush'));renderPalette()}};
+paletteCanvas.onclick=event=>{if(!map)return;const rect=paletteCanvas.getBoundingClientRect();const col=Math.floor((event.clientX-rect.left)/SWATCH),row=Math.floor((event.clientY-rect.top)/SWATCH);const id=384+row*8+col;if(col>=0&&col<8&&id<map.flags.length){tile=id;if(!map.read_only)setTool('brush');renderPalette()}};
 $('applyEvent').onclick=()=>{
  const e=map?.events.find(x=>x.id===selectedEvent);
  if(!e)return;
@@ -776,22 +854,30 @@ for(const id of ['commandText','commandMap','commandX','commandY']){
 }
 $('updateCommand').onclick=()=>eventAction(()=>updateCommand(true));
 $('removeCommand').onclick=()=>eventAction(()=>updateCommand(true,true));
-$('tools').onclick=event=>{const b=event.target.closest('[data-tool]');if(!b)return;tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));mapCanvas.classList.toggle('eraser',tool==='erase')};
+$('tools').onclick=event=>{const b=event.target.closest('[data-tool]');if(b&&!b.disabled)setTool(b.dataset.tool)};
 $('layers').onclick=event=>{const b=event.target.closest('[data-layer]');if(!b)return;layer=Number(b.dataset.layer);document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('active',b.dataset.layer==layer));$('layerInfo').textContent='Camada: '+['Piso','Meio','Topo'][layer];render()};
 $('search').oninput=renderMapList;
+$('profileFilter').onchange=renderRegions;
 $('region').onchange=renderStories;
 $('story').onchange=renderMapList;
-$('zoom').onchange=event=>{zoom=Number(event.target.value);render()};
+$('zoom').onchange=event=>{if(map)changeZoom(event.target.value)};
+$('recenter').onclick=centerMap;
 $('grid').onclick=()=>{grid=!grid;$('grid').classList.toggle('active',grid);render()};
 $('eventsToggle').onclick=()=>{eventsVisible=!eventsVisible;$('eventsToggle').classList.toggle('active',eventsVisible);render()};
 $('undo').onclick=undo;$('redo').onclick=redo;$('save').onclick=saveMap;
 $('publish').onclick=()=>publishMap('mapa');
 $('publishJohto').onclick=()=>publishMap('johto');
 window.addEventListener('keydown',e=>{
- if(!(e.ctrlKey||e.metaKey)||$('eventDialog').open||e.target.matches('input, textarea, select'))return;
+ if($('eventDialog').open||e.target.matches('input, textarea, select'))return;
+ if(e.code==='Space'&&map&&!e.target.matches('button')){
+   e.preventDefault();spaceHeld=true;viewport.classList.add('hand');
+ }
+ if(!(e.ctrlKey||e.metaKey))return;
  const shortcuts={z:undo,y:redo,s:saveMap};
  const action=shortcuts[e.key.toLowerCase()];if(action){e.preventDefault();action()}
 });
+window.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;viewport.classList.toggle('hand',tool==='hand')}});
+window.addEventListener('blur',()=>{spaceHeld=false;viewport.classList.toggle('hand',tool==='hand')});
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}});
 loadMaps().catch(e=>{warning(e.message);setStatus('Erro na inicialização',true)});
 </script>

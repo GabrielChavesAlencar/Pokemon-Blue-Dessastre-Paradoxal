@@ -10,7 +10,9 @@ Também é possível abrir `Johto-Map-Studio\EDITAR_MAPAS.bat` ao lado do Blue-S
 
 ## Explorar mapas
 
-Use **Região** e **História ou área** para navegar. A árvore de `MapInfos.rxdata` organiza cidades, interiores e áreas. Os catálogos de campanha do projeto também agrupam mapas de Hoenn e Sinnoh por etapa quando o recibo da instalação identifica seus mapas. A lista só abre arquivos de mapa presentes nos perfis selecionados, usando os respectivos gráficos da pasta `Graphics`. Regiões sem mapas locais aparecem com contagem zero. O editor abre a campanha principal e os perfis separados do Blue-Story. Quando o mesmo MapID existe em dois perfis, a lista mostra o perfil de cada mapa.
+Use **Instalação**, **Região** e **Etapa da história** para navegar. No filtro de história, as áreas seguem a progressão da campanha. Por exemplo, Johto começa em New Bark Town, passa pela Rota 29 e chega a Cherrygrove City. A árvore de `MapInfos.rxdata` agrupa os interiores com a área correspondente. Os catálogos do projeto complementam a ordem de Hoenn e Sinnoh quando o recibo identifica seus mapas. Regiões sem arquivos no perfil selecionado aparecem com contagem zero.
+
+O editor abre a campanha principal e os perfis separados do Blue-Story. Também detecta a versão ativa do **Blue MapID Lab**, incluindo os mapas de Unova e Kalos que o instalador disponibilizou. O perfil do Lab é de consulta para preservar a instalação verificada. Cada resultado mostra a instalação de origem, inclusive quando duas instalações contêm o mesmo MapID.
 
 Para incluir um projeto RPG Maker XP de outra pasta, use a linha de comando. A chave depois de `--profile` indica a região dos mapas cujo índice e recibos não a identificam. Repita a opção para abrir vários perfis.
 
@@ -23,6 +25,7 @@ Use `--game-dir` com `--region` para escolher uma base externa como pasta princi
 ## Editar no mapa
 
 - Selecione a camada Piso, Meio ou Topo para pintar, apagar ou capturar tiles. A prévia mostra as três camadas e o primeiro quadro dos autotiles.
+- O mapa abre com um zoom que cabe na área de visualização. Use **Mover mapa**, mantenha **Espaço** pressionado ou arraste com o botão do meio para mover a vista. **Centralizar** leva a vista à área com eventos ou ao centro do mapa. O seletor inclui **25%**, **10%**, **5%** e **1%**.
 - Use **Novo evento** para colocar um NPC, diálogo, script ou transferência. Configure nome, posição, gráfico, gatilho e condições por página. Selecione um comando existente ou adicione um na página. A lista JSON de comandos dá acesso aos códigos RMXP. Parâmetros nativos representados como `original` referenciam dados da página carregada.
 - Use **Editar evento** no evento selecionado ou ajuste sua posição pelo painel ou pela ferramenta **Evento**. Para editar uma transferência direta, informe destino e coordenadas no formulário; as portas de volta são eventos separados. O destino pertence ao mesmo perfil do mapa.
 - **Duplicar evento** copia as páginas, condições, gráfico e comandos do evento selecionado e atribui um novo ID quando você salva. Revise referências explícitas a outros eventos ou switches antes de testar a cópia.
