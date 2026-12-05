@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "scope": "sealed_route02_ascent_slice",
+  "reference_id": 6011,
+  "key": "alola:usum:route_02",
+  "size": [
+    40,
+    36
+  ],
+  "caps": {
+    "hauoli_south": false,
+    "big_wave_west": false,
+    "cemetery_east": false,
+    "berries_east": false,
+    "upper_route": false,
+    "motel_door": false
+  },
+  "anchors": {
+    "hauoli_approach": [
+      13,
+      34
+    ],
+    "motel_front": [
+      5,
+      31
+    ],
+    "cemetery_view": [
+      38,
+      27
+    ],
+    "big_wave_view": [
+      1,
+      17
+    ],
+    "berries_view": [
+      38,
+      7
+    ],
+    "upper_checkpoint": [
+      22,
+      1
+    ]
+  },
+  "terraces": [
+    [
+      22,
+      24
+    ],
+    [
+      22,
+      11
+    ]
+  ],
+  "motel": [
+    3,
+    27
+  ],
+  "plants": [
+    [
+      31,
+      30
+    ],
+    [
+      31,
+      16
+    ],
+    [
+      6,
+      20
+    ],
+    [
+      34,
+      4
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      32,
+      32
+    ],
+    [
+      4,
+      14
+    ]
+  ],
+  "enabled_events": 0
+}
