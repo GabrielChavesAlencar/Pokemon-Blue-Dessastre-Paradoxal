@@ -149,8 +149,12 @@ def run(temp, overlay, mesa):
     ids,changed,unchanged=native_index(game,overlay)
     from un01_ib02_story_bundle import compose
     bundle,bundle_receipt=compose(game)
-    catalogs={n:digest((game/"Data"/n).read_bytes())
-              for n in ("items.dat","trainertypes.dat","trainers.dat")}
+    data=game/"Data"
+    type_catalogs=[n for n in ("trainer_types.dat","trainertypes.dat") if (data/n).is_file()]
+    require(len(type_catalogs)==1,"native trainer-type catalog missing or ambiguous")
+    catalogs={n:digest((data/n).read_bytes()) for n in ("items.dat",type_catalogs[0],"trainers.dat")}
+    print("UNOVA_IB02_STORY_BUNDLE_PREFLIGHT_ONLY",
+          json.dumps({**bundle_receipt,"type_catalog":type_catalogs[0]},sort_keys=True),flush=True)
     write_new(game/"Data/blue-unova-ib02-story.rb",bundle)
     nonce=secrets.token_hex(16)
     write_new(game/"Data/blue-unova-ib02-agent.cfg",serialize({b"ids":ids,b"nonce":nonce.encode("ascii")}))
