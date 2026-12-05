@@ -15,7 +15,7 @@ ART={
  "Graphics/Characters/Object ball.png":"75bea291f75b6ce2ba9c03fd93cc9c060a9b9e7b",
 }
 SCRIPTS={
- "scripts/mapid_windows/RegionalStartRuntime.rb":"a23d13305670fe2b8e02441e143ebf4a62a2047a",
+ "scripts/mapid_windows/RegionalStartRuntime.rb":"4ad1af494b2a4e526237c76516fc7f7239995367",
  "scripts/regions/SinnohPilot.rb":"507471cb2e71e8fa5204c64eb3d7f167e9edae31",
  "qa/mapid_lab/sinnoh_physical_prologue_combined.rb":"c7d173961dae2f1cf334608846dc39fa579b1ec4",
 }
