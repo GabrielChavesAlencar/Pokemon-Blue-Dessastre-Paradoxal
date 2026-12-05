@@ -24,7 +24,7 @@ def paeth(a, b, c):
     return min((abs(p - x), i, x) for i, x in enumerate((a,b,c)))[2]
 
 
-def audit_png(raw, width, height):
+def rgba_rows(raw, width, height):
     require(raw.startswith(SIGNATURE), "invalid PNG")
     pos, pieces, first = 8, [], True
     while pos+12 <= len(raw):
@@ -65,6 +65,11 @@ def audit_png(raw, width, height):
             out[i] = (value+predict)&255
         rows.append(bytes(out))
         scan = out
+    return rows
+
+
+def audit_png(raw, width, height):
+    rows = rgba_rows(raw, width, height)
     require(width%4 == height%4 == 0, "wrong size for RPG Maker XP grid")
     fw, fh = width//4, height//4
     face = []
