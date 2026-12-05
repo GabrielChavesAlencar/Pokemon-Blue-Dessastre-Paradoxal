@@ -1,0 +1,29 @@
+name: "Blue MapID Lab A03k - casa, quatro limites selados"
+on:
+  push:
+    branches: [qa/mapid-paldea-a03k-player-home-approaches]
+    paths:
+      - '.github/workflows/mapid-lab-paldea-a03k-player-home-approaches.yml'
+      - 'docs/paldea/A03K_APROXIMACOES_RECIPROCAS_CASA_8027.md'
+      - 'qa/mapid_lab/paldea_a03k_player_home_approaches.py'
+      - 'qa/mapid_lab/test_paldea_a03k_player_home_approaches.py'
+      - 'qa/mapid_lab/paldea_a03j_player_home.py'
+      - 'qa/mapid_lab/paldea_cabo_poco_layout.json'
+      - 'qa/mapid_lab/paldea_*_receipt.json'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /server/
+            /scripts/regions/
+      - run: python3 -B qa/mapid_lab/test_paldea_a03k_player_home_approaches.py -v
