@@ -1,0 +1,27 @@
+name: "Kalos K08 console de transmissão (fonte)"
+'on':
+  push:
+    branches: [qa/kalos-k05-ambrette-restore-context]
+    paths:
+      - '.github/workflows/kalos-k08-power-console-source.yml'
+      - 'scripts/regions/KalosPowerGenerator.rb'
+      - 'tests/kalos_k08_power_console_source.rb'
+permissions:
+  contents: read
+jobs:
+  grid-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/KalosPowerGenerator.rb
+            /tests/kalos_k08_power_console_source.rb
+      - name: Sintaxe e contrato do console original
+        run: |
+          ruby -c scripts/regions/KalosPowerGenerator.rb
+          ruby tests/kalos_k08_power_console_source.rb
+          echo 'KALOS_K08_GRID_SOURCE_ONLY_OK console=5156:2703 exact_page=1 full_bag_retry=1 reward_once=1 native_engine=0'

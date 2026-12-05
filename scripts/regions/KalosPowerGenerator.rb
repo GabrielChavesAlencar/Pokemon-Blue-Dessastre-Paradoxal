@@ -136,67 +136,90 @@ module BlueKalosPowerGenerator
     end
   end
 
-  def self.grid_console?(local, map, actor, player)
-    return false unless local && flags.equal?(local) && ready? &&
-                        map && $game_map.equal?(map) && map.respond_to?(:events) &&
-                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
-                        player && $player.equal?(player)
+  # 5156 is the existing MapID reservation. Detached legacy Kalos proofs use
+  # small IDs but must still run the original console page, never another block.
+  GRID_CONTACT = [5156, 2703, "KALOS_POWER_GRID_CONTROL", 13, 6].freeze
+
+  def self.grid_contact
+    local, map, actor, player, bag = flags, $game_map, $game_player, $player, $bag
+    return nil unless local && ready? && map && player &&
+                      map.respond_to?(:map_id) && map.respond_to?(:events) &&
+                      actor && actor.respond_to?(:pbFacingEvent) &&
+                      actor.respond_to?(:x) && actor.respond_to?(:y)
+    owner, id, name, x, y = GRID_CONTACT
+    mid = map.map_id
+    return nil unless mid.is_a?(Integer) && (mid == owner || mid.between?(1, 999))
     events = map.events
-    console = events[2703] if events.is_a?(Hash)
-    !!(console && console.id == 2703 && console.name == "KALOS_POWER_GRID_CONTROL" &&
-       console.map_id == map.map_id && [console.x, console.y] == [13, 6] &&
-       actor.pbFacingEvent(true).equal?(console))
+    event = events[id] if events.is_a?(Hash)
+    return nil unless event && event.id == id && event.name == name && event.map_id == mid &&
+                      [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event) &&
+                      event.respond_to?(:list)
+    page = event.list
+    return nil unless page.is_a?(Array) &&
+                      page.map { |c| [c.code, c.parameters] } ==
+                        [[355, ["BlueKalosPowerGenerator.restore_grid"]], [0, []]]
+    [local, map, actor, player, bag, event, page, [actor.x, actor.y]]
   end
 
-  def self.masked_visit(local, map, actor, player)
-    return false unless grid_console?(local, map, actor, player) && power_online?
+  def self.same_grid_contact?(original)
+    now = grid_contact
+    !!(now && (0..6).all? { |i| now[i].equal?(original[i]) } && now[7] == original[7])
+  end
+
+  def self.masked_visit(contact)
+    local, _, _, _, bag = contact
+    return false unless same_grid_contact?(contact) && power_online?
     unless local.key?(MASKED_VISIT)
       pbMessage(_INTL("Mascarado: Viemos investigar a queda de energia, mas você chegou antes de nós."))
+      return false unless same_grid_contact?(contact) && power_online? && !local.key?(MASKED_VISIT)
       pbMessage(_INTL("Mascarada: A Usina está segura de novo. Temos algo que pode ajudar na sua viagem."))
-      return false unless grid_console?(local, map, actor, player) && power_online? &&
-                          !local.key?(MASKED_VISIT)
+      return false unless same_grid_contact?(contact) && power_online? && !local.key?(MASKED_VISIT)
       local[MASKED_VISIT] = true
     end
     return false unless local[MASKED_VISIT] == true && !local.key?(MASKED_REWARD)
-    bag = $bag
     return false unless bag && bag.respond_to?(:add_all) && bag.respond_to?(:quantity) &&
                         defined?(GameData::Item)
     item = GameData::Item.try_get(:FULLRESTORE)
     return false unless item && item.id == :FULLRESTORE
     before = bag.quantity(item.id)
-    return false unless before.is_a?(Integer) && before >= 0
-    unless bag.add_all(item.id, 2)
-      pbMessage(_INTL("Mascarada: Abra espaço para os dois itens e volte ao console."))
+    return false unless before.is_a?(Integer) && before >= 0 && same_grid_contact?(contact) &&
+                        power_online? && local[MASKED_VISIT] == true && !local.key?(MASKED_REWARD)
+    added = bag.add_all(item.id, 2)
+    unless added && bag.quantity(item.id) == before + 2
+      pbMessage(_INTL("Mascarada: Abra espaço para os dois itens e volte ao console.")) if
+        same_grid_contact?(contact) && power_online?
       return false
     end
-    return false unless bag.quantity(item.id) == before + 2 && $bag.equal?(bag) &&
-                        grid_console?(local, map, actor, player) && power_online? &&
-                        local[MASKED_VISIT] == true && !local.key?(MASKED_REWARD)
+    # Commit immediately to the same record whose bag was just changed. Do
+    # not let a context change during a bag hook clear a real delivery and
+    # create a duplicate next time. No output is shown to a different context.
     local[MASKED_REWARD] = true
-    pbMessage(_INTL("Os dois mascarados entregaram 2 {1}.", item.portion_name_plural))
+    if same_grid_contact?(contact) && power_online?
+      pbMessage(_INTL("Os dois mascarados entregaram 2 {1}.", item.portion_name_plural))
+    end
     true
   end
 
   def self.restore_grid
     return false if @console_active
-    local, map, actor, player = flags, $game_map, $game_player, $player
-    return false unless grid_console?(local, map, actor, player)
+    contact = grid_contact
+    return false unless contact
+    local = contact[0]
     @console_active = true
     begin
       if power_online?
         pbMessage(_INTL("A rede de energia de Kalos já está em funcionamento."))
-        return masked_visit(local, map, actor, player)
+        return masked_visit(contact)
       end
       unless combat_complete?
         pbMessage(_INTL("O comando ainda está bloqueado pela Equipe Flare."))
         return false
       end
       return false unless local[GRID].nil? && pbConfirmMessage(_INTL("Restabelecer a transmissão de energia?"))
-      return false unless grid_console?(local, map, actor, player) &&
-                          combat_complete? && local[GRID].nil?
+      return false unless same_grid_contact?(contact) && combat_complete? && local[GRID].nil?
       local[GRID] = TRANSMITTING
       pbMessage(_INTL("A Usina retomou a transmissão de energia em Kalos."))
-      masked_visit(local, map, actor, player)
+      masked_visit(contact)
       true
     ensure
       @console_active = false
