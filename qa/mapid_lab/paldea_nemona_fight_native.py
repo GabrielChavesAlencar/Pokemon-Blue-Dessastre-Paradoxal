@@ -344,7 +344,7 @@ def run(game,prior,mesa,receipt,road_test=False,nurse_test=False,south_gate_test
 
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--prepare-kanto":
-        prepare_kanto(Path(sys.argv[2]))
+        prepare_kanto(Path(sys.argv[2]), allow_a04z=True)
     elif len(sys.argv)==6 and sys.argv[1]=="--mesagoza-south-only":
         run(*(Path(arg) for arg in sys.argv[2:]),south_gate_test=True)
     elif len(sys.argv)==6 and sys.argv[1] in ("--los-platos","--los-platos-with-nurse"):
