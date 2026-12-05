@@ -1,0 +1,5 @@
+# Rascunho Windows · Bede visível, mapa ainda selado
+
+Não é um workflow ativo. O arquivo `docs/galar/qa/B03_BEDE_CENA_VISUAL_WINDOWS_DRAFT.yml` só pode ser copiado para `.github/workflows/mapid-galar-b03-bede-field-native.yml` pelo coordenador quando a vaga pesada estiver livre, no ramo exato `qa/mapid-galar-campaign-b03-bede-field-native-draft`. É GitHub-hosted Windows temporário, não Codex ou computador do Gabriel.
+
+O rascunho exige a [prova verde da colocação Bede](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47505064696) por run e SHA, prepara Kanto em diretório descartável e só então monta temporariamente o mapa de teste 7026. O observador verifica Bede nomeado e visível com quadro 32×48, o corpo bloqueando o movimento, a ação sem ativar o evento e as três bocas fechadas. Não aciona combate ou recebe recibo; comparação de índice, arquivos, gráfico, variáveis/party e saves limpos; restauração da montagem e só um recibo publicado. O título positivo estará vinculado a `MAPID_GALAR_B03_BEDE_FIELD_NATIVE_OK` e não prova campanha nem liberação de passagem.

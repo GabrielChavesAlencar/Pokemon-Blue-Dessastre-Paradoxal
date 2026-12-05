@@ -1,0 +1,24 @@
+name: MapID Galar - preflight leve do observador de Bede
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03-bede-field-native-draft]
+    paths:
+      - '.github/workflows/mapid-galar-b03-bede-native-draft-check.yml'
+      - 'docs/galar/qa/B03_BEDE_CENA_VISUAL_WINDOWS_DRAFT.yml'
+      - 'qa/mapid_lab/galar_b03_bede_field_native.*'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b03-bede-field-native-draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar sintaxe sem Game.exe nem arquivos de jogo
+        run: |
+          ruby -c qa/mapid_lab/galar_b03_bede_field_native.rb
+          python3 -B -c "import ast,pathlib; p=pathlib.Path('qa/mapid_lab/galar_b03_bede_field_native.py'); ast.parse(p.read_text(),str(p))"
+          test ! -e .github/workflows/mapid-galar-b03-bede-field-native.yml
