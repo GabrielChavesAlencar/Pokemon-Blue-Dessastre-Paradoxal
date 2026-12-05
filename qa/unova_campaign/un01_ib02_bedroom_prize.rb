@@ -36,7 +36,23 @@ module BlueUnovaBedroomPrize
     end
   end
 
+  module KeepScriptedNoPrize
+    def prepare_battle(battle)
+      result=super
+      # Shared campaign preparation enables money rewards. Preserve the explicit
+      # no-money rule only for one opponent built by this overlay, on its map.
+      foes=Array(battle.opponent)
+      if $game_map && [4000,4005,4047].include?($game_map.map_id) &&
+         battle.trainerBattle? && foes.size==1 && foes.first.is_a?(ZeroMoney)
+        battle.moneyGain=false
+      end
+      result
+    end
+  end
+
   def self.install
+    prep=BattleCreationHelperMethods.singleton_class
+    prep.prepend(KeepScriptedNoPrize) unless prep.ancestors.include?(KeepScriptedNoPrize)
     route2=BlueUnovaRoute2Bianca.singleton_class
     route2.prepend(BuildRoute2WithoutPrize) unless route2.ancestors.include?(BuildRoute2WithoutPrize)
     sc=BlueUnovaFirstN.singleton_class

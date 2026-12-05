@@ -751,8 +751,9 @@ module BlueUnovaIB02QA
       other.hp=0
     end
     expected_battles=route2_label+[["Bianca Rota 2",2]]
-    W.require!(@rival_results==expected_battles && BlueUnovaBiancaScene.progress==flags,
-               "Route 2 loss did not preserve the open retry and closed north")
+    W.require!(@rival_results==expected_battles && BlueUnovaBiancaScene.progress==flags && $player.money==money,
+               "Route 2 loss differs: battles=#{@rival_results.inspect} " +
+               "flags=#{BlueUnovaBiancaScene.progress.inspect} money=#{money}->#{$player.money}")
     marker("actual Route 2 Bianca rematch; a win advances its own flag only")
     use_actor(route2_action,route2_action::APPROACH,4047,105) do
       fixture=$player.party.first
@@ -766,7 +767,8 @@ module BlueUnovaIB02QA
     flags[route2_action::DONE]=true
     W.require!(@rival_results==expected_battles && @route2_bianca_rosters==2 &&
                BlueUnovaBiancaScene.progress==flags && $player.money==money,
-               "Route 2 rematch, balance or outcome differs")
+               "Route 2 rematch differs: battles=#{@rival_results.inspect} rosters=#{@route2_bianca_rosters} " +
+               "flags=#{BlueUnovaBiancaScene.progress.inspect} money=#{money}->#{$player.money}")
     walk_door(edges,4047,4005)
     walk_door(edges,4005,4004)
     walk_door(edges,4004,4002)
