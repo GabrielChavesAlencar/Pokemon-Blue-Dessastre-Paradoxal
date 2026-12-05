@@ -155,7 +155,7 @@ module BlueUnovaIB02QA
     @prologue_door_steps<<steps
   end
 
-  def self.use_actor(handler,approach,map,seconds=14)
+  def self.use_actor(handler,approach,map,seconds=14,&before_play)
     settle_field
     W.require!($game_map.map_id==map,"story action on the wrong map")
     actor=$game_map.events.values.find do |event|
@@ -175,6 +175,7 @@ module BlueUnovaIB02QA
       next unless call.self.equal?(handler) && call.method_id==:play
       W.require!(pbMapInterpreter.instance_variable_get(:@event_id)==actor.id,
                  "story action did not run inside its native event")
+      before_play.call if calls.zero? && before_play
       calls+=1
     end
     trace.enable do
@@ -226,7 +227,12 @@ module BlueUnovaIB02QA
     "Cheren"=>[:UNOVAIAN_B1W1_CHEREN,:TEPIG]
   }.freeze
 
+  def self.trace_line(line)
+    File.open(File.join(@profile,"stage.txt"),"ab") { |log| log.write("\n"+line.to_s) }
+  end
+
   def self.check_native_challenger(args)
+    trace_line("native battle entered #{@challenger}")
     foe=args.first
     W.require!(@challenger && args.size==1 && foe.name==@challenger &&
                foe.trainer_type==RIVALS.fetch(@challenger).first,"unexpected real BW1 challenger")
@@ -242,11 +248,13 @@ module BlueUnovaIB02QA
   end
 
   def self.check_native_roster(team)
+    trace_line("native roster #{@challenger}: #{team.inspect}")
     W.require!(team==[[RIVALS.fetch(@challenger).last,5]],"unexpected real BW1 rival roster #{team.inspect}")
     @rosters+=1
   end
 
   def self.record_rival_result(result)
+    trace_line("native result #{@challenger}: #{result}")
     @rival_results<<[@challenger,result]
   end
 
@@ -372,10 +380,14 @@ module BlueUnovaIB02QA
     flags[BlueUnovaFirstBianca::DONE]=true
     W.require!(@rival_results==[["Bianca",1]] && BlueUnovaBiancaScene.progress==flags,
                "Bianca's real battle did not advance the sequence")
-    $player.party.each { |pkmn| pkmn.hp=1; pkmn.status=:POISON }
     marker("actual Cheren heal and battle in bedroom")
     @challenger="Cheren"
-    use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000,90)
+    # Damage the fixture only when the native event calls Cheren's handler.
+    # Poisoning it while walking can run the unrelated field faint dialog.
+    use_actor(BlueUnovaFirstCheren,BlueUnovaFirstCheren::APPROACH,4000,90) do
+      trace_line("Cheren event began")
+      $player.party.each { |pkmn| pkmn.hp=1; pkmn.status=:PARALYSIS }
+    end
     flags[BlueUnovaFirstCheren::DONE]=true
     W.require!(@rival_results==[["Bianca",1],["Cheren",1]] && @rosters==2 &&
                @cheren_healed && BlueUnovaBiancaScene.progress==flags && $player.money==money,
