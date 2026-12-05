@@ -18,6 +18,8 @@ jobs:
       github.event.head_commit.message == 'Kalos R12 physical 991 read-only GUI build retry')
       && !(github.event_name == 'push' && github.event.before == 'da481ea07189faf0e3402e71581f11a9e2cfc9ae' &&
       github.event.head_commit.message == 'Kalos R12 physical 991 rejected manifest diagnostic')
+      && !(github.event_name == 'push' && github.event.before == '143a41886931afd82a85218722b26b8450d6f45e' &&
+      github.event.head_commit.message == 'Kalos R12 replay exact historical 991 update')
     runs-on: windows-2022
     timeout-minutes: 72
     steps:
