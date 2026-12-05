@@ -21,9 +21,14 @@ module PaldeaA03lHomeNative
       ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_ENVIRONMENT"]=="github-hosted"
     case ENV["GITHUB_REF"]
     when "refs/heads/qa/mapid-paldea-a03p-first-mom-native-draft"
-      return [451] if ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" && ENV["BLUE_PALDEA_A03Q_CLAVELL"]!="1"
+      return [451] if ENV["BLUE_PALDEA_A03P_FIRST_MOM"]=="1" && ENV["BLUE_PALDEA_A03Q_CLAVELL"]!="1" &&
+        ENV["BLUE_PALDEA_A03R_EQUIPMENT"]!="1"
     when "refs/heads/qa/mapid-paldea-a03q-clavell-source"
-      return [451,452] if ENV["BLUE_PALDEA_A03Q_CLAVELL"]=="1" && ENV["BLUE_PALDEA_A03P_FIRST_MOM"]!="1"
+      return [451,452] if ENV["BLUE_PALDEA_A03Q_CLAVELL"]=="1" && ENV["BLUE_PALDEA_A03P_FIRST_MOM"]!="1" &&
+        ENV["BLUE_PALDEA_A03R_EQUIPMENT"]!="1"
+    when "refs/heads/qa/mapid-paldea-a03r-equipment-desk-source"
+      return [451,452,453] if ENV["BLUE_PALDEA_A03R_EQUIPMENT"]=="1" && ENV["BLUE_PALDEA_A03Q_CLAVELL"]!="1" &&
+        ENV["BLUE_PALDEA_A03P_FIRST_MOM"]!="1"
     end
     []
   end
@@ -34,7 +39,7 @@ module PaldeaA03lHomeNative
     if mid==8027
       intro_ids.each do |id|
         e=$game_map.events[id]
-        ax,ay=(id==451 ? [22,8] : [22,16])
+        ax,ay={451=>[22,8],452=>[22,16],453=>[9,5]}.fetch(id)
         need(e && [e.x,e.y,e.trigger,e.tile_id]==[ax,ay,0,0] &&
           e.character_name.to_s.empty? && !e.starting && !$game_self_switches[[mid,id,"C"]] &&
           e.list.map { |op| [op.code,op.indent,op.parameters] }==[[0,0,[]]],
@@ -149,6 +154,24 @@ module PaldeaA03lHomeNative
       !$game_temp.player_transferring && !$game_map.events.values.any?(&:starting),
       "first Mom approach was not walked in the engine")
     [29,touches,refusals]
+  ensure
+    @identity=nil
+    @leg=nil
+    @consumed=false
+  end
+
+  def self.reverse_stair_for_desk(profile)
+    need(intro_ids==[451,452,453] && ENV["BLUE_PALDEA_HOME_PROLOGUE_QA"]=="1" &&
+      File.basename(profile).casecmp?("blue-paldea-prologue-action-profile") &&
+      WALK.position==[8027,26,4] && $player.party.empty? && !@identity && !@leg,
+      "not the isolated route back to the equipment desk")
+    @identity=[$player.object_id,$player.party.map(&:object_id).freeze].freeze
+    refusals=deny(profile,402)
+    stair=cross(profile,402)
+    refusals+=deny(profile,401)
+    need(WALK.position==[8027,16,19] && stair==1 && refusals==2 && !pbMapInterpreter.running?,
+      "the verified reverse Player Touch stair did not reach upstairs")
+    [stair,refusals]
   ensure
     @identity=nil
     @leg=nil

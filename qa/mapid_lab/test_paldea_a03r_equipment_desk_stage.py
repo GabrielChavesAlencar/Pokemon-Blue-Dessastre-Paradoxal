@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 import paldea_a03r_equipment_desk_stage as desk
+import paldea_a03r_equipment_native_stage as native
 from test_paldea_a03q_clavell_living_stage import ClavellLivingSource as Base
 
 
@@ -41,10 +42,31 @@ class EquipmentDeskSource(unittest.TestCase):
                                                "title_owner_or_checkpoint_changed","save_writes","new_ids")))
         print(desk.MARKER,"43 static return steps via reverse staircase; tile 526; third cold Action; text only")
 
+    def test_native_fixture_serializes_return_and_report_only(self):
+        original={**self.original,desk.house.ROUTE:desk.cabo.serialize(
+            [desk.house.channels(),desk.house.walking_sequences()])}
+        with patch.object(desk.intro,"MOM_ART_SHA",sha256(self.mom).hexdigest()):
+            staged=native.with_mom(self.read,original)
+        wire=desk.cabo.loads(staged[desk.house.ROUTE])
+        self.assertEqual(len(wire),4)
+        self.assertEqual((len(wire[2]),len(wire[3][0]),len(wire[3][1])),(14,23,20))
+        self.assertEqual(wire[3][0][-1],[8,26,4,True])
+        self.assertEqual(wire[3][1][-1],[8,9,6,True])
+        self.assertEqual(staged["Data/Map8000.rxdata"],original["Data/Map8000.rxdata"])
+        nonce="b"*24
+        good="\n".join([nonce,native.MARKER,"29","14","23","20","2","4","451,452,453","3 Use",
+            "no equipment, save or state mutation","[v21.1 Hotfixes] Misc bug fixes.rb:636","Section088:641",
+            "[v21.1 Hotfixes] Misc bug fixes.rb:547 -> Section045:133"])+"\n"
+        self.assertEqual(native.verify_witness(good.encode(),nonce)["ordinary_steps"],86)
+        for decoy in (good.replace("451,452,453","451,453,452"),good.replace("no equipment","equipment"),
+                      good.replace("547 -> Section045:133","547 -> Section045:134")):
+            with self.assertRaisesRegex(ValueError,"nonce-bound bedroom"):
+                native.verify_witness(decoy.encode(),nonce)
+
     def test_rejects_passable_desk(self):
         inner,outer,layout=self.fixture
         inner={**inner,"passage":{**inner["passage"],"526":0}}
-        with self.assertRaisesRegex(ValueError,"actor tile|desk prop"):
+        with self.assertRaisesRegex(ValueError,"actor tile|desk prop|home furniture must remain solid"):
             desk.return_route(inner,outer,layout)
 
     def test_rejects_substituting_direct_bedroom_shortcut(self):

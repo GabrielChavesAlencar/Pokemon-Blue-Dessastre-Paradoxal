@@ -120,6 +120,14 @@ module PaldeaA03oSingleAction
       need(@event.trigger==0 && @event.tile_id==@tile && @event.character_name.to_s==@graphics &&
            commands(@event)==[[355,0,["PaldeaA03nPhysicalIntro.contact(#{@id})"]],[0,0,[]]],
            "armed page contains an unexpected operation")
+      if @id==453
+        over=@event.method(:over_trigger?)
+        stock=@event.method(:__hotfixes__over_trigger?)
+        need(over.owner==Game_Event && over.source_location==["[v21.1 Hotfixes] Misc bug fixes.rb",547] &&
+             stock.owner==Game_Event && stock.source_location==["Section045",133] &&
+             table[@ax,@ay,1]==526 && !@event.over_trigger?,
+             "desk must be a solid front Action through the real stock + Hotfixes behavior")
+      end
     end
     def run_action
       # Same front-action detector called by stock Scene_Map on Use.

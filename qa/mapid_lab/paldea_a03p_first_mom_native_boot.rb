@@ -13,7 +13,7 @@ module PaldeaA03pFirstMomBoot
   class DialogueGate
     attr_reader :shown,:used,:id
     def initialize(id=451)
-      raise "unapproved prologue dialogue gate" unless [451,452].include?(id)
+      raise "unapproved prologue dialogue gate" unless [451,452,453].include?(id)
       @id=id
       @shown=@used=0
     end
@@ -112,7 +112,7 @@ module PaldeaA03pFirstMomBoot
       HOME::WALK.position==[8027,22,9] && $game_player.direction==8 &&
       !$game_map.events.values.any?(&:starting) && before==protected && Dir.empty?(saves),
       "dialogue replay, next scene, attempted save or persistent state drift")
-    if HOME.intro_ids==[451,452]
+    if HOME.intro_ids.include?(452)
       return PaldeaA03qClavellBoot.continue_after_mom(profile,nonce,saves,before)
     end
     File.binwrite(File.join(profile,"first-mom-native-ok.txt"),
@@ -122,12 +122,12 @@ module PaldeaA03pFirstMomBoot
     @gate=nil
   end
 
-  def self.clavell_gate
-    need(HOME.intro_ids==[451,452] && !@gate,"unexpected second dialogue")
-    @gate=DialogueGate.new(452)
+  def self.sequential_gate(id)
+    need([452,453].include?(id) && HOME.intro_ids.include?(id) && !@gate,"unexpected sequential dialogue")
+    @gate=DialogueGate.new(id)
     begin
       yield
-      need(@gate.shown==1 && @gate.used==1,"not precisely one Clavell dialogue and one authorized Use")
+      need(@gate.shown==1 && @gate.used==1,"not precisely one dialogue and one authorized Use for #{id}")
     ensure
       @gate=nil
     end

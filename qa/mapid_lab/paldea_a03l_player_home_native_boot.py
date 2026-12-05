@@ -76,7 +76,8 @@ def check_game(game,prior,mesa,out,fixture=None):
     expected=(cabo.ROOT/".blue-work/kanto-mapid-reindexed-178").resolve(strict=True)
     game=game.resolve(strict=True)
     cabo.need(kanto_prepare_runner(allow_home=fixture is None,allow_first_mom=fixture is not None and not hasattr(fixture,"CLAVELL_MODE"),
-                                allow_clavell=fixture is not None and hasattr(fixture,"CLAVELL_MODE")) and
+                                allow_clavell=fixture is not None and hasattr(fixture,"CLAVELL_MODE") and not hasattr(fixture,"EQUIPMENT_MODE"),
+                                allow_equipment=fixture is not None and hasattr(fixture,"EQUIPMENT_MODE")) and
               os.getenv("GITHUB_REF")== (fixture.BRANCH if fixture else home.BRANCH) and
               os.getenv("GITHUB_REPOSITORY")==PILOT_REPOSITORY and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
               game==expected and game.is_relative_to(cabo.ROOT) and out.resolve().parent==runner and
@@ -100,8 +101,11 @@ def launch(game,profile,nonce,mode,witness,expected_parser,attempts,fixture=None
         BLUE_PALDEA_A04N_NEMONA_FIGHT_MODE=mode,BLUE_PALDEA_A04AB_ACADEMY="1" if mode=="prepare" else "0",
         BLUE_PALDEA_HOME_8027_QA="1",GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     if fixture and mode=="home":
-        env.update(BLUE_PALDEA_HOME_PROLOGUE_QA="1",BLUE_PALDEA_A03P_FIRST_MOM="0",BLUE_PALDEA_A03Q_CLAVELL="0")
-        env["BLUE_PALDEA_A03Q_CLAVELL" if hasattr(fixture,"CLAVELL_MODE") else "BLUE_PALDEA_A03P_FIRST_MOM"]="1"
+        env.update(BLUE_PALDEA_HOME_PROLOGUE_QA="1",BLUE_PALDEA_A03P_FIRST_MOM="0",BLUE_PALDEA_A03Q_CLAVELL="0",
+                   BLUE_PALDEA_A03R_EQUIPMENT="0")
+        mode_key=("BLUE_PALDEA_A03R_EQUIPMENT" if hasattr(fixture,"EQUIPMENT_MODE") else
+                  "BLUE_PALDEA_A03Q_CLAVELL" if hasattr(fixture,"CLAVELL_MODE") else "BLUE_PALDEA_A03P_FIRST_MOM")
+        env[mode_key]="1"
     for i in range(1,attempts+1):
         with (profile/f"process-{mode}-{i}.txt").open("xb") as log:
             p=subprocess.Popen([str(game/"Game.exe")],cwd=game,stdin=subprocess.DEVNULL,
@@ -224,6 +228,7 @@ def main():
     scene=p.add_mutually_exclusive_group()
     scene.add_argument("--first-mom",action="store_true")
     scene.add_argument("--clavell",action="store_true")
+    scene.add_argument("--equipment-desk",action="store_true")
     p.add_argument("paths",type=Path,nargs="*")
     args=p.parse_args()
     fixture=None
@@ -231,10 +236,12 @@ def main():
         import paldea_a03p_first_mom_native_stage as fixture
     elif args.clavell:
         import paldea_a03q_clavell_native_stage as fixture
+    elif args.equipment_desk:
+        import paldea_a03r_equipment_native_stage as fixture
     if args.prepare_kanto is not None and not args.paths:
         cabo.need(os.getenv("GITHUB_REF")== (fixture.BRANCH if fixture else home.BRANCH),"wrong hosted home branch")
         prepare_kanto(args.prepare_kanto,allow_home=fixture is None,allow_first_mom=args.first_mom,
-                      allow_clavell=args.clavell)
+                      allow_clavell=args.clavell,allow_equipment=args.equipment_desk)
     elif args.prepare_kanto is None and len(args.paths)==4:
         run(*args.paths,fixture=fixture)
     else:
