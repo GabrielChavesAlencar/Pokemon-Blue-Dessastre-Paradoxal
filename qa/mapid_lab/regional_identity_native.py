@@ -80,6 +80,21 @@ def enter_identity(opening, option):
         if opening.cue("name_keyboard") is not None:
             time.sleep(.45)
             args = opening.job, opening.pid, opening.game, opening.slot
+            ready = time.monotonic() + 8
+            while time.monotonic() < ready:
+                opening.check_process()
+                space = opening.cue("keyboard_space")
+                if space is not None:
+                    d.need(space == "20", "unrecognized pre-typing keyboard input")
+                    physical_key(*args, vk=0x08, scancode=0x0E)  # one witnessed confirmation Space only
+                    d.need(opening.checkpoint("keyboard_cleared", seconds=8) == "empty",
+                           "native Backspace did not return the keyboard to an empty field")
+                    break
+                if opening.cue("keyboard_ready") == "empty":
+                    break
+                time.sleep(.05)
+            else:
+                raise RuntimeError("Native keyboard did not show its initial live buffer")
             name = ("ax", "by")[option]
             scancodes = ((0x1E, 0x2D), (0x30, 0x15))[option]
             for i, (letter, code) in enumerate(zip(name, scancodes)):
@@ -89,8 +104,11 @@ def enter_identity(opening, option):
                        "native keyboard did not observe the exact typed text")
             physical_key(*args, vk=0x0D, scancode=0x1C)
             break
-        opening.press()
-        time.sleep(.40)
+        if opening.cue("choice") is None:
+            opening.press()
+            time.sleep(.40)
+        else:
+            time.sleep(.10)  # No more character confirmation keys after native acceptance.
     else:
         raise RuntimeError("Native trainer name screen did not open")
     d.need(opening.checkpoint("choice") == str(index) and

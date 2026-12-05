@@ -141,8 +141,23 @@ module BlueMapIDRegionalIdentityQA
       end
     elsif !call && @keyboard_entry && r.equal?(@keyboard_entry) && m == :update
       typed = @keyboard_entry.text
-      unless typed.empty?
+      if typed.empty?
+        need(!@once["keyboard_prefix"],"native keyboard became empty after typing started")
+        if @once["keyboard_space"]
+          mark("keyboard_cleared","empty")
+        else
+          @keyboard_empty_since ||= System.uptime
+          mark("keyboard_ready","empty") if System.uptime - @keyboard_empty_since >= 0.35
+        end
+      elsif typed == " " && !@once["keyboard_prefix"] && !@once["keyboard_cleared"]
+        # SDL can carry the actual native character-confirmation Space into the
+        # keyboard widget. Only this exact one-character pre-typing state is recoverable.
+        @keyboard_empty_since = nil
+        mark("keyboard_space",typed.b.unpack1("H*"))
+      else
         mark("keyboard_first_hex",typed.b.unpack1("H*"))
+        need(!@once["keyboard_space"] || @once["keyboard_cleared"],
+             "native keyboard started typing before the witnessed Space was cleared")
         if typed == KEYBOARD_NAME[0]
           mark("keyboard_prefix",typed)
         elsif typed == KEYBOARD_NAME
