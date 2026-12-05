@@ -55,8 +55,29 @@ module BlueUnovaIB02QA
     agents.fetch(0)
   end
 
+  def self.pump_field
+    Graphics.update
+    Input.update
+    $scene.update
+  end
+
+  def self.settle_field
+    map=$game_map.map_id
+    quiet=0
+    limit=System.uptime+10
+    while quiet<4
+      pump_field
+      W.require!($game_map.map_id==map && $scene.is_a?(Scene_Map),"pending event left the test town")
+      busy=$game_player.moving? || $game_temp.player_transferring || pbMapInterpreterRunning? ||
+           $game_map.events.values.any?(&:starting)
+      quiet=busy ? 0 : quiet+1
+      W.require!(System.uptime<limit,"native entry events did not settle before NPC action")
+    end
+  end
+
   def self.trip(key, arrival)
     @destination=key
+    settle_field
     agent=npc
     choices=[]
     [2,4,6,8].each do |dir|
@@ -74,15 +95,30 @@ module BlueUnovaIB02QA
                choices.min_by { |path,_dir| path.length }
     W.require!(!steps.nil?,"no passable approach to physical agent")
     steps.each { |dir| W.step(dir) }
+    settle_field
     $game_player.send(TURNS.fetch(face))
     start=W.position
-    W.require!($game_player.check_event_trigger_there([0]),"could not act on the travel event")
-    ip=W.start_interpreter(agent.id)
-    limit=System.uptime+20
-    while ip.running?
-      ip.update
-      W.require!(System.uptime<limit,"travel event did not finish")
-      Graphics.update if ip.running?
+    W.require!($game_player.check_event_trigger_there([0]) && agent.starting,
+               "native action did not select the physical travel NPC")
+    seen=0
+    origin=start.first
+    trace=TracePoint.new(:call) do |call|
+      next unless call.self.equal?(BlueRegionTravel) && call.method_id==:agent
+      ip=pbMapInterpreter
+      W.require!(call.binding.local_variable_get(:from_npc) && $game_map.map_id==origin &&
+                 ip.instance_variable_get(:@event_id)==agent.id,
+                 "travel did not run inside the selected native NPC event")
+      seen+=1
+    end
+    limit=System.uptime+25
+    trace.enable do
+      until seen==1 && W.position[0]==arrival && !pbMapInterpreterRunning?
+        pump_field
+        W.require!(System.uptime<limit,
+                   "native dispatcher did not finish the requested trip: seen=#{seen}, position=#{W.position.inspect}, " +
+                   "interpreter_event=#{pbMapInterpreter.instance_variable_get(:@event_id).inspect}, " +
+                   "pending=#{$game_map.events.values.select(&:starting).map(&:id).inspect}")
+      end
     end
     W.require!(W.position[0]==arrival && BlueRegions.snapshot["current"]==key &&
                !$game_temp.player_transferring,"wrong arrival at #{W.position.inspect}")
