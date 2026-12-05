@@ -91,16 +91,21 @@ module BlueUnovaIB02QA
     @destination=nil
   end
 
-  def self.play
+  def self.prepare_profile
     @profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
-    saves=File.realpath(File.join(@profile,"saves"))
-    nonce=ENV.fetch("BLUE_MAPID_NONCE")
-    W.require!(nonce.match?(/\A[0-9a-f]{32}\z/) && Dir.empty?(saves),"not a new scratch profile")
+    @saves=File.realpath(File.join(@profile,"saves"))
+    @nonce=ENV.fetch("BLUE_MAPID_NONCE")
+    W.require!(@nonce.match?(/\A[0-9a-f]{32}\z/) && Dir.empty?(@saves),"not a new scratch profile")
     SaveData.send(:remove_const,:SAVE_DIR)
-    SaveData.const_set(:SAVE_DIR,saves.freeze)
-    marker("initialize native engine")
-    Game.initialize
-    Game.set_up_system
+    SaveData.const_set(:SAVE_DIR,@saves.freeze)
+    marker("native engine boot after plugin compiler")
+  end
+
+  def self.play
+    saves,nonce=@saves,@nonce
+    W.require!(Game_Map.ancestors.include?(BlueRegionTravel::DecadesTownAgent) &&
+               Scene_Map.ancestors.include?(BlueRegionTravel::VisibleAgentsOnLoad),
+               "native regional map/scene hooks were not installed at startup")
     cfg=load_data("Data/blue-unova-ib02-agent.cfg")
     @ids=cfg.fetch("ids")
     W.require!(nonce==cfg.fetch("nonce") && qa_index?(load_data("Data/MapInfos.rxdata")),
@@ -111,8 +116,10 @@ module BlueUnovaIB02QA
     Game.start_new
     W.require!(!$DEBUG && W.position==[9077,19,17] && BlueRegionTravel.installed?,
                "wrong clean native Decades origin")
-    # Only seed an anonymous traveller and ordinary party for this test; no story flags.
-    $PokemonGlobal.blue_regions=BlueRegions.new_state("DECADES")
+    W.require!(BlueRegions.snapshot.values_at("initial","current")==["DECADES","DECADES"] &&
+               Array(BlueRegions.snapshot["travel_history"]).empty?,
+               "native New Game did not initialize the Decades traveller")
+    # Seed only an ordinary anonymous party; all region initialization is native.
     $player.party.replace([Pokemon.new(:SQUIRTLE,5)])
     identity=$player.party.first.personalID
     $game_system.encounter_disabled=true
@@ -177,21 +184,3 @@ module BlueUnovaIB02QA
   end
 end
 
-begin
-  $DEBUG=false
-  MessageTypes.load_default_messages if File.file?("Data/messages_core.dat")
-  module BlueUnovaIB02NoModal
-    def error(message); raise RuntimeError,message; end
-    def pluginErrorMsg(name,script); raise($! || "Plugin failed: #{name}/#{script}"); end
-  end
-  PluginManager.singleton_class.prepend(BlueUnovaIB02NoModal)
-  PluginManager.runPlugins
-  BlueUnovaIB02QA.play
-rescue Exception => e
-  note=([e.class.to_s,e.message]+Array(e.backtrace).first(10)).join("\n")
-  path=File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"stage.txt")
-  File.open(path,"ab") { |f| f.write("\n"+note) }
-  warn note
-  exit! 1
-end
-exit

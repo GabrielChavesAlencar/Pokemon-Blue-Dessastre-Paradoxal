@@ -97,7 +97,29 @@ def patched_main(raw):
     rows=mar.read()
     main=[r for r in rows if r[1]==b"Main"]
     require(mar.i==len(raw) and len(main)==1,"native script archive drift")
-    main[0][2]=RubyString(zlib.compress(diagnostic_script()))
+    code=zlib.decompress(main[0][2]).decode("utf-8")
+    anchor="    Game.set_up_system"
+    startup="    Compiler.main"
+    require(code.count(anchor)==1 and code.count(startup)==1 and "BlueUnovaIB02QA" not in code,
+            "native startup anchors changed")
+    # Keep the same boot as an installed game. Compiler.main also registers
+    # RegionTravel's real map/scene hooks in non-debug mode on every process.
+    code=code.replace(startup,"    $DEBUG=false\n"+startup,1)
+    code=code.replace(anchor,'''    begin
+      load "Data/blue-unova-ib02-agent-probe.rb"
+      BlueUnovaIB02QA.prepare_profile
+      Game.set_up_system
+      BlueUnovaIB02QA.play
+    rescue Exception => e
+      note=([e.class.to_s,e.message]+Array(e.backtrace).first(10)).join("\\n")
+      path=File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"stage.txt")
+      File.open(path,"ab") { |f| f.write("\\n"+note) }
+      warn note
+      exit! 1
+    end
+    exit
+'''.rstrip(),1)
+    main[0][2]=RubyString(zlib.compress(code.encode("utf-8")))
     return b"\x04\x08"+dump(rows)
 
 
@@ -128,6 +150,7 @@ def run(temp, overlay, mesa):
     nonce=secrets.token_hex(16)
     write_new(game/"Data/blue-unova-ib02-agent.cfg",serialize({b"ids":ids,b"nonce":nonce.encode("ascii")}))
     write_new(game/"Data/blue-unova-ib02-agent-guard.rb",native_guard())
+    write_new(game/"Data/blue-unova-ib02-agent-probe.rb",diagnostic_script())
     scripts=game/"Data/Scripts.rxdata"
     original=scripts.read_bytes()
     scripts.write_bytes(patched_main(original))
