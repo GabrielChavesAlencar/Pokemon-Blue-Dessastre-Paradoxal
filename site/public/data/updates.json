@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "f13d5e16e17f9be7be054c4fe7e6a124a5c12b13",
+      "date": "2026-12-06T07:52:42-03:00",
+      "title": "test(kalos): preserve Prism and Route 14 contracts in isolated QA (#491)",
+      "category": "Testes"
+    },
+    {
       "sha": "1bdb182b00fbf6014441bf04db857e75d89827fd",
       "date": "2026-12-06T07:41:58-03:00",
       "title": "test(mapid): Galar Bede fixture replay isolation (#490)",
