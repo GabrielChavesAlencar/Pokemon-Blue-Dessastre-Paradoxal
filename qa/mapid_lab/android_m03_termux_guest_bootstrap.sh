@@ -204,10 +204,10 @@ while (( SECONDS < until_seconds )); do
       focus=$(printf '%s\n%s\n' "$activity" "$windows" |
           grep -E 'topResumedActivity=.*com\.termux/|mResumedActivity=.*com\.termux/|mCurrentFocus=.*com\.termux/' |
           head -n 1 || true)
-      if [[ -n "$focus" ]] &&
-         timeout 12 "$adb" -s "$serial" shell uiautomator dump "$ui_path" >/dev/null 2>&1; then
+      if timeout 12 "$adb" -s "$serial" shell uiautomator dump "$ui_path" >/dev/null 2>&1; then
         ui=$(timeout 6 "$adb" -s "$serial" shell cat "$ui_path" 2>/dev/null || true)
-        if [[ "$ui" == *'class="com.termux.view.TerminalView"'* || "$ui" == *'resource-id="com.termux:id/terminal_view"'* ]]; then
+        if [[ -n "$focus" ]] &&
+           [[ "$ui" == *'class="com.termux.view.TerminalView"'* || "$ui" == *'resource-id="com.termux:id/terminal_view"'* ]]; then
           ui_ready=1
           break
         fi
@@ -221,6 +221,25 @@ while (( SECONDS < until_seconds )); do
       echo 'M03_OFFICIAL_TERMUX_TERMINAL_VIEW_OK terminal_command=false source_installed=false'
     else
       echo 'M03_OFFICIAL_TERMUX_TERMINAL_VIEW_NOT_PROVEN terminal_command=false source_installed=false'
+
+      printf '%s\n%s\n' "$activity" "$windows" |
+        grep -E 'topResumedActivity=|mResumedActivity=|mCurrentFocus=|mFocusedApp=' |
+        head -n 16 | cut -c1-245 || true
+      if [[ -n "${ui:-}" ]]; then
+        printf '%s' "$ui" | python3 -c '
+import json, sys
+import xml.etree.ElementTree as ET
+raw = sys.stdin.read(280000)
+if not raw.startswith("<?xml") or "<!DOCTYPE" in raw:
+    raise SystemExit(1)
+allowed = {"android", "com.android.systemui", "com.google.android.permissioncontroller",
+           "com.android.permissioncontroller", "com.termux", "com.google.android.setupwizard"}
+seen = [(n.get("package"), n.get("resource-id", "")[:100],
+         (n.get("text") or n.get("content-desc") or "")[:100])
+        for n in ET.fromstring(raw).iter("node") if n.get("package") in allowed]
+print("M03_TERMUX_GUEST_UI " + json.dumps(seen[:30], ensure_ascii=True))
+' || true
+      fi
       timeout 8 "$adb" -s "$serial" logcat -d -b crash -t 30 |
         grep -E 'FATAL EXCEPTION|Process: com\.termux|Caused by:' | tail -n 12 | cut -c1-240 || true
       exit 6
