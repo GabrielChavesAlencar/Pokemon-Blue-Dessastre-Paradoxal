@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).absolute().parent))
 import compare_991_aa as aa
+import species_metrics_aa as metrics
 
 
 def wire(value):
@@ -131,7 +132,11 @@ def arm_main(root, arm):
             aa.need(renderer == frozen["renderer"], "renderer files differ")
             match_inputs(game, rows, frozen)
         aa.capture(root, arm, "pre_native")
-        return original_native(game, tmp, renderer_dir, physical_ids=physical_ids)
+        result = original_native(game, tmp, renderer_dir, physical_ids=physical_ids)
+        raw = metrics.read_blob(aa.plain(game / metrics.RELATIVE))
+        with (root / f"{arm}-species_metrics.dat").open("xb") as output:
+            output.write(raw)
+        return result
 
     def observe_finish(*args, **kwargs):
         runtime = original_finish(*args, **kwargs)

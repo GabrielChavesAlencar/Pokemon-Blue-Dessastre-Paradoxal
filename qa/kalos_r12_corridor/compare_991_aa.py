@@ -211,6 +211,9 @@ def main():
     context = current_context(root)
     need(all(item["context"] == context for item in snapshots.values()), "snapshots are not from this hosted job")
     print(json.dumps(result, sort_keys=True))
+    from species_metrics_aa import compare_captured, read_blob
+    blobs = {arm: read_blob(plain(root / f"{arm}-species_metrics.dat")) for arm in ARMS}
+    print("MAPID_R12_AA_SPECIES_METRICS", json.dumps(compare_captured(blobs, snapshots), sort_keys=True))
     return 0 if result["reproducible"] else 1
 
 
