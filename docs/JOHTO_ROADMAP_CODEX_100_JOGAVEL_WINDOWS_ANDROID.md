@@ -1,5 +1,7 @@
 # Johto — Roadmap Codex para 100% jogável no Windows e Android
 
+**Polimento visual (MapID):** [roteiro de revisão de interiores, cidades e rotas](JOHTO_MAPID_ROADMAP_POLIMENTO.md). Este trabalho não é nova reserva de IDs nem validação de jogabilidade.
+
 **Projeto:** Pokémon Blue: Dessastre Paradoxal  
 **Data-base:** 27/11/2026  
 **Alvo:** campanha HeartGold/SoulSilver adaptada ao Blue/Decades, no mesmo Game.exe, com novo jogo, exploração integral, oito ginásios, Liga, pós-jogo, viagem regional, saves e publicação Windows + Android. Crystal é complemento somente quando compatível.  
