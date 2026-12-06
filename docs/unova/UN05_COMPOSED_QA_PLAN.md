@@ -17,3 +17,5 @@ Registre por parte as versões, decisões reais, negativas, transferências, gan
 ## Resultados compostos confirmados
 
 - **A — aprovada no Windows:** [47711895910](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47711895910), job 146279280080, `18cc530`, `UNOVA_UN05_COMPOSED_A_ROUTE4_NIMBASA_NATIVE_SCRATCH_OK`. Bianca e Cheren tiveram derrota e revanche reais `[2,1,2,1]` no mesmo estado regional; Juniper acrescentou 10 Ultra Balls uma vez; quatro travessias nativas e nenhum save. O ponto anterior de Castelia foi preparado, sem liberar Rota 5, Desert Resort ou campanha.
+
+- **C — aprovada no Windows:** [47712381128](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47712381128), job 146280824408, `747ae9e`, `UNOVA_UN05_COMPOSED_C_ROUTE5_DRIFTVEIL_NATIVE_SCRATCH_OK`. As decisões reais [2,1,1] foram derrota e vitória contra Cheren e vitória na dupla com ele, em slots 1×1, 1×1 e 2×2. O mesmo estado liberou a ponte, com cinco transferências, 41 passos ao baixar e retorno sem save. Elesa foi preparada como antecedente; Cold Storage e a campanha permaneceram fechados.
