@@ -50,6 +50,7 @@ def control(source):
     pre = b"""module Console
   def self.echo_h1(*) end
   def self.echoln_li(*) end
+  def self.echoln_li_done(*) end
 end
 module PluginManager
   def self.getPluginOrder
