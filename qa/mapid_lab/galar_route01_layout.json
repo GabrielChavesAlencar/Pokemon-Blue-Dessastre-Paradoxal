@@ -1,0 +1,61 @@
+{
+  "schema": "blue-mapid-galar-route01-layout-v1",
+  "id": 7011,
+  "key": "galar:swsh:route_01",
+  "size": [
+    30,
+    26
+  ],
+  "approaches": {
+    "south": {
+      "to": 7000,
+      "cell": [
+        14,
+        24
+      ],
+      "cap": [
+        14,
+        25
+      ]
+    },
+    "north": {
+      "to": 7001,
+      "cell": [
+        17,
+        1
+      ],
+      "cap": [
+        17,
+        0
+      ]
+    }
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBB.........PPP.....BBBBBB",
+    "BBBBBBB.........PPP.....BBBBBB",
+    "BBBBBBB.........PPP.....BBBBBB",
+    "BBBBBBB........PPPP.....BBBBBB",
+    "B....GGGGGG...PPPP.GGGGG.....B",
+    "BBB..GGGGGG..PPPP..GGGGG.....B",
+    "BBB..GGGGGGFPPPP...GGGGG..BBBB",
+    "BBB..GGGGGG.PPP....GGGGG..BBBB",
+    "BBB..GGGGGG.PPP....GGGGG..BBBB",
+    "BBB..GGGGGG.PPP....GGGGG..BBBB",
+    "BBB.....FFFFPPPPPP.GGGGG..BBBB",
+    "BBB.GGG......PPPPPPFFFFF..BBBB",
+    "B...GGG.......PPPPPP.........B",
+    "B....FFFF......PPPPPP...BBBBBB",
+    "BBBB..GGGGGG.....PPPP...BBBBBB",
+    "BBBB..GGGGGG.....PPPPFFFFBBBBB",
+    "BBBB..GGGGGG....PPPPGGGGBBBBBB",
+    "BBBB..GGGGGG...PPPPGGGGG.....B",
+    "BBBB..GGGGGG..PPPP.GGGGG.....B",
+    "BBBB..GGGGGG..PPP..GGGGG..BBBB",
+    "B....FFFFFFF..PPP..GGGGG..BBBB",
+    "BBBBBB.......PPPP..GGGGG..BBBB",
+    "BBBBBB.......PPP.FFFFF....BBBB",
+    "BBBBBB.......PPP..........BBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "blue-mapid-galar-rolling-fields-sealed-v1",
+  "id": 7039,
+  "key": "galar:swsh:rolling_fields",
+  "size": [
+    60,
+    42
+  ],
+  "marks": {
+    "meetup_spot": [
+      25,
+      40
+    ],
+    "dappled_grove": [
+      1,
+      25
+    ],
+    "west_lake_axewell": [
+      12,
+      1
+    ],
+    "east_lake_axewell": [
+      39,
+      1
+    ],
+    "south_lake_miloch": [
+      56,
+      1
+    ],
+    "south_axewell_shore": [
+      25,
+      19
+    ],
+    "main_path_bend": [
+      39,
+      21
+    ],
+    "eastern_ring_center": [
+      46,
+      26
+    ],
+    "miloch_overlook": [
+      51,
+      25
+    ]
+  },
+  "sealed": {
+    "meetup_spot": [
+      25,
+      41
+    ],
+    "dappled_grove": [
+      0,
+      25
+    ],
+    "west_lake_axewell": [
+      12,
+      0
+    ],
+    "east_lake_axewell": [
+      39,
+      0
+    ],
+    "south_lake_miloch": [
+      56,
+      0
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "B..........PPP...AAAAAAAAAAAAAAAAAA...PPP..............PPP.B",
+    "B..........PPP...AAAAAAAAAAAAAAAAAA...PPP.........PPPPPPPP.B",
+    "B..........PPP...AAAAAAAAAAAAAAAAAA...PPP.........PPPPPPPP.B",
+    "B..........PPP...AAAAAAAAAAAAAAAAAA...PPP.........PPP......B",
+    "B..........PPP...AAAAAAAAAAAAAAAAAA...PPP.........PPP......B",
+    "B..........PPPAAAAAAAAAAAAAAAAAAAAA...PPP.........PPP......B",
+    "B..........PPPAAAAAAAAAAAAAAAAAAAAAA..PPP.........PPP......B",
+    "B..........PPPAAAAAAAAAAAAAAAAAAAAAA..PPP.........PPP......B",
+    "B..........PPPAAAAAAAAAAAAAAAAAAAAAA..PPP.........PPP.BBMMMB",
+    "B..........PPPAAAAAAAAAAAAAAAAAAAAAA..PPP.........PPP.BBMMMB",
+    "B..........PPP...AAAAAAAAAAAAAAAAAAA..PPPPPPPPPPPPPPP.BBMMMB",
+    "B..........PPP...AAAAAAAAAAAAAAAAAAA..PPPPPPPPPPPPPPP.BBMMMB",
+    "B..........PPP...AAAAAAAAAAAAAAAA.....PPPPPPPPPPPPPPP.BBMMMB",
+    "B..........PPP...AAAAAAAAAAAAAAAA.....PPP............BBMMMMB",
+    "B......BBBBPPP.......AAAAAAAAAAAA.....PPP............BBMMMMB",
+    "B......BBBBPPP.......AAAAAAAAA........PPP............BBMMMMB",
+    "B......BBBBPPP.......AAAAAAAAA........PPP......GGGG..BBMMMMB",
+    "B..BB..BBBBPPP.......AAAAAAAAA........PPP......GGGG..BBMMMMB",
+    "B..BB..BBBBPPP..........PPP...........PPP............BBMMMMB",
+    "B..BB......PPP..........PPPPPPPPPPPPPPPPP............BBMMMMB",
+    "B..BB......PPP..........PPPPPPPPPPPPPPPPP............BBMMMMB",
+    "B..BB......PPP..........PPPPPPPPPPPPPPPPP............BBMMMMB",
+    "B..BB......PPP..........PPP...............GGGGGGGGG..BBMMMMB",
+    "BPPPPPPP...PPP..........PPP...............GGGGGGGGG..BBMMMMB",
+    "BPPPPPPPPPPPPPPPPPPPPPPPPPP...............GG.....GG..BBMMMMB",
+    "B...PPPPPPPPPPPPPPPPPPPPPPP...............GG.....GG..BBMMMMB",
+    "B...PPPPPPPPPPPPPPPPPPPPPPP...............GG.....GG..BBMMMMB",
+    "B...GGGG...BBB.BBB......PPP...............GGGGGGGGG...BBMMMB",
+    "B......GGGG....BBB......PPP...............GGGGGGGGG...BBMMMB",
+    "B......GGGG....BBB......PPP...........................BBMMMB",
+    "B.....BBBGG....BBB......PPP...........................BBMMMB",
+    "B.....BBBGG.............PPP...........................BBMMMB",
+    "B.....BBBB..............PPP...........................BBMMMB",
+    "B.....BBBB..............PPP.....GGGGGG................BBMMMB",
+    "B...............BBB.....PPP.....GGGGGG................BBMMMB",
+    "B...............BBB.....PPP.....GGGGGG...GGGGGG.......BBMMMB",
+    "B...BBBB................PPP.....GGGGGG...GGGGGG............B",
+    "B...BBBB................PPP..............GGGGGG............B",
+    "B...BBBB................PPP..............GGGGGG............B",
+    "B.......................PPP................................B",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

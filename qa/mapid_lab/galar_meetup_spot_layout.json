@@ -1,0 +1,59 @@
+{
+  "schema": "blue-mapid-galar-meetup-spot-sealed-v1",
+  "id": 7038,
+  "key": "galar:swsh:meetup_spot",
+  "size": [
+    36,
+    24
+  ],
+  "marks": {
+    "station_forecourt": [
+      28,
+      12
+    ],
+    "meeting_plaza": [
+      15,
+      15
+    ],
+    "rolling_fields_approach": [
+      15,
+      1
+    ]
+  },
+  "sealed": {
+    "station_door": [
+      28,
+      11
+    ],
+    "rolling_fields": [
+      15,
+      0
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBPPPPPBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBPPPPPBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBPPPPPBBBBBBBBBBBBBBBBBB",
+    "BBFFFFFFFFFFFPPPPPFFFFFFFFFFFFFFFFBB",
+    "BBF..........PPPPP...............FBB",
+    "BBF..........PPPPP...............FBB",
+    "BBF..........PPPPP......SSSSSSSSSFBB",
+    "BBF..........PPPPP......SSSSSSSSSFBB",
+    "BBF..........PPPPP......SSSSSSSSSFBB",
+    "BBF..........PPPPP......SSSSSSSSSFBB",
+    "BBF.....QQQQQQQQQQQQQQQ.SSSSSSSSSFBB",
+    "BBF.....QQQQQQQQQQQQPPPPPPPPPPP..FBB",
+    "BBF.....QQQQQQQQQQQQPPPPPPPPPPP..FBB",
+    "BBF.....QQQQQQQQQQQQPPPPPPPPPPP..FBB",
+    "BBF.....QQQQQQQQQQQQPPPPPPPPPPP..FBB",
+    "BBF.....QQQQQQQQQQQQQQQ..........FBB",
+    "BBF.....QQQQQQQQQQQQQQQ..........FBB",
+    "BBF..............................FBB",
+    "BBF..............................FBB",
+    "BBF..............................FBB",
+    "BBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}
