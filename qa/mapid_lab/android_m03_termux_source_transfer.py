@@ -13,6 +13,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 
+from android_m03_normal_boot_contract import PREFIX
 from android_m03_source_only_bundle import main as build_bundle
 
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
@@ -132,10 +133,11 @@ def grant_and_install(cmd):
                     for row in trace.splitlines() if token + "_TRACE " in row]
             for row in rows:
                 print("M03_TERMUX_INSTALL_TRACE " + row, flush=True)
+            root_pattern = r"(" + re.escape(PREFIX) + r"[a-f0-9]{24})"
             installed = [m[1] for row in rows if (m := re.fullmatch(
-                r"M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false root=(BlueMapIDM03-[a-f0-9]{24})", row))]
+                r"M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false root=" + root_pattern, row))]
             repeated = [m[1] for row in rows if (m := re.fullmatch(
-                r"M03_TERMUX_PREVIEW_NOOP git_invocations=0 writes=0 root=(BlueMapIDM03-[a-f0-9]{24})", row))]
+                r"M03_TERMUX_PREVIEW_NOOP git_invocations=0 writes=0 root=" + root_pattern, row))]
             need(storage_seen and code == 0 and len(installed) == 1 and installed == repeated,
                  f"Termux installer failed or lacks matching verified install/no-op receipts (exit {code})")
             print("M03_REAL_TERMUX_PREVIEW_SOURCE_INSTALL_OK guest_only=true source_only=true "
