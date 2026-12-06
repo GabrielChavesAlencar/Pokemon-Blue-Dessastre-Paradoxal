@@ -150,6 +150,19 @@ def inspect(adb):
             remarks.append("accepted JoiPlay privacy policy in the disposable guest only")
             print("M03_JOIPLAY_GUEST_PRIVACY_ACCEPTED scope=disposable account_used=false", flush=True)
             nodes, foreground = snapshot()
+    permission_slide = [a for a in nodes if a.get("package") == APP and
+                        a.get("resource-id") == APP + ":id/title" and text_of(a) == "Permissions"]
+    description = [a for a in nodes if a.get("package") == APP and
+                   a.get("resource-id") == APP + ":id/description" and
+                   text_of(a) == "JoiPlay only requires storage permission to read and write game data."]
+    info_ok = [a for a in nodes if a.get("package") == APP and a.get("resource-id") == APP + ":id/done" and
+               text_of(a) == "OK" and a.get("enabled") == "true"]
+    if (len(permission_slide) == len(description) == len(info_ok) == 1 and
+            APP + "/.activities.IntroActivity" in foreground and
+            all(a.get("package") == APP or not text_of(a) for a in nodes)):
+        tap(info_ok[0])
+        remarks.append("opened the Android permission selector; no permission granted")
+        nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
