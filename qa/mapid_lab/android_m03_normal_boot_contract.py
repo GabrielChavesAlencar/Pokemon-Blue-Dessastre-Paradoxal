@@ -73,7 +73,7 @@ module BlueMapIDAndroidProfile
 end
 '''.replace("__ROOT__", json.dumps(root)).replace("__OWNER__", json.dumps(nonce + "\n")).encode("ascii")
 
-def build(stock, source):
+def build(stock, source, *, host_ruby=True):
     need(checksum(stock) == SCRIPT_SHA, "unexpected stock script archive")
     rows = rows_(stock)
     need(all(r[1] != LABEL for r in rows), "duplicate preview guard")
@@ -91,9 +91,10 @@ def build(stock, source):
     need(patched.replace(binding, OLD, 1) == original_save and b"System.data_directory" not in patched,
          "unexpected deviation in save code")
     amended = original_plugin.replace(ANCHOR, ANCHOR + EMPTY_GUARD, 1)
-    compile_check(source + b"\nBlueMapIDAndroidProfile.slot!\n")
-    compile_check(patched)
-    control(amended)
+    if host_ruby:
+        compile_check(source + b"\nBlueMapIDAndroidProfile.slot!\n")
+        compile_check(patched)
+        control(amended)
     replacements = {SAVE_SECTION: patched, SECTION: amended}
     early = source + b"\nBlueMapIDAndroidProfile.slot!\n"
     ident = max(row[0] for row in rows) + 1
@@ -121,6 +122,8 @@ def proof(stock):
         marker.write_text(nonce + "\n", encoding="ascii")
         android_root = "/storage/emulated/0/Download/" + PREFIX + nonce
         out = build(stock, guard(android_root, nonce))
+        need(out == build(stock, guard(android_root, nonce), host_ruby=False),
+             "Termux-only archive differs from host-Ruby-verified bytes")
         need(out != stock, "candidate archive is indistinguishable from stock")
         path = root / "MapID-Preview-Saves" / "Game.rxdata"
         code = guard(root.as_posix(), nonce) + b"\nputs BlueMapIDAndroidProfile.slot!\n"
@@ -158,7 +161,7 @@ def proof(stock):
         path.hardlink_to(outside)
         check(False)
         need(outside.read_bytes() == fake, "guard touched outside slot")
-    print("M03_NORMAL_BOOT_CONTRACT_OK stock_main=true ui_hooks=0 alternate_profile=true positive=2 negative=9 archive_exported=false native=false")
+    print("M03_NORMAL_BOOT_CONTRACT_OK stock_main=true ui_hooks=0 alternate_profile=true positive=2 negative=9 archive_exported=false native=false portable_bytes_match=true")
 
 if __name__ == "__main__":
     proof(Path(sys.argv[1]).read_bytes())
