@@ -92,9 +92,12 @@ Invoke-Checked $git @('-C', $project, '-c', 'http.version=HTTP/1.1', 'fetch', '-
 Invoke-Checked $git @('-C', $project, '-c', 'http.version=HTTP/1.1', 'checkout', '--quiet', '--detach', $revision)
 
 $python = Join-Path $area 'python/python.exe'
-$launch = 'import os,runpy; runpy.run_path(os.environ["MAPID_AA_SCRIPT"],run_name="__main__")'
+$launch = 'import os,runpy,sys; p=os.environ["MAPID_AA_SCRIPT"]; sys.path.insert(0, os.path.dirname(p)); runpy.run_path(p,run_name="__main__")'
 Push-Location -LiteralPath $project
 try {
+    # Make the actual isolated comparison entry point resolve dependencies before expensive builds.
+    $env:MAPID_AA_SCRIPT = Join-Path $PSScriptRoot 'compare_991_aa.py'
+    Invoke-Checked $python @('-I', '-B', '-c', $launch, '--help')
     $env:MAPID_AA_SCRIPT = Join-Path $PSScriptRoot 'run_991_aa_arm.py'
     Invoke-Checked $python @('-I', '-B', '-c', $launch, 'A1')
     Invoke-Checked $python @('-I', '-B', '-c', $launch, 'A2')
