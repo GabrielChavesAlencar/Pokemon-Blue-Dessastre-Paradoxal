@@ -1,6 +1,7 @@
 # UN04 disposable route event; this file is not loaded by the campaign installer.
 module BlueUnovaRoute3Cheren
-  TYPE = :UNOVAIAN_B1W1_CHEREN
+  # An isolated alias uses the approved interim portrait without loading or replacing the donor's artwork.
+  TYPE = :UNOVA_QA_KANTO_CHEREN_ROUTE3
   MAP_ID = 4048
   STAND = [24,15].freeze
   DONE = "ROUTE3_CHEREN_DEFEATED".freeze

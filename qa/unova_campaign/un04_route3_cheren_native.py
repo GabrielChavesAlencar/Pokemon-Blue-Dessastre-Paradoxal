@@ -76,8 +76,8 @@ def run():
     staged[data/"blue-unova-cheren-registry.dat"]=serialize(to_ruby(json.loads(
         (ROOT/"site/public/data/regions.json").read_bytes())))
     staged[data/"blue-unova-cheren-regions.rb"]=(ROOT/"scripts/battle_polish/Regions.rb").read_bytes()
-    trainer=game/"Graphics"/"Trainers"/"UNOVAIAN_B1W1_CHEREN.png"
-    require(not trainer.exists(),"unexpected Cheren stock portrait")
+    trainer=game/"Graphics"/"Trainers"/"UNOVA_QA_KANTO_CHEREN_ROUTE3.png"
+    require(not trainer.exists(),"scratch trainer portrait path is occupied")
     staged[trainer]=portrait("Cheren")
     for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         src=temp/"blue-unova-kanto-mesa"/"x64"/name
