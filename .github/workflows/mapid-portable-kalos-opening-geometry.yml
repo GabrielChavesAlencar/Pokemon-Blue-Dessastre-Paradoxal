@@ -1,0 +1,26 @@
+name: MapID Kalos opening geometry
+on:
+  push:
+    branches: [integration/mapid-kalos-opening-geometry]
+    paths: ['qa/mapid_lab/kalos_opening/**', '.github/workflows/mapid-portable-kalos-opening-geometry.yml']
+  pull_request:
+    branches: [main]
+    paths: ['qa/mapid_lab/kalos_opening/**', '.github/workflows/mapid-portable-kalos-opening-geometry.yml']
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_opening
+      - name: Validate the opening corridor without installing maps
+        run: |
+          set -euo pipefail
+          python3 -B 'qa/mapid_lab/kalos_opening/test_layouts.py' -v
+          echo 'MAPID_PORTABLE_KALOS_OPENING_GEOMETRY_OK symbolic_maps=11 tile_layouts=8 installed=false native=false'
