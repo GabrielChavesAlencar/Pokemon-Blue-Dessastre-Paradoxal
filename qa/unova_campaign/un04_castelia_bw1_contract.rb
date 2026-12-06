@@ -7,6 +7,15 @@ module BlueUnovaCasteliaContract
     [:DWEBBLE,21,0,:STURDY,%i[SMACKDOWN STRUGGLEBUG FEINTATTACK SANDATTACK].freeze].freeze,
     [:LEAVANNY,23,0,:SWARM,%i[RAZORLEAF STRUGGLEBUG STRINGSHOT PROTECT].freeze].freeze
   ].freeze
+  SEWADDLE=%i[TACKLE STRINGSHOT BUGBITE RAZORLEAF].freeze
+  VENIPEDE=%i[SCREECH PURSUIT PROTECT POISONTAIL].freeze
+  HARLEQUINS={
+    jack: [[:SEWADDLE,20,:SWARM,SEWADDLE].freeze,[:VENIPEDE,20,:POISONPOINT,VENIPEDE].freeze].freeze,
+    kerry: [[:SEWADDLE,20,:SWARM,%i[RAZORLEAF BUGBITE STRINGSHOT TACKLE].freeze].freeze,
+            [:DWEBBLE,20,:STURDY,%i[FURYCUTTER ROCKBLAST FEINTATTACK ROCKPOLISH].freeze].freeze].freeze,
+    rick: [[:SEWADDLE,21,:SWARM,SEWADDLE].freeze].freeze,
+    louis: [[:VENIPEDE,20,:POISONPOINT,VENIPEDE].freeze,[:SEWADDLE,20,:SWARM,SEWADDLE].freeze].freeze
+  }.freeze
   REWARDS={iris: :YACHEBERRY,hideout_floor: :SMOKEBALL,burgh_badge:"INSECT".freeze,
            bw1_tm_label: "TM76".freeze,burgh_move: :STRUGGLEBUG}.freeze
   def self.story_step(cursor,action,region:,restitution:,succeeded:)

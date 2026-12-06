@@ -29,4 +29,8 @@ bits=0
   need(m.gates_open(bits)==(0..index).to_a)
 end
 need(m.gates_open(Marshal.load(Marshal.dump(bits)))==(0...6).to_a)
+need(m::HARLEQUINS.keys==%i[jack kerry rick louis])
+need(m::HARLEQUINS.values.map(&:size)==[2,2,1,2])
+need(m::HARLEQUINS[:rick].first[0,2]==[:SEWADDLE,21])
+need(m::HARLEQUINS.values.flatten(1).all? { |mon| mon.last.uniq.size==4 })
 puts "UNOVA_UN04_CASTELIA_STORY_BURGH_BW1_CONTRACT_SOURCE_ONLY gates=6 posts=12 no_native_changes=true"
