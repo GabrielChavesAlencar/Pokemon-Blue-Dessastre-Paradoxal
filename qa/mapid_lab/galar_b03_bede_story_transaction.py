@@ -28,6 +28,7 @@ class Observation:
     battle: object
     phase: str
     decision: int
+    scope: object = None  # only the model that started this fixture may accept it
 
 
 class Model:
@@ -43,6 +44,7 @@ class Model:
             witness["fixture_observed"] == list(PRIOR)
             and witness["classification"] == ["would_accept_in_fixture"] * 2
         )
+        self._scope = object()
         self._attempt = None
         self._used_battles = []
         self._would_win = False
@@ -53,6 +55,10 @@ class Model:
             (7026, (37, 1), "north"), (7014, (35, 34), "south")
         ):
             raise ValueError("the authored sealed seam differs")
+
+    @property
+    def witness_scope(self):
+        return self._scope
 
     def _exact_contact(self, contact):
         return (
@@ -83,7 +89,7 @@ class Model:
         for ob, phase, wanted in zip(observed, PHASES, (0, 1, 1, 1)):
             if not (
                 type(ob) is Observation and ob.owner is self.owner
-                and ob.actor is self.actor and ob.battle is battle
+                and ob.actor is self.actor and ob.battle is battle and ob.scope is self._scope
                 and ob.phase == phase and type(ob.decision) is int and ob.decision == wanted
             ):
                 return False

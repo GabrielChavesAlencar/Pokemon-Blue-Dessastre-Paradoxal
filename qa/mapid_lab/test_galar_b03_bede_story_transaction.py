@@ -28,6 +28,9 @@ class BedeStoryTransaction(unittest.TestCase):
         args.update(overrides)
         return model.begin(contact or self.contact, **args)
 
+    def bind(self, model, observations):
+        return [replace(o, scope=model.witness_scope) for o in observations]
+
     def cross(self, model, departure=MINE, landing=ROUTE[:2], **overrides):
         args = dict(owner=self.owner, mode="owned_new_story", region="galar", label="mine_r04",
                     departure=departure, landing=landing)
@@ -39,12 +42,12 @@ class BedeStoryTransaction(unittest.TestCase):
         self.assertFalse(self.cross(m))
         self.assertTrue(self.begin(m))
         self.assertFalse(self.begin(m))
-        self.assertTrue(m.finish(self.contact, self.win))
+        self.assertTrue(m.finish(self.contact, self.bind(m,self.win)))
         self.assertFalse(self.cross(m, ROUTE, MINE[:2]))
         self.assertTrue(self.cross(m))
         self.assertTrue(self.cross(m, ROUTE, MINE[:2]))
         self.assertFalse(self.begin(m))
-        self.assertFalse(m.finish(self.contact, self.win))
+        self.assertFalse(m.finish(self.contact, self.bind(m,self.win)))
         self.assertEqual(m.report(), dict(marker=MARKER, source_only=True, fixture_wins=1,
             fixture_arrivals=1, production_openings=dict.fromkeys(CLOSED_SCOPE, False),
             live_receipts=0, events_installed=0, grants=0, saves_written=0))
@@ -78,14 +81,14 @@ class BedeStoryTransaction(unittest.TestCase):
         for rejected in (dict(accepted=False), dict(accepted=1), dict(trainer=(TYPE, "Hop")),
                          dict(roster=TEAM[::-1]), dict(battle=None)):
             self.assertFalse(self.begin(m, **rejected))
-        self.assertFalse(m.finish(self.contact, self.win))
+        self.assertFalse(m.finish(self.contact, self.bind(m,self.win)))
         self.assertFalse(self.cross(m))
 
     def test_lost_contact_consumes_attempt_and_cannot_be_replayed(self):
         m = self.model()
         self.assertTrue(self.begin(m))
-        self.assertFalse(m.finish(replace(self.contact, actor=object()), self.win))
-        self.assertFalse(m.finish(self.contact, self.win))
+        self.assertFalse(m.finish(replace(self.contact, actor=object()), self.bind(m,self.win)))
+        self.assertFalse(m.finish(self.contact, self.bind(m,self.win)))
         self.assertFalse(self.begin(m))  # replay of the consumed battle object
         self.assertFalse(self.cross(m))
 
@@ -105,15 +108,15 @@ class BedeStoryTransaction(unittest.TestCase):
             fresh = object()
             self.assertTrue(self.begin(m, battle=fresh))
             remapped = [replace(o, battle=fresh) if o.battle is self.battle else o for o in evidence]
-            self.assertFalse(m.finish(self.contact, remapped))
+            self.assertFalse(m.finish(self.contact, self.bind(m,remapped)))
             self.assertFalse(self.cross(m))
         self.assertTrue(self.begin(m))
-        self.assertTrue(m.finish(self.contact, self.win))
+        self.assertTrue(m.finish(self.contact, self.bind(m,self.win)))
 
     def test_other_routes_wrong_owner_or_destination_cannot_claim_arrival(self):
         m = self.model()
         self.assertTrue(self.begin(m))
-        self.assertTrue(m.finish(self.contact, self.win))
+        self.assertTrue(m.finish(self.contact, self.bind(m,self.win)))
         self.assertFalse(self.cross(m, owner=object()))
         self.assertFalse(self.cross(m, mode="visitor"))
         self.assertFalse(self.cross(m, region="kanto"))
@@ -125,6 +128,28 @@ class BedeStoryTransaction(unittest.TestCase):
         self.assertEqual(m.report()["fixture_arrivals"], 0)
         self.assertFalse(any(m.report()["production_openings"].values()))
 
+
+    def test_same_battle_witness_cannot_cross_a_different_fixture(self):
+        origin = self.model()
+        next_case = CASE + "-second"
+        second = self.model(case=next_case, prerequisites=[template(s,case=next_case) for s in STAGES[:2]])
+        self.assertTrue(self.begin(origin))
+        witness = self.bind(origin,self.win)
+        self.assertTrue(origin.finish(self.contact,witness))
+        self.assertTrue(self.begin(second))
+        self.assertFalse(second.finish(self.contact,witness))
+        self.assertFalse(self.cross(second))
+        self.assertEqual(second.report()["fixture_wins"],0)
+
+    def test_repeating_same_mine_seam_does_not_duplicate_credit(self):
+        m = self.model()
+        self.assertTrue(self.begin(m))
+        self.assertTrue(m.finish(self.contact,self.bind(m,self.win)))
+        for _ in range(3):
+            self.assertTrue(self.cross(m))
+            self.assertTrue(self.cross(m, ROUTE, MINE[:2]))
+            self.assertEqual(m.report()["fixture_arrivals"],1)
+            self.assertEqual(m.report()["live_receipts"],0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
