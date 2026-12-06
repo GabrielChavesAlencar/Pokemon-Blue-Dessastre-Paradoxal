@@ -242,18 +242,47 @@ def inspect(adb):
                     {"android.widget.Switch", "android.widget.CompoundButton"}
                     and a.get("checkable") == "true" and a.get("checked") == "false"
                     and a.get("enabled") == "true"]
-        if (any(p + "/" in foreground for p in settings) and len(own_label) == len(all_files) == len(switches) == 1):
-            # Never open an unrelated Settings page or toggle another app.
-            tap(switches[0])
-            nodes, foreground = snapshot()
-            status = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
-            need(re.search(r"(?m)^MANAGE_EXTERNAL_STORAGE:\s*allow(?:[;\s]|$)", status) is not None,
-                 "authorized storage toggle was not verified for JoiPlay")
-            print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=MANAGE_EXTERNAL_STORAGE", flush=True)
-            remarks.append("enabled the verified JoiPlay all-files switch in the disposable guest")
-            if any(p + "/" in foreground for p in settings):
-                cmd("shell", "input", "keyevent", "4")
+        version = [a for a in nodes if a.get("package") in settings and text_of(a) == "1.21.000-patreon"]
+        heading = [a for a in nodes if a.get("package") in settings and text_of(a) == "All files access"]
+        if (any(p + "/.spa.SpaActivity" in foreground for p in settings) and
+                len(own_label) == len(all_files) == len(version) == len(heading) == 1):
+            # Android 15 Spa exposes the switch as a Compose row rather than a
+            # standalone android.widget.Switch. Only use the ancestor of this
+            # exact label, never a screen coordinate or an unrelated control.
+            raw = cmd("shell", "cat", path, timeout=6)
+            need(len(raw) < 300_000 and raw.startswith("<?xml") and "<!DOCTYPE" not in raw,
+                 "unsupported Settings UI dump")
+            ui = ET.fromstring(raw)
+            parent = {child: node for node in ui.iter() for child in node}
+            labels = [n for n in ui.iter("node") if n.get("package") in settings and
+                      text_of(n.attrib) == "Allow access to manage all files"]
+            if not switches and len(labels) == 1:
+                node = labels[0]
+                while node in parent:
+                    node = parent[node]
+                    a = node.attrib
+                    if a.get("package") not in settings:
+                        break
+                    visible_text = {text_of(n.attrib) for n in node.iter("node") if text_of(n.attrib)}
+                    if not visible_text.issubset({"Allow access to manage all files", "Off", "On"}):
+                        break
+                    if (a.get("clickable") == a.get("enabled") == "true" and
+                            a.get("checked") != "true" and "On" not in visible_text):
+                        switches = [a]
+                        break
+            before = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
+            allow_pattern = r"(?m)^MANAGE_EXTERNAL_STORAGE:\s*allow(?:[;\s]|$)"
+            if len(switches) == 1 and not re.search(allow_pattern, before):
+                tap(switches[0])
                 nodes, foreground = snapshot()
+                status = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
+                need(re.search(allow_pattern, status) is not None,
+                     "authorized storage toggle was not verified for JoiPlay")
+                print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=MANAGE_EXTERNAL_STORAGE", flush=True)
+                remarks.append("enabled the verified JoiPlay all-files switch in the disposable guest")
+                if any(p + "/" in foreground for p in settings):
+                    cmd("shell", "input", "keyevent", "4")
+                    nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
@@ -266,9 +295,10 @@ def inspect(adb):
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
         identity = node.get("resource-id") or ""
-        if not label and not identity:
+        if not label and not identity and node.get("clickable") != "true":
             continue
         shown.append({"package": node["package"], "id": identity[:160], "label": label[:140],
+                      "class": node.get("class"), "checked": node.get("checked"),
                       "clickable": node.get("clickable"), "enabled": node.get("enabled")})
     need(shown, "JoiPlay launch UI not visible")
     print(f"M03_JOIPLAY_LAUNCHER_OBSERVED game_launched=false input_actions={len(remarks)}", flush=True)
