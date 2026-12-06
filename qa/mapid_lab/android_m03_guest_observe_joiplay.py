@@ -84,6 +84,15 @@ def inspect(adb):
         tap(fullscreen_button[0])
         remarks.append("dismissed Android full-screen tutorial")
         nodes, foreground = snapshot()
+    welcome = [a for a in nodes if a.get("package") == APP and
+               a.get("resource-id") == APP + ":id/title" and a.get("text") == "Welcome to JoiPlay"]
+    onboarding_next = [a for a in nodes if a.get("package") == APP and
+                       a.get("resource-id") == APP + ":id/next" and a.get("text") == "NEXT" and
+                       a.get("clickable") == "true" and a.get("enabled") == "true"]
+    if len(welcome) == len(onboarding_next) == 1 and APP + "/.activities.IntroActivity" in foreground:
+        tap(onboarding_next[0])
+        remarks.append("advanced the observed Welcome to JoiPlay screen")
+        nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
