@@ -372,6 +372,32 @@ def inspect(adb):
                 nodes, foreground = snapshot()
                 titles = {root_name, found[0], "Download/" + root_name, "Internal Storage/Download/" + root_name}
                 executable = picker_rows(titles, "Game.exe")
+                seen_views = set()
+                for _ in range(7):
+                    if executable:
+                        break
+                    headings = [a for a in nodes if a.get("package") == APP and
+                                a.get("resource-id") == APP + ":id/md_text_title" and text_of(a) in titles]
+                    lists = [a for a in nodes if a.get("package") == APP and
+                             a.get("resource-id") == APP + ":id/list"]
+                    labels = tuple(text_of(a) for a in nodes if a.get("package") == APP and
+                                   a.get("resource-id") == APP + ":id/name")
+                    if not (APP + "/.activities.MainActivity" in foreground and len(headings) == len(lists) == 1
+                            and all(a.get("package") == APP for a in nodes) and labels and labels not in seen_views):
+                        break
+                    coords = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", lists[0].get("bounds", ""))
+                    need(coords is not None, "staged preview picker has no list bounds")
+                    l, t, r, b = map(int, coords.groups())
+                    need(0 <= l < r <= 3000 and 0 <= t < b <= 3000 and b-t >= 160,
+                         "staged preview list bounds changed")
+                    seen_views.add(labels)
+                    x = (l+r)//2
+                    cmd("shell", "input", "swipe", str(x), str(t+(b-t)*4//5),
+                        str(x), str(t+(b-t)//5), "400")
+                    nodes, foreground = snapshot()
+                    executable = picker_rows(titles, "Game.exe")
+                if seen_views:
+                    remarks.append(f"scrolled the verified preview file list {len(seen_views)} time(s)")
                 if len(executable) == 1:
                     tap(executable[0])
                     remarks.append("selected only Game.exe in the verified staged preview directory")
