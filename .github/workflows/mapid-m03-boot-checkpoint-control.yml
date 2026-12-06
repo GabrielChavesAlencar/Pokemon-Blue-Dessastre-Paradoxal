@@ -17,6 +17,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             qa/mapid_lab
+            scripts/official_rules
           sparse-checkout-cone-mode: true
       - name: Check the real archive guard in a synthetic Ruby profile
         run: |
