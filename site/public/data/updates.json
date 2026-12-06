@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "e4a6de97b7173700cf4d1197d3b3419205580a72",
+      "date": "2026-12-06T06:21:26-03:00",
+      "title": "Author a sealed dry Seaward Cave entrance using verified Kanto cave tile roles (#484)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "4dc37b69cbb93cecc81a3d09c879299edf81dcac",
       "date": "2026-12-06T05:51:01-03:00",
       "title": "Check existing temporary Paldea Academy sprite references without bundling art (#483)",
