@@ -56,8 +56,8 @@ def snapshot_selftest(work):
         (root / "Data/Scripts.rxdata").write_bytes(b"separate boot")
         (root / "M03-Synthetic-Saves/Game.rxdata").write_bytes(b"synthetic save")
         (root / "M03-Evidence/ui-saved.txt").write_bytes(b"synthetic report")
-        for m in ("new", "continue"):
-            (root / f"M03-Evidence/ui-start-{m}.txt").write_bytes(b"synthetic start report")
+        for mode in ("new", "continue"):
+            (root / f"M03-Evidence/ui-start-{mode}.txt").write_bytes(b"synthetic start report")
         need(shared_snapshot(root)[0] == initial, "test files changed immutable snapshot")
         m.write_bytes(b"drift")
         need(shared_snapshot(root)[0] != initial, "map drift was not detected")
