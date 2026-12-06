@@ -60,6 +60,21 @@ if [[ ! -x "$emu" ]]; then
   "$sdkmanager" --sdk_root="$sdk" --install emulator
 fi
 [[ -x "$emu" ]]
+stage=official_emulator_host_linkage
+qemu="$sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64"
+[[ -x "$qemu" ]]
+links=$(ldd "$qemu")
+if grep -Eq 'libpulse\.so\.0[[:space:]]+=>[[:space:]]+not found' <<<"$links"; then
+  echo "Installing missing libpulse0 from Ubuntu for the official emulator"
+  sudo -n apt-get update -qq
+  sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libpulse0
+  links=$(ldd "$qemu")
+fi
+if grep -q 'not found' <<<"$links"; then
+  grep 'not found' <<<"$links" >&2
+  exit 1
+fi
+stage=official_emulator_tool
 "$emu" -version
 stage=official_acceleration_check
 check=$("$emu" -accel-check)
