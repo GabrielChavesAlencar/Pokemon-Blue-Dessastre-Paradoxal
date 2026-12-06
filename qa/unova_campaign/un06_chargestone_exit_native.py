@@ -81,8 +81,10 @@ def run():
     _,w,h,depth,count=unpack_from("<5I",cells)
     require((w,h,depth,count)==(40,30,3,40*30*3),"unexpected northern cave bound")
     floor=unpack_from("<H",cells,20+2*(w+19))[0]
-    for layer,value in enumerate((floor,0,0)):
-        pack_into("<H",cells,20+2*(layer*w*h+19),value)
+    # Indoor layout caps the top two rows; clear only this guarded apron.
+    for y in (0,1):
+        for layer,value in enumerate((floor,0,0)):
+            pack_into("<H",cells,20+2*(layer*w*h+y*w+19),value)
     tile.data=bytes(cells)
     go=event_page(warp=(4032,21,33),touch=True)
     move=command(201,0,4032,21,33,8,0)
