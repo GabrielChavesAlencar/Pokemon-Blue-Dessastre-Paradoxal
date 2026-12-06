@@ -428,6 +428,31 @@ def inspect(adb):
             tap(next_step[0])
             remarks.append("accepted the auto-detected game name for this disposable preview")
             nodes, foreground = snapshot()
+    if remarks and remarks[-1] == "accepted the auto-detected game name for this disposable preview":
+        version_wrap = [a for a in nodes if a.get("package") == APP and
+                        a.get("resource-id") == APP + ":id/dialog_addgame_version_textinput"]
+        version_edit = [a for a in nodes if a.get("package") == APP and
+                        a.get("resource-id") == APP + ":id/joiAddGameViewTitleEdit" and
+                        text_of(a) == "Version" and a.get("enabled") == a.get("clickable") == "true"]
+        version_help = [a for a in nodes if a.get("package") == APP and
+                        a.get("resource-id") == APP + ":id/textinput_helper_text" and
+                        text_of(a) == "Please enter version of the game."]
+        if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+                len(version_wrap) == len(version_edit) == len(version_help) == 1):
+            tap(version_edit[0])
+            cmd("shell", "input", "text", "0.0.3")
+            cmd("shell", "input", "keyevent", "4")  # close this field's keyboard
+            nodes, foreground = snapshot()
+            entered = [a for a in nodes if a.get("package") == APP and
+                       a.get("resource-id") == APP + ":id/joiAddGameViewTitleEdit" and text_of(a) == "0.0.3"]
+            version_next = [a for a in nodes if a.get("package") == APP and
+                            a.get("resource-id") == APP + ":id/md_button_positive" and
+                            text_of(a) == "NEXT" and a.get("enabled") == a.get("clickable") == "true"]
+            if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+                    len(entered) == len(version_next) == 1):
+                tap(version_next[0])
+                remarks.append("confirmed a QA-only version label in the disposable JoiPlay catalog")
+                nodes, foreground = snapshot()
     shown = []
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
