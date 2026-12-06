@@ -69,5 +69,5 @@ def probe(archive):
 
 
 if __name__=="__main__":
-    print("UNOVA_UN05_DRIFTVEIL_BW1_LAUNCHES_KANTO_LAYOUT_SOURCE_ONLY",
+    print("UNOVA_UN06_MISTRALTON_SKYLA_KANTO_LANDINGS_SOURCE_ONLY",
           json.dumps(probe(Path(sys.argv[1]).resolve(strict=True)),sort_keys=True))
