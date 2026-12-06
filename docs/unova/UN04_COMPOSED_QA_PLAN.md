@@ -20,3 +20,8 @@ Scratch: Skyarrow (4065), Castelia externo e recinto interno (4010), ginásio (4
 - Se uma rodada longa tiver autosave, aceite apenas o descarte comprovado dentro do perfil do runner e registre se chegou a reabrir do disco. Marshal em memória não é o mesmo que Continue.
 - Conferir antes/depois a preservação dos 207 arquivos originais na cópia, referências de MapID e nenhuma edição persistente de catálogo ou de saves pessoais.
 - Reconciliar os três handoffs com os recibos isolados já nos documentos de Unova. Não chamar de 100% jogável, integrado ou publicado. Somente após os gates de UN04, registrar decisão do aceite técnico e abrir a fase UN05 no ramo de QA.
+
+## Recibos já confirmados
+
+- Recorte A: [Windows 47704096698](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47704096698), job 146254553918, `528560a`: de Cheren a Hawes na mesma sessão, quatro vitórias, seis transferências reais, três Heal Balls e seis novas marcas. Somente requisitos anteriores à UN04 preparados; 207 mapas originais preservados, zero saves.
+- Burgh isolado: [Windows 47704479709](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47704479709), job 146255749787, `56eda17`: derrota/revanche reais, INSECT, uma esmeralda regional e uma TM reutilizável de Struggle Bug, sem anular o catálogo original. Instalação em campanha não feita; o teste usou portões e resgate preparados.
