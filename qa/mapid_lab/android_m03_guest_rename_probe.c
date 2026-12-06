@@ -29,6 +29,26 @@ int main(void) {
         perror("cannot create probe directories");
         goto cleanup;
     }
+    int fd = open("exclusive", O_WRONLY|O_CREAT|O_EXCL, 0600);
+    if (fd < 0 || write(fd, "M03", 3) != 3 || close(fd)) {
+        perror("guest exclusive create failed");
+        goto cleanup;
+    }
+    errno = 0;
+    fd = open("exclusive", O_WRONLY|O_CREAT|O_EXCL, 0600);
+    if (fd >= 0 || errno != EEXIST) {
+        if (fd >= 0) close(fd);
+        puts("M03_ANDROID_SHARED_EXCLUSIVE_REFUSED reason=existing_file_not_protected");
+        goto cleanup;
+    }
+    char payload[3];
+    fd = open("exclusive", O_RDONLY);
+    if (fd < 0 || read(fd, payload, 3) != 3 || close(fd) ||
+        payload[0] != 'M' || payload[1] != '0' || payload[2] != '3') {
+        puts("M03_ANDROID_SHARED_EXCLUSIVE_REFUSED reason=existing_file_changed");
+        goto cleanup;
+    }
+    puts("M03_ANDROID_SHARED_EXCLUSIVE_OK same_parent=true cannot_overwrite=true");
     errno = 0;
     if (rename_no_replace(AT_FDCWD, "first", AT_FDCWD, "existing", NO_REPLACE) != -1 || errno != EEXIST) {
         printf("M03_ANDROID_SHARED_RENAME_UNAVAILABLE collision_errno=%d\n", errno);
@@ -48,6 +68,7 @@ int main(void) {
     }
     rc = 0;
 cleanup:
+    unlink("exclusive");
     rmdir("first");
     rmdir("existing");
     rmdir("moved");
