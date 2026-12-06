@@ -38,8 +38,11 @@ end
 check(ENV["GITHUB_ACTIONS"] == "true" && ENV["RUNNER_OS"] == "Linux" &&
   ENV["GITHUB_REPOSITORY"] == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
   ENV["GITHUB_REF"] == "refs/heads/qa/mapid-m03-joiplay-pilot-source")
-root = File.join(File.realpath(ENV.fetch("RUNNER_TEMP")), "blue-m03-stage", "blue-mapid-m03-overlay-runtime")
-check(File.realpath(ARGV.fetch(0)) == root)
+stage = File.join(File.realpath(ENV.fetch("RUNNER_TEMP")), "blue-m03-stage")
+root = ARGV.fetch(0)
+check(["blue-mapid-m03-overlay-runtime", "blue-mapid-m03-overlay-python"].any? do |name|
+  root == File.join(stage, name) && File.realpath(root) == root
+end)
 maps = IDS.map do |id|
   path = File.join(root, "Data", format("Map%03d.rxdata", id))
   check(File.realpath(path) == path && File.size(path) <= 8192)
