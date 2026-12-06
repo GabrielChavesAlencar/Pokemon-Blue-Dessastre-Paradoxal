@@ -9,3 +9,8 @@ Abrir somente após o aceite técnico de UN05. Este inventário não ativa mapas
 - Somente Kanto pinado, placeholders Kanto autorizados e perfis descartáveis. Não criar casas sem função. Não publicar, instalar, mover outros MapIDs ou inferir Android a partir de Windows.
 
 O workflow inicial confere apenas números, proprietário e reserva no registro central. Não prova acesso, arte, equipes, batalhas ou jogabilidade.
+
+## Recibos até o primeiro acesso
+
+- [Ubuntu 47713357429](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47713357429), job 146283964065, `dd1031a`: nove referências principais e quatro opcionais, todas no registro de Unova, Castelo 4040 só reserva.
+- [Ubuntu 47713568125](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47713568125), job 146284614786, `893f58c`: galeria autoral Kanto, 1.200 células por estado, zero gelo, uma única célula muda na hipótese de abrir o obstáculo e a ida/volta hipotética tem 21 passos. Não é movimento ou evento de cristal no motor. A prova nativa seguinte monta apenas Rota 6 e a boca de Chargestone em QA, mantém a barreira e a saída a Mistralton fechadas e não ativa encontros.
