@@ -293,6 +293,20 @@ def inspect(adb):
                 if any(p + "/" in foreground for p in settings):
                     cmd("shell", "input", "keyevent", "4")
                     nodes, foreground = snapshot()
+    # This is the observed informational About dialog, not another consent.
+    # Use Back only; do not open links or involve an account.
+    about_title = [a for a in nodes if a.get("package") == APP and
+                   a.get("resource-id") == APP + ":id/aboutTitle" and text_of(a) == "JoiPlay 1.21.000-patreon"]
+    about_text = [a for a in nodes if a.get("package") == APP and
+                  a.get("resource-id") == APP + ":id/aboutText" and
+                  text_of(a).startswith("This app contains Ruffle and other free softwares")]
+    about_license = [a for a in nodes if a.get("package") == APP and
+                     a.get("resource-id") == APP + ":id/aboutLicensesButton" and text_of(a) == "Licenses"]
+    if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+            len(about_title) == len(about_text) == len(about_license) == 1):
+        cmd("shell", "input", "keyevent", "4")
+        remarks.append("dismissed the observed JoiPlay informational About dialog")
+        nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
