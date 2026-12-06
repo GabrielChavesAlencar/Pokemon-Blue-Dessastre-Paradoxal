@@ -193,9 +193,38 @@ while (( SECONDS < until_seconds )); do
     timeout 25 "$adb" -s "$serial" shell am start -W -a android.intent.action.MAIN \
       -c android.intent.category.LAUNCHER -n "$termux_activity" | tee "$working/termux-front-door.log"
     grep -Eq '^Status: ok' "$working/termux-front-door.log"
-    timeout 12 "$adb" -s "$serial" shell dumpsys activity activities |
-      grep -E 'topResumedActivity=.*com\.termux/|mResumedActivity=.*com\.termux/' >/dev/null
-    echo 'M03_OFFICIAL_TERMUX_LAUNCHER_OK package=com.termux terminal_command=false source_installed=false'
+    stage=termux_visible_terminal
+    focus=
+    ui_ready=0
+    ui_path=/data/local/tmp/mapid-termux-ui.xml
+    deadline=$((SECONDS+85))
+    while (( SECONDS < deadline )); do
+      activity=$(timeout 8 "$adb" -s "$serial" shell dumpsys activity activities 2>/dev/null || true)
+      windows=$(timeout 8 "$adb" -s "$serial" shell dumpsys window windows 2>/dev/null || true)
+      focus=$(printf '%s\n%s\n' "$activity" "$windows" |
+          grep -E 'topResumedActivity=.*com\.termux/|mResumedActivity=.*com\.termux/|mCurrentFocus=.*com\.termux/' |
+          head -n 1 || true)
+      if [[ -n "$focus" ]] &&
+         timeout 12 "$adb" -s "$serial" shell uiautomator dump "$ui_path" >/dev/null 2>&1; then
+        ui=$(timeout 6 "$adb" -s "$serial" shell cat "$ui_path" 2>/dev/null || true)
+        if [[ "$ui" == *'class="com.termux.view.TerminalView"'* || "$ui" == *'resource-id="com.termux:id/terminal_view"'* ]]; then
+          ui_ready=1
+          break
+        fi
+      fi
+      sleep 3
+    done
+    if [[ -n "$focus" ]]; then
+      printf 'M03_OFFICIAL_TERMUX_FOREGROUND_OK scope=discardable resumed="%s"\n' "$focus"
+    fi
+    if (( ui_ready == 1 )); then
+      echo 'M03_OFFICIAL_TERMUX_TERMINAL_VIEW_OK terminal_command=false source_installed=false'
+    else
+      echo 'M03_OFFICIAL_TERMUX_TERMINAL_VIEW_NOT_PROVEN terminal_command=false source_installed=false'
+      timeout 8 "$adb" -s "$serial" logcat -d -b crash -t 30 |
+        grep -E 'FATAL EXCEPTION|Process: com\.termux|Caused by:' | tail -n 12 | cut -c1-240 || true
+      exit 6
+    fi
     exit 0
   fi
   sleep 5
