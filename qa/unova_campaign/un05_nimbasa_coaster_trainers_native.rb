@@ -17,6 +17,25 @@ module BlueUnovaNimbasaCoasterTrainersQA
     QA.step(next_direction)
   end
 
+  def self.trainer_ride(scene,ride)
+    steps=QA.start_door(ride)
+    it=QA.start_interpreter(ride.fetch("event"))
+    deadline=System.uptime+110
+    until $game_temp.player_transferring
+      it.update
+      break if $game_temp.player_transferring
+      QA.require!(it.running? && System.uptime<deadline,
+                  "trainer ride didn't transfer after decisions #{$blue_nim_gym_battles.inspect}")
+      Graphics.update
+    end
+    requested=[$game_temp.player_new_map_id,$game_temp.player_new_x,$game_temp.player_new_y]
+    QA.require!(requested==[4039,*ride.fetch("arrival")],"trainer ride requested wrong platform")
+    scene.transfer_player
+    it.update
+    QA.require!(QA.position==requested && !$game_temp.player_transferring,"trainer ride didn't arrive")
+    {"steps"=>steps,"to"=>requested}
+  end
+
   def self.prove(profile)
     saves=File.realpath(File.join(profile,"saves"))
     QA.require!(Dir.empty?(saves),"save profile not empty")
@@ -84,7 +103,7 @@ module BlueUnovaNimbasaCoasterTrainersQA
     strong=Pokemon.new(:SNIVY,95)
     strong.moves.replace([Pokemon::Move.new(:ICEBEAM)])
     $player.party.replace([strong])
-    travel=[QA.cross(scene,RIDES[0])]
+    travel=[trainer_ride(scene,RIDES[0])]
     a={"source"=>4039,"event"=>3,"threshold"=>C::SWITCHES.fetch(:a)}
     b={"source"=>4039,"event"=>6,"threshold"=>C::SWITCHES.fetch(:b)}
     inert(a,2)
@@ -92,7 +111,7 @@ module BlueUnovaNimbasaCoasterTrainersQA
     travel<<QA.cross(scene,RIDES[1])
     inert(b,2)
     travel<<QA.cross(scene,RIDES[2])
-    travel<<QA.cross(scene,RIDES[3])
+    travel<<trainer_ride(scene,RIDES[3])
     wanted=[[:magnolia,2],[:magnolia,1],[:cody,1],[:rolan,1],[:colette,1]]
     expected=[C::READY,foe_module.flag(:magnolia),foe_module.flag(:cody),C::MARKS[:a],foe_module.flag(:rolan),C::MARKS[:b],
               foe_module.flag(:colette)]
