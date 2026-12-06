@@ -271,13 +271,23 @@ def inspect(adb):
                         switches = [a]
                         break
             before = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
-            allow_pattern = r"(?m)^MANAGE_EXTERNAL_STORAGE:\s*allow(?:[;\s]|$)"
-            if len(switches) == 1 and not re.search(allow_pattern, before):
+            # Android's read-only appops get prints a separate UID override.
+            # When present it takes precedence over the direct package entry.
+            def storage_mode(output):
+                status = r"MANAGE_EXTERNAL_STORAGE:[ \t]*(allow|ignore|deny|default|foreground)(?=[;\s]|$)"
+                uid = re.findall(r"(?m)^Uid mode:[ \t]+" + status, output)
+                package = re.findall(r"(?m)^" + status, output)
+                matches = uid or package
+                need(len(matches) <= 1, "ambiguous JoiPlay app-op result")
+                return matches[0] if matches else "unreported"
+            before_mode = storage_mode(before)
+            if len(switches) == 1 and before_mode != "allow":
                 tap(switches[0])
                 nodes, foreground = snapshot()
                 status = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
-                need(re.search(allow_pattern, status) is not None,
-                     "authorized storage toggle was not verified for JoiPlay")
+                after_mode = storage_mode(status)
+                print(f"M03_JOIPLAY_STORAGE_MODE before={before_mode} after={after_mode}", flush=True)
+                need(after_mode == "allow", "authorized storage toggle was not verified for JoiPlay")
                 print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=MANAGE_EXTERNAL_STORAGE", flush=True)
                 remarks.append("enabled the verified JoiPlay all-files switch in the disposable guest")
                 if any(p + "/" in foreground for p in settings):
