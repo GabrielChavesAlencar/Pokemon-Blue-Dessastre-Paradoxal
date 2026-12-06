@@ -19,7 +19,8 @@ REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 BRANCH = "refs/heads/qa/mapid-m03-source-bootstrap"
 SERIAL = "emulator-5556"
 ANDROID_UI = {"com.android.permissioncontroller", "com.android.systemui", "com.android.documentsui",
-              "com.google.android.permissioncontroller", "com.google.android.documentsui", "android"}
+              "com.google.android.permissioncontroller", "com.google.android.documentsui",
+              "com.android.settings", "com.google.android.settings", "android"}
 
 def need(ok, message):
     if not ok:
@@ -174,6 +175,53 @@ def inspect(adb):
         tap(notify_deny[0])
         remarks.append("declined optional JoiPlay update notifications")
         nodes, foreground = snapshot()
+    if os.getenv("M03_ALLOW_JOIPLAY_STORAGE_ON_DISPOSABLE_GUEST") == "yes":
+        storage_message = [a for a in nodes if a.get("package") == APP and
+                           a.get("resource-id") == APP + ":id/md_text_message" and text_of(a) ==
+                           "Storage permissions are needed to read/write game files. Please allow JoiPlay to read/write external storages to continue."]
+        storage_allow = [a for a in nodes if a.get("package") == APP and a.get("resource-id") ==
+                         APP + ":id/md_button_positive" and text_of(a) == "ALLOW" and
+                         a.get("clickable") == a.get("enabled") == "true"]
+        if len(storage_message) == len(storage_allow) == 1 and APP + "/.activities.MainActivity" in foreground:
+            tap(storage_allow[0])
+            remarks.append("opened the authorized storage request in the disposable guest")
+            nodes, foreground = snapshot()
+        settings = {"com.android.settings", "com.google.android.settings"}
+        own_label = [a for a in nodes if a.get("package") in settings and text_of(a) == "JoiPlay"]
+        all_files = [a for a in nodes if a.get("package") in settings and
+                     text_of(a) == "Allow access to manage all files"]
+        switches = [a for a in nodes if a.get("package") in settings and a.get("class") in
+                    {"android.widget.Switch", "android.widget.CompoundButton"}
+                    and a.get("checkable") == "true" and a.get("checked") == "false"
+                    and a.get("enabled") == "true"]
+        if (any(p + "/" in foreground for p in settings) and len(own_label) == len(all_files) == len(switches) == 1):
+            # Never open an unrelated Settings page or toggle another app.
+            tap(switches[0])
+            nodes, foreground = snapshot()
+            status = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
+            need(re.search(r"(?m)^MANAGE_EXTERNAL_STORAGE:\s*allow(?:[;\s]|$)", status) is not None,
+                 "authorized storage toggle was not verified for JoiPlay")
+            print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=MANAGE_EXTERNAL_STORAGE", flush=True)
+            remarks.append("enabled the verified JoiPlay all-files switch in the disposable guest")
+            if any(p + "/" in foreground for p in settings):
+                cmd("shell", "input", "keyevent", "4")
+                nodes, foreground = snapshot()
+        ctl = {"com.android.permissioncontroller", "com.google.android.permissioncontroller"}
+        storage_prompt = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
+                          "com.android.permissioncontroller:id/permission_message" and text_of(a) in
+                          {"Allow JoiPlay to access photos, videos, music, audio, and other files on this device?",
+                           "Allow JoiPlay to access files on this device?"}]
+        storage_button = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
+                           "com.android.permissioncontroller:id/permission_allow_button" and text_of(a) == "Allow"
+                           and a.get("enabled") == a.get("clickable") == "true"]
+        if ("GrantPermissionsActivity" in foreground and len(storage_prompt) == len(storage_button) == 1):
+            tap(storage_button[0])
+            nodes, foreground = snapshot()
+            perms = cmd("shell", "dumpsys", "package", APP)
+            need(re.search(r"android.permission.(?:READ|WRITE)_EXTERNAL_STORAGE: granted=true", perms),
+                 "authorized storage prompt did not grant the expected storage permission")
+            print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=runtime_storage", flush=True)
+            remarks.append("confirmed the exact JoiPlay guest storage prompt")
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
