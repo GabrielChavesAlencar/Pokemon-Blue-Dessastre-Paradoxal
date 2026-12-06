@@ -48,3 +48,5 @@ Rode uma etapa dependente só depois do log e SHA certos. Se falhar, mantenha a 
 - UN02: [pré-validação independente em memória](UN02_PREFLIGHT_PROLOGO_WHITE.md), sem criar eventos nem abrir UN03.
 
 - Decisão de aquisição para Unova: buscar/validar diretamente na fonte fixada, sem redistribuir arquivos do doador. Essa decisão não altera a evidência de motor nem habilita eventos ou MapIDs.
+
+- **06/12/2026: UN00, UN01 e UN02 aceitas no recorte de QA (3/12).** [Windows 47652623964](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47652623964), `ca2e8372fef2c153efc9f80358039cf62cdf6b61`, certifica casa Kanto de fonte direta e prólogo BW1 até a Rota 2, derrotas/revanche e Continue com Oshawott. Os recibos prévios de Snivy e Tepig e a resolução dos dez sprites originais estão na [matriz](UN01_UN03_GATES_E_EVIDENCIA_QA.md). Nada publicado. UN03 começa com [identidade das paletas Kanto](UN03_PALETAS_KANTO_DIRETO_DA_FONTE.md), sem ativar Striaton.

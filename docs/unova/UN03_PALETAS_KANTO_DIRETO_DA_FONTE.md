@@ -1,0 +1,5 @@
+# UN03: alternativas de Kanto para Striaton e Dreamyard
+
+A direção visual de Gabriel é Kanto. Os rascunhos anteriores em Blue permanecem somente como evidência histórica de coordenadas, fluxo e colisão; não são arte para novos mapas. São mantidas as geometrias editáveis de Unova e os roteiros Black/White 1, sem usar mapas prontos de outras regiões.
+
+Primeiro gate: ler os slots de tilesets do FRLG original fixado, usando exteriores de Pallet/Pewter, floresta de Viridian e ginásio de Pewter só para identificar paletas. Loga nomes, dimensões e hashes/associações de autotiles. Não importa mapa, evento, script, imagem ou dado no jogo, nem anexa material do doador; sem mudança no registro. Se a fonte passar, escolher peças concretas e verificar prioridades e colisão, preparar amostra editável com Kanto, então validar caminho norte e sul no motor em cópia descartável. Striaton continua fechado no candidato 992. A fonte exige crédito à equipe original de Pokémon Essentials; nenhum direito de distribuir assets de terceiros é presumido.
