@@ -4,6 +4,7 @@ on:
     branches: ['qa/mapid-m03-joiplay-pilot-source']
     paths:
       - 'qa/mapid_lab/android_m03_inert_observer_assembly.py'
+      - 'qa/mapid_lab/android_m03_supervised_archive.py'
       - '.github/workflows/mapid-m03-inert-observer-assembly.yml'
 permissions:
   contents: read
@@ -19,3 +20,4 @@ jobs:
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL --max-time 60 -o "$RUNNER_TEMP/decades-scripts.rxdata" 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata'
           python3 qa/mapid_lab/android_m03_inert_observer_assembly.py "$RUNNER_TEMP/decades-scripts.rxdata"
+          python3 qa/mapid_lab/android_m03_supervised_archive.py "$RUNNER_TEMP/decades-scripts.rxdata"
