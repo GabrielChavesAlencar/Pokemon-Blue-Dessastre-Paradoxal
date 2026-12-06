@@ -1,0 +1,23 @@
+name: MapID Alola and Galar portable source checks
+on:
+  push:
+    branches: ['integration/mapid-portable-alola-galar']
+  pull_request:
+    branches: [main]
+    paths: ['qa/regions/alola_legendary/**', 'qa/regions/galar_hero_pair/**', '.github/workflows/mapid-portable-alola-galar-checks.yml']
+permissions:
+  contents: read
+jobs:
+  alola-galar-portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate sealed legendary progression contracts
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s qa/regions/alola_legendary -p alola_paired_legendary_gate_test.py -v
+          python3 -B -m unittest discover -s qa/regions/galar_hero_pair -p test_galar_hero_pair_contract.py -v
+          echo MAPID_PORTABLE_ALOLA_GALAR_OK installed=false native=false

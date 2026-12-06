@@ -1,0 +1,735 @@
+{
+  "schema": "blue-mapid-planned-regional-v1",
+  "owner": "galar",
+  "slug": "swsh",
+  "plan": {
+    "path": "docs/GALAR_GD02_INVENTARIO_E_PROGRESSAO.md",
+    "blob": "a08d7a25f9574a206556b867e2c89e88b94bfb62"
+  },
+  "maps": [
+    {
+      "key": "galar:swsh:postwick",
+      "name": "Postwick",
+      "source_code": "C01",
+      "id": 7000,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:wedgehurst",
+      "name": "Wedgehurst",
+      "source_code": "C02",
+      "id": 7001,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:motostoke",
+      "name": "Motostoke",
+      "source_code": "C03",
+      "id": 7002,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:turffield",
+      "name": "Turffield",
+      "source_code": "C04",
+      "id": 7003,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:hulbury",
+      "name": "Hulbury",
+      "source_code": "C05",
+      "id": 7004,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:hammerlocke",
+      "name": "Hammerlocke",
+      "source_code": "C06",
+      "id": 7005,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:stow_on_side",
+      "name": "Stow-on-Side",
+      "source_code": "C07",
+      "id": 7006,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:ballonlea",
+      "name": "Ballonlea",
+      "source_code": "C08",
+      "id": 7007,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:circhester",
+      "name": "Circhester",
+      "source_code": "C09",
+      "id": 7008,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:spikemuth",
+      "name": "Spikemuth",
+      "source_code": "C10",
+      "id": 7009,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:wyndon",
+      "name": "Wyndon",
+      "source_code": "C11",
+      "id": 7010,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_01",
+      "name": "Rota 1",
+      "source_code": "R01",
+      "id": 7011,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_02",
+      "name": "Rota 2",
+      "source_code": "R02",
+      "id": 7012,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_03",
+      "name": "Rota 3",
+      "source_code": "R03",
+      "id": 7013,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_04",
+      "name": "Rota 4",
+      "source_code": "R04",
+      "id": 7014,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_05",
+      "name": "Rota 5",
+      "source_code": "R05",
+      "id": 7015,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_06",
+      "name": "Rota 6",
+      "source_code": "R06",
+      "id": 7016,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_07",
+      "name": "Rota 7",
+      "source_code": "R07",
+      "id": 7017,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_08",
+      "name": "Rota 8",
+      "source_code": "R08",
+      "id": 7018,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_09",
+      "name": "Rota 9",
+      "source_code": "R09",
+      "id": 7019,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_10",
+      "name": "Rota 10",
+      "source_code": "R10",
+      "id": 7020,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:player_home",
+      "name": "Casa do jogador",
+      "source_code": "named_area",
+      "id": 7021,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:slumbering_weald",
+      "name": "Slumbering Weald",
+      "source_code": "named_area",
+      "id": 7022,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:wedgehurst_station",
+      "name": "Wedgehurst Station",
+      "source_code": "named_area",
+      "id": 7023,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:sonia_lab",
+      "name": "Laboratório de Sonia",
+      "source_code": "named_area",
+      "id": 7024,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:professor_magnolia_home",
+      "name": "Casa da Professora Magnolia",
+      "source_code": "named_area",
+      "id": 7025,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:galar_mine",
+      "name": "Galar Mine",
+      "source_code": "named_area",
+      "id": 7026,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:galar_mine_2",
+      "name": "Galar Mine No. 2",
+      "source_code": "named_area",
+      "id": 7027,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:motostoke_outskirts",
+      "name": "Motostoke Outskirts",
+      "source_code": "named_area",
+      "id": 7028,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:glimwood_tangle",
+      "name": "Glimwood Tangle",
+      "source_code": "named_area",
+      "id": 7029,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:route_9_tunnel",
+      "name": "Route 9 Tunnel",
+      "source_code": "named_area",
+      "id": 7030,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:circhester_bay",
+      "name": "Circhester Bay",
+      "source_code": "named_area",
+      "id": 7031,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:outer_spikemuth",
+      "name": "Outer Spikemuth",
+      "source_code": "named_area",
+      "id": 7032,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:white_hill_station",
+      "name": "White Hill Station",
+      "source_code": "named_area",
+      "id": 7033,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:hammerlocke_vault",
+      "name": "Vault de Hammerlocke",
+      "source_code": "named_area",
+      "id": 7034,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:energy_plant",
+      "name": "Energy Plant",
+      "source_code": "named_area",
+      "id": 7035,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:wyndon_stadium",
+      "name": "Wyndon Stadium",
+      "source_code": "named_area",
+      "id": 7036,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:rose_battle_tower",
+      "name": "Rose Tower / Battle Tower",
+      "source_code": "named_area",
+      "id": 7037,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:meetup_spot",
+      "name": "Meetup Spot",
+      "source_code": "named_area",
+      "id": 7038,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:rolling_fields",
+      "name": "Rolling Fields",
+      "source_code": "named_area",
+      "id": 7039,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:dappled_grove",
+      "name": "Dappled Grove",
+      "source_code": "named_area",
+      "id": 7040,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:watchtower_ruins",
+      "name": "Watchtower Ruins",
+      "source_code": "named_area",
+      "id": 7041,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:east_lake_axewell",
+      "name": "East Lake Axewell",
+      "source_code": "named_area",
+      "id": 7042,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:west_lake_axewell",
+      "name": "West Lake Axewell",
+      "source_code": "named_area",
+      "id": 7043,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:axews_eye",
+      "name": "Axew's Eye",
+      "source_code": "named_area",
+      "id": 7044,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:south_lake_miloch",
+      "name": "South Lake Miloch",
+      "source_code": "named_area",
+      "id": 7045,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:giants_seat",
+      "name": "Giant's Seat",
+      "source_code": "named_area",
+      "id": 7046,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:north_lake_miloch",
+      "name": "North Lake Miloch",
+      "source_code": "named_area",
+      "id": 7047,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:motostoke_riverbank",
+      "name": "Motostoke Riverbank",
+      "source_code": "named_area",
+      "id": 7048,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:bridge_field",
+      "name": "Bridge Field",
+      "source_code": "named_area",
+      "id": 7049,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:stony_wilderness",
+      "name": "Stony Wilderness",
+      "source_code": "named_area",
+      "id": 7050,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:dusty_bowl",
+      "name": "Dusty Bowl",
+      "source_code": "named_area",
+      "id": 7051,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:giants_mirror",
+      "name": "Giant's Mirror",
+      "source_code": "named_area",
+      "id": 7052,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:giants_cap",
+      "name": "Giant's Cap",
+      "source_code": "named_area",
+      "id": 7053,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:lake_of_outrage",
+      "name": "Lake of Outrage",
+      "source_code": "named_area",
+      "id": 7054,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:hammerlocke_hills",
+      "name": "Hammerlocke Hills",
+      "source_code": "named_area",
+      "id": 7055,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:master_dojo",
+      "name": "Master Dojo",
+      "source_code": "named_area",
+      "id": 7056,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:armor_station",
+      "name": "Armor Station",
+      "source_code": "named_area",
+      "id": 7057,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:fields_of_honor",
+      "name": "Fields of Honor",
+      "source_code": "named_area",
+      "id": 7058,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:soothing_wetlands",
+      "name": "Soothing Wetlands",
+      "source_code": "named_area",
+      "id": 7059,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:forest_of_focus",
+      "name": "Forest of Focus",
+      "source_code": "named_area",
+      "id": 7060,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:challenge_beach",
+      "name": "Challenge Beach",
+      "source_code": "named_area",
+      "id": 7061,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:tower_of_waters",
+      "name": "Tower of Waters",
+      "source_code": "named_area",
+      "id": 7062,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:brawlers_cave",
+      "name": "Brawlers' Cave",
+      "source_code": "named_area",
+      "id": 7063,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:training_lowlands",
+      "name": "Training Lowlands",
+      "source_code": "named_area",
+      "id": 7064,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:challenge_road",
+      "name": "Challenge Road",
+      "source_code": "named_area",
+      "id": 7065,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:tower_of_darkness",
+      "name": "Tower of Darkness",
+      "source_code": "named_area",
+      "id": 7066,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:courageous_cavern",
+      "name": "Courageous Cavern",
+      "source_code": "named_area",
+      "id": 7067,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:loop_lagoon",
+      "name": "Loop Lagoon",
+      "source_code": "named_area",
+      "id": 7068,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:warm_up_tunnel",
+      "name": "Warm-Up Tunnel",
+      "source_code": "named_area",
+      "id": 7069,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:potbottom_desert",
+      "name": "Potbottom Desert",
+      "source_code": "named_area",
+      "id": 7070,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:workout_sea",
+      "name": "Workout Sea",
+      "source_code": "named_area",
+      "id": 7071,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:stepping_stone_sea",
+      "name": "Stepping-Stone Sea",
+      "source_code": "named_area",
+      "id": 7072,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:insular_sea",
+      "name": "Insular Sea",
+      "source_code": "named_area",
+      "id": 7073,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:honeycalm_sea",
+      "name": "Honeycalm Sea",
+      "source_code": "named_area",
+      "id": 7074,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:honeycalm_island",
+      "name": "Honeycalm Island",
+      "source_code": "named_area",
+      "id": 7075,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:freezington",
+      "name": "Freezington",
+      "source_code": "named_area",
+      "id": 7076,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:frostpoint_field",
+      "name": "Frostpoint Field",
+      "source_code": "named_area",
+      "id": 7077,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:giants_bed",
+      "name": "Giant's Bed",
+      "source_code": "named_area",
+      "id": 7078,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:old_cemetery",
+      "name": "Old Cemetery",
+      "source_code": "named_area",
+      "id": 7079,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:snowslide_slope",
+      "name": "Snowslide Slope",
+      "source_code": "named_area",
+      "id": 7080,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:tunnel_to_the_top",
+      "name": "Tunnel to the Top",
+      "source_code": "named_area",
+      "id": 7081,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:path_to_the_peak",
+      "name": "Path to the Peak",
+      "source_code": "named_area",
+      "id": 7082,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:crown_shrine",
+      "name": "Crown Shrine",
+      "source_code": "named_area",
+      "id": 7083,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:crown_tundra_station",
+      "name": "Crown Tundra Station",
+      "source_code": "named_area",
+      "id": 7084,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:slippery_slope",
+      "name": "Slippery Slope",
+      "source_code": "named_area",
+      "id": 7085,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:max_lair",
+      "name": "Max Lair",
+      "source_code": "named_area",
+      "id": 7086,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:giants_foot",
+      "name": "Giant's Foot",
+      "source_code": "named_area",
+      "id": 7087,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:roaring_sea_caves",
+      "name": "Roaring-Sea Caves",
+      "source_code": "named_area",
+      "id": 7088,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:frigid_sea",
+      "name": "Frigid Sea",
+      "source_code": "named_area",
+      "id": 7089,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:three_point_pass",
+      "name": "Three-Point Pass",
+      "source_code": "named_area",
+      "id": 7090,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:ballimere_lake",
+      "name": "Ballimere Lake",
+      "source_code": "named_area",
+      "id": 7091,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:lakeside_cave",
+      "name": "Lakeside Cave",
+      "source_code": "named_area",
+      "id": 7092,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:dyna_tree_hill",
+      "name": "Dyna Tree Hill",
+      "source_code": "named_area",
+      "id": 7093,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:rock_peak_ruins",
+      "name": "Rock Peak Ruins",
+      "source_code": "named_area",
+      "id": 7094,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:iron_ruins",
+      "name": "Iron Ruins",
+      "source_code": "named_area",
+      "id": 7095,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:iceberg_ruins",
+      "name": "Iceberg Ruins",
+      "source_code": "named_area",
+      "id": 7096,
+      "state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:split_decision_ruins",
+      "name": "Split-Decision Ruins",
+      "source_code": "named_area",
+      "id": 7097,
+      "state": "reference_only"
+    }
+  ],
+  "roles": [
+    {
+      "role": "new_game_start",
+      "map": "galar:swsh:player_home",
+      "scope": "story",
+      "position": null
+    },
+    {
+      "role": "regional_agent_arrival",
+      "map": "galar:swsh:postwick",
+      "scope": "regional",
+      "position": null
+    },
+    {
+      "role": "starter_choice",
+      "map": "galar:swsh:postwick",
+      "scope": "story",
+      "position": null
+    },
+    {
+      "role": "train_to_meetup_spot",
+      "map": "galar:swsh:wedgehurst_station",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "train_return",
+      "map": "galar:swsh:meetup_spot",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "train_to_wyndon",
+      "map": "galar:swsh:white_hill_station",
+      "scope": "local",
+      "position": null
+    }
+  ]
+}
