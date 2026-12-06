@@ -1,0 +1,24 @@
+name: MapID Iki and Postwick geometry checks
+on:
+  push:
+    branches: ['integration/mapid-portable-alola-galar-geometry']
+  pull_request:
+    branches: [main]
+    paths: ['qa/mapid_lab/alola_iki*', 'qa/mapid_lab/galar_postwick*', 'qa/mapid_lab/test_galar_postwick*', '.github/workflows/mapid-portable-alola-galar-geometry.yml']
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate detached terrain for Iki and Postwick
+        env:
+          PYTHONPATH: qa/mapid_lab
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest alola_iki_test test_galar_postwick_pilot -v
+          echo MAPID_PORTABLE_IKI_POSTWICK_OK installed=false native=false
