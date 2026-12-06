@@ -1,0 +1,67 @@
+name: MapID Alola original installer admission on disposable Windows
+on:
+  push:
+    branches: [qa/mapid-alola-original-installer]
+    paths: ['.github/workflows/mapid-alola-original-installer.yml']
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-alola-original-installer
+  cancel-in-progress: false
+jobs:
+  read-only-admission:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-original-installer'
+    runs-on: windows-2022
+    timeout-minutes: 82
+    env:
+      BLUE_MAPID_ALOLA_HOSTED_ADMISSION: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      LC_ALL: C
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d9a173eb5ed4bf1f488c90e64972599fdd9494bc
+          path: overlay-audit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar o instalador original e testar em perfil descartável
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          if ($env:RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Somente Windows descartável do GitHub.' }
+          $manifest = (Resolve-Path 'scripts/windows/dependencies.json').Path
+          $source = (Resolve-Path 'scripts/mapid_windows/BlueMapIDLabSetup.cs').Path
+          $window = (Resolve-Path 'scripts/mapid_windows/BlueMapIDLabWindow.cs').Path
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-alola-qa-recipe.txt'
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Lab-Alola-QA.exe'
+          $env:BLUE_MAPID_SETUP_HOSTED_MESA = Join-Path $env:RUNNER_TEMP 'blue-mapid-verified-mesa.7z'
+          foreach ($path in @($pin,$exe,$env:BLUE_MAPID_SETUP_HOSTED_MESA)) {
+            if (Test-Path -LiteralPath $path) { throw 'Arquivo de teste já presente.' }
+          }
+          [IO.File]::WriteAllText($pin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          $argsCsc = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/main:BlueMapIDLabWindow',
+                   '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll',
+                   '/r:System.IO.Compression.dll',"/out:$exe",
+                   "/resource:$manifest,blue-mapid-tools.json","/resource:$pin,blue-mapid-recipe.txt")
+          & $csc @argsCsc "$source" "$window"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no instalador original de QA.' }
+          Invoke-WebRequest -UseBasicParsing -TimeoutSec 180 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $env:BLUE_MAPID_SETUP_HOSTED_MESA
+          if ((Get-FileHash $env:BLUE_MAPID_SETUP_HOSTED_MESA -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de QA fora do pin.' }
+          $env:PYTHONPATH = "$pwd;$pwd/scripts/regions;$pwd/qa/mapid_lab"
+          python -B qa/mapid_lab/verify_alola_original_installer.py "$exe" "$pwd/overlay-audit"
+          if ($LASTEXITCODE -ne 0) { throw 'Não houve confirmação de compatibilidade com a instalação original.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-alola-original-installer-qa-receipt
+          path: ${{ runner.temp }}/alola-original-installer-report.json
+          if-no-files-found: error
+          retention-days: 4
