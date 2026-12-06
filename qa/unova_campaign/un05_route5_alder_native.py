@@ -87,6 +87,14 @@ def run():
             icon.rect(x,y,w,h,color)
         staged[game/"Graphics"/"Trainers"/("UNOVA_QA_KANTO_"+name+".png")]=icon.png()
     staged[game/"Graphics"/"Trainers"/"UNOVA_QA_KANTO_ROUTE5_CHEREN.png"]=portrait("Cheren")
+    back=Canvas(160,160,2)
+    for x,y,w,h,color in ((26,28,28,44,"242d43"),(30,16,20,16,"303647"),
+                          (28,21,23,11,"444f66"),(35,30,12,6,"b78872"),
+                          (26,35,28,19,"316185"),(34,36,12,20,"3c523f"),
+                          (37,40,7,14,"5d7b56"),(29,54,23,6,"2d485f"),
+                          (48,42,9,11,"ca9d83"),(53,44,5,5,"b85250")):
+        back.rect(x,y,w,h,color)
+    staged[game/"Graphics"/"Trainers"/"UNOVA_QA_KANTO_ROUTE5_CHEREN_back.png"]=back.png()
     for name,(mid,m,slot) in subjects.items():
         m.attrs["@tileset_id"]=slots[slot]
         infos[mid]=ruby("RPG::MapInfo",name=("Unova QA: "+name).encode(),parent_id=0,

@@ -46,6 +46,7 @@ module BlueUnovaRoute5AlderQA
     [EVENT::ALLY_TYPE,EVENT::FOE_TYPES.fetch(:sarah),EVENT::FOE_TYPES.fetch(:billy)].each_with_index do |type,i|
       GameData::TrainerType.register({id:type,real_name:"Route 5 QA",gender:(i==1 ? 1 : 0),base_money:0,skill_level:32}) unless GameData::TrainerType.exists?(type)
     end
+    QA.require!(GameData::TrainerType.back_sprite_filename(EVENT::ALLY_TYPE),"Cheren back sprite not available to the native animation")
     %i[SNIVY TEPIG OSHAWOTT].each do |choice|
       ally=EVENT.make("Cheren",EVENT::ALLY_TYPE,BlueUnovaRoute5BW1.partner(choice))
       QA.require!(rows(ally.party)==BlueUnovaRoute5BW1.partner(choice),"wrong ally party")
