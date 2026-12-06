@@ -1,0 +1,24 @@
+name: MapID Alola Verdant and Route 3 source boundaries
+on:
+  push:
+    branches: [qa/mapid-alola-verdant-route03-boundary]
+    paths: ['qa/mapid_lab/**', '.github/workflows/mapid-alola-verdant-route03-boundary.yml']
+permissions:
+  contents: read
+jobs:
+  portable:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v alola_verdant_trial_source_contract_test test_alola_route02_route03_boundary
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/alola_route02_route03_boundary.py
