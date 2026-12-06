@@ -88,8 +88,13 @@ module AlolaRoute03MeadowNative
     end
 
     def run
-      require "json"
-      @itinerary=JSON.parse(File.binread("Data/blue-alola-route03-itinerary.json"))
+      @itinerary={}
+      File.readlines("Data/blue-alola-route03-itinerary.txt",chomp:true).each do |line|
+        match=/\A([0-9]{1,2},[0-9]{1,2},[0-9]{1,2},[0-9]{1,2})=([2468])\z/.match(line)
+        AlolaRoute03MeadowNative.need(match && !@itinerary.key?(match[1]),"bad or duplicate route directive")
+        @itinerary[match[1]]=Integer(match[2],10)
+      end
+      AlolaRoute03MeadowNative.need(@itinerary.length.between?(78,178),"unexpected route directive count")
       settle([6012,35,2])
       walk(8,ROUTE)
       $game_player.turn_right

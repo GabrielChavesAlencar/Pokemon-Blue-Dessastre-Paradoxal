@@ -80,7 +80,7 @@ def run(game, kanto_receipt, mesa, receipt):
          not (set(uncompiled_index)&{6000,6001,6012,6036,6037,6038}),"Kanto baseline has prior Alola entries")
     baseline,proof,error = (data/f"blue-alola-route03-{role}.txt" for role in ("baseline","pass","error"))
     observation="alola_seam_iki_diagnose.rb"
-    itinerary_file=data/"blue-alola-route03-itinerary.json"
+    itinerary_file=data/"blue-alola-route03-itinerary.txt"
     for p in (itinerary_file,data/"Map6012.rxdata",data/"Map6036.rxdata",data/"Map6037.rxdata",data/PROBE,data/observation,baseline,proof,error):
         need(not os.path.lexists(p), "overlay or proof output already present")
     shutil.copy2(Path(__file__).with_suffix(".rb"), data/PROBE)
@@ -145,7 +145,8 @@ def run(game, kanto_receipt, mesa, receipt):
          staged["lower_cave_open"] is False and staged["maps_written"]==0,
          "wrong contract bundle")
     original_index=dict(old)
-    route=itinerary()
+    directions=json.loads(itinerary())
+    route=''.join(f'{key}={direction}\n' for key,direction in sorted(directions.items())).encode('ascii')
     with itinerary_file.open("xb") as handoff:
         handoff.write(route)
     for name, mid in (("Route 3 north",6012),("Melemele Meadow",6036),("Seaward Cave",6037)):
@@ -167,7 +168,7 @@ def run(game, kanto_receipt, mesa, receipt):
          all(old[mid]==v for mid,v in original_index.items()),
          "new game modified maps, tiles, slot or previously indexed entries")
     staged.update(marker=MARKER,native=True,integrated=False,test_action_transfers=4,
-                  blocked_boundary_steps=4,facing_away_controls=1,lower_cap_preserved=True,other_caps_preserved=2,meadow_move_steps=len(json.loads(route)),
+                  blocked_boundary_steps=4,facing_away_controls=1,lower_cap_preserved=True,other_caps_preserved=2,meadow_move_steps=len(directions),
                   save_files=0,baseline_game_processes=baseline_runs,route_game_processes=route_runs,
                   prior_map_files_byte_identical=len(stock))
     with receipt.open("x",encoding="utf8") as f:
