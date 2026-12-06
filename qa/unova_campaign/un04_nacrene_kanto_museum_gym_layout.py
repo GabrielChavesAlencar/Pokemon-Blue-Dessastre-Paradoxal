@@ -55,7 +55,8 @@ def layouts():
     fill(m,1,19,12,23,13,COUNTER)
     for x,y,t in ((5,18,PLANT),(24,18,PLANT),(12,9,LAMP),(18,9,LAMP)):
         at(m,1,x,y,t)
-    for edge in (SOUTH,NORTH):
+    # The opening layout adds a second interior wall at y=1; only clear the return landing.
+    for edge in (SOUTH,NORTH,M_GYM_RETURN):
         at(m,1,*edge,0)
     m["access"]=[SOUTH,NORTH]
     m["landmarks"]=[M_ARRIVAL,M_GYM_RETURN,DESK,LECTERN]
