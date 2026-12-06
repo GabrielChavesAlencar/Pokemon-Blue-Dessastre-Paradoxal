@@ -66,7 +66,7 @@ def verify(bundle):
          "candidate ownership or plugin restrictions differ")
     return root
 
-def prepare(donor, overlay, bundle):
+def prepare(donor, overlay, bundle, *, host_ruby=True):
     bundle.mkdir()
     nonce = secrets.token_hex(12)
     name = PREFIX + nonce
@@ -89,8 +89,8 @@ def prepare(donor, overlay, bundle):
         shutil.copyfile(path, target)
     script = root / "Data/Scripts.rxdata"
     stock = script.read_bytes()
-    normal = build(stock, guard("/storage/emulated/0/Download/" + name, nonce))
-    preview, _ = patch_preview_title(stock, normal)
+    normal = build(stock, guard("/storage/emulated/0/Download/" + name, nonce), host_ruby=host_ruby)
+    preview, _ = patch_preview_title(stock, normal, host_ruby=host_ruby)
     script.write_bytes(preview)
     conf = root / "mkxp.json"
     updated = profiles(conf.read_text(encoding="utf-8"), nonce)
