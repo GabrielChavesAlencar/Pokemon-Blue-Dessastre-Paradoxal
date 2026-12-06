@@ -57,4 +57,4 @@ jobs:
           python -m pip --disable-pip-version-check install 'Pillow==11.3.0'
           if ($LASTEXITCODE) { throw 'Preparação da leitura de PNG falhou' }
           python qa/unova_campaign/un06_brycen_gym_native.py
-          if ($LASTEXITCODE) { throw 'Falha nas chaves descartáveis de Castelia' }
+          if ($LASTEXITCODE) { throw 'Falha no teste descartável do ginásio de Brycen' }

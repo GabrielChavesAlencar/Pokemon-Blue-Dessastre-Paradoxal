@@ -119,7 +119,7 @@ def run():
     infos[4025]=ruby("RPG::MapInfo",name=b"Unova QA: Icirrus ice",parent_id=0,
                     order=len(infos)+1,expanded=False,scroll_x=0,scroll_y=0)
     staged[data/"Map4025.rxdata"]=serialize(storage,EVENT_CLASSES)
-    require(len(infos)==209 and not ({4017,4019,4021,4024,4038,4039,4040,4050,4053,4069}|set(range(4000,4007)))&infos.keys(),
+    require(len(infos)==209 and {4024,4025}<=infos.keys() and not ({4017,4019,4021,4038,4039,4040,4050,4053,4069}|set(range(4000,4007)))&infos.keys(),
             "wrong isolated map index")
     for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         src=temp/"blue-unova-kanto-mesa"/"x64"/name
