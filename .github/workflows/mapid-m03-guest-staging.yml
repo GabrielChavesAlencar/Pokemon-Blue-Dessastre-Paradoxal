@@ -42,6 +42,7 @@ jobs:
         env:
           M03_ALLOW_JOIPLAY_TERMS_ON_DISPOSABLE_GUEST: 'yes'
           M03_ALLOW_JOIPLAY_PRIVACY_ON_DISPOSABLE_GUEST: 'yes'
+          M03_ALLOW_JOIPLAY_STORAGE_ON_DISPOSABLE_GUEST: 'yes'
         run: |
           set -euo pipefail
           bash -n qa/mapid_lab/android_m03_hosted_kvm_preflight.sh
