@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "scope": "sealed_route03_north",
+  "key": "alola:usum:route_03",
+  "reference_id": 6012,
+  "size": [
+    43,
+    29
+  ],
+  "caps": {
+    "route2_west": false,
+    "meadow": false,
+    "bridge_south": false
+  },
+  "anchors": {
+    "route2_approach": [
+      1,
+      14
+    ],
+    "split": [
+      9,
+      14
+    ],
+    "north_lane": [
+      19,
+      7
+    ],
+    "south_lane": [
+      19,
+      22
+    ],
+    "merge": [
+      32,
+      14
+    ],
+    "meadow_stop": [
+      35,
+      2
+    ],
+    "bridge_stop": [
+      35,
+      27
+    ]
+  },
+  "events": 0
+}
