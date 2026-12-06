@@ -3,42 +3,29 @@
 Git stays in Termux private storage. The game is verified and installed at a
 fresh nonce-named path on shared storage. No app, stock game, or save is shipped.
 """
-import ctypes
-import errno
 import fcntl
 import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 from tempfile import TemporaryDirectory
 
 from android_m03_normal_boot_contract import PREFIX
 from android_m03_playable_candidate import LABEL, prepare, snapshot, verify
 from android_m03_python_overlay import build as build_overlay
-from android_m03_source_bootstrap import fetch, git, need, plain
+from android_m03_source_bootstrap import fetch, git, need, plain, sha
 from windows_boot import DONOR
 
 PRIVATE = re.compile(r"/data/(?:data|user/[0-9]+|user_de/[0-9]+)/com\.termux/files/home")
 SHARED = Path("/storage/emulated/0/Download")
-RECIPE = "source-preview-termux-v1"
+RECIPE = "source-preview-termux-v2"
+OWNER = "mapid-preview-owner"
+INCOMING = ".mapid-preview-incoming"
 
 def canonical_dir(path):
     return path.is_absolute() and path.is_dir() and path.resolve(strict=True) == path and not path.is_symlink()
-
-def promote_no_replace(source, dest):
-    need(source.parent == dest.parent and canonical_dir(source) and canonical_dir(dest.parent),
-         "staging and installation must share their parent")
-    libc = ctypes.CDLL(None, use_errno=True)
-    rename = getattr(libc, "renameat2", None)
-    need(rename is not None, "atomic no-replacement rename is unavailable; no game installed")
-    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
-    rename.restype = ctypes.c_int
-    if rename(-100, os.fsencode(source), -100, os.fsencode(dest), 1):
-        error = ctypes.get_errno()
-        if error in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
-            raise ValueError("shared storage does not support safe installation; no game installed")
-        raise OSError(error, os.strerror(error), str(dest))
 
 def state_write(path, state):
     with TemporaryDirectory(dir=path.parent, prefix=".receipt-") as tmp:
@@ -61,23 +48,54 @@ def check_shared(path, record):
     need(snapshot(path) == record["files"], "installed game differs from the verified manifest")
     return path
 
-def stage_shared(shared, game, record):
+def stage_shared(shared, game, record, transfer):
     name = name_of(record)
-    need(game.name == name and canonical_dir(game) and canonical_dir(shared),
-         "source or shared root is not canonical")
+    need(re.fullmatch(r"[a-f0-9]{48}", transfer) and game.name == name and
+         canonical_dir(game) and canonical_dir(shared), "source or shared root is not canonical")
     need(snapshot(game) == record["files"] and not any((game/"MapID-Preview-Saves").iterdir()),
          "candidate differs from source audit or contains a save")
     dest = shared/name
-    if dest.exists() or dest.is_symlink():
-        # Only interrupted, recorded delivery can revalidate one of our existing copies.
-        return check_shared(dest, record)
-    # Keep incoming files next to the final path. Fresh unpredictable names
-    # mean interrupted/foreign staging directories are never opened or reused.
-    with TemporaryDirectory(dir=shared, prefix="." + name + ".incoming-") as tmp:
-        stage = Path(tmp)
-        shutil.copytree(game, stage, dirs_exist_ok=True, symlinks=False)
-        need(snapshot(stage) == record["files"], "destination staging does not match source hashes")
-        promote_no_replace(stage, dest)
+    handoff = dest/INCOMING
+    if not dest.exists() and not dest.is_symlink():
+        # mkdir and all file writes are exclusive. No rename flags are needed
+        # on emulated shared storage, and no foreign file can be overwritten.
+        dest.mkdir()
+        with handoff.open("x", encoding="ascii") as out:
+            out.write(transfer)
+    need(canonical_dir(dest) and plain(handoff) and handoff.read_text(encoding="ascii") == transfer,
+         "shared destination is not the owned pending transfer")
+    expected = record["files"]
+    def verify_partial(current):
+        found = snapshot(current)
+        need(found.pop(INCOMING, None) == sha(handoff) and
+             all(expected.get(key) == value for key, value in found.items()),
+             "existing destination data differs; no files were replaced")
+        return found
+    save = dest/"MapID-Preview-Saves"
+    save.mkdir(exist_ok=True)
+    need(canonical_dir(save) and not any(save.iterdir()), "pending installation unexpectedly contains saves")
+    plugins = dest/"Plugins"
+    plugins.mkdir(exist_ok=True)
+    need(canonical_dir(plugins) and not any(plugins.iterdir()), "unexpected plugins in pending installation")
+    found = verify_partial(dest)
+    for key in sorted(set(expected) - {OWNER} - set(found)):
+        src, out_path = game/key, dest/key
+        need(src.resolve(strict=True) == src and out_path.resolve() == out_path,
+             "transfer path is not local")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        need(out_path.parent.resolve(strict=True) == out_path.parent, "transfer parent is linked")
+        with src.open("rb") as src_handle, out_path.open("xb") as out_handle:
+            shutil.copyfileobj(src_handle, out_handle)
+        need(sha(out_path) == expected[key], "a copied file failed verification")
+    found = verify_partial(dest)
+    need(set(found) >= set(expected) - {OWNER}, "staging incomplete")
+    if OWNER not in found:
+        # The in-game guard requires this exact receipt, so the install is not
+        # allowed to launch until every other file has been verified.
+        with (dest/OWNER).open("xb") as out:
+            out.write((game/OWNER).read_bytes())
+    need(verify_partial(dest) == expected, "files differ after activation marker")
+    handoff.unlink()
     return check_shared(dest, record)
 
 def install(cache, shared):
@@ -88,15 +106,16 @@ def install(cache, shared):
         receipt = cache/"installation.json"
         pending = cache/"pending.json"
         bundle = cache/"owned-preview-candidate"
-        def finish(record):
+        def finish(record, transfer):
             target = shared/name_of(record)
-            if target.exists() or target.is_symlink():
+            marker = target/INCOMING
+            if (target.exists() or target.is_symlink()) and not marker.exists() and not marker.is_symlink():
                 root = check_shared(target, record)
             else:
                 game = verify(bundle)
                 need(json.loads((bundle/"candidate.json").read_text(encoding="ascii")) == record,
                      "recovery candidate manifest differs")
-                root = stage_shared(shared, game, record)
+                root = stage_shared(shared, game, record, transfer)
             state_write(receipt, {"recipe":RECIPE,"manifest":record})
             pending.unlink()
             if bundle.exists():
@@ -114,8 +133,8 @@ def install(cache, shared):
             return root
         if pending.exists() or pending.is_symlink():
             need(plain(pending), "invalid pending receipt")
-            record = json.loads(pending.read_text(encoding="ascii"))
-            root = finish(record)
+            data = json.loads(pending.read_text(encoding="ascii"))
+            root = finish(data["manifest"], data["transfer"])
             print(f"M03_TERMUX_PREVIEW_RECOVERED git_invocations=0 root={root.name}")
             return root
         donor, scratch = cache/"blue-m03-donor", cache/"blue-m03-stage"
@@ -136,8 +155,9 @@ def install(cache, shared):
         prepare(donor, overlay, bundle, host_ruby=False)
         verify(bundle)
         record = json.loads((bundle/"candidate.json").read_text(encoding="ascii"))
-        state_write(pending, record)
-        root = finish(record)
+        transfer = secrets.token_hex(24)
+        state_write(pending, {"manifest":record,"transfer":transfer})
+        root = finish(record, transfer)
         print(f"M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false root={root.name}")
         return root
 
