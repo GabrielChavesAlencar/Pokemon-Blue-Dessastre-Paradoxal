@@ -1,0 +1,466 @@
+{
+  "format": "blue-mapid-paldea-cabo-poco-v1",
+  "key": "paldea:sv:cabo_poco",
+  "map_id": 8000,
+  "width": 46,
+  "height": 34,
+  "coast": {
+    "x_by_row": [
+      30,
+      31,
+      33,
+      34,
+      34,
+      35,
+      36,
+      36,
+      37,
+      38,
+      38,
+      39,
+      39,
+      39,
+      40,
+      40,
+      41,
+      41,
+      42,
+      42,
+      42,
+      43,
+      44,
+      44,
+      44,
+      44,
+      43,
+      43,
+      42,
+      42,
+      42,
+      40,
+      39,
+      37
+    ],
+    "land_until": 31
+  },
+  "paths": [
+    {
+      "span": [
+        17,
+        18,
+        2,
+        7
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        16,
+        19,
+        8,
+        10
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        15,
+        19,
+        11,
+        13
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        8,
+        15,
+        11,
+        13
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        9,
+        11,
+        13,
+        14
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        17,
+        19,
+        14,
+        16
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        17,
+        27,
+        17,
+        19
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        21,
+        29,
+        20,
+        21
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        30,
+        33,
+        18,
+        21
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        28,
+        30,
+        20,
+        22
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        29,
+        32,
+        23,
+        24
+      ],
+      "material": "sand"
+    },
+    {
+      "span": [
+        26,
+        40,
+        24,
+        26
+      ],
+      "material": "sand"
+    },
+    {
+      "span": [
+        25,
+        40,
+        27,
+        29
+      ],
+      "material": "sand"
+    },
+    {
+      "span": [
+        29,
+        39,
+        30,
+        31
+      ],
+      "material": "sand"
+    },
+    {
+      "span": [
+        11,
+        14,
+        8,
+        10
+      ],
+      "material": "dirt"
+    },
+    {
+      "span": [
+        14,
+        15,
+        9,
+        11
+      ],
+      "material": "dirt"
+    }
+  ],
+  "cliff_runs": [
+    [
+      4,
+      16,
+      15
+    ],
+    [
+      20,
+      22,
+      15
+    ],
+    [
+      32,
+      38,
+      15
+    ],
+    [
+      14,
+      28,
+      22
+    ],
+    [
+      32,
+      41,
+      22
+    ],
+    [
+      2,
+      7,
+      25
+    ],
+    [
+      3,
+      6,
+      26
+    ],
+    [
+      6,
+      11,
+      27
+    ],
+    [
+      28,
+      33,
+      5
+    ],
+    [
+      30,
+      34,
+      6
+    ],
+    [
+      31,
+      34,
+      10
+    ],
+    [
+      36,
+      37,
+      11
+    ],
+    [
+      19,
+      22,
+      28
+    ],
+    [
+      18,
+      22,
+      29
+    ]
+  ],
+  "stamps": [
+    {
+      "at": [
+        8,
+        7
+      ],
+      "pattern": "player_home"
+    },
+    {
+      "at": [
+        23,
+        13
+      ],
+      "pattern": "nemona_home"
+    },
+    {
+      "at": [
+        17,
+        14
+      ],
+      "pattern": "steps_three"
+    },
+    {
+      "at": [
+        29,
+        21
+      ],
+      "pattern": "steps_three"
+    },
+    {
+      "at": [
+        17,
+        1
+      ],
+      "pattern": "gate"
+    },
+    {
+      "at": [
+        3,
+        7
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        4,
+        12
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        13,
+        3
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        22,
+        7
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        27,
+        8
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        32,
+        7
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        8,
+        17
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        10,
+        20
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        36,
+        17
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        18,
+        24
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        10,
+        28
+      ],
+      "pattern": "tree_pair"
+    },
+    {
+      "at": [
+        31,
+        26
+      ],
+      "pattern": "court"
+    },
+    {
+      "at": [
+        14,
+        6
+      ],
+      "pattern": "fence_vertical"
+    },
+    {
+      "at": [
+        11,
+        6
+      ],
+      "pattern": "fence_short"
+    },
+    {
+      "at": [
+        35,
+        17
+      ],
+      "pattern": "fence_vertical"
+    },
+    {
+      "at": [
+        22,
+        17
+      ],
+      "pattern": "fence_vertical"
+    },
+    {
+      "at": [
+        35,
+        21
+      ],
+      "pattern": "fence_short"
+    }
+  ],
+  "landmarks": {
+    "spawn": [
+      13,
+      12
+    ],
+    "player_home_front": [
+      10,
+      12
+    ],
+    "yard": [
+      13,
+      10
+    ],
+    "nemona_home_front": [
+      27,
+      18
+    ],
+    "nemona_courtyard": [
+      25,
+      20
+    ],
+    "upper_steps": [
+      18,
+      15
+    ],
+    "beach_steps": [
+      30,
+      22
+    ],
+    "beach_court": [
+      34,
+      27
+    ],
+    "beach": [
+      38,
+      28
+    ],
+    "poco_path_approach": [
+      18,
+      2
+    ],
+    "poco_path_seal": [
+      18,
+      1
+    ]
+  }
+}

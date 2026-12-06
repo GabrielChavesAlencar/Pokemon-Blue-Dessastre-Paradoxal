@@ -1,0 +1,37 @@
+name: MapID Paldea second geometry checks
+on:
+  push:
+    branches: [integration/mapid-portable-paldea-geometry-02]
+    paths:
+      - 'qa/mapid_lab/**'
+      - '.github/workflows/mapid-portable-paldea-geometry-02.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'qa/mapid_lab/**'
+      - '.github/workflows/mapid-portable-paldea-geometry-02.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Check reserved identities and closed connections without game assets
+        run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_paldea_area_two.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_paldea_area_three.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_paldea_cortondo.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_paldea_artazon.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_paldea_cabo_poco.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_paldea_los_platos.py' -v
+          echo 'MAPID_PORTABLE_PALDEA_GEOMETRY_02_OK installed=false native=false'

@@ -1,0 +1,665 @@
+{
+  "schema": "blue-mapid-planned-regional-v1",
+  "owner": "paldea",
+  "slug": "sv",
+  "plan": {
+    "path": "docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md",
+    "blob": "6c9b3468ac42caf02382892f4627459843caf731"
+  },
+  "maps": [
+    {
+      "key": "paldea:sv:cabo_poco",
+      "name": "Cabo Poco",
+      "source_code": "C01",
+      "id": 8000,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:los_platos",
+      "name": "Los Platos",
+      "source_code": "C02",
+      "id": 8001,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:mesagoza",
+      "name": "Mesagoza",
+      "source_code": "C03",
+      "id": 8002,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:cortondo",
+      "name": "Cortondo",
+      "source_code": "C04",
+      "id": 8003,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:artazon",
+      "name": "Artazon",
+      "source_code": "C05",
+      "id": 8004,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:levincia",
+      "name": "Levincia",
+      "source_code": "C06",
+      "id": 8005,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:cascarrafa",
+      "name": "Cascarrafa",
+      "source_code": "C07",
+      "id": 8006,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:porto_marinada",
+      "name": "Porto Marinada",
+      "source_code": "C08",
+      "id": 8007,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:zapapico",
+      "name": "Zapapico",
+      "source_code": "C09",
+      "id": 8008,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:medali",
+      "name": "Medali",
+      "source_code": "C10",
+      "id": 8009,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:alfornada",
+      "name": "Alfornada",
+      "source_code": "C11",
+      "id": 8010,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:montenevera",
+      "name": "Montenevera",
+      "source_code": "C12",
+      "id": 8011,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_01",
+      "name": "South Province (Area One)",
+      "source_code": "P01",
+      "id": 8012,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_02",
+      "name": "South Province (Area Two)",
+      "source_code": "P02",
+      "id": 8013,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_03",
+      "name": "South Province (Area Three)",
+      "source_code": "P03",
+      "id": 8014,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_04",
+      "name": "South Province (Area Four)",
+      "source_code": "P04",
+      "id": 8015,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_05",
+      "name": "South Province (Area Five)",
+      "source_code": "P05",
+      "id": 8016,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_06",
+      "name": "South Province (Area Six)",
+      "source_code": "P06",
+      "id": 8017,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_07",
+      "name": "West Province (Area One)",
+      "source_code": "P07",
+      "id": 8018,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_08",
+      "name": "West Province (Area Two)",
+      "source_code": "P08",
+      "id": 8019,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_09",
+      "name": "West Province (Area Three)",
+      "source_code": "P09",
+      "id": 8020,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_10",
+      "name": "East Province (Area One)",
+      "source_code": "P10",
+      "id": 8021,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_11",
+      "name": "East Province (Area Two)",
+      "source_code": "P11",
+      "id": 8022,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_12",
+      "name": "East Province (Area Three)",
+      "source_code": "P12",
+      "id": 8023,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_13",
+      "name": "North Province (Area One)",
+      "source_code": "P13",
+      "id": 8024,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_14",
+      "name": "North Province (Area Two)",
+      "source_code": "P14",
+      "id": 8025,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:province_15",
+      "name": "North Province (Area Three)",
+      "source_code": "P15",
+      "id": 8026,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:player_home",
+      "name": "Casa do jogador",
+      "source_code": "named_area",
+      "id": 8027,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:poco_path",
+      "name": "Poco Path",
+      "source_code": "named_area",
+      "id": 8028,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:inlet_grotto",
+      "name": "Inlet Grotto",
+      "source_code": "named_area",
+      "id": 8029,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:initial_lighthouse",
+      "name": "Farol inicial",
+      "source_code": "named_area",
+      "id": 8030,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:academy",
+      "name": "Academia de Mesagoza",
+      "source_code": "named_area",
+      "id": 8031,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:alfornada_cavern",
+      "name": "Alfornada Cavern",
+      "source_code": "named_area",
+      "id": 8032,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:pokemon_league",
+      "name": "Pokémon League",
+      "source_code": "named_area",
+      "id": 8033,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:asado_desert",
+      "name": "Asado Desert",
+      "source_code": "named_area",
+      "id": 8034,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:colonnade_hollow",
+      "name": "Colonnade Hollow",
+      "source_code": "named_area",
+      "id": 8035,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:casseroya_lake",
+      "name": "Casseroya Lake",
+      "source_code": "named_area",
+      "id": 8036,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:socarrat_trail",
+      "name": "Socarrat Trail",
+      "source_code": "named_area",
+      "id": 8037,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:tagtree_thicket",
+      "name": "Tagtree Thicket",
+      "source_code": "named_area",
+      "id": 8038,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:dalizapa_passage",
+      "name": "Dalizapa Passage",
+      "source_code": "named_area",
+      "id": 8039,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:glaseado_mountain",
+      "name": "Glaseado Mountain",
+      "source_code": "named_area",
+      "id": 8040,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:glaseado_gym",
+      "name": "Glaseado Gym",
+      "source_code": "named_area",
+      "id": 8041,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:south_paldean_sea",
+      "name": "South Paldean Sea",
+      "source_code": "named_area",
+      "id": 8042,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:west_paldean_sea",
+      "name": "West Paldean Sea",
+      "source_code": "named_area",
+      "id": 8043,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:east_paldean_sea",
+      "name": "East Paldean Sea",
+      "source_code": "named_area",
+      "id": 8044,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:north_paldean_sea",
+      "name": "North Paldean Sea",
+      "source_code": "named_area",
+      "id": 8045,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:grasswither_shrine",
+      "name": "Grasswither Shrine",
+      "source_code": "named_area",
+      "id": 8046,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:icerend_shrine",
+      "name": "Icerend Shrine",
+      "source_code": "named_area",
+      "id": 8047,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:groundblight_shrine",
+      "name": "Groundblight Shrine",
+      "source_code": "named_area",
+      "id": 8048,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:firescourge_shrine",
+      "name": "Firescourge Shrine",
+      "source_code": "named_area",
+      "id": 8049,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:zero_gate",
+      "name": "Zero Gate",
+      "source_code": "named_area",
+      "id": 8050,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:area_zero_descent",
+      "name": "Descida da Área Zero",
+      "source_code": "named_area",
+      "id": 8051,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:research_station_1",
+      "name": "Estação de pesquisa 1",
+      "source_code": "named_area",
+      "id": 8052,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:research_station_2",
+      "name": "Estação de pesquisa 2",
+      "source_code": "named_area",
+      "id": 8053,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:research_station_3",
+      "name": "Estação de pesquisa 3",
+      "source_code": "named_area",
+      "id": 8054,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:research_station_4",
+      "name": "Estação de pesquisa 4",
+      "source_code": "named_area",
+      "id": 8055,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:zero_lab",
+      "name": "Zero Lab",
+      "source_code": "named_area",
+      "id": 8056,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:area_zero_underdepths",
+      "name": "Area Zero Underdepths",
+      "source_code": "named_area",
+      "id": 8057,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:segin_base",
+      "name": "Base Segin",
+      "source_code": "named_area",
+      "id": 8058,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:schedar_base",
+      "name": "Base Schedar",
+      "source_code": "named_area",
+      "id": 8059,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:navi_base",
+      "name": "Base Navi",
+      "source_code": "named_area",
+      "id": 8060,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:ruchbah_base",
+      "name": "Base Ruchbah",
+      "source_code": "named_area",
+      "id": 8061,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:caph_base",
+      "name": "Base Caph",
+      "source_code": "named_area",
+      "id": 8062,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:mossui_town",
+      "name": "Mossui Town",
+      "source_code": "named_area",
+      "id": 8063,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:kitakami_road",
+      "name": "Kitakami Road",
+      "source_code": "named_area",
+      "id": 8064,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:apple_hills",
+      "name": "Apple Hills",
+      "source_code": "named_area",
+      "id": 8065,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:wistful_fields",
+      "name": "Wistful Fields",
+      "source_code": "named_area",
+      "id": 8066,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:mossfell_confluence",
+      "name": "Mossfell Confluence",
+      "source_code": "named_area",
+      "id": 8067,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:fellhorn_gorge",
+      "name": "Fellhorn Gorge",
+      "source_code": "named_area",
+      "id": 8068,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:paradise_barrens",
+      "name": "Paradise Barrens",
+      "source_code": "named_area",
+      "id": 8069,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:kitakami_wilds",
+      "name": "Kitakami Wilds",
+      "source_code": "named_area",
+      "id": 8070,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:timeless_woods",
+      "name": "Timeless Woods",
+      "source_code": "named_area",
+      "id": 8071,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:chilling_waterhead",
+      "name": "Chilling Waterhead",
+      "source_code": "named_area",
+      "id": 8072,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:kitakami_hall",
+      "name": "Kitakami Hall",
+      "source_code": "named_area",
+      "id": 8073,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:revelers_road",
+      "name": "Reveler's Road",
+      "source_code": "named_area",
+      "id": 8074,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:loyalty_plaza",
+      "name": "Loyalty Plaza",
+      "source_code": "named_area",
+      "id": 8075,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:oni_mountain",
+      "name": "Oni Mountain",
+      "source_code": "named_area",
+      "id": 8076,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:onis_maw",
+      "name": "Oni's Maw",
+      "source_code": "named_area",
+      "id": 8077,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:dreaded_den",
+      "name": "Dreaded Den",
+      "source_code": "named_area",
+      "id": 8078,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:infernal_pass",
+      "name": "Infernal Pass",
+      "source_code": "named_area",
+      "id": 8079,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:crystal_pool",
+      "name": "Crystal Pool",
+      "source_code": "named_area",
+      "id": 8080,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:blueberry_academy",
+      "name": "Blueberry Academy",
+      "source_code": "named_area",
+      "id": 8081,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:savanna_biome",
+      "name": "Savanna Biome",
+      "source_code": "named_area",
+      "id": 8082,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:coastal_biome",
+      "name": "Coastal Biome",
+      "source_code": "named_area",
+      "id": 8083,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:canyon_biome",
+      "name": "Canyon Biome",
+      "source_code": "named_area",
+      "id": 8084,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:polar_biome",
+      "name": "Polar Biome",
+      "source_code": "named_area",
+      "id": 8085,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:central_plaza",
+      "name": "Central Plaza",
+      "source_code": "named_area",
+      "id": 8086,
+      "state": "reference_only"
+    },
+    {
+      "key": "paldea:sv:chargestone_cavern",
+      "name": "Chargestone Cavern",
+      "source_code": "named_area",
+      "id": 8087,
+      "state": "reference_only"
+    }
+  ],
+  "roles": [
+    {
+      "role": "new_game_start",
+      "map": "paldea:sv:player_home",
+      "scope": "story",
+      "position": null
+    },
+    {
+      "role": "regional_agent_arrival",
+      "map": "paldea:sv:cabo_poco",
+      "scope": "regional",
+      "position": null
+    },
+    {
+      "role": "academy_story",
+      "map": "paldea:sv:academy",
+      "scope": "story",
+      "position": null
+    },
+    {
+      "role": "area_zero_gate",
+      "map": "paldea:sv:zero_gate",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "kitakami_arrival",
+      "map": "paldea:sv:mossui_town",
+      "scope": "local",
+      "position": null
+    },
+    {
+      "role": "blueberry_arrival",
+      "map": "paldea:sv:blueberry_academy",
+      "scope": "local",
+      "position": null
+    }
+  ]
+}

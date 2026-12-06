@@ -1,0 +1,320 @@
+{
+  "format": "blue-mapid-paldea-los-platos-v1",
+  "key": "paldea:sv:los_platos",
+  "map_id": 8001,
+  "width": 38,
+  "height": 30,
+  "roads": [
+    [
+      14,
+      16,
+      23,
+      28
+    ],
+    [
+      14,
+      17,
+      19,
+      22
+    ],
+    [
+      13,
+      17,
+      13,
+      18
+    ],
+    [
+      17,
+      22,
+      12,
+      15
+    ],
+    [
+      20,
+      22,
+      1,
+      11
+    ],
+    [
+      1,
+      13,
+      14,
+      16
+    ],
+    [
+      22,
+      31,
+      11,
+      13
+    ],
+    [
+      9,
+      13,
+      18,
+      20
+    ]
+  ],
+  "plaza": [
+    [
+      14,
+      24,
+      14,
+      20
+    ],
+    [
+      11,
+      13,
+      17,
+      18
+    ],
+    [
+      23,
+      30,
+      11,
+      13
+    ]
+  ],
+  "lagoons": [
+    [
+      25,
+      32,
+      23,
+      25
+    ],
+    [
+      27,
+      31,
+      22,
+      26
+    ]
+  ],
+  "ridges": [
+    [
+      3,
+      14,
+      6
+    ],
+    [
+      4,
+      12,
+      7
+    ],
+    [
+      4,
+      9,
+      20
+    ],
+    [
+      3,
+      8,
+      21
+    ],
+    [
+      18,
+      27,
+      27
+    ],
+    [
+      21,
+      28,
+      28
+    ],
+    [
+      32,
+      35,
+      17
+    ],
+    [
+      34,
+      36,
+      18
+    ]
+  ],
+  "stamps": [
+    {
+      "name": "center",
+      "at": [
+        24,
+        7
+      ]
+    },
+    {
+      "name": "food_cart",
+      "at": [
+        18,
+        9
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        6,
+        9
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        13,
+        8
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        27,
+        3
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        33,
+        7
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        8,
+        24
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        21,
+        21
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        32,
+        26
+      ]
+    },
+    {
+      "name": "tree",
+      "at": [
+        4,
+        24
+      ]
+    },
+    {
+      "name": "bench",
+      "at": [
+        26,
+        21
+      ]
+    },
+    {
+      "name": "bench",
+      "at": [
+        15,
+        18
+      ]
+    },
+    {
+      "name": "north_cap",
+      "at": [
+        21,
+        0
+      ]
+    },
+    {
+      "name": "west_cap",
+      "at": [
+        0,
+        15
+      ]
+    },
+    {
+      "name": "south_cap",
+      "at": [
+        15,
+        29
+      ]
+    }
+  ],
+  "landmarks": {
+    "area_one_south": [
+      15,
+      28
+    ],
+    "plaza": [
+      17,
+      16
+    ],
+    "food_cart_front": [
+      19,
+      11
+    ],
+    "center_front": [
+      27,
+      11
+    ],
+    "healing_front": [
+      27,
+      11
+    ],
+    "shop_front": [
+      29,
+      11
+    ],
+    "tm_front": [
+      25,
+      11
+    ],
+    "pool_bank": [
+      30,
+      21
+    ],
+    "area_one_north": [
+      21,
+      1
+    ],
+    "area_one_west": [
+      1,
+      15
+    ]
+  },
+  "edges": [
+    {
+      "role": "toward_poco_path_via_south_province",
+      "approach": [
+        15,
+        28
+      ],
+      "cap": [
+        15,
+        29
+      ],
+      "target": "paldea:sv:province_01"
+    },
+    {
+      "role": "mesagoza_via_west_road",
+      "approach": [
+        1,
+        15
+      ],
+      "cap": [
+        0,
+        15
+      ],
+      "target": "paldea:sv:province_01"
+    },
+    {
+      "role": "mesagoza_via_north_road",
+      "approach": [
+        21,
+        1
+      ],
+      "cap": [
+        21,
+        0
+      ],
+      "target": "paldea:sv:province_01"
+    }
+  ]
+}
