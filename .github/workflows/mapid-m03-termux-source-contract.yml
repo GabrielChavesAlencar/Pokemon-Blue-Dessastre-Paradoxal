@@ -45,22 +45,43 @@ jobs:
           grep -q '^M03_TERMUX_PREVIEW_NOOP git_invocations=0 writes=0 ' "$RUNNER_TEMP/m03-delivery-noop.log"
           test "$(cat "$game/MapID-Preview-Saves/Game.rxdata")" = fake-save
           test "$(stat -c '%i:%s:%y' "$game/MapID-Preview-Saves/Game.rxdata")" = "$save_before"
-          python3 - "$shared" <<'PY'
-          import errno
+          python3 - "$shared" "$private" <<'PY'
           from pathlib import Path
           import sys
-          from android_m03_termux_preview import promote_no_replace
-          root = Path(sys.argv[1])
-          staged = root / "rename-source"
-          owned = root / "rename-existing"
-          staged.mkdir()
-          owned.mkdir()
+          from android_m03_normal_boot_contract import PREFIX
+          from android_m03_playable_candidate import LABEL, snapshot
+          from android_m03_termux_preview import INCOMING, OWNER, stage_shared
+          from windows_boot import DONOR
+          shared, private = map(Path, sys.argv[1:])
+          name = PREFIX + "bc"*12
+          src = private / name
+          src.mkdir()
+          (src / "MapID-Preview-Saves").mkdir()
+          (src / "Plugins").mkdir()
+          (src / OWNER).write_text("bc"*12 + "\n")
+          (src / "Game.exe").write_bytes(b"synthetic")
+          record = {"label": LABEL, "source": DONOR, "nonce": "bc"*12, "files": snapshot(src)}
+          dest = shared / name
+          dest.mkdir()
+          guard = dest / "foreign"
+          guard.write_bytes(b"must remain unchanged")
+          token = "91"*24
           try:
-              promote_no_replace(staged, owned)
-          except OSError as exc:
-              assert exc.errno == errno.EEXIST
+              stage_shared(shared, src, record, token)
+          except ValueError as exc:
+              assert "not the owned pending transfer" in str(exc)
           else:
-              raise SystemExit("existing directory was unexpectedly replaced")
-          assert staged.is_dir() and owned.is_dir()
+              raise SystemExit("foreign destination unexpectedly accepted")
+          assert guard.read_bytes() == b"must remain unchanged" and not (dest/OWNER).exists()
+          guard.unlink() # This is only the fixture created above.
+          (dest/INCOMING).write_text(token)
+          preserved = dest / "Game.exe"
+          preserved.write_bytes(b"synthetic")
+          before = preserved.stat()
+          assert stage_shared(shared, src, record, token) == dest
+          after = preserved.stat()
+          assert (before.st_ino, before.st_mtime_ns) == (after.st_ino, after.st_mtime_ns)
+          assert (dest/OWNER).is_file() and not (dest/INCOMING).exists()
+          print("M03_TERMUX_EXCLUSIVE_RESUME_OK foreign_refused=true activation_last=true")
           PY
           echo M03_TERMUX_SOURCE_HOST_CONTRACT_OK files_verified=true native_termux=false
