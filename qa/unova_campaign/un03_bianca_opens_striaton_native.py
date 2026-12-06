@@ -18,6 +18,7 @@ from un02_route2_draft import NORTH_CLOSED_EDGE,NORTH_STOP,SOUTH_LANDING,route_d
 from un02_route2_passability import native_walkable,tile_path
 from un03_striaton_dreamyard_preview import CITY_S,CITY_S_IN,route2_seam
 from un01_rival_source import REVISION
+from un01_ib02_original_art import portrait
 from un03_kanto_access_source import IDS
 from un03_kanto_palette_inventory import PREFIX
 from un03_kanto_corridor_draft import OUTSIDE_SHA, source_cases as corridor
@@ -111,6 +112,9 @@ def run():
                            order=len(infos)+1,expanded=False,scroll_x=0,scroll_y=0)
         staged[data/f"Map{map_id:03d}.rxdata"]=serialize(m,EVENT_CLASSES)
     require(len(infos)==209 and 4040 not in infos and 4067 not in infos,"wrong Route 2 test index")
+    portrait_path=game/"Graphics"/"Trainers"/"UNOVAIAN_B1W1_BIANCA.png"
+    if not portrait_path.exists():
+        staged[portrait_path]=portrait("Bianca")
     for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         src=temp/"blue-unova-kanto-mesa"/"x64"/name
         if src.is_file():

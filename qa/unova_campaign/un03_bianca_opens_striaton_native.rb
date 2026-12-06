@@ -47,13 +47,17 @@ module BlueUnovaStriatonGateQA
     Graphics.transition(0)
     n=BlueUnovaFirstN::DONE
     b=BlueUnovaRoute2Bianca::DONE
-    battle_scene=Class.new(Battle::DebugSceneNoVisuals) do
-    def pbCommandMenu(*); 0; end
-    def pbFightMenu(*); raise "move refused" unless yield(0); end
-    def pbBeginCommandPhase
-      @rounds=(@rounds || 0)+1
-      raise "Bianca battle did not finish" if @rounds>24
-    end
+    battle_scene=Class.new(Battle::Scene) do
+      def pbDisplayMessage(*); end
+      def pbDisplayPausedMessage(*); end
+      def pbDisplayBriefMessage(*); end
+      def pbCommandMenu(*)
+        @rounds=(@rounds || 0)+1
+        raise "Bianca battle did not finish" if @rounds>24
+        0
+      end
+      def pbFightMenu(*); raise "move refused" unless yield(0); end
+      def pbChooseTarget(*); 1; end
     end
     BattleCreationHelperMethods.singleton_class.prepend(Module.new do
       define_method(:create_battle_scene) { battle_scene.new }
