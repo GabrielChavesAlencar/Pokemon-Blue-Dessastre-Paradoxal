@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+# Official GitHub-hosted disposable VM only. Verified official Termux only in an isolated Android guest; no games or accounts.
+set -eEuo pipefail
+stage=host_gate
+trap 'printf "M03_GUEST_PREFLIGHT_FAILED stage=%s line=%s\n" "$stage" "$LINENO" >&2' ERR
+[[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+[[ "${RUNNER_OS:-}" == Linux && "${RUNNER_ARCH:-}" == X64 ]]
+[[ $(id -u) != 0 ]]
+[[ -c /dev/kvm && ! -L /dev/kvm ]] || { echo "No actual KVM device"; exit 1; }
+stage=sdk_shell_tools
+sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?official hosted SDK missing}}
+[[ -x "$sdk/platform-tools/adb" ]]
+sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+avdmanager="$sdk/cmdline-tools/latest/bin/avdmanager"
+if [[ ! -x "$sdkmanager" || ! -x "$avdmanager" ]]; then
+  sdkmanager=$(command -v sdkmanager)
+  avdmanager=$(command -v avdmanager)
+  [[ "$(realpath "$sdkmanager")" == "$sdk/"* && "$(realpath "$avdmanager")" == "$sdk/"* ]]
+fi
+[[ -x "$sdkmanager" && -x "$avdmanager" ]]
+emu="$sdk/emulator/emulator"
+adb="$sdk/platform-tools/adb"
+working=$(mktemp -d "${RUNNER_TEMP:?}/m03-kvm-boot.XXXXXXXX")
+export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+export ANDROID_AVD_HOME="$working/avd" ANDROID_USER_HOME="$working/user"
+unset ANDROID_ADB_SERVER_PORT ADB_SERVER_SOCKET
+# The official emulator auto-registers with the default local ADB server.
+# This is a fresh GitHub-hosted runner, not a connected device.
+mkdir -- "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
+boot_log="$working/emulator.log"
+serial=emulator-5556
+pid=
+acl_changed=0
+cleanup() {
+  local code=$?
+  trap - EXIT
+  if [[ $code != 0 ]]; then
+    "$adb" devices | sed -n "/^${serial}[[:space:]]/p" || true
+    if [[ "$stage" == package_service_ready ]]; then
+      timeout 8 "$adb" -s "$serial" logcat -d -b crash -t 40 |
+        grep -E 'FATAL EXCEPTION|system_server|Caused by:|[A-Za-z]+Exception:' |
+        tail -n 12 | cut -c1-225 || true
+    fi
+    if [[ -s "$boot_log" ]]; then
+      grep -Ei "panic|failed|fatal|sys.boot_completed|system_server|boot_progress|adbd" "$boot_log" | tail -n 45 | cut -c1-240 || true
+    fi
+  fi
+  if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi
+  "$adb" kill-server >/dev/null 2>&1 || true
+  if [[ $acl_changed == 1 ]]; then sudo -n setfacl --restore="$working/kvm.acl"; fi
+  exit "$code"
+}
+trap cleanup EXIT
+stage=runner_kvm_access
+if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+  for op in getfacl setfacl; do command -v "$op" >/dev/null || { echo "Missing $op on hosted runner"; exit 1; }; done
+  getfacl -p /dev/kvm >"$working/kvm.acl"
+  sudo -n setfacl -m "u:$(id -un):rw" /dev/kvm
+  acl_changed=1
+fi
+python3 - <<'PY'
+import fcntl, os
+fd = os.open("/dev/kvm", os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+try:
+    assert fcntl.ioctl(fd, 0xAE00, 0) == 12, "Unexpected KVM API"
+finally:
+    os.close(fd)
+PY
+stage=official_emulator_tool
+if [[ ! -x "$emu" ]]; then
+  echo "Installing missing official Android SDK emulator package"
+  "$sdkmanager" --sdk_root="$sdk" --install emulator
+fi
+[[ -x "$emu" ]]
+stage=official_emulator_host_linkage
+# The SDK launcher configures search paths for its bundled qemu libraries.
+# Check only the observed distro library here; verify real linkage through the launcher.
+if ! ldconfig -p | grep -F 'libpulse.so.0' >/dev/null; then
+  echo "Installing missing libpulse0 from Ubuntu for the official emulator"
+  sudo -n apt-get update -qq
+  sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libpulse0
+fi
+ldconfig -p | grep -F 'libpulse.so.0' >/dev/null
+stage=official_emulator_tool
+"$emu" -version
+stage=official_acceleration_check
+check=$("$emu" -accel-check)
+printf '%s\n' "$check"
+grep -Eq 'KVM.*(usable|can be used)' <<<"$check"
+printf '%s\n' 'M03_GUEST_HOST_ACCEL_OK'
+stage=official_android_image
+pkg='system-images;android-35;google_apis;x86_64' # independent Android 15 control
+"$sdkmanager" --sdk_root="$sdk" --install "$pkg"
+stage=avd_creation
+"$avdmanager" create avd -n m03-ci-kvm -k "$pkg" <<<no
+stage=isolated_guest_userdata_capacity
+config="$ANDROID_AVD_HOME/m03-ci-kvm.avd/config.ini"
+[[ -f "$config" && ! -L "$config" ]]
+host_storage_kib=$(df -Pk "$working" | awk 'NR == 2 {print $4}')
+[[ "$host_storage_kib" =~ ^[0-9]+$ ]] && (( host_storage_kib >= 7340032 )) || { echo "Insufficient runner disk for disposable Android data"; exit 1; }
+sed -i '/^disk\.dataPartition\.size[[:space:]]*=/d' "$config"
+printf '\ndisk.dataPartition.size=6144M\n' >> "$config"
+printf 'M03_GUEST_STORAGE_CONFIG host_free_kib=%s requested_userdata_mib=6144\n' "$host_storage_kib"
+stage=adb_start
+listeners=$(ss -H -lnt "( sport = :5037 or sport = :5556 or sport = :5557 )")
+[[ -z "$listeners" ]] || { echo "Existing ADB or emulator listener; refusing to launch"; exit 1; }
+"$adb" start-server
+[[ -z $("$adb" devices | sed -n "2,\$p" | sed "/^$/d") ]]
+stage=guest_memory_budget
+available=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+[[ "$available" =~ ^[0-9]+$ ]] && (( available >= 6291456 )) || { echo "Insufficient hosted memory for a 4096 MiB guest"; exit 1; }
+printf "M03_GUEST_MEMORY host_available_kib=%s guest_mib=4096\n" "$available"
+stage=boot_android
+"$emu" -avd m03-ci-kvm -port 5556 -accel on -memory 4096 -cores 2 -partition-size 6144 -no-window -no-audio -no-snapshot -no-boot-anim -show-kernel -gpu swiftshader >"$boot_log" 2>&1 &
+pid=$!
+until_seconds=$((SECONDS + 420))
+last_state=unseen
+while (( SECONDS < until_seconds )); do
+  kill -0 "$pid" 2>/dev/null || { echo "Emulator exited before Android boot"; exit 2; }
+  if grep -Fq "Kernel panic - not syncing" "$boot_log"; then
+    echo "Android kernel panicked before boot; stopping diagnostic without retry"
+    exit 4
+  fi
+  state=$(timeout 5 "$adb" -s "$serial" get-state 2>/dev/null || :)
+  [[ -n "$state" ]] || state=unregistered
+  if [[ "$state" != "$last_state" ]]; then
+    printf "M03_GUEST_ADB_STATE %s\n" "$state"
+    last_state=$state
+  fi
+  boot=$(timeout 6 "$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || :)
+  if [[ "$boot" == 1 ]]; then
+    abi=$(timeout 8 "$adb" -s "$serial" shell getprop ro.product.cpu.abilist64 | tr -d '\r')
+    [[ ",$abi," == *,x86_64,* ]]
+    response=$(timeout 8 "$adb" -s "$serial" shell echo m03-adb-ok | tr -d '\r')
+    [[ "$response" == m03-adb-ok ]]
+    echo 'M03_GUEST_BOOT_ABI_OK abi=x86_64 adb=true apps_installed=false gameplay=false'
+
+    stage=termux_guest_data
+    guest_data_kib=$("$adb" -s "$serial" shell df -Pk /data | tr -d '\r' | awk 'NR == 2 {print $4}')
+    [[ "$guest_data_kib" =~ ^[0-9]+$ ]]
+    printf 'M03_GUEST_DATA_FREE kib=%s\n' "$guest_data_kib"
+    (( guest_data_kib >= 2617344 )) || { echo "Guest data volume cannot fit the apps and candidate"; exit 1; }
+    [[ "$GITHUB_REF" == refs/heads/qa/mapid-m03-source-bootstrap ]]
+    [[ "$("$adb" devices | sed -n '2,$p' | sed '/^$/d' | cut -f1)" == "$serial" ]]
+    [[ "$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+
+    stage=package_service_ready
+    stable=0
+    previous_pid=
+    until_packages=$((SECONDS + 150))
+    while (( SECONDS < until_packages )); do
+      if probe=$(timeout 8 "$adb" -s "$serial" shell 'getprop sys.boot_completed; pidof system_server; pm path android && pm list packages -3' 2>/dev/null); then
+        clean=$(tr -d '\r' <<<"$probe")
+        mapfile -t state_lines <<<"$clean"
+        server_pid=${state_lines[1]:-}
+        if [[ "${state_lines[0]:-}" == 1 && "$server_pid" =~ ^[0-9]+$ && "${state_lines[2]:-}" == package:/* ]]; then
+          if [[ "$server_pid" == "$previous_pid" ]]; then stable=$((stable + 1)); else stable=1; fi
+          previous_pid=$server_pid
+          if (( stable >= 4 )); then break; fi
+        else
+          stable=0
+          previous_pid=
+        fi
+      else
+        stable=0
+        previous_pid=
+      fi
+      sleep 5
+    done
+    (( stable >= 4 )) || { echo "Android package manager did not stabilize after guest boot"; exit 5; }
+    fresh=$("$adb" -s "$serial" shell pm list packages -3)
+    [[ -z "$(tr -d '\r' <<<"$fresh")" ]]
+    echo 'M03_GUEST_PACKAGE_SERVICE_STABLE checks=4 empty=true'
+
+    stage=official_termux_only
+    [[ "$GITHUB_REF" == refs/heads/qa/mapid-m03-source-bootstrap ]]
+    [[ "$("$adb" devices | sed -n '2,$p' | sed '/^$/d' | cut -f1)" == "$serial" ]]
+    [[ "$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+    shopt -s nullglob
+    apk_files=("$RUNNER_TEMP"/mapid-termux-asset.*/termux-app_v0.118.3+github-debug_x86_64.apk)
+    [[ ${#apk_files[@]} == 1 ]]
+    apk=${apk_files[0]}
+    printf '%s  %s\n' 3550e61f4d9eb49b712fd1bd9519dc37085a4d8eb597c57a340f0a64859b7144 "$apk" |
+      sha256sum --check --status
+    timeout 90 "$adb" -s "$serial" install "$apk"
+    [[ "$("$adb" -s "$serial" shell pm list packages -3 | tr -d '\r')" == package:com.termux ]]
+    "$adb" -s "$serial" shell dumpsys package com.termux | grep -E 'versionName=0\.118\.3[[:space:]]*$' >/dev/null
+    echo 'M03_OFFICIAL_TERMUX_INSTALLED guest_only=true launch_pending=true'
+    stage=termux_front_door
+    termux_activity=$("$adb" -s "$serial" shell cmd package resolve-activity --brief \
+      -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.termux | tr -d '\r' | tail -n 1)
+    [[ "$termux_activity" =~ ^com\.termux/[A-Za-z0-9._]+$ ]]
+    timeout 25 "$adb" -s "$serial" shell am start -W -a android.intent.action.MAIN \
+      -c android.intent.category.LAUNCHER -n "$termux_activity" | tee "$working/termux-front-door.log"
+    grep -Eq '^Status: ok' "$working/termux-front-door.log"
+    timeout 12 "$adb" -s "$serial" shell dumpsys activity activities |
+      grep -E 'topResumedActivity=.*com\.termux/|mResumedActivity=.*com\.termux/' >/dev/null
+    echo 'M03_OFFICIAL_TERMUX_LAUNCHER_OK package=com.termux terminal_command=false source_installed=false'
+    exit 0
+  fi
+  sleep 5
+done
+echo "Timed out waiting for Android boot"
+exit 3
