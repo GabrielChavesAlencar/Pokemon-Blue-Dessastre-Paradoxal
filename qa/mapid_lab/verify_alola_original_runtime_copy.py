@@ -133,12 +133,22 @@ def main():
     # Extract the digest-pinned archive into QA scratch; copy only these three DLLs.
     subprocess.run([str(Path(os.environ["ProgramFiles"])/"7-Zip/7z.exe"),"x",str(renderer),
                     f"-o{mesa}","-y","-bd"],check=True,timeout=120)
+    # Match the known-good hosted installer and earlier native corridor:
+    # OpenGL is required; these two companion DLLs vary by Mesa build.
+    copied=[]
     for n in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         source=mesa/"x64"/n
-        d.need(source.is_file() and not source.is_symlink(),f"missing pinned QA renderer member: {n}")
         target=clone/n
         d.need(not os.path.lexists(target),"unreviewed renderer in runtime copy")
-        shutil.copy2(source,target)
+        if not os.path.lexists(source):
+            continue
+        resolved=source.resolve(strict=True)
+        d.need(resolved.is_relative_to(mesa.resolve(strict=True)) and resolved.is_file(),
+               f"renderer member escapes QA scratch or is not a file: {n}")
+        shutil.copy2(resolved,target)
+        copied.append(n)
+    d.need("opengl32.dll" in copied,"verified CI renderer missing")
+    print("MAPID_ALOLA_QA_RENDERER_MEMBERS",",".join(copied),flush=True)
     profile=scratch/"profile"
     profile.mkdir()
     for sub in ("appdata","local","home","saves"): (profile/sub).mkdir()
