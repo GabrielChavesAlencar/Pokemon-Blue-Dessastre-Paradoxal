@@ -21,7 +21,7 @@ PATHS = tuple("qa/mapid_lab/" + mod + ".py" for mod in MODULES) + (
     "server/ruby_marshal.py",
 )
 ENTRY = "INSTALAR-MAPID-PREVIA.py"
-SOURCE_CHECK = b"""from pathlib import Path
+SOURCE_CHECK = """from pathlib import Path
 import runpy
 import sys
 ROOT = Path(__file__).resolve().parent
@@ -33,7 +33,7 @@ elif not sys.argv[1:]:
     runpy.run_module("android_m03_termux_preview", run_name="__main__")
 else:
     raise SystemExit("Opção inválida.")
-"""
+""".encode("utf-8")
 README = """Candidata NÃO PUBLICADA do MapID Android (prévia de laboratório).
 A pasta contém só código Python. Não inclui jogo, APK, save ou músicas.
 Não é a edição de cinco regiões, nem substitui o atualizador Android estável.
