@@ -1,0 +1,30 @@
+name: Unova - catálogo de recompensa de Lenora
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'qa/unova_campaign/un04_lenora_reward_catalog.py'
+      - '.github/workflows/mapid-unova-un04-lenora-reward-catalog.yml'
+permissions:
+  contents: read
+jobs:
+  reward-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir TM de Retaliate e Basic Badge sem registrar item
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          stock="$RUNNER_TEMP/blue-unova-reward-stock"
+          git init --quiet "$stock"
+          git -C "$stock" fetch --quiet --depth=1 --no-tags https://github.com/HazyCrazy/Pokemon-Decades.git ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$stock" checkout --quiet --detach FETCH_HEAD
+          python3 qa/unova_campaign/un04_lenora_reward_catalog.py
+          git diff --exit-code
