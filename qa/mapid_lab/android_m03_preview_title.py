@@ -21,7 +21,7 @@ CASE = NL.join((b"      when cmd_mapid_preview", b"        return if show_contin
                 b"        @scene.pbEndScene", b"        " + START,
                 b"        Game.start_new", b"        return", b""))
 
-def patch(stock, image):
+def patch(stock, image, *, host_ruby=True):
     need(hashlib.sha256(stock).hexdigest() == SCRIPT_SHA, "wrong preview base")
     original = rows_(stock)
     normal = rows_(image)
@@ -44,7 +44,8 @@ def patch(stock, image):
         need(restored.count(block) == 1, "ambiguous reverse preview edit")
         restored = restored.replace(block, b"", 1)
     need(restored == ui and updated.count(START) == 1, "existing title behavior must remain unchanged")
-    compile_check(updated)
+    if host_ruby:
+        compile_check(updated)
     normal[idx][2] = RubyString(zlib.compress(updated))
     result = b"\x04\x08" + dump(normal)
     need([i for i,(a,b) in enumerate(zip(rows_(image), rows_(result))) if a != b] == [idx],
@@ -95,6 +96,9 @@ def proof(stock):
         root = (Path(tmp) / (PREFIX + nonce)).as_posix()
         normal = build(stock, guard(root, nonce))
         image, ui = patch(stock, normal)
+        portable_base = build(stock, guard(root, nonce), host_ruby=False)
+        need(patch(stock, portable_base, host_ruby=False) == (image, ui),
+             "Termux-only title archive differs from host-Ruby-verified bytes")
         need(image != normal, "preview lacks title route")
         start = ui.index(b"  def pbStartLoadScreen" + NL)
         stop = ui.rfind(b"end" + NL)
@@ -114,7 +118,7 @@ def proof(stock):
             pass
         else:
             raise AssertionError("repatch unexpectedly accepted")
-    print("M03_PREVIEW_TITLE_OK default_decades=unchanged clean_lab=999,10,6 continue=unchanged slot_guard=ok native=false")
+    print("M03_PREVIEW_TITLE_OK default_decades=unchanged clean_lab=999,10,6 continue=unchanged slot_guard=ok native=false portable_bytes_match=true")
 
 if __name__ == "__main__":
     proof(Path(sys.argv[1]).read_bytes())
