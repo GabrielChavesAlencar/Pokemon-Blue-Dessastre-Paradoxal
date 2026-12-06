@@ -46,6 +46,7 @@ module BlueUnovaSkylaGymQA
     QA.start_door(CITY_IN)
     drain(QA.start_interpreter(1))
     QA.require!(QA.position==[4032,34,8],"gym opened without the Skyla's invitation")
+    QA.step(2)
   end
 
 
