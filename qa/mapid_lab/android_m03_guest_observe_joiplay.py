@@ -346,6 +346,38 @@ def inspect(adb):
         tap(choose_button[0])
         remarks.append("opened the JoiPlay executable picker for the staged preview")
         nodes, foreground = snapshot()
+        root_name = found[0].rsplit("/", 1)[-1]
+
+        def picker_rows(titles, row_name):
+            if not (APP + "/.activities.MainActivity" in foreground and
+                    all(a.get("package") == APP for a in nodes)):
+                return []
+            heading = [a for a in nodes if a.get("resource-id") == APP + ":id/md_text_title"]
+            lists = [a for a in nodes if a.get("resource-id") == APP + ":id/list"]
+            if len(heading) != 1 or text_of(heading[0]) not in titles or len(lists) != 1:
+                return []
+            return [a for a in nodes if a.get("resource-id") == APP + ":id/name" and
+                    text_of(a) == row_name and a.get("enabled") == "true"]
+
+        download = picker_rows({"Internal Storage"}, "Download")
+        if len(download) == 1:
+            tap(download[0])
+            remarks.append("navigated the documented picker to Download")
+            nodes, foreground = snapshot()
+            previews = picker_rows({"Download", "/storage/emulated/0/Download", "Internal Storage/Download"},
+                                   root_name)
+            if len(previews) == 1:
+                tap(previews[0])
+                remarks.append("opened the unique verified staged preview directory")
+                nodes, foreground = snapshot()
+                titles = {root_name, found[0], "Download/" + root_name, "Internal Storage/Download/" + root_name}
+                executable = picker_rows(titles, "Game.exe")
+                if len(executable) == 1:
+                    tap(executable[0])
+                    remarks.append("selected only Game.exe in the verified staged preview directory")
+                    nodes, foreground = snapshot()
+                    # If the dialog remains, never confirm an unrelated picker.
+                    # Observe its selected state before committing the selection.
     shown = []
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
