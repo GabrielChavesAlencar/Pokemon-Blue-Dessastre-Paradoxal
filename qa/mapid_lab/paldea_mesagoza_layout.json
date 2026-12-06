@@ -1,0 +1,233 @@
+{
+  "format": "blue-mapid-paldea-mesagoza-a04e-v1",
+  "key": "paldea:sv:mesagoza",
+  "map_id": 8002,
+  "width": 54,
+  "height": 44,
+  "axes": [
+    [
+      23,
+      29,
+      24,
+      42
+    ],
+    [
+      1,
+      52,
+      24,
+      28
+    ],
+    [
+      23,
+      29,
+      9,
+      16
+    ],
+    [
+      20,
+      32,
+      9,
+      11
+    ],
+    [
+      15,
+      37,
+      19,
+      31
+    ],
+    [
+      23,
+      29,
+      17,
+      23
+    ]
+  ],
+  "plaza_ring": [
+    20,
+    32,
+    21,
+    29
+  ],
+  "stairs": [
+    24,
+    28,
+    12,
+    17
+  ],
+  "terrace": [
+    1,
+    52,
+    12,
+    14
+  ],
+  "schoolshell": [
+    20,
+    3
+  ],
+  "trees": [
+    [
+      8,
+      32
+    ],
+    [
+      43,
+      32
+    ],
+    [
+      7,
+      17
+    ],
+    [
+      45,
+      16
+    ],
+    [
+      10,
+      6
+    ],
+    [
+      41,
+      6
+    ]
+  ],
+  "benches": [
+    [
+      17,
+      21
+    ],
+    [
+      35,
+      21
+    ],
+    [
+      17,
+      30
+    ],
+    [
+      35,
+      30
+    ],
+    [
+      20,
+      16
+    ],
+    [
+      31,
+      16
+    ]
+  ],
+  "wall_pillars": [
+    [
+      22,
+      41
+    ],
+    [
+      30,
+      41
+    ],
+    [
+      2,
+      23
+    ],
+    [
+      2,
+      29
+    ],
+    [
+      51,
+      23
+    ],
+    [
+      51,
+      29
+    ]
+  ],
+  "landmarks": {
+    "south_gate": [
+      26,
+      42
+    ],
+    "west_gate": [
+      1,
+      26
+    ],
+    "east_gate": [
+      52,
+      26
+    ],
+    "plaza": [
+      26,
+      25
+    ],
+    "stair_foot": [
+      26,
+      18
+    ],
+    "top_landing": [
+      26,
+      11
+    ],
+    "academy_front": [
+      26,
+      9
+    ],
+    "west_promenade": [
+      13,
+      26
+    ],
+    "east_promenade": [
+      40,
+      26
+    ]
+  },
+  "edges": [
+    {
+      "role": "south_gate",
+      "approach": [
+        26,
+        42
+      ],
+      "cap": [
+        26,
+        43
+      ],
+      "target": "paldea:sv:province_01"
+    },
+    {
+      "role": "west_gate",
+      "approach": [
+        1,
+        26
+      ],
+      "cap": [
+        0,
+        26
+      ],
+      "target": "paldea:sv:province_02"
+    },
+    {
+      "role": "east_gate",
+      "approach": [
+        52,
+        26
+      ],
+      "cap": [
+        53,
+        26
+      ],
+      "target": "paldea:sv:province_03"
+    },
+    {
+      "role": "academy_front",
+      "approach": [
+        26,
+        9
+      ],
+      "cap": [
+        26,
+        8
+      ],
+      "target": "paldea:sv:academy"
+    }
+  ]
+}

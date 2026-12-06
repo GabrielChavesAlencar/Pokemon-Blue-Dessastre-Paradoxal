@@ -1,0 +1,21 @@
+name: MapID Mesagoza terrain and sealed academy walk
+on:
+  push:
+    branches: [qa/mapid-paldea-mesagoza-academy-main]
+    paths: ['qa/mapid_lab/**', '.github/workflows/mapid-paldea-next-portable.yml']
+permissions:
+  contents: read
+jobs:
+  portable:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_paldea_mesagoza test_paldea_a04aa_academy_approach
