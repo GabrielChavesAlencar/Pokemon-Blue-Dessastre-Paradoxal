@@ -5,3 +5,5 @@
 - Rodada Windows seguinte: somente 4012 e Rota 7 (4052), portal com pré-requisito e retorno seguro. A subida e a descida são transferências nativas entre áreas; não comprovam aparência visual final. Sino, Skyla, ginásio e Twist Mountain permanecem inativos.
 
 [Windows 47714688711](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47714688711), job 146288094264, `9899b93`: duas portas e oito mudanças nativas de patamar; o andar do sino não é alcançável a pé antes das escadas. O retorno funciona mesmo sem marca de chegada. Sino, Skyla e acesso a Twist Mountain permaneceram fechados; zero saves. Próximo ensaio da torre: verificar sino e cena de Skyla no roteiro BW1 antes de acoplar o ginásio.
+
+[Windows 47715628538](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47715628538), job 146291090167, `70819db`: três negativas, um pedido, um toque de sino e um convite; oito mudanças nativas de patamar e retorno. O chime é autoral e descartável; o teste confirma o evento, não valida o som ouvido pelo jogador ou estética. Não concedeu Jet nem abriu o ginásio nessa sessão.
