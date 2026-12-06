@@ -292,6 +292,8 @@ PY
       log=$("$adb" -s "$serial" logcat -b main -d -s MapIDTermux:I '*:S' 2>/dev/null || true)
       if grep -F "$token" <<<"$log" >/dev/null; then
         echo 'M03_TERMUX_OFFICIAL_DEPENDENCIES_OK python=true git=true source_installed=false'
+        stage=termux_code_only_entry
+        python3 qa/mapid_lab/android_m03_termux_source_transfer.py "$adb"
         stage=termux_storage_prompt_observation
         focus=$("$adb" -s "$serial" shell dumpsys activity activities |
           grep -E 'topResumedActivity=.*com\.termux/|mResumedActivity=.*com\.termux/' | head -n 1 || true)
