@@ -1,0 +1,23 @@
+name: Unova - retorno a Fennel e C-Gear em fonte
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'qa/unova_campaign/un03_fennel_followup.rb'
+      - 'qa/unova_campaign/test_un03_fennel_followup.rb'
+      - '.github/workflows/mapid-unova-un03-fennel-followup-source.yml'
+permissions:
+  contents: read
+jobs:
+  check-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar retorno, bloqueios e entrega única
+        run: |
+          ruby qa/unova_campaign/test_un03_fennel_followup.rb
+          git diff --exit-code
