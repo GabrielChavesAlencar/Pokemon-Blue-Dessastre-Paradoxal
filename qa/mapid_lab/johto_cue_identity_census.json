@@ -1,0 +1,147 @@
+{
+  "artifact_id": 15597464935,
+  "artifact_sha256": "658cef95da16f319f2c4073d4546e1a52d866dd92c06e8d5410ac5070701b429",
+  "source_sha256": "0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2",
+  "rows": {
+    "85": {
+      "author_label": "Olivine City",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 70,
+      "hierarchy": [
+        85,
+        77,
+        76,
+        1
+      ],
+      "sha256": "f51e824fe5d95fe0067cfbdafa79b74ac3ccef70e399b1732a3bad6d468bcbe6",
+      "tileset": 23,
+      "width": 72
+    },
+    "94": {
+      "author_label": "Olivine Marina",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 67,
+      "hierarchy": [
+        94,
+        85,
+        77,
+        76,
+        1
+      ],
+      "sha256": "09c3579d6747c51881b768d3a331c2d98ed26352d81e3ffd1e61f2e6304812e4",
+      "tileset": 24,
+      "width": 56
+    },
+    "121": {
+      "author_label": "Battle Tower",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 60,
+      "hierarchy": [
+        121,
+        78,
+        76,
+        1
+      ],
+      "sha256": "e52c2be9de550ee95ad950c9bd7d0716454e1168656e5d1a892cc6ed40e25934",
+      "tileset": 23,
+      "width": 52
+    },
+    "122": {
+      "author_label": "Route 41",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 98,
+      "hierarchy": [
+        122,
+        78,
+        76,
+        1
+      ],
+      "sha256": "5a382c62f3bdef1bc84a4496b43fbc42670e246e409a821b0b3182ddfddd1cd6",
+      "tileset": 23,
+      "width": 70
+    },
+    "126": {
+      "author_label": "Whirl Islands B3F",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 82,
+      "hierarchy": [
+        126,
+        122,
+        78,
+        76,
+        1
+      ],
+      "sha256": "fedc07d4634e5126562c27b9b3d47e0a2461d70189d045ae5dc44683cfe863ba",
+      "tileset": 22,
+      "width": 52
+    },
+    "127": {
+      "author_label": "Route 42",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 52,
+      "hierarchy": [
+        127,
+        78,
+        76,
+        1
+      ],
+      "sha256": "9efd2a160038c44acf3326a59314a098985bb75ea5489fee374fd2d276b4c61e",
+      "tileset": 23,
+      "width": 82
+    },
+    "128": {
+      "author_label": "Mt. Mortar",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 100,
+      "hierarchy": [
+        128,
+        127,
+        78,
+        76,
+        1
+      ],
+      "sha256": "9ba5e3e7ceeb2fe001f142b4b3075bb06d0c1189898b2896aba5f85a3f6707b0",
+      "tileset": 22,
+      "width": 110
+    },
+    "129": {
+      "author_label": "Mt. Mortar B1F",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 100,
+      "hierarchy": [
+        129,
+        127,
+        78,
+        76,
+        1
+      ],
+      "sha256": "36005cf656eec585ce3e4b7c11035b7f9d13228c72a73b126b3a4fc273558c36",
+      "tileset": 22,
+      "width": 110
+    },
+    "130": {
+      "author_label": "Mt. Mortar B2F",
+      "direct_transfers": [],
+      "events": 0,
+      "height": 98,
+      "hierarchy": [
+        130,
+        127,
+        78,
+        76,
+        1
+      ],
+      "sha256": "cb18430b7b5314c78682e6bfa79e8f87af837f9012b6a6172a051b118f043db7",
+      "tileset": 22,
+      "width": 90
+    }
+  }
+}
