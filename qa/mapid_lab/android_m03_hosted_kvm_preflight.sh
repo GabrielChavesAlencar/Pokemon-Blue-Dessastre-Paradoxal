@@ -121,6 +121,33 @@ while (( SECONDS < until_seconds )); do
     response=$(timeout 8 "$adb" -s "$serial" shell echo m03-adb-ok | tr -d '\r')
     [[ "$response" == m03-adb-ok ]]
     echo 'M03_GUEST_BOOT_ABI_OK abi=x86_64 adb=true apps_installed=false gameplay=false'
+
+    stage=signed_pair_install
+    [[ "$GITHUB_REF" == refs/heads/qa/mapid-m03-source-bootstrap ]]
+    [[ "$("$adb" devices | sed -n '2,$p' | sed '/^$/d' | cut -f1)" == "$serial" ]]
+    [[ "$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+    [[ -z "$("$adb" -s "$serial" shell pm list packages -3 | tr -d '\r')" ]]
+    pair="$RUNNER_TEMP/m03-guest-official-copy/output"
+    [[ -d "$pair" && "$(realpath "$pair")" == "$pair" ]]
+    printf '%s  %s\n' \
+      9adcd60012a2369fabd48d16d115791159b605508fe459485fc9d9fa7d16012c "$pair/joiplay.apk" \
+      40a1e4ba5e327278c596da29fa33e5cc3f9a53fa56b58fecb8242394827e4236 "$pair/rpgmaker.apk" | sha256sum --check --status
+    timeout 90 "$adb" -s "$serial" install "$pair/joiplay.apk"
+    timeout 90 "$adb" -s "$serial" install "$pair/rpgmaker.apk"
+    installed_pkgs=$("$adb" -s "$serial" shell pm list packages -3 | tr -d '\r' | sort)
+    expected_pkgs=$(printf '%s\n' package:cyou.joiplay.joiplay package:cyou.joiplay.runtime.rpgmaker | sort)
+    [[ "$installed_pkgs" == "$expected_pkgs" ]]
+    "$adb" -s "$serial" shell dumpsys package cyou.joiplay.joiplay | grep -E 'versionName=1\.21\.000(-patreon)?[[:space:]]*
+done
+echo "Timed out waiting for Android boot"
+exit 3
+ >/dev/null
+    "$adb" -s "$serial" shell dumpsys package cyou.joiplay.runtime.rpgmaker | grep -E 'versionName=1\.22\.00(-patreon)?[[:space:]]*
+done
+echo "Timed out waiting for Android boot"
+exit 3
+ >/dev/null
+    echo 'M03_GUEST_SIGNED_PAIR_INSTALLED packages=2 x86_64=true launched=false exported=false'
     exit 0
   fi
   sleep 5
