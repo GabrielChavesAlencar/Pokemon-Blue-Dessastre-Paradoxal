@@ -13,7 +13,7 @@ from stage import serialize
 from build_johto_events import EVENT_CLASSES, command, event_page, ruby
 from un01_rival_source import REVISION
 from un03_kanto_palette_inventory import PREFIX,TILESET_TABLE_SHA
-from un06_chargestone_gallery_layout import CAVES
+from un06_chargestone_gallery_layout import CAVES,probe as gallery_source
 from un06_chargestone_sublevels_layout import probe as storage_source
 from un05_route6_chargestone_contact_layout import probe as route6_source
 from un03_kanto_corridor_draft import OUTSIDE_SHA,source_cases as outdoors_source
@@ -39,7 +39,22 @@ def run():
     packed={}
     aud=storage_source(archive,detached=packed)
     require(aud["surface_unchanged_cells"]==1200 and not aud["stairs_installed"],"wrong dry entry fixture")
-    storage=loads(packed["before"])
+    storage=loads(packed["chargestone_sublevels"])
+    surface={}
+    gallery_source(archive,detached=surface)
+    original=loads(surface["before"]).attrs["@data"].data
+    lower=storage.attrs["@data"]
+    cells=bytearray(lower.data)
+    _,sw,sh,sd,sc=unpack_from("<5I",original)
+    _,lw,lh,ld,lc=unpack_from("<5I",cells)
+    require((sw,sh,sd,sc)==(40,30,3,3600) and (lw,lh,ld,lc)==(66,57,3,11286),
+        "unexpected surface or lower plane dimensions")
+    for layer in range(sd):
+        for y in range(sh):
+            a=20+2*(layer*sw*sh+y*sw)
+            b=20+2*(layer*lw*lh+y*lw)
+            cells[b:b+2*sw]=original[a:a+2*sw]
+    lower.data=bytes(cells)
     src_table=subprocess.check_output(["7z","x","-so",str(archive),PREFIX+"Data/Tilesets.rxdata"],
                                       stderr=subprocess.PIPE,timeout=30)
     require(sha256(src_table).hexdigest()==TILESET_TABLE_SHA,"wrong Kanto cave collision table")
