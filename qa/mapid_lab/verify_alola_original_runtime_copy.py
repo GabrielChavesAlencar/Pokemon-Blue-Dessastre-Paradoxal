@@ -129,12 +129,16 @@ def main():
     renderer=temp/"blue-mapid-verified-mesa.7z"
     d.need(renderer.is_file() and sha(renderer)==MESA_HASH,"hosted renderer pin changed")
     mesa=scratch/"mesa"
+    # The installed 7-Zip did not match slash-separated member filters.
+    # Extract the digest-pinned archive into QA scratch; copy only these three DLLs.
+    subprocess.run([str(Path(os.environ["ProgramFiles"])/"7-Zip/7z.exe"),"x",str(renderer),
+                    f"-o{mesa}","-y","-bd"],check=True,timeout=120)
     for n in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
-        subprocess.run([str(Path(os.environ["ProgramFiles"])/"7-Zip/7z.exe"),"x",str(renderer),
-                        f"-o{mesa}","x64/"+n,"-y","-bd"],check=True,timeout=120)
+        source=mesa/"x64"/n
+        d.need(source.is_file() and not source.is_symlink(),f"missing pinned QA renderer member: {n}")
         target=clone/n
         d.need(not os.path.lexists(target),"unreviewed renderer in runtime copy")
-        shutil.copy2(mesa/"x64"/n,target)
+        shutil.copy2(source,target)
     profile=scratch/"profile"
     profile.mkdir()
     for sub in ("appdata","local","home","saves"): (profile/sub).mkdir()
