@@ -124,12 +124,21 @@ module BlueUnovaChargestoneOpeningComposedQA
     $PokemonGlobal.blue_regions=Marshal.load(Marshal.dump(state))
     inbound=QA.cross(scene,ENTRY)
     frozen=$PokemonGlobal.blue_regions.fetch("field_events").fetch("UNOVA")
-    QA.require!(crystal_position==C::RECESS && frozen.count(C::DONE)==1 &&
-      QA.path_to([19,7]).size==21,"crystal or collision reset on reentry")
+    QA.require!(crystal_position==C::RECESS && frozen.count(C::DONE)==1,"crystal position or stamp reset on reentry")
+    # With Juniper and the opening cast installed, the walk may detour around NPCs.
+    reentry=QA.path_to([19,7])
+    QA.require!(reentry.size.between?(21,35),"unexpected reopened gallery route length")
+    trace=[]
+    reentry.each do |direction|
+      QA.step(direction)
+      trace<<QA.position
+    end
+    QA.require!(trace.include?([4014,*C::ORIGINAL]) && QA.position==[4014,19,7],
+      "reentered player did not actually step through the moved crystal threshold")
     back=QA.cross(scene,EXIT)
     QA.require!([outward,inbound,back].all? { |row| row.fetch("steps")>0 } &&
       QA.position==[4051,21,1] && Dir.empty?(saves),"return failed or unexpected native save")
-    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n2:1:1:3:21")
+    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n2:1:1:3:reentry")
   ensure
     scene.dispose if scene
   end

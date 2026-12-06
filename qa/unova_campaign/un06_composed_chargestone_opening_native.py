@@ -173,7 +173,7 @@ def run():
             proof_lines=note.read_text().splitlines()
             require(len(proof_lines)==2 and proof_lines[0]==nonce and not any((profile/"saves").iterdir()),
                     "missing native proof or unexpected scratch save")
-            require(proof_lines[1]=="2:1:1:3:21","wrong composed warning, reward and crystal receipt")
+            require(proof_lines[1]=="2:1:1:3:reentry","wrong composed warning, reward and crystal receipt")
     finally:
         for p,original in originals.items():
             p.write_bytes(original)
@@ -184,7 +184,7 @@ def run():
     require(all(p.read_bytes()==raw for p,raw in originals.items()) and all(not p.exists() for p in staged),
             "scratch cleanup changed original tables or left files")
     print("UNOVA_UN06_CHARGESTONE_OPENING_CRYSTAL_COMPOSED_NATIVE_SCRATCH_OK",json.dumps({
-        "engine_tested":True,"native_transfers":3,"blocked_controls":3,"trial_walk_steps":21,"auto_slide":False,
+        "engine_tested":True,"native_transfers":3,"blocked_controls":3,"actual_reentry_walk":True,"auto_slide":False,
         "crystal_event_installed":True,"persisted_crystals":1,"same_regional_state":True,"stock_lucky_egg_added":1,"warning_lines":2,"early_n_battles":0,"mistralton_open":False,"temporary_maps":[4014,4051],"stock_maps_unchanged":207,
         "campaign_active":False,"castle_active":False,"archives_or_images_uploaded":0,"scratch_saves":0,
         "published":False},sort_keys=True))
