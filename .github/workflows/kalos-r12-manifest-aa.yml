@@ -1,0 +1,25 @@
+name: Kalos R12 - diagnostico A/A do manifesto
+
+on:
+  push:
+    branches: [qa/kalos-r12-manifest-aa]
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-aa:
+    if: >-
+      github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' &&
+      github.ref == 'refs/heads/qa/kalos-r12-manifest-aa' &&
+      contains(github.event.head_commit.message, '[run-kalos-r12-aa]')
+    runs-on: windows-2022
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: qa/kalos_r12_corridor
+      - name: Comparar duas montagens sem ativar o instalador
+        shell: pwsh
+        run: ./qa/kalos_r12_corridor/run_991_aa.ps1
