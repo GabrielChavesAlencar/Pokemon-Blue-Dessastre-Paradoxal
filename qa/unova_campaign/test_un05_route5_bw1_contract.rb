@@ -10,4 +10,13 @@ choices.each do |s|
 end
 raise "opposing partner battle teams changed" unless m::OPPONENTS.values.map { |r| r[0,3] }==[[:HERDIER,26,1],[:HERDIER,26,0]] &&
   m::OPPONENTS.values.all? { |r| r[4]==:SITRUSBERRY }
+choices.each do |s|
+  partners=m.partner(s)
+  rivals=m.rival(s)
+  raise "wrong Route 5 ally" unless partners.map { |row| row[0,5] }==rivals.map { |row| row[0,5] }
+  raise "ally silently inherited move order" unless partners.zip(rivals).all? { |ally,rival| ally.last!=rival.last && ally.last.sort==rival.last.sort }
+end
+raise "wrong ally starter leads" unless choices.map { |s| m.partner(s).map { |row| row.last.first } }==
+  [%i[PURSUIT BITE QUICKATTACK FLAMECHARGE],%i[PURSUIT BITE QUICKATTACK WATERPULSE],%i[PURSUIT BITE QUICKATTACK MEGADRAIN]]
+puts "UNOVA_UN05_ROUTE5_CHEREN_ALLY_BW1_SOURCE_ONLY ally_variants=3 trainer_slots=12 native_tested=false"
 puts "UNOVA_UN05_ROUTE5_CHEREN_PRESCHOOLERS_BW1_SOURCE_ONLY rival_variants=3 partner_foes=2 native_tested=false"

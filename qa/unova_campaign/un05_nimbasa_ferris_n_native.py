@@ -117,9 +117,15 @@ def run():
             env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"localappdata"),
                        USERPROFILE=str(profile),BLUE_MAPID_PROFILE=str(profile),BLUE_MAPID_NONCE=nonce,
                        GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
-            with (profile/"log.txt").open("xb") as f:
-                rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
-                                  stdout=f,stderr=subprocess.STDOUT,timeout=280,check=False).returncode
+            try:
+                with (profile/"log.txt").open("xb") as f:
+                    rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
+                                      stdout=f,stderr=subprocess.STDOUT,timeout=210,check=False).returncode
+            except subprocess.TimeoutExpired as exc:
+                reports = [profile / n for n in ("trace.txt", "error.txt", "log.txt")]
+                out = "\n".join(path.name + ":\n" + path.read_text(errors="replace")[-3500:]
+                                for path in reports if path.is_file())
+                raise RuntimeError("Ferris Wheel engine timeout; scratch breadcrumbs:\n" + out) from exc
             note=profile/"proof.txt"
             if rc or not note.is_file():
                 detail=profile/"error.txt"

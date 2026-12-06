@@ -18,4 +18,19 @@ module BlueUnovaRoute5BW1
     monkey,evolution=VARIANTS.fetch(chosen)
     [LIEPARD,monkey,TRANQUILL,evolution]
   end
+  # Partner order observed separately in BW1 Route 5; never reuse the rival moves array.
+  PARTNER_MOVES={
+    LIEPARD:%i[PURSUIT TORMENT FAKEOUT FURYSWIPES].freeze,
+    TRANQUILL:%i[QUICKATTACK DETECT AIRCUTTER ROOST].freeze,
+    PANSAGE:%i[BITE SEEDBOMB LEECHSEED FURYSWIPES].freeze,
+    PIGNITE:%i[FLAMECHARGE ROLLOUT ARMTHRUST SMOG].freeze,
+    PANSEAR:%i[BITE FLAMEBURST YAWN FURYSWIPES].freeze,
+    DEWOTT:%i[WATERPULSE FURYCUTTER RAZORSHELL FOCUSENERGY].freeze,
+    PANPOUR:%i[BITE SCALD WATERSPORT FURYSWIPES].freeze,
+    SERVINE:%i[MEGADRAIN LEECHSEED LEAFTORNADO GROWTH].freeze
+  }.freeze
+
+  def self.partner(chosen)
+    rival(chosen).map { |row| row[0,5]+[PARTNER_MOVES.fetch(row[0])] }
+  end
 end

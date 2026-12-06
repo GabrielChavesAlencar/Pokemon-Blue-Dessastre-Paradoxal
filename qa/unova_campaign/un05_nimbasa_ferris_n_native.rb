@@ -2,19 +2,27 @@ module BlueUnovaNimbasaFerrisNQA
   QA=BlueMapIDComposedQA
   EVENT=BlueUnovaNimbasaFerrisN
 
+  def self.breadcrumb(text)
+    File.open(File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"trace.txt"),"ab") { |f| f.puts("#{System.uptime}: #{text}") }
+  end
+
   def self.talk(id,point)
+    breadcrumb("path to actor #{id} from #{QA.position.inspect}")
     QA.path_to(point).each { |direction| QA.step(direction) }
     $game_player.turn_up
     QA.require!(QA.position==[4038,*point] && $game_player.direction==8,"not facing assigned actor from the approach tile")
     $game_player.check_event_trigger_there([0])
     QA.require!($game_map.events.fetch(id).starting,"route action did not start")
+    breadcrumb("actor #{id} facing and starting")
     interpreter=QA.start_interpreter(id)
+    breadcrumb("actor #{id} interpreter ready")
     deadline=System.uptime+100
     while interpreter.running?
       interpreter.update
       QA.require!(!$game_temp.player_transferring && System.uptime<deadline,"unexpected transfer or battle timeout")
       Graphics.update if interpreter.running?
     end
+    breadcrumb("actor #{id} finished")
   end
 
   def self.prove(profile)
@@ -27,6 +35,7 @@ module BlueUnovaNimbasaFerrisNQA
     mod.const_set(:REGISTRY,load_data("Data/blue-unova-ferris-registry.dat"))
     Object.const_set(:BlueRegionData,mod)
     load File.expand_path("Data/blue-unova-ferris-regions.rb",Dir.pwd)
+    breadcrumb("before game initialization")
     Game.initialize
     Game.set_up_system
     infos=load_data("Data/MapInfos.rxdata")
@@ -39,6 +48,7 @@ module BlueUnovaNimbasaFerrisNQA
     $scene=scene
     scene.createSpritesets
     Graphics.transition(0)
+    breadcrumb("map and spriteset ready")
     type=EVENT::TYPE
     unless GameData::TrainerType.exists?(type)
       GameData::TrainerType.register({id:type,real_name:"N QA",gender:0,base_money:0,skill_level:32})
@@ -49,10 +59,12 @@ module BlueUnovaNimbasaFerrisNQA
       def pbDisplayBriefMessage(*); end
       def pbCommandMenu(*)
         @rounds=(@rounds || 0)+1
+        BlueUnovaNimbasaFerrisNQA.breadcrumb("battle menu turn #{@rounds}")
         raise "N's Ferris Wheel battle did not finish" if @rounds>24
         0
       end
       def pbFightMenu(*); raise "move refused" unless yield(0); end
+      def pbDisplayConfirmMessage(message); BlueUnovaNimbasaFerrisNQA.breadcrumb("battle confirmation: #{message}"); false; end
       def pbChooseTarget(*); 1; end
     end
     BattleCreationHelperMethods.singleton_class.prepend(Module.new do
@@ -65,7 +77,9 @@ module BlueUnovaNimbasaFerrisNQA
         actual=foe.party.map { |m| [m.species,m.level,m.gender,m.ability_id,m.moves.map(&:id)] }
         raise "wrong BW1 Ferris Wheel party" unless foe.name=="N" &&
           actual==BlueUnovaNimbasaBW1::PARTIES[:ferris_n] && foe.party.all? { |m| m.item_id.nil? }
+        BlueUnovaNimbasaFerrisNQA.breadcrumb("entering native battle with #{foe.party.size} foes")
         decision=super
+        BlueUnovaNimbasaFerrisNQA.breadcrumb("native battle decided #{decision}")
         $blue_nimbasa_ferris_results<<decision
         decision
       end
@@ -114,6 +128,7 @@ module BlueUnovaNimbasaFerrisNQA
 end
 
 begin
+  BlueUnovaNimbasaFerrisNQA.breadcrumb("QA runtime entered")
   $DEBUG=false
   MessageTypes.load_default_messages if File.file?("Data/messages_core.dat")
   module BlueUnovaNimbasaFerrisNNoModal
