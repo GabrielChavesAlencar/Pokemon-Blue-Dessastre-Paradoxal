@@ -59,7 +59,7 @@ def choose_id(art,passes,priors,used,token,role,used_for_roles):
     distance,uses,id,avg=min(candidates)
     return id,{"tile":id,"directions":passes[id]&15,"priority":priors[id],"rgb":avg,"observed_uses":-uses}
 
-def build_cases(table,art_bytes,donors):
+def build_cases(table,art_bytes,donors,*,detached_output=None):
     art=Image.open(BytesIO(art_bytes)).convert("RGBA")
     original=table[1]
     require(original.attrs["@tileset_name"] in ("Outside",b"Outside"),"unexpected outdoor tile table")
@@ -97,6 +97,8 @@ def build_cases(table,art_bytes,donors):
         require(measured==ports,"unexpected open map perimeter: "+name)
         forward=tile_path(world,table,a,b);back=tile_path(world,table,b,a)
         require(forward==back and forward is not None and forward>=15,"broken path or return: "+name)
+        if detached_output is not None:
+            detached_output[name]=(raw,[walkable(scene,*pt) for pt in coords],a,b,measured,forward)
         result[name]={"size":[w,h],"boundary":[list(pt) for pt in sorted(ports)],
                       "forward_steps":forward,"return_steps":back,"cells_matching":len(coords)}
     require(not walkable(route_drawing(),*NORTH_CLOSED_EDGE),"real Route 2 north must stay closed")
@@ -104,9 +106,7 @@ def build_cases(table,art_bytes,donors):
             "visual_approval":False,"engine_tested":False,"published":False,"map_ids_allocated":0,
             "new_doors_activated":0,"mounted_events":0,"archive_images_emitted":0}
 
-if __name__=="__main__":
-    import sys
-    archive=Path(sys.argv[1]).resolve(strict=True)
+def source_cases(archive,*,detached_output=None):
     validate_archive(archive)
     def member(path,limit):
         raw=subprocess.check_output(["7z","x","-so",str(archive),PREFIX+path],stderr=subprocess.PIPE,timeout=35)
@@ -117,4 +117,10 @@ if __name__=="__main__":
     require(sha256(table).hexdigest()==TILESET_TABLE_SHA and sha256(png).hexdigest()==OUTSIDE_SHA,
             "outdoor source identity drift")
     donor=[loads(member(f"Data/Map{n:03d}.rxdata",550000)) for n in (5,24,25)]
-    print("UNOVA_UN03_KANTO_CORRIDOR_REMAP_SOURCE_ONLY",json.dumps(build_cases(loads(table),png,donor),sort_keys=True))
+    tiles=loads(table)
+    return build_cases(tiles,png,donor,detached_output=detached_output),tiles[1]
+
+if __name__=="__main__":
+    import sys
+    report,_=source_cases(Path(sys.argv[1]).resolve(strict=True))
+    print("UNOVA_UN03_KANTO_CORRIDOR_REMAP_SOURCE_ONLY",json.dumps(report,sort_keys=True))
