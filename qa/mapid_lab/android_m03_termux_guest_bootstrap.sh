@@ -206,6 +206,32 @@ while (( SECONDS < until_seconds )); do
           head -n 1 || true)
       if timeout 12 "$adb" -s "$serial" shell uiautomator dump "$ui_path" >/dev/null 2>&1; then
         ui=$(timeout 6 "$adb" -s "$serial" shell cat "$ui_path" 2>/dev/null || true)
+        if [[ -z "$focus" && "$windows" == *GrantPermissionsActivity* && ! -e "$working/notification-denied" ]]; then
+          button=$(printf '%s' "$ui" | python3 -c '
+import re,sys
+import xml.etree.ElementTree as ET
+raw = sys.stdin.read(280000)
+if not raw.startswith("<?xml") or "<!DOCTYPE" in raw: raise SystemExit(1)
+allowed = {"com.android.permissioncontroller", "com.google.android.permissioncontroller"}
+nodes = [n.attrib for n in ET.fromstring(raw).iter("node") if n.get("package") in allowed]
+messages = [a for a in nodes if a.get("resource-id") == "com.android.permissioncontroller:id/permission_message"
+            and a.get("text") == "Allow Termux to send you notifications?"]
+choices = [a for a in nodes if a.get("resource-id") == "com.android.permissioncontroller:id/permission_deny_button"
+           and a.get("text", "").replace(chr(8217), chr(39)) == "Don"+chr(39)+"t allow"
+           and a.get("enabled") == "true" and a.get("clickable") == "true"]
+if len(messages) != 1 or len(choices) != 1: raise SystemExit(1)
+m = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", choices[0].get("bounds", ""))
+if m is None: raise SystemExit(1)
+x1,y1,x2,y2 = map(int,m.groups())
+if not (0<=x1<x2<=3000 and 0<=y1<y2<=3000): raise SystemExit(1)
+print((x1+x2)//2,(y1+y2)//2)
+' 2>/dev/null || true)
+          if [[ "$button" =~ ^([0-9]+)[[:space:]]+([0-9]+)$ ]]; then
+            "$adb" -s "$serial" shell input tap "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+            printf '%s\n' denied > "$working/notification-denied"
+            echo 'M03_TERMUX_OPTIONAL_NOTIFICATION_DENIED guest_only=true'
+          fi
+        fi
         if [[ -n "$focus" ]] &&
            [[ "$ui" == *'class="com.termux.view.TerminalView"'* || "$ui" == *'resource-id="com.termux:id/terminal_view"'* ]]; then
           ui_ready=1
