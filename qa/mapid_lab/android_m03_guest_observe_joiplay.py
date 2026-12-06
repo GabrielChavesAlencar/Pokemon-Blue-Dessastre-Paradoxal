@@ -84,18 +84,21 @@ def inspect(adb):
         tap(fullscreen_button[0])
         remarks.append("dismissed Android full-screen tutorial")
         nodes, foreground = snapshot()
-    welcome = [a for a in nodes if a.get("package") == APP and
-               a.get("resource-id") == APP + ":id/title" and
-               (a.get("text") or a.get("content-desc") or "").strip() == "Welcome to JoiPlay"]
-    onboarding_next = [a for a in nodes if a.get("package") == APP and
-                       a.get("resource-id") == APP + ":id/next" and
-                       (a.get("text") or a.get("content-desc") or "").strip() == "NEXT" and
-                       a.get("enabled") != "false"]
-    intro_resumed = APP + "/.activities.IntroActivity" in foreground
-    print(f"M03_JOIPLAY_WELCOME_PROBE titles={len(welcome)} next={len(onboarding_next)} intro={int(intro_resumed)}")
-    if len(welcome) == len(onboarding_next) == 1 and intro_resumed:
+    intro_slides = ("Welcome to JoiPlay", "Easy-to-use")
+    def text_of(a):
+        return (a.get("text") or a.get("content-desc") or "").strip()
+    for expected_title in intro_slides:
+        titles = [a for a in nodes if a.get("package") == APP and a.get("resource-id") == APP + ":id/title"]
+        skip_safe = all(a.get("package") == APP or not text_of(a) for a in nodes)
+        onboarding_next = [a for a in nodes if a.get("package") == APP and
+                           a.get("resource-id") == APP + ":id/next" and text_of(a) == "NEXT" and
+                           a.get("enabled") != "false"]
+        intro_resumed = APP + "/.activities.IntroActivity" in foreground
+        if not (len(titles) == len(onboarding_next) == 1 and text_of(titles[0]) == expected_title and
+                intro_resumed and skip_safe):
+            break
         tap(onboarding_next[0])
-        remarks.append("advanced the observed Welcome to JoiPlay screen")
+        remarks.append("advanced the observed informational slide: " + expected_title)
         nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
