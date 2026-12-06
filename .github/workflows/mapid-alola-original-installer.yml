@@ -1,4 +1,4 @@
-name: MapID Alola original installer admission on disposable Windows
+name: MapID Alola gameplay on a disposable copy of the original Windows install
 on:
   push:
     branches: [qa/mapid-alola-original-installer]
@@ -12,7 +12,7 @@ jobs:
   read-only-admission:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-original-installer'
     runs-on: windows-2022
-    timeout-minutes: 82
+    timeout-minutes: 90
     env:
       BLUE_MAPID_ALOLA_HOSTED_ADMISSION: '1'
       PYTHONUTF8: '1'
@@ -59,9 +59,20 @@ jobs:
           $env:PYTHONPATH = "$pwd;$pwd/scripts/regions;$pwd/qa/mapid_lab"
           python -B qa/mapid_lab/verify_alola_original_installer.py "$exe" "$pwd/overlay-audit"
           if ($LASTEXITCODE -ne 0) { throw 'Não houve confirmação de compatibilidade com a instalação original.' }
+      - name: Testar a ida e volta em cópia separada, sem saves ou instalação nova
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = "$pwd;$pwd/scripts/regions;$pwd/qa/mapid_lab"
+          ruby -c qa/mapid_lab/alola_original_runtime_helpers/alola_route03_chain_windows.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
+          python -B qa/mapid_lab/verify_alola_original_runtime_copy.py
+          if ($LASTEXITCODE -ne 0) { throw 'Sem prova nativa na cópia.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mapid-alola-original-installer-qa-receipt
-          path: ${{ runner.temp }}/alola-original-installer-report.json
+          path: |
+            ${{ runner.temp }}/alola-original-installer-report.json
+            ${{ runner.temp }}/alola-original-runtime-native.json
           if-no-files-found: error
           retention-days: 4
