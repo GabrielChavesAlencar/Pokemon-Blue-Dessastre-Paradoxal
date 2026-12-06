@@ -23,10 +23,10 @@ fetch "$base/termux-app_v0.118.3%2Bgithub-debug_sha256sums" "$work/checksums"
 fetch "$base/$encoded" "$work/$leaf"
 [[ $(stat -c '%s' "$work/$leaf") == 35189933 ]]
 expected=$(awk -v f="$leaf" '$2 == f || $2 == "*" f {print $1}' "$work/checksums")
-[[ "$expected" =~ ^[0-9a-fA-F]{64}$ ]]
+[[ "$expected" == 3550e61f4d9eb49b712fd1bd9519dc37085a4d8eb597c57a340f0a64859b7144 ]]
 printf '%s  %s\n' "$expected" "$work/$leaf" | sha256sum --check --status
 java -jar "$jar" verify --print-certs "$work/$leaf" > "$work/signature.txt"
-grep -E '^Signer #1 certificate SHA-256 digest: [a-f0-9]{64}$' "$work/signature.txt"
+grep -xF 'Signer #1 certificate SHA-256 digest: b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1' "$work/signature.txt"
 if grep -qF 'Signer #2 certificate SHA-256 digest:' "$work/signature.txt"; then exit 1; fi
 python3 - "$work/$leaf" <<'PY'
 import sys, zipfile
