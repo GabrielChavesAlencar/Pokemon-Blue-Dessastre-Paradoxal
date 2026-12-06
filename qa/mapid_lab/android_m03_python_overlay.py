@@ -42,8 +42,8 @@ def marshal(value):
     return dumps_simple(value)[2:]
 
 
-def obj(name, **attrs):
-    return RubyObject("RPG::" + name, {"@" + k: v for k, v in attrs.items()})
+def obj(class_name, /, **attrs):
+    return RubyObject("RPG::" + class_name, {"@" + k: v for k, v in attrs.items()})
 
 
 def command(code, *args):
