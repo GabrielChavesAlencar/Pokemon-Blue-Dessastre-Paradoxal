@@ -20,6 +20,13 @@ module BlueM03Observer
     evidence = File.join(root, "M03-Evidence")
     need(File.lstat(evidence).directory? && File.realpath(evidence) == evidence,
          "invalid evidence directory")
+    # Announce the isolated engine process before any test save UI. The
+    # host must corroborate this PID and kernel start ticks independently.
+    pid = Process.pid
+    need(pid.is_a?(Integer) && pid.positive?, "invalid runtime process ID")
+    File.open(File.join(evidence, "ui-start-#{mode}.txt"), File::WRONLY | File::CREAT | File::EXCL, 0o600) do |f|
+      f.write([nonce, boot, pid, mode.to_s].join(",") + "\n")
+    end
     @state = [root, nonce, boot, mode, digest, evidence, slot].freeze
   end
 

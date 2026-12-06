@@ -19,4 +19,5 @@ jobs:
         run: |
           ruby -c qa/mapid_lab/android_m03_explicit_observer.rb
           ruby qa/mapid_lab/test_android_m03_explicit_observer.rb
+          python3 qa/mapid_lab/test_android_m03_kernel_witness.py
           echo 'MAPID_M03_EXPLICIT_OBSERVER_OK synthetic=true armed=false native=false'

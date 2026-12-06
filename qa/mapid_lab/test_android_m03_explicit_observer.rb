@@ -41,6 +41,7 @@ class ExplicitObserverTest < Minitest::Test
 
   def test_save_and_receipt
     O.bind(@root, N, B, mode: :new)
+    assert_equal "#{N},#{B},#{Process.pid},new\n", File.binread(File.join(@evidence,"ui-start-new.txt"))
     assert_empty Dir.children(@saves)
     assert_raises(RuntimeError) { O.after_ui("saved") }
     O.before_save
@@ -55,11 +56,20 @@ class ExplicitObserverTest < Minitest::Test
     File.write(@slot, "synthetic bytes")
     sha = Digest::SHA256.file(@slot).hexdigest
     O.bind(@root, N, B, mode: :continue, digest: sha)
+    assert_equal "#{N},#{B},#{Process.pid},continue\n", File.binread(File.join(@evidence,"ui-start-continue.txt"))
     assert_raises(RuntimeError) { O.before_save }
     assert_raises(RuntimeError) { O.after_ui("saved") }
     O.after_ui("resumed")
     assert_includes File.read(File.join(@evidence,"ui-resumed.txt")), ",resumed,10000,5,6,3,A,1"
     assert_equal sha, Digest::SHA256.file(@slot).hexdigest
+  end
+
+  def test_stale_boot_receipt_refuses_without_overwriting
+    path = File.join(@evidence,"ui-start-new.txt")
+    File.binwrite(path, "old")
+    assert_raises(Errno::EEXIST) { O.bind(@root, N, B, mode: :new) }
+    assert_equal "old", File.binread(path)
+    assert_empty Dir.children(@saves)
   end
 
   def test_rejects_wrong_native_path_and_wrong_map
@@ -71,6 +81,6 @@ class ExplicitObserverTest < Minitest::Test
     O.bind(@root, N, B, mode: :new)
     $game_map.map_id = 999
     assert_raises(RuntimeError) { O.before_save }
-    assert_empty Dir.children(@evidence)
+    assert_equal ["ui-start-new.txt"], Dir.children(@evidence)
   end
 end
