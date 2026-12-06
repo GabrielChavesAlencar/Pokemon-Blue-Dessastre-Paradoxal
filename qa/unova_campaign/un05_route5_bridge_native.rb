@@ -66,7 +66,11 @@ module BlueUnovaRoute5BridgeQA
     QA.path_to([23,7]).each { |d| QA.step(d) }
     $game_player.move_generic(4,true)
     QA.require!(QA.position==[4020,23,7] && !EVENT.lowered?,"raised deck let the player through")
-    witness=[QA.cross(scene,edge(:bridge_to_route))]
+    begin
+      witness=[QA.cross(scene,edge(:bridge_to_route))]
+    rescue RuntimeError=>e
+      raise "#{e.message}; eastern reverse from #{QA.position.inspect}, facing=#{$game_player.direction}, lowered=#{EVENT.lowered?.inspect}, debug=#{$DEBUG.inspect}"
+    end
     side=[EVENT::ROUTE,1,13]
     QA.require!(QA.position==side,"could not return from raised bridge")
     blocked(:route_to_bridge)

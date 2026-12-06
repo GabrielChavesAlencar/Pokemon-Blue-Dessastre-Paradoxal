@@ -51,7 +51,8 @@ module BlueUnovaRoute5Bridge
     route=MOVES[key]
     return false unless route
     mid,x,y,dst,tx,ty,dir=route
-    return false unless at?(mid,x,y) && $game_player.direction==dir
+    # A touch trigger already verified this boundary location. The arrival facing is independent.
+    return false unless at?(mid,x,y)
     forward=[:route_to_bridge,:bridge_to_city].include?(key)
     return false if forward && !lowered?
     $game_temp.player_new_map_id=dst
