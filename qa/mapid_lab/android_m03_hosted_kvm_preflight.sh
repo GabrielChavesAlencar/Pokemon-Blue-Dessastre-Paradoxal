@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
 # Official GitHub-hosted disposable VM only. No APK, game or secret access.
-set -euo pipefail
+set -eEuo pipefail
+stage=host_gate
+trap 'printf "M03_GUEST_PREFLIGHT_FAILED stage=%s line=%s\n" "$stage" "$LINENO" >&2' ERR
 [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
 [[ "${RUNNER_OS:-}" == Linux && "${RUNNER_ARCH:-}" == X64 ]]
 [[ $(id -u) != 0 ]]
 [[ -c /dev/kvm && ! -L /dev/kvm ]] || { echo "No actual KVM device"; exit 1; }
+stage=sdk_shell_tools
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?official hosted SDK missing}}
-[[ -x "$sdk/platform-tools/adb" && -x "$sdk/emulator/emulator" ]]
+[[ -x "$sdk/platform-tools/adb" ]]
 sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
 avdmanager="$sdk/cmdline-tools/latest/bin/avdmanager"
+if [[ ! -x "$sdkmanager" || ! -x "$avdmanager" ]]; then
+  sdkmanager=$(command -v sdkmanager)
+  avdmanager=$(command -v avdmanager)
+  [[ "$(realpath "$sdkmanager")" == "$sdk/"* && "$(realpath "$avdmanager")" == "$sdk/"* ]]
+fi
 [[ -x "$sdkmanager" && -x "$avdmanager" ]]
 emu="$sdk/emulator/emulator"
 adb="$sdk/platform-tools/adb"
@@ -31,6 +39,7 @@ cleanup() {
   exit "$code"
 }
 trap cleanup EXIT
+stage=runner_kvm_access
 if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
   for op in getfacl setfacl; do command -v "$op" >/dev/null || { echo "Missing $op on hosted runner"; exit 1; }; done
   getfacl -p /dev/kvm >"$working/kvm.acl"
@@ -45,14 +54,26 @@ try:
 finally:
     os.close(fd)
 PY
+stage=official_emulator_tool
+if [[ ! -x "$emu" ]]; then
+  echo "Installing missing official Android SDK emulator package"
+  "$sdkmanager" --sdk_root="$sdk" --install emulator
+fi
+[[ -x "$emu" ]]
+"$emu" -version
+stage=official_acceleration_check
 check=$("$emu" -accel-check)
 printf '%s\n' "$check"
 grep -Eq 'KVM.*(usable|can be used)' <<<"$check"
 printf '%s\n' 'M03_GUEST_HOST_ACCEL_OK'
+stage=official_android_image
 pkg='system-images;android-36.1;google_apis;x86_64'
 "$sdkmanager" --sdk_root="$sdk" --install "$pkg"
-printf 'no\n' | "$avdmanager" create avd -n m03-ci-kvm -k "$pkg"
+stage=avd_creation
+"$avdmanager" create avd -n m03-ci-kvm -k "$pkg" <<<no
+stage=adb_start
 "$adb" start-server
+stage=boot_android
 "$emu" -avd m03-ci-kvm -port 5556 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >"$boot_log" 2>&1 &
 pid=$!
 until_seconds=$((SECONDS + 420))
