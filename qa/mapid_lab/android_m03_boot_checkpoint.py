@@ -13,6 +13,9 @@ from windows_boot import RubyString, dump, need
 
 KNOWN_PHASE = {"archive": "archive-loaded", "save_bind": "save-bind-ready"}
 BOOT = re.compile(r"[0-9a-f]{24}", re.ASCII)
+PUBLIC_NONCE = "01" * 12
+PUBLIC_TOKEN = "02" * 12
+PROOF = "MAPID_M03_BOOT_CHECK_SYNTAX"
 
 def checkpoint(root, token, marker):
     need(marker in KNOWN_PHASE.values(), "unknown checkpoint")
@@ -67,18 +70,54 @@ def compose(stock, helper, nonce, token, phase, check):
     need(rows_(data) == payload, "archive verification failed")
     return data
 
+def compile_against_hosted(stock, helper, nonce, token, phase, reference):
+    """Accept only Ruby-checked source with exact rebinding of four string contexts."""
+    from hashlib import sha256
+    from windows_boot import SCRIPT_SHA
+    need(reference.get("marker") == PROOF and reference.get("stock_sha256") == SCRIPT_SHA,
+         "invalid syntax proof")
+    need(phase in KNOWN_PHASE and BOOT.fullmatch(nonce) and BOOT.fullmatch(token)
+         and nonce != token and not {nonce, token} & {PUBLIC_NONCE, PUBLIC_TOKEN},
+         "invalid private diagnostic identity")
+    sources = []
+    compose(stock, helper, PUBLIC_NONCE, PUBLIC_TOKEN, phase, sources.append)
+    wanted = reference["phases"][phase]
+    need([sha256(x).hexdigest() for x in sources] == wanted, "hosted Ruby syntax proof does not match")
+    marker = KNOWN_PHASE[phase].encode("ascii")
+    a, b = PUBLIC_NONCE.encode("ascii"), PUBLIC_TOKEN.encode("ascii")
+    bindings = [
+        (b'"/storage/emulated/0/Download/BlueMapIDM03-' + a + b'"', a, nonce.encode("ascii")),
+        (b'"' + a + b'"', a, nonce.encode("ascii")),
+        (b'"boot-check-' + b + b'-' + marker + b'.txt"', b, token.encode("ascii")),
+        (b'"M03_BOOT_CHECK ' + b + b' ' + marker + b' no_gameplay\\n"', b, token.encode("ascii")),
+    ]
+    expected = []
+    for part in sources:
+        for literal, before, after in bindings:
+            part = part.replace(literal, literal.replace(before, after, 1))
+        need(a not in part and b not in part, "unrecognized diagnostic placeholder")
+        expected.append(part)
+    observed = []
+    result = compose(stock, helper, nonce, token, phase, observed.append)
+    need(observed == expected, "private diagnostic differs from the Ruby-checked sources")
+    return result
+
+
 def main():
     import argparse
+    from hashlib import sha256
     import json
     import subprocess
     from tempfile import TemporaryDirectory
     from android_m03_inert_observer_assembly import compile_check
+    from windows_boot import SCRIPT_SHA
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
     stock = parser.parse_args().stock.read_bytes()
     helper = Path(__file__).with_name("android_m03_explicit_save_root.rb").read_bytes()
-    nonce, token = "01"*12, "02"*12  # public fixtures only
+    nonce, token = PUBLIC_NONCE, PUBLIC_TOKEN
+    proof = {"marker": PROOF, "stock_sha256": SCRIPT_SHA, "phases": {}}
     baseline = rows_(stock)
     for phase, marker in KNOWN_PHASE.items():
         checked = []
@@ -92,6 +131,8 @@ def main():
         need(changes == expected, "other stock section changed")
         need(sum(("M03_BOOT_CHECK "+token+" "+marker).encode() in x for x in checked)==1, "checkpoint ambiguous")
         need(b"never runs Main" in zlib.decompress(next(r[2] for r in result if r[1]==b"Main")), "Main must refuse")
+        proof["phases"][phase] = [sha256(x).hexdigest() for x in checked]
+        compile_against_hosted(stock, helper, "71"*12, "82"*12, phase, proof)
         with TemporaryDirectory() as work:
             run = subprocess.run(["ruby"], cwd=work, input=zlib.decompress(result[0][2]), capture_output=True, timeout=10)
             need(run.returncode==42 and run.stderr.strip()==b"MAPID_M03_SUPERVISED_BOOT_REFUSED"
@@ -103,6 +144,7 @@ def main():
         except ValueError:
             continue
         raise AssertionError("invalid input accepted")
+    print(json.dumps(proof, sort_keys=True))
     print(json.dumps({"marker":"MAPID_M03_BOOT_CHECKS_HOSTED_OK","modes":list(KNOWN_PHASE),
                       "refusals":6,"native":False,"gameplay":False,"exports":0}, sort_keys=True))
 
