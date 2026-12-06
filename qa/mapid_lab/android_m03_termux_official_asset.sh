@@ -27,7 +27,7 @@ expected=$(awk -v f="$leaf" '$2 == f || $2 == "*" f {print $1}' "$work/checksums
 printf '%s  %s\n' "$expected" "$work/$leaf" | sha256sum --check --status
 java -jar "$jar" verify --print-certs "$work/$leaf" > "$work/signature.txt"
 grep -E '^Signer #1 certificate SHA-256 digest: [a-f0-9]{64}$' "$work/signature.txt"
-! grep -F 'Signer #2 certificate SHA-256 digest:' "$work/signature.txt"
+if grep -qF 'Signer #2 certificate SHA-256 digest:' "$work/signature.txt"; then exit 1; fi
 python3 - "$work/$leaf" <<'PY'
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
