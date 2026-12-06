@@ -4,6 +4,7 @@ on:
     branches: [qa/mapid-unova-campaign-unified]
     paths:
       - 'qa/unova_campaign/un03_kanto_palette_inventory.py'
+      - 'qa/unova_campaign/un03_kanto_corridor_draft.py'
       - '.github/workflows/mapid-unova-un03-kanto-source.yml'
 permissions:
   contents: read
@@ -27,5 +28,7 @@ jobs:
           test ! -e "$source_archive"
           trap 'rm -f -- "$source_archive"' EXIT
           curl -fLsS --proto '=https' --proto-redir '=https' --max-time 150 --max-filesize 155411292 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' -o "$source_archive"
-          python3 qa/unova_campaign/un03_kanto_palette_inventory.py "$source_archive"
+          python3 -m venv "$RUNNER_TEMP/blue-unova-un03-python"
+          "$RUNNER_TEMP/blue-unova-un03-python/bin/python" -m pip --disable-pip-version-check install 'Pillow==11.3.0'
+          "$RUNNER_TEMP/blue-unova-un03-python/bin/python" qa/unova_campaign/un03_kanto_corridor_draft.py "$source_archive"
           git diff --exit-code
