@@ -2,6 +2,18 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "2c2939f17120ee65c2b6a9c5e233b6b5f24e8000",
+      "date": "2026-12-06T09:22:13-03:00",
+      "title": "test(johto): confirm grouped cue families and Mt Mortar author identity (#496)",
+      "category": "Testes"
+    },
+    {
+      "sha": "daac6a63f61675b53f01688b60f480243a228e0a",
+      "date": "2026-12-06T09:22:06-03:00",
+      "title": "test(kalos): verify the factory pair and one-time reward contract (#495)",
+      "category": "Testes"
+    },
+    {
       "sha": "73bb54e28761fdc05a124127a14f4de3a3044c3e",
       "date": "2026-12-06T08:51:38-03:00",
       "title": "test(alola): verify separate Verdant trial and Route 3 boundaries (#494)",
