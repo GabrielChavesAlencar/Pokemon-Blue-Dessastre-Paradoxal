@@ -1,3 +1,4 @@
+# ASCII itinerary retry: embedded Ruby does not ship the json standard library.
 name: 'Alola - Rota 3, Meadow e Seaward no Windows'
 run-name: 'Alola Windows: quatro ações e retorno entre Rota 3, Meadow e Seaward'
 on:
