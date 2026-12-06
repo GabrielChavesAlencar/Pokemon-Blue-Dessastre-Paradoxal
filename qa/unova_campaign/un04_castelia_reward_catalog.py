@@ -36,11 +36,23 @@ def audit(stock):
             token=re.search(r"(?im)^\s*Move\s*=\s*([A-Z0-9_]+)",block)
             if name in ("TM76","TM076","YACHEBERRY","SMOKEBALL") or (token and token[1]=="STRUGGLEBUG"):
                 pbs[name]={"file":p.name,"move":token[1] if token else None}
+    moves=loads((stock/"Data"/"moves.dat").read_bytes())
+    require(isinstance(moves,dict),"compiled move registry not recognized")
+    primary=("POISONTAIL","STRUGGLEBUG","PURSUIT","SCREECH","SMACKDOWN","SANDATTACK",
+             "RAZORLEAF","STRINGSHOT","PROTECT","TORMENT","SANDTOMB","ASSURANCE")
+    variants={key:key in moves for key in ("FAINTATTACK","FEINTATTACK")}
+    require(any(variants.values()),"no compiled alias for Faint Attack")
+    species=loads((stock/"Data"/"species.dat").read_bytes())
+    abilities=loads((stock/"Data"/"abilities.dat").read_bytes())
+    require(isinstance(species,dict) and isinstance(abilities,dict),"compiled roster indices not recognized")
+    verified={"moves":{key:key in moves for key in primary},"faint_attack_aliases":variants,
+              "species":{key:key in species for key in ("WHIRLIPEDE","DWEBBLE","LEAVANNY","SANDILE")},
+              "abilities":{key:key in abilities for key in ("POISONPOINT","STURDY","SWARM","INTIMIDATE")}}
     blue_contract=json.loads((ROOT/"data/regions/unova-g05-badges-specials-contract.json").read_bytes())
     badge=[row for row in blue_contract["badges"] if row["badge"]=="INSECT"]
     require(len(badge)==1 and blue_contract["region"]=="UNOVA","wrong Insect Badge identity")
     return {"stock_data_sha256":sha256(raw).hexdigest(),"stock_pbs_files":len(files),
-            "compiled_matches":entries,"pbs_matches":pbs,"insect_contract":badge[0],
+            "compiled_matches":entries,"pbs_matches":pbs,"verified_engine_identifiers":verified,"insect_contract":badge[0],
             "native_tested":False,"reward_bindings_installed":0,"published":False}
 
 if __name__=="__main__":
