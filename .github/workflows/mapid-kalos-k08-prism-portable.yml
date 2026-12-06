@@ -1,0 +1,24 @@
+name: MapID Kalos Prism and Route 14 source guards
+on:
+  push:
+    branches: [qa/mapid-kalos-k08-prism-main]
+    paths: ['qa/mapid_lab/kalos_prism_source/**', '.github/workflows/mapid-kalos-k08-prism-portable.yml']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/battle_polish
+            site/public/data
+      - run: |
+          set -euo pipefail
+          for f in qa/mapid_lab/kalos_prism_source/*.rb; do ruby -c "$f"; done
+          ruby qa/mapid_lab/kalos_prism_source/kalos_campaign_k08_prism.rb
