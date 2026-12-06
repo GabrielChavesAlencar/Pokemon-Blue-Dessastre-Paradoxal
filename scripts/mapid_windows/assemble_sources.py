@@ -19,8 +19,13 @@ def hosted_renderer(scratch, seven):
     value=os.getenv("BLUE_MAPID_SETUP_HOSTED_MESA")
     if not value:
         return None
+    alola_admission_only = (os.getenv("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
+         and os.getenv("GITHUB_EVENT_NAME") == "push"
+         and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
+         and os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-alola-original-installer"
+         and os.getenv("BLUE_MAPID_ALOLA_HOSTED_ADMISSION") == "1")
     need(os.getenv("GITHUB_ACTIONS")=="true" and
-         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2", "refs/heads/qa/mapid-windows-phase3", "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos", "refs/heads/qa/mapid-five-starts-install", "refs/heads/qa/mapid-physical-installer-parity", "refs/heads/qa/mapid-iniciais-hoenn-fixes", "refs/heads/qa/mapid-regional-opening-audio"),
+         (alola_admission_only or os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2", "refs/heads/qa/mapid-windows-phase3", "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos", "refs/heads/qa/mapid-five-starts-install", "refs/heads/qa/mapid-physical-installer-parity", "refs/heads/qa/mapid-iniciais-hoenn-fixes", "refs/heads/qa/mapid-regional-opening-audio")),
          "Software renderer override is only for this hosted Lab workflow.")
     src=all_parents(Path(value)).resolve(strict=True)
     need(src==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)/"blue-mapid-verified-mesa.7z" and
