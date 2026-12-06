@@ -1,0 +1,27 @@
+name: MapID Alola sealed Seaward dry entrance
+on:
+  push:
+    branches: [qa/mapid-alola-seaward-dry-approach]
+    paths:
+      - 'qa/mapid_lab/*alola_seaward_approach*'
+      - '.github/workflows/mapid-alola-seaward-dry-approach.yml'
+permissions:
+  contents: read
+jobs:
+  dry-approach:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Validate source geometry and reserved entrance caps
+        run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_alola_seaward_approach.py -v
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/alola_seaward_approach.py

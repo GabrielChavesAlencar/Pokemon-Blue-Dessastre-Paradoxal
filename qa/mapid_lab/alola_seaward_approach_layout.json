@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "scope": "sealed_seaward_dry_approach",
+  "reference_id": 6037,
+  "key": "alola:usum:seaward_cave",
+  "size": [
+    34,
+    26
+  ],
+  "caps": {
+    "meadow": {
+      "map": 6036,
+      "edge": [
+        25,
+        0
+      ],
+      "approach": [
+        25,
+        1
+      ],
+      "enabled": false
+    },
+    "lower_cave": {
+      "edge": [
+        12,
+        25
+      ],
+      "approach": [
+        12,
+        24
+      ],
+      "enabled": false
+    }
+  },
+  "anchors": {
+    "arrival_shelf": [
+      25,
+      4
+    ],
+    "upper_bend": [
+      21,
+      6
+    ],
+    "story_pocket": [
+      11,
+      15
+    ],
+    "lower_ledge": [
+      12,
+      21
+    ]
+  },
+  "sources": {
+    "gameplay_reference": "https://www.youtube.com/watch?v=o7u0QDJcxTQ",
+    "palette_reference": "Mt. Moon 1F, Map036 from the already pinned Kanto FRLG source",
+    "design_note": "Original dry opening interpretation; not a redraw of official geometry. Lower chamber and passage toward Kala'e Bay (6038) are not built."
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BWWWWWWWWWWWWWWWWWWWWWWW...WWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWWWW...WWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWWWW...WWWWWWB",
+    "BWWWWWWWWWWWWWWWWWW..........OWWWB",
+    "BWWWWWWWWWWWWWWWWWW..........OWWWB",
+    "BWWWWWWWWWWWWWWW..............WWWB",
+    "BWWWWWWWWWWWWWWW.........O....WWWB",
+    "BWWWWWWWWWWWWWWW.........O....WWWB",
+    "BWWWWWWWWWWWWW...O.....WWWWWWWWWWB",
+    "BWWWWWWWWWWWWW.........WWWWWWWWWWB",
+    "BWWWWWWWWWWWWW....WWWWWWWWWWWWWWWB",
+    "BWWWWWW............WWWWWWWWWWWWWWB",
+    "BWWWWWW............WWWWWWWWWWWWWWB",
+    "BWWWW..O...........WWWWWWWWWWWWWWB",
+    "BWWWW..O...........WWWWWWWWWWWWWWB",
+    "BWWWW..O...........WWWWWWWWWWWWWWB",
+    "BWWWW..............WWWWWWWWWWWWWWB",
+    "BWWWW...O.....WWWWWWWWWWWWWWWWWWWB",
+    "BWWWW...O.....WWWWWWWWWWWWWWWWWWWB",
+    "BWWWW.........WWWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWW.....WWWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWW...WWWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWW...WWWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWW...WWWWWWWWWWWWWWWWWWWB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}
