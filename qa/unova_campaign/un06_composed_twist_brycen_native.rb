@@ -138,6 +138,16 @@ module BlueUnovaUN06ComposedD
     t.party.map { |p| [p.species,p.level,p.gender,p.ability_id,p.item_id,p.moves.map(&:id)] }
   end
 
+  def self.drain_arrival
+    it=QA.start_interpreter(2)
+    deadline=System.uptime+4
+    while it.running?
+      it.update
+      QA.require!(!$game_temp.player_transferring && System.uptime<deadline,"arrival trigger stalled")
+      Graphics.update if it.running?
+    end
+  end
+
   def self.prove(profile)
     saves=File.realpath(File.join(profile,"saves"))
     QA.require!(Dir.empty?(saves),"save profile not empty")
@@ -171,13 +181,7 @@ module BlueUnovaUN06ComposedD
       QA.step(8)
       QA.start_door(STAMP)
     end
-    it=QA.start_interpreter(2)
-    deadline=System.uptime+4
-    while it.running?
-      it.update
-      QA.require!(!$game_temp.player_transferring && System.uptime<deadline,"arrival trigger stalled")
-      Graphics.update if it.running?
-    end
+    drain_arrival
     QA.require!(flags["UNOVA"]==[BlueUnovaTwistGate::SURF_PAID,ICE::ARRIVED] &&
       [2,4,6,8].none? { |d| $game_map.passableStrict?(20,0,d) || $game_map.passableStrict?(43,15,d) },
       "Icirrus was not earned through the native arrival or a later route is open")
@@ -271,6 +275,10 @@ module BlueUnovaUN06ComposedD
     QA.require!(distances==[11,17,5,6,6,5,17,11] && enter.fetch("steps")>0 && exit.fetch("steps")>0 &&
       QA.position==[4024,22,6] && (Dir.children(saves)-["Game.rxdata"]).empty?,
       "Brycen roundtrip or controlled profile failed")
+    # The south exit is reached through the arrival event's own tile.
+    QA.start_door(STAMP)
+    drain_arrival
+    QA.require!(flags["UNOVA"].count(ICE::ARRIVED)==1,"walking the return repeated the arrival mark")
     final=QA.cross(scene,TWIST_OUT)
     QA.require!(arrival.fetch("steps")>0 && final.fetch("steps")>0 && QA.position==[4069,44,8] &&
       $PokemonGlobal.blue_regions.equal?(state) && flags["UNOVA"].include?(ICE::ARRIVED) &&
