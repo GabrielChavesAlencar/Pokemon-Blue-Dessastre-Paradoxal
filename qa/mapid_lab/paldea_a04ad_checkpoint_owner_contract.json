@@ -1,0 +1,75 @@
+{
+  "schema": "paldea-a04ad-checkpoint-owner-v1",
+  "mode": "reference_only",
+  "creates_checkpoint": false,
+  "changes_save": false,
+  "production_policy_changed": false,
+  "real_regional_owner_verified": false,
+  "real_local_fallback_certified": false,
+  "geometry": {
+    "map_id": 8001,
+    "map_name": "Los Platos",
+    "counter": [
+      27,
+      10
+    ],
+    "nurse_event_id": 201,
+    "approach": [
+      27,
+      11
+    ],
+    "facing": 8,
+    "exit_step": [
+      27,
+      12
+    ],
+    "counter_tile": 1430,
+    "sprite": "NPC_SV_Nurse",
+    "call": "PaldeaLosPlatosCenter.interact",
+    "road_origin": [
+      8012,
+      36,
+      27
+    ]
+  },
+  "roots": {
+    "kanto_fallback": {
+      "source": 11,
+      "id": 282,
+      "point": [
+        282,
+        7,
+        8,
+        2
+      ]
+    },
+    "decades_revision": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+    "following_startover_git_blob": "07608038b9f1b85c313b56986e243e45b0fd5e2c",
+    "following_source": "Plugins/Following Pokemon EX/New Event Type/Misc.rb",
+    "nurse_git_blob": "48738162e9611f377cae56a40ca4d8cb76862a69",
+    "road_and_nurse_run": 47383173352,
+    "legacy_guard_refusal_run": 47494254130
+  },
+  "active_chain": [
+    "BlueRegionalRespawn::NativeCheckpoints",
+    "Following Pokemon EX wrapper",
+    "Essentials pbStartOver (via active wrapper, not called directly)"
+  ],
+  "cases": [
+    "legacy_kanto",
+    "fresh_paldea",
+    "verified_travel",
+    "unverified_visitor",
+    "validated_native_nurse",
+    "existing_owned_checkpoint",
+    "owned_fallback_without_nurse",
+    "no_safe_point"
+  ],
+  "no_mutations": [
+    "install",
+    "camera_or_teleport",
+    "checkpoint",
+    "game_save",
+    "registry"
+  ]
+}
