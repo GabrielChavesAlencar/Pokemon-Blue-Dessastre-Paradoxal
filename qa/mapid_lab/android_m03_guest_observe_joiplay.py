@@ -125,6 +125,31 @@ def inspect(adb):
             remarks.append("accepted JoiPlay terms in the disposable guest only")
             print("M03_JOIPLAY_GUEST_TERMS_ACCEPTED scope=disposable account_used=false", flush=True)
             nodes, foreground = snapshot()
+    if os.getenv("M03_ALLOW_JOIPLAY_PRIVACY_ON_DISPOSABLE_GUEST") == "yes":
+        def privacy_control(resource):
+            return [a for a in nodes if a.get("package") == APP and
+                    a.get("resource-id") == APP + ":id/" + resource]
+        title, label, checks = (privacy_control(name) for name in ("tosTitleText", "tosCheckBoxText", "tosCheckBox"))
+        if (len(title) == len(label) == len(checks) == 1 and text_of(title[0]) == "Privacy Policy"
+                and text_of(label[0]) == "I accept Privacy Policy."
+                and APP + "/.activities.IntroActivity" in foreground):
+            check = checks[0]
+            need(check.get("clickable") == "true" and check.get("enabled") == "true" and
+                 check.get("checkable") == "true" and check.get("checked") == "false",
+                 "the observed JoiPlay privacy checkbox is not fresh and enabled")
+            tap(check)
+            nodes, foreground = snapshot()
+            title, label, checks, next_button = (privacy_control(name) for name in
+                                                 ("tosTitleText", "tosCheckBoxText", "tosCheckBox", "next"))
+            need(len(title) == len(label) == len(checks) == len(next_button) == 1 and
+                 text_of(title[0]) == "Privacy Policy" and
+                 text_of(label[0]) == "I accept Privacy Policy." and checks[0].get("checked") == "true" and
+                 text_of(next_button[0]) == "NEXT" and next_button[0].get("enabled") == "true" and
+                 APP + "/.activities.IntroActivity" in foreground, "privacy checkbox result was not verified")
+            tap(next_button[0])
+            remarks.append("accepted JoiPlay privacy policy in the disposable guest only")
+            print("M03_JOIPLAY_GUEST_PRIVACY_ACCEPTED scope=disposable account_used=false", flush=True)
+            nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
