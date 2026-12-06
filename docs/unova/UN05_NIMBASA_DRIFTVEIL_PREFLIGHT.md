@@ -27,3 +27,13 @@ O [ginásio de Nimbasa no BW1](https://bulbapedia.bulbagarden.net/wiki/Nimbasa_G
 [Ubuntu 47706601427](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47706601427), job 146262455132, `8b66250`: exterior de Nimbasa 46×38 com 1.748 células conferidas; cinco passos até o ponto do resgate, parque, Musical e ginásio com volta, Rota 5 fechada e nenhum evento montado.
 
 [Ubuntu 47706708899](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47706708899), job 146262795056, `ff7a686`: bicicleta e Ultra Ball originais identificadas. Volt Switch aparece em TM43/TM048, mas os dois são consumíveis no motor fixado (FieldUse 5); Bulldoze aparece em TM83/TM028 e também são consumíveis. Os IDs TM72/TM072 e TM78/TM078 são outros golpes no catálogo. Use aliases locais reutilizáveis em QA para as recompensas BW1, se necessário; não substitua itens existentes. Nenhum item foi concedido nesse teste.
+
+## Driftveil: fontes BW1 para a ordem do capítulo
+
+- [Rota 5 e ponte](https://bulbapedia.bulbagarden.net/wiki/Appendix:Black_and_White_walkthrough/Section_6): batalha local de Cheren, apresentação de Alder, dupla dos dois pré-escolares, depois Elesa pede a abertura da ponte. Não reutilizar a dupla de Wellspring; ainda precisamos identificar e testar esse parceiro local.
+- [Cold Storage](https://bulbapedia.bulbagarden.net/wiki/Cold_Storage): contêiner de Zinzolin e gelo BW1, não o PWT do BW2. Apenas o prédio funcional; nenhuma casa de NPC sem função.
+- [Clay BW1](https://www.serebii.net/blackwhite/gyms.shtml): Krokorok 29 com Intimidate, Palpitoad 29 com Swift Swim, Excadrill 31 com Sand Rush, todos machos sem item. O ginásio usa elevadores e vigas. A insígnia Quake vem na vitória, mas a TM de Bulldoze chega no contato posterior perto de Chargestone Cave. Preserve a entrega separada; o catálogo stock não oferece uma TM reutilizável com esse golpe, apenas TRs. Nenhum elevador, batalha, insígnia ou item montado por esse teste de fonte.
+
+[Windows 47706760279](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47706760279), job 146262953827, `b4aaddd`: as três equipes da Bianca foram construídas e a variante Snivy realmente perdeu e venceu em revanche; duas travessias físicas na passagem norte de Castelia e retorno sem marcas, Nimbasa/deserto fechados. Efeitos de Castelia preparados nesse contexto. Rodadas de preparação anteriores não substituem esta confirmação.
+
+[Ubuntu 47706837885](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47706837885), job 146263202166, `4870f2a`: 1.672 células de cinco plataformas Kanto e dois desvios em fonte. Não há carrinho funcionando nem Elesa no motor nesse resultado.
