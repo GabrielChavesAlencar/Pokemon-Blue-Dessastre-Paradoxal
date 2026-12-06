@@ -453,6 +453,18 @@ def inspect(adb):
                 tap(version_next[0])
                 remarks.append("confirmed a QA-only version label in the disposable JoiPlay catalog")
                 nodes, foreground = snapshot()
+    if remarks and remarks[-1] == "confirmed a QA-only version label in the disposable JoiPlay catalog":
+        optional_icon = [a for a in nodes if a.get("package") == APP and
+                         a.get("resource-id") == APP + ":id/dialog_addgame_icon_textview" and
+                         text_of(a) == "Please choose an image for game icon. PNG, JPG, ICO and WEBP files are supported. (Optional)"]
+        skip_icon = [a for a in nodes if a.get("package") == APP and
+                     a.get("resource-id") == APP + ":id/md_button_positive" and
+                     text_of(a) == "NEXT" and a.get("enabled") == a.get("clickable") == "true"]
+        if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+                len(optional_icon) == len(skip_icon) == 1):
+            tap(skip_icon[0])
+            remarks.append("skipped the optional catalog icon without selecting files")
+            nodes, foreground = snapshot()
     shown = []
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
