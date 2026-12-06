@@ -1,0 +1,24 @@
+name: MapID Android boot checkpoint synthetic control
+on:
+  push:
+    branches: ['qa/mapid-m03-joiplay-pilot-source']
+    paths:
+      - 'qa/mapid_lab/test_android_m03_boot_checkpoint_control.py'
+      - '.github/workflows/mapid-m03-boot-checkpoint-control.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+          sparse-checkout-cone-mode: true
+      - name: Check the real archive guard in a synthetic Ruby profile
+        run: |
+          python3 qa/mapid_lab/test_android_m03_boot_checkpoint_control.py
+          echo 'MAPID_M03_ARCHIVE_CONTROL_OK tests=5 native=false device=false gameplay=false'
