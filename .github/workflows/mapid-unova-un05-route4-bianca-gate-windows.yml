@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
     paths:
+      - 'qa/unova_campaign/un05_route4_kanto_layout.py'
       - '.github/workflows/mapid-unova-un05-route4-bianca-gate-windows.yml'
       - 'qa/unova_campaign/un05_route4_bianca_gate_native.py'
       - 'qa/unova_campaign/un05_route4_bianca_gate_native.rb'

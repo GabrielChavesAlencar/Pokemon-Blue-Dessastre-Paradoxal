@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
     paths:
+      - 'qa/unova_campaign/un05_route4_kanto_layout.py'
       - 'qa/unova_campaign/un05_nimbasa_kanto_layout.py'
       - '.github/workflows/mapid-unova-un05-nimbasa-layout.yml'
 permissions:

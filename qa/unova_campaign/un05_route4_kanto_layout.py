@@ -92,7 +92,7 @@ def probe(archive,*,detached=None):
             "source geometry mask differs")
     require(not any(native_walkable(world,tiles,x) for x in (NORTH,WEST)),"unproven destination opened")
     walks={}
-    for name,a,b in (("return_threshold",SOUTH_IN,SOUTH),("south_checkpoint",SOUTH_IN,BIANCA),
+    for name,a,b in (("return_threshold",SOUTH_IN,SOUTH),("south_checkpoint",SOUTH_IN,SOUTH_CHECKPOINT),
                      ("cheren_checkpoint",SOUTH_CHECKPOINT,CHEREN),("nimbasa_approach",CHEREN,NORTH_STOP),
                      ("desert_approach",CHEREN,DESERT_STOP)):
         n=tile_path(world,tiles,a,b)
