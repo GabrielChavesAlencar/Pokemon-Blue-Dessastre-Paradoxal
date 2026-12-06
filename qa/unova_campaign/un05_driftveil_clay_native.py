@@ -22,7 +22,7 @@ from un03_kanto_gym_source import GYM_SHA,source_cases as gym_source
 from struct import pack_into,unpack_from
 from author_sinnoh_playable_j10 import build_rxdata
 from generate_sinnoh_original_j10a import FENCE,FLOWERS,GRASS,LAMP,PATH,ROCK,TREE,WATER
-from un01_ib02_original_art import ROLES,portrait,walking
+from un01_ib02_original_art import Canvas,ROLES,portrait,walking
 from windows_boot import patch
 
 HELPER = ROOT / "qa/mapid_lab/unova_lab_native_doors.rb"
@@ -85,8 +85,8 @@ def run():
     for layer,tile in enumerate((choices["path"]["tile"],0,0)):
         pack_into("<H",raw,20+2*(layer*w*h+7*w+30),tile)
     terrain.data=bytes(raw)
-    def transfer_page(mid,tx,ty,facing,touch,condition=None):
-        page=event_page(warp=(mid,tx,ty),touch=touch)
+    def transfer_page(mid,tx,ty,facing,touch,condition=None,sprite=""):
+        page=event_page(warp=(mid,tx,ty),touch=touch,sprite=sprite)
         transfer=command(201,0,mid,tx,ty,facing,0)
         term=command(0)
         if condition:
@@ -99,11 +99,21 @@ def run():
         world.attrs["@events"][eid]=ruby("RPG::Event",id=eid,name=b"UN05 QA Driftveil gym",x=x,y=y,pages=[page])
     put(city,1,30,7,transfer_page(4021,7,36,8,True,"BlueUnovaDriftveilLifts.gym_open?"))
     put(gym,1,7,37,transfer_page(4019,30,8,2,True))
+    lever="BlueUnovaDriftveilLiftControl"
+    icon=Canvas(256,256,2)
+    for iy in range(4):
+        for ix in range(4):
+            bx,by=ix*32,iy*32
+            for dx,dy,w,h,color in ((8,14,16,17,"242633"),(9,15,14,15,"67717e"),
+                                    (11,17,10,10,"39404d"),(13,19,6,5,"cd9c46"),
+                                    (18,19,2,3,"f0d784"),(8,29,16,2,"333441")):
+                icon.rect(bx+dx,by+dy,w,h,color)
+    staged[game/"Graphics"/"Characters"/(lever+".png")]=icon.png()
     coords=(("entry",9,31,17,28,18,28,7,34),("mine",22,24,30,22,31,22,17,28),
             ("beam",36,19,28,14,27,14,30,22),("lower",23,12,14,8,13,8,28,14))
     for i,(label,x,y,tx,ty,bx,by,rx,ry) in enumerate(coords):
-        put(gym,2+i,x,y-1,transfer_page(4021,tx,ty,8,False,"BlueUnovaDriftveilLifts.request(:"+label+")"))
-        put(gym,6+i,bx,by-1,transfer_page(4021,rx,ry,2,False))
+        put(gym,2+i,x,y-1,transfer_page(4021,tx,ty,8,False,"BlueUnovaDriftveilLifts.request(:"+label+")",sprite=lever))
+        put(gym,6+i,bx,by-1,transfer_page(4021,rx,ry,2,False,sprite=lever))
     sprite="BlueUnovaQAClayGym"
     put(gym,10,10,4,event_page(script="BlueUnovaDriftveilClay.play",sprite=sprite))
     ROLES["ClayQA"]=("504436","d8c3a6","99633f","c59161","494131","cap")
