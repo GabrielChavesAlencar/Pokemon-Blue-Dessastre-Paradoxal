@@ -14,11 +14,12 @@ from tempfile import TemporaryDirectory
 
 from android_m03_normal_boot_contract import NAMES, PREFIX, build, guard
 from android_m03_python_overlay import build as build_overlay
+from android_m03_preview_title import patch as patch_preview_title
 from android_m03_source_bootstrap import INDEX_SHA, MAP_SHA, fetch, need, plain, sha
 from compose_android_m03_boot_probe import entries, profiles
 from windows_boot import DONOR
 
-LABEL = "blue-mapid-android-playable-candidate-qa-v1"
+LABEL = "blue-mapid-android-playable-candidate-qa-v2"
 SAVE = "MapID-Preview-Saves"
 MUST = {"Game.exe", "Game.ini", "mkxp.json", "Data/Scripts.rxdata", "Data/Tilesets.rxdata"}
 
@@ -87,7 +88,10 @@ def prepare(donor, overlay, bundle):
         need(plain(path) and (path.name == "MapInfos.rxdata" or not target.exists()), "overlay collision")
         shutil.copyfile(path, target)
     script = root / "Data/Scripts.rxdata"
-    script.write_bytes(build(script.read_bytes(), guard("/storage/emulated/0/Download/" + name, nonce)))
+    stock = script.read_bytes()
+    normal = build(stock, guard("/storage/emulated/0/Download/" + name, nonce))
+    preview, _ = patch_preview_title(stock, normal)
+    script.write_bytes(preview)
     conf = root / "mkxp.json"
     updated = profiles(conf.read_text(encoding="utf-8"), nonce)
     updated = updated.replace('"BlueMapIDM03-' + nonce + '"', '"' + name + '"')
