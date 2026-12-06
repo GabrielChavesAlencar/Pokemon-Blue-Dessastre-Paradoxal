@@ -26,7 +26,7 @@ def audit(stock):
         attrs=getattr(row,"attrs",{})
         move=text(attrs.get("@move"))
         if key in ("TM76","TM076","YACHEBERRY","SMOKEBALL") or move=="STRUGGLEBUG":
-            entries[key]={"move":move,"pocket":attrs.get("@pocket"),"stock_data":True}
+            entries[key]={"move":move,"pocket":attrs.get("@pocket"),"field_use":attrs.get("@field_use"),"stock_data":True}
     pbs={}
     files=sorted((stock/"PBS").glob("items*.txt"))
     require(files,"missing readable stock item data")

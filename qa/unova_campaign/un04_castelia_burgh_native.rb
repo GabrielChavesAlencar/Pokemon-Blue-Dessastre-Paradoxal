@@ -43,7 +43,7 @@ module BlueUnovaCasteliaBurghQA
     original_tms=%i[TM76 TM076].map { |id| GameData::Item.get(id).move }
     item=GameData::Item.get(EVENT::ITEM)
     QA.require!(original_tms==%i[STEALTHROCK ROCKBLAST] && item.is_TM? && item.move==:STRUGGLEBUG,
-      "stock TM catalog differs from its source audit")
+      "stock TM catalog differs: TM76/TM076=#{original_tms.inspect}, TM015=#{[item.move,item.field_use,item.is_TM?].inspect}")
     battle_scene=Class.new(Battle::Scene) do
       def pbDisplayMessage(*); end
       def pbDisplayPausedMessage(*); end
