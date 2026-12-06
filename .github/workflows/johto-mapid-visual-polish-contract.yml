@@ -1,0 +1,23 @@
+name: "Johto MapID - guarda de edição visual"
+on:
+  push:
+    branches: [qa/johto-map-polish-roadmap]
+    paths:
+      - '.github/workflows/johto-mapid-visual-polish-contract.yml'
+      - 'qa/mapid_lab/johto_visual_only_contract.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/johto-map-polish-roadmap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_visual_only_contract.py
+            server
+          sparse-checkout-cone-mode: false
+      - run: python3 qa/mapid_lab/johto_visual_only_contract.py --self-test
