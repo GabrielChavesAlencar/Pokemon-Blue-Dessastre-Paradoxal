@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Official GitHub-hosted disposable VM only. Verified official Termux only in an isolated Android guest; no games or accounts.
+# Official GitHub-hosted disposable VM only. Verified Termux and source-only MapID preview in an isolated Android guest; no personal games or accounts.
 set -eEuo pipefail
 stage=host_gate
 trap 'printf "M03_GUEST_PREFLIGHT_FAILED stage=%s line=%s\n" "$stage" "$LINENO" >&2' ERR
@@ -292,29 +292,8 @@ PY
       log=$("$adb" -s "$serial" logcat -b main -d -s MapIDTermux:I '*:S' 2>/dev/null || true)
       if grep -F "$token" <<<"$log" >/dev/null; then
         echo 'M03_TERMUX_OFFICIAL_DEPENDENCIES_OK python=true git=true source_installed=false'
-        stage=termux_code_only_entry
+        stage=termux_source_entry_and_storage
         python3 qa/mapid_lab/android_m03_termux_source_transfer.py "$adb"
-        stage=termux_storage_prompt_observation
-        focus=$("$adb" -s "$serial" shell dumpsys activity activities |
-          grep -E 'topResumedActivity=.*com\.termux/|mResumedActivity=.*com\.termux/' | head -n 1 || true)
-        [[ -n "$focus" ]]
-        "$adb" -s "$serial" shell input text termux-setup-storage
-        "$adb" -s "$serial" shell input keyevent 66
-        sleep 4
-        "$adb" -s "$serial" shell uiautomator dump "$ui_path"
-        "$adb" -s "$serial" shell cat "$ui_path" | python3 -c '
-import json,sys
-import xml.etree.ElementTree as ET
-raw=sys.stdin.read(280000)
-if not raw.startswith("<?xml") or "<!DOCTYPE" in raw: raise SystemExit(1)
-allowed={"android","com.termux","com.android.permissioncontroller","com.google.android.permissioncontroller",
-         "com.android.settings","com.google.android.settings"}
-labels=[(a.get("package"), a.get("resource-id","")[:100],
-          (a.get("text") or a.get("content-desc") or "")[-150:])
-         for a in ET.fromstring(raw).iter("node") if a.get("package") in allowed]
-print("M03_TERMUX_STORAGE_SCREEN " + json.dumps(labels[:40],ensure_ascii=True))
-'
-        echo 'M03_TERMUX_STORAGE_OBSERVED grant_clicked=false source_installed=false'
         exit 0
       fi
       sleep 5
