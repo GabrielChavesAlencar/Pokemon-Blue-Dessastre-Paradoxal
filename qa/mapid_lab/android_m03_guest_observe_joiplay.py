@@ -1,7 +1,7 @@
 """Inspect the signed JoiPlay launcher in the disposable preview guest.
 
-Launch only the exported normal launcher. Do not click through storage,
-network, account, permission, terms or installation dialogs. The exported
+Launch only the exported normal launcher. Do not click through storage, network, account, permission or installation dialogs.
+Only the designated disposable guest may confirm the already observed terms if explicitly authorized. The exported
 report contains only scoped UI control labels; never APKs or game files.
 """
 import json
@@ -100,6 +100,31 @@ def inspect(adb):
         tap(onboarding_next[0])
         remarks.append("advanced the observed informational slide: " + expected_title)
         nodes, foreground = snapshot()
+    if os.getenv("M03_ALLOW_JOIPLAY_TERMS_ON_DISPOSABLE_GUEST") == "yes":
+        def select(resource):
+            return [a for a in nodes if a.get("package") == APP and
+                    a.get("resource-id") == APP + ":id/" + resource]
+        title, label, checks = select("tosTitleText"), select("tosCheckBoxText"), select("tosCheckBox")
+        if (len(title) == len(label) == len(checks) == 1 and text_of(title[0]) == "Terms & Conditions"
+                and text_of(label[0]) == "I accept Terms & Conditions."
+                and APP + "/.activities.IntroActivity" in foreground):
+            check = checks[0]
+            need(check.get("clickable") == "true" and check.get("enabled") == "true" and
+                 check.get("checkable") == "true" and check.get("checked") == "false",
+                 "the observed JoiPlay terms checkbox is not fresh and enabled")
+            tap(check)
+            nodes, foreground = snapshot()
+            title, label, checks = select("tosTitleText"), select("tosCheckBoxText"), select("tosCheckBox")
+            next_button = select("next")
+            need(len(title) == len(label) == len(checks) == len(next_button) == 1 and
+                 text_of(title[0]) == "Terms & Conditions" and
+                 text_of(label[0]) == "I accept Terms & Conditions." and checks[0].get("checked") == "true" and
+                 text_of(next_button[0]) == "NEXT" and next_button[0].get("enabled") == "true" and
+                 APP + "/.activities.IntroActivity" in foreground, "terms checkbox result was not verified")
+            tap(next_button[0])
+            remarks.append("accepted JoiPlay terms in the disposable guest only")
+            print("M03_JOIPLAY_GUEST_TERMS_ACCEPTED scope=disposable account_used=false", flush=True)
+            nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
