@@ -1,0 +1,22 @@
+# UN04: prova composta por recortes descartáveis
+
+Objetivo: conectar eventos já provados isoladamente sem instalar campanha, alterar o perfil de 990 mapas ou publicar. Não repetir check verde apenas por mudança documental. Use os MapIDs já reservados em `qa/mapid_lab/extended_registry.json`; preserve os sete mapas históricos, Nuvema 4002, NPC de viagem e doze portas. Só Windows hospedado, perfil temporário e assets Kanto fixados.
+
+## A. Rota 3 até o museu
+
+Scratch: Rota 3 (4048), Wellspring (4076), Nacrene (4035), museu (4037). Entrada do ginásio (4036) só se o recorte precisar provar a última travessia. Semeie somente o estado anterior a UN04 (Trio, resgate de Munna do Dreamyard, C-Gear e escolha de inicial). Vencer Cheren de Rota 3, andar a Wellspring, vencer Plasma solo e em dupla, voltar e receber 3 Heal Balls originais. Só então a saída oeste estende a viagem a Nacrene. Derrota/retry já exercitados individualmente; na prova composta, use vitórias legítimas no motor e não atribua as flags posteriores por QA. A saída de volta fica sempre disponível. Reusar depois o estado da vitória sobre N, a entrada no museu e o tour Hawes, sem dar a segunda insígnia.
+
+## B. Lenora até a devolução da caveira
+
+Scratch: museu (4037), ginásio (4036), Nacrene (4035), Pinwheel (4044); monte Skyarrow (4065) só se o retorno for medido. O primeiro estado permitido é um equivalente verificado do final de A. Aplique as cinco leituras/treinadores reais, abra uma única célula e teste a luta de Lenora com a insígnia BASIC e uma esmeralda. A máquina regional de QA precisa ensinar Retaliate (não use os IDs de estoque TM67 e TM067). A vitrine deve desaparecer apenas após a cena de roubo, que dá caminho para Burgh, não antes. A área externa de Pinwheel não exige BASIC; o interior da perseguição exige BASIC e os fatos do roubo/plano na mesma região. Os quatro Grunts, obtenção da caveira, Gorm e devolução são marcas separadas. A devolução remove exatamente o alias QA e dá uma Moon Stone nativa. Só depois permita o avanço a Skyarrow. Não use chaves de capítulo globais.
+
+## C. Skyarrow até Burgh
+
+Scratch: Skyarrow (4065), Castelia externo e recinto interno (4010), ginásio (4011); Pinwheel (4044) somente se for útil para o segmento de devolução e porta. Preencha somente o ponto de partida verificado do segmento B. A fachada e Prime Pier devem dirigir o viajante a uma única luta contra dois Sandile Nv. 17. O esconderijo continua no 4010 e é acessível pela entrada guardada, com retorno livre. Recuperação de Munna é diálogo de Bianca, sem transferência ao time do jogador. Smoke Ball no chão e Yache de Iris são entregas distintas sem duplicar. Somente após a marca de resgate o ginásio abre, as 12 chaves e arlequins entraram em jogo e a última barreira permite enfrentar Burgh. INSECT e esmeralda uma vez; máquina original TM015 é Struggle Bug, não regravar TM76/TM076. Route 4 permanece fechada até o aceite.
+
+## Evidências obrigatórias
+
+- Extrair decisões de luta do motor e os IDs exatos; não registrar derrotas a partir de estado fabricado.
+- Se uma rodada longa tiver autosave, aceite apenas o descarte comprovado dentro do perfil do runner e registre se chegou a reabrir do disco. Marshal em memória não é o mesmo que Continue.
+- Conferir antes/depois a preservação dos 207 arquivos originais na cópia, referências de MapID e nenhuma edição persistente de catálogo ou de saves pessoais.
+- Reconciliar os três handoffs com os recibos isolados já nos documentos de Unova. Não chamar de 100% jogável, integrado ou publicado. Somente após os gates de UN04, registrar decisão do aceite técnico e abrir a fase UN05 no ramo de QA.
