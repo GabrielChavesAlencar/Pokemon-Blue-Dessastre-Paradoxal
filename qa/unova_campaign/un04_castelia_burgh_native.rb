@@ -40,10 +40,15 @@ module BlueUnovaCasteliaBurghQA
     scene.createSpritesets
     Graphics.transition(0)
     GameData::TrainerType.register({id:EVENT::TYPE,real_name:"Burgh QA",gender:0,base_money:0,skill_level:32})
-    original_tms=%i[TM76 TM076].map { |id| GameData::Item.get(id).move }
+    stock_ids=%i[TM76 TM076 TM015]
+    read_stock=-> { stock_ids.map { |id| x=GameData::Item.get(id); [x.move,x.field_use] } }
+    stock=read_stock.call
+    QA.require!(stock==[[:STEALTHROCK,5],[:ROCKBLAST,5],[:STRUGGLEBUG,5]] &&
+      !GameData::Item.exists?(EVENT::ITEM),"stock TR source differs")
+    GameData::Item.register({id:EVENT::ITEM,real_name:"TM de Unova - Struggle Bug",pocket:9,price:0,
+      field_use:3,move: :STRUGGLEBUG,consumable:false,real_description:"TM regional de QA."})
     item=GameData::Item.get(EVENT::ITEM)
-    QA.require!(original_tms==%i[STEALTHROCK ROCKBLAST] && item.is_TM? && item.move==:STRUGGLEBUG,
-      "stock TM catalog differs: TM76/TM076=#{original_tms.inspect}, TM015=#{[item.move,item.field_use,item.is_TM?].inspect}")
+    QA.require!(item.is_TM? && item.move==:STRUGGLEBUG,"wrong Unova Struggle Bug reward")
     battle_scene=Class.new(Battle::Scene) do
       def pbDisplayMessage(*); end
       def pbDisplayPausedMessage(*); end
@@ -105,7 +110,7 @@ module BlueUnovaCasteliaBurghQA
     $player.party.replace([strong])
     $bag.singleton_class.prepend(Module.new do
       def add_all(item,qty=1)
-        return false if item==:TM015 && $blue_burgh_refuse_item
+        return false if item==:UNOVA_QA_TM_STRUGGLE_BUG && $blue_burgh_refuse_item
         super
       end
     end)
@@ -122,7 +127,7 @@ module BlueUnovaCasteliaBurghQA
     talk
     QA.require!($blue_burgh_results==[2,1] && achievements.call.count("INSECT")==1 && crystals.call==before+1 &&
       $bag.quantity(EVENT::ITEM)==1 && $blue_burgh_lines.size==1 && Dir.empty?(saves) &&
-      %i[TM76 TM076].map { |id| GameData::Item.get(id).move }==original_tms,"replay duplicated rewards or changed stock TMs")
+      read_stock.call==stock,"replay duplicated rewards or changed stock TMs")
     File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n2:1:1:1:1")
   ensure
     scene.dispose if scene

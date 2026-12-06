@@ -135,7 +135,7 @@ def run():
             "scratch cleanup changed original tables or left files")
     print("UNOVA_UN04_CASTELIA_BURGH_INSECT_STRUGGLE_BUG_NATIVE_SCRATCH_OK",json.dumps({
         "engine_tested":True,"battle_decisions":[2,1],"insect_badge":1,"regional_emerald_delta":1,
-        "original_tm015_struggle_bug":1,"stock_tm76_and_tm076_unchanged":True,
+        "regional_qa_struggle_bug_tm":1,"stock_tm76_tm076_tm015_unchanged":True,
         "gates_and_rescue_prepared":True,"region_or_unsolved_controls":2,"capacity_refusal_simulated":True,
         "temporary_maps":[4011],"stock_maps_unchanged":207,"campaign_active":False,"published":False,
         "castle_active":False,"archives_or_images_uploaded":0,"scratch_saves":0},sort_keys=True))
