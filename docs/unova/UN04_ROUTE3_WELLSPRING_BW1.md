@@ -23,3 +23,9 @@ A [tabela localizada de Wellspring Cave](https://www.serebii.net/pokearth/unova/
 [Ubuntu 47688249755](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47688249755), revisão `ee44f8d`: planta autoral com tiles Kanto, 768 células conferidas, 23 passos da chegada até o ponto proposto para o Plasma e volta com a mesma distância. O teste nesse commit é em fonte, sem montar mapas ou eventos. [Windows 47690754514](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47690754514), revisão `8b5c707`, verifica só o acesso e a volta em cenário descartável, não instalação no jogo. A saída oeste para Nacrene continua fechada neste recorte.
 
 Resultado Windows confirmado: tentativa 1, job 146212450766, marcador `UNOVA_UN04_WELLSPRING_NATIVE_RETURN_SCRATCH_OK`. Duas travessias por toque no motor, caminhada de 23 passos até o ponto e 23 na volta, 207 mapas originais intactos, zero saves. A caverna e a Rota 3 foram montadas apenas no cenário descartável. Sem evento Plasma ou abertura na campanha.
+
+### Cheren no motor
+
+[Windows 47694335319](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47694335319), job 146223758126, revisão `ac32da1`: três equipes construídas e conferidas no motor, variante Snivy contra Tepig/Purrloin realmente disputada com derrota e vitória, três bloqueios e marca única após serializar/reabrir em memória. Trio, resgate e C-Gear são condições preparadas no ensaio. Sem saves e sem instalação. As duas rodadas antigas foram substituídas: nome do retrato provisório isolado e ação corrigida para o evento à frente do jogador.
+
+[Ubuntu 47694335344](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47694335344), job 146223758220, mesma revisão: Nacrene 42×28, 1.176 células e 29 passos até a fachada Kanto do museu, em fonte. Sem interior, Pinwheel fechado, sem montar saída real da Rota 3.
