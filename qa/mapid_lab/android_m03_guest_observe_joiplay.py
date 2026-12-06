@@ -18,7 +18,7 @@ RPG = "cyou.joiplay.runtime.rpgmaker"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 BRANCH = "refs/heads/qa/mapid-m03-source-bootstrap"
 SERIAL = "emulator-5556"
-ANDROID_UI = {"com.android.permissioncontroller", "com.android.systemui", "com.android.documentsui",
+ANDROID_UI = {"com.google.android.documentsui", "com.android.documentsui", "com.android.permissioncontroller", "com.android.systemui", "com.android.documentsui",
               "com.google.android.permissioncontroller", "com.google.android.documentsui",
               "com.android.settings", "com.google.android.settings", "android"}
 
@@ -329,6 +329,22 @@ def inspect(adb):
             ["Add Game", "Install Package", "Import RGA File", "Import Archive File"]):
         tap(game_menu[0])
         remarks.append("opened the observed JoiPlay Add Game action, not package or archive import")
+        nodes, foreground = snapshot()
+    choose_caption = [a for a in nodes if a.get("package") == APP and
+                      a.get("resource-id") == APP + ":id/md_text_message" and
+                      text_of(a) == "Please choose executable file which is used for starting the game. EXE, SH, PY and HTML files are supported."]
+    choose_button = [a for a in nodes if a.get("package") == APP and
+                     a.get("resource-id") == APP + ":id/md_button_positive" and
+                     text_of(a) == "CHOOSE" and a.get("clickable") == a.get("enabled") == "true"]
+    if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+            len(choose_caption) == len(choose_button) == 1):
+        found = cmd("shell", "find", "/storage/emulated/0/Download", "-mindepth", "1",
+                    "-maxdepth", "1", "-type", "d", "-name", "BlueMapID-Android-Preview-*").splitlines()
+        need(len(found) == 1 and re.fullmatch(r"/storage/emulated/0/Download/BlueMapID-Android-Preview-[a-f0-9]{24}", found[0]),
+             "a unique staged MapID preview must be present before opening the picker")
+        cmd("shell", "test", "-f", found[0] + "/Game.exe")
+        tap(choose_button[0])
+        remarks.append("opened the JoiPlay executable picker for the staged preview")
         nodes, foreground = snapshot()
     shown = []
     for node in nodes:
