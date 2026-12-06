@@ -210,6 +210,8 @@ while (( SECONDS < until_seconds )); do
     done
     "$adb" -s "$serial" shell "cd '$target' && test \"\$(pwd -P)\" = '$target' && test -z \"\$(ls -A MapID-Preview-Saves)\""
     echo 'M03_GUEST_STAGED_PREVIEW_OK owner_path=true hashes=5 slots=0 game_launched=false'
+    stage=signed_joiplay_launcher_observation
+    python3 qa/mapid_lab/android_m03_guest_observe_joiplay.py "$adb"
     exit 0
   fi
   sleep 5
