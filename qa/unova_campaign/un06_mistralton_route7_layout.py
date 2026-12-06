@@ -11,8 +11,8 @@ from un03_kanto_corridor_draft import source_cases
 from un03_striaton_dreamyard_passability import borders
 
 MOUTH=(21,34)
-CITY_NORTH=(32,0)
-ROUTE_SOUTH=(12,33)
+CITY_ROUTE7=(43,18)
+ROUTE_WEST=(0,24)
 TOWER=(16,0)
 MOUNTAIN=(39,15)
 
@@ -21,7 +21,7 @@ def city():
     fill(s,0,19,11,23,34,PATH)
     fill(s,0,6,8,37,10,PATH)
     fill(s,0,9,10,22,14,PATH)
-    fill(s,0,21,17,34,19,PATH)
+    fill(s,0,21,17,43,19,PATH)
     fill(s,0,31,1,33,17,PATH)
     fill(s,1,3,5,5,14,TREE)
     fill(s,1,31,23,36,28,FENCE)
@@ -31,7 +31,7 @@ def city():
         at(s,1,x,y,t)
     at(s,1,*MOUTH,0)
     s["access"]=[MOUTH]
-    s["landmarks"]=[(21,33),(17,12),(34,9),(32,1)]
+    s["landmarks"]=[(21,33),(17,12),(34,9),(42,18)]
     return validate_scene(s)
 
 def route():
@@ -46,9 +46,10 @@ def route():
     fill(s,1,5,8,10,12,ROCK)
     for x,y,t in ((10,23,LAMP),(18,7,FLOWERS),(28,15,LAMP)):
         at(s,1,x,y,t)
-    at(s,1,*ROUTE_SOUTH,0)
-    s["access"]=[ROUTE_SOUTH]
-    s["landmarks"]=[(12,32),(16,1),(38,15)]
+    at(s,1,*ROUTE_WEST,0)
+    fill(s,0,0,24,13,25,PATH)
+    s["access"]=[ROUTE_WEST]
+    s["landmarks"]=[(1,24),(16,1),(38,15)]
     return validate_scene(s)
 
 def probe(archive,*,detached=None):
@@ -63,8 +64,8 @@ def probe(archive,*,detached=None):
         TREE:ids["tree_barrier"]["tile"],FENCE:ids["fence_barrier"]["tile"],ROCK:ids["rock_barrier"]["tile"],
         LAMP:ids["trim_passable"]["tile"],FLOWERS:ids["flower_passable"]["tile"]}
     results={}
-    for label,s,entry,inert in (("mistralton",city(),MOUTH,(CITY_NORTH,)),
-                                ("route7",route(),ROUTE_SOUTH,(TOWER,MOUNTAIN))):
+    for label,s,entry,inert in (("mistralton",city(),MOUTH,(CITY_ROUTE7,)),
+                                ("route7",route(),ROUTE_WEST,(TOWER,MOUNTAIN))):
         w,h=s["width"],s["height"]
         raw=build_rxdata({**s,"tileset_id":1,"layers":[
             *[[mapping[t] for t in layer] for layer in s["layers"][:2]],[0]*(w*h)]},b"")

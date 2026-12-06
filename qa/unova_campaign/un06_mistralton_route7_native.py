@@ -16,7 +16,7 @@ from un03_kanto_palette_inventory import PREFIX
 from un03_kanto_corridor_draft import OUTSIDE_SHA, source_cases as corridor
 from un04_route3_kanto_source import data_patch
 from un04_castelia_kanto_layout import E,draw as draw_city
-from un06_mistralton_route7_layout import CITY_NORTH,ROUTE_SOUTH,probe as un06_source
+from un06_mistralton_route7_layout import CITY_ROUTE7,ROUTE_WEST,probe as un06_source
 from struct import pack_into,unpack_from
 from author_sinnoh_playable_j10 import build_rxdata
 from generate_sinnoh_original_j10a import FENCE,FLOWERS,GRASS,LAMP,PATH,ROCK,TREE,WATER
@@ -65,7 +65,7 @@ def run():
         palettes.append(obj)
         staged[game/"Graphics"/"Tilesets"/(name+".png")]=png
     subjects={"mistralton":(4032,city,"out"),"route7":(4052,route,"out")}
-    x,y=CITY_NORTH
+    x,y=CITY_ROUTE7
     terrain=city.attrs["@data"]
     raw=bytearray(terrain.data)
     _,w,h,depth,count=unpack_from("<5I",raw)
@@ -73,14 +73,14 @@ def run():
     for layer,tile in enumerate((choices["path"]["tile"],0,0)):
         pack_into("<H",raw,20+2*(layer*w*h+y*w+x),tile)
     terrain.data=bytes(raw)
-    go=event_page(warp=(4052,12,32),touch=True)
-    move=command(201,0,4052,12,32,8,0)
+    go=event_page(warp=(4052,1,24),touch=True)
+    move=command(201,0,4052,1,24,6,0)
     move.attrs["@indent"]=1
     go.attrs["@list"]=[command(111,12,b"BlueUnovaMistraltonRoute7Entrance.open?"),move,command(412),command(0)]
     city.attrs["@events"][1]=ruby("RPG::Event",id=1,name=b"UN06 QA Route 7 exit",x=x,y=y,pages=[go])
-    x,y=ROUTE_SOUTH
-    back=event_page(warp=(4032,32,1),touch=True)
-    back.attrs["@list"]=[command(201,0,4032,32,1,2,0),command(0)]
+    x,y=ROUTE_WEST
+    back=event_page(warp=(4032,42,18),touch=True)
+    back.attrs["@list"]=[command(201,0,4032,42,18,4,0),command(0)]
     route.attrs["@events"][1]=ruby("RPG::Event",id=1,name=b"UN06 QA Mistralton return",x=x,y=y,pages=[back])
     for name,(mid,m,slot) in subjects.items():
         m.attrs["@tileset_id"]=slots[slot]

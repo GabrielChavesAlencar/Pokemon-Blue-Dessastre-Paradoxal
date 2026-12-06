@@ -2,7 +2,7 @@ module BlueUnovaMistraltonRoute7Entrance
   ARRIVED="MISTRALTON_ARRIVED_FROM_CHARGESTONE".freeze
   def self.open?
     return false if $DEBUG || !$game_map || $game_map.map_id!=4032 || !$game_player ||
-      [$game_player.x,$game_player.y]!=[32,0]
+      [$game_player.x,$game_player.y]!=[43,18]
     state=BlueUnovaFennelCut.regional_state
     state && BlueRegions.local_achievements(state,"UNOVA").include?("QUAKE") &&
       state.fetch("field_events").fetch("UNOVA",[]).include?(ARRIVED)
@@ -12,8 +12,8 @@ end
 module BlueUnovaMistraltonRoute7QA
   QA=BlueMapIDComposedQA
   E=BlueUnovaMistraltonRoute7Entrance
-  IN={"source"=>4032,"event"=>1,"threshold"=>[32,0],"destination"=>4052,"arrival"=>[12,32]}.freeze
-  OUT={"source"=>4052,"event"=>1,"threshold"=>[12,33],"destination"=>4032,"arrival"=>[32,1]}.freeze
+  IN={"source"=>4032,"event"=>1,"threshold"=>[43,18],"destination"=>4052,"arrival"=>[1,24]}.freeze
+  OUT={"source"=>4052,"event"=>1,"threshold"=>[0,24],"destination"=>4032,"arrival"=>[42,18]}.freeze
   def self.try_closed
     QA.start_door(IN)
     i=QA.start_interpreter(1)
@@ -23,8 +23,8 @@ module BlueUnovaMistraltonRoute7QA
       QA.require!(!$game_temp.player_transferring && System.uptime<limit,"Route 7 opened before regional arrival")
       Graphics.update if i.running?
     end
-    QA.require!(QA.position==[4032,32,0],"closed Route 7 moved the player")
-    QA.step(2)
+    QA.require!(QA.position==[4032,43,18],"closed Route 7 moved the player")
+    QA.step(4)
   end
 
   def self.prove(profile)
@@ -59,7 +59,7 @@ module BlueUnovaMistraltonRoute7QA
     try_closed
     state["current"]="UNOVA"
     inbound=QA.cross(scene,IN)
-    QA.require!(QA.position==[4052,12,32] && [2,4,6,8].none? { |d|
+    QA.require!(QA.position==[4052,1,24] && [2,4,6,8].none? { |d|
       $game_map.passableStrict?(16,0,d) || $game_map.passableStrict?(39,15,d) },
       "Celestial Tower or Twist Mountain opened early")
     steps=QA.path_to([16,1])
@@ -69,7 +69,7 @@ module BlueUnovaMistraltonRoute7QA
     events["UNOVA"]=[]
     outbound=QA.cross(scene,OUT)
     QA.require!(inbound.fetch("steps")>0 && outbound.fetch("steps")>0 &&
-      QA.position==[4032,32,1] && Dir.empty?(saves),"couldn't return from Route 7")
+      QA.position==[4032,42,18] && Dir.empty?(saves),"couldn't return from Route 7")
     File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n2:2")
   ensure
     scene.dispose if scene

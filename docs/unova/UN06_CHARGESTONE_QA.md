@@ -15,3 +15,5 @@ A [seção da rota em Black/White 1](https://bulbapedia.bulbagarden.net/wiki/App
 ### Inventário dos recrutas
 
 A [tabela dos treinadores do B1F em BW1](https://bulbapedia.bulbagarden.net/wiki/Appendix:Black_and_White_walkthrough/Section_7) lista sete equipes disponíveis da Equipe Plasma (14 Pokémon). O texto da rota descreve cinco lutas numa ala e outra mais adiante; não tratamos a ordem da tabela como rota obrigatória, nem alegamos a identidade de uma luta opcional sem conferir a posição. O inventário registra espécies, níveis, gênero e ausência de item, sem inventar movimentos, atributos ou um bloqueio. A porta de Mistralton continua fechada até prova do percurso, das cenas e do N da saída.
+
+A [referência de Mistralton BW1](https://www.serebii.net/pokearth/unova/mistraltoncity.shtml) situa a Rota 7 a leste da cidade. O primeiro ensaio provava uma ligação autoral ao norte; a revisão move somente a ligação exterior provisória para o lado leste e testa novamente a passagem e a volta. Torre e Twist Mountain continuam fechadas nesse recorte.
