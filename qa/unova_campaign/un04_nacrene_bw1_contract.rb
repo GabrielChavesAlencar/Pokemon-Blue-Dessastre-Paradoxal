@@ -11,6 +11,11 @@ module BlueUnovaNacreneContract
       [:WATCHOG,20,:ILLUMINATE,%i[LEER CRUNCH RETALIATE HYPNOSIS].freeze].freeze
     ].freeze
   }.freeze
+  LIBRARY_TRAINERS={
+    carter_win: [[:PATRAT,17,0,:RUNAWAY,%i[BIDE DETECT SANDATTACK CRUNCH].freeze].freeze].freeze,
+    satomi_win: [[:HERDIER,17,1,:INTIMIDATE,%i[TACKLE BITE LEER TAKEDOWN].freeze].freeze].freeze,
+    lydia_win: Array.new(3) { [:LILLIPUP,15,1,:VITALSPIRIT,%i[TACKLE BITE LEER TAKEDOWN].freeze].freeze }.freeze
+  }.freeze
   REWARDS = { badge: "BASIC".freeze, machine: :TM67, move: :RETALIATE }.freeze
   CONTROLS = %i[arrival n_win hawes_tour carter_win opening_book patrat_book satomi_win
                  locomotive_book poffin_book lydia_win tepig_book lenora_win dragon_skull_theft].freeze

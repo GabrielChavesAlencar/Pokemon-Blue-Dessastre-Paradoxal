@@ -17,4 +17,8 @@ m::CONTROLS.each_with_index do |action,cursor|
   need(m.step(cursor,action,region: :UNOVA,completed: true,wellspring_return: true)==cursor+1)
   need(m.step(cursor+1,action,region: :UNOVA,completed: true,wellspring_return: true)==cursor+1)
 end
+need(m::LIBRARY_TRAINERS.values.map(&:size)==[1,1,3])
+need(m::LIBRARY_TRAINERS[:carter_win].first==[:PATRAT,17,0,:RUNAWAY,%i[BIDE DETECT SANDATTACK CRUNCH]])
+need(m::LIBRARY_TRAINERS[:satomi_win].first==[:HERDIER,17,1,:INTIMIDATE,%i[TACKLE BITE LEER TAKEDOWN]])
+need(m::LIBRARY_TRAINERS[:lydia_win].all? { |row| row==[:LILLIPUP,15,1,:VITALSPIRIT,%i[TACKLE BITE LEER TAKEDOWN]] })
 puts "UNOVA_UN04_NACRENE_N_LENORA_LIBRARY_BW1_CONTRACT_SOURCE_ONLY books=5 ordered_checks=13 no_native_changes=true"
