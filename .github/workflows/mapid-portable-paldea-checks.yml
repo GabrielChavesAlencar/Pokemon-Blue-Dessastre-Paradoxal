@@ -1,0 +1,23 @@
+name: MapID Paldea portable source checks
+on:
+  push:
+    branches: ['integration/mapid-regions-portable-paldea']
+  pull_request:
+    branches: [main]
+    paths: ['qa/mapid_lab/paldea_*', 'qa/mapid_lab/test_paldea_*', 'qa/mapid_lab/registry.py', '.github/workflows/mapid-portable-paldea-checks.yml']
+permissions:
+  contents: read
+jobs:
+  paldea-portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate detached Paldea rooms and guide contract
+        env:
+          PYTHONPATH: qa/mapid_lab
+        run: |
+          python3 -B -m unittest test_paldea_a05b_classroom test_paldea_a05c_cafeteria test_paldea_a03s_equipment_contract.GuidePreview -v
+          echo MAPID_PORTABLE_PALDEA_OK native=false installed=false
