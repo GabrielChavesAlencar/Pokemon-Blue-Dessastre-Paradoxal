@@ -18,6 +18,12 @@ module BlueUnovaNimbasaBW1
       [:ZEBSTRIKA,27,0,:LIGHTNINGROD,%i[QUICKATTACK SPARK VOLTSWITCH FLAMECHARGE].freeze].freeze
     ].freeze
   }.freeze
+  GYM_TRAINERS={
+    magnolia: Array.new(2) { [:EMOLGA,24,1,:STATIC,%i[SPARK PURSUIT DOUBLETEAM SHOCKWAVE].freeze].freeze }.freeze,
+    cody:[[:BLITZLE,25,0,:LIGHTNINGROD,%i[THUNDERWAVE FLAMECHARGE PURSUIT SPARK].freeze].freeze].freeze,
+    rolan:Array.new(2) { [:BLITZLE,24,0,:LIGHTNINGROD,%i[SHOCKWAVE THUNDERWAVE FLAMECHARGE PURSUIT].freeze].freeze }.freeze,
+    colette:[[:EMOLGA,25,1,:STATIC,%i[SPARK PURSUIT DOUBLETEAM SHOCKWAVE].freeze].freeze].freeze
+  }.freeze
   REWARDS={daycare: :BICYCLE,elesa_badge:"BOLT".freeze,elesa_move: :VOLTSWITCH,bw_label:"TM72".freeze}.freeze
   ORDER=%i[arrive daycare_plasma receive_bicycle ferris_reveal ferris_n gym_switches elesa].freeze
   

@@ -19,4 +19,6 @@ m::ORDER.each_with_index do |action,cursor|
   end
 end
 need(!m.musical_available?(2) && m.musical_available?(3) && !m::ORDER.include?(:musical))
+need(m::GYM_TRAINERS.values.map(&:size)==[2,1,2,1] && m::GYM_TRAINERS[:cody].first[1]==25)
+need(m::GYM_TRAINERS.values.flatten(1).all? { |row| row.last.uniq.size==4 })
 puts "UNOVA_UN05_NIMBASA_DAYCARE_N_ELESA_BW1_CONTRACT_SOURCE_ONLY teams=3 party_slots=9 native_tested=false"
