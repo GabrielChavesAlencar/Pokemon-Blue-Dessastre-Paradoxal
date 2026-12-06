@@ -24,3 +24,14 @@ A referência **1074** é do laboratório na receita MapID Windows; a atualizaç
 ## Medição palpável
 
 Contar **revisão visual programada** e **revisão visual aceita no motor** como barras separadas, cada uma com números absolutos. Fixar o denominador por lote depois que o inventário confirmar a identidade dos interiores e registrar toda mudança no escopo. A revisão visual não aumenta a barra de mapas jogáveis se o mapa já era jogável. Este planejamento não altera nenhum mapa nem aumenta percentuais.
+
+## JV01: pontos protegidos já identificados
+
+Os pontos abaixo vêm do [teste do início físico de Johto da receita Windows](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/johto_physical_start_native.rb). São os pontos do perfil MapID, não os da prévia 600–699.
+
+| Mapa | Coordenadas (x,y) a preservar |
+| --- | --- |
+| 1002 · New Bark | (13,34) início; (5,21) porta de Elm; (5,22) retorno e ponto usado no save do teste. |
+| 1074 · Laboratório Elm | (10,11) chegada; (10,4) Elm; (7,7) escolha de Chikorita; (9,12) saída. As demais Pokébolas permanecem protegidas pelo inventário de eventos do próprio mapa. |
+
+Para o lote cosmético, o [comparador sem execução do jogo](../qa/mapid_lab/johto_visual_only_contract.py) pode receber essas posições em `--protect X Y` e protege automaticamente os tiles de todos os eventos. Ele recusa diferença de ID, estrutura, eventos e metadados. Antes de editar, ainda é necessário comparar os arquivos do perfil exato e mapear os caminhos livres entre os pontos. O quarto e a escada continuam fora deste inventário enquanto os IDs não forem confirmados. Nenhum mapa foi alterado por esta etapa.
