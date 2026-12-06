@@ -318,13 +318,17 @@ def inspect(adb):
         tap(toolbar_add[0])
         remarks.append("opened the observed JoiPlay library Add menu")
         nodes, foreground = snapshot()
-    add = [a for a in nodes if a.get("package") == APP and
-           (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
-           a.get("clickable") == "true" and a.get("enabled") == "true"]
-    # Only the expected in-app action. Do not handle permissions or terms.
-    if len(add) == 1 and APP + "/" in foreground and all(a.get("package") == APP for a in nodes):
-        tap(add[0])
-        remarks.append("opened JoiPlay Add Game")
+    game_menu = [a for a in nodes if a.get("package") == APP and
+                 a.get("resource-id") == APP + ":id/title" and
+                 a.get("class") == "android.widget.TextView" and a.get("enabled") == "true"]
+    # The popup's exact four TextView labels identify the observed native menu.
+    # In this build Android marks its rows non-clickable in the dump, but the
+    # center of each text label itself is inside that menu item's active area.
+    if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+            [text_of(a) for a in game_menu] ==
+            ["Add Game", "Install Package", "Import RGA File", "Import Archive File"]):
+        tap(game_menu[0])
+        remarks.append("opened the observed JoiPlay Add Game action, not package or archive import")
         nodes, foreground = snapshot()
     shown = []
     for node in nodes:
