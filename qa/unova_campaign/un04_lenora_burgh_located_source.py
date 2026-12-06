@@ -68,9 +68,24 @@ def report(source,leader,candidate):
                 elif kind=="move" and active and value not in parties[active]["moves"]:
                     parties[active]["moves"].append(value)
             if {sp:row["levels"] for sp,row in parties.items()}=={sp:{n} for sp,n in candidate.items()}:
-                matches.append({"table_node":key[1],"scope":key[0],"party":
-                    {sp:{"level":candidate[sp],"known_move_labels":row["moves"]} for sp,row in parties.items()}})
-                break
+                moves={sp:row["moves"] for sp,row in parties.items()}
+                layout="interleaved"
+            else:
+                # Serebii gym tables put images, levels and moves on separate
+                # table rows. Read species-wise columns, not the previous token.
+                names=[v for k,v in tokens if k=="species"]
+                levels=[v for k,v in tokens if k=="level"]
+                slots=[v for k,v in tokens if k=="move"]
+                compact=[k for k,_ in tokens if k!="trainer"]
+                n=len(candidate)
+                if (len(names)!=n or dict(zip(names,levels))!=candidate or len(levels)!=n
+                    or len(slots)!=n*4 or compact!=(["species"]*n+["level"]*n+["move"]*(n*4))):
+                    continue
+                moves={sp:slots[4*i:4*i+4] for i,sp in enumerate(names)}
+                layout="parallel_columns"
+            matches.append({"table_node":key[1],"scope":key[0],"layout":layout,"party":
+                {sp:{"level":candidate[sp],"known_move_labels":ms} for sp,ms in moves.items()}})
+            break
     return {"matching_bw1_containers":matches[:5],
             "label_editions":parser.label_states[:20],"candidate_rows":near_rows}
 
