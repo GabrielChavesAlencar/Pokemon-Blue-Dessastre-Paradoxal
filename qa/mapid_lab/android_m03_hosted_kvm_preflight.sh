@@ -36,6 +36,11 @@ cleanup() {
   trap - EXIT
   if [[ $code != 0 ]]; then
     "$adb" devices | sed -n "/^${serial}[[:space:]]/p" || true
+    if [[ "$stage" == package_service_ready ]]; then
+      timeout 8 "$adb" -s "$serial" logcat -d -b crash -t 40 |
+        grep -E 'FATAL EXCEPTION|system_server|Caused by:|[A-Za-z]+Exception:' |
+        tail -n 12 | cut -c1-225 || true
+    fi
     if [[ -s "$boot_log" ]]; then
       grep -Ei "panic|failed|fatal|sys.boot_completed|system_server|boot_progress|adbd" "$boot_log" | tail -n 45 | cut -c1-240 || true
     fi
@@ -84,7 +89,7 @@ printf '%s\n' "$check"
 grep -Eq 'KVM.*(usable|can be used)' <<<"$check"
 printf '%s\n' 'M03_GUEST_HOST_ACCEL_OK'
 stage=official_android_image
-pkg='system-images;android-36.1;google_apis;x86_64'
+pkg='system-images;android-35;google_apis;x86_64' # independent Android 15 control
 "$sdkmanager" --sdk_root="$sdk" --install "$pkg"
 stage=avd_creation
 "$avdmanager" create avd -n m03-ci-kvm -k "$pkg" <<<no
