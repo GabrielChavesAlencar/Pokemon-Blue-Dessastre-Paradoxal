@@ -1,0 +1,25 @@
+name: MapID Alola Route 3 native chain preflight
+on:
+  push:
+    branches: [qa/mapid-alola-route03-chain-native]
+    paths: ['qa/mapid_lab/*route03*', '.github/workflows/mapid-alola-route03-chain-lint.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts
+            server
+      - run: |
+          set -euo pipefail
+          ruby -c qa/mapid_lab/alola_route03_chain_windows.rb
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_alola_route03_meadow test_alola_route03_chain_plan
+          PYTHONPATH=qa/mapid_lab python3 -B -c 'from alola_route03_chain_windows import MARKER; assert MARKER == "MAPID_ALOLA_ROUTE03_CHAIN_ACTION_NATIVE_OK"'
