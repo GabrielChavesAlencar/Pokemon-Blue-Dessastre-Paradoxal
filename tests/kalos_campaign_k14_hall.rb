@@ -142,6 +142,14 @@ Dir.mktmpdir("kalos-k14-local-hall-source") do |fixture|
           "legacy retry missing original party")
     check(!hall.register && !hall.az_open?,"claimed archive from wrong map")
     face.call(archive_room)
+    next_attempt={"schema"=>1,"status"=>"active","wins"=>record.fetch("wins").dup}
+    local[entry::ATTEMPT]=next_attempt
+    check(diantha.arena_open? && !hall.hall_open? && !hall.register && !local.key?(hall::ARCHIVE),
+          "Diantha's old victory and party opened the Hall for a different attempt")
+    local[entry::ATTEMPT]=record
+    $on_confirm=-> { local[entry::ATTEMPT]=record.merge("wins"=>record.fetch("wins").dup) }
+    check(!hall.register && !local.key?(hall::ARCHIVE),"Hall registration crossed into a replaced attempt")
+    local[entry::ATTEMPT]=record
     local[hall::ARCHIVE]={"damaged"=>true}
     check(!hall.register && local[hall::ARCHIVE]=={"damaged"=>true},"malformed archive overwritten")
     local.delete(hall::ARCHIVE)
@@ -181,6 +189,14 @@ Dir.mktmpdir("kalos-k14-local-hall-source") do |fixture|
           $battles==Array.new(2,[:BLUE_KALOS_CHAMPION_DIANTHA,"Diantha",0])+
                     Array.new(3,[:BLUE_KALOS_EPILOGUE_AZ,"AZ",0]),
           "local memorial not once or global league was changed")
+    unlinked=record.merge("wins"=>record.fetch("wins").dup)
+    unlinked.delete(hall::ATTACHMENT)
+    local[entry::ATTEMPT]=unlinked
+    check(hall.hall_open? && hall.archive.equal?(archived) && hall.postgame_local? &&
+          !hall.memorial_open? && !hall.show_party,
+          "historical AZ victory opened the memorial in an unlinked attempt")
+    local[entry::ATTEMPT]=record
+    check(hall.memorial_open? && hall.archive.equal?(archived),"current linked victory lost memorial access")
   end
 end
 puts "KALOS_K14_SOURCE_DIANTHA_HALL_AZ_OK mega=validated_fixture_only hall=exact_same_party az=loss_keeps_archive memorial=local_only global_complete=unchanged"

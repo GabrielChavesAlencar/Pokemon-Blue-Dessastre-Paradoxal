@@ -1,7 +1,7 @@
 name: "Kalos · K14 Diantha, Hall local e AZ"
 'on':
   push:
-    branches: [qa/kalos-campaign-factory-contract]
+    branches: [qa/kalos-hall-cumulative-ruby]
     paths:
       - '.github/workflows/kalos-campaign-k14-hall.yml'
       - 'tests/kalos_campaign_k14_hall.rb'
