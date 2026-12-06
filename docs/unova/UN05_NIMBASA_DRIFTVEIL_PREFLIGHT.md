@@ -7,3 +7,9 @@ O [roteiro de Black/White](https://bulbapedia.bulbagarden.net/wiki/Appendix:Blac
 Não é validação de mapa, acesso, batalha, resgate, montagem de perfil ou publicação. Próximo recorte: plantas autorais Kanto da Rota 4 e acesso/volta à entrada de Nimbasa; desenhar um trecho isolado, preservar a saída original até provar a condição e não declarar a campanha jogável.
 
 [Ubuntu 47706112274](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47706112274), job 146260927925, `604d229`, confirmou onze referências, Bolt na posição 4 e Quake na posição 5. Castelo de N (4040) permanece reserva. No próximo rascunho o corredor arenoso usa apenas a folha Exterior Kanto fixada; nenhum mapa, encontro, batalha ou porta será montado em campanha.
+
+## Equipes e ordem dos encontros: fonte BW1, sem montagem
+
+O [roteiro de Castelia](https://bulbapedia.bulbagarden.net/wiki/Appendix:Black_and_White_walkthrough/Section_4) coloca a Bianca na guarita norte de Castelia após Burgh. O [roteiro da Rota 4](https://bulbapedia.bulbagarden.net/wiki/Appendix:Black_and_White_walkthrough/Section_5) coloca Cheren no deserto em seguida e Juniper no lado da chegada a Nimbasa. A [tabela local de Rota 4](https://www.serebii.net/pokearth/unova/route4.shtml) agrupa os dois encontros, mas isso não autoriza trocar os lugares. Sem MapID extra, a guarita poderá ficar como área funcional no próprio 4010; o primeiro marco sul do rascunho da Rota 4 não é o evento Bianca.
+
+Bianca usa Herdier e Munna Nv. 18 com macaco elemental Nv. 18 e inicial mais fraco Nv. 20, todo o time fêmea e sem itens. Cheren usa Pidove, Liepard e macaco Nv. 20 com inicial mais forte Nv. 22 e Sitrus Berry, todos machos. O contrato registra ataques/habilidades nas seis variações. Item de Juniper e roda-gigante não foram ainda testados no motor. A regra de acesso da fangame por vitórias é uma proposta isolada de QA, não extração de script original.
