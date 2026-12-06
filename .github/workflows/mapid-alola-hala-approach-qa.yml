@@ -1,0 +1,46 @@
+name: MapID Alola Hala approach checks
+on:
+  push:
+    branches: [integration/mapid-alola-hala-approach]
+    paths:
+      - 'qa/mapid_lab/alola_hala_story_readiness.py'
+      - 'qa/mapid_lab/alola_hala_story_readiness_test.py'
+      - 'qa/mapid_lab/alola_melemele_meadow.py'
+      - 'qa/mapid_lab/alola_melemele_meadow_layout.json'
+      - 'qa/mapid_lab/alola_melemele_meadow_test.py'
+      - 'qa/mapid_lab/alola_verdant_trial_source_contract.json'
+      - 'qa/mapid_lab/alola_hala_grand_trial_contract.json'
+      - '.github/workflows/mapid-alola-hala-approach-qa.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'qa/mapid_lab/alola_hala_story_readiness.py'
+      - 'qa/mapid_lab/alola_hala_story_readiness_test.py'
+      - 'qa/mapid_lab/alola_melemele_meadow.py'
+      - 'qa/mapid_lab/alola_melemele_meadow_layout.json'
+      - 'qa/mapid_lab/alola_melemele_meadow_test.py'
+      - 'qa/mapid_lab/alola_verdant_trial_source_contract.json'
+      - 'qa/mapid_lab/alola_hala_grand_trial_contract.json'
+      - '.github/workflows/mapid-alola-hala-approach-qa.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Confirm the meadow stays sealed and trial receipts stay inactive
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s qa/mapid_lab -p alola_melemele_meadow_test.py -v
+          python3 -B -m unittest discover -s qa/mapid_lab -p alola_hala_story_readiness_test.py -v
+          python3 -B qa/mapid_lab/alola_hala_story_readiness.py
+          echo 'MAPID_ALOLA_HALA_APPROACH_PORTABLE_OK installed=false native=false'
