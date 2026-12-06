@@ -413,6 +413,21 @@ def inspect(adb):
                         tap(choose_on[0])
                         remarks.append("confirmed the unique Game.exe after Choose changed from disabled to enabled")
                         nodes, foreground = snapshot()
+    if remarks and remarks[-1] == "confirmed the unique Game.exe after Choose changed from disabled to enabled":
+        title = [a for a in nodes if a.get("package") == APP and
+                 a.get("resource-id") == APP + ":id/joiAddGameViewTitleEdit" and
+                 text_of(a) == "Pokemon Decades 3.0.0" and a.get("enabled") == "true"]
+        helper = [a for a in nodes if a.get("package") == APP and
+                  a.get("resource-id") == APP + ":id/textinput_helper_text" and
+                  text_of(a) == "Please enter a name for the game."]
+        next_step = [a for a in nodes if a.get("package") == APP and
+                     a.get("resource-id") == APP + ":id/md_button_positive" and
+                     text_of(a) == "NEXT" and a.get("enabled") == a.get("clickable") == "true"]
+        if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+                len(title) == len(helper) == len(next_step) == 1):
+            tap(next_step[0])
+            remarks.append("accepted the auto-detected game name for this disposable preview")
+            nodes, foreground = snapshot()
     shown = []
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
