@@ -60,10 +60,10 @@ def run():
     palettes.append(palette)
     staged[game/"Graphics"/"Tilesets"/(name+".png")]=png
     require(not gym.attrs["@events"],"expected clean draft")
-    for index,pair in enumerate(PLATES):
+    for gate_no,pair in enumerate(PLATES):
         for offset,((x,y),side) in enumerate(zip(pair,("left","right")),1):
-            eid=2*index+offset
-            page=event_page(script=f"BlueUnovaCasteliaSwitches.press({index},:{side})",touch=True)
+            eid=2*gate_no+offset
+            page=event_page(script=f"BlueUnovaCasteliaSwitches.press({gate_no},:{side})",touch=True)
             gym.attrs["@events"][eid]=ruby("RPG::Event",id=eid,name=b"UN04 QA paired switch",
                                            x=x,y=y,pages=[page])
     infos[4011]=ruby("RPG::MapInfo",name=b"Unova QA: Castelia Gym",parent_id=0,
