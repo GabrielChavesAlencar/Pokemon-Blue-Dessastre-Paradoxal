@@ -218,13 +218,21 @@ def inspect(adb):
         for _ in permitted:
             storage_prompt = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
                               "com.android.permissioncontroller:id/permission_message" and text_of(a) in permitted]
-            storage_button = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
-                              "com.android.permissioncontroller:id/permission_allow_button" and
-                              text_of(a) in {"Allow", "Allow all photos and videos"} and
-                              a.get("enabled") == a.get("clickable") == "true"]
-            if not ("GrantPermissionsActivity" in foreground and len(storage_prompt) == len(storage_button) == 1):
+            if not ("GrantPermissionsActivity" in foreground and len(storage_prompt) == 1):
                 break
             caption = text_of(storage_prompt[0])
+            buttons = {("permission_allow_button", "Allow")}
+            if caption == "Allow JoiPlay to access photos and videos on this device?":
+                # Android 15 offers a separate limited-media picker. This test guest
+                # contains only QA files; select the precise approved all-media action.
+                buttons = {("permission_allow_all_button", "Allow all"),
+                           ("permission_allow_button", "Allow all photos and videos")}
+            storage_button = [a for a in nodes if a.get("package") in ctl and
+                              any(a.get("resource-id") == "com.android.permissioncontroller:id/" + identity
+                                  and text_of(a) == label for identity, label in buttons) and
+                              a.get("enabled") == a.get("clickable") == "true"]
+            if len(storage_button) != 1:
+                break
             if caption in seen_prompts:
                 break
             seen_prompts.add(caption)
