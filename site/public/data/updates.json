@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "07d030e72a76ec165ff5f8c81be0f87eb3add0f1",
+      "date": "2026-12-06T05:31:12-03:00",
+      "title": "Check Galar roads to Turffield and keep campaign entrances sealed in portable QA (#482)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "43da7ca88ed552c0e8bf44425949e7ff3e965ef0",
       "date": "2026-12-06T05:11:12-03:00",
       "title": "Validate the sealed Melemele Meadow and Hala story prerequisites in portable QA (#481)",
