@@ -14,6 +14,25 @@ module BlueM03ExplicitSaveRoot
     raise Refused, message unless condition
   end
 
+  # Neither boot may use an unproven folder. Only inspect the owned receipt.
+  def self.preflight!(root, nonce)
+    require!(nonce.is_a?(String) && NONCE.match?(nonce) &&
+      File.basename(root) == "BlueMapIDM03-#{nonce}" &&
+      File.lstat(root).directory? && File.realpath(root) == root, "invalid preflight root")
+    evidence = File.join(root, "M03-Evidence")
+    require!(File.lstat(evidence).directory? && File.realpath(evidence) == evidence,
+      "invalid preflight evidence directory")
+    report = File.join(evidence, "ui-preflight.txt")
+    expected = "MAPID_M03_REAL_PATH_OK\nnonce=#{nonce}\nsave_writes=0\n"
+    info = File.lstat(report)
+    require!(info.file? && info.nlink == 1 && info.size == expected.bytesize &&
+      File.realpath(report) == report, "invalid preflight receipt")
+    require!(File.binread(report, expected.bytesize + 1) == expected, "preflight receipt differs")
+    true
+  rescue SystemCallError, ArgumentError
+    raise Refused, "preflight receipt unavailable"
+  end
+
   # deployment_root is pinned by the assembler, never taken from System, cwd,
   # a config file, or a user save. The setup owns and seeds this root separately.
   def self.slot!(deployment_root, nonce, mode:, expected_sha: nil)

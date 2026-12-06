@@ -57,7 +57,8 @@ def assemble(stock, directory_helper, observer, nonce, boot, mode, expected_sha=
     need(b"module BlueM03Observer" in observer and b"System.data_directory" not in observer,
          "observer must use the explicit save directory")
     bind = f'\nBlueM03Observer.bind("{root}", "{nonce}", "{boot}", mode: :{mode}, digest: {digest})\n'.encode("ascii")
-    composite = save_data.rstrip() + b"\n\n" + observer.rstrip() + b"\n" + bind
+    guard = f'\nBlueM03ExplicitSaveRoot.preflight!("{root}", "{nonce}")\n'.encode("ascii")
+    composite = save_data.rstrip() + b"\n\n" + observer.rstrip() + b"\n" + guard + bind
     replacements = {SAVE_SECTION: composite, PINS["UI_Save"][0]: save_ui,
                     PINS["UI_Load"][0]: load_ui, original[main[0]][0]: DISABLED_MAIN}
     for patched in replacements.values():
