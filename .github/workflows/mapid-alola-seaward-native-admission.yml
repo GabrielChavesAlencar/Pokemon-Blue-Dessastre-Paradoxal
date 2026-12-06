@@ -1,0 +1,21 @@
+name: MapID Alola Seaward native input guards
+on:
+  push:
+    branches: [qa/mapid-alola-seaward-native-admission]
+    paths: ['qa/mapid_lab/*seaward_native_admission*', '.github/workflows/mapid-alola-seaward-native-admission.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/test_alola_seaward_native_admission.py -v
