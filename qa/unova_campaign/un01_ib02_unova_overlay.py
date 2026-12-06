@@ -11,7 +11,7 @@ from stage import serialize
 from un01_qa_agent_candidate import verify_candidate
 from un01_ib02_original_art import ROLES, substitute
 from un01_rival_source import REVISION
-from un02_bianca_mount import CONFIG, ENTRY, TILESETS, EVENT_CLASSES, PALETTE_FILE, stage_bianca, unpack_source
+from un02_bianca_mount import CONFIG, ENTRY, TILESETS, EVENT_CLASSES, FRLG_PINS, PALETTE_FILE, stage_bianca, unpack_source
 from un02_bianca_first_battle import CT_PBS, TYPE, SPRITE, compile_bianca_first, compile_through_starter
 from un02_cheren_first_battle import TYPE as CHEREN_TYPE, SPRITE as CHEREN_SPRITE, compile_cheren_first
 from un02_mom_xtransceiver import compile_xtransceiver, audit_item_source
@@ -134,7 +134,9 @@ def build(temp, stage, receipt, projected, frlg_archive):
     require(normalized(old)==normalized(cfg["prior_doors"]),"baseline door topology drift")
     evidence=verify_candidate(old_index,idx,original_doors=old,candidate_doors=doors,
                               nb_name=old_index[4002].attrs["@name"],nc_name=idx[4002].attrs["@name"])
-    changed={ENTRY:index_data,TILESETS:tile_data,PALETTE_FILE:isolated[PALETTE_FILE]}
+    require(sha256(isolated[PALETTE_FILE]).hexdigest()==FRLG_PINS["Graphics/Tilesets/Interior general.png"],
+            "compiled house palette does not reference the exact FRLG source")
+    changed={ENTRY:index_data,TILESETS:tile_data}
     art_counts=dict.fromkeys(ROLES,0)
     for n in sorted(MAPS):
         path=f"Data/Map{n}.rxdata"
@@ -171,7 +173,9 @@ def build(temp, stage, receipt, projected, frlg_archive):
         require(p.read_bytes()==raw,"private overlay write failed")
     require(all((stage/path).read_bytes()==data for path,data in baseline.items()),
             "original Index or Tilesets was overwritten")
+    require(not any(output.rglob("*.png")),"map overlay unexpectedly contains graphics")
     return {**evidence,"payload_maps":sorted(MAPS),"scratch_overlay_files":len(changed),
+            "house_fr_lg_graphics_in_overlay":False,
             "nuvema":4002,"untouched_baseline_tilesets":len(old_tiles),
             "compiled_pilot_palette":integrated_pilot,"private_house_palette":slots[source_house],
             "story_scripts_mounted":False,"agent_runtime_tested":False,

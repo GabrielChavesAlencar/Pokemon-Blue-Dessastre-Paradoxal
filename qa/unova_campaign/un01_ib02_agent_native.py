@@ -12,7 +12,7 @@ import zlib
 
 from source_inventory import ROOT, git_blob, loads, require
 from stage import serialize
-from un02_bianca_mount import ENTRY, TILESETS, PALETTE_FILE, EVENT_CLASSES
+from un02_bianca_mount import ENTRY, TILESETS, PALETTE_FILE, EVENT_CLASSES, FRLG_PINS, unpack_source
 from un01_ib02_unova_overlay import MAPS, PILOT, HOUSE, palette_id, signature
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 
@@ -31,7 +31,7 @@ def write_new(path, raw):
         out.write(raw)
 
 
-def native_index(game, overlay):
+def native_index(game, overlay, source_palette):
     data=game/"Data"
     infos_path=game/ENTRY
     tiles_path=game/TILESETS
@@ -70,7 +70,10 @@ def native_index(game, overlay):
     keep={p.name:digest(p.read_bytes()) for p in data.glob("Map*.rxdata")
           if (m:=re.fullmatch(r"Map([0-9]+)\.rxdata",p.name)) and int(m[1]) not in MAPS}
     require(len(keep)==983,"other native map inventory changed")
-    paths={ENTRY:idx,TILESETS:tile_data,PALETTE_FILE:(overlay/PALETTE_FILE).read_bytes()}
+    require(not (overlay/PALETTE_FILE).exists() and not any(overlay.rglob("*.png")) and
+            digest(source_palette)==FRLG_PINS["Graphics/Tilesets/Interior general.png"],
+            "house palette must come from the pinned source, not from the map overlay")
+    paths={ENTRY:idx,TILESETS:tile_data,PALETTE_FILE:source_palette}
     for n in sorted(MAPS):
         rel=f"Data/Map{n}.rxdata"
         world=loads((overlay/rel).read_bytes())
@@ -141,7 +144,7 @@ def native_guard():
     return ("module BlueRegionTravel\n"+body+"end\n").encode("utf-8")
 
 
-def run(temp, overlay, mesa):
+def run(temp, overlay, mesa, frlg_archive):
     require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
             os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-campaign-unified" and
             os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
@@ -154,7 +157,10 @@ def run(temp, overlay, mesa):
     game=temp/"blue-unova-native"
     require(not game.exists(),"native scratch already exists")
     runtime.rename(game)
-    ids,changed,unchanged=native_index(game,overlay)
+    with tempfile.TemporaryDirectory(dir=temp,prefix="unova-frlg-house-") as palette_temp:
+        source=unpack_source(frlg_archive,Path(palette_temp))
+        source_palette=source("Graphics/Tilesets/Interior general.png")
+    ids,changed,unchanged=native_index(game,overlay,source_palette)
     from un01_ib02_story_bundle import compose
     from un01_ib02_original_art import assets, audit
     art_report=audit()
@@ -269,6 +275,11 @@ def run(temp, overlay, mesa):
                       "effective_opponents":["LILLIPUP:7",f"{bianca}:7"],"native_results":[2,1],
                       "first_loss_did_not_advance":True,"repeats":0,"striaton_closed":True,
                       "disk_reload":1,"personal_saves":0,"published":False},sort_keys=True),flush=True)
+    print("UNOVA_UN01_BIANCA_KANTO_DIRECT_SOURCE_NATIVE_992_OK",
+          json.dumps({"source_member":"Graphics/Tilesets/Interior general.png","tileset_sha256":digest(source_palette),
+                      "graphics_in_overlay":0,"house_map":4078,"house_scene_lines":int(proof[14]),
+                      "door_traversals":34,"native_reloads":1,"other_maps_preserved":len(unchanged),
+                      "other_mapinfos_preserved":990,"published":False},sort_keys=True),flush=True)
     print("UNOVA_UN01_ORIGINAL_PLACEHOLDERS_NATIVE_992_OK",
           json.dumps({**art_report,"native_bitmaps":len(art_files),"portraits_in_real_battles":int(proof[29]),
                       "bw1_identity_unchanged":True,"door_traversals":34,"native_reloads":1,

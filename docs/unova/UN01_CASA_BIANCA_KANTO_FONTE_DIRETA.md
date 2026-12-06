@@ -1,0 +1,8 @@
+# UN01: casa da Bianca com Kanto e fonte direta
+
+Em 06/12/2026, Gabriel escolheu manter o tileset Kanto com base na comparação das prévias. A alternativa autoral Blue da casa não será adotada. Os sprites provisórios originais de personagens, aprovados separadamente, continuam; não se retoca o piloto preexistente neste recorte.
+
+- Geometria e evento: os mesmos do candidato anterior (casa `4078`, cena Bianca/pai, duas passagens por Nuvema `4002`). Este commit só muda o caminho de aquisição dos bytes da imagem no ensaio descartável. Nenhum ID novo, sem mexer em main, instalador, outras regiões ou perfil instalado.
+- Fonte: [Essentials FRLG 21.1 / 1.1](https://eeveeexpo.com/resources/1797/), pacote de SHA-256 `48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683`; membro `Graphics/Tilesets/Interior general.png`, SHA-256 `4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440`. A página do autor descreve o reuso do kit com crédito à equipe original do Pokémon Essentials; isso não é licença de redistribuição de arte de terceiros. Não incluir arquivo, arquivo compactado ou trilhas na entrega.
+- A sobreposição que transporta mapas não inclui o PNG. A rodada Windows carrega a imagem diretamente do arquivo original fixado e verificado, só no jogo descartável. O nome local é exclusivo (não sobrescreve a paleta da base). Sem upload de arte ou pacote.
+- Aceite técnico em QA: `UNOVA_UN01_BIANCA_KANTO_DIRECT_SOURCE_NATIVE_992_OK`, 34 travessias, três falas da cena, Continue do File A descartável, 983 mapas de fora de Unova intactos, 990 registros originais preservados e saída de Striaton bloqueada. Os créditos e o limite de não redistribuição permanecem na documentação; a prova não é autorização de lançamento.

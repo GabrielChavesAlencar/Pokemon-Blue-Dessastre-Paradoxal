@@ -83,7 +83,7 @@ def run():
     overlay=build(temp,stage,receipt,result,frlg_archive)
     print("UNOVA_IB02_PRIVATE_992_OVERLAY_COMPILED_ONLY",json.dumps(overlay,sort_keys=True),flush=True)
     from un01_ib02_agent_native import run as prove_agent
-    prove_agent(temp,temp/"blue-unova-992-overlay",temp/"blue-unova-ib02-mesa")
+    prove_agent(temp,temp/"blue-unova-992-overlay",temp/"blue-unova-ib02-mesa",frlg_archive)
 
 if __name__=="__main__":
     run()
