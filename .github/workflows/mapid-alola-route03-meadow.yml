@@ -1,0 +1,24 @@
+name: MapID Alola Route 3 and Meadow source transfer
+on:
+  push:
+    branches: [qa/mapid-alola-route03-meadow-main]
+    paths: ['qa/mapid_lab/*route03*', '.github/workflows/mapid-alola-route03-meadow.yml']
+permissions:
+  contents: read
+jobs:
+  receipt:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v alola_route03_north_test test_alola_route03_meadow
+          PYTHONPATH=qa/mapid_lab python3 -B qa/mapid_lab/alola_route03_meadow.py
