@@ -70,6 +70,7 @@ module BlueUnovaWellspringPlasmaPartnerQA
     end)
     $blue_unova_wellspring_partner_results=[]
     $blue_unova_wellspring_partner_topology=[]
+    $blue_unova_wellspring_partner_loss_profile=false
     BattleCreationHelperMethods.singleton_class.prepend(Module.new do
       def prepare_battle(battle)
         result=super
@@ -85,6 +86,14 @@ module BlueUnovaWellspringPlasmaPartnerQA
         raise "wrong BW1 pair" unless args.length==2 && args[0]!=args[1] &&
           actual==BlueUnovaWellspringContract.opponents(:plasma_partner_double) &&
           args.all? { |foe| foe.party.first.ability_id==:RUNAWAY && foe.party.first.gender==0 }
+        if $blue_unova_wellspring_partner_loss_profile
+          # Disposable fixture: injuries make the real 2v2 lose deterministically,
+          # without changing levels, rosters, moves, trainer decisions or battle result.
+          $PokemonGlobal.partner.fetch(3).each do |mon|
+            mon.hp=1
+            mon.status=:POISON
+          end
+        end
         decision=super
         $blue_unova_wellspring_partner_results<<decision
         decision
@@ -118,20 +127,30 @@ module BlueUnovaWellspringPlasmaPartnerQA
     QA.require!($blue_unova_wellspring_partner_results.empty? && $PokemonGlobal.partner.equal?(original_partner),
                 "replaced a different partner")
     $PokemonGlobal.partner=nil
+    weak=Pokemon.new(:MAGIKARP,2)
+    weak.moves.replace([Pokemon::Move.new(:SPLASH)])
+    weak.hp=1
+    weak.status=:POISON
+    $player.party.replace([weak])
+    $blue_unova_wellspring_partner_loss_profile=true
+    talk
+    $blue_unova_wellspring_partner_loss_profile=false
+    QA.require!($blue_unova_wellspring_partner_results==[2] && $blue_unova_wellspring_partner_topology==[[2,2]] &&
+      events["UNOVA"]==marks && $PokemonGlobal.partner.nil?,"loss awarded progress or leaked partner")
     strong=Pokemon.new(:SNIVY,95)
     strong.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
     $player.party.replace([strong])
     talk
-    QA.require!($blue_unova_wellspring_partner_results==[1] && $blue_unova_wellspring_partner_topology==[[2,2]] &&
+    QA.require!($blue_unova_wellspring_partner_results==[2,1] && $blue_unova_wellspring_partner_topology==[[2,2],[2,2]] &&
       events["UNOVA"]==marks+[EVENT::DONE] && $PokemonGlobal.partner.nil?,"victory or partner cleanup missing")
     $PokemonGlobal.blue_regions=Marshal.load(Marshal.dump(state))
     talk
     persisted=$PokemonGlobal.blue_regions.fetch("field_events").fetch("UNOVA")
-    QA.require!($blue_unova_wellspring_partner_results==[1] && persisted==marks+[EVENT::DONE] && Dir.empty?(saves),
+    QA.require!($blue_unova_wellspring_partner_results==[2,1] && persisted==marks+[EVENT::DONE] && Dir.empty?(saves),
                 "round trip replayed an earned battle or wrote a save")
     QA.require!($game_map.events.size==1 &&
       !persisted.include?("WELLSPRING_RETURN_COMPLETE"),"later sequence was credited by mistake")
-    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n1:2v2:4:1")
+    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n2:1:2v2:4:1")
   ensure
     scene.dispose if scene
   end

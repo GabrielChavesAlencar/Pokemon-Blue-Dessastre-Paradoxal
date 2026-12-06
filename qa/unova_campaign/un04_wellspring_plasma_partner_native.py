@@ -130,7 +130,7 @@ def run():
             proof_lines=note.read_text().splitlines()
             require(len(proof_lines)==2 and proof_lines[0]==nonce and not any((profile/"saves").iterdir()),
                     "missing native proof or unexpected scratch save")
-            require(proof_lines[1]=="1:2v2:4:1","wrong Plasma battle receipt")
+            require(proof_lines[1]=="2:1:2v2:4:1","wrong Plasma battle receipt")
     finally:
         for p,original in originals.items():
             p.write_bytes(original)
@@ -141,7 +141,7 @@ def run():
     require(all(p.read_bytes()==raw for p,raw in originals.items()) and all(not p.exists() for p in staged),
             "scratch cleanup changed original tables or left files")
     print("UNOVA_UN04_WELLSPRING_PLASMA_PARTNER_NATIVE_SCRATCH_OK",json.dumps({
-        "engine_tested":True,"opponents":2,"partner":"Cheren","side_sizes":[2,2],"battle_decisions":[1],"partner_variants_constructed":3,
+        "engine_tested":True,"opponents":2,"partner":"Cheren","side_sizes":[2,2],"battle_decisions":[2,1],"loss_fixture_only_injured_player_and_partner":True,"partner_variants_constructed":3,
         "negative_gates":4,"reloaded_marshal_and_no_replay":True,"prerequisites_seeded":True,
         "temporary_maps":[4076],"stock_maps_unchanged":207,"nacrene_open":False,
         "child_return_installed":False,"campaign_active":False,"castle_active":False,
