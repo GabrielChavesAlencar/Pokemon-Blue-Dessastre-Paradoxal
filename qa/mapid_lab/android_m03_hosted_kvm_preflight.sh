@@ -138,7 +138,36 @@ while (( SECONDS < until_seconds )); do
     [[ "$GITHUB_REF" == refs/heads/qa/mapid-m03-source-bootstrap ]]
     [[ "$("$adb" devices | sed -n '2,$p' | sed '/^$/d' | cut -f1)" == "$serial" ]]
     [[ "$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-    [[ -z "$("$adb" -s "$serial" shell pm list packages -3 | tr -d '\r')" ]]
+
+    stage=package_service_ready
+    stable=0
+    previous_pid=
+    until_packages=$((SECONDS + 150))
+    while (( SECONDS < until_packages )); do
+      if probe=$(timeout 8 "$adb" -s "$serial" shell 'getprop sys.boot_completed; pidof system_server; pm path android && pm list packages -3' 2>/dev/null); then
+        clean=$(tr -d '\r' <<<"$probe")
+        mapfile -t state_lines <<<"$clean"
+        server_pid=${state_lines[1]:-}
+        if [[ "${state_lines[0]:-}" == 1 && "$server_pid" =~ ^[0-9]+$ && "${state_lines[2]:-}" == package:/* ]]; then
+          if [[ "$server_pid" == "$previous_pid" ]]; then stable=$((stable + 1)); else stable=1; fi
+          previous_pid=$server_pid
+          if (( stable >= 4 )); then break; fi
+        else
+          stable=0
+          previous_pid=
+        fi
+      else
+        stable=0
+        previous_pid=
+      fi
+      sleep 5
+    done
+    (( stable >= 4 )) || { echo "Android package manager did not stabilize after guest boot"; exit 5; }
+    fresh=$("$adb" -s "$serial" shell pm list packages -3)
+    [[ -z "$(tr -d '\r' <<<"$fresh")" ]]
+    echo 'M03_GUEST_PACKAGE_SERVICE_STABLE checks=4 empty=true'
+
+    stage=signed_pair_install
     pair="$RUNNER_TEMP/m03-guest-official-copy/output"
     [[ -d "$pair" && "$(realpath "$pair")" == "$pair" ]]
     printf '%s  %s\n' \
