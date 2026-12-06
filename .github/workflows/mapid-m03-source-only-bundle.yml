@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/mapid-m03-source-only-bundle.yml'
       - 'qa/mapid_lab/android_m03_source_only_bundle.py'
+      - 'qa/mapid_lab/android_m03_termux_preview.py'
+      - 'qa/mapid_lab/android_m03_playable_candidate.py'
+      - 'qa/mapid_lab/android_m03_normal_boot_contract.py'
+      - 'qa/mapid_lab/android_m03_preview_title.py'
 permissions:
   contents: read
 jobs:
