@@ -1,0 +1,23 @@
+# UN04: Cheren na Rota 3 e Plasma no primeiro andar de Wellspring
+
+Evidência de fonte somente. Não habilita batalha, recompensa, bloqueio, MapID nem mapa na campanha. Os dados são de **Black/White 1**, nunca B2W2.
+
+## Rota 3 (4048, reserva já registrada)
+
+A [tabela localizada de treinadores da Rota 3](https://www.serebii.net/pokearth/unova/route3.shtml), seção **Black & White**, lista três variações de Cheren separadas pela sua escolha inicial. Todas listam primeiro o Pokémon inicial dele no nível 14 com Oran Berry e depois Purrloin no nível 12 sem item. A ordem da tabela não prova a ordem do motor original.
+
+| Inicial escolhido | Inicial de Cheren | Ataques do inicial |
+| --- | --- | --- |
+| Snivy | Tepig | Tail Whip, Ember, Odor Sleuth, Defense Curl |
+| Tepig | Oshawott | Tail Whip, Water Gun, Water Sport, Focus Energy |
+| Oshawott | Snivy | Leer, Vine Whip, Wrap, Growth |
+
+Purrloin tem Growl, Assist, Sand Attack e Fury Swipes nas três listas. Este encontro não é a batalha da escola em Striaton.
+
+## Wellspring Cave (4076, reserva já registrada)
+
+A [tabela localizada de Wellspring Cave](https://www.serebii.net/pokearth/unova/wellspringcave.shtml), seção **Black & White** do 1F, lista três grunts individualmente: cada um usa um Patrat nível 12 sem item, com Leer, Bite, Bide e Detect. A listagem individual não prova três lutas solo. O [guia de Black/White](https://bulbapedia.bulbagarden.net/wiki/Appendix%3ABlack_and_White_walkthrough/Section_3) descreve uma luta solo e, em seguida, uma luta em dupla junto com Cheren contra os dois demais grunts. A sequência é referência de roteiro, não leitura de script original; registre antes de instalar e valide separadamente no motor a mecânica em dupla, a vitória, a derrota/repetição e a devolução única.
+
+### Estado da geometria
+
+[Ubuntu 47688249755](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47688249755), revisão `ee44f8d`: planta autoral com tiles Kanto, 768 células conferidas, 23 passos da chegada até o ponto proposto para o Plasma e volta com a mesma distância. O teste nesse commit é em fonte, sem montar mapas ou eventos. [Windows 47690754514](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47690754514), revisão `8b5c707`, verifica só o acesso e a volta em cenário descartável, não instalação no jogo. A saída oeste para Nacrene continua fechada neste recorte.
