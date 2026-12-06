@@ -2,6 +2,18 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "1bdb182b00fbf6014441bf04db857e75d89827fd",
+      "date": "2026-12-06T07:41:58-03:00",
+      "title": "test(mapid): Galar Bede fixture replay isolation (#490)",
+      "category": "Testes"
+    },
+    {
+      "sha": "71192a4e56318a21b1df9bc9cd019af686f2c3c6",
+      "date": "2026-12-06T07:41:51-03:00",
+      "title": "test(mapid): Paldea checkpoint ownership (#489)",
+      "category": "Testes"
+    },
+    {
       "sha": "d00b73c9ff53b5df082f0ca54a69f56a17aaa99a",
       "date": "2026-12-06T07:31:53-03:00",
       "title": "test(alola): add the Route 3 north approach and detached Meadow Action path (#488)",
