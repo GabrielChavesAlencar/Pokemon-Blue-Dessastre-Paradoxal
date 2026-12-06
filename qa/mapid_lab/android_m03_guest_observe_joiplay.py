@@ -207,21 +207,35 @@ def inspect(adb):
                 cmd("shell", "input", "keyevent", "4")
                 nodes, foreground = snapshot()
         ctl = {"com.android.permissioncontroller", "com.google.android.permissioncontroller"}
-        storage_prompt = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
-                          "com.android.permissioncontroller:id/permission_message" and text_of(a) in
-                          {"Allow JoiPlay to access photos, videos, music, audio, and other files on this device?",
-                           "Allow JoiPlay to access files on this device?"}]
-        storage_button = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
-                           "com.android.permissioncontroller:id/permission_allow_button" and text_of(a) == "Allow"
-                           and a.get("enabled") == a.get("clickable") == "true"]
-        if ("GrantPermissionsActivity" in foreground and len(storage_prompt) == len(storage_button) == 1):
+        permitted = {
+            "Allow JoiPlay to access music and audio on this device?": ("READ_MEDIA_AUDIO",),
+            "Allow JoiPlay to access photos and videos on this device?": ("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO"),
+            "Allow JoiPlay to access photos, videos, music, audio, and other files on this device?":
+                ("READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"),
+            "Allow JoiPlay to access files on this device?": ("READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"),
+        }
+        seen_prompts = set()
+        for _ in permitted:
+            storage_prompt = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
+                              "com.android.permissioncontroller:id/permission_message" and text_of(a) in permitted]
+            storage_button = [a for a in nodes if a.get("package") in ctl and a.get("resource-id") ==
+                              "com.android.permissioncontroller:id/permission_allow_button" and
+                              text_of(a) in {"Allow", "Allow all photos and videos"} and
+                              a.get("enabled") == a.get("clickable") == "true"]
+            if not ("GrantPermissionsActivity" in foreground and len(storage_prompt) == len(storage_button) == 1):
+                break
+            caption = text_of(storage_prompt[0])
+            if caption in seen_prompts:
+                break
+            seen_prompts.add(caption)
             tap(storage_button[0])
             nodes, foreground = snapshot()
             perms = cmd("shell", "dumpsys", "package", APP)
-            need(re.search(r"android.permission.(?:READ|WRITE)_EXTERNAL_STORAGE: granted=true", perms),
-                 "authorized storage prompt did not grant the expected storage permission")
-            print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=runtime_storage", flush=True)
-            remarks.append("confirmed the exact JoiPlay guest storage prompt")
+            granted = [name for name in permitted[caption] if
+                       re.search(r"android\.permission\." + re.escape(name) + r": granted=true\b", perms)]
+            need(granted, "authorized storage prompt did not grant the expected permission")
+            print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable permissions=" + ",".join(granted), flush=True)
+            remarks.append("confirmed the exact JoiPlay guest media/storage prompt")
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
