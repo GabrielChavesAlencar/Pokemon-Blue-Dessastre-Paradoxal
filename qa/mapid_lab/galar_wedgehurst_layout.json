@@ -1,0 +1,77 @@
+{
+  "schema": "blue-mapid-galar-wedgehurst-layout-v1",
+  "map_id": 7001,
+  "key": "galar:swsh:wedgehurst",
+  "size": [
+    38,
+    30
+  ],
+  "marks": {
+    "south_route01": [
+      16,
+      28
+    ],
+    "north_route02": [
+      19,
+      1
+    ],
+    "bridge": [
+      16,
+      19
+    ],
+    "station": [
+      11,
+      12
+    ],
+    "pokemon_center": [
+      23,
+      10
+    ],
+    "sonia_lab": [
+      31,
+      17
+    ]
+  },
+  "caps": {
+    "south_route01": [
+      16,
+      29
+    ],
+    "north_route02": [
+      19,
+      0
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBB..........PPPFFFFF.....BBBBBBB",
+    "BBBBBBBB..........PPP..........BBBBBBB",
+    "BBBBBBBB..........PPP..........BBBBBBB",
+    "BBBBBBBB..........PPPCCCCC.....BBBBBBB",
+    "BBBBBBBB..FFFFF...PPPCCCCC.....BBBBBBB",
+    "BBBBBBBB..........PPPCCCCC.....BBBBBBB",
+    "B......TTTTTTTTT..PPPCCCCC.....BBBBBBB",
+    "B......TTTTTTTTT..PPPCCCCC.....BBBBBBB",
+    "B......TTTTTTTTT..PPP................B",
+    "BBBBB..TTTTTTTTT.PPPPPPPPPP.....BBBBBB",
+    "BBBBB..TTTTTTTTT.PPPPPPPPPP.....BBBBBB",
+    "BBBBB......PPPPPPPPPPPPPPPP.LLLLLLLBBB",
+    "BBBBB...FF.PPPPPPPPP........LLLLLLL..B",
+    "BBBBB..........PPP........FFLLLLLLLBBB",
+    "BBBBB..........PPP..........LLLLLLLBBB",
+    "B..............PPPPPPPPPPPPPLLLLLLLBBB",
+    "BBBB...........PPPPPPPPPPPPPPPPPPP.BBB",
+    "BRRRRRRRR......PPP......FFFF.......BBB",
+    "BRRRRRRRRRRRRRRHHHRRRRRRRRRRRRRRRRRRRB",
+    "BRRRRRRRRRRRRRRHHHRRRRRRRRRRRRRRRRRRRB",
+    "B..............PPP..FFFFFF..RRRRRRRRRB",
+    "BBBB....FFFF...PPP.FFFFF.............B",
+    "BBBB...........PPP...................B",
+    "BBBBBBBBB......PPPFFFF...............B",
+    "BBBBBBBBB......PPP................BBBB",
+    "BBBBBBBBB......PPP................BBBB",
+    "BBBBBBBBB......PPP................BBBB",
+    "BBBBBBBBB......PPP................BBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}
