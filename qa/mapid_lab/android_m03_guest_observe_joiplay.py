@@ -84,7 +84,7 @@ def inspect(adb):
         tap(fullscreen_button[0])
         remarks.append("dismissed Android full-screen tutorial")
         nodes, foreground = snapshot()
-    intro_slides = ("Welcome to JoiPlay", "Easy-to-use", "High Compatibility")
+    intro_slides = ("Welcome to JoiPlay", "Easy-to-use", "High Compatibility", "Built-in Cheats")
     def text_of(a):
         return (a.get("text") or a.get("content-desc") or "").strip()
     for expected_title in intro_slides:
