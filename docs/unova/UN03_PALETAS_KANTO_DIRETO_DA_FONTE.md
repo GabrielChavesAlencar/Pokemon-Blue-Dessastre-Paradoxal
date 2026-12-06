@@ -23,3 +23,5 @@ Próximo recorte: o interior autoral do ginásio, em três estados de cortina (0
 ## Encaixe de acessos, sem instalação
 
 Próximo recorte: três pares recíprocos, Rota 2 ↔ Striaton, Striaton ↔ Dreamyard e Striaton ↔ ginásio. A saída do ginásio usa o vestíbulo interior, sem abrir a borda. O ensaio serializa os seis comandos de transferência separadamente, testa que nenhum desembarque dispara outra porta, consulta as reservas sem alterá-las e conserva a Rota 2 existente fechada. Abertura efetiva, posição final de arte e fluxo de Fennel ainda não estão aprovados.
+
+[Ubuntu 47663207291](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47663207291), tentativa 1, job 146125219622, `9af139a81bdf200492b7e2d129f30841d6d7fcf8`, `UNOVA_UN03_KANTO_ACCESS_CONTRACT_SOURCE_ONLY`: três pares, seis comandos válidos, seis percursos reversíveis, sem instalar mapas ou eventos; norte da Rota 2 continua fechado. O recorte de Windows seguinte é deliberadamente menor: saída e entrada reais entre Striaton (4066), ginásio (4067) e Dreamyard (4018) em um perfil isolado. Quatro transferências por Player Touch, sem Rota 2, Castelo, campanha ou instalador.
