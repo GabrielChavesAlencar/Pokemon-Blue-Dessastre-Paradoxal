@@ -23,7 +23,7 @@ from un05_nimbasa_driftveil_preflight import probe as refs
 W,H=42,40
 SOUTH=(21,39)
 SOUTH_IN=(21,38)
-BIANCA=(20,35)
+SOUTH_CHECKPOINT=(20,35)
 CHEREN=(24,26)
 NORTH=(21,0)
 NORTH_STOP=(21,2)
@@ -47,7 +47,7 @@ def draw():
         at(s,1,x,y,t)
     at(s,1,*SOUTH,0)
     s["access"]=[SOUTH]
-    s["landmarks"]=[SOUTH_IN,BIANCA,CHEREN,NORTH_STOP,DESERT_STOP]
+    s["landmarks"]=[SOUTH_IN,SOUTH_CHECKPOINT,CHEREN,NORTH_STOP,DESERT_STOP]
     return validate_scene(s)
 
 def probe(archive,*,detached=None):
@@ -63,7 +63,7 @@ def probe(archive,*,detached=None):
     image=Image.open(BytesIO(png)).convert("RGBA")
     passages=passability_table(palette.attrs["@passages"])
     priorities=passability_table(palette.attrs["@priorities"])
-    usable=Counter({i:1 for i in range(384,min(len(passages),len(priorities))) if priorities[i]==0})
+    usable=Counter({i:0 for i in range(384,min(len(passages),len(priorities))) if priorities[i]==0})
     choices=art["tiles"]
     existing={choices[key]["tile"] for key in choices}
     sand,sand_record=choose_id(image,passages,priorities,usable,GRASS,
@@ -92,15 +92,17 @@ def probe(archive,*,detached=None):
             "source geometry mask differs")
     require(not any(native_walkable(world,tiles,x) for x in (NORTH,WEST)),"unproven destination opened")
     walks={}
-    for name,a,b in (("return_threshold",SOUTH_IN,SOUTH),("bianca_checkpoint",SOUTH_IN,BIANCA),
-                     ("cheren_checkpoint",BIANCA,CHEREN),("nimbasa_approach",CHEREN,NORTH_STOP),
+    for name,a,b in (("return_threshold",SOUTH_IN,SOUTH),("south_checkpoint",SOUTH_IN,BIANCA),
+                     ("cheren_checkpoint",SOUTH_CHECKPOINT,CHEREN),("nimbasa_approach",CHEREN,NORTH_STOP),
                      ("desert_approach",CHEREN,DESERT_STOP)):
         n=tile_path(world,tiles,a,b)
         require(n and n==tile_path(world,tiles,b,a),"unreachable route waypoint: "+name)
         walks[name]=n
     if detached is not None:
         detached["route4"]=packed
-    return {"dimensions":[W,H],"cells_checked":W*H,"walks":walks,"sand":sand_record,"sand_track":trail_record,
+    return {"dimensions":[W,H],"cells_checked":W*H,"walks":walks,"sand":{k:v for k,v in sand_record.items() if k!="observed_uses"},
+            "sand_track":{k:v for k,v in trail_record.items() if k!="observed_uses"},
+            "sand_palette_search":"whole pinned Kanto sheet, no donor-map frequency inferred",
             "castelia_proposal_only":True,"nimbasa_open":False,"desert_open":False,"mounted_maps":0,
             "event_count":0,"new_map_ids":0,"native_tested":False,"published":False}
 if __name__=="__main__":
