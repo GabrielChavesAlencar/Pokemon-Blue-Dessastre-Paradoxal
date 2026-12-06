@@ -88,7 +88,7 @@ def inspect(adb):
                a.get("resource-id") == APP + ":id/title" and a.get("text") == "Welcome to JoiPlay"]
     onboarding_next = [a for a in nodes if a.get("package") == APP and
                        a.get("resource-id") == APP + ":id/next" and a.get("text") == "NEXT" and
-                       a.get("clickable") == "true" and a.get("enabled") == "true"]
+                       a.get("enabled") != "false"]
     if len(welcome) == len(onboarding_next) == 1 and APP + "/.activities.IntroActivity" in foreground:
         tap(onboarding_next[0])
         remarks.append("advanced the observed Welcome to JoiPlay screen")
@@ -107,7 +107,8 @@ def inspect(adb):
         identity = node.get("resource-id") or ""
         if not label and not identity:
             continue
-        shown.append({"package": node["package"], "id": identity[:160], "label": label[:140]})
+        shown.append({"package": node["package"], "id": identity[:160], "label": label[:140],
+                      "clickable": node.get("clickable"), "enabled": node.get("enabled")})
     need(shown, "JoiPlay launch UI not visible")
     print(f"M03_JOIPLAY_LAUNCHER_OBSERVED game_launched=false input_actions={len(remarks)}", flush=True)
     print(json.dumps({"component": component, "foreground": foreground[:220],
