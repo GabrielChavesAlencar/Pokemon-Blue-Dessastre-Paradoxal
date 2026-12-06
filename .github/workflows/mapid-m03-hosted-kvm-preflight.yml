@@ -1,0 +1,27 @@
+name: Android MapID - preflight KVM sem apps
+on:
+  push:
+    branches: [qa/mapid-m03-hosted-kvm-preflight]
+    paths:
+      - '.github/workflows/mapid-m03-hosted-kvm-preflight.yml'
+      - 'qa/mapid_lab/android_m03_hosted_kvm_preflight.sh'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-m03-hosted-kvm-preflight
+  cancel-in-progress: false
+jobs:
+  official-guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/android_m03_hosted_kvm_preflight.sh
+          sparse-checkout-cone-mode: false
+      - name: Boot the official Android guest without installing apps
+        shell: bash
+        run: |
+          bash -n qa/mapid_lab/android_m03_hosted_kvm_preflight.sh
+          bash qa/mapid_lab/android_m03_hosted_kvm_preflight.sh
