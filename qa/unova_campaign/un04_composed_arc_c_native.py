@@ -91,7 +91,7 @@ def run():
     pairs=(("bridge",1,EAST_RESERVED,"city",ARRIVAL,4,b"BlueUnovaCasteliaGate.open?"),
            ("city",1,E,"bridge",EAST_IN,4,None),
            ("city",2,(10,17),"gym",(15,46),8,b"BlueUnovaUN04ArcC.gym_open?"),
-           ("city",6,(17,17),"city",INSIDE,8,b"BlueUnovaCasteliaHideout.enter?"),
+           ("city",6,(17,17),"city",INSIDE,8,b"BlueUnovaUN04ArcC.hideout_open?"),
            ("city",7,INSIDE_EXIT,"city",(18,17),2,None),
            ("gym",15,(15,47),"city",(11,17),2,None))
     for area,eid,pos,destination,landing,face,guard in pairs:
