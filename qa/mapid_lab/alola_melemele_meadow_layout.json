@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "scope": "sealed_melemele_meadow_topography",
+  "key": "alola:usum:melemele_meadow",
+  "reference_id": 6036,
+  "size": [
+    42,
+    30
+  ],
+  "caps": {
+    "route3": false,
+    "seaward_cave": false
+  },
+  "anchors": {
+    "route3_approach": [
+      40,
+      14
+    ],
+    "seaward_approach": [
+      1,
+      16
+    ],
+    "north_view": [
+      19,
+      3
+    ],
+    "south_view": [
+      24,
+      27
+    ]
+  },
+  "patches": [
+    [
+      4,
+      2,
+      12,
+      7
+    ],
+    [
+      26,
+      16,
+      35,
+      18
+    ],
+    [
+      27,
+      23,
+      37,
+      27
+    ]
+  ],
+  "effects": 0
+}

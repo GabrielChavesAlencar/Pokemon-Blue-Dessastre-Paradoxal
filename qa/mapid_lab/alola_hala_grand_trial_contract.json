@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "edition": "USUM",
+  "region": "alola",
+  "venue_reference": 6000,
+  "role": "first_melemele_grand_trial",
+  "expected_receipts": [
+    "verdant_trial",
+    "nebby_return",
+    "iki_return"
+  ],
+  "team": [
+    [
+      "MACHOP",
+      15,
+      null
+    ],
+    [
+      "MAKUHITA",
+      15,
+      null
+    ],
+    [
+      "CRABRAWLER",
+      16,
+      "FIGHTINIUMZ"
+    ]
+  ],
+  "source_victory_milestones": [
+    "FIGHTINIUMZ",
+    "TAUROS_CHARGE"
+  ],
+  "walking_candidate": {
+    "label": "KANTO_FRLG_GENTLEMAN_FALLBACK",
+    "name": "NPC_FRLG_Gentleman",
+    "bind": false,
+    "is_original_hala": false,
+    "pin": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+    "git_blob": "589032fc7fe0f664b5bd376162591afb16b71795"
+  },
+  "awards_live": false,
+  "region_linked": false
+}
