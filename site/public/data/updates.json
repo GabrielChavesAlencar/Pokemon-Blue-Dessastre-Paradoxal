@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "4dc37b69cbb93cecc81a3d09c879299edf81dcac",
+      "date": "2026-12-06T05:51:01-03:00",
+      "title": "Check existing temporary Paldea Academy sprite references without bundling art (#483)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "07d030e72a76ec165ff5f8c81be0f87eb3add0f1",
       "date": "2026-12-06T05:31:12-03:00",
       "title": "Check Galar roads to Turffield and keep campaign entrances sealed in portable QA (#482)",
