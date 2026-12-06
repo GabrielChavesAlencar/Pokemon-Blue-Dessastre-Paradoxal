@@ -89,7 +89,8 @@ pkg='system-images;android-36.1;google_apis;x86_64'
 stage=avd_creation
 "$avdmanager" create avd -n m03-ci-kvm -k "$pkg" <<<no
 stage=adb_start
-! ss -H -lnt "( sport = :5037 or sport = :5556 or sport = :5557 )" | grep -q .
+listeners=$(ss -H -lnt "( sport = :5037 or sport = :5556 or sport = :5557 )")
+[[ -z "$listeners" ]] || { echo "Existing ADB or emulator listener; refusing to launch"; exit 1; }
 "$adb" start-server
 [[ -z $("$adb" devices | sed -n "2,\$p" | sed "/^$/d") ]]
 stage=boot_android
