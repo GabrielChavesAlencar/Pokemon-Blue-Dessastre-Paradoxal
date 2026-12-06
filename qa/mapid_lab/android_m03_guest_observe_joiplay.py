@@ -307,6 +307,17 @@ def inspect(adb):
         cmd("shell", "input", "keyevent", "4")
         remarks.append("dismissed the observed JoiPlay informational About dialog")
         nodes, foreground = snapshot()
+    toolbar_add = [a for a in nodes if a.get("package") == APP and
+                   a.get("resource-id") == APP + ":id/actionbar_add" and text_of(a) == "Add" and
+                   a.get("class") == "android.widget.Button" and
+                   a.get("clickable") == a.get("enabled") == "true"]
+    library = [a for a in nodes if a.get("package") == APP and
+               a.get("resource-id") == APP + ":id/gameListView" and a.get("class") == "android.widget.GridView"]
+    if (APP + "/.activities.MainActivity" in foreground and all(a.get("package") == APP for a in nodes) and
+            len(toolbar_add) == len(library) == 1):
+        tap(toolbar_add[0])
+        remarks.append("opened the observed JoiPlay library Add menu")
+        nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
