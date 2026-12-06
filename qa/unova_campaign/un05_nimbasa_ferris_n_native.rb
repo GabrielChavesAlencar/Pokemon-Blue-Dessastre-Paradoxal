@@ -59,7 +59,7 @@ module BlueUnovaNimbasaFerrisNQA
       def pbDisplayBriefMessage(*); end
       def pbCommandMenu(*)
         @rounds=(@rounds || 0)+1
-        BlueUnovaNimbasaFerrisNQA.breadcrumb("battle menu turn #{@rounds}")
+        BlueUnovaNimbasaFerrisNQA.breadcrumb("battle menu turn #{@rounds}; HP #{@battle.battlers.compact.map { |b| [b.species,b.hp] }.inspect}")
         raise "N's Ferris Wheel battle did not finish" if @rounds>24
         0
       end
@@ -110,8 +110,8 @@ module BlueUnovaNimbasaFerrisNQA
     $player.party.replace([weak])
     talk(2,[37,25])
     QA.require!($blue_nimbasa_ferris_results==[2] && events["UNOVA"]==marks+[EVENT::REVEAL],"loss advanced N")
-    strong=Pokemon.new(:SNIVY,95)
-    strong.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
+    strong=Pokemon.new(:LAPRAS,95)
+    strong.moves.replace([Pokemon::Move.new(:SURF)])
     $player.party.replace([strong])
     talk(2,[37,25])
     $PokemonGlobal.blue_regions=Marshal.load(Marshal.dump(state))
