@@ -22,12 +22,14 @@ MOVES={"tackle","leer","bite","take down","retaliate","work up","crunch","hypnos
 class AreaRows(Rows):
     def __init__(self, leader, candidate):
         super().__init__()
-        self.leader=re.compile(r"^(?:gym\s+leader\s+|leader\s+)?"+re.escape(leader)+r"$",re.I)
+        self.leader=re.compile(r"\b"+re.escape(leader)+r"\b",re.I)
+        self.label_states=[]
         self.candidate=candidate
     def classify(self,s):
         if len(s)>80:
             return None
-        if self.leader.fullmatch(s):
+        if self.leader.search(s) and len(s)<=36:
+            self.label_states.append(self.version or "UNKNOWN")
             return ("trainer","plasma") # base reader uses this internal key for edition-labelled trainer rows
         if s.upper() in self.candidate:
             return ("species",s.upper())
@@ -43,12 +45,17 @@ def report(source,leader,candidate):
     parser=AreaRows(leader,candidate)
     parser.feed(source)
     matches=[]
+    near_rows=[]
     for chain in parser.labels:
         for key in reversed(chain):
             tokens=parser.content[key]
-            if len(tokens)>48 or tokens.count(("trainer","plasma"))!=1:
+            if len(tokens)>105:
                 continue
-            if {v for k,v in tokens if k=="species"} != set(candidate):
+            species={v for k,v in tokens if k=="species"}
+            if species and len(near_rows)<16:
+                near_rows.append({"node": key[1], "scope":key[0],
+                                  "labels":tokens.count(("trainer","plasma")), "roles":tokens[:45]})
+            if tokens.count(("trainer","plasma"))!=1 or species!=set(candidate):
                 continue
             parties={}
             active=None
@@ -64,7 +71,8 @@ def report(source,leader,candidate):
                 matches.append({"table_node":key[1],"scope":key[0],"party":
                     {sp:{"level":candidate[sp],"known_move_labels":row["moves"]} for sp,row in parties.items()}})
                 break
-    return matches[:5]
+    return {"matching_bw1_containers":matches[:5],
+            "label_editions":parser.label_states[:20],"candidate_rows":near_rows}
 
 
 if __name__=="__main__":
@@ -72,7 +80,7 @@ if __name__=="__main__":
             os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
             os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-campaign-unified","hosted Unova QA only")
     demo='<h3>Pokémon Black and White</h3><table><tr><td>Gym Leader Test</td><td>Patrat</td><td>Lv. 19</td></tr></table>'
-    require(report(demo,"Test",{"PATRAT":19}) and not report(demo,"Test",{"PATRAT":20}),"edition and party controls failed")
+    require(report(demo,"Test",{"PATRAT":19})["matching_bw1_containers"] and not report(demo,"Test",{"PATRAT":20})["matching_bw1_containers"],"edition and party controls failed")
     result={}
     for city,(url,leader,candidate) in CITIES.items():
         try:
@@ -80,9 +88,10 @@ if __name__=="__main__":
                                            "--max-time","35","--max-filesize","3000000",url],
                                           stderr=subprocess.PIPE,timeout=42).decode("utf-8",errors="replace")
             require(city.lower() in body.lower(),"wrong city page")
-            result[city]={"source":url,"leader":leader,"matching_bw1_containers":report(body,leader,candidate)}
+            result[city]={"source":url,"leader":leader,**report(body,leader,candidate)}
         except (subprocess.CalledProcessError,subprocess.TimeoutExpired) as e:
             result[city]={"source":url,"fetch_error":type(e).__name__}
+    matched=sum(1 for info in result.values() if info.get("matching_bw1_containers"))
     print("UNOVA_UN04_LENORA_BURGH_BW1_LOCATED_SOURCE_ONLY",json.dumps({
-        "sources": result,"raw_game_or_web_files_emitted":0,"can_install":False,
+        "sources": result,"matched_leaders":matched,"raw_game_or_web_files_emitted":0,"can_install":False,
         "engine_tested":False,"new_map_ids":0},sort_keys=True))
