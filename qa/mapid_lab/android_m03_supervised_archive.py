@@ -22,7 +22,8 @@ def guard_source(helper, root, nonce, mode, expected_sha):
 begin
   root = "{root}"
   nonce = "{nonce}"
-  raise BlueM03ExplicitSaveRoot::Refused unless File.realpath(Dir.pwd) == root
+  # JoiPlay can rewrite the literal Dir.pwd. Resolve the real current directory.
+  raise BlueM03ExplicitSaveRoot::Refused unless File.realpath(".") == root
   BlueM03ExplicitSaveRoot.preflight!(root, nonce)
   BlueM03ExplicitSaveRoot.slot!(root, nonce, mode: :{mode}, expected_sha: {digest})
   plugins = File.join(root, "Plugins")

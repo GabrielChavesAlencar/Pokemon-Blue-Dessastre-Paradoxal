@@ -34,13 +34,15 @@ class ArchiveCheckpointTest(unittest.TestCase):
         self.preflight = f"MAPID_M03_REAL_PATH_OK\nnonce={NONCE}\nsave_writes=0\n".encode("ascii")
         self.receipt.write_bytes(self.preflight)
 
-    def launch(self):
+    def launch(self, *, cwd=None, joiplay_rewrite=False):
         root = self.root.as_posix()
         self.assertRegex(root, re.compile(r"\A/[A-Za-z0-9_./-]+\Z", re.ASCII))
         script = guard_source(HELPER, root, NONCE, "new", None) + checkpoint(root, TOKEN, MARKER)
         # Failsafe proves the production checkpoint exits instead of falling through.
         script += b'raise "M03_TEST_EXECUTION_FELL_THROUGH"\n'
-        return subprocess.run(["ruby"], cwd=self.root, input=script, capture_output=True, timeout=10)
+        if joiplay_rewrite:
+            script = script.replace(b"Dir.pwd", b'""')
+        return subprocess.run(["ruby"], cwd=cwd or self.root, input=script, capture_output=True, timeout=10)
 
     def assert_guard_refuses(self, expected_files):
         run = self.launch()
@@ -57,6 +59,19 @@ class ArchiveCheckpointTest(unittest.TestCase):
         self.assertEqual(self.result.read_bytes(), f"M03_BOOT_CHECK {TOKEN} {MARKER} no_gameplay\n".encode())
         self.assertEqual({p.name for p in self.evidence.iterdir()}, {self.result.name, self.receipt.name})
         self.assertEqual(self.receipt.read_bytes(), self.preflight)
+        self.assertEqual(list(self.saves.iterdir()), [])
+
+    def test_joiplay_text_rewrite_keeps_valid_cwd(self):
+        run = self.launch(joiplay_rewrite=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(self.result.read_bytes(), f"M03_BOOT_CHECK {TOKEN} {MARKER} no_gameplay\n".encode())
+        self.assertEqual(list(self.saves.iterdir()), [])
+
+    def test_joiplay_text_rewrite_still_refuses_unrelated_cwd(self):
+        run = self.launch(cwd=self.root.parent, joiplay_rewrite=True)
+        self.assertEqual(run.returncode, 42, run.stderr)
+        self.assertEqual(run.stderr.strip(), b"MAPID_M03_SUPERVISED_BOOT_REFUSED")
+        self.assertFalse(self.result.exists())
         self.assertEqual(list(self.saves.iterdir()), [])
 
     def test_missing_preflight_cannot_look_like_checkpoint_success(self):

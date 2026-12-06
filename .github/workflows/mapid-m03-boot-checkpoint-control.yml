@@ -22,4 +22,4 @@ jobs:
       - name: Check the real archive guard in a synthetic Ruby profile
         run: |
           python3 qa/mapid_lab/test_android_m03_boot_checkpoint_control.py
-          echo 'MAPID_M03_ARCHIVE_CONTROL_OK tests=5 native=false device=false gameplay=false'
+          echo 'MAPID_M03_ARCHIVE_CONTROL_OK tests=7 native=false device=false gameplay=false'
