@@ -1,0 +1,22 @@
+name: Unova - confirmar Plasma especificamente no Dreamyard BW1
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'qa/unova_campaign/un03_dreamyard_located_source.py'
+      - '.github/workflows/mapid-unova-un03-dreamyard-located-source.yml'
+permissions:
+  contents: read
+jobs:
+  check-area:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Ler só metadados de versões e oponentes do Dreamyard
+        run: |
+          python3 qa/unova_campaign/un03_dreamyard_located_source.py
+          git diff --exit-code
