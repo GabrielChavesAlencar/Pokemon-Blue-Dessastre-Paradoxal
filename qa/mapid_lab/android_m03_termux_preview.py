@@ -71,12 +71,13 @@ def stage_shared(shared, game, record):
     if dest.exists() or dest.is_symlink():
         # Only interrupted, recorded delivery can revalidate one of our existing copies.
         return check_shared(dest, record)
-    stage = shared/("." + name + ".incoming")
-    stage.mkdir()
-    # Existing unknown staging directories are never reused or wiped by this entry point.
-    shutil.copytree(game, stage, dirs_exist_ok=True, symlinks=False)
-    need(snapshot(stage) == record["files"], "destination staging does not match source hashes")
-    promote_no_replace(stage, dest)
+    # Keep incoming files next to the final path. Fresh unpredictable names
+    # mean interrupted/foreign staging directories are never opened or reused.
+    with TemporaryDirectory(dir=shared, prefix="." + name + ".incoming-") as tmp:
+        stage = Path(tmp)
+        shutil.copytree(game, stage, dirs_exist_ok=True, symlinks=False)
+        need(snapshot(stage) == record["files"], "destination staging does not match source hashes")
+        promote_no_replace(stage, dest)
     return check_shared(dest, record)
 
 def install(cache, shared):
@@ -86,6 +87,23 @@ def install(cache, shared):
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         receipt = cache/"installation.json"
         pending = cache/"pending.json"
+        bundle = cache/"owned-preview-candidate"
+        def finish(record):
+            target = shared/name_of(record)
+            if target.exists() or target.is_symlink():
+                root = check_shared(target, record)
+            else:
+                game = verify(bundle)
+                need(json.loads((bundle/"candidate.json").read_text(encoding="ascii")) == record,
+                     "recovery candidate manifest differs")
+                root = stage_shared(shared, game, record)
+            state_write(receipt, {"recipe":RECIPE,"manifest":record})
+            pending.unlink()
+            if bundle.exists():
+                need(bundle.resolve(strict=True) == bundle and bundle.parent == cache,
+                     "unexpected private cleanup path")
+                shutil.rmtree(bundle)
+            return root
         if receipt.exists() or receipt.is_symlink():
             need(plain(receipt), "invalid private receipt")
             data = json.loads(receipt.read_text(encoding="ascii"))
@@ -97,9 +115,7 @@ def install(cache, shared):
         if pending.exists() or pending.is_symlink():
             need(plain(pending), "invalid pending receipt")
             record = json.loads(pending.read_text(encoding="ascii"))
-            root = check_shared(shared/name_of(record), record)
-            state_write(receipt, {"recipe":RECIPE,"manifest":record})
-            pending.unlink()
+            root = finish(record)
             print(f"M03_TERMUX_PREVIEW_RECOVERED git_invocations=0 root={root.name}")
             return root
         donor, scratch = cache/"blue-m03-donor", cache/"blue-m03-stage"
@@ -116,15 +132,12 @@ def install(cache, shared):
         if not overlay.exists():
             build_overlay(donor, overlay, scratch)
         need(canonical_dir(overlay), "cached overlay is linked")
-        with TemporaryDirectory(prefix="m03-delivery-", dir=cache) as tmp:
-            bundle = Path(tmp)/"candidate"
-            prepare(donor, overlay, bundle, host_ruby=False)
-            game = verify(bundle)
-            record = json.loads((bundle/"candidate.json").read_text(encoding="ascii"))
-            state_write(pending, record)
-            root = stage_shared(shared, game, record)
-            state_write(receipt, {"recipe":RECIPE,"manifest":record})
-            pending.unlink()
+        need(not bundle.exists() and not bundle.is_symlink(), "unrecorded private stage is not used")
+        prepare(donor, overlay, bundle, host_ruby=False)
+        verify(bundle)
+        record = json.loads((bundle/"candidate.json").read_text(encoding="ascii"))
+        state_write(pending, record)
+        root = finish(record)
         print(f"M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false root={root.name}")
         return root
 
