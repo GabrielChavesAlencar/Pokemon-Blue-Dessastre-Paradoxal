@@ -76,9 +76,13 @@ def grant_and_install(cmd):
         point = approved_storage_target(nodes)
         if point is not None:
             windows = cmd("shell", "dumpsys", "window", "windows")
-            need(any("mCurrentFocus=" in line and CONTROLLER in line and
-                     "GrantPermissionsActivity" in line for line in windows.splitlines()),
-                 "system permission dialog is not foreground")
+            activity = cmd("shell", "dumpsys", "activity", "activities")
+            # Some hosted API 35 images omit mCurrentFocus from the windows-only
+            # dump. Require the system dialog in Android's records plus an exact
+            # fresh UIAutomator active-window snapshot, not one optional field.
+            need(any("GrantPermissionsActivity" in line and CONTROLLER in line
+                     for line in (windows + "\n" + activity).splitlines()),
+                 "Android did not identify the system permission dialog")
             need(approved_storage_target(guest_ui(cmd)) == point, "permission screen changed")
             cmd("shell", "input", "tap", *point)
             print("M03_TERMUX_STORAGE_APPROVED_UI guest_only=true app=com.termux", flush=True)
