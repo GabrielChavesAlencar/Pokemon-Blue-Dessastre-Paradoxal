@@ -73,11 +73,11 @@ def run():
         palettes.append(obj)
         staged[game/"Graphics"/"Tilesets"/(name+".png")]=png
     subjects={"city":(4010,city,"out")}
-    for index,(x,y,role) in enumerate(((10,15,"Cheren"),(31,31,"Bianca"))):
-        sprite="BlueUnovaQACasteliaIntro"+str(index)
+    for scene_no,(x,y,role) in enumerate(((10,15,"Cheren"),(31,31,"Bianca"))):
+        sprite="BlueUnovaQACasteliaIntro"+str(scene_no)
         staged[game/"Graphics"/"Characters"/(sprite+".png")]=walking(role)
-        page=event_page(script=f"BlueUnovaCasteliaIntro.play({index})",sprite=sprite)
-        city.attrs["@events"][index+1]=ruby("RPG::Event",id=index+1,name=b"UN04 QA Castelia intro",
+        page=event_page(script=f"BlueUnovaCasteliaIntro.play({scene_no})",sprite=sprite)
+        city.attrs["@events"][scene_no+1]=ruby("RPG::Event",id=scene_no+1,name=b"UN04 QA Castelia intro",
             x=x,y=y,pages=[page])
     for name,(mid,m,slot) in subjects.items():
         m.attrs["@tileset_id"]=slots[slot]

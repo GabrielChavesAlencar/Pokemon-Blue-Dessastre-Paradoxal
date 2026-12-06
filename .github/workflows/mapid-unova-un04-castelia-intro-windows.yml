@@ -57,4 +57,4 @@ jobs:
           python -m pip --disable-pip-version-check install 'Pillow==11.3.0'
           if ($LASTEXITCODE) { throw 'Preparação da leitura de PNG falhou' }
           python qa/unova_campaign/un04_castelia_intro_native.py
-          if ($LASTEXITCODE) { throw 'Falha nos quatro recrutas descartáveis de Pinwheel' }
+          if ($LASTEXITCODE) { throw 'Falha nas cenas descartáveis de Castelia' }
