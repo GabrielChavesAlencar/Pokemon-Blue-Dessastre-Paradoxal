@@ -1,0 +1,73 @@
+{
+  "edition": "BW1_WHITE",
+  "source_run": 47688023286,
+  "source_commit": "b7a223dc086a6a6fd5b376217675a3b6ce6c47ad",
+  "scope": "names_levels_and_listed_move_labels_only",
+  "battle_setup_verified": false,
+  "rosters": [
+    {
+      "leader": "Lenora",
+      "area": "Nacrene",
+      "badge": "BASIC",
+      "party": [
+        [
+          "Herdier",
+          18,
+          [
+            "Take Down",
+            "Bite",
+            "Retaliate",
+            "Leer"
+          ]
+        ],
+        [
+          "Watchog",
+          20,
+          [
+            "Leer",
+            "Crunch",
+            "Retaliate",
+            "Hypnosis"
+          ]
+        ]
+      ]
+    },
+    {
+      "leader": "Burgh",
+      "area": "Castelia",
+      "badge": "INSECT",
+      "party": [
+        [
+          "Whirlipede",
+          21,
+          [
+            "Poison Tail",
+            "Struggle Bug",
+            "Pursuit",
+            "Screech"
+          ]
+        ],
+        [
+          "Dwebble",
+          21,
+          [
+            "Smack Down",
+            "Struggle Bug",
+            "Faint Attack",
+            "Sand-Attack"
+          ]
+        ],
+        [
+          "Leavanny",
+          23,
+          [
+            "Razor Leaf",
+            "Struggle Bug",
+            "String Shot",
+            "Protect"
+          ]
+        ]
+      ]
+    }
+  ]
+}
