@@ -23,7 +23,9 @@ adb="$sdk/platform-tools/adb"
 working=$(mktemp -d "${RUNNER_TEMP:?}/m03-kvm-boot.XXXXXXXX")
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
 export ANDROID_AVD_HOME="$working/avd" ANDROID_USER_HOME="$working/user"
-export ANDROID_ADB_SERVER_PORT=5048
+unset ANDROID_ADB_SERVER_PORT ADB_SERVER_SOCKET
+# The official emulator auto-registers with the default local ADB server.
+# This is a fresh GitHub-hosted runner, not a connected device.
 mkdir -- "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
 boot_log="$working/emulator.log"
 serial=emulator-5556
@@ -32,7 +34,12 @@ acl_changed=0
 cleanup() {
   local code=$?
   trap - EXIT
-  if [[ $code != 0 && -s "$boot_log" ]]; then tail -n 65 "$boot_log"; fi
+  if [[ $code != 0 ]]; then
+    "$adb" devices | sed -n "/^${serial}[[:space:]]/p" || true
+    if [[ -s "$boot_log" ]]; then
+      grep -Ei "panic|failed|fatal|sys.boot_completed|system_server|boot_progress|adbd" "$boot_log" | tail -n 45 | cut -c1-240 || true
+    fi
+  fi
   if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi
   "$adb" kill-server >/dev/null 2>&1 || true
   if [[ $acl_changed == 1 ]]; then sudo -n setfacl --restore="$working/kvm.acl"; fi
@@ -82,13 +89,22 @@ pkg='system-images;android-36.1;google_apis;x86_64'
 stage=avd_creation
 "$avdmanager" create avd -n m03-ci-kvm -k "$pkg" <<<no
 stage=adb_start
+! ss -H -lnt "( sport = :5037 or sport = :5556 or sport = :5557 )" | grep -q .
 "$adb" start-server
+[[ -z $("$adb" devices | sed -n "2,\$p" | sed "/^$/d") ]]
 stage=boot_android
-"$emu" -avd m03-ci-kvm -port 5556 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >"$boot_log" 2>&1 &
+"$emu" -avd m03-ci-kvm -port 5556 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -show-kernel -gpu swiftshader >"$boot_log" 2>&1 &
 pid=$!
 until_seconds=$((SECONDS + 420))
+last_state=unseen
 while (( SECONDS < until_seconds )); do
   kill -0 "$pid" 2>/dev/null || { echo "Emulator exited before Android boot"; exit 2; }
+  state=$(timeout 5 "$adb" -s "$serial" get-state 2>/dev/null || :)
+  [[ -n "$state" ]] || state=unregistered
+  if [[ "$state" != "$last_state" ]]; then
+    printf "M03_GUEST_ADB_STATE %s\n" "$state"
+    last_state=$state
+  fi
   boot=$(timeout 6 "$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || :)
   if [[ "$boot" == 1 ]]; then
     abi=$(timeout 8 "$adb" -s "$serial" shell getprop ro.product.cpu.abilist64 | tr -d '\r')
