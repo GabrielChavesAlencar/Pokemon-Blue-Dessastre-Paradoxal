@@ -163,6 +163,17 @@ def inspect(adb):
         tap(info_ok[0])
         remarks.append("opened the Android permission selector; no permission granted")
         nodes, foreground = snapshot()
+    notify_message = [a for a in nodes if a.get("package") == APP and
+                      a.get("resource-id") == APP + ":id/md_text_message" and
+                      text_of(a).startswith("JoiPlay uses notifications to notify users about application and game updates.")]
+    notify_deny = [a for a in nodes if a.get("package") == APP and
+                   a.get("resource-id") == APP + ":id/md_button_negative" and
+                   text_of(a).replace(chr(8217), chr(39)) == "DON'T SHOW" and
+                   a.get("enabled") == "true" and a.get("clickable") == "true"]
+    if len(notify_message) == len(notify_deny) == 1 and APP + "/.activities.MainActivity" in foreground:
+        tap(notify_deny[0])
+        remarks.append("declined optional JoiPlay update notifications")
+        nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
