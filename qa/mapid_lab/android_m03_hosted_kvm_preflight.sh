@@ -93,13 +93,21 @@ listeners=$(ss -H -lnt "( sport = :5037 or sport = :5556 or sport = :5557 )")
 [[ -z "$listeners" ]] || { echo "Existing ADB or emulator listener; refusing to launch"; exit 1; }
 "$adb" start-server
 [[ -z $("$adb" devices | sed -n "2,\$p" | sed "/^$/d") ]]
+stage=guest_memory_budget
+available=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+[[ "$available" =~ ^[0-9]+$ ]] && (( available >= 6291456 )) || { echo "Insufficient hosted memory for a 4096 MiB guest"; exit 1; }
+printf "M03_GUEST_MEMORY host_available_kib=%s guest_mib=4096\n" "$available"
 stage=boot_android
-"$emu" -avd m03-ci-kvm -port 5556 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -show-kernel -gpu swiftshader >"$boot_log" 2>&1 &
+"$emu" -avd m03-ci-kvm -port 5556 -accel on -memory 4096 -cores 2 -no-window -no-audio -no-snapshot -no-boot-anim -show-kernel -gpu swiftshader >"$boot_log" 2>&1 &
 pid=$!
 until_seconds=$((SECONDS + 420))
 last_state=unseen
 while (( SECONDS < until_seconds )); do
   kill -0 "$pid" 2>/dev/null || { echo "Emulator exited before Android boot"; exit 2; }
+  if grep -Fq "Kernel panic - not syncing" "$boot_log"; then
+    echo "Android kernel panicked before boot; stopping diagnostic without retry"
+    exit 4
+  fi
   state=$(timeout 5 "$adb" -s "$serial" get-state 2>/dev/null || :)
   [[ -n "$state" ]] || state=unregistered
   if [[ "$state" != "$last_state" ]]; then
