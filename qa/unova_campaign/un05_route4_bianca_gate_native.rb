@@ -3,6 +3,7 @@ module BlueUnovaR4BiancaQA
   EVENT=BlueUnovaR4Bianca
 
   def self.talk
+    QA.path_to(EVENT::STAND).each { |direction| QA.step(direction) }
     $game_player.turn_up
     QA.require!(QA.position==[4010,*EVENT::STAND] && $game_player.direction==8,"not facing Bianca from the approach tile")
     $game_player.check_event_trigger_there([0])
