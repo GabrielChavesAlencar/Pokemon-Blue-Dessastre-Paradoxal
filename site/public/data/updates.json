@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "d1166c19df8b0c0f2113d210007e936f721d7948",
+      "date": "2026-12-06T03:21:39-03:00",
+      "title": "Add portable Alola and Galar geometry checks for next authored maps (#477)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "e7c9a0db8f77ba5702bb6d006048eac4cc3ad099",
       "date": "2026-12-06T02:49:12-03:00",
       "title": "Add isolated authored terrain projects for Iki and Postwick (#476)",
