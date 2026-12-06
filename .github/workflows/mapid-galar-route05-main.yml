@@ -1,0 +1,21 @@
+name: MapID Galar Route 5 geometry
+on:
+  push:
+    branches: [qa/mapid-galar-route05-main]
+    paths: ['qa/mapid_lab/*route05*','.github/workflows/mapid-galar-route05-main.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_galar_route05
