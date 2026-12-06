@@ -10,7 +10,7 @@ from PIL import Image
 from source_inventory import ROOT,loads,opening,require
 from author_sinnoh_playable_j10 import build_rxdata
 from compile_sinnoh_playable_j04 import passability_table
-from generate_sinnoh_original_j10a import FLOOR,FLOOR_ALT,ROCK,WALL,at,fill,validate_scene,walkable
+from generate_sinnoh_original_j10a import COUNTER,FLOOR,FLOOR_ALT,LAMP,ROCK,RUG,SHELF,WALL,at,fill,validate_scene,walkable
 from un02_route2_passability import native_walkable,tile_path
 from un03_kanto_corridor_draft import choose_id
 from un03_kanto_palette_inventory import PREFIX,TILESET_TABLE_SHA,main as validate_archive
@@ -33,6 +33,11 @@ def drawing(moved=False):
     fill(s,1,27,6,34,10,ROCK)
     fill(s,1,23,20,28,23,ROCK)
     fill(s,1,6,17,12,21,ROCK)
+    fill(s,0,30,16,36,20,RUG)
+    fill(s,1,4,23,7,25,SHELF)
+    fill(s,1,25,25,29,27,COUNTER)
+    at(s,1,33,18,LAMP)
+    at(s,1,15,9,LAMP)
     at(s,1,*SOUTH,0)
     s["access"]=[SOUTH]
     s["landmarks"]=[ENTRY,BEFORE]+([UPPER] if moved else [])
@@ -63,7 +68,11 @@ def probe(archive,*,detached=None):
     roles={FLOOR:("stone_floor",(115,113,117),False,.95),
            FLOOR_ALT:("neutral_teal_floor",(102,148,142),False,.91),
            ROCK:("stone_barrier",(82,78,98),True,.42),
-           WALL:("cave_wall",(67,74,81),True,.50)}
+           WALL:("cave_wall",(67,74,81),True,.50),
+           RUG:("flat_silt",(120,120,139),False,.91),
+           SHELF:("dense_stone",(93,100,127),True,.37),
+           COUNTER:("ore_edge",(118,127,117),True,.42),
+           LAMP:("small_gleam",(143,156,151),False,.18)}
     art={0:0}
     for tag,role in roles.items():
         art[tag],_=choose_id(bitmap,passages,priorities,neutral,tag,role,set(art.values()))
