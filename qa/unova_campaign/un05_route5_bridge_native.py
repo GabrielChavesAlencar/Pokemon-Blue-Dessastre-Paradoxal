@@ -83,6 +83,7 @@ def run():
         transfer=command(201,0,dst,tx,ty,facing,0)
         term=command(0)
         if key:
+            transfer.attrs["@indent"]=1
             check=f"BlueUnovaRoute5Bridge.departure_allowed?(:{key})".encode("ascii")
             page.attrs["@list"]=[command(111,12,check),transfer,command(412),term]
         else:
