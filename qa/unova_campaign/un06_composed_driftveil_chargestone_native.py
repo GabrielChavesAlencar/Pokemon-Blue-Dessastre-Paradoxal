@@ -147,7 +147,7 @@ def run():
                 f.write(raw)
         index.write_bytes(serialize(infos,EVENT_CLASSES))
         tiles.write_bytes(serialize(palettes))
-        modules=("un03_kanto_fennel_cut","un05_driftveil_clay_event","un06_driftveil_bianca_fly_bw1_contract","un06_driftveil_bianca_fly_event","un05_driftveil_clay_chargestone_reward")
+        modules=("un03_kanto_fennel_cut","un05_driftveil_clay_event","un06_driftveil_bianca_fly_bw1_contract","un06_driftveil_bianca_fly_event","un05_driftveil_plasma_climax_event","un05_driftveil_clay_chargestone_reward")
         runtime=b"\n".join(Path(__file__).with_name(n+".rb").read_bytes() for n in modules)
         scripts.write_bytes(patch(originals[scripts],parts[0]+b"end\n"+runtime+b"\n"+Path(__file__).with_suffix(".rb").read_bytes()))
         with TemporaryDirectory(dir=temp,prefix="blue-unova-access-") as td:
