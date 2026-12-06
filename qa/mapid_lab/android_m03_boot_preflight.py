@@ -35,7 +35,7 @@ exit(0)
 """.encode("ascii")
 
 
-def guarded_probe(stock, helper, nonce):
+def compose_inert_probe(stock, helper, nonce):
     need(sha256(stock) == SCRIPT_SHA and re.fullmatch(r"[0-9a-f]{24}", nonce), "bad probe input")
     rows = rows_(stock)
     label = b"Blue M03 Read Only Boot Preflight"
@@ -47,6 +47,11 @@ def guarded_probe(stock, helper, nonce):
     decoded = rows_(packed)
     need(decoded[1:] == rows and zlib.decompress(decoded[0][2]) == source,
          "stock scripts changed behind the probe")
+    return packed, source
+
+
+def guarded_probe(stock, helper, nonce):
+    packed, source = compose_inert_probe(stock, helper, nonce)
     subprocess.run(["ruby", "-c"], input=source, stdout=subprocess.DEVNULL, check=True)
     test = subprocess.run(["ruby"], input=source, capture_output=True)
     need(test.returncode == 42 and test.stderr.strip() == b"MAPID_M03_REAL_PATH_REFUSED"
