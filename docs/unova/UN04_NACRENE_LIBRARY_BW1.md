@@ -11,3 +11,5 @@
 - [Windows 47697767636](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47697767636), job 146234593051, `2a29bf9`: quatro travessias reais, fachada ↔ museu ↔ biblioteca/replica do ginásio e retorno; 20 passos em cada sentido dentro do ginásio, 207 mapas originais intactos e nenhum save. Rota 3 e Pinwheel não abrem neste recorte; nenhuma batalha ou estante programada.
 - [Ubuntu 47697908405](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47697908405), job 146235040736, `5d2f234`: cinco pistas e 13 passos ordenados em fonte, nenhum dado de jogo montado.
 - Próximo ensaio testa o N da fachada em Nacrene separadamente. A prova de vitória não implica liberar o museu na campanha.
+
+- [Windows 47698040080](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47698040080), job 146235450760, `3db83cf`: N da fachada com os três Pokémon BW1 verificados, derrota/revanche efetivas, três bloqueios, marca sem repetição após serialização em memória, sem abrir museu, Rota 3 ou Pinwheel nesse ensaio. A cadeia anterior foi preparada somente no perfil descartável.
