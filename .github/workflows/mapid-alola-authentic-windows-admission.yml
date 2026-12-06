@@ -1,0 +1,84 @@
+name: MapID Alola admission on the exact compiled Windows recipe
+on:
+  push:
+    branches: [qa/mapid-alola-compiled-overlay-admission]
+    paths: ['.github/workflows/mapid-alola-authentic-windows-admission.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mapid-alola-authentic-windows-admission
+  cancel-in-progress: false
+jobs:
+  admission:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-compiled-overlay-admission'
+    runs-on: windows-2022
+    timeout-minutes: 85
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 424a6226e14617e2dd89a07e9b03bf44ef75b9bf
+          path: recipe-alola-qa/project
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar ferramentas originais verificadas em cópia isolada
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $work = (Resolve-Path .\recipe-alola-qa).Path
+          $stock = Join-Path $work 'project'
+          $pin = git -C $stock rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $pin -cne '424a6226e14617e2dd89a07e9b03bf44ef75b9bf') { throw 'Receita de montagem inesperada.' }
+          $null = New-Item -ItemType Directory -Path (Join-Path $work 'scratch')
+          function Get-Pinned([string]$url,[string]$name,[string]$hash) {
+            $dest = Join-Path $work $name
+            if (Test-Path -LiteralPath $dest) { throw 'Ferramenta já presente.' }
+            Invoke-WebRequest -UseBasicParsing $url -OutFile $dest -TimeoutSec 180
+            if ((Get-FileHash -Algorithm SHA256 -LiteralPath $dest).Hash.ToLowerInvariant() -cne $hash) { throw "Digest incorreto: $name" }
+            return $dest
+          }
+          $dep = Get-Content -Raw (Join-Path $stock 'scripts/windows/dependencies.json') | ConvertFrom-Json
+          $py = Get-Pinned $dep.python.url 'python.zip' $dep.python.sha256
+          $git = Get-Pinned $dep.git.url 'git.zip' $dep.git.sha256
+          Expand-Archive -LiteralPath $py -DestinationPath (Join-Path $work 'python')
+          Expand-Archive -LiteralPath $git -DestinationPath (Join-Path $work 'git')
+          # Same import resolution as the installed recipe; this file belongs only to the bootstrap copy.
+          $pyPth = Join-Path $work 'python/python314._pth'
+          if (-not (Test-Path -LiteralPath $pyPth -PathType Leaf)) { throw 'Bootstrap Python incorreto.' }
+          Remove-Item -LiteralPath $pyPth
+          $seven = Get-Pinned 'https://github.com/ip7z/7zip/releases/download/26.06/7z2606-extra.7z' 'seven.7z' '396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $seven "-o$work" 'x64/7za.exe' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Não extraiu a ferramenta verificada.' }
+          $mesa = Get-Pinned 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' 'mesa.7z' 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$work\mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE -ne 0) { throw 'Renderer de compilação de QA inválido.' }
+      - name: Montar fonte e auditar proposta sem instalar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PATH = "$(Resolve-Path .\recipe-alola-qa\git\cmd);$env:PATH"
+          $env:PYTHONPATH = "$pwd;$pwd/qa/mapid_lab;$pwd/scripts/regions"
+          python -B -m unittest -v test_alola_compiled_overlay_admission
+          if ($LASTEXITCODE -ne 0) { throw 'Guardas portáteis recusaram a proposta.' }
+          python -B qa/mapid_lab/alola_authentic_windows_admission.py
+          if ($LASTEXITCODE -ne 0) { throw 'Proposta recusada. Sem instalação ou publicação.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-alola-windows-admission-receipt
+          path: ${{ runner.temp }}/blue-mapid-alola-991-admission.json
+          if-no-files-found: error
+          retention-days: 4
