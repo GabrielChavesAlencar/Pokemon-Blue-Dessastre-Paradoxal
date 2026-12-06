@@ -48,6 +48,7 @@ jobs:
           python3 - "$shared" "$private" <<'PY'
           from pathlib import Path
           import sys
+          from unittest.mock import patch
           from android_m03_normal_boot_contract import PREFIX
           from android_m03_playable_candidate import LABEL, snapshot
           from android_m03_termux_preview import INCOMING, OWNER, stage_shared
@@ -66,8 +67,9 @@ jobs:
           guard = dest / "foreign"
           guard.write_bytes(b"must remain unchanged")
           token = "91"*24
+          journal = private / "test-current-file.json"
           try:
-              stage_shared(shared, src, record, token)
+              stage_shared(shared, src, record, token, journal)
           except ValueError as exc:
               assert "not the owned pending transfer" in str(exc)
           else:
@@ -78,10 +80,37 @@ jobs:
           preserved = dest / "Game.exe"
           preserved.write_bytes(b"synthetic")
           before = preserved.stat()
-          assert stage_shared(shared, src, record, token) == dest
+          assert stage_shared(shared, src, record, token, journal) == dest
           after = preserved.stat()
           assert (before.st_ino, before.st_mtime_ns) == (after.st_ino, after.st_mtime_ns)
           assert (dest/OWNER).is_file() and not (dest/INCOMING).exists()
           print("M03_TERMUX_EXCLUSIVE_RESUME_OK foreign_refused=true activation_last=true")
+          second_name = PREFIX + "b7"*12
+          source2 = private / second_name
+          source2.mkdir()
+          (source2 / OWNER).write_text("b7"*12 + "\n")
+          (source2 / "MapID-Preview-Saves").mkdir()
+          (source2 / "Plugins").mkdir()
+          original = b"complete synthetic file content"
+          (source2 / "Game.exe").write_bytes(original)
+          record2 = {"label": LABEL, "source": DONOR, "nonce": "b7"*12, "files": snapshot(source2)}
+          def fail_halfway(src, dst):
+              dst.write(src.read(7))
+              raise OSError("simulated full disk midway through one file")
+          with patch("android_m03_termux_preview.shutil.copyfileobj", side_effect=fail_halfway):
+              try:
+                  stage_shared(shared, source2, record2, token, journal)
+              except OSError as exc:
+                  assert str(exc) == "simulated full disk midway through one file"
+              else:
+                  raise SystemExit("mid-file failure was not recognized")
+          target2 = shared / second_name
+          partially_written = target2 / "Game.exe"
+          assert partially_written.read_bytes() == original[:7] and not (target2 / OWNER).exists()
+          saved_inode = partially_written.stat().st_ino
+          assert stage_shared(shared, source2, record2, token, journal) == target2
+          assert partially_written.stat().st_ino == saved_inode and partially_written.read_bytes() == original
+          assert (target2 / OWNER).is_file() and not journal.exists()
+          print("M03_TERMUX_MIDFILE_RESUME_OK prefix_preserved=true no_activation_until_verified=true")
           PY
           echo M03_TERMUX_SOURCE_HOST_CONTRACT_OK files_verified=true native_termux=false
