@@ -2,7 +2,9 @@ name: MapID Alola gameplay on a disposable copy of the original Windows install
 on:
   push:
     branches: [qa/mapid-alola-original-installer]
-    paths: ['.github/workflows/mapid-alola-original-installer.yml']
+    paths:
+      - '.github/workflows/mapid-alola-original-installer.yml'
+      - 'qa/mapid_lab/verify_alola_original_runtime_copy.py'
 permissions:
   contents: read
 concurrency:
