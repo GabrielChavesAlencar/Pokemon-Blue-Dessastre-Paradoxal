@@ -1,0 +1,66 @@
+name: "MapID Android M03 - contrato de entrega Termux"
+on:
+  push:
+    branches: [qa/mapid-m03-source-bootstrap]
+    paths:
+      - '.github/workflows/mapid-m03-termux-source-contract.yml'
+      - 'qa/mapid_lab/android_m03_termux_preview.py'
+permissions:
+  contents: read
+jobs:
+  source-install-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-source-bootstrap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: qa/mapid_lab
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Instalar pelas fontes sem Ruby no host e preservar save na reexecução offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          private="$(mktemp -d "$RUNNER_TEMP/m03-private-XXXXXX")"
+          shared="$(mktemp -d "$RUNNER_TEMP/m03-shared-XXXXXX")"
+          deny="$(mktemp -d "$RUNNER_TEMP/m03-deny-XXXXXX")"
+          printf '#!/bin/sh\nexit 81\n' > "$deny/ruby"
+          chmod +x "$deny/ruby"
+          run() {
+            PATH="$deny:$PATH" python3 -c 'from pathlib import Path; from android_m03_termux_preview import install; import sys; install(*(Path(x) for x in sys.argv[1:]))' "$private" "$shared"
+          }
+          run | tee "$RUNNER_TEMP/m03-delivery-first.log"
+          grep -q '^M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false ' "$RUNNER_TEMP/m03-delivery-first.log"
+          game="$(find "$shared" -maxdepth 1 -type d -name 'BlueMapID-Android-Preview-*')"
+          test -n "$game"
+          test ! -e "$private/owned-preview-candidate"
+          test -d "$private/blue-m03-donor/.git"
+          printf fake-save > "$game/MapID-Preview-Saves/Game.rxdata"
+          save_before="$(stat -c '%i:%s:%y' "$game/MapID-Preview-Saves/Game.rxdata")"
+          printf '#!/bin/sh\nexit 81\n' > "$deny/git"
+          chmod +x "$deny/git"
+          run | tee "$RUNNER_TEMP/m03-delivery-noop.log"
+          grep -q '^M03_TERMUX_PREVIEW_NOOP git_invocations=0 writes=0 ' "$RUNNER_TEMP/m03-delivery-noop.log"
+          test "$(cat "$game/MapID-Preview-Saves/Game.rxdata")" = fake-save
+          test "$(stat -c '%i:%s:%y' "$game/MapID-Preview-Saves/Game.rxdata")" = "$save_before"
+          python3 - "$shared" <<'PY'
+          import errno
+          from pathlib import Path
+          import sys
+          from android_m03_termux_preview import promote_no_replace
+          root = Path(sys.argv[1])
+          staged = root / "rename-source"
+          owned = root / "rename-existing"
+          staged.mkdir()
+          owned.mkdir()
+          try:
+              promote_no_replace(staged, owned)
+          except OSError as exc:
+              assert exc.errno == errno.EEXIST
+          else:
+              raise SystemExit("existing directory was unexpectedly replaced")
+          assert staged.is_dir() and owned.is_dir()
+          PY
+          echo M03_TERMUX_SOURCE_HOST_CONTRACT_OK files_verified=true native_termux=false
