@@ -11,3 +11,7 @@ Próximo portão: um cristal funcional no rascunho autoral Kanto. Provar que ele
 ## Sequência das cenas BW1
 
 A [seção da rota em Black/White 1](https://bulbapedia.bulbagarden.net/wiki/Appendix:Black_and_White_walkthrough/Section_7) separa a apresentação feita pela Shadow Triad com N, a entrega de Lucky Egg no primeiro piso e só depois o primeiro cristal. Seguem os recrutas nos pisos inferiores; a batalha com N ocorre perto da saída. O ensaio isolado de cristal não prova essa composição. A [tabela de Chargestone BW1](https://www.serebii.net/pokearth/unova/chargestonecave.shtml) identifica o time tardio: Boldore, Ferroseed, Joltik e Klink, todos nível 28 e sem itens. A ordem listada foi usada como referência de QA; não afirma extração do script original. Não usar o grupo de N da roda-gigante ou o elenco B2W2. Próximo ensaio nativo: aviso inicial e Lucky Egg de Juniper, sem batalha precoce ou saída.
+
+### Inventário dos recrutas
+
+A [tabela dos treinadores do B1F em BW1](https://bulbapedia.bulbagarden.net/wiki/Appendix:Black_and_White_walkthrough/Section_7) lista sete equipes disponíveis da Equipe Plasma (14 Pokémon). O texto da rota descreve cinco lutas numa ala e outra mais adiante; não tratamos a ordem da tabela como rota obrigatória, nem alegamos a identidade de uma luta opcional sem conferir a posição. O inventário registra espécies, níveis, gênero e ausência de item, sem inventar movimentos, atributos ou um bloqueio. A porta de Mistralton continua fechada até prova do percurso, das cenas e do N da saída.

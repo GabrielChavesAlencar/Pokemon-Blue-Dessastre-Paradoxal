@@ -1,0 +1,20 @@
+name: Unova - catálogo BW1 dos recrutas do subsolo de Chargestone
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-un06-chargestone-plasma-inventory.yml'
+      - 'qa/unova_campaign/un06_chargestone_plasma_inventory.rb'
+      - 'qa/unova_campaign/test_un06_chargestone_plasma_inventory.rb'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: ruby qa/unova_campaign/test_un06_chargestone_plasma_inventory.rb && git diff --exit-code
