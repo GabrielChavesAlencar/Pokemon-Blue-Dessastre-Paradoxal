@@ -1,0 +1,42 @@
+name: "MapID Android M03 - montar candidata com boot normal (QA)"
+on:
+  push:
+    branches: [qa/mapid-m03-source-bootstrap]
+    paths:
+      - '.github/workflows/mapid-m03-playable-candidate.yml'
+      - 'qa/mapid_lab/android_m03_playable_candidate.py'
+permissions:
+  contents: read
+jobs:
+  assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-source-bootstrap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Montar e repetir com save simulado e Git indisponível
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/m03-playable-qa-XXXXXX")"
+          script=qa/mapid_lab/android_m03_playable_candidate.py
+          python3 "$script" --qa-work "$work" | tee "$RUNNER_TEMP/m03-candidate-assembly.log"
+          grep -qx 'M03_PLAYABLE_CANDIDATE_ASSEMBLED maps=7 precommit_refusal=ok launch=test_pending export=false' "$RUNNER_TEMP/m03-candidate-assembly.log"
+          game="$(find "$work/candidate" -mindepth 1 -maxdepth 1 -type d)"
+          save="$game/MapID-Preview-Saves/Game.rxdata"
+          printf 'simulated slot; never loaded as a real save' > "$save"
+          before="$(stat -c '%i:%s:%y' "$save")"
+          files_before="$(sha256sum "$save" "$game/Data/Scripts.rxdata" "$game/Data/Map10000.rxdata" "$work/candidate/candidate.json")"
+          deny="$RUNNER_TEMP/m03-no-git"
+          mkdir "$deny"
+          printf '#!/bin/sh\nexit 81\n' > "$deny/git"
+          chmod +x "$deny/git"
+          PATH="$deny:$PATH" python3 "$script" --qa-work "$work" | tee "$RUNNER_TEMP/m03-candidate-repeat.log"
+          grep -q '^M03_PLAYABLE_CANDIDATE_NOOP git_invocations=0 writes=0 ' "$RUNNER_TEMP/m03-candidate-repeat.log"
+          test "$(stat -c '%i:%s:%y' "$save")" = "$before"
+          test "$(sha256sum "$save" "$game/Data/Scripts.rxdata" "$game/Data/Map10000.rxdata" "$work/candidate/candidate.json")" = "$files_before"
+          echo M03_PLAYABLE_CANDIDATE_INSTALL_SAVE_PRESERVED
