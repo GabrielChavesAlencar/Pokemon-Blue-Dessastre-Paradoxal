@@ -27,4 +27,16 @@ module BlueUnovaBrycenBW1
     [:CRYOGONAL,37,2,:LEVITATE,nil,%i[AURORABEAM REFLECT FROSTBREATH RAPIDSPIN].freeze].freeze,
     [:BEARTIC,39,0,:SNOWCLOAK,nil,%i[SWAGGER ICICLECRASH SLASH BRINE].freeze].freeze
   ].freeze
+  CUB35=%i[BRINE ENDURE CHARM SLASH].freeze
+  CUB36=%i[ENDURE CHARM SLASH FLAIL].freeze
+  VAN36=%i[TAUNT MIRRORSHOT ACIDARMOR ICEBEAM].freeze
+  TRAINERS={
+    grant:[[:CUBCHOO,35,0,:SNOWCLOAK,nil,CUB35],[:CUBCHOO,35,0,:SNOWCLOAK,nil,CUB35],
+           [:CRYOGONAL,35,2,:LEVITATE,nil,%i[HAZE AURORABEAM ACIDARMOR ICEBEAM]]],
+    miriam:[[:CRYOGONAL,37,2,:LEVITATE,nil,%i[ACIDARMOR ICEBEAM LIGHTSCREEN REFLECT]]],
+    kendrew:[[:CUBCHOO,37,0,:SNOWCLOAK,nil,CUB36]],
+    mikiko:[[:CUBCHOO,36,1,:SNOWCLOAK,nil,CUB36],[:VANILLISH,36,1,:ICEBODY,nil,VAN36]],
+    chandra:[[:VANILLISH,36,1,:ICEBODY,nil,VAN36],[:VANILLISH,36,1,:ICEBODY,nil,VAN36]],
+    thomas:[[:VANILLISH,36,0,:ICEBODY,nil,VAN36],[:CUBCHOO,36,0,:SNOWCLOAK,nil,CUB36]]
+  }.transform_values { |team| team.map { |slot| slot[5].freeze; slot.freeze }.freeze }.freeze
 end
