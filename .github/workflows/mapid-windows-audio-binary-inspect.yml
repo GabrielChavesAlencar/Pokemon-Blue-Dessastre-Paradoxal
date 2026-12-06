@@ -1,0 +1,38 @@
+name: MapID Windows read-only audio inspection
+on:
+  push:
+    branches: [qa/mapid-windows-audio-binary-inspect]
+    paths: ['.github/workflows/mapid-windows-audio-binary-inspect.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the exact Decades executable and inspect backend literals without running it
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          target="$scratch/Game.exe"
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 1 --max-time 40 --max-filesize 14732288             'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Game.exe' -o "$target"
+          python3 -B - "$target" <<'PY'
+          from hashlib import sha1, sha256
+          import json
+          from pathlib import Path
+          import sys
+          raw=Path(sys.argv[1]).read_bytes()
+          n=len(raw)
+          if n!=14732288 or sha1(("blob %d" % n).encode()+b"\0"+raw).hexdigest()!="3f9b0654963334e033f59d34a42d52b12135feeb":
+              raise SystemExit("Exact stock executable not acquired")
+          if raw[:2]!=b"MZ":
+              raise SystemExit("Expected a Windows executable")
+          checks={}
+          for item in ("ALSOFT_DRIVERS","ALSOFT_CONF","Wave File Writer","WASAPI"):
+              checks[item]=item.encode("ascii")+b"\0" in raw or item.encode("utf-16le")+b"\0\0" in raw
+          print("MAPID_AUDIO_INSPECT_ONLY",json.dumps({"sha256":sha256(raw).hexdigest(),"literals":checks,
+              "game_launched":False,"rendered_pcm":False,"normal_playback":False},sort_keys=True))
+          PY
