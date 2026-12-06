@@ -1,0 +1,91 @@
+{
+  "schema": "blue-mapid-galar-route04-sealed-v1",
+  "id": 7014,
+  "key": "galar:swsh:route_04",
+  "size": [
+    52,
+    36
+  ],
+  "marks": {
+    "mine": [
+      35,
+      34
+    ],
+    "turffield": [
+      25,
+      1
+    ],
+    "mine_aid": [
+      38,
+      32
+    ],
+    "camp": [
+      40,
+      23
+    ],
+    "milo_wooloo_approach": [
+      25,
+      5
+    ],
+    "upper_west": [
+      10,
+      10
+    ],
+    "lower_west": [
+      12,
+      26
+    ],
+    "east": [
+      39,
+      12
+    ]
+  },
+  "sealed": {
+    "mine": [
+      35,
+      35
+    ],
+    "turffield": [
+      25,
+      0
+    ]
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "B.......................PPP........................B",
+    "B.......................PPP........................B",
+    "B.......................PPP..................FFFFFFB",
+    "B...FFFFFFFFFFFFFFFF....PPP..................FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPP..................FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPP..................FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPP......FFFFFFFFFFF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPP......FGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPP......FGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPP......FGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGSPPPPPPP......FGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPP......FGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPPPP....FGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPPPPPPPPSGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGF....PPPPP....FGGGGGGGGGF.FRRRRRB",
+    "B...FFFFFFFFFFFFFFFF......PPP....FGGGGGGGGGF.FRRRRRB",
+    "B.........................PPP....FGGGGGGGGGF.FRRRRRB",
+    "B.........................PPP....FGGGGGGGGGF.FRRRRRB",
+    "B...FFFFFFFFFFFFFFFFFFF...PPP....FGGGGGGGGGF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF...PPP....FFFFFFFFFFF.FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF...PPPPPP.............FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF...PPPPPP.............FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF...PPPPPPPPPPPPPPP....FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGSPPPP..PPP.............FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF......PPP.............FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF......PPP.............FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF......PPPPPPPP........FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF......PPPPPPPP........FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF......PPPPPPPP........FRRRRRB",
+    "B...FGGGGGGGGGGGGGGGGGF...........PPP........FRRRRRB",
+    "B...FFFFFFFFFFFFFFFFFFF...........PPP........FRRRRRB",
+    "B.................................PPPPPP.....FRRRRRB",
+    "B.................................PPP........FFFFFFB",
+    "B.................................PPP..............B",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

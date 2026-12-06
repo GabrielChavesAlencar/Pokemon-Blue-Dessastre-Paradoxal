@@ -1,0 +1,112 @@
+{
+  "schema": "galar-first-mine-authorized-kanto-caves-readonly-v1",
+  "official_archive_sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+  "kanto_reference_source_map_id": 36,
+  "kanto_reference_source_map_sha256": "3635a0df3a4cc790e859ee36055cd175e757a95dca9153dc028b19e45187144d",
+  "kanto_lab_palette_anchor_id": 306,
+  "source_palette_slot": 6,
+  "tables": {
+    "@passages": "e8f58e51740374837ca11e286c2c4fb80a89c4a06ae523dce782883cf866c135",
+    "@priorities": "c229c717784b06fd39f87d2fa2e7c50792bb7249fc4df1003aba1e51342b6a43",
+    "@terrain_tags": "6970fde21dc7262b39002abf74c3911032c6422aaafff54fb0b6f7505be0a6a2"
+  },
+  "receipt": {
+    "marker": "MAPID_GALAR_B03A_FIRST_MINE_SEALED_SOURCE_OK",
+    "id": 7026,
+    "size": [
+      52,
+      42
+    ],
+    "dry": 781,
+    "main_steps": 47,
+    "cliff_steps": 41,
+    "bridge_tiles": 21,
+    "track_impressions": 44,
+    "sealed": 3,
+    "events": 0,
+    "encounters": 0,
+    "integrated": false,
+    "native": false,
+    "atlas_sha256": "0e62c5731b40a9be632cf43a8d5bd28618008d9a4787204380a2fc6c27924e90",
+    "map_sha256": "928e2108a2c315d27126041067ea5e8a7e2691bcaac89a5d9eaa75b4d035bfb5"
+  },
+  "roles": {
+    "494": [
+      15,
+      0,
+      0
+    ],
+    "505": [
+      15,
+      0,
+      4
+    ],
+    "521": [
+      15,
+      0,
+      4
+    ],
+    "529": [
+      15,
+      0,
+      4
+    ],
+    "539": [
+      0,
+      0,
+      0
+    ],
+    "557": [
+      15,
+      0,
+      0
+    ],
+    "565": [
+      15,
+      0,
+      0
+    ],
+    "609": [
+      0,
+      0,
+      0
+    ],
+    "610": [
+      0,
+      0,
+      0
+    ],
+    "611": [
+      0,
+      0,
+      0
+    ],
+    "613": [
+      0,
+      0,
+      0
+    ],
+    "657": [
+      0,
+      0,
+      0
+    ],
+    "666": [
+      0,
+      0,
+      0
+    ],
+    "1597": [
+      15,
+      0,
+      0
+    ],
+    "1605": [
+      15,
+      0,
+      0
+    ]
+  },
+  "north_track": 20,
+  "south_track": 24
+}
