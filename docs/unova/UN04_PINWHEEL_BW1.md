@@ -1,0 +1,5 @@
+# UN04: Floresta Pinwheel (Black/White 1)
+ 
+Fonte de posição e sequência: [Floresta Pinwheel em Black/White](https://bulbapedia.bulbagarden.net/wiki/Pinwheel_Forest) e [listagem local BW1](https://www.serebii.net/pokearth/unova/pinwheelforest.shtml). A região externa tem uso antes da perseguição. A destrava aqui é uma **adaptação autoral** da trilha da perseguição depois do roubo, não a imposição de que o jogador só possa pisar na área externa após o ginásio. O último recruta fica com o item temporário de história; o seu retorno a Lenora e a recompensa são etapas separadas. O norte de Skyarrow permanece fechado no recorte provisório.
+
+O registro central tem a referência Pinwheel 4044, Nacrene 4035 e Skyarrow 4065; não adicionamos ID para separar os dois espaços. Os quatro pontos Plasma deste rascunho são posições de projeto, não coordenadas ou ordem extraídas do ROM. Não instala eventos, recompensas, atalhos, nem montagens na campanha. Toda arte usada no rascunho vem da paleta Kanto fixada.
