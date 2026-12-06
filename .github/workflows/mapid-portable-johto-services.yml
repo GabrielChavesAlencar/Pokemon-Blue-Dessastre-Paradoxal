@@ -1,0 +1,30 @@
+name: MapID Johto service isolation
+on:
+  push:
+    branches: [integration/mapid-johto-services-fixtures]
+    paths: ['qa/mapid_lab/johto_services/**', '.github/workflows/mapid-portable-johto-services.yml']
+  pull_request:
+    branches: [main]
+    paths: ['qa/mapid_lab/johto_services/**', '.github/workflows/mapid-portable-johto-services.yml']
+permissions:
+  contents: read
+jobs:
+  services:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_services
+      - name: Verify the day care and the read-only contest reception in isolation
+        run: |
+          set -euo pipefail
+          ruby -c 'qa/mapid_lab/johto_services/JohtoDayCare.rb'
+          ruby -c 'qa/mapid_lab/johto_services/JohtoBugContestReception.rb'
+          ruby 'qa/mapid_lab/johto_services/johto_j08_daycare_runtime.rb' "$PWD/qa/mapid_lab/johto_services/JohtoDayCare.rb"
+          ruby 'qa/mapid_lab/johto_services/johto_j20d_contest_reception_runtime.rb' "$PWD/qa/mapid_lab/johto_services/JohtoBugContestReception.rb"
+          ruby 'qa/mapid_lab/johto_services/johto_services_isolation.rb'
+          echo 'MAPID_PORTABLE_JOHTO_SERVICES_OK installed=false native=false'
