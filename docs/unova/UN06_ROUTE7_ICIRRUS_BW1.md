@@ -1,0 +1,5 @@
+# UN06 — costura da Rota 7 com Icirrus
+
+O [roteiro BW1](https://bulbapedia.bulbagarden.net/wiki/Appendix:Black_and_White_walkthrough/Section_8) coloca o duelo de Cheren na aproximação de Twist Mountain e a entrega de HM03 Surf por Alder depois da vitória. Não é o Cheren da Rota 5 nem o da Rota 10. A [tabela de Cheren](https://www.serebii.net/blackwhite/cheren.shtml) confirma Unfezant e Liepard, macaco evoluído Nv. 33 e inicial no segundo estágio Nv. 35, com itens e golpes registrados para cada variante. Não liberar uso de Surf global; provar aquisição regional e compatibilidade em gates separados.
+
+No [ginásio de Icirrus BW1](https://bulbapedia.bulbagarden.net/wiki/Icirrus_Gym#Pok%C3%A9mon_Black_and_White), Brycen dá **Freeze** e Frost Breath (TM79), não Icicle de Sinnoh. A referência separa patinação, superfícies que desviam o jogador, chaves e rampas; o motor de gelo já provado em Cold Storage não basta para alegar este mecanismo. Nenhum duelo, Surf, escada de montanha ou ginásio foi montado por este contrato.

@@ -1,0 +1,20 @@
+name: Unova - Cheren da Rota 7, Surf de Alder e Brycen em BW1
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-un06-route7-brycen-contract.yml'
+      - 'qa/unova_campaign/un06_route7_cheren_brycen_bw1_contract.rb'
+      - 'qa/unova_campaign/test_un06_route7_cheren_brycen_bw1_contract.rb'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: ruby qa/unova_campaign/test_un06_route7_cheren_brycen_bw1_contract.rb && git diff --exit-code
