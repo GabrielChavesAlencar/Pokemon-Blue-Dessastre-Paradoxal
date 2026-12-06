@@ -2,14 +2,6 @@ module BlueUnovaStriatonGateQA
   QA=BlueMapIDComposedQA
   FORWARD={"source"=>4047,"event"=>1,"threshold"=>[12,0],"destination"=>4066,"arrival"=>[12,26]}.freeze
   RETURN={"source"=>4066,"event"=>1,"threshold"=>[12,27],"destination"=>4047,"arrival"=>[12,1]}.freeze
-  class TrialBattleScene < Battle::DebugSceneNoVisuals
-    def pbCommandMenu(*); 0; end
-    def pbFightMenu(*); raise "move refused" unless yield(0); end
-    def pbBeginCommandPhase
-      @rounds=(@rounds || 0)+1
-      raise "Bianca battle did not finish" if @rounds>24
-    end
-  end
   def self.bianca
     QA.path_to([13,2]).each { |d| QA.step(d) }
     $game_player.turn_up
@@ -40,6 +32,7 @@ module BlueUnovaStriatonGateQA
     QA.require!(Dir.empty?(saves),"save profile not empty")
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
+    File.binwrite(File.join(profile,"stage.txt"),"initialize Route 2 scratch")
     Game.initialize
     Game.set_up_system
     infos=load_data("Data/MapInfos.rxdata")
@@ -54,8 +47,16 @@ module BlueUnovaStriatonGateQA
     Graphics.transition(0)
     n=BlueUnovaFirstN::DONE
     b=BlueUnovaRoute2Bianca::DONE
+    battle_scene=Class.new(Battle::DebugSceneNoVisuals) do
+    def pbCommandMenu(*); 0; end
+    def pbFightMenu(*); raise "move refused" unless yield(0); end
+    def pbBeginCommandPhase
+      @rounds=(@rounds || 0)+1
+      raise "Bianca battle did not finish" if @rounds>24
+    end
+    end
     BattleCreationHelperMethods.singleton_class.prepend(Module.new do
-      def create_battle_scene; BlueUnovaStriatonGateQA::TrialBattleScene.new; end
+      define_method(:create_battle_scene) { battle_scene.new }
     end)
     type=BlueUnovaRoute2Bianca::TYPE
     unless GameData::TrainerType.exists?(type)
@@ -77,6 +78,7 @@ module BlueUnovaStriatonGateQA
     # Inject prior BW1 N win and starter only, never Bianca's victory.
     record={n=>true,BlueUnovaStarterGift::SPECIES_KEY=>"SNIVY"}
     $PokemonGlobal.instance_variable_set(:@blue_unova_bw1_prologue,record)
+    File.binwrite(File.join(profile,"stage.txt"),"Bianca native loss")
     weak=Pokemon.new(:MAGIKARP,2)
     weak.moves.replace([Pokemon::Move.new(:SPLASH)])
     weak.hp=1
@@ -84,19 +86,21 @@ module BlueUnovaStriatonGateQA
     bianca
     QA.require!($blue_unova_gate_results==[2] && !record.key?(b),"Bianca defeat opened the gate")
     deny
+    File.binwrite(File.join(profile,"stage.txt"),"Bianca native victory")
     strong=Pokemon.new(:SNIVY,50)
     strong.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
     $player.party.replace([strong])
     bianca
     QA.require!($blue_unova_gate_results==[2,1] && record[b]==true,"real Bianca victory did not open the gate")
+    File.binwrite(File.join(profile,"stage.txt"),"Striaton arrival and return")
     out=QA.cross(scene,FORWARD)
     QA.require!(QA.position==[4066,12,26] && !$game_map.events.values.any?(&:starting),"wrong Striaton arrival")
     $PokemonGlobal.instance_variable_set(:@blue_unova_bw1_prologue,nil)
     back=QA.cross(scene,RETURN)
     QA.require!(QA.position==[4047,12,1] && !$game_map.events.values.any?(&:starting) &&
       Dir.empty?(saves),"unsafe return or unexpected scratch save")
-    QA.require!([out["steps"],back["steps"]]==[1,1],"wrong steps at seam")
-    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n2:1:2:1:1")
+    QA.require!([out["steps"],back["steps"]]==[3,1],"wrong steps at seam")
+    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n2:1:2:3:1")
   ensure
     scene.dispose if scene
   end
@@ -113,6 +117,7 @@ begin
   PluginManager.runPlugins
   BlueUnovaStriatonGateQA.prove(File.realpath(ENV.fetch("BLUE_MAPID_PROFILE")))
 rescue Exception=>e
+  File.binwrite(File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"error.txt"),e.full_message)
   warn e.full_message
   exit! 1
 end

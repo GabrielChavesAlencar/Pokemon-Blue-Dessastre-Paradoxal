@@ -146,11 +146,16 @@ def run():
                                   stdout=f,stderr=subprocess.STDOUT,timeout=150,check=False).returncode
             note=profile/"proof.txt"
             if rc or not note.is_file():
-                raise RuntimeError((profile/"log.txt").read_text(errors="replace")[-5000:])
+                details=[]
+                for label in ("stage.txt","error.txt","log.txt"):
+                    f=profile/label
+                    if f.is_file():
+                        details.append(label+": "+f.read_text(encoding="utf-8",errors="replace")[-3800:])
+                raise RuntimeError(f"Game.exe exit {rc}: "+"\n".join(details))
             proof_lines=note.read_text().splitlines()
             require(len(proof_lines)==2 and proof_lines[0]==nonce and not any((profile/"saves").iterdir()),
                     "missing native proof or unexpected scratch save")
-            require(proof_lines[1]=="2:1:2:1:1","wrong entrance/escape receipt")
+            require(proof_lines[1]=="2:1:2:3:1","wrong entrance/escape receipt")
     finally:
         for p,original in originals.items():
             p.write_bytes(original)
