@@ -18,4 +18,7 @@ jobs:
             qa/mapid_lab
             scripts/regions
             server
-      - run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_alola_compiled_overlay_admission
+      - run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_alola_compiled_overlay_admission
+          python3 -m py_compile qa/mapid_lab/alola_authentic_windows_admission.py
