@@ -1,0 +1,21 @@
+name: MapID Alola detached installed-runtime overlay admission
+on:
+  push:
+    branches: [qa/mapid-alola-compiled-overlay-admission]
+    paths: ['qa/mapid_lab/**', '.github/workflows/mapid-alola-compiled-overlay-admission.yml']
+permissions:
+  contents: read
+jobs:
+  portable:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_alola_compiled_overlay_admission
