@@ -97,10 +97,10 @@ stage=isolated_guest_userdata_capacity
 config="$ANDROID_AVD_HOME/m03-ci-kvm.avd/config.ini"
 [[ -f "$config" && ! -L "$config" ]]
 host_storage_kib=$(df -Pk "$working" | awk 'NR == 2 {print $4}')
-[[ "$host_storage_kib" =~ ^[0-9]+$ ]] && (( host_storage_kib >= 7340032 )) || { echo "Insufficient runner disk for disposable Android data"; exit 1; }
+[[ "$host_storage_kib" =~ ^[0-9]+$ ]] && (( host_storage_kib >= 14680064 )) || { echo "Insufficient runner disk for disposable Android data"; exit 1; }
 sed -i '/^disk\.dataPartition\.size[[:space:]]*=/d' "$config"
-printf '\ndisk.dataPartition.size=6144M\n' >> "$config"
-printf 'M03_GUEST_STORAGE_CONFIG host_free_kib=%s requested_userdata_mib=6144\n' "$host_storage_kib"
+printf '\ndisk.dataPartition.size=12288M\n' >> "$config"
+printf 'M03_GUEST_STORAGE_CONFIG host_free_kib=%s requested_userdata_mib=12288\n' "$host_storage_kib"
 stage=adb_start
 listeners=$(ss -H -lnt "( sport = :5037 or sport = :5556 or sport = :5557 )")
 [[ -z "$listeners" ]] || { echo "Existing ADB or emulator listener; refusing to launch"; exit 1; }
@@ -111,7 +111,7 @@ available=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
 [[ "$available" =~ ^[0-9]+$ ]] && (( available >= 6291456 )) || { echo "Insufficient hosted memory for a 4096 MiB guest"; exit 1; }
 printf "M03_GUEST_MEMORY host_available_kib=%s guest_mib=4096\n" "$available"
 stage=boot_android
-"$emu" -avd m03-ci-kvm -port 5556 -accel on -memory 4096 -cores 2 -partition-size 6144 -no-window -no-audio -no-snapshot -no-boot-anim -show-kernel -gpu swiftshader >"$boot_log" 2>&1 &
+"$emu" -avd m03-ci-kvm -port 5556 -accel on -memory 4096 -cores 2 -partition-size 12288 -no-window -no-audio -no-snapshot -no-boot-anim -show-kernel -gpu swiftshader >"$boot_log" 2>&1 &
 pid=$!
 until_seconds=$((SECONDS + 420))
 last_state=unseen
@@ -139,7 +139,7 @@ while (( SECONDS < until_seconds )); do
     guest_data_kib=$("$adb" -s "$serial" shell df -Pk /data | tr -d '\r' | awk 'NR == 2 {print $4}')
     [[ "$guest_data_kib" =~ ^[0-9]+$ ]]
     printf 'M03_GUEST_DATA_FREE kib=%s\n' "$guest_data_kib"
-    (( guest_data_kib >= 2617344 )) || { echo "Guest data volume cannot fit the apps and candidate"; exit 1; }
+    (( guest_data_kib >= 10485760 )) || { echo "Guest data volume cannot fit the private Git checkout, verified staging, and shared install"; exit 1; }
     [[ "$GITHUB_REF" == refs/heads/qa/mapid-m03-source-bootstrap ]]
     [[ "$("$adb" devices | sed -n '2,$p' | sed '/^$/d' | cut -f1)" == "$serial" ]]
     [[ "$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
@@ -294,6 +294,9 @@ PY
         echo 'M03_TERMUX_OFFICIAL_DEPENDENCIES_OK python=true git=true source_installed=false'
         stage=termux_source_entry_and_storage
         python3 qa/mapid_lab/android_m03_termux_source_transfer.py "$adb"
+        guest_data_after_kib=$("$adb" -s "$serial" shell df -Pk /data | tr -d '\r' | awk 'NR == 2 {print $4}')
+        [[ "$guest_data_after_kib" =~ ^[0-9]+$ ]]
+        printf 'M03_GUEST_DATA_AFTER_INSTALL kib=%s\n' "$guest_data_after_kib"
         exit 0
       fi
       sleep 5
