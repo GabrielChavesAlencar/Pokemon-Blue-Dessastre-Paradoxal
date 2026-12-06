@@ -1,0 +1,27 @@
+name: MapID Johto soundtrack sequence identities
+on:
+  push:
+    branches: [qa/mapid-johto-sequence-families]
+    paths: ['qa/mapid_lab/johto_cue_*','.github/workflows/mapid-johto-sequence-families.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+      - run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          origin='https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588'
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 1 --max-time 40 --max-filesize 900000 "$origin/src/data/map_headers.h" -o "$scratch/map_headers.h"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 1 --max-time 40 --max-filesize 110000 "$origin/include/constants/sndseq.h" -o "$scratch/sndseq.h"
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_johto_cue_coverage
+          python3 -B qa/mapid_lab/johto_cue_sequence_families.py "$scratch/map_headers.h" "$scratch/sndseq.h"
