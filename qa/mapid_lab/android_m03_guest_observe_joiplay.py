@@ -398,12 +398,21 @@ def inspect(adb):
                     executable = picker_rows(titles, "Game.exe")
                 if seen_views:
                     remarks.append(f"scrolled the verified preview file list {len(seen_views)} time(s)")
-                if len(executable) == 1:
+                def picker_choose(state):
+                    return [a for a in nodes if a.get("package") == APP and
+                            a.get("resource-id") == APP + ":id/md_button_positive" and
+                            text_of(a) == "CHOOSE" and a.get("clickable") == "true" and
+                            a.get("enabled") == state]
+
+                if len(executable) == len(picker_choose("false")) == 1:
                     tap(executable[0])
                     remarks.append("selected only Game.exe in the verified staged preview directory")
                     nodes, foreground = snapshot()
-                    # If the dialog remains, never confirm an unrelated picker.
-                    # Observe its selected state before committing the selection.
+                    choose_on = picker_choose("true")
+                    if len(picker_rows(titles, "Game.exe")) == len(choose_on) == 1:
+                        tap(choose_on[0])
+                        remarks.append("confirmed the unique Game.exe after Choose changed from disabled to enabled")
+                        nodes, foreground = snapshot()
     shown = []
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
