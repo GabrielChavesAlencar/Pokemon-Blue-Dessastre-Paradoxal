@@ -17,4 +17,5 @@ jobs:
           sparse-checkout: |
             qa/mapid_lab
             site/public/data
+            scripts/battle_polish
       - run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_paldea_a05a_school_prerequisites
