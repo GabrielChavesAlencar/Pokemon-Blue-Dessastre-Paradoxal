@@ -104,7 +104,8 @@ def grant_and_install(cmd):
         cmd, "python -c " + shlex.quote(proof) +
         " && /system/bin/log -p i -t MapIDTermux " + token + "_STORAGE_OK"
         " && (python -u INSTALAR-MAPID-PREVIA.py > m03-install.log 2>&1; "
-        "rc=$?; /system/bin/log -p i -t MapIDTermux " + token + "_EXIT_$rc)",
+        "rc=$?; if [ \"$rc\" = 0 ]; then python -u INSTALAR-MAPID-PREVIA.py >> m03-install.log 2>&1; rc=$?; fi; "
+        "/system/bin/log -p i -t MapIDTermux " + token + "_EXIT_$rc)",
     )
     end = time.monotonic() + 660
     storage_seen = False
@@ -131,11 +132,14 @@ def grant_and_install(cmd):
                     for row in trace.splitlines() if token + "_TRACE " in row]
             for row in rows:
                 print("M03_TERMUX_INSTALL_TRACE " + row, flush=True)
-            need(storage_seen and code == 0 and
-                 any(re.search(r"^M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false root=BlueMapIDM03-[a-f0-9]{24}$",
-                               row) for row in rows), f"Termux installer failed or lacks verified receipt (exit {code})")
+            installed = [m[1] for row in rows if (m := re.fullmatch(
+                r"M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false root=(BlueMapIDM03-[a-f0-9]{24})", row))]
+            repeated = [m[1] for row in rows if (m := re.fullmatch(
+                r"M03_TERMUX_PREVIEW_NOOP git_invocations=0 writes=0 root=(BlueMapIDM03-[a-f0-9]{24})", row))]
+            need(storage_seen and code == 0 and len(installed) == 1 and installed == repeated,
+                 f"Termux installer failed or lacks matching verified install/no-op receipts (exit {code})")
             print("M03_REAL_TERMUX_PREVIEW_SOURCE_INSTALL_OK guest_only=true source_only=true "
-                  "shared_manifest_verified=true joiplay_not_tested=true release=false", flush=True)
+                  "shared_manifest_verified=true repeat_noop=true joiplay_not_tested=true release=false", flush=True)
             return
         if not storage_seen and time.monotonic() > end - 600:
             raise ValueError("Termux did not confirm the authorized Download read/write probe")
