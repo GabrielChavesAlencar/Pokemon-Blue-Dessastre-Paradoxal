@@ -48,7 +48,46 @@ def check_shared(path, record):
     need(snapshot(path) == record["files"], "installed game differs from the verified manifest")
     return path
 
-def stage_shared(shared, game, record, transfer):
+def journal_state(journal, transfer):
+    if not journal.exists() and not journal.is_symlink():
+        return None
+    need(plain(journal), "invalid owned copy journal")
+    state = json.loads(journal.read_text(encoding="ascii"))
+    need(state.get("transfer") == transfer and isinstance(state.get("key"), str),
+         "copy journal belongs to another transfer")
+    return state
+
+def copy_or_resume_file(src, target, key, expected, journal, transfer):
+    # A private journal records the exact inode created exclusively by us,
+    # before the first byte. Only that inode can ever be reopened to append.
+    state = journal_state(journal, transfer)
+    if state is None:
+        with target.open("xb") as handle:
+            st = os.fstat(handle.fileno())
+            state_write(journal, {"transfer":transfer, "key":key, "device":st.st_dev, "inode":st.st_ino})
+    else:
+        need(state["key"] == key and plain(target), "unexpected interrupted shared file")
+    state = journal_state(journal, transfer)
+    fd = os.open(target, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+    with os.fdopen(fd, "r+b") as handle, src.open("rb") as source:
+        st = os.fstat(handle.fileno())
+        need(st.st_nlink == 1 and (st.st_dev, st.st_ino) == (state.get("device"), state.get("inode")) and
+             st.st_size <= src.stat().st_size, "interrupted file was replaced or enlarged")
+        remaining = st.st_size
+        while remaining:
+            amount = min(remaining, 1024 * 1024)
+            part = handle.read(amount)
+            need(len(part) == amount and part == source.read(amount),
+                 "interrupted file is not an exact source prefix")
+            remaining -= amount
+        handle.seek(st.st_size)
+        shutil.copyfileobj(source, handle)
+        handle.flush()
+        os.fsync(handle.fileno())
+    need(sha(target) == expected, "a copied file failed verification")
+    journal.unlink()
+
+def stage_shared(shared, game, record, transfer, journal):
     name = name_of(record)
     need(re.fullmatch(r"[a-f0-9]{48}", transfer) and game.name == name and
          canonical_dir(game) and canonical_dir(shared), "source or shared root is not canonical")
@@ -67,8 +106,12 @@ def stage_shared(shared, game, record, transfer):
     expected = record["files"]
     def verify_partial(current):
         found = snapshot(current)
+        state = journal_state(journal, transfer)
+        active = state["key"] if state else None
+        need(active is None or active in expected, "journal names a non-manifest file")
         need(found.pop(INCOMING, None) == sha(handoff) and
-             all(expected.get(key) == value for key, value in found.items()),
+             all((key == active or expected.get(key) == value) and key in expected
+                 for key, value in found.items()),
              "existing destination data differs; no files were replaced")
         return found
     save = dest/"MapID-Preview-Saves"
@@ -78,22 +121,27 @@ def stage_shared(shared, game, record, transfer):
     plugins.mkdir(exist_ok=True)
     need(canonical_dir(plugins) and not any(plugins.iterdir()), "unexpected plugins in pending installation")
     found = verify_partial(dest)
+    active = journal_state(journal, transfer)
+    if active:
+        key = active["key"]
+        original, target = game/key, dest/key
+        need(original.resolve(strict=True) == original and target.resolve() == target,
+             "interrupted transfer path is not local")
+        copy_or_resume_file(original, target, key, expected[key], journal, transfer)
+        found = verify_partial(dest)
     for key in sorted(set(expected) - {OWNER} - set(found)):
         src, out_path = game/key, dest/key
         need(src.resolve(strict=True) == src and out_path.resolve() == out_path,
              "transfer path is not local")
         out_path.parent.mkdir(parents=True, exist_ok=True)
         need(out_path.parent.resolve(strict=True) == out_path.parent, "transfer parent is linked")
-        with src.open("rb") as src_handle, out_path.open("xb") as out_handle:
-            shutil.copyfileobj(src_handle, out_handle)
-        need(sha(out_path) == expected[key], "a copied file failed verification")
+        copy_or_resume_file(src, out_path, key, expected[key], journal, transfer)
     found = verify_partial(dest)
     need(set(found) >= set(expected) - {OWNER}, "staging incomplete")
     if OWNER not in found:
         # The in-game guard requires this exact receipt, so the install is not
         # allowed to launch until every other file has been verified.
-        with (dest/OWNER).open("xb") as out:
-            out.write((game/OWNER).read_bytes())
+        copy_or_resume_file(game/OWNER, dest/OWNER, OWNER, expected[OWNER], journal, transfer)
     need(verify_partial(dest) == expected, "files differ after activation marker")
     handoff.unlink()
     return check_shared(dest, record)
@@ -115,7 +163,7 @@ def install(cache, shared):
                 game = verify(bundle)
                 need(json.loads((bundle/"candidate.json").read_text(encoding="ascii")) == record,
                      "recovery candidate manifest differs")
-                root = stage_shared(shared, game, record, transfer)
+                root = stage_shared(shared, game, record, transfer, cache/"current-file.json")
             state_write(receipt, {"recipe":RECIPE,"manifest":record})
             pending.unlink()
             if bundle.exists():
