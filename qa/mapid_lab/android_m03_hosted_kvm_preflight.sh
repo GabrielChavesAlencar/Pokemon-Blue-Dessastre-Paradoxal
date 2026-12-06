@@ -210,6 +210,27 @@ while (( SECONDS < until_seconds )); do
     done
     "$adb" -s "$serial" shell "cd '$target' && test \"\$(pwd -P)\" = '$target' && test -z \"\$(ls -A MapID-Preview-Saves)\""
     echo 'M03_GUEST_STAGED_PREVIEW_OK owner_path=true hashes=5 slots=0 game_launched=false'
+
+    stage=disposable_shared_filesystem_probe
+    compiler=
+    shopt -s nullglob
+    for tool in "$sdk"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android35-clang; do
+      if [[ -x "$tool" ]]; then compiler=$tool; fi
+    done
+    if [[ -n "$compiler" ]]; then
+      fs_probe="$working/m03-shared-rename-probe"
+      "$compiler" -Wall -Wextra -Werror -O2 -o "$fs_probe" qa/mapid_lab/android_m03_guest_rename_probe.c -ldl
+      probe_guest="/data/local/tmp/m03-shared-rename-probe"
+      "$adb" -s "$serial" shell "test ! -e '$probe_guest'"
+      "$adb" -s "$serial" push "$fs_probe" "$probe_guest"
+      "$adb" -s "$serial" shell "chmod 700 '$probe_guest'"
+      if ! timeout 20 "$adb" -s "$serial" shell "$probe_guest"; then
+        echo 'M03_ANDROID_SHARED_RENAME_NOT_PROVEN source_installer=false'
+      fi
+      "$adb" -s "$serial" shell "rm '$probe_guest'"
+    else
+      echo 'M03_ANDROID_SHARED_RENAME_NOT_PROVEN reason=official_runner_ndk_tool_missing'
+    fi
     stage=signed_joiplay_launcher_observation
     python3 qa/mapid_lab/android_m03_guest_observe_joiplay.py "$adb"
     exit 0
