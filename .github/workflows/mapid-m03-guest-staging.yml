@@ -39,6 +39,8 @@ jobs:
           python3 qa/mapid_lab/android_m03_guest_public_pair.py
       - name: Inicializar Android e conferir instalação e arquivos na cópia descartável
         shell: bash
+        env:
+          M03_ALLOW_JOIPLAY_TERMS_ON_DISPOSABLE_GUEST: 'yes'
         run: |
           set -euo pipefail
           bash -n qa/mapid_lab/android_m03_hosted_kvm_preflight.sh
