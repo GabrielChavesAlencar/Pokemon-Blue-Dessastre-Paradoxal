@@ -1,3 +1,14 @@
+module BlueUnovaMistraltonRoute7Entrance
+  ARRIVED="MISTRALTON_ARRIVED_FROM_CHARGESTONE".freeze
+  def self.open?
+    return false if $DEBUG || !$game_map || $game_map.map_id!=4032 || !$game_player ||
+      [$game_player.x,$game_player.y]!=[43,18]
+    state=BlueUnovaFennelCut.regional_state
+    state && BlueRegions.local_achievements(state,"UNOVA").include?("QUAKE") &&
+      state.fetch("field_events").fetch("UNOVA",[]).include?(ARRIVED)
+  end
+end
+
 module BlueUnovaRoute7SurfQA
   QA=BlueMapIDComposedQA
   E=BlueUnovaRoute7Surf
