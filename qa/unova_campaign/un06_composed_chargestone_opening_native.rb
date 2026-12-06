@@ -109,6 +109,8 @@ module BlueUnovaChargestoneOpeningComposedQA
     opening_action(3,[19,17])
     opening_action(3,[19,17])
     QA.require!($bag.quantity(opening::ITEM)==before+1 && $blue_unova_comp_open_lines.length==3,"Lucky Egg missing or duplicated")
+    QA.path_to(C::STAND).each { |direction| QA.step(direction) }
+    QA.require!(QA.position==[4014,*C::STAND],"wrong starting point for collision probe")
     $game_player.move_generic(8,true)
     QA.require!(QA.position==[4014,*C::STAND] && crystal_position==C::ORIGINAL,"upper gallery already open")
     push
