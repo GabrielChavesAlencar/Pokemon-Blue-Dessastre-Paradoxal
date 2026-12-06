@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Official GitHub-hosted disposable VM only. No APK, game or secret access.
+# Official GitHub-hosted disposable VM only. Official signed APK install and isolated preview staging; no game launch.
 set -eEuo pipefail
 stage=host_gate
 trap 'printf "M03_GUEST_PREFLIGHT_FAILED stage=%s line=%s\n" "$stage" "$LINENO" >&2' ERR
@@ -137,17 +137,33 @@ while (( SECONDS < until_seconds )); do
     installed_pkgs=$("$adb" -s "$serial" shell pm list packages -3 | tr -d '\r' | sort)
     expected_pkgs=$(printf '%s\n' package:cyou.joiplay.joiplay package:cyou.joiplay.runtime.rpgmaker | sort)
     [[ "$installed_pkgs" == "$expected_pkgs" ]]
-    "$adb" -s "$serial" shell dumpsys package cyou.joiplay.joiplay | grep -E 'versionName=1\.21\.000(-patreon)?[[:space:]]*
-done
-echo "Timed out waiting for Android boot"
-exit 3
- >/dev/null
-    "$adb" -s "$serial" shell dumpsys package cyou.joiplay.runtime.rpgmaker | grep -E 'versionName=1\.22\.00(-patreon)?[[:space:]]*
-done
-echo "Timed out waiting for Android boot"
-exit 3
- >/dev/null
+    "$adb" -s "$serial" shell dumpsys package cyou.joiplay.joiplay | grep -E 'versionName=1\.21\.000(-patreon)?[[:space:]]*$' >/dev/null
+    "$adb" -s "$serial" shell dumpsys package cyou.joiplay.runtime.rpgmaker | grep -E 'versionName=1\.22\.00(-patreon)?[[:space:]]*$' >/dev/null
     echo 'M03_GUEST_SIGNED_PAIR_INSTALLED packages=2 x86_64=true launched=false exported=false'
+    stage=isolated_game_storage
+    candidate="$RUNNER_TEMP/m03-playable-qa-native/candidate"
+    shopt -s nullglob
+    games=("$candidate"/BlueMapID-Android-Preview-*)
+    [[ ${#games[@]} -eq 1 ]]
+    game=${games[0]}
+    name=${game##*/}
+    [[ "$name" =~ ^BlueMapID-Android-Preview-[0-9a-f]{24}$ && "$(realpath "$game")" == "$game" ]]
+    target="/storage/emulated/0/Download/$name"
+    [[ -z "$(ls -A "$game/MapID-Preview-Saves")" ]]
+    required_kib=$(du -sk "$game" | cut -f1)
+    free_kib=$("$adb" -s "$serial" shell df -Pk /storage/emulated/0 | tr -d '\r' | awk 'NR == 2 {print $4}')
+    [[ "$required_kib" =~ ^[0-9]+$ && "$free_kib" =~ ^[0-9]+$ ]]
+    (( free_kib >= required_kib + 262144 ))
+    "$adb" -s "$serial" shell "test ! -e '$target' && mkdir '$target'"
+    tar -cf - -C "$game" . | timeout 240 "$adb" -s "$serial" shell -T "cd '$target' && tar -xf -"
+    verify_rel=(Data/Map10000.rxdata Data/MapInfos.rxdata Data/Scripts.rxdata Game.ini mkxp.json)
+    for file in "${verify_rel[@]}"; do
+      actual=$("$adb" -s "$serial" shell "cd '$target' && sha256sum '$file'" | awk '{print $1}')
+      local_sha=$(sha256sum "$game/$file" | awk '{print $1}')
+      [[ "$actual" == "$local_sha" ]]
+    done
+    "$adb" -s "$serial" shell "cd '$target' && test \"\$(pwd -P)\" = '$target' && test -z \"\$(ls -A MapID-Preview-Saves)\""
+    echo 'M03_GUEST_STAGED_PREVIEW_OK owner_path=true hashes=5 slots=0 game_launched=false'
     exit 0
   fi
   sleep 5
