@@ -42,4 +42,5 @@ jobs:
           donor="$RUNNER_TEMP/mapid-m03-official-donor"
           scratch="$(mktemp -d "$RUNNER_TEMP/mapid-m03-package.XXXXXX")"
           ruby qa/mapid_lab/prepare_android_pilot_overlay.rb "$donor" "$scratch/blue-mapid-m03-overlay-package" "$scratch"
-          python3 qa/mapid_lab/android_m03_package_transaction.py "$donor" "$scratch/blue-mapid-m03-overlay-package"
+          python3 qa/mapid_lab/android_m03_python_overlay.py "$donor" "$scratch/blue-mapid-m03-overlay-python" "$scratch" --ruby-oracle "$scratch/blue-mapid-m03-overlay-package"
+          python3 qa/mapid_lab/android_m03_package_transaction.py "$donor" "$scratch/blue-mapid-m03-overlay-python"
