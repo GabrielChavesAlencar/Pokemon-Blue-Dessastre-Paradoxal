@@ -92,6 +92,20 @@ module BlueUnovaDriftveilPlasmaClimaxQA
     QA.path_to([24,8]).each { |d| QA.step(d) }
     slide(scene,[[24,8],4,[9,8],15])
     slide(scene,[[9,8],2,[9,24],16])
+    # The generic search excludes event tiles; the arrival marker is a through event.
+    QA.path_to([17,26]).each { |d| QA.step(d) }
+    previous=marks["UNOVA"].dup
+    QA.step(2)
+    if $game_map.events.fetch(2).starting
+      i=QA.start_interpreter(2)
+      until_at=System.uptime+3
+      while i.running?
+        i.update
+        QA.require!(!$game_temp.player_transferring && System.uptime<until_at,"arrival marker unexpectedly transferred")
+        Graphics.update if i.running?
+      end
+    end
+    QA.require!(QA.position==[4015,17,27] && marks["UNOVA"]==previous,"reverse walk repeated the arrival marker")
     QA.cross(scene,ESCAPE)
     later=marks["UNOVA"].dup
     marks["UNOVA"]=later-[EVENT::CUSTODY]

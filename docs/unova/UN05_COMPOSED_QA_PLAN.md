@@ -13,3 +13,7 @@ Esta fase trata **Black/White 1** e reserva a campanha, a publicação e 4040. O
 Montar apenas os MapIDs homologados e conferir suas referências no registro central. Não copiar um MapID de fonte nem criar casa de NPC sem função. Usar a folha Kanto fixada e somente placeholders Kanto autorais já aceitos enquanto faltarem sprites finais; não usar a paleta BLUE. Cenas de Musical/família e animação de roda-gigante não podem ser exibidas como prontas sem teste específico; trate as opcionais como inventário separado da prova principal, mantendo as funções necessárias ao roteiro.
 
 Registre por parte as versões, decisões reais, negativas, transferências, ganhos regionais, integridade dos mapas stock e qualquer escrita descartável. Marshal não é prova de Continue do disco. Um fixture pode preparar **o início** de cada parte, mas não pode preencher artificialmente uma conquista interna dessa parte. Sem campanha pública, Android, instalador ou aprovação visual implícitos. Só depois dos portões é válido rever a contagem de 5/12 para 6/12.
+
+## Resultados compostos confirmados
+
+- **A — aprovada no Windows:** [47711895910](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47711895910), job 146279280080, `18cc530`, `UNOVA_UN05_COMPOSED_A_ROUTE4_NIMBASA_NATIVE_SCRATCH_OK`. Bianca e Cheren tiveram derrota e revanche reais `[2,1,2,1]` no mesmo estado regional; Juniper acrescentou 10 Ultra Balls uma vez; quatro travessias nativas e nenhum save. O ponto anterior de Castelia foi preparado, sem liberar Rota 5, Desert Resort ou campanha.
