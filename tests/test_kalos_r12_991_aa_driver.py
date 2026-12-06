@@ -37,6 +37,26 @@ class MatchNativeInputs(unittest.TestCase):
                 driver.match_inputs(runtime, actual, frozen)
             self.assertEqual(path.stat().st_mtime_ns, before)
 
+    def test_parking_releases_fixed_paths_without_deleting_pack(self):
+        with TemporaryDirectory(dir=FIXTURE_PARENT) as temporary:
+            root = Path(temporary).resolve()
+            area = root / driver.aa.WORK
+            generated = tuple(area / name for name in (
+                "project/game", "project/.blue-work", "project/kalos-provenance", "scratch",
+            ))
+            for directory in generated:
+                directory.mkdir(parents=True)
+            pack = generated[0] / ".git" / "objects" / "pack" / "pack-fixture.idx"
+            pack.parent.mkdir(parents=True)
+            pack.write_bytes(b"pinned witness")
+            with self.assertRaisesRegex(ValueError, "unexpected arm staging path"):
+                driver.park_generated(root, area, "A1", generated[:-1] + (root,))
+            self.assertTrue(pack.is_file())
+            driver.park_generated(root, area, "A1", generated)
+            self.assertFalse(any(target.exists() for target in generated))
+            self.assertEqual((root / "parked-A1/stock/.git/objects/pack/pack-fixture.idx").read_bytes(),
+                             b"pinned witness")
+
     def test_existing_deployment_refuses_without_opening_state(self):
         with TemporaryDirectory(dir=FIXTURE_PARENT) as temporary:
             root = Path(temporary)

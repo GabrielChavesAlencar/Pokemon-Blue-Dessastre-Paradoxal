@@ -4,7 +4,6 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import shutil
 import sys
 
 sys.path.insert(0, str(Path(__file__).absolute().parent))
@@ -56,6 +55,28 @@ def refuse_installation(root):
         for name in ("BlueMapIDLabDeployment", "BlueMapIDLabSetupCache", "PokemonBlueDessastreParadoxal"):
             aa.need(not os.path.lexists(base / name), "existing installation or install cache refused: " + name)
     aa.need(not os.path.lexists(root / "BlueMapIDLabDeployment"), "QA deployment unexpectedly exists")
+
+
+def park_generated(root, area, arm, generated):
+    """Release the short paths for A2 without deleting protected Git packs."""
+    root = aa.plain(root)
+    area = aa.plain(area)
+    aa.need(arm in aa.ARMS and area == root / aa.WORK, "unexpected A/A recipe area")
+    expected = tuple(area / name for name in (
+        "project/game", "project/.blue-work", "project/kalos-provenance", "scratch",
+    ))
+    aa.need(tuple(generated) == expected, "unexpected arm staging path")
+    parked = aa.plain(root / f"parked-{arm}")
+    aa.need(not os.path.lexists(parked), "arm evidence already parked")
+    named = ("stock", "build", "provenance", "scratch")
+    for source in expected:
+        aa.need(aa.plain(source).is_dir(), "missing arm staging directory")
+    parked.mkdir()
+    for source, name in zip(expected, named):
+        target = aa.plain(parked / name)
+        aa.need(not os.path.lexists(target), "target for arm evidence occupied")
+        os.rename(source, target)
+    print(f"MAPID_R12_AA_ARM_PARKED arm={arm} trees=4 purge=0", flush=True)
 
 
 def arm_main(root, arm):
@@ -130,10 +151,7 @@ def arm_main(root, arm):
     manifest = {"schema": pinned.OWNER, "revision": aa.REVISION, "files": snapshot["files"]}
     print(f"MAPID_R12_AA_SEALED arm={arm} manifest_sha256={sha256(pinned.wire(manifest)).hexdigest()}", flush=True)
     refuse_installation(root)
-    # Only the four directories created in this arm under the new QA root.
-    for path in generated:
-        aa.need(aa.plain(path).is_relative_to(area) and path.is_dir(), "unexpected arm cleanup path")
-        shutil.rmtree(path)
+    park_generated(root, area, arm, generated)
 
 
 def main():
