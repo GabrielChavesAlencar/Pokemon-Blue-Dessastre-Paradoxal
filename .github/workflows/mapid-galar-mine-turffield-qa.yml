@@ -1,0 +1,73 @@
+name: MapID Galar mine and Turffield checks
+on:
+  push:
+    branches: [integration/mapid-galar-mine-turffield-qa]
+    paths:
+      - 'qa/mapid_lab/galar_b03_sealed_topology.json'
+      - 'qa/mapid_lab/galar_b03_sealed_topology.py'
+      - 'qa/mapid_lab/galar_b03_story_requirements.py'
+      - 'qa/mapid_lab/galar_mine01.py'
+      - 'qa/mapid_lab/galar_mine01_layout.json'
+      - 'qa/mapid_lab/galar_mine01_source_roles.json'
+      - 'qa/mapid_lab/galar_route03.py'
+      - 'qa/mapid_lab/galar_route03_layout.json'
+      - 'qa/mapid_lab/galar_route04.py'
+      - 'qa/mapid_lab/galar_route04_layout.json'
+      - 'qa/mapid_lab/galar_turffield.py'
+      - 'qa/mapid_lab/galar_turffield_layout.json'
+      - 'qa/mapid_lab/galar_turffield_source_roles.json'
+      - 'qa/mapid_lab/test_galar_b03_sealed_topology.py'
+      - 'qa/mapid_lab/test_galar_b03_story_requirements.py'
+      - 'qa/mapid_lab/test_galar_mine01.py'
+      - 'qa/mapid_lab/test_galar_route03.py'
+      - 'qa/mapid_lab/test_galar_route04.py'
+      - 'qa/mapid_lab/test_galar_turffield.py'
+      - '.github/workflows/mapid-galar-mine-turffield-qa.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'qa/mapid_lab/galar_b03_sealed_topology.json'
+      - 'qa/mapid_lab/galar_b03_sealed_topology.py'
+      - 'qa/mapid_lab/galar_b03_story_requirements.py'
+      - 'qa/mapid_lab/galar_mine01.py'
+      - 'qa/mapid_lab/galar_mine01_layout.json'
+      - 'qa/mapid_lab/galar_mine01_source_roles.json'
+      - 'qa/mapid_lab/galar_route03.py'
+      - 'qa/mapid_lab/galar_route03_layout.json'
+      - 'qa/mapid_lab/galar_route04.py'
+      - 'qa/mapid_lab/galar_route04_layout.json'
+      - 'qa/mapid_lab/galar_turffield.py'
+      - 'qa/mapid_lab/galar_turffield_layout.json'
+      - 'qa/mapid_lab/galar_turffield_source_roles.json'
+      - 'qa/mapid_lab/test_galar_b03_sealed_topology.py'
+      - 'qa/mapid_lab/test_galar_b03_story_requirements.py'
+      - 'qa/mapid_lab/test_galar_mine01.py'
+      - 'qa/mapid_lab/test_galar_route03.py'
+      - 'qa/mapid_lab/test_galar_route04.py'
+      - 'qa/mapid_lab/test_galar_turffield.py'
+      - '.github/workflows/mapid-galar-mine-turffield-qa.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Validate four sealed terrain interfaces and inactive story requirements
+        run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_galar_b03_sealed_topology.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_galar_b03_story_requirements.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_galar_mine01.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_galar_route03.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_galar_route04.py' -v
+          PYTHONPATH=qa/mapid_lab python3 -B 'qa/mapid_lab/test_galar_turffield.py' -v
+          echo 'MAPID_GALAR_MINE_TURFFIELD_PORTABLE_OK installed=false native=false'

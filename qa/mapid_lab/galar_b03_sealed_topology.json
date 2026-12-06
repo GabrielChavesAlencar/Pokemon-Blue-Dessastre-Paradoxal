@@ -1,0 +1,188 @@
+{
+  "schema": "blue-mapid-galar-b03-detached-topology-audit-v1",
+  "diagnostic_only": true,
+  "production_edges": 0,
+  "allocated_ids": 0,
+  "maps": [
+    {
+      "id": 7013,
+      "slot": 1,
+      "sha": "e68b36d9451a30fffe6211906054e76cc9135891c50adc0ddd17188e40b82977",
+      "run": 47490353171
+    },
+    {
+      "id": 7026,
+      "slot": 6,
+      "sha": "928e2108a2c315d27126041067ea5e8a7e2691bcaac89a5d9eaa75b4d035bfb5",
+      "run": 47491088630
+    },
+    {
+      "id": 7014,
+      "slot": 1,
+      "sha": "811be58d9ca19620260fc21be7f13d2968a368f77fe754f87db4c0b63cf094c1",
+      "run": 47491470341
+    },
+    {
+      "id": 7003,
+      "slot": 1,
+      "sha": "7976c21222b86e7aae98f6daf57f03cc8fbb56c18ee50501a001b8efb81bd048",
+      "run": 47491990160
+    }
+  ],
+  "interfaces": [
+    {
+      "label": "r03_mine_main",
+      "kind": "sealed_cave_transition",
+      "endpoints": [
+        {
+          "map": 7013,
+          "stand": [
+            19,
+            1
+          ],
+          "cap": [
+            19,
+            0
+          ],
+          "face": "north",
+          "name": "mine"
+        },
+        {
+          "map": 7026,
+          "stand": [
+            37,
+            40
+          ],
+          "cap": [
+            37,
+            41
+          ],
+          "face": "south",
+          "name": "route_3"
+        }
+      ]
+    },
+    {
+      "label": "mine_r04",
+      "kind": "sealed_cave_transition",
+      "endpoints": [
+        {
+          "map": 7026,
+          "stand": [
+            37,
+            1
+          ],
+          "cap": [
+            37,
+            0
+          ],
+          "face": "north",
+          "name": "route_4"
+        },
+        {
+          "map": 7014,
+          "stand": [
+            35,
+            34
+          ],
+          "cap": [
+            35,
+            35
+          ],
+          "face": "south",
+          "name": "mine"
+        }
+      ]
+    },
+    {
+      "label": "r04_turffield",
+      "kind": "sealed_outside_boundary",
+      "endpoints": [
+        {
+          "map": 7014,
+          "stand": [
+            25,
+            1
+          ],
+          "cap": [
+            25,
+            0
+          ],
+          "face": "north",
+          "name": "turffield"
+        },
+        {
+          "map": 7003,
+          "stand": [
+            36,
+            42
+          ],
+          "cap": [
+            36,
+            43
+          ],
+          "face": "south",
+          "name": "route_4"
+        }
+      ]
+    },
+    {
+      "label": "mine_r03_cliff",
+      "kind": "sealed_cave_auxiliary_transition",
+      "endpoints": [
+        {
+          "map": 7026,
+          "stand": [
+            10,
+            40
+          ],
+          "cap": [
+            10,
+            41
+          ],
+          "face": "south",
+          "name": "route_3_cliff"
+        },
+        {
+          "map": 7013,
+          "stand": [
+            8,
+            10
+          ],
+          "cap": [
+            8,
+            9
+          ],
+          "face": "north",
+          "name": "cliff"
+        }
+      ]
+    }
+  ],
+  "guards": {
+    "R03_from_Motostoke": [
+      "B02_local_opening_ceremony",
+      "Hop_victory_at_Motostoke_west_gate"
+    ],
+    "Mine_to_R04": [
+      "local_Bede_victory_not_proximity",
+      "return_to_mine_without_repeat_after_valid_receipt"
+    ],
+    "R04_to_Turffield": [
+      "owned_Milo_Wooloo_arrival_sequence",
+      "Hop_greeting_after_entering_Turffield"
+    ],
+    "Turffield_stadium": [
+      "local_Sonia_Yamper_hilltop_story_receipt",
+      "separately_reserved_authentic_interior"
+    ],
+    "Turffield_to_R05": [
+      "local_Milo_defeat_and_Gym_story_completion"
+    ],
+    "R03_cliff": [
+      "only_via_first_mine_side_mouth",
+      "no_path_to_route_main_or_plant",
+      "no_reward_added_here"
+    ]
+  }
+}
