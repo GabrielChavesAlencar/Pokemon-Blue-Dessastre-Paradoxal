@@ -270,7 +270,45 @@ print("M03_TERMUX_GUEST_UI " + json.dumps(seen[:30], ensure_ascii=True))
         grep -E 'FATAL EXCEPTION|Process: com\.termux|Caused by:' | tail -n 12 | cut -c1-240 || true
       exit 6
     fi
-    exit 0
+
+    stage=termux_official_dependencies
+    token=$(python3 -c 'import secrets; print("M03DEPS_" + secrets.token_hex(10))')
+    python3 - "$adb" "$serial" "$token" <<'PY'
+import re
+import shlex
+import subprocess
+import sys
+adb, serial, token = sys.argv[1:]
+if serial != "emulator-5556" or not re.fullmatch(r"M03DEPS_[0-9a-f]{20}", token):
+    raise SystemExit("unexpected dependency smoke target")
+line = ("pkg install -y python git && python --version && git --version && "
+        "/system/bin/log -p i -t MapIDTermux " + token)
+subprocess.run([adb, "-s", serial, "shell", "input text " + shlex.quote(line.replace(" ", "%s"))],
+               check=True, timeout=25)
+subprocess.run([adb, "-s", serial, "shell", "input", "keyevent", "66"], check=True, timeout=10)
+PY
+    deadline=$((SECONDS+185))
+    while (( SECONDS < deadline )); do
+      log=$("$adb" -s "$serial" logcat -b main -d -s MapIDTermux:I '*:S' 2>/dev/null || true)
+      if grep -F "$token" <<<"$log" >/dev/null; then
+        echo 'M03_TERMUX_OFFICIAL_DEPENDENCIES_OK python=true git=true source_installed=false'
+        exit 0
+      fi
+      sleep 5
+    done
+    echo 'M03_TERMUX_OFFICIAL_DEPENDENCIES_NOT_PROVEN source_installed=false'
+    if timeout 12 "$adb" -s "$serial" shell uiautomator dump "$ui_path" >/dev/null 2>&1; then
+      "$adb" -s "$serial" shell cat "$ui_path" | python3 -c '
+import json,sys
+import xml.etree.ElementTree as ET
+raw=sys.stdin.read(280000)
+if not raw.startswith("<?xml") or "<!DOCTYPE" in raw: raise SystemExit(1)
+rows=[((a.get("text") or a.get("content-desc") or "")[-2500:]) for a in ET.fromstring(raw).iter("node")
+      if a.get("package") == "com.termux" and (a.get("text") or a.get("content-desc"))]
+print("M03_TERMUX_DEPENDENCY_SCREEN " + json.dumps(rows[-10:],ensure_ascii=True))
+' || true
+    fi
+    exit 7
   fi
   sleep 5
 done
