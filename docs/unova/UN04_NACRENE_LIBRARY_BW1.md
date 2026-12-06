@@ -6,3 +6,8 @@
 - As pistas seguem livro introdutório à esquerda, biologia de Patrat, locomotiva, doces/poffin e biologia de Tepig. Os pontos e a redação são adaptações novas; preserve a lógica da estante móvel/escada, não trate a geometria de teste como estante funcionando. Carter Patrat 17, Satomi Herdier 17 e Lydia três Lillipup 15; ataques e decisões ficam em gate próprio.
 - O roubo da caveira acontece depois da vitória de Lenora, na fachada. O trecho inicial de Pinwheel pode existir antes em BW1; não confundir a área externa com o acesso do episódio de perseguição. A saída de Pinwheel continua fechada apenas nos cenários descartáveis atuais.
 - A conferência de fonte bloqueia pular etapas e avançar após derrota. Não monta NPCs, portas, batalha, puzzle, porão ou recompensas; nada instalado na campanha.
+
+## Resultados de QA
+- [Windows 47697767636](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47697767636), job 146234593051, `2a29bf9`: quatro travessias reais, fachada ↔ museu ↔ biblioteca/replica do ginásio e retorno; 20 passos em cada sentido dentro do ginásio, 207 mapas originais intactos e nenhum save. Rota 3 e Pinwheel não abrem neste recorte; nenhuma batalha ou estante programada.
+- [Ubuntu 47697908405](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47697908405), job 146235040736, `5d2f234`: cinco pistas e 13 passos ordenados em fonte, nenhum dado de jogo montado.
+- Próximo ensaio testa o N da fachada em Nacrene separadamente. A prova de vitória não implica liberar o museu na campanha.
