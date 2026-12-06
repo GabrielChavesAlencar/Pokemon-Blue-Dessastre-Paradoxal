@@ -1,0 +1,22 @@
+name: MapID Windows Wave control source
+on:
+  push:
+    branches: [qa/mapid-windows-wave-tone-control]
+    paths: ['qa/mapid_lab/windows_wave_tone_fixture.py','.github/workflows/mapid-windows-wave-tone-source.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts
+      - run: |
+          set -euo pipefail
+          PYTHONPATH=qa/mapid_lab python3 -B -c 'import windows_wave_tone_fixture as f; import sys, io, wave; q=f.source_wav(); assert q==f.source_wav(); assert wave.open(io.BytesIO(q)).getnframes()==96000; assert f.script_archive().startswith(bytes((4,8))); sys.stdout.buffer.write(f.MAIN)' | ruby -c
