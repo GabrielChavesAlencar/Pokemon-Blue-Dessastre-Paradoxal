@@ -2,6 +2,18 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "73bb54e28761fdc05a124127a14f4de3a3044c3e",
+      "date": "2026-12-06T08:51:38-03:00",
+      "title": "test(alola): verify separate Verdant trial and Route 3 boundaries (#494)",
+      "category": "Testes"
+    },
+    {
+      "sha": "888528591704713d344a5ea7a920690df555675c",
+      "date": "2026-12-06T08:51:31-03:00",
+      "title": "test(paldea): verify the sealed South Area One and Mesagoza interfaces (#493)",
+      "category": "Testes"
+    },
+    {
       "sha": "9b6f8567e68b912780e3f05cd0914300727c7d07",
       "date": "2026-12-06T08:31:40-03:00",
       "title": "test(johto): audit map identity and music coverage without audio assets (#492)",
