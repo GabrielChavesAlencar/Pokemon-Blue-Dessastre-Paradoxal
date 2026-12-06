@@ -1,0 +1,600 @@
+{
+  "schema": "blue-mapid-johto-author-candidate-v1",
+  "inventory_run": 46874283069,
+  "author_sha256": "0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2",
+  "maps": [
+    {
+      "key": "johto:author:map_079",
+      "source_id": 79,
+      "title": "New Bark Town",
+      "id": 1002,
+      "tileset": 23,
+      "sha256": "e5ffa3a8831101eca319b2567ebc3f6cff22ac673072776a31bf69fceaefc9c9"
+    },
+    {
+      "key": "johto:author:map_080",
+      "source_id": 80,
+      "title": "Cherrygrove City",
+      "id": 1003,
+      "tileset": 23,
+      "sha256": "8d093bea6142e2d809f2c3371f44c19a14443db1a3189ddadbeb5b2b0c33f2d6"
+    },
+    {
+      "key": "johto:author:map_081",
+      "source_id": 81,
+      "title": "Violet City",
+      "id": 1004,
+      "tileset": 23,
+      "sha256": "4c4b750f052e4c8cb7ee40455bc31a6fc00746cbbe8777202a32870c1a12334c"
+    },
+    {
+      "key": "johto:author:map_082",
+      "source_id": 82,
+      "title": "Azalea Town",
+      "id": 1005,
+      "tileset": 23,
+      "sha256": "41e019a029e7620fd21edf6224c8d7642a3cab551426477bfce178947631faf6"
+    },
+    {
+      "key": "johto:goldenrod",
+      "source_id": 83,
+      "title": "Goldenrod City",
+      "id": 1000,
+      "tileset": 23,
+      "sha256": "a4267e54eb1a0f57e8132917e65421964aee3046a95a00e730f25b9491a6395e"
+    },
+    {
+      "key": "johto:author:map_084",
+      "source_id": 84,
+      "title": "Ecruteak City",
+      "id": 1006,
+      "tileset": 23,
+      "sha256": "ba4afcd66478dc0548b323950bdb50aad340fe42db64cecc73fdf8d9b4310346"
+    },
+    {
+      "key": "johto:author:map_085",
+      "source_id": 85,
+      "title": "Olivine City",
+      "id": 1007,
+      "tileset": 23,
+      "sha256": "f51e824fe5d95fe0067cfbdafa79b74ac3ccef70e399b1732a3bad6d468bcbe6"
+    },
+    {
+      "key": "johto:author:map_086",
+      "source_id": 86,
+      "title": "Cianwood City",
+      "id": 1008,
+      "tileset": 23,
+      "sha256": "c4c137ecd92be5054cdec98387add135f0a5dd9f49f78c2ced0c141fd16d3256"
+    },
+    {
+      "key": "johto:author:map_087",
+      "source_id": 87,
+      "title": "Mahogany Town",
+      "id": 1009,
+      "tileset": 23,
+      "sha256": "fe9a7d47622191a86f939f3ac2074e0819241e8d5dc2bab1a679fa4335135e3b"
+    },
+    {
+      "key": "johto:author:map_088",
+      "source_id": 88,
+      "title": "Blackthorn City",
+      "id": 1010,
+      "tileset": 23,
+      "sha256": "d658bc67a175235e21c7dfa7e1e212e17255b06e01d878effaf7f11bc07bb666"
+    },
+    {
+      "key": "johto:author:map_089",
+      "source_id": 89,
+      "title": "Ilex Forest",
+      "id": 1011,
+      "tileset": 23,
+      "sha256": "9de64bd10e878d32d70ea30da0116760743aec3a42a48634a1ccdd109712b926"
+    },
+    {
+      "key": "johto:author:map_090",
+      "source_id": 90,
+      "title": "Slowpoke Well",
+      "id": 1012,
+      "tileset": 22,
+      "sha256": "92f2a9534b075b010748d1aacac6320c62015a6930b8038a1703e968d9ee4416"
+    },
+    {
+      "key": "johto:author:map_091",
+      "source_id": 91,
+      "title": "Slowpoke Well 1BF",
+      "id": 1013,
+      "tileset": 22,
+      "sha256": "2b2d5d0724c5128344c11d8f77a1a256acd3f79e0de07d519a3e01ff466f4d0c"
+    },
+    {
+      "key": "johto:author:map_092",
+      "source_id": 92,
+      "title": "Slowpoke Well B2F",
+      "id": 1014,
+      "tileset": 22,
+      "sha256": "5b6169de5d1e0c1095b9f68defb9b9d460e1a21958bb7080c7635de849ff5f71"
+    },
+    {
+      "key": "johto:author:map_093",
+      "source_id": 93,
+      "title": "Tower Path",
+      "id": 1015,
+      "tileset": 24,
+      "sha256": "52a2553d349a835183580c1564a367529a2d4a35dd738826e83e1127a90d4055"
+    },
+    {
+      "key": "johto:author:map_094",
+      "source_id": 94,
+      "title": "Olivine Marina",
+      "id": 1016,
+      "tileset": 24,
+      "sha256": "09c3579d6747c51881b768d3a331c2d98ed26352d81e3ffd1e61f2e6304812e4"
+    },
+    {
+      "key": "johto:author:map_095",
+      "source_id": 95,
+      "title": "Cliff Edge Gate",
+      "id": 1017,
+      "tileset": 22,
+      "sha256": "1a0dd95fbb2d099b8fc2255ef8d00eb14cc38ac08fedba6d7d5e8536e169d88e"
+    },
+    {
+      "key": "johto:author:map_096",
+      "source_id": 96,
+      "title": "Dragon's Den",
+      "id": 1018,
+      "tileset": 22,
+      "sha256": "a5cf3292125c423f3239a95d7fdf59c365d27d239283ecee61b1ee87cdf58573"
+    },
+    {
+      "key": "johto:author:map_097",
+      "source_id": 97,
+      "title": "Whiteport Town",
+      "id": 1019,
+      "tileset": 23,
+      "sha256": "8bfa946b64a8c72499ed0f480d327c4afb2cafc5517f55502b17d2dc4cccb796"
+    },
+    {
+      "key": "johto:author:map_098",
+      "source_id": 98,
+      "title": "Route 26",
+      "id": 1020,
+      "tileset": 23,
+      "sha256": "c14d813d50cea1ddc3f63ac8fa3a6d6ed960b3f78794968f3b20dfece7446943"
+    },
+    {
+      "key": "johto:author:map_099",
+      "source_id": 99,
+      "title": "Route 27",
+      "id": 1021,
+      "tileset": 23,
+      "sha256": "fcbead5d38583eda2e1c3ecc3b8d5b4cc4cf62e9049b488107e81e13f8477faf"
+    },
+    {
+      "key": "johto:author:map_100",
+      "source_id": 100,
+      "title": "Tohjo Falls",
+      "id": 1022,
+      "tileset": 22,
+      "sha256": "db120720be9022e9a2ac92a50059799562b537ac74e028cc3b9ca4284e04793e"
+    },
+    {
+      "key": "johto:author:map_101",
+      "source_id": 101,
+      "title": "Route 28",
+      "id": 1023,
+      "tileset": 23,
+      "sha256": "afdc94d37828abc5b75e11f59bac6a98e1c951b694b384695c8679cc6769a02e"
+    },
+    {
+      "key": "johto:author:map_102",
+      "source_id": 102,
+      "title": "Mt. Silver",
+      "id": 1024,
+      "tileset": 23,
+      "sha256": "c73318b639239c575b94ecdf08a3749b6685e9b412edee856fe97f216ef527fd"
+    },
+    {
+      "key": "johto:author:map_103",
+      "source_id": 103,
+      "title": "Mt. Silver Peak",
+      "id": 1025,
+      "tileset": 22,
+      "sha256": "8326adac4e6275b8e616b6a1eb436b92f1fd824880705f94d09dbf6270f9752d"
+    },
+    {
+      "key": "johto:author:map_104",
+      "source_id": 104,
+      "title": "Route 29",
+      "id": 1026,
+      "tileset": 23,
+      "sha256": "ed550e9012f294f39f44ac2df63451011f2c9b09610910d702595cc30810264f"
+    },
+    {
+      "key": "johto:author:map_105",
+      "source_id": 105,
+      "title": "Route 30",
+      "id": 1027,
+      "tileset": 23,
+      "sha256": "94e297e262d37560fb8df4652dd93652377b7037f7627025e28d12180501d7dd"
+    },
+    {
+      "key": "johto:author:map_106",
+      "source_id": 106,
+      "title": "Route 31",
+      "id": 1028,
+      "tileset": 23,
+      "sha256": "f1f33ffd968158b82655dee564d177afaf91af511c64f0733caa75259adb82ef"
+    },
+    {
+      "key": "johto:author:map_107",
+      "source_id": 107,
+      "title": "Dark Cave West",
+      "id": 1029,
+      "tileset": 22,
+      "sha256": "b45b4d56c96089d0b4b51a8eb51a7f5a932a1a95c7008da16a90cc4cc9f0a2ff"
+    },
+    {
+      "key": "johto:author:map_108",
+      "source_id": 108,
+      "title": "Route 32",
+      "id": 1030,
+      "tileset": 23,
+      "sha256": "724bce9098f6f2949392bf60483944eeb496a4904cf4ffbf11b6340460f061ef"
+    },
+    {
+      "key": "johto:author:map_109",
+      "source_id": 109,
+      "title": "Route 33",
+      "id": 1031,
+      "tileset": 23,
+      "sha256": "edeef1c618857023c5bc5442e73d5ff1ec9a231ad49a33e7ef39de7d12e95834"
+    },
+    {
+      "key": "johto:author:map_110",
+      "source_id": 110,
+      "title": "Union Cave",
+      "id": 1032,
+      "tileset": 22,
+      "sha256": "aba654fb05704c387851a4aa6c09ff66029a3508406c69c28b3cb6a74e4b3fd5"
+    },
+    {
+      "key": "johto:author:map_111",
+      "source_id": 111,
+      "title": "Union Cave B1F",
+      "id": 1033,
+      "tileset": 22,
+      "sha256": "8bb7ae5449be5133f57b3e6e3b03d7e7ce51c78acb5cb7e97c7841acb33f0173"
+    },
+    {
+      "key": "johto:author:map_112",
+      "source_id": 112,
+      "title": "Union Cave B2F",
+      "id": 1034,
+      "tileset": 22,
+      "sha256": "21da384e05826d4078ff79b1364bea5eeac59de221ffb722397f0971234144d4"
+    },
+    {
+      "key": "johto:route_34",
+      "source_id": 113,
+      "title": "Route 34",
+      "id": 1001,
+      "tileset": 23,
+      "sha256": "00d4b092937ce0cdf42d45cfb3b9572d380de1b7bc20976326e265edacdd7228"
+    },
+    {
+      "key": "johto:author:map_114",
+      "source_id": 114,
+      "title": "Route 35",
+      "id": 1035,
+      "tileset": 23,
+      "sha256": "33916ee3d590f39e05645012892f9c73c13fec0094a9eac8dc04a475397e80b4"
+    },
+    {
+      "key": "johto:author:map_115",
+      "source_id": 115,
+      "title": "National Park",
+      "id": 1036,
+      "tileset": 23,
+      "sha256": "b567285263f499e55f99a5eee200cdd73c3ca2b32cd618d2ba0dbe120ff39d10"
+    },
+    {
+      "key": "johto:author:map_116",
+      "source_id": 116,
+      "title": "Route 36",
+      "id": 1037,
+      "tileset": 23,
+      "sha256": "84777677fd9a05f5613457e72b413ce78b161e92570dc133c660b08c932b1659"
+    },
+    {
+      "key": "johto:author:map_117",
+      "source_id": 117,
+      "title": "Route 37",
+      "id": 1038,
+      "tileset": 23,
+      "sha256": "29c0c8434f887dff21f4f3738100024e29db306e6c6e1a5ead129ba3d03bc41d"
+    },
+    {
+      "key": "johto:author:map_118",
+      "source_id": 118,
+      "title": "Route 38",
+      "id": 1039,
+      "tileset": 23,
+      "sha256": "297a92aee2053fcd5659f9fa95e4dd505cb38270e3c8178badeb9f8b76691895"
+    },
+    {
+      "key": "johto:author:map_119",
+      "source_id": 119,
+      "title": "Route 39",
+      "id": 1040,
+      "tileset": 23,
+      "sha256": "2427dcafe2a05f43d3b443f4faa5320dd3ed2c40793ffad8393877a2cad0cb35"
+    },
+    {
+      "key": "johto:author:map_120",
+      "source_id": 120,
+      "title": "Route 40",
+      "id": 1041,
+      "tileset": 23,
+      "sha256": "4b19d90dd59015a5ae6108731868fbdce6aa81f990ee1e011d2117c142333011"
+    },
+    {
+      "key": "johto:author:map_121",
+      "source_id": 121,
+      "title": "Battle Tower",
+      "id": 1042,
+      "tileset": 23,
+      "sha256": "e52c2be9de550ee95ad950c9bd7d0716454e1168656e5d1a892cc6ed40e25934"
+    },
+    {
+      "key": "johto:author:map_122",
+      "source_id": 122,
+      "title": "Route 41",
+      "id": 1043,
+      "tileset": 23,
+      "sha256": "5a382c62f3bdef1bc84a4496b43fbc42670e246e409a821b0b3182ddfddd1cd6"
+    },
+    {
+      "key": "johto:author:map_123",
+      "source_id": 123,
+      "title": "Whirl Islands",
+      "id": 1044,
+      "tileset": 22,
+      "sha256": "532f92c4d0db003210f9c953cf11b2ac78a884d2075c301d5594400fab91e415"
+    },
+    {
+      "key": "johto:author:map_124",
+      "source_id": 124,
+      "title": "Whirl Islands B1F",
+      "id": 1045,
+      "tileset": 22,
+      "sha256": "55099c34b6e115d75354aad9998c54a07c67a8d3b7a069b9383620d2136bab38"
+    },
+    {
+      "key": "johto:author:map_125",
+      "source_id": 125,
+      "title": "Whirl Islands B2F",
+      "id": 1046,
+      "tileset": 22,
+      "sha256": "41de1b4d6b21650709c67e88ac0994cfca592a2407be2a6444f52ff774e28612"
+    },
+    {
+      "key": "johto:author:map_126",
+      "source_id": 126,
+      "title": "Whirl Islands B3F",
+      "id": 1047,
+      "tileset": 22,
+      "sha256": "fedc07d4634e5126562c27b9b3d47e0a2461d70189d045ae5dc44683cfe863ba"
+    },
+    {
+      "key": "johto:author:map_127",
+      "source_id": 127,
+      "title": "Route 42",
+      "id": 1048,
+      "tileset": 23,
+      "sha256": "9efd2a160038c44acf3326a59314a098985bb75ea5489fee374fd2d276b4c61e"
+    },
+    {
+      "key": "johto:author:map_128",
+      "source_id": 128,
+      "title": "Mt. Mortar",
+      "id": 1049,
+      "tileset": 22,
+      "sha256": "9ba5e3e7ceeb2fe001f142b4b3075bb06d0c1189898b2896aba5f85a3f6707b0"
+    },
+    {
+      "key": "johto:author:map_129",
+      "source_id": 129,
+      "title": "Mt. Mortar B1F",
+      "id": 1050,
+      "tileset": 22,
+      "sha256": "36005cf656eec585ce3e4b7c11035b7f9d13228c72a73b126b3a4fc273558c36"
+    },
+    {
+      "key": "johto:author:map_130",
+      "source_id": 130,
+      "title": "Mt. Mortar B2F",
+      "id": 1051,
+      "tileset": 22,
+      "sha256": "cb18430b7b5314c78682e6bfa79e8f87af837f9012b6a6172a051b118f043db7"
+    },
+    {
+      "key": "johto:author:map_131",
+      "source_id": 131,
+      "title": "Route 43",
+      "id": 1052,
+      "tileset": 23,
+      "sha256": "98100727287491853a9633702efb31c70b7bdb7b722b968593ad95d7c3da53b6"
+    },
+    {
+      "key": "johto:author:map_132",
+      "source_id": 132,
+      "title": "Lake of Rage",
+      "id": 1053,
+      "tileset": 23,
+      "sha256": "7e9d7ade92381655d40dc95fd7cedff756f2d5c295c23f0b10e7e5e9fe06aca5"
+    },
+    {
+      "key": "johto:author:map_133",
+      "source_id": 133,
+      "title": "Route 44",
+      "id": 1054,
+      "tileset": 23,
+      "sha256": "70c7262b00675d4d007778c96fb3d73899e1276619451edb570d28f9945470e8"
+    },
+    {
+      "key": "johto:author:map_134",
+      "source_id": 134,
+      "title": "Ice Path",
+      "id": 1055,
+      "tileset": 22,
+      "sha256": "2d3a012b6c937c11ca31ef2e94840ccd11dc9fdf7784e4d07acbc098965eb681"
+    },
+    {
+      "key": "johto:author:map_135",
+      "source_id": 135,
+      "title": "Ice Path B1F",
+      "id": 1056,
+      "tileset": 22,
+      "sha256": "817237202e7e6f885bef035984ef9d58ba071e39995636552698bc436618cc31"
+    },
+    {
+      "key": "johto:author:map_136",
+      "source_id": 136,
+      "title": "Ice Path B2F",
+      "id": 1057,
+      "tileset": 22,
+      "sha256": "15ed07e13a46c00e936fd2693ae9406d0051729b7d75fbec4f8a5b18198c2f12"
+    },
+    {
+      "key": "johto:author:map_137",
+      "source_id": 137,
+      "title": "Ice Path B3F",
+      "id": 1058,
+      "tileset": 22,
+      "sha256": "6ae3539225deff34f22ca10b376ac72155d480973fb954dc48409ae01dc5c579"
+    },
+    {
+      "key": "johto:author:map_138",
+      "source_id": 138,
+      "title": "Route 45",
+      "id": 1059,
+      "tileset": 23,
+      "sha256": "6cf1e7d11d6321275579fe2caae9a6e142c82fff3820b902aa0fe23f8cb874c8"
+    },
+    {
+      "key": "johto:author:map_139",
+      "source_id": 139,
+      "title": "Dark Cave East",
+      "id": 1060,
+      "tileset": 22,
+      "sha256": "e379798fa9fc4527d6092694d7e2fdd0c6b253900012c98af8fe1a9946b008fa"
+    },
+    {
+      "key": "johto:author:map_140",
+      "source_id": 140,
+      "title": "Route 46",
+      "id": 1061,
+      "tileset": 23,
+      "sha256": "4b6ef85eed0d8c3ee64c50ddcf915a25dae32fb94b4cbad6c8fbba19e23a429c"
+    },
+    {
+      "key": "johto:author:map_141",
+      "source_id": 141,
+      "title": "Route 47",
+      "id": 1062,
+      "tileset": 23,
+      "sha256": "acd3cb7e74f79847f4775c8bd6723e0c15889ccbc18dacdb64fc78b173a79881"
+    },
+    {
+      "key": "johto:author:map_142",
+      "source_id": 142,
+      "title": "Route 48",
+      "id": 1063,
+      "tileset": 23,
+      "sha256": "1534853db08d83d4a3ebdff2e0a014f0038cf90b0e9183dac6c1558151b2668b"
+    },
+    {
+      "key": "johto:author:map_143",
+      "source_id": 143,
+      "title": "Peaceful Garden",
+      "id": 1064,
+      "tileset": 23,
+      "sha256": "203a8cd1d2e9590d68de811f55c1fe31d6e173b1be885b0a25055e011eee6afd"
+    },
+    {
+      "key": "johto:author:map_144",
+      "source_id": 144,
+      "title": "Goldenrod Sea Path",
+      "id": 1065,
+      "tileset": 23,
+      "sha256": "7aab4cdc80efb682e559898f9ba7239eb3af5bdcc0a2d0e3dfeca3d33234c4a3"
+    },
+    {
+      "key": "johto:author:map_145",
+      "source_id": 145,
+      "title": "Olivine Sea Path",
+      "id": 1066,
+      "tileset": 23,
+      "sha256": "bc063baeb01043896536a274be99928e647fcac417eb5757c1104ff4806ff707"
+    },
+    {
+      "key": "johto:author:map_146",
+      "source_id": 146,
+      "title": "South Rock Cave",
+      "id": 1067,
+      "tileset": 22,
+      "sha256": "d8f71a95eafb7a1f72741d2b8cb57c409e3a9021d2305db75a2f22a65cf9e0e8"
+    },
+    {
+      "key": "johto:author:map_147",
+      "source_id": 147,
+      "title": "Abandoned Mine",
+      "id": 1068,
+      "tileset": 22,
+      "sha256": "cb4b1a26fb51f476764505d57eb1fa30da452fd243d69f41571577c765de77f8"
+    },
+    {
+      "key": "johto:author:map_148",
+      "source_id": 148,
+      "title": "Abandoned Mine B1F",
+      "id": 1069,
+      "tileset": 22,
+      "sha256": "16b0837663e0ca190a52fc4bd667c93c309da45c2e1be009e001890a54322a19"
+    },
+    {
+      "key": "johto:author:map_149",
+      "source_id": 149,
+      "title": "Abandoned Mine B2F",
+      "id": 1070,
+      "tileset": 22,
+      "sha256": "c64bcac178fc014743865200ee0f2896989464e5a87e75af70b16eb1e3765a1c"
+    },
+    {
+      "key": "johto:author:map_150",
+      "source_id": 150,
+      "title": "Abandoned Mine B3F",
+      "id": 1071,
+      "tileset": 22,
+      "sha256": "e508e1c4c79c0ea4e1e422cfe05de137bcf03fc69a3274a50faa055dabc17e87"
+    },
+    {
+      "key": "johto:author:map_151",
+      "source_id": 151,
+      "title": "Abandoned Mine B4F",
+      "id": 1072,
+      "tileset": 22,
+      "sha256": "8ab1ed73736c83a442a17c41075ff35773b1e4ab83461c72a6d972079baf2e14"
+    },
+    {
+      "key": "johto:author:map_152",
+      "source_id": 152,
+      "title": "North Rock Cave",
+      "id": 1073,
+      "tileset": 22,
+      "sha256": "77613f6aa60fec5ef3c54b2447a9f973eaeb976ae822a7b8fbd2eae201dc8440"
+    }
+  ],
+  "legacy_aliases": []
+}

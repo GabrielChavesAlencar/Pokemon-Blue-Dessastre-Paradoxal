@@ -1,0 +1,650 @@
+{
+  "schema": "blue-mapid-johto-bgm-next-v1",
+  "reviewed_header_commit": "1bb969ba758933a0bc319bbf4017ea0a2ffda588",
+  "source_catalog": "https://www.enls.eu/prelooped/album/?game=HGSS",
+  "header_source": "https://github.com/pret/pokeheartgold/blob/1bb969ba758933a0bc319bbf4017ea0a2ffda588/src/data/map_headers.h",
+  "tracks": {
+    "HGSS 141 Goldenrod City": {
+      "size": 3293274,
+      "sha256": "b09373b97d06604670e6626c99aafb29d9268ed34caf0c70e84143dfb649874d"
+    },
+    "HGSS 136 Route 34": {
+      "size": 2002460,
+      "sha256": "e382e9c647b0c31b1ec533a0e4279dcbb1a6113a9ece6eed08c16be2c2225dfc"
+    },
+    "HGSS 122 Violet City": {
+      "size": 5240395,
+      "sha256": "62861062f004383aa8ad1f9ab1a865595b362cc8bb64dece71b2d2eac710898e"
+    },
+    "HGSS 133 Azalea Town": {
+      "size": 4649057,
+      "sha256": "e703a3508d6237b6a3515bf249c1ba64193e54e1501a9cf054c298d134f54d27"
+    },
+    "HGSS 160 Ecruteak City": {
+      "size": 1883122,
+      "sha256": "20ea27c8ddce891a8f29928ec4f12f714be3c30623c720884b4ea1dc687294c3"
+    },
+    "HGSS 171 Cianwood City": {
+      "size": 5645611,
+      "sha256": "4eeeefc61317942ca768dea635209009dd7dd0796d112b9162b9df38121e107e"
+    },
+    "HGSS 128 Union Cave": {
+      "size": 4720155,
+      "sha256": "c7b3514cd9fd876a81989f3178d0209c74586747d6952b9da8d08b72420a99c7"
+    },
+    "HGSS 181 Dragon_s Den": {
+      "size": 3214130,
+      "sha256": "7d4d8dfdd941704b945edbd062985544502b16042cff788993f106935eb030c6"
+    },
+    "HGSS 201 Route 26": {
+      "size": 2746659,
+      "sha256": "1580c1d558106a7636a6fe9614ff1bd1577e06ab4dadf6d3420b9fe4bead818e"
+    },
+    "HGSS 277 The Pokémon League": {
+      "size": 1097804,
+      "sha256": "17b79e44510832d1390715df89edef5a6aef5362afd4c2091baeecaa28ec3ae0"
+    },
+    "HGSS 120 Route 30": {
+      "size": 1579011,
+      "sha256": "b4901692fda1e753fdf51be527093f3d29eed479931c849998ffac5678f8ca73"
+    },
+    "HGSS 179 Ice Path": {
+      "size": 2559582,
+      "sha256": "5ce31cf2b165a9e6c1f6c2001c1e6b7629943c440c2a0fc38cfa52b07d583291"
+    },
+    "HGSS 158 National Park": {
+      "size": 7605355,
+      "sha256": "5b356a1d073689716fa4f0b2fb305327ff071a7009ad9942b7993b87394b8b69"
+    },
+    "HGSS 173 Route 42": {
+      "size": 1558579,
+      "sha256": "b6f866de328c6bf8807f06247affa15800f72f15c89aed884b3ad713c5b04951"
+    },
+    "HGSS 231 Route 47": {
+      "size": 5240387,
+      "sha256": "e2a89c141761ed59df5c5687a4ce27029e60ad1c6f422e6e5e04d7bea5809b17"
+    }
+  },
+  "maps": {
+    "1000": {
+      "source_id": 83,
+      "title": "Goldenrod City",
+      "status": "verified_next",
+      "header": "MAP_GOLDENROD",
+      "sequence": "SEQ_GS_C_KOGANE",
+      "track": "HGSS 141 Goldenrod City",
+      "basis": "original_header"
+    },
+    "1001": {
+      "source_id": 113,
+      "title": "Route 34",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_34",
+      "sequence": "SEQ_GS_R_4_34",
+      "track": "HGSS 136 Route 34",
+      "basis": "original_header"
+    },
+    "1002": {
+      "source_id": 79,
+      "title": "New Bark Town",
+      "status": "first_lot"
+    },
+    "1003": {
+      "source_id": 80,
+      "title": "Cherrygrove City",
+      "status": "first_lot"
+    },
+    "1004": {
+      "source_id": 81,
+      "title": "Violet City",
+      "status": "verified_next",
+      "header": "MAP_VIOLET",
+      "sequence": "SEQ_GS_C_KIKYOU",
+      "track": "HGSS 122 Violet City",
+      "basis": "original_header"
+    },
+    "1005": {
+      "source_id": 82,
+      "title": "Azalea Town",
+      "status": "verified_next",
+      "header": "MAP_AZALEA",
+      "sequence": "SEQ_GS_T_HIWADA",
+      "track": "HGSS 133 Azalea Town",
+      "basis": "original_header"
+    },
+    "1006": {
+      "source_id": 84,
+      "title": "Ecruteak City",
+      "status": "verified_next",
+      "header": "MAP_ECRUTEAK",
+      "sequence": "SEQ_GS_C_ENJU",
+      "track": "HGSS 160 Ecruteak City",
+      "basis": "original_header"
+    },
+    "1007": {
+      "source_id": 85,
+      "title": "Olivine City",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_C_ASAGI",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1008": {
+      "source_id": 86,
+      "title": "Cianwood City",
+      "status": "verified_next",
+      "header": "MAP_CIANWOOD",
+      "sequence": "SEQ_GS_C_TANBA",
+      "track": "HGSS 171 Cianwood City",
+      "basis": "original_header"
+    },
+    "1009": {
+      "source_id": 87,
+      "title": "Mahogany Town",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_T_CHOUJI",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1010": {
+      "source_id": 88,
+      "title": "Blackthorn City",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_C_FUSUBE",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1011": {
+      "source_id": 89,
+      "title": "Ilex Forest",
+      "status": "verified_next",
+      "header": "MAP_ILEX_FOREST",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1012": {
+      "source_id": 90,
+      "title": "Slowpoke Well",
+      "status": "verified_next",
+      "header": "MAP_SLOWPOKE_WELL_ENTRANCE",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1013": {
+      "source_id": 91,
+      "title": "Slowpoke Well 1BF",
+      "status": "verified_next",
+      "header": "MAP_SLOWPOKE_WELL_B1F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1014": {
+      "source_id": 92,
+      "title": "Slowpoke Well B2F",
+      "status": "verified_next",
+      "header": "MAP_SLOWPOKE_WELL_B2F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1015": {
+      "source_id": 93,
+      "title": "Tower Path",
+      "status": "pending_identity",
+      "reason": "Tower Path modeled locally; exact original room/section not established"
+    },
+    "1016": {
+      "source_id": 94,
+      "title": "Olivine Marina",
+      "status": "pending_identity",
+      "reason": "Port exterior/room identity not established"
+    },
+    "1017": {
+      "source_id": 95,
+      "title": "Cliff Edge Gate",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_5_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1018": {
+      "source_id": 96,
+      "title": "Dragon's Den",
+      "status": "verified_next",
+      "header": "MAP_DRAGONS_DEN",
+      "sequence": "SEQ_GS_RYUUNOANA",
+      "track": "HGSS 181 Dragon_s Den",
+      "basis": "original_header"
+    },
+    "1019": {
+      "source_id": 97,
+      "title": "Whiteport Town",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1020": {
+      "source_id": 98,
+      "title": "Route 26",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_26",
+      "sequence": "SEQ_GS_R_1_26",
+      "track": "HGSS 201 Route 26",
+      "basis": "original_header"
+    },
+    "1021": {
+      "source_id": 99,
+      "title": "Route 27",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_27",
+      "sequence": "SEQ_GS_R_1_26",
+      "track": "HGSS 201 Route 26",
+      "basis": "original_header"
+    },
+    "1022": {
+      "source_id": 100,
+      "title": "Tohjo Falls",
+      "status": "verified_next",
+      "header": "MAP_TOHJO_FALLS",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1023": {
+      "source_id": 101,
+      "title": "Route 28",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_28",
+      "sequence": "SEQ_GS_CHAMPROAD",
+      "track": "HGSS 277 The Pokémon League",
+      "basis": "original_header"
+    },
+    "1024": {
+      "source_id": 102,
+      "title": "Mt. Silver",
+      "status": "verified_next",
+      "header": "MAP_MOUNT_SILVER",
+      "sequence": "SEQ_GS_CHAMPROAD",
+      "track": "HGSS 277 The Pokémon League",
+      "basis": "original_header"
+    },
+    "1025": {
+      "source_id": 103,
+      "title": "Mt. Silver Peak",
+      "status": "intentional_silence",
+      "header": "MAP_MOUNT_SILVER_CAVE_SUMMIT",
+      "sequence": "SEQ_SILENCE_FIELD",
+      "reason": "Canon summit BGM silence; preserve absent binding and verify any inherited runtime BGM separately."
+    },
+    "1026": {
+      "source_id": 104,
+      "title": "Route 29",
+      "status": "first_lot"
+    },
+    "1027": {
+      "source_id": 105,
+      "title": "Route 30",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_30",
+      "sequence": "SEQ_GS_R_1_30",
+      "track": "HGSS 120 Route 30",
+      "basis": "original_header"
+    },
+    "1028": {
+      "source_id": 106,
+      "title": "Route 31",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_31",
+      "sequence": "SEQ_GS_R_1_30",
+      "track": "HGSS 120 Route 30",
+      "basis": "original_header"
+    },
+    "1029": {
+      "source_id": 107,
+      "title": "Dark Cave West",
+      "status": "verified_next",
+      "header": "MAP_DARK_CAVE_ROUTE_31_SIDE",
+      "sequence": "SEQ_GS_D_KOORINONUKE",
+      "track": "HGSS 179 Ice Path",
+      "basis": "original_header_overrides_prior_blue_wrong_track"
+    },
+    "1030": {
+      "source_id": 108,
+      "title": "Route 32",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_32",
+      "sequence": "SEQ_GS_R_2_30",
+      "track": "HGSS 120 Route 30",
+      "basis": "prior_blue_theme_variant"
+    },
+    "1031": {
+      "source_id": 109,
+      "title": "Route 33",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_33",
+      "sequence": "SEQ_GS_R_3_30",
+      "track": "HGSS 120 Route 30",
+      "basis": "prior_blue_theme_variant"
+    },
+    "1032": {
+      "source_id": 110,
+      "title": "Union Cave",
+      "status": "verified_next",
+      "header": "MAP_UNION_CAVE_1F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1033": {
+      "source_id": 111,
+      "title": "Union Cave B1F",
+      "status": "verified_next",
+      "header": "MAP_UNION_CAVE_B1F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1034": {
+      "source_id": 112,
+      "title": "Union Cave B2F",
+      "status": "verified_next",
+      "header": "MAP_UNION_CAVE_B2F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1035": {
+      "source_id": 114,
+      "title": "Route 35",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_5_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1036": {
+      "source_id": 115,
+      "title": "National Park",
+      "status": "verified_next",
+      "header": "MAP_NATIONAL_PARK",
+      "sequence": "SEQ_GS_D_KOUEN",
+      "track": "HGSS 158 National Park",
+      "basis": "original_header"
+    },
+    "1037": {
+      "source_id": 116,
+      "title": "Route 36",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_5_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1038": {
+      "source_id": 117,
+      "title": "Route 37",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_5_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1039": {
+      "source_id": 118,
+      "title": "Route 38",
+      "status": "first_lot"
+    },
+    "1040": {
+      "source_id": 119,
+      "title": "Route 39",
+      "status": "first_lot"
+    },
+    "1041": {
+      "source_id": 120,
+      "title": "Route 40",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_6_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1042": {
+      "source_id": 121,
+      "title": "Battle Tower",
+      "status": "pending_identity",
+      "reason": "Reception, battle room and frontage carry distinct cues"
+    },
+    "1043": {
+      "source_id": 122,
+      "title": "Route 41",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_6_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1044": {
+      "source_id": 123,
+      "title": "Whirl Islands",
+      "status": "verified_next",
+      "header": "MAP_WHIRL_ISLANDS_1F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1045": {
+      "source_id": 124,
+      "title": "Whirl Islands B1F",
+      "status": "verified_next",
+      "header": "MAP_WHIRL_ISLANDS_B1F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1046": {
+      "source_id": 125,
+      "title": "Whirl Islands B2F",
+      "status": "verified_next",
+      "header": "MAP_WHIRL_ISLANDS_B2F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1047": {
+      "source_id": 126,
+      "title": "Whirl Islands B3F",
+      "status": "pending_identity",
+      "reason": "Regular B3F and the separate Lugia cave differ; no exact local room match"
+    },
+    "1048": {
+      "source_id": 127,
+      "title": "Route 42",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_42",
+      "sequence": "SEQ_GS_R_7_42",
+      "track": "HGSS 173 Route 42",
+      "basis": "original_header"
+    },
+    "1049": {
+      "source_id": 128,
+      "title": "Mt. Mortar",
+      "status": "verified_next",
+      "header": "MAP_MOUNT_MORTAR_1F_ENTRANCE",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1050": {
+      "source_id": 129,
+      "title": "Mt. Mortar B1F",
+      "status": "verified_next",
+      "header": "MAP_MOUNT_MORTAR_B1F",
+      "sequence": "SEQ_GS_D_CHIKATSUURO",
+      "track": "HGSS 128 Union Cave",
+      "basis": "original_header"
+    },
+    "1051": {
+      "source_id": 130,
+      "title": "Mt. Mortar B2F",
+      "status": "pending_identity",
+      "reason": "Author label B2F does not establish the HGSS floor identity"
+    },
+    "1052": {
+      "source_id": 131,
+      "title": "Route 43",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_43",
+      "sequence": "SEQ_GS_R_7_42",
+      "track": "HGSS 173 Route 42",
+      "basis": "original_header"
+    },
+    "1053": {
+      "source_id": 132,
+      "title": "Lake of Rage",
+      "status": "verified_next",
+      "header": "MAP_LAKE_OF_RAGE",
+      "sequence": "SEQ_GS_R_7_42",
+      "track": "HGSS 173 Route 42",
+      "basis": "original_header"
+    },
+    "1054": {
+      "source_id": 133,
+      "title": "Route 44",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_44",
+      "sequence": "SEQ_GS_R_7_42",
+      "track": "HGSS 173 Route 42",
+      "basis": "original_header"
+    },
+    "1055": {
+      "source_id": 134,
+      "title": "Ice Path",
+      "status": "verified_next",
+      "header": "MAP_ICE_PATH_1F",
+      "sequence": "SEQ_GS_D_KOORINONUKE",
+      "track": "HGSS 179 Ice Path",
+      "basis": "original_header"
+    },
+    "1056": {
+      "source_id": 135,
+      "title": "Ice Path B1F",
+      "status": "verified_next",
+      "header": "MAP_ICE_PATH_B1F",
+      "sequence": "SEQ_GS_D_KOORINONUKE",
+      "track": "HGSS 179 Ice Path",
+      "basis": "original_header"
+    },
+    "1057": {
+      "source_id": 136,
+      "title": "Ice Path B2F",
+      "status": "verified_next",
+      "header": "MAP_ICE_PATH_B2F",
+      "sequence": "SEQ_GS_D_KOORINONUKE",
+      "track": "HGSS 179 Ice Path",
+      "basis": "original_header"
+    },
+    "1058": {
+      "source_id": 137,
+      "title": "Ice Path B3F",
+      "status": "verified_next",
+      "header": "MAP_ICE_PATH_B3F",
+      "sequence": "SEQ_GS_D_KOORINONUKE",
+      "track": "HGSS 179 Ice Path",
+      "basis": "original_header"
+    },
+    "1059": {
+      "source_id": 138,
+      "title": "Route 45",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_8_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1060": {
+      "source_id": 139,
+      "title": "Dark Cave East",
+      "status": "verified_next",
+      "header": "MAP_DARK_CAVE_ROUTE_45_SIDE",
+      "sequence": "SEQ_GS_D_KOORINONUKE",
+      "track": "HGSS 179 Ice Path",
+      "basis": "original_header"
+    },
+    "1061": {
+      "source_id": 140,
+      "title": "Route 46",
+      "status": "pending_recording_variant",
+      "sequence": "SEQ_GS_R_8_34",
+      "reason": "Original sequence is distinct; named shared-composition recording is not yet pinned to this variant."
+    },
+    "1062": {
+      "source_id": 141,
+      "title": "Route 47",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_47",
+      "sequence": "SEQ_GS_SAFARI_ROAD",
+      "track": "HGSS 231 Route 47",
+      "basis": "original_header"
+    },
+    "1063": {
+      "source_id": 142,
+      "title": "Route 48",
+      "status": "verified_next",
+      "header": "MAP_ROUTE_48",
+      "sequence": "SEQ_GS_SAFARI_ROAD",
+      "track": "HGSS 231 Route 47",
+      "basis": "original_header"
+    },
+    "1064": {
+      "source_id": 143,
+      "title": "Peaceful Garden",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1065": {
+      "source_id": 144,
+      "title": "Goldenrod Sea Path",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1066": {
+      "source_id": 145,
+      "title": "Olivine Sea Path",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1067": {
+      "source_id": 146,
+      "title": "South Rock Cave",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1068": {
+      "source_id": 147,
+      "title": "Abandoned Mine",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1069": {
+      "source_id": 148,
+      "title": "Abandoned Mine B1F",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1070": {
+      "source_id": 149,
+      "title": "Abandoned Mine B2F",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1071": {
+      "source_id": 150,
+      "title": "Abandoned Mine B3F",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1072": {
+      "source_id": 151,
+      "title": "Abandoned Mine B4F",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1073": {
+      "source_id": 152,
+      "title": "North Rock Cave",
+      "status": "pending_identity",
+      "reason": "Author area has no proven same-room HGSS cue."
+    },
+    "1074": {
+      "source_id": null,
+      "title": "Elm Laboratory",
+      "status": "first_lot"
+    }
+  }
+}
