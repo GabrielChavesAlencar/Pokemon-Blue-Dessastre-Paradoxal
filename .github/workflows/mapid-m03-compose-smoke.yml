@@ -6,6 +6,7 @@ on:
       - 'qa/mapid_lab/android_m03_compose_smoke.py'
       - 'qa/mapid_lab/android_m03_walk_preflight.rb'
       - 'qa/mapid_lab/android_m03_boot_preflight.py'
+      - 'qa/mapid_lab/android_m03_boot_checkpoint.py'
       - 'qa/mapid_lab/stage_android_m03_supervised.py'
       - 'qa/mapid_lab/android_m03_python_overlay.py'
       - 'qa/mapid_lab/android_m03_supervised_syntax.py'
@@ -37,6 +38,7 @@ jobs:
           git -C "$donor" fetch --quiet --no-tags --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
           git -C "$donor" checkout --quiet --detach FETCH_HEAD
           python3 qa/mapid_lab/android_m03_supervised_syntax.py "$donor/Data/Scripts.rxdata"
+          python3 qa/mapid_lab/android_m03_boot_checkpoint.py "$donor/Data/Scripts.rxdata"
           stage="$RUNNER_TEMP/blue-m03-stage"
           mkdir "$stage"
           ruby qa/mapid_lab/prepare_android_pilot_overlay.rb "$donor" "$stage/blue-mapid-m03-overlay-runtime" "$stage"
