@@ -44,39 +44,65 @@ def inspect(adb):
     need(re.search(r"(?m)^Status: ok\b", result) is not None, "JoiPlay launcher did not start normally")
     path = "/data/local/tmp/mapid-m03-joiplay-first.xml"
     cmd("shell", "test", "!", "-e", path)
-    ui = None
-    for _ in range(4):
-        time.sleep(2)
-        try:
-            cmd("shell", "uiautomator", "dump", path, timeout=18)
-            raw = cmd("shell", "cat", path, timeout=6)
-            need(len(raw) < 300_000 and raw.startswith("<?xml") and "<!DOCTYPE" not in raw,
-                 "unsupported UI dump")
-            ui = ET.fromstring(raw)
-            if any(n.attrib.get("package") in ({APP} | ANDROID_UI) for n in ui.iter("node")):
-                break
-        except (subprocess.SubprocessError, ET.ParseError):
-            pass
-    need(ui is not None, "JoiPlay launch returned without an inspectable screen")
+
+    def snapshot():
+        for _ in range(4):
+            time.sleep(2)
+            try:
+                cmd("shell", "uiautomator", "dump", path, timeout=18)
+                raw = cmd("shell", "cat", path, timeout=6)
+                need(len(raw) < 300_000 and raw.startswith("<?xml") and "<!DOCTYPE" not in raw,
+                     "unsupported UI dump")
+                ui = ET.fromstring(raw)
+                nodes = [n.attrib for n in ui.iter("node") if n.attrib.get("package") in ({APP} | ANDROID_UI)]
+                top = cmd("shell", "dumpsys", "activity", "activities")
+                foreground = next((line.strip() for line in top.splitlines()
+                                   if ("mResumedActivity" in line or "topResumedActivity" in line)
+                                   and any(p + "/" in line for p in ({APP} | ANDROID_UI))), None)
+                if nodes and foreground:
+                    return nodes, foreground
+            except (subprocess.SubprocessError, ET.ParseError):
+                pass
+        raise ValueError("JoiPlay launch returned without an inspectable screen")
+
+    def tap(node):
+        coords = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        need(coords is not None, "no visible bounds for the allowed control")
+        l, t, r, b = map(int, coords.groups())
+        need(0 <= l < r <= 3000 and 0 <= t < b <= 3000, "tap coordinate outside verified window")
+        cmd("shell", "input", "tap", str((l+r)//2), str((t+b)//2))
+
+    nodes, foreground = snapshot()
+    remarks = []
+    fullscreen_title = [a for a in nodes if a.get("package") == "android" and
+                        a.get("resource-id") == "android:id/immersive_cling_title" and
+                        a.get("text") == "Viewing full screen"]
+    fullscreen_button = [a for a in nodes if a.get("package") == "android" and
+                         a.get("resource-id") == "android:id/ok" and a.get("text") == "Got it" and
+                         a.get("clickable") == "true" and a.get("enabled") == "true"]
+    if len(fullscreen_title) == len(fullscreen_button) == 1 and APP + "/.activities.IntroActivity" in foreground:
+        tap(fullscreen_button[0])
+        remarks.append("dismissed Android full-screen tutorial")
+        nodes, foreground = snapshot()
+    add = [a for a in nodes if a.get("package") == APP and
+           (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
+           a.get("clickable") == "true" and a.get("enabled") == "true"]
+    # Only the expected in-app action. Do not handle permissions or terms.
+    if len(add) == 1 and APP + "/" in foreground and all(a.get("package") == APP for a in nodes):
+        tap(add[0])
+        remarks.append("opened JoiPlay Add Game")
+        nodes, foreground = snapshot()
     shown = []
-    for node in ui.iter("node"):
-        package = node.attrib.get("package")
-        if package not in ({APP} | ANDROID_UI):
-            continue
-        label = node.attrib.get("text") or node.attrib.get("content-desc") or ""
-        identity = node.attrib.get("resource-id") or ""
+    for node in nodes:
+        label = node.get("text") or node.get("content-desc") or ""
+        identity = node.get("resource-id") or ""
         if not label and not identity:
             continue
-        shown.append({"package": package, "id": identity[:160], "label": label[:140]})
+        shown.append({"package": node["package"], "id": identity[:160], "label": label[:140]})
     need(shown, "JoiPlay launch UI not visible")
-    top = cmd("shell", "dumpsys", "activity", "activities")
-    foreground = next((line.strip() for line in top.splitlines()
-                       if ("mResumedActivity" in line or "topResumedActivity" in line)
-                       and any(p + "/" in line for p in ({APP} | ANDROID_UI))), None)
-    need(foreground is not None, "JoiPlay or its Android dialog is not resumed")
-    print("M03_JOIPLAY_LAUNCHER_OBSERVED game_launched=false input_actions=0", flush=True)
+    print(f"M03_JOIPLAY_LAUNCHER_OBSERVED game_launched=false input_actions={len(remarks)}", flush=True)
     print(json.dumps({"component": component, "foreground": foreground[:220],
-                      "controls": shown[:45]}, ensure_ascii=True), flush=True)
+                      "actions": remarks, "controls": shown[:55]}, ensure_ascii=True), flush=True)
 
 if __name__ == "__main__":
     need(os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
