@@ -1,6 +1,9 @@
 from copy import deepcopy
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from qa.kalos_r12_corridor import compare_991_aa as aa
 
@@ -64,6 +67,19 @@ class Compare991AA(unittest.TestCase):
                 trial = deepcopy(self.snapshots)
                 trial["A1", "sealed"]["files"][name] = row(b"example")
                 aa.compare(trial)
+
+    def test_disposable_profile_is_not_enumerated(self):
+        with TemporaryDirectory() as directory:
+            profile = Path(directory).resolve()
+            for child in ("roaming", "local", "home"):
+                (profile / child).mkdir()
+            nested = profile / "roaming/AppData"
+            nested.mkdir()
+            with patch.object(Path, "rglob", side_effect=AssertionError("walked isolated profile")):
+                aa.check_disposable_profile(profile)
+            with self.assertRaisesRegex(ValueError, "layout differs"):
+                (profile / "home").rmdir()
+                aa.check_disposable_profile(profile)
 
     def test_missing_checkpoint_is_refused(self):
         del self.snapshots["A2", "sealed"]

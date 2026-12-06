@@ -19,7 +19,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          sparse-checkout: qa/kalos_r12_corridor
+          sparse-checkout: |
+            qa/kalos_r12_corridor
+            tests
+      - name: Verificar coleta e isolamento antes da montagem
+        shell: pwsh
+        run: python -m unittest discover -s tests -p 'test_kalos_r12_*aa*.py' -v
       - name: Comparar duas montagens sem ativar o instalador
         shell: pwsh
         run: ./qa/kalos_r12_corridor/run_991_aa.ps1

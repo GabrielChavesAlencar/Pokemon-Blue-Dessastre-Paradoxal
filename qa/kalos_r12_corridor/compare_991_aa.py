@@ -160,6 +160,14 @@ def deployment(project):
     return module
 
 
+def check_disposable_profile(profile):
+    """Check the owned roots without walking or ingesting profile contents."""
+    profile = plain(profile)
+    need(profile.is_dir(), "disposable compiler profile missing")
+    for child in ("roaming", "local", "home"):
+        need(plain(profile / child).is_dir(), "disposable compiler profile layout differs")
+
+
 def capture(root, arm, point):
     """Record one checkpoint in an isolated caller's exact owned scratch path."""
     need(arm in ARMS and point in CHECKPOINTS, "invalid checkpoint identity")
@@ -170,11 +178,7 @@ def capture(root, arm, point):
     if point == "pre_native":
         need(not os.path.lexists(profile), "compiler profile must start absent")
     else:
-        need(profile.is_dir(), "disposable compiler profile missing")
-        # Validate paths only; never ingest any file from the compiler profile.
-        for child in profile.rglob("*"):
-            plain(child)
-            validate_path(child.relative_to(profile).as_posix())
+        check_disposable_profile(profile)
     runtime = plain(work / "run" if point == "pre_native" else project / ".blue-work/kanto-mapid-reindexed-182")
     # Refuse private paths before calling the pinned installer's inventory reader.
     for child in runtime.rglob("*"):
