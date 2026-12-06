@@ -1,0 +1,21 @@
+name: MapID Paldea South Area One sealed compound
+on:
+  push:
+    branches: [qa/mapid-paldea-area-one-compound-main]
+    paths: ['qa/mapid_lab/**', '.github/workflows/mapid-paldea-area-one-compound.yml']
+permissions:
+  contents: read
+jobs:
+  portable:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_paldea_mesagoza_sealed_compound
