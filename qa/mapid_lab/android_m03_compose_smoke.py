@@ -84,6 +84,39 @@ def binding(root, archives, boots):
             for mode in archives}
 
 
+def write_candidate(root, donor, overlay, proof, nonce, archive):
+    root.mkdir(mode=0o700)
+    (root / "Plugins").mkdir()
+    (root / "M03-Synthetic-Saves").mkdir()
+    (root / "M03-Evidence").mkdir()
+    (root / "m03-profile-owner").write_text(nonce + "\n", encoding="ascii")
+    skipped = 0
+    for parts in entries(donor):
+        if (parts[0].lower() == "plugins" or any(x.lower() == CACHE for x in parts)
+                or parts == ("preload.rb",)):
+            skipped += 1
+            continue
+        src = donor.joinpath(*parts)
+        dst = root.joinpath(*parts)
+        need(src.is_file() and src.resolve(strict=True) == src, "linked runtime input")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+    need(skipped > 1, "plugin exclusion did not encounter stock input")
+    (root / "Data/Scripts.rxdata").write_bytes(archive)
+    config = root / "mkxp.json"
+    config.write_text(profiles(config.read_text(encoding="utf-8"), nonce), encoding="utf-8")
+    for f in sorted((overlay / "Data").iterdir()):
+        dst = root / "Data" / f.name
+        need(f.name == "MapInfos.rxdata" or not dst.exists(), "map target occupied")
+        shutil.copyfile(f, dst)
+    need(all(sha256((root / f"Data/Map{i:03d}.rxdata").read_bytes()) ==
+             proof["map_sha256"][str(i)] for i in IDS), "overlay bytes changed")
+    need(not any((root / "Plugins").iterdir()) and not any((root / "M03-Synthetic-Saves").iterdir()) and
+         not any(p.name.lower() == CACHE or p.is_symlink() for p in root.rglob("*")), "candidate guard failed")
+    need(not git(donor, "status", "--porcelain"), "upstream donor was changed")
+    return skipped
+
+
 def main(donor, overlay):
     need(os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_OS") == "Linux" and
          os.getenv("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
@@ -114,35 +147,7 @@ def main(donor, overlay):
     need(new_count == continue_count == 4 and len(rows_(archive)) == len(rows_(original)),
          "exact bundled observers not verified")
 
-    root.mkdir(mode=0o700)
-    (root / "Plugins").mkdir()
-    (root / "M03-Synthetic-Saves").mkdir()
-    (root / "M03-Evidence").mkdir()
-    (root / "m03-profile-owner").write_text(nonce + "\n", encoding="ascii")
-    skipped = 0
-    for parts in entries(donor):
-        if (parts[0].lower() == "plugins" or any(x.lower() == CACHE for x in parts)
-                or parts == ("preload.rb",)):
-            skipped += 1
-            continue
-        src = donor.joinpath(*parts)
-        dst = root.joinpath(*parts)
-        need(src.is_file() and src.resolve(strict=True) == src, "linked runtime input")
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
-    need(skipped > 1, "plugin exclusion did not encounter stock input")
-    (root / "Data/Scripts.rxdata").write_bytes(archive)
-    config = root / "mkxp.json"
-    config.write_text(profiles(config.read_text(encoding="utf-8"), nonce), encoding="utf-8")
-    for f in sorted((overlay / "Data").iterdir()):
-        dst = root / "Data" / f.name
-        need(f.name == "MapInfos.rxdata" or not dst.exists(), "map target occupied")
-        shutil.copyfile(f, dst)
-    need(all(sha256((root / f"Data/Map{i:03d}.rxdata").read_bytes()) ==
-             proof["map_sha256"][str(i)] for i in IDS), "overlay bytes changed")
-    need(not any((root / "Plugins").iterdir()) and not any((root / "M03-Synthetic-Saves").iterdir()) and
-         not any(p.name.lower() == CACHE or p.is_symlink() for p in root.rglob("*")), "candidate guard failed")
-    need(not git(donor, "status", "--porcelain"), "upstream donor was changed")
+    skipped = write_candidate(root, donor, overlay, proof, nonce, archive)
     manifests = binding(root, {"new": archive, "continue": continuation}, boots)
     need(manifests["new"]["shared"] == manifests["continue"]["shared"],
          "boots do not refer to the same shared files")
