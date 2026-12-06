@@ -46,21 +46,11 @@ module BlueUnovaRoute5Bridge
     end
   end
 
-  def self.warp(key)
-    return false if $DEBUG || @working || !$game_temp || $game_temp.player_transferring
+  def self.departure_allowed?(key)
+    return false if $DEBUG || @working || !lowered?
     route=MOVES[key]
-    return false unless route
-    mid,x,y,dst,tx,ty,dir=route
-    # A touch trigger already verified this boundary location. The arrival facing is independent.
-    return false unless at?(mid,x,y)
-    forward=[:route_to_bridge,:bridge_to_city].include?(key)
-    return false if forward && !lowered?
-    $game_temp.player_new_map_id=dst
-    $game_temp.player_new_x=tx
-    $game_temp.player_new_y=ty
-    $game_temp.player_new_direction=dir
-    $game_temp.player_transferring=true
-    true
+    return false unless route && [:route_to_bridge,:bridge_to_city].include?(key)
+    at?(*route[0,3])
   end
 
   # Called only from the destination arrival event, never when merely requesting a warp.

@@ -65,9 +65,11 @@ def run():
         staged[game/"Graphics"/"Tilesets"/(name+".png")]=png
     subjects={"route":(4050,route,"out"),"bridge":(4020,bridge,"out"),"driftveil":(4019,city,"out")}
     # Keep the native source terrain; open just the four guarded boundary tiles.
-    exits=((route,2,0,13,"route_to_bridge"),(bridge,1,43,7,"bridge_to_route"),
-           (bridge,2,0,7,"bridge_to_city"),(city,1,41,14,"city_to_bridge"))
-    for scene,eid,x,y,key in exits:
+    exits=((route,2,0,13,4020,42,7,4,"route_to_bridge"),
+           (bridge,1,43,7,4050,1,13,6,None),
+           (bridge,2,0,7,4019,40,14,4,"bridge_to_city"),
+           (city,1,41,14,4020,1,7,6,None))
+    for scene,eid,x,y,dst,tx,ty,facing,key in exits:
         terrain=scene.attrs["@data"]
         # Preserve Table metadata by editing its decoded little-endian cells.
         from struct import pack_into, unpack_from
@@ -77,8 +79,16 @@ def run():
         for layer,tile in enumerate((choices["path"]["tile"],0,0)):
             pack_into("<H",raw,20+2*(layer*w*h+y*w+x),tile)
         terrain.data=bytes(raw)
+        page=event_page(warp=(dst,tx,ty),touch=True)
+        transfer=command(201,0,dst,tx,ty,facing,0)
+        term=command(0)
+        if key:
+            check=f"BlueUnovaRoute5Bridge.departure_allowed?(:{key})".encode("ascii")
+            page.attrs["@list"]=[command(111,12,check),transfer,command(412),term]
+        else:
+            page.attrs["@list"]=[transfer,term]
         scene.attrs["@events"][eid]=ruby("RPG::Event",id=eid,name=b"UN05 QA drawbridge boundary",
-            x=x,y=y,pages=[event_page(script=f"BlueUnovaRoute5Bridge.warp(:{key})",touch=True)])
+            x=x,y=y,pages=[page])
     for scene,eid,x,y,role,desc,code in (
         (route,1,2,12,"Bianca","Gate Elesa","BlueUnovaRoute5Bridge.lower"),
         (city,2,39,13,"Father","Clay arrival","BlueUnovaRoute5Bridge.confirm_city_arrival")):
