@@ -1,0 +1,147 @@
+{
+  "active_transfers": 0,
+  "mode": "detached_source_only",
+  "native_promoted": false,
+  "pairs": [
+    {
+      "city": {
+        "approach": [
+          26,
+          42
+        ],
+        "cap": [
+          26,
+          43
+        ],
+        "id": 8002,
+        "owner": "paldea:sv:mesagoza",
+        "retreat": 8,
+        "toward": 2
+      },
+      "neighbor": {
+        "approach": [
+          28,
+          1
+        ],
+        "cap": [
+          28,
+          0
+        ],
+        "id": 8012,
+        "owner": "paldea:sv:province_01",
+        "retreat": 2,
+        "toward": 8
+      },
+      "required_native_proof": "exact_native_battle_completion_without_blackout_then_owned_roundtrip",
+      "role": "south_gate",
+      "state": "closed"
+    },
+    {
+      "city": {
+        "approach": [
+          1,
+          26
+        ],
+        "cap": [
+          0,
+          26
+        ],
+        "id": 8002,
+        "owner": "paldea:sv:mesagoza",
+        "retreat": 6,
+        "toward": 4
+      },
+      "neighbor": {
+        "approach": [
+          54,
+          20
+        ],
+        "cap": [
+          55,
+          20
+        ],
+        "id": 8013,
+        "owner": "paldea:sv:province_02",
+        "retreat": 4,
+        "toward": 6
+      },
+      "required_native_proof": "academy_treasure_hunt_and_native_two_way_trip",
+      "role": "west_gate",
+      "state": "closed"
+    },
+    {
+      "city": {
+        "approach": [
+          52,
+          26
+        ],
+        "cap": [
+          53,
+          26
+        ],
+        "id": 8002,
+        "owner": "paldea:sv:mesagoza",
+        "retreat": 4,
+        "toward": 6
+      },
+      "neighbor": {
+        "approach": [
+          1,
+          15
+        ],
+        "cap": [
+          0,
+          15
+        ],
+        "id": 8014,
+        "owner": "paldea:sv:province_03",
+        "retreat": 6,
+        "toward": 4
+      },
+      "required_native_proof": "academy_treasure_hunt_and_native_two_way_trip",
+      "role": "east_gate",
+      "state": "closed"
+    },
+    {
+      "city": {
+        "approach": [
+          26,
+          9
+        ],
+        "cap": [
+          26,
+          8
+        ],
+        "id": 8002,
+        "owner": "paldea:sv:mesagoza",
+        "retreat": 2,
+        "toward": 8
+      },
+      "neighbor": {
+        "approach": [
+          15,
+          22
+        ],
+        "cap": [
+          15,
+          23
+        ],
+        "id": 8031,
+        "owner": "paldea:sv:academy",
+        "retreat": 8,
+        "toward": 2
+      },
+      "required_native_proof": "north_stair_walk_then_native_foyer_roundtrip",
+      "role": "academy_front",
+      "state": "closed"
+    }
+  ],
+  "schema": "blue-paldea-a04y-city-sealed-layout-v1",
+  "source_map_sha256": {
+    "8002": "b2c7b134a8134ddbd0f5ab7bc25982633b4e76c1571b573e0256d4b864ad7c34",
+    "8012": "4193f2da006d8e75637568c2b47090e5fe70c9e2523afe86dd059dc29fcf8fd0",
+    "8013": "1de6432d173b96768523e11386bd841f97cfe5684b1ad680c47a8f7873fbebe2",
+    "8014": "bf74e6ffd167a88299f1ebe086997531182169a2656969321c9996fe28b4a582",
+    "8031": "ad20833f580400b63377c7aa035ddc3b60b9e4749e68d707ffdecff96a7a5b4b"
+  }
+}

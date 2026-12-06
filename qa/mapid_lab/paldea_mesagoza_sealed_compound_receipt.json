@@ -1,0 +1,22 @@
+{
+  "active_transfers": 0,
+  "candidate_index_records": 226,
+  "candidate_index_sha256": "ab00e6d0b983462cd34b65a97314eb46a72a136da928fef021b41a666152ad2a",
+  "closed_reciprocal_pairs": 4,
+  "maps": [
+    8002,
+    8012,
+    8013,
+    8014,
+    8031
+  ],
+  "marker": "MAPID_PALDEA_A04Y_CITY_TERRAINS_FOUR_RECIPROCAL_SEALS_OK",
+  "native_gameplay_tested": false,
+  "palettes": [
+    "Museum interior",
+    "Outside"
+  ],
+  "physical_files_written": 0,
+  "preserved_index_records": 221,
+  "scene_events": 0
+}
