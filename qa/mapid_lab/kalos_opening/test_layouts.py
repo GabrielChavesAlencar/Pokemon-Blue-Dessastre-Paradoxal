@@ -156,10 +156,10 @@ class NorthernLayoutTests(unittest.TestCase):
                     sx, sy = port["standing"]
                     self.assertEqual(abs(x-sx)+abs(y-sy), 1)
                 for key in ("new_game_spawn", "optional_milestone"):
-                    if node[key] is not None:
+                    if node.get(key) is not None:
                         anchors.add(tuple(node[key]))
                 if name != "QUARTO":
-                    self.assertIsNone(node["new_game_spawn"])
+                    self.assertIsNone(node.get("new_game_spawn"))
                 self.assertTrue(blocked <= walk)
                 self.assertTrue(anchors <= walk - blocked)
                 self.assertTrue(anchors <= component(min(anchors), walk - blocked))
