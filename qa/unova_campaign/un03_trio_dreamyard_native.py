@@ -167,9 +167,13 @@ def run():
                         details.append(n+": "+f.read_text(encoding="utf-8",errors="replace")[-4000:])
                 raise RuntimeError(f"Game.exe exit {rc}: "+"\n".join(details))
             proof_lines=note.read_text().splitlines()
-            require(len(proof_lines)==2 and proof_lines[0]==nonce and not any((profile/"saves").iterdir()),
-                    "missing native proof or unexpected scratch save")
-            require(proof_lines[1]=="Trio:2:1,Patrat:2:1,Purrloin:2:1,HM01:1,C-Gear:1,transfers:6","incorrect Fennel receipt")
+            require(len(proof_lines)==3 and proof_lines[0]==nonce and proof_lines[2] in {"0","1"},
+                    "missing native proof or unverified scratch save")
+            saves=list((profile/"saves").iterdir())
+            scratch_count=int(proof_lines[2])
+            require(len(saves)==scratch_count and all(p.is_file() and not p.is_symlink() for p in saves)
+                    and proof_lines[1]=="Trio:2:1,Patrat:2:1,Purrloin:2:1,HM01:1,C-Gear:1,transfers:6",
+                    "incorrect Fennel/scratch autosave receipt")
     finally:
         for p,original in originals.items():
             p.write_bytes(original)
@@ -183,7 +187,7 @@ def run():
         "temporary_cgear_count":1,"real_rescue_battles":4,"rescue_seeded":False,"gear_no_network":True,"yard_entries":2,"yard_reentry_after_state_restore":1,"native_path_after_cut":[25,25],
         "temporary_maps":3,"stock_maps_unchanged":207,
         "route2_north_active":False,"castle_active":False,"visual_approval":False,
-        "archives_or_images_uploaded":0,"scratch_saves":0,"published":False},sort_keys=True))
+        "archives_or_images_uploaded":0,"scratch_saves":scratch_count,"personal_saves":0,"published":False},sort_keys=True))
 
 
 if __name__=="__main__":

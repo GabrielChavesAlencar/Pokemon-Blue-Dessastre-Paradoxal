@@ -227,9 +227,18 @@ module BlueDreamyardCutNativeQA
     QA.require!($blue_gear_answers.last==true && $bag.quantity(gear)==1,"real rescue did not unlock C-Gear")
     $PokemonGlobal.blue_regions=Marshal.load(Marshal.dump($PokemonGlobal.blue_regions))
     walk([9,15]); visit
-    QA.require!($blue_gear_answers==[false,false,false,false,true,false] &&
-      $bag.quantity(gear)==1 && $bag.quantity(:HM01)==1 && Dir.empty?(saves),"duplicate or lost scratch item")
-    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\nTrio:2:1,Patrat:2:1,Purrloin:2:1,HM01:1,C-Gear:1,transfers:6")
+    QA.require!($blue_gear_answers==[false,false,false,false,true,false],"C-Gear visits changed: #{$blue_gear_answers.inspect}")
+    QA.require!([$bag.quantity(gear),$bag.quantity(:HM01)]==[1,1],"C-Gear/HM01 bag count changed")
+    # The full six-battle sequence can cross the donor game's autosave interval.
+    # Inspect only this run's empty-at-start scratch directory; never leave it.
+    files=Dir.children(saves)
+    QA.require!(files.size<=1,"unexpected number of scratch autosaves: #{files.size}")
+    files.each do |name|
+      path=File.join(saves,name)
+      QA.require!(File.file?(path) && !File.symlink?(path) && File.dirname(File.realpath(path))==saves &&
+        SaveData.valid?(SaveData.read_from_file(path)),"non-save data in scratch directory: #{name}")
+    end
+    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\nTrio:2:1,Patrat:2:1,Purrloin:2:1,HM01:1,C-Gear:1,transfers:6\n"+files.size.to_s)
   ensure
     scene.dispose if scene
   end
