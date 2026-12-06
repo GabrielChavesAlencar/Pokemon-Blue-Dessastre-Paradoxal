@@ -1,0 +1,5 @@
+# UN06 — ginásio BW1 de Skyla
+
+A [lista BW1 do ginásio](https://bulbapedia.bulbagarden.net/wiki/Mistralton_Gym#Pok%C3%A9mon_Black_and_White) separa os canhões do BW1 dos ventiladores em B2W2. A planta de QA é autoral Kanto, não coordenadas ou número de mecanismos extraídos do ROM. Há cinco treinadores disponíveis no quadro BW1: Cliff, Brady, Ted, Chase e Arnold. As espécies, níveis e gênero foram separados do time da líder; os seus golpes individuais ainda não foram comprovados. O [time de Skyla](https://bulbapedia.bulbagarden.net/wiki/Mistralton_Gym#Trainers) é Swoobat, Unfezant, Swanna, níveis 33/33/35, sem itens. Jet e TM62 Acrobatics são recompensas da vitória; Fly não é recompensa dela.
+
+O catálogo do motor pode usar os rótulos internos de maneira diferente. Não trocar um TR stock para salvar o rótulo. Provar primeiro sino e convite, depois acesso, mecanismo e retorno, equipes, derrota/revanche e recompensas únicas. Nenhuma ação de voo global, rota de campanha ou mapas extras são autorizados por esse recibo.
