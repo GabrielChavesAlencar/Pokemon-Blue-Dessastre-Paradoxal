@@ -1,0 +1,43 @@
+name: "MapID Android M03 - instalação isolada pelas fontes (QA)"
+on:
+  push:
+    branches: [qa/mapid-m03-source-bootstrap]
+    paths:
+      - '.github/workflows/mapid-m03-source-bootstrap.yml'
+      - 'qa/mapid_lab/android_m03_source_bootstrap.py'
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-source-bootstrap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Montar pela entrada de usuário e repetir sem acesso a Git
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/m03-source-bootstrap-XXXXXX")"
+          script=qa/mapid_lab/android_m03_source_bootstrap.py
+          python3 "$script" --qa-work "$work" | tee "$RUNNER_TEMP/m03-first.log"
+          grep -q '^M03_SOURCE_BOOTSTRAP_QA_OK maps=7 diagnostic=true launched=false ' "$RUNNER_TEMP/m03-first.log"
+          sentinel="$RUNNER_TEMP/m03-git-denied"
+          mkdir "$sentinel"
+          printf '#!/bin/sh\nexit 81\n' > "$sentinel/git"
+          chmod +x "$sentinel/git"
+          game="$(find "$work/m03-workbench-source" -mindepth 1 -maxdepth 1 -type d)"
+          before="$(stat -c '%i:%s:%y' "$game/Data/Map10000.rxdata")"
+          PATH="$sentinel:$PATH" python3 "$script" --qa-work "$work" | tee "$RUNNER_TEMP/m03-repeat.log"
+          grep -q '^M03_BOOTSTRAP_NOOP git_invocations=0 gameplay_writes=0 ' "$RUNNER_TEMP/m03-repeat.log"
+          test "$(stat -c '%i:%s:%y' "$game/Data/Map10000.rxdata")" = "$before"
+          printf tamper >> "$game/Data/Map10000.rxdata"
+          if PATH="$sentinel:$PATH" python3 "$script" --qa-work "$work" 2>"$RUNNER_TEMP/m03-tamper.log"; then
+            exit 1
+          fi
+          grep -q 'installed files differ from compiled manifest' "$RUNNER_TEMP/m03-tamper.log"
+          echo M03_QA_SOURCE_FRESH_NOOP_TAMPER_OK
