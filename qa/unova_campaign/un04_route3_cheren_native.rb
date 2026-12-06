@@ -4,7 +4,8 @@ module BlueUnovaRoute3CherenQA
 
   def self.talk
     $game_player.turn_up
-    $game_player.check_event_trigger_here([0])
+    QA.require!(QA.position==[4048,*EVENT::STAND] && $game_player.direction==8,"not facing Cheren from the approach tile")
+    $game_player.check_event_trigger_there([0])
     QA.require!($game_map.events.fetch(1).starting,"route action did not start")
     interpreter=QA.start_interpreter(1)
     deadline=System.uptime+100

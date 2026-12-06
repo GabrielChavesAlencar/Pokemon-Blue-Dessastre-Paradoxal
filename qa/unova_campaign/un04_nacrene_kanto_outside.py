@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 import sys
 
+from source_inventory import loads, opening, require
 from author_sinnoh_playable_j10 import build_rxdata
 from generate_sinnoh_original_j10a import FENCE,FLOWERS,GRASS,LAMP,PATH,ROCK,TREE,WATER,at,fill,validate_scene,walkable
-from source_inventory import loads, opening, require
 from un02_route2_passability import native_walkable, tile_path
 from un03_kanto_corridor_draft import source_cases
 from un03_striaton_dreamyard_passability import borders

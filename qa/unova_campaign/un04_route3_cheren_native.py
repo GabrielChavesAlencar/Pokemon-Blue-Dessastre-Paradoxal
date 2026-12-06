@@ -15,7 +15,7 @@ from un01_rival_source import REVISION
 from un03_kanto_palette_inventory import PREFIX
 from un03_kanto_corridor_draft import OUTSIDE_SHA, source_cases as corridor
 from un04_route3_kanto_source import CHEREN_POINT, proof as route_source
-from un01_ib02_original_art import portrait
+from un01_ib02_original_art import portrait, walking
 from windows_boot import patch
 
 HELPER = ROOT / "qa/mapid_lab/unova_lab_native_doors.rb"
@@ -59,7 +59,8 @@ def run():
     require(not route.attrs["@events"],"expected clean draft")
     route.attrs["@events"][1]=ruby("RPG::Event",id=1,name=b"UN04 Cheren Route 3 scratch",
                                       x=CHEREN_POINT[0],y=CHEREN_POINT[1],
-                                      pages=[event_page(script="BlueUnovaRoute3Cheren.play")])
+                                      pages=[event_page(script="BlueUnovaRoute3Cheren.play",sprite="BlueUnovaQARoute3Cheren")])
+    staged[game/"Graphics"/"Characters"/"BlueUnovaQARoute3Cheren.png"]=walking("Cheren")
     infos[4048]=ruby("RPG::MapInfo",name=b"Unova QA: Route 3",parent_id=0,
                     order=len(infos)+1,expanded=False,scroll_x=0,scroll_y=0)
     staged[data/"Map4048.rxdata"]=serialize(route,EVENT_CLASSES)
