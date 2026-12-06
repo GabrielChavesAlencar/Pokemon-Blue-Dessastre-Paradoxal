@@ -85,11 +85,15 @@ def inspect(adb):
         remarks.append("dismissed Android full-screen tutorial")
         nodes, foreground = snapshot()
     welcome = [a for a in nodes if a.get("package") == APP and
-               a.get("resource-id") == APP + ":id/title" and a.get("text") == "Welcome to JoiPlay"]
+               a.get("resource-id") == APP + ":id/title" and
+               (a.get("text") or a.get("content-desc") or "").strip() == "Welcome to JoiPlay"]
     onboarding_next = [a for a in nodes if a.get("package") == APP and
-                       a.get("resource-id") == APP + ":id/next" and a.get("text") == "NEXT" and
+                       a.get("resource-id") == APP + ":id/next" and
+                       (a.get("text") or a.get("content-desc") or "").strip() == "NEXT" and
                        a.get("enabled") != "false"]
-    if len(welcome) == len(onboarding_next) == 1 and APP + "/.activities.IntroActivity" in foreground:
+    intro_resumed = APP + "/.activities.IntroActivity" in foreground
+    print(f"M03_JOIPLAY_WELCOME_PROBE titles={len(welcome)} next={len(onboarding_next)} intro={int(intro_resumed)}")
+    if len(welcome) == len(onboarding_next) == 1 and intro_resumed:
         tap(onboarding_next[0])
         remarks.append("advanced the observed Welcome to JoiPlay screen")
         nodes, foreground = snapshot()
