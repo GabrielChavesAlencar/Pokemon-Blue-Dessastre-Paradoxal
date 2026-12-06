@@ -186,26 +186,6 @@ def inspect(adb):
             tap(storage_allow[0])
             remarks.append("opened the authorized storage request in the disposable guest")
             nodes, foreground = snapshot()
-        settings = {"com.android.settings", "com.google.android.settings"}
-        own_label = [a for a in nodes if a.get("package") in settings and text_of(a) == "JoiPlay"]
-        all_files = [a for a in nodes if a.get("package") in settings and
-                     text_of(a) == "Allow access to manage all files"]
-        switches = [a for a in nodes if a.get("package") in settings and a.get("class") in
-                    {"android.widget.Switch", "android.widget.CompoundButton"}
-                    and a.get("checkable") == "true" and a.get("checked") == "false"
-                    and a.get("enabled") == "true"]
-        if (any(p + "/" in foreground for p in settings) and len(own_label) == len(all_files) == len(switches) == 1):
-            # Never open an unrelated Settings page or toggle another app.
-            tap(switches[0])
-            nodes, foreground = snapshot()
-            status = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
-            need(re.search(r"(?m)^MANAGE_EXTERNAL_STORAGE:\s*allow(?:[;\s]|$)", status) is not None,
-                 "authorized storage toggle was not verified for JoiPlay")
-            print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=MANAGE_EXTERNAL_STORAGE", flush=True)
-            remarks.append("enabled the verified JoiPlay all-files switch in the disposable guest")
-            if any(p + "/" in foreground for p in settings):
-                cmd("shell", "input", "keyevent", "4")
-                nodes, foreground = snapshot()
         ctl = {"com.android.permissioncontroller", "com.google.android.permissioncontroller"}
         permitted = {
             "Allow JoiPlay to access music and audio on this device?": ("READ_MEDIA_AUDIO",),
@@ -244,6 +224,36 @@ def inspect(adb):
             need(granted, "authorized storage prompt did not grant the expected permission")
             print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable permissions=" + ",".join(granted), flush=True)
             remarks.append("confirmed the exact JoiPlay guest media/storage prompt")
+        all_files_message = [a for a in nodes if a.get("package") == APP and
+                             a.get("resource-id") == APP + ":id/md_text_message" and
+                             text_of(a) == "All files access permission is required to read/write game files. Please allow JoiPlay to access all files to continue."]
+        all_files_ok = [a for a in nodes if a.get("package") == APP and
+                        a.get("resource-id") == APP + ":id/md_button_positive" and
+                        text_of(a) == "OK" and a.get("enabled") == a.get("clickable") == "true"]
+        if len(all_files_message) == len(all_files_ok) == 1 and APP + "/.activities.MainActivity" in foreground:
+            tap(all_files_ok[0])
+            remarks.append("opened exact JoiPlay all-files settings on the disposable guest")
+            nodes, foreground = snapshot()
+        settings = {"com.android.settings", "com.google.android.settings"}
+        own_label = [a for a in nodes if a.get("package") in settings and text_of(a) == "JoiPlay"]
+        all_files = [a for a in nodes if a.get("package") in settings and
+                     text_of(a) == "Allow access to manage all files"]
+        switches = [a for a in nodes if a.get("package") in settings and a.get("class") in
+                    {"android.widget.Switch", "android.widget.CompoundButton"}
+                    and a.get("checkable") == "true" and a.get("checked") == "false"
+                    and a.get("enabled") == "true"]
+        if (any(p + "/" in foreground for p in settings) and len(own_label) == len(all_files) == len(switches) == 1):
+            # Never open an unrelated Settings page or toggle another app.
+            tap(switches[0])
+            nodes, foreground = snapshot()
+            status = cmd("shell", "cmd", "appops", "get", "--user", "0", APP, "MANAGE_EXTERNAL_STORAGE")
+            need(re.search(r"(?m)^MANAGE_EXTERNAL_STORAGE:\s*allow(?:[;\s]|$)", status) is not None,
+                 "authorized storage toggle was not verified for JoiPlay")
+            print("M03_JOIPLAY_GUEST_STORAGE_GRANTED scope=disposable appop=MANAGE_EXTERNAL_STORAGE", flush=True)
+            remarks.append("enabled the verified JoiPlay all-files switch in the disposable guest")
+            if any(p + "/" in foreground for p in settings):
+                cmd("shell", "input", "keyevent", "4")
+                nodes, foreground = snapshot()
     add = [a for a in nodes if a.get("package") == APP and
            (a.get("text") == "Add Game" or a.get("content-desc") == "Add Game") and
            a.get("clickable") == "true" and a.get("enabled") == "true"]
