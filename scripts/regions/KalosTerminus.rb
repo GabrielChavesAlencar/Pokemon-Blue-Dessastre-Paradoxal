@@ -4,7 +4,8 @@ module BlueKalosTerminus
   READY_VALUE = "BLUE_KALOS_TERMINUS_V1_READY".freeze
   RECEIPT = "kalos_terminus_zygarde_v1".freeze
   LEVEL = 70
-  OUTCOMES = {1 => "ko_pending_policy", 4 => "caught"}.freeze
+  PENDING = "encounter_pending_review".freeze
+  SITE = [5149, 6001, "KALOS_TERMINUS_ZYGARDE", 13, 6].freeze
 
   def self.flags
     BlueKalosLeagueHall.flags if defined?(BlueKalosLeagueHall)
@@ -60,9 +61,36 @@ module BlueKalosTerminus
     pokemon
   end
 
+  def self.exact_contact?(local, hall, map, actor, player, storage, temp, npc)
+    return false unless local && flags.equal?(local) && hall && hall_valid?(local).equal?(hall) &&
+                        map && $game_map.equal?(map) && actor && $game_player.equal?(actor) &&
+                        player && $player.equal?(player) && storage && $PokemonStorage.equal?(storage) &&
+                        temp && $game_temp.equal?(temp) && npc && actor.respond_to?(:pbFacingEvent)
+    id, slot, name, x, y = SITE
+    events = map.events if map.respond_to?(:events)
+    !!(map.map_id == id && events.is_a?(Hash) && events[slot].equal?(npc) &&
+       npc.id == slot && npc.map_id == id && npc.name == name && [npc.x, npc.y] == [x, y] &&
+       actor.pbFacingEvent(true).equal?(npc))
+  end
+
+  def self.retained?(pokemon, player, storage)
+    return nil unless player.respond_to?(:party) && player.party.is_a?(Array) && storage.respond_to?(:boxes)
+    boxes = storage.boxes
+    return nil unless boxes.is_a?(Array) && boxes.all? { |box| box.respond_to?(:each) }
+    count = player.party.count { |mon| mon.equal?(pokemon) }
+    boxes.each { |box| box.each { |mon| count += 1 if mon.equal?(pokemon) } }
+    count
+  end
+
   def self.interact
-    local = flags
-    return deep_blocked unless hall_valid?(local)
+    return false if @engaged
+    local, map, actor, player, storage, temp = flags, $game_map, $game_player, $player, $PokemonStorage, $game_temp
+    hall = hall_valid?(local)
+    return deep_blocked unless hall
+    events = map.events if map && map.respond_to?(:events)
+    npc = events[SITE[1]] if events.is_a?(Hash)
+    context = [local, hall, map, actor, player, storage, temp, npc]
+    return false unless exact_contact?(*context)
     if local.key?(RECEIPT)
       case local[RECEIPT]
       when "caught"
@@ -70,46 +98,54 @@ module BlueKalosTerminus
       when "ko_pending_policy"
         pbMessage(_INTL("Zygarde foi nocauteado. O nicho continua fechado para novos encontros."))
       else
-        pbMessage(_INTL("O registro do encontro não pôde ser lido. A saída está livre."))
+        pbMessage(_INTL("O encontro anterior precisa ser conferido. A saída está livre; nenhum novo encontro foi iniciado."))
       end
       return false
     end
-    return false if @engaged
-    unless BlueKalosOpening.has_partner? && $game_temp && $game_temp.battle_rules.empty?
+    unless BlueKalosOpening.has_partner? && temp.battle_rules.empty?
       pbMessage(_INTL("Volte com um Pokémon pronto para batalhar."))
       return false
     end
     return false if BattleCreationHelperMethods.skip_battle?
-    return false unless pbConfirmMessage(_INTL("Você sente a presença de Zygarde. Quer se aproximar?"))
-    return false unless flags.equal?(local) && hall_valid?(local) && !local.key?(RECEIPT) &&
-                        $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
-    zygarde = foe
-    unless zygarde
-      pbMessage(_INTL("O encontro não está disponível nesta base. A saída continua livre."))
-      return false
-    end
     @engaged = true
     begin
-      # A loss here uses the native canLose behavior (no transfer out of the
-      # isolated cluster). No variable ID or special capture grant is used.
+      return false unless pbConfirmMessage(_INTL("Você sente a presença de Zygarde. Quer se aproximar?"))
+      return false unless exact_contact?(*context) && !local.key?(RECEIPT) &&
+                          temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
+      zygarde = foe
+      unless zygarde && retained?(zygarde, player, storage) == 0
+        pbMessage(_INTL("O encontro não está disponível nesta base. A saída continua livre."))
+        return false
+      end
+      # Place a review lock before the native battle: even a save during
+      # capture or a context change later cannot silently duplicate this foe.
       setBattleRule("single", "nopartner", "canRun", "canLose", "outcome", -1)
+      local[RECEIPT] = PENDING
       decision = WildBattle.start_core(zygarde)
+      return false unless exact_contact?(*context) && local[RECEIPT] == PENDING
+      stored = retained?(zygarde, player, storage)
+      if decision == 4 && stored == 1
+        local[RECEIPT] = "caught"
+        return true
+      end
+      if decision == 1 && stored == 0
+        local[RECEIPT] = "ko_pending_policy"
+        return true
+      end
+      if [2, 3, 5].include?(decision) && stored == 0
+        local.delete(RECEIPT)
+        pbMessage(_INTL("O encontro não foi concluído. Você pode sair pela galeria ao sul."))
+      else
+        pbMessage(_INTL("Não foi possível confirmar o resultado do encontro. A saída está livre."))
+      end
+      false
     rescue StandardError
-      $game_temp.clear_battle_rules
+      temp.clear_battle_rules if $game_temp.equal?(temp)
       raise
     ensure
       @engaged = false
     end
-    result = OUTCOMES[decision]
-    if result && flags.equal?(local) && !local.key?(RECEIPT)
-      # The engine alone stores the Pokémon when decision == 4. A KO puts the
-      # encounter on hold, not on an assumed Hall re-entry/cooldown reset.
-      local[RECEIPT] = result
-      return true
-    end
-    if [2, 3, 5].include?(decision)
-      pbMessage(_INTL("O encontro não foi concluído. Você pode sair pela galeria ao sul."))
-    end
-    false
   end
+
+  private_class_method :exact_contact?, :retained?
 end
