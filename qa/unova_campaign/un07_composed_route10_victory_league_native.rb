@@ -50,6 +50,22 @@ module BlueUnovaRoute10BadgeGates
     true
   end
   module Map
+    def setup(mid)
+      result=super
+      if mid==4055
+        state=BlueUnovaFennelCut.regional_state
+        if state
+          e=BlueUnovaRoute10BadgeGates
+          owned=BlueRegions.local_achievements(state,"UNOVA")
+          saved=state.fetch("field_events").fetch("UNOVA",[])
+          e::ROWS.each_with_index do |row,i|
+            break unless (e::BADGES.first(i+1)-owned).empty? && (e::MARKS.first(i+1)-saved).empty?
+            blue_unova_route10_open_row(row)
+          end
+        end
+      end
+      result
+    end
     def blue_unova_route10_open_row(y)
       (53..55).each { |x| @map.data[x,y,1]=0 } if map_id==4055
     end
@@ -280,6 +296,8 @@ module BlueUnovaRoute10RivalsQAProof
     route<<QA.cross(scene,LEAGUE_BACK)
     [5,3,1].each { |i| route<<QA.cross(scene,STEPS.fetch(i)) }
     route<<QA.cross(scene,CAVE_OUT)
+    QA.require!(B::ROWS.all? { |y| $game_map.data[54,y,1]==0 },
+      "return from Victory Road did not rehydrate the proven badge gate tiles")
     route<<QA.cross(scene,RETURN)
     QA.require!(route.size==12 && route.all? { |r| r.fetch("steps")>0 } && QA.position==[4055,40,1] &&
       $PokemonGlobal.blue_regions.equal?(state) && flags["UNOVA"]==expected &&
