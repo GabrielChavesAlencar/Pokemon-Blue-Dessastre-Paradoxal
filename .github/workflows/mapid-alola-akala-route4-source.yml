@@ -1,0 +1,36 @@
+name: "Alola - Rota 4 de Akala"
+on:
+  push:
+    branches: [qa/mapid-alola-akala-route4-source]
+    paths:
+      - 'qa/mapid_lab/alola_akala_route4.py'
+      - '.github/workflows/mapid-alola-akala-route4-source.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Verificar o trajeto e a derivação opcional
+        run: |
+          python -B qa/mapid_lab/alola_pikachu_valley.py --self-test
+          python -B qa/mapid_lab/alola_akala_route4.py --self-test
+      - name: Auditar as colisões da paleta original de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_akala_route4.py --frlg '.blue-work/frlg-source/Essentials FRLG'
