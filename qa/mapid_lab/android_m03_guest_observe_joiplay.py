@@ -482,13 +482,24 @@ def inspect(adb):
         frames = []
         menu_verified = False
         title_confirm = False
+        title_viewport = None
+        title_asset_root = os.getenv("M03_HOST_TITLE_ASSETS")
+        title_witness = None
+        if title_asset_root:
+            from android_m03_title_pattern import Title
+            host_base = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) / "m03-playable-qa-native" / "candidate"
+            actual = Path(title_asset_root)
+            need(actual.is_dir() and actual.resolve() == actual and actual.parent == host_base and
+                 re.fullmatch(r"BlueMapID-Android-Preview-[a-f0-9]{24}", actual.name),
+                 "unexpected title pattern asset root")
+            title_witness = Title(actual)
         # SDL has no accessible title nodes. Observe the resumed activity
         # independently of the filtered launcher UI; never act on a new prompt.
         def engine_activity(value):
             return bool(value and value.startswith(RPG + "/") and not value.endswith(".PermissionActivity"))
 
         def observe(attempts=15):
-            nonlocal menu_verified, title_confirm
+            nonlocal menu_verified, title_confirm, title_viewport
             labels_seen = set()
             for i in range(attempts):
                 top = cmd("shell", "dumpsys", "activity", "activities")
@@ -506,9 +517,15 @@ def inspect(adb):
                         if i % 2 == 0 and not menu_verified:
                             # Ephemeral OCR of exact in-game title commands. Do not store
                             # images, log raw OCR, tap menus, or read Android files.
+                            ocr_frame = frame
+                            if title_viewport is not None:
+                                from android_m03_title_pattern import Image, BytesIO, encoded
+                                with Image.open(BytesIO(frame)) as shot:
+                                    ocr_frame = encoded(shot.convert("RGB").crop(title_viewport).resize(
+                                        (1536, 1152), Image.Resampling.NEAREST))
                             scan = subprocess.run(["/usr/bin/tesseract", "stdin", "stdout",
                                                    "-l", "eng", "--psm", "11", "--dpi", "150"],
-                                                  input=frame, capture_output=True, timeout=9)
+                                                  input=ocr_frame, capture_output=True, timeout=9)
                             normalized = re.sub(r"[^a-z0-9]+", " ",
                                                 scan.stdout.decode("utf-8", "replace").lower())
                             if scan.returncode == 0:
@@ -533,17 +550,19 @@ def inspect(adb):
                             # waits for C/Enter on its flashing title screen.
                             # Do not press anything at the launcher, another activity,
                             # an unreadable/unrelated dialog, or the resulting menu.
-                            if (scan.returncode == 0 and not title_confirm and not menu_verified and
-                                    value == RPG + "/.MainActivity" and title_prompt and "decades" in matches and
-                                    any("launched the exact staged preview once after verified plugin storage grant" == msg
-                                        for msg in remarks)):
+                            exact = (title_witness.match(frame) if not title_confirm and not menu_verified and
+                                     title_witness is not None and value == RPG + "/.MainActivity" and
+                                     "launched the exact staged preview once after verified plugin storage grant" in remarks
+                                     else None)
+                            if exact is not None:
                                 again = cmd("shell", "dumpsys", "activity", "activities")
                                 looked = re.findall(
                                     r"(?:topResumedActivity|mResumedActivity)[^\n]*? ([a-zA-Z0-9_.]+/[.$a-zA-Z0-9_]+)", again)
                                 if set(looked) == {RPG + "/.MainActivity"}:
                                     cmd("shell", "input", "keyevent", "66")
                                     title_confirm = True
-                                    print("M03_JOIPLAY_TITLE_CONFIRM scope=disposable guarded=decades_press_enter", flush=True)
+                                    title_viewport = exact
+                                    print("M03_JOIPLAY_TITLE_CONFIRM scope=disposable guarded=pinned_title_and_prompt_pattern", flush=True)
                 time.sleep(2)
         observe()
         if not frames and seen and seen[-1][1] == APP + "/.activities.MainActivity":

@@ -232,7 +232,12 @@ while (( SECONDS < until_seconds )); do
       echo 'M03_ANDROID_SHARED_RENAME_NOT_PROVEN reason=official_runner_ndk_tool_missing'
     fi
     stage=signed_joiplay_launcher_observation
-    python3 qa/mapid_lab/android_m03_guest_observe_joiplay.py "$adb"
+    if ! /usr/bin/python3 -c 'import PIL' >/dev/null 2>&1; then
+      sudo -n apt-get update -qq
+      sudo -n apt-get install -y --no-install-recommends python3-pil
+    fi
+    /usr/bin/python3 -B qa/mapid_lab/android_m03_title_pattern.py "$game"
+    M03_HOST_TITLE_ASSETS="$game" /usr/bin/python3 -B qa/mapid_lab/android_m03_guest_observe_joiplay.py "$adb"
     exit 0
   fi
   sleep 5
