@@ -1,0 +1,20 @@
+name: Johto persistent original-source cache Termux QA
+on:
+  push:
+    branches:
+      - qa/mapid-android-persistent-johto-source-cache
+    paths:
+      - 'qa/unified_campaign/*johto_author_persistent*'
+      - .github/workflows/mapid-android-persistent-johto-source-cache.yml
+permissions:
+  contents: read
+jobs:
+  early-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test immutable private source reuse, refusal and early phase
+        run: python3 -m unittest -v qa.unified_campaign.test_johto_author_persistent qa.unified_campaign.test_johto_author_source_no_link
