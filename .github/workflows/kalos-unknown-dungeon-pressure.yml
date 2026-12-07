@@ -1,0 +1,34 @@
+name: "Kalos - Pressure de Mewtwo na Gruta Desconhecida (QA)"
+on:
+  push:
+    branches: [qa/kalos-unknown-dungeon-pressure]
+    paths:
+      - '.github/workflows/kalos-unknown-dungeon-pressure.yml'
+      - 'scripts/regions/KalosUnknownDungeon.rb'
+      - 'qa/mapid_lab/kalos_unknown_dungeon_pressure_source.py'
+      - 'tests/kalos_unknown_dungeon_pressure_qa.rb'
+permissions:
+  contents: read
+jobs:
+  exact_source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-unknown-dungeon-pressure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir o mapa autoral, o asset e o método real de habilidade
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$(mktemp -d "$RUNNER_TEMP/kalos-mewtwo-source-XXXXXX")"
+          donor='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          fetch() { curl --proto '=https' --tlsv1.2 -fsS --retry 2 --max-time 45 --max-filesize 2500000 "$1" -o "$input/$2"; }
+          fetch "$donor/Data/Scripts.rxdata" Scripts.rxdata
+          fetch "$donor/PBS/pokemon.txt" pokemon.txt
+          fetch "$donor/PBS/abilities.txt" abilities.txt
+          fetch 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' catalog.json
+          ruby -c scripts/regions/KalosUnknownDungeon.rb
+          python3 -B -m qa.mapid_lab.kalos_unknown_dungeon_pressure_source "$input" "$input/native.rb"
+          ruby tests/kalos_unknown_dungeon_pressure_qa.rb "$input/native.rb"

@@ -53,8 +53,15 @@ module BlueKalosUnknownDungeon
     data = GameData::Species.try_get(:MEWTWO)
     return nil unless data && data.form == 0
     return nil unless GameData::Ability.try_get(:PRESSURE)
-    index = data.abilities.index(:PRESSURE)
-    return nil unless index && index <= 1
+    # Native ability indices 0/1 are ordinary, while hidden slots start at 2.
+    # Decades can put Pressure in the existing hidden list for base Mewtwo.
+    return nil unless data.abilities.is_a?(Array) && data.hidden_abilities.is_a?(Array)
+    index = data.abilities.first(2).index(:PRESSURE)
+    if index.nil?
+      hidden = data.hidden_abilities.index(:PRESSURE)
+      return nil if hidden.nil?
+      index = hidden + 2
+    end
     pokemon = Pokemon.new(:MEWTWO, LEVEL)
     pokemon.shiny = false
     pokemon.super_shiny = false

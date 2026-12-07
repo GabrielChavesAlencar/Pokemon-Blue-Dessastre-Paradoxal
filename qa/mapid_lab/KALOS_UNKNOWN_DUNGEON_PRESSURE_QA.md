@@ -1,0 +1,5 @@
+# Mewtwo da Gruta Desconhecida: âncora de Pressure
+
+[Captura no X/Y original](https://www.youtube.com/watch?v=T3MdAVdUGKo) corrobora o ninho na Gruta Desconhecida, e a [referência XY](https://www.serebii.net/xy/legendary.shtml) registra nível 70 e Pressure normal no encontro. O emissor mantido em Blue é o evento 6101 em (12,6) do mapa autoral 5059, sem trocar a porta, caminho, Surf ou os requisitos de Hall.
+
+Na base exata Decades, o Mewtwo possui Intimidate como habilidade comum e Pressure como terceira habilidade oculta. A procura anterior só em habilidades comuns devolvia nil. Este lote altera apenas a resolução: prefere um slot comum compatível e, se não houver, usa a posição oculta indexada pelo próprio método do motor. A verificação já existente de forma base e `ability_id == :PRESSURE` permanece. Não se altera a definição global, tipagem, timbre, golpes, estatísticas, Hall, captura ou política pós-KO. Teste Linux sem batalha nativa, usando o resolvedor comprovado e uma fuga sintética; nada instalado.
