@@ -1,0 +1,26 @@
+name: Galar B08h - Rose Tower 1F guard evidence
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08h-rose-tower-first-floor-guard]
+    paths:
+      - 'qa/mapid_lab/galar_b08h_rose_tower_first_floor_guard.py'
+      - '.github/workflows/mapid-galar-b08h-rose-tower-first-floor-guard.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08h-rose-tower-first-floor-guard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Validate pre-lift observation order and exterior seal
+        run: |
+          python3 -B qa/mapid_lab/galar_b08g_rose_tower_courtyard.py
+          python3 -B qa/mapid_lab/galar_b08h_rose_tower_first_floor_guard.py
