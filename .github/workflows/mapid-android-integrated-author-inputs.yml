@@ -1,0 +1,64 @@
+name: "MapID Android integrado - originais de Kanto e Johto sem Windows"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths:
+      - '.github/workflows/mapid-android-integrated-author-inputs.yml'
+permissions:
+  contents: read
+jobs:
+  kanto-frlg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Obter a fonte FRLG original, não um pacote Windows pronto
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          test ! -e .blue-work && test ! -e game
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 scripts/regions/ensure_source.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from server.ruby_marshal import loads
+          root=Path('.blue-work/frlg-source/Essentials FRLG')
+          idx=loads((root/'Data/MapInfos.rxdata').read_bytes())
+          selected=json.loads(Path('data/regions/kanto-source.json').read_text())['maps']
+          assert set(map(int,selected)) <= idx.keys()
+          assert all((root/'Data'/f'Map{int(key):03}.rxdata').is_file() for key in selected)
+          assert not Path('game').exists()
+          print(f'MAPID_ANDROID_FRLG_ORIGINAL_OK author_maps={len(selected)} game=false windows=false')
+          PY
+  johto-author:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Obter os 74 mapas exatos de Johto com arquivo original
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e game
+          command -v 7z >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y --no-install-recommends p7zip-full; }
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-johto-XXXXXX")"
+          mkdir "$tmp/cache"
+          python3 -B -m qa.unified_campaign.johto_author_source --cache "$tmp/cache"
+          archive="$tmp/cache/johto-author-0ec75515960c.7z"
+          base='Remastered Kanto Johto Map Pack'
+          rows=("$base/Data/MapInfos.rxdata")
+          for ((id=79;id<=152;id++)); do
+            printf -v member '%s/Data/Map%03d.rxdata' "$base" "$id"
+            rows+=("$member")
+          done
+          7z x "$archive" "-o$tmp/unpacked" "${rows[@]}" -y -bd >/dev/null
+          python3 -B qa/mapid_lab/johto_lab_census.py "$tmp/unpacked/$base" "$archive" "$tmp/johto.json"
+          test -f "$tmp/johto.json" && test ! -e game
+          printf '%s\n' 'MAPID_ANDROID_JOHTO_ORIGINAL_OK author_maps=74 game=false windows=false'
