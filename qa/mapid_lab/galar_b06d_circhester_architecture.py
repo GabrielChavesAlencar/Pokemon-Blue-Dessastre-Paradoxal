@@ -33,8 +33,6 @@ CUT_WEST, CUT_EAST = rectangle(19, 22, 23, 22), rectangle(37, 22, 41, 22)
 
 
 def reservations(reg, cat):
-    route08.reservations(reg, cat)
-    outer.reservations(reg, cat)
     for mid, local, name, code in IDENTITIES:
         key = "galar:swsh:" + local
         check([k for k, v in reg["maps"].items() if v.get("id") == mid] == [key] and
@@ -42,6 +40,8 @@ def reservations(reg, cat):
               [m for m in cat["maps"] if m["id"] == mid or m["key"] == key] ==
               [{"id": mid, "key": key, "name": name, "source_code": code, "state": "reference_only"}],
               "requires exact reference-only Circhester and Route 9 reservations")
+    route08.reservations(reg, cat)
+    outer.reservations(reg, cat)
 
 
 def layout():
@@ -133,7 +133,7 @@ class Contract(unittest.TestCase):
         r = self.compile()
         self.assertEqual(r, self.compile())
         self.assertEqual((r["shared_stadium_footprints"], r["hotel_frontages"], r["sealed"]), (1, 1, 4))
-        self.assertFalse(r["snow_exterior_ready"] or r["complete_outdoor_map"] or r["storm_or_story_gate_activated"])
+        self.assertFalse(r["snow_exterior_ready"] or r["complete_outdoor_map"] or r["story_gate_activated"])
 
     def test_each_route_or_facade_cannot_be_opened(self):
         for p in CAPS.values():
