@@ -1,0 +1,41 @@
+name: "Paldea A07d - Aproximacao terrestre de Schedar fechada"
+on:
+  push:
+    branches: [qa/mapid-paldea-a07d-schedar-approach]
+    paths:
+      - '.github/workflows/paldea-a07d-schedar-approach.yml'
+      - 'qa/mapid_lab/paldea_a07d_schedar_approach.py'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/paldea_a07c_east_one.py
+          python3 -B qa/mapid_lab/paldea_a07d_schedar_approach.py
+          PYTHONPATH=qa/mapid_lab python3 -B - <<'PY'
+          import paldea_a07d_schedar_approach as m
+          r=m.cabo.json_read(m.cabo.HERE/"paldea_artazon_palette_receipt.json")
+          for x,y,layer,value in [(22,4,1,0),(28,1,1,0),(28,2,0,386),(27,8,1,m.CAP)]:
+              p=m.geometry()
+              p[layer][x+y*m.W]=value
+              if p==m.geometry(): raise AssertionError("identity mutation")
+              try:
+                  m.proof(p,r)
+              except ValueError as e:
+                  print(f"mutant rejected ({x},{y},{layer}): {e}")
+              else:
+                  raise AssertionError((x,y,layer))
+          PY
