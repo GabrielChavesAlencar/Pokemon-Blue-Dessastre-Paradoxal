@@ -70,18 +70,7 @@ def allowed(path, required):
             not (parts[0] == "Data" and parts[-1].casefold().startswith("blue-")))
 
 
-@contextmanager
-def absolute_dir(path):
-    require(path.is_absolute() and ".." not in path.parts and path.anchor == "/", "expected explicit absolute directory")
-    here = os.open("/", DIR)
-    try:
-        for part in path.parts[1:]:
-            following = os.open(part, DIR, dir_fd=here)
-            os.close(here)
-            here = following
-        yield here
-    finally:
-        os.close(here)
+from qa.mapid_lab.android_integrated_path_anchors import open_owned_directory as absolute_dir
 
 
 @contextmanager

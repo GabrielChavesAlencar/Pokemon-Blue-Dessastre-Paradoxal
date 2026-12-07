@@ -6,6 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
+  terminated-ancestor-fixture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: >-
+          python3 -m unittest -v
+          qa.mapid_lab.test_android_integrated_path_anchors
+          qa.mapid_lab.test_android_integrated_compile_receipt
+          qa.mapid_lab.test_android_integrated_postcompile_v2
+          qa.mapid_lab.test_android_integrated_candidate_publish
   kanto-source-assembly:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
     runs-on: ubuntu-24.04
@@ -46,8 +58,20 @@ jobs:
           from qa.mapid_lab.android_integrated_compile_receipt import ARCHIVE, validate_compiler_archive
           from qa.mapid_lab.android_compiler_output_receipt import PAIR, STATIC_AUDITED, validate_before
           tmp=Path(sys.argv[1])
-          root, normal, source, owner=prepare(tmp,with_audio=True)
           download=tmp/'Download'
+          # The Linux assembly keeps the same data but imitates Android's
+          # readable app/shared anchors. No attempt to read-open "/" is allowed.
+          from qa.mapid_lab import android_integrated_path_anchors as paths
+          private_base=Path(os.path.commonpath((Path.cwd(),tmp)))
+          assert private_base != Path("/")
+          paths._termux_anchors=lambda: ((download,download,False),(private_base,private_base,False))
+          native_open=os.open
+          def android_open(path, flags, *args, **kwargs):
+              if os.fspath(path) == "/" and flags & os.O_DIRECTORY:
+                  raise PermissionError(13,"Termux cannot read-open the system root",path)
+              return native_open(path,flags,*args,**kwargs)
+          os.open=android_open
+          root, normal, source, owner=prepare(tmp,with_audio=True)
           state=tmp/'handoff-private'
           download.mkdir(mode=0o700); state.mkdir(mode=0o700)
           inventory=build_transport_inventory(root,source,owner)

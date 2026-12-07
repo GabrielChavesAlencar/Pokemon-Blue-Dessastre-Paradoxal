@@ -191,18 +191,8 @@ def validate_output(owner, output):
         require(meta != owner["before_outputs"][path], "compiler output is only its source preimage")
 
 
-@contextmanager
-def directory(path):
-    require(path.is_absolute() and ".." not in path.parts, "compile root must be an absolute owned path")
-    fd = os.open("/", _DIR)
-    try:
-        for part in path.parts[1:]:
-            following = os.open(part, _DIR, dir_fd=fd)
-            os.close(fd)
-            fd = following
-        yield fd
-    finally:
-        os.close(fd)
+# Both the receipt verifier and handoff use the same safe platform anchors.
+from qa.mapid_lab.android_integrated_path_anchors import open_owned_directory as directory
 
 
 @contextmanager
