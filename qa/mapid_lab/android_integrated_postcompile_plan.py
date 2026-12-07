@@ -57,6 +57,7 @@ FILE_LIMIT = 65_536
 def skip_save_name(name):
     # Decision uses names only. Don't lstat, open, or descend into these names.
     return (name.lower().endswith((".sav", ".rvdata", ".rvdata2")) or
+            name.casefold() == "userdata" or
             bool(SAVE_NAME.fullmatch(name) or SAVE_DATA.fullmatch(name)))
 
 
