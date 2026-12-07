@@ -221,9 +221,16 @@ def run():
                 lines=receipt.read_text().splitlines()
                 slot=profile/"saves"/"File A.rxdata"
                 scratch={x.name for x in (profile/"saves").iterdir()}
-                require(lines==[nonce,f"{dragon}|{first}|{other}|{second}|2:1:1:1:1:1|3:1:4|22"] and
-                        slot.is_file() and not slot.is_symlink() and scratch<={"Auto 1.rxdata","File A.rxdata"},
-                        "native postgame return receipt mismatch")
+                expected=f"{dragon}|{first}|{other}|{second}|2:1:1:1:1:1|3:1:4|22"
+                require(len(lines)==2 and lines[0]==nonce,"postgame receipt did not match this disposable session")
+                require(lines[1]==expected,"native second capture receipt mismatch: expected "+expected+", got "+repr(lines[1]))
+                require(slot.is_file() and not slot.is_symlink(),"no regular disposable File A after the native return")
+                # Stock Auto Multi Save may rotate all three autosaves during the longer composition.
+                allowed={"File A.rxdata","Auto 1.rxdata","Auto 2.rxdata","Auto 3.rxdata"}
+                require(scratch<=allowed,"unexpected disposable slot entries: "+repr(sorted(scratch)))
+                require(all(x.is_file() and not x.is_symlink() for x in (profile/"saves").iterdir()),
+                        "unexpected non-regular item under the disposable save directory")
+                print("UNOVA_UN10_NATIVE_RETURN_BEFORE_RESTART",expected,"scratch slots:",sorted(scratch),flush=True)
                 digest=sha256(slot.read_bytes()).hexdigest()
                 restart={**env,"BLUE_UNOVA_POSTGAME_RELOAD":"1"}
                 with (profile/"reload.log").open("xb") as log:
@@ -235,6 +242,7 @@ def run():
                     raise RuntimeError((detail if detail.is_file() else profile/"reload.log").read_text(errors="replace")[-5000:])
                 require(durable.read_text().splitlines()==[nonce,f"{dragon}|{first}|{other}|{second}|1:1:0"] and
                         sha256(slot.read_bytes()).hexdigest()==digest,"cold restart changed receipts or File A")
+                print("UNOVA_UN10_NATIVE_RETURN_REOPENED",dragon,other,"same hash",flush=True)
                 results[dragon]={"first_storage":first,"second_species":other,"second_storage":second,
                     "trial_decisions":[2,1,1,1,1,1],"second_wild_decisions":[3,1,4],
                     "native_transfers":22,"after_alder":True,"blocked_before_alder":True,
