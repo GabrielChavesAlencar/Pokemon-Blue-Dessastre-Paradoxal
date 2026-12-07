@@ -66,3 +66,8 @@ AL01h aprovada no [Actions 47872506351](https://github.com/GabrielChavesAlencar/
 
 ### AL01i — batalha nativa do primeiro Hau
 O runner cria o inicial por ação do motor em cada caso e usa o próprio recibo para escolher a equipe de Hau. Reaproveita a proteção de escalonamento limitada do AP06 e não desliga as regras de campanha globalmente. Programa seis sessões descartáveis: vitória e derrota em cada inicial, recusa sem cura, no-blackout, retorno e tentativa de repetição. As forças de jogador são fixtures; o rival nunca é ajustado. As batalhas são em mapas de ensaio neutros, sem demonstrar arte, geometria de produção, abertura de Iki ou gravação de save. Só abrir Iki depois do recibo nativo correspondente.
+
+AL01i passou no [Actions 47882080718](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47882080718): seis batalhas reais do primeiro Hau no motor Windows, vitória e derrota por inicial; sem blackout, sem repetição, zero saves e 207 mapas preservados. Geometria de ensaio, não abertura na versão distribuída.
+
+### AL01j — caminho Rota 1 ↔ Iki após Hau
+A prova composta repete a batalha real na mesma sessão e só monta cada porta após ler o recibo daquela luta, vinculado ao inicial, dono, edição e resultado. Antes da luta, caminhar ao ponto de passagem não transfere; depois, o intérprete RPG cruza Rota 1–Iki nos dois sentidos. A receita usa coordenadas AP06g e mapas vazios, sem depender da fonte visual FRLG. Não atesta colisão visual, instalação, nem abre Mahalo/Castelo/eventos de outras regiões. Os controles e passagens são descartados.
