@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 
 from source_inventory import ROOT, loads, require
@@ -188,18 +189,30 @@ def run():
                 env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"localappdata"),
                            USERPROFILE=str(profile),BLUE_MAPID_PROFILE=str(profile),BLUE_MAPID_NONCE=nonce,
                            BLUE_UNOVA_FIRST_DRAGON=dragon,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
-                with (profile/"log.txt").open("xb") as log:
-                    try:
-                        rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
-                                          stdout=log,stderr=subprocess.STDOUT,timeout=860,check=False).returncode
-                    except subprocess.TimeoutExpired as err:
-                        last=profile/"stage.txt"
-                        progress=last.read_text() if last.is_file() else "before valid setup"
-                        raise RuntimeError(dragon+" native finale timed out at "+progress) from err
+                stage=profile/"stage.txt"
+                with (profile/"log.txt").open("xb") as log, subprocess.Popen(
+                        [str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
+                        stdout=log,stderr=subprocess.STDOUT) as proc:
+                    t0=seen_at=time.monotonic()
+                    previous=None
+                    while proc.poll() is None:
+                        time.sleep(2)
+                        now=time.monotonic()
+                        stamp=stage.stat().st_mtime_ns if stage.is_file() else None
+                        if stamp!=previous:
+                            previous,seen_at=stamp,now
+                        if (now-seen_at>(110 if stamp is not None else 210)) or now-t0>1120:
+                            proc.kill()
+                            proc.wait(timeout=12)
+                            detail=[t.read_text(errors="replace")[-5200:] for t in
+                                    (stage,profile/"stage.txt.battle",profile/"stage.txt.graphics",
+                                     profile/"error.txt",profile/"log.txt") if t.is_file()]
+                            raise RuntimeError(dragon+" stalled in a specific native phase:\n"+"\n".join(detail))
+                    rc=proc.returncode
                 receipt=profile/"proof.txt"
                 if rc or not receipt.is_file():
                     detail=profile/"error.txt"
-                    trace=[t.read_text(errors="replace")[-4800:] for t in (profile/"stage.txt",profile/"stage.txt.battle") if t.is_file()]
+                    trace=[t.read_text(errors="replace")[-4800:] for t in (profile/"stage.txt",profile/"stage.txt.battle",profile/"stage.txt.graphics") if t.is_file()]
                     raise RuntimeError("\n".join([*trace,(detail if detail.is_file() else profile/"log.txt").read_text(errors="replace")[-5000:]]))
                 lines=receipt.read_text().splitlines()
                 saves={f.name for f in (profile/"saves").iterdir()}

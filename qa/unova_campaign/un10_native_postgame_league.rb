@@ -355,6 +355,7 @@ module BlueUnovaFirstDragonReceiptQA
         if (actor=="Ghetsis" || post) && hero && hero.species!=:MAGIKARP &&
             (hero.hp<=(post ? 220 : 190) || (hero.hp<hero.totalhp && hero.status!=:NONE)) && (@heals || 0)<(post ? 7 : 4)
           @heals=(@heals || 0)+1
+          File.open($blue_finale_stage+".battle","ab") { |log| log.puts [actor,:RESTORE_REQUEST,hero.species,hero.hp,hero.status,@heals].inspect }
           return 1
         end
         0
@@ -372,12 +373,20 @@ module BlueUnovaFirstDragonReceiptQA
         # The single-move loss control must select Splash, not the rematch palette.
         left,right=@battle.battlers.values_at(0,1)
         if BlueUnovaPostgameTrialQA::POS.key?($blue_finale_active_trainer&.first) && left.species!=:MAGIKARP
-          chosen=left.moves.each_with_index.max_by do |move,index|
+          # Reuse the engine's selection policy: PP, Disable, Encore and other locks.
+          legal=left.moves.each_with_index.select { |_move,index| @battle.pbCanChooseMove?(left.index,index,false) }
+          raise "native fight menu appeared without a legal postgame move" if legal.empty?
+          legal.sort_by! do |move,index|
             meta=GameData::Move.get(move.id)
             effect=Effectiveness.calculate(meta.type,*right.pbTypes)
             score=meta.base_damage*effect*(left.pbTypes.include?(meta.type) ? 1.5 : 1)
-            move.pp>0 ? score : -1
-          end.last
+            [-score,index]
+          end
+          legal.each do |_move,index|
+            remember_turn(index)
+            return if yield(index)
+          end
+          raise "native league fight menu refused all legal moves"
         elsif $blue_dragon_action==:trainer && @battle.battlers[0]&.species==:MEWTWO
           foe=@battle.battlers[1]&.species
           chosen=1 if %i[KLINKLANG VANILLUXE BISHARP CARRACOSTA].include?(foe)
