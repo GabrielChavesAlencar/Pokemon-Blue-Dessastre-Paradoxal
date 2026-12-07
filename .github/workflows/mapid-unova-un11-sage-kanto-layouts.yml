@@ -1,0 +1,34 @@
+name: Unova - plantas Kanto para três locais dos sábios
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'qa/unova_campaign/un11_sage_kanto_layouts.py'
+      - '.github/workflows/mapid-unova-un11-sage-kanto-layouts.yml'
+permissions:
+  contents: read
+jobs:
+  metadata-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar caminho seco e fronteiras fechadas
+        shell: bash
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          source_archive="$RUNNER_TEMP/blue-unova-un03-frlg.rar"
+          test ! -e "$source_archive"
+          trap 'rm -f -- "$source_archive"' EXIT
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 150 --max-filesize 155411292 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' -o "$source_archive"
+          printf "%s  %s\n" "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683" "$source_archive" | sha256sum -c -
+          python3 -m venv "$RUNNER_TEMP/blue-unova-un03-python"
+          "$RUNNER_TEMP/blue-unova-un03-python/bin/python" -m pip --disable-pip-version-check install 'Pillow==11.3.0'
+          "$RUNNER_TEMP/blue-unova-un03-python/bin/python" qa/unova_campaign/un11_sage_kanto_layouts.py "$source_archive"
+          git diff --exit-code
