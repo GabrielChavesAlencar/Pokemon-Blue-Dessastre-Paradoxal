@@ -1,0 +1,32 @@
+name: MapID M03 - inspeção estática do teclado JoiPlay
+on:
+  push:
+    branches: [qa/mapid-m03-pause-static]
+    paths:
+      - .github/workflows/mapid-m03-pause-static.yml
+      - qa/mapid_lab/android_m03_pause_static.py
+permissions:
+  contents: read
+jobs:
+  signed-apk-static-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-pause-static'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Confirmar o analisador estático e a aquisição pública fixada
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object qa/mapid_lab/android_m03_guest_public_pair.py)" = ac53efd5db2014d90566496c3b32f57d02f948b3
+          test "$(git hash-object qa/mapid_lab/android_debian_public_pair.py)" = 2be46db0eda24bd4d0cd976a76a5d1f8c2636c1e
+          test "$(git hash-object qa/mapid_lab/android_apk_preflight.py)" = eb8e1168d2a7d120d825a2bc7183a65d53f9a399
+          sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?missing Android SDK}}
+          test -x "$sdk/cmdline-tools/latest/bin/apkanalyzer"
+          if [[ ! -f "$sdk/build-tools/36.0.0/lib/apksigner.jar" ]]; then
+            sdkmanager --sdk_root="$sdk" --install 'build-tools;36.0.0'
+          fi
+      - name: Auditar apenas metadados e tabelas de teclado do APK assinado
+        run: python3 -B qa/mapid_lab/android_m03_pause_static.py
