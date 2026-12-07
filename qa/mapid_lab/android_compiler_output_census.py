@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha1
 import re
 import urllib.request
+import urllib.error
 import zlib
 
 from server.ruby_marshal import RubyObject, loads
@@ -53,10 +54,16 @@ def obtain(name, pinned):
     blob, count = pinned
     req = urllib.request.Request(ORIGIN + UPSTREAM + "/Data/" + name,
                                  headers={"User-Agent": "BlueMapID-source-census"})
-    with urllib.request.urlopen(req, timeout=30) as response:
-        if response.geturl() != req.full_url:
-            raise ValueError("unexpected redirect of pin")
-        data = response.read(count+1)
+    for tries in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as response:
+                if response.geturl() != req.full_url:
+                    raise ValueError("unexpected redirect of pin")
+                data = response.read(count+1)
+            break
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if tries == 2 or isinstance(exc, urllib.error.HTTPError) and exc.code not in (408,429,500,502,503,504):
+                raise
     ident = sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
     if len(data) != count or ident != blob:
         raise ValueError("wrong pinned upstream bytes: " + name)
@@ -107,7 +114,7 @@ def census(blobs):
     print("PIN_OUTPUT_FAMILIES_VERIFIED", len(STATIC_AUDITED))
     anim = decode_animation(blobs["PkmnAnimations.rxdata"])
     print("PIN_ANIMATION_WRAPPERS", anim.name, len(anim.rows), sorted(anim.ivars),
-          sorted({(x.name,tuple(sorted(x.ivars))) for x in anim.rows if x is not None}))
+          sorted({(type(x).__name__,x.name,tuple(sorted(x.attrs if isinstance(x,RubyObject) else x.ivars))) for x in anim.rows if x is not None}))
     rows = list(zrows(blobs))
     core_sources = {label:src for kind,label,src in rows if kind == "core"}
     assert "save_data(self::DATA, \"Data/#{self::DATA_FILENAME}\")" in core_sources["440523:GameData"]

@@ -133,9 +133,12 @@ def decode_animation(blob):
         root = stream.read()
     except (IndexError, KeyError, RecursionError, TypeError, OverflowError) as exc:
         raise ValueError("invalid animation Marshal references") from exc
-    check(stream.i == len(blob) and type(root) is AnimationArray and root.name == "PBAnimations" and root.rows
-          and all(row is None or (type(row) is AnimationArray and row.name == "PBAnimation") for row in root.rows),
-          "animation root/row class family mismatch")
+    check(stream.i == len(blob) and type(root) is AnimationArray and root.name == "PBAnimations" and root.rows,
+          "animation root class family mismatch")
+    row_shapes = {(type(x).__name__, getattr(x,"name",None)) for x in root.rows if type(x) in (RubyObject,AnimationArray)}
+    unknown = {type(x).__name__ for x in root.rows if x is not None and type(x) not in (RubyObject,AnimationArray)}
+    check(not unknown and row_shapes <= {("AnimationArray","PBAnimation"),("RubyObject","PBAnimation")},
+          "animation row class family mismatch: " + repr((sorted(unknown),sorted(row_shapes))))
     return root
 
 
