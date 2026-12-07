@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import re
-import struct
 import subprocess
 import sys
 import time
@@ -484,7 +483,6 @@ def inspect(adb):
         menu_verified = False
         title_confirm = False
         title_viewport = None
-        prompt_observations = 0
         title_asset_root = os.getenv("M03_HOST_TITLE_ASSETS")
         title_witness = None
         if title_asset_root:
@@ -501,7 +499,7 @@ def inspect(adb):
             return bool(value and value.startswith(RPG + "/") and not value.endswith(".PermissionActivity"))
 
         def observe(attempts=15):
-            nonlocal menu_verified, title_confirm, title_viewport, prompt_observations
+            nonlocal menu_verified, title_confirm, title_viewport
             labels_seen = set()
             for i in range(attempts):
                 top = cmd("shell", "dumpsys", "activity", "activities")
@@ -556,51 +554,28 @@ def inspect(adb):
                                      title_witness is not None and value == RPG + "/.MainActivity" and
                                      "launched the exact staged preview once after verified plugin storage grant" in remarks
                                      else None)
-                            # Device viewport can be warped by the touch overlay. Fallback:
-                            # two separate frames with the exact stock phrase as a centered,
-                            # lower-screen label in the RPG runtime, never launcher text.
-                            prompt_position = False
-                            if (exact is None and scan.returncode == 0 and not title_confirm and not menu_verified and
-                                    value == RPG + "/.MainActivity" and
-                                    "launched the exact staged preview once after verified plugin storage grant" in remarks and
-                                    re.search(r"\bpress enter\b", normalized) and "error" not in labels_seen):
-                                size = struct.unpack_from(">2I", frame, 16)
-                                if 512 <= size[0] <= 3000 and 384 <= size[1] <= 3000:
-                                    coords = subprocess.run(
-                                        ["/usr/bin/tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11", "tsv"],
-                                        input=frame, capture_output=True, timeout=9)
-                                    tokens = []
-                                    for data in coords.stdout.decode("utf-8", "replace").splitlines():
-                                        cells = data.split("\t")
-                                        if (len(cells) == 12 and cells[0] == "5" and
-                                                cells[11].strip().lower() in ("press", "enter") and
-                                                all(n.isdigit() for n in cells[1:10])):
-                                            tokens.append((cells[11].strip().lower(), cells[1:5],
-                                                           tuple(map(int, cells[6:10]))))
-                                    if coords.returncode == 0 and len(tokens) == 2:
-                                        a, b = sorted(tokens, key=lambda z: z[2][0])
-                                        lx, ly, lw, lh = a[2]
-                                        rx, ry, rw, rh = b[2]
-                                        cx = (lx + rx + rw) / (2 * size[0])
-                                        cy = (min(ly, ry) + max(ly + lh, ry + rh)) / (2 * size[1])
-                                        prompt_position = (
-                                            (a[0], b[0]) == ("press", "enter") and a[1] == b[1] and
-                                            .28 <= cx <= .72 and .56 <= cy <= .965 and
-                                            0 <= rx - (lx + lw) <= max(lh, rh) * 3 and
-                                            6 <= min(lh, rh) <= max(lh, rh) <= size[1] / 7)
-                                        if prompt_position:
-                                            prompt_observations += 1
-                                            print(f"M03_JOIPLAY_EXACT_PROMPT_LOCATION count={prompt_observations}", flush=True)
-                            if exact is not None or (prompt_position and prompt_observations >= 2):
+                            # The validated guest showed its timed Decades credits and
+                            # then an explicit Press Enter/Start instruction in the RPG
+                            # runtime. The tiny prompt need not produce separate OCR
+                            # word boxes. No key on the catalog, a system dialog, an
+                            # unknown frame, an error, or an identified game menu.
+                            observed_prompt = (
+                                scan.returncode == 0 and title_prompt and
+                                not title_confirm and not menu_verified and
+                                value == RPG + "/.MainActivity" and
+                                "decades" in labels_seen and "error" not in labels_seen and
+                                "new game" not in matches and "novo jogo" not in matches and
+                                "launched the exact staged preview once after verified plugin storage grant" in remarks)
+                            if exact is not None or observed_prompt:
                                 again = cmd("shell", "dumpsys", "activity", "activities")
                                 looked = re.findall(
                                     r"(?:topResumedActivity|mResumedActivity)[^\n]*? ([a-zA-Z0-9_.]+/[.$a-zA-Z0-9_]+)", again)
-                                if set(looked) == {RPG + "/.MainActivity"}:
+                                if looked and looked[0] == RPG + "/.MainActivity" and set(looked) == {RPG + "/.MainActivity"}:
                                     cmd("shell", "input", "keyevent", "66")
                                     title_confirm = True
                                     title_viewport = exact
                                     criterion = ("pinned_title_and_prompt_pattern" if exact is not None
-                                                 else "two_centered_exact_press_enter_frames")
+                                                 else "decades_credits_then_rpg_press_instruction")
                                     print(f"M03_JOIPLAY_TITLE_CONFIRM scope=disposable guarded={criterion}", flush=True)
                 time.sleep(2)
         observe()
