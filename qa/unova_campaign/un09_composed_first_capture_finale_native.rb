@@ -254,9 +254,18 @@ module BlueUnovaFirstDragonReceiptQA
     end
   end
   def self.set_party_for_finale(good,_original_slot,_adopted)
-    hero=Pokemon.new(good ? :MEWTWO : :MAGIKARP,good ? 96 : 2)
+    hero=Pokemon.new(good ? :MEWTWO : :MAGIKARP,good ? 100 : 2)
     hero.moves.replace((good ? %i[ICEBEAM AURASPHERE SHADOWBALL PSYCHIC] : [:SPLASH]).map { |m| Pokemon::Move.new(m) })
-    hero.hp=1 unless good
+    if good
+      # Fully train only the disposable player fixture. Enemy BW1 stats and rules stay stock.
+      GameData::Stat.each_main { |stat| hero.iv[stat.id]=31 }
+      %i[SPECIAL_ATTACK SPEED].each { |stat| hero.ev[stat]=252 }
+      hero.ev[:HP]=4
+      hero.calc_stats
+      hero.heal
+    else
+      hero.hp=1
+    end
     $player.party.replace([hero])
   end
   def self.hold_in_box(adopted)
@@ -291,6 +300,14 @@ module BlueUnovaFirstDragonReceiptQA
         return 1 if $blue_dragon_action==:catch
         0
       end
+      # Persist exact native actions before a failed assertion can hide the battle trace.
+      def remember_turn(move)
+        return unless $blue_dragon_action==:trainer
+        left,right=@battle.battlers.values_at(0,1)
+        File.open($blue_finale_stage+".battle","ab") do |log|
+          log.puts [@rounds,left&.species,left&.hp,right&.species,right&.hp,left&.moves&.[](move)&.id].inspect
+        end
+      end
       def pbFightMenu(*)
         chosen=0
         if $blue_dragon_action==:trainer
@@ -299,6 +316,7 @@ module BlueUnovaFirstDragonReceiptQA
           chosen=2 if %i[COFAGRIGUS CHANDELURE].include?(foe)
           chosen=3 if %i[BOUFFALANT SEISMITOAD EELEKTROSS].include?(foe)
         end
+        remember_turn(chosen)
         raise "could not use the stock move" unless yield(chosen)
       end
       def pbItemMenu(*)
@@ -461,7 +479,7 @@ module BlueUnovaFirstDragonReceiptQA
     File.binwrite(progress,"repeat N after rematch")
     face
     QA.require!($blue_finale_battles==[["N",2,rival_dragon],["N",1,rival_dragon]] && flags["UNOVA"].include?(F::REMEMBER_N),
-      "N repeated or failed to use the opposite dragon")
+      "N native receipts #{$blue_finale_battles.inspect}; expected opposite #{rival_dragon}, stamp=#{flags["UNOVA"].include?(F::REMEMBER_N)}")
     File.binwrite(progress,"native Ghetsis battle and closing cue")
     set_party_for_finale(false,expected_slot,captured)
     face_other([58,12],7)
@@ -474,7 +492,7 @@ module BlueUnovaFirstDragonReceiptQA
     face_other([56,8],8)
     QA.require!($blue_finale_battles==[["N",2,rival_dragon],["N",1,rival_dragon],["Ghetsis",2,:COFAGRIGUS],["Ghetsis",1,:COFAGRIGUS]] &&
       flags["UNOVA"].last(3)==[F::REMEMBER_N,F::REMEMBER_G,F::FINISHED] && $blue_finale_lines.size==2,
-      "finale battles, order, or final cue were incomplete or duplicated")
+      "finale native receipts #{$blue_finale_battles.inspect}; stamps=#{flags["UNOVA"].last(3).inspect}; lines=#{$blue_finale_lines.size}")
     restore_to_party(captured,holding)
     E::LINKS.last(3).each { |edge| walk<<QA.cross(scene,edge) }
     QA.require!(walk.size==6 && walk.all? { |edge| edge.fetch("steps")>0 } &&

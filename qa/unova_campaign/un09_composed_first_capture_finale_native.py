@@ -161,7 +161,8 @@ def run():
                 receipt=profile/"proof.txt"
                 if rc or not receipt.is_file():
                     report=profile/"error.txt"
-                    raise RuntimeError(dragon+": "+(report if report.is_file() else profile/"log.txt").read_text(errors="replace")[-5000:])
+                    diagnostic = [p.read_text(errors="replace")[-3600:] for p in (profile/"stage.txt", profile/"stage.txt.battle") if p.is_file()]
+                    raise RuntimeError(dragon+": "+"\n".join([*diagnostic,(report if report.is_file() else profile/"log.txt").read_text(errors="replace")[-5000:]]))
                 lines=receipt.read_text().splitlines()
                 body="party" if dragon=="RESHIRAM" else "box"
                 saves={path.name for path in (profile/"saves").iterdir()}
