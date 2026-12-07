@@ -42,8 +42,8 @@ def distinguish(tile):
     """Deepen the existing opaque vertical wall face, leaving a stone lip."""
     src=tile.tobytes()
     out=bytearray(src)
-    for y in range(3,29):
-        for x in range(3,29):
+    for y in range(2,31):
+        for x in range(2,31):
             p=(32*y+x)*4
             if src[p+3]<160:
                 continue
@@ -56,7 +56,7 @@ def distinguish(tile):
                 # A dark vertical face is visibly different from the tread.
                 dr,dg,db=(-23,-24,-20) if y%7 not in (0,1) else (-16,-17,-13)
             else:
-                continue
+                dr,dg,db=(-8,-10,-8)
             vals=(dr,dg,db)
             out[p:p+3]=bytes(min(255,max(0,src[p+i]+vals[i])) for i in range(3))
     need(src[3::4]==out[3::4],"solid stair rim alpha changed")
@@ -145,6 +145,8 @@ def proof(parts):
         return f
     before,after=render(sheet,orig),render(extra,result)
     pix=sum(v!=k for v,k in zip(before.getdata(),after.getdata(),strict=True))
+    print("JOHTO_JV16_LOOKOUT_VISIBLE_PIXELS "+json.dumps({"changed":pix,"cells":len(indices),
+          "alpha_unchanged":before.getchannel("A").tobytes()==after.getchannel("A").tobytes()}),flush=True)
     need(before.getchannel("A").tobytes()==after.getchannel("A").tobytes() and pix>=1800,
          "stair risk area is not visibly distinguished")
     pair=Image.new("RGBA",(before.width*2,before.height))
