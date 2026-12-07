@@ -31,3 +31,8 @@ AL01c passou no [Actions 47819791663](https://github.com/GabrielChavesAlencar/Po
 
 ### AL01d — primeira compilação de colisão
 O compositor usa apenas o acervo existente de Kanto, autentica a folha Interior general e extrai peças com passagem real de piso e bloqueio da casa de referência de Kanto. Produz bytes RPG Maker em memória; móveis nesta prova são silhuetas de bloqueio, não arte final. Nenhuma porta aberta, nenhum arquivo de jogo criado, nenhum asset externo republicado e nenhum teste de motor. Vinculação na instalação de QA, móveis corretos, a costura R01 e a persistência seguem pendentes.
+
+AL01d passou no [Actions 47819976175](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47819976175), com 232 células secas, paleta Kanto autenticada e bytes em memória. A prova não escreveu mapa em instalação e não abriu a Rota 1.
+
+### AL01e — ensaio Windows iniciado
+Caminhada em ida e volta por quarto, sala, cozinha e porta fechada em uma cópia de QA. O harness recupera a paleta remapeada pelo mapa 278, verifica que os 385 mapas de base e o tileset ficam idênticos, e cerca qualquer tentativa de save. Rota 1, personagem do evento e save real serão provados em lote seguinte, não neste ensaio.

@@ -25,7 +25,7 @@ def attr_table(tileset, name):
     return struct.unpack_from(f"<{n}H", table, 20)
 
 
-def compile_source(source, doc):
+def compile_source(source, doc, destination_slot=FRLG_SLOT, return_bytes=False):
     report = compose(doc)
     kanto = json.loads((LAB / "kanto_remap_candidate.json").read_text(encoding="utf-8"))
     require(kanto["maps"]["kanto:frlg:player_home"]["source_id"] == FRLG_HOME,
@@ -68,7 +68,9 @@ def compile_source(source, doc):
     require(all(safe(t, 0 if c == "." else 15) for t, c in zip(base, "".join(rows), strict=True)),
             "source tile flags disagree with sealed layout")
     zero = [0]*len(base)
-    raw = map_bytes(report, (base, zero, zero), FRLG_SLOT)
+    raw = map_bytes(report, (base, zero, zero), destination_slot)
+    if return_bytes:
+        return raw
     return {**report, "map": 6027, "source_palette_slot": FRLG_SLOT,
             "neutral_floor": floor, "full_wall": wall, "placeholder_furniture_blocker": filler,
             "tileset_validated": True, "authored_furniture_art": False,
