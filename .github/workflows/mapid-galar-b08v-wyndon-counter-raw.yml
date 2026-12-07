@@ -1,0 +1,40 @@
+name: Galar B08v - exact source counter raw flags
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08v-wyndon-counter-raw-flags]
+    paths:
+      - qa/mapid_lab/galar_b08v_wyndon_counter_raw.py
+      - .github/workflows/mapid-galar-b08v-wyndon-counter-raw.yml
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08v-wyndon-counter-raw-flags'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Inspect only exact author tileset and packed engine bytes
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/b08v-XXXXXX")"
+          frlg_id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI
+          opts=(--proto '=https' -fsSL --retry 1 --max-time 80 --max-filesize 156000000)
+          curl "${opts[@]}" "https://drive.usercontent.google.com/download?id=$frlg_id&export=download&confirm=t" -o "$tmp/frlg.rar" ||
+            curl "${opts[@]}" "https://drive.google.com/uc?export=download&id=$frlg_id&confirm=t" -o "$tmp/frlg.rar"
+          test "$(stat -c %s "$tmp/frlg.rar")" = 155411292
+          echo "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683  $tmp/frlg.rar" | sha256sum -c -
+          for member in Data/Map007.rxdata Data/Tilesets.rxdata 'Graphics/Tilesets/Interior general.png'; do
+            mkdir -p "$tmp/$(dirname "$member")"
+            7z x "$tmp/frlg.rar" -so "Essentials FRLG/$member" > "$tmp/$member"
+          done
+          curl --proto '=https' -fsSL --max-time 30 --max-filesize 3000000 https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata -o "$tmp/Scripts.rxdata"
+          python3 -m venv "$tmp/venv"
+          "$tmp/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$PWD" "$tmp/venv/bin/python" -B qa/mapid_lab/galar_b08v_wyndon_counter_raw.py "$tmp"
