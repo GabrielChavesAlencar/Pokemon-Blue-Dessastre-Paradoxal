@@ -47,3 +47,23 @@ raise 'schema not restored' unless GameData::Species.schema(true).key?("Conditio
 """
             (stage/"contract.rb").write_bytes(prog)
             subprocess.run(["ruby","contract.rb"],cwd=stage,check=True,timeout=10)
+
+    def test_bound_compiler_keeps_parsing_and_scope_guards(self):
+        from qa.mapid_lab.android_integrated_compile_receipt import ARCHIVE, record, validate_compiler_archive
+        from qa.mapid_lab.android_integrated_script_bridge import entries
+        from qa.mapid_lab.android_joiplay_anchored_directory import rebind_exact_archive
+        from qa.mapid_lab.android_joiplay_sos_archive_guard import patch_anchored_archive, MARKER
+        from qa.mapid_lab.test_android_integrated_postcompile_v2 import OwnedCompilerV2
+        trial=OwnedCompilerV2()
+        self.addCleanup(trial.doCleanups)
+        trial.setUp()
+        base=trial.f.base
+        nonce=base.owner["nonce"]
+        prior=rebind_exact_archive((base.root/ARCHIVE).read_bytes(),nonce)
+        fixed=patch_anchored_archive(prior,nonce)
+        validate_compiler_archive(fixed,dict(base.owner,compiler=record(fixed)))
+        before,after=entries(prior),entries(fixed)
+        self.assertEqual([a[1] for a,b in zip(before,after) if a!=b],[b"Main"])
+        text=next(row[2].decode("utf-8") for row in after if row[1]==b"Main")
+        self.assertLess(text.index("PluginManager.runPlugins"),text.index(MARKER))
+        self.assertLess(text.index(MARKER),text.index("    Compiler.main"))
