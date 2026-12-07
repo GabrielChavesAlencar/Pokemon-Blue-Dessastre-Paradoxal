@@ -1,0 +1,21 @@
+name: Android integrated compile workshop handoff
+on:
+  push:
+    branches:
+      - qa/mapid-android-integrated-compile-handoff
+    paths:
+      - qa/mapid_lab/android_integrated_compile_handoff.py
+      - qa/mapid_lab/test_android_integrated_compile_handoff.py
+      - .github/workflows/mapid-android-integrated-compile-handoff.yml
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test only synthetic Linux transport and protocol
+        run: python3 -m unittest -v qa.mapid_lab.test_android_integrated_compile_handoff qa.mapid_lab.test_android_integrated_compile_receipt
