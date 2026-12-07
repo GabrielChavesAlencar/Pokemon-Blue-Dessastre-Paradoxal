@@ -1,0 +1,34 @@
+name: "Kalos KA25 - validação do emissor do passe TMV"
+on:
+  push:
+    branches: [qa/kalos-tmv-sycamore-issuer-contact]
+    paths:
+      - 'scripts/regions/KalosKiloudeTrain.rb'
+      - 'tests/kalos_tmv_sycamore_issuer_contact_qa.rb'
+      - '.github/workflows/kalos-tmv-sycamore-issuer-contact.yml'
+permissions:
+  contents: read
+jobs:
+  issuer:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosKiloudeTrain.rb
+            scripts/regions/kalos_kiloude_train.py
+            tests/kalos_tmv_sycamore_issuer_contact_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Conferir o contato de Sycamore e o contrato TMV sem o motor
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/k25-kalos-catalog.json"
+          curl --proto '=https' --fail --silent --show-error --max-time 25 --max-filesize 200000 \
+            "https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          ruby -c scripts/regions/KalosKiloudeTrain.rb
+          ruby tests/kalos_tmv_sycamore_issuer_contact_qa.rb "$pin"
