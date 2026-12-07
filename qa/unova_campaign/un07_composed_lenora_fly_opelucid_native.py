@@ -176,8 +176,13 @@ def run():
                        USERPROFILE=str(profile),BLUE_MAPID_PROFILE=str(profile),BLUE_MAPID_NONCE=nonce,
                        GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
             with (profile/"log.txt").open("xb") as f:
-                rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
-                                  stdout=f,stderr=subprocess.STDOUT,timeout=420,check=False).returncode
+                try:
+                    rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
+                                      stdout=f,stderr=subprocess.STDOUT,timeout=420,check=False).returncode
+                except subprocess.TimeoutExpired as err:
+                    receipt=profile/"progress.txt"
+                    stage=receipt.read_text(encoding="utf-8") if receipt.is_file() else "before the qualified stock Fly call"
+                    raise RuntimeError("Fly QA timed out at "+stage) from err
             note=profile/"proof.txt"
             if rc or not note.is_file():
                 detail=profile/"error.txt"

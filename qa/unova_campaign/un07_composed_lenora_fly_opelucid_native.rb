@@ -194,7 +194,13 @@ module BlueUnovaTubelineGateQA
     $PokemonGlobal.visitedMaps[4024]=false
     QA.require!(!BlueUnovaCustodyFlight.fly_to_visited(dest),"proof accepted an unvisited destination")
     $PokemonGlobal.visitedMaps[4024]=true
+    # Discard blocking narration only; the hidden move animation and Fly transfer are stock.
+    def BlueUnovaCustodyFlight.pbMessage(line); $blue_qa_fly_lines<<line; end
+    $blue_qa_fly_lines=[]
+    status=File.join(profile,"progress.txt")
+    File.binwrite(status,"custody earned; calling stock Fly")
     result=BlueUnovaCustodyFlight.fly_to_visited(dest,true)
+    File.binwrite(status,"stock Fly returned #{result.inspect} at #{QA.position.inspect}, fly_count #{$stats.fly_count}")
     QA.require!(result && QA.position==dest && $stats.fly_count==start_count+1 &&
       $game_temp.fly_destination.nil? && $PokemonGlobal.blue_regions.equal?(state),
       "stock Fly returned #{result.inspect} at #{QA.position.inspect}, counts #{$stats.fly_count}/#{start_count},
