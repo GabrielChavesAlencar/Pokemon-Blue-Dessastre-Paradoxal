@@ -19,3 +19,7 @@ A próxima prova de motor monta só três mapas neutros. Os dois lados dos canai
 ## Primeira prova nativa das três áreas neutras
 
 [Windows 47744456690](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47744456690), `1964df7`, job 146382954468, marcador `UNOVA_UN11_SAGE_LANDINGS_AND_DRY_WATER_BARRIERS_NATIVE_SCRATCH_OK`: 178 passos reais em cinco spawns independentes, duas margens ocidentais com passagem a pé bloqueada, pontos secos dos sábios e canto de Volcarona acessíveis a partir das áreas testadas. Sem HMs, NPCs, saves, integração ou Nuvema alterada. A próxima prova monta os canais e a cachoeira com tags stock só no tileset temporário; diferencia permissões controladas no perfil de movimento nativo real.
+
+## Provas de campo e da missão em separado
+
+O primeiro teste de HMs parou antes de iniciar o mapa por não ter montado a cópia descartável do registro regional. O ajuste monta apenas os dois arquivos de leitura usados pela prova; não edita o registro do projeto. Em paralelo, a missão terrestre monta uma cópia QA dos sete mapas iniciais e conserva as doze portas já existentes. Looker e quatro sábios são eventos temporários de teste; as transferências entre cenários pertencem ao controlador QA, não são um caminho de campanha ou uma nova política de viagem. Rood/Giallo e a checagem do uso de HMs continuam em etapas próprias. Mantém a entrada de TM01 stock e registra Hone Claws em um alias descartável separado.

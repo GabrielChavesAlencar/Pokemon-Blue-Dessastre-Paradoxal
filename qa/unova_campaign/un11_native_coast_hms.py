@@ -96,6 +96,17 @@ def run():
         staged[data/f"Map{mid}.rxdata"]=serialize(world,EVENT_CLASSES)
     require(len(infos)==209 and not ({4012,4014,4025,4033,4034,4040,4041,4053,4055,4068,4069}|set(range(4000,4007)))&infos.keys(),
             "wrong isolated annex map index")
+    def to_ruby(value):
+        if isinstance(value,str):
+            return value.encode()
+        if isinstance(value,list):
+            return [to_ruby(item) for item in value]
+        if isinstance(value,dict):
+            return {to_ruby(key):to_ruby(item) for key,item in value.items()}
+        return value
+    region_rows=json.loads((ROOT/"site/public/data/regions.json").read_bytes())
+    staged[data/"blue-unova-alder-neutral-annex-registry.dat"]=serialize(to_ruby(region_rows))
+    staged[data/"blue-unova-alder-neutral-annex-regions.rb"]=(ROOT/"scripts/battle_polish/Regions.rb").read_bytes()
     for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         src=temp/"blue-unova-kanto-mesa"/"x64"/name
         if src.is_file():
