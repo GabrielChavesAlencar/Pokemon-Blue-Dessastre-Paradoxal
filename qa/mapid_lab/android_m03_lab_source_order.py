@@ -39,7 +39,7 @@ def expected_archive(root, nonce, *, check_order=False):
         program=b"class PokemonLoadScreen\n"+ui[start:last]+b"end\n"+RUBY.replace(anchor,verified,1)
         result=subprocess.run(["ruby"],input=program,capture_output=True,timeout=10,
                               env={"M03_MENU":"MapID Lab (Preview)","M03_SAVED":"0"})
-        if result.returncode or result.stdout!=b"new:999:10:6\n" or result.stderr:
+        if result.returncode or result.stdout!=b"new:999:10:6\npreview_charset:refreshed\n" or result.stderr:
             raise ValueError("pinned clean menu order/dispatch proof refused")
         print("M03_LAB_SOURCE_ORDER_OK new_game_row=1 mapped_lab_row=2 preview_spawn=999,10,6 native=false")
     return sha256(archive).hexdigest()

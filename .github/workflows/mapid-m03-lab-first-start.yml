@@ -79,6 +79,7 @@ jobs:
           0581b372a444c59de96c016c95c735f0eb0610635255b1010c0be24f32b9d8e6  Graphics/Tilesets/Custom Outside tileset.png
           EOF
           )
+          python3 -B qa/mapid_lab/android_m03_preview_title.py "$lab/Scripts.stock.rxdata"
           python3 -B qa/mapid_lab/android_m03_lab_source_order.py
       - name: Instalar pelo Termux e abrir a mesma cópia via JoiPlay
         shell: bash

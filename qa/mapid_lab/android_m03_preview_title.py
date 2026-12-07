@@ -17,13 +17,23 @@ LABEL_MENU = b"MapID Lab (Preview)"
 NL = b"\r\n"
 INSERT = b'    commands[cmd_mapid_preview = commands.length] = _INTL("MapID Lab (Preview)") unless show_continue' + NL
 INIT = b"    cmd_mapid_preview = -2" + NL
+# Stock Game.start_new refreshes opacity but does not bind a walking sprite
+# until movement. The Lab fixture has no autorun starter event. Give only
+# this preview the stock waiting-character bitmap before Scene_Map draws.
 CASE = NL.join((b"      when cmd_mapid_preview", b"        return if show_continue",
                 b"        @scene.pbEndScene", b"        " + START,
-                b"        Game.start_new", b"        return", b""))
+                b"        Game.start_new", b"        $game_player.refresh_charset", b"        return", b""))
+PLAYER = (142151, b"Game_Player")
+PLAYER_SHA256 = "e2eb5cb6cd2665d2bf0339439122bbae7d5b7a5fca287257616b83378e6e57de"
 
 def patch(stock, image, *, host_ruby=True):
     need(hashlib.sha256(stock).hexdigest() == SCRIPT_SHA, "wrong preview base")
     original = rows_(stock)
+    player, = [row for row in original if tuple(row[:2]) == PLAYER]
+    player_code = zlib.decompress(player[2])
+    need(hashlib.sha256(player_code).hexdigest() == PLAYER_SHA256 and
+         len(re.findall(rb"(?m)^  def refresh_charset(?:\(\))?\r?$", player_code)) == 1,
+         "unexpected stock player charset method")
     normal = rows_(image)
     need(len(normal) == 1+len(original) and normal[0][1] == LABEL and
          [r[:2] for r in normal[1:]] == [r[:2] for r in original], "wrong preview archive framing")
@@ -60,6 +70,10 @@ end
 module Game
   def self.start_new
     puts "new:#{$data_system.start_map_id}:#{$data_system.start_x}:#{$data_system.start_y}"
+    $game_player = Object.new
+    def $game_player.refresh_charset
+      puts "preview_charset:refreshed"
+    end
   end
   def self.load(data)
     puts "continue:#{data[:map_factory].map.map_id}"
@@ -105,7 +119,7 @@ def proof(stock):
         check = b"class PokemonLoadScreen\n" + ui[start:stop] + b"end\n" + RUBY
         for option, saved, expected in (
             ("New Game", "0", b"new:35:4:11\n"),
-            ("MapID Lab (Preview)", "0", b"new:999:10:6\n"),
+            ("MapID Lab (Preview)", "0", b"new:999:10:6\npreview_charset:refreshed\n"),
             ("Continue", "1", b"continue:10000\n"),
         ):
             result = subprocess.run(["ruby"], input=check, capture_output=True, timeout=10,
@@ -118,7 +132,7 @@ def proof(stock):
             pass
         else:
             raise AssertionError("repatch unexpectedly accepted")
-    print("M03_PREVIEW_TITLE_OK default_decades=unchanged clean_lab=999,10,6 continue=unchanged slot_guard=ok native=false portable_bytes_match=true")
+    print("M03_PREVIEW_TITLE_OK default_decades=unchanged clean_lab=999,10,6 preview_charset=once continue=unchanged slot_guard=ok native=false portable_bytes_match=true")
 
 if __name__ == "__main__":
     proof(Path(sys.argv[1]).read_bytes())
