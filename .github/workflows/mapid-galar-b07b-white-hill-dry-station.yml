@@ -1,0 +1,26 @@
+name: Galar B07b - White Hill Station dry interior
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07b-white-hill-dry-station]
+    paths:
+      - 'qa/mapid_lab/galar_b07b_white_hill_dry_station.py'
+      - '.github/workflows/mapid-galar-b07b-white-hill-dry-station.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b07b-white-hill-dry-station'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Check distinct indoor dry approaches without rail or trail service
+        run: |
+          python3 -B qa/mapid_lab/galar_b07a_spikemuth_dry_alley.py
+          python3 -B qa/mapid_lab/galar_b07b_white_hill_dry_station.py
