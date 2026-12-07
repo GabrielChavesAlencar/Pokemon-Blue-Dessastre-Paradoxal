@@ -553,6 +553,27 @@ def inspect(adb):
                 print("M03_RPG_GUEST_AUDIO_GRANTED scope=disposable permission=READ_MEDIA_AUDIO", flush=True)
                 remarks.append("granted the exact RPG Maker Plugin music/audio permission in the disposable guest")
                 observe()
+        if (remarks and remarks[-1] ==
+                "granted the exact RPG Maker Plugin music/audio permission in the disposable guest" and
+                seen and (seen[-1][1] or "").endswith(
+                    "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity")):
+            nodes, foreground = snapshot()
+            pc = "com.google.android.permissioncontroller"
+            visual_prompt = [a for a in nodes if a.get("package") == pc and
+                             a.get("resource-id") == "com.android.permissioncontroller:id/permission_message" and
+                             text_of(a) == "Allow RPG Maker Plugin for JoiPlay to access photos and videos on this device?"]
+            decline = [a for a in nodes if a.get("package") == pc and
+                       a.get("resource-id") == "com.android.permissioncontroller:id/permission_deny_button" and
+                       text_of(a) == "Don’t allow" and a.get("enabled") == a.get("clickable") == "true"]
+            if pc + "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity" in foreground and (
+                    all(a.get("package") == pc for a in nodes) and len(visual_prompt) == len(decline) == 1):
+                tap(decline[0])
+                permissions = cmd("shell", "dumpsys", "package", RPG)
+                need(not re.search(r"(?m)^\s*android\.permission\.READ_MEDIA_(?:IMAGES|VIDEO|VISUAL_USER_SELECTED): granted=true\b",
+                                   permissions), "unexpected RPG Maker visual media permission")
+                print("M03_RPG_GUEST_VISUAL_MEDIA_DECLINED scope=disposable", flush=True)
+                remarks.append("declined the RPG Maker Plugin photos/videos prompt")
+                observe()
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "menu_verified": False
