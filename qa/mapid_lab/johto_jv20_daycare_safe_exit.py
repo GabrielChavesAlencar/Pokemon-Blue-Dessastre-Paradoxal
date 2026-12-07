@@ -35,22 +35,25 @@ def source_parts(cache):
     selected={key:geom.reviewed()[key] for key in (MAP,TEMPLATE,PALETTES)}
     return geom.checked_stream(geom.sevenzip_reader(seven,archive,[geom.ROOT+"/"+key for key in selected]),selected)
 
-def candidate_module(original_path):
-    # The guard is a runner-only overlay of the exact original builder. Do
-    # not send this without adopting a valid exterior authority/recipe.
-    unit=original_path.read_text("utf-8")
-    signature="ids: frozenset[int],\n          route34_return: TownLanding"
-    anchor="    if (not isinstance(clerk_sprite, str)"
-    need(unit.count(signature)==unit.count(anchor)==1,"pinned Day Care builder structure changed")
-    unit=unit.replace(signature, "ids: frozenset[int], route34_tilesets: list,\n          route34_return: TownLanding")
-    unit=unit.replace(anchor,
-        "    from johto_national_park import _floor\n"
-        "    landing = (route34_return.x, route34_return.y)\n"
-        "    _floor(route34, route34_tilesets, landing)\n"
-        + anchor)
+def candidate_module(original_path, cache):
+    import subprocess
+    from tempfile import TemporaryDirectory
+    change=(ROOT/"qa/mapid_lab/johto_jv20_daycare_landing_guard.patch").resolve(strict=True)
+    with TemporaryDirectory(prefix="jv20-patch-",dir=cache) as dest:
+        stage=Path(dest)
+        copied=stage/"scripts/regions/johto_authored_day_care.py"
+        copied.parent.mkdir(parents=True)
+        shutil.copyfile(original_path,copied)
+        subprocess.run(["git","apply","--check","--whitespace=error",str(change)],cwd=stage,check=True)
+        subprocess.run(["git","apply","--whitespace=error",str(change)],cwd=stage,check=True)
+        need([p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()]==
+             ["scripts/regions/johto_authored_day_care.py"],"patch candidate touched another file")
+        unit=copied.read_bytes()
+    need(git_blob(original_path.read_bytes())==DAYCARE_BLOB,"original file changed")
     module=ModuleType("johto_authored_daycare_review_only")
     exec(compile(unit,str(original_path), "exec"),module.__dict__)
-    return module
+    return module, sha(unit)
+
 
 def only_cmd(result, name):
     from server.ruby_marshal import text
@@ -104,6 +107,7 @@ def audit(cache,legacy):
         return t[0]>0 and signatures[t[0]][1]==0 and all(signatures[k]==(0,0,0) for k in t if k)
     open_points=[]
     blocked_points=[]
+    restricted_points=[]
     for y in range(3,h-3):
         for x in range(3,w-3):
             data=stack(x,y)
@@ -114,11 +118,15 @@ def audit(cache,legacy):
             # before the engine can fall through to the underlying grass.
             if data[0] and shown and signatures[shown][0]&15==15 and signatures[shown][2]==0:
                 blocked_points.append((x,y,shown))
+            if data[0] and shown and signatures[shown][0]&15 in (1,2,4,8) and signatures[shown][2]==0:
+                restricted_points.append((x,y,shown))
+    print("JOHTO_JV20_NATIVE_DIRECTIONAL_CONTROLS",len(restricted_points),flush=True)
     print("JOHTO_JV20_EXACT_CONTROL_COUNTS",len(open_points),len(blocked_points),flush=True)
-    need(open_points and blocked_points,"No independently certain positive/negative on exact Route 34")
+    need(open_points and blocked_points and restricted_points,"No independently certain positive/negative on exact Route 34")
     near_center=lambda p: (abs(2*p[0]-w)+abs(2*p[1]-h),p)
     dry=min(open_points,key=near_center)
     blocked=min(blocked_points,key=near_center)
+    restricted=min(restricted_points,key=near_center)
     # The next fixture uses the actual source builder and exact cave palette.
     # Only the ID reservations/actor group are synthetic; nothing is installed.
     cave=tiles[22]
@@ -138,24 +146,33 @@ def audit(cache,legacy):
         stage_row={"symbol":route_builder.ROUTE34_SYMBOL,"source_id":113,"destination_id":634},
         route34=route,ilex=proof_ilex,reserved_binding={daycare.SYMBOL:981},occupied_ids=frozenset({603,634,980}),
         clerk_sprite="QA_DaycareClerk",installed_character_names=sprites)
-    yes=TownLanding(634,*dry[:2]); no=TownLanding(634,*blocked[:2])
+    yes=TownLanding(634,*dry[:2])
     _floor(route,tiles,dry[:2])
-    baseline_bad=daycare.build(**common,route34_return=no)
-    got=only_cmd(baseline_bad,"JH_ROUTE34_DAY_CARE_EXIT")
-    need(got[:5]==[0,634,*blocked[:2],2],"legacy source no longer emits the blocked return")
-    guarded=candidate_module(original)
-    try:
-        guarded.build(**common,route34_return=no,route34_tilesets=tiles)
-    except ValueError as e:
-        need("sem bloqueio direcional" in str(e),"wrong reason for refused landing")
-    else:
-        raise ValueError("Blocked authored return accepted by candidate")
+    guarded,candidate_sha=candidate_module(original,cache)
+    for negative in (blocked,restricted):
+        no=TownLanding(634,*negative[:2])
+        baseline_bad=daycare.build(**common,route34_return=no)
+        got=only_cmd(baseline_bad,"JH_ROUTE34_DAY_CARE_EXIT")
+        need(got[:5]==[0,634,*negative[:2],2],"legacy source no longer emits the obstructed return")
+        try:
+            guarded.build(**common,route34_return=no,route34_tilesets=tiles)
+        except ValueError as e:
+            need("sem bloqueio direcional" in str(e),"wrong reason for refused landing")
+        else:
+            raise ValueError("Obstructed authored return accepted by candidate")
     stable=daycare.build(**common,route34_return=yes)
     guard_stable=guarded.build(**common,route34_return=yes,route34_tilesets=tiles)
-    need(stable==guard_stable and only_cmd(guard_stable,"JH_ROUTE34_DAY_CARE_EXIT")[:5]==
+    from build_johto_events import EVENT_CLASSES
+    from stage import serialize
+    orig_bytes=serialize(next(iter(stable["maps"].values())),EVENT_CLASSES)
+    changed_bytes=serialize(next(iter(guard_stable["maps"].values())),EVENT_CLASSES)
+    need(stable==guard_stable and orig_bytes==changed_bytes and
+         only_cmd(guard_stable,"JH_ROUTE34_DAY_CARE_EXIT")[:5]==
          [0,634,*dry[:2],2],"guard mutates legitimate transfer/room or rejects dry control")
     return dict(route_author_id=113,mapid_preview=1001,legacy_fixture_id=634,source_sha256=sha(exact[MAP]),
                 room_size=[w,h],native_plain_control=list(dry),closed_in_bounds_fixture=list(blocked),
+                native_directional_control=list(restricted),native_directional_tuple=list(signatures[restricted[2]]),
+                dry_room_rxdata_sha256=sha(orig_bytes),detached_patched_source_sha256=candidate_sha,
                 blocked_tuple=list(signatures[blocked[2]]),old_emits_blocked_201=True,candidate_refuses_blocked_201=True,
                 dry_control_identical=True,entrance_coordinates_selected=False,events_installed=0,
                 maps_registered=0, game_opened=False, legacy_versions_changed=False)
@@ -168,4 +185,4 @@ if __name__=="__main__":
           "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
          os.getenv("GITHUB_REF")=="refs/heads/"+BRANCH and cache.is_relative_to(temp) and cache!=temp and
          not any(cache.iterdir()),"requires same-repo disposable GitHub Linux worker")
-    print("JOHTO_JV20_DAYCARE_RETURN_GEOMETRY_OK "+json.dumps(audit(cache,legacy),sort_keys=True),flush=True)
+    print("JOHTO_JV20_DAYCARE_LANDING_PATCH_EXACT_OK "+json.dumps(audit(cache,legacy),sort_keys=True),flush=True)

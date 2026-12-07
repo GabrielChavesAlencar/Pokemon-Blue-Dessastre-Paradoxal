@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/johto-jv20-daycare-safe-exit.yml'
       - 'qa/mapid_lab/johto_jv20_daycare_safe_exit.py'
+      - 'qa/mapid_lab/johto_jv20_daycare_landing_guard.patch'
 permissions:
   contents: read
 jobs:

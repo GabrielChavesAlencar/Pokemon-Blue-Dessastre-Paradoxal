@@ -1,0 +1,21 @@
+diff --git a/scripts/regions/johto_authored_day_care.py b/scripts/regions/johto_authored_day_care.py
+--- a/scripts/regions/johto_authored_day_care.py
++++ b/scripts/regions/johto_authored_day_care.py
+@@ -32,7 +32,8 @@
+ 
+ def build(*, template, tileset, floor: int, wall: int, stage_row: dict, route34,
+           ilex: dict, reserved_binding: dict[str, int], occupied_ids: frozenset[int],
+-          route34_return: TownLanding, clerk_sprite: str,
++          route34_tilesets: list, route34_return: TownLanding, clerk_sprite: str,
+           installed_character_names: frozenset[str]) -> dict:
+     """Return the room and unplaced exterior entrance for approved packaging."""
++    from johto_national_park import _floor
+     if set(reserved_binding) != {SYMBOL}:
+@@ -53,6 +54,7 @@
+             or not 0 <= route34_return.y < outside["@height"]
+             or route34_return.direction not in (2, 4, 6, 8)):
+         raise ValueError("A direção e o ponto externo de retorno precisam ser revisados")
++    _floor(route34, route34_tilesets, (route34_return.x, route34_return.y))
+     if (not isinstance(clerk_sprite, str) or ART_NAME.fullmatch(clerk_sprite) is None
+             or clerk_sprite not in installed_character_names):
+         raise ValueError("Use um sprite de atendente nativo já aprovado")
