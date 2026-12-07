@@ -41,7 +41,7 @@ def layout():
 
 def compile_corridor(rows, indoor, northern, outer):
     w, h = SIZE
-    check(len(rows) == h and all(len(row) == w and set(row) <= interior.ROLE for row in rows),
+    check(len(rows) == h and all(len(row) == w and set(row) <= interior.ROLE.keys() for row in rows),
           "unexpected dry tunnel geometry")
     xy = {(x, y): role for y, row in enumerate(rows) for x, role in enumerate(row)}
     check(all(xy[p] == "B" for p in CAPS.values()) and
