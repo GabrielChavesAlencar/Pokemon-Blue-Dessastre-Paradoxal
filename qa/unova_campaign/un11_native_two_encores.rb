@@ -84,6 +84,12 @@ module BlueUnovaEncoreQA
     snapshot=Marshal.dump([state[C::SEALED],state[C::CLAIM]])
     original=[$player.money,$bag.quantity(:MASTERBALL),$bag.quantity(:FULLRESTORE)]
     before=$blue_trial_battles.size
+    # The actor fixture replaces its battle party; park exact original dragon objects in the real Box.
+    first_id=A.record(state).fetch("receipt").fetch("personal_id")
+    second_id=state.fetch(C::CLAIM).fetch("personal_id")
+    retained=$player.party.select { |mon| [first_id,second_id].include?(mon.personalID) }.map do |mon|
+      [mon,BlueUnovaFirstDragonReceiptQA.hold_in_box(mon)]
+    end
     trips=[Q.cross(scene,N::EXIT)]
     orders=[[1,3,0,2],[2,0,1,3]]
     orders.each_with_index do |order,index|
@@ -91,10 +97,12 @@ module BlueUnovaEncoreQA
       Q.require!(row.fetch("attempt").fetch("wins").empty?,"new bracket reused old victories")
       order.each_with_index do |actor,at|
         expected=L::MEMBERS.fetch(actor)
+        File.binwrite($blue_finale_stage,"UN11 encore #{index+1}: #{expected}")
         trips<<Q.cross(scene,N::PATHS.fetch(actor).first)
         N.face(actor,true)
         Q.require!($blue_trial_battles.last[0,2]==[expected,1] &&
-          row.fetch("attempt").fetch("wins").include?(expected),"native additional win absent")
+          row.fetch("attempt").fetch("wins").include?(expected),
+          "native additional win absent for #{expected}: last=#{$blue_trial_battles.last.inspect}; verified captures=#{!book.nil?}")
         if at==0
           count=$blue_trial_battles.size
           N.face(actor,true)
@@ -118,6 +126,8 @@ module BlueUnovaEncoreQA
       snapshot==Marshal.dump([state[C::SEALED],state[C::CLAIM]]) &&
       original==[$player.money,$bag.quantity(:MASTERBALL),$bag.quantity(:FULLRESTORE)],
       "rematches altered the already claimed story, payout or native bracket")
+    retained.each { |mon,slot| BlueUnovaFirstDragonReceiptQA.restore_to_party(mon,slot) }
+    Q.require!(book.equal?(row),"restoring native dragons broke adventure binding")
     dir=File.realpath(File.join(profile,"saves"))
     file=SaveData.get_full_path("File A")
     Q.require!(File.dirname(File.expand_path(file))==dir && File.file?(file) &&
