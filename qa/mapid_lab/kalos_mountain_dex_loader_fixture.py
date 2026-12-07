@@ -47,7 +47,7 @@ def loader_sources(archive, plugin):
     return output
 
 
-def verify(inputs):
+def verify(inputs, branch_fixture=None):
     with tempfile.TemporaryDirectory(prefix="kalos-mountain-loader-qa-") as scratch:
         root = Path(scratch)
         compile_append(inputs, root / "compiled")
@@ -74,7 +74,11 @@ def verify(inputs):
         for name, bodies in methods.items():
             (root / (name + ".rb")).write_text("\n\n".join(bodies) + "\n", encoding="utf-8")
         ruby = Path(__file__).with_name("kalos_mountain_dex_loader_headless.rb")
-        subprocess.run(["ruby", "--disable-gems", str(ruby), str(root)], check=True, timeout=45)
+        args = ["ruby", "--disable-gems", str(ruby), str(root)]
+        if branch_fixture is not None:
+            runner = Path(__file__).with_name("kalos_mountain_dex_continue_branch.rb")
+            args = ["ruby", "--disable-gems", str(runner), str(root), str(branch_fixture), str(ruby)]
+        subprocess.run(args, check=True, timeout=45)
         print("KALOS_MOUNTAIN_LOADER_SOURCE_PINS_OK exact_stock_game=true exact_value_registry=true "
               "auto_multisave_continue_observed=true read_from_file_executed=false")
 

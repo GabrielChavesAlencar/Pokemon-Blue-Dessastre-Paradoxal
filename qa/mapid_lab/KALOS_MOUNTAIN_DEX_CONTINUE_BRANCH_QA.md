@@ -1,0 +1,5 @@
+# Mountain — candidato destacado de Continue
+
+O gerador aceita somente o blob exato de Auto Multi Save de Decades; o diff muda uma única ramificação. A inversão devolve todos os bytes do original, e a sintaxe do arquivo completo é conferida isoladamente. O ensaio executa apenas a ramificação extraída e o carregador original em memória, nunca o menu externo que lê os arquivos. Sob recusa tipada, usa o buzzer já existente e continua no mesmo laço/slot; sob aceitação, fecha uma vez e entrega a cópia ao Game.load. Um erro posterior do Game.load não é absorvido como se fosse uma recusa anterior ao fechamento.
+
+O diff é **somente QA**, sem montagem. Depende de um serviço explicitamente autorizado que aceite o hash já selecionado em memória e devolva cópia preparada ou recusa tipada; o serviço usado pelo ensaio não é um plugin de produção. Fluxos de outros slots, conversões que podem gravar e backups permanecem intocados e fora desta prova. Nenhum arquivo de save foi lido, criado ou editado. Não aplicar a um jogo ativo.
