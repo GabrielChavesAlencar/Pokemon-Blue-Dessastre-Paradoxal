@@ -9,9 +9,10 @@ module BlueKalosLostHotel
   TARGET = [25, 9].freeze
   STAND = [25, 11].freeze
   TRAINERS = {
-    rui: [:BLUE_KALOS_HOTEL_PUNK_M, "Rui", :north],
-    lia: [:BLUE_KALOS_HOTEL_PUNK_F, "Lia", :north],
-    teo: [:BLUE_KALOS_HOTEL_PUNK_M, "Teo", :south]
+    # Map IDs are the existing Lab reservations, not new allocations.
+    rui: [:BLUE_KALOS_HOTEL_PUNK_M, "Rui", :north, 5094, 3601, "HOTEL_PUNK_RUI", 7, 10].freeze,
+    lia: [:BLUE_KALOS_HOTEL_PUNK_F, "Lia", :north, 5094, 3602, "HOTEL_PUNK_LIA", 18, 7].freeze,
+    teo: [:BLUE_KALOS_HOTEL_PUNK_M, "Teo", :south, 5095, 3601, "HOTEL_PUNK_TEO", 8, 9].freeze
   }.freeze
 
   def self.flags
@@ -116,19 +117,45 @@ module BlueKalosLostHotel
 
   private_class_method :boulder_context?, :can_push?
 
-  def self.battle(key)
-    local = flags
+  def self.battle_contact?(key, local, map, actor, player, event)
     info = TRAINERS[key]
-    return false unless local && info && hotel_open?
-    kind, name, wing = info
-    return false if wing == :south && !south_open?
+    return false unless info && local && flags.equal?(local) && hotel_open? &&
+                        map && $game_map.equal?(map) && actor && $game_player.equal?(actor) &&
+                        player && $player.equal?(player) && event
+    _, _, wing, id, slot, name, x, y = info
+    return false unless (wing != :south || south_open?) && map.map_id == id &&
+                        map.respond_to?(:events) && actor.respond_to?(:pbFacingEvent)
+    rows = map.events
+    return false unless rows.is_a?(Hash) && rows[slot].equal?(event) && event.id == slot &&
+                        event.map_id == id && event.name == name && [event.x, event.y] == [x, y] &&
+                        actor.pbFacingEvent(true).equal?(event)
+    dx, dy = {2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1]}[actor.direction]
+    dx && [actor.x + dx, actor.y + dy] == [x, y]
+  end
+
+  def self.battle(key)
+    return false if @battling
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    info = TRAINERS[key]
+    return false unless info && map && map.respond_to?(:events) && map.events.is_a?(Hash)
+    event = map.events[info[4]]
+    context = [key, local, map, actor, player, event]
+    return false unless battle_contact?(*context)
+    kind, name, = info
     receipt = "kalos_hotel_" + key.to_s + "_won"
     return false if local[receipt] == true
-    return false unless BlueKalosLaverreGym.native_win?(kind, name) && flags.equal?(local) &&
-                        hotel_open? && (wing != :south || south_open?)
-    local[receipt] = true
-    true
+    @battling = true
+    begin
+      return false unless BlueKalosLaverreGym.native_win?(kind, name) &&
+                          battle_contact?(*context) && local[receipt] != true
+      local[receipt] = true
+      true
+    ensure
+      @battling = false
+    end
   end
+
+  private_class_method :battle_contact?
 
   def self.fling
     local = flags

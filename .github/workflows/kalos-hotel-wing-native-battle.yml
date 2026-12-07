@@ -1,0 +1,48 @@
+name: "Kalos Hotel Perdido - vínculo dos duelos às alas"
+on:
+  push:
+    branches: [qa/kalos-hotel-wing-native-battle]
+    paths:
+      - 'scripts/regions/KalosLostHotel.rb'
+      - 'scripts/regions/kalos_lost_hotel.py'
+      - 'tests/kalos_hotel_wing_native_battle_qa.rb'
+      - '.github/workflows/kalos-hotel-wing-native-battle.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosLostHotel.rb
+            scripts/regions/KalosLaverreGym.rb
+            scripts/regions/kalos_lost_hotel.py
+            tests/kalos_hotel_wing_native_battle_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Conferir reservas das alas e os três treinadores autorais
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/hotel-kalos-catalog.json"
+          curl --proto '=https' --fail --silent --show-error --max-time 25 --max-filesize 200000 \
+            "https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          src = ast.parse(Path('scripts/regions/kalos_lost_hotel.py').read_text(encoding='utf-8'))
+          assignments = {a.targets[0].id: a.value for a in src.body if isinstance(a, ast.Assign)}
+          actions = assignments["ACTIONS"]
+          rooms = dict(zip(map(ast.literal_eval, actions.keys), actions.values))
+          north, south = (ast.literal_eval(rooms[key]) for key in ("LOST_HOTEL_NORTE", "LOST_HOTEL_SUL"))
+          assert north[:2] == ((3601, (7, 10), "HOTEL_PUNK_RUI", "battle(:rui)"),
+                               (3602, (18, 7), "HOTEL_PUNK_LIA", "battle(:lia)"))
+          assert south[0] == (3601, (8, 9), "HOTEL_PUNK_TEO", "battle(:teo)")
+          PY
+          ruby -c scripts/regions/KalosLostHotel.rb
+          ruby tests/kalos_hotel_wing_native_battle_qa.rb "$pin"
