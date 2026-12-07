@@ -1,0 +1,3 @@
+# Recrutas do enredo pré-Liga em White BW1
+
+Inventário de 9 equipes dos andares 4F/6F de [Dragonspiral](https://www.serebii.net/pokearth/unova/dragonspiraltower.shtml), e 7 equipes de B1F–B4F do [Castelo das Relíquias](https://www.serebii.net/pokearth/unova/reliccastle.shtml), seções Black & White. Cada grupo soma 14 posições, sem itens equipados; foram excluídos B2W2 e o recruta de nível 64 do pós-jogo. As tabelas não estabelecem que todo treinador esteja no caminho obrigatório. O script Ruby só fixa as tabelas, não instala encontros nem afirma posições, cenas ou jogabilidade. Em QA, reproduzir papéis e equipes com arte Kanto, sem transportar o mapa binário original.
