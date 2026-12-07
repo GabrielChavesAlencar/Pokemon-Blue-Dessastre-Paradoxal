@@ -1,0 +1,42 @@
+name: "Kalos - compilação destacada da Pokédex Mountain (QA)"
+on:
+  push:
+    branches: [qa/kalos-mountain-dex-append-portable]
+    paths:
+      - '.github/workflows/kalos-mountain-dex-append-portable.yml'
+      - 'qa/mapid_lab/kalos_mountain_dex_append.py'
+      - 'qa/mapid_lab/kalos_mountain_dex_append_headless.rb'
+permissions:
+  contents: read
+jobs:
+  headless:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-mountain-dex-append-portable'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compilar em memória com métodos de Decades e validar o apêndice
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$(mktemp -d "$RUNNER_TEMP/mountain-native-input-XXXXXX")"
+          poke='https://raw.githubusercontent.com/PokeAPI/pokeapi/4fb0c595bc97d029b8b72c486bc2dd7311474360/data/v2/csv'
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          fetch() { curl --proto '=https' --tlsv1.2 -fsS --retry 2 --max-time 45 --max-filesize 2500000 "$1" -o "$input/$2"; }
+          for f in pokedexes.csv pokemon_dex_numbers.csv pokemon_species.csv; do fetch "$poke/$f" "$f"; done
+          fetch "$base/PBS/pokemon.txt" pokemon.txt
+          fetch "$base/PBS/pokemon_base_Gen_9_Pack.txt" pokemon_base_Gen_9_Pack.txt
+          fetch "$base/PBS/regional_dexes.txt" regional_dexes.txt
+          fetch "$base/Data/regional_dexes.dat" regional_dexes.dat
+          fetch "$base/Data/Scripts.rxdata" Scripts.rxdata
+          ruby --version
+          python3 -B -m qa.mapid_lab.kalos_mountain_dex_append "$input" "$RUNNER_TEMP/mountain-compiled-QA"
+      - name: Anexar apenas o resultado destacado
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kalos-mountain-append-detached-qa-only
+          path: ${{ runner.temp }}/mountain-compiled-QA
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,7 @@
+# Kalos Mountain — compilação destacada
+
+Este lote experimenta anexar a lista XY após os 35 slots regionais originais. Os quatro métodos do compilador referentes ao formato e os métodos de consulta/desbloqueio são extraídos da cópia exata de `Scripts.rxdata` de Pokémon Decades, conferidos por hashes e executados em Ruby headless com fachadas de I/O, gráficos e registro sintético alimentado pelos 1.025 IDs da espécie-base original. Não se carrega o motor, não se inicia jogo nem se salva. O compilado antigo deve reproduzir os mesmos bytes; depois, o binário novo deve manter os primeiros 35 slots byte a byte, à exceção da contagem no cabeçalho, e conservar a numeração local 1–151 no slot 35 simulado. São rejeitados escrita de slot usado, espécie repetida e espécie sem registro.
+
+## Bloqueio de integração
+
+A Pokédex nova reserva o último índice de `@unlocked_dexes` para a Nacional. No estoque, o último índice é 35; numa instância nova com a proposta, é 36. Uma instância antiga com a Nacional desbloqueada, ainda com 36 entradas, também retorna verdade para consulta explícita de índice 35. No jogo isso requer uma migração deliberada que conserve o desbloqueio nacional e as demais posições, além de conferir consumidor, nome e política de destravamento. O teste usa apenas objetos em memória e não implementa essa migração. O slot 35 é proposta de formato, não reivindicação ativa. Não coloque o artefato numa instalação em uso.
