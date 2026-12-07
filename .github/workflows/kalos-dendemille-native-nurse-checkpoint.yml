@@ -1,0 +1,56 @@
+name: "Kalos Dendemille - autorização e retorno do Centro Pokémon"
+on:
+  push:
+    branches: [qa/kalos-dendemille-native-nurse-checkpoint]
+    paths:
+      - 'scripts/regions/KalosDendemille.rb'
+      - 'tests/kalos_dendemille_native_nurse_checkpoint_qa.rb'
+      - '.github/workflows/kalos-dendemille-native-nurse-checkpoint.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosDendemille.rb
+            scripts/regions/kalos_dendemille.py
+            tests/kalos_dendemille_native_nurse_checkpoint_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Conferir reserva, evento autoral e checkpoint do Essentials 21.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/dendemille-kalos-catalog.json"
+          native="$RUNNER_TEMP/dendemille-essentials-overworld.rb"
+          curl --proto '=https' --fail --silent --show-error --max-time 25 --max-filesize 200000 \
+            "https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          curl --proto '=https' --fail --silent --show-error --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/Maruno17/pokemon-essentials/ea7b5d56d2436591160983c4e641a2ceee2d875a/Data/Scripts/012_Overworld/001_Overworld.rb' -o "$native"
+          test "$(git hash-object "$native")" = e95754925d6eea2735a22e9dfe5a8414fc7e3ab6
+          python - "$native" <<'PY'
+          import ast
+          from pathlib import Path
+          import re
+          import sys
+          tree = ast.parse(Path('scripts/regions/kalos_dendemille.py').read_text(encoding='utf-8'))
+          actions, = [ast.literal_eval(a.value) for a in tree.body if isinstance(a, ast.Assign)
+                      and a.targets[0].id == 'ACTIONS']
+          assert actions['CENTRO_POKEMON_DENDEMILLE'][0] == (3701, (9, 4), 'DENDEMILLE_NURSE', 'heal')
+          native = Path(sys.argv[1]).read_text(encoding='utf-8')
+          method, = re.findall(r'^def pbSetPokemonCenter\n(.+?)^end$', native, re.M | re.S)
+          assert [tuple(s.strip() for s in line.split('=')) for line in method.splitlines()] == [
+              ('$PokemonGlobal.pokecenterMapId', '$game_map.map_id'),
+              ('$PokemonGlobal.pokecenterX', '$game_player.x'),
+              ('$PokemonGlobal.pokecenterY', '$game_player.y'),
+              ('$PokemonGlobal.pokecenterDirection', '$game_player.direction'),
+          ]
+          PY
+          ruby -c scripts/regions/KalosDendemille.rb
+          ruby tests/kalos_dendemille_native_nurse_checkpoint_qa.rb "$pin"

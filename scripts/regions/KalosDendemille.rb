@@ -2,6 +2,10 @@
 module BlueKalosDendemille
   READY_FILE = "Data/blue-kalos-dendemille-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_DENDEMILLE_V1_READY".freeze
+  CENTER = 5031
+  NURSE_ID = 3701
+  NURSE_NAME = "DENDEMILLE_NURSE".freeze
+  NURSE_TILE = [9, 4].freeze
   STOCK = [:POKEBALL, :GREATBALL, :ULTRABALL, :SUPERPOTION, :HYPERPOTION,
            :REVIVE, :FULLHEAL, :ESCAPEROPE, :SUPERREPEL].freeze
 
@@ -47,15 +51,51 @@ module BlueKalosDendemille
     pbMessage(_INTL("A estrada leste está interditada. A saída aberta fica do outro lado da praça, para a Rota 15."))
   end
 
-  def self.heal
-    return false unless open? && $player && !$player.party.empty?
-    return false unless pbConfirmMessage(_INTL("Quer recuperar os Pokémon da sua equipe?"))
-    return false unless open?
-    $player.heal_party
-    pbSetPokemonCenter
-    pbMessage(_INTL("Seus Pokémon estão recuperados."))
-    true
+  def self.nurse_at(map)
+    return nil unless map && map.map_id == CENTER && map.respond_to?(:events)
+    rows = map.events
+    nurse = rows[NURSE_ID] if rows.is_a?(Hash)
+    nurse if nurse && nurse.id == NURSE_ID && nurse.map_id == CENTER && nurse.name == NURSE_NAME &&
+             [nurse.x, nurse.y] == NURSE_TILE
   end
+
+  def self.heal_contact?(local, map, actor, player, metadata, nurse, pose, party, members)
+    return false unless local && flags.equal?(local) && open? && $game_map.equal?(map) &&
+                        actor && $game_player.equal?(actor) && player && $player.equal?(player) &&
+                        metadata && $PokemonGlobal.equal?(metadata) && nurse && nurse_at(map).equal?(nurse) &&
+                        actor.respond_to?(:pbFacingEvent) && actor.pbFacingEvent(true).equal?(nurse) &&
+                        [actor.x, actor.y, actor.direction] == pose && player.party.equal?(party) &&
+                        party.length == members.length && party.zip(members).all? { |now, before| now.equal?(before) }
+    dx, dy = {2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1]}[pose[2]]
+    dx && [pose[0] + dx, pose[1] + dy] == NURSE_TILE
+  end
+
+  def self.heal
+    return false if @healing
+    local, map, actor, player, metadata = flags, $game_map, $game_player, $player, $PokemonGlobal
+    nurse = nurse_at(map)
+    return false unless actor && player && nurse && metadata && !player.party.empty?
+    pose = [actor.x, actor.y, actor.direction]
+    party = player.party
+    context = [local, map, actor, player, metadata, nurse, pose, party, party.dup]
+    return false unless heal_contact?(*context)
+    @healing = true
+    begin
+      return false unless pbConfirmMessage(_INTL("Quer recuperar os Pokémon da sua equipe?"))
+      return false unless heal_contact?(*context)
+      player.heal_party
+      return false unless heal_contact?(*context)
+      # Essentials uses the current map and pose for the blackout return.
+      # Never invoke it from a different map/context after the dialog.
+      pbSetPokemonCenter
+      pbMessage(_INTL("Seus Pokémon estão recuperados."))
+      true
+    ensure
+      @healing = false
+    end
+  end
+
+  private_class_method :nurse_at, :heal_contact?
 
   def self.pc
     return false unless open? && $PokemonStorage
