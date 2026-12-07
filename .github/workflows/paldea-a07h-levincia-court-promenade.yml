@@ -1,0 +1,31 @@
+name: "Paldea A07h - passeio externo da quadra de Levincia"
+on:
+  push:
+    branches: [qa/mapid-paldea-a07h-levincia-court-promenade]
+    paths:
+      - 'qa/mapid_lab/paldea_a07h_levincia_court.py'
+      - '.github/workflows/paldea-a07h-levincia-court-promenade.yml'
+permissions:
+  contents: read
+jobs:
+  map-proof:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/paldea_a07c_east_one.py
+          python3 -B qa/mapid_lab/paldea_a07d_schedar_approach.py
+          python3 -B qa/mapid_lab/paldea_a07e_artazon_east_forecourt.py
+          python3 -B qa/mapid_lab/paldea_a07f_east_two_approach.py
+          python3 -B qa/mapid_lab/paldea_a07g_levincia_south.py
+          python3 -B qa/mapid_lab/paldea_a07h_levincia_court.py
