@@ -221,6 +221,72 @@ def prove(stock, archive):
             "common_event_variable_transfers":variables,"route_4047":"reference only, not mounted"}
 
 
+def prove_combined(mounted, stock, frlg, scratch):
+    """Second pass: existing combined 990-map world, no gated 991 prologue factory."""
+    from unova_opening_stage import other_claims
+    from un02_bianca_mount import pbs_mentions_candidate
+    mounted = mounted.resolve(strict=True)
+    scratch = scratch.resolve(strict=True)
+    require(mounted.is_dir() and scratch.is_dir() and mounted != scratch and not mounted.is_relative_to(scratch),
+            "combined source and output scratch must be separate")
+    physical = {}
+    for p in (mounted/"Data").glob("Map*.rxdata"):
+        if re.fullmatch(r"Map\d+\.rxdata",p.name):
+            require(not p.is_symlink(), "redirected MapID file")
+            physical[int(p.name[3:-7])] = p
+    index = plain_read(mounted/INDEX)
+    tiles = plain_read(mounted/TILESETS)
+    idx = loads(index)
+    require(len(physical)==len(idx)==990 and idx.keys()==physical.keys() and
+            9077 in idx and 1074 not in idx, "not the authenticated combined 990-map pre-prologue stage")
+    require(not pbs_mentions_candidate(stock), "stock declarative reference already owns 4078")
+    claims = other_claims(stock)
+    if all((mounted/"Data"/n).is_file() for n in
+           ("CommonEvents.rxdata","System.rxdata","map_connections.dat","map_metadata.dat","metadata.dat")):
+        claims |= other_claims(mounted)
+    claims.add(ROUTE2)
+    variables = 0
+    digests = {}
+    for mid, p in sorted(physical.items()):
+        raw = plain_read(p)
+        world = loads(raw)
+        require(world.name=="RPG::Map" and type(world.attrs["@events"]) is dict, "bad combined MapID data")
+        targets,n = static_transfer_targets(page for e in world.attrs["@events"].values() for page in e.attrs["@pages"])
+        claims |= targets
+        variables += n
+        digests[mid] = sha(raw)
+    names = [p.relative_to(mounted).as_posix() for p in physical.values()]
+    names += [INDEX,TILESETS]
+    names += [p.relative_to(mounted).as_posix() for p in (mounted/"Graphics"/"Tilesets").glob("*")]
+    read_frlg = lambda rel: plain_read(frlg/rel)
+    out, receipt = prepare(index,tiles,plain_read(physical[NUVEMA]),files=names,claims=claims,read_frlg=read_frlg)
+    require(set(out)==BUNDLE and receipt["candidate_maps"]==991 and receipt["unchanged_non_unova"]==983,
+            "unexpected combined overlay extent")
+    stage = scratch/"unova-mapid-4078-detached"
+    stage.mkdir()
+    for rel, data in out.items():
+        path = stage/rel
+        path.parent.mkdir(parents=True,exist_ok=True)
+        with path.open("xb") as file:
+            file.write(data)
+    physical_after = set(physical) | {int(p.name[3:-7]) for p in (stage/"Data").glob("Map[0-9]*.rxdata")}
+    policy = manifest_for(physical_after)
+    projected = loads(plain_read(stage/INDEX))
+    enforce_world(projected,policy)
+    require(all(projected[i]==row for i,row in idx.items()) and sha(plain_read(physical[9077]))==digests[9077]
+            and all(sha(plain_read(p))==digests[i] for i,p in physical.items())
+            and plain_read(mounted/INDEX)==index and plain_read(mounted/TILESETS)==tiles,
+            "verified base bytes changed across the detached overlay")
+    # Compare the complete effective inventory: only Nuvema is updated among old maps.
+    require(all(sha(plain_read(stage/"Data"/p.name if (stage/"Data"/p.name).is_file() else p))==digests[i]
+                for i,p in physical.items() if i!=NUVEMA), "an unrelated map was overwritten in the effective overlay")
+    return {**receipt,"baseline_kind":"authenticated real 990-map source before Elm prologue",
+            "preserved_original_index_entries":len(idx),"preserved_existing_rxdata_maps":len(idx)-1,
+            "decades_9077_sha256":digests[9077],"combined_variable_transfers_not_certified":variables,
+            "unresolved_compiled_ruby_destinations":True,"runtime_travel_guard_modified":False,
+            "combined_991_before_elm_not_release":True}
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock",type=Path)
