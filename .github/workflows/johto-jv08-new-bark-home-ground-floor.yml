@@ -1,0 +1,50 @@
+name: Johto JV08 - casa do jogador em New Bark no overlay descartavel
+on:
+  push:
+    branches: [qa/mapid-johto-jv08-new-bark-home-ground-floor]
+    paths: ['qa/mapid_lab/johto_jv08_new_bark_home_ground_floor.py', '.github/workflows/johto-jv08-new-bark-home-ground-floor.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv08-new-bark-home-ground-floor'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions
+            data/regions
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+          sparse-checkout-cone-mode: false
+      - shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import PIL'; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends python3-pil
+          fi
+          command -v 7z openssl
+          scratch=$(mktemp -d "$RUNNER_TEMP/blue-johto-native-XXXXXXXX")
+          mkdir "$scratch/.blue-work" "$scratch/game"
+          pinned=ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$scratch/game" init -q
+          git -C "$scratch/game" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$scratch/game" config remote.origin.promisor true
+          git -C "$scratch/game" config remote.origin.partialclonefilter blob:none
+          printf '%s\n' '/Data/Map*.rxdata' '/Data/System.rxdata' '/Data/Tilesets.rxdata' \
+            '/Data/CommonEvents.rxdata' '/Data/map_connections.dat' '/Data/map_metadata.dat' '/Data/metadata.dat' \
+            '/PBS/map_connections.txt' '/PBS/map_metadata.txt' '/PBS/metadata.txt' '/PBS/trainer_types*.txt' \
+            '/PBS/trainers*.txt' '/PBS/pokemon.txt' '/PBS/moves.txt' \
+            '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' \
+            '/Graphics/Characters/NPC_HGSS_Falkner.png' '/Graphics/Autotiles/water2.png' \
+            '/Graphics/Autotiles/Waterfall2.png' '/Graphics/Autotiles/Tall Grass.png' | \
+            git -C "$scratch/game" sparse-checkout set --no-cone --stdin
+          git -C "$scratch/game" fetch --quiet --depth=1 --filter=blob:none --no-tags origin "$pinned"
+          git -C "$scratch/game" checkout --quiet --detach "$pinned"
+          test "$(git -C "$scratch/game" rev-parse HEAD)" = "$pinned"
+          /usr/bin/python3 -B qa/mapid_lab/johto_jv08_new_bark_home_ground_floor.py "$scratch"
