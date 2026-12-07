@@ -208,6 +208,8 @@ module BlueUnovaBayDiveProof
     e.id=1
     e.name="UN11 QA Abyssal Ruins approach"
     page=e.pages.first
+    page.graphic.character_name="BlueUnovaAbyssalStoneQA"
+    page.through=false
     page.trigger=0
     page.list=[RPG::EventCommand.new(355,0,["$blue_abyssal_temp_receipt=BlueUnovaBayDiveProof.receipt"]),
       RPG::EventCommand.new(0,0,[])]

@@ -19,6 +19,7 @@ from un03_kanto_palette_inventory import PREFIX,TILESET_TABLE_SHA
 from un11_east_white_layouts import IDS,probe as layout_source
 from un03_kanto_corridor_draft import OUTSIDE_SHA,source_cases as outside_source
 from windows_boot import patch
+from un01_ib02_original_art import Canvas
 
 HELPER = ROOT / "qa/mapid_lab/unova_lab_native_doors.rb"
 
@@ -98,6 +99,14 @@ def run():
             pack_into("<H",submerged,20+(k+2*w*h)*2,0)
     depths.attrs["@data"].data=bytes(submerged)
     staged[data/"blue-unova-undella-depths.dat"]=serialize(depths,EVENT_CLASSES)
+    stone=Canvas(128,128,1)
+    for y in range(0,128,32):
+        for x in range(0,128,32):
+            stone.rect(x+7,y+8,18,21,"3d4147")
+            stone.rect(x+9,y+9,14,17,"777a70")
+            for line in (14,18,22):
+                stone.rect(x+12,y+line,8,1,"505457")
+    staged[game/"Graphics"/"Characters"/"BlueUnovaAbyssalStoneQA.png"]=stone.png()
     for mid,world in worlds.items():
         world.attrs["@tileset_id"]=slot_id
         require(not world.attrs["@events"],"neutral Sage proof contains an actor")
