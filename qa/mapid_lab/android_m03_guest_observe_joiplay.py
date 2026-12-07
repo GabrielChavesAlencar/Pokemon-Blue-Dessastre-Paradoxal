@@ -481,13 +481,14 @@ def inspect(adb):
         seen = []
         frames = []
         menu_verified = False
+        title_confirm = False
         # SDL has no accessible title nodes. Observe the resumed activity
         # independently of the filtered launcher UI; never act on a new prompt.
         def engine_activity(value):
             return bool(value and value.startswith(RPG + "/") and not value.endswith(".PermissionActivity"))
 
         def observe(attempts=15):
-            nonlocal menu_verified
+            nonlocal menu_verified, title_confirm
             labels_seen = set()
             for i in range(attempts):
                 top = cmd("shell", "dumpsys", "activity", "activities")
@@ -514,6 +515,10 @@ def inspect(adb):
                                 matches = set(re.findall(
                                     r"\b(?:map\s*id|preview|new game|novo jogo|continue|decades|essentials|loading|error|script)\b",
                                     normalized))
+                                title_prompt = bool(re.search(
+                                    r"\b(?:press (?:enter|start|confirm)|pressione (?:enter|start))\b", normalized))
+                                if title_prompt:
+                                    matches.add("press_confirm")
                                 if matches - labels_seen:
                                     labels_seen |= matches
                                     print("M03_JOIPLAY_SCOPED_SCREEN_LABELS " + json.dumps(
@@ -524,6 +529,21 @@ def inspect(adb):
                                 menu_verified = True
                                 print("M03_JOIPLAY_PREVIEW_MENU_VERIFIED labels=mapid_lab_preview,new_game scope=disposable",
                                       flush=True)
+                            # Pinned Decades UI_SplashesAndTitleScreen: normal boot
+                            # waits for C/Enter on its flashing title screen.
+                            # Do not press anything at the launcher, another activity,
+                            # an unreadable/unrelated dialog, or the resulting menu.
+                            if (scan.returncode == 0 and not title_confirm and not menu_verified and
+                                    value == RPG + "/.MainActivity" and title_prompt and "decades" in matches and
+                                    any("launched the exact staged preview once after verified plugin storage grant" == msg
+                                        for msg in remarks)):
+                                again = cmd("shell", "dumpsys", "activity", "activities")
+                                looked = re.findall(
+                                    r"(?:topResumedActivity|mResumedActivity)[^\n]*? ([a-zA-Z0-9_.]+/[.$a-zA-Z0-9_]+)", again)
+                                if set(looked) == {RPG + "/.MainActivity"}:
+                                    cmd("shell", "input", "keyevent", "66")
+                                    title_confirm = True
+                                    print("M03_JOIPLAY_TITLE_CONFIRM scope=disposable guarded=decades_press_enter", flush=True)
                 time.sleep(2)
         observe()
         if not frames and seen and seen[-1][1] == APP + "/.activities.MainActivity":
@@ -713,7 +733,7 @@ def inspect(adb):
                         re.findall(r"\breason=(\d+)(?:\s*\(([A-Za-z _-]+)\))?", exits)[:8]), flush=True)
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
-            "components": seen, "frames": frames, "menu_verified": menu_verified
+            "components": seen, "frames": frames, "title_confirm": title_confirm, "menu_verified": menu_verified
         }, ensure_ascii=True), flush=True)
         if seen and engine_activity(seen[-1][1]):
             return
