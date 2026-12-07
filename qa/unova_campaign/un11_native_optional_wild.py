@@ -263,7 +263,8 @@ def run():
         marker=b"\nbegin\n  $DEBUG=false"
         loc=core.rfind(marker)
         require(loc>0,"approved dual capture setup changed")
-        core=core.replace(b"infos.size==210 && [4022,4040,4045].all?",b"infos.size==217 && [4022,4040,4045].all?",1)
+        core=core.replace(b"infos.size==210 && [4022,4040,4045].all?",b"infos.size==217 && [4007,4022,4023,4031,4040,4044,4045,4046,4052,4074].all?",1)
+        core=core.replace(b"![4055,4074].any?",b"![4055].any?",1)
         loc=core.rfind(marker)
         scripts.write_bytes(patch(originals[scripts],parts[0]+b"end\n"+runtime+b"\n"+core[:loc]+b"\n"+
                                   Path(__file__).with_suffix(".rb").read_bytes()+core[loc:]))
