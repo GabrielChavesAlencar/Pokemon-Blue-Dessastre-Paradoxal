@@ -1,0 +1,34 @@
+name: "Kalos R17 - validação do achado na trilha baixa"
+on:
+  push:
+    branches: [qa/kalos-r17-ridge-pickup-context]
+    paths:
+      - 'scripts/regions/KalosRoute17Trail.rb'
+      - 'tests/kalos_r17_ridge_pickup_context_qa.rb'
+      - '.github/workflows/kalos-r17-ridge-pickup-context.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosRoute17Trail.rb
+            scripts/regions/kalos_route17_trail.py
+            tests/kalos_r17_ridge_pickup_context_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Conferir a reserva do caminho e o achado real em fonte
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/r17-kalos-catalog.json"
+          curl --proto '=https' --fail --silent --show-error --max-time 25 --max-filesize 200000 \
+            "https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          ruby -c scripts/regions/KalosRoute17Trail.rb
+          ruby tests/kalos_r17_ridge_pickup_context_qa.rb "$pin"
