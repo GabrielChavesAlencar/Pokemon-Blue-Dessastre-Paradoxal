@@ -1,0 +1,84 @@
+name: "MapID Android integrado - dados oficiais de Hoenn e Sinnoh"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-android-integrated-south-stage.yml']
+permissions:
+  contents: read
+jobs:
+  hoenn-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reproduzir os 211 terrenos de Hoenn a partir do autor
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e game
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-hoenn-stage-XXXXXX")"
+          export PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" PYTHONDONTWRITEBYTECODE=1
+          python3 -u qa/mapid_lab/hoenn_lab_generated_stage.py "$tmp/hoenn" "$tmp/hoenn.json"
+          python3 - "$tmp/hoenn.json" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          doc=json.loads(Path(sys.argv[1]).read_bytes())
+          assert doc["author_staged"]==205 and len(doc["generated_staged"])==6 and doc["stock_maps_preserved"]==207
+          assert not doc["events_imported"] and not doc["release_approved"] and not Path("game").exists()
+          print("MAPID_ANDROID_HOENN_STAGED_OK maps=211 native=false installer=false")
+          PY
+  sinnoh-source-census:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Confirmar mapas originais de Sinnoh sem chamar o instalador Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e game
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-sinnoh-stage-XXXXXX")"
+          export PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" PYTHONDONTWRITEBYTECODE=1
+          python3 -u - "$tmp" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          from sinnoh_lab_provenance import PACKS, CONTRACTS, DONOR, LAKEFRONT, LAKEFRONT_SOURCE, verified_archive, audit_maps, retry_download
+
+          root=Path.cwd()
+          archive=Path(sys.argv[1])/PACKS["maps"][0]
+          with archive.open("xb") as output:
+              retry_download("maps",output)
+          assert archive.stat().st_size==89_235_961
+          with verified_archive(archive,"maps") as src:
+              rows, palettes=audit_maps(src)
+          index={x["source_id"]:x for x in rows}
+          assert len(index)==len(rows)==238
+          matched=set()
+          for topic, group in CONTRACTS.items():
+              data=json.loads((root/f"data/regions/sinnoh-{topic}.json").read_bytes())
+              for entry in data[group]:
+                  key=entry["source_id"]
+                  row=index[key]
+                  assert key not in matched and not row["issues"]
+                  assert (row["sha256"],row["width"],row["height"],row["name"])==(entry["sha256"],entry["width"],entry["height"],entry.get("source_name",entry["label"]))
+                  assert entry.get("parent_id",row["parent_id"])==row["parent_id"]
+                  assert entry.get("source_tileset_id",row["source_tileset_id"])==row["source_tileset_id"]
+                  matched.add(key)
+          for key,(sid,name,size) in (DONOR | {LAKEFRONT:LAKEFRONT_SOURCE}).items():
+              row=index[sid]
+              assert sid not in matched and not row["issues"]
+              assert row["name"]==name.decode("ascii") and (row["width"],row["height"])==size
+              matched.add(sid)
+          assert len(matched)==128 and not Path("game").exists()
+          print("MAPID_ANDROID_SINNOH_ORIGINAL_OK maps=128 stock_builder_pending=16 native=false installer=false")
+          PY
