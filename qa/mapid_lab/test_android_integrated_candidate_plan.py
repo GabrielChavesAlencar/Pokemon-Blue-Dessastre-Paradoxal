@@ -17,7 +17,7 @@ class CandidatePlan(unittest.TestCase):
         self.addCleanup(p.doCleanups)
         p.setUp()
         self.final = p.base.space / (hc.PREFIX + fixture.NONCE)
-        data = {"Game.exe": b"synthetic Game.exe", "Graphics/Characters/Object_Ball.png": b"synthetic ball",
+        data = {"Graphics/Characters/Object_Ball.png": b"synthetic ball",
                 "Graphics/Characters/NPC_RSE_Mom.png": b"synthetic Mom"}
         for file, value in data.items():
             p.base.put(file, value)

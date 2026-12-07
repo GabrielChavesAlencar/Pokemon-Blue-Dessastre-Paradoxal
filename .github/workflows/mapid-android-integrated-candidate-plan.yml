@@ -14,4 +14,5 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - run: python3 -m unittest -v qa.mapid_lab.test_android_integrated_candidate_plan
+      - name: Verify with the original pinned fixture executable
+        run: python3 -m unittest -v qa.mapid_lab.test_android_integrated_candidate_plan
