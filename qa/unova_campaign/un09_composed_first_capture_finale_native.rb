@@ -255,7 +255,7 @@ module BlueUnovaFirstDragonReceiptQA
   end
   def self.set_party_for_finale(good,_original_slot,_adopted)
     hero=Pokemon.new(good ? :MEWTWO : :MAGIKARP,good ? 100 : 2)
-    hero.moves.replace((good ? %i[ICEBEAM AURASPHERE SHADOWBALL PSYCHIC] : [:SPLASH]).map { |m| Pokemon::Move.new(m) })
+    hero.moves.replace((good ? %i[ICEBEAM AURASPHERE SHADOWBALL DAZZLINGGLEAM] : [:SPLASH]).map { |m| Pokemon::Move.new(m) })
     if good
       # Fully train only the disposable player fixture. Enemy BW1 stats and rules stay stock.
       GameData::Stat.each_main { |stat| hero.iv[stat.id]=31 }
@@ -305,16 +305,18 @@ module BlueUnovaFirstDragonReceiptQA
         return unless $blue_dragon_action==:trainer
         left,right=@battle.battlers.values_at(0,1)
         File.open($blue_finale_stage+".battle","ab") do |log|
-          log.puts [@rounds,left&.species,left&.hp,right&.species,right&.hp,left&.moves&.[](move)&.id].inspect
+          log.puts [@rounds,left&.species,left&.hp,right&.species,right&.hp,left&.moves&.[](move)&.id,right&.pokemon&.form,right&.pbTypes,left&.lastMoveUsed].inspect
         end
       end
       def pbFightMenu(*)
         chosen=0
         if $blue_dragon_action==:trainer
           foe=@battle.battlers[1]&.species
-          chosen=1 if %i[KLINKLANG VANILLUXE ZOROARK BISHARP CARRACOSTA].include?(foe)
+          chosen=1 if %i[KLINKLANG VANILLUXE BISHARP CARRACOSTA].include?(foe)
           chosen=2 if %i[COFAGRIGUS CHANDELURE].include?(foe)
-          chosen=3 if %i[BOUFFALANT SEISMITOAD EELEKTROSS].include?(foe)
+          chosen=3 if %i[ZOROARK HYDREIGON].include?(foe)
+          # Neutral Aura Sphere outdamages the ice option in these matchups.
+          chosen=1 if %i[BOUFFALANT SEISMITOAD EELEKTROSS].include?(foe)
         end
         remember_turn(chosen)
         raise "could not use the stock move" unless yield(chosen)
@@ -476,6 +478,8 @@ module BlueUnovaFirstDragonReceiptQA
     File.binwrite(progress,"face N for rematch")
     set_party_for_finale(true,expected_slot,captured)
     face
+    QA.require!($blue_finale_battles.last==["N",1,rival_dragon] && flags["UNOVA"].include?(F::REMEMBER_N),
+      "N rematch native receipts #{$blue_finale_battles.inspect}; missing victory or checkpoint")
     File.binwrite(progress,"repeat N after rematch")
     face
     QA.require!($blue_finale_battles==[["N",2,rival_dragon],["N",1,rival_dragon]] && flags["UNOVA"].include?(F::REMEMBER_N),
