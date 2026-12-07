@@ -68,6 +68,7 @@ module BlueUnovaEncoreQA
     return false unless legal
     roster=BlueUnovaPostgameLeagueBW1::ROSTERS.fetch(actor.downcase.to_sym)
     @busy=true
+    $blue_dragon_action=:trainer
     begin
       setBattleRule("single","canlose","nomoney")
       result=TrainerBattle.start_core(F.team(actor,roster,T::TYPES.fetch(actor)))
