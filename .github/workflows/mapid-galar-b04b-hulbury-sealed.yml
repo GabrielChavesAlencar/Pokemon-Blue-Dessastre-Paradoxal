@@ -1,0 +1,26 @@
+name: Galar B04b - Hulbury exterior (sealed source)
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b04b-hulbury-sealed]
+    paths:
+      - 'qa/mapid_lab/galar_b04b_hulbury_sealed.py'
+      - '.github/workflows/mapid-galar-b04b-hulbury-sealed.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b04b-hulbury-sealed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Keep Route 5 sealed
+        run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_galar_route05
+      - name: Round-trip Hulbury terrain and refuse early openings
+        run: python3 -B qa/mapid_lab/galar_b04b_hulbury_sealed.py
