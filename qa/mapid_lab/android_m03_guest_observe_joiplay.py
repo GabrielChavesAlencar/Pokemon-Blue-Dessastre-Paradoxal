@@ -480,24 +480,41 @@ def inspect(adb):
         tap(card[0])
         seen = []
         frames = []
+        menu_verified = False
         # SDL has no accessible title nodes. Observe the resumed activity
         # independently of the filtered launcher UI; never act on a new prompt.
         def engine_activity(value):
             return bool(value and value.startswith(RPG + "/") and not value.endswith(".PermissionActivity"))
 
         def observe():
+            nonlocal menu_verified
             for i in range(15):
                 top = cmd("shell", "dumpsys", "activity", "activities")
                 matches = re.findall(r"(?:topResumedActivity|mResumedActivity)[^\n]*? ([a-zA-Z0-9_.]+/[.$a-zA-Z0-9_]+)", top)
                 value = next((v for v in matches if v.startswith(RPG + "/")), matches[0] if matches else None)
                 if not seen or seen[-1][1] != value:
                     seen.append((i, value))
-                if engine_activity(value) and len(frames) < 3:
+                if engine_activity(value) and (len(frames) < 3 or (i % 2 == 0 and not menu_verified)):
                     frame = subprocess.check_output([str(adb), "-s", SERIAL, "exec-out",
                                                      "screencap", "-p"], timeout=10)
                     if frame.startswith(b"\x89PNG\r\n\x1a\n") and len(frame) < 8_000_000:
-                        frames.append({"at": i, "bytes": len(frame),
-                                       "sha256": hashlib.sha256(frame).hexdigest()})
+                        if len(frames) < 3:
+                            frames.append({"at": i, "bytes": len(frame),
+                                           "sha256": hashlib.sha256(frame).hexdigest()})
+                        if i % 2 == 0 and not menu_verified:
+                            # Ephemeral OCR of exact in-game title commands. Do not store
+                            # images, log raw OCR, tap menus, or read Android files.
+                            scan = subprocess.run(["/usr/bin/tesseract", "stdin", "stdout",
+                                                   "-l", "eng", "--psm", "11", "--dpi", "150"],
+                                                  input=frame, capture_output=True, timeout=9)
+                            normalized = re.sub(r"[^a-z0-9]+", " ",
+                                                scan.stdout.decode("utf-8", "replace").lower())
+                            if scan.returncode == 0 and (
+                                    re.search(r"\bmap\s*id lab preview\b", normalized) and
+                                    re.search(r"\b(?:new game|novo jogo)\b", normalized)):
+                                menu_verified = True
+                                print("M03_JOIPLAY_PREVIEW_MENU_VERIFIED labels=mapid_lab_preview,new_game scope=disposable",
+                                      flush=True)
                 time.sleep(2)
         observe()
         if not frames and seen and seen[-1][1] == APP + "/.activities.MainActivity":
@@ -687,7 +704,7 @@ def inspect(adb):
                         re.findall(r"\breason=(\d+)(?:\s*\(([A-Za-z _-]+)\))?", exits)[:8]), flush=True)
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
-            "components": seen, "frames": frames, "menu_verified": False
+            "components": seen, "frames": frames, "menu_verified": menu_verified
         }, ensure_ascii=True), flush=True)
         if seen and engine_activity(seen[-1][1]):
             return

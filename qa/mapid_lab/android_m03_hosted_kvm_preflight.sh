@@ -78,7 +78,7 @@ stage=official_emulator_host_linkage
 if ! ldconfig -p | grep -F 'libpulse.so.0' >/dev/null; then
   echo "Installing missing libpulse0 from Ubuntu for the official emulator"
   sudo -n apt-get update -qq
-  sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libpulse0
+  sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libpulse0 tesseract-ocr tesseract-ocr-eng
 fi
 ldconfig -p | grep -F 'libpulse.so.0' >/dev/null
 stage=official_emulator_tool
