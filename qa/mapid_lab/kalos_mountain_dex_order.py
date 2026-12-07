@@ -111,7 +111,8 @@ class ArrayAndSymbols:
         n = self.long()
         check(1 <= n <= 48, "invalid symbol length")
         s = self.read(n).decode("ascii")
-        check(SYMBOL.fullmatch(s) is not None and len(self.syms) < 3000, "invalid species symbol")
+        check((SYMBOL.fullmatch(s) is not None or s in {"NIDORANfE", "NIDORANmA"})
+              and len(self.syms) < 3000, "invalid species symbol")
         self.syms.append(s)
         return s
 
@@ -179,6 +180,13 @@ def tests(files):
                 with self.subTest(binary_tail=b[-6:]):
                     with self.assertRaises(ValueError):
                         ArrayAndSymbols(b).decode()
+
+        def test_legacy_nidoran_symbols_without_general_lowercase(self):
+            slots = ArrayAndSymbols(files["regional_dexes.dat"]).decode()
+            actual = {s for slot in slots for s in slot if not SYMBOL.fullmatch(s)}
+            self.assertEqual(actual, {"NIDORANfE", "NIDORANmA"})
+            with self.assertRaises(ValueError):
+                ArrayAndSymbols(b"\x04\x08[\x06[\x06:\x08abc").decode()
 
         def test_no_native_slot_by_count_alone(self):
             doc = certify(files)
