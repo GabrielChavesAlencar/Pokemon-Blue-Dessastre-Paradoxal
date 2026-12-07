@@ -280,6 +280,8 @@ def prepare(tmp, *, termux=False, with_audio=False):
         plugin=mounted/JOHTO_PLUGIN
         plugin.write_bytes(render_johto(plugin.read_text(encoding='utf-8'),sound).encode('utf-8'))
         assert len(sound)==6 and 1074 in sound
+    from qa.mapid_lab.android_integrated_sos_compile import apply_compile_inputs
+    apply_compile_inputs(mounted)
     helper=(root/'scripts/mapid_windows/CompileGeography.rb').read_bytes()
     with (mounted/COMPILE_HELPER).open('xb') as out:
         out.write(helper)
