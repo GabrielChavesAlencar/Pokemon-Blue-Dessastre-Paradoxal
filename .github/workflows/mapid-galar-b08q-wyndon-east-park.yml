@@ -1,0 +1,26 @@
+name: Galar B08q - Wyndon eastern residential park
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08q-wyndon-east-park]
+    paths:
+      - 'qa/mapid_lab/galar_b08q_wyndon_east_park.py'
+      - '.github/workflows/mapid-galar-b08q-wyndon-east-park.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08q-wyndon-east-park'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Validate original sealed park and preserve neighboring source maps
+        run: |
+          python3 -B qa/mapid_lab/galar_b08p_wyndon_west_commerce.py
+          python3 -B qa/mapid_lab/galar_b08q_wyndon_east_park.py
