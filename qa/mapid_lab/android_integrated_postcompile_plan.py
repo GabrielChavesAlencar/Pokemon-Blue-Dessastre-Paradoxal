@@ -66,7 +66,7 @@ def safe_plan_path(rel):
 
 
 def approved_normal(original, ordinary):
-    """The only allowed source edit is the exact first Input compatibility hook."""
+    """Allow only exact, early Android compatibility hooks over stock Input."""
     for raw in (original, ordinary):
         require(type(raw) is bytes and 0 < len(raw) <= MAX_RUBY, "missing private archive provenance")
     stream = Marshal(original)
@@ -109,7 +109,10 @@ def approved_normal(original, ordinary):
         code.decode("utf8")
         inputs[0][2] = RubyString(zlib.compress(bootstrap + code))
         expected = b"\x04\x08" + dump(rows)
-    require(expected == ordinary, "private ordinary archive has edits beyond the exact approved Input fix")
+    if expected != ordinary:
+        from qa.mapid_lab.android_joiplay_controller_compat import patch_archive
+        require(patch_archive(expected) == ordinary,
+                "private ordinary archive has edits beyond the exact approved Input fixes")
     verify_early_input(ordinary)
     return record(ordinary)
 

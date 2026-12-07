@@ -53,3 +53,19 @@ end
                          [2,b"Main",zlib.compress(b"# exact Main\n")]])
         with self.assertRaises(ValueError):
             patch_archive(alien)
+
+    def test_candidate_ordinary_archive_binds_stock_only(self):
+        from qa.mapid_lab.android_integrated_compile_receipt import record
+        from qa.mapid_lab.android_integrated_postcompile_plan import approved_normal
+        source=b"x=1\n"
+        main=zlib.compress(b"    Game.set_up_system\n")
+        original=serialize([[1,b"Input",zlib.compress(source)],[2,b"Main",main]])
+        before=serialize([[1,b"Input",zlib.compress(EARLY_BOOTSTRAP.encode()+source)],
+                          [2,b"Main",main]])
+        fixed=patch_archive(before)
+        self.assertEqual(approved_normal(original,before),record(before))
+        self.assertEqual(approved_normal(original,fixed),record(fixed))
+        foreign=serialize([[1,b"Input",zlib.compress(EARLY_BOOTSTRAP.encode()+FIX+b"x=2\n")],
+                           [2,b"Main",main]])
+        with self.assertRaises(ValueError):
+            approved_normal(original,foreign)
