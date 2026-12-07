@@ -1,0 +1,39 @@
+name: "Kalos Rota 7 - entrega segura do ovo da creche"
+on:
+  push:
+    branches: [qa/kalos-r07-daycare-egg-handoff]
+    paths:
+      - 'scripts/regions/KalosRiverServices.rb'
+      - 'tests/kalos_r07_daycare_egg_handoff_qa.rb'
+      - '.github/workflows/kalos-r07-daycare-egg-handoff.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosRiverServices.rb
+            scripts/regions/kalos_river_services.py
+            tests/kalos_r07_daycare_egg_handoff_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Usar o balcão autoral e a classe DayCare pinada
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/kalos-r07-catalog.json"
+          stock="$RUNNER_TEMP/kalos-stock-day-care.rb"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/Maruno17/pokemon-essentials/ea7b5d56d2436591160983c4e641a2ceee2d875a/Data/Scripts/012_Overworld/007_Overworld_DayCare.rb' -o "$stock"
+          test "$(git hash-object "$stock")" = 302921c96ecfc4767d9ab9515d8d1e7820aa858c
+          grep -F '"CRECHE_R07": ((1200, (8, 4), "KALOS_R07_DAYCARE_COUNTER", "counter")' scripts/regions/kalos_river_services.py
+          ruby -c scripts/regions/KalosRiverServices.rb
+          ruby tests/kalos_r07_daycare_egg_handoff_qa.rb "$pin" "$stock"

@@ -7,6 +7,7 @@ module BlueKalosRiverServices
   DAY = 86_400
   WATER_INTERVAL = 21_600
   SLOT_COUNT = 36
+  EGG_COUNTER = [5044, 1200, "KALOS_R07_DAYCARE_COUNTER", 8, 4].freeze
 
   def self.flags
     return nil unless defined?(BlueKalosRouteSeven) && BlueKalosRouteSeven.bridge_open?
@@ -123,19 +124,61 @@ module BlueKalosRiverServices
     true
   end
 
+  def self.egg_counter_contact?(map, actor, counter)
+    id, slot, name, x, y = EGG_COUNTER
+    return false unless map && $game_map.equal?(map) && map.map_id == id && map.respond_to?(:events) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) && counter
+    events = map.events
+    !!(events.is_a?(Hash) && events[slot].equal?(counter) && counter.id == slot &&
+       counter.map_id == id && counter.name == name && [counter.x, counter.y] == [x, y] &&
+       actor.pbFacingEvent(true).equal?(counter))
+  end
+
   def self.egg(deposit_box)
-    return false unless deposit_box.egg_generated && deposit_box.count == 2
-    if $player.party_full?
+    return false if @collecting_egg
+    local, player, map, actor = flags, $player, $game_map, $game_player
+    events = map.events if map && map.respond_to?(:events)
+    counter = events[EGG_COUNTER[1]] if events.is_a?(Hash)
+    return false unless local && player && egg_counter_contact?(map, actor, counter) &&
+                        care.equal?(deposit_box) && deposit_box.egg_generated == true &&
+                        deposit_box.count == 2 && deposit_box.respond_to?(:step_counter=)
+    party = player.party
+    slots = deposit_box.slots.map { |slot| [slot, slot.pokemon] }
+    return false unless slots.size == 2 && slots.all? { |slot, parent| slot.filled? && parent }
+    if player.party_full?
       pbMessage(_INTL("Abra espaço na equipe antes de receber o ovo."))
       return false
     end
-    rescue_egg = deposit_box.generate_egg
-    return false unless rescue_egg && rescue_egg.egg? && care.equal?(deposit_box) && !$player.party_full?
-    $player.party.push(rescue_egg)
-    deposit_box.reset_egg_counters
-    pbMessage(_INTL("Você recebeu o ovo da Creche de Kalos."))
-    true
+
+    @collecting_egg = true
+    begin
+      generated = deposit_box.generate_egg
+      live_slots = deposit_box.slots
+      return false unless generated && generated.egg? && flags.equal?(local) &&
+                          $player.equal?(player) && player.party.equal?(party) && !player.party_full? &&
+                          care.equal?(deposit_box) && deposit_box.egg_generated == true &&
+                          egg_counter_contact?(map, actor, counter) && live_slots.size == slots.size &&
+                          slots.each_with_index.all? { |(slot, parent), i|
+                            live_slots[i].equal?(slot) && slot.pokemon.equal?(parent)
+                          } && !party.any? { |mon| mon.equal?(generated) }
+      steps = deposit_box.step_counter
+      begin
+        party.push(generated)
+        deposit_box.reset_egg_counters
+      rescue StandardError
+        party.delete_if { |mon| mon.equal?(generated) }
+        deposit_box.egg_generated = true
+        deposit_box.step_counter = steps
+        raise
+      end
+      pbMessage(_INTL("Você recebeu o ovo da Creche de Kalos."))
+      true
+    ensure
+      @collecting_egg = false
+    end
   end
+
+  private_class_method :egg_counter_contact?
 
   def self.day_care_status(deposit_box)
     return false unless care.equal?(deposit_box)
