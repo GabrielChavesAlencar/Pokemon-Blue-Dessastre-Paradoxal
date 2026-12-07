@@ -50,7 +50,9 @@ module BlueUnova992Walk
     mode=ENV.fetch("BLUE_UNOVA_WALK_MODE")
     slot=SaveData.get_full_path("File A")
     Q.require!(File.dirname(File.expand_path(slot))==saves,"unexpected save path")
-    if mode=="walk"
+    if mode=="agent"
+      BlueUnova992Agent.run(saves)
+    elsif mode=="walk"
       Q.require!(Dir.empty?(saves),"the walk must begin with no save")
       edges=Marshal.load(File.binread(File.join(profile,"doors.dat")))
       forward=edges.find { |e| e["source"]==4002 }
