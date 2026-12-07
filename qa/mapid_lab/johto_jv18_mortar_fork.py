@@ -141,7 +141,8 @@ def audit(parts):
         events={(e.attrs["@x"],e.attrs["@y"]) for e in room.attrs["@events"].values()}
         def dry(cells):
             return {(x,y) for y in range(h) for x in range(w) if (x,y) not in events and
-                    cells[y*w+x] != 0 and all(behavior[cells[z*count+y*w+x]]==(0,0,0) for z in range(3))}
+                    cells[y*w+x] != 0 and all(behavior[k]==(0,0,0) for z in range(3)
+                        if (k:=cells[z*count+y*w+x])!=0)}
         graph=dry(cells)
         eligible={}
         for x,y in graph:
@@ -151,7 +152,7 @@ def audit(parts):
                all(abs(x-a)+abs(y-b)>4 for a,b in events):
                 eligible[x,y]=(k,variants[k][1])
         choice=choose_arm(graph,eligible)
-        print("JOHTO_JV18_ORIGINAL_FORK_SCAN", n, w,h,len(graph),len(eligible),len(images),bool(choice),flush=True)
+        print("JOHTO_JV18_ORIGINAL_FORK_SCAN", n, w,h,len(graph),len(eligible),len(images),bool(choice),"empty_layer_tuple",behavior[0],flush=True)
         if choice is None:
             continue
         negative, junction, area=choice
