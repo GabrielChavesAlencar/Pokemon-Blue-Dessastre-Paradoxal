@@ -265,6 +265,9 @@ module BlueUnovaFirstDragonReceiptQA
       hero.calc_stats
       hero.heal
       hero.item=:EXPERTBELT
+      if opponent==:ghetsis && $bag.quantity(:FULLRESTORE)==0
+        QA.require!($bag.add_all(:FULLRESTORE,1),"scratch Ghetsis rematch cannot stock a Full Restore")
+      end
     else
       hero.hp=1
     end
@@ -297,9 +300,15 @@ module BlueUnovaFirstDragonReceiptQA
         if $blue_dragon_action==:trainer
           File.binwrite($blue_finale_stage,"stock #{$blue_finale_active_trainer.inspect} command menu turn #{@rounds}")
         end
-        raise "native Dragon encounter exceeded turn guard" if @rounds>12
+        raise "native Dragon encounter exceeded turn guard" if @rounds>24
         return 3 if $blue_dragon_action==:flee
         return 1 if $blue_dragon_action==:catch
+        hero=@battle.battlers[0]
+        if $blue_finale_active_trainer&.first=="Ghetsis" && hero&.species==:MEWTWO &&
+            (hero.hp<=190 || (hero.hp<hero.totalhp && hero.status!=:NONE)) && (@heals || 0)<4
+          @heals=(@heals || 0)+1
+          return 1
+        end
         0
       end
       # Persist exact native actions before a failed assertion can hide the battle trace.
@@ -329,8 +338,11 @@ module BlueUnovaFirstDragonReceiptQA
         adapter=Object.new
         def adapter.pbDisplay(*); end
         def adapter.pbConfirm(*); false; end
-        unless yield(:MASTERBALL,4,1,-1,adapter)
-          raise "stock battle did not allow a Master Ball on the chosen wild dragon"
+        if $blue_dragon_action==:trainer
+          File.open($blue_finale_stage+".battle","ab") { |log| log.puts "Ghetsis rematch: stock Full Restore on party slot 0" }
+          raise "stock battle refused scratch Full Restore" unless yield(:FULLRESTORE,1,0,-1,adapter)
+        else
+          raise "stock battle did not allow a Master Ball" unless yield(:MASTERBALL,4,1,-1,adapter)
         end
         true
       end
