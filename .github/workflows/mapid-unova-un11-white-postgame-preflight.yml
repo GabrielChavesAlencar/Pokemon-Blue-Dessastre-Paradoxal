@@ -1,0 +1,18 @@
+name: Unova - referências de pós-jogo White, Looker e seis sábios
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'qa/unova_campaign/un11_white_postgame_preflight.py'
+      - '.github/workflows/mapid-unova-un11-white-postgame-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  inventory-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 qa/unova_campaign/un11_white_postgame_preflight.py && git diff --exit-code

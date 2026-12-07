@@ -84,3 +84,7 @@ O [preflight UN08](UN08_WHITE_FIRST_ELITE_PREFLIGHT.md) inicia pelo registro da 
 ## Aceite técnico UN09 e início UN10
 
 [UN09: Castelo, escolhas, N/Ghetsis e Continuar](UN09_CASTLE_GATES_QA.md) passou no motor Windows em perfis descartáveis: clímax nos dois ramos e créditos/Continuar nativos. **10/12 etapas validadas em QA; faltam UN10 e UN11; zero testes manuais de Gabriel.** Sem integração no jogo principal. O [preflight UN10](UN10_POSTGAME_ALDER_PREFLIGHT.md) é somente de leitura; comprovar uma nova tentativa de Elite 4, Alder, mesma aventura e volta ao ponto original antes de qualquer segunda captura.
+
+## Aceite técnico UN10 e início UN11
+
+A [Liga pós-jogo e o segundo dragão](UN10_POSTGAME_ALDER_PREFLIGHT.md) passaram nas duas escolhas no motor Windows: mesma tentativa de Elite 4 + Alder, mesma aventura, mesma âncora do Castelo e reabertura sem duplicação. **11/12 fases aceitas em QA; falta UN11. Zero testes manuais de Gabriel.** Sem integração ou publicação. A [UN11](UN11_WHITE_POSTGAME_PREFLIGHT.md) começa pela conferência de fontes e IDs reservados, sem alterar Nuvema ou instalar mapas/eventos.
