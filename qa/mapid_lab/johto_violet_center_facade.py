@@ -97,36 +97,46 @@ def scan(parts):
     for mid,p,_,_ in REGIONAL_DOORS:
         if mid==602:
             occupied.update((p,(p[0],p[1]+1)))
-    matches=[]; top=[]; veto={}
-    distinctive=len(corpus)>=8 and len(set(corpus.values()))>=6 and len(threshold)>=2
-    if distinctive:
-        for y in range(5,ground.height-1):
-            for x in range(4,ground.width-4):
-                p=(x,y)
-                shape=facade(ground,p)
-                score=sum(shape.get(k)==v for k,v in corpus.items())
-                top.append((score,p))
-                if score!=len(corpus):
-                    continue
-                south=(x,y+1)
-                impacts=[]
-                if p in occupied or south in occupied:
-                    impacts.append("owned coordinates")
-                if violet.distance(ground,south,p)!=1:
-                    impacts.append("authored contact blocked")
-                walk=violet.distance(ground,ANCHOR,south,(occupied-{ANCHOR})|{p})
-                if walk is None:
-                    impacts.append("no dry path from known plaza")
-                if impacts:
-                    veto[str(p)]=impacts
-                matches.append((p,south,walk))
+    matches=[]; top={m:[] for m in refs}; veto={}
+    # Town architecture varies. For each independently documented Center,
+    # require exact equality of the whole solid foreground footprint, not a
+    # thresholded similarity or best-score match. The similarity is diagnostic.
+    credible={m:s for m,s in sources.items()
+              if len(s)>=25 and len(set(s.values()))>=16 and
+              sum(abs(x)<=1 and y>=-1 for x,y,_ in s)>=2}
+    negative_roots={gym.THRESHOLD,sprout.THRESHOLD,(legacy_gym["x"],legacy_gym["y"])}
+    negative_roots.update(p for mid,p,_,_ in REGIONAL_DOORS if mid==602)
+    negative=[facade(ground,p) for p in negative_roots]
+    for y in range(5,ground.height-1):
+        for x in range(4,ground.width-4):
+            p=(x,y)
+            shape=facade(ground,p)
+            for m,s in credible.items():
+                score=sum(shape.get(k)==v for k,v in s.items())
+                top[m].append((score,p))
+            whole=[m for m,s in credible.items() if shape==s and s not in negative]
+            if not whole:
+                continue
+            south=(x,y+1)
+            impacts=[]
+            if p in occupied or south in occupied:
+                impacts.append("owned coordinates")
+            if violet.distance(ground,south,p)!=1:
+                impacts.append("authored contact blocked")
+            walk=violet.distance(ground,ANCHOR,south,(occupied-{ANCHOR})|{p})
+            if walk is None:
+                impacts.append("no dry path from known plaza")
+            if impacts:
+                veto[str(p)]=impacts
+            matches.append((p,south,walk,whole))
     qualified=matches[0] if len(matches)==1 and not veto else None
-    return {"proof":"unique exact repeated center facade + dry contact" if qualified else
+    return {"proof":"unique exact whole original Center facade + dry contact" if qualified else
                     "not authenticated, fail closed",
             "references":refs,"reference_architecture_cells":{m:len(s) for m,s in sources.items()},
             "shared_calibrating_cells":len(corpus),"shared_distinct_chips":len(set(corpus.values())),
             "shared_doorframe_cells":len(threshold),"exact_motif_hits":matches,
-            "nearest_variant_scores":sorted(top,reverse=True)[:6],
+            "nearest_variant_scores":{m:sorted(rows,reverse=True)[:3] for m,rows in top.items()},
+            "exact_individual_reference_size":{m:len(s) for m,s in credible.items()},
             "rejected_contacts":veto,"distinct_dry_contact":qualified,
             "original_exterior_events":original,"existing_violet_reference":ledger[VIOLET]["id"],
             "preserved_gym_threshold":gym.THRESHOLD,"no_new_ids":True,
