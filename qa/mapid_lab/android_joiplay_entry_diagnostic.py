@@ -19,3 +19,29 @@ def render_guard_probe(nonce, scope):
         + '    rescue SystemCallError\n      false\n    end\n'
         + '    android_mapid_guard_bits = [android_mapid_cwd_ok, android_mapid_request_ok, android_mapid_verified_handoff].map { |v| v ? "1" : "0" }.join\n'
     )
+
+
+def probe_archive(nonce, scope):
+    """A disposable Main-only RPG Maker XP archive; cannot start the game."""
+    import zlib
+
+    from qa.mapid_lab.android_integrated_script_bridge import entries
+    from scripts.regions.stage import serialize
+
+    if not re.fullmatch(r"[a-f0-9]{32}", nonce) or not re.fullmatch(r"[a-f0-9]{64}", scope):
+        raise ValueError("invalid compile context")
+    path = f"/storage/emulated/0/Download/{PREFIX}{nonce}/Data"
+    # Independent observations: relative file API in the disposable entry, and
+    # read visibility of the two exact production workshop markers. No data
+    # from the original game, no captured paths/nonces, and no writes.
+    relative = render_guard_probe(nonce, scope)
+    absolute = render_guard_probe(nonce, scope).replace('"Data/', '"' + path + '/')
+    code = (
+        relative + '    blue_relative = android_mapid_guard_bits\n' + absolute
+        + '    raise "MapID diagnostico: relativo=#{blue_relative}; oficina=#{android_mapid_guard_bits[1, 2]}"\n'
+    ).encode("ascii")
+    stub = b"# MapID diagnostic only\n"
+    archive = serialize([[0, b"Diagnostic", zlib.compress(stub)], [1, b"Main", zlib.compress(code)]])
+    if entries(archive) != [(0, b"Diagnostic", stub), (1, b"Main", code)]:
+        raise ValueError("diagnostic archive escaped exact Main-only boundary")
+    return archive

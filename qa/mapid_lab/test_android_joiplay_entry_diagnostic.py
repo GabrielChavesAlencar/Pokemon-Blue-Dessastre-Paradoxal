@@ -32,3 +32,26 @@ class TestJoiPlayEntryDiagnostic(TestCase):
                                                 check=True, timeout=5, text=True)
                         self.assertEqual(result.stdout, expected+"\n")
                         self.assertEqual({p.name:p.read_bytes() for p in (folder/"Data").iterdir()},before)
+
+
+    def test_archive_contains_only_read_only_probe_and_stops(self):
+        from qa.mapid_lab.android_integrated_script_bridge import entries
+        from qa.mapid_lab.android_joiplay_entry_diagnostic import probe_archive
+        nonce, scope = "a"*32, "b"*64
+        [stub, (idx, name, code)] = entries(probe_archive(nonce, scope))
+        self.assertEqual(stub, (0, b"Diagnostic", b"# MapID diagnostic only\n"))
+        self.assertEqual((idx, name), (1, b"Main"))
+        for disallowed in (b"File.binwrite", b"Compiler.main", b"load_data", b"require", b"IO.write"):
+            self.assertNotIn(disallowed, code)
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            root = base / (PREFIX + nonce)
+            markers = root / "Data"
+            markers.mkdir(parents=True)
+            (root/REQUEST).write_bytes((nonce+","+scope).encode())
+            (markers/"blue-mapid-android-integrated-handoff.json").write_bytes(canonical_json(dict(
+                file_count=29048, nonce=nonce, schema=1, scope_digest=scope, transport_sha256="c"*64)))
+            result = subprocess.run(["ruby", "-e", code.decode("ascii")], cwd=root, capture_output=True, timeout=5)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"relativo=111; oficina=00", result.stderr)
+            self.assertEqual(len(list(markers.iterdir())), 2)
