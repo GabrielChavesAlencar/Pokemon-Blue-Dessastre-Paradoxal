@@ -19,8 +19,9 @@ def runtime_archive(raw, nonce):
     original=zlib.decompress(row[2]).decode("utf-8")
     # The fixture never executes the stock main branch or accesses personal saves.
     replacement='''if ENV["BLUE_UNOVA_WALK_NONCE"] == "'''+nonce+'''"
+  File.binwrite(File.join(ENV.fetch("BLUE_UNOVA_WALK_PROFILE"), "stage.txt"), "main")
   load "Data/blue-unova-walk-trial.rb"
-  exit
+  exit! 0
 end
 '''
     row[2]=RubyString(zlib.compress((replacement+original).encode("utf-8")))
@@ -64,10 +65,26 @@ def prove_walk(game,tmp,mesa,edges):
         for mode in ("walk","cold"):
             env["BLUE_UNOVA_WALK_MODE"]=mode
             path=profile/(mode+".log")
-            with path.open("xb") as out:
-                proc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
-                                    stdout=out,stderr=subprocess.STDOUT,timeout=140)
-            need(proc.returncode==0,path.read_text(encoding="utf-8",errors="replace")[-7500:])
+            try:
+                with path.open("xb") as out:
+                    proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
+                                          stdout=out,stderr=subprocess.STDOUT)
+                    try:
+                        result=proc.wait(timeout=85)
+                    except subprocess.TimeoutExpired:
+                        try:
+                            from windows_owned_job import windows_for
+                            print("UNOVA_WINDOWS_WALK_WINDOWS",json.dumps(windows_for({proc.pid})),flush=True)
+                        finally:
+                            proc.kill()
+                            proc.wait()
+                        raise
+            except subprocess.TimeoutExpired:
+                last=profile/"stage.txt"
+                phase=last.read_text(encoding="ascii") if last.is_file() else "before main"
+                raise RuntimeError("Unova "+mode+" timed out at "+phase+"\n"+
+                                   path.read_text(encoding="utf-8",errors="replace")[-7500:]) from None
+            need(result==0,path.read_text(encoding="utf-8",errors="replace")[-7500:])
             receipt=(profile/(mode+".txt")).read_text(encoding="ascii").splitlines()
             need(receipt and receipt[0]==nonce and receipt[1]==mode,"missing native walk or cold-reload receipt")
             files=list((profile/"saves").iterdir())
