@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/mapid-unova-bw1-combined-990.yml'
       - 'qa/unova_campaign/mapid_bianca_source_join.py'
+      - 'qa/unova_campaign/mapid_bianca_profile*'
 permissions:
   contents: read
 jobs:
@@ -215,4 +216,7 @@ jobs:
           from mapid_bianca_source_join import prove_combined
           print('UNOVA_MAPID_BIANCA_AUTHENTICATED_990_SOURCE_JOIN_OK',
                 json.dumps(prove_combined(mounted,game,frlg,tmp), sort_keys=True))
+          from mapid_bianca_profile import prove_existing
+          print('UNOVA_MAPID_BIANCA_EXACT_PROFILE_PREFLIGHT_OK', json.dumps(
+                prove_existing(mounted,tmp,root/'qa/mapid_lab/physical_prologue_native_stage.py'),sort_keys=True))
           PY
