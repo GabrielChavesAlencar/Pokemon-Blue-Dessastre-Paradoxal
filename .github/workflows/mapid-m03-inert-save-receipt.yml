@@ -1,0 +1,27 @@
+name: MapID M03 - leitura inerte de save sintético
+on:
+  push:
+    branches: [qa/mapid-m03-inert-save-receipt]
+    paths:
+      - .github/workflows/mapid-m03-inert-save-receipt.yml
+      - qa/mapid_lab/android_m03_inert_save_receipt.py
+      - qa/mapid_lab/test_android_m03_inert_save_receipt.py
+permissions:
+  contents: read
+jobs:
+  parser-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-inert-save-receipt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar somente o contrato sintético, sem emulador
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object server/ruby_marshal.py)" = c514864b4fc2831fed1d0ec037d137ca7e45a976
+          ruby --version
+          python3 -B -m unittest qa.mapid_lab.test_android_m03_inert_save_receipt -v
+          echo 'M03_INERT_SAVE_RECEIPTS_SYNTHETIC_OK release=false emulator_started=false'
