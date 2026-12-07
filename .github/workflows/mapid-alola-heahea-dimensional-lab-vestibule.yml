@@ -1,0 +1,36 @@
+name: "Alola - saguão térreo do Laboratório Dimensional"
+on:
+  push:
+    branches: [qa/mapid-alola-heahea-dimensional-lab-vestibule]
+    paths:
+      - 'qa/mapid_lab/alola_heahea_dimensional_lab_vestibule.py'
+      - '.github/workflows/mapid-alola-heahea-dimensional-lab-vestibule.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Verificar o saguão e regressão das ruas da cidade
+        run: |
+          python -B qa/mapid_lab/alola_heahea_dry_city.py --self-test
+          python -B qa/mapid_lab/alola_heahea_dimensional_lab_vestibule.py --self-test
+      - name: Auditar os tiles e as colisões originais de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_heahea_dimensional_lab_vestibule.py --frlg '.blue-work/frlg-source/Essentials FRLG'
