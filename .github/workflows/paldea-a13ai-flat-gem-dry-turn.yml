@@ -1,0 +1,43 @@
+name: "Paldea A13ai - Gema plana e curva seca"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13ai-flat-gem-dry-turn]
+    paths:
+      - 'qa/mapid_lab/paldea_a13ai_flat_gem_dry_turn.py'
+      - 'docs/paldea/A13AI_GEMA_PLANA_CURVA_SECA.md'
+      - '.github/workflows/paldea-a13ai-flat-gem-dry-turn.yml'
+permissions:
+  contents: read
+jobs:
+  detached-flat-gem:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Garantir que somente tres arquivos novos foram incluidos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 0c2990379b67824b6a2669df1479cf382adffef2 HEAD)"
+          expected="$(printf 'A\t.github/workflows/paldea-a13ai-flat-gem-dry-turn.yml\nA\tdocs/paldea/A13AI_GEMA_PLANA_CURVA_SECA.md\nA\tqa/mapid_lab/paldea_a13ai_flat_gem_dry_turn.py')"
+          test "$actual" = "$expected"
+      - name: Verificar a gema e a rampa seca antes da agua
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13ai_flat_gem_dry_turn.py --out "$RUNNER_TEMP/paldea-flat-gem-dry"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Guardar RXDATA, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13ai-gema-plana-qa
+          path: ${{ runner.temp }}/paldea-flat-gem-dry
+          if-no-files-found: error
+          retention-days: 14
