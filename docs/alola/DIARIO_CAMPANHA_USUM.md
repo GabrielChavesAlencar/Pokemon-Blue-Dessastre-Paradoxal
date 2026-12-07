@@ -18,3 +18,8 @@ Reutilizar apenas fontes verificadas e tiles/sprites já disponíveis de Kanto q
 
 ### AL01a — contrato da escolha
 A regra Ruby prepara uma operação com o Pokémon e um recibo vinculado ao dono/edição. Somente a ação da Rota 1 em novo jogo de Alola pode produzir a operação; visita, menu, casa, edição errada, party cheia e cancelamento não entregam nada. A persistência exercitada neste recorte é JSON de teste em memória, não um save do jogo. O próximo recorte deve identificar o ponto físico e o dono da campanha, ligar o adaptador nativo e provar entrega e recibo juntos, inclusive caso o armazenamento ou a entrega falhe. Casa e retorno, acesso em jogo, Mahalo, escola e provas seguem pendentes.
+
+AL01a aprovado no [Actions 47819323036](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47819323036).
+
+### AL01b — entregar e registrar juntos
+O adaptador de QA recebe o grupo e o estado de campanha da mesma sessão e aplica a decisão da Rota 1. Se a criação falhar ou o registro falhar mesmo depois de escrito, reverte o grupo e o recibo; cancelamento e visita não chamam o criador. O teste com Marshal reabre apenas objetos de ensaio em memória; não passa por SaveData, pelo mapa nem por uma entrega do jogo. A próxima prova precisa compor a casa 6027 e uma aproximação real na Rota 1 (6010), sem ocupar uma saída ou fazer o papel do NPC de viagem, e então provar o evento e o save em Windows descartável.
