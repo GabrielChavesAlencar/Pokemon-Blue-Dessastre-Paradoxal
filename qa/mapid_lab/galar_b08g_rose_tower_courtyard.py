@@ -15,7 +15,7 @@ import json
 import unittest
 
 import galar_b06c_outer_spikemuth_sealed as edit
-import galar_b06e_hotel_ionia_dry_shells as indoors
+import galar_b05e_ballonlea_stadium_shell as indoors
 import galar_b07a_spikemuth_dry_alley as model
 import galar_b08f_wyndon_stadium_reception as stadium
 from galar_b04b_hulbury_sealed import rectangle
