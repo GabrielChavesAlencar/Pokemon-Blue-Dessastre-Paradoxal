@@ -1,0 +1,4 @@
+# INERT QA ONLY. The project-owned lookup slug is not display dialogue.
+# Do not copy this file into PBS; the custom type and story activation are not mounted.
+[BLUE_JOHTO_DANCE_ROCKET,Rocket,0]
+Pokemon = KOFFING,12

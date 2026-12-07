@@ -1,0 +1,62 @@
+{
+  "schema": "blue-johto-dance-theater-rocket-source-v1",
+  "release": false,
+  "enabled": false,
+  "map_id": null,
+  "npc_binding": null,
+  "compiled_profile": false,
+  "proof": {
+    "geometry_run": 47838881590,
+    "geometry_sha256": "49a2dee8d19757920bea053e04b552cbaef54f1108af59f34de229f5abd50e25",
+    "mount_boundary_run": 47837670336,
+    "reward_handler_patch": "6492247e195b9e9df5f8c2c49e60491395bc032d"
+  },
+  "hgss": {
+    "index": 601,
+    "script_symbol": "TRAINER_TEAM_ROCKET_GRUNT_26",
+    "native_class": "TRAINERCLASS_TEAM_ROCKET",
+    "native_name": "Grunt",
+    "format": "TRTYPE_MON",
+    "party": [
+      [
+        "KOFFING",
+        12
+      ]
+    ]
+  },
+  "planned_owner": {
+    "type": "BLUE_JOHTO_DANCE_ROCKET",
+    "slug": "Rocket",
+    "version": 0,
+    "type_not_registered": true,
+    "slug_is_lookup_only": true,
+    "display_localization_unbound": true
+  },
+  "existing_art": {
+    "rocket_field": [
+      "Graphics/Characters/NPC_HGSS_Rocket_Grunt_Man.png",
+      "3f666442390f4786f000f256fee7ebf855ecedda"
+    ],
+    "kimono_field": [
+      "Graphics/Characters/NPC_HGSS_Kimono_Girl.png",
+      "f2d1865ec5bc22ffc43dd4dccd8afd640ed53374"
+    ],
+    "gentleman_field": [
+      "Graphics/Characters/NPC_HGSS_Gentleman.png",
+      "4d524ef2b7ebdaed92247444e459f144516a4695"
+    ],
+    "rocket_battle_portrait": [
+      "Graphics/Trainers/JOHTOIAN_HGSS_ROCKET_GRUNT_MAN.png",
+      "937ed3606571a4600eb2c93e2bb644915cee0764"
+    ]
+  },
+  "dependencies": {
+    "sprite_alias_for_blue_type": "unset",
+    "theater_map_registration": "missing",
+    "actor_position_binding": "missing",
+    "trainer_pbs_type_and_roster_mount": "missing",
+    "battle_engine_execution": "not_tested",
+    "reward_markers": "not_written",
+    "license_and_credits": "existing_stock_only_no_redistribution_or_new_authority"
+  }
+}

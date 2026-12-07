@@ -1,0 +1,50 @@
+name: Johto JV26 - authentic detached Dance Theater Rocket and sprite candidates
+on:
+  push:
+    branches: [qa/mapid-johto-jv26-dance-theater-rocket-payload]
+    paths:
+      - 'qa/mapid_lab/johto_jv26_dance_theater_rocket.py'
+      - 'qa/mapid_lab/johto_jv26_dance_theater_no_fake_win.rb'
+      - 'qa/mapid_lab/johto_jv26_dance_theater_trainer.pbs.txt'
+      - 'qa/mapid_lab/johto_jv26_dance_theater_trainer.json'
+      - '.github/workflows/mapid-johto-jv26-dance-theater-rocket.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv26-dance-theater-rocket-payload'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+      - name: Verify source-only opponent and test exact-boolean gate without enabling any event
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/jv26-source.XXXXXX")"
+          python3 -m venv "$RUNNER_TEMP/jv26-venv"
+          "$RUNNER_TEMP/jv26-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          hg=https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588
+          dd=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          cd "$tmp"
+          get() { curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 3000000 "$1" -o "$2"; }
+          get "$hg/include/constants/trainers.h" trainers.h
+          get "$hg/files/poketool/trainer/trainers.json" pret-trainers.json
+          get "$hg/files/fielddata/script/scr_seq/scr_seq_0928_T27R0501.s" rocket.s
+          for name in trainers.txt trainers_story_mode.txt trainers_battle_mode.txt trainer_types.txt trainer_types_CTPBS.txt pokemon.txt; do
+            get "$dd/PBS/$name" "$name"
+          done
+          for png in NPC_HGSS_Gentleman.png NPC_HGSS_Kimono_Girl.png NPC_HGSS_Rocket_Grunt_Man.png; do
+            get "$dd/Graphics/Characters/$png" "$png"
+          done
+          get "$dd/Graphics/Trainers/JOHTOIAN_HGSS_ROCKET_GRUNT_MAN.png" JOHTOIAN_HGSS_ROCKET_GRUNT_MAN.png
+          get 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/6492247e195b9e9df5f8c2c49e60491395bc032d/scripts/regions/JohtoEcruteak.rb' jv23.rb
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/jv26-venv/bin/python" -B qa/mapid_lab/johto_jv26_dance_theater_rocket.py "$tmp"
+          ruby qa/mapid_lab/johto_jv26_dance_theater_no_fake_win.rb scripts/regions/JohtoPilot.rb "$tmp/jv23.rb"
