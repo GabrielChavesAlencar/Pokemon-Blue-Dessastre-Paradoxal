@@ -1,0 +1,36 @@
+name: "Paldea A13u - Exterior da Estação 2 junto ao penhasco"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13u-station-two-exterior]
+    paths:
+      - 'qa/mapid_lab/paldea_a13u_station_two_exterior.py'
+      - 'docs/paldea/A13U_ESTACAO_2_EXTERIOR_PENHASCO.md'
+      - '.github/workflows/paldea-a13u-station-two-exterior.yml'
+permissions:
+  contents: read
+jobs:
+  exterior:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Validar rampa anterior e estação encaixada no penhasco
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13t_station_two_cliffwalk.py
+          python3 -B qa/mapid_lab/paldea_a13u_station_two_exterior.py --out "$RUNNER_TEMP/paldea-station-2-exterior"
+      - name: Guardar mapa, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13u-estacao-2-exterior-qa
+          path: ${{ runner.temp }}/paldea-station-2-exterior
+          if-no-files-found: error
+          retention-days: 14
