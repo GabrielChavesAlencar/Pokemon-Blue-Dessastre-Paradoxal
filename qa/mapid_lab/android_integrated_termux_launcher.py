@@ -24,6 +24,7 @@ DOWNLOAD=Path("/storage/emulated/0/Download")
 TOKEN_SIZE=32
 BOOTSTRAP_CHANNEL="android-mapid-integrated-bootstrap"
 BOOTSTRAP_CACHE="BlueMapID-Android-Integrado-bootstrap"
+PREPARED_REPAIR_REVISION="4259be61ba7efaca4a01e0e9033450122eec4a25"
 MAX_JSON=12_000_000
 
 
@@ -164,7 +165,21 @@ def export_manual_candidate(project, scratch, session, private_stage, target, so
     )
 
 
-def main(revision, *, bootstrap_protocol=None, project_cache=None):
+def select_work_revision(revision, resume_prepared):
+    require(type(resume_prepared) is bool and REV.fullmatch(revision),
+            "modo de recuperação ou revisão inválida")
+    return PREPARED_REPAIR_REVISION if resume_prepared else revision
+
+
+def required_active_workshop(active, *, resume_prepared):
+    if active.exists() or active.is_symlink():
+        return read_json(active)
+    require(not resume_prepared,
+            "Não encontrei a montagem pronta desta tentativa. Não baixei de novo arquivos nem mexi no jogo.")
+    return None
+
+
+def main(revision, *, bootstrap_protocol=None, project_cache=None, resume_prepared=False):
     require(__debug__ and REV.fullmatch(revision),"use uma revisão fixa do projeto, sem otimização do Python")
     home=Path.home().resolve(strict=True)
     require(HOME.fullmatch(str(home)),"execute no Termux, não no JoiPlay")
@@ -181,21 +196,26 @@ def main(revision, *, bootstrap_protocol=None, project_cache=None):
     require(cache_dir.resolve(strict=True)==cache_dir and cache_dir.stat().st_uid==os.getuid(),
             "cache base inválido")
     root=private_dir(cache_dir/"BlueMapID-Android-Integrado-build",create=True)
-    work=private_dir(root/revision,create=True)
+    work_revision=select_work_revision(revision,resume_prepared)
+    work=private_dir(root/work_revision,create=not resume_prepared)
     fd=os.open(work/"workshop.lock",os.O_CREAT|os.O_NOFOLLOW|os.O_RDWR,0o600)
     with os.fdopen(fd,"r+b") as lock:
         require(os.fstat(lock.fileno()).st_nlink==1,"trava indireta")
         fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
         active=work/"active.json"
-        current=read_json(active) if active.exists() or active.is_symlink() else None
+        current=required_active_workshop(active,resume_prepared=resume_prepared)
         if current is not None:
             require(type(current) is dict and current.keys()=={"schema","revision","session"} and
-                    current["schema"]==1 and current["revision"]==revision and
+                    current["schema"]==1 and current["revision"]==work_revision and
                     isinstance(current["session"],str) and SESSION.fullmatch(current["session"]),
                     "sessão privada não reconhecida")
             session=private_dir(work/current["session"])
             scratch=private_dir(session/"scratch")
             project=private_dir(session/"project")
+            if resume_prepared:
+                from qa.mapid_lab.android_integrated_termux_context import verified
+                require(verified(project,scratch)==work_revision,"oficina anterior não verificada")
+                print("Reaproveitando a montagem já pronta, sem remontar as fontes.",flush=True)
         else:
             session=private_dir(work/("session-"+secrets.token_hex(16)),create=True)
             project,scratch=prepare_new(session,revision,bootstrap_cache=bootstrap_cache)
@@ -206,7 +226,7 @@ def main(revision, *, bootstrap_protocol=None, project_cache=None):
         owner=read_json(candidates[0]/OWNER)
         validate_source(source)
         validate_owner(source,owner)
-        require(source["revision"]==revision and candidates[0].name==PREFIX+owner["nonce"],
+        require(source["revision"]==work_revision and candidates[0].name==PREFIX+owner["nonce"],
                 "revisão/identidade da oficina não confere")
         if not current:
             write_private(active,dict(schema=1,revision=revision,session=session.name))
@@ -245,8 +265,10 @@ if __name__=="__main__":
     parser.add_argument("revision")
     parser.add_argument("--bootstrap-protocol",type=int)
     parser.add_argument("--project-cache",type=Path)
+    parser.add_argument("--resume-4259-workshop",action="store_true")
     args=parser.parse_args()
     try:
-        main(args.revision,bootstrap_protocol=args.bootstrap_protocol,project_cache=args.project_cache)
+        main(args.revision,bootstrap_protocol=args.bootstrap_protocol,project_cache=args.project_cache,
+             resume_prepared=args.resume_4259_workshop)
     except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
         raise SystemExit("Oficina não concluída: "+str(exc))

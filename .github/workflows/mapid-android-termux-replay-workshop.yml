@@ -1,0 +1,22 @@
+name: "Android MapID - resume the private prepared 4259 workshop"
+on:
+  push:
+    branches: [qa/mapid-android-termux-resume-prepared]
+    paths: ['.github/workflows/mapid-android-termux-replay-workshop.yml']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-termux-resume-prepared'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: >-
+          python3 -m unittest -v
+          qa.mapid_lab.test_android_integrated_resume_prepared
+          qa.mapid_lab.test_android_integrated_termux_finalize
+          qa.mapid_lab.test_android_integrated_usability_next
+          qa.mapid_lab.test_android_integrated_candidate_publish
