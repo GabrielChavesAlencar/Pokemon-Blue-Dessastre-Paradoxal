@@ -30,7 +30,9 @@ for _index,name,packed in loads(scripts):
         item_sections.append(ruby)
 assert len(item_sections)==1
 item=item_sections[0]
-assert re.search(rb"def is_HM\?[^\n]*\n\s*(?:return\s+)?(?:@)?field_use\s*==\s*4\b",item)
+hm=re.search(rb"(?m)^([ \t]*)def is_HM\?(?:[ \t]*;|[^\r\n]*\r?\n)(.*?)(?:^\1end\b|;[ \t]*end\b)",item,re.S|re.M)
+assert hm, "native item section exposes no is_HM? definition"
+assert re.search(rb"\bfield_use\s*==\s*4\b",hm[2]), "native reusable-HM discriminator differs"
 assert re.search(rb"\battr_reader\s+:field_use\b",item)
 assert re.search(rb"\battr_reader\s+:move\b",item)
-print("JOHTO_JV23_STOCK_DEC28_HM03_SURF_FIELD4_POCKET9; exact PBS and Script blobs; 0 actor or route binds")
+print("JOHTO_JV23_STOCK_DECADES_308_HM03_SURF_FIELD4_POCKET9; exact PBS and Script blobs; 0 actor or route binds")
