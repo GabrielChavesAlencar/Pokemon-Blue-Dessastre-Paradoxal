@@ -69,8 +69,10 @@ def inspect(layers):
          "a shoreline arm is cut off or a landmark is not sandy")
     # Two independent approaches around the footprint; the original northern
     # back-of-tower landmark must not rely on entering the building.
-    west_turn=rectangle((33,9,33,12))
-    east_turn=rectangle((39,9,39,12))
+    west_turn=rectangle((1,9,33,12))
+    east_turn=rectangle((39,9,W-2,12))
+    need(LANDMARKS[1] not in distances(WEST_STAND,dry-west_turn-east_turn),
+         "tower traverse has an unreviewed third path")
     for cut in (west_turn,east_turn):
         need(LANDMARKS[1] in distances(WEST_STAND,dry-cut),"rear of tower has only one approach")
     need(all(distances(p,dry)[WEST_STAND]==reach[p] for p in LANDMARKS),"one-way beach route")
