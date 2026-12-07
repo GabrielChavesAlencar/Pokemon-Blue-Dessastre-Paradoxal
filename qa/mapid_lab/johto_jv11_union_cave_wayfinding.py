@@ -91,8 +91,15 @@ def patch(game,source,payload,claims,scenario):
     require(text(palette[oldslot].attrs["@tileset_name"])=="BLUE_JOHTO_PREVIEW_Caves" and
             len(stage_room.attrs["@events"])==len(outside.attrs["@events"])==2,
             "cave atlas or verified dual-mouth triggers differ")
-    geom=union.geo.Ground(stage_room,palette)
-    union.checked_geometry(union.geo.Ground(outside,palette),geom)
+    # This read-only terrain helper deliberately accepts geometry-only input.
+    # Keep and compare the real room/events separately; strip them only in the
+    # temporary terrain-view argument for the baseline and candidate.
+    def ground(room,tiles):
+        geometry_view=deepcopy(room)
+        geometry_view.attrs["@events"]={}
+        return union.geo.Ground(geometry_view,tiles)
+    geom=ground(stage_room,palette)
+    union.checked_geometry(ground(outside,palette),geom)
     start,other=union.NORTH_APRON,union.SOUTH_APRON
     door={union.NORTH_OUT,union.SOUTH_OUT,start,other}
     raw=stage_room.attrs["@data"].data
@@ -141,7 +148,7 @@ def patch(game,source,payload,claims,scenario):
     candidate.attrs["@data"].data=struct.pack("<5I",3,*shape,len(new))+struct.pack(f"<{len(new)}H",*new)
     binary=encode(candidate,classes)
     read=loads(binary)
-    altered=union.geo.Ground(read,p2)
+    altered=ground(read,p2)
     require(all(sig[a]==sig2[b] for a,b in zip(old,new,strict=True)) and
             {i for i,(a,b) in enumerate(zip(old,new,strict=True)) if a!=b}==chosen.keys() and
             all(v==read.attrs[k] for k,v in stage_room.attrs.items() if k not in ("@data","@tileset_id")) and
