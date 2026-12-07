@@ -1,0 +1,33 @@
+name: Unova MapID Windows - montagem autenticada da fonte
+on:
+  push:
+    branches: [qa/mapid-unova-windows-consolidated]
+    paths:
+      - '.github/workflows/mapid-unova-windows-authenticated-source.yml'
+      - 'qa/mapid_lab/unova_windows_authenticated_source.py'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: windows-2022
+    timeout-minutes: 46
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2bc0738373347c90df48e13481d2ef05a7dc2d12
+          path: _unova-author
+          sparse-checkout: qa/unova_campaign
+          persist-credentials: false
+      - name: Montar a fonte no runner descartavel, sem Game.exe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:Path = "$env:ProgramFiles\7-Zip;$env:Path"
+          python qa/mapid_lab/unova_windows_authenticated_source.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
