@@ -1,0 +1,20 @@
+name: Android handoff fstat diagnostic and exact digest proposal
+on:
+  push:
+    branches:
+      - qa/mapid-android-shared-readback-timestamp-proposal
+    paths:
+      - 'qa/mapid_lab/*android_handoff_readback_proposal*'
+      - .github/workflows/mapid-android-shared-readback-timestamp-proposal.yml
+permissions:
+  contents: read
+jobs:
+  simulated-file-views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reproduce the old error with exact bytes and a simulated named-stat lag
+        run: python3 -m unittest -v qa.mapid_lab.test_android_handoff_readback_proposal
