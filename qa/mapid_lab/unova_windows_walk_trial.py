@@ -24,7 +24,9 @@ def runtime_archive(raw, nonce):
   begin
     load "Data/blue-unova-walk-trial.rb"
   rescue Exception => e
+    File.binwrite(File.join(ENV.fetch("BLUE_UNOVA_WALK_PROFILE"), "error.txt"), e.full_message)
     warn e.full_message
+    STDERR.flush
     exit! 1
   end
   exit! 0
@@ -91,7 +93,13 @@ def prove_walk(game,tmp,mesa,edges):
                 phase=last.read_text(encoding="ascii") if last.is_file() else "before main"
                 raise RuntimeError("Unova "+mode+" timed out at "+phase+"\n"+
                                    path.read_text(encoding="utf-8",errors="replace")[-7500:]) from None
-            need(result==0,path.read_text(encoding="utf-8",errors="replace")[-7500:])
+            if result!=0:
+                phase_path=profile/"stage.txt"
+                error_path=profile/"error.txt"
+                phase=phase_path.read_text(encoding="ascii") if phase_path.is_file() else "before main"
+                detail=error_path.read_text(encoding="utf-8",errors="replace") if error_path.is_file() else ""
+                raise RuntimeError(f"Unova {mode} status {result} at {phase}\n"+detail[:7500]+"\n"+
+                                   path.read_text(encoding="utf-8",errors="replace")[-7500:])
             receipt=(profile/(mode+".txt")).read_text(encoding="ascii").splitlines()
             need(receipt and receipt[0]==nonce and receipt[1]==mode,"missing native walk or cold-reload receipt")
             files=list((profile/"saves").iterdir())

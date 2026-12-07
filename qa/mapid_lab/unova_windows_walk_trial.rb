@@ -70,6 +70,8 @@ end
 begin
   BlueUnova992Walk.run
 rescue Exception => e
+  File.binwrite(File.join(ENV.fetch("BLUE_UNOVA_WALK_PROFILE"),"error.txt"),e.full_message)
   warn e.full_message
+  STDERR.flush
   exit! 1
 end
