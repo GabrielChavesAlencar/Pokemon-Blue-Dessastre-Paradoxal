@@ -140,7 +140,7 @@ class HanoSeamChecks(unittest.TestCase):
         self.assertEqual(r["counterfactual_path"],(STANDS[0],*EDGES,STANDS[1]))
         self.assertEqual(r["walkable_each_side_when_closed"],[318,656])
         self.assertEqual((r["reachable_in_simulation"],r["contact_steps_each_way"]),(976,3))
-        self.assertEqual(r["round_trip_steps_to_west_and_east_landmarks"],[46,49])
+        self.assertEqual(r["steps_crossing_to_west_and_east_landmarks"],[46,49])
 
     def test_reject_gap_overlap_or_misaligned_shore(self):
         for origin in ((45,0),(47,0),(46,1),(46,-1)):
