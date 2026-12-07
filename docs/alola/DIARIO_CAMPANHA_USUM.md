@@ -90,3 +90,9 @@ Regra Ruby e testes de fonte para exigir recibo da primeira luta com Hau, cura p
 1 de 10 fases do roadmap fechada neste ramo (AL00, auditoria); faltam 9 (AL01–AL09). AL01, Melemele, está em andamento. Separe regra implementada, validação isolada no motor e integração à campanha distribuída. Não compute percentual de trabalho pela contagem de commits ou mapas de referência.
 
 A primeira [rodada de fonte 47899681795](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47899681795) falhou na inicialização do GitHub Actions, sem criar jobs. O GitHub recusou a reexecução do ID original. A nova rodada mantém a mesma regra e acrescenta controles negativos de outro dono e de outra edição; nenhuma prova no motor foi iniciada.
+
+AL01l: no computador de trabalho do Dot, Ruby 3.3 executou 4 testes e 146 verificações sem falhas, incluindo dono/edição incorretos e desfechos que não liberam a cena. A revisão `2af2f6b31266bcf286fafec02b76d12c0e48abb2` não teve execução de Actions registrada até esta checagem; a aprovação local é de fonte, não do motor.
+
+### AL01m — tentativa nativa do Spearow (ponte fechada)
+
+Workflow Windows isolado com verificação da regra antes do teste. Mantém a mesma sessão que concluiu o primeiro Hau, chega a Mahalo de ensaio, testa só o combate selvagem com um Spearow original e exige decisão nativa e o pássaro derrotado. O evento temporário é por ação em coordenada de **ensaio** fora da ponte; sem cena, pedra, Ruínas, novo MapID, sprites publicados ou saves. A travessia continua voltando pela rota já testada. Nenhum resultado de Game.exe foi obtido antes deste envio.
