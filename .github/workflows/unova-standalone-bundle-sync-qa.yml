@@ -1,0 +1,50 @@
+name: Unova standalone - sincronização de fontes sem publicação
+on:
+  push:
+    branches: [qa/unova-standalone-bundle-sync-11f8]
+    paths:
+      - RUN_UNOVA_MAPIDS.bat
+      - 'qa/unova_standalone_sync/**'
+      - '.github/workflows/unova-standalone-bundle-sync-qa.yml'
+permissions:
+  contents: read
+jobs:
+  portable-parity:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/unova-standalone-bundle-sync-11f8'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 11f8c81700e617dc778f5730cd1f686ac5196dfb
+          path: sync-baseline
+          persist-credentials: false
+      - name: Reproduzir a divergência, verificar dry-run e reconstruir sem alterar a base
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/unova-standalone-sync.XXXXXX")"
+          test "$(git -C sync-baseline rev-parse HEAD)" = "11f8c81700e617dc778f5730cd1f686ac5196dfb"
+          test "$(git -C sync-baseline rev-parse HEAD:RUN_UNOVA_MAPIDS.bat)" = '1ef4cc17ad78532acce91c6bd110ef49a2f4100c'
+          if (cd sync-baseline && python3 tests/test_unova_standalone_bat.py StandaloneBatTests.test_03_embedded_files_same_as_repository) > "$work/before.log" 2>&1; then
+            echo 'A fonte de base não reproduziu a divergência esperada' >&2; exit 1
+          fi
+          grep -F "(name='scripts/regions/install_hoenn.py')" "$work/before.log"
+          grep -F "(name='scripts/regions/sinnoh_shared.py')" "$work/before.log"
+          grep -F 'FAILED (failures=2)' "$work/before.log"
+          python3 qa/unova_standalone_sync/sync_payload.py --source-root sync-baseline
+          git -C sync-baseline diff --exit-code
+          python3 qa/unova_standalone_sync/sync_payload.py --source-root sync-baseline --output "$work/recreated.bat"
+          cmp RUN_UNOVA_MAPIDS.bat "$work/recreated.bat"
+          git -C sync-baseline diff --exit-code
+          python3 qa/unova_standalone_sync/sync_payload.py --source-root . --output "$work/idempotent.bat"
+          cmp RUN_UNOVA_MAPIDS.bat "$work/idempotent.bat"
+          cmp tests/test_unova_standalone_bat.py sync-baseline/tests/test_unova_standalone_bat.py
+          python3 -m unittest discover -s tests -p 'test_unova_standalone_bat.py' -v
+          echo 'UNOVA_STANDALONE_TWO_SOURCES_SYNC_QA_ONLY_OK native=false released=false'
