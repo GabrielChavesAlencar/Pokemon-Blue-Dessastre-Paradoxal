@@ -22,7 +22,7 @@ ORIGIN = "https://www.enls.eu/prelooped/downloads/HGSS/HGSS%20128%20Union%20Cave
 SIZE = 4_720_155
 SHA = "c7b3514cd9fd876a81989f3178d0209c74586747d6952b9da8d08b72420a99c7"
 SOURCE_MAP = "Data/Map130.rxdata"
-MAP_SHA = "cb18430b7b5314c78682e6bfa79e8f87af897f9012b6a6172a051b118f043db7"
+MAP_SHA = "cb18430b7b5314c78682e6bfa79e8f87af837f9012b6a6172a051b118f043db7"
 
 
 def exactly_author_download():
