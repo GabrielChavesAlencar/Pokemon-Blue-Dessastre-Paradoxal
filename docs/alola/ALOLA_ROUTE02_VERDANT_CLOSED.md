@@ -1,0 +1,7 @@
+# Aproximação de Verdant dentro da Rota 2 (QA)
+
+O [mapa de Ultra Sun/Moon](https://www.media.pokekalos.fr/img/jeux/usul/guide/route-2.png) distingue a passagem de Rota 3 da entrada de Verdant. A [gravação direta Ultra Moon](https://www.youtube.com/watch?v=Da9V-pZgH3s) descreve a posição nordeste. A [referência do percurso junto ao Centro](https://www.pokeballinsider.com/pokemon-ultra-sun-ultra-moon-walkthrough/verdant-cavern/) ajuda a delimitar a dobra à direita. As fontes orientam posição relativa, não coordenadas, escala, eventual portal nem um quadro exato da transição. Nenhuma imagem ou geometria externa é copiada; só piso e pedra de Kanto são usados.
+
+Na [Rota 2 autorada](../../qa/mapid_lab/alola_route02_layout.json), a derivação seca de **6011** parte do caminho alto em (23,5), dobra a nordeste e encontra a face fechada (36,2) a partir do ponto de aproximação (36,3). O cap norte de 6012 e os acessos anteriores conservam suas células e distâncias. Não foi adicionado Centro, hélice, pulo de barranco, água ou ator. O [interior 6032](ALOLA_VERDANT_TRIAL_GALLERY.md) fica byte por byte como no teste anterior, inclusive a boca de Rota 2 e a saída da Câmara Totem fechadas. As paletas Outside e Caves são conferidas na fonte oficial de Kanto.
+
+A conexão real ainda depende de comprovar a transição e o retorno no motor, de uma montagem autorizada e do produtor de campanha de Ilima. Zero eventos, transferências, recibos ou novos IDs. Nada foi instalado ou executado no jogo.
