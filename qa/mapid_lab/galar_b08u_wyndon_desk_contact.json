@@ -1,0 +1,75 @@
+{
+  "schema": "blue-galar-wyndon-public-desk-contact-source-v1",
+  "status": "inert_physical_contact_preflight",
+  "map_id": null,
+  "npc_id": null,
+  "enabled": false,
+  "registration_receipt": null,
+  "original": {
+    "primary_capture": "https://www.youtube.com/watch?v=QY43L3REPxY",
+    "foyer_capture": "https://www.supersoluce.com/sites/default/files/node/2802345/soluce-pokemon-epee-bouclier-winscor-015.jpg",
+    "corroboration": "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/the-champion-cup/wyndon-stadium-semifinals",
+    "round_scope": "initial_semifinals",
+    "action": "manual_staff_desk_contact_before_locker",
+    "other_desk_phase": "finals_separate_b08k"
+  },
+  "foyer": {
+    "sha256": "337a1f2052a3c4fc9d73de397a8af9dfa0660f77dcc89555f68b800d48c990a0",
+    "public_door_run": 47832400174,
+    "nominations_run": 47835755253,
+    "public_arrival": [
+      30,
+      37
+    ],
+    "public_action_stance": [
+      30,
+      21
+    ],
+    "required_facing": 8,
+    "desk_cap": [
+      30,
+      20
+    ],
+    "hypothetical_second_cell": [
+      30,
+      19
+    ],
+    "second_cell_is_not_actor_binding": true,
+    "side_gate_caps": [
+      [
+        19,
+        7
+      ],
+      [
+        41,
+        7
+      ]
+    ],
+    "ground_map_changes": 0
+  },
+  "candidate_source_asset": {
+    "field": "Graphics/Characters/NPC_SWSH_LeagueStaff_Man.png",
+    "git_blob": "196dbe6bf2a2d788f6e7f54ea02b9c8c0ed4da0e",
+    "stock_trainer_type": "GALARIAN_SWSH_LEAGUESTAFF_MAN",
+    "use_stock_trainer_battle": false,
+    "bind_field_sprite": false
+  },
+  "still_blocked": [
+    "real_foyer_map_and_reception_event_ownership",
+    "authorized_asset_scene_binding_and_actor_pose",
+    "full_raw_counter_bit_or_separately_audited_local_contact",
+    "explicit_round_readiness_and_acceptance_in_owner_runtime"
+  ],
+  "excludes": [
+    "automatic_registration_on_arrival",
+    "Hop_as_clerk",
+    "Ball_Guy_as_clerk",
+    "hotel_clerk",
+    "east_gate",
+    "west_gate",
+    "locker_travel",
+    "pitch",
+    "finals",
+    "battles"
+  ]
+}

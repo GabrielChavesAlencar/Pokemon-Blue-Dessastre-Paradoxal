@@ -1,0 +1,37 @@
+name: Galar B08u - exact public reception clerk action prerequisite
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08u-wyndon-reception-desk-contact]
+    paths:
+      - 'qa/mapid_lab/galar_b08u_wyndon_desk_contact.py'
+      - 'qa/mapid_lab/galar_b08u_wyndon_desk_contact.json'
+      - '.github/workflows/mapid-galar-b08u-wyndon-desk-contact.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08u-wyndon-reception-desk-contact'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Verify physical desk and exact stock contact rules without mounting any map or NPC
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/b08u-XXXXXX")"
+          python3 -m venv "$RUNNER_TEMP/b08u-venv"
+          "$RUNNER_TEMP/b08u-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          base=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          get() { curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 3000000 "$1" -o "$2"; }
+          get "$base/Data/Scripts.rxdata" "$tmp/Scripts.rxdata"
+          get "$base/Graphics/Characters/NPC_SWSH_LeagueStaff_Man.png" "$tmp/staff.png"
+          for name in trainer_types_CTPBS.txt trainers.txt trainers_story_mode.txt trainers_battle_mode.txt; do
+            get "$base/PBS/$name" "$tmp/$name"
+          done
+          PYTHONPATH="$PWD" "$RUNNER_TEMP/b08u-venv/bin/python" -B qa/mapid_lab/galar_b08u_wyndon_desk_contact.py "$tmp"
