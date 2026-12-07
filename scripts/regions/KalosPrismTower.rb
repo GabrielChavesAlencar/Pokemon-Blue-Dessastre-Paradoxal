@@ -4,6 +4,7 @@ module BlueKalosPrismTower
   READY_VALUE = "BLUE_KALOS_PRISM_TOWER_V1_READY".freeze
   REGION = "KALOS".freeze
   BADGE = "VOLTAGE".freeze
+  CLEMONT_EVENT = [5153, 2901, "KALOS_LEADER_CLEMONT", 10, 4].freeze
   CORRECT = [2, 0, 2, 1].freeze
   QUIZ_EVENTS = [
     [2901, "KALOS_PRISM_BONNIE_ONE", 7, 18].freeze,
@@ -143,7 +144,20 @@ module BlueKalosPrismTower
     end
   end
 
-  def self.thunderbolt(local)
+  def self.clemont_contact?(local, state, map, actor, player, leader)
+    return false unless local && flags.equal?(local) && BlueKalosOpening.regional_state.equal?(state) &&
+                        arena_open? && map && $game_map.equal?(map) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player) && leader
+    id, slot, name, x, y = CLEMONT_EVENT
+    events = map.events if map.respond_to?(:events)
+    !!(map.map_id == id && events.is_a?(Hash) && events[slot].equal?(leader) &&
+       leader.id == slot && leader.map_id == id && leader.name == name &&
+       [leader.x, leader.y] == [x, y] && actor.pbFacingEvent(true).equal?(leader))
+  end
+
+  def self.thunderbolt(local, bag, context)
+    return false unless bag && $bag.equal?(bag) && clemont_contact?(*context) && voltage_open?
     return false if local["prism_tm24_received"] == true
     tm = GameData::Item.try_get(:TM24)
     return false unless tm && tm.respond_to?(:move) && tm.move == :THUNDERBOLT
@@ -151,6 +165,7 @@ module BlueKalosPrismTower
       pbMessage(_INTL("Clemont: Volte quando houver espaço para esta MT."))
       return false
     end
+    return false unless $bag.equal?(bag) && clemont_contact?(*context) && voltage_open?
     local["prism_tm24_received"] = true
     true
   end
@@ -163,24 +178,45 @@ module BlueKalosPrismTower
   end
 
   def self.clemont
-    local = flags
-    return false unless local && arena_open? && defined?(BlueRegions)
-    state = BlueKalosOpening.regional_state
-    return false unless state && BlueRegions.known?(REGION) && BlueRegions.unlocked(state).include?(REGION) &&
+    return false if @clemont_active
+    local, state = flags, BlueKalosOpening.regional_state
+    map, actor, player, bag = $game_map, $game_player, $player, $bag
+    events = map.events if map && map.respond_to?(:events)
+    leader = events[CLEMONT_EVENT[1]] if events.is_a?(Hash)
+    context = [local, state, map, actor, player, leader]
+    return false unless clemont_contact?(*context) && defined?(BlueRegions) &&
+                        state && BlueRegions.known?(REGION) && BlueRegions.unlocked(state).include?(REGION) &&
                         state["achievements"].is_a?(Hash) && BlueRegions.info(REGION)["milestones"].include?(BADGE)
-    old = state["achievements"][REGION]
-    return false unless old.nil? || old.is_a?(Array)
-    if BlueRegions.local_achievements(state, REGION).include?(BADGE)
-      return thunderbolt(local) if voltage_open? && local["prism_tm24_received"] != true
-      return false
+    ledger = state["achievements"]
+    badges = ledger[REGION]
+    expected = BlueRegions.info(REGION)["milestones"]
+    return false unless badges.nil? || (badges.is_a?(Array) && badges.uniq == badges &&
+                                        badges.all? { |key| expected.include?(key) })
+    original = badges&.dup
+    @clemont_active = true
+    begin
+      if BlueRegions.local_achievements(state, REGION).include?(BADGE)
+        return thunderbolt(local, bag, context) if voltage_open? && local["prism_tm24_received"] != true
+        return false
+      end
+      # A missing badge must not regrant a contradictory old win.
+      return false if local["prism_clemont_won"] == true
+      pbMessage(_INTL("Clemont: Vamos colocar sua estratégia à prova!"))
+      return false unless clemont_contact?(*context) && state["achievements"].equal?(ledger) &&
+                          ledger[REGION].equal?(badges) && ledger[REGION] == original &&
+                          local["prism_clemont_won"] != true
+      return false unless native_win?(:BLUE_KALOS_PRISM_LEADER, "Clemont") && clemont_contact?(*context) &&
+                          state["achievements"].equal?(ledger) && ledger[REGION].equal?(badges) &&
+                          ledger[REGION] == original && local["prism_clemont_won"] != true
+      return false unless BlueRegions.award(state, REGION, BADGE) == true
+      local["prism_clemont_won"] = true
+      pbMessage(_INTL("Clemont: Você conquistou a Insígnia Voltage!"))
+      thunderbolt(local, bag, context)
+      true
+    ensure
+      @clemont_active = false
     end
-    pbMessage(_INTL("Clemont: Vamos colocar sua estratégia à prova!"))
-    return false unless native_win?(:BLUE_KALOS_PRISM_LEADER, "Clemont") && flags.equal?(local) &&
-                        BlueKalosOpening.regional_state.equal?(state) && arena_open?
-    return false unless BlueRegions.award(state, REGION, BADGE) == true
-    local["prism_clemont_won"] = true
-    pbMessage(_INTL("Clemont: Você conquistou a Insígnia Voltage!"))
-    thunderbolt(local)
-    true
   end
+
+  private_class_method :clemont_contact?, :thunderbolt
 end

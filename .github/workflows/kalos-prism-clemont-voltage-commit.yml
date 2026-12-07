@@ -1,0 +1,39 @@
+name: "Kalos Torre Prisma - vitória válida e Insígnia Voltage"
+on:
+  push:
+    branches: [qa/kalos-prism-clemont-voltage-commit]
+    paths:
+      - 'scripts/regions/KalosPrismTower.rb'
+      - 'tests/kalos_prism_clemont_commit*'
+      - '.github/workflows/kalos-prism-clemont-voltage-commit.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions
+            scripts/battle_polish/Regions.rb
+            server
+            site/public/data/regions.json
+            tests/kalos_prism_clemont_commit.py
+            tests/kalos_prism_clemont_commit.rb
+          sparse-checkout-cone-mode: false
+      - name: Compilar evento autoral e conferir concessão com registro regional real
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/kalos-prism-catalog.json"
+          actor="$RUNNER_TEMP/kalos-clemont-event.json"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          PYTHONPATH=.:scripts/regions python3 -B tests/kalos_prism_clemont_commit.py "$pin" "$actor"
+          ruby -c scripts/regions/KalosPrismTower.rb
+          ruby tests/kalos_prism_clemont_commit.rb "$actor"
