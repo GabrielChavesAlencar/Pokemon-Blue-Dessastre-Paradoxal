@@ -1,0 +1,41 @@
+name: "MapID Android - check official recovery download and old-workshop CLI"
+on:
+  push:
+    branches: [qa/mapid-android-termux-resume-prepared]
+    paths: ['.github/workflows/mapid-android-termux-recovery-pin.yml']
+permissions:
+  contents: read
+jobs:
+  pin:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-termux-resume-prepared'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify the separate recovery command and no-source-rebuild argument
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import runpy, shutil, subprocess, sys, tempfile
+          from unittest.mock import patch
+          c=runpy.run_path('downloads/android-mapid/RECUPERAR-MAPID-ANDROID-INTEGRADO.py')
+          pin=c['PINNED_REVISION']
+          assert pin=='033e4d377435cfe8f0a1537d39b6dcc9a74378a6'
+          with tempfile.TemporaryDirectory(prefix='mapid-recovery-pin-') as tmp:
+              root=Path(tmp).resolve()
+              with c['one_session'](root,pin):
+                  checkout,reused=c['checkout_owned'](root,pin,c['Git'](shutil.which('git')))
+                  assert not reused
+                  output=subprocess.check_output([sys.executable,'-E','-s','-B','-m',c['ENTRY'],'--help'],
+                                                 text=True,timeout=45,cwd=checkout)
+                  assert "--resume-4259-workshop" in output
+                  with patch('subprocess.run') as fake:
+                      fake.return_value.returncode=0
+                      assert c['invoke_core'](checkout,pin)==0
+                      args=fake.call_args.args[0]
+                      assert args[-6:]==[pin,'--bootstrap-protocol','1','--project-cache',str(checkout),'--resume-4259-workshop']
+          print('MAPID_RECOVERY_PIN_OK fetched_exact_core_only=true native=false')
+          PY
