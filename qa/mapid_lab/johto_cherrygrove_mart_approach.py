@@ -67,17 +67,22 @@ def test(parts):
     protected={SHOP,*ANCHORS}|{(e.attrs["@x"],e.attrs["@y"]) for e in original.attrs["@events"].values()}
     need(not protected&ENVELOPE,"shop corridor overlaps an existing gate/event")
     footprint=tuple(g.cells[SHOP[1]*w+SHOP[0]+z*n] for z in range(3))
-    # The reference identifies the real existing facade tile; require a
-    # standard nonwalkable authored building stack, not an empty lane label.
-    need(any(t>=384 and g.flags[t]&15 for t in footprint) and not g.plain(SHOP),
-         "no definitive existing upper shop facade/door stack")
+    # The established shop's trigger is Player Touch, so a passable
+    # threshold is valid. Require the foreground façade frame in the exact
+    # donor art around it; do not open or step through the threshold itself.
+    surround=[[x,y,[g.cells[y*w+x+z*n] for z in range(3)]]
+              for y in range(8,11) for x in range(68,72)]
+    print("JOHTO_MART_AUTHORED_FACADE "+json.dumps({"shop_stack":footprint,
+          "passable_threshold_before":g.plain(SHOP),"authored_facade_frame":surround},sort_keys=True),flush=True)
+    need(len({t for x,y,stack in surround for t in stack if t>=384})>=3,
+         "no definitive existing upper shop facade/door frame")
     prior_reach=terrain.walk(g,ARRIVE,(SHOP,))
     prior_from_town=terrain.walk(g,(52,24),(SHOP,))
     need(OUTSIDE not in prior_reach and OUTSIDE not in prior_from_town and
          all(p in prior_reach for p in (ENTRY,(52,24),(44,0))) and (85,24) not in prior_reach,
          "documented path is not blocked or native safety checks differ")
     starters={p for p in ((69,22),(70,22)) if p in prior_reach and g.plain(p)}
-    need(starters,"no preexisting passable east-lane tile at the authored mouth of the envelope")
+
     pic=Image.open(BytesIO(parts[ART])).convert("RGBA")
     def cert_tree(t):
         if not (384<=t<384+pic.height//32*8 and g.flags[t]&15==15 and g.terrain[t] in (0,2)):
@@ -112,6 +117,7 @@ def test(parts):
                               else [t for _,t in eligible[(x,y)]]]
                              for x,y in sorted(ENVELOPE)],
           "original_front_reachable_from_route29":False},sort_keys=True),flush=True)
+    need(starters,"no preexisting passable east-lane tile at the authored mouth of the envelope")
     def record(columns):
         ordered=[(columns[0],11)]
         for m in range(1,len(columns)):
@@ -140,7 +146,7 @@ def test(parts):
         after=terrain.walk(g2,ARRIVE,(SHOP,))
         from_town=terrain.walk(g2,(52,24),(SHOP,))
         if (OUTSIDE not in after or OUTSIDE not in from_town or
-                not all(g2.plain(p) for p in walk) or g2.plain(SHOP) or
+                not all(g2.plain(p) for p in walk) or g2.plain(SHOP)!=g.plain(SHOP) or
                 after.keys()-ENVELOPE!=prior_reach.keys()-ENVELOPE or
                 from_town.keys()-ENVELOPE!=prior_from_town.keys()-ENVELOPE or
                 any(g.steps(a,b)!=g2.steps(a,b) for a,b in
