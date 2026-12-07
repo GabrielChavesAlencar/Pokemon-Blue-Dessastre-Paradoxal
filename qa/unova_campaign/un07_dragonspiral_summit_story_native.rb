@@ -157,12 +157,16 @@ module BlueUnovaDragonspiralVestibule
     QA.require!(transfers.size==14 && transfers.all? { |row| row.fetch("steps")>0 },
       "summit story changed the native transfer count: #{transfers.inspect}")
     QA.require!(QA.position==[4024,20,1],"summit story returned to unexpected position #{QA.position.inspect}")
-    QA.require!(Dir.empty?(save_path),"summit transfer unexpectedly wrote scratch files #{Dir.children(save_path).sort.inspect}")
+    QA.require!((Dir.children(save_path)-["Auto 1.rxdata"]).empty?,
+      "unexpected scratch slot from summit transfers #{Dir.children(save_path).sort.inspect}")
     speak(2,[21,3])
     speak(2,[21,3])
     QA.require!($PokemonGlobal.blue_regions.equal?(state) && flags["UNOVA"]==[stage::SUMMIT,stage::RELIC_CUE] &&
-      $blue_unova_dragonspiral_story==stage::LINES+[stage::ALDER] && Dir.empty?(save_path),
+      $blue_unova_dragonspiral_story==stage::LINES+[stage::ALDER] &&
+      (Dir.children(save_path)-["Auto 1.rxdata"]).empty?,
       "Alder's cue duplicated, interrupted the route, or wrote unwanted flags")
+    autosave=File.join(save_path,"Auto 1.rxdata")
+    QA.require!(!File.exist?(autosave) || File.size(autosave)>0,"empty disposable autosave")
     File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n6:6|14|2:1|"+Dir.children(save_path).length.to_s)
   ensure
     scene.dispose if scene

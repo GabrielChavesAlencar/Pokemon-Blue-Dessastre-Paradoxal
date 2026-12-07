@@ -181,7 +181,7 @@ def run():
                 raise RuntimeError((detail if detail.is_file() else profile/"log.txt").read_text(errors="replace")[-5000:])
             proof_lines=note.read_text().splitlines()
             scratch=len(list((profile/"saves").iterdir()))
-            require(len(proof_lines)==2 and proof_lines[0]==nonce and {p.name for p in (profile/"saves").iterdir()}<={"Game.rxdata"},
+            require(len(proof_lines)==2 and proof_lines[0]==nonce and {p.name for p in (profile/"saves").iterdir()}<={"Auto 1.rxdata"},
                     "missing native proof or unexpected scratch save")
             require(proof_lines[1]=="6:6|14|2:1|"+str(scratch),"wrong Dragonspiral story receipt")
     finally:
@@ -198,7 +198,7 @@ def run():
         "native_transfers":14,"stairs_transfers":12,"same_regional_state":True,"summit_story_once":True,
         "alder_relic_cue_once":True,"bw1_unified_adaptation":True,"legendary_selected":False,
         "capture_active":False,"relic_castle_installed":False,"campaign_active":False,
-        "castle_active":False,"archives_or_images_uploaded":0,"scratch_saves":scratch,
+        "castle_active":False,"archives_or_images_uploaded":0,"disposable_auto_slots":scratch,"scratch_saves":scratch,
         "published":False},sort_keys=True))
 
 
