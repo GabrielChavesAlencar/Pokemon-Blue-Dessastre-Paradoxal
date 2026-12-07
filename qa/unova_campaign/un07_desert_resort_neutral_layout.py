@@ -37,7 +37,7 @@ def probe(archive,*,detached=None):
     maps=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     for key,mid in (("desert_resort",4016),("relic_castle",4046),("nacrene_city",4035),("ns_castle",4040)):
         row=maps["unova:bw:"+key]
-        require((row["owner"],row["id"],row["state"])==(mid,"unova","reserved"),"wrong Desert Resort or Relic reference")
+        require((row["owner"],row["id"],row["state"])==("unova",mid,"reserved"),"wrong Desert Resort or Relic reference")
     src,palette=source_cases(archive)
     c=src["tiles"]
     types={0:0,GRASS:c["grass"]["tile"],PATH:c["path"]["tile"],WATER:c["water_barrier"]["tile"],
