@@ -10,14 +10,17 @@ from pathlib import Path
 import shutil
 import struct
 import sys
+import time
+from urllib.error import URLError
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(PROJECT), str(PROJECT / "scripts/regions")]
 from qa.unified_campaign import johto_author_geometry as geometry
 from qa.unified_campaign import johto_author_new_bark as opening
 from qa.unified_campaign import johto_author_preview as preview
+from qa.unified_campaign import johto_author_source as source
 from build_johto_events import EVENT_CLASSES
-from build_johto_elm_lab_v1 import APPROACH, BALLS, ELM, DOOR, FROM_TOWN, decode_png, encode_png, table_values
+from build_johto_elm_lab_v1 import APPROACH, BALLS, ELM, DOOR, FROM_TOWN, decode_png, encode_png, lab_tileset_png, table_values
 from johto_elm_mapid_export import LAB_GRAPHIC, ROOM_PRE_REBASE_SHA
 from johto_elm_qa_composition import ART_SHA, compose, exact_lab_art
 from server.ruby_marshal import loads, text
@@ -112,6 +115,22 @@ def candidate(raw, palette_blob, art, art_sources):
             "final_map1074_binary_checked": False, "gameplay_tested": False}
 
 
+def fetch_exact_author_archive():
+    # Treat a network timeout as transport only; never retry HTTP denial,
+    # unexpected content, or a hash mismatch as if it were transient.
+    for attempt in range(1, 4):
+        try:
+            return source.download()
+        except (TimeoutError, URLError) as error:
+            cause = getattr(error, "reason", error)
+            if not isinstance(cause, TimeoutError):
+                raise
+            print(f"JOHTO_JV01_AUTHOR_SOURCE_TIMEOUT attempt={attempt} exact_author_url=true", flush=True)
+            if attempt == 3:
+                raise
+            time.sleep(2 * attempt)
+
+
 def main(root):
     root = root.resolve(strict=True)
     host = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
@@ -123,7 +142,15 @@ def main(root):
     seven = Path(shutil.which("7z")).resolve(strict=True)
     read = lambda archive, members: geometry.sevenzip_reader(seven, archive, members)
     opening.check_base(root / "game")
-    geometry.prepare(root / ".blue-work", read=read)
+    arts = tuple((root / "game" / name).read_bytes() for name in (
+        "Graphics/Tilesets/Inside.png", "Graphics/Characters/Object_Ball.png"))
+    custom_control = lab_tileset_png(*arts)
+    need(exact_lab_art(custom_control, arts), "the official custom-atlas pair did not reproduce")
+    print("JOHTO_JV01_EXACT_CUSTOM_ATLAS_OK " + json.dumps({
+        "atlas_sha256": digest(custom_control), "native_decades_bytes_verified": True,
+        "reviewed_composed_room_verified": False, "assets_published": False,
+    }, sort_keys=True), flush=True)
+    geometry.prepare(root / ".blue-work", read=read, fetch=fetch_exact_author_archive)
     preview.prepare_preview(root, project=PROJECT, compact_paths=True)
     stage, receipt = opening.prepare(root, project=PROJECT, read=read, compact_paths=True)
     need(receipt["status"] == "AUTHORED_OPENING_STRUCTURAL_PREVIEW_NOT_PLAYABLE",
@@ -131,8 +158,6 @@ def main(root):
     m = json.loads((stage / "johto-stage.json").read_text(encoding="utf-8"))
     ids = {r["symbol"]: r["destination_id"] for r in m["maps"]}
     read_map = lambda role: (stage / "Data" / f"Map{ids[role]:03d}.rxdata").read_bytes()
-    arts = tuple((root / "game" / name).read_bytes() for name in (
-        "Graphics/Tilesets/Inside.png", "Graphics/Characters/Object_Ball.png"))
     art = (stage / LAB_GRAPHIC).read_bytes()
     raw = compose(lab=read_map(LAB), town=read_map(TOWN), art=art,
                   old_lab=ids[LAB], old_town=ids[TOWN],
