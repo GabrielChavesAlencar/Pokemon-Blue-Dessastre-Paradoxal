@@ -1,7 +1,7 @@
 """Private Termux driver for the integrated MapID compiler workshop.
 
-This module stages the user-run JoiPlay step. It cannot claim final installation
-or touch an old game. This checkout's authenticated launcher must pin revision.
+This module stages user-run JoiPlay compilation and an isolated candidate.
+It cannot claim a final installation or edit an old game.
 """
 import argparse
 import fcntl
@@ -22,6 +22,8 @@ from qa.mapid_lab.android_integrated_compile_receipt import SOURCE, OWNER, canon
 
 DOWNLOAD=Path("/storage/emulated/0/Download")
 TOKEN_SIZE=32
+BOOTSTRAP_CHANNEL="android-mapid-integrated-bootstrap"
+BOOTSTRAP_CACHE="BlueMapID-Android-Integrado-bootstrap"
 MAX_JSON=12_000_000
 
 
@@ -92,17 +94,48 @@ def status(download, owner):
     return "open_joiplay",target
 
 
-def prepare_new(session, revision):
+def checked_bootstrap(cache, home, revision):
+    cache=Path(cache)
+    expected=home/".cache"/BOOTSTRAP_CACHE/revision/"project"
+    require(cache==expected,"cache de inicialização não é desta revisão")
+    for path in (cache.parent.parent,cache.parent,cache,cache/".git"):
+        private_dir(path)
+    owner=read_json(cache.parent/"bootstrap-owner.json")
+    require(owner==dict(schema=1,channel=BOOTSTRAP_CHANNEL,revision=revision,origin=ORIGIN),
+            "recibo privado da inicialização não confere")
+    def read_git(*args):
+        return subprocess.check_output(["git","--no-replace-objects","-C",str(cache),*args],
+                                       text=True,timeout=30).strip()
+    require(read_git("rev-parse","--verify","HEAD")==revision and read_git("remote","get-url","origin")==ORIGIN
+            and read_git("status","--porcelain=v1","--untracked-files=all")=="",
+            "os arquivos da revisão privada foram alterados")
+    return cache
+
+
+def adopt_project(cache, project, revision):
+    require(project.is_absolute() and project.name=="project" and not project.exists() and not project.is_symlink()
+            and cache!=project and project.parent.resolve(strict=True)==project.parent,
+            "a oficina precisa de um checkout novo e separado")
+    subprocess.run(["git","--no-replace-objects","-C",str(cache),"worktree","add",
+                    "--quiet","--detach",str(project),revision],check=True,timeout=120)
+    project.chmod(0o700)
+    require(project.resolve(strict=True)==project and project.is_dir(),"checkout privado não confere")
+
+
+def prepare_new(session, revision, bootstrap_cache=None):
     project=session/"project"
     scratch=private_dir(session/"scratch",create=True)
     write_private(session/LEASE,dict(schema=1,channel=SCOPE,revision=revision,session=session.name))
-    project.mkdir(mode=0o700)
-    def git(*args, timeout=120):
-        subprocess.run(["git","--no-replace-objects","-C",str(project),*args],check=True,timeout=timeout)
-    git("init","-q")
-    git("remote","add","origin",ORIGIN)
-    git("fetch","--quiet","--no-tags","--depth=1","origin",revision,timeout=900)
-    git("checkout","--quiet","--detach",revision)
+    if bootstrap_cache is not None:
+        adopt_project(bootstrap_cache,project,revision)
+    else:
+        project.mkdir(mode=0o700)
+        def git(*args, timeout=120):
+            subprocess.run(["git","--no-replace-objects","-C",str(project),*args],check=True,timeout=timeout)
+        git("init","-q")
+        git("remote","add","origin",ORIGIN)
+        git("fetch","--quiet","--no-tags","--depth=1","origin",revision,timeout=900)
+        git("checkout","--quiet","--detach",revision)
     env={**os.environ,"PYTHONPATH":os.pathsep.join((str(project/"qa/mapid_lab"),str(project))),
          "PYTHONDONTWRITEBYTECODE":"1"}
     env.pop("GH_TOKEN",None)
@@ -111,10 +144,33 @@ def prepare_new(session, revision):
     return project,scratch
 
 
-def main(revision):
+def export_manual_candidate(project, scratch, session, private_stage, target, source, owner):
+    from qa.mapid_lab.android_integrated_candidate_publish import publish_candidate
+    from qa.mapid_lab.android_integrated_compile_handoff import build_transport_inventory
+    from qa.mapid_lab.android_compiler_output_receipt import MAX_RECEIPT
+    from qa.mapid_lab.android_integrated_compile_receipt import OUTPUT, MAX_RUBY, HOENN_SIMPLE_DOORS
+    require(owner.get("schema")==2,"a oficina antiga não tem o novo recibo de compilação")
+    raw=plain(target/OUTPUT,limit=MAX_RECEIPT)
+    output=json.loads(raw)
+    require(canonical_json(output)==raw,"o recibo de compilação não é canônico")
+    inventory=build_transport_inventory(private_stage,source,owner)
+    state=private_dir(session/"candidate-private",create=True)
+    return publish_candidate(
+        project,target,DOWNLOAD,state,expected_source=source,expected_owner=owner,
+        expected_transport=inventory,expected_output=output,
+        hoenn_preimages={rel:plain(private_stage/rel,limit=MAX_RUBY) for rel in HOENN_SIMPLE_DOORS},
+        original_archive=plain(scratch/"original-archive.rxdata",limit=MAX_RUBY),
+        ordinary_archive=plain(scratch/"ordinary-archive.rxdata",limit=MAX_RUBY),
+    )
+
+
+def main(revision, *, bootstrap_protocol=None, project_cache=None):
     require(__debug__ and REV.fullmatch(revision),"use uma revisão fixa do projeto, sem otimização do Python")
     home=Path.home().resolve(strict=True)
     require(HOME.fullmatch(str(home)),"execute no Termux, não no JoiPlay")
+    require((bootstrap_protocol is None and project_cache is None) or
+            (bootstrap_protocol==1 and project_cache is not None),"versão do inicializador não aceita")
+    bootstrap_cache=checked_bootstrap(project_cache,home,revision) if project_cache is not None else None
     require(DOWNLOAD.resolve(strict=True)==DOWNLOAD and DOWNLOAD.is_dir(),"autorize o armazenamento do Termux")
     missing=[tool for tool in ("git","bsdtar","openssl") if not shutil.which(tool)]
     if not (shutil.which("7z") or shutil.which("7zz")):
@@ -142,7 +198,7 @@ def main(revision):
             project=private_dir(session/"project")
         else:
             session=private_dir(work/("session-"+secrets.token_hex(16)),create=True)
-            project,scratch=prepare_new(session,revision)
+            project,scratch=prepare_new(session,revision,bootstrap_cache=bootstrap_cache)
 
         candidates=[p for p in scratch.glob(PREFIX+"*") if p.is_dir() and not p.is_symlink()]
         require(len(candidates)==1,"oficina não produziu uma única pasta temporária")
@@ -169,7 +225,12 @@ def main(revision):
             print("O JoiPlay registrou erro de compilação. Não alterei o jogo instalado.")
             print(target/ERROR)
         elif result=="compile_output_unverified":
-            print("O JoiPlay escreveu a saída; o instalador ainda precisa validá-la antes da instalação final.")
+            print("Verificando a compilação e montando a edição integrada para teste...",flush=True)
+            out=export_manual_candidate(project,scratch,session,candidates[0],target,source,owner)
+            require(out["manual_verification_only"] and not out["stable_installed"],"destino protegido incorreto")
+            print("Edição integrada pronta para teste no JoiPlay, com save separado:")
+            print(out["entrypoint"])
+            print("Abra este novo Game.exe no JoiPlay. A instalação antiga não foi alterada.")
         else:
             require(result=="open_joiplay","a oficina não terminou a transferência")
             print("Abra este Game.exe temporário no JoiPlay para compilar:")
@@ -179,8 +240,10 @@ def main(revision):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Preparação integrada MapID para Termux.")
     parser.add_argument("revision")
+    parser.add_argument("--bootstrap-protocol",type=int)
+    parser.add_argument("--project-cache",type=Path)
     args=parser.parse_args()
     try:
-        main(args.revision)
+        main(args.revision,bootstrap_protocol=args.bootstrap_protocol,project_cache=args.project_cache)
     except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
         raise SystemExit("Oficina não concluída: "+str(exc))
