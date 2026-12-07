@@ -1,0 +1,26 @@
+name: Galar B07a - Spikemuth dry alley
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07a-spikemuth-dry-alley]
+    paths:
+      - 'qa/mapid_lab/galar_b07a_spikemuth_dry_alley.py'
+      - '.github/workflows/mapid-galar-b07a-spikemuth-dry-alley.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b07a-spikemuth-dry-alley'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve Outer Spikemuth and test unlinked street and room
+        run: |
+          python3 -B qa/mapid_lab/galar_b06i_outer_west_tunnel.py
+          python3 -B qa/mapid_lab/galar_b07a_spikemuth_dry_alley.py
