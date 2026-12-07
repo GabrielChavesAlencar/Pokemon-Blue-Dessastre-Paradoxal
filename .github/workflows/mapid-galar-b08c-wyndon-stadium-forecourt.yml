@@ -1,0 +1,26 @@
+name: Galar B08c - Wyndon stadium dry forecourt
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08c-wyndon-stadium-forecourt]
+    paths:
+      - 'qa/mapid_lab/galar_b08c_wyndon_stadium_forecourt.py'
+      - '.github/workflows/mapid-galar-b08c-wyndon-stadium-forecourt.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08c-wyndon-stadium-forecourt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve south plaza and verify the independent stadium approach
+        run: |
+          python3 -B qa/mapid_lab/galar_b08b_wyndon_south_plaza.py
+          python3 -B qa/mapid_lab/galar_b08c_wyndon_stadium_forecourt.py
