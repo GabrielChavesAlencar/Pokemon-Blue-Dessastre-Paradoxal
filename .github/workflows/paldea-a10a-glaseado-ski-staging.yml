@@ -1,0 +1,32 @@
+name: "Paldea A10a - Maquete da pista Glaseado"
+on:
+  push:
+    branches: [qa/mapid-paldea-a10a-glaseado-ski-staging]
+    paths:
+      - 'qa/mapid_lab/paldea_a10a_glaseado_ski.py'
+      - 'docs/paldea/A10A_GLASEADO_PISTA_E_PREPARACAO.md'
+      - '.github/workflows/paldea-a10a-glaseado-ski-staging.yml'
+permissions:
+  contents: read
+jobs:
+  slope:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/paldea_a08a_medali_eatery_exterior.py
+          python3 -B qa/mapid_lab/paldea_a08b_treasure_eatery.py
+          python3 -B qa/mapid_lab/test_paldea_a08c_medali_secret_order.py
+          python3 -B qa/mapid_lab/paldea_a09a_montenevera_stage.py
+          python3 -B qa/mapid_lab/test_paldea_a09b_ryme_warmup.py
+          python3 -B qa/mapid_lab/paldea_a10a_glaseado_ski.py
