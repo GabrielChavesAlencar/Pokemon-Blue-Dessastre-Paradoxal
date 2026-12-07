@@ -153,8 +153,11 @@ module BlueUnovaDragonspiralVestibule
       raise unless e.message.include?("Sem caminho")
     end
     back=QA.cross(scene,OUT)
-    QA.require!([there,up,*climbing,*descending,down,back].all? { |row| row.fetch("steps")>0 } && QA.position==[4024,20,1] && Dir.empty?(save_path),
-      "the unmarked player could not return")
+    transfers=[there,up,*climbing,*descending,down,back]
+    QA.require!(transfers.size==14 && transfers.all? { |row| row.fetch("steps")>0 },
+      "summit story changed the native transfer count: #{transfers.inspect}")
+    QA.require!(QA.position==[4024,20,1],"summit story returned to unexpected position #{QA.position.inspect}")
+    QA.require!(Dir.empty?(save_path),"summit transfer unexpectedly wrote scratch files #{Dir.children(save_path).sort.inspect}")
     speak(2,[21,3])
     speak(2,[21,3])
     QA.require!($PokemonGlobal.blue_regions.equal?(state) && flags["UNOVA"]==[stage::SUMMIT,stage::RELIC_CUE] &&
