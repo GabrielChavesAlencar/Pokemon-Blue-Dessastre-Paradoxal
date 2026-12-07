@@ -115,20 +115,26 @@ def patch(game,source,payload,claims,scenario):
         X,Y=anchor
         walk=union.geo.walk(geom,anchor,(union.NORTH_OUT,union.SOUTH_OUT))
         candidates=[]
-        for y in range(Y-4,Y+3):
-            for x in range(X-4,X+5):
+        for y in range(Y-7,Y+8):
+            for x in range(X-7,X+8):
                 q=y*W+x
                 a=(x,y)
                 cost=abs(x-X)+abs(y-Y)
                 # Existing thresholds and whole protected door frame row are untouched.
-                if a in door or y in (union.NORTH_OUT[1],union.SOUTH_OUT[1]) or a not in walk or not 2<=cost<=5:
+                if a in door or y in (union.NORTH_OUT[1],union.SOUTH_OUT[1]) or a not in walk or not 2<=cost<=9:
                     continue
-                t=old[q]
-                if not 384<=t<min(len(sig),384+art.height//32*8) or sig[t]!=(0,0,0) or old[q+N] or old[q+2*N]:
+                if not union.geo.dry(geom,a):
+                    continue
+                visible_layer=max((z for z in range(3) if old[q+z*N]),default=-1)
+                if visible_layer<0:
+                    continue
+                iq=q+visible_layer*N
+                t=old[iq]
+                if not 384<=t<min(len(sig),384+art.height//32*8) or sig[t][0]&15==15 or sig[t][1]!=0:
                     continue
                 swatch,visible=style(get(t),name)
                 if visible>=120:
-                    candidates.append((cost,abs(x-X),y,x,q,swatch,visible))
+                    candidates.append((cost,abs(x-X),y,x,iq,swatch,visible))
         require(len(candidates)>=3,"no safe visible three-stone motif at "+name+" entrance")
         points=sorted(candidates)[:3]
         per[name]=[[x,y] for _,_,y,x,_,_,_ in points]
@@ -136,10 +142,11 @@ def patch(game,source,payload,claims,scenario):
     require(len(chosen)==6,"northern and southern entrance motifs would overlap")
     p2=deepcopy(palette)
     chips=[[b[i:i+128] for i in range(0,len(b),128)] for b,_ in chosen.values()]
-    new_art,first=extend_tileset(p2,oldslot,GFX,bmp,chips,[(0,0,0)]*len(chips))
+    inherited=[sig[old[q]] for q in chosen]
+    new_art,first=extend_tileset(p2,oldslot,GFX,bmp,chips,inherited)
     sig2=signatures(p2[-1])
     require(p2[:-1]==palette and sig2[:len(sig)]==sig and first==len(sig) and
-            sig2[first:first+len(chips)]==((0,0,0),)*len(chips),"shared cave slots or behavior changed")
+            sig2[first:first+len(chips)]==tuple(inherited),"shared cave slots or behavior changed")
     new=list(old)
     for i,q in enumerate(chosen):
         new[q]=first+i
@@ -162,17 +169,17 @@ def patch(game,source,payload,claims,scenario):
     require(art2.crop((0,0,art.width,art.height)).tobytes()==art.tobytes(),"shared donor graphics mutated")
     def draw(sheet,grid,anchor):
         X,Y=anchor
-        canvas=Image.new("RGBA",(9*32,7*32))
-        for y in range(Y-4,Y+3):
-            for x in range(X-4,X+5):
+        canvas=Image.new("RGBA",(15*32,15*32))
+        for y in range(Y-7,Y+8):
+            for x in range(X-7,X+8):
                 for z in range(3):
                     t=grid[y*W+x+z*N]
                     if t>=384:
                         r,c=divmod(t-384,8)
                         canvas.alpha_composite(sheet.crop((32*c,32*r,32*(c+1),32*(r+1))),
-                                               ((x-X+4)*32,(y-Y+4)*32))
+                                               ((x-X+7)*32,(y-Y+7)*32))
         return canvas
-    render=Image.new("RGBA",(18*32,14*32))
+    render=Image.new("RGBA",(30*32,30*32))
     visible=0
     for i,a in enumerate((start,other)):
         before=draw(art,old,a);after=draw(art2,new,a)
@@ -186,7 +193,7 @@ def patch(game,source,payload,claims,scenario):
     improvements={rel:binary,TEMP_ART:new_art,overlay.TILES:encode(p2)}
     receipt={"exact_project_room":"Union Cave 1F","source_map":110,"existing_qa_reference":1032,
              "temporary_legacy_slot":mid,"from_author_map_sha256":ORIGINAL,"original_caves_atlas_sha256":CAVES,
-             "north_and_south_landmark_cells":per,"changed_ground_cells":len(chosen),"visible_pixels_changed":visible,
+             "north_and_south_landmark_cells":per,"changed_original_surface_cells":len(chosen),"visible_pixels_changed":visible,
              "paired_render_size":list(render.size),"paired_render_sha256":sha(out.getvalue()),
              "same_112_step_cave_path_both_ways":True,"original_entrance_fixture_cells_preserved":True,
              "preserved_dual_mouth_transfers":4,"changed_events":0,"full_native_signatures_preserved":True,
