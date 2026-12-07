@@ -47,7 +47,10 @@ module BlueUnova992Walk
     mode=ENV.fetch("BLUE_UNOVA_WALK_MODE")
     slot=SaveData.get_full_path("File A")
     Q.require!(File.dirname(File.expand_path(slot))==saves,"unexpected save path")
-    if mode=="agent"
+    if mode.start_with?("start_")
+      mark(mode)
+      BlueUnova992Starts.run(mode.delete_prefix("start_"),saves)
+    elsif mode=="agent"
       BlueUnova992Agent.run(saves)
     elsif mode=="walk"
       Q.require!(Dir.empty?(saves),"the walk must begin with no save")
