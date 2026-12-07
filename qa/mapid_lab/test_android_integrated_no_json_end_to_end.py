@@ -22,6 +22,9 @@ def put(root, rel, data):
 
 
 class EndToEnd(TestCase):
+    def test_native_retry_rehydrates_missing_compiler_only_output(self):
+        self._round(anchored=True,controller=True,native_merge=True,rehydrate=True)
+
     def test_native_dbk_merge_retry_preserves_other_properties_in_candidate(self):
         self._round(anchored=True,controller=True,native_merge=True)
 
@@ -37,7 +40,7 @@ class EndToEnd(TestCase):
     def test_retained_workshop_and_native_free_candidate_plan(self):
         self._round(anchored=False)
 
-    def _round(self, anchored, controller=False, sos=False, native_merge=False):
+    def _round(self, anchored, controller=False, sos=False, native_merge=False, rehydrate=False):
         native_free=fixture.OwnedCompilerV2()
         self.addCleanup(native_free.doCleanups)
         native_free.setUp()
@@ -231,7 +234,14 @@ class EndToEnd(TestCase):
                 self.assertEqual(save.read_bytes(),b"outside disposable save")
                 runner=fourth
             if native_merge:
-                from qa.mapid_lab import android_joiplay_sos_native_merge_session as merged_session
+                if rehydrate:
+                    from qa.mapid_lab import android_joiplay_sos_rehydrate_session as merged_session
+                    deleted="Data/types.dat"
+                    expected={(deleted):cr.record((src/deleted).read_bytes())}
+                    (target/deleted).unlink()
+                else:
+                    from qa.mapid_lab import android_joiplay_sos_native_merge_session as merged_session
+                    expected={}
                 from qa.mapid_lab.test_android_joiplay_sos_retry_plan import LOG as SOS_LOG
                 from qa.mapid_lab.android_joiplay_sos_native_merge_plan import plan as real_plan
                 (target/cr.ENGINE_REQUEST).unlink()
@@ -242,9 +252,10 @@ class EndToEnd(TestCase):
                     put(target,path,raw)
                 def restart(*args,**kwargs):
                     with mock.patch.object(merged_session,"plan",lambda *v: real_plan(*v,pairs=pairs)):
-                        return merged_session.migrate(*args,**kwargs)
+                        return merged_session.migrate(*args,**kwargs,**({'expected_dats':expected} if rehydrate else {}))
                 def stop_merge(location,path):
-                    if location=="private" and path=="PBS/pokemon.txt":
+                    if (rehydrate and location=="public" and path==deleted) or \
+                       (not rehydrate and location=="private" and path=="PBS/pokemon.txt"):
                         raise InterruptedError("interrupt after first private PBS")
                 with self.assertRaises(InterruptedError):
                     restart(src,public,transfer,checkpoint=stop_merge,**args)
@@ -255,6 +266,8 @@ class EndToEnd(TestCase):
                 self.assertIn(b"SHELLDER,Water,,SLOWBRO,Land,,SLOWKING,Land,", (target/"PBS/pokemon.txt").read_bytes())
                 self.assertIn(b"CallRateSOS = 9", (target/"PBS/pokemon.txt").read_bytes())
                 self.assertEqual((target/"PBS/moves.txt").read_bytes(),examples["PBS/moves.txt"])
+                if rehydrate:
+                    self.assertEqual(cr.record((target/deleted).read_bytes()),expected[deleted])
                 self.assertEqual(map_path.stat().st_ino,inode)
                 self.assertEqual(save.read_bytes(),b"outside disposable save")
             upgraded=h.build_transport_inventory(src,b.source,args["owner"])
