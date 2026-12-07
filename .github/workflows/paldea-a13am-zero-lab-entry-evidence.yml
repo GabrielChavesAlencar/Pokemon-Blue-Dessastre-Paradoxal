@@ -1,0 +1,44 @@
+name: "Paldea A13am - Evidencia da entrada separada do Zero Lab"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13am-zero-lab-entry-evidence]
+    paths:
+      - 'qa/mapid_lab/paldea_a13am_zero_lab_entry_evidence.py'
+      - 'qa/mapid_lab/test_paldea_a13am_zero_lab_entry_evidence.py'
+      - 'docs/paldea/A13AM_EVIDENCIA_ENTRADA_ZERO_LAB.md'
+      - '.github/workflows/paldea-a13am-zero-lab-entry-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  detached-zero-lab-entry-evidence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Garantir que somente quatro arquivos novos foram incluidos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 186b8a09c2d25943f7e2f97c311b20f5baacdefc HEAD)"
+          expected="$(printf 'A\t.github/workflows/paldea-a13am-zero-lab-entry-evidence.yml\nA\tdocs/paldea/A13AM_EVIDENCIA_ENTRADA_ZERO_LAB.md\nA\tqa/mapid_lab/paldea_a13am_zero_lab_entry_evidence.py\nA\tqa/mapid_lab/test_paldea_a13am_zero_lab_entry_evidence.py')"
+          test "$actual" = "$expected"
+      - name: Verificar a entrada observada sem conceder acesso
+        run: |
+          python3 -B qa/mapid_lab/test_paldea_a13am_zero_lab_entry_evidence.py --out "$RUNNER_TEMP/paldea-zero-lab-entry-evidence"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Guardar somente o recibo separado
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13am-observacao-entrada-qa
+          path: ${{ runner.temp }}/paldea-zero-lab-entry-evidence
+          if-no-files-found: error
+          retention-days: 14

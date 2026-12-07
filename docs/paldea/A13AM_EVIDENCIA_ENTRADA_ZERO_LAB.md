@@ -1,0 +1,9 @@
+# A13am — Primeiro acesso ao interior do Zero Lab: evidência, não mapa
+
+A vitória e o pedido de Arven (A13al) ainda são exteriores. O original registra uma ida separada até a porta, a passagem ao interior, a caminhada até a sala de trabalho do primeiro piso e a primeira detecção do protagonista pela figura de Sada (Scarlet) ou Turo (Violet). Os checkpoints são observações de fonte, não instruções de navegação; a resposta ao pedido de Arven não comprova nenhum deles.
+
+- [Percurso original em Scarlet a partir de 7:36:37](https://www.youtube.com/watch?v=lHdoYL3ibAU&t=27397s) e [em Violet a partir de 1:17:44](https://www.youtube.com/watch?v=pA7Ldd4GWak&t=4664s): capítulos de chegada ao Zero Lab.
+- [Descrição do acesso independente e da sala](https://playerassist.com/pokemon-scarlet-violet-way-home-guide/#zero-lab), [captura do espaço de trabalho](https://img.gamewith.jp/img/e1a8b97445ce236541cc8ef507c30992.png) e [falas do jogo de Sada](https://bulbapedia.bulbagarden.net/wiki/Professor_Sada/Quotes#Pok%C3%A9mon_Scarlet) / [Turo](https://bulbapedia.bulbagarden.net/wiki/Professor_Turo/Quotes): início após detectar presença. A fala posterior no elevador não prova a orientação ou a geometria das duas soleiras.
+- A captura [da câmara inferior](https://www.media.pokekalos.fr/img/jeux/pev/solution/158.jpg) não serve como planta da sala de entrada. Falta uma passagem visual contínua georreferenciando a soleira interna, paredes/piso transitável e aproximação ao elevador do primeiro piso. Nenhuma orientação/cardinal, posição, largura ou alinhamento foi inferido a partir do enquadramento das fotos.
+
+Este lote termina na primeira detecção. Não estabelece posicionamento do Pokémon parceiro, ação de console, admissão real, funcionamento do elevador ou conexão à câmara inferior. Sem cenário, ID, ator, evento, conexão, save, alteração de geometria ou instalação.
