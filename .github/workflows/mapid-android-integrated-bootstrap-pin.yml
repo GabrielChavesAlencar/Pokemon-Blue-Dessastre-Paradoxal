@@ -1,0 +1,46 @@
+name: "Android MapID - verify downloadable bootstrap against pinned project"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-android-integrated-bootstrap-pin.yml']
+permissions:
+  contents: read
+jobs:
+  pin:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Fetch only the pinned public project and verify the same command can reuse it
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 - <<'PY'
+          from pathlib import Path
+          import runpy, shutil, subprocess, sys, tempfile
+          from unittest.mock import patch
+          code=runpy.run_path('downloads/android-mapid/INSTALAR-MAPID-ANDROID-INTEGRADO.py')
+          pin=code['PINNED_REVISION']
+          assert len(pin)==40 and not pin.startswith('UNPINNED')
+          with tempfile.TemporaryDirectory(prefix='mapid-bootstrap-pin-') as tmp:
+              root=Path(tmp).resolve()
+              git=code['Git'](shutil.which('git'))
+              with code['one_session'](root,pin):
+                  project,reused=code['checkout_owned'](root,pin,git)
+                  assert not reused
+                  assert code['checkout_owned'](root,pin,git)==(project,True)
+                  entry=code['ENTRY']
+                  checked=subprocess.check_output([sys.executable,'-E','-s','-B','-m',entry,'--help'],
+                                                  cwd=project,text=True,timeout=40)
+                  assert '--bootstrap-protocol' in checked and '--project-cache' in checked
+                  with patch('subprocess.run') as mock:
+                      mock.return_value.returncode=0
+                      assert code['invoke_core'](project,pin)==0
+                      args=mock.call_args.args[0]
+                      assert args[-5:]==[pin,'--bootstrap-protocol','1','--project-cache',str(project)]
+          print('MAPID_ANDROID_EXPERIMENTAL_BOOTSTRAP_PIN_OK official_checkout=true cache_reused=true android_run=false')
+          PY
