@@ -89,6 +89,20 @@ class EndToEnd(TestCase):
             self.assertTrue((target/cr.REQUEST).exists())
             self.assertEqual(map_path.stat().st_ino,inode)
             self.assertEqual(save.read_bytes(),b"outside disposable save")
+            from qa.mapid_lab.android_joiplay_entry_probe import probe_payload
+            payload=probe_payload(src,public,transfer,**args)
+            self.assertEqual(set(payload),{"Game.exe","Game.ini",cr.ARCHIVE,cr.REQUEST,h.HANDOFF})
+            self.assertEqual(payload["Game.exe"],(src/"Game.exe").read_bytes())
+            self.assertEqual(payload[cr.REQUEST],(target/cr.REQUEST).read_bytes())
+            self.assertEqual(payload[h.HANDOFF],(target/h.HANDOFF).read_bytes())
+            self.assertIn(b"MapID diagnostico",entries(payload[cr.ARCHIVE])[-1][2])
+            archive=target/cr.ARCHIVE
+            intact=archive.read_bytes()
+            archive.write_bytes(archived)
+            with self.assertRaises(ValueError):
+                probe_payload(src,public,transfer,**args)
+            archive.write_bytes(intact)
+            self.assertEqual(save.read_bytes(),b"outside disposable save")
             upgraded=h.build_transport_inventory(src,b.source,b.owner)
             self.assertEqual({p for p in upgraded if upgraded[p]!=inventory[p]},{cr.ARCHIVE,cr.OWNER})
             for rel in (*b.artifacts,cr.STAGE,cr.OUTPUT,cr.RECEIPT):
