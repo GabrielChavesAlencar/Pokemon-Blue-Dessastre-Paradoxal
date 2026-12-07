@@ -1,0 +1,37 @@
+name: Johto JV05 - piso central no Ginasio de Violet
+on:
+  push:
+    branches: [qa/mapid-johto-jv05-violet-gym-approach-floor]
+    paths: ['qa/mapid_lab/johto_jv05_violet_gym_approach_floor.py', '.github/workflows/johto-jv05-violet-gym-approach-floor.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv05-violet-gym-approach-floor'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions
+            data/regions
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+          sparse-checkout-cone-mode: false
+      - shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import PIL'; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends python3-pil
+          fi
+          native=$(mktemp -d "$RUNNER_TEMP/jv05-inside-XXXXXXXX")
+          mkdir -p "$native/Data" "$native/Graphics/Tilesets"
+          origin='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          for path in 'Data/Tilesets.rxdata' 'Graphics/Tilesets/Inside.png'; do
+            curl --proto '=https' -fsS --retry 1 --max-time 40 --max-filesize 16000000 "$origin/$path" -o "$native/$path"
+          done
+          /usr/bin/python3 -B qa/mapid_lab/johto_jv05_violet_gym_approach_floor.py "$native"
