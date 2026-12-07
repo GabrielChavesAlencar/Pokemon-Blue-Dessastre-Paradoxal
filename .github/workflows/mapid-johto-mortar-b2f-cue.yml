@@ -1,0 +1,29 @@
+name: MapID Johto exact Mt. Mortar B2F cue
+on:
+  push:
+    branches: [qa/mapid-johto-mortar-b2f-cue]
+    paths: ['qa/mapid_lab/johto_mortar_b2f_cue.py','.github/workflows/mapid-johto-mortar-b2f-cue.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+      - run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          origin='https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588'
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 1 --max-time 40 --max-filesize 900000 "$origin/src/data/map_headers.h" -o "$scratch/map_headers.h"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 1 --max-time 40 --max-filesize 110000 "$origin/include/constants/sndseq.h" -o "$scratch/sndseq.h"
+          mkdir "$scratch/author"
+          python3 -B qa/mapid_lab/johto_mortar_b2f_cue.py "$scratch/author" "$scratch/map_headers.h" "$scratch/sndseq.h"
