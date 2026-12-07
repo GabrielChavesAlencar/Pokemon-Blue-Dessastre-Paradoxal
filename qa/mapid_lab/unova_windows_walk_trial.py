@@ -71,7 +71,7 @@ def prove_walk(game,tmp,mesa,edges):
                 installed.append(dest)
         need(any(x.name=="opengl32.dll" for x in installed),"verified Windows QA renderer absent")
         script.write_bytes(runtime_archive(before,nonce))
-        for mode in ("walk","cold"):
+        for mode in ("walk","cold","continue"):
             env["BLUE_UNOVA_WALK_MODE"]=mode
             path=profile/(mode+".log")
             try:
@@ -107,8 +107,9 @@ def prove_walk(game,tmp,mesa,edges):
             if mode=="walk":
                 expected=files[0].read_bytes()
             else:
-                need(files[0].read_bytes()==expected,"cold load rewrote or modified the trial save")
+                need(files[0].read_bytes()==expected,"cold boot or Continue rewrote the trial save")
         print("UNOVA_WINDOWS_NATIVE_BIANCA_ROUNDTRIP_COLD_LOAD_OK maps=992 doors=2 saves=1 agent=0",flush=True)
+        print("UNOVA_WINDOWS_NATIVE_CONTINUE_MENU_OK slot=File_A replay=0 agent=0",flush=True)
     finally:
         script.write_bytes(before)
         for dest in installed:
