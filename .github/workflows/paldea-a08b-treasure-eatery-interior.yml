@@ -1,0 +1,27 @@
+name: "Paldea A08b - Duas maquetes do Treasure Eatery"
+on:
+  push:
+    branches: [qa/mapid-paldea-a08b-treasure-eatery-interior]
+    paths:
+      - 'qa/mapid_lab/paldea_a08b_treasure_eatery.py'
+      - '.github/workflows/paldea-a08b-treasure-eatery-interior.yml'
+permissions:
+  contents: read
+jobs:
+  eatery:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/paldea_a08a_medali_eatery_exterior.py
+          python3 -B qa/mapid_lab/paldea_a08b_treasure_eatery.py
