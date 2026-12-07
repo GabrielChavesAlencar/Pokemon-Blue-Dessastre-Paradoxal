@@ -50,7 +50,14 @@ def next_unclaimed_private_tile(lengths,height):
     return idx
 
 
-def make_clone(cache):
+def proven_private_blank(before,image,used):
+    limit=min(AUTOTILES_END+(image.height//32)*TILES_PER_ROW,*(len(a) for a in before))
+    blank=bytes(32*32*4)
+    return next((i for i in range(AUTOTILES_END,limit) if i not in used
+           and all(a[i]==0 for a in before) and image.crop(picture_box(i)).tobytes()==blank),None)
+
+
+def make_clone(cache,foyer):
     src=loads(raw.exact(cache,raw.TILES))[3]
     flags,priorities,tags,image=raw.palette(cache)
     before=(flags,priorities,tags)
@@ -62,25 +69,36 @@ def make_clone(cache):
         shape,existing=table_values(src.attrs[k])
         check(shape==(1,len(vals),1,1) and existing==vals,"unsupported palette Table shape")
         heights.append(len(vals))
-    tile=next_unclaimed_private_tile(heights,image.height)
+    donor=loads(raw.exact(cache,raw.MAP))
+    model=table_values(donor.attrs["@data"])[1]
+    used=set(foyer)|set(model)
+    tile=proven_private_blank(before,image,used)
+    reuse=tile is not None
+    print(json.dumps({"marker":"B08W_PRIVATE_ATLAS_BOUNDARY","source_dimensions":image.size,
+                      "source_table_lengths":heights,"private_blank":tile},sort_keys=True),flush=True)
+    if not reuse:
+        tile=next_unclaimed_private_tile(heights,image.height)
     box=picture_box(tile)
     dup=image.crop(picture_box(ORIGINAL_WALL))
-    check(dup.getchannel("A").getbbox() is not None and box[1]>=image.height and tile>=max(heights),
-          "new tile would overlap an original palette cell")
-    extended=Image.new("RGBA",(image.width,box[3]))
+    check(dup.getchannel("A").getbbox() is not None and
+          (reuse or (box[1]>=image.height and tile>=max(heights))) and tile not in used,
+          "new tile would overlap an occupied palette cell")
+    extended=Image.new("RGBA",(image.width,max(box[3],image.height)))
     extended.paste(image,(0,0))
     extended.paste(dup,box[:2])
-    check(extended.crop((0,0,image.width,image.height)).tobytes()==image.tobytes() and
+    recovered=extended.copy()
+    recovered.paste((0,0,0,0),box)
+    check(recovered.crop((0,0,image.width,image.height)).tobytes()==image.tobytes() and
           extended.crop(box).tobytes()==dup.tobytes() and
-          extended.crop((0,image.height,image.width,extended.height)).getbbox()==
-            (dup.getbbox()[0],box[1]-image.height+dup.getbbox()[1],
-             dup.getbbox()[2],box[1]-image.height+dup.getbbox()[3]),
-          "original atlas pixel or second appended patch changed")
+          (reuse or not recovered.crop((0,image.height,image.width,extended.height)).getbbox()),
+          "palette canvas changed outside the one private tile")
     clone=deepcopy(src)
     clone.attrs["@id"]=UNBOUND
     clone.attrs["@tileset_name"]=PRIVATE_NAME
     for k,vals,increment in zip(TILESET_TABLES,before,(COUNTER,0,0),strict=True):
-        clone.attrs[k]=table1((*vals,*([0]*(tile-len(vals))),vals[ORIGINAL_WALL]|increment))
+        value=vals[ORIGINAL_WALL]|increment
+        clone.attrs[k]=table1((*vals[:tile],value,*vals[tile+1:]) if reuse else
+                              (*vals,*([0]*(tile-len(vals))),value))
     # Prove object and PNG roundtrip independently while never writing bytes to disk.
     candidate=loads(serialize(clone))
     mem=BytesIO()
@@ -93,23 +111,25 @@ def make_clone(cache):
     check(candidate==clone and
           all(candidate.attrs[key]==src.attrs[key] for key in src.attrs
               if key not in {*TILESET_TABLES,"@id","@tileset_name"}) and
-          all(start==end[:len(start)] and not any(end[len(start):tile]) for start,end in zip(before,aft,strict=True)) and
+          all((start[:tile]==end[:tile] and start[tile+1:]==end[tile+1:] and len(start)==len(end))
+              if reuse else (start==end[:len(start)] and not any(end[len(start):tile]))
+              for start,end in zip(before,aft,strict=True)) and
           tuple(a[tile] for a in aft)==(143,priorities[ORIGINAL_WALL],tags[ORIGINAL_WALL]) and
           tuple(a[ORIGINAL_WALL] for a in aft)==(15,priorities[ORIGINAL_WALL],tags[ORIGINAL_WALL]),
           "stock tile, terrain, priority or unrelated original palette metadata changed")
     check(src.attrs["@id"]==3 and table_values(src.attrs["@passages"])[1][ORIGINAL_WALL]==15,
           "private clone touched donor")
-    return tile,before,aft,image.size,extended.size,sha256(png).hexdigest()
+    return tile,before,aft,image.size,extended.size,sha256(png).hexdigest(),reuse
 
 
 def study(cache):
     baseline=raw.audit(cache)
     check(baseline["review_result"]=="coordinate_only_flag_rehearsal_needs_owner_integration",
           "B08v authority is no longer the exact single coordinate candidate")
-    tile,before,aft,old_size,new_size,png_sha=make_clone(cache)
     w,h=raw.lobby.SIZE
     fields,dry,digest=raw.render.render(raw.lobby.layout(),(w,h),raw.lobby.indoor.ROLE,3)
     src=tuple(raw.lobby.indoor.ROLE[ch][0] for ch in fields.values())+(0,)*(2*w*h)
+    tile,before,aft,old_size,new_size,png_sha,reuse=make_clone(cache,src)
     index=raw.DESK[0]+raw.DESK[1]*w
     old=map_bytes(w,h,src,3)
     check(src[index]==ORIGINAL_WALL and sha256(old).hexdigest()==digest==raw.prior.FOYER_SHA,
@@ -143,7 +163,7 @@ def study(cache):
           and raw.action(raw.A,8,post,front_action=True)=="front","private contact escaped single manual use")
     return {
       "marker":"MAPID_GALAR_B08W_PRIVATE_COUNTER_TILE_IN_MEMORY",
-      "qa_private_tile_index":tile,"runtime_palette_index":None,"raw_stock_tile542":stock_flags[542],
+      "qa_private_tile_index":tile,"used_proven_blank_in_private_clone":reuse,"runtime_palette_index":None,"raw_stock_tile542":stock_flags[542],
       "raw_private_clone_tile":clone_flags[tile],"original_atlas_dimensions":old_size,
       "detached_atlas_dimensions":new_size,"in_memory_png_sha256":png_sha,"foyer_cells_retiled":1,
       "stock_tile_occurrences_remaining":sum(x==542 for x in after),"original_foyer_sha256":digest,
@@ -156,6 +176,14 @@ class Cases(unittest.TestCase):
     def test_private_index_precedes_no_observed_storage(self):
         self.assertEqual(next_unclaimed_private_tile([761,790,820],1536),824)
         self.assertEqual(next_unclaimed_private_tile([761,790,820],2048),896)
+    def test_private_blank_rejects_used_non_neutral_or_painted_cells(self):
+        img=Image.new("RGBA",(256,32),(0,0,0,0))
+        table=tuple([0]*392)
+        flags=list(table)
+        flags[385]=15
+        img.paste((0,0,8,0),picture_box(386))
+        self.assertEqual(proven_private_blank((flags,table,table),img,{384}),387)
+        self.assertIsNone(proven_private_blank((flags,table,table),img,{384,*range(387,392)}))
     def test_fail_closed_no_slot_reuse_at_limit(self):
         for dims,h in (([761,790,820],4096),([761,790,66000],2048),([761,790,820],57)):
             with self.subTest(dims=dims,h=h), self.assertRaises(ValueError):
