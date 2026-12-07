@@ -3,7 +3,9 @@ from pathlib import Path
 import sys
 
 
-def prepare(tmp):
+def prepare(tmp, *, termux=False, with_audio=False):
+    if not __debug__:
+        raise RuntimeError('execute a oficina sem otimização do Python')
     import json
     import os
     from pathlib import Path
@@ -16,8 +18,23 @@ def prepare(tmp):
 
     root = Path.cwd().resolve()
     tmp = tmp.resolve(strict=True)
-    runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
-    assert sys.platform == 'linux' and tmp.parent == runner and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+    if termux:
+        from qa.mapid_lab.android_integrated_termux_context import verified
+        revision=verified(root,tmp)
+        from shutil import which
+        tar=which('bsdtar')
+        if not tar:
+            raise SystemExit('Instale o bsdtar/libarchive no Termux antes de continuar.')
+        bin_dir=tmp/'bin'
+        bin_dir.mkdir(mode=0o700)
+        (bin_dir/'tar').symlink_to(Path(tar).resolve(strict=True))
+        os.environ['PATH']=str(bin_dir)+os.pathsep+os.environ['PATH']
+        os.environ.pop('GH_TOKEN',None)
+        subprocess.run([sys.executable,root/'scripts/regions/ensure_source.py'],check=True,timeout=900)
+    else:
+        runner=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+        assert sys.platform=='linux' and tmp.parent==runner and root==Path(os.environ['GITHUB_WORKSPACE']).resolve()
+        revision=os.environ['GITHUB_SHA']
     game = root/'game'
     assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
     install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
@@ -48,7 +65,7 @@ def prepare(tmp):
     cache = tmp/'blue-mapid-johto-cache'
     cache.mkdir()
     archive = johto.acquire(cache)
-    seven = Path(which('7z')).resolve(strict=True)
+    seven = Path(which('7z') or which('7zz') or '/missing-7z').resolve(strict=True)
     extracted = tmp/'blue-mapid-inert-johto'
     pack = 'Remastered Kanto Johto Map Pack'
     source = extracted/pack
@@ -88,7 +105,7 @@ def prepare(tmp):
     assert not original_casefold & {x.casefold() for x in jfiles}
     occupied=original_casefold | {x.casefold() for x in jfiles}
     before_names=set(occupied)
-    hr, h_doc = tmp/'hoenn', tmp/'hoenn-211.json'
+    hr, h_doc = tmp/'blue-mapid-hr06-stage', tmp/'hoenn-211.json'
     stage_hoenn(hr,h_doc)
     h = json.loads(h_doc.read_bytes())
     author = json.loads((hr/'author-report.json').read_bytes())
@@ -117,7 +134,12 @@ def prepare(tmp):
     sp=sw/PACKS['maps'][0]
     with sp.open('xb') as stream:
         test_vector()
-        retry_linux(stream)
+        if termux:
+            from sinnoh_source_download import retry_download
+            from android_integrated_sinnoh_source import download_from_verified_author
+            retry_download('maps',stream,fetch=download_from_verified_author)
+        else:
+            retry_linux(stream)
     sd=sw/'provenance.json'
     classify_verified_archive(sp,sd)
     prov=json.loads(sd.read_bytes())
@@ -177,9 +199,9 @@ def prepare(tmp):
     assert len(projected)==990 and len({mid for mid in projected if 9000<=mid<10000})==207 and 1074 not in projected
     assert {9000+mid for mid in base} <= projected.keys() and set(base).isdisjoint(projected)
     print('MAPID_ANDROID_990_BASELINE_WITH_DECADES_REINDEX_OK maps=990 starter_join_pending=true native=false installer=false')
-    from physical_prologue_baseline import join_android_ci_proposals
+    from physical_prologue_baseline import join_android_ci_proposals, collect_detached_proposals
     from scripts.mapid_windows.physical_prologue_package import JOHTO_EXTRA, SHAPES
-    overrides, joined, elm, birch, sinnoh = join_android_ci_proposals(mounted, archive, tmp, seven, spec)
+    overrides, joined, elm, birch, sinnoh = (collect_detached_proposals if termux else join_android_ci_proposals)(mounted, archive, tmp, seven, spec)
     after=loads(overrides['Data/MapInfos.rxdata'])
     assert len(after)==991 and set(after)==set(projected)|{1074}
     assert elm['proposed_mapid']==1074 and sinnoh['provider_enabled'] is False
@@ -202,6 +224,11 @@ def prepare(tmp):
     from physical_prologue_native_stage import append_verified_provider, get_verified_asset, ELM_META
     from scripts.mapid_windows.runtime_prepare import SCRIPT as COMPILE_HELPER
 
+    if with_audio:
+        from scripts.mapid_windows.regional_opening_audio import stage_sinnoh
+        need_audio=stage_sinnoh(mounted,tmp,overrides)
+        if not need_audio:
+            raise RuntimeError('A fonte original do áudio de Sinnoh não foi verificada.')
     # The joined source is now mounted ONLY in the disposable assembly.
     # An intact compile request prevents the provider from offering uncompiled starts.
     pending=mounted/'Data/blue-compile-request.txt'
@@ -220,6 +247,29 @@ def prepare(tmp):
     get_verified_asset(mounted,birch)
     stage_title(mounted)
     append_verified_provider(mounted,joined,ids,installed=True)
+    if with_audio:
+        from scripts.mapid_windows.regional_opening_audio import render_johto, JOHTO_PLUGIN
+        from scripts.mapid_windows import hoenn_verified_bgm as hb
+        from scripts.mapid_windows import johto_verified_bgm as jb
+        if termux:
+            hb.mount_verified_audio(mounted,tmp,strict=True)
+            # The exact same original tracks and digests; no fallback source.
+            names=[name for name,row in jb.TRACKS.items() if row[2]]
+            def fetch_johto_audio():
+                out={}
+                for name in names:
+                    result=jb.retrieve_status(name,jb.TRACKS[name])
+                    if result.raw is None:
+                        raise RuntimeError('Uma faixa original de Johto não respondeu.')
+                    out[name]=result.raw
+                return out
+            sound=jb.stage_verified_audio(mounted,fetch_johto_audio)
+        else:
+            hb.stage_android_ci(mounted,tmp)
+            sound=jb.stage_android_ci_audio(mounted,tmp)
+        plugin=mounted/JOHTO_PLUGIN
+        plugin.write_bytes(render_johto(plugin.read_text(encoding='utf-8'),sound).encode('utf-8'))
+        assert len(sound)==6 and 1074 in sound
     helper=(root/'scripts/mapid_windows/CompileGeography.rb').read_bytes()
     with (mounted/COMPILE_HELPER).open('xb') as out:
         out.write(helper)
@@ -238,8 +288,9 @@ def prepare(tmp):
     assert 'BlueMapIDHoennPhysicalRelease.ready?' in start and '"Data/blue-compile-request.txt"' in start
     assert title.count('def self.mapid_request_new_game(region)')==1
     assert travel.count('BlueMapIDRegionalPrologue.exact_world?(index)')==5
-    for rel in (PLUGIN/'RegionStart.rb', PLUGIN/'RegionTravel.rb', PLUGIN/'TitleKanto.rb', COMPILE_HELPER):
-        subprocess.run(['ruby','-c',mounted/rel],check=True,timeout=30)
+    if not termux:
+        for rel in (PLUGIN/'RegionStart.rb', PLUGIN/'RegionTravel.rb', PLUGIN/'TitleKanto.rb', COMPILE_HELPER):
+            subprocess.run(['ruby','-c',mounted/rel],check=True,timeout=30)
     # Retain the exact stock-derived archive until the real Android compiler
     # boundary and receipt logic are added; no receipt or compiled claim.
     assert pending.is_file()
@@ -288,7 +339,6 @@ def prepare(tmp):
         assert p.resolve(strict=True)==p and p.is_file() and not p.is_symlink()
         return p.read_bytes()
     normal=checked_read(ARCHIVE)
-    revision=os.environ.get('GITHUB_SHA','')
     source={'schema':1,'channel':CHANNEL,'revision':revision,'baseline_ids':sorted(projected),
             'files':{rel:record(checked_read(rel)) for rel in sorted(scope)},'plugin_bindings':bindings}
     assert validate_source(source)==set(ids)
@@ -316,4 +366,10 @@ def prepare(tmp):
 
 
 if __name__ == '__main__':
-    prepare(Path(sys.argv[1]))
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('workshop',type=Path)
+    parser.add_argument('--termux',action='store_true')
+    parser.add_argument('--audio',action='store_true')
+    args=parser.parse_args()
+    prepare(args.workshop,termux=args.termux,with_audio=args.audio or args.termux)

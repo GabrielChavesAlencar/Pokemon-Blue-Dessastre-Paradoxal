@@ -42,8 +42,8 @@ def test_vector():
     print("MAPID_ANDROID_SINNOH_CTR_KNOWN_VECTOR_OK", flush=True)
 
 
-def download_linux(kind, output):
-    if sys.platform != "linux" or kind != "maps":
+def download_from_verified_author(kind, output):
+    if kind != "maps":
         raise ValueError("portable map source expected")
     for position, page in enumerate(EXACT_AUTHOR_PAGES, 1):
         location = redirect_location(page, kind)
@@ -61,4 +61,6 @@ def download_linux(kind, output):
 
 
 def retry_linux(output):
-    retry_download("maps", output, fetch=download_linux)
+    if sys.platform != "linux":
+        raise ValueError("disposable Linux run expected")
+    retry_download("maps",output,fetch=download_from_verified_author)
