@@ -1,0 +1,48 @@
+name: "Alola AL01y - estudo selado da Sandy Cave"
+on:
+  push:
+    branches: [qa/mapid-alola-sandy-cave-sealed-study]
+    paths:
+      - 'qa/mapid_lab/alola_sandy_cave_sealed_study.py'
+      - '.github/workflows/mapid-alola-sandy-cave-sealed-study.yml'
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-al01y-sandy-cave
+  cancel-in-progress: false
+jobs:
+  sandy-cave:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-sandy-cave-sealed-study'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_sandy_cave_sealed_study.py
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_lab_candidate.json
+            qa/mapid_lab/kanto_remap_candidate.json
+            qa/mapid_lab/registry.py
+            qa/mapid_lab/extended_registry.json
+            scripts/regions/stage.py
+            scripts/regions/audit.py
+            scripts/regions/ensure_source.py
+            scripts/regions/pbs.py
+            server/ruby_marshal.py
+            data/regions/kanto-source.json
+      - name: "Validar quatro áreas secas, água sem atalho e ausência de MapID"
+        run: python -B qa/mapid_lab/alola_sandy_cave_sealed_study.py --self-test
+      - name: "Preparar só a referência autenticada de Kanto"
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+      - name: "Conferir papel, máscara e paleta com Seafoam no original"
+        run: python -B qa/mapid_lab/alola_sandy_cave_sealed_study.py --frlg '.blue-work/frlg-source/Essentials FRLG'
