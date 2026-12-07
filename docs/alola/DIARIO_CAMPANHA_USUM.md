@@ -5,8 +5,8 @@ O trabalho deste ramo não instala nem libera a região. A evidência anterior d
 
 | Etapa | Fonte | Motor | Instalado |
 | --- | --- | --- | --- |
-| AL00 — base | Auditoria reproduzível das 94 referências, posse, três papéis de entrada e pontos críticos de Melemele | Evidência anterior do corredor R03–Meadow–Seaward; não é prova nova | Não |
-| AL01 — Melemele | Primeiro recorte: construir casa/saída até a escolha física da Rota 1 com retorno, iniciando pela regra de concessão única | Pendente para esse fluxo | Não |
+| AL00 — base | Auditoria aprovada no [Actions 47819140747](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47819140747): 94 referências, posse, três papéis de entrada e pontos críticos | Evidência anterior do corredor R03–Meadow–Seaward; não é prova nova | Não |
+| AL01 — Melemele | Primeiro recorte: construir casa/saída até a escolha física da Rota 1 com retorno, política Ruby da concessão única implementada em AL01a; ainda sem adaptador/evento em mapa | Pendente para esse fluxo | Não |
 | AL02–AL09 | Etapas seguintes do roadmap após os respectivos gates | Pendente neste ramo | Não |
 
 ## Critério para AL01
@@ -15,3 +15,6 @@ A casa inicial (6027) e o ponto de escolha na Rota 1 (6010) não são o agente d
 Provar escolha de Rowlet, Litten ou Popplio no mapa, preservar a party do visitante, testar cancelamento, entrega única e reabertura em slot descartável. Não inventar coordenadas do ledger. Depois percorrer Iki, Mahalo, escola, Ilima e Hala, com ida, volta, bloqueios e Tauros. Nenhum acesso a Akala antes de seu próprio teste.
 
 Reutilizar apenas fontes verificadas e tiles/sprites já disponíveis de Kanto quando faltarem os definitivos. Não alterar o registro central, outras regiões, instalador, saves pessoais, main ou o site. Os IDs 6094–6097 continuam propostas; nenhum deles é autorizado por este lote.
+
+### AL01a — contrato da escolha
+A regra Ruby prepara uma operação com o Pokémon e um recibo vinculado ao dono/edição. Somente a ação da Rota 1 em novo jogo de Alola pode produzir a operação; visita, menu, casa, edição errada, party cheia e cancelamento não entregam nada. A persistência exercitada neste recorte é JSON de teste em memória, não um save do jogo. O próximo recorte deve identificar o ponto físico e o dono da campanha, ligar o adaptador nativo e provar entrega e recibo juntos, inclusive caso o armazenamento ou a entrega falhe. Casa e retorno, acesso em jogo, Mahalo, escola e provas seguem pendentes.
