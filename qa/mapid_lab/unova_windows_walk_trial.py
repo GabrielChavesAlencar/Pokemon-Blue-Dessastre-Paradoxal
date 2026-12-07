@@ -18,8 +18,8 @@ def runtime_archive(raw, nonce):
     need(len(mains)==1 and stream.i==len(raw),"no exact Main for disposable walk")
     row=mains[0]
     original=zlib.decompress(row[2]).decode("utf-8")
-    # Exercise normal plugin and compiler startup before entering the disposable fixture.
-    setup="    Game.set_up_system"
+    # Exercise normal plugin/compiler startup and the release provider binding before the fixture.
+    setup="    # MAPID_PHYSICAL_RELEASE_PROVIDERS_BOUND\n"
     compiler="    Compiler.main"
     need(original.count(setup)==1 and original.count(compiler)==1 and original.index(compiler)<original.index(setup),
          "the stock native startup anchors changed")
@@ -38,7 +38,7 @@ end
 '''
     condition='ENV["BLUE_UNOVA_WALK_NONCE"] == "'+nonce+'"'
     original=original.replace(compiler,'    $DEBUG = false if '+condition+'\n'+compiler,1)
-    original=original.replace(setup,replacement+setup,1)
+    original=original.replace(setup,setup+replacement,1)
     row[2]=RubyString(zlib.compress(original.encode("utf-8")))
     return b"\x04\x08"+dump(rows)
 

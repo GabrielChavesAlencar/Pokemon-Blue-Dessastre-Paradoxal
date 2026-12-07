@@ -6,8 +6,8 @@ module BlueUnova992Starts
     "decades"=>[0,"DECADES","Decades",9001],
     "kanto"=>[1,"KANTO","Kanto",278],
     "johto"=>[2,"JOHTO","Johto",1002],
-    "hoenn"=>[3,"HOENN","Hoenn",2000],
-    "sinnoh"=>[4,"SINNOH","Sinnoh",3002],
+    "hoenn"=>[3,"HOENN","Hoenn",2004],
+    "sinnoh"=>[4,"SINNOH","Sinnoh",3000],
   }.freeze
 
   module MenuInput

@@ -40,7 +40,7 @@ module BlueUnova992Walk
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     mark("initialize")
-    Game.set_up_system
+    Q.require!(BlueMapIDHoennPhysicalRelease.ready?,"verified Hoenn provider did not bind at native startup")
     idx=load_data("Data/MapInfos.rxdata")
     Q.require!(idx.keys.sort.size==992 && idx[4078]&.parent_id==4002 && idx.key?(1074) &&
       idx.key?(9077) && !idx.key?(4047) && BlueMapIDRegionalPrologue.exact_world?(idx),"wrong consolidated world")
