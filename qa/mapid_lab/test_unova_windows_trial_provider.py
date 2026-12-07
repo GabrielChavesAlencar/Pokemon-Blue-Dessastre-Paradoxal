@@ -1,8 +1,11 @@
+import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
 
-from qa.mapid_lab.physical_prologue_native_stage import append_verified_provider
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT/"qa/mapid_lab"), str(ROOT/"scripts/regions")]
+from physical_prologue_native_stage import append_verified_provider
 from qa.mapid_lab.unova_windows_trial_provider import rebind_windows_provider, CURRENT, REBOUND
 from qa.mapid_lab.unova_windows_trial_scope import OPTION, baseline
 
