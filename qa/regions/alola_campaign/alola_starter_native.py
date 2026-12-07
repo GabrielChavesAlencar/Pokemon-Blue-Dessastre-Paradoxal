@@ -117,8 +117,11 @@ def main():
         local=dict(env, APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
                    USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
                    BLUE_ALOLA_STARTER=species)
+        visitor="visitor_"+species.lower()
         grant="grant_"+species.lower()
         reopen="reopen_"+species.lower()
+        boot(game,case,visitor,f"{nonce},ALOLA_AL01G_NATIVE_VISITOR_NO_GRANT_OK,{species}",local,1)
+        require(not any((case/"saves").iterdir()),"visitor wrote an unexpected save")
         boot(game,case,grant,f"{nonce},ALOLA_AL01G_NATIVE_GRANT_OK,{species}",local,1)
         savefiles=list((case/"saves").iterdir())
         require(len(savefiles)==1 and savefiles[0].is_file() and not savefiles[0].is_symlink(),
@@ -127,7 +130,7 @@ def main():
         boot(game,case,reopen,f"{nonce},ALOLA_AL01G_NATIVE_COLD_OK,{species}",local,1)
         require(list((case/"saves").iterdir())==savefiles and sha(savefiles[0])==original_save,
                 "cold reopening rewrote the disposable save")
-        checked[species]={"grant":True,"cold_reopen":True,"save_unchanged":True}
+        checked[species]={"visitor_preserved":True,"grant":True,"cold_reopen":True,"save_unchanged":True}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")

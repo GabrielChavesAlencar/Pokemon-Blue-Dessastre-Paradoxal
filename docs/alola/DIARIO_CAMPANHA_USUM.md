@@ -48,3 +48,5 @@ AL01f aprovada no [Actions 47832338273](https://github.com/GabrielChavesAlencar/
 
 ### AL01g — ação do inicial e save
 Preparado o evento de ação no local AP03b da Rota 1, com provisório de Kanto e opção Rowlet, Litten ou Popplio. O ensaio liga jogador, novo jogo e recibo, recusa visitante sem mexer na equipe, valida cancelamento e tentativa de repetir. São três perfis descartáveis: em cada um, um File A salvado pelo jogo e um processo Windows novo para reabrir o mesmo arquivo, sem alterar o hash. A seleção no diálogo é fornecida pelo observador, não por teclado real; o botão de ação e o intérprete são do motor. Sem menu público, novos IDs, Android ou publicação.
+
+Rodada inicial AL01g [47834388492](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47834388492): o motor executou o controle de visitante, mas a tentativa de iniciar um novo jogo de Alola reutilizando o processo do visitante não satisfez o estado da casa/jornada. Nova rodada separa visitante, novo jogo e reabertura em processos próprios e distingue erro de mapa, party e autorização. Não abre o evento para visitantes e não avança a fase sem os três recibos.

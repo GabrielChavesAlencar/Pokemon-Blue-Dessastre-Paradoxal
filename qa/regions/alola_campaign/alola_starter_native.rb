@@ -7,6 +7,7 @@ module AlolaHomeNative
   BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
   GRANT="ALOLA_AL01G_NATIVE_GRANT_OK"
   COLD="ALOLA_AL01G_NATIVE_COLD_OK"
+  VISITOR="ALOLA_AL01G_NATIVE_VISITOR_NO_GRANT_OK"
   EVENT=AlolaStarterEvent
   SPRITE="Object ball"
 
@@ -99,23 +100,31 @@ module AlolaHomeNative
     @script.shift
   end
 
-  def self.grant_case(saves,nonce,species,slot)
-    chosen=AlolaStarterTransaction::STARTERS.index(species)
-    # Travel visitor in the baseline game must not get an Alola journey, menu or gift.
+
+  def self.visitor_case(saves,nonce,species)
+    Game.start_new
+    need($game_map.map_id==278,"visitor did not start in Kanto")
     before=Pokemon.new(:BULBASAUR,8)
     $player.party.replace([before])
     visit_route
     script_choices([])
     with_action(saves) { |ev| action(ev,:visitor) }
-    need($player.party==[before] && EVENT.receipt.nil? && @prompts==0,"visitor party or campaign changed")
+    need($player.party==[before] && EVENT.receipt.nil? && @prompts==0 &&
+         Dir.empty?(saves),"visitor party or campaign changed")
+    File.binwrite("Data/alola-home6027-visitor_#{species.downcase}.txt",[nonce,VISITOR,species].join(","))
+  end
 
+  def self.grant_case(saves,nonce,species,slot)
+    chosen=AlolaStarterTransaction::STARTERS.index(species)
+    # Do not reuse the visitor process or its loaded SaveData values.
     $data_system.start_map_id=6027
     $data_system.start_x=4
     $data_system.start_y=3
     Game.start_new
-    need(position==[6027,4,3] && $player.party.empty? &&
-      EVENT.begin_journey(chosen==1 ? "ULTRA_MOON" : "ULTRA_SUN",nonce),
-      "only the scratch home may start this journey")
+    need(position==[6027,4,3],"starter new game began at #{position.inspect}, expected the Alola house")
+    need($player.party.empty? && EVENT.receipt.nil?,"starter new game already has party or receipt")
+    need(EVENT.begin_journey(chosen==1 ? "ULTRA_MOON" : "ULTRA_SUN",nonce),
+      "empty home session was refused as an Alola journey")
     visit_route
     script_choices([3,chosen])
     with_action(saves) do |ev|
@@ -169,10 +178,10 @@ module AlolaHomeNative
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
-    Game.start_new
-    need($game_map.map_id==278,"baseline Kanto missing")
     phase=ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
     if phase=="baseline"
+      Game.start_new
+      need($game_map.map_id==278,"baseline Kanto missing")
       need(Dir.empty?(saves) && [6027,6010].none? { |id| File.exist?("Data/Map#{id}.rxdata") },"baseline modified")
       File.binwrite("Data/alola-home6027-baseline.txt",[nonce,BASE,278].join(","))
       return
@@ -183,7 +192,9 @@ module AlolaHomeNative
       "starter species unavailable in the native engine")
     slot=File.expand_path(SaveData.get_full_path("File A"))
     need(File.dirname(slot).downcase==saves.downcase,"File A outside runner profile")
-    if phase=="grant_#{species.downcase}" && Dir.empty?(saves)
+    if phase=="visitor_#{species.downcase}" && Dir.empty?(saves)
+      visitor_case(saves,nonce,species)
+    elsif phase=="grant_#{species.downcase}" && Dir.empty?(saves)
       grant_case(saves,nonce,species,slot)
     elsif phase=="reopen_#{species.downcase}" && Dir.children(saves)==[File.basename(slot)]
       cold_case(saves,nonce,species,slot)
