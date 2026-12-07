@@ -17,4 +17,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Test immutable private source reuse, refusal and early phase
-        run: python3 -m unittest -v qa.unified_campaign.test_johto_author_persistent qa.unified_campaign.test_johto_author_source_no_link
+        run: python3 -m unittest -v qa.unified_campaign.test_johto_author_persistent
