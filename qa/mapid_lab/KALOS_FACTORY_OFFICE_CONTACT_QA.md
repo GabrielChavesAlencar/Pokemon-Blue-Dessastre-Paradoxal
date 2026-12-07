@@ -1,0 +1,7 @@
+# Kalos: vínculo do presidente da fábrica ao escritório original
+
+A missão do Hotel depende da retomada da fábrica. O código da presidência exige evento 3404, nome, coordenada, direção e estado local, mas antes não vinculava o evento **ao mapa 5049**. O candidato destacado acrescenta essa verificação. Um evento semelhante em outro mapa (inclusive Produção 5051) deixa de satisfazer o predicado. Nenhuma regra ou indicador de progresso muda: vitória da Valerie/Fada, quatro recrutas, Comando, Celosia, Bryony e confirmação pelo presidente continuam necessários. Prêmios e mecanismos do Hotel/Strength não foram alterados.
+
+A checagem baixa só fontes fixas por Git blob, reconstitui a sala **Fábrica/Comando 5049** a partir do builder autoral, compara geometria com o catálogo e verifica a Action original **3404 (12,4)** e os caminhos no piso por papel. O Ruby puro demonstra o predicado original e o candidato sob a mesma interface de teste e confirma que os marcadores e portões reais continuam fechados. Nenhum mapa, instalador, mídia, save, R12, jogo ou usuário real foi tocado. O diff destacado no artefato **não** afirma montagem nem trânsito.
+
+Base autoral: 64d7e2eb5a30543c1cdb532edbfbf099b583b9f; catálogo 424a6226e14617e2dd89a07e9b03bf44ef75b9bf.

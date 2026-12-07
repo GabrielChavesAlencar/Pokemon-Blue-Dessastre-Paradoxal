@@ -1,0 +1,19 @@
+name: Kalos factory president source contact
+on:
+  push:
+    branches: [qa/kalos-factory-office-contact]
+permissions:
+  contents: read
+jobs:
+  detached-office:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 qa/mapid_lab/kalos_factory_office_contact.py kalos-factory-office-candidate.diff
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalos-factory-office-source-only
+          path: kalos-factory-office-candidate.diff
+          retention-days: 7
