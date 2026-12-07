@@ -1,0 +1,21 @@
+name: "Kalos - portabilidade destacada de duas recompensas (QA)"
+on:
+  push:
+    branches: [qa/kalos-two-rewards-portability]
+    paths:
+      - '.github/workflows/kalos-two-rewards-portability.yml'
+      - 'qa/mapid_lab/kalos_two_rewards_portability.py'
+      - 'qa/mapid_lab/kalos_two_rewards_portability.json'
+permissions:
+  contents: read
+jobs:
+  source_only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-two-rewards-portability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reprojetar somente recinto, ações e páginas em memória sem montar a campanha
+        run: python3 -B qa/mapid_lab/kalos_two_rewards_portability.py

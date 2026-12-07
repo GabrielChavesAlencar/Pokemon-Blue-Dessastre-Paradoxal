@@ -1,0 +1,10 @@
+# Kalos: dependências destacadas de Fling e Mewtwo
+
+Não se faz merge da linha autoral. Esta execução parte da main fixada e baixa só os caminhos e bytes da pequena lista registrada, sem importar o agregador autoral. Os mesmos recintos têm as impressões de geometria do catálogo 20205a1e. Os buffers de saída externos são descartáveis e nunca representam R16, Vila ou Surf aprovados. As páginas e três fragmentos PBS são resultados em memória, não pacotes.
+
+| Caso | Emissor e acesso | Prova que o integrador ainda precisa fornecer |
+|---|---|---|
+| TM56/Fling | Ala sul 5095, Action 3602 (16,4), R16 5125; retorno seco autoral | Script/plugin com o evento corrigido; três PBS de encontros/treinadores; paleta e gráficos auditados; marcador próprio do Hotel e marcador próprio das rotas de outono; Valerie/Fada e fábrica autenticada (admin, Celosia, Bryony e restauração), e recibo do movimento nativo da pedra R16 (3601, 25,10→25,9) após Strength à maneira existente. O estado vem da cadeia Autumn Routes → Ball Factory → Laverre. Nenhum recibo foi fabricado. |
+| Mewtwo/Pressure | Gruta 5059, Action 6101 (12,6), Vila 5160 e retorno próprio | Evento e script na câmara exata; a fonte preserva base Pokémon e cadastro de Pressure. Marcadores Dungeon/Hall, arquivo regional legítimo após Diantha e quatro confrontos da Liga, equipe validada, e Surf já autorizado no mesmo perfil com Pokémon apto. O acesso existente depende de `BlueKalosRoute12Surf.route_open?`; continua fora do escopo. |
+
+Nas revisões de entrega verificadas, ambos os Ruby estão ausentes. A receita integrada só coloca eventos no recorte 5000–5010; os demais mapas reservados são terreno sem eventos/encontros. Usar só dois Ruby não avançaria ou ativaria os recintos. O builder completo da origem liga Lost Hotel/Unknown Dungeon a etapas anteriores e chama o modo R12 transitivamente: não foi executado. A prova usa Ruby puro apenas para importar os dois módulos com tudo fechado, sem arquivos de ativação, dispositivos, jogo, saves, pacotes ou alterações de produção.

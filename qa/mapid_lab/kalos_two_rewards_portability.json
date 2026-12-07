@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "project": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
+  "sources": {
+    "candidate": {
+      "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
+      "revision": "64d7e2ebd5a30543c1cdb532edbfbf099b583b9f",
+      "files": {
+        "scripts/regions/audit.py": "8ab1eba3d043a4d9ffb471779578d7f9714ea67d",
+        "scripts/regions/audit_johto.py": "5d9ed2b97a5ba88634bd092aa752e8ba5ec09eee",
+        "scripts/regions/stage.py": "c2d77180f3bfaaaaff81e219297a7598aa2ec362",
+        "scripts/regions/build_johto_events.py": "0f8665f023e1b4a92d7b2538466a98bb18cece9d",
+        "scripts/regions/pbs.py": "1c2a325900129edc6356b7bc84d0dd7bdbebabec",
+        "scripts/regions/kalos_opening_terrain.py": "50830f04159b12a58598610dec85eef1b2c1ba14",
+        "scripts/regions/kalos_lost_hotel.py": "6b588664a8fa2f9d876f0fcdf8c4731111087525",
+        "scripts/regions/kalos_unknown_dungeon.py": "605b265c9493ba0367df840f16fb3942fe42838f",
+        "scripts/regions/KalosLostHotel.rb": "d4a98fda28b6788e6f001a7ddd19db6b333e6f9c",
+        "scripts/regions/KalosUnknownDungeon.rb": "1dc24499e842666cd9e2e25a9fbff996a25d7e55",
+        "scripts/regions/KalosAutumnRoutes.rb": "1b5eb19e49e3fc6cce40c478278c84b0d277e7f5",
+        "scripts/regions/KalosBallFactory.rb": "96b61f07285c6347b245eacf2978775aae4716c3",
+        "scripts/regions/KalosLeagueHall.rb": "79244befe340fe6f453f3a22f76aee4abb66e506",
+        "server/ruby_marshal.py": "c514864b4fc2831fed1d0ec037d137ca7e45a976"
+      }
+    },
+    "catalog": {
+      "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
+      "revision": "424a6226e14617e2dd89a07e9b03bf44ef75b9bf",
+      "files": {
+        "qa/mapid_lab/kalos_lab_candidate.json": "d226d569e872c33b6655b2b41bec30efa45ccd21"
+      }
+    },
+    "base": {
+      "repository": "HazyCrazy/Pokemon-Decades",
+      "revision": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+      "files": {
+        "PBS/pokemon.txt": "039f1ec8e19aa0cd3328793ffeaf83a68ca9baef",
+        "PBS/trainer_types.txt": "0e75d392fffef2ed73fba5e256f42d0dd1c13d03"
+      }
+    },
+    "boundary": {
+      "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
+      "revision": "4259be61ba7efaca4a01e0e9033450122eec4a25",
+      "files": {
+        "qa/mapid_lab/android_integrated_compile_receipt.py": "33132a812ce618184d7faa3882d9699947af79e0",
+        "qa/mapid_lab/kalos_lab_windows_terrains.py": "bdc3e53b9b8f0252a2ab143128fb57359aa70f8c"
+      }
+    }
+  },
+  "absent": [
+    "11f8c81700e617dc778f5730cd1f686ac5196dfb",
+    "4259be61ba7efaca4a01e0e9033450122eec4a25"
+  ]
+}
