@@ -39,3 +39,7 @@ class OutputPolicy(unittest.TestCase):
             verify_output_family("Data/regional_dexes.dat", b"\x04\x08C:\x06X[\x00")
         with self.assertRaisesRegex(ValueError,"trailing"):
             verify_output_family("Data/regional_dexes.dat",serialize([])+b"N")
+
+    def test_arbitrary_array_is_not_the_pinned_animation_family(self):
+        with self.assertRaisesRegex(ValueError,"unexpected PBAnimations"):
+            verify_output_family("Data/PkmnAnimations.rxdata", serialize([]))

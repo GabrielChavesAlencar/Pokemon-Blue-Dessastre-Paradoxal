@@ -112,13 +112,9 @@ def census(blobs):
     for rel in sorted(STATIC_AUDITED):
         verify_output_family(rel,blobs[rel.removeprefix("Data/")])
     print("PIN_OUTPUT_FAMILIES_VERIFIED", len(STATIC_AUDITED))
-    try:
-        anim = decode_animation(blobs["PkmnAnimations.rxdata"])
-    except ValueError as exc:
-        print("PIN_ANIMATION_PRODUCER_KNOWN_PAYLOAD_NOT_APPROVED", str(exc))
-    else:
-        print("PIN_ANIMATION_WRAPPERS_RESEARCH_ONLY", anim.name, len(anim.rows), sorted(anim.ivars),
-              sorted({(type(x).__name__,x.name,tuple(sorted(x.attrs if isinstance(x,RubyObject) else x.ivars))) for x in anim.rows if x is not None}))
+    anim = decode_animation(blobs["PkmnAnimations.rxdata"])
+    print("PIN_ANIMATION_WRAPPERS", anim.name, len(anim.ivars["@array"]), sorted(anim.ivars),
+          sorted({(type(x).__name__,x.name,tuple(sorted(x.ivars))) for x in anim.ivars["@array"] if x is not None}))
     rows = list(zrows(blobs))
     core_sources = {label:src for kind,label,src in rows if kind == "core"}
     assert "save_data(self::DATA, \"Data/#{self::DATA_FILENAME}\")" in core_sources["440523:GameData"]
@@ -134,7 +130,7 @@ def census(blobs):
         for filename in filenames:
             assert any(('"Data/'+filename+'"') in l and ("save_data" in l or "File.open" in l)
                        for l in core_sources[section].splitlines() if not l.strip().startswith("#")), filename
-    print("PIN_OUTPUT_PRODUCER_LINKS",len(STATIC_AUDITED), "PkmnAnimations.rxdata=producer-only")
+    print("PIN_OUTPUT_PRODUCER_LINKS",len(STATIC_AUDITED))
     print("PINNED_SOURCE_ROWS", sum(k == "core" for k, _, _ in rows), sum(k == "plugin" for k, _, _ in rows))
     for kind, label, source in rows:
         targets = {

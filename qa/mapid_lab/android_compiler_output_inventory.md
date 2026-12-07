@@ -31,7 +31,7 @@ The pinned core labels/sections are:
   writers; they must not authorize extra paths outside reviewed inputs.
 
  `verify_output_family` and the optional closed-scope `same_shape` check
-25 exact paths (the tables and plugin cache), with name, size, digest,
+26 exact paths (the tables, plugin cache and wrapped animation archive), with name, size, digest,
 or GameData payload family checks. These are detached policy candidates,
 not an expansion of the actual publisher. Some outputs may be identical
 on rebuild; an owner receipt must still establish exact prior file ownership
@@ -41,10 +41,12 @@ emit the actual agreed output receipt. No post hoc wildcard hashing.
 ## Explicitly unresolved or never copied as generated
 
 - `Data/PkmnAnimations.rxdata`: 14,757,130-byte stock Git blob
-  `bfba2e4fec955f46ad263816e54bd5deec5f1c5c`; writer is exact, but the
-  pinned payload contains native Ruby class wrappers. Detached policy
-  refuses modified animation archives until a safe exact wrapper/family
-  representation is proven. Byte-identical stock bytes stay normal inputs.
+  `bfba2e4fec955f46ad263816e54bd5deec5f1c5c`; typed validation uses
+  the exact source-declared `PBAnimations` and `PBAnimation` subclasses
+  and requires an independently owned preimage. The source only writes
+  it together with `move2anim.dat` when animation lookup data changes.
+  This is a detached payload-family candidate, not blanket permission to
+  overwrite authored animations or to rewrite a shared archive in place.
 - `Data/shadow_pokemon.dat`: a declared conditional compiler output with
   no matching stock Data file at the pin. Not allowlisted for adoption.
 - `Compiler_MapsAndEvents` can touch shared `MapInfos.rxdata`,

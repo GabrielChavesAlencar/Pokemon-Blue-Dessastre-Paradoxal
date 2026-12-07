@@ -24,12 +24,12 @@ DECLARED_DATA = {
 DIRECT_DATA = frozenset((
     "Data/map_connections.dat", "Data/messages_core.dat", "Data/messages_game.dat",
     "Data/move2anim.dat", "Data/regional_dexes.dat", "Data/trainer_lists.dat",
-    "Data/PluginScripts.rxdata",
+    "Data/PluginScripts.rxdata", "Data/PkmnAnimations.rxdata",
 ))
 STATIC_AUDITED = DECLARED_DATA.keys() | DIRECT_DATA
 # Not approved by the stock-data audit (some absent or shared), never accepted
 # by verify_output_family. Directory / pattern mentions document protection.
-CONDITIONAL_UNPROVEN = frozenset(("Data/shadow_pokemon.dat","Data/PkmnAnimations.rxdata"))
+CONDITIONAL_UNPROVEN = frozenset(("Data/shadow_pokemon.dat",))
 SHARED_ARCHIVES = frozenset(("Data/MapInfos.rxdata","Data/Tilesets.rxdata","Data/System.rxdata",
                             "Data/CommonEvents.rxdata","Data/Scripts.rxdata"))
 TEMP_ONLY = frozenset(("Data/blue-mapid-nuvema-metadata.txt",))
@@ -133,14 +133,14 @@ def decode_animation(blob):
         root = stream.read()
     except (IndexError, KeyError, RecursionError, TypeError, OverflowError) as exc:
         raise ValueError("invalid animation Marshal references") from exc
-    check(stream.i == len(blob) and type(root) is AnimationArray and root.name == "PBAnimations" and root.rows,
-          "animation root class family mismatch: " +
-          repr((stream.i,len(blob),type(root).__name__,getattr(root,"name",None),
-                len(root.rows) if type(root) is AnimationArray else None,
-                sorted(root.ivars) if type(root) is AnimationArray else None)))
-    row_shapes = {(type(x).__name__, getattr(x,"name",None)) for x in root.rows if type(x) in (RubyObject,AnimationArray)}
-    unknown = {type(x).__name__ for x in root.rows if x is not None and type(x) not in (RubyObject,AnimationArray)}
-    check(not unknown and row_shapes <= {("AnimationArray","PBAnimation"),("RubyObject","PBAnimation")},
+    check(stream.i == len(blob) and type(root) is AnimationArray and root.name == "PBAnimations" and
+          not root.rows and root.ivars.keys() == {"@array","@selected"} and type(root.ivars["@selected"]) is int and
+          type(root.ivars["@array"]) is list and bool(root.ivars["@array"]),
+          "unexpected PBAnimations wrapper or attributes")
+    rows = root.ivars["@array"]
+    row_shapes = {(type(x).__name__, getattr(x,"name",None)) for x in rows if type(x) in (RubyObject,AnimationArray)}
+    unknown = {type(x).__name__ for x in rows if x is not None and type(x) not in (RubyObject,AnimationArray)}
+    check(not unknown and row_shapes == {("AnimationArray","PBAnimation")},
           "animation row class family mismatch: " + repr((sorted(unknown),sorted(row_shapes))))
     return root
 
@@ -162,6 +162,9 @@ def only_list(value, count=None):
 def verify_output_family(relative, blob):
     """Reject protected, unknown and wrong-family payloads even if hash-listed."""
     check(relative in STATIC_AUDITED, "not an exact statically audited compiler output")
+    if relative == "Data/PkmnAnimations.rxdata":
+        decode_animation(blob)
+        return True
     data = compiled_load(blob)
     if relative in DECLARED_DATA:
         cls = "GameData::" + DECLARED_DATA[relative]
@@ -197,6 +200,8 @@ def same_shape(before, observed, raw_outputs, *, expected_paths):
           before.keys() == observed.keys() == raw_outputs.keys() == expected_paths,
           "native output, owner preimages and agreed paths must match exactly")
     for rel in sorted(expected_paths):
+        if rel == "Data/PkmnAnimations.rxdata":
+            check(before[rel] is not None, "a compiled animation archive must have a private stock preimage")
         for meta in (before[rel], observed[rel]):
             check(meta is None or (type(meta) is dict and meta.keys() == {"size","sha256"} and
                   type(meta["size"]) is int and 0 < meta["size"] <= 32_000_000 and type(meta["sha256"]) is str
