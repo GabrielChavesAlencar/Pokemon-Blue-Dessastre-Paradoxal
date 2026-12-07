@@ -18,7 +18,7 @@ module BlueKalosR13Dust
                         defined?(BlueKalosR13DustBindings::DIRTS)
     return true if @installed
     Game_Player.prepend(LocalGust)
-    EventHandlers.add(:on_step_taken, :blue_kalos_r13_dust_step, proc { |event| on_step(event) })
+    EventHandlers.add(:on_player_step_taken, :blue_kalos_r13_dust_step, proc { on_step($game_player) })
     EventHandlers.add(:on_frame_update, :blue_kalos_r13_dust_frame, proc { frame })
     @installed = true
   end
@@ -92,13 +92,20 @@ module BlueKalosR13Dust
     @mound = {position: possible.sample, rect: rect, life: MOUND_STEPS}
   end
 
+  def self.forced_motion?(event)
+    event.move_route_forcing || pbMapInterpreterRunning? ||
+      ($PokemonGlobal && $PokemonGlobal.respond_to?(:forced_movement?) && $PokemonGlobal.forced_movement?)
+  end
+
   def self.on_step(event)
     scope = route_map
     return unless scope && event.equal?($game_player)
+    return reset(scope) if forced_motion?(event)
     reset(scope) unless @map.equal?(scope[0]) && @state.equal?(scope[1])
     point = [event.x, event.y]
     prior, @last = @last, point
-    return unless prior && distance(prior, point) == 1
+    # No counting across teleport, script movement or a gap in notifications.
+    return reset(scope) unless prior && distance(prior, point) == 1
     rect = zone(scope[2], point)
     unless rect
       @steps = 0
@@ -174,6 +181,7 @@ module BlueKalosR13Dust
     return reset(nil) if !scope && (@map || @sprite)
     return unless scope
     reset(scope) unless @map.equal?(scope[0]) && @state.equal?(scope[1])
+    return reset(scope) if forced_motion?($game_player)
     unless $scene.is_a?(Scene_Map) && $game_temp && !$game_temp.in_menu && !$game_temp.in_mini_update
       return clear_sprite
     end
