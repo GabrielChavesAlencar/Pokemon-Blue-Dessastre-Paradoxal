@@ -1,0 +1,37 @@
+name: "Paldea A13r - Exterior fechado da Estação 1"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13r-station-1-exterior]
+    paths:
+      - 'qa/mapid_lab/paldea_a13r_station_one_exterior.py'
+      - 'docs/paldea/A13R_PRIMEIRA_ESTACAO_EXTERIOR.md'
+      - '.github/workflows/paldea-a13r-station-one-exterior.yml'
+permissions:
+  contents: read
+jobs:
+  station-exterior:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Validar trilha, rampa e fachada fechada
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13p_area_zero_clearance.py
+          python3 -B qa/mapid_lab/paldea_a13q_area_zero_west_trail.py
+          python3 -B qa/mapid_lab/paldea_a13r_station_one_exterior.py --out "$RUNNER_TEMP/paldea-research-1-exterior"
+      - name: Guardar mapa, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13r-estacao-1-exterior-qa
+          path: ${{ runner.temp }}/paldea-research-1-exterior
+          if-no-files-found: error
+          retention-days: 14
