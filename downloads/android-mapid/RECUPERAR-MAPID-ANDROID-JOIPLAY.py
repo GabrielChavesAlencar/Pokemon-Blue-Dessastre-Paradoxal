@@ -879,14 +879,40 @@ def materialize_patch(directory):
             out.write(data)
 
 
-RUNNER = '''import sys
+RUNNER = '''import importlib
+import importlib.abc
+import importlib.util
+import sys
 from pathlib import Path
 overlay, project, rev = sys.argv[1:]
+package = "qa.mapid_lab."
+patch_root = Path(overlay) / "qa/mapid_lab"
+module_names = (
+    "android_integrated_termux_launcher",
+    "android_integrated_compile_boundary",
+    "android_compiler_output_receipt",
+    "android_integrated_no_json_upgrade",
+    "android_integrated_no_json_upgrade_io",
+    "android_integrated_no_json_session",
+)
+expected_files = {package + name: patch_root / (name + ".py") for name in module_names}
+
+class ExactPatchFinder(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        expected = expected_files.get(fullname)
+        if expected is None:
+            return None
+        if not expected.is_file() or expected.resolve() != expected:
+            raise ImportError("Módulo da correção ausente ou indireto: " + fullname)
+        return importlib.util.spec_from_file_location(fullname, expected)
+
 sys.path[:0] = [overlay, project]
-from qa.mapid_lab import android_integrated_termux_launcher as launcher
-expected = Path(overlay) / "qa/mapid_lab/android_integrated_termux_launcher.py"
-if Path(launcher.__file__).resolve() != expected:
-    raise SystemExit("A cópia corrigida não foi carregada.")
+sys.meta_path.insert(0, ExactPatchFinder())
+for fullname, expected in expected_files.items():
+    module = importlib.import_module(fullname)
+    if Path(module.__file__).resolve() != expected:
+        raise SystemExit("A versão antiga de um módulo foi recusada: " + fullname)
+launcher = sys.modules[package + "android_integrated_termux_launcher"]
 launcher.main(rev, bootstrap_protocol=1, project_cache=Path(project),
               resume_prepared=True, recover_joiplay_json=True)
 '''

@@ -46,3 +46,25 @@ class Bundle(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 bundle.retained_checkout(Path(tmp),NeverGit())
             self.assertFalse((Path(tmp)/bundle.PINNED_REVISION).exists())
+
+
+    def test_legacy_path_prepend_cannot_shadow_v2_renderer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp).resolve()
+            overlay=base/"patch"
+            legacy=base/"legacy"
+            fake=legacy/"qa/mapid_lab/android_compiler_output_receipt.py"
+            fake.parent.mkdir(parents=True)
+            fake.write_text('raise AssertionError("fault: legacy renderer was imported")\n')
+            bundle.materialize_patch(overlay)
+            code=bundle.RUNNER.split("launcher.main(",1)[0]
+            anchor="sys.meta_path.insert(0, ExactPatchFinder())"
+            self.assertEqual(code.count(anchor),1)
+            code=code.replace(anchor,anchor+"\nsys.path.insert(0,"+repr(str(legacy))+")")
+            code+='\nwriter=sys.modules[package + "android_compiler_output_receipt"]'
+            code+='\nassert Path(writer.__file__).parent == patch_root'
+            code+='\nassert str(legacy) in sys.path'
+            code+='\nsource = Path(writer.__file__).read_text()'
+            code+='\nassert "JSON.generate" not in source and "JSON.parse" not in source'
+            subprocess.run([sys.executable,"-I","-B","-c",code,str(overlay),str(ROOT),
+                            bundle.PINNED_REVISION],capture_output=True,check=True,timeout=20)
