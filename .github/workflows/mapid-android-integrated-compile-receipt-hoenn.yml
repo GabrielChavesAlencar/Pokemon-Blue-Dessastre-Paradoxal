@@ -1,0 +1,21 @@
+name: Android integrated compile receipt Hoenn normalization
+on:
+  push:
+    branches:
+      - qa/mapid-android-integrated-compile-receipt-hoenn
+    paths:
+      - qa/mapid_lab/android_integrated_compile_receipt*.py
+      - qa/mapid_lab/test_android_integrated_compile_receipt*.py
+      - .github/workflows/mapid-android-integrated-compile-receipt-hoenn.yml
+permissions:
+  contents: read
+jobs:
+  exact-normalization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check trusted shape fixture, exact Hoenn doors and negative changes
+        run: python3 -m unittest -v qa.mapid_lab.test_android_integrated_compile_receipt_doors qa.mapid_lab.test_android_integrated_compile_receipt

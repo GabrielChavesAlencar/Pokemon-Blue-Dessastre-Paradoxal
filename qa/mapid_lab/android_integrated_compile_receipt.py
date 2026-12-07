@@ -18,6 +18,7 @@ from qa.mapid_lab.android_integrated_compile_boundary import (
     ERROR, PREFIX, RECEIPT, REQUEST, STAGE,
 )
 from qa.mapid_lab.android_integrated_script_bridge import entries
+from qa.mapid_lab.android_integrated_compile_receipt_doors import HOENN_SIMPLE_DOORS, verify_hoenn_map_change
 from scripts.android.early_input import verify as verify_early_input
 from scripts.mapid_windows.physical_prologue_package import verify_compiled_prologue_controls
 from server.ruby_marshal import RubyObject, loads
@@ -204,13 +205,17 @@ def parent(root, relative):
 
 
 def observe(root, path, expected, *, keep=False):
-    minimum = expected["size"]
     with parent(root, path) as (directory_fd, leaf):
         file_fd = os.open(leaf, _FILE, dir_fd=directory_fd)
         with os.fdopen(file_fd, "rb") as source:
             st = os.fstat(source.fileno())
             require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, "nonregular or linked file: " + path)
-            require(st.st_size == minimum, "attested file size differs: " + path)
+            if expected is None:
+                require(keep and 0 < st.st_size <= MAX_RUBY, "unbounded compiled file: " + path)
+                minimum = st.st_size
+            else:
+                minimum = expected["size"]
+                require(st.st_size == minimum, "attested file size differs: " + path)
             digest = sha256()
             size = 0
             chunks = []
@@ -220,7 +225,7 @@ def observe(root, path, expected, *, keep=False):
                 digest.update(block)
                 if keep:
                     chunks.append(block)
-            require(size == minimum and digest.hexdigest() == expected["sha256"],
+            require(size == minimum and (expected is None or digest.hexdigest() == expected["sha256"]),
                     "attested file digest differs: " + path)
             end = os.fstat(source.fileno())
             now = os.stat(leaf, dir_fd=directory_fd, follow_symlinks=False)
@@ -289,11 +294,19 @@ def validate_cache(raw, bindings, sources):
     require(matched == bindings.keys(), "compiled plugin cache lacks required Android and regional scripts")
 
 
-def verify_compile_receipt(root, expected_source, expected_owner, expected_output):
-    """Verify already attested bytes and structure; never write, launch or promote."""
+def verify_compile_receipt(root, expected_source, expected_owner, expected_output, *, hoenn_preimages=None):
+    """Read-only. Hoenn preimages must be retained from the owning private workshop."""
+    if hoenn_preimages is None:
+        hoenn_preimages = {}
+    require(type(hoenn_preimages) is dict and hoenn_preimages.keys() <= HOENN_SIMPLE_DOORS.keys(),
+            "unreviewed Hoenn preimage path")
     ids = validate_source(expected_source)
     validate_owner(expected_source, expected_owner)
     validate_output(expected_owner, expected_output)
+    for path, planned in hoenn_preimages.items():
+        require(type(planned) is bytes and 0 < len(planned) <= MAX_RUBY and
+                record(planned) == expected_source["files"].get(path), "Hoenn preimage needs its exact Source digest: " + path)
+    normalized_hoenn = {}
     root = Path(root)
     nonce = expected_owner["nonce"]
     scope = expected_owner["scope_digest"]
@@ -321,6 +334,12 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
                 require(actual != meta, "Kalos overlay must not equal its unmounted terrain")
             if path in retained:
                 valid_record(actual, maximum=MAX_RUBY if path == INDEX else MAX_PLUGIN_SOURCE)
+            if path in hoenn_preimages:
+                mounted = observe(fd, path, None, keep=True)
+                if mounted != hoenn_preimages[path]:
+                    verify_hoenn_map_change(path, hoenn_preimages[path], mounted)
+                    normalized_hoenn[path] = record(mounted)
+                continue
             raw = observe(fd, path, actual, keep=path in retained)
             if raw is not None:
                 sources[path] = raw
@@ -336,5 +355,6 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
                     for mid, row in metadata.items()), "compiled metadata contains an unowned or incompatible entry")
         validate_cache(out[CACHE], bindings, {key: sources[row["source"]] for key, row in bindings.items()})
     return {**geometry, "source_scope": scope, "compiler_receipt_structure_valid": True,
-            "verified_compiled_files": sorted(out), "verifies_native_play": False,
+            "verified_compiled_files": sorted(out), "verified_hoenn_normalizations": normalized_hoenn,
+            "verifies_native_play": False,
             "verifies_engine_provenance": False, "installable": False}
