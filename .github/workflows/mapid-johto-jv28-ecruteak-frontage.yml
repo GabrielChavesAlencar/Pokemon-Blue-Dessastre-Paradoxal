@@ -1,0 +1,34 @@
+name: Johto JV28 - Ecruteak original frontage semantics read only
+on:
+  push:
+    branches: [qa/mapid-johto-jv28-ecruteak-theater-frontage-audit]
+    paths:
+      - 'qa/mapid_lab/johto_jv28_ecruteak_frontage_audit.py'
+      - '.github/workflows/mapid-johto-jv28-ecruteak-frontage.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv28-ecruteak-theater-frontage-audit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+      - name: Report only exact map semantics and whether the façade has local ownership
+        run: |
+          set -euo pipefail
+          cache="$(mktemp -d "$RUNNER_TEMP/jv28-XXXXXX")"
+          python3 -m venv "$RUNNER_TEMP/jv28-venv"
+          "$RUNNER_TEMP/jv28-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          base=https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588/files/fielddata/eventdata/zone_event
+          for f in 075_T27.json 083_T27R0501.json; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 60000 "$base/$f" -o "$cache/$f"
+          done
+          command -v 7z openssl
+          PYTHONPATH="$PWD" "$RUNNER_TEMP/jv28-venv/bin/python" -B qa/mapid_lab/johto_jv28_ecruteak_frontage_audit.py "$cache"
