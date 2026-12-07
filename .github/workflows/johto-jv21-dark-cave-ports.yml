@@ -1,0 +1,34 @@
+name: Johto JV21 - Dark Cave exact authored entrances, read only
+on:
+  push:
+    branches: [qa/mapid-johto-jv21-dark-cave-ports]
+    paths:
+      - 'qa/mapid_lab/johto_jv21_dark_cave_ports.py'
+      - '.github/workflows/johto-jv21-dark-cave-ports.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv21-dark-cave-ports'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+      - name: Audit original indexed HGSS warp pairs and separate Johto archive border evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          primary="$(mktemp -d "$RUNNER_TEMP/jv21-primary.XXXXXX")"
+          cache="$(mktemp -d "$RUNNER_TEMP/jv21-source.XXXXXX")"
+          base=https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588/files/fielddata/eventdata/zone_event
+          for f in 120_D42R0101.json 169_D42R0102.json 032_R31.json 044_R45.json 045_R46.json; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 30000 "$base/$f" -o "$primary/$f"
+          done
+          command -v 7z openssl
+          PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv21_dark_cave_ports.py "$primary" "$cache"
