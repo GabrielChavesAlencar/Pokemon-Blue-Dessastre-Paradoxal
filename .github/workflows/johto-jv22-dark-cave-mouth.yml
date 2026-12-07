@@ -1,0 +1,31 @@
+name: Johto JV22 - author Dark Cave mouth clues
+on:
+  push:
+    branches: [qa/mapid-johto-jv22-dark-cave-authored-mouth-audit]
+    paths:
+      - 'qa/mapid_lab/johto_jv22_dark_cave_mouth_audit.py'
+      - '.github/workflows/johto-jv22-dark-cave-mouth.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv22-dark-cave-authored-mouth-audit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+      - name: Check authored regular-tile clues; never activate or copy an entrance
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$(mktemp -d "$RUNNER_TEMP/jv22-source.XXXXXX")"
+          command -v 7z openssl
+          python3 -m venv "$RUNNER_TEMP/jv22-venv"
+          "$RUNNER_TEMP/jv22-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$PWD" "$RUNNER_TEMP/jv22-venv/bin/python" -B qa/mapid_lab/johto_jv22_dark_cave_mouth_audit.py "$cache"
