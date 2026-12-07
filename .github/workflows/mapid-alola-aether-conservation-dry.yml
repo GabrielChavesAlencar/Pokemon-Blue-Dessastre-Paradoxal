@@ -1,0 +1,35 @@
+name: "Alola - jardim seco do Aether Paradise 2F"
+on:
+  push:
+    branches: [qa/mapid-alola-aether-conservation-dry]
+    paths:
+      - 'qa/mapid_lab/alola_aether_conservation_dry.py'
+      - '.github/workflows/mapid-alola-aether-conservation-dry.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Verificar caminho oeste e 1F separado
+        run: |
+          python -B qa/mapid_lab/alola_aether_conservation_dry.py --self-test
+      - name: Auditar nexo e colisões na paleta original de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_aether_conservation_dry.py --frlg '.blue-work/frlg-source/Essentials FRLG'
