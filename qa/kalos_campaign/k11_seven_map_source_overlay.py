@@ -80,7 +80,7 @@ def real_base(root):
                     "perimeter's native boundary must stay physically blocked")
             require([(p["event"], p["target"]) for p in ports] == [(1, "HQ_FLARE_ENTRADA")],
                     "perimeter's existing symbolic egress is not exact")
-        base[name] = serialize(obj)
+        base[name] = serialize(obj, bundle.EVENT_CLASSES)
     return MappingProxyType(base)
 
 
