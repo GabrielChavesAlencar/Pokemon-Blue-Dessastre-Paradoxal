@@ -1,0 +1,26 @@
+name: Galar B06g - Route 9 dry bridge
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06g-route09-dry-bridge]
+    paths:
+      - 'qa/mapid_lab/galar_b06g_route09_dry_bridge.py'
+      - '.github/workflows/mapid-galar-b06g-route09-dry-bridge.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b06g-route09-dry-bridge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve Circhester and check a single dry bridge only
+        run: |
+          python3 -B qa/mapid_lab/galar_b06f_circhester_authentic_frontages.py
+          python3 -B qa/mapid_lab/galar_b06g_route09_dry_bridge.py
