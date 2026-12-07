@@ -8,10 +8,10 @@ from qa.mapid_lab.android_integrated_compile_receipt import (
 from qa.mapid_lab.android_integrated_no_json_upgrade import pending_steps
 from qa.mapid_lab.android_integrated_no_json_upgrade_io import install, make, probe_shared, read_equal
 from qa.mapid_lab.android_joiplay_controller_retry_plan import LOG, MAX_LOG
+from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD, verify as verify_preload
 
 ORDER=(
-    ("public",REQUEST),("private",ARCHIVE),("private",OWNER),
-    ("public",ARCHIVE),("public",OWNER),("public",CACHE),("public",STAGE),
+    ("public",REQUEST),("private",PRELOAD),("public",PRELOAD),("public",CACHE),("public",STAGE),
     ("public",LOG),("public",HANDOFF),("journal","state.json"),
     ("public",ENGINE_REQUEST),("public",REQUEST),
 )
@@ -51,9 +51,13 @@ def large_existing(here,leaf,op):
 def apply_retry(fds,steps,*,durable_check,before_resume,checkpoint=None):
     require(set(fds)=={"public","private","journal"} and
             len({(os.fstat(fd).st_dev,os.fstat(fd).st_ino) for fd in fds.values()})==3 and
-            tuple((loc,op.path) for loc,op in steps)==ORDER and
+            tuple((loc,op.path) for loc,op in steps) in (ORDER,ORDER[:1]+ORDER[2:]) and
             steps[0][1].after is None and steps[-1][1].before is None and
             callable(durable_check) and callable(before_resume),"retry must use the exact transfer and scopes")
+    for loc,op in steps:
+        if op.path==PRELOAD:
+            require(op.before is None,"retry must not overwrite a preload")
+            verify_preload(op.after)
     durable_check()
     observed={}
     for loc,op in steps:

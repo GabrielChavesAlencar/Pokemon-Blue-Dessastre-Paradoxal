@@ -11,6 +11,7 @@ import errno
 import fcntl
 from hashlib import sha256
 from qa.mapid_lab.android_handoff_readback_proposal import confirmed_shared_readback
+from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD, RECORD as PRELOAD_RECORD
 import json
 import os
 from pathlib import Path
@@ -64,6 +65,8 @@ def allowed(path, required):
     parts = path.split("/")
     if path in NOT_INPUT or not all(safe_component(s, directory=i < len(parts)-1) for i, s in enumerate(parts)):
         return False
+    if path == PRELOAD:
+        return True
     if path in required:
         return asset_path(path) == path
     return (len(parts) >= 2 and parts[0] in EXTS and
@@ -168,7 +171,7 @@ def selected_files(root, source, owner, *, phase="private source inventory"):
         require(level <= 24, "compile inventory directory depth exceeded")
         for leaf in sorted(os.listdir(here)):
             path = head + leaf
-            if not head and leaf not in ROOT_FILES and leaf not in EXTS:
+            if not head and leaf not in ROOT_FILES and leaf != PRELOAD and leaf not in EXTS:
                 continue
             # Exclude unowned prior output/control, hidden metadata and saves by
             # name before stat/open. Required compiled preimages are pinned only.
@@ -197,6 +200,7 @@ def selected_files(root, source, owner, *, phase="private source inventory"):
     require(exact <= files.keys(), "private workshop lacks required inputs")
     for path, meta in pinned.items():
         require(files[path] == meta, "private workshop differs from its attestation: " + path)
+    require(PRELOAD not in files or files[PRELOAD]==PRELOAD_RECORD,"unverified private Decades preload")
     # Existing engine request is checked as owned input; empty marker is legal.
     valid_record(files[ENGINE_REQUEST], minimum=0, maximum=128)
     for path in NOT_INPUT:
@@ -228,6 +232,7 @@ def verify_inventory(source, owner, files):
                 or path in pinned, "unattested numbered map")
         require(path not in pinned or pinned[path] == meta, "transport inventory conflicts with source attestation")
         valid_record(meta, minimum=0)
+        require(path != PRELOAD or meta == PRELOAD_RECORD, "unverified Decades preload")
         parts = path.split("/")
         for i in range(1, len(parts) + 1):
             part = "/".join(parts[:i])

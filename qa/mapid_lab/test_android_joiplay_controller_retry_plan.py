@@ -32,7 +32,8 @@ class RetrySignature(TestCase):
 
     def test_exact_failed_cache_is_retired_and_launch_interlocked(self):
         from qa.mapid_lab import android_integrated_compile_receipt as cr
-        from qa.mapid_lab.android_integrated_compile_handoff import HANDOFF
+        from qa.mapid_lab.android_integrated_compile_handoff import HANDOFF, order
+        from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD_PATH, PRELOAD
         from qa.mapid_lab.android_integrated_no_json_upgrade import Replacement, UpgradePlan, handoff
         from qa.mapid_lab.android_joiplay_anchored_session import anchored_plan
         from qa.mapid_lab.android_joiplay_controller_retry_plan import LOG, plan
@@ -47,7 +48,7 @@ class RetrySignature(TestCase):
             Replacement(cr.ARCHIVE,None,pre),
         ))
         anchored=anchored_plan(b.source,base)
-        journal=dict(inventory=anchored.inventory_sha256,next=len(i),current=None)
+        journal=dict(inventory=anchored.inventory_sha256,next=len(order(i)),current=None)
         request=(b.owner["nonce"]+","+b.owner["scope_digest"]).encode("ascii")
         current={cr.CACHE:b.artifacts[cr.CACHE],cr.ENGINE_REQUEST:None,cr.ERROR:None,LOG:AXES,
                  cr.OUTPUT:None,cr.RECEIPT:None,cr.REQUEST:request,cr.STAGE:b"compiler"}
@@ -58,7 +59,13 @@ class RetrySignature(TestCase):
         self.assertIn(("public",Replacement(cr.CACHE,current[cr.CACHE],None)),steps)
         self.assertIn(("public",Replacement(HANDOFF,handoff(anchored.owner,anchored.files),handoff(new.owner,new.files))),steps)
         changed={key for key in new.files if new.files[key]!=anchored.files[key]}
-        self.assertEqual(changed,{cr.ARCHIVE,cr.OWNER})
+        self.assertEqual(changed,set())
+        self.assertEqual(new.files.keys()-anchored.files.keys(),{PRELOAD_PATH})
+        self.assertIn(("public",Replacement(PRELOAD_PATH,None,PRELOAD)),steps)
+        self.assertEqual(new.owner,anchored.owner)
+        existing,steps2=plan(b.source,anchored,journal,None,b"compile",current,bindings,has_private_preload=True)
+        self.assertEqual(existing,new)
+        self.assertNotIn(("private",Replacement(PRELOAD_PATH,None,PRELOAD)),steps2)
         for path,value in ((cr.RECEIPT,b"existing receipt"),(cr.STAGE,b"geography"),
                            (cr.REQUEST,b"foreign"),(cr.CACHE,b"unvalidated cache")):
             with self.assertRaises(ValueError):

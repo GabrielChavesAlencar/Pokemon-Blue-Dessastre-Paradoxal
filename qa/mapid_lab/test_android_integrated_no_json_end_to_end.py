@@ -132,7 +132,7 @@ class EndToEnd(TestCase):
             if controller:
                 from qa.mapid_lab import android_joiplay_controller_retry_session as third
                 from qa.mapid_lab.android_joiplay_controller_retry_plan import LOG
-                from qa.mapid_lab.android_joiplay_controller_compat import patch_archive
+                from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD_PATH, PRELOAD
                 from qa.mapid_lab.test_android_joiplay_controller_retry_plan import AXES
                 (target/cr.ENGINE_REQUEST).unlink()
                 put(target,cr.CACHE,b.artifacts[cr.CACHE])
@@ -152,10 +152,12 @@ class EndToEnd(TestCase):
                 self.assertEqual((target/cr.ENGINE_REQUEST).read_bytes(),b"compile")
                 self.assertEqual(map_path.stat().st_ino,inode)
                 self.assertEqual(save.read_bytes(),b"outside disposable save")
-                candidate_ordinary=patch_archive(before.ordinary)
+                self.assertEqual((target/PRELOAD_PATH).read_bytes(),PRELOAD)
+                self.assertEqual((src/PRELOAD_PATH).read_bytes(),PRELOAD)
                 runner=third
             upgraded=h.build_transport_inventory(src,b.source,args["owner"])
-            self.assertEqual({p for p in upgraded if upgraded[p]!=inventory[p]},{cr.ARCHIVE,cr.OWNER})
+            expected_changes={cr.ARCHIVE,cr.OWNER}|({PRELOAD_PATH} if controller else set())
+            self.assertEqual({p for p in upgraded if upgraded[p]!=inventory.get(p)},expected_changes)
             for rel in (*b.artifacts,cr.STAGE,cr.OUTPUT,cr.RECEIPT):
                 put(target,rel,(b.root/rel).read_bytes())
             for mid in cr.KALOS_OPENING:
@@ -167,4 +169,6 @@ class EndToEnd(TestCase):
                   expected_owner=args["owner"],expected_transport=upgraded,expected_output=b.output,
                   hoenn_preimages={},original_archive=before.original,ordinary_archive=candidate_ordinary)
             self.assertEqual(plan["maps_indexed"],991)
+            if controller:
+                self.assertEqual(plan["files"][PRELOAD_PATH]["sha256"],cr.record(PRELOAD)["sha256"])
             self.assertFalse(plan["native_gameplay_verified"] or plan["publishable"])

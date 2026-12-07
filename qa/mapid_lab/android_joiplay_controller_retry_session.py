@@ -4,7 +4,7 @@ import json
 import os
 
 from qa.mapid_lab.android_integrated_compile_handoff import (
-    DIR, absolute_dir, identity, no_entry, parent, private_lock, selected_files,
+    DIR, absolute_dir, identity, no_entry, order, parent, private_lock, selected_files,
     state_read, sync_dir, verify_existing,
 )
 from qa.mapid_lab.android_integrated_compile_receipt import (
@@ -18,7 +18,9 @@ from qa.mapid_lab.android_joiplay_anchored_session import PREPARED as ANCHOR_REC
 from qa.mapid_lab.android_joiplay_controller_retry_io import apply_retry, limit
 from qa.mapid_lab.android_joiplay_controller_retry_plan import LOG, MAX_LOG, REQUIRED_CURRENT, plan
 
-PREPARED="controller-retry-v1.json"
+from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD_PATH, RECORD as PRELOAD_RECORD, verify as verify_preload
+
+PREPARED="decades-preload-retry-v1.json"
 LIMIT=64_000_000
 
 
@@ -70,12 +72,17 @@ def migrate(private_stage,download_dir,journal_parent,*,source,owner,original,or
                 current={p:public_bytes(pub,p) for p in REQUIRED_CURRENT}
                 require(type(current[CACHE]) is bytes and type(current[LOG]) is bytes,
                         "interrupted compilation evidence is missing")
-                payload=dict(descriptor,cache=base64.b64encode(current[CACHE]).decode("ascii"),
+                require(no_entry(pub,PRELOAD_PATH),"public preload is not owned by the interrupted attempt")
+                already_private=not no_entry(src,PRELOAD_PATH)
+                if already_private:
+                    verify_preload(observe(src,PRELOAD_PATH,PRELOAD_RECORD,keep=True))
+                payload=dict(descriptor,has_private_preload=already_private,
+                             cache=base64.b64encode(current[CACHE]).decode("ascii"),
                              log=base64.b64encode(current[LOG]).decode("ascii"))
             else:
                 payload=json.loads(saved_retry)
-                require(type(payload) is dict and canonical_json(payload)==saved_retry and
-                        payload.keys()==descriptor.keys()|{"cache","log"} and
+                require(type(payload) is dict and type(payload.get("has_private_preload")) is bool and canonical_json(payload)==saved_retry and
+                        payload.keys()==descriptor.keys()|{"cache","log","has_private_preload"} and
                         all(payload.get(k)==v for k,v in descriptor.items()),
                         "retry record identifies a different workshop")
                 current={p:None for p in REQUIRED_CURRENT}
@@ -89,11 +96,15 @@ def migrate(private_stage,download_dir,journal_parent,*,source,owner,original,or
             bindings=source["plugin_bindings"]
             binding_sources={k:observe(src,v["source"],source["files"][v["source"]],keep=True)
                              for k,v in bindings.items()}
-            new,steps=plan(source,anchored,anchored_journal,private_cache,engine,current,binding_sources)
+            new,steps=plan(source,anchored,anchored_journal,private_cache,engine,current,binding_sources,
+                           has_private_preload=payload["has_private_preload"])
             require(owner in (anchored.owner,new.owner),"private compiler owner changed")
             exact_record=canonical_json(payload)
             if saved_retry is None:
-                require(selected_files(src,source,anchored.owner)==anchored.files,"private inputs changed before retry")
+                expected_private=dict(anchored.files)
+                if payload["has_private_preload"]:
+                    expected_private[PRELOAD_PATH]=PRELOAD_RECORD
+                require(selected_files(src,source,anchored.owner)==expected_private,"private inputs changed before retry")
                 for rel,meta in anchored.files.items():
                     if rel not in (CACHE,ENGINE_REQUEST):
                         verify_existing(pub,rel,meta)
@@ -111,7 +122,7 @@ def migrate(private_stage,download_dir,journal_parent,*,source,owner,original,or
                     except FileNotFoundError:
                         pass
             else:
-                done=dict(anchored_journal,inventory=new.inventory_sha256)
+                done=dict(anchored_journal,inventory=new.inventory_sha256,next=len(order(new.files)))
                 if owner==new.owner and journal==done and marker_bytes(pub)==handoff(new.owner,new.files):
                     if public_bytes(pub,REQUEST)==boot or any(not no_entry(pub,p) for p in (RECEIPT,ERROR,STAGE)):
                         return False

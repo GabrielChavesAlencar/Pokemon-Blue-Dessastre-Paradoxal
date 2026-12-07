@@ -7,7 +7,8 @@ from unittest import TestCase
 from qa.mapid_lab.android_joiplay_controller_retry_io import ORDER, apply_retry
 from qa.mapid_lab.android_joiplay_controller_retry_plan import LOG
 from qa.mapid_lab.android_integrated_no_json_upgrade import Replacement
-from qa.mapid_lab.android_integrated_compile_receipt import CACHE, REQUEST
+from qa.mapid_lab.android_integrated_compile_receipt import CACHE, ENGINE_REQUEST, REQUEST, STAGE
+from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD_PATH, PRELOAD
 
 
 class RetryIO(TestCase):
@@ -24,8 +25,10 @@ class RetryIO(TestCase):
                 steps=[]
                 for i,(loc,p) in enumerate(ORDER):
                     old=(b"C"*45000 if p==CACHE else b"L"*50000 if p==LOG else b"x")
-                    new=(None if i in (0,5,6,7) else b"y")
-                    if i in (10,11):
+                    new=(None if i==0 or p in (CACHE,STAGE,LOG) else b"y")
+                    if p==PRELOAD_PATH:
+                        old,new=None,PRELOAD
+                    elif p==ENGINE_REQUEST or i==len(ORDER)-1:
                         old=None
                     before.setdefault((loc,p),old)
                     steps.append((loc,Replacement(p,old,new)))

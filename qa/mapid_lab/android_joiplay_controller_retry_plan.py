@@ -5,13 +5,13 @@ public directories. This planner has no filesystem operations.
 """
 import re
 
-from qa.mapid_lab.android_integrated_compile_handoff import HANDOFF, verify_inventory
+from qa.mapid_lab.android_integrated_compile_handoff import HANDOFF, order, verify_inventory
 from qa.mapid_lab.android_integrated_compile_receipt import (
     ARCHIVE, CACHE, ENGINE_REQUEST, ERROR, MAX_RUBY, OWNER, OUTPUT, RECEIPT, REQUEST, STAGE,
     canonical_json, record, require, validate_cache, validate_compiler_archive, validate_owner,
 )
 from qa.mapid_lab.android_integrated_no_json_upgrade import Replacement, UpgradePlan, handoff
-from qa.mapid_lab.android_joiplay_controller_compat import patch_archive
+from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD_PATH, PRELOAD, RECORD as PRELOAD_RECORD
 
 LOG="errorlog.txt"
 MAX_LOG=128_000
@@ -38,19 +38,20 @@ def exact_axes_failure(log):
             "Set Controls error did not originate in the compiler")
 
 
-def plan(source, anchored, journal, private_cache, engine, current, binding_sources):
+def plan(source, anchored, journal, private_cache, engine, current, binding_sources, *, has_private_preload=False):
     """Return immutable operations; retain interrupted compiler evidence privately first."""
     old=anchored.owner
     validate_owner(source,old)
     require(old["schema"]==2,"retry requires the existing v2 Android workshop")
     verify_inventory(source,old,anchored.files)
     require(type(journal) is dict and journal.get("inventory")==anchored.inventory_sha256 and
-            journal.get("current") is None and journal.get("next")==len(anchored.files),
+            journal.get("current") is None and journal.get("next")==len(order(anchored.files)),
             "anchored transfer is not complete")
     require(type(current) is dict and current.keys()==REQUIRED_CURRENT and
             all(current[path] is None for path in (ERROR,OUTPUT,RECEIPT,ENGINE_REQUEST)) and
             current[STAGE]==b"compiler","retry needs a stopped compiler before any final output")
     exact_axes_failure(current[LOG])
+    require(type(has_private_preload) is bool and PRELOAD_PATH not in anchored.files,"unexpected original preload transport")
     boot=(old["nonce"]+","+old["scope_digest"]).encode("ascii")
     require(current[REQUEST]==boot and record(boot)==anchored.files[REQUEST],
             "old integrated compile trigger differs")
@@ -74,33 +75,24 @@ def plan(source, anchored, journal, private_cache, engine, current, binding_sour
         validate_cache(interrupted,bindings,binding_sources)
     except (ValueError,TypeError,IndexError,EOFError) as exc:
         raise ValueError("interrupted plugin cache does not match owned sources") from exc
-    old_script=anchored.replacements[0].after
-    require(record(old_script)==old["compiler"],"anchored compiler preimage changed")
-    new_script=patch_archive(old_script)
-    require(new_script!=old_script,"analog compatibility is already present")
-    owner=dict(old,compiler=record(new_script))
-    validate_compiler_archive(new_script,owner)
+    require(record(anchored.replacements[0].after)==old["compiler"],"anchored compiler preimage changed")
+    validate_compiler_archive(anchored.replacements[0].after,old)
     files=dict(anchored.files)
-    files.update({ARCHIVE:owner["compiler"],OWNER:record(canonical_json(owner))})
-    verify_inventory(source,owner,files)
-    upgrade=UpgradePlan(owner,files,record(canonical_json(files))["sha256"],(
-        Replacement(ARCHIVE,old_script,new_script),
-        Replacement(OWNER,canonical_json(old),canonical_json(owner)),
-        Replacement(HANDOFF,handoff(old,anchored.files),handoff(owner,files)),
-    ))
-    archive,owner_op,marker=upgrade.replacements
-    # log evidence must already be durable in Termux-private storage. Only the
-    # exact preimages are retired; the old finished no-JSON and cwd records stay.
+    files[PRELOAD_PATH]=PRELOAD_RECORD
+    verify_inventory(source,old,files)
+    marker=Replacement(HANDOFF,handoff(old,anchored.files),handoff(old,files))
+    upgrade=UpgradePlan(old,files,record(canonical_json(files))["sha256"],(marker,))
+    create_private=() if has_private_preload else (("private",Replacement(PRELOAD_PATH,None,PRELOAD)),)
     return upgrade,(
         ("public",Replacement(REQUEST,boot,None)),
-        ("private",archive),("private",owner_op),
-        ("public",archive),("public",owner_op),
+        *create_private,
+        ("public",Replacement(PRELOAD_PATH,None,PRELOAD)),
         ("public",Replacement(CACHE,interrupted,private_cache)),
         ("public",Replacement(STAGE,b"compiler",None)),
         ("public",Replacement(LOG,current[LOG],None)),
         ("public",marker),
         ("journal",Replacement("state.json",canonical_json(journal),
-                               canonical_json(dict(journal,inventory=upgrade.inventory_sha256)))),
+                               canonical_json(dict(journal,inventory=upgrade.inventory_sha256,next=len(order(files)))))),
         ("public",Replacement(ENGINE_REQUEST,None,engine)),
         ("public",Replacement(REQUEST,None,boot)),
     )

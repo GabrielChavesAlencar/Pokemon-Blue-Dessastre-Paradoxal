@@ -6,7 +6,6 @@ from qa.mapid_lab import android_integrated_termux_launcher as launcher
 from qa.mapid_lab.android_integrated_compile_receipt import (
     MAX_RUBY, OWNER, OUTPUT, HOENN_SIMPLE_DOORS, canonical_json, validate_owner,
 )
-from qa.mapid_lab.android_joiplay_controller_compat import patch_archive
 from qa.mapid_lab.android_joiplay_controller_retry_session import migrate
 
 
@@ -21,7 +20,7 @@ def repair(stage,download,session,scratch,source,owner):
     launcher.require((final["nonce"],final["scope_digest"])==(owner["nonce"],owner["scope_digest"]),
                      "a oficina de compilação não é a mesma")
     if applied:
-        print("Compatibilidade de controles corrigida. Nenhum mapa foi baixado.",flush=True)
+        print("Arquivo original de compatibilidade do JoiPlay restaurado. Nenhum mapa foi baixado.",flush=True)
     return final
 
 
@@ -39,7 +38,7 @@ def candidate(project,scratch,session,private_stage,target,source,owner):
         project,target,launcher.DOWNLOAD,launcher.private_dir(session/"candidate-private",create=True),
         expected_source=source,expected_owner=owner,expected_transport=inventory,expected_output=output,
         hoenn_preimages={rel:launcher.plain(private_stage/rel,limit=MAX_RUBY) for rel in HOENN_SIMPLE_DOORS},
-        original_archive=original,ordinary_archive=patch_archive(normal),show_progress=True,
+        original_archive=original,ordinary_archive=normal,show_progress=True,
     )
 
 
