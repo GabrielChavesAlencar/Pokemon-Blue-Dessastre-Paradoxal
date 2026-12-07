@@ -92,6 +92,31 @@ def join_proposals(game, archive, tmp, seven, spec, *, portable=False):
         need(os.name=="nt" and ROOT==area/"project" and area.name.startswith("recipe-") and
              tmp==area/"scratch" and seven==area/"x64/7za.exe",
              "portable join requires the installed recipe staging area")
+    result = collect_detached_proposals(game, archive, tmp, seven, spec)
+    need(portable or not (Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment").exists(),
+         "detached preparation changed the composed game")
+    return result
+
+
+def join_android_ci_proposals(game, archive, tmp, seven, spec):
+    """Use source-only assembly in its own specifically owned Linux runner."""
+    runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    tmp = all_parents(tmp).resolve(strict=True)
+    archive = all_parents(archive).resolve(strict=True)
+    need(sys.platform == "linux" and os.getenv("GITHUB_ACTIONS") == "true" and
+         os.getenv("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+         os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-android-integrated-parity" and
+         ROOT == Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True) and
+         tmp.parent == runner and tmp.name.startswith("android-kanto-stage-") and
+         game.resolve(strict=True) == ROOT/".blue-work/kanto-mapid-reindexed-182" and
+         archive.is_relative_to(tmp) and archive.is_file() and seven.is_file() and
+         not spec["game_exe_started"] and spec["map_count"] == 990,
+         "Android source assembly requires its disposable read-only workflow")
+    return collect_detached_proposals(game, archive, tmp, seven, spec)
+
+
+def collect_detached_proposals(game, archive, tmp, seven, spec):
+    """Shared source-only input QA. No player installation or script execution."""
     from scripts.mapid_windows.physical_prologue_package import (
         CONNECTIONS, INDEX, JOHTO_EXTRA, PALETTES, SHAPES, join_detached_recipes
     )
@@ -129,8 +154,7 @@ def join_proposals(game, archive, tmp, seven, spec, *, portable=False):
     overrides, report = join_detached_recipes(before=before, before_hashes=leases, johto=j, hoenn=h,
                                                sinnoh_graft=s, sinnoh_connections=combined)
     need(all(read(path)==blob for path,blob in before.items()) and
-         not (game/"Data/Map1074.rxdata").exists() and
-         (portable or not (Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment").exists()),
+         not (game/"Data/Map1074.rxdata").exists(),
          "detached preparation changed the composed game")
     expected = {1002:1,1074:5,2000:1,2001:5,2004:6}
     event_inventory = {mid:len(loads(overrides[f"Data/Map{mid}.rxdata"]).attrs["@events"])
