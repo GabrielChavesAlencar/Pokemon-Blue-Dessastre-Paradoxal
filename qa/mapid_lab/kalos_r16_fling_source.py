@@ -52,9 +52,15 @@ def methods(data):
         for name, digest in pins.items():
             if name == "id":
                 continue
+            owned = src
+            if section == "PokemonBag":
+                owner = "module ItemStorageHelper" if name.startswith("self.") else "class PokemonBag"
+                classes = re.findall(rf"^{owner}\n[\s\S]*?^end$", src, re.M)
+                require(len(classes) == 1, f"wrong class/module for {name}")
+                owned = classes[0]
             q = re.escape(name)
-            matches = re.findall(rf"(^([ \t]*)def {q}\([^\n]*\n[\s\S]*?^\2end[ \t]*$)", src, re.M)
-            exact = [s for s, _ in matches] or re.findall(rf"^[ \t]*def {q};[^\n]*; end$", src, re.M)
+            matches = re.findall(rf"(^([ \t]*)def {q}\([^\n]*\n[\s\S]*?^\2end[ \t]*$)", owned, re.M)
+            exact = [s for s, _ in matches] or re.findall(rf"^[ \t]*def {q};[^\n]*; end$", owned, re.M)
             require(len(exact) == 1 and hashlib.sha256(exact[0].encode()).hexdigest() == digest,
                     f"unverified native method {section}::{name}")
             out[name] = exact[0]
