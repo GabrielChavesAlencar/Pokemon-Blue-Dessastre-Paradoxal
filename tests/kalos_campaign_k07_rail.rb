@@ -21,6 +21,12 @@ require_relative "../scripts/regions/KalosCoumarineRail"
 Command=Struct.new(:code,:parameters,:indent)
 Portal=Struct.new(:id,:map_id,:name,:x,:y,:list)
 Map=Struct.new(:map_id,:events)
+module RPG
+  Map=Struct.new(:width,:height,:events)
+end
+Page=Struct.new(:list)
+DestinationPortal=Struct.new(:id,:name,:x,:y,:pages)
+def load_data(path); $destinations.fetch(path); end
 Actor=Struct.new(:event,:can_travel,:x,:y) do
   def pbFacingEvent(_); event; end
   def can_map_transfer_with_follower?; can_travel; end
@@ -47,6 +53,12 @@ def setup(direction,from,to)
   $game_map=Map.new(from,{2=>portal})
   $game_player=Actor.new(portal,true,*source.fetch("standing"))
   $game_temp=Temp.new(false)
+  uphill=GENERATED.fetch("hill")
+  uphill_list=uphill.fetch("commands").map { |code,indent,params| Command.new(code,params.dup,indent) }
+  uphill_list[1].parameters[1]=from
+  destination=DestinationPortal.new(2, BlueKalosCoumarineRail::PLATFORMS[:hill][0],
+                                    *uphill.fetch("platform"), [Page.new(uphill_list)])
+  $destinations={sprintf("Data/Map%03d.rxdata",to) => RPG::Map.new(19,15,{2=>destination})}
   $surf_queries=[]; $surf_allowed=false
   $confirm=true; $confirm_hook=nil; $prompts=0
   portal

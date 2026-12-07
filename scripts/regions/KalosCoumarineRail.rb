@@ -42,6 +42,32 @@ module BlueKalosCoumarineRail
       BlueKalosRoute12Surf.route_open?(true) == true
   end
 
+  def self.safe_marina_return?(path, origin, target)
+    return false unless defined?(RPG::Map) && respond_to?(:load_data, true)
+    raw = load_data(path)
+    return false unless raw.is_a?(RPG::Map) && [raw.width, raw.height] == [19, 15] &&
+                        raw.events.is_a?(Hash)
+    portal = raw.events[2]
+    name, platform, arrival = PLATFORMS.fetch(:hill)
+    return false unless portal && portal.id == 2 && portal.name == name &&
+                        [portal.x, portal.y] == platform && portal.pages.is_a?(Array) &&
+                        portal.pages.length == 1
+    commands = portal.pages.first.list
+    return false unless commands.is_a?(Array) && commands.length == 5 &&
+                        commands.map { |cmd| [cmd.code, cmd.indent] } ==
+                          [[111, 0], [201, 1], [0, 1], [412, 0], [0, 0]]
+    gate, transfer, *ends = commands
+    gate.parameters == [12, "BlueKalosCoumarineRail.board?(:hill)"] &&
+      ends.all? { |cmd| cmd.parameters == [] } &&
+      station_ids?(:hill, target, origin) &&
+      transfer.parameters == [0, origin, *arrival, 2, 0]
+  rescue StandardError
+    # A missing, corrupt or wrong map is not a safe destination.
+    false
+  end
+
+  private_class_method :safe_marina_return?
+
   def self.station_transfer(destination, map)
     expected = PLATFORMS[destination]
     return nil unless expected && map && map.respond_to?(:events) && map.events.is_a?(Hash)
@@ -64,6 +90,7 @@ module BlueKalosCoumarineRail
                       args[2, 2] == arrival && args[4, 2] == [2, 0]
     path = sprintf("Data/Map%03d.rxdata", args[1])
     return nil unless (defined?(pbRgssExists?) ? pbRgssExists?(path) : File.file?(path))
+    return nil if destination == :harbor && !safe_marina_return?(path, map.map_id, args[1])
     [portal, args.dup]
   end
 

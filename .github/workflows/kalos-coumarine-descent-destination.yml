@@ -1,0 +1,39 @@
+name: "Kalos Coumarine - destino verificável na descida do monotrilho"
+on:
+  push:
+    branches: [qa/kalos-coumarine-descent-destination]
+    paths:
+      - 'scripts/regions/KalosCoumarineRail.rb'
+      - 'tests/kalos_rail_descent_destination.rb'
+      - 'tests/kalos_k07_rail_pages.py'
+      - '.github/workflows/kalos-coumarine-descent-destination.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions
+            server
+            tests
+          sparse-checkout-cone-mode: false
+      - name: Gerar descritores autorais e testar exclusivamente a descida
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=pinned-parent/qa/mapid_lab/kalos_lab_candidate.json
+          mkdir -p "$(dirname "$pin")"
+          curl --proto '=https' --fail --silent --show-error --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          pages="$RUNNER_TEMP/kalos-descent-pages.json"
+          PYTHONPATH=.:scripts/regions python3 -B tests/kalos_k07_rail_pages.py > "$pages"
+          ruby -c scripts/regions/KalosCoumarineRail.rb
+          ruby -c tests/kalos_campaign_k07_rail.rb
+          ruby tests/kalos_rail_descent_destination.rb "$pages"
