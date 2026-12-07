@@ -483,6 +483,7 @@ def inspect(adb):
         menu_verified = False
         title_confirm = False
         title_viewport = None
+        confirm_iteration = -1
         title_asset_root = os.getenv("M03_HOST_TITLE_ASSETS")
         title_witness = None
         if title_asset_root:
@@ -499,7 +500,7 @@ def inspect(adb):
             return bool(value and value.startswith(RPG + "/") and not value.endswith(".PermissionActivity"))
 
         def observe(attempts=15):
-            nonlocal menu_verified, title_confirm, title_viewport
+            nonlocal menu_verified, title_confirm, title_viewport, confirm_iteration
             labels_seen = set()
             for i in range(attempts):
                 top = cmd("shell", "dumpsys", "activity", "activities")
@@ -518,11 +519,17 @@ def inspect(adb):
                             # Ephemeral OCR of exact in-game title commands. Do not store
                             # images, log raw OCR, tap menus, or read Android files.
                             ocr_frame = frame
-                            if title_viewport is not None:
+                            if title_confirm:
                                 from android_m03_title_pattern import Image, BytesIO, encoded
                                 with Image.open(BytesIO(frame)) as shot:
-                                    ocr_frame = encoded(shot.convert("RGB").crop(title_viewport).resize(
-                                        (1536, 1152), Image.Resampling.NEAREST))
+                                    image = shot.convert("RGB")
+                                    if title_viewport is not None:
+                                        image = image.crop(title_viewport)
+                                    ratio = min(2.5, 1900 / image.width, 1600 / image.height)
+                                    if ratio > 1.0:
+                                        image = image.resize((round(image.width * ratio), round(image.height * ratio)),
+                                                             Image.Resampling.NEAREST)
+                                    ocr_frame = encoded(image)
                             scan = subprocess.run(["/usr/bin/tesseract", "stdin", "stdout",
                                                    "-l", "eng", "--psm", "11", "--dpi", "150"],
                                                   input=ocr_frame, capture_output=True, timeout=9)
@@ -571,12 +578,33 @@ def inspect(adb):
                                 looked = re.findall(
                                     r"(?:topResumedActivity|mResumedActivity)[^\n]*? ([a-zA-Z0-9_.]+/[.$a-zA-Z0-9_]+)", again)
                                 if looked and looked[0] == RPG + "/.MainActivity" and set(looked) == {RPG + "/.MainActivity"}:
-                                    cmd("shell", "input", "keyevent", "66")
-                                    title_confirm = True
-                                    title_viewport = exact
-                                    criterion = ("pinned_title_and_prompt_pattern" if exact is not None
-                                                 else "decades_credits_then_rpg_press_instruction")
-                                    print(f"M03_JOIPLAY_TITLE_CONFIRM scope=disposable guarded={criterion}", flush=True)
+                                    try:
+                                        help_text = cmd("shell", "cmd", "input", "help")
+                                    except subprocess.CalledProcessError as error:
+                                        help_text = (error.output or b"").decode("utf-8", "replace")
+                                    # The engine samples key state once per frame; an
+                                    # instantaneous down/up can be missed. Keep the
+                                    # single verified confirm key down, if supported.
+                                    hold = ("--duration", "180") if "--duration" in help_text else (
+                                            ("--longpress",) if "--longpress" in help_text else ())
+                                    if hold:
+                                        cmd("shell", "input", "keyboard", "keyevent", *hold, "66")
+                                        title_confirm = True
+                                        confirm_iteration = i
+                                        title_viewport = exact
+                                        criterion = ("pinned_title_and_prompt_pattern" if exact is not None
+                                                     else "decades_credits_then_rpg_press_instruction")
+                                        print(f"M03_JOIPLAY_TITLE_CONFIRM scope=disposable guarded={criterion} hold={hold[0]}",
+                                              flush=True)
+                                    else:
+                                        raise ValueError("Android input help did not advertise a held single key")
+                            if title_confirm and i - confirm_iteration in (2, 6, 12):
+                                print("M03_JOIPLAY_AFTER_TITLE_CONFIRM " + json.dumps({
+                                    "relative_tick": i - confirm_iteration,
+                                    "frame_sha256": hashlib.sha256(frame).hexdigest(),
+                                    "press_prompt_still_seen": scan.returncode == 0 and title_prompt,
+                                    "menu_verified": menu_verified,
+                                }), flush=True)
                 time.sleep(2)
         observe()
         if not frames and seen and seen[-1][1] == APP + "/.activities.MainActivity":
