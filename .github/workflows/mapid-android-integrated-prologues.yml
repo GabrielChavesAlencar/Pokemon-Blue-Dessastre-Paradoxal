@@ -150,6 +150,8 @@ jobs:
           s=sinnoh_authored(sw,prov,proof)
           assert s['marker']==S_MARKER and s['original_staged']==128 and len(s['authored_staged'])==16
           assert not s['campaign_events_imported'] and s['stock_preserved']==207
+          with (tmp/'blue-mapid-sr05-stage.json').open('x',encoding='utf-8') as regional_receipt:
+              json.dump(s,regional_receipt,sort_keys=True,indent=2)
           before, bp, bh, seen=deepcopy(infos),deepcopy(palettes),{p:__import__('hashlib').sha256(v).digest() for p,v in files.items()},set(occupied)
           smap=merge(base,base_pal,infos,palettes,occupied,files,'sinnoh',sw/'terrain',s['file_sha256'],SINNOH,S_ART)
           assert len(infos)==818 and set(infos)==set(before)|SINNOH
