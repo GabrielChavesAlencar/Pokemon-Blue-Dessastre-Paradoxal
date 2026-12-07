@@ -7,6 +7,7 @@ module BlueKalosKiloudeRival
   TOKEN = /\A[a-f0-9]{64}\z/
   STARTER = {"CHESPIN" => 0, "FENNEKIN" => 1, "FROAKIE" => 2}.freeze
   RECEIPT = "kalos_kiloude_rival_v1".freeze
+  POND_EVENT = [5064, 6501, "KALOS_KILOUDE_RIVAL", 16, 7].freeze
 
   def self.local
     BlueKalosMaisonSingles.local if defined?(BlueKalosMaisonSingles)
@@ -108,7 +109,31 @@ module BlueKalosKiloudeRival
     true
   end
 
+  def self.challenge_contact?(map, actor, player, npc)
+    return false unless map && $game_map.equal?(map) && actor && $game_player.equal?(actor) &&
+                        player && $player.equal?(player) && npc && actor.respond_to?(:pbFacingEvent)
+    id, slot, name, x, y = POND_EVENT
+    events = map.events if map.respond_to?(:events)
+    !!(map.map_id == id && events.is_a?(Hash) && events[slot].equal?(npc) &&
+       npc.id == slot && npc.map_id == id && npc.name == name && [npc.x, npc.y] == [x, y] &&
+       actor.pbFacingEvent(true).equal?(npc))
+  end
+
+  def self.same_evidence?(progress, roles, maison, profile, contact)
+    return false unless challenge_contact?(*contact) && local.equal?(progress) &&
+                        identity(progress) == roles && !progress.key?(RECEIPT) &&
+                        BlueKalosMaisonSingles.native_participation_proof(progress).equal?(maison)
+    live = read_profile
+    !!(live && live.last == profile.last && native_team?(roles, live.first))
+  end
+
   def self.challenge
+    return false if @meeting
+    map, actor, player = $game_map, $game_player, $player
+    events = map.events if map && map.respond_to?(:events)
+    npc = events[POND_EVENT[1]] if events.is_a?(Hash)
+    contact = [map, actor, player, npc]
+    return false unless challenge_contact?(*contact)
     return door_blocked unless eligible?
     progress = local
     roles = identity(progress)
@@ -125,31 +150,30 @@ module BlueKalosKiloudeRival
       end
       return false
     end
-    return false if @meeting
     maison = BlueKalosMaisonSingles.native_participation_proof(progress)
     profile = read_profile
     unless maison && profile && native_team?(roles, profile.first)
       pbMessage(_INTL("O elenco autorizado deste rival ainda não está disponível. Nenhuma vitória foi registrada."))
       return false
     end
-    return false unless pbConfirmMessage(_INTL("{1}: Vamos disputar outro duelo?", roles[1]))
-    return false unless local.equal?(progress) && identity(progress) == roles &&
-                        BlueKalosMaisonSingles.native_participation_proof(progress).equal?(maison) &&
-                        read_profile&.last == profile.last && !progress.key?(RECEIPT)
     @meeting = true
     begin
+      return false unless pbConfirmMessage(_INTL("{1}: Vamos disputar outro duelo?", roles[1]))
+      return false unless same_evidence?(progress, roles, maison, profile, contact)
       decision = native_result(roles)
+      # A native win with a replaced roster or station context is not a
+      # usable archive receipt. Leave the slot available for a valid rematch.
+      return false unless decision == 1 && same_evidence?(progress, roles, maison, profile, contact)
+      progress[RECEIPT] = {"schema" => 1, "name" => roles[1], "starter" => progress["starter"],
+                           "native_decision" => 1, "maison_profile" => maison["profile"],
+                           "rival_profile" => profile.last}
+      pbMessage(_INTL("{1}: Boa batalha! Sua vitória ficou registrada em Kiloude.", roles[1]))
+      relay_sycamore(progress, roles, progress[RECEIPT])
+      true
     ensure
       @meeting = false
     end
-    return false unless decision == 1 && local.equal?(progress) && identity(progress) == roles &&
-                        BlueKalosMaisonSingles.native_participation_proof(progress).equal?(maison) &&
-                        !progress.key?(RECEIPT)
-    progress[RECEIPT] = {"schema" => 1, "name" => roles[1], "starter" => progress["starter"],
-                         "native_decision" => 1, "maison_profile" => maison["profile"],
-                         "rival_profile" => profile.last}
-    pbMessage(_INTL("{1}: Boa batalha! Sua vitória ficou registrada em Kiloude.", roles[1]))
-    relay_sycamore(progress, roles, progress[RECEIPT])
-    true
   end
+
+  private_class_method :challenge_contact?, :same_evidence?
 end
