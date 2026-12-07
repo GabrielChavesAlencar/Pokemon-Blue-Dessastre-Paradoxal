@@ -1,0 +1,36 @@
+name: "Paldea A13v - Caminho da cascata antes da Estação 3"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13v-station-three-waterfall]
+    paths:
+      - 'qa/mapid_lab/paldea_a13v_station_three_waterfall.py'
+      - 'docs/paldea/A13V_CASCATA_ESTACAO_3.md'
+      - '.github/workflows/paldea-a13v-station-three-waterfall.yml'
+permissions:
+  contents: read
+jobs:
+  waterfall:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Validar margens, vau, cascata e limite sem ligação
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13u_station_two_exterior.py
+          python3 -B qa/mapid_lab/paldea_a13v_station_three_waterfall.py --out "$RUNNER_TEMP/paldea-station-3-waterfall"
+      - name: Guardar mapa, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13v-cascata-estacao-3-qa
+          path: ${{ runner.temp }}/paldea-station-3-waterfall
+          if-no-files-found: error
+          retention-days: 14
