@@ -118,3 +118,9 @@ AL01o aprovada no [Windows #47931442817](https://github.com/GabrielChavesAlencar
 ### AL01p — Litten, Popplio e derrota/revanche, ensaio Windows
 
 A próxima rodada usa duas sessões independentes, com Litten/Ultra Moon e Popplio/Ultra Sun, em ordem diferente entre os alunos iniciais. Em cada, tenta uma derrota real para Joey, exige zero vitórias e Joseph/Emily bloqueados após a derrota, e só então conclui as cinco lutas. O motor determina o desfecho; o ensaio varia apenas o Pokémon do jogador. Esse lote não implementa o interior real, as portas, a recompensa nem o fluxo da campanha.
+
+AL01p aprovada no [Windows #47934782085](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47934782085): duas sessões descartáveis, 12 batalhas (10 vitórias e duas derrotas), quatro bloqueios antecipados e dois de repetição; Litten e Popplio completaram a escola após a derrota real contra Joey. Nenhum save ou prêmio. Junto de AL01o, há 17 batalhas da escola no motor, somando os três iniciais em terreno de ensaio.
+
+### AL01q — Rota 1 e Arredores em um só Map6010
+
+Os esboços AP06 e AL01aa descrevem **o mesmo MapID 6010**. A composição de fonte mantém as coordenadas originais do primeiro trecho, desloca o esboço dos Arredores como bloco e desenha uma passagem interna que só altera duas células de bordas internas. Escola (6030), Iki, antiga saída leste e Centro continuam selados; sem novo ID, porta, ator, pacote de arte ou instalação. O ensaio de fonte valida alcance e bytes serializados em memória. A próxima etapa depende dessa CI e de colisão com a paleta autenticada do Kanto antes de ensaiar a transição exterior da escola.

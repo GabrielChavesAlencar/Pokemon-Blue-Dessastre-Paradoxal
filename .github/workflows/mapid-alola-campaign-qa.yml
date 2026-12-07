@@ -44,3 +44,25 @@ jobs:
           ruby qa/regions/alola_campaign/test_alola_first_hau_gate.rb
           ruby qa/regions/alola_campaign/test_alola_nebby_rescue.rb
           ruby qa/regions/alola_campaign/test_alola_school_progress.rb
+      - name: Read pinned Alola layout references
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 38771bdf2d8862325fc13e6547b19eb695706ec1
+          path: alola-layout-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_outskirts_school_approach.py
+            qa/mapid_lab/alola_outskirts_school_approach_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_trainers_school_layout.json
+            qa/mapid_lab/registry.py
+      - name: Compose one sealed Route 1 candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          reference="$PWD/alola-layout-reference/qa/mapid_lab"
+          PYTHONPATH="$reference:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_route_outskirts_compose.py --reference "$reference" --registry qa/mapid_lab/extended_registry.json
