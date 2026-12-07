@@ -10,7 +10,6 @@ These are coordinates in our own Kanto-tile adaptation, not the cartridge.
 Return through the front threshold is a Blue safety contract, not evidence of
 the original event bytecode. No Finals tunnel, elevator, Hop, Cup or real IDs.
 """
-from copy import deepcopy
 import hashlib
 import json
 import unittest
@@ -35,6 +34,16 @@ FLOOR_ROLE = ("P",".")
 MAPS = (outside.SIZE,reception.SIZE)
 SIDE_LOCKS = ((outside.CAP["north_center"], outside.CAP["city_boulevard"]),
               (reception.CAP["west_gate"], reception.CAP["east_gate"],reception.CAP["reception_desk"]))
+
+
+EVENT_CLASSES = {"RPG::Event", "RPG::Event::Page", "RPG::Event::Page::Condition",
+                 "RPG::Event::Page::Graphic", "RPG::MoveRoute", "RPG::MoveCommand", "RPG::EventCommand"}
+
+
+def event_bytes(value):
+    # The shared geometry serializer intentionally excludes events unless a
+    # specific detached caller provides an exact local allowlist.
+    return serialize(value, extra_classes=EVENT_CLASSES)
 
 
 def command(code,parameters):
@@ -68,7 +77,7 @@ def make_candidate(rows,size,side):
     background[cap[1]*w+cap[0]]=roles[FLOOR_ROLE[side]][0]
     new=loads(map_bytes(w,h,background,slot))
     new.attrs["@events"]={1:anonymous_touch(cap,1-side)}
-    return before,serialize(new),dry|{cap}
+    return before,event_bytes(new),dry|{cap}
 
 
 def move_model(position,move,floors,specs):
@@ -149,7 +158,7 @@ class Checks(unittest.TestCase):
             a=loads(c)
             a.attrs["@events"][1].attrs["@pages"][0].attrs["@list"][0].attrs["@parameters"][slot]=value
             with self.subTest(slot=slot,value=value),self.assertRaisesRegex(ValueError,"public door event differs"):
-                signed_data(b,serialize(a),0,d)
+                signed_data(b,event_bytes(a),0,d)
 
     def test_non_door_gate_and_non_touch_refused(self):
         b,c,d=make_candidate(reception.layout(),reception.SIZE,1)
@@ -157,7 +166,7 @@ class Checks(unittest.TestCase):
             a=loads(c)
             a.attrs["@events"][1].attrs["@pages"][0].attrs[key]=value
             with self.assertRaisesRegex(ValueError,"public door event differs"):
-                signed_data(b,serialize(a),1,d)
+                signed_data(b,event_bytes(a),1,d)
         with self.assertRaisesRegex(ValueError,"unrelated gate"):
             signed_data(b,c,1,d|{reception.CAP["west_gate"]})
 
