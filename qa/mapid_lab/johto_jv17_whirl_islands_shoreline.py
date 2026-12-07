@@ -101,6 +101,8 @@ def proof(parts):
         return cache[slot]
     banks=defaultdict(list)
     tested={}
+    walkable_pairs=0
+    solid_stone_pairs=0
     for i,t in enumerate(top):
         if t not in water:
             continue
@@ -116,14 +118,21 @@ def proof(parts):
             if not 0<=J<w or not 0<=K<h:
                 continue
             q=top[K*w+J]
-            if q<384 or sig[q][2]!=0 or sig[q][1]!=0 or sig[q][0]&15:
+            if q<384 or sig[q][2] not in (0,4):
                 continue
+            # Opaque solid rock is a visible shore boundary too, never a
+            # walkable one. Keep the source counts separate for attribution.
             if q not in tested:
                 tested[q]=luminance(crop(old,q))
             if tested[q] is not None:
                 banks[key].append((t,tested[q]))
-    print("JOHTO_JV17_WHINT_SHORE_CENSUS "+json.dumps({"real_topmost_water":sum(groups[t] for t in water),
+                if sig[q][0]&15 or sig[q][1]!=0:
+                    solid_stone_pairs+=1
+                else:
+                    walkable_pairs+=1
+    print("JOHTO_JV17_WHIRL_SHORE_CENSUS "+json.dumps({"real_topmost_water":sum(groups[t] for t in water),
           "shore_pairs":sum(map(len,banks.values())),"water_texture_binding_groups":len(banks),
+          "dry_walkable_shore_pairs":walkable_pairs,"solid_rock_shore_pairs":solid_stone_pairs,
           "weak_shore_pairs":sum(abs(tested[t]-land)<=35 for g in banks.values() for t,land in g)},
           sort_keys=True),flush=True)
     candidate=deepcopy(native)
@@ -164,7 +173,7 @@ def proof(parts):
         else:
             name=f"BLUE_JOHTO_PREVIEW_WhirlShore{select}"
             candidate.attrs["@autotile_names"][select]=name.encode("ascii")
-            replacements[name]=encoded(after)
+            replacements[name]=encode(after)
         wet_count.update(subgroup)
         seen+=len(weak)
         changes[f"{kind}_{select}"]={"matched_authored_water_tiles":sorted(subgroup),"weak_actual_boundaries_repaired":len(weak),
@@ -176,7 +185,7 @@ def proof(parts):
     if any(k.startswith("sheet_") for k in changes):
         label="BLUE_JOHTO_PREVIEW_WhirlShoreCaves"
         candidate.attrs["@tileset_name"]=label.encode("ascii")
-        replacements[label]=encoded(changed_atlas)
+        replacements[label]=encode(changed_atlas)
     candidate.attrs["@id"]=len(stock)
     new_palette=loads(serialize([*stock,candidate]))
     output=deepcopy(room)
@@ -196,6 +205,7 @@ def proof(parts):
     return dict(source_map=123,existing_qa_reference=1044,
                 visible_native_surf_tiles_restyled=sum(groups[t] for t in wet_count),
                 weak_real_shoreline_edges_repaired=seen,source_map_sha256=MAP_SHA,
+                dry_walkable_shore_pairs=walkable_pairs,solid_rock_shore_pairs=solid_stone_pairs,
                 original_map_layer_grid_door_and_events_unchanged=True,full_passage_priority_terrain=True,
                 untouched_original_shared_palette_rows=len(stock),no_whirlpool_or_waterfall_changed=True,
                 measurement_units="opaque texture mean Rec.709 luminance over authored tile adjacencies",
