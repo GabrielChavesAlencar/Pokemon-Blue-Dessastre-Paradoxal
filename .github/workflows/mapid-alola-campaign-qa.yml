@@ -42,3 +42,4 @@ jobs:
           ruby qa/regions/alola_campaign/test_alola_starter_delivery.rb
           python3 -B qa/regions/alola_campaign/alola_home_layout.py
           ruby qa/regions/alola_campaign/test_alola_first_hau_gate.rb
+          ruby qa/regions/alola_campaign/test_alola_nebby_rescue.rb

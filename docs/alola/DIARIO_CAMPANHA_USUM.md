@@ -78,3 +78,13 @@ AL01j aprovada no [Actions 47894013618](https://github.com/GabrielChavesAlencar/
 
 ### AL01k — caminho Iki ↔ Mahalo
 Implementada a prova composta de um percurso representativo: primeiro Hau vencido com Rowlet; Rota 1, travessia a pé de Iki, chegada em Mahalo 6028, retorno a Iki e à Rota 1. São quatro transferências por eventos de toque autênticos, com o recibo do próprio processo. Usa as posições AP04/AP06 e pisos neutros em QA, não a geometria ou arte de produção. Não monta Ruins of Conflict 6029 nem a Plank Bridge, não cria IDs, não inicia resgate e não grava saves.
+
+AL01k aprovada no [workflow Windows 47896500313](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47896500313). Uma batalha real do primeiro Hau (Rowlet, vitória), um controle negativo, quatro transferências nativas Rota 1 → Iki → Mahalo → Iki → Rota 1, 207 mapas-base preservados e zero saves. Mapas neutros de ensaio: o terreno não foi validado nesta rodada e a ponte continua fechada.
+
+### AL01l — resgate de Nebby, regra isolada
+
+Regra Ruby e testes de fonte para exigir recibo da primeira luta com Hau, cura pelo evento da Lillie, Spearow Lv. 4, vitória confirmada na mesma luta, três abalos em ordem, proteção de Nebby, colapso, resgate por Tapu Koko, pedra única e relato a Hala. Decisões negativas ou inconsistentes não liberam nada. A regra não instala os eventos nem concede o item: o próximo passo é observar a batalha nativa em QA isolado, sem atribuir MapID à ponte. A prova de fonte ainda depende da CI.
+
+### Métrica da campanha
+
+1 de 10 fases do roadmap fechada neste ramo (AL00, auditoria); faltam 9 (AL01–AL09). AL01, Melemele, está em andamento. Separe regra implementada, validação isolada no motor e integração à campanha distribuída. Não compute percentual de trabalho pela contagem de commits ou mapas de referência.
