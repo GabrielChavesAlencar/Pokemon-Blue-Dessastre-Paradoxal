@@ -57,7 +57,8 @@ def engine(cache):
     check(x>0 and b"at_coordinate?" in front[:x] and b"at_coordinate?" in front[x:] and
           b"event.start" in front[x:] and b"triggers.include?(event.trigger)" in front[x:],
           "ordinary Action front / optional second tile algorithm differs")
-    check(re.search(rb"@passages[^\r\n]*&\s*(?:0x80|128)\b",counter[0]),
+    check(re.search(rb"(?m)^\s*passage\s*=\s*@passages\[tile_id\]",counter[0]) and
+          re.search(rb"\bpassage\s*&\s*(?:0x80|128)\s*==\s*(?:0x80|128)\b",counter[0]),
           "packed counter bit differs")
     return {"front_and_counter_hop_confirmed_in_source":True,"raw_counter_bit":128}
 
