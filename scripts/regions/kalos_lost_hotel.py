@@ -15,8 +15,8 @@ EDGES = (("R15", "LOST_HOTEL_NORTE"), ("R16", "LOST_HOTEL_SUL"))
 GATES = {EDGES[0]: ("hotel", "verified post-factory regional progression"),
          EDGES[1]: ("south", "verified post-factory progression and native Route 16 boulder movement")}
 BOULDER = 3601
-BOULDER_SCRIPT = ("if BlueKalosLostHotel.can_push?(get_self); pbStrength unless $PokemonMap.strengthUsed; "
-                  "if $PokemonMap.strengthUsed; pbPushThisBoulder; BlueKalosLostHotel.confirm_push(get_self); end; end")
+BOULDER_SCRIPT = ("BlueKalosLostHotel.push(get_self, "
+                  "lambda { pbStrength }, lambda { pbPushThisBoulder })")
 ACTIONS = {
     "R15": ((3602, (27, 15), "HOTEL_R15_POST", "north_post"),),
     "R16": ((BOULDER, (25, 10), "HOTEL_R16_BOULDER", None), (3602, (22, 13), "HOTEL_R16_POST", "south_post")),

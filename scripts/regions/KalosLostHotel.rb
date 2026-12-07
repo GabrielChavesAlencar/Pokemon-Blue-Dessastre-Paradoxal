@@ -2,7 +2,9 @@
 module BlueKalosLostHotel
   READY_FILE = "Data/blue-kalos-lost-hotel-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_LOST_HOTEL_V1_READY".freeze
+  MAP_R16 = 5125
   BOULDER = 3601
+  BOULDER_NAME = "HOTEL_R16_BOULDER".freeze
   ORIGIN = [25, 10].freeze
   TARGET = [25, 9].freeze
   STAND = [25, 11].freeze
@@ -58,33 +60,61 @@ module BlueKalosLostHotel
     pbMessage(_INTL("As salas mais profundas estão isoladas pelo desabamento."))
   end
 
-  def self.can_push?(event)
-    local = flags
-    return false unless local && hotel_open? && event && event.id == BOULDER &&
-                        [event.x, event.y] == ORIGIN &&
-                        $game_player && [$game_player.x, $game_player.y] == STAND &&
-                        $game_player.direction == 8 && $PokemonMap &&
+  def self.boulder_context?(local, map, actor, player, native, event, position)
+    return false unless local && flags.equal?(local) && hotel_open? &&
+                        local["kalos_hotel_r16_boulder_moved"] != true &&
+                        map && $game_map.equal?(map) && map.map_id == MAP_R16 &&
+                        actor && $game_player.equal?(actor) && player && $player.equal?(player) &&
+                        native && $PokemonMap.equal?(native) &&
+                        event && event.id == BOULDER && event.name == BOULDER_NAME &&
+                        event.map_id == MAP_R16 && [event.x, event.y] == position
+    events = map.events
+    events.is_a?(Hash) && events[BOULDER].equal?(event)
+  end
+
+  def self.can_push?(local, map, actor, player, native, event)
+    return false unless boulder_context?(local, map, actor, player, native, event, ORIGIN) &&
+                        [actor.x, actor.y] == STAND && actor.direction == 8 &&
+                        actor.pbFacingEvent(true).equal?(event) &&
                         defined?(BlueKalosCyllageField) && defined?(BlueRegions)
-    return false if local["kalos_hotel_r16_boulder_moved"] == true
     item = BlueKalosCyllageField::HM_CANDIDATES.find do |id|
       id.to_s == local["cyllage_strength_hm"] && BlueKalosCyllageField.strength_item?(id)
     end
     state = BlueKalosOpening.regional_state
-    unless item && $bag && $bag.has?(item) && BlueKalosCyllageField.route_open? && state &&
-           BlueRegions.field_access(state, "KALOS", "STRENGTH", true) == :allowed &&
-           $player && $player.party.any? { |mon| !mon.egg? && !mon.fainted? && mon.hasMove?(:STRENGTH) }
-      pbMessage(_INTL("Traga o HM de Strength de Cyllage, a Insígnia Penhasco e um Pokémon apto que saiba o golpe."))
-      return false
-    end
-    true
+    !!(item && $bag && $bag.has?(item) && BlueKalosCyllageField.route_open? && state &&
+       BlueRegions.field_access(state, "KALOS", "STRENGTH", true) == :allowed &&
+       player.party.any? { |mon| !mon.egg? && !mon.fainted? && mon.hasMove?(:STRENGTH) })
   end
 
-  def self.confirm_push(event)
-    local = flags
-    return false unless local && hotel_open? && event && event.id == BOULDER && [event.x, event.y] == TARGET
-    local["kalos_hotel_r16_boulder_moved"] = true
-    true
+  # The authored event owns a single attempt. A coordinate on a different
+  # event/map or a later standalone callback never certifies movement.
+  def self.push(event, strength, move_boulder)
+    return false if @pushing
+    local, map, actor, player, native = flags, $game_map, $game_player, $player, $PokemonMap
+    context = [local, map, actor, player, native, event]
+    unless can_push?(*context)
+      if boulder_context?(*context, ORIGIN) && [actor.x, actor.y] == STAND && actor.direction == 8
+        pbMessage(_INTL("Traga o HM de Strength de Cyllage, a Insígnia Penhasco e um Pokémon apto que saiba o golpe."))
+      end
+      return false
+    end
+    return false unless strength.respond_to?(:call) && move_boulder.respond_to?(:call)
+    @pushing = true
+    begin
+      unless native.strengthUsed
+        return false unless strength.call
+      end
+      return false unless can_push?(*context) && native.strengthUsed
+      move_boulder.call
+      return false unless boulder_context?(*context, TARGET)
+      local["kalos_hotel_r16_boulder_moved"] = true
+      true
+    ensure
+      @pushing = false
+    end
   end
+
+  private_class_method :boulder_context?, :can_push?
 
   def self.battle(key)
     local = flags
