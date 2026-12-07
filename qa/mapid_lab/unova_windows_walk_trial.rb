@@ -34,15 +34,12 @@ module BlueUnova992Walk
     $DEBUG=false
     profile=File.realpath(ENV.fetch("BLUE_UNOVA_WALK_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
-    MessageTypes.load_default_messages if File.file?("Data/messages_core.dat")
-    mark("plugins")
-    PluginManager.singleton_class.prepend(NoModal)
-    PluginManager.runPlugins
+    Q.require!(Game_Map.ancestors.include?(BlueRegionTravel::DecadesTownAgent) &&
+      Scene_Map.ancestors.include?(BlueRegionTravel::VisibleAgentsOnLoad),"ordinary startup did not install travel hooks")
     mark("save_profile")
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     mark("initialize")
-    Game.initialize
     Game.set_up_system
     idx=load_data("Data/MapInfos.rxdata")
     Q.require!(idx.keys.sort.size==992 && idx[4078]&.parent_id==4002 && idx.key?(1074) &&
