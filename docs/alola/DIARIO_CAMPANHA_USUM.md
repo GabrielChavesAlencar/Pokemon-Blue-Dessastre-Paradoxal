@@ -26,3 +26,8 @@ AL01b aprovado no [Actions 47819534213](https://github.com/GabrielChavesAlencar/
 Planta navegável 22×16 da casa 6027: quarto do jogador, abertura para o ambiente familiar, cozinha e aproximação da porta sul. A abertura do quarto e o caminho de ida e volta são verificáveis sem introduzir segundo andar, tiles ou transferências de terceiros. Referência visual: [gravação de Ultra Moon, casa aos 6:04](https://www.youtube.com/watch?v=8-pxJ5JqBqw&t=364s). A planta é própria e não reproduz pixels da gravação.
 
 Próximo: compilar com a paleta autenticada "Interior general" de Kanto (inventário anterior [47489733425](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47489733425), slot 3 da **fonte**; confirmar o slot remapeado na cópia de destino, os móveis e suas passabilidades). Compor a entrada de volta e a saída para a Rota 1 sem sobrescrever os outros recortes de 6010. Depois ligar a escolha ao evento e testar os três iniciais, visita, cancelamento e save em Windows descartável.
+
+AL01c passou no [Actions 47819791663](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47819791663), só estrutura.
+
+### AL01d — primeira compilação de colisão
+O compositor usa apenas o acervo existente de Kanto, autentica a folha Interior general e extrai peças com passagem real de piso e bloqueio da casa de referência de Kanto. Produz bytes RPG Maker em memória; móveis nesta prova são silhuetas de bloqueio, não arte final. Nenhuma porta aberta, nenhum arquivo de jogo criado, nenhum asset externo republicado e nenhum teste de motor. Vinculação na instalação de QA, móveis corretos, a costura R01 e a persistência seguem pendentes.
