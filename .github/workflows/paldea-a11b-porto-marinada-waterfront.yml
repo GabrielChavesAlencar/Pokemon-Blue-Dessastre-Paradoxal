@@ -1,0 +1,35 @@
+name: "Paldea A11b - Orla e mercado de Porto Marinada"
+on:
+  push:
+    branches: [qa/mapid-paldea-a11b-porto-marinada-waterfront]
+    paths:
+      - 'qa/mapid_lab/paldea_a11b_porto_marinada.py'
+      - 'docs/paldea/A11B_PORTO_MARINADA_ORLA_E_MERCADO.md'
+      - '.github/workflows/paldea-a11b-porto-marinada-waterfront.yml'
+permissions:
+  contents: read
+jobs:
+  waterfront:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/paldea_a08a_medali_eatery_exterior.py
+          python3 -B qa/mapid_lab/paldea_a08b_treasure_eatery.py
+          python3 -B qa/mapid_lab/test_paldea_a08c_medali_secret_order.py
+          python3 -B qa/mapid_lab/paldea_a09a_montenevera_stage.py
+          python3 -B qa/mapid_lab/test_paldea_a09b_ryme_warmup.py
+          python3 -B qa/mapid_lab/paldea_a10a_glaseado_ski.py
+          python3 -B qa/mapid_lab/test_paldea_a10b_glaseado_trial_rules.py
+          python3 -B qa/mapid_lab/paldea_a11a_cascarrafa_terraces.py
+          python3 -B qa/mapid_lab/paldea_a11b_porto_marinada.py
