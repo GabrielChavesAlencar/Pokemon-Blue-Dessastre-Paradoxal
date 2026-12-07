@@ -99,7 +99,7 @@ def asset_path(path):
                 for part in parts) and not path.casefold().endswith(".sav") and
             not any(re.fullmatch(r"(?:game(?:[0-9_ -].*)?|save(?:[0-9_ -].*)?|savedata)\.(?:rxdata|dat)", part, re.I) for part in parts) and
             not any(re.fullmatch(r"(?:save|saves|savedata|.*[-_]saves?)",part,re.I) for part in parts) and
-            (path in {"Game.exe", "Game.ini", "mkxp.json"} or
+            (path in {"Game.exe", "Game.ini", "mkxp.json", "preload.rb"} or
              (len(parts) >= 2 and parts[0] in {"Data", "PBS", "Plugins", "Graphics", "Audio", "Fonts"})),
             "unsafe or protected asset path")
     return path
@@ -128,6 +128,9 @@ def validate_source(source):
     for path, meta in files.items():
         key = asset_path(path).casefold()
         valid_record(meta)
+        if path == "preload.rb":
+            from qa.mapid_lab.android_joiplay_decades_preload import RECORD
+            require(meta==RECORD,"unverified source Decades preload")
         require(key not in folds and key not in reserved, "duplicate or reserved source asset")
         folds.add(key)
     expected_maps = {"Data/" + map_file(mid) for mid in ids}

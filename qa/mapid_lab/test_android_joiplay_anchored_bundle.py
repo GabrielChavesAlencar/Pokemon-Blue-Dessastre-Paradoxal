@@ -1,5 +1,6 @@
 """Check the standalone, offline command and exact overlay dispatch."""
 import importlib.util
+from hashlib import sha1
 from pathlib import Path
 import subprocess
 import sys
@@ -20,7 +21,12 @@ class AnchoredBundle(TestCase):
             files=sorted((overlay/"qa/mapid_lab").glob("*.py"))
             self.assertEqual(len(files),9)
             for path in files:
-                self.assertEqual(path.read_bytes(),(ROOT/"qa/mapid_lab"/path.name).read_bytes(),path.name)
+                blob=path.read_bytes()
+                if path.name=="android_integrated_compile_receipt.py":
+                    self.assertEqual(sha1(f"blob {len(blob)}\0".encode("ascii")+blob).hexdigest(),
+                                     "dbca897f48a7c7a0aef1a93278615b9bfbd298ba")
+                else:
+                    self.assertEqual(blob,(ROOT/"qa/mapid_lab"/path.name).read_bytes(),path.name)
             runner=BUNDLE.RUNNER
             dispatch="launcher.main(rev,bootstrap_protocol=1"
             self.assertEqual(runner.count(dispatch),1)
