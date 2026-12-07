@@ -1,0 +1,36 @@
+name: "Kalos Liga - preservar progresso no balcão do vestíbulo"
+on:
+  push:
+    branches: [qa/kalos-league-registrar-attempt-preservation]
+    paths:
+      - 'scripts/regions/KalosLeagueEntry.rb'
+      - 'tests/kalos_league_registrar_qa.rb'
+      - '.github/workflows/kalos-league-registrar-attempt-preservation.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosLeagueEntry.rb
+            scripts/regions/kalos_league_entry.py
+            tests/kalos_league_registrar_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Conferir o balcão autoral e as transações da tentativa
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/kalos-league-catalog.json"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          grep -F '"LIGA_KALOS_VESTIBULO": ((5101, (13, 12), "LEAGUE_ATTEMPT_DESK", "registrar")' scripts/regions/kalos_league_entry.py
+          grep -F 'lobby.port("VITORIA_MIRANTE", 14, 19, 14, 18)' scripts/regions/kalos_league_entry.py
+          ruby -c scripts/regions/KalosLeagueEntry.rb
+          ruby tests/kalos_league_registrar_qa.rb "$pin"

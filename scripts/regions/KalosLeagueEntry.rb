@@ -3,6 +3,7 @@ module BlueKalosLeagueEntry
   READY_FILE = "Data/blue-kalos-league-entry-ready.txt".freeze
   READY_VALUE = "BLUE_KALOS_LEAGUE_ENTRY_V1_READY".freeze
   ATTEMPT = "kalos_league_attempt_v1".freeze
+  DESK = [5086, 5101, "LEAGUE_ATTEMPT_DESK", 13, 12].freeze
   CHAMBERS = {malva: [:BLUE_KALOS_E4_MALVA, "Malva"], siebold: [:BLUE_KALOS_E4_SIEBOLD, "Siebold"]}.freeze
   INITIAL_CHAMBERS = %w[malva siebold].freeze
   EXTRA_CHAMBERS = %w[wikstrom drasna].freeze
@@ -78,37 +79,80 @@ module BlueKalosLeagueEntry
     local[ATTEMPT] = {"schema" => 1, "status" => status, "wins" => {}}
   end
 
-  def self.registrar
-    local = flags
-    return lobby_blocked unless local && lobby_open?
-    previous = attempt(local)
-    if previous && previous["status"] == "active"
-      choices = [_INTL("Continuar"), _INTL("Reiniciar"), _INTL("Encerrar"), _INTL("Voltar")]
-      option = pbMessage(_INTL("Há uma tentativa em andamento. Sair para o mirante não apaga suas vitórias."), choices, -1)
-      return false unless [1, 2].include?(option)
-      prompt = option == 1 ? _INTL("Reiniciar e apagar as vitórias desta tentativa?") :
-                             _INTL("Encerrar e apagar as vitórias desta tentativa?")
-      return false unless pbConfirmMessage(prompt) && flags.equal?(local) && lobby_open? &&
-                          attempt(local).equal?(previous)
-      if option == 2
-        replace_attempt(local, "abandoned")
-        return true
-      end
-      return false unless BlueKalosOpening.has_partner?
-      replace_attempt(local, "active")
-      pbMessage(_INTL("A nova tentativa começou sem vitórias registradas."))
-      return true
+  def self.registrar_contact?(local, map, actor, player, desk)
+    return false unless local && flags.equal?(local) && lobby_open? &&
+                        map && $game_map.equal?(map) && map.map_id == DESK[0] &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player) && desk
+    events = map.events if map.respond_to?(:events)
+    id, slot, name, x, y = DESK
+    !!(events.is_a?(Hash) && events[slot].equal?(desk) && desk.id == slot &&
+       desk.name == name && desk.map_id == id && [desk.x, desk.y] == [x, y] &&
+       actor.pbFacingEvent(true).equal?(desk))
+  end
+
+  def self.same_attempt?(local, record, snapshot)
+    if record
+      attempt(local).equal?(record) && Marshal.dump(record) == snapshot
+    else
+      !local.key?(ATTEMPT)
     end
-    unless BlueKalosOpening.has_partner?
-      pbMessage(_INTL("Cuide da sua equipe no vestíbulo antes de registrar uma nova tentativa."))
+  rescue TypeError
+    false
+  end
+
+  def self.registrar
+    return false if @registrar_active
+    local, map, actor, player = flags, $game_map, $game_player, $player
+    return lobby_blocked unless local && lobby_open?
+    events = map.events if map && map.respond_to?(:events)
+    desk = events[DESK[1]] if events.is_a?(Hash)
+    contact = [local, map, actor, player, desk]
+    return false unless registrar_contact?(*contact)
+    previous = attempt(local)
+    if local.key?(ATTEMPT) && !previous
+      pbMessage(_INTL("O registro da tentativa precisa ser conferido. Não alterei suas vitórias."))
       return false
     end
-    return false unless pbConfirmMessage(_INTL("Registrar uma nova tentativa?")) && flags.equal?(local) &&
-                        lobby_open? && attempt(local).equal?(previous) && BlueKalosOpening.has_partner?
-    replace_attempt(local, "active")
-    pbMessage(_INTL("Tentativa registrada. Você pode desafiar as câmaras abertas em qualquer ordem."))
-    true
+    snapshot = Marshal.dump(previous) if previous
+    @registrar_active = true
+    begin
+      if previous && previous["status"] == "active"
+        choices = [_INTL("Continuar"), _INTL("Reiniciar"), _INTL("Encerrar"), _INTL("Voltar")]
+        option = pbMessage(_INTL("Há uma tentativa em andamento. Sair para o mirante não apaga suas vitórias."), choices, -1)
+        return false unless [1, 2].include?(option) && registrar_contact?(*contact) &&
+                            same_attempt?(local, previous, snapshot)
+        prompt = option == 1 ? _INTL("Reiniciar e apagar as vitórias desta tentativa?") :
+                               _INTL("Encerrar e apagar as vitórias desta tentativa?")
+        return false unless pbConfirmMessage(prompt) && registrar_contact?(*contact) &&
+                            same_attempt?(local, previous, snapshot)
+        if option == 2
+          replace_attempt(local, "abandoned")
+          return true
+        end
+        return false unless BlueKalosOpening.has_partner?
+        replace_attempt(local, "active")
+        pbMessage(_INTL("A nova tentativa começou sem vitórias registradas."))
+        return true
+      end
+      unless BlueKalosOpening.has_partner?
+        pbMessage(_INTL("Cuide da sua equipe no vestíbulo antes de registrar uma nova tentativa."))
+        return false
+      end
+      return false unless pbConfirmMessage(_INTL("Registrar uma nova tentativa?")) &&
+                          registrar_contact?(*contact) && same_attempt?(local, previous, snapshot) &&
+                          BlueKalosOpening.has_partner?
+      replace_attempt(local, "active")
+      pbMessage(_INTL("Tentativa registrada. Você pode desafiar as câmaras abertas em qualquer ordem."))
+      true
+    ensure
+      @registrar_active = false
+    end
+  rescue TypeError
+    false
   end
+
+  private_class_method :registrar_contact?, :same_attempt?
 
   def self.nurse
     local = flags
