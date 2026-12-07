@@ -257,12 +257,41 @@ def stage(game, scratch):
     need(game == ROOT / ".blue-work/kanto-mapid-reindexed-182" and
          scratch == ROOT.parent / "scratch" and ROOT.parent.name.startswith("recipe-"),
          "Johto audio staging must stay in the isolated Windows recipe")
+    return stage_verified_audio(game, lambda: preflight(scratch))
+
+
+def stage_android_ci_audio(game, scratch):
+    """Source-only audio acquisition in the specifically owned Linux checkout."""
+    import os
+    import sys
+    game, scratch = (all_parents(Path(p)).resolve(strict=True) for p in (game, scratch))
+    runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    need(sys.platform == "linux" and os.getenv("GITHUB_ACTIONS") == "true" and
+         os.getenv("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+         os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-android-integrated-parity" and
+         ROOT == Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True) and
+         game == ROOT / ".blue-work/kanto-mapid-reindexed-182" and scratch.parent == runner and
+         scratch.name.startswith("android-kanto-stage-"), "Johto áudio: use only the isolated Android build")
+
+    def acquire_originals():
+        names = sorted(name for name, row in TRACKS.items() if row[2])
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            outcomes = tuple(pool.map(lambda name: retrieve_status(name, TRACKS[name]), names))
+        for name, outcome in zip(names, outcomes):
+            report_track(name, "official-linux", outcome)
+            need(outcome.raw is not None, "Johto audio: original source unavailable for " + name[5:8])
+        return {name: outcome.raw for name, outcome in zip(names, outcomes)}
+
+    return stage_verified_audio(game, acquire_originals)
+
+
+def stage_verified_audio(game, acquire_originals):
     catalog = json.loads((ROOT / "qa/mapid_lab/johto_lab_candidate.json").read_text(encoding="utf-8"))
     index = loads(all_parents(game / "Data/MapInfos.rxdata").read_bytes())
     planned = {mid: row[2] for mid, row in MAPS.items()
                if eligible(mid, catalog, index, loads(all_parents(game / f"Data/Map{mid:03d}.rxdata").read_bytes()))}
     need(planned.keys() == MAPS.keys(), "Johto áudio: mapa esperado contém som nativo ou não está pronto")
-    remote = preflight(scratch)
+    remote = acquire_originals()
     if set(remote) != {name for name, row in TRACKS.items() if row[2]}:
         raise ValueError("Johto áudio: fontes obrigatórias incompletas")
     credit_file = all_parents(game / CREDITS)
