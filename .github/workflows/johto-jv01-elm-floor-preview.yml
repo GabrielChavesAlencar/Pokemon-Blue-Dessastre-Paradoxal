@@ -1,0 +1,35 @@
+name: "Johto JV01 - acabamento visual do laboratório em prévia"
+on:
+  push:
+    branches: [qa/johto-jv01-elm-floor-preview]
+    paths:
+      - '.github/workflows/johto-jv01-elm-floor-preview.yml'
+      - 'qa/mapid_lab/johto_jv01_elm_floor_preview.py'
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Conferir a garantia anterior e renderizar a mudança isolada
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/johto_visual_only_contract.py --self-test
+          source=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 45 --max-filesize 1500000 \
+            "$source/Graphics/Tilesets/Inside.png" -o "$RUNNER_TEMP/jv01-Inside.png"
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 45 --max-filesize 1500000 \
+            "$source/Data/Tilesets.rxdata" -o "$RUNNER_TEMP/jv01-Tilesets.rxdata"
+          python3 -B qa/mapid_lab/johto_jv01_elm_floor_preview.py \
+            "$RUNNER_TEMP/jv01-Inside.png" "$RUNNER_TEMP/jv01-Tilesets.rxdata"
