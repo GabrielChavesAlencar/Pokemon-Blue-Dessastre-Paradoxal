@@ -1,0 +1,26 @@
+name: Galar B08n - detached Wyndon pitch Kanto geometry
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08n-wyndon-pitch]
+    paths:
+      - 'qa/mapid_lab/galar_b08n_wyndon_pitch.py'
+      - '.github/workflows/mapid-galar-b08n-wyndon-pitch.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08n-wyndon-pitch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Verify native-mask floor connectivity and pressure-test closed approaches
+        run: |
+          python3 -B qa/mapid_lab/galar_b08f_wyndon_stadium_reception.py
+          python3 -B qa/mapid_lab/galar_b08n_wyndon_pitch.py
