@@ -9,3 +9,11 @@ Preflight não monta mapa, ativa campeão ou encontro; as provas são separadas.
 ## Resultado da conferência
 
 [Ubuntu 47737030576](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47737030576), `e1ccb39`, job 146359366896, confirmou as reservas 4022/4045/4040, separando a primeira Elite sem Alder da nova tentativa pós-jogo com Alder. Marcador `UNOVA_UN10_POSTGAME_ALDER_AND_RETURN_PREFLIGHT_REFERENCES_ONLY`. Nenhum mapa montado nem segundo dragão ativado. As provas de fonte seguintes isolam o elenco, a planta e a política de tentativa antes do teste no motor.
+
+## Fontes aprovadas antes do motor
+
+- [Elencos da revanche BW1](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47737125327), job 146359674046: quatro equipes de Elite 4 e a de Alder, armazenadas separadamente da passagem inicial.
+- [Modelo de tentativa e retorno](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47737125308), job 146359674287: 48 cenários de ordens, derrotas, recepção por aventura e bloqueio do segundo antes de Alder; não são batalhas no motor.
+- [Planta neutra](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47737125350), job 146359674310: 3.185 células e os 1.140 tiles do pátio de referência preservados. Corredor interno de 11 passos. Sem evento de Alder no mapa de fonte.
+
+A próxima rodada Windows monta **só 4045** de forma descartável para provar bloqueios, caminhada e volta. Estados sintéticos de três e quatro marcas são controles de travessia, não vitórias. Não monta o Castelo nem habilita capturas.
