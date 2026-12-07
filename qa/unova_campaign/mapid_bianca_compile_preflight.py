@@ -5,8 +5,8 @@ import secrets
 import subprocess
 import zlib
 
-from mapid_bianca_auth_source import check, digest, normal, read_index_files, write_unique
-from mapid_bianca_profile import EXPECTED_LEDGER, TRAVEL_CALL, expected_world
+from mapid_bianca_auth_source import EXPECTED_LEDGER, check, digest, normal, read_index_files, write_unique
+from mapid_bianca_profile import TRAVEL_CALL, expected_world
 from mapid_bianca_source_join import manifest_for
 
 OPT_IN = "UNOVA_BIANCA_4078_COMPILER_PREFLIGHT_V1"
