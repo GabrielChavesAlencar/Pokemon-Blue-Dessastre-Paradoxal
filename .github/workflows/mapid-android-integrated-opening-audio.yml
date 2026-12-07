@@ -228,7 +228,7 @@ jobs:
           from scripts.mapid_windows.runtime_prepare import SCRIPT as COMPILE_HELPER
 
           from scripts.mapid_windows.regional_opening_audio import stage_sinnoh, render_johto, JOHTO_PLUGIN
-          from scripts.mapid_windows.hoenn_verified_bgm import stage as verified_hoenn_audio
+          from scripts.mapid_windows.hoenn_verified_bgm import stage_android_ci as verified_hoenn_audio
           from scripts.mapid_windows.johto_verified_bgm import stage_android_ci_audio
           s_audio=stage_sinnoh(mounted,tmp,overrides)
           assert s_audio, 'Sinnoh original opening audio was not verified'

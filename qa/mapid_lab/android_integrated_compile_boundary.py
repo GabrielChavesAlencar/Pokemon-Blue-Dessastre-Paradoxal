@@ -36,14 +36,14 @@ def output_ruby(nonce, digest):
     paths = ", ".join('"'+path+'"' for path in COMPILED_FILES)
     return f'''      require "digest"
       require "json"
-      android_outputs = [{paths}].to_h do |name|
+      android_outputs = [{paths}].sort.to_h do |name|
         raise "compiled output is absent or indirect: #{{name}}" unless File.file?(name) && !File.symlink?(name)
         size = File.size(name)
         raise "compiled output size is outside its allowed range: #{{name}}" unless size >= 2 && size <= 128 * 1024 * 1024
-        [name, {{"size"=>size, "sha256"=>Digest::SHA256.file(name).hexdigest}}]
+        [name, {{"sha256"=>Digest::SHA256.file(name).hexdigest,"size"=>size}}]
       end
-      android_receipt = {{"schema"=>1,"nonce"=>"{nonce}","scope_digest"=>"{digest}","counts"=>counts,"files"=>android_outputs}}
-      File.open("{OUTPUTS}", "wbx") {{ |io| io.write(JSON.generate(android_receipt)); io.flush; io.fsync }}
+      android_receipt = {{"counts"=>counts,"files"=>android_outputs,"nonce"=>"{nonce}","schema"=>1,"scope_digest"=>"{digest}"}}
+      File.open("{OUTPUTS}", "wbx") {{ |io| io.write(JSON.generate(android_receipt,ascii_only: true)+"\\n"); io.flush; io.fsync }}
 '''
 
 

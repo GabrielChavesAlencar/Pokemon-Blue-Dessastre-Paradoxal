@@ -35,6 +35,7 @@ class CompilerOutputAttestation(unittest.TestCase):
         path=self.root/OUTPUTS
         old=path.read_bytes()
         self.assertEqual(json.loads(old),dict(schema=1,nonce=NONCE,scope_digest=SCOPE,counts=LIMIT,files=self.expected))
+        self.assertEqual(old,(json.dumps(json.loads(old),sort_keys=True,separators=(",",":"),ensure_ascii=True)+"\n").encode("ascii"))
         self.assertNotEqual(self.run_emitter().returncode,0)
         self.assertEqual(path.read_bytes(),old)
 

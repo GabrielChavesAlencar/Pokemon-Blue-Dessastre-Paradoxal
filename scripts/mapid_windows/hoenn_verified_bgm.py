@@ -1,3 +1,4 @@
+import os
 """Restore exact Hoenn author map BGM in the portable build, not the donor maps."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha1, sha256
@@ -108,6 +109,28 @@ def stage(game, scratch):
     need(game == ROOT / ".blue-work/kanto-mapid-reindexed-182" and
          scratch == ROOT.parent / "scratch" and ROOT.parent.name.startswith("recipe-"),
          "music staging must stay in the isolated installer recipe")
+    return mount_verified_audio(game, scratch)
+
+
+def stage_android_ci(game, scratch):
+    """Reuse verified author bindings in the explicitly owned Android CI root."""
+    import sys
+    from hoenn_lab_inventory import ROOT
+    game=all_parents(Path(game)).resolve(strict=True)
+    scratch=all_parents(Path(scratch)).resolve(strict=True)
+    runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    need(sys.platform=="linux" and os.getenv("GITHUB_ACTIONS")=="true" and
+         os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+         os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-android-integrated-parity" and
+         ROOT==Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True) and
+         game==ROOT/".blue-work/kanto-mapid-reindexed-182" and
+         scratch.parent==runner and scratch.name.startswith("android-kanto-stage-"),
+         "Hoenn audio: the authorized Android disposable build is required")
+    return mount_verified_audio(game, scratch, strict=True)
+
+
+def mount_verified_audio(game, scratch, *, strict=False):
+    from hoenn_lab_inventory import PREFIX, REV, ROOT, read_entries
     ledger, allowed = read_entries()
     catalog = json.loads((ROOT / "qa/mapid_lab/hoenn_lab_candidate.json").read_text(encoding="utf-8"))
     author = {row["source_id"]: row for row in catalog["maps"] if row["origin"] == "author"}
@@ -133,6 +156,9 @@ def stage(game, scratch):
     with ThreadPoolExecutor(max_workers=6) as pool:
         installed = dict(zip(paths, pool.map(lambda rel: acquire(PREFIX, rel, ledger[rel], game), paths)))
     bindings = {mid: (installed[rel], volume) for mid, (rel, volume) in plans.items() if installed[rel]}
+    if strict:
+        need(len(paths)==37 and len(bindings)==len(plans) and all(installed.values()),
+             "Hoenn audio: one or more exact author originals could not be verified")
     ruby = plain(game / OWNER)
     if bindings:
         ruby.write_bytes(render(ruby.read_text(encoding="utf-8"), bindings).encode("utf-8"))
