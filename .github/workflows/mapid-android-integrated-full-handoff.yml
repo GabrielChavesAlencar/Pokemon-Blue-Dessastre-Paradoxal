@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Preparar oficina isolada e transferir para um Download descartável
+      - name: Preparar oficina isolada com acesso resiliente à fonte original
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

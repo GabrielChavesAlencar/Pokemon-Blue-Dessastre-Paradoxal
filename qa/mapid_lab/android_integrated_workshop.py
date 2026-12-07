@@ -85,7 +85,29 @@ def prepare(tmp, *, termux=False, with_audio=False):
 
     cache = tmp/'blue-mapid-johto-cache'
     cache.mkdir()
-    archive = johto.acquire(cache)
+    from time import sleep
+    from urllib.error import HTTPError, URLError
+
+    # Retry only the pinned original endpoint when its download service is
+    # temporarily unavailable. Never reinterpret a new link, wrong hash or cache.
+    def fetch_johto():
+        for attempt, wait in enumerate((0, 2, 6), 1):
+            if wait:
+                sleep(wait)
+            try:
+                return johto.download()
+            except HTTPError as exc:
+                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 3:
+                    raise
+            except (URLError, TimeoutError):
+                if attempt == 3:
+                    raise
+            except johto.SourceError as exc:
+                if str(exc) != "A página do autor não devolveu um download direto." or attempt == 3:
+                    raise
+            print(f'MAPID_ANDROID_JOHTO_AUTHOR_RETRY attempt={attempt}', flush=True)
+
+    archive = johto.acquire(cache, fetch=fetch_johto)
     seven = Path(which('7z') or which('7zz') or '/missing-7z').resolve(strict=True)
     extracted = tmp/'blue-mapid-inert-johto'
     pack = 'Remastered Kanto Johto Map Pack'
