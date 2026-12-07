@@ -25,6 +25,28 @@ def replace_once(s, old, new):
     return s.replace(old,new)
 
 
+OUTPUTS = "Data/blue-mapid-android-integrated-compile-outputs.json"
+COMPILED_FILES = ("Data/PluginScripts.rxdata", "Data/map_metadata.dat", "Data/map_connections.dat")
+
+
+def output_ruby(nonce, digest):
+    """Capture exact resulting bytes, before the final compiler receipt exists."""
+    if not re.fullmatch(r"[a-f0-9]{32}",nonce) or not re.fullmatch(r"[a-f0-9]{64}",digest):
+        raise ValueError("invalid exact compile token")
+    paths = ", ".join('"'+path+'"' for path in COMPILED_FILES)
+    return f'''      require "digest"
+      require "json"
+      android_outputs = [{paths}].to_h do |name|
+        raise "compiled output is absent or indirect: #{{name}}" unless File.file?(name) && !File.symlink?(name)
+        size = File.size(name)
+        raise "compiled output size is outside its allowed range: #{{name}}" unless size >= 2 && size <= 128 * 1024 * 1024
+        [name, {{"size"=>size, "sha256"=>Digest::SHA256.file(name).hexdigest}}]
+      end
+      android_receipt = {{"schema"=>1,"nonce"=>"{nonce}","scope_digest"=>"{digest}","counts"=>counts,"files"=>android_outputs}}
+      File.open("{OUTPUTS}", "wbx") {{ |io| io.write(JSON.generate(android_receipt)); io.flush; io.fsync }}
+'''
+
+
 def render(archive, ids, scope_digest, nonce):
     """Return the compiler archive and exact content of the pending request."""
     if not isinstance(nonce,str) or not re.fullmatch(r"[a-f0-9]{32}",nonce):
@@ -59,6 +81,8 @@ def render(archive, ids, scope_digest, nonce):
     step=replace_once(step,f'ENV["BLUE_MAPID_SETUP_NONCE"] == "{nonce}"',guard)
     step=replace_once(step,f'File.binwrite("{runtime_prepare.RECEIPT}", "{nonce}," + counts.join(","))',
                      f'File.open("{RECEIPT}", "wbx") {{ |io| io.write("{token}," + counts.join(",")) }}')
+    proof_line=f'      File.open("{RECEIPT}", "wbx") {{ |io| io.write("{token}," + counts.join(",")) }}'
+    step=replace_once(step,proof_line,output_ruby(nonce,scope_digest)+proof_line)
     step=step.replace(runtime_prepare.ERROR,ERROR).replace(runtime_prepare.STAGE,STAGE)
     if "BLUE_MAPID_SETUP_NONCE" in step or runtime_prepare.RECEIPT in step:
         raise ValueError("Windows-only receipt leaked into Android compile source")
