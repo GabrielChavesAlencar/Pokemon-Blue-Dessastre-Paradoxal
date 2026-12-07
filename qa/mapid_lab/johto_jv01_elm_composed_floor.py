@@ -21,7 +21,12 @@ from qa.unified_campaign import johto_author_preview as preview
 from qa.unified_campaign import johto_author_source as source
 from build_johto_events import EVENT_CLASSES
 from build_johto_elm_lab_v1 import APPROACH, BALLS, ELM, DOOR, FROM_TOWN, decode_png, encode_png, lab_tileset_png, table_values
-from johto_elm_mapid_export import LAB_GRAPHIC, ROOM_PRE_REBASE_SHA
+from johto_elm_mapid_export import (
+    INHERITED_ASSETS, LAB_GRAPHIC, NATIVE_ASSETS, ROOM_PRE_REBASE_SHA, export_payload,
+)
+import johto_lab_census
+import johto_lab_compose
+import johto_lab_projection
 from johto_elm_qa_composition import ART_SHA, compose, exact_lab_art
 from server.ruby_marshal import loads, text
 from stage import serialize
@@ -46,10 +51,16 @@ def crop_tile(rows, slot, line):
     return rows[row * 32 + line][col * 128:(col + 1) * 128]
 
 
-def candidate(raw, palette_blob, art, art_sources):
-    need(digest(raw) == ROOM_PRE_REBASE_SHA, "reviewed composed room hash differs")
+def candidate(raw, palette_blob, art, art_sources, *, pre_rebase=None):
+    exact_room = raw if pre_rebase is None else pre_rebase
+    need(digest(exact_room) == ROOM_PRE_REBASE_SHA, "reviewed composed room hash differs")
     need(exact_lab_art(art, art_sources), "expected reviewed custom Elm atlas")
     room = loads(raw)
+    if pre_rebase is not None:
+        undo = copy.deepcopy(room)
+        undo.attrs["@tileset_id"] = loads(pre_rebase).attrs["@tileset_id"]
+        need(serialize(undo, EVENT_CLASSES) == pre_rebase,
+             "exported map differs from exact composed room beyond the palette rebase")
     palettes = loads(palette_blob)
     tid = room.attrs["@tileset_id"]
     need(type(tid) is int and 0 < tid < len(palettes), "composed room lost custom palette binding")
@@ -131,6 +142,60 @@ def fetch_exact_author_archive():
             time.sleep(2 * attempt)
 
 
+def prove_rebased(root, *, seven, source_view, opening_stage, ids, art, arts, raw):
+    work = root / ".blue-work"
+    stock = root / "game"
+    archive = source.cached(work / source.CACHE_NAME)
+    author = work / geometry.ROOT
+    (author / "Data").mkdir(parents=True)
+    pinned_source_maps = [source_view / "Data" / f"Map{i:03d}.rxdata" for i in range(79, 153)]
+    for path in [source_view / "Data/MapInfos.rxdata", *pinned_source_maps]:
+        shutil.copyfile(path, author / "Data" / path.name)
+    census = work / "jv01-jr03.json"
+    projection = work / "jv01-jr04.json"
+    physical = work / "jv01-jr05"
+    johto_lab_census.main(author, archive, census)
+    johto_lab_projection.main(census, projection)
+    johto_lab_compose.main(seven, archive, author, projection, physical, work / "jv01-jr05.json")
+    stock_ids = {int(p.stem[3:]) for p in (stock / "Data").glob("Map[0-9]*.rxdata")}
+    johto_ids = {int(p.stem[3:]) for p in (physical / "Data").glob("Map[0-9]*.rxdata")}
+    index = (physical / "Data/MapInfos.rxdata").read_bytes()
+    tiles = (physical / "Data/Tilesets.rxdata").read_bytes()
+    need(len(stock_ids) == 207 and johto_ids == set(range(1000, 1074)) and
+         stock_ids.isdisjoint(johto_ids) and set(loads(index)) == stock_ids | johto_ids,
+         "detached 281-map physical projection differs")
+    read_stage = lambda role: (opening_stage / "Data" / f"Map{ids[role]:03d}.rxdata").read_bytes()
+    result = export_payload(
+        current_index=index, current_tilesets=tiles,
+        current_1002=(physical / "Data/Map1002.rxdata").read_bytes(),
+        current_map_ids=frozenset(stock_ids | johto_ids), expected_current_count=281,
+        source_79=(author / "Data/Map079.rxdata").read_bytes(),
+        source_tilesets=(author / "Data/Tilesets.rxdata").read_bytes(),
+        legacy_room=read_stage(LAB), legacy_town=read_stage(TOWN),
+        legacy_opening_tilesets=(opening_stage / "Data/Tilesets.rxdata").read_bytes(),
+        legacy_room_id=ids[LAB], legacy_town_id=ids[TOWN], authored_lab_art=art,
+        decoded_warps=json.loads((PROJECT / "data/regions/johto-stage07-warps.json").read_text("utf-8")),
+        decoded_story=json.loads((PROJECT / "data/regions/johto-stage08-story.json").read_text("utf-8")),
+        authorized_sprites={path: (stock / path).read_bytes() for path in NATIVE_ASSETS},
+        existing_assets={path: (stock / path).read_bytes() for path in INHERITED_ASSETS},
+        atlas_sources=arts)
+    files = result["files"]
+    proof = result["proof"]
+    projected = files["Data/Map1074.rxdata"]
+    need(proof["before_index"] == 281 and proof["after_index"] == 282 and
+         proof["runtime_enabled"] is False and files[LAB_GRAPHIC] == art and
+         not (stock / "Data/Map1074.rxdata").exists() and
+         not (physical / "Data/Map1074.rxdata").exists(), "isolated exporter scope drifted")
+    report = candidate(projected, files["Data/Tilesets.rxdata"], art, arts, pre_rebase=raw)
+    need(report["palette_id_in_sandbox"] == proof["new_tileset_id"],
+         "rebased room does not bind the exported custom atlas")
+    report.update(baseline="exact_exporter_result_on_detached_207_plus_74_projection",
+                  qa_map_id=1074, maps_before=281, maps_after_proposed=282,
+                  rebased_qa_map1074_binary_checked=True,
+                  delivery_990_map1074_binary_checked=False)
+    print("JOHTO_JV01_ELM_EXACT_281_REBASE_OK " + json.dumps(report, sort_keys=True), flush=True)
+
+
 def main(root):
     root = root.resolve(strict=True)
     host = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
@@ -150,7 +215,7 @@ def main(root):
         "atlas_sha256": digest(custom_control), "native_decades_bytes_verified": True,
         "reviewed_composed_room_verified": False, "assets_published": False,
     }, sort_keys=True), flush=True)
-    geometry.prepare(root / ".blue-work", read=read, fetch=fetch_exact_author_archive)
+    source_view = geometry.prepare(root / ".blue-work", read=read, fetch=fetch_exact_author_archive)
     preview.prepare_preview(root, project=PROJECT, compact_paths=True)
     stage, receipt = opening.prepare(root, project=PROJECT, read=read, compact_paths=True)
     need(receipt["status"] == "AUTHORED_OPENING_STRUCTURAL_PREVIEW_NOT_PLAYABLE",
@@ -167,6 +232,9 @@ def main(root):
     report = candidate(raw, (stage / "Data/Tilesets.rxdata").read_bytes(), art, arts)
     opening.check_base(root / "game")
     print("JOHTO_JV01_ELM_EXACT_COMPOSED_CROP_OK " + json.dumps(report, sort_keys=True), flush=True)
+    prove_rebased(root, seven=seven, source_view=source_view, opening_stage=stage, ids=ids,
+                  art=art, arts=arts, raw=raw)
+    opening.check_base(root / "game")
 
 
 if __name__ == "__main__":
