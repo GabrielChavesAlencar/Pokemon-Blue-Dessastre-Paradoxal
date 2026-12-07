@@ -27,10 +27,19 @@ jobs:
           tmp="$(mktemp -d "$RUNNER_TEMP/b08x-XXXXXX")"
           frlg_id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI
           opts=(--proto '=https' -fsSL --retry 1 --max-time 80 --max-filesize 156000000)
-          curl "${opts[@]}" "https://drive.usercontent.google.com/download?id=$frlg_id&export=download&confirm=t" -o "$tmp/frlg.rar" ||
-            curl "${opts[@]}" "https://drive.google.com/uc?export=download&id=$frlg_id&confirm=t" -o "$tmp/frlg.rar"
-          test "$(stat -c %s "$tmp/frlg.rar")" = 155411292
-          echo "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683  $tmp/frlg.rar" | sha256sum -c -
+          expected=48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683
+          source_ok=0
+          for url in "https://drive.usercontent.google.com/download?id=$frlg_id&export=download&confirm=t" "https://drive.google.com/uc?export=download&id=$frlg_id&confirm=t" "https://drive.usercontent.google.com/download?export=download&confirm=t&id=$frlg_id"; do
+            if curl "${opts[@]}" "$url" -o "$tmp/frlg.rar"; then
+              n="$(stat -c %s "$tmp/frlg.rar")"
+              echo "Authenticated source attempt: $n bytes"
+              if [ "$n" = 155411292 ] && echo "$expected  $tmp/frlg.rar" | sha256sum -c -; then
+                source_ok=1
+                break
+              fi
+            fi
+          done
+          if [ "$source_ok" != 1 ]; then echo "No official endpoint returned the pinned author archive"; exit 1; fi
           for member in Data/Map005.rxdata Data/Map007.rxdata Data/Tilesets.rxdata 'Graphics/Tilesets/Interior general.png' 'Graphics/Tilesets/Outside.png'; do
             mkdir -p "$tmp/$(dirname "$member")"
             7z x "$tmp/frlg.rar" -so "Essentials FRLG/$member" > "$tmp/$member"
