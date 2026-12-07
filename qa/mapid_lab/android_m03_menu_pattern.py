@@ -39,7 +39,7 @@ class Menu:
 
     def visible(self, png):
         with Image.open(BytesIO(png)) as shot:
-            if not (512 <= shot.width <= 3000 and 384 <= shot.height <= 3000):
+            if not (320 <= shot.width <= 3000 and 240 <= shot.height <= 3000):
                 return False
             pic = shot.convert("RGB")
         w, h = pic.size
@@ -82,4 +82,20 @@ if __name__ == "__main__":
         raise SystemExit("known menu texture rejected")
     if m.visible(encoded(m.bg)) or m.visible(encoded(Image.new("RGB", (512,384)))):
         raise SystemExit("empty menu or black frame took the success route")
-    print("M03_MENU_PATTERN_CONTROLS_OK cases=3 guest_not_started=true")
+    # The disposable JoiPlay surface is 640x320, below the 384 logical
+    # game height. Exercise that exact display size without changing
+    # templates/thresholds or accepting a blank/half-drawn game frame.
+    def android_display(content, resampling):
+        display = Image.new("RGB", (640, 320))
+        target = content.resize((427, 320), resampling)
+        display.paste(target, (106, 0))
+        return encoded(display)
+
+    only_first = m.bg.copy()
+    only_first.paste(m.panels.crop((0,490,408,536)), (48,32))
+    for filter_ in (Image.Resampling.NEAREST, Image.Resampling.BILINEAR):
+        if not m.visible(android_display(stage, filter_)):
+            raise SystemExit("known menu texture rejected at Android display size")
+        if m.visible(android_display(m.bg, filter_)) or m.visible(android_display(only_first, filter_)):
+            raise SystemExit("empty background or partial menu took the Android success route")
+    print("M03_MENU_PATTERN_CONTROLS_OK cases=9 guest_size=640x320 guest_not_started=true")

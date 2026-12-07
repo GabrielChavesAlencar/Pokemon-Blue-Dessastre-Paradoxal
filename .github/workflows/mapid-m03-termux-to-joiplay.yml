@@ -1,4 +1,4 @@
-# Dormant in qa/mapid_lab. Use as a workflow only after live menu verification.
+# Isolated Termux-to-JoiPlay acceptance; no release or save stage.
 name: "Android MapID M03 - Termux até o menu no mesmo emulador"
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/mapid-m03-termux-to-joiplay.yml'
       - 'qa/mapid_lab/android_m03_combined_guest.patch'
+      - 'qa/mapid_lab/android_m03_menu_pattern.py'
 permissions:
   contents: read
 concurrency:
