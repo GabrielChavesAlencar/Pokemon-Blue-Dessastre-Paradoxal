@@ -97,8 +97,7 @@ def asset_path(path):
                 not part.startswith(".")
                 for part in parts) and not path.casefold().endswith(".sav") and
             not any(re.fullmatch(r"(?:game(?:[0-9_ -].*)?|save(?:[0-9_ -].*)?|savedata)\.(?:rxdata|dat)", part, re.I) for part in parts) and
-            (not any("save" in part.casefold() for part in parts) or
-             (parts[0] == "Plugins" and Path(parts[-1]).suffix.casefold() in {".rb", ".txt"})) and
+            not any(re.fullmatch(r"(?:save|saves|savedata|.*[-_]saves?)",part,re.I) for part in parts) and
             (path in {"Game.exe", "Game.ini", "mkxp.json"} or
              (len(parts) >= 2 and parts[0] in {"Data", "PBS", "Plugins", "Graphics", "Audio", "Fonts"})),
             "unsafe or protected asset path")
@@ -210,8 +209,8 @@ def observe(root, path, expected, *, keep=False):
         file_fd = os.open(leaf, _FILE, dir_fd=directory_fd)
         with os.fdopen(file_fd, "rb") as source:
             st = os.fstat(source.fileno())
-            require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and st.st_size == minimum,
-                    "nonregular, linked or wrong-sized file: " + path)
+            require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, "nonregular or linked file: " + path)
+            require(st.st_size == minimum, "attested file size differs: " + path)
             digest = sha256()
             size = 0
             chunks = []
