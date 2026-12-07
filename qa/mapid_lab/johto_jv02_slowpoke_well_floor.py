@@ -138,9 +138,65 @@ def audit(parts):
                 # Score distance from edges first within each size, then color match.
                 margin = min(x, y, w - x - dw, h - y - dh)
                 candidates.append((-len(area), -margin, *option[:3], y, x, old, new, area, option[4]))
-    need(candidates, "no reviewed same-behavior inset available; no edit authored")
-    _, _, _, _, _, _, _, old, new, area, differing_on_one = min(candidates)
-    needed = {y * w + x for x, y in area}
+    observed_wall = Counter(cells)
+    for rel in ("Data/Map090.rxdata", "Data/Map092.rxdata"):
+        other = loads(parts[rel])
+        observed_wall.update(table_values(other.attrs["@data"].data, 3)[1])
+    wall_swatches = {}
+    for slot, occurrences in observed_wall.items():
+        if (384 <= slot < max_tile and occurrences >= 2 and
+                signatures[slot][0] & 15 == 15 and signatures[slot][2] == 0):
+            row, col = divmod(slot - 384, 8)
+            b = atlas.crop((col * 32, row * 32, (col + 1) * 32, (row + 1) * 32)).tobytes()
+            if sum(bool(a) for a in b[3::4]) >= 512:
+                wall_swatches[slot] = b
+
+    def wall_variant(old):
+        a = wall_swatches[old]
+        options = []
+        for new, b in wall_swatches.items():
+            if new == old or signatures[new] != signatures[old] or a[3::4] != b[3::4]:
+                continue
+            delta = [sum(abs(a[k + j] - b[k + j]) for j in range(3))
+                     for k in range(0, len(a), 4) if a[k + 3]]
+            differing = sum(bool(val) for val in delta)
+            color = sum(delta) / (len(delta) * 3)
+            if 3 <= color <= 45 and differing >= 160:
+                options.append((abs(color - 15), abs(old - new), new, differing))
+        return min(options) if options else None
+
+    stone = {old: wall_variant(old) for old in wall_swatches}
+    wall_candidates = []
+    for z in (2, 1, 0):
+        for y in range(4, h - 5):
+            for x in range(4, w - 5):
+                idx = y * w + x + z * count
+                old = cells[idx]
+                option = stone.get(old)
+                if option is None:
+                    continue
+                for dx, dy in ((1, 0), (0, 1)):
+                    plan = ((x, y), (x + dx, y + dy))
+                    targets = tuple(v * w + u for u, v in plan)
+                    if any(cells[k + z * count] != old or
+                           any(cells[k + level * count] for level in range(z + 1, 3)) for k in targets):
+                        continue
+                    # The proposed patterns remain in the same solid-blocked
+                    # layer of an existing authored wall, away from map edges.
+                    wall_candidates.append((-z, *option[:2], y, x, old, option[2], plan, option[3]))
+    print("JOHTO_JV02_FLOOR_WATCH " + json.dumps({
+        "floor_swatches": len(swatches), "dry_insets": len(candidates),
+        "blocked_wall_swatches": len(wall_swatches), "blocked_wall_pairs": len(wall_candidates),
+    }, sort_keys=True), flush=True)
+    if candidates:
+        _, _, _, _, _, _, _, old, new, area, differing_on_one = min(candidates)
+        layer, treatment = 0, "dry_floor_inset"
+    else:
+        need(wall_candidates, "no reviewed same-behavior floor or wall treatment; no edit authored")
+        z, _, _, _, _, old, new, area, differing_on_one = min(wall_candidates)
+        layer, treatment = -z, "interior_solid_wall_detail"
+        swatches = wall_swatches
+    needed = {y * w + x + layer * count for x, y in area}
     patch = list(cells)
     for i in needed:
         patch[i] = new
@@ -153,8 +209,12 @@ def audit(parts):
          all(signatures[a] == signatures[b] for a, b in zip(cells, got_cells, strict=True)) and
          all(v == got.attrs[k] for k, v in m0.attrs.items() if k != "@data"),
          "outside the planned ground area, traversal or nonvisual data changed")
-    need(signatures[old] == signatures[new] == (0, 0, 0) and old != new and
-         digest(blob) != digest(parts[MAP_REL]), "no safe distinct visual delta")
+
+    behavior = signatures[old]
+    need(behavior == signatures[new] and
+         (behavior == (0, 0, 0) if treatment == "dry_floor_inset" else
+          behavior[0] & 15 == 15 and behavior[2] == 0) and
+         old != new and digest(blob) != digest(parts[MAP_REL]), "no safe distinct visual delta")
     # In-memory before/after visual comparison on exact decoded atlas; do not
     # attach or export donor art, or claim the map was opened in RPG Maker.
     swatch_hash = digest(swatches[old] + swatches[new])
@@ -162,7 +222,8 @@ def audit(parts):
                 map_sha256=digest(parts[MAP_REL]), candidate_sha256=digest(blob),
                 name="Slowpoke Well B1F", size=[w, h], palette=22,
                 original_atlas_sha256=digest(parts[CAVES_REL]), same_behavior=list(signatures[old]),
-                changed_cells=len(area), changed_xy=[list(x) for x in area], changes_by_layer=[len(area), 0, 0],
+                treatment=treatment, changed_cells=len(area), changed_xy=[list(x) for x in area],
+                changes_by_layer=[len(area) if i == layer else 0 for i in range(3)],
                 from_tile=old, to_tile=new, different_pixels=len(area) * differing_on_one,
                 swatch_comparison_sha256=swatch_hash, metadata_unchanged=True, events_changed=0,
                 maps_registered=0, files_exported=0, game_run=False, installer_changed=False)
