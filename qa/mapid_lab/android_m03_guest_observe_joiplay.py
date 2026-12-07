@@ -525,6 +525,34 @@ def inspect(adb):
                         tap(restarted_card[0])
                         remarks.append("retried the verified card once after first-run extraction")
                         observe()
+        # Gabriel authorized only RPG Maker Plugin audio on this disposable guest.
+        # Other permissions and apps are deliberately not handled here.
+        if seen and (seen[-1][1] or "").endswith(
+                "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity"):
+            nodes, foreground = snapshot()
+            pc = "com.google.android.permissioncontroller"
+            audio_message = [a for a in nodes if a.get("package") == pc and
+                             a.get("resource-id") == "com.android.permissioncontroller:id/permission_message" and
+                             text_of(a) == "Allow RPG Maker Plugin for JoiPlay to access music and audio on this device?"]
+            audio_allow = [a for a in nodes if a.get("package") == pc and
+                           a.get("resource-id") == "com.android.permissioncontroller:id/permission_allow_button" and
+                           text_of(a) == "Allow" and a.get("enabled") == a.get("clickable") == "true"]
+            if pc + "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity" in foreground and (
+                    all(a.get("package") == pc for a in nodes) and len(audio_message) == len(audio_allow) == 1):
+                def granted():
+                    return re.findall(r"(?m)^\s*android\.permission\.READ_MEDIA_AUDIO: granted=(true|false)\b",
+                                      cmd("shell", "dumpsys", "package", RPG))
+                need(granted() == ["false"], "RPG runtime audio permission state not verified before grant")
+                tap(audio_allow[0])
+                for _ in range(5):
+                    if granted() == ["true"]:
+                        break
+                    time.sleep(1)
+                else:
+                    raise ValueError("RPG runtime audio permission not verified after UI approval")
+                print("M03_RPG_GUEST_AUDIO_GRANTED scope=disposable permission=READ_MEDIA_AUDIO", flush=True)
+                remarks.append("granted the exact RPG Maker Plugin music/audio permission in the disposable guest")
+                observe()
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "menu_verified": False
