@@ -3,6 +3,10 @@ module BlueKalosMaisonSingles
   READY = "Data/blue-kalos-maison-singles-ready.txt".freeze
   PROFILE = "Data/blue-kalos-maison-singles-profile.json".freeze
   ARRIVAL = "kalos_maison_arrival_v1".freeze
+  DESK = [5047, 6401, "KALOS_MAISON_TRAIN_ARRIVAL", 14, 10].freeze
+  LEGACY_ARRIVAL = {"schema" => 1, "station" => "kiloude_tmv_terminal"}.freeze
+  PHYSICAL_ARRIVAL = {"schema" => 2, "station" => "kiloude_tmv_terminal",
+                      "map" => DESK[0], "event" => DESK[1]}.freeze
   RUN = "kalos_maison_singles_v1".freeze
   PARTICIPATION = "kalos_maison_native_participation_v1".freeze
   TOKEN = /\A[a-f0-9]{64}\z/
@@ -17,19 +21,30 @@ module BlueKalosMaisonSingles
   end
 
   def self.confirm_arrival
+    map, actor = $game_map, $game_player
+    id, slot, name, x, y = DESK
+    return false unless map && map.map_id == id && map.respond_to?(:events) &&
+                        map.events.is_a?(Hash) && actor && actor.respond_to?(:pbFacingEvent)
+    desk = map.events[slot]
+    return false unless desk && desk.id == slot && desk.map_id == id &&
+                        desk.name == name && [desk.x, desk.y] == [x, y] &&
+                        actor.pbFacingEvent(true).equal?(desk)
     progress = local
     return door_blocked unless arrival_valid?(progress)
-    record = {"schema" => 1, "station" => "kiloude_tmv_terminal"}
-    return false if progress.key?(ARRIVAL) && progress[ARRIVAL] != record
-    progress[ARRIVAL] = record
+    if progress.key?(ARRIVAL)
+      existing = progress[ARRIVAL]
+      return false unless existing == PHYSICAL_ARRIVAL || existing == LEGACY_ARRIVAL
+    end
+    # Old receipts predate the terminal contact check. Renew only the exact
+    # legacy shape, at the authored desk, without resetting a Maison streak.
+    progress[ARRIVAL] = PHYSICAL_ARRIVAL.dup unless progress[ARRIVAL] == PHYSICAL_ARRIVAL
     pbMessage(_INTL("Chegada conferida no terminal. A Maison fica ao norte da praça."))
     true
   end
 
   def self.admitted?
     progress = local
-    !!(arrival_valid?(progress) &&
-       progress[ARRIVAL] == {"schema" => 1, "station" => "kiloude_tmv_terminal"})
+    !!(arrival_valid?(progress) && progress[ARRIVAL] == PHYSICAL_ARRIVAL)
   end
 
   def self.door_blocked
