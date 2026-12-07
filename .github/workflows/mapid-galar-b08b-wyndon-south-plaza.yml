@@ -1,0 +1,26 @@
+name: Galar B08b - Wyndon dry south plaza
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08b-wyndon-south-plaza]
+    paths:
+      - 'qa/mapid_lab/galar_b08b_wyndon_south_plaza.py'
+      - '.github/workflows/mapid-galar-b08b-wyndon-south-plaza.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08b-wyndon-south-plaza'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve both station fragments and validate original plaza paths
+        run: |
+          python3 -B qa/mapid_lab/galar_b08a_wyndon_station_upper.py
+          python3 -B qa/mapid_lab/galar_b08b_wyndon_south_plaza.py
