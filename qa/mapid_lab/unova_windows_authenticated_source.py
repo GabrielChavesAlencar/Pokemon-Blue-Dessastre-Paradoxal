@@ -58,7 +58,8 @@ def mounted_preview(tmp, seven, author, mesa=None):
     ids=physical_ids(names)
     need(ids==before.keys(), "physical index and source maps differ")
     from qa.mapid_lab.unova_windows_direct_gift_proposal import audit
-    print("UNOVA_WINDOWS_DIRECT_GIFT_PROPOSAL_OK",json.dumps(audit(game,before),sort_keys=True),flush=True)
+    gift_report,gift_map=audit(game,before,with_bytes=True)
+    print("UNOVA_WINDOWS_DIRECT_GIFT_PROPOSAL_OK",json.dumps(gift_report,sort_keys=True),flush=True)
     from mapid_bianca_profile import event_inventory
     claims=other_claims(ROOT/"game")|other_claims(game)|{4047}
     doors={}
@@ -95,7 +96,7 @@ def mounted_preview(tmp, seven, author, mesa=None):
 
     if mesa is not None:
         from qa.mapid_lab.unova_windows_native_trial import compile_trial
-        compile_trial(game,tmp,mesa,selected,updated,tuple(sorted(before)),scope.ids,old_start,record["new_passages"],overrides)
+        compile_trial(game,tmp,mesa,selected,updated,tuple(sorted(before)),scope.ids,old_start,record["new_passages"],overrides,gift_map)
 
 
 def main(tmp,seven,mesa=None):

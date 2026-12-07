@@ -11,6 +11,9 @@ on:
       - 'qa/mapid_lab/unova_windows_agent_trial.rb'
       - 'qa/mapid_lab/unova_windows_direct_gift_proposal.py'
       - 'qa/mapid_lab/unova_windows_starts_trial.rb'
+      - 'qa/mapid_lab/unova_windows_native_prologue.py'
+      - 'qa/mapid_lab/unova_windows_gift_trial.rb'
+      - 'qa/mapid_lab/unova_windows_physical_gift.rb'
 permissions:
   contents: read
 jobs:

@@ -24,7 +24,7 @@ def checked_asset(game,rel):
     return path.read_bytes()
 
 
-def audit(game,idx):
+def audit(game,idx,*,with_bytes=False):
     need(type(idx) is dict and len(idx)==991 and {MID,4001,4002,1074,9032}<=idx.keys() and
          4047 not in idx and 4078 not in idx,"source audit requires the exact 991-map prior baseline")
     art=checked_asset(game,f"Graphics/Characters/{ART}.png")
@@ -65,7 +65,8 @@ def audit(game,idx):
          events[event_id].attrs["@pages"][0].attrs["@trigger"]==0 and
          reread.attrs["@data"]==loads(base).attrs["@data"],
          "proposed physical gift altered terrain, original stairs, or activation")
-    return {"checked_source_id":MID,"future_spawn":START,"gift":GIFT,"stairs":point,
+    report={"checked_source_id":MID,"future_spawn":START,"gift":GIFT,"stairs":point,
             "return_arrival":arrivals[0],"species_level_5":SPECIES,"retained_events":len(previous),
             "added_action_events":1,"projected_map_sha256":sha256(projected).hexdigest(),
             "written":False,"unova_title_enabled":False}
+    return (report,projected) if with_bytes else report

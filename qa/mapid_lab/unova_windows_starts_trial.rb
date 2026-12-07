@@ -8,6 +8,7 @@ module BlueUnova992Starts
     "johto"=>[2,"JOHTO","Johto",1002],
     "hoenn"=>[3,"HOENN","Hoenn",2004],
     "sinnoh"=>[4,"SINNOH","Sinnoh",3000],
+    "unova"=>[5,"UNOVA","Unova",4000],
   }.freeze
 
   module MenuInput
@@ -24,8 +25,7 @@ module BlueUnova992Starts
 
   def self.reply(line,choices)
     expected=CASES.values.map { |row| _INTL(row[2]) }
-    Q.require!(choices.is_a?(Array) && choices.first(5)==expected &&
-      choices[5]==_INTL("Unova (indisponível)"),"wrong native title options: #{line} #{choices.inspect}")
+    Q.require!(choices.is_a?(Array) && choices.first(6)==expected,"wrong native title options: #{line} #{choices.inspect}")
     @title_choices+=1
     Q.require!(@title_choices==1,"title asked for a second choice")
     @selected
@@ -75,6 +75,7 @@ module BlueUnova992Starts
         row.code==201 && row.parameters==[0,9077,19,17,2,1]
       },"Decades airport route changed")
     end
-    puts "UNOVA_WINDOWS_EXISTING_DIRECT_START_OK region=#{region} map=#{map} empty_party=1 writes=0"
+    BlueUnova992Gift.run(saves) if region=="UNOVA"
+    puts "UNOVA_WINDOWS_DIRECT_START_OK region=#{region} map=#{map} empty_party=1 writes=0"
   end
 end

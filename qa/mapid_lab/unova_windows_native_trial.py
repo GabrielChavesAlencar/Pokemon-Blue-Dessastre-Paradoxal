@@ -10,7 +10,7 @@ from qa.mapid_lab.unova_windows_trial_scope import OPTION, plan
 from server.ruby_marshal import loads
 
 
-def compile_trial(game, tmp, mesa, selected, start_candidate, old, current, original_start, edges, prologue_overrides):
+def compile_trial(game, tmp, mesa, selected, start_candidate, old, current, original_start, edges, prologue_overrides,gift_map):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
          os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-windows-consolidated" and
@@ -27,7 +27,8 @@ def compile_trial(game, tmp, mesa, selected, start_candidate, old, current, orig
         need(p.resolve().is_relative_to(game),"candidate path outside disposable game")
         with p.open("xb" if rel in (PALETTE,"Data/Map4078.rxdata") else "wb") as out:
             out.write(blob)
-    start.write_bytes(start_candidate)
+    from qa.mapid_lab.unova_windows_native_prologue import stage
+    stage(game,start_candidate,gift_map)
     native.isolate_mkxp(game)
     sentinel=game/"saves"
     if sentinel.exists():

@@ -57,7 +57,7 @@ def prove_walk(game,tmp,mesa,edges):
     base=(root/"unova_lab_native_doors.rb").read_bytes().replace(b"\r\n",b"\n")
     marker=b"\nbegin\n  $DEBUG=false\n"
     need(base.count(marker)==1, "native helper entry changed")
-    source=base.split(marker,1)[0]+b"\n"+(root/"unova_windows_agent_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_starts_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_walk_trial.rb").read_bytes()
+    source=base.split(marker,1)[0]+b"\n"+(root/"unova_windows_agent_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_starts_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_gift_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_walk_trial.rb").read_bytes()
     for path,raw in ((game/"Data/blue-unova-walk-trial.rb",source),(profile/"doors.dat",serialize(config))):
         with path.open("xb") as f:
             f.write(raw)
@@ -78,7 +78,7 @@ def prove_walk(game,tmp,mesa,edges):
                 installed.append(dest)
         need(any(x.name=="opengl32.dll" for x in installed),"verified Windows QA renderer absent")
         script.write_bytes(runtime_archive(before,nonce))
-        for mode in ("start_decades","start_kanto","start_johto","start_hoenn","start_sinnoh",
+        for mode in ("start_decades","start_kanto","start_johto","start_hoenn","start_sinnoh","start_unova",
                      "agent","walk","cold","continue"):
             env["BLUE_UNOVA_WALK_MODE"]=mode
             path=profile/(mode+".log")
@@ -119,7 +119,7 @@ def prove_walk(game,tmp,mesa,edges):
                 expected=files[0].read_bytes()
             else:
                 need(files[0].read_bytes()==expected,"cold boot or Continue rewrote the trial save")
-        print("UNOVA_WINDOWS_FIVE_DIRECT_STARTS_OK maps=992 starts=5 writes=0 profile_input=fixture",flush=True)
+        print("UNOVA_WINDOWS_SIX_DIRECT_STARTS_OK maps=992 starts=6 writes=0 profile_input=fixture",flush=True)
         print("UNOVA_WINDOWS_NATIVE_BIANCA_ROUNDTRIP_COLD_LOAD_OK maps=992 doors=2 saves=1 agent=0",flush=True)
         print("UNOVA_WINDOWS_NATIVE_CONTINUE_MENU_OK slot=File_A replay=0 agent=0",flush=True)
         print("UNOVA_WINDOWS_NATIVE_AGENT_ROUNDTRIP_OK cherryhill=9077 nuvema=4002 party=1 writes=0",flush=True)
