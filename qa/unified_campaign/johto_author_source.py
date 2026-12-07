@@ -139,10 +139,171 @@ def cached(path):
     return path
 
 
-def acquire(cache, fetch=download):
+def _identity(info):
+    return [info.st_dev, info.st_ino]
+
+
+def _private_regular(fd):
+    info = os.fstat(fd)
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
+            info.st_uid != os.geteuid() or info.st_mode & 0o077):
+        raise SourceError("Arquivo privado de Johto é indireto ou não pertence ao atualizador.")
+    return info
+
+
+def _read_private(path, limit):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    with os.fdopen(os.open(path, flags), "rb") as handle:
+        first = _private_regular(handle.fileno())
+        if first.st_size > limit:
+            raise SourceError("Arquivo privado de Johto excede o tamanho esperado.")
+        raw = handle.read(limit + 1)
+        last = _private_regular(handle.fileno())
+        named = path.lstat()
+        signature = lambda i: (_identity(i), i.st_size, i.st_mtime_ns, i.st_ctime_ns)
+        if len(raw) != first.st_size or signature(first) != signature(last) or signature(first) != signature(named):
+            raise SourceError("Arquivo privado de Johto mudou enquanto era lido.")
+    return raw, _identity(first)
+
+
+def _private_sync(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _write_state(path, value):
+    fd, name = tempfile.mkstemp(prefix=".johto-state-", dir=path.parent)
+    stage = Path(name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write((json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii"))
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(stage, path)  # Only the serialized private journal, never the archive.
+        _private_sync(path.parent)
+    finally:
+        stage.unlink(missing_ok=True)
+
+
+def _staging_state(state, cache, final, fetch):
+    try:
+        raw, _ = _read_private(state, 1024)
+    except FileNotFoundError:
+        if os.path.lexists(final):
+            raise SourceError("Arquivo de Johto existente sem propriedade verificada; nada foi escrito.")
+        body = fetch()
+        verify(body)
+        fd, name = tempfile.mkstemp(prefix=".johto-verified-", dir=cache)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(body)
+            handle.flush()
+            os.fsync(handle.fileno())
+            key = _identity(_private_regular(handle.fileno()))
+        lease = {"schema": 1, "sha256": SHA256, "source": Path(name).name, "source_id": key, "final_id": None}
+        _write_state(state, lease)
+        return lease, body
+    try:
+        lease = json.loads(raw)
+        ok = (type(lease) is dict and lease.keys() == {"schema","sha256","source","source_id","final_id"}
+              and type(lease["schema"]) is int and lease["schema"] == 1 and lease["sha256"] == SHA256
+              and type(lease["source"]) is str and re.fullmatch(r"\.johto-verified-[a-z0-9_]{8}", lease["source"])
+              and all(type(k) is list and len(k) == 2 and all(type(i) is int and i >= 0 for i in k)
+                      for k in (lease["source_id"], lease["final_id"]) if k is not None)
+              and lease["source_id"] is not None
+              and raw == (json.dumps(lease, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii"))
+    except (TypeError, ValueError):
+        ok = False
+    if not ok:
+        raise SourceError("Recibo da cópia privada de Johto inválido; nada foi escrito.")
+    body, key = _read_private(cache / lease["source"], SIZE)
+    verify(body)
+    if key != lease["source_id"]:
+        raise SourceError("O arquivo temporário de Johto foi substituído.")
+    return lease, body
+
+
+def _append_verified(fd, raw, offset):
+    while offset < len(raw):
+        count = os.write(fd, memoryview(raw)[offset:offset + 1024*1024])
+        if count <= 0:
+            raise SourceError("A gravação do arquivo privado de Johto não avançou.")
+        offset += count
+
+
+def _acquire_private(cache, final, fetch):
+    import fcntl
+
+    info = cache.lstat()
+    if info.st_uid != os.geteuid() or info.st_mode & 0o077:
+        raise SourceError("Use uma pasta privada do Termux (modo 0700) para o cache de Johto.")
+    flags = os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+    lock = cache / ("." + CACHE_NAME + ".lock")
+    state = cache / ("." + CACHE_NAME + ".pending")
+    lock_fd = os.open(lock, os.O_RDWR | os.O_CREAT | flags, 0o600)
+    try:
+        _private_regular(lock_fd)
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        if os.path.lexists(final):
+            prior, _ = _read_private(final, SIZE)
+            if len(prior) == SIZE:
+                verify(prior)  # An exact completed cache needs no network or journal.
+                return final
+        lease, raw = _staging_state(state, cache, final, fetch)
+        if lease["final_id"] is None:
+            # An interruption before our inode was durably recorded leaves a
+            # named but ambiguous file. O_EXCL refuses it even if byte-identical.
+            fd = os.open(final, os.O_WRONLY | os.O_CREAT | os.O_EXCL | flags, 0o600)
+            try:
+                lease["final_id"] = _identity(_private_regular(fd))
+                _write_state(state, lease)
+            except BaseException:
+                os.close(fd)
+                raise
+            offset = 0
+        else:
+            prefix, key = _read_private(final, SIZE)
+            if key != lease["final_id"] or not raw.startswith(prefix):
+                raise SourceError("A cópia interrompida de Johto não bate com a fonte; nada foi sobrescrito.")
+            fd = os.open(final, os.O_WRONLY | os.O_APPEND | flags)
+            try:
+                current = _private_regular(fd)
+                if _identity(current) != key or current.st_size != len(prefix):
+                    raise SourceError("A cópia privada de Johto mudou antes da retomada.")
+            except BaseException:
+                os.close(fd)
+                raise
+            offset = len(prefix)
+        try:
+            _append_verified(fd, raw, offset)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        completed, key = _read_private(final, SIZE)
+        verify(completed)
+        if key != lease["final_id"]:
+            raise SourceError("O arquivo final de Johto foi substituído.")
+        _private_sync(cache)
+        # Cleanup is not needed to accept a complete, pinned final file.
+        source = cache / lease["source"]
+        if _identity(source.lstat()) == lease["source_id"]:
+            source.unlink()
+        state.unlink()
+        return final
+    finally:
+        os.close(lock_fd)
+
+
+def acquire(cache, fetch=download, *, private=False):
     """Allow an explicit staging caller to reuse a verified download."""
     cache = safe_cache(cache)
     final = cache / CACHE_NAME
+    if private and os.name != "posix":
+        raise SourceError("O modo privado sem hard links exige o cache local POSIX.")
+    if private or (os.name == "posix" and not callable(getattr(os, "link", None))):
+        return _acquire_private(cache, final, fetch)
     try:
         return cached(final)
     except FileNotFoundError:

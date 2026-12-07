@@ -1,0 +1,21 @@
+name: Johto private author cache without hard links
+on:
+  push:
+    branches:
+      - qa/mapid-android-johto-author-cache-no-link
+    paths:
+      - qa/unified_campaign/johto_author_source.py
+      - qa/unified_campaign/test_johto_author_source_no_link.py
+      - .github/workflows/mapid-android-johto-author-cache-no-link.yml
+permissions:
+  contents: read
+jobs:
+  no-link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise literal Android acquisition call without os.link
+        run: python3 -m unittest -v qa.unified_campaign.test_johto_author_source_no_link
