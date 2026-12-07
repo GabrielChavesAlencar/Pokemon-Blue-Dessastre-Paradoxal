@@ -1,0 +1,36 @@
+name: "Alola - jardins secos de Memorial Hill"
+on:
+  push:
+    branches: [qa/mapid-alola-memorial-hill-dry-hedge]
+    paths:
+      - 'qa/mapid_lab/alola_memorial_hill_dry_hedge.py'
+      - '.github/workflows/mapid-alola-memorial-hill-dry-hedge.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Verificar a escada, os jardins e regressão de Konikoni
+        run: |
+          python -B qa/mapid_lab/alola_konikoni_market_exterior.py --self-test
+          python -B qa/mapid_lab/alola_memorial_hill_dry_hedge.py --self-test
+      - name: Auditar as colisões na paleta Outside original de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_memorial_hill_dry_hedge.py --frlg '.blue-work/frlg-source/Essentials FRLG'
