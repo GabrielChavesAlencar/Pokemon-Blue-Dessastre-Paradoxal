@@ -1,0 +1,31 @@
+name: Unova MapID - verificador opt-in de recibo pós-compilação
+on:
+  push:
+    branches: [qa/mapid-unova-bw1-source-join]
+    paths:
+      - '.github/workflows/mapid-unova-bw1-postcompile-receipt.yml'
+      - 'qa/unova_campaign/*bianca_postcompile_receipt.py'
+permissions:
+  contents: read
+jobs:
+  synthetic-receipts-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-bw1-source-join'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4e2989e943691ebb6737a2853e9263b98d2ec4dc
+          path: authenticated-baseline
+          persist-credentials: false
+      - name: Conferir recibos SINTÉTICOS com o ledger exato previamente autenticado
+        working-directory: authenticated-baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$GITHUB_WORKSPACE/qa/unova_campaign:$PWD/qa/mapid_lab:$PWD" \
+            python3 "$GITHUB_WORKSPACE/qa/unova_campaign/test_mapid_bianca_postcompile_receipt.py"
+          echo 'UNOVA_EXACT_992_POSTCOMPILE_VALIDATOR_SYNTHETIC_ONLY_OK native=false compiler=false'
