@@ -602,6 +602,66 @@ def inspect(adb):
                         tap(replay_card[0])
                         remarks.append("made one comparison launch after visual media approval")
                         observe()
+        # Gabriel authorized the exact RPG Maker Plugin all-files prompt for this
+        # disposable GitHub emulator only (not another package/device).
+        if (seen and seen[-1][1] == RPG + "/.PermissionActivity" and
+                "granted the exact approved RPG Maker Plugin photos/videos permission in the disposable guest" in remarks):
+            nodes, foreground = snapshot({RPG} | ANDROID_UI)
+            rationale = [a for a in nodes if a.get("package") == RPG and
+                         a.get("resource-id") == "android:id/message" and
+                         text_of(a) == "JoiPlay needs all files access permission to read/write game files. Please enable this permission to continue."]
+            confirm = [a for a in nodes if a.get("package") == RPG and
+                       a.get("resource-id") == "android:id/button1" and text_of(a) == "OK" and
+                       a.get("enabled") == a.get("clickable") == "true"]
+            if (RPG + "/.PermissionActivity" in foreground and
+                    all(a.get("package") == RPG for a in nodes) and len(rationale) == len(confirm) == 1):
+                def plugin_storage_mode():
+                    result = cmd("shell", "cmd", "appops", "get", "--user", "0", RPG, "MANAGE_EXTERNAL_STORAGE")
+                    pattern = r"MANAGE_EXTERNAL_STORAGE:[ \t]*(allow|ignore|deny|default|foreground)(?=[;\s]|$)"
+                    matches = re.findall(r"(?m)^Uid mode:[ \t]+" + pattern, result) or re.findall(r"(?m)^" + pattern, result)
+                    need(len(matches) <= 1, "ambiguous RPG plugin storage state")
+                    return matches[0] if matches else "unreported"
+                before = plugin_storage_mode()
+                need(before != "allow", "unexpected pre-existing plugin grant")
+                tap(confirm[0])
+                nodes, foreground = snapshot({RPG} | ANDROID_UI)
+                settings = {"com.android.settings", "com.google.android.settings"}
+                label = "Allow access to manage all files"
+                def settings_label(*values):
+                    return [a for a in nodes if a.get("package") in settings and text_of(a) in values]
+                app_label = settings_label("RPG Maker Plugin for JoiPlay", "RPG Maker Plugin")
+                verified_settings = (any(p + "/.spa.SpaActivity" in foreground for p in settings) and
+                                     len(app_label) == len(settings_label("All files access")) ==
+                                     len(settings_label(label)) == 1)
+                if verified_settings:
+                    raw = cmd("shell", "cat", path, timeout=6)
+                    need(len(raw) < 300_000 and raw.startswith("<?xml") and "<!DOCTYPE" not in raw,
+                         "unsupported plugin Settings UI dump")
+                    ui = ET.fromstring(raw)
+                    parent = {child: node for node in ui.iter() for child in node}
+                    labels = [n for n in ui.iter("node") if n.get("package") in settings and text_of(n.attrib) == label]
+                    if len(labels) == 1:
+                        node = labels[0]
+                        while node is not None and node.get("package") in settings:
+                            visible = {text_of(n.attrib) for n in node.iter("node") if text_of(n.attrib)}
+                            if not visible.issubset({label, "Off", "On"}) or "On" in visible:
+                                break
+                            if (node.get("enabled") == node.get("clickable") == "true" and node.get("checked") != "true"):
+                                tap(node.attrib)
+                                nodes, foreground = snapshot({RPG} | ANDROID_UI)
+                                need(plugin_storage_mode() == "allow", "plugin all-files UI toggle not verified")
+                                print(f"M03_RPG_GUEST_ALL_FILES_GRANTED scope=disposable before={before} after=allow", flush=True)
+                                remarks.append("enabled verified RPG plugin all-files access in the disposable guest")
+                                if any(p + "/.spa.SpaActivity" in foreground for p in settings):
+                                    cmd("shell", "input", "keyevent", "4")
+                                observe()
+                                break
+                            node = parent.get(node)
+                if not remarks or remarks[-1] != "enabled verified RPG plugin all-files access in the disposable guest":
+                    print("M03_RPG_GUEST_ALL_FILES_SETTINGS_UNVERIFIED " + json.dumps({
+                        "foreground": foreground[:180],
+                        "labels": sorted({text_of(a) for a in nodes if a.get("package") in settings and text_of(a)})[:35],
+                    }), flush=True)
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "menu_verified": False
