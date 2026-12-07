@@ -14,6 +14,11 @@ module BlueKalosRoute13Fly
     "COUMARINE_ALTA" => [5038, 2001, "KALOS_COUMARINE_NURSE", 7, 4].freeze
   }.freeze
   VISITS = "kalos_fly_center_visits".freeze
+  BOARDS = {
+    5140 => ["KALOS_FLY_SHALOUR_BOARD", 24, 11].freeze,
+    5037 => ["KALOS_FLY_COUMARINE_BOARD", 20, 13].freeze,
+    5121 => ["KALOS_R13_FLY_BOARD", 12, 5].freeze
+  }.freeze
 
   def self.flags
     return nil unless defined?(BlueKalosCoumarineGym)
@@ -135,26 +140,53 @@ module BlueKalosRoute13Fly
     pbCanFly? && destination_allowed?(target) ? target : nil
   end
 
-  # Old program-only event drafts may still pass an embedded list. Only the
-  # central approved binding is trusted once the new policy is mounted.
+  def self.board_event(map, actor, origin)
+    return nil unless map && map.map_id == origin && map.respond_to?(:events) &&
+                      map.events.is_a?(Hash) && actor && actor.respond_to?(:pbFacingEvent)
+    event = map.events[2201]
+    return nil unless event && event.id == 2201 && event.map_id == origin
+    spec = [event.name, event.x, event.y]
+    allowed = BOARDS[origin] == spec || (origin.is_a?(Integer) && origin.between?(1, 999) &&
+                                       BOARDS.value?(spec))
+    event if allowed && actor.pbFacingEvent(true).equal?(event)
+  end
+
+  def self.board_context?(local, map, actor, player, temp, origin, event, flyer)
+    !!(local && flags.equal?(local) && $game_map.equal?(map) && $game_player.equal?(actor) &&
+       player && $player.equal?(player) && temp && $game_temp.equal?(temp) &&
+       temp.fly_destination.nil? && (!temp.respond_to?(:player_transferring) || !temp.player_transferring) &&
+       event && board_event(map, actor, origin).equal?(event) &&
+       defined?(BlueRegionalPolicy) && BlueRegionalPolicy.kalos_fly_context? &&
+       flyer && pokemon(flyer).equal?(flyer) && pbCanFly?(flyer, true))
+  end
+
+  # Old source may still pass an embedded destination list; use only the
+  # approved binding. A pending transfer from another menu does not belong to us.
   def self.board(origin, _old_destinations = nil)
-    return false unless flags && $game_map && $game_map.map_id == origin &&
-                        defined?(HiddenMoveHandlers) && defined?(BlueRegionalPolicy) &&
-                        BlueRegionalPolicy.kalos_fly_context?
+    return false if @boarding
+    return false unless defined?(HiddenMoveHandlers)
+    local, map, actor, player, temp = flags, $game_map, $game_player, $player, $game_temp
+    event = board_event(map, actor, origin)
     flyer = pokemon
-    return false unless pbCanFly?(flyer, true)
-    return false unless $game_temp && $game_temp.fly_destination.nil?
-    target = choose_destination
-    return false unless target
-    temp = $game_temp
-    temp.fly_destination = target
+    context = [local, map, actor, player, temp, origin, event, flyer]
+    return false unless board_context?(*context)
+    @boarding = true
+    target = nil
+    assigned = false
     begin
+      target = choose_destination
+      return false unless target && board_context?(*context) && destination_allowed?(target)
+      temp.fly_destination = target
+      assigned = true
       HiddenMoveHandlers.triggerUseMove(:FLY, flyer)
-      $game_map.map_id == target[0]
+      !!($game_map && $game_map.map_id == target[0])
     ensure
-      temp.fly_destination = nil if temp.fly_destination.equal?(target)
+      temp.fly_destination = nil if assigned && temp.fly_destination.equal?(target)
+      @boarding = false
     end
   end
+
+  private_class_method :board_event, :board_context?
 
   def self.trail_sign
     return unless flags
