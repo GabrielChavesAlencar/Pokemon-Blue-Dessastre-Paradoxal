@@ -1,0 +1,46 @@
+name: "Paldea A13e - Prova fonte das Sunflora de Artazon"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13e-artazon-sunflora-source]
+    paths:
+      - 'qa/mapid_lab/paldea_a13e_artazon_sunflora.py'
+      - 'qa/mapid_lab/test_paldea_a13e_artazon_sunflora.py'
+      - 'docs/paldea/A13E_ARTAZON_BUSCA_SUNFLORA.md'
+      - '.github/workflows/paldea-a13e-artazon-sunflora-source.yml'
+permissions:
+  contents: read
+jobs:
+  sunflora:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - run: |
+          python3 -B qa/mapid_lab/paldea_a08a_medali_eatery_exterior.py
+          python3 -B qa/mapid_lab/paldea_a08b_treasure_eatery.py
+          python3 -B qa/mapid_lab/test_paldea_a08c_medali_secret_order.py
+          python3 -B qa/mapid_lab/paldea_a09a_montenevera_stage.py
+          python3 -B qa/mapid_lab/test_paldea_a09b_ryme_warmup.py
+          python3 -B qa/mapid_lab/paldea_a10a_glaseado_ski.py
+          python3 -B qa/mapid_lab/test_paldea_a10b_glaseado_trial_rules.py
+          python3 -B qa/mapid_lab/paldea_a11a_cascarrafa_terraces.py
+          python3 -B qa/mapid_lab/paldea_a11b_porto_marinada.py
+          python3 -B qa/mapid_lab/test_paldea_a11c_kofu_tutorial.py
+          python3 -B qa/mapid_lab/paldea_a12a_alfornada_plateau.py
+          python3 -B qa/mapid_lab/test_paldea_a12b_dendra_esp.py
+          python3 -B qa/mapid_lab/paldea_a12c_alfornada_cavern.py
+          python3 -B qa/mapid_lab/paldea_a12d_area_six_shoulder.py
+          python3 -B qa/mapid_lab/paldea_a13a_zapapico_exterior.py
+          python3 -B qa/mapid_lab/paldea_a13b_east_three_quarry.py
+          python3 -B qa/mapid_lab/paldea_a13c_tagtree_thicket.py
+          python3 -B qa/mapid_lab/paldea_a13d_dalizapa_shelter.py
+          python3 -B qa/mapid_lab/test_paldea_a13e_artazon_sunflora.py
