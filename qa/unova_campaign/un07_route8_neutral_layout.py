@@ -32,7 +32,8 @@ def route():
     fill(s,1,17,5,19,9,FENCE)
     for x,y,t in ((10,13,LAMP),(17,17,FLOWERS),(29,17,LAMP),(33,13,FLOWERS)):
         at(s,1,x,y,t)
-    s["access"]=[]
+    # Terrain validator starts inside the map; this is not a doorway.
+    s["access"]=[BACK]
     s["landmarks"]=[BACK,MID,BRIDGE,(24,1),(11,24),(31,24)]
     return validate_scene(s)
 
