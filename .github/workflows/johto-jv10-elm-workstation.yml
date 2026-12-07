@@ -1,0 +1,52 @@
+name: "Johto JV10 - bancadas de diagnostico de Elm"
+on:
+  push:
+    branches: [qa/mapid-johto-jv10-elm-workstation]
+    paths:
+      - '.github/workflows/johto-jv10-elm-workstation.yml'
+      - 'qa/mapid_lab/johto_jv10_elm_workstation.py'
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv10-elm-workstation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions
+            server
+            data/regions
+            qa/mapid_lab
+            qa/unified_campaign
+          sparse-checkout-cone-mode: false
+      - name: Regenerar fontes exatas e validar alteração antes do rebase
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import PIL'; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends python3-pil
+          fi
+          command -v 7z >/dev/null
+          command -v openssl >/dev/null
+          sandbox=$(mktemp -d "$RUNNER_TEMP/jv10-XXXXXXXX")
+          mkdir "$sandbox/.blue-work" "$sandbox/game"
+          pinned=ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$sandbox/game" init -q
+          git -C "$sandbox/game" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$sandbox/game" config remote.origin.promisor true
+          git -C "$sandbox/game" config remote.origin.partialclonefilter blob:none
+          printf '%s\n' '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' \
+            '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' \
+            '/Graphics/Characters/NPC_HGSS_Professor_Elm.png' \
+            '/Graphics/Autotiles/water2.png' '/Graphics/Autotiles/Waterfall2.png' \
+            '/Graphics/Autotiles/Tall Grass.png' | \
+            git -C "$sandbox/game" sparse-checkout set --no-cone --stdin
+          git -C "$sandbox/game" fetch --quiet --depth=1 --filter=blob:none --no-tags origin "$pinned"
+          git -C "$sandbox/game" checkout --quiet --detach "$pinned"
+          test "$(git -C "$sandbox/game" rev-parse HEAD)" = "$pinned"
+          /usr/bin/python3 -B qa/mapid_lab/johto_jv10_elm_workstation.py "$sandbox"
