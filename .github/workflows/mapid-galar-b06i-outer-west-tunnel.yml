@@ -1,0 +1,26 @@
+name: Galar B06i - Outer Spikemuth west tunnel stance
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06i-outer-west-tunnel]
+    paths:
+      - 'qa/mapid_lab/galar_b06i_outer_west_tunnel.py'
+      - '.github/workflows/mapid-galar-b06i-outer-west-tunnel.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b06i-outer-west-tunnel'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve the corridor and check the corrected closed facing
+        run: |
+          python3 -B qa/mapid_lab/galar_b06h_route09_tunnel_dry.py
+          python3 -B qa/mapid_lab/galar_b06i_outer_west_tunnel.py
