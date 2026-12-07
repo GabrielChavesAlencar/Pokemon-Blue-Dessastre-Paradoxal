@@ -9,6 +9,7 @@ from qa.mapid_lab.android_m03_guarded_lab_start import (
     _need, _ocr,
 )
 from qa.mapid_lab.android_m03_lab_source_order import expected_archive
+from qa.mapid_lab.android_m03_lab_world_diag import candidates_for_world, log_world
 from qa.mapid_lab.android_m03_lab_viewport import geometry
 from qa.mapid_lab.android_m03_menu_delta import KNOWN_NORMAL_MENU, paired_menu_delta
 from qa.mapid_lab.android_m03_selection_visual import ATLAS, BG, LiteralPreviewGlyphs, SelectionVisual
@@ -72,11 +73,14 @@ def verify_entry(adb, termux_root, install_receipt_line, normal_menu_png, title_
 
     # Same engine surface, but the absence of fixed panel art admits a few
     # neighboring viewport crops. No fallback unless the actual spawn is seen.
-    probes = tuple(dict.fromkeys((*choice_layouts, *candidates[:8])))
+    base_probes = tuple(dict.fromkeys((*choice_layouts, (106,0,533,320), (0,0,640,320), *candidates[:6])))
     previous={}
-    for _ in range(10):
+    for sample in range(10):
         sleep(1.5)
         frame = guest.frame()
+        probes=candidates_for_world(frame,base_probes)
+        if sample in (0,3,8):
+            log_world(frame,probes,lab,sample)
         confirmed=[]
         next_prev={}
         for view in probes:
