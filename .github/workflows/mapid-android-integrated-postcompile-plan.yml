@@ -1,0 +1,20 @@
+name: Android MapID read-only postcompile plan
+on:
+  push:
+    branches:
+      - qa/mapid-android-integrated-parity
+    paths:
+      - .github/workflows/mapid-android-integrated-postcompile-plan.yml
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify all read-only receipt and export plan fixture boundaries
+        run: python3 -m unittest -v qa.mapid_lab.test_android_integrated_postcompile_plan qa.mapid_lab.test_android_integrated_compile_receipt_doors qa.mapid_lab.test_android_integrated_compile_receipt

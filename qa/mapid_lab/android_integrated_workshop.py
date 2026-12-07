@@ -332,7 +332,19 @@ def prepare(tmp, *, termux=False, with_audio=False):
         qa_save.unlink()
     for save_dir in (mounted/'saves',mounted/'Save'):
         assert not save_dir.exists() or (save_dir.is_dir() and not save_dir.is_symlink() and not any(save_dir.iterdir()))
+    # Retain both privately-owned archives, never include them in Download.
+    # The postcompile verifier rebuilds the one approved Input edit from the
+    # original rather than trusting a hash supplied by the public workshop.
+    archive_path=mounted/ARCHIVE
+    assert archive_path.resolve(strict=True)==archive_path and archive_path.is_file()
+    original_archive=archive_path.read_bytes()
+    assert original_archive[:2]==b"\x04\x08"
+    original_out=tmp/'original-archive.rxdata'
+    with original_out.open('xb') as out:
+        out.write(original_archive)
     assert mobile_input(mounted)
+    from qa.mapid_lab.android_integrated_postcompile_plan import approved_normal
+    assert approved_normal(original_archive,archive_path.read_bytes())==record(archive_path.read_bytes())
     mobile=mounted/'Data/blue-mobile.txt'
     if not mobile.exists():
         with mobile.open('xb') as file:
