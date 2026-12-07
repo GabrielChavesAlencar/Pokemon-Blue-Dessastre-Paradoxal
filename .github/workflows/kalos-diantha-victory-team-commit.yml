@@ -1,0 +1,35 @@
+name: "Kalos Liga - prova de equipe e vitória no duelo de Diantha"
+on:
+  push:
+    branches: [qa/kalos-diantha-victory-team-commit]
+    paths:
+      - 'scripts/regions/KalosLeagueDiantha.rb'
+      - 'tests/kalos_diantha_victory_commit_qa.rb'
+      - '.github/workflows/kalos-diantha-victory-team-commit.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosLeagueDiantha.rb
+            scripts/regions/kalos_league_diantha.py
+            tests/kalos_diantha_victory_commit_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Conferir a âncora autoral e a gravação conjunta da vitória
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/kalos-diantha-catalog.json"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          grep -F '"LIGA_KALOS_DIANTHA": ((5301, (11, 6), "LEAGUE_DIANTHA", "battle")' scripts/regions/kalos_league_diantha.py
+          ruby -c scripts/regions/KalosLeagueDiantha.rb
+          ruby tests/kalos_diantha_victory_commit_qa.rb "$pin"

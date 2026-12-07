@@ -6,6 +6,7 @@ module BlueKalosLeagueDiantha
   NAME = "Diantha".freeze
   RECEIPT = "diantha_native_win".freeze
   PARTY_PROOF = "diantha_victory_party_v1".freeze
+  ARENA_EVENT = [5080, 5301, "LEAGUE_DIANTHA", 11, 6].freeze
 
   def self.ready?
     File.file?(READY_FILE) && !File.symlink?(READY_FILE) &&
@@ -87,11 +88,28 @@ module BlueKalosLeagueDiantha
     end
   end
 
+  def self.arena_contact?(local, record, map, actor, trainer, event)
+    return false unless local && record && !record.frozen? && map && actor && trainer && event &&
+                        BlueKalosLeagueEntry.flags.equal?(local) &&
+                        BlueKalosLeagueEntry.attempt(local).equal?(record) && arena_open? &&
+                        $game_map.equal?(map) && $game_player.equal?(actor) && $player.equal?(trainer)
+    id, slot, name, x, y = ARENA_EVENT
+    events = map.events if map.respond_to?(:events)
+    !!(map.map_id == id && events.is_a?(Hash) && events[slot].equal?(event) &&
+       event.id == slot && event.map_id == id && event.name == name &&
+       [event.x, event.y] == [x, y] && actor.pbFacingEvent(true).equal?(event))
+  end
+
   def self.battle
+    return false if @battle_active
     return blocked unless arena_open?
     local = BlueKalosLeagueEntry.flags
     record = BlueKalosLeagueEntry.attempt(local)
-    return false unless local && record
+    map, actor, trainer = $game_map, $game_player, $player
+    events = map.events if map && map.respond_to?(:events)
+    event = events[ARENA_EVENT[1]] if events.is_a?(Hash)
+    context = [local, record, map, actor, trainer, event]
+    return false unless arena_contact?(*context)
     prior_win = record[RECEIPT] == true
     legacy_rematch = prior_win && !team_valid?(record[PARTY_PROOF]) && defined?(BlueKalosLeagueHall) &&
                      BlueKalosLeagueHall.ready?
@@ -108,24 +126,37 @@ module BlueKalosLeagueDiantha
              else
                _INTL("Diantha: Está pronto para o nosso duelo?")
              end
-    return false unless pbConfirmMessage(prompt) &&
-                        BlueKalosLeagueEntry.flags.equal?(local) &&
-                        BlueKalosLeagueEntry.attempt(local).equal?(record) && arena_open? && mega_configured?
-    trainer = $player
-    team = team_from(trainer)
-    decision = BlueKalosLeagueEntry.native_result(TYPE, NAME)
-    return false unless BlueKalosLeagueEntry.flags.equal?(local) &&
-                        BlueKalosLeagueEntry.attempt(local).equal?(record) && arena_open?
-    if decision == 1
-      record[RECEIPT] = true
-      record[PARTY_PROOF] = team if team && $player.equal?(trainer)
-      pbMessage(_INTL("Diantha: Você venceu o nosso duelo. Pode voltar ao vestíbulo."))
-      return true
+    @battle_active = true
+    begin
+      return false unless pbConfirmMessage(prompt) && arena_contact?(*context) && mega_configured?
+      team = team_from(trainer)
+      unless team
+        pbMessage(_INTL("O duelo precisa de uma equipe que o Hall possa registrar. Confira os Pokémon da equipe."))
+        return false
+      end
+      party = trainer.party
+      members = party.dup
+      decision = BlueKalosLeagueEntry.native_result(TYPE, NAME)
+      return false unless arena_contact?(*context)
+      if decision == 1
+        # Levels may rise during the duel; the Hall records the same Pokémon
+        # as they entered. Without their identity, don't create an incomplete win.
+        return false unless trainer.party.equal?(party) && party.length == members.length &&
+                            party.zip(members).all? { |now, before| now.equal?(before) }
+        record[PARTY_PROOF] = team
+        record[RECEIPT] = true
+        pbMessage(_INTL("Diantha: Você venceu o nosso duelo. Pode voltar ao vestíbulo."))
+        return true
+      end
+      if [2, 3, 5].include?(decision)
+        BlueKalosLeagueEntry.replace_attempt(local, "failed")
+        pbMessage(_INTL("A tentativa terminou. Saia pelo sul, cuide da equipe e registre uma nova no balcão."))
+      end
+      false
+    ensure
+      @battle_active = false
     end
-    if [2, 3, 5].include?(decision)
-      BlueKalosLeagueEntry.replace_attempt(local, "failed")
-      pbMessage(_INTL("A tentativa terminou. Saia pelo sul, cuide da equipe e registre uma nova no balcão."))
-    end
-    false
   end
+
+  private_class_method :arena_contact?
 end
