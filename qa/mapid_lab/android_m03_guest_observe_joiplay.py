@@ -565,58 +565,42 @@ def inspect(adb):
             visual_prompt = [a for a in nodes if a.get("package") == pc and
                              a.get("resource-id") == "com.android.permissioncontroller:id/permission_message" and
                              text_of(a) == "Allow RPG Maker Plugin for JoiPlay to access photos and videos on this device?"]
-            decline = [a for a in nodes if a.get("package") == pc and
-                       a.get("resource-id") == "com.android.permissioncontroller:id/permission_deny_button" and
-                       text_of(a) == "Don’t allow" and a.get("enabled") == a.get("clickable") == "true"]
+            allow_visual = [a for a in nodes if a.get("package") == pc and
+                            a.get("resource-id") == "com.android.permissioncontroller:id/permission_allow_all_button" and
+                            text_of(a) == "Allow all" and a.get("enabled") == a.get("clickable") == "true"]
+            # Gabriel approved this one comparison only in this disposable guest.
             if pc + "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity" in foreground and (
-                    all(a.get("package") == pc for a in nodes) and len(visual_prompt) == len(decline) == 1):
-                tap(decline[0])
-                permissions = cmd("shell", "dumpsys", "package", RPG)
-                need(not re.search(r"(?m)^\s*android\.permission\.READ_MEDIA_(?:IMAGES|VIDEO|VISUAL_USER_SELECTED): granted=true\b",
-                                   permissions), "unexpected RPG Maker visual media permission")
-                print("M03_RPG_GUEST_VISUAL_MEDIA_DECLINED scope=disposable", flush=True)
-                remarks.append("declined the RPG Maker Plugin photos/videos prompt")
+                    all(a.get("package") == pc for a in nodes) and len(visual_prompt) == len(allow_visual) == 1):
+                def visual_state():
+                    output = cmd("shell", "dumpsys", "package", RPG)
+                    return sorted(re.findall(r"(?m)^\s*android\.permission\.READ_MEDIA_(IMAGES|VIDEO): granted=(true|false)\b", output))
+                deny_both = [("IMAGES", "false"), ("VIDEO", "false")]
+                allow_both = [("IMAGES", "true"), ("VIDEO", "true")]
+                need(visual_state() == deny_both, "plugin visual permission baseline not verified")
+                tap(allow_visual[0])
+                for i in range(5):
+                    if visual_state() == allow_both:
+                        break
+                    time.sleep(1)
+                else:
+                    raise ValueError("plugin visual grant not verified after exact UI action")
+                print("M03_RPG_GUEST_VISUAL_MEDIA_GRANTED scope=disposable permissions=READ_MEDIA_IMAGES,READ_MEDIA_VIDEO", flush=True)
+                remarks.append("granted the exact approved RPG Maker Plugin photos/videos permission in the disposable guest")
                 observe()
-        if (remarks and remarks[-1] == "declined the RPG Maker Plugin photos/videos prompt" and
-                seen and (seen[-1][1] or "").endswith(
-                    "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity")):
-            nodes, foreground = snapshot()
-            repeated_prompt = [a for a in nodes if a.get("package") == pc and
-                               a.get("resource-id") == "com.android.permissioncontroller:id/permission_message" and
-                               text_of(a) == "Allow RPG Maker Plugin for JoiPlay to access photos and videos on this device?"]
-            decline_again = [a for a in nodes if a.get("package") == pc and
-                             a.get("resource-id") == "com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button" and
-                             text_of(a) == "Don’t allow" and a.get("enabled") == a.get("clickable") == "true"]
-            if pc + "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity" in foreground and (
-                    all(a.get("package") == pc for a in nodes) and len(repeated_prompt) == len(decline_again) == 1):
-                tap(decline_again[0])
-                permissions = cmd("shell", "dumpsys", "package", RPG)
-                need(not re.search(r"(?m)^\s*android\.permission\.READ_MEDIA_(?:IMAGES|VIDEO|VISUAL_USER_SELECTED): granted=true\b",
-                                   permissions), "unexpected RPG Maker visual media permission")
-                print("M03_RPG_GUEST_VISUAL_MEDIA_DECLINED_AGAIN scope=disposable", flush=True)
-                remarks.append("declined the observed repeat photos/videos prompt in this guest")
-                observe()
-        if (remarks and remarks[-1] == "declined the observed repeat photos/videos prompt in this guest" and
-                seen and seen[-1][1] == APP + "/.activities.MainActivity" and not frames):
-            nodes, foreground = snapshot()
-            final_card = [a for a in nodes if a.get("package") == APP and
-                          a.get("resource-id") == APP + ":id/card_game_container" and
-                          a.get("enabled") == a.get("clickable") == "true"]
-            final_title = [a for a in nodes if a.get("package") == APP and
-                           a.get("resource-id") == APP + ":id/card_game_title" and
-                           text_of(a) == "Pokemon Decades 3.0.0"]
-            if (APP + "/.activities.MainActivity" in foreground and
-                    all(a.get("package") == APP and ":id/md_" not in a.get("resource-id", "") for a in nodes)
-                    and len(final_card) == len(final_title) == 1):
-                tap(final_card[0])
-                remarks.append("made one fresh launch attempt with only plugin audio granted")
-                observe()
-                exits = cmd("shell", "dumpsys", "activity", "exit-info", RPG)
-                # Emit only Android's exit reasons for this exact signed plugin.
-                if ("package: " + RPG in exits or "package=" + RPG in exits
-                        or "process=" + RPG in exits):
-                    reasons = re.findall(r"\breason=\d+\s*\(([A-Z_]+)\)", exits)
-                    print("M03_RPG_GUEST_EXIT_REASONS " + json.dumps(reasons[:8]), flush=True)
+                if not frames and seen and seen[-1][1] == APP + "/.activities.MainActivity":
+                    nodes, foreground = snapshot()
+                    replay_card = [a for a in nodes if a.get("package") == APP and
+                                   a.get("resource-id") == APP + ":id/card_game_container" and
+                                   a.get("enabled") == a.get("clickable") == "true"]
+                    replay_title = [a for a in nodes if a.get("package") == APP and
+                                    a.get("resource-id") == APP + ":id/card_game_title" and
+                                    text_of(a) == "Pokemon Decades 3.0.0"]
+                    if (APP + "/.activities.MainActivity" in foreground and
+                            all(a.get("package") == APP and ":id/md_" not in a.get("resource-id", "") for a in nodes)
+                            and len(replay_card) == len(replay_title) == 1):
+                        tap(replay_card[0])
+                        remarks.append("made one comparison launch after visual media approval")
+                        observe()
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "menu_verified": False
