@@ -102,7 +102,14 @@ def prove(game, stage):
             blob_sha((game/"Data/Tilesets.rxdata").read_bytes())==PAL_BLOB and
             blob_sha((game/f"Graphics/Characters/{SPRITE}.png").read_bytes())==SPRITE_BLOB,
             "reviewed native Inside/sprite pins differ")
-    house=(stage/"Data/Map675.rxdata").read_bytes()
+    manifest=read_json(stage/"johto-stage.json")
+    require(manifest["sandbox_preview_ids_only"] is True and len(manifest["maps"])==77,
+            "expected exact audited opening preview, not a legacy slot assumption")
+    home=one([m for m in manifest["maps"] if m["symbol"]=="JOHTO_NEW_BARK_PLAYER_HOME_1F"])
+    template_id=home["destination_id"]
+    require(type(template_id) is int and 600<=template_id<=999,"bad disposable template reference")
+    template=stage/"Data"/f"Map{template_id:03d}.rxdata"
+    house=template.read_bytes()
     authored_tiles=(stage/"Data/Tilesets.rxdata").read_bytes()
     tiles=loads(authored_tiles)
     room=loads(house)
@@ -150,7 +157,7 @@ def prove(game, stage):
             "route crossed clerk or internal exit")
     subprocess.run(["ruby","-e",RUBY_PROBE,str(ROOT/"scripts/regions/JohtoPilot.rb"),
                     str(ROOT/"scripts/regions/JohtoViolet.rb"),text(instructions[0][1][0])],check=True)
-    require((stage/"Data/Map675.rxdata").read_bytes()==house and
+    require(template.read_bytes()==house and
             (stage/"Data/Tilesets.rxdata").read_bytes()==authored_tiles,
             "proof changed source room or palette")
     return {"shape":[row["width"],row["height"],3],"clerk":list((x,y)),
