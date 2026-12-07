@@ -1,0 +1,358 @@
+module BlueUnovaCastleAnchorQA
+  STAMP="N_CASTLE_ANCHOR_N_SCENE_SEEN".freeze
+  LINE="N: Chegamos ao lugar onde o futuro de Unova será decidido."
+  def self.scene
+    return false if @busy || $DEBUG || !$game_map || $game_map.map_id!=4040 || !$game_player ||
+      [$game_player.x,$game_player.y]!=[54,10] || $game_player.direction!=8
+    s=BlueUnovaFennelCut.regional_state
+    return false unless s && BlueRegions.local_achievements(s,"UNOVA").include?("LEGEND")
+    f=s.fetch("field_events")
+    known=f.fetch("UNOVA",[])
+    return false unless known.include?(BlueUnovaCastleEmptyGate::ELITE) && !known.include?(STAMP)
+    @busy=true
+    begin
+      pbMessage(LINE)
+      f["UNOVA"]=known+[STAMP]
+      true
+    ensure
+      @busy=false
+    end
+  end
+end
+
+module BlueUnovaCastleEmptyGate
+  QA=BlueMapIDComposedQA
+  ELITE="UNOVA_FIRST_ELITE_FOUR_WINS_RECORDED".freeze
+  LINKS=[
+    [4022,1,[30,35],4040,[8,53]],[4040,2,[22,42],4040,[31,39]],
+    [4040,4,[40,27],4040,[47,20]],[4040,5,[46,21],4040,[39,27]],
+    [4040,3,[30,40],4040,[21,42]],[4040,1,[8,54],4022,[30,36]]
+  ].map { |m,id,p,to,at| {"source"=>m,"event"=>id,"threshold"=>p,"destination"=>to,"arrival"=>at} }.freeze
+  def self.open?
+    return false if $DEBUG || QA.position!=[4022,30,35]
+    state=BlueUnovaFennelCut.regional_state
+    state && state.fetch("field_events").fetch("UNOVA",[]).include?(ELITE) &&
+      BlueRegions.local_achievements(state,"UNOVA").include?("LEGEND")
+  end
+  def self.closed
+    QA.start_door(LINKS.first)
+    i=QA.start_interpreter(1)
+    limit=System.uptime+4
+    while i.running?
+      i.update
+      QA.require!(!$game_temp.player_transferring && System.uptime<limit,"unqualified Castle access")
+      Graphics.update if i.running?
+    end
+    QA.require!(QA.position==[4022,30,35],"closed gate transferred")
+    QA.step(2)
+  end
+end
+
+# First-dragon native QA event only. Load after Castle geometry/access/anchor proof.
+# It never enables second-dragon encounter, credits, installed routes or campaign gates.
+module BlueUnovaFirstDragonCaptureQA
+  SPECIES=[:RESHIRAM,:ZEKROM].freeze
+  ANCHOR=[4040,54,10].freeze
+  KEY="unova_first_dragon_qa".freeze
+  SCENE="N_CASTLE_ANCHOR_N_SCENE_SEEN".freeze
+  ELITE="UNOVA_FIRST_ELITE_FOUR_WINS_RECORDED".freeze
+  def self.context
+    return nil if @busy || $DEBUG || !$game_map || !$game_player ||
+      [$game_map.map_id,$game_player.x,$game_player.y]!=ANCHOR || $game_player.direction!=8
+    state=BlueUnovaFennelCut.regional_state
+    return nil unless state && BlueRegions.local_achievements(state,"UNOVA").include?("LEGEND")
+    flags=state.fetch("field_events").fetch("UNOVA",[])
+    state if flags.include?(SCENE) && flags.include?(ELITE)
+  end
+  def self.adventure
+    ENV.fetch("BLUE_MAPID_NONCE").dup.freeze
+  end
+  def self.record(state)
+    rec=state[KEY]
+    return nil unless rec.is_a?(Hash) && rec["adventure"]==adventure && rec["anchor"]==ANCHOR &&
+      SPECIES.map(&:to_s).include?(rec["first"])
+    rec
+  end
+  def self.owned
+    entries=$player.party.dup
+    $PokemonStorage.maxBoxes.times do |b|
+      $PokemonStorage.maxPokemon(b).times do |i|
+        mon=$PokemonStorage[b,i]
+        entries<<mon if mon
+      end
+    end
+    entries
+  end
+  def self.ready?(state)
+    return false unless state && $player && $player.able_pokemon_count>0 && $PokemonStorage
+    return false if $player.party_full? && $PokemonStorage.full?
+    record=record(state)
+    return false if state.key?(KEY) && !record
+    !record || record["receipt"].nil?
+  end
+  def self.interact
+    state=context
+    return false unless ready?(state)
+    rec=record(state)
+    if !rec
+      index=pbMessage("Qual dragão você quer encontrar?",
+        ["Reshiram","Zekrom","Ainda não"],-1)
+      return false unless index==0 || index==1
+      rec={"adventure"=>adventure,"anchor"=>ANCHOR.dup,"first"=>SPECIES.fetch(index).to_s,"receipt"=>nil}
+      state[KEY]=rec
+    end
+    species=rec.fetch("first").to_sym
+    return false unless GameData::Species.exists?(species)
+    foe=Pokemon.new(species,50)
+    before=owned
+    pid=foe.personalID
+    return false if before.any? { |mon| mon.personalID==pid }
+    @busy=true
+    begin
+      setBattleRule("single","canlose","outcomeVar",0)
+      outcome=WildBattle.start_core(foe)
+      return false unless outcome==4 && $PokemonGlobal.blue_regions.equal?(state) &&
+        record(state).equal?(rec) && [$game_map.map_id,$game_player.x,$game_player.y]==ANCHOR
+      matching=owned.select { |mon| mon.personalID==pid && mon.species==species }
+      return false unless matching.length==1 && matching.first.equal?(foe) && !before.include?(matching.first)
+      rec["receipt"]={"adventure"=>adventure,"anchor"=>ANCHOR.dup,"species"=>species.to_s,
+        "personal_id"=>pid,"storage"=>($player.party.include?(foe) ? "party" : "box")}
+      true
+    ensure
+      @busy=false
+    end
+  end
+end
+
+module BlueUnovaFirstDragonEventQA
+  def self.talk
+    state=BlueUnovaFennelCut.regional_state
+    marks=state && state.fetch("field_events").fetch("UNOVA",[])
+    return false unless marks
+    return BlueUnovaCastleAnchorQA.scene unless marks.include?(BlueUnovaCastleAnchorQA::STAMP)
+    BlueUnovaFirstDragonCaptureQA.interact
+  end
+end
+
+module BlueUnovaFirstDragonReceiptQA
+  E=BlueUnovaCastleEmptyGate
+  A=BlueUnovaFirstDragonCaptureQA
+  QA=BlueMapIDComposedQA
+  def self.face
+    QA.path_to([54,10]).each { |d| QA.step(d) }
+    $game_player.turn_up
+    $game_player.check_event_trigger_there([0])
+    QA.require!($game_map.events.fetch(6).starting,"the proven anchor actor did not activate")
+    it=QA.start_interpreter(6)
+    limit=System.uptime+170
+    while it.running?
+      it.update
+      QA.require!(!$game_temp.player_transferring && System.uptime<limit,"the Castle event unexpectedly moved or stalled")
+      Graphics.update if it.running?
+    end
+  end
+
+  def self.battle_hooks
+    chosen=Class.new(Battle::Scene) do
+      def pbDisplayMessage(*); end
+      def pbDisplayPausedMessage(*); end
+      def pbDisplayBriefMessage(*); end
+      def pbDisplayConfirmMessage(*); false; end
+      def pbCommandMenu(*)
+        @rounds=(@rounds || 0)+1
+        raise "native Dragon encounter exceeded turn guard" if @rounds>12
+        return 3 if $blue_dragon_action==:flee
+        return 1 if $blue_dragon_action==:catch
+        0
+      end
+      def pbFightMenu(*); raise "KO control could not use its move" unless yield(0); end
+      def pbItemMenu(*)
+        adapter=Object.new
+        def adapter.pbDisplay(*); end
+        def adapter.pbConfirm(*); false; end
+        unless yield(:MASTERBALL,4,1,-1,adapter)
+          raise "stock battle did not allow a Master Ball on the chosen wild dragon"
+        end
+        true
+      end
+      def pbChooseTarget(*); 1; end
+      def pbShowCommands(*); 1; end
+    end
+    BattleCreationHelperMethods.singleton_class.prepend(Module.new { define_method(:create_battle_scene){chosen.new} })
+    WildBattle.singleton_class.prepend(Module.new do
+      def start_core(*args)
+        chosen=args.first
+        raise "wild encounter was not the actual selected object" unless chosen.is_a?(Pokemon)
+        result=super
+        $blue_wild_receipts<<[chosen.species,chosen.personalID,result]
+        result
+      end
+    end)
+  end
+
+  def self.cold(profile)
+    slot=File.realpath(File.join(profile,"saves"))
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,slot.freeze)
+    reg=Module.new
+    reg.const_set(:REGISTRY,load_data("Data/blue-unova-castle-neutral-registry.dat"))
+    Object.const_set(:BlueRegionData,reg)
+    load File.expand_path("Data/blue-unova-castle-neutral-regions.rb",Dir.pwd)
+    Game.initialize
+    Game.set_up_system
+    file=SaveData.get_full_path("File A")
+    QA.require!(File.dirname(File.expand_path(file))==slot && File.basename(file)=="File A.rxdata" &&
+      File.file?(file) && !File.symlink?(file),"cold restart must only load the actual disposable File A")
+    data=SaveData.read_from_file(file)
+    QA.require!(SaveData.valid?(data),"cold save has invalid engine format")
+    SaveData.mark_values_as_unloaded
+    Game.load(data)
+    state=$PokemonGlobal.blue_regions
+    selected=ENV.fetch("BLUE_UNOVA_FIRST_DRAGON")
+    expected_slot=selected=="ZEKROM" ? "box" : "party"
+    receipt=A.record(state)&.fetch("receipt")
+    QA.require!(QA.position==[4022,30,36] && receipt && receipt["species"]==selected &&
+      receipt["storage"]==expected_slot && receipt["anchor"]==[4040,54,10],
+      "cold slot did not restore the selected species, destination or anchor")
+    matched=A.owned.select { |p| p.personalID==receipt["personal_id"] && p.species.to_s==selected }
+    QA.require!(matched.size==1 && ($player.party.include?(matched.first)==(expected_slot=="party")) &&
+      !A.ready?(state),"cold slot restored the wrong instance or permitted duplicate capture")
+    token=ENV.fetch("BLUE_MAPID_NONCE")
+    begin
+      ENV["BLUE_MAPID_NONCE"]="wrong-"+token
+      QA.require!(A.record(state).nil? && !A.ready?(state),"a different adventure borrowed the capture")
+    ensure
+      ENV["BLUE_MAPID_NONCE"]=token
+    end
+    File.binwrite(File.join(profile,"cold.txt"),token+"\n#{selected}|#{expected_slot}|1|0|1")
+  end
+  def self.prove(profile)
+    slot=File.realpath(File.join(profile,"saves"))
+    QA.require!(Dir.empty?(slot),"scratch save directory reused")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,slot.freeze)
+    reg=Module.new
+    reg.const_set(:REGISTRY,load_data("Data/blue-unova-castle-neutral-registry.dat"))
+    Object.const_set(:BlueRegionData,reg)
+    load File.expand_path("Data/blue-unova-castle-neutral-regions.rb",Dir.pwd)
+    Game.initialize
+    Game.set_up_system
+    infos=load_data("Data/MapInfos.rxdata")
+    QA.require!(infos.size==209 && [4022,4040].all? { |id| infos.key?(id) } &&
+      ![4045,4055,4074].any? { |id| infos.key?(id) },"wrong native capture scope")
+    selected=ENV.fetch("BLUE_UNOVA_FIRST_DRAGON").to_sym
+    QA.require!(A::SPECIES.include?(selected)&&GameData::Species.exists?(selected),"missing true stock species")
+    $data_system.start_map_id,$data_system.start_x,$data_system.start_y=[4022,30,52]
+    Game.start_new
+    $game_system.encounter_disabled=true
+    $PokemonStorage=PokemonStorage.new
+    $PokemonSystem.sendtoboxes=1 if $PokemonSystem.respond_to?(:sendtoboxes=)
+    $PokemonSystem.givenicknames=1 if $PokemonSystem.respond_to?(:givenicknames=)
+    $player.has_pokedex=false if $player.respond_to?(:has_pokedex=)
+    scene=Scene_Map.new
+    $scene=scene
+    scene.createSpritesets
+    Graphics.transition(0)
+    state=BlueRegions.new_state("UNOVA")
+    $PokemonGlobal.blue_regions=state
+    QA.require!(BlueRegions.award(state,"UNOVA","LEGEND"),"missing Legend antecedent")
+    flags=state.fetch("field_events")
+    flags["UNOVA"]=[E::ELITE]
+    progress=File.join(profile,"stage.txt")
+    battles=[]
+    $blue_wild_receipts=battles
+    $blue_dragon_option=2
+    $blue_menu_seen=[]
+    $blue_castle_neutral=[]
+    def BlueUnovaCastleAnchorQA.pbMessage(line); $blue_castle_neutral<<line; end
+    def BlueUnovaFirstDragonCaptureQA.pbMessage(_,commands,_cancel)
+      $blue_menu_seen<<commands
+      $blue_dragon_option
+    end
+    battle_hooks
+    walk=E::LINKS.first(3).map { |edge| QA.cross(scene,edge) }
+    hero=Pokemon.new(:MEWTWO,100)
+    hero.moves.replace([Pokemon::Move.new(:ICEBEAM)])
+    $player.party.replace([hero])
+    face
+    QA.require!(flags["UNOVA"]==[E::ELITE,BlueUnovaCastleAnchorQA::STAMP] &&
+      $blue_castle_neutral.size==1 && battles.empty?,"scene did not precede the choice")
+    face
+    QA.require!(!state.key?(A::KEY) && battles.empty? &&
+      $blue_menu_seen.last==["Reshiram","Zekrom","Ainda não"],"menu cancellation fixed a species")
+    File.binwrite(progress,"stock fleeing check")
+    $blue_dragon_option=A::SPECIES.index(selected)
+    $blue_dragon_action=:flee
+    face
+    rec=A.record(state)
+    QA.require!(rec && rec["first"]==selected.to_s && rec["receipt"].nil? && battles.map(&:last)==[3],
+      "flee was not a native non-capture or lost the selection")
+    $blue_dragon_option=(1-$blue_dragon_option)
+    $blue_dragon_action=:ko
+    face
+    QA.require!(A.record(state).equal?(rec) && rec["first"]==selected.to_s && rec["receipt"].nil? &&
+      battles.map(&:last)==[3,1] && battles.all? { |e| e.first==selected },"KO advanced or changed the chosen dragon")
+    old_storage=$PokemonStorage
+    $PokemonStorage=PokemonStorage.new(1,1)
+    $PokemonStorage[0,0]=Pokemon.new(:PIDGEY,5)
+    full_party=[hero,*Array.new(5) { Pokemon.new(:PIDGEY,5) }]
+    $player.party.replace(full_party)
+    QA.require!($PokemonStorage.full? && $player.party_full?,"full native storage control is invalid")
+    face
+    QA.require!(rec["receipt"].nil? && battles.size==2,"full Box started or counted another encounter")
+    $PokemonStorage=old_storage
+    $player.party.replace(selected==:ZEKROM ? full_party : [hero])
+    before_ball=$bag.quantity(:MASTERBALL)
+    before_ball=$bag.quantity(:MASTERBALL)
+    consumed=GameData::Item.get(:MASTERBALL).consumed_after_use?
+    QA.require!($bag.add_all(:MASTERBALL,1),"scratch Master Ball unavailable")
+    File.binwrite(progress,"stock capture and store")
+    $blue_dragon_action=:catch
+    face
+    item=rec.fetch("receipt")
+    expected_slot=selected==:ZEKROM ? "box" : "party"
+    QA.require!(item && item["storage"]==expected_slot && item["personal_id"]==battles.last[1] &&
+      item["species"]==selected.to_s && battles.map(&:last)==[3,1,4] &&
+      $bag.quantity(:MASTERBALL)==before_ball+(consumed ? 0 : 1) && $bag.quantity(:MASTERBALL)==before_ball &&
+      A.owned.count { |mon| mon.personalID==item["personal_id"] }==1,
+      "stock result did not create exactly one captured instance in the correct storage")
+    face
+    E::LINKS.last(3).each { |edge| walk<<QA.cross(scene,edge) }
+    QA.require!(walk.size==6 && walk.all? { |edge| edge.fetch("steps")>0 } &&
+      QA.position==[4022,30,36] && battles.size==3 && A.record(state).fetch("receipt")==item &&
+      !flags["UNOVA"].any? { |stamp| stamp.include?("SECOND_DRAGON") } &&
+      (Dir.children(slot)-["Auto 1.rxdata"]).empty?,
+      "capture duplicated, unlocked the second, or ended outside controlled profile")
+    manual=SaveData.get_full_path("File A")
+    QA.require!(File.dirname(File.expand_path(manual))==slot && File.basename(manual)=="File A.rxdata" &&
+      !File.exist?(manual) && Game.save("File A",safe:true),"could not write authorized disposable File A")
+    QA.require!(File.file?(manual) && !File.symlink?(manual) && File.size(manual)>100,"invalid disposable native file")
+    File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+
+      "\n#{selected}|#{expected_slot}|3:1:4|1|"+Dir.children(slot).length.to_s)
+  ensure
+    scene.dispose if scene
+  end
+end
+
+
+begin
+  $DEBUG=false
+  MessageTypes.load_default_messages if File.file?("Data/messages_core.dat")
+  module BlueUnovaCastleEmptyGateQANoModal
+    def error(message); raise RuntimeError,message; end
+    def pluginErrorMsg(name,script); raise($! || "Plugin failed: #{name}/#{script}"); end
+  end
+  PluginManager.singleton_class.prepend(BlueUnovaCastleEmptyGateQANoModal)
+  PluginManager.runPlugins
+  profile=File.realpath(ENV.fetch("BLUE_MAPID_PROFILE"))
+  if ENV["BLUE_UNOVA_RELOAD_DRAGON"]=="1"
+    BlueUnovaFirstDragonReceiptQA.cold(profile)
+  else
+    BlueUnovaFirstDragonReceiptQA.prove(profile)
+  end
+rescue Exception=>e
+  File.binwrite(File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"error.txt"),e.full_message)
+  warn e.full_message
+  exit! 1
+end
+exit

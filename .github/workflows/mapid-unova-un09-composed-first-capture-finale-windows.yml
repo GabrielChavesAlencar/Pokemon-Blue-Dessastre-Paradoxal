@@ -1,0 +1,59 @@
+name: Unova - primeira captura, N e Ghetsis em ambas as escolhas
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-un09-composed-first-capture-finale-windows.yml'
+      - 'qa/unova_campaign/un09_composed_first_capture_finale_native.py'
+      - 'qa/unova_campaign/un09_composed_first_capture_finale_native.rb'
+permissions:
+  contents: read
+jobs:
+  collision-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar motor original e renderizador de QA
+        shell: pwsh
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $stock = Join-Path $env:RUNNER_TEMP 'blue-unova-kanto-stock'
+          git init --quiet $stock
+          if ($LASTEXITCODE) { throw 'Falha ao preparar checkout descartável' }
+          git -C $stock config core.longpaths true
+          git -C $stock fetch --quiet --depth=1 --no-tags 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE) { throw 'Falha na fonte original do motor' }
+          git -C $stock checkout --quiet --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE) { throw 'Falha ao abrir revisão fixada' }
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-unova-kanto-mesa.7z'
+          $mesa = Join-Path $env:RUNNER_TEMP 'blue-unova-kanto-mesa'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer de QA inesperado.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$mesa" 'x64/opengl32.dll' 'x64/libglapi.dll' 'x64/libgallium_wgl.dll' -y -bd
+          if ($LASTEXITCODE) { throw 'Falha ao extrair renderer de QA' }
+      - name: Provar derrota, sete vitórias reais independentes e volta segura
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:Path = "$env:ProgramFiles\7-Zip;$env:Path"
+          $frlg = Join-Path $env:RUNNER_TEMP 'blue-unova-un03-frlg.rar'
+          curl.exe -fLsS --proto '=https' --proto-redir '=https' --max-time 150 --max-filesize 155411292 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' -o "$frlg"
+          if ($LASTEXITCODE) { throw 'Fonte FRLG indisponível' }
+          if ((Get-FileHash $frlg -Algorithm SHA256).Hash.ToLowerInvariant() -ne '48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683') { throw 'Arquivo FRLG inesperado' }
+          python -m pip --disable-pip-version-check install 'Pillow==11.3.0'
+          if ($LASTEXITCODE) { throw 'Preparação da leitura de PNG falhou' }
+          python qa/unova_campaign/un09_composed_first_capture_finale_native.py
+          if ($LASTEXITCODE) { throw 'Falha no vestíbulo descartável de Dragonspiral' }
