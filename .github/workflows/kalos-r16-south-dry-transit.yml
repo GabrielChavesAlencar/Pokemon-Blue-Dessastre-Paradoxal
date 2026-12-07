@@ -1,0 +1,13 @@
+name: Kalos R16 South Hotel dry relationship
+on:
+  push:
+    branches: [qa/kalos-r16-south-dry-transit]
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 qa/mapid_lab/kalos_r16_south_dry_transit.py
