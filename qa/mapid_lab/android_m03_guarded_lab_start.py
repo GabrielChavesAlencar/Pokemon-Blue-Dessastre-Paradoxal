@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import os
+import json
 import re
 import subprocess
 import time
@@ -146,8 +147,21 @@ class _Guest:
 
     def focus(self):
         top = self.sh("dumpsys", "activity", "activities")
-        windows = self.sh("dumpsys", "window", "windows")
-        _need(_in_runtime(top, windows), "exact JoiPlay RPG MainActivity must own focus")
+        # Android 15 reports per-display mCurrentFocus in its display dump.
+        # 'window windows' can list windows without reporting active display focus.
+        windows = self.sh("dumpsys", "window", "displays")
+        if "mCurrentFocus=" not in windows:
+            windows = self.sh("dumpsys", "window")
+        ok = _in_runtime(top, windows)
+        if not ok:
+            matches = re.findall(r"(?m)^\s*mCurrentFocus=[^\n]{0,160}", windows)
+            activity = re.findall(r"(?m)^\s*(?:topResumedActivity|mResumedActivity)\b[^\n]{0,160}", top)
+            components = [re.findall(r"[A-Za-z0-9_.]+/[.$A-Za-z0-9_]+", line) for line in matches[:4]]
+            resumed = [re.findall(r"[A-Za-z0-9_.]+/[.$A-Za-z0-9_]+", line) for line in activity[:4]]
+            print("M03_LAB_FOCUS_REFUSAL " + json.dumps({
+                "focus_records": len(matches), "focus": components, "resumed": resumed, "no_key":True
+            }), flush=True)
+        _need(ok, "exact JoiPlay RPG MainActivity must own focus")
 
     def frame(self):
         self.focus()
