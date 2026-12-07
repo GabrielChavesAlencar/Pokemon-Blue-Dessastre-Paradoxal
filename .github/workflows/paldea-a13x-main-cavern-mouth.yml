@@ -1,0 +1,34 @@
+name: "Paldea A13x - Acesso externo à boca selada da caverna principal"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13x-main-cavern-mouth]
+    paths:
+      - 'qa/mapid_lab/paldea_a13x_main_cavern_mouth.py'
+      - 'docs/paldea/A13X_BOCA_FECHADA_CAVERNA_PRINCIPAL.md'
+      - '.github/workflows/paldea-a13x-main-cavern-mouth.yml'
+permissions:
+  contents: read
+jobs:
+  sealed-approach:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Validar só a aproximação nova e o arco selado
+        run: python3 -B qa/mapid_lab/paldea_a13x_main_cavern_mouth.py --out "$RUNNER_TEMP/paldea-main-cavern-mouth"
+      - name: Guardar mapa, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13x-boca-caverna-principal-qa
+          path: ${{ runner.temp }}/paldea-main-cavern-mouth
+          if-no-files-found: error
+          retention-days: 14

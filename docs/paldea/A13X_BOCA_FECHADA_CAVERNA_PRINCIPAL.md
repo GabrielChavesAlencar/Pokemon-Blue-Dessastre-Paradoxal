@@ -1,0 +1,8 @@
+# Paldea A13x • Boca fechada da caverna principal
+
+Primeiro trecho estritamente externo **depois** da Estação 3: sair olhando para a boca ampla, atravessar o gramado na direção do corredor de terra e chegar ao pé do arco rochoso. Não confundir com a caverna opcional escondida junto a blocos. Os quadros corroboram a boca principal de frente para a estação e o caminho reto de aproximação, mas não um encaixe de grades. Nesta adaptação original apenas Kanto Outside fornece a paleta; o arco escuro do diagrama é completamente sólido. Nenhum túnel, mirante interior, galeria de cristais ou Estação 4 foi criado.
+
+- [Quadro de gameplay do arco principal visto de fora](https://archives.bulbagarden.net/wiki/File:Area_Zero_Station_3_Cave_SV.png) e [capturas de antes e depois da entrada](https://marriland.com/scarlet-violet/walkthrough/the-way-home/#research-station-4). A imagem de dentro é apenas a prova de que a entrada é uma etapa separada.
+- [Scarlet: caminhada entre estações 3 e 4 em 7:24:08–7:32:47](https://www.youtube.com/watch?v=lHdoYL3ibAU&t=26648s), [Violet: percurso 6:41:27–6:49:37](https://www.youtube.com/watch?v=xtkWW49MMhA&t=24087s) e [terceira gravação demarcando a descida cristalina a partir de 22:58](https://www.youtube.com/watch?v=v1qMHfouQh8&t=1378s).
+
+Ambos os extremos permanecem fechados; o lado orientado para a estação não implica conexão com A13w. A13w segue byte a byte intacto. 8054 e 8055 são referências reservadas, sem alocação, transferência, salvamento, trava, ator, evento, encontro ou instalação. O Actions testa somente este lote e guarda mapa destacado, diagrama e recibo.
