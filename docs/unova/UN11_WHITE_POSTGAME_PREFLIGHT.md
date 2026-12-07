@@ -15,3 +15,7 @@ Prioridade nativa: Looker e seis encontros únicos em ordem livre; testar entreg
 - [Inventário stock](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47744308285), job 146382483841: cinco TMs coincidem; Zinzolin requer Hone Claws, enquanto TM01 stock é Focus Punch. O futuro alias isolado de QA não altera a TM global. Surf, Waterfall e Dive encontrados na fonte, ainda sem prova de uso.
 
 A próxima prova de motor monta só três mapas neutros. Os dois lados dos canais usam spawns independentes para confirmar suas áreas secas e a barreira à caminhada; isso não representa uso de Surf/Waterfall, teleporte na campanha, evento de sábio ou alteração de Nuvema.
+
+## Primeira prova nativa das três áreas neutras
+
+[Windows 47744456690](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47744456690), `1964df7`, job 146382954468, marcador `UNOVA_UN11_SAGE_LANDINGS_AND_DRY_WATER_BARRIERS_NATIVE_SCRATCH_OK`: 178 passos reais em cinco spawns independentes, duas margens ocidentais com passagem a pé bloqueada, pontos secos dos sábios e canto de Volcarona acessíveis a partir das áreas testadas. Sem HMs, NPCs, saves, integração ou Nuvema alterada. A próxima prova monta os canais e a cachoeira com tags stock só no tileset temporário; diferencia permissões controladas no perfil de movimento nativo real.
