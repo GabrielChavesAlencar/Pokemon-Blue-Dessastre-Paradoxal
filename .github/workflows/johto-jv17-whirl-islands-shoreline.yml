@@ -1,0 +1,35 @@
+name: "Johto JV17 - costa interna das Whirl Islands"
+on:
+  push:
+    branches: [qa/mapid-johto-jv17-whirl-islands-shoreline]
+    paths:
+      - '.github/workflows/johto-jv17-whirl-islands-shoreline.yml'
+      - 'qa/mapid_lab/johto_jv17_whirl_islands_shoreline.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv17-whirl-islands-shoreline'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            scripts/regions
+            server
+            data/regions
+          sparse-checkout-cone-mode: false
+      - name: Distinguir agua navegavel e rocha sem alterar a passagem
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import PIL'; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends python3-pil
+          fi
+          cache=$(mktemp -d "$RUNNER_TEMP/jv17-whirl-XXXXXXXX")
+          /usr/bin/python3 -B qa/mapid_lab/johto_jv17_whirl_islands_shoreline.py "$cache"
