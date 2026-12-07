@@ -23,3 +23,9 @@ A próxima prova de motor monta só três mapas neutros. Os dois lados dos canai
 ## Provas de campo e da missão em separado
 
 O primeiro teste de HMs parou antes de iniciar o mapa por não ter montado a cópia descartável do registro regional. O ajuste monta apenas os dois arquivos de leitura usados pela prova; não edita o registro do projeto. Em paralelo, a missão terrestre monta uma cópia QA dos sete mapas iniciais e conserva as doze portas já existentes. Looker e quatro sábios são eventos temporários de teste; as transferências entre cenários pertencem ao controlador QA, não são um caminho de campanha ou uma nova política de viagem. Rood/Giallo e a checagem do uso de HMs continuam em etapas próprias. Mantém a entrada de TM01 stock e registra Hone Claws em um alias descartável separado.
+
+## Surf, Waterfall e revanche independente
+
+[Windows 47745750283](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47745750283), `0653967`, job 146387022336, marcador `UNOVA_UN11_ROUTE14_ROUTE18_NATIVE_SURF_WATERFALL_SCRATCH_OK`: o motor embarcou e desembarcou via Surf nas duas rotas, subiu e desceu a cachoeira pela poça superior na Route 14. As permissões locais e itens foram exercitados em perfis de teste; não são prova de que o treinador já pode obtê-los na campanha. Nenhum sábio nessa rodada, zero saves.
+
+[Ubuntu 47745936368](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47745936368), job 146387625960, confirmou o contrato de rematches com 48 resultados no modelo sem prêmios extras e a exclusão de lendários de distribuição. Uma rodada Windows separada testa duas novas Elite+a Alder com decisões reais, mantendo o primeiro selo e as capturas anteriores intactos.
