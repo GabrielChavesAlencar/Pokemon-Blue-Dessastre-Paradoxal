@@ -71,3 +71,5 @@ AL01i passou no [Actions 47882080718](https://github.com/GabrielChavesAlencar/Po
 
 ### AL01j — caminho Rota 1 ↔ Iki após Hau
 A prova composta repete a batalha real na mesma sessão e só monta cada porta após ler o recibo daquela luta, vinculado ao inicial, dono, edição e resultado. Antes da luta, caminhar ao ponto de passagem não transfere; depois, o intérprete RPG cruza Rota 1–Iki nos dois sentidos. A receita usa coordenadas AP06g e mapas vazios, sem depender da fonte visual FRLG. Não atesta colisão visual, instalação, nem abre Mahalo/Castelo/eventos de outras regiões. Os controles e passagens são descartados.
+
+O [primeiro teste AL01j](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47883945539) falhou na limpeza: após a transferência, o motor não garantia a mesma instância de Rota 1 que possuía o ator de Hau. A rodada revisada retira o ator na instância original antes de cruzar, mantendo o mesmo processo, grupo e recibo. Não recria o ator na volta, e cada porta continua sendo removida por identidade. A prova completa ainda precisa passar.

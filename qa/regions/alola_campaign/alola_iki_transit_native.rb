@@ -119,11 +119,32 @@ module AlolaIkiTransitProbe
   module AfterOwnedHauAction
     def action(event, scene)
       super
-      if @response==:declined
-        AlolaIkiTransitProbe.cold!(scene)
-      elsif @response==:already_completed
-        AlolaIkiTransitProbe.roundtrip!(scene,@gate,@receipt,@starter)
+      AlolaIkiTransitProbe.cold!(scene) if @response==:declined
+    end
+
+    def exercise(nonce,profile,saves,starter,outcome)
+      result=super
+      # The engine may recreate Rota 1 after an intermap transfer. Retire the
+      # exact battle actor under the original exercise's guard before crossing.
+      # Do not replace that actor on the map that Game.exe loads on return.
+      AlolaIkiTransitProbe.need(AlolaIkiTransitProbe.position==AlolaFirstHauGate::APPROACH &&
+        $game_map.events.empty? && Dir.empty?(saves),"battle actor did not retire before crossing")
+      old_scene=$scene
+      scene=Scene_Map.new
+      $scene=scene
+      begin
+        scene.send(:createSpritesets)
+        Graphics.transition(0)
+        AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+          AlolaIkiTransitProbe.roundtrip!(scene,@gate,@receipt,@starter)
+        end
+        AlolaIkiTransitProbe.need($game_map.events.empty? && Dir.empty?(saves),
+          "an event or save escaped the composed round trip")
+      ensure
+        scene.send(:disposeSpritesets) if scene.respond_to?(:disposeSpritesets,true)
+        $scene=old_scene
       end
+      result
     end
   end
 end
