@@ -1,0 +1,36 @@
+name: "Alola - reta e ramais da Rota 6"
+on:
+  push:
+    branches: [qa/mapid-alola-route06-straight-street]
+    paths:
+      - 'qa/mapid_lab/alola_route06_straight_street.py'
+      - '.github/workflows/mapid-alola-route06-straight-street.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Verificar a reta central, ramais e regressão do rancho
+        run: |
+          python -B qa/mapid_lab/alola_paniola_ranch.py --self-test
+          python -B qa/mapid_lab/alola_route06_straight_street.py --self-test
+      - name: Auditar as colisões da paleta original de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_route06_straight_street.py --frlg '.blue-work/frlg-source/Essentials FRLG'
