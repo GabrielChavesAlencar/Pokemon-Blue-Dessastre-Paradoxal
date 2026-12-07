@@ -486,9 +486,10 @@ def inspect(adb):
         def engine_activity(value):
             return bool(value and value.startswith(RPG + "/") and not value.endswith(".PermissionActivity"))
 
-        def observe():
+        def observe(attempts=15):
             nonlocal menu_verified
-            for i in range(15):
+            labels_seen = set()
+            for i in range(attempts):
                 top = cmd("shell", "dumpsys", "activity", "activities")
                 matches = re.findall(r"(?:topResumedActivity|mResumedActivity)[^\n]*? ([a-zA-Z0-9_.]+/[.$a-zA-Z0-9_]+)", top)
                 value = next((v for v in matches if v.startswith(RPG + "/")), matches[0] if matches else None)
@@ -509,6 +510,14 @@ def inspect(adb):
                                                   input=frame, capture_output=True, timeout=9)
                             normalized = re.sub(r"[^a-z0-9]+", " ",
                                                 scan.stdout.decode("utf-8", "replace").lower())
+                            if scan.returncode == 0:
+                                matches = set(re.findall(
+                                    r"\b(?:map\s*id|preview|new game|novo jogo|continue|decades|essentials|loading|error|script)\b",
+                                    normalized))
+                                if matches - labels_seen:
+                                    labels_seen |= matches
+                                    print("M03_JOIPLAY_SCOPED_SCREEN_LABELS " + json.dumps(
+                                        {"at": i, "labels": sorted(labels_seen)}), flush=True)
                             if scan.returncode == 0 and (
                                     re.search(r"\bmap\s*id lab preview\b", normalized) and
                                     re.search(r"\b(?:new game|novo jogo)\b", normalized)):
@@ -696,7 +705,7 @@ def inspect(adb):
                 tap(card[0])
                 remarks.append("launched the exact staged preview once after verified plugin storage grant")
                 print("M03_RPG_GUEST_POST_STORAGE_LAUNCH scope=disposable", flush=True)
-                observe()
+                observe(attempts=45)
                 if not frames:
                     exits = cmd("shell", "dumpsys", "activity", "exit-info", RPG)
                     # Report only Android's reason codes, not logs or device files.
