@@ -1,5 +1,6 @@
 module BlueUnovaEncoreQA
   Q=BlueMapIDComposedQA
+  A=BlueUnovaFirstDragonCaptureQA
   T=BlueUnovaPostgameTrialQA
   R=BlueUnovaPostgameReturnQA
   C=BlueUnovaPostgameReturnContract
