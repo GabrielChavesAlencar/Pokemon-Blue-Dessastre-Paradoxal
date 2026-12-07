@@ -58,8 +58,8 @@ class RetrySignature(TestCase):
         self.assertEqual(steps[-1],("public",Replacement(cr.REQUEST,None,request)))
         self.assertIn(("public",Replacement(cr.CACHE,current[cr.CACHE],None)),steps)
         self.assertIn(("public",Replacement(HANDOFF,handoff(anchored.owner,anchored.files),handoff(new.owner,new.files))),steps)
-        changed={key for key in new.files if new.files[key]!=anchored.files[key]}
-        self.assertEqual(changed,set())
+        changed={key for key in new.files if new.files[key]!=anchored.files.get(key)}
+        self.assertEqual(changed,{PRELOAD_PATH})
         self.assertEqual(new.files.keys()-anchored.files.keys(),{PRELOAD_PATH})
         self.assertIn(("public",Replacement(PRELOAD_PATH,None,PRELOAD)),steps)
         self.assertEqual(new.owner,anchored.owner)
