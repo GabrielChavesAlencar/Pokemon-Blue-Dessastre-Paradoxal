@@ -1,4 +1,5 @@
 """Retained source -> interrupted repair -> v2 candidate plan, all disposable."""
+import json
 from pathlib import Path
 import tempfile
 from unittest import TestCase
@@ -21,7 +22,13 @@ def put(root, rel, data):
 
 
 class EndToEnd(TestCase):
+    def test_anchored_review_after_consumed_native_trigger(self):
+        self._round(anchored=True)
+
     def test_retained_workshop_and_native_free_candidate_plan(self):
+        self._round(anchored=False)
+
+    def _round(self, anchored):
         native_free=fixture.OwnedCompilerV2()
         self.addCleanup(native_free.doCleanups)
         native_free.setUp()
@@ -103,7 +110,21 @@ class EndToEnd(TestCase):
                 probe_payload(src,public,transfer,**args)
             archive.write_bytes(intact)
             self.assertEqual(save.read_bytes(),b"outside disposable save")
-            upgraded=h.build_transport_inventory(src,b.source,b.owner)
+            if anchored:
+                from qa.mapid_lab import android_joiplay_anchored_session as second
+                (target/cr.ENGINE_REQUEST).unlink()
+                with self.assertRaises(InterruptedError):
+                    second.migrate(src,public,transfer,checkpoint=stop,**args)
+                self.assertFalse((target/cr.REQUEST).exists())
+                self.assertFalse((target/cr.ENGINE_REQUEST).exists())
+                args["owner"]=json.loads((src/cr.OWNER).read_bytes())
+                self.assertTrue(second.migrate(src,public,transfer,**args))
+                args["owner"]=json.loads((src/cr.OWNER).read_bytes())
+                self.assertFalse(second.migrate(src,public,transfer,**args))
+                self.assertEqual((target/cr.ENGINE_REQUEST).read_bytes(),b"compile")
+                self.assertEqual(map_path.stat().st_ino,inode)
+                self.assertEqual(save.read_bytes(),b"outside disposable save")
+            upgraded=h.build_transport_inventory(src,b.source,args["owner"])
             self.assertEqual({p for p in upgraded if upgraded[p]!=inventory[p]},{cr.ARCHIVE,cr.OWNER})
             for rel in (*b.artifacts,cr.STAGE,cr.OUTPUT,cr.RECEIPT):
                 put(target,rel,(b.root/rel).read_bytes())
@@ -111,9 +132,9 @@ class EndToEnd(TestCase):
                 rel="Data/"+cr.map_file(mid)
                 put(target,rel,(b.root/rel).read_bytes())
             (target/cr.ENGINE_REQUEST).unlink()
-            self.assertFalse(recovery.migrate(src,public,transfer,**args))
+            self.assertFalse((second if anchored else recovery).migrate(src,public,transfer,**args))
             plan=pp.plan_postcompile(target,stable,expected_source=b.source,
-                  expected_owner=b.owner,expected_transport=upgraded,expected_output=b.output,
+                  expected_owner=args["owner"],expected_transport=upgraded,expected_output=b.output,
                   hoenn_preimages={},original_archive=before.original,ordinary_archive=before.ordinary)
             self.assertEqual(plan["maps_indexed"],991)
             self.assertFalse(plan["native_gameplay_verified"] or plan["publishable"])

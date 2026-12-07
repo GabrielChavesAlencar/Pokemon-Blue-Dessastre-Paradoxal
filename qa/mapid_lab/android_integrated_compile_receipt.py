@@ -260,7 +260,13 @@ def validate_compiler_archive(archive, owner):
     main = [r[2] for r in entries(archive) if r[1] == b"Main"]
     scope = owner["nonce"] + "," + owner["scope_digest"]
     guard = f'File.file?("{REQUEST}") && File.binread("{REQUEST}") == "{scope}" && File.basename(Dir.pwd) == "{PREFIX}{owner["nonce"]}"'.encode("ascii")
-    require(len(main) == 1 and b"# MOBILE_MAPID_ISOLATED_COMPILE" in main[0] and main[0].count(guard) == 2,
+    exact = len(main) == 1 and main[0].count(guard) == 2
+    if not exact and owner["schema"] == 2 and len(main) == 1:
+        from qa.mapid_lab.android_joiplay_anchored_directory import ruby_identity
+        basename = f'File.basename(Dir.pwd) == "{PREFIX}{owner["nonce"]}"'.encode("ascii")
+        rebound = guard.replace(basename, ruby_identity(owner["nonce"]).encode("ascii"))
+        exact = main[0].count(rebound) == 2 and basename not in main[0]
+    require(exact and b"# MOBILE_MAPID_ISOLATED_COMPILE" in main[0],
             "compiler archive lacks the exact owned Android boundary")
     v2_marker = b"Android output preimages differ from owned SHA"
     if owner["schema"] == 2:
