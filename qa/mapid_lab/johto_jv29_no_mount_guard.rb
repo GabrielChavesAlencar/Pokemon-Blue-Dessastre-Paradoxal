@@ -21,11 +21,11 @@ data=Struct.new(:blue_regions)
 ["KANTO","JOHTO"].each do |region|
   flags={"ecruteak_visited"=>true}
   $PokemonGlobal=data.new({"version"=>1,"current"=>region,"johto_pilot"=>flags})
-  old=Marshal.dump($PokemonGlobal)
+  old=Marshal.dump($PokemonGlobal.blue_regions)
   raise "absent target accepted" unless [false,false,false,false]==[
     BlueJohtoEcruteak.dance_theater_rocket,BlueJohtoEcruteak.surf_reward,
     BlueJohtoEcruteak.dance_theater_rocket,BlueJohtoEcruteak.surf_reward]
-  raise "state mutated" unless Marshal.dump($PokemonGlobal)==old
+  raise "state mutated" unless Marshal.dump($PokemonGlobal.blue_regions)==old
 end
 raise "readiness marker present" if Dir.exist?("Data") || Dir.exist?("PBS") || Dir.exist?("Plugins")
 puts "JOHTO_JV29_EXACT_STAGED_GUARD_LOAD_NO_MOUNT_OK denied_requests=8 battle_calls=0 reward_calls=0"
