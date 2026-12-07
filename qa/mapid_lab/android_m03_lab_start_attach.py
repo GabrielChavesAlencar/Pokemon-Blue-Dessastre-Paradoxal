@@ -30,7 +30,11 @@ def main():
             need(termux_root is not None and menu_verified and accepted_menu is not None and not trace_token,
                  "cannot start Lab without normal Termux install and visible menu")
             from qa.mapid_lab.android_m03_guarded_lab_start import verify_lab_start
-            receipt = verify_lab_start(adb, termux_root, os.environ["M03_LAB_INSTALL_RECEIPT"], accepted_menu)
+            from qa.mapid_lab.android_m03_lab_viewport import geometry
+            viewport = geometry(accepted_menu, title_asset_root)
+            need(viewport is not None, "strong initial Lab menu viewport not corroborated")
+            receipt = verify_lab_start(adb, termux_root, os.environ["M03_LAB_INSTALL_RECEIPT"],
+                                       accepted_menu, witnessed_viewport=viewport)
             need((receipt.x, receipt.y) == (10, 6), "unexpected Lab entrance position")
             print("M03_SAME_GUEST_LAB_START_OK " + json.dumps({
                 "viewport": receipt.calibrated_viewport, "label_method": receipt.label_method,

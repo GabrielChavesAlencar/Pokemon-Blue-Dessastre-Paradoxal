@@ -33,6 +33,7 @@ jobs:
           test "$(git hash-object qa/mapid_lab/android_m03_fixture_visual.py)" = 5c68de94af1e87429eff83616148bef1942529b2
           python3 -B qa/mapid_lab/android_m03_lab_start_attach.py
           python3 -m py_compile qa/mapid_lab/android_m03_termux_source_transfer.py qa/mapid_lab/android_m03_guest_observe_joiplay.py qa/mapid_lab/android_m03_guarded_lab_start.py qa/mapid_lab/android_m03_fixture_visual.py qa/mapid_lab/android_m03_selection_visual.py
+          python3 -m py_compile qa/mapid_lab/android_m03_lab_viewport.py qa/mapid_lab/android_m03_lab_start_attach.py
           bash -n qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
       - name: Conferir origem oficial e assinaturas dos três aplicativos
         shell: bash
