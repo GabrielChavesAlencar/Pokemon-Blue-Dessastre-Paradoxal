@@ -111,9 +111,14 @@ module BlueUnovaFirstDragonCaptureQA
     begin
       setBattleRule("single","canlose","outcomeVar",0)
       outcome=WildBattle.start_core(foe)
-      return false unless outcome==4 && $PokemonGlobal.blue_regions.equal?(state) &&
-        record(state).equal?(rec) && [$game_map.map_id,$game_player.x,$game_player.y]==ANCHOR
       matching=owned.select { |mon| mon.personalID==pid && mon.species==species }
+      here=[$game_map.map_id,$game_player.x,$game_player.y]==ANCHOR
+      same_state=$PokemonGlobal.blue_regions.equal?(state)
+      same_record=record(state).equal?(rec)
+      $blue_dragon_capture_debug={outcome:outcome,matching:matching.length,identity:matching.first.equal?(foe),
+        before:before.include?(matching.first),state:same_state,record:same_record,anchor:here,
+        party:$player.party.map(&:species)}
+      return false unless outcome==4 && same_state && same_record && here
       return false unless matching.length==1 && matching.first.equal?(foe) && !before.include?(matching.first)
       rec["receipt"]={"adventure"=>adventure,"anchor"=>ANCHOR.dup,"species"=>species.to_s,
         "personal_id"=>pid,"storage"=>($player.party.include?(foe) ? "party" : "box")}
@@ -276,7 +281,8 @@ module BlueUnovaFirstDragonReceiptQA
     QA.require!(item && item["storage"]==expected_slot && item["personal_id"]==battles.last[1] &&
       item["species"]==selected.to_s && battles.map(&:last)==[3,1,4] && $bag.quantity(:MASTERBALL)==before_ball &&
       A.owned.count { |mon| mon.personalID==item["personal_id"] }==1,
-      "stock result did not create exactly one captured instance in the correct storage")
+      "native capture receipt mismatch: receipt=#{item.inspect}, stock=#{$blue_dragon_capture_debug.inspect},
+      decisions=#{battles.map(&:last).inspect}, MasterBall before/after=#{before_ball}/#{$bag.quantity(:MASTERBALL)}")
     face
     E::LINKS.last(3).each { |edge| walk<<QA.cross(scene,edge) }
     QA.require!(walk.size==6 && walk.all? { |edge| edge.fetch("steps")>0 } &&
