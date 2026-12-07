@@ -55,8 +55,11 @@ def prove_walk(game,tmp,mesa,edges):
         for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
             dest=plain(game/name)
             need(not dest.exists(),"diagnostic renderer would overwrite a file")
-            shutil.copyfile(plain(mesa/"x64"/name),dest)
-            installed.append(dest)
+            source=plain(mesa/"x64"/name)
+            if source.is_file():
+                shutil.copyfile(source,dest)
+                installed.append(dest)
+        need(any(x.name=="opengl32.dll" for x in installed),"verified Windows QA renderer absent")
         script.write_bytes(runtime_archive(before,nonce))
         for mode in ("walk","cold"):
             env["BLUE_UNOVA_WALK_MODE"]=mode
