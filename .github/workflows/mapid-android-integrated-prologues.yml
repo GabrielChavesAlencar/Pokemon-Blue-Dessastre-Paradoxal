@@ -191,6 +191,9 @@ jobs:
                   handle.write(blob)
           with (tmp/'blue-mapid-ib02.json').open('x',encoding='utf-8') as receipt:
               json.dump(dict(extra,maps_indexed=990, stock_unchanged=207,
+                            hoenn=h['author_staged']+len(h['generated_staged']),
+                            sinnoh=s['original_staged']+len(s['authored_staged']),
+                            unmounted=[], hoenn_palette_slots=remap, sinnoh_palette_slots=smap,
                             staged_sha256={p:sha256(data).hexdigest() for p,data in files.items()}),receipt)
           kalos_doors(tmp,provenance)
           mounted, spec=compose_verified_baseline(tmp)
