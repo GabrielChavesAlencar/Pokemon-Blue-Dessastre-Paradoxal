@@ -89,6 +89,8 @@ class FixtureVisual:
         floor = floor.crop((0, 0, TILE, TILE))
         self.floor = tuple((dx, dy, floor.getpixel((dx, dy))[:3])
                            for dx, dy in ((4, 6), (11, 9), (23, 19), (27, 26)))
+        self.empty_slot = tuple((dx - 16, dy - 32, floor.getpixel((dx, dy))[:3])
+                                for dx, dy in ((8, 2), (20, 5), (10, 8), (23, 9)))
 
     @staticmethod
     def _inside(x, y, points):
@@ -154,10 +156,14 @@ class FixtureVisual:
             if len(west) > 1 or len(east) > 1 or len(trees) != 1 + len(west) + len(east):
                 continue
             if east and not west:
+                if west_on and _score(pixels, wx, gy, self.empty_slot, 42) < .75:
+                    continue  # obscured is not absent
                 layout = "first-layout" if west_on else "first-or-intermediate"
             elif west and east:
                 layout = "intermediate-layout"
             elif west and not east:
+                if east_on and _score(pixels, ex, gy, self.empty_slot, 42) < .75:
+                    continue  # e.g. Android touch controls obscure the east event
                 layout = "last-layout" if east_on else "intermediate-or-last"
             else:
                 continue

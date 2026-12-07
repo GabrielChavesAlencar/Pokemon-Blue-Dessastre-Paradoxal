@@ -31,7 +31,7 @@ class FixtureVisualTest(unittest.TestCase):
         cls.floor = _asset(read(FLOOR), FLOOR).crop((0, 0, 32, 32))
 
     def make(self, room, player_x, *, player_y=6, row=3, col=0, avatar=True,
-             filter_=Image.Resampling.BILINEAR, floor=True, extra=(), xoffset=0, yoffset=0):
+             filter_=Image.Resampling.BILINEAR, floor=True, extra=(), xoffset=0, yoffset=0, obscure_east=False):
         frame = Image.new("RGB", LOGICAL)
         tx, ty = 240 - 32 * player_x + xoffset, -16 + yoffset
         for y in range(12):
@@ -49,6 +49,9 @@ class FixtureVisualTest(unittest.TestCase):
             red = _cell(self.red, col, row)
             x, y = player_x, player_y
             frame.paste(red, (tx + 32*x - 16, ty + 32*y - 32), red)
+        if obscure_east:
+            frame.paste((32, 32, 32), (tx + 32 * 12, ty + 32 * 6 - 12,
+                                       tx + 32 * 13, ty + 32 * 6 + 17))
         android = Image.new("RGB", DISPLAY)
         android.paste(frame.resize((427, 320), filter_), CROP[:2])
         return png(android)
@@ -71,7 +74,8 @@ class FixtureVisualTest(unittest.TestCase):
         self.assertTrue(result.ready_for_tree_action)
 
     def test_reject_wrong_row_wrong_floor_missing_player_and_extra_tree(self):
-        for args in (dict(player_y=7), dict(floor=False), dict(avatar=False), dict(extra=((8, 7),))):
+        for args in (dict(player_y=7), dict(floor=False), dict(avatar=False), dict(extra=((8, 7),)),
+                     dict(obscure_east=True)):
             with self.subTest(args=args):
                 self.assertIsNone(self.witness.observe(self.make("last", 5, **args), CROP))
 
