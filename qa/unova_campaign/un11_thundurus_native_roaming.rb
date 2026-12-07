@@ -86,6 +86,7 @@ module BlueUnovaRoamProof
     draw=nil
     20.times do
       pair=[:PIDOVE,5]
+      $game_temp.encounter_type=:Land
       EventHandlers.trigger(:on_wild_species_chosen,pair)
       if pair==[:THUNDURUS,40] && $game_temp.roamer_index_for_encounter==index
         draw=pair
@@ -97,6 +98,7 @@ module BlueUnovaRoamProof
     $PokemonGlobal.roamedAlready=false
     20.times do
       pair=[:PIDOVE,5]
+      $game_temp.encounter_type=:Land
       EventHandlers.trigger(:on_wild_species_chosen,pair)
       Q.require!(pair.first!=:THUNDURUS,"caught Thundurus roamed again")
     end
