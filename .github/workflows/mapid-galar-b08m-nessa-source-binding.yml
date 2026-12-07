@@ -1,0 +1,29 @@
+name: Galar B08m - audit original Nessa Cup source binding
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08m-nessa-source-binding]
+    paths:
+      - 'qa/mapid_lab/galar_b08m_nessa_source_binding.py'
+      - '.github/workflows/mapid-galar-b08m-nessa-source-binding.yml'
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08m-nessa-source-binding'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Preserve Bede and audit exact donor trainer identities without installing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$(mktemp -d "$RUNNER_TEMP/nessa-source.XXXXXX")"
+          base=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS
+          for f in pokemon.txt pokemon_forms_gmax.txt trainer_types_CTPBS.txt trainers.txt trainers_story_mode.txt trainers_battle_mode.txt; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 4000000 "$base/$f" -o "$src/$f"
+          done
+          python3 -B qa/mapid_lab/galar_b08l_bede_finals_interruption.py
+          python3 -B qa/mapid_lab/galar_b08m_nessa_source_binding.py "$src"
