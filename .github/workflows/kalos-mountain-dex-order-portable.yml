@@ -1,0 +1,38 @@
+name: "Kalos - ordem de referência da Pokédex Mountain (QA)"
+on:
+  push:
+    branches: [qa/kalos-mountain-dex-order-portable]
+    paths:
+      - '.github/workflows/kalos-mountain-dex-order-portable.yml'
+      - 'qa/mapid_lab/kalos_mountain_dex_order.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-mountain-dex-order-portable'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir ordem e slots compilados sem jogar nem instalar
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$(mktemp -d "$RUNNER_TEMP/mountain-dex-input-XXXXXX")"
+          poke='https://raw.githubusercontent.com/PokeAPI/pokeapi/4fb0c595bc97d029b8b72c486bc2dd7311474360/data/v2/csv'
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          fetch() { curl --proto '=https' --tlsv1.2 -fsS --retry 2 --max-time 45 --max-filesize 2500000 "$1" -o "$input/$2"; }
+          for f in pokedexes.csv pokemon_dex_numbers.csv pokemon_species.csv; do fetch "$poke/$f" "$f"; done
+          fetch "$base/PBS/pokemon.txt" pokemon.txt
+          fetch "$base/PBS/regional_dexes.txt" regional_dexes.txt
+          fetch "$base/Data/regional_dexes.dat" regional_dexes.dat
+          python3 -B qa/mapid_lab/kalos_mountain_dex_order.py "$input" "$RUNNER_TEMP/kalos-mountain-dex-reference"
+      - name: Anexar somente a referência destacada
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kalos-mountain-xy-source-reference-only
+          path: ${{ runner.temp }}/kalos-mountain-dex-reference
+          if-no-files-found: error
+          retention-days: 14

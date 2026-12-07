@@ -1,0 +1,7 @@
+# Kalos: referência Mountain em ordem, sem slot instalado
+
+Este lote extrai somente os 151 fatos de ordem da [sub-Pokédex Gen VI `kalos-mountain` no conjunto versionado PokéAPI](https://github.com/PokeAPI/pokeapi/tree/4fb0c595bc97d029b8b72c486bc2dd7311474360/data/v2/csv), sem misturar Central, Coastal, nacional ou Z-A. O [índice XY da época](https://www.serebii.net/xy/mountainpokedex.shtml) corrobora as âncoras de início/fim; não é fonte oficial de instalação. Mewtwo permanece no índice como #151, o que não implica torná-lo requisito de recompensa. O lote não modifica a política de recompensa.
+
+O mesmo teste lê de modo inerte os arrays de símbolos do [arquivo compilado exato de Decades](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/regional_dexes.dat) e compara a ordem com todos os slots. O slot 29 não é Mountain: é o índice de Pokémon originários de Kalos, com 70 símbolos e 15 em comum. O slot 33 tem 869 símbolos e 146 em comum; tampouco é Mountain. O artefato de símbolos não tem cabeçalho de slot; `native_slot` é nulo. Todos os 151 símbolos resolvem a seções de espécie-base no PBS fixado. Não se copia o PBS ou o binário do jogo; são somente insumos baixados pelo CI.
+
+Próximo bloqueio: alocação explícita e compilação nativa de um novo slot na integração aprovada, verificação ordenada do jogo instalado e convergência com o consumidor. Nenhum slot, mapa, evento, save, linha de produção, exposição no jogo ou lançamento foi alterado.
