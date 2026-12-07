@@ -1,0 +1,49 @@
+name: "MapID Android integrado - transferência verificável da oficina para Download"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-android-integrated-full-handoff.yml']
+permissions:
+  contents: read
+jobs:
+  kanto-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Preparar oficina isolada e transferir para um Download descartável
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_handoff import build_transport_inventory, publish_compiler_workshop, HANDOFF
+          from qa.mapid_lab.android_integrated_compile_boundary import REQUEST
+          tmp=Path(sys.argv[1])
+          root, normal, source, owner=prepare(tmp,with_audio=True)
+          download=tmp/'Download'
+          state=tmp/'handoff-private'
+          download.mkdir(mode=0o700); state.mkdir(mode=0o700)
+          inventory=build_transport_inventory(root,source,owner)
+          out=publish_compiler_workshop(root,download,state,expected_source=source,expected_owner=owner,expected_transport=inventory)
+          ready=download/root.name
+          assert (ready/HANDOFF).is_file() and (ready/'Game.exe').is_file() and (ready/REQUEST).is_file()
+          assert Path(out)==ready
+          assert all((ready/rel).is_file() for rel in inventory)
+          print(f'MAPID_ANDROID_FULL_WORKSHOP_HANDOFF_OK files={len(inventory)} native=false installer=false')
+          PY

@@ -35,6 +35,27 @@ def prepare(tmp, *, termux=False, with_audio=False):
         runner=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
         assert sys.platform=='linux' and tmp.parent==runner and root==Path(os.environ['GITHUB_WORKSPACE']).resolve()
         revision=os.environ['GITHUB_SHA']
+    johto_audio=None
+    if with_audio:
+        from scripts.mapid_windows import johto_verified_bgm as jb
+        from concurrent.futures import ThreadPoolExecutor
+        cache=(Path.home().resolve()/'.cache/BlueMapID-Android-Integrado-build/author-audio'
+               if termux else tmp/'author-audio')
+        cache.mkdir(mode=0o700,exist_ok=True)
+        assert cache.resolve(strict=True)==cache and cache.is_dir() and not cache.is_symlink()
+        names=sorted(name for name,row in jb.TRACKS.items() if row[2])
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            outcomes=dict(zip(names,workers.map(lambda name: jb.from_cache(cache,name),names)))
+        # One bounded repeat only on transport failure, never on hash or origin errors.
+        for name,(result,origin) in tuple(outcomes.items()):
+            if result.raw is None and result.reason in ('connection_interrupted','timeout'):
+                outcomes[name]=jb.from_cache(cache,name)
+        for name,(result,origin) in outcomes.items():
+            jb.report_track(name,origin,result)
+        missing=[name[5:8] for name,(result,_) in outcomes.items() if result.raw is None]
+        if missing:
+            raise RuntimeError('Áudio original de Johto indisponível antes da montagem: '+','.join(missing))
+        johto_audio={name:result.raw for name,(result,_) in outcomes.items()}
     game = root/'game'
     assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
     install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
@@ -253,20 +274,9 @@ def prepare(tmp, *, termux=False, with_audio=False):
         from scripts.mapid_windows import johto_verified_bgm as jb
         if termux:
             hb.mount_verified_audio(mounted,tmp,strict=True)
-            # The exact same original tracks and digests; no fallback source.
-            names=[name for name,row in jb.TRACKS.items() if row[2]]
-            def fetch_johto_audio():
-                out={}
-                for name in names:
-                    result=jb.retrieve_status(name,jb.TRACKS[name])
-                    if result.raw is None:
-                        raise RuntimeError('Uma faixa original de Johto não respondeu.')
-                    out[name]=result.raw
-                return out
-            sound=jb.stage_verified_audio(mounted,fetch_johto_audio)
         else:
             hb.stage_android_ci(mounted,tmp)
-            sound=jb.stage_android_ci_audio(mounted,tmp)
+        sound=jb.stage_verified_audio(mounted,lambda:johto_audio)
         plugin=mounted/JOHTO_PLUGIN
         plugin.write_bytes(render_johto(plugin.read_text(encoding='utf-8'),sound).encode('utf-8'))
         assert len(sound)==6 and 1074 in sound
@@ -363,6 +373,7 @@ def prepare(tmp, *, termux=False, with_audio=False):
     (compile_root/ARCHIVE).write_bytes(compiler)
     assert record((compile_root/ARCHIVE).read_bytes())==owner['compiler'] and normal_out.read_bytes()==normal
     print(f'MAPID_ANDROID_OWNED_WORKSHOP_OK maps={len(ids)} attested_assets={len(scope)} source_only=true native=false installer=false')
+    return compile_root, normal_out, source, owner
 
 
 if __name__ == '__main__':

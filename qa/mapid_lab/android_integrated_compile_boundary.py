@@ -66,6 +66,21 @@ def render(archive, ids, scope_digest, nonce):
     folder=PREFIX+nonce
     guard=(f'File.file?("{REQUEST}") && File.binread("{REQUEST}") == "{token}" && '
            f'File.basename(Dir.pwd) == "{folder}"')
+    guard += ' && android_mapid_verified_handoff'
+    handoff_setup=(
+        '    require "json"\n'
+        '    android_mapid_verified_handoff = begin\n'
+        '      path = "Data/blue-mapid-android-integrated-handoff.json"\n'
+        '      raw = File.file?(path) && !File.symlink?(path) ? File.binread(path, 513) : nil\n'
+        '      h = raw && raw.bytesize <= 512 ? JSON.parse(raw) : nil\n'
+        '      h.is_a?(Hash) && h.keys.sort == %w[file_count nonce schema scope_digest transport_sha256] &&\n'
+        f'        h["schema"] == 1 && h["nonce"] == "{nonce}" && h["scope_digest"] == "{scope_digest}" &&\n'
+        '        h["file_count"].is_a?(Integer) && h["file_count"].between?(1019, 65536) &&\n'
+        '        h["transport_sha256"].is_a?(String) && h["transport_sha256"].match?(/\\A[0-9a-f]{64}\\z/)\n'
+        '    rescue JSON::ParserError, SystemCallError\n'
+        '      false\n'
+        '    end\n'
+    )
     early="    File.binwrite("+chr(34)+runtime_prepare.STAGE+chr(34)+", "+chr(34)+"plugins"+chr(34)+")"
     hook=(
         '    # MOBILE_MAPID_ISOLATED_COMPILE\n'
@@ -77,7 +92,7 @@ def render(archive, ids, scope_digest, nonce):
         '      exit! 1\n'
         '    end\n'
     )
-    step=replace_once(original,early,hook+early)
+    step=replace_once(original,early,handoff_setup+hook+early)
     step=replace_once(step,f'ENV["BLUE_MAPID_SETUP_NONCE"] == "{nonce}"',guard)
     step=replace_once(step,f'File.binwrite("{runtime_prepare.RECEIPT}", "{nonce}," + counts.join(","))',
                      f'File.open("{RECEIPT}", "wbx") {{ |io| io.write("{token}," + counts.join(",")) }}')
