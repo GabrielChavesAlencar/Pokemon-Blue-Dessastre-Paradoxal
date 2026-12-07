@@ -272,6 +272,7 @@ module BlueUnovaFirstDragonReceiptQA
     $PokemonStorage=old_storage
     $player.party.replace(selected==:ZEKROM ? full_party : [hero])
     before_ball=$bag.quantity(:MASTERBALL)
+    consumed_by_stock=GameData::Item.get(:MASTERBALL).consumed_after_use?
     QA.require!($bag.add_all(:MASTERBALL,1),"scratch Master Ball unavailable")
     File.binwrite(progress,"stock capture and store")
     $blue_dragon_action=:catch
@@ -279,7 +280,7 @@ module BlueUnovaFirstDragonReceiptQA
     item=rec.fetch("receipt")
     expected_slot=selected==:ZEKROM ? "box" : "party"
     QA.require!(item && item["storage"]==expected_slot && item["personal_id"]==battles.last[1] &&
-      item["species"]==selected.to_s && battles.map(&:last)==[3,1,4] && $bag.quantity(:MASTERBALL)==before_ball &&
+      item["species"]==selected.to_s && battles.map(&:last)==[3,1,4] && $bag.quantity(:MASTERBALL)==before_ball+(consumed_by_stock ? 0 : 1) &&
       A.owned.count { |mon| mon.personalID==item["personal_id"] }==1,
       "native capture receipt mismatch: receipt=#{item.inspect}, stock=#{$blue_dragon_capture_debug.inspect},
       decisions=#{battles.map(&:last).inspect}, MasterBall before/after=#{before_ball}/#{$bag.quantity(:MASTERBALL)}")
