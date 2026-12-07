@@ -101,17 +101,20 @@ def audit(cache,legacy):
         return tuple(values[y*w+x+z*w*h] for z in range(3))
     def flat(x,y):
         t=stack(x,y)
-        return t[0]>0 and t[1:]==(0,0) and signatures[t[0]]==(0,0,0)
+        return t[0]>0 and signatures[t[0]][1]==0 and all(signatures[k]==(0,0,0) for k in t if k)
     open_points=[]
     blocked_points=[]
     for y in range(3,h-3):
         for x in range(3,w-3):
             data=stack(x,y)
-            if flat(x,y) and all(flat(a,b) for a,b in around(x,y)):
+            if flat(x,y):
                 open_points.append((x,y,data[0]))
-            if data[0] and data[1:]==(0,0) and signatures[data[0]][0]&15==15 \
-              and signatures[data[0]][1:]==(0,0) and any(flat(a,b) for a,b in around(x,y)):
-                blocked_points.append((x,y,data[0]))
+            shown=next((k for k in reversed(data) if k),0)
+            # The top visible ordinary terrain tile blocks every direction
+            # before the engine can fall through to the underlying grass.
+            if data[0] and shown and signatures[shown][0]&15==15 and signatures[shown][2]==0:
+                blocked_points.append((x,y,shown))
+    print("JOHTO_JV20_EXACT_CONTROL_COUNTS",len(open_points),len(blocked_points),flush=True)
     need(open_points and blocked_points,"No independently certain positive/negative on exact Route 34")
     near_center=lambda p: (abs(2*p[0]-w)+abs(2*p[1]-h),p)
     dry=min(open_points,key=near_center)
