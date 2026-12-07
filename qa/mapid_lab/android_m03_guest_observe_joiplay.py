@@ -593,6 +593,27 @@ def inspect(adb):
                 print("M03_RPG_GUEST_VISUAL_MEDIA_DECLINED_AGAIN scope=disposable", flush=True)
                 remarks.append("declined the observed repeat photos/videos prompt in this guest")
                 observe()
+        if (remarks and remarks[-1] == "declined the observed repeat photos/videos prompt in this guest" and
+                seen and seen[-1][1] == APP + "/.activities.MainActivity" and not frames):
+            nodes, foreground = snapshot()
+            final_card = [a for a in nodes if a.get("package") == APP and
+                          a.get("resource-id") == APP + ":id/card_game_container" and
+                          a.get("enabled") == a.get("clickable") == "true"]
+            final_title = [a for a in nodes if a.get("package") == APP and
+                           a.get("resource-id") == APP + ":id/card_game_title" and
+                           text_of(a) == "Pokemon Decades 3.0.0"]
+            if (APP + "/.activities.MainActivity" in foreground and
+                    all(a.get("package") == APP and ":id/md_" not in a.get("resource-id", "") for a in nodes)
+                    and len(final_card) == len(final_title) == 1):
+                tap(final_card[0])
+                remarks.append("made one fresh launch attempt with only plugin audio granted")
+                observe()
+                exits = cmd("shell", "dumpsys", "activity", "exit-info", RPG)
+                # Emit only Android's exit reasons for this exact signed plugin.
+                if ("package: " + RPG in exits or "package=" + RPG in exits
+                        or "process=" + RPG in exits):
+                    reasons = re.findall(r"\breason=\d+\s*\(([A-Z_]+)\)", exits)
+                    print("M03_RPG_GUEST_EXIT_REASONS " + json.dumps(reasons[:8]), flush=True)
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "menu_verified": False
