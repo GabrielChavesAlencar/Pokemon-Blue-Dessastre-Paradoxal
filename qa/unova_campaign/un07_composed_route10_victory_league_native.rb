@@ -111,12 +111,15 @@ module BlueUnovaRoute10RivalsQA
       @busy=false
     end
   end
+  def self.give_revives
+    $bag.add_all(DATA::GIFT,DATA::COUNT)
+  end
   def self.gift
     return false unless at?([32,17]) && GameData::Item.exists?(DATA::GIFT)
     f=flags
     return false unless f
     list=f.fetch("UNOVA",[])
-    return false unless list.include?(WON) && !list.include?(PAID) && $bag.add_all(DATA::GIFT,DATA::COUNT)
+    return false unless list.include?(WON) && !list.include?(PAID) && give_revives
     f["UNOVA"]=list+[PAID]
     true
   end
@@ -216,9 +219,10 @@ module BlueUnovaRoute10RivalsQAProof
         result
       end
     end)
-    $bag.singleton_class.prepend(Module.new do
-      def add_all(item,qty=1)
-        return false if item==:MAXREVIVE && $blue_refuse_route10_revives
+    # Simulate only the refusal on the QA event, not on the serializable stock Bag.
+    E.singleton_class.prepend(Module.new do
+      def give_revives
+        return false if $blue_refuse_route10_revives
         super
       end
     end)
