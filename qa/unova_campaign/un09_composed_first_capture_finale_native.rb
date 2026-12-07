@@ -310,7 +310,8 @@ module BlueUnovaFirstDragonReceiptQA
       end
       def pbFightMenu(*)
         chosen=0
-        if $blue_dragon_action==:trainer
+        # The single-move loss control must select Splash, not the rematch palette.
+        if $blue_dragon_action==:trainer && @battle.battlers[0]&.species==:MEWTWO
           foe=@battle.battlers[1]&.species
           chosen=1 if %i[KLINKLANG VANILLUXE BISHARP CARRACOSTA].include?(foe)
           chosen=2 if %i[COFAGRIGUS CHANDELURE].include?(foe)
