@@ -253,16 +253,27 @@ module BlueUnovaFirstDragonReceiptQA
       Graphics.update if it.running?
     end
   end
-  def self.set_party_for_finale(good,original_slot,adopted)
+  def self.set_party_for_finale(good,_original_slot,_adopted)
     hero=Pokemon.new(good ? :MEWTWO : :MAGIKARP,good ? 96 : 2)
     hero.moves.replace((good ? %i[ICEBEAM AURASPHERE SHADOWBALL PSYCHIC] : [:SPLASH]).map { |m| Pokemon::Move.new(m) })
     hero.hp=1 unless good
-    if original_slot=="party"
-      adopted.hp=0
-      $player.party.replace([hero,adopted])
-    else
-      $player.party.replace([hero])
-    end
+    $player.party.replace([hero])
+  end
+  def self.hold_in_box(adopted)
+    return nil unless $player.party.include?(adopted)
+    index=$PokemonStorage.pbStoreCaught(adopted)
+    QA.require!(index && index>=0,"could not hold the exact captured Dragon in a disposable Box")
+    at=(0...$PokemonStorage.maxPokemon(index)).find { |slot| $PokemonStorage[index,slot].equal?(adopted) }
+    QA.require!(!at.nil? && $player.party.delete(adopted).equal?(adopted),"deposit did not preserve the exact creature")
+    [index,at]
+  end
+  def self.restore_to_party(adopted,witness)
+    return unless witness
+    box,slot=witness
+    QA.require!($PokemonStorage[box,slot].equal?(adopted),"temporary native storage lost the captured creature")
+    $PokemonStorage[box,slot]=nil
+    $player.party<<adopted
+    QA.require!(A.owned.count { |mon| mon.personalID==adopted.personalID }==1,"withdrawal created a duplicate capture")
   end
   def self.battle_hooks
     chosen=Class.new(Battle::Scene) do
@@ -272,6 +283,9 @@ module BlueUnovaFirstDragonReceiptQA
       def pbDisplayConfirmMessage(*); false; end
       def pbCommandMenu(*)
         @rounds=(@rounds || 0)+1
+        if $blue_dragon_action==:trainer
+          File.binwrite($blue_finale_stage,"stock trainer command menu turn #{@rounds}")
+        end
         raise "native Dragon encounter exceeded turn guard" if @rounds>12
         return 3 if $blue_dragon_action==:flee
         return 1 if $blue_dragon_action==:catch
@@ -423,6 +437,9 @@ module BlueUnovaFirstDragonReceiptQA
       A.owned.count { |mon| mon.personalID==item["personal_id"] }==1,
       "stock result did not create exactly one captured instance in the correct storage")
     captured=A.owned.find { |mon| mon.personalID==item["personal_id"] }
+    # Keep the genuine captured object in stock storage while testing a one-battler loss.
+    # A fainted reserve in the test party must not provoke an unattended switch prompt.
+    holding=hold_in_box(captured)
     rival_dragon=(A::SPECIES-[selected]).fetch(0)
     $blue_finale_lines=[]
     def BlueUnovaFinaleBattlesQA.pbMessage(line); $blue_finale_lines<<line; end
@@ -458,6 +475,7 @@ module BlueUnovaFirstDragonReceiptQA
     QA.require!($blue_finale_battles==[["N",2,rival_dragon],["N",1,rival_dragon],["Ghetsis",2,:COFAGRIGUS],["Ghetsis",1,:COFAGRIGUS]] &&
       flags["UNOVA"].last(3)==[F::REMEMBER_N,F::REMEMBER_G,F::FINISHED] && $blue_finale_lines.size==2,
       "finale battles, order, or final cue were incomplete or duplicated")
+    restore_to_party(captured,holding)
     E::LINKS.last(3).each { |edge| walk<<QA.cross(scene,edge) }
     QA.require!(walk.size==6 && walk.all? { |edge| edge.fetch("steps")>0 } &&
       QA.position==[4022,30,36] && battles.size==3 && A.record(state).fetch("receipt")==item &&
