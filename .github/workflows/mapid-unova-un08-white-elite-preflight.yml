@@ -1,0 +1,19 @@
+name: Unova - referências White da primeira Elite sem campeão
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-unova-un08-white-elite-preflight.yml'
+      - 'qa/unova_campaign/un08_white_elite_preflight.py'
+permissions:
+  contents: read
+jobs:
+  references-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 qa/unova_campaign/un08_white_elite_preflight.py && git diff --exit-code

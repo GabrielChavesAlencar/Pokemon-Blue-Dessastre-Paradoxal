@@ -71,3 +71,8 @@ Os [portões compostos A–E](UN05_COMPOSED_QA_PLAN.md) passaram: [Castelia a Ni
 
 Os [recortes compostos A1/A2/A3/B2/C/D](UN06_COMPOSED_QA_PLAN.md) passaram no motor Windows descartável: Bianca e Fly, abertura/escadas de Chargestone e N, Mistralton e convite até Jet, Cheren/Alder e a travessia de Twist nas duas geometrias, Icirrus e Freeze. Curva e rampa também passaram em provas isoladas. Sem saves gravados pelos seis recortes, calendário, liberação pública, campanha instalada ou Android validados. A contagem técnica passa a **7/12**, sem teste pessoal exigido.
 UN07 inicia pelo [gate de referências para White, Opelucid e Liga](UN07_WHITE_OPELUCID_LEAGUE_PREFLIGHT.md), sem montar mapas ou habilitar 4040.
+
+## Aceite técnico UN07 e início UN08
+
+[As costuras White A1–D](UN07_COMPOSED_QA_PLAN.md) passaram em sessões descartáveis do Windows. [Os recibos](UN07_ROUTE_GATES_QA.md) confirmam Dragonspiral e Relic Castle, Lenora e o voo nativo conservando a origem neutra, Ghetsis/Tubeline, Opelucid/Iris com os oito treinadores, a Master Ball de Juniper, Cheren e Bianca da Rota 10, oito portões e Victory Road até o pátio da Liga. O último retorno repõe no motor apenas os portões já comprovados no estado regional. Sem Elite, Alder, 4040 ou captura. Contagem técnica **8/12**, quatro faltam, nenhum teste manual de Gabriel.
+O [preflight UN08](UN08_WHITE_FIRST_ELITE_PREFLIGHT.md) inicia pelo registro da primeira Elite; não monta 4040 nem concede conclusão da Liga.
