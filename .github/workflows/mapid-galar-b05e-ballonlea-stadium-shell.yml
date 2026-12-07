@@ -1,0 +1,27 @@
+name: Galar B05e - sealed Ballonlea stadium interior shell
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b05e-ballonlea-stadium-shell]
+    paths:
+      - 'qa/mapid_lab/galar_b05e_ballonlea_stadium_shell.py'
+      - 'qa/mapid_lab/galar_b05e_kanto_interior_role_observation.json'
+      - '.github/workflows/mapid-galar-b05e-ballonlea-stadium-shell.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b05e-ballonlea-stadium-shell'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve the sealed exterior and verify the idless stadium shell
+        run: |
+          python3 -B qa/mapid_lab/galar_b05d_ballonlea_sealed.py
+          python3 -B qa/mapid_lab/galar_b05e_ballonlea_stadium_shell.py

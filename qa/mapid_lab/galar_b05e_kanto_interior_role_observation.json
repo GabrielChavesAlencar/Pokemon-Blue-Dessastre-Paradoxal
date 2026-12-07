@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "classification": "recorded_author_table_observation_not_mounted",
+  "verified_source_revision": "9050a4df06d2db0f2a8e02ae99004ddad01a994e",
+  "frlg_archive": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+  "frlg_archive_bytes": 155411292,
+  "donor_map_path": "Data/Map007.rxdata",
+  "palette_role": "7",
+  "donor_tileset_index": 3,
+  "donor_sheet": "Interior general",
+  "verified_members": {
+    "Data/Map007.rxdata": [
+      11087,
+      "eb0012c373fed06426a1efcf27cb9a20099b224cb9f590f646affede3c86f6cd"
+    ],
+    "Data/Tilesets.rxdata": [
+      138751,
+      "580cf7c888cd318c7e87e595fd215ba09923306ecbf3abe103660c32e1d66c14"
+    ],
+    "Graphics/Tilesets/Interior general.png": [
+      134214,
+      "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440"
+    ]
+  },
+  "slots": {
+    "floor": {
+      "id": 760,
+      "directions_mask": 0,
+      "priority": 0
+    },
+    "wall": {
+      "id": 542,
+      "directions_mask": 15,
+      "priority": 0
+    },
+    "trim": {
+      "id": 416,
+      "directions_mask": 15,
+      "priority": 0
+    }
+  },
+  "passable_cells": 64,
+  "installation": false,
+  "map_id": null,
+  "portal": null,
+  "recorded_by": "read_only_full_hash_and_selected_members_in_memory"
+}
