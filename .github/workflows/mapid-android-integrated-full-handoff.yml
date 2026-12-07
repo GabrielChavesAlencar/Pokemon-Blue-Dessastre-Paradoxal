@@ -43,7 +43,7 @@ jobs:
           out=publish_compiler_workshop(root,download,state,expected_source=source,expected_owner=owner,expected_transport=inventory)
           ready=download/root.name
           assert (ready/HANDOFF).is_file() and (ready/'Game.exe').is_file() and (ready/REQUEST).is_file()
-          assert Path(out)==ready
+          assert Path(out['path'])==ready
           assert all((ready/rel).is_file() for rel in inventory)
           print(f'MAPID_ANDROID_FULL_WORKSHOP_HANDOFF_OK files={len(inventory)} native=false installer=false')
           PY
