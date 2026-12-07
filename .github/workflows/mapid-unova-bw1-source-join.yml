@@ -34,7 +34,7 @@ jobs:
           git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
           git -C "$stock" fetch --quiet --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
           git -C "$stock" sparse-checkout set --no-cone --no-sparse-index \
-            '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Data/CommonEvents.rxdata' \
+            '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Data/CommonEvents.rxdata' '/Data/System.rxdata' \
             '/Data/map_connections.dat' '/Data/map_metadata.dat' '/Data/metadata.dat' '/PBS/*.txt'
           git -C "$stock" checkout --quiet --detach FETCH_HEAD
           python3 -m pip install --disable-pip-version-check pillow==11.3.0

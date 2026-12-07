@@ -35,6 +35,43 @@ def sha(raw):
     return sha256(raw).hexdigest()
 
 
+def manifest_for(physical_ids):
+    ids = tuple(sorted(physical_ids))
+    require(ids and all(type(i) is int and 1<=i<=10000 for i in ids) and len(set(ids))==len(ids),
+            "invalid physical MapID inventory")
+    return {"expected_count":len(ids),"expected_ids":ids,"keys_sha256":sha(",".join(map(str,ids)).encode("ascii"))}
+
+
+def enforce_world(actual_ids, manifest):
+    actual = manifest_for(actual_ids)
+    require(actual == manifest, "travel guard: stale count, checksum or incorrect exact ID set")
+    return actual
+
+
+def test_travel_guard():
+    # Synthetic full-width count regression; the exact real proof uses the physical inputs.
+    before = set(range(1,183)) | set(range(1000,1075)) | set(range(2000,2211)) | set(range(3000,3144))
+    before |= OPENING | set(range(5000,5165)) | set(range(9000,9207))
+    require(len(before)==991 and 9077 in before,"count-regression fixture drift")
+    after = before | {HOUSE}
+    plan = manifest_for(after)
+    require(plan["expected_count"]==992 and OPENING|{9077} <= set(plan["expected_ids"]), "protected IDs changed")
+    enforce_world(after,plan)
+    for actual,expected in (
+        (after,{**plan,"expected_count":991}),
+        (after-{9077}|{8999},plan),
+        (after-{4000}|{4047},plan),
+        (before,plan),
+    ):
+        try:
+            enforce_world(actual,expected)
+        except ValueError:
+            continue
+        raise ValueError("stale/foreign travel index was accepted")
+    return {"synthetic_only":True,"before":991,"after":992,"stale_or_wrong_worlds_rejected":4,
+            "decades_9077_kept":True,"unova_4000_4006_kept":True}
+
+
 def prepare(index, tilesets, town, *, files, claims, read_frlg):
     """Return four serialized Data buffers and a separate source-image requirement.
 
@@ -42,8 +79,7 @@ def prepare(index, tilesets, town, *, files, claims, read_frlg):
     canonical paths. claims includes all resolved static references and registry
     reservations. The baseline assembly still owns policy for variable/script IDs.
     """
-    published = dict(files) if isinstance(files, dict) else set(files)
-    names = [x.casefold() for x in published]
+    names = [x.casefold() for x in files]
     require(len(set(names)) == len(names), "ambiguous baseline paths")
     require(not {HOME.casefold(), PALETTE_PATH.casefold()} & set(names), "candidate file already exists")
     physical = {}
@@ -126,7 +162,10 @@ def prepare(index, tilesets, town, *, files, claims, read_frlg):
             and all(after["@events"][k] == v for k,v in prior.attrs["@events"].items())
             and len(loads(out[HOME]).attrs["@events"]) == 1 and set(out)==BUNDLE,
             "existing records changed")
+    plan = manifest_for(physical.keys() | {HOUSE})
+    enforce_world(loads(out[INDEX]),plan)
     return out, {
+        "candidate_world_keys_sha256":plan["keys_sha256"],
         "baseline_maps":len(idx),"candidate_maps":len(idx)+1,
         "old_unova":[4000,4001,4002,4003,4004,4005,4006],"added":[HOUSE],
         "unchanged_non_unova":len(idx)-len(OPENING),"route_4047_mounted":False,
@@ -149,6 +188,7 @@ def _source_doors():
 
 def prove(stock, archive):
     inspect_snapshot()
+    guard = test_travel_guard()
     donor = inspect(stock)  # Pinned clean Decades revision; validates 207 real maps + owner records + PBS.
     files_on_disk = {str(p.relative_to(stock)).replace("\\","/") for p in stock.rglob("*") if p.is_file() and ".git" not in p.parts}
     before = {p:sha(plain_read(stock/p)) for p in files_on_disk if re.fullmatch(r"Data/Map[0-9]+\.rxdata",p)}
@@ -177,7 +217,7 @@ def prove(stock, archive):
                 and all(sha(plain_read(stock/p))==dg for p,dg in before.items()), "stock map files changed")
         require(all(plain_read(tmp/"fixture"/p)==raw for p,raw in baseline.items()), "opening stage changed")
     return {**receipt, "verified_original":donor, "baseline_kind":"real Decades + 7 authored UR03 fixture maps",
-            "preserved_opening_doors":12,"rejected_collision_cases":5,
+            "preserved_opening_doors":12,"rejected_collision_cases":5,"travel_guard_count_regression":guard,
             "common_event_variable_transfers":variables,"route_4047":"reference only, not mounted"}
 
 
