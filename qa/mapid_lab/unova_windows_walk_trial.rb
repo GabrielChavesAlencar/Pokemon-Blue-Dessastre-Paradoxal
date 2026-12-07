@@ -11,12 +11,13 @@ module BlueUnova992Walk
     $DEBUG=false
     profile=File.realpath(ENV.fetch("BLUE_UNOVA_WALK_PROFILE"))
     saves=File.realpath(File.join(profile,"saves"))
-    SaveData.send(:remove_const,:SAVE_DIR)
-    SaveData.const_set(:SAVE_DIR,saves.freeze)
     MessageTypes.load_default_messages if File.file?("Data/messages_core.dat")
     mark("plugins")
     PluginManager.singleton_class.prepend(NoModal)
     PluginManager.runPlugins
+    mark("save_profile")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,saves.freeze)
     mark("initialize")
     Game.initialize
     Game.set_up_system
