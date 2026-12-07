@@ -22,6 +22,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Preparar comparação descartável de pixels do motor e da tela
+        shell: bash
+        env:
+          M03_DIAGNOSTIC_RENDER_GRID: 'yes'
+        run: |
+          set -euo pipefail
+          test "$(git hash-object qa/mapid_lab/android_m03_guest_observe_joiplay.py)" = 910e764ca7bb678e9f422640e1f8ced63238653
+          python3 -B qa/mapid_lab/android_m03_render_grid_diagnostic.py
+          python3 -m py_compile qa/mapid_lab/android_m03_guest_observe_joiplay.py qa/mapid_lab/android_m03_title_trace.py
       - name: Montar do zero pelas fontes usando a entrada validada
         shell: bash
         run: |
