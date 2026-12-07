@@ -293,7 +293,7 @@ module BlueUnovaFirstDragonReceiptQA
       def pbCommandMenu(*)
         @rounds=(@rounds || 0)+1
         if $blue_dragon_action==:trainer
-          File.binwrite($blue_finale_stage,"stock trainer command menu turn #{@rounds}")
+          File.binwrite($blue_finale_stage,"stock #{$blue_finale_active_trainer.inspect} command menu turn #{@rounds}")
         end
         raise "native Dragon encounter exceeded turn guard" if @rounds>12
         return 3 if $blue_dragon_action==:flee
@@ -398,6 +398,21 @@ module BlueUnovaFirstDragonReceiptQA
       "Ghetsis's stock roster differs")
     $blue_finale_battles=[]
     $blue_finale_stage=progress
+    trace_updates=Module.new do
+      def update(*args)
+        if $blue_finale_active_trainer
+          now=System.uptime
+          if !$blue_finale_trace_tick || now-$blue_finale_trace_tick>7
+            $blue_finale_trace_tick=now
+            File.open($blue_finale_stage+".graphics","ab") do |log|
+              log.puts "#{$blue_finale_active_trainer}: "+caller_locations(1,24).map { |loc| "#{loc.path}:#{loc.lineno}:#{loc.label}" }.join(" > ")
+            end
+          end
+        end
+        super
+      end
+    end
+    Graphics.singleton_class.prepend(trace_updates)
     TrainerBattle.singleton_class.prepend(Module.new do
       def start_core(*args)
         t=args.fetch(0)
@@ -405,7 +420,13 @@ module BlueUnovaFirstDragonReceiptQA
         expected=t.name=="N" ? BlueUnovaCastleFinaleBW1.n_party(chosen) : BlueUnovaCastleFinaleBW1::GHETSIS
         raise "wrong first finale roster" unless ["N","Ghetsis"].include?(t.name) && BlueUnovaFinaleBattlesQA.rows(t)==expected
         File.binwrite($blue_finale_stage,"entered stock #{t.name} battle with #{t.party.first.species}")
-        decision=super
+        $blue_finale_active_trainer=[t.name,t.party.first.species,$player.party.first.species]
+        $blue_finale_trace_tick=nil
+        begin
+          decision=super
+        ensure
+          $blue_finale_active_trainer=nil
+        end
         File.binwrite($blue_finale_stage,"stock #{t.name} returned #{decision.inspect}")
         $blue_finale_battles<<[t.name,decision,t.party.first.species]
         decision

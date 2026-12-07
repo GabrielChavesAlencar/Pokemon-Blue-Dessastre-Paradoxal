@@ -151,17 +151,18 @@ def run():
                 with (profile/"log.txt").open("xb") as log:
                     try:
                         rc=subprocess.run([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
-                                          stdout=log,stderr=subprocess.STDOUT,timeout=680,check=False).returncode
+                                          stdout=log,stderr=subprocess.STDOUT,timeout=400,check=False).returncode
                     except subprocess.TimeoutExpired as err:
                         last=profile/"stage.txt"
                         progress=last.read_text() if last.is_file() else "before valid setup"
                         detail=profile/"error.txt"
                         out=(detail if detail.is_file() else profile/"log.txt").read_text(errors="replace")[-3500:]
-                        raise RuntimeError(dragon+" native finale timed out at "+progress+"\n"+out) from err
+                        trace=[p.read_text(errors="replace")[-3800:] for p in (profile/"stage.txt.battle",profile/"stage.txt.graphics") if p.is_file()]
+                        raise RuntimeError(dragon+" native finale timed out at "+progress+"\n"+"\n".join([*trace,out])) from err
                 receipt=profile/"proof.txt"
                 if rc or not receipt.is_file():
                     report=profile/"error.txt"
-                    diagnostic = [p.read_text(errors="replace")[-3600:] for p in (profile/"stage.txt", profile/"stage.txt.battle") if p.is_file()]
+                    diagnostic = [p.read_text(errors="replace")[-3600:] for p in (profile/"stage.txt", profile/"stage.txt.battle", profile/"stage.txt.graphics") if p.is_file()]
                     raise RuntimeError(dragon+": "+"\n".join([*diagnostic,(report if report.is_file() else profile/"log.txt").read_text(errors="replace")[-5000:]]))
                 lines=receipt.read_text().splitlines()
                 body="party" if dragon=="RESHIRAM" else "box"
