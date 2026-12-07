@@ -1,0 +1,36 @@
+name: "Alola - costa seca da Rota 8 Ultra"
+on:
+  push:
+    branches: [qa/mapid-alola-route08-dry-coast]
+    paths:
+      - 'qa/mapid_lab/alola_route08_dry_coast.py'
+      - '.github/workflows/mapid-alola-route08-dry-coast.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Verificar costa, estrada e regressão do túnel
+        run: |
+          python -B qa/mapid_lab/alola_dividing_peak_dry_tunnel.py --self-test
+          python -B qa/mapid_lab/alola_route08_dry_coast.py --self-test
+      - name: Auditar a passagem na paleta original de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_route08_dry_coast.py --frlg '.blue-work/frlg-source/Essentials FRLG'
