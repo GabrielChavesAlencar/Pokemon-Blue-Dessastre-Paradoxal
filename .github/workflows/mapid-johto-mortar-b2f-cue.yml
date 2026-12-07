@@ -25,5 +25,9 @@ jobs:
           origin='https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588'
           curl --proto '=https' --proto-redir '=https' -fsSL --retry 1 --max-time 40 --max-filesize 900000 "$origin/src/data/map_headers.h" -o "$scratch/map_headers.h"
           curl --proto '=https' --proto-redir '=https' -fsSL --retry 1 --max-time 40 --max-filesize 110000 "$origin/include/constants/sndseq.h" -o "$scratch/sndseq.h"
+          if ! command -v ffmpeg >/dev/null; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends ffmpeg
+          fi
           mkdir "$scratch/author"
           python3 -B qa/mapid_lab/johto_mortar_b2f_cue.py "$scratch/author" "$scratch/map_headers.h" "$scratch/sndseq.h"
