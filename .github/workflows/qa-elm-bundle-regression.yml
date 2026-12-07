@@ -1,0 +1,109 @@
+name: "QA - PR500 Elm + synchronized Unova BAT regression copy"
+on:
+  push:
+    branches: [qa/mapid-elm-pr500-source-bundle-check]
+    paths: ['.github/workflows/qa-elm-bundle-regression.yml']
+permissions:
+  contents: read
+jobs:
+  python-and-contract:
+    name: PBS + contratos UI + syntax JS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Teleporte QA Hoenn 199 mapas - regressao isolada (sem Game.exe)
+        run: |
+          ruby -c scripts/regions/HoennPilot.rb
+          python -m py_compile scripts/regions/pilot_hoenn.py scripts/regions/hoenn_qa_teleport_upgrade.py scripts/regions/hoenn_qa_phase1.py scripts/regions/hoenn_qa_phase12.py
+          ruby tests/hoenn_qa_teleport_runtime.rb scripts/regions/HoennPilot.rb
+          python -m unittest discover -s tests -p test_hoenn_qa_teleport.py -v
+          python -m unittest discover -s tests -p test_hoenn_qa_phase12.py -v
+      - name: Testes unitarios e API (sem ROM)
+        run: python -m unittest discover -s tests -v
+      - name: QA12 Hoenn - portao tecnico final (NUNCA aprova Game.exe)
+        run: |
+          python -m unittest discover -s tests -p test_hoenn_qa_phase12.py -v
+          python -m py_compile scripts/regions/hoenn_qa_phase12.py
+      - name: Auditar contrato Hoenn sem instalar mapas
+        run: |
+          python scripts/regions/audit_hoenn_pilot_contract.py --strict
+          ruby -c scripts/regions/HoennPilot.rb
+          ruby -c scripts/battle_polish/RegionalCards.rb
+          ruby tests/hoenn_pilot_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage3_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage4_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage5_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage6_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage7_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage8_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_h08_daycare_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage9_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_stage10_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_qa_phase4_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_qa_phase5_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_qa_phase7_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_qa_phase8_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_qa_phase9_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/hoenn_qa_phase10_runtime.rb scripts/regions/HoennPilot.rb scripts/battle_polish/Regions.rb
+          ruby tests/hoenn_qa_teleport_runtime.rb scripts/regions/HoennPilot.rb
+      - name: Auditar contratos de Sinnoh sem instalar mapas
+        run: python scripts/regions/audit_sinnoh_source.py
+      - name: Validar historia isolada de Sinnoh no Ruby (sem game)
+        run: |
+          ruby -c scripts/regions/SinnohPilot.rb
+          ruby tests/sinnoh_pilot_runtime.rb scripts/regions/SinnohPilot.rb
+      - name: Validar integridade dos 64 MP3 de Kanto
+        run: python scripts/music/install_kanto_music.py --audit
+      - name: Fase 6 - decodificar as 64 musicas MP3 completas sem reproduzir audio
+        run: |
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python scripts/music/audit_kanto_phase6.py --decoder required --output .blue-work/kanto-music-phase6-audio.json
+      - name: Gerar baseline fase 0 Kanto (sem alterar game ou saves)
+        run: python scripts/music/audit_kanto_phase0.py
+      - name: Validar escopo regional de Kanto na engine Ruby (sem tocar MP3)
+        run: |
+          ruby -c scripts/music/BlueMusic.rb
+          ruby tests/kanto_music_runtime.rb
+          ruby tests/kanto_music_battles.rb
+          ruby tests/kanto_music_me.rb
+          ruby tests/kanto_music_scenes.rb
+          ruby -c scripts/regions/KantoPilot.rb
+          ruby tests/kanto_npc_runtime.rb scripts/regions/KantoPilot.rb scripts/battle_polish/Locale.rb
+          ruby tests/kanto_cut_tree_runtime.rb scripts/regions/KantoPilot.rb
+          ruby tests/kanto_viridian_mart_runtime.rb scripts/regions/KantoPilot.rb
+          ruby tests/kanto_viridian_route2_runtime.rb scripts/regions/KantoPilot.rb
+          ruby tests/kanto_running_shoes_runtime.rb scripts/regions/KantoPilot.rb
+          ruby -c scripts/battle_polish/TitleKanto.rb
+          ruby tests/title_kanto_runtime.rb scripts/battle_polish/TitleKanto.rb
+          ruby tests/region_start_runtime.rb scripts/battle_polish/RegionStart.rb
+          ruby -c scripts/battle_polish/Regions.rb
+          ruby -c scripts/battle_polish/RegionTravel.rb
+          ruby -I. tests/region_travel_runtime.rb tests/regions_data_fixture.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionTravel.rb
+          python -m py_compile scripts/regions/install_kanto.py scripts/regions/auto_integrate_kanto.py scripts/install_game.py scripts/localization/install.py
+          ruby tests/kanto_blackout_runtime.rb scripts/regions/KantoPilot.rb
+          ruby tests/kanto_gary_battle_runtime.rb scripts/regions/KantoPilot.rb
+          python tests/test_kanto_auto_integrate.py
+          ruby tests/party_experience_runtime.rb scripts/battle_polish/PartyExperience.rb
+          ruby tests/kanto_hm_gate_runtime.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionalPolicy.rb site/public/data/regions.json
+          ruby -c scripts/battle_polish/Story.rb
+          ruby -c scripts/regions/KantoPilot.rb
+          ruby tests/regional_boss_balance_runtime.rb scripts/battle_polish/Story.rb scripts/battle_polish/Balance.rb
+      - name: Validar sintaxe JavaScript
+        run: |
+          node --check web/app.js
+          node --check web/sprites.js
+          node --check web/pokemon.js
+          node --check web/moves-editor.js
+          node --check web/navigation.js
+          node --check web/music-editor.js
+          node --check tests/browser_music_smoke.cjs
+          node --check tests/browser_smoke.cjs
