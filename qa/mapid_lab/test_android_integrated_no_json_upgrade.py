@@ -14,7 +14,7 @@ class Plan(TestCase):
         self.owner = dict(schema=2, nonce="a"*32, scope_digest="b"*64,
                           before_outputs={}, compiler=up.record(self.old))
         self.files = {up.ARCHIVE: self.owner["compiler"], up.OWNER: up.record(up.canonical_json(self.owner)),
-                      up.REQUEST: up.record(b"bound request"), "Game.exe":up.record(b"unchanged"),
+                      up.REQUEST: up.record((b"a"*32+b","+b"b"*64)), "Game.exe":up.record(b"unchanged"),
                       "Data/Map1074.rxdata":up.record(b"untouched")}
         self.mark = up.handoff(self.owner,self.files)
         self.journal = dict(schema=1, inventory=up.record(up.canonical_json(self.files))["sha256"],
@@ -27,7 +27,7 @@ class Plan(TestCase):
             "validate_compiler_archive": lambda archive, owner: None,
             "approved_normal": lambda original, ordinary: up.record(ordinary),
             "entries": self.rows,
-            "render": lambda *a,**kw: (self.new,b"bound request",up.PREFIX+self.owner["nonce"]),
+            "render": lambda *a,**kw: (self.new,(b"a"*32+b","+b"b"*64),up.PREFIX+self.owner["nonce"]),
         }
         self.input_source = {}
         for key, value in simulated.items():
@@ -69,3 +69,29 @@ class Plan(TestCase):
             return rows if blob==self.old else [(1,b"Input",b"surprise"),rows[1]]
         with patch.object(up,"entries",side_effect=input_change), self.assertRaisesRegex(ValueError,"only Main"):
             self.run_plan()
+
+    def test_each_interrupted_prefix_is_resumable_with_launch_blocked(self):
+        upgrade = self.run_plan()
+        request = b"a"*32+b","+b"b"*64
+        steps = up.transaction_steps(upgrade,self.journal,request)
+        observed = {}
+        for location,op in steps:
+            observed.setdefault((location,op.path),op.before)
+        for index in range(len(steps)+1):
+            self.assertEqual(up.pending_steps(steps,observed),steps[index:])
+            if 0 < index < len(steps):
+                self.assertIsNone(observed[("public",up.REQUEST)])
+            if index < len(steps):
+                location,op = steps[index]
+                observed[location,op.path]=op.after
+
+    def test_mixed_state_with_valid_individual_values_is_refused(self):
+        upgrade = self.run_plan()
+        steps = up.transaction_steps(upgrade,self.journal,b"a"*32+b","+b"b"*64)
+        observed = {}
+        for location,op in steps:
+            observed.setdefault((location,op.path),op.before)
+        pub_owner = next(op for location,op in steps if location=="public" and op.path==up.OWNER)
+        observed["public",up.OWNER]=pub_owner.after
+        with self.assertRaisesRegex(ValueError,"valid recovery checkpoint"):
+            up.pending_steps(steps,observed)

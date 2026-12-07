@@ -18,8 +18,8 @@ from qa.mapid_lab.android_integrated_script_bridge import entries
 @dataclass(frozen=True)
 class Replacement:
     path: str
-    before: bytes
-    after: bytes
+    before: bytes | None
+    after: bytes | None
 
 
 @dataclass(frozen=True)
@@ -78,3 +78,41 @@ def plan(source, owner, files, journal, original, ordinary, old_archive, public_
         Replacement(OWNER, canonical_json(owner), canonical_json(new_owner)),
         Replacement(HANDOFF, old_marker, new_marker),
     ))
+
+
+def transaction_steps(upgrade, journal_before, request):
+    """Accept only known files. Remove the public launch request first and restore it last."""
+    archive, owner, marker = upgrade.replacements
+    require((archive.path,owner.path,marker.path) == (ARCHIVE,OWNER,HANDOFF),
+            "unexpected recovery paths")
+    require(type(request) is bytes and len(request) == 97 and
+            record(request) == upgrade.files[REQUEST], "launch interlock digest differs")
+    require(type(journal_before) is dict and "inventory" in journal_before and
+            journal_before["inventory"] != upgrade.inventory_sha256,
+            "invalid old transfer journal")
+    return (
+        ("public",Replacement(REQUEST,request,None)),
+        ("private",archive),("private",owner),
+        ("public",archive),("public",owner),("public",marker),
+        ("journal",Replacement("state.json",canonical_json(journal_before),
+                               canonical_json(dict(journal_before,inventory=upgrade.inventory_sha256)))),
+        ("public",Replacement(REQUEST,None,request)),
+    )
+
+
+def pending_steps(steps, observed):
+    """Select a unique valid prefix under the lease, without mutating the workshop."""
+    expected = {}
+    for location, op in steps:
+        expected.setdefault((location,op.path),op.before)
+    require(type(observed) is dict and observed.keys() == expected.keys(),
+            "incomplete recovery observation")
+    candidates = [0] if observed == expected else []
+    for i,(location,op) in enumerate(steps,1):
+        key = (location,op.path)
+        require(expected[key] == op.before, "noncontiguous recovery transition")
+        expected[key] = op.after
+        if observed == expected:
+            candidates.append(i)
+    require(len(candidates) == 1, "workshop differs from every valid recovery checkpoint")
+    return steps[candidates[0]:]
