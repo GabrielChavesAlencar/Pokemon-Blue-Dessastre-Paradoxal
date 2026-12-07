@@ -1,0 +1,39 @@
+name: "Johto JV20 - retorno bloqueado da Creche, diagnóstico de fonte"
+on:
+  push:
+    branches: [qa/mapid-johto-jv20-daycare-safe-exit]
+    paths:
+      - '.github/workflows/johto-jv20-daycare-safe-exit.yml'
+      - 'qa/mapid_lab/johto_jv20_daycare_safe_exit.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv20-daycare-safe-exit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: mapid
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: legacy
+          ref: 45072d46681c3a55f53237a329f0972f327d19b2
+          sparse-checkout: |
+            scripts/regions
+          sparse-checkout-cone-mode: false
+      - name: Verificar retorno da Creche com piso nativo, sem modificar a receita
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v 7z openssl
+          cache=$(mktemp -d "$RUNNER_TEMP/jv20-daycare-XXXXXXXX")
+          PYTHONPATH="$GITHUB_WORKSPACE/mapid" /usr/bin/python3 -B mapid/qa/mapid_lab/johto_jv20_daycare_safe_exit.py "$cache" "$GITHUB_WORKSPACE/legacy"

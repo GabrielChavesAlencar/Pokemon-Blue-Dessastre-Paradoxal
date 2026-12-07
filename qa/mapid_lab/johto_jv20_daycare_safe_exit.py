@@ -1,0 +1,168 @@
+"""Detached, exact-source test for the legacy Route 34 Day Care exit landing."""
+from hashlib import sha1, sha256
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+from types import ModuleType
+
+ROOT = Path(__file__).resolve().parents[2]
+BRANCH = "qa/mapid-johto-jv20-daycare-safe-exit"
+LEGACY = "45072d46681c3a55f53237a329f0972f327d19b2"
+DAYCARE_BLOB = "e4e24fc8fb1e54c74cce0ef0173543932c0f702d"
+FLOOR_BLOB = "dba0ca07c369d1cb7c876672cc514d162592777b"
+MAP = "Data/Map113.rxdata"
+TEMPLATE = "Data/Map091.rxdata"
+PALETTES = "Data/Tilesets.rxdata"
+
+def need(test, message):
+    if not test:
+        raise ValueError(message)
+
+def sha(blob):
+    return sha256(blob).hexdigest()
+
+def git_blob(blob):
+    return sha1(b"blob " + str(len(blob)).encode() + b"\0" + blob).hexdigest()
+
+def source_parts(cache):
+    from qa.unified_campaign import johto_author_geometry as geom
+    from qa.unified_campaign import johto_author_source as source
+    archive=source.acquire(cache)
+    seven=Path(shutil.which("7z")).resolve(strict=True)
+    selected={key:geom.reviewed()[key] for key in (MAP,TEMPLATE,PALETTES)}
+    return geom.checked_stream(geom.sevenzip_reader(seven,archive,[geom.ROOT+"/"+key for key in selected]),selected)
+
+def candidate_module(original_path):
+    # The guard is a runner-only overlay of the exact original builder. Do
+    # not send this without adopting a valid exterior authority/recipe.
+    unit=original_path.read_text("utf-8")
+    signature="ids: frozenset[int],\n          route34_return: TownLanding"
+    anchor="    if (not isinstance(clerk_sprite, str)"
+    need(unit.count(signature)==unit.count(anchor)==1,"pinned Day Care builder structure changed")
+    unit=unit.replace(signature, "ids: frozenset[int], route34_tilesets: list,\n          route34_return: TownLanding")
+    unit=unit.replace(anchor,
+        "    from johto_national_park import _floor\n"
+        "    landing = (route34_return.x, route34_return.y)\n"
+        "    _floor(route34, route34_tilesets, landing)\n"
+        + anchor)
+    module=ModuleType("johto_authored_daycare_review_only")
+    exec(compile(unit,str(original_path), "exec"),module.__dict__)
+    return module
+
+def only_cmd(result, name):
+    from server.ruby_marshal import text
+    room=next(iter(result["maps"].values()))
+    found=[e for e in room.attrs["@events"].values() if text(e.attrs["@name"])==name]
+    need(len(found)==1,"missing or duplicate Day Care exit")
+    event=found[0]
+    pg,=event.attrs["@pages"]
+    cmd,terminal=pg.attrs["@list"]
+    need(pg.attrs["@trigger"]==1 and cmd.attrs["@code"]==201 and terminal.attrs["@code"]==0,
+         "not the exact existing two-op touch exit")
+    return cmd.attrs["@parameters"]
+
+def audit(cache,legacy):
+    import subprocess
+    need(subprocess.check_output(["git","-C",str(legacy),"rev-parse","HEAD"],text=True).strip()==LEGACY,
+         "legacy source does not match audited commit")
+    from server.ruby_marshal import loads, text
+    path=legacy/"scripts/regions"
+    original=path/"johto_authored_day_care.py"
+    need(git_blob(original.read_bytes())==DAYCARE_BLOB and
+         git_blob((path/"johto_national_park.py").read_bytes())==FLOOR_BLOB,"audited builder/validator changed")
+    sys.path.insert(0,str(path))
+    import johto_authored_day_care as daycare
+    import johto_authored_ilex as ilex_builder
+    import johto_route34 as route_builder
+    from johto_authored_well import TownLanding
+    from build_johto_elm_lab_v1 import table_values
+    from johto_national_park import _floor
+    need(Path(daycare.__file__).resolve()==original.resolve(),"wrong Day Care module path")
+    exact=source_parts(cache)
+    inventory=json.loads((ROOT/"qa/mapid_lab/johto_lab_candidate.json").read_text("utf-8"))
+    rows=[r for r in inventory["maps"] if r["source_id"]==113]
+    need(len(rows)==1 and (rows[0]["id"],rows[0]["title"],rows[0]["tileset"],rows[0]["sha256"])
+          ==(1001,"Route 34",23,sha(exact[MAP])),"exact author route/MapID reservation drift")
+    route,room,tiles=(loads(exact[key]) for key in (MAP,TEMPLATE,PALETTES))
+    need(route.attrs["@tileset_id"]==23 and room.attrs["@tileset_id"]==22 and not route.attrs["@events"],
+         "expected unmodified source rooms, not a known Day Care door")
+    tile=tiles[23]
+    w,h,_=table_values(route.attrs["@data"].data,3)[0]
+    values=table_values(route.attrs["@data"].data,3)[1]
+    arrays=tuple(table_values(tile.attrs[field].data,1)[1]
+                 for field in ("@passages","@priorities","@terrain_tags"))
+    signatures=tuple(zip(*arrays,strict=True))
+    def around(x,y):
+        return [(x-1,y),(x+1,y),(x,y-1),(x,y+1)]
+    def stack(x,y):
+        return tuple(values[y*w+x+z*w*h] for z in range(3))
+    def flat(x,y):
+        t=stack(x,y)
+        return t[0]>0 and t[1:]==(0,0) and signatures[t[0]]==(0,0,0)
+    open_points=[]
+    blocked_points=[]
+    for y in range(3,h-3):
+        for x in range(3,w-3):
+            data=stack(x,y)
+            if flat(x,y) and all(flat(a,b) for a,b in around(x,y)):
+                open_points.append((x,y,data[0]))
+            if data[0] and data[1:]==(0,0) and signatures[data[0]][0]&15==15 \
+              and signatures[data[0]][1:]==(0,0) and any(flat(a,b) for a,b in around(x,y)):
+                blocked_points.append((x,y,data[0]))
+    need(open_points and blocked_points,"No independently certain positive/negative on exact Route 34")
+    near_center=lambda p: (abs(2*p[0]-w)+abs(2*p[1]-h),p)
+    dry=min(open_points,key=near_center)
+    blocked=min(blocked_points,key=near_center)
+    # The next fixture uses the actual source builder and exact cave palette.
+    # Only the ID reservations/actor group are synthetic; nothing is installed.
+    cave=tiles[22]
+    _,passage=table_values(cave.attrs["@passages"].data,1)
+    _,priority=table_values(cave.attrs["@priorities"].data,1)
+    floors=[k for k in range(384,min(len(passage),len(priority))) if passage[k]&15==0 and priority[k]==0]
+    walls=[k for k in range(384,min(len(passage),len(priority))) if passage[k]&15==15]
+    need(len(floors)>=2 and walls,"exact cave template cannot produce in-memory fixture")
+    floor,twig=floors[:2]; wall=walls[0]
+    sprites=frozenset(("QA_DaycareClerk","QA_IlexWoodcutter","QA_IlexBird","QA_IlexTree"))
+    proof_ilex=ilex_builder.build(template=room,tileset=cave,floor=floor,wall=wall,twig_tile=twig,
+        reserved_binding={ilex_builder.SYMBOL:980},occupied_ids=frozenset({603,634}),
+        azalea_return=TownLanding(603,1,1),route34_return=TownLanding(634,*dry[:2]),
+        woodcutter_sprite="QA_IlexWoodcutter",bird_sprite="QA_IlexBird",tree_sprite="QA_IlexTree",
+        installed_character_names=sprites)
+    common=dict(template=room,tileset=cave,floor=floor,wall=wall,
+        stage_row={"symbol":route_builder.ROUTE34_SYMBOL,"source_id":113,"destination_id":634},
+        route34=route,ilex=proof_ilex,reserved_binding={daycare.SYMBOL:981},occupied_ids=frozenset({603,634,980}),
+        clerk_sprite="QA_DaycareClerk",installed_character_names=sprites)
+    yes=TownLanding(634,*dry[:2]); no=TownLanding(634,*blocked[:2])
+    _floor(route,tiles,dry[:2])
+    baseline_bad=daycare.build(**common,route34_return=no)
+    got=only_cmd(baseline_bad,"JH_ROUTE34_DAY_CARE_EXIT")
+    need(got[:5]==[0,634,*blocked[:2],2],"legacy source no longer emits the blocked return")
+    guarded=candidate_module(original)
+    try:
+        guarded.build(**common,route34_return=no,route34_tilesets=tiles)
+    except ValueError as e:
+        need("sem bloqueio direcional" in str(e),"wrong reason for refused landing")
+    else:
+        raise ValueError("Blocked authored return accepted by candidate")
+    stable=daycare.build(**common,route34_return=yes)
+    guard_stable=guarded.build(**common,route34_return=yes,route34_tilesets=tiles)
+    need(stable==guard_stable and only_cmd(guard_stable,"JH_ROUTE34_DAY_CARE_EXIT")[:5]==
+         [0,634,*dry[:2],2],"guard mutates legitimate transfer/room or rejects dry control")
+    return dict(route_author_id=113,mapid_preview=1001,legacy_fixture_id=634,source_sha256=sha(exact[MAP]),
+                room_size=[w,h],native_plain_control=list(dry),closed_in_bounds_fixture=list(blocked),
+                blocked_tuple=list(signatures[blocked[2]]),old_emits_blocked_201=True,candidate_refuses_blocked_201=True,
+                dry_control_identical=True,entrance_coordinates_selected=False,events_installed=0,
+                maps_registered=0, game_opened=False, legacy_versions_changed=False)
+
+if __name__=="__main__":
+    cache,legacy=(Path(x).resolve(strict=True) for x in sys.argv[1:])
+    temp=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    need(os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
+         os.getenv("RUNNER_OS")=="Linux" and os.getenv("GITHUB_REPOSITORY")==
+          "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+         os.getenv("GITHUB_REF")=="refs/heads/"+BRANCH and cache.is_relative_to(temp) and cache!=temp and
+         not any(cache.iterdir()),"requires same-repo disposable GitHub Linux worker")
+    print("JOHTO_JV20_DAYCARE_RETURN_GEOMETRY_OK "+json.dumps(audit(cache,legacy),sort_keys=True),flush=True)
