@@ -1,0 +1,65 @@
+# Dormant in qa/mapid_lab. Use as a workflow only after live menu verification.
+name: "Android MapID M03 - Termux até o menu no mesmo emulador"
+on:
+  push:
+    branches: [qa/mapid-m03-source-bootstrap]
+    paths:
+      - '.github/workflows/mapid-m03-termux-to-joiplay.yml'
+      - 'qa/mapid_lab/android_m03_combined_guest.patch'
+permissions:
+  contents: read
+concurrency:
+  group: mapid-m03-guest-staging
+  cancel-in-progress: false
+jobs:
+  source-to-title:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-source-bootstrap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Preparar o acoplamento somente nesta cópia descartável
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object qa/mapid_lab/android_m03_guest_observe_joiplay.py)" = 910e764ca7bb678e9f422640ee1f8ced63238653
+          test "$(git hash-object qa/mapid_lab/android_m03_termux_guest_bootstrap.sh)" = 0341588bc663a7a1ac06b1e6731e4ed3258e98a8
+          git apply --check qa/mapid_lab/android_m03_combined_guest.patch
+          git apply qa/mapid_lab/android_m03_combined_guest.patch
+          python3 -m py_compile qa/mapid_lab/android_m03_termux_source_transfer.py qa/mapid_lab/android_m03_guest_observe_joiplay.py
+          bash -n qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
+      - name: Conferir origem oficial e assinaturas dos três aplicativos
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash qa/mapid_lab/android_m03_termux_official_asset.sh
+          sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?missing Android SDK}}
+          if [[ ! -f "$sdk/build-tools/36.0.0/lib/apksigner.jar" ]]; then
+            sdkmanager --sdk_root="$sdk" --install build-tools\;36.0.0
+          fi
+          python3 qa/mapid_lab/android_m03_guest_public_pair.py
+          if ! /usr/bin/tesseract --list-langs 2>/dev/null | grep -Fxq eng ||
+             ! /usr/bin/python3 -c 'import PIL' >/dev/null 2>&1; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng python3-pil
+          fi
+          art="$RUNNER_TEMP/m03-termux-title-assets"
+          mkdir -p "$art/Graphics/Titles" "$art/Graphics/UI/Load"
+          base=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Titles
+          for name in title.png start.png; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 35 --max-filesize 19000 "$base/$name" -o "$art/Graphics/Titles/$name"
+          done
+          for name in bg.png panels.png; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 35 --max-filesize 19000 "${base%/Graphics/Titles}/Graphics/UI/Load/$name" -o "$art/Graphics/UI/Load/$name"
+          done
+          /usr/bin/python3 -B qa/mapid_lab/android_m03_menu_pattern.py "$art"
+      - name: Instalar pelo Termux e abrir a mesma cópia via JoiPlay
+        shell: bash
+        env:
+          M03_DISPOSABLE_TERMUX_JOIPLAY: 'yes'
+          M03_ALLOW_JOIPLAY_TERMS_ON_DISPOSABLE_GUEST: 'yes'
+          M03_ALLOW_JOIPLAY_PRIVACY_ON_DISPOSABLE_GUEST: 'yes'
+          M03_ALLOW_JOIPLAY_STORAGE_ON_DISPOSABLE_GUEST: 'yes'
+        run: bash qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
