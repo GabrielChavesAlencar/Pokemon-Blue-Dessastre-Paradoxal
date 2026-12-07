@@ -1,0 +1,8 @@
+# Paldea A13w • Clareira e exterior da Estação 3
+
+Último patamar de superfície: um trecho seco estreito se abre numa faixa gramada ampla entre paredões. A construção modular fica ao fundo, avistada a partir da clareira alongada, com árvores esparsas e rochas no lado do percurso. Isso é distinto do pátio menor recuado no paredão da Estação 2, sem afirmar arquitetura diferente no jogo original. A malha, escalas e coordenadas são obra da adaptação 2D feita somente com tiles Kanto Outside. A fachada e a soleira são inertes. Não se desenhou nenhuma boca de caverna ou túnel.
+
+- [Captura original identificada da Estação 3](https://archives.bulbagarden.net/wiki/File:SV_Area_Zero_Research_Station_3-1.png) e [captura do gramado longo na chegada à Estação 3](https://marriland.com/wp-content/uploads/2023/01/SV_Walk_The_Way_Home_-_Station_3-1536x864.png), exibida na [seção da Estação 3](https://marriland.com/scarlet-violet/walkthrough/the-way-home/area-zero-surface/#getting-to-research-station-3).
+- [Gravação Scarlet no trecho da Estação 3 em 7:24:08](https://www.youtube.com/watch?v=lHdoYL3ibAU&t=26648s) e [chegada/primeiro encontro no trecho 14:50](https://www.youtube.com/watch?v=v1qMHfouQh8&t=890s), usados para distinguir a localização, não para introduzir o encontro.
+
+A13v fica byte a byte intacto. As duas pontas do mapa ficam bloqueadas; não se pressupõe correspondência de costura. 8054 é só referência reservada, sem interior, entrada, passagem para a caverna, ator, evento, encontro, trava, inclusão no índice ou instalação. O Actions guarda o mapa de QA destacado, um diagrama esquemático e recibo.

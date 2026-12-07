@@ -1,0 +1,36 @@
+name: "Paldea A13w - Clareira e exterior da Estação 3"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13w-station-three-exterior]
+    paths:
+      - 'qa/mapid_lab/paldea_a13w_station_three_exterior.py'
+      - 'docs/paldea/A13W_ESTACAO_3_CLAREIRA_EXTERIOR.md'
+      - '.github/workflows/paldea-a13w-station-three-exterior.yml'
+permissions:
+  contents: read
+jobs:
+  meadow-exterior:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Validar trilha da cascata preservada e fachada na clareira
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13v_station_three_waterfall.py
+          python3 -B qa/mapid_lab/paldea_a13w_station_three_exterior.py --out "$RUNNER_TEMP/paldea-station-3-exterior"
+      - name: Guardar mapa, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13w-estacao-3-exterior-qa
+          path: ${{ runner.temp }}/paldea-station-3-exterior
+          if-no-files-found: error
+          retention-days: 14
