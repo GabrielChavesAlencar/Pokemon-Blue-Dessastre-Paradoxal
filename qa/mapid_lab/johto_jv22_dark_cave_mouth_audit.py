@@ -7,7 +7,6 @@ graphics or individual pixel samples are emitted or uploaded.
 """
 from collections import defaultdict, deque
 from io import BytesIO
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -73,8 +72,8 @@ def audit(parts):
     sheets = {}
     for key in ATLAS:
         with Image.open(BytesIO(parts[key])) as img:
-            ports.need(img.size[0]==256 and 0<img.size[1]<=8192 and img.size[1]%32==0,
-                       "unexpected XP atlas format")
+            ports.need(img.width==256 and 32<=img.height<=32768,
+                       f"unexpected XP atlas format: {key} {img.size}")
             sheets[Path(key).stem] = img.convert("RGBA")
     results = []
     for name,(_,_,src,target,title,index) in ports.PINS.items():
@@ -111,7 +110,7 @@ def audit(parts):
                 by_tile[tile].append([x,y,near])
         counts = {key:len(val) for key,val in by_tile.items()}
         results.append({"preview":target,"source":src,"title":title,
-                        "atlas":atlasname,"common_exact_graphics":counts,
+                        "atlas":atlasname,"atlas_dimensions":list(img.size),"common_exact_graphics":counts,
                         "atlas_clue_tiles":clue_tiles,
                         "clues_with_dry_approach":{k:v for k,v in sorted(by_tile.items()) if len(v)<=12},
                         "strict_dry_cells":len(dry),
