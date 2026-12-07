@@ -1,0 +1,37 @@
+name: "Paldea A13q - Vau seco e trilha rochosa"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13q-area-zero-west-trail]
+    paths:
+      - 'qa/mapid_lab/paldea_a13q_area_zero_west_trail.py'
+      - 'docs/paldea/A13Q_AREA_ZERO_VAU_E_TRILHA.md'
+      - '.github/workflows/paldea-a13q-area-zero-west-trail.yml'
+permissions:
+  contents: read
+jobs:
+  west-trail:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Validar clareira anterior e novo trecho no tileset de Kanto
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13p_area_zero_clearance.py
+          python3 -B qa/mapid_lab/test_paldea_a13o_area_zero_landing.py
+          python3 -B qa/mapid_lab/paldea_a13q_area_zero_west_trail.py --out "$RUNNER_TEMP/paldea-ford"
+      - name: Guardar mapa isolado e diagrama de colisão
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13q-vau-trilha-qa
+          path: ${{ runner.temp }}/paldea-ford
+          if-no-files-found: error
+          retention-days: 14
