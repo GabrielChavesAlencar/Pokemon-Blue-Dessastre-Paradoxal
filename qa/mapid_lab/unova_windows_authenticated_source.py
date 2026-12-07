@@ -93,7 +93,7 @@ def mounted_preview(tmp, seven, author, mesa=None):
 
     if mesa is not None:
         from qa.mapid_lab.unova_windows_native_trial import compile_trial
-        compile_trial(game,tmp,mesa,selected,updated,tuple(sorted(before)),scope.ids,old_start)
+        compile_trial(game,tmp,mesa,selected,updated,tuple(sorted(before)),scope.ids,old_start,record["new_passages"])
 
 
 def main(tmp,seven,mesa=None):

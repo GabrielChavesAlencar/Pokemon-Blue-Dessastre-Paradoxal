@@ -10,7 +10,7 @@ from qa.mapid_lab.unova_windows_trial_scope import OPTION, plan
 from server.ruby_marshal import loads
 
 
-def compile_trial(game, tmp, mesa, selected, start_candidate, old, current, original_start):
+def compile_trial(game, tmp, mesa, selected, start_candidate, old, current, original_start, edges):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
          os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-windows-consolidated" and
@@ -48,3 +48,6 @@ def compile_trial(game, tmp, mesa, selected, start_candidate, old, current, orig
     names=[p.relative_to(game).as_posix() for p in (game/"Data").iterdir() if p.is_file()]
     plan(old,index,physical_ids(names),opt_in=OPTION)
     print("UNOVA_WINDOWS_NATIVE_COMPILER_992_OK gameplay=0 installer=0 publish=0",flush=True)
+
+    from qa.mapid_lab.unova_windows_walk_trial import prove_walk
+    prove_walk(game,tmp,mesa,edges)

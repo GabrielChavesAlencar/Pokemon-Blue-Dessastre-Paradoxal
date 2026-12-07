@@ -6,6 +6,8 @@ on:
       - '.github/workflows/mapid-unova-windows-authenticated-source.yml'
       - 'qa/mapid_lab/unova_windows_authenticated_source.py'
       - 'qa/mapid_lab/unova_windows_native_trial.py'
+      - 'qa/mapid_lab/unova_windows_walk_trial.py'
+      - 'qa/mapid_lab/unova_windows_walk_trial.rb'
 permissions:
   contents: read
 jobs:
