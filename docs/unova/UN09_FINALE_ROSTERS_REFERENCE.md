@@ -1,0 +1,3 @@
+# Elencos do clímax White BW1
+
+Fontes de referência: [diferença de cartuchos na equipe de N](https://www.serebii.net/blackwhite/versionbattle.shtml) e [tabelas BW1 do Castelo para N e Ghetsis](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_12). Se o jogador escolhe Reshiram, N usa Zekrom; se escolhe Zekrom, N usa Reshiram. É a adaptação unificada das duas equipes originais, não uma mudança retroativa no que foi mostrado em Dragonspiral. Os outros cinco de N não mudam; Ghetsis conserva seu próprio elenco de seis. Não tratar essa lista como prova de captura, ativação de 4040 ou combate. Kyurem, rematches de N e a volta ao segundo dragão ficam fora deste inventário.
