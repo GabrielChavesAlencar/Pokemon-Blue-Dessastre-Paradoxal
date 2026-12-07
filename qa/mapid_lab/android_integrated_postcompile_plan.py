@@ -14,9 +14,9 @@ import zlib
 
 from qa.mapid_lab.android_integrated_compile_boundary import ERROR, PREFIX, RECEIPT, REQUEST, STAGE
 from qa.mapid_lab.android_integrated_compile_receipt import (
-    ARCHIVE, COMPILED_OUTPUTS, ENGINE_REQUEST, KALOS_OPENING, MAX_RUBY, OWNER, OUTPUT, OVERLAY,
+    ARCHIVE, ENGINE_REQUEST, KALOS_OPENING, MAX_RUBY, OWNER, OUTPUT, OVERLAY,
     SOURCE, absent, asset_path, canonical_json, directory, map_file, observe, record,
-    require, valid_record, validate_owner, validate_output, validate_source, verify_compile_receipt,
+    output_paths, require, valid_record, validate_owner, validate_output, validate_source, verify_compile_receipt,
 )
 from scripts.android.early_input import EARLY_BOOTSTRAP, MARKER, verify as verify_early_input
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
@@ -130,7 +130,7 @@ def attested_public_inventory(source, owner, transport, output, receipt):
         safe_plan_path(rel)
         valid_record(meta, minimum=0)
         require(rel not in pinned or meta == pinned[rel], "trusted transport differs from private inputs: " + rel)
-        require(rel not in COMPILED_OUTPUTS or rel in pinned, "transport claims an absent compiled preimage")
+        require(rel not in output_paths(owner) or rel in pinned, "transport claims an absent compiled preimage")
     marker = canonical_json({
         "schema": 1, "nonce": owner["nonce"], "scope_digest": owner["scope_digest"],
         "transport_sha256": sha256(canonical_json(transport)).hexdigest(), "file_count": len(transport),

@@ -79,9 +79,9 @@ def record(raw):
     return {"size": len(raw), "sha256": sha256(raw).hexdigest()}
 
 
-def schema(obj, fields, label):
+def schema(obj, fields, label, *, versions=(1,)):
     require(type(obj) is dict and obj.keys() == set(fields.split()) and
-            type(obj["schema"]) is int and obj["schema"] == 1, "invalid " + label + " schema")
+            type(obj["schema"]) is int and obj["schema"] in versions, "invalid " + label + " schema")
 
 
 def valid_record(obj, minimum=1, maximum=MAX_FILE):
@@ -123,7 +123,8 @@ def validate_source(source):
     files = source["files"]
     require(type(files) is dict and len(files) <= 65_536, "invalid source asset inventory")
     folds = set()
-    reserved = {path.casefold() for path in RESERVED}
+    from qa.mapid_lab.android_compiler_output_types import STATIC_AUDITED
+    reserved = {path.casefold() for path in RESERVED | STATIC_AUDITED}
     for path, meta in files.items():
         key = asset_path(path).casefold()
         valid_record(meta)
@@ -151,13 +152,24 @@ def validate_source(source):
     return ids
 
 
+def output_paths(owner):
+    if owner["schema"] == 2:
+        from qa.mapid_lab.android_compiler_output_types import STATIC_AUDITED
+        return frozenset(STATIC_AUDITED)
+    return COMPILED_OUTPUTS
+
+
 def validate_owner(source, owner):
-    schema(owner, "schema channel nonce scope_digest compiler before_outputs", "owner")
+    schema(owner, "schema channel nonce scope_digest compiler before_outputs", "owner", versions=(1,2))
     require(owner["channel"] == CHANNEL and type(owner["nonce"]) is str and
             TOKEN.fullmatch(owner["nonce"]) and owner["scope_digest"] == record(canonical_json(source))["sha256"],
             "wrong owner nonce or source scope")
     valid_record(owner["compiler"], maximum=MAX_RUBY)
     previous = owner["before_outputs"]
+    if owner["schema"] == 2:
+        from qa.mapid_lab.android_compiler_output_receipt import validate_before
+        validate_before(previous)
+        return
     require(type(previous) is dict and previous.keys() == COMPILED_OUTPUTS, "invalid prior output manifest")
     for meta in previous.values():
         if meta is not None:
@@ -165,6 +177,9 @@ def validate_owner(source, owner):
 
 
 def validate_output(owner, output):
+    if owner["schema"] == 2:
+        from qa.mapid_lab.android_compiler_output_receipt import validate_contract
+        return validate_contract(owner, output)
     schema(output, "schema nonce scope_digest counts files", "output")
     require(output["nonce"] == owner["nonce"] and output["scope_digest"] == owner["scope_digest"] and
             type(output["counts"]) is list and all(type(x) is int for x in output["counts"]) and
@@ -257,6 +272,13 @@ def validate_compiler_archive(archive, owner):
     guard = f'File.file?("{REQUEST}") && File.binread("{REQUEST}") == "{scope}" && File.basename(Dir.pwd) == "{PREFIX}{owner["nonce"]}"'.encode("ascii")
     require(len(main) == 1 and b"# MOBILE_MAPID_ISOLATED_COMPILE" in main[0] and main[0].count(guard) == 2,
             "compiler archive lacks the exact owned Android boundary")
+    v2_marker = b"Android output preimages differ from owned SHA"
+    if owner["schema"] == 2:
+        before = record(canonical_json(owner["before_outputs"]))["sha256"].encode("ascii")
+        require(main[0].count(v2_marker) == 1 and main[0].count(before) == 2,
+                "compiler archive lacks the exact owned v2 inventory")
+    else:
+        require(v2_marker not in main[0], "v2 compiler cannot use a v1 receipt owner")
 
 
 def validate_cache(raw, bindings, sources):
@@ -344,7 +366,18 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
             if raw is not None:
                 sources[path] = raw
         validate_compiler_archive(observe(fd, ARCHIVE, expected_owner["compiler"], keep=True), expected_owner)
-        out = {path: observe(fd, path, meta, keep=True) for path, meta in expected_output["files"].items()}
+        out = {}
+        for path, meta in expected_output["files"].items():
+            raw = observe(fd, path, meta, keep=True)
+            if expected_owner["schema"] == 2:
+                from qa.mapid_lab.android_compiler_output_types import verify_output_family
+                verify_output_family(path, raw)
+            if path in COMPILED_OUTPUTS:
+                out[path] = raw
+        if expected_owner["schema"] == 2:
+            from qa.mapid_lab.android_compiler_output_receipt import PAIR
+            for path in PAIR - expected_output["files"].keys():
+                observe(fd, path, expected_owner["before_outputs"][path])
         geometry = verify_compiled_prologue_controls(
             before_ids=expected_source["baseline_ids"], game_index=sources[INDEX],
             physical_ids=sorted(ids), metadata_bytes=out[METADATA], connection_bytes=out[CONNECTIONS],
@@ -355,6 +388,6 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
                     for mid, row in metadata.items()), "compiled metadata contains an unowned or incompatible entry")
         validate_cache(out[CACHE], bindings, {key: sources[row["source"]] for key, row in bindings.items()})
     return {**geometry, "source_scope": scope, "compiler_receipt_structure_valid": True,
-            "verified_compiled_files": sorted(out), "verified_hoenn_normalizations": normalized_hoenn,
+            "verified_compiled_files": sorted(expected_output["files"]), "verified_hoenn_normalizations": normalized_hoenn,
             "verifies_native_play": False,
             "verifies_engine_provenance": False, "installable": False}

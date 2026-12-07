@@ -19,9 +19,9 @@ import unicodedata
 
 from qa.mapid_lab.android_integrated_compile_boundary import ERROR, PREFIX, RECEIPT, REQUEST, STAGE
 from qa.mapid_lab.android_integrated_compile_receipt import (
-    ARCHIVE, COMPILED_OUTPUTS, ENGINE_REQUEST, MAP, OWNER, OUTPUT, SOURCE,
+    ARCHIVE, ENGINE_REQUEST, MAP, OWNER, OUTPUT, SOURCE,
     asset_path, canonical_json, observe, record, require, valid_record,
-    validate_compiler_archive, validate_owner, validate_source,
+    output_paths, validate_compiler_archive, validate_owner, validate_source,
 )
 
 HANDOFF = "Data/blue-mapid-android-integrated-handoff.json"
@@ -177,7 +177,7 @@ def selected_files(root, source, owner):
                 continue
             # Exclude unowned prior output/control, hidden metadata and saves by
             # name before stat/open. Required compiled preimages are pinned only.
-            if path in NOT_INPUT or (path in COMPILED_OUTPUTS and path not in pinned):
+            if path in NOT_INPUT or (path in output_paths(owner) and path not in pinned):
                 continue
             if not safe_component(leaf):
                 continue
@@ -206,7 +206,7 @@ def selected_files(root, source, owner):
     valid_record(files[ENGINE_REQUEST], minimum=0, maximum=128)
     for path in NOT_INPUT:
         require(no_entry(root, path), "private source is not fresh: " + path)
-    for path in COMPILED_OUTPUTS - pinned.keys():
+    for path in output_paths(owner) - pinned.keys():
         require(no_entry(root, path), "unexpected source preimage: " + path)
     validate_compiler_archive(observe(root, ARCHIVE, owner["compiler"], keep=True), owner)
     return files
@@ -228,7 +228,7 @@ def verify_inventory(source, owner, files):
     spellings = {}
     for path, meta in files.items():
         require(type(path) is str and asset_path(path) == path and allowed(path, pinned.keys() | {ENGINE_REQUEST}) and
-                (path not in COMPILED_OUTPUTS or path in pinned), "unowned compile input")
+                (path not in output_paths(owner) or path in pinned), "unowned compile input")
         require(not (path.startswith("Data/") and path.count("/") == 1 and MAP.fullmatch(path[5:]))
                 or path in pinned, "unattested numbered map")
         require(path not in pinned or pinned[path] == meta, "transport inventory conflicts with source attestation")

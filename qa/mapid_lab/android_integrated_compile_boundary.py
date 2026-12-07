@@ -47,7 +47,7 @@ def output_ruby(nonce, digest):
 '''
 
 
-def render(archive, ids, scope_digest, nonce):
+def render(archive, ids, scope_digest, nonce, *, before_outputs=None):
     """Return the compiler archive and exact content of the pending request."""
     if not isinstance(nonce,str) or not re.fullmatch(r"[a-f0-9]{32}",nonce):
         raise ValueError("invalid disposable compile token")
@@ -97,7 +97,12 @@ def render(archive, ids, scope_digest, nonce):
     step=replace_once(step,f'File.binwrite("{runtime_prepare.RECEIPT}", "{nonce}," + counts.join(","))',
                      f'File.open("{RECEIPT}", "wbx") {{ |io| io.write("{token}," + counts.join(",")) }}')
     proof_line=f'      File.open("{RECEIPT}", "wbx") {{ |io| io.write("{token}," + counts.join(",")) }}'
-    step=replace_once(step,proof_line,output_ruby(nonce,scope_digest)+proof_line)
+    if before_outputs is None:
+        emitter = output_ruby(nonce, scope_digest)
+    else:
+        from qa.mapid_lab.android_compiler_output_receipt import render_output_attestation
+        emitter = render_output_attestation(nonce, scope_digest, before_outputs)
+    step=replace_once(step,proof_line,emitter+proof_line)
     step=step.replace(runtime_prepare.ERROR,ERROR).replace(runtime_prepare.STAGE,STAGE)
     if "BLUE_MAPID_SETUP_NONCE" in step or runtime_prepare.RECEIPT in step:
         raise ValueError("Windows-only receipt leaked into Android compile source")

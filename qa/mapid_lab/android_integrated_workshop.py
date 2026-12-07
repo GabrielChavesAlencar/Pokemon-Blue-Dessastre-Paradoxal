@@ -339,7 +339,7 @@ def prepare(tmp, *, termux=False, with_audio=False):
     print('MAPID_ANDROID_REGIONAL_PRECOMPILE_OK maps=991 mobile_profile=true compiled=false installer=false')
     from qa.mapid_lab.android_integrated_compile_boundary import render, REQUEST, RECEIPT
     from qa.mapid_lab.android_integrated_compile_receipt import (
-        ARCHIVE, CHANNEL, OWNER, SOURCE, PRIMARY, COMPILED_OUTPUTS, KALOS_OPENING, OVERLAY,
+        ARCHIVE, CHANNEL, OWNER, SOURCE, PRIMARY, KALOS_OPENING, OVERLAY,
         INDEX, canonical_json, map_file, record, validate_owner, validate_source,
     )
     from scripts.android.early_input import install as mobile_input
@@ -390,9 +390,11 @@ def prepare(tmp, *, termux=False, with_audio=False):
     assert validate_source(source)==set(ids)
     scope_digest=sha256(canonical_json(source)).hexdigest()
     nonce=token_hex(16)
-    compiler, request, dirname=render(normal,ids,scope_digest,nonce)
-    owner={'schema':1,'channel':CHANNEL,'nonce':nonce,'scope_digest':scope_digest,'compiler':record(compiler),
-           'before_outputs':{rel:record(checked_read(rel)) if (mounted/rel).exists() else None for rel in COMPILED_OUTPUTS}}
+    from qa.mapid_lab.android_compiler_output_receipt import collect_private_before
+    before_outputs=collect_private_before(mounted)
+    compiler, request, dirname=render(normal,ids,scope_digest,nonce,before_outputs=before_outputs)
+    owner={'schema':2,'channel':CHANNEL,'nonce':nonce,'scope_digest':scope_digest,'compiler':record(compiler),
+           'before_outputs':before_outputs}
     validate_owner(source,owner)
     normal_out=tmp/'ordinary-archive.rxdata'
     with normal_out.open('xb') as out:
