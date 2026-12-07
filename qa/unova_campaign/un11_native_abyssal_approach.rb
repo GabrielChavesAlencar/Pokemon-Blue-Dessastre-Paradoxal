@@ -248,6 +248,10 @@ module BlueUnovaBayAbyssalCold
     save=File.realpath(File.join(profile,"saves"))
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,save.freeze)
+    source=Module.new
+    source.const_set(:REGISTRY,load_data("Data/blue-unova-alder-neutral-annex-registry.dat"))
+    Object.const_set(:BlueRegionData,source)
+    load File.expand_path("Data/blue-unova-alder-neutral-annex-regions.rb",Dir.pwd)
     Game.initialize
     Game.set_up_system
     GameData::MapMetadata.register({id:4070,real_name:"Undella Bay QA",outdoor_map:true,dive_map_id:4070})
