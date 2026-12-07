@@ -20,7 +20,7 @@ ORIGINAL_WALL=542
 COUNTER=0x80
 AUTOTILES_END=384
 TILES_PER_ROW=8
-QA_MAX_ATLAS_HEIGHT=4096
+QA_MAX_ATLAS_HEIGHT=8192  # In-memory size ceiling only; not a GPU or runtime guarantee.
 UNBOUND=0
 PRIVATE_NAME=b"BLUE_GALAR_QA_UNBOUND_WYNDON_COUNTER"
 
@@ -45,7 +45,7 @@ def next_unclaimed_private_tile(lengths,height):
     # Never reuse any original tile number, even one that appears blank,
     # merely absent from the current map, or exists in only one table.
     idx=AUTOTILES_END+((highest-AUTOTILES_END+7)//8)*8
-    check(idx<=0xffff and picture_box(idx)[3]<=QA_MAX_ATLAS_HEIGHT,
+    check(idx<=0xffff and picture_box(idx)[3]<=min(QA_MAX_ATLAS_HEIGHT,height+32),
           "no detached append within index and QA atlas bounds; do not reuse an existing slot")
     return idx
 
@@ -168,13 +168,14 @@ def study(cache):
       "detached_atlas_dimensions":new_size,"in_memory_png_sha256":png_sha,"foyer_cells_retiled":1,
       "stock_tile_occurrences_remaining":sum(x==542 for x in after),"original_foyer_sha256":digest,
       "verified_dry_cells_unchanged":len(new_dry),"walk_to_counter_steps":16,"manual_counter_locations":1,
-      "actor_event_transfer_save":False,"native":False,"installed":False,"map_id":None,"files_written":0,
+      "actor_event_transfer_save":False,"native":False,"native_texture_budget_verified":False,"installed":False,"map_id":None,"files_written":0,
     }
 
 
 class Cases(unittest.TestCase):
     def test_private_index_precedes_no_observed_storage(self):
-        self.assertEqual(next_unclaimed_private_tile([761,790,820],1536),824)
+        self.assertEqual(next_unclaimed_private_tile([761,790,820],1760),824)
+        self.assertEqual(next_unclaimed_private_tile([2392,2392,2392],8032),2392)
         self.assertEqual(next_unclaimed_private_tile([761,790,820],2048),896)
     def test_private_blank_rejects_used_non_neutral_or_painted_cells(self):
         img=Image.new("RGBA",(256,32),(0,0,0,0))
@@ -185,7 +186,7 @@ class Cases(unittest.TestCase):
         self.assertEqual(proven_private_blank((flags,table,table),img,{384}),387)
         self.assertIsNone(proven_private_blank((flags,table,table),img,{384,*range(387,392)}))
     def test_fail_closed_no_slot_reuse_at_limit(self):
-        for dims,h in (([761,790,820],4096),([761,790,66000],2048),([761,790,820],57)):
+        for dims,h in (([761,790,820],8192),([761,790,66000],2048),([761,790,820],57)):
             with self.subTest(dims=dims,h=h), self.assertRaises(ValueError):
                 next_unclaimed_private_tile(dims,h)
 
