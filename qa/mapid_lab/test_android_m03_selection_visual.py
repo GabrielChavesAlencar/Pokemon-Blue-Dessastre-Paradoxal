@@ -9,7 +9,7 @@ import unittest
 from PIL import Image, ImageDraw, ImageFont
 
 from qa.mapid_lab.android_m03_selection_visual import (
-    ATLAS, BG, DISPLAY, FIT, LABEL_RECT, MODES, STRETCH, SelectionVisual, exact_lab_label,
+    ATLAS, BG, DISPLAY, FIT, LABEL_RECT, MODES, STRETCH, LiteralPreviewGlyphs, SelectionVisual, exact_lab_label,
 )
 
 
@@ -29,12 +29,13 @@ class SelectionVisualTest(unittest.TestCase):
             raise ValueError("wrong pinned synthetic font")
         cls.font = ImageFont.truetype(BytesIO(font), 27)
         cls.visual = SelectionVisual(cls.bg, cls.panels)
+        cls.glyphs = LiteralPreviewGlyphs(cls.visual, font)
 
-    def shot(self, state, box=FIT, mode=Image.Resampling.BILINEAR, *, label="MapID Lab (Preview)", edit=None, text_font=None):
+    def shot(self, state, box=FIT, mode=Image.Resampling.BILINEAR, *, label="MapID Lab (Preview)", edit=None, text_font=None, xy=(80,94)):
         image = self.visual.templates[state].copy()
         draw = ImageDraw.Draw(image)
         draw.text((80, 46), "New Game", font=self.font, fill=(248, 248, 248))
-        draw.text((80, 94), label, font=text_font or self.font, fill=(248, 248, 248))
+        draw.text(xy, label, font=text_font or self.font, fill=(248, 248, 248))
         draw.text((80, 142), "Options", font=self.font, fill=(248, 248, 248))
         if edit:
             edit(image)
@@ -88,6 +89,19 @@ class SelectionVisualTest(unittest.TestCase):
         self.assertIsNotNone(off)  # Borders are not a label witness.
         self.assertTrue(ok.confirms_label(self.ocr(ok.label_crop_png)))
         self.assertFalse(off.confirms_label(self.ocr(off.label_crop_png)))
+
+    def test_exact_pinned_glyph_shape_and_near_miss_controls(self):
+        for box in (FIT, STRETCH):
+            for transform in MODES:
+                first = self.shot(1, box, transform)
+                for xy in ((80,94), (79,95), (81,93)):
+                    correct = self.visual.swapped(first, self.shot(2, box, transform, xy=xy))
+                    self.assertTrue(self.glyphs.matches(correct), (box, transform, xy))
+                for label in ("MapID Lab (Practice)", "New Game", "LapID Lab (Preview)",
+                              "MapID Lab (Prevlew)", "Map1D Lab (Preview)", "MapID Lab Preview",
+                              "MapID Lab (PrevieW)", ""):
+                    wrong = self.visual.swapped(first, self.shot(2, box, transform, label=label))
+                    self.assertFalse(self.glyphs.matches(wrong), (box, transform, label))
 
     def test_label_is_a_complete_allowlist(self):
         for value in ("MapID Lab (Preview)\n", "Map ID Lab Preview", "mapid lab (preview)"):

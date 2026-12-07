@@ -4,7 +4,7 @@ from hashlib import sha256
 from io import BytesIO
 import re
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 DISPLAY = (640, 320)
@@ -16,7 +16,9 @@ BG = ("Graphics/UI/Load/bg.png",
 ATLAS = ("Graphics/UI/Load/panels.png",
          "2543100cbe4c8a985648277fc66081bef02e74711719bc608dd56b503d363208", (408, 536))
 ROWS = (32, 80)
-LABEL_RECT = (77, 88, 381, 123)
+LITERAL = "MapID Lab (Preview)"
+FONT_SHA = "f2ca5d693564d43f5fc4ad05bbb32991e61627ed541446dc0b4dbefbebdcec3d"
+LABEL_RECT = (77, 88, 381, 120)
 BACKGROUND = (
     [(x, y) for x in (15, 26, 37) for y in (87, 105, 136, 159, 175)],
     [(x, y) for x in (15, 26, 37) for y in (302, 323, 351, 371)],
@@ -135,10 +137,91 @@ class SelectionVisual:
         after = _read(second)
         if viewport is None or after is None or first == second or not self._state(after, viewport, 2):
             return None
-        normalized = after.crop(viewport).resize(LOGICAL, Image.Resampling.BILINEAR)
-        label = normalized.crop(LABEL_RECT).convert("L").point(lambda p: 0 if p >= 140 else 255)
-        label = ImageOps.expand(label.resize((label.width * 3, label.height * 3),
-                                              Image.Resampling.NEAREST), border=12, fill=255)
+        label = _label_mask(after.crop(viewport))
         raw = BytesIO()
-        label.save(raw, format="PNG")
+        ImageOps.invert(label).save(raw, format="PNG")
         return PreviewSwap(viewport, 2, raw.getvalue())
+
+
+def _label_mask(game_crop):
+    normalized = game_crop.resize(LOGICAL, Image.Resampling.BILINEAR)
+    label = normalized.crop(LABEL_RECT).convert("L").point(lambda p: 255 if p >= 140 else 0)
+    return ImageOps.expand(label.resize((label.width * 3, label.height * 3),
+                                        Image.Resampling.NEAREST), border=12)
+
+
+def _foreground(mask):
+    box = mask.getbbox()
+    if box is None:
+        return None
+    im = mask.crop(box)
+    return box, im
+
+
+def _iou(a, b):
+    union = sum(bool(x or y) for x, y in zip(a, b))
+    return sum(bool(x and y) for x, y in zip(a, b)) / max(union, 1)
+
+
+class LiteralPreviewGlyphs:
+    """Fail closed on a different string/font; no OCR alias or substring rescue."""
+    def __init__(self, visual: SelectionVisual, font: bytes):
+        if type(font) is not bytes or len(font) != 25864 or sha256(font).hexdigest() != FONT_SHA:
+            raise ValueError("wrong bundled menu glyph source")
+        if type(visual) is not SelectionVisual:
+            raise ValueError("exact menu visual model required")
+        self.stage = visual.templates[2].copy()
+        self.font = ImageFont.truetype(BytesIO(font), 27)
+
+    def matches(self, swap: PreviewSwap) -> bool:
+        if type(swap) is not PreviewSwap or swap.selected_row != 2 or not _crop_ok(swap.viewport):
+            return False
+        if type(swap.label_crop_png) is not bytes or len(swap.label_crop_png) > 90_000:
+            return False
+        expected_shape = ((LABEL_RECT[2]-LABEL_RECT[0])*3 + 24, (LABEL_RECT[3]-LABEL_RECT[1])*3 + 24)
+        try:
+            with Image.open(BytesIO(swap.label_crop_png), formats=("PNG",)) as img:
+                if img.size != expected_shape:
+                    return False
+                observed = _foreground(ImageOps.invert(img.convert("L")).point(lambda p: 255 if p >= 128 else 0))
+        except (OSError, ValueError, Image.DecompressionBombError):
+            return False
+        if observed is None:
+            return False
+        obs_box, obs = observed
+        l, t, r, b = swap.viewport
+        # Bounded x/y nudges absorb subpixel filter phase and the stock font
+        # ascender placement. Text shape and *each* glyph must independently fit.
+        for dx in (0, -1, 1):
+            for dy in (0, -1, 1, -2, 2):
+                x, y = 80+dx, 94+dy
+                stage = self.stage.copy()
+                ImageDraw.Draw(stage).text((x,y), LITERAL, font=self.font, fill=(248, 248, 248))
+                for mode in MODES:
+                    ref_pair = _foreground(_label_mask(stage.resize((r-l,b-t), mode)))
+                    if ref_pair is None:
+                        continue
+                    ref_box, ref = ref_pair
+                    if abs(obs.width-ref.width) > 6 or abs(obs.height-ref.height) > 6:
+                        continue
+                    if abs(obs_box[0]-ref_box[0]) > 12 or abs(obs_box[1]-ref_box[1]) > 21:
+                        continue
+                    actual = obs.resize(ref.size, Image.Resampling.NEAREST)
+                    if _iou(actual.get_flattened_data() if hasattr(actual, "get_flattened_data") else actual.getdata(),
+                            ref.get_flattened_data() if hasattr(ref, "get_flattened_data") else ref.getdata()) < .96:
+                        continue
+                    # Whole-text IoU can hide one changed letter. Check local
+                    # ranges derived from source font advances, excluding spaces.
+                    local_scores = []
+                    for i, char in enumerate(LITERAL):
+                        if char == " ":
+                            continue
+                        start = round((x + self.font.getlength(LITERAL[:i]) - LABEL_RECT[0])*3 + 12 - ref_box[0])
+                        stop = round((x + self.font.getlength(LITERAL[:i+1]) - LABEL_RECT[0])*3 + 12 - ref_box[0])
+                        rect = (max(start,0), 0, min(stop,ref.width), ref.height)
+                        if rect[2] <= rect[0]:
+                            return False
+                        local_scores.append(_iou(actual.crop(rect).getdata(), ref.crop(rect).getdata()))
+                    if min(local_scores) >= .88:
+                        return True
+        return False
