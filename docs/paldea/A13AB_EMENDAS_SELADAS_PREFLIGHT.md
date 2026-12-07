@@ -1,0 +1,7 @@
+# A13ab — Pré-verificação das emendas internas, somente leitura
+
+O registro e as geometrias A13y, A13aa e A13z não mudam. O verificador abre os três RXDATA gerados em memória, compara os hashes exatos e lê as máscaras Kanto. Nos desenhos autorais, duas bordas norte → sul têm três células seladas consecutivas com três células secas de chegada dos dois lados. As traduções em planta são únicas **para esse par de intervalos, sem rotação**; as posições não são extraídas do jogo original.
+
+A análise compara os três componentes ainda fechados com um grafo abstrato que acrescenta somente as 12 células de vedação hipotéticas, seis em cada faixa. O grafo verifica continuidade nos dois sentidos, preservação dos dois desvios na rocha, travessia obrigatória pelas duas emendas candidatas e vedação de todos os outros limites, inclusive a porta da Estação 4. Os nós virtuais não são convertidos em RXDATA. Sai apenas um recibo JSON de QA.
+
+A ordem sala → rocha e gema → corredor → Estação 4 é compatível com a [captura original de Scarlet entre 7:24:08 e 7:32:47](https://www.youtube.com/watch?v=lHdoYL3ibAU&t=26648s) e com a [sequência descrita da caverna](https://marriland.com/scarlet-violet/walkthrough/the-way-home/area-zero-cavern/). Essa prova não confirma posição ou altura 3D, eixo original, transição do motor, nem se é desejável emendar ou usar transferências. A Estação 4 continua somente referência 8055. Não há ID novo, ligação ativa, gravação, jogo instalado ou teste no motor.
