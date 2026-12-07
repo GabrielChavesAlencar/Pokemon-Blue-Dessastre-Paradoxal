@@ -8,6 +8,7 @@ import zlib
 
 from scripts.mapid_windows.runtime_prepare import Marshal, RubyString, dump
 from scripts.mapid_windows.deployment import need, plain
+from scripts.regions.stage import serialize
 
 
 def runtime_archive(raw, nonce):
@@ -20,7 +21,12 @@ def runtime_archive(raw, nonce):
     # The fixture never executes the stock main branch or accesses personal saves.
     replacement='''if ENV["BLUE_UNOVA_WALK_NONCE"] == "'''+nonce+'''"
   File.binwrite(File.join(ENV.fetch("BLUE_UNOVA_WALK_PROFILE"), "stage.txt"), "main")
-  load "Data/blue-unova-walk-trial.rb"
+  begin
+    load "Data/blue-unova-walk-trial.rb"
+  rescue Exception => e
+    warn e.full_message
+    exit! 1
+  end
   exit! 0
 end
 '''
@@ -36,13 +42,14 @@ def prove_walk(game,tmp,mesa,edges):
     profile.mkdir()
     for name in ("saves","roaming","local","home"):
         (profile/name).mkdir()
-    config=[dict(source=a,event=i,threshold=xy,destination=b,arrival=dest) for a,i,xy,b,dest,_ in edges]
+    config=[{b"source":a,b"event":i,b"threshold":list(xy),b"destination":b,b"arrival":list(dest)}
+            for a,i,xy,b,dest,_ in edges]
     root=__import__("pathlib").Path(__file__).resolve().parent
     base=(root/"unova_lab_native_doors.rb").read_bytes().replace(b"\r\n",b"\n")
     marker=b"\nbegin\n  $DEBUG=false\n"
     need(base.count(marker)==1, "native helper entry changed")
     source=base.split(marker,1)[0]+b"\n"+(root/"unova_windows_walk_trial.rb").read_bytes()
-    for path,raw in ((game/"Data/blue-unova-walk-trial.rb",source),(profile/"doors.json",json.dumps(config).encode())):
+    for path,raw in ((game/"Data/blue-unova-walk-trial.rb",source),(profile/"doors.dat",serialize(config))):
         with path.open("xb") as f:
             f.write(raw)
     script=plain(game/"Data/Scripts.rxdata")

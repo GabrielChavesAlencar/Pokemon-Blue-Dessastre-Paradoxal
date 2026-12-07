@@ -1,5 +1,3 @@
-require "json"
-
 module BlueUnova992Walk
   Q = BlueMapIDComposedQA
   module NoModal
@@ -30,7 +28,7 @@ module BlueUnova992Walk
     Q.require!(File.dirname(File.expand_path(slot))==saves,"unexpected save path")
     if mode=="walk"
       Q.require!(Dir.empty?(saves),"the walk must begin with no save")
-      edges=JSON.parse(File.binread(File.join(profile,"doors.json")))
+      edges=Marshal.load(File.binread(File.join(profile,"doors.dat")))
       forward=edges.find { |e| e["source"]==4002 }
       back=edges.find { |e| e["source"]==4078 }
       $data_system.start_map_id,$data_system.start_x,$data_system.start_y=[4002,*back.fetch("arrival")]
