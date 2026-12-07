@@ -1,0 +1,30 @@
+name: Unova - identificar créditos e Continue nativos sem abrir menus
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'qa/unova_campaign/un09_credit_continue_stock_inventory.py'
+      - '.github/workflows/mapid-unova-un09-credit-continue-stock-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Ler os pontos de entrada do executável pinado
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          stock="$RUNNER_TEMP/blue-unova-reward-stock"
+          git init --quiet "$stock"
+          git -C "$stock" fetch --quiet --depth=1 --no-tags https://github.com/HazyCrazy/Pokemon-Decades.git ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$stock" checkout --quiet --detach FETCH_HEAD
+          python3 qa/unova_campaign/un09_credit_continue_stock_inventory.py
+          git diff --exit-code
