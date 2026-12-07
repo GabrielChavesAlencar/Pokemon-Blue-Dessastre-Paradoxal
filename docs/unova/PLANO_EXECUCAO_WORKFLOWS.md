@@ -80,3 +80,7 @@ O [preflight UN08](UN08_WHITE_FIRST_ELITE_PREFLIGHT.md) inicia pelo registro da 
 ## Aceite técnico UN08 e início UN09
 
 [Quatro câmaras em ordem livre e batalhas iniciais](UN08_FIRST_ELITE_QA.md) passaram em perfis descartáveis no Windows. A aprovação registra as quatro vitórias com isolamento por tentativa, sem Alder e sem conclusão da Liga. Contagem técnica **9/12**, três fases faltam; nenhum teste manual de Gabriel. UN09 começou em [referências somente de leitura](UN09_CASTLE_WHITE_PREFLIGHT.md): 4040 segue reserva neste preflight. Mapa, acesso e evento devem ser provados antes de montar captura; segundo dragão só em UN10 após a primeira captura e Elite 4 + Alder.
+
+## Aceite técnico UN09 e início UN10
+
+[UN09: Castelo, escolhas, N/Ghetsis e Continuar](UN09_CASTLE_GATES_QA.md) passou no motor Windows em perfis descartáveis: clímax nos dois ramos e créditos/Continuar nativos. **10/12 etapas validadas em QA; faltam UN10 e UN11; zero testes manuais de Gabriel.** Sem integração no jogo principal. O [preflight UN10](UN10_POSTGAME_ALDER_PREFLIGHT.md) é somente de leitura; comprovar uma nova tentativa de Elite 4, Alder, mesma aventura e volta ao ponto original antes de qualquer segunda captura.
