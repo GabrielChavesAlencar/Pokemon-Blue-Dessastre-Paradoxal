@@ -75,9 +75,13 @@ assert(BlueMapIDRegionalPrologue.verified_spawn("HOENN").nil?,"Hoenn existing re
 $exists=false
 reject_sites(sites)
 $exists=true
-$names["4002"]="Nuvema in another slot"
+$index.fetch(4002).name="Nuvema in another slot"
 assert(BlueRegionTravel.unova_points.nil?,"Nuvema name guard lost")
-$names["4002"]=BlueRegionTravel.const_get(:LAB_NUVEMA_NAME)
+$index.fetch(4002).name=BlueRegionTravel.const_get(:LAB_NUVEMA_NAME)
+old_metadata=GameData::MapMetadata::DATA.fetch(4002)
+GameData::MapMetadata::DATA[4002]=Meta.new(false,"Nuvema Town")
+assert(BlueRegionTravel.unova_points.nil?,"Nuvema metadata guard lost")
+GameData::MapMetadata::DATA[4002]=old_metadata
 now,old,wrong=fixture.values_at("now","old","wrong")
 [old,wrong,now.reject { |id| id==1074 }+[1074.0],
  now.reject { |id| id==4000 }+[4047], now.reject { |id| id==4078 }+["4078"]].each do |ids|
