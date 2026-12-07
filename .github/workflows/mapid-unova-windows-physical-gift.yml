@@ -1,0 +1,19 @@
+name: Unova - contrato isolado do inicial em Nuvema
+on:
+  push:
+    branches: [qa/mapid-unova-windows-consolidated]
+    paths:
+      - '.github/workflows/mapid-unova-windows-physical-gift.yml'
+      - 'qa/mapid_lab/unova_windows_physical_gift.rb'
+      - 'qa/mapid_lab/test_unova_windows_physical_gift.rb'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: ruby qa/mapid_lab/test_unova_windows_physical_gift.rb
