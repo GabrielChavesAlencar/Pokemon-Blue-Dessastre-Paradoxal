@@ -1,0 +1,31 @@
+name: "Johto JV01 - sintaxe do verificador 990/991 ainda não acionado"
+on:
+  push:
+    branches: [qa/mapid-johto-jv01-elm-full-recipe-draft]
+    paths:
+      - 'qa/mapid_lab/johto_jv01_elm_full_recipe_probe.py'
+      - '.github/workflows/johto-jv01-elm-full-recipe-syntax.yml'
+permissions:
+  contents: read
+jobs:
+  syntax-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv01-elm-full-recipe-draft'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_jv01_elm_full_recipe_probe.py
+            qa/mapid_lab/johto_jv01_elm_composed_floor.py
+          sparse-checkout-cone-mode: false
+      - name: Analisar somente a sintaxe sem executar nem montar o jogo
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ("johto_jv01_elm_full_recipe_probe.py", "johto_jv01_elm_composed_floor.py"):
+              path = Path("qa/mapid_lab") / name
+              compile(path.read_text("utf-8"), str(path), "exec", dont_inherit=True)
+          print("JOHTO_JV01_FULL_RECIPE_WRAPPER_SYNTAX_OK windows_runs=0 source_assembly=false installer=false")
+          PY
