@@ -1,0 +1,26 @@
+name: Galar B07c - Spikemuth mission receipt order
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07c-spikemuth-piers-order]
+    paths:
+      - 'qa/mapid_lab/galar_b07c_spikemuth_piers_order.py'
+      - '.github/workflows/mapid-galar-b07c-spikemuth-piers-order.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b07c-spikemuth-piers-order'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Check ordered inert story receipts and preserve prior source checks
+        run: |
+          python3 -B qa/mapid_lab/galar_b07b_white_hill_dry_station.py
+          python3 -B qa/mapid_lab/galar_b07c_spikemuth_piers_order.py
