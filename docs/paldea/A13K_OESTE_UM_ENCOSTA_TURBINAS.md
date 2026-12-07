@@ -1,0 +1,6 @@
+# Paldea A13k • Oeste 1: encosta das turbinas
+
+Rascunho independente da encosta seca: caminho em zigue-zague, três patamares com silhuetas estáticas e bases bloqueadas, mirante e uma depressão inferior isolada. As três silhuetas são composições originais usando exclusivamente tiles auditados de Kanto Outside, sem importar imagens/arte, sem animação, escadas ou base acessível. A contagem, posição e tamanho das torres não são do mapa original.
+
+- [Captura do jogo em Oeste 1](https://archives.bulbagarden.net/media/upload/thumb/1/17/West_Province_%28Area_One%29.png/1200px-West_Province_%28Area_One%29.png), [mapa exibido no jogo](https://archives.bulbagarden.net/wiki/File:Paldea_West_Province_%28Area_One%29_Map.png) e [captura em trilha entre turbinas](https://assets.st-note.com/img/1741585495-msGbv18qOXD7h6R5ZVQUNC9f.jpg?fit=bounds&height=2000&quality=85&width=2000) evidenciam o tipo de terreno e a instalação eólica, não acessos exatos, declividade física ou regras de escalada.
+- 8018 (P07) permanece reserva isolada. Cortondo e Asado não foram ligados. As duas pontas seguem fechadas; não se acrescentam encontro de Titã, pedregulhos em movimento, eventos, IDs, ativos, execução, saída de rota ou pacote. A prova checa a ida/volta e preserva exatamente a geometria A13j de Asado.
