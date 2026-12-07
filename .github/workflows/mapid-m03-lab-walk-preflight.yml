@@ -1,0 +1,27 @@
+name: "Android MapID M03 - Lab walk preflight only"
+on:
+  push:
+    branches: [qa/mapid-m03-lab-walk-preflight]
+    paths:
+      - '.github/workflows/mapid-m03-lab-walk-preflight.yml'
+      - 'qa/mapid_lab/android_m03_lab_walk.py'
+      - 'qa/mapid_lab/android_m03_lab_route_state.py'
+      - 'qa/mapid_lab/test_android_m03_lab_route_state.py'
+permissions:
+  contents: read
+jobs:
+  route-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-lab-walk-preflight'
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir a sequência e os limites no código sem emulador
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/mapid_lab/android_m03_lab_walk.py qa/mapid_lab/android_m03_lab_route_state.py qa/mapid_lab/android_m03_fixture_facing.py
+          python3 -B -m unittest -v qa.mapid_lab.test_android_m03_lab_route_state
+          echo 'M03_LAB_WALK_PREFLIGHT_OK guest=false saves=false native=false'
