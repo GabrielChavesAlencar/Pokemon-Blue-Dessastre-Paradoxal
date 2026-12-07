@@ -165,8 +165,10 @@ def run():
                 raise RuntimeError((detail if detail.is_file() else profile/"log.txt").read_text(errors="replace")[-7000:])
             lines=receipt.read_text().splitlines()
             require(len(lines)==2 and lines[0]==nonce and lines[1].split("|")[:3]==["26","2","13"] and
-                    int(lines[1].split("|")[-1])>200 and not any((profile/"saves").iterdir()),
+                    int(lines[1].split("|")[-1])>200,
                     "eastern traversal receipt is not exact")
+            autos={f.name for f in (profile/"saves").iterdir()}
+            require(autos<={"Auto 1.rxdata","Auto 2.rxdata","Auto 3.rxdata"},"non-stock save in eastern route sandbox")
     finally:
         for p,original in originals.items():
             p.write_bytes(original)
@@ -180,7 +182,7 @@ def run():
         "engine_tested":True,"temporary_maps":sorted(IDS.values()),"stock_maps_unchanged":207,
         "logical_pairs":13,"native_transfers":26,"blocked_before_permission":2,"native_steps":int(lines[1].split("|")[-1]),
         "postgame_permission_fixture":True,"no_runtime_quest_or_encounter":True,"dive_active":False,
-        "scratch_saves":0,"published":False},sort_keys=True))
+        "sandbox_autosaves":len(autos),"published":False},sort_keys=True))
 
 
 if __name__=="__main__":

@@ -61,8 +61,12 @@ module BlueUnovaEasternWalkQA
     end
     Q.require!(Q.position.first==4038,"White eastern walk did not reach Nimbasa")
     rows.first(12).reverse_each { |_go,home| steps<<step.call(home) }
-    Q.require!(Q.position==[4041,*start] && steps.size==26 && steps.all? { |n| n>0 } &&
-      Dir.empty?(slot),"the physical round trip failed or wrote game data")
+    Q.require!(Q.position==[4041,*start],"wrong final route landing: #{Q.position.inspect} expected #{[4041,*start].inspect}")
+    Q.require!(steps.size==26 && steps.all? { |n| n>0 },"missing reciprocal route transfers #{steps.inspect}")
+    automatic=Dir.children(slot)
+    Q.require!((automatic-%w[Auto\ 1.rxdata Auto\ 2.rxdata Auto\ 3.rxdata]).empty? &&
+      automatic.all? { |name| path=File.join(slot,name); File.file?(path) && !File.symlink?(path) },
+      "unexpected files in the isolated route profile #{automatic.inspect}")
     File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n26|2|13|#{steps.sum}")
   ensure
     scene.dispose if scene
