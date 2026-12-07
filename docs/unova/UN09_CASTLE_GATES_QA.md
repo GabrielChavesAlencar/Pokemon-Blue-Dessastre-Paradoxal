@@ -8,3 +8,7 @@
 - [Windows 47726234413](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47726234413), `88e84e1`: mesma âncora nativa, fala neutra uma vez, bloqueio de região alheia e seis transferências. Nenhuma escolha/captura, 4040 não instalado no jogo, nenhum retorno para o segundo.
 
 A próxima prova usa dois perfis descartáveis independentes: um para Reshiram e outro para Zekrom; cancelar, KO ou fuga não avançam, Box/time cheios bloqueiam, e a mesma captura precisa aparecer exatamente uma vez no armazenamento real. Mesmo ponto; sem segundo dragão até Elite 4 + Alder em UN10.
+
+## Captura real em duas aventuras isoladas
+
+[Windows 47727117552](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47727117552), `d1fe786` (job 146327846156): no ponto 4040/54/10, Reshiram foi ao time de uma aventura e Zekrom foi ao Box de outra. Em ambas: cancelar não fixa escolha, fuga e KO não avançam, armazenamento cheio bloqueia, a escolha permanece, resultado nativo 4 foi acompanhado pela **mesma instância**, gravada uma vez. O contador da Master Ball segue o jogo stock: a versão fixada define o item reutilizável (a primeira asserção, de consumo obrigatório, não se aplicava). Zero saves nessas duas sessões; Continue, N/Ghetsis e a volta do outro ainda não foram provados nesta rodada. Nenhum recurso do doador foi publicado.
