@@ -42,6 +42,10 @@ def native_metadata(archive):
         if section == "Settings":
             check(re.findall(r"^[ \t]*USE_CURRENT_REGION_DEX = (false|true)[ \t]*$", source, re.M) == ["false"],
                   "stock selection policy is not the fixed-menu policy")
+        if section == "Overworld_Metadata":
+            owners = re.findall(r"^class PokemonGlobalMetadata\n[\s\S]*?^end$", source, re.M)
+            check(len(owners) == 1, "wrong class for saved global Pokédex cursor")
+            source = owners[0]
         for name, expected_hash in named.items():
             pattern = rf"^([ \t]*)def {re.escape(name)}(?=[( \n])[^\n]*\n[\s\S]*?^\1end[ \t]*$"
             hit = list(re.finditer(pattern, source, re.M))
