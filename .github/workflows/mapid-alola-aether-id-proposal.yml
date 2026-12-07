@@ -1,0 +1,40 @@
+name: "Alola - proposta sem reserva de quatro MapIDs Aether"
+on:
+  push:
+    branches: [qa/mapid-alola-aether-id-proposal]
+    paths:
+      - 'qa/mapid_lab/alola_aether_interior_id_proposal.*'
+      - '.github/workflows/mapid-alola-aether-id-proposal.yml'
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+            /docs/MAPIDS_REGISTRO_CENTRAL.md
+          sparse-checkout-cone-mode: false
+      - name: Provar colisão em memória e identificar os quatro interiores exatos
+        run: python -B qa/mapid_lab/alola_aether_interior_id_proposal.py --self-test
+      - name: Conferir a paleta, a main atual e os PRs concorrentes, sem escrever o cadastro
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_aether_interior_id_proposal.py --frlg '.blue-work/frlg-source/Essentials FRLG' --github-live

@@ -1,0 +1,70 @@
+{
+  "schema": "blue-aether-interior-mapid-proposal-v1",
+  "scope": "extended_qa_number_space_only",
+  "documented_main_snapshot": "11f8c81700e617dc778f5730cd1f686ac5196dfb",
+  "sources": {
+    "docs/MAPIDS_REGISTRO_CENTRAL.md": "ac11c27c9d3a78809742d1df4b1ae3a47022bafa",
+    "qa/mapid_lab/extended_registry.json": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "qa/mapid_lab/alola_lab_candidate.json": "1b1d87be1b30da88ad4874ce31d27111eb0812a0"
+  },
+  "alola_block": [
+    6000,
+    6999
+  ],
+  "do_not_reuse": [
+    6088,
+    6089,
+    6090,
+    6091
+  ],
+  "entries": [
+    {
+      "key": "alola:usum:aether_paradise_entrance_1f",
+      "label": "Entrada 1F do Aether Paradise",
+      "fixture": "entrada_auth",
+      "floor": "1F",
+      "placement_reference_only": 6088,
+      "proposed_id": 6094,
+      "status": "proposed_not_reserved",
+      "sha_kanto": "e516b0e2f5b8df0d3bd25acda04f430572381c3badc9ca150b5997c72bc7d789",
+      "capture": "https://www.serebii.net/pokearth/maps/alola/19-entrance.jpg",
+      "actions_run": "47797949140"
+    },
+    {
+      "key": "alola:usum:aether_paradise_b2f_east_hall",
+      "label": "Corredor leste B2F do Aether Paradise",
+      "fixture": "hallway_auth",
+      "floor": "B2F",
+      "placement_reference_only": 6090,
+      "proposed_id": 6095,
+      "status": "proposed_not_reserved",
+      "sha_kanto": "2ccda2a474e6f24e04c7d3ea4efcbf1c1be99d0fadeac818ede7e09e6f8e73ca",
+      "capture": "https://www.serebii.net/pokearth/maps/alola/19-hallway.jpg",
+      "actions_run": "47801476082"
+    },
+    {
+      "key": "alola:usum:aether_paradise_secret_lab_a",
+      "label": "Laboratório Secreto A do Aether Paradise",
+      "fixture": "lab_a_auth",
+      "floor": "B2F",
+      "placement_reference_only": 6090,
+      "proposed_id": 6096,
+      "status": "proposed_not_reserved",
+      "sha_kanto": "69347b5491b3cc4f889b7944fb049b2d0e5d2344891f9660c01b16e054593d21",
+      "capture": "https://www.serebii.net/pokearth/maps/alola/19-secretlaba.jpg",
+      "actions_run": "47806398044"
+    },
+    {
+      "key": "alola:usum:aether_paradise_secret_lab_b",
+      "label": "Laboratório Secreto B do Aether Paradise",
+      "fixture": "lab_b_auth",
+      "floor": "B2F",
+      "placement_reference_only": 6090,
+      "proposed_id": 6097,
+      "status": "proposed_not_reserved",
+      "sha_kanto": "8c8381692e34cd9a9420a04a5f3be34815714d3070bb20cf23b9209f4aa21c60",
+      "capture": "https://www.serebii.net/pokearth/maps/alola/19-secretlabb.jpg",
+      "actions_run": "47804877452"
+    }
+  ]
+}
