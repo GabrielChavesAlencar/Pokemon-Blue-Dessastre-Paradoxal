@@ -1,6 +1,10 @@
 """Detached negative controls only; native output shape comes from official blobs."""
 from hashlib import sha256
 import unittest
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/regions"))
 
 from qa.mapid_lab.android_compiler_output_types import same_shape, verify_output_family
 from scripts.regions.stage import serialize
