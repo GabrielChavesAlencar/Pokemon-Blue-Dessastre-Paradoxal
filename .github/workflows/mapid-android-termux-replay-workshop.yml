@@ -17,6 +17,7 @@ jobs:
       - run: >-
           python3 -m unittest -v
           qa.mapid_lab.test_android_integrated_resume_prepared
+          qa.mapid_lab.test_android_handoff_readback_proposal
           qa.mapid_lab.test_android_integrated_termux_finalize
           qa.mapid_lab.test_android_integrated_usability_next
           qa.mapid_lab.test_android_integrated_candidate_publish

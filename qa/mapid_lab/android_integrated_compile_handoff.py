@@ -10,6 +10,7 @@ from contextlib import contextmanager
 import errno
 import fcntl
 from hashlib import sha256
+from qa.mapid_lab.android_handoff_readback_proposal import confirmed_shared_readback
 import json
 import os
 from pathlib import Path
@@ -111,11 +112,16 @@ def signature(st):
     return identity(st), st.st_nlink, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
 
+def shared_shape(st, path):
+    regular(st, path)
+    return identity(st), st.st_nlink, st.st_size
+
+
 def regular(st, path):
     require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, "nonregular or linked compile input: " + path)
 
 
-def fingerprint(here, leaf, path):
+def fingerprint(here, leaf, path, *, phase="private inventory"):
     fd = os.open(leaf, RD, dir_fd=here)
     with os.fdopen(fd, "rb") as stream:
         before = os.fstat(stream.fileno())
@@ -130,7 +136,7 @@ def fingerprint(here, leaf, path):
         after = os.fstat(stream.fileno())
         named = os.stat(leaf, dir_fd=here, follow_symlinks=False)
         require(size == before.st_size and signature(before) == signature(after) == signature(named),
-                "compile input changed: " + path)
+                "compile input changed (" + phase + "): " + path)
         return {"size": size, "sha256": digest.hexdigest()}
 
 
@@ -153,7 +159,7 @@ def scope_bytes(owner):
     return (owner["nonce"] + "," + owner["scope_digest"]).encode("ascii")
 
 
-def selected_files(root, source, owner):
+def selected_files(root, source, owner, *, phase="private source inventory"):
     pinned = spec(source, owner)
     exact = set(pinned) | {ENGINE_REQUEST}
     files = {}
@@ -185,7 +191,7 @@ def selected_files(root, source, owner):
             elif allowed(path, exact):
                 regular(st, path)
                 require(len(files) < MAX_COUNT, "compile file count exceeded")
-                files[path] = fingerprint(here, leaf, path)
+                files[path] = fingerprint(here, leaf, path, phase=phase)
 
     scan(root)
     require(exact <= files.keys(), "private workshop lacks required inputs")
@@ -334,7 +340,10 @@ def open_resume(home, leaf, statefd, state, path):
     require(identity(prior) == current["identity"], "interrupted file no longer owned: " + path)
     fd = os.open(leaf, APPEND, dir_fd=home)
     try:
-        require(signature(os.fstat(fd)) == signature(prior), "interrupted file was replaced: " + path)
+        # A shared Android stat may round timestamps differently across views.
+        # verify_prefix still compares every existing byte before any append.
+        require(shared_shape(os.fstat(fd), path) == shared_shape(prior, path),
+                "interrupted public file was replaced: " + path)
     except BaseException:
         os.close(fd)
         raise
@@ -365,7 +374,8 @@ def verify_prefix(home, leaf, data, previous, fd, path):
     ro = os.open(leaf, RD, dir_fd=home)
     with os.fdopen(ro, "rb") as prior:
         before = os.fstat(prior.fileno())
-        require(signature(before) == signature(os.fstat(fd)), "interrupted file was replaced: " + path)
+        require(shared_shape(before, path) == shared_shape(os.fstat(fd), path),
+                "interrupted public file was replaced: " + path)
         remaining = previous
         while remaining:
             total = min(remaining, CHUNK)
@@ -373,7 +383,10 @@ def verify_prefix(home, leaf, data, previous, fd, path):
             require(len(block) == total and prior.read(total) == block, "interrupted bytes do not match source: " + path)
             digest.update(block)
             remaining -= total
-        require(signature(before) == signature(os.fstat(prior.fileno())), "interrupted prefix changed: " + path)
+        named = os.stat(leaf, dir_fd=home, follow_symlinks=False)
+        require(signature(before) == signature(os.fstat(prior.fileno())) and
+                shared_shape(before,path) == shared_shape(named,path),
+                "interrupted public prefix changed: " + path)
     return digest
 
 
@@ -404,7 +417,8 @@ def append_one(src, dest, statefd, state, path, expected, handoff, checkpoint, *
             require(identity(current) == state["current"]["identity"] and current.st_size == size,
                     "destination changed during copy: " + path)
         sync_dir(home, shared=True)
-        require(fingerprint(home, leaf, path) == expected, "destination read-back differs: " + path)
+        evidence=confirmed_shared_readback(home,leaf,path,expected,phase="public after copy")
+        require(evidence["record"] == expected, "destination read-back differs: " + path)
     state["next"] += 1
     state["current"] = None
     state_write(statefd, state)
@@ -413,7 +427,8 @@ def append_one(src, dest, statefd, state, path, expected, handoff, checkpoint, *
 
 def verify_existing(root, rel, expected):
     with parent(root, rel) as (here, leaf):
-        require(fingerprint(here, leaf, rel) == expected, "previously completed transport input changed: " + rel)
+        evidence=confirmed_shared_readback(here,leaf,rel,expected,phase="public resume recheck")
+        require(evidence["record"] == expected, "previously completed transport input changed: " + rel)
 
 
 def publish_compiler_workshop(private_stage, download_dir, private_state, *,
@@ -441,7 +456,8 @@ def publish_compiler_workshop(private_stage, download_dir, private_state, *,
     with absolute_dir(stage) as src, absolute_dir(download) as pub, private_lock(journal, expected_owner["nonce"]) as statefd:
         require(identity(os.fstat(src)) != identity(os.fstat(pub)), "source aliases Download")
         # Refuse changed source / invalid freshness before opening public paths.
-        require(selected_files(src, expected_source, expected_owner) == files, "private transport inventory changed")
+        require(selected_files(src, expected_source, expected_owner, phase="private pre-copy recheck") == files,
+                "private transport inventory changed")
         expected = {"schema": 1, "inventory": inventory, "download": identity(os.fstat(pub)),
                     "source": identity(os.fstat(src))}
         state = state_read(statefd)
