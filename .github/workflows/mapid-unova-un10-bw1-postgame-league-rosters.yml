@@ -1,0 +1,18 @@
+name: Unova - elencos BW1 de revanche e do campeão Alder
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'qa/unova_campaign/un10_bw1_postgame_league_rosters.rb'
+      - '.github/workflows/mapid-unova-un10-bw1-postgame-league-rosters.yml'
+permissions:
+  contents: read
+jobs:
+  inventory-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: BLUE_QA_UN10_ROSTERS=1 ruby qa/unova_campaign/un10_bw1_postgame_league_rosters.rb && git diff --exit-code

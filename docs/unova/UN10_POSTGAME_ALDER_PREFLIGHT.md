@@ -5,3 +5,7 @@ A primeira Elite nunca incluiu Alder. A revanche usa **outra tentativa**, com os
 O retorno exige no **mesmo save/aventura** uma primeira captura confirmada pela espécie e identidade, o clímax anterior, quatro vitórias e vitória sobre Alder na **mesma tentativa de revanche**. Retomar a âncora de UN09, derivar o outro em vez de criar opção de duplicata. Testar os dois ramos; derrota/KO/fuga/Box cheio, outra aventura, outro ponto ou qualquer vitória não verificada não avançam. Não alterar registro central para essa prova isolada, não mexer nos saves do Gabriel, instalador ou main.
 
 Preflight não monta mapa, ativa campeão ou encontro; as provas são separadas. Depois da captura dupla ainda resta UN11, pós-jogo.
+
+## Resultado da conferência
+
+[Ubuntu 47737030576](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47737030576), `e1ccb39`, job 146359366896, confirmou as reservas 4022/4045/4040, separando a primeira Elite sem Alder da nova tentativa pós-jogo com Alder. Marcador `UNOVA_UN10_POSTGAME_ALDER_AND_RETURN_PREFLIGHT_REFERENCES_ONLY`. Nenhum mapa montado nem segundo dragão ativado. As provas de fonte seguintes isolam o elenco, a planta e a política de tentativa antes do teste no motor.
