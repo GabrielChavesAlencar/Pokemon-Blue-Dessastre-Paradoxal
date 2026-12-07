@@ -1,0 +1,40 @@
+name: "Kalos Vila Pokémon - encontro físico de Wulfric e portão de Snowbelle"
+on:
+  push:
+    branches: [qa/kalos-village-wulfric-gym-progress]
+    paths:
+      - 'scripts/regions/KalosPokemonVillage.rb'
+      - 'tests/kalos_wulfric_village_source*'
+      - '.github/workflows/kalos-village-wulfric-gym-progress.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/kalos_campaign
+            qa/kalos_fossil_windows/windows_sources.json
+            scripts/regions
+            server
+            tests
+          sparse-checkout-cone-mode: false
+      - name: Compilar temporariamente a Vila e validar o portão de Snowbelle
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp="$(mktemp -d "$RUNNER_TEMP/kalos-wulfric.XXXXXX")"
+          trap 'rm -rf "$temp"' EXIT
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$temp/catalog.json"
+          test "$(git hash-object "$temp/catalog.json")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          curl --proto '=https' --proto-redir '=https' -fLsS --max-time 145 --max-filesize 155411292 \
+            'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' -o "$temp/frlg.rar"
+          PYTHONPATH=.:scripts/regions:qa/kalos_campaign python3 -B tests/kalos_wulfric_village_source.py "$temp/frlg.rar" "$temp/catalog.json" "$temp/actor.json"
+          ruby -c scripts/regions/KalosPokemonVillage.rb
+          ruby tests/kalos_wulfric_village_source.rb "$temp/actor.json"
