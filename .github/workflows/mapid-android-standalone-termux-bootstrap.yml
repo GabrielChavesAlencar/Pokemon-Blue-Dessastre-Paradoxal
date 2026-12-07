@@ -1,0 +1,20 @@
+name: Android standalone Termux bootstrap isolated Git fixtures
+on:
+  push:
+    branches:
+      - qa/mapid-android-standalone-termux-bootstrap
+    paths:
+      - 'qa/mapid_lab/*android_integrated_termux_bootstrap*'
+      - .github/workflows/mapid-android-standalone-termux-bootstrap.yml
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise pinned local synthetic checkout and same command twice
+        run: python3 -m unittest -v qa.mapid_lab.test_android_integrated_termux_bootstrap
