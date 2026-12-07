@@ -388,8 +388,8 @@ def verify_prefix(home, leaf, data, previous, fd, path):
     return digest
 
 
-def append_one(src, dest, statefd, state, path, expected, handoff, checkpoint):
-    with source_stream(src, path, handoff) as data, parent(dest, path, create=True) as (home, leaf):
+def append_one(src, dest, statefd, state, path, expected, handoff, checkpoint, *, reader=source_stream):
+    with reader(src, path, handoff) as data, parent(dest, path, create=True) as (home, leaf):
         fd, previous = open_resume(home, leaf, statefd, state, path)
         written = 0
         with os.fdopen(fd, "wb", buffering=0) as out:

@@ -16,6 +16,7 @@ PREFIX="BlueMapID-Android-Verify-"
 STAMP="Data/blue-mapid-hoenn-android-candidate.json"
 PROVIDER="Data/blue-mapid-hoenn-android-candidate.rb"
 CHANNEL="android-mapid-hoenn-manual-candidate"
+READY="Data/blue-mapid-android-manual-candidate-ready.json"
 FIXED = {
     "Data/Map2000.rxdata", "Data/Map2001.rxdata", "Data/Map2004.rxdata",
     "Data/MapInfos.rxdata", "Data/PluginScripts.rxdata", "Data/map_metadata.dat",
@@ -47,7 +48,10 @@ def render_manual_candidate(root, stamp, expected_sha256):
         raise ValueError("candidate is not the owned manual scope")
     rows=",\n".join("    "+json.dumps(k)+"=>"+json.dumps(v) for k,v in sorted(d["files"].items()))
     bridge=render_provider(root)
-    return bridge+_RUBY.replace("__FOLDER__",PREFIX+d["nonce"]).replace("__DIGEST__",expected_sha256).replace("__FILES__",rows).encode("utf-8")
+    marker=(json.dumps({"schema":1,"nonce":d["nonce"],"scope_digest":d["scope_digest"]},
+                       sort_keys=True,separators=(",",":"),ensure_ascii=True)+"\n").encode("ascii")
+    return bridge+_RUBY.replace("__FOLDER__",PREFIX+d["nonce"]).replace("__DIGEST__",expected_sha256).replace(
+        "__READY_DIGEST__",hashlib.sha256(marker).hexdigest()).replace("__FILES__",rows).encode("utf-8")
 
 
 def with_manual_boot(raw):
@@ -106,7 +110,8 @@ __FILES__
       BlueRegionTravel.respond_to?(:installed?) && BlueRegionTravel.installed?
     return false unless defined?(Pilot) && defined?(BlueMapIDHoennBirchPhysical) &&
       defined?(BlueMapIDHoennReleaseDigests) && BlueMapIDHoennReleaseDigests.self_test!
-    return false unless checked_file?(STAMP,STAMP_SHA256) && FILES.all? { |path,digest| checked_file?(path,digest) }
+    return false unless checked_file?("Data/blue-mapid-android-manual-candidate-ready.json","__READY_DIGEST__") &&
+      checked_file?(STAMP,STAMP_SHA256) && FILES.all? { |path,digest| checked_file?(path,digest) }
     support=BlueMapIDHoennBirchPhysical
     return false if support.frozen? || Pilot.singleton_class.frozen?
     mom=File.binread("Graphics/Characters/#{support::MOM}.png")
