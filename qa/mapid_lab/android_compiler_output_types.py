@@ -6,6 +6,7 @@ sufficient: the private owner still pins preimages and the active guarded
 compiler must produce the exact output digest receipt.
 """
 import re
+from dataclasses import dataclass, field
 
 from server.ruby_marshal import Reader, RubyObject
 
@@ -50,6 +51,13 @@ def freeze_key(value, depth=0):
     return (type(value).__name__, value)
 
 
+@dataclass
+class AnimationArray:
+    name: str
+    rows: list
+    ivars: dict = field(default_factory=dict)
+
+
 class CompiledReader(Reader):
     """Marshal parser for review of data tables with Ruby array keys."""
 
@@ -73,6 +81,62 @@ class CompiledReader(Reader):
         if tag == b"}":
             check(self.read(depth + 1) is None, "nonempty compiled Marshal hash default")
         return obj
+
+
+class AnimationReader(CompiledReader):
+    """Inert allowlist for the producer-pinned PBAnimations Array subclasses."""
+    scan_nodes = 0
+
+    def read(self, depth=0):
+        self.scan_nodes += 1
+        check(depth <= 128 and self.scan_nodes <= 8_000_000, "animation Marshal structure exceeded")
+        # Reader has a smaller generic budget. This additional aggregate
+        # bounded budget applies only to the audited 14.8MB array family.
+        if self.nodes >= 900_000:
+            self.nodes = 0
+        tag = self.data[self.i:self.i+1]
+        if tag == b"C":
+            self.take(1)
+            name = self.read(depth+1)
+            check(name in ("PBAnimations","PBAnimation") and self.data[self.i:self.i+1] == b"[",
+                  "unreviewed animation wrapper: " + repr(name)[:100])
+            index = len(self.objects)
+            rows = self.read(depth+1)
+            check(type(rows) is list and self.objects[index] is rows, "malformed animation Array wrapper")
+            value = AnimationArray(name,rows)
+            self.objects[index] = value
+            return value
+        if tag == b"I":
+            self.take(1)
+            inner = self.read(depth+1)
+            attrs = {}
+            count = self.count()
+            check(count <= 36,"animation wrapper attribute count exceeded")
+            for _ in range(count):
+                key = self.read(depth+1)
+                check(type(key) is str and key not in attrs, "malformed animation wrapper variable")
+                attrs[key] = self.read(depth+1)
+            if type(inner) is AnimationArray:
+                check(not inner.ivars and all(k.startswith("@") for k in attrs),
+                      "malformed animation Array variables")
+                inner.ivars = attrs
+                return inner
+            check(type(inner) is bytes and attrs.keys() <= {"E","encoding"},
+                  "unreviewed animation wrapped variables")
+            return inner
+        return super().read(depth)
+
+
+def decode_animation(blob):
+    stream = AnimationReader(blob)
+    try:
+        root = stream.read()
+    except (IndexError, KeyError, RecursionError, TypeError, OverflowError) as exc:
+        raise ValueError("invalid animation Marshal references") from exc
+    check(stream.i == len(blob) and type(root) is AnimationArray and root.name == "PBAnimations" and root.rows
+          and all(row is None or (type(row) is AnimationArray and row.name == "PBAnimation") for row in root.rows),
+          "animation root/row class family mismatch")
+    return root
 
 
 def compiled_load(blob):

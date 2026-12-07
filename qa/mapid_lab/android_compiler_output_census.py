@@ -10,7 +10,7 @@ import urllib.request
 import zlib
 
 from server.ruby_marshal import RubyObject, loads
-from qa.mapid_lab.android_compiler_output_types import compiled_load, DECLARED_DATA, STATIC_AUDITED, verify_output_family
+from qa.mapid_lab.android_compiler_output_types import compiled_load, decode_animation, DECLARED_DATA, STATIC_AUDITED, verify_output_family
 
 UPSTREAM = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
 ORIGIN = "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/"
@@ -105,6 +105,9 @@ def census(blobs):
     for rel in sorted(STATIC_AUDITED):
         verify_output_family(rel,blobs[rel.removeprefix("Data/")])
     print("PIN_OUTPUT_FAMILIES_VERIFIED", len(STATIC_AUDITED))
+    anim = decode_animation(blobs["PkmnAnimations.rxdata"])
+    print("PIN_ANIMATION_WRAPPERS", anim.name, len(anim.rows), sorted(anim.ivars),
+          sorted({(x.name,tuple(sorted(x.ivars))) for x in anim.rows if x is not None}))
     rows = list(zrows(blobs))
     core_sources = {label:src for kind,label,src in rows if kind == "core"}
     assert "save_data(self::DATA, \"Data/#{self::DATA_FILENAME}\")" in core_sources["440523:GameData"]
@@ -148,6 +151,8 @@ def census(blobs):
             c = re.match(r"class\s+([A-Za-z_][\w:]*)\b", clean)
             if c:
                 cls.append(c[1])
+                if c[1] in ("PBAnimations","PBAnimation"):
+                    print("PIN_ANIMATION_SOURCE",kind,label,lineno,clean[:150])
             m = TYPES.search(line)
             if m:
                 print("PIN_CONST", kind, label, lineno, cls[-1] if cls else "-", m[1])
