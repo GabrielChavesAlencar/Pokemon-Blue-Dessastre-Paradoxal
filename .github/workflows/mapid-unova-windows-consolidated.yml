@@ -1,0 +1,15 @@
+name: Unova MapID Windows - escopo da versão consolidada
+on:
+  push:
+    branches: [qa/mapid-unova-windows-consolidated]
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python -B qa/mapid_lab/unova_windows_trial_scope.py
