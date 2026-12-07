@@ -662,6 +662,29 @@ def inspect(adb):
                         "foreground": foreground[:180],
                         "labels": sorted({text_of(a) for a in nodes if a.get("package") in settings and text_of(a)})[:35],
                     }), flush=True)
+        # Settings returns to the library, without automatically reopening the game.
+        # Use exactly the verified game card once, after the approved grant.
+        if (not frames and seen and seen[-1][1] == APP + "/.activities.MainActivity" and
+                remarks and remarks[-1] == "enabled verified RPG plugin all-files access in the disposable guest"):
+            nodes, foreground = snapshot()
+            card = [a for a in nodes if a.get("package") == APP and
+                    a.get("resource-id") == APP + ":id/card_game_container" and
+                    a.get("enabled") == a.get("clickable") == "true"]
+            title = [a for a in nodes if a.get("package") == APP and
+                     a.get("resource-id") == APP + ":id/card_game_title" and
+                     text_of(a) == "Pokemon Decades 3.0.0"]
+            if (APP + "/.activities.MainActivity" in foreground and
+                    all(a.get("package") == APP and ":id/md_" not in a.get("resource-id", "") for a in nodes) and
+                    len(card) == len(title) == 1 and plugin_storage_mode() == "allow"):
+                tap(card[0])
+                remarks.append("launched the exact staged preview once after verified plugin storage grant")
+                print("M03_RPG_GUEST_POST_STORAGE_LAUNCH scope=disposable", flush=True)
+                observe()
+                if not frames:
+                    exits = cmd("shell", "dumpsys", "activity", "exit-info", RPG)
+                    # Report only Android's reason codes, not logs or device files.
+                    print("M03_RPG_GUEST_EXIT_REASONS " + json.dumps(
+                        re.findall(r"\breason=(\d+)(?:\s*\(([A-Za-z _-]+)\))?", exits)[:8]), flush=True)
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "menu_verified": False
