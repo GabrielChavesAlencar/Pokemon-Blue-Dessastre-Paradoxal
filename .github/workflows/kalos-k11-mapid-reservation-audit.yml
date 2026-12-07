@@ -1,0 +1,23 @@
+name: "Kalos K11 - candidato de MapID não reservado"
+on:
+  push:
+    branches: [qa/kalos-k11-mapid-reservation-audit]
+    paths:
+      - 'qa/kalos_campaign/k11_mapid_reservation_audit.py'
+      - '.github/workflows/kalos-k11-mapid-reservation-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/kalos_campaign/k11_mapid_reservation_audit.py
+            scripts/regions/kalos_flare_hq.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -B qa/kalos_campaign/k11_mapid_reservation_audit.py
