@@ -39,11 +39,41 @@ module BlueKalosUnknownDungeon
     pbMessage(_INTL("A porta pede o registro do Hall regional e um Pokémon apto que conheça Surf. A travessia de retorno está livre."))
   end
 
-  def self.ferry_offer?
-    # Offered only by the physical west-bank event. No flag, TM, fare,
-    # legendary result or readiness switch is needed to return.
-    pbConfirmMessage(_INTL("Quer pegar a travessia de volta para a margem da vila?"))
+  def self.return_page(event, map, actor)
+    return false unless map && $game_map.equal?(map) && map.respond_to?(:events) && map.events.is_a?(Hash) &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        event && map.events[6101].equal?(event) && event.id == 6101 &&
+                        event.name == "KALOS_UNKNOWN_FERRY_BACK" && [event.x, event.y] == [3, 12] &&
+                        event.map_id == map.map_id && actor.pbFacingEvent(true).equal?(event)
+    origin = map.map_id
+    return false unless origin == 5160 || (origin.is_a?(Integer) && origin.between?(1, 999))
+    list = event.list
+    return false unless list.is_a?(Array) && list.length == 5 &&
+                        list.map { |cmd| [cmd.code, cmd.indent] } ==
+                          [[111, 0], [201, 1], [0, 1], [412, 0], [0, 0]]
+    list[0].parameters == [12, "BlueKalosUnknownDungeon.ferry_offer?(get_self)"] &&
+      list[1].parameters == [0, origin, 12, 13, 2, 0] &&
+      list[2..4].all? { |cmd| cmd.parameters == [] }
   end
+
+  def self.ferry_offer?(event)
+    # A safe return is independent of Hall, Surf, ticket and the encounter.
+    # Consent authorizes precisely this current east-bank native transfer.
+    return false if @ferry_active
+    map, actor, temp = $game_map, $game_player, $game_temp
+    return false unless temp && !temp.player_transferring && return_page(event, map, actor)
+    position = [actor.x, actor.y]
+    @ferry_active = true
+    begin
+      return false unless pbConfirmMessage(_INTL("Quer pegar a travessia de volta para a margem da vila?"))
+      $game_temp.equal?(temp) && !temp.player_transferring && [actor.x, actor.y] == position &&
+        return_page(event, map, actor)
+    ensure
+      @ferry_active = false
+    end
+  end
+
+  private_class_method :return_page
 
   def self.return_sign
     pbMessage(_INTL("A saída fica ao sul. Do lado de fora há uma travessia de volta para a vila."))

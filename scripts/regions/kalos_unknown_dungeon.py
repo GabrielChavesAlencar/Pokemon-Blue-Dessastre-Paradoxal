@@ -56,12 +56,12 @@ def gate(page):
 
 
 def evacuation_page(mid, marker):
-    notice = event_page(script="BlueKalosUnknownDungeon.ferry_offer?", sprite=marker)
+    notice = event_page(script="BlueKalosUnknownDungeon.ferry_offer?(get_self)", sprite=marker)
     # Native same-map transfer, only after consent; west-to-east only.
     transfer = event_page(warp=(mid, *EAST_LANDING)).attrs["@list"][0]
     end = command(0)
     transfer.attrs["@indent"] = end.attrs["@indent"] = 1
-    notice.attrs["@list"] = [command(111, 12, b"BlueKalosUnknownDungeon.ferry_offer?"),
+    notice.attrs["@list"] = [command(111, 12, b"BlueKalosUnknownDungeon.ferry_offer?(get_self)"),
                             transfer, end, command(412), command(0)]
     return notice
 
