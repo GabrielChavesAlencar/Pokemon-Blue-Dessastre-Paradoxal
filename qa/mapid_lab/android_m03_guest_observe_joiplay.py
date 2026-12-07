@@ -574,6 +574,25 @@ def inspect(adb):
                 print("M03_RPG_GUEST_VISUAL_MEDIA_DECLINED scope=disposable", flush=True)
                 remarks.append("declined the RPG Maker Plugin photos/videos prompt")
                 observe()
+        if (remarks and remarks[-1] == "declined the RPG Maker Plugin photos/videos prompt" and
+                seen and (seen[-1][1] or "").endswith(
+                    "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity")):
+            nodes, foreground = snapshot()
+            repeated_prompt = [a for a in nodes if a.get("package") == pc and
+                               a.get("resource-id") == "com.android.permissioncontroller:id/permission_message" and
+                               text_of(a) == "Allow RPG Maker Plugin for JoiPlay to access photos and videos on this device?"]
+            decline_again = [a for a in nodes if a.get("package") == pc and
+                             a.get("resource-id") == "com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button" and
+                             text_of(a) == "Don’t allow" and a.get("enabled") == a.get("clickable") == "true"]
+            if pc + "/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity" in foreground and (
+                    all(a.get("package") == pc for a in nodes) and len(repeated_prompt) == len(decline_again) == 1):
+                tap(decline_again[0])
+                permissions = cmd("shell", "dumpsys", "package", RPG)
+                need(not re.search(r"(?m)^\s*android\.permission\.READ_MEDIA_(?:IMAGES|VIDEO|VISUAL_USER_SELECTED): granted=true\b",
+                                   permissions), "unexpected RPG Maker visual media permission")
+                print("M03_RPG_GUEST_VISUAL_MEDIA_DECLINED_AGAIN scope=disposable", flush=True)
+                remarks.append("declined the observed repeat photos/videos prompt in this guest")
+                observe()
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "menu_verified": False
