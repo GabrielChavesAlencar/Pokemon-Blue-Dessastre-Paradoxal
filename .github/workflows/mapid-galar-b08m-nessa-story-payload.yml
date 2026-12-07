@@ -1,0 +1,33 @@
+name: Galar B08m - inert Nessa story trainer payload
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08m-nessa-story-payload]
+    paths:
+      - 'qa/mapid_lab/galar_b08m_nessa_story_payload*'
+      - '.github/workflows/mapid-galar-b08m-nessa-story-payload.yml'
+permissions:
+  contents: read
+jobs:
+  validate-payload:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08m-nessa-story-payload'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify story payload and execute the pinned Dynamax trainer adapter on five stand-ins
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$(mktemp -d "$RUNNER_TEMP/nessa-payload.XXXXXX")"
+          base=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          for f in pokemon.txt pokemon_forms_gmax.txt trainer_types_CTPBS.txt trainers.txt trainers_story_mode.txt trainers_battle_mode.txt moves.txt items_dynamax.txt; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 4000000 "$base/PBS/$f" -o "$src/$f"
+          done
+          plugin="$base/Plugins/%5BDBK_005%5D%20Dynamax"
+          curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 100000 "$plugin/%5B002%5D%20Editors.rb" -o "$src/dynamax_editors.rb"
+          curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 100000 "$plugin/%5B007%5D%20Dynamax%20Mechanics.rb" -o "$src/dynamax_mechanics.rb"
+          python3 -B qa/mapid_lab/galar_b08m_nessa_source_binding.py "$src"
+          python3 -B qa/mapid_lab/galar_b08m_nessa_story_payload.py "$src"
+          ruby qa/mapid_lab/galar_b08m_nessa_story_payload_schema.rb "$src/dynamax_editors.rb" "$src/candidate_party.json"

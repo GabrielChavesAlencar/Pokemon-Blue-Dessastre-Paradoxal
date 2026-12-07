@@ -1,0 +1,18 @@
+# QA only. Not installed as PBS. This name has no active event binding.
+[GALARIAN_SWSH_NESSA,Nessa,0]
+Items = DYNAMAXBAND
+Pokemon = GOLISOPOD,51
+    Moves = FIRSTIMPRESSION,LIQUIDATION,SWORDSDANCE,SHADOWCLAW
+    NoDynamax = true
+Pokemon = PELIPPER,51
+    Moves = ROOST,AIRSLASH,WATERPULSE,TAILWIND
+    NoDynamax = true
+Pokemon = BARRASKEWDA,52
+    Moves = LIQUIDATION,THROATCHOP,ICEFANG,DRILLRUN
+    NoDynamax = true
+Pokemon = SEAKING,52
+    Moves = SMARTSTRIKE,MEGAHORN,AQUARING,WATERFALL
+    NoDynamax = true
+Pokemon = DREDNAW,53
+    Moves = LIQUIDATION,JAWLOCK,ROCKTOMB,CRUNCH
+    Gigantamax = true
