@@ -1,0 +1,95 @@
+name: "MapID Android integrado - junção de Kanto e Johto a partir das fontes"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-android-integrated-kanto-johto-stage.yml']
+permissions:
+  contents: read
+jobs:
+  kanto-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Montar e juntar Kanto e Johto sem executar Game.exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from scripts.install_game import BASE_COMMIT, install
+          from kanto_reindexed_build import stage_verified as stage_kanto
+          from kanto_reindexed_k06 import stage_verified as stage_celadon
+          from server.ruby_marshal import loads
+
+          root = Path.cwd().resolve()
+          tmp = Path(sys.argv[1]).resolve(strict=True)
+          runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          assert sys.platform == 'linux' and tmp.parent == runner and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          game = root/'game'
+          assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
+          assert subprocess.check_output(['git','--no-replace-objects','-C',game,'rev-parse','HEAD'],text=True).strip() == BASE_COMMIT
+          work = root/'.blue-work'
+          frlg = work/'frlg-source/Essentials FRLG'
+          first, final = work/'kanto-mapid-reindexed-178', work/'kanto-mapid-reindexed-182'
+          receipt, verified = tmp/'blue-mapid-kr04a-kanto.json', tmp/'blue-mapid-kr04c-kanto.json'
+          original = (game/'Data/MapInfos.rxdata').read_bytes()
+          stage_kanto(game, frlg, first, receipt)
+          stage_celadon(frlg, first, final, receipt, verified)
+          idx = loads((final/'Data/MapInfos.rxdata').read_bytes())
+          base = loads(original)
+          assert len(idx) == 389 and len(base) == 207 and set(base) < set(idx)
+          assert all(idx[k] == row for k, row in base.items())
+          assert (game/'Data/MapInfos.rxdata').read_bytes() == original
+          doc = json.loads(verified.read_text())
+          assert doc['total_candidate_maps'] == 182 and doc['base_maps_preserved'] == 207
+          print('MAPID_ANDROID_KANTO_SOURCE_ASSEMBLY_OK maps=182 stock=207 native=false installer=false')
+          from shutil import which
+          from qa.unified_campaign import johto_author_source as johto
+          from johto_lab_census import main as census
+          from johto_lab_projection import main as projection
+          from johto_lab_compose import main as compose
+          from johto_lab_connections import main as connections
+          from integrated_gate_a import stage_verified as combined
+
+          cache = tmp/'blue-mapid-johto-cache'
+          cache.mkdir()
+          archive = johto.acquire(cache)
+          seven = Path(which('7z')).resolve(strict=True)
+          extracted = tmp/'blue-mapid-inert-johto'
+          pack = 'Remastered Kanto Johto Map Pack'
+          source = extracted/pack
+          members = ['MapInfos', *(f'Map{id:03}' for id in range(79,153))]
+          subprocess.run([str(seven),'x',str(archive),f'-o{extracted}',
+                          *(f'{pack}/Data/{name}.rxdata' for name in members),'-y','-bd'],
+                         check=True,timeout=120,stdout=subprocess.DEVNULL)
+          c, p = tmp/'blue-mapid-jr03.json', tmp/'blue-mapid-jr04.json'
+          j, r = tmp/'blue-mapid-jr05-stage', tmp/'blue-mapid-jr05.json'
+          census(source, archive, c)
+          projection(c, p)
+          compose(seven, archive, source, p, j, r)
+          connections(seven, archive, source, j, r, tmp/'blue-mapid-jr06a-connections.txt',
+                      tmp/'blue-mapid-jr06a.json')
+          combined(tmp)
+          actual = loads((tmp/'blue-mapid-ia01-stage/Data/MapInfos.rxdata').read_bytes())
+          assert set(actual) == set(idx) | set(range(1000,1074))
+          assert len(actual) == 463 and all(actual[k] == row for k, row in base.items())
+          assert original == (game/'Data/MapInfos.rxdata').read_bytes()
+          print('MAPID_ANDROID_KANTO_JOHTO_SOURCE_UNION_OK stock=207 kanto=182 johto=74 reserved_elm=false native=false installer=false')
+          PY
