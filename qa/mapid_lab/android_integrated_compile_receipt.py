@@ -1,0 +1,340 @@
+"""Read-only proof boundary for a future owned JoiPlay compile/finalize command.
+
+Expected manifests must come from the caller's owned preparation and guarded
+compiler, not from a retrospective scan of arbitrary selected files. This
+verifies protocol and data, not engine origin, gameplay or installability.
+"""
+from contextlib import contextmanager
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import unicodedata
+import zlib
+
+from qa.mapid_lab.android_integrated_compile_boundary import (
+    ERROR, PREFIX, RECEIPT, REQUEST, STAGE,
+)
+from qa.mapid_lab.android_integrated_script_bridge import entries
+from scripts.android.early_input import verify as verify_early_input
+from scripts.mapid_windows.physical_prologue_package import verify_compiled_prologue_controls
+from server.ruby_marshal import RubyObject, loads
+
+CHANNEL = "android-mapid-integrated-compile"
+SOURCE = "Data/blue-mapid-android-integrated-source-manifest.json"
+OWNER = "Data/blue-mapid-android-integrated-compile-owner.json"
+OUTPUT = "Data/blue-mapid-android-integrated-compile-outputs.json"
+ENGINE_REQUEST = "Data/blue-compile-request.txt"
+CACHE = "Data/PluginScripts.rxdata"
+METADATA = "Data/map_metadata.dat"
+CONNECTIONS = "Data/map_connections.dat"
+COMPILED_OUTPUTS = frozenset((CACHE, METADATA, CONNECTIONS))
+COUNTS = (42, 2, 2, 1, 20)
+INDEX = "Data/MapInfos.rxdata"
+ARCHIVE = "Data/Scripts.rxdata"
+OVERLAY = "Data/blue-mapid-ib04k-overlay/"
+KALOS_OPENING = frozenset(range(5000, 5011))
+SLOTS = [(1, 999, 182), (1000, 1999, 75), (2000, 2999, 211),
+         (3000, 3999, 144), (4000, 4999, 7), (5000, 5999, 165),
+         (9000, 9999, 207)]
+PRIMARY = frozenset((
+    "Game.exe", "Game.ini", "mkxp.json", INDEX, "Data/Tilesets.rxdata",
+    "Data/blue-mobile.txt", "Data/blue-mapid-setup-compile.rb",
+    "Data/blue-mapid-ia02-johto-connections.txt", "Data/blue-mapid-elm-metadata.txt",
+    "Data/blue-mapid-ib04-hoenn-metadata.txt", "Data/blue-mapid-hoenn-start-metadata.txt",
+    "Data/blue-mapid-ib04-unova-encounters.txt", OVERLAY + "config.dat",
+))
+BINDINGS = {"mobile": "Mobile.rb", "region_start": "RegionStart.rb",
+            "region_travel": "RegionTravel.rb", "title": "TitleKanto.rb"}
+RESERVED = COMPILED_OUTPUTS | {
+    SOURCE, OWNER, OUTPUT, ENGINE_REQUEST, ARCHIVE, REQUEST, RECEIPT, STAGE, ERROR,
+}
+HEX = re.compile(r"[0-9a-f]{64}\Z")
+TOKEN = re.compile(r"[0-9a-f]{32}\Z")
+REV = re.compile(r"[0-9a-f]{40}\Z")
+MAP = re.compile(r"Map([0-9]+)\.rxdata\Z", re.I)
+_DIR = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY | os.O_CLOEXEC
+_FILE = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+MAX_RUBY = 32_000_000
+MAX_FILE = 256_000_000
+MAX_SOURCE = 12_000_000
+MAX_PLUGIN_SOURCE = 4_000_000
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def canonical_json(doc):
+    """Interoperable ASCII receipt format used for scope hashing."""
+    return (json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                       allow_nan=False) + "\n").encode("ascii")
+
+
+def record(raw):
+    return {"size": len(raw), "sha256": sha256(raw).hexdigest()}
+
+
+def schema(obj, fields, label):
+    require(type(obj) is dict and obj.keys() == set(fields.split()) and
+            type(obj["schema"]) is int and obj["schema"] == 1, "invalid " + label + " schema")
+
+
+def valid_record(obj, minimum=1, maximum=MAX_FILE):
+    require(type(obj) is dict and obj.keys() == {"size", "sha256"} and
+            type(obj["size"]) is int and minimum <= obj["size"] <= maximum and
+            type(obj["sha256"]) is str and HEX.fullmatch(obj["sha256"]), "invalid file attestation")
+
+
+def asset_path(path):
+    require(type(path) is str and path == unicodedata.normalize("NFC", path) and
+            not any(ord(c) < 32 or c in '\\:*?"<>|' for c in path), "unsafe asset path")
+    parts = path.split("/")
+    require(all(part and part not in {".", ".."} and not part.endswith((" ", ".")) and
+                not part.startswith(".")
+                for part in parts) and not path.casefold().endswith(".sav") and
+            not any(re.fullmatch(r"(?:game(?:[0-9_ -].*)?|save(?:[0-9_ -].*)?|savedata)\.(?:rxdata|dat)", part, re.I) for part in parts) and
+            not any(re.fullmatch(r"(?:save|saves|savedata|.*[-_]saves?)",part,re.I) for part in parts) and
+            (path in {"Game.exe", "Game.ini", "mkxp.json"} or
+             (len(parts) >= 2 and parts[0] in {"Data", "PBS", "Plugins", "Graphics", "Audio", "Fonts"})),
+            "unsafe or protected asset path")
+    return path
+
+
+def map_file(mid):
+    return f"Map{mid:03d}.rxdata"
+
+
+def validate_source(source):
+    schema(source, "schema channel revision baseline_ids files plugin_bindings", "source")
+    require(source["channel"] == CHANNEL and type(source["revision"]) is str and
+            REV.fullmatch(source["revision"]), "unexpected compile source edition")
+    baseline = source["baseline_ids"]
+    require(type(baseline) is list and len(baseline) == 990 and all(type(i) is int for i in baseline) and
+            baseline == sorted(set(baseline)) and 1074 not in baseline, "invalid baseline map IDs")
+    ids = set(baseline) | {1074}
+    require(all(sum(low <= i <= high for i in ids) == count for low, high, count in SLOTS) and
+            {1002, 2000, 2004, 3000, 3002, 3004, 3009, 4002, 9001, 9032, *KALOS_OPENING} <= ids,
+            "unexpected regional map ID ownership")
+    files = source["files"]
+    require(type(files) is dict and len(files) <= 65_536, "invalid source asset inventory")
+    folds = set()
+    reserved = {path.casefold() for path in RESERVED}
+    for path, meta in files.items():
+        key = asset_path(path).casefold()
+        valid_record(meta)
+        require(key not in folds and key not in reserved, "duplicate or reserved source asset")
+        folds.add(key)
+    expected_maps = {"Data/" + map_file(mid) for mid in ids}
+    named_maps = {p for p in files if p.rsplit("/", 1)[0] == "Data" and MAP.fullmatch(p.split("/")[-1])}
+    require(named_maps == expected_maps and
+            PRIMARY | {OVERLAY + map_file(i) for i in KALOS_OPENING} <= files.keys(),
+            "source inventory lacks exact compile inputs")
+    for path in folds:
+        parts = path.split("/")
+        require(not any("/".join(parts[:i]) in folds for i in range(1, len(parts))),
+                "file used as directory")
+    bindings = source["plugin_bindings"]
+    require(type(bindings) is dict and bindings.keys() == BINDINGS.keys(), "missing required plugin bindings")
+    found = set()
+    for key, info in bindings.items():
+        require(type(info) is dict and info.keys() == {"plugin", "source"}, "invalid plugin source binding")
+        name, rel = info["plugin"], info["source"]
+        require(type(name) is str and 1 <= len(name) <= 160 and not any(ord(c) < 32 for c in name) and
+                type(rel) is str and rel.startswith("Plugins/") and rel.rsplit("/", 1)[-1] == BINDINGS[key] and
+                rel in files and (name, BINDINGS[key]) not in found, "invalid required plugin source")
+        found.add((name, BINDINGS[key]))
+    return ids
+
+
+def validate_owner(source, owner):
+    schema(owner, "schema channel nonce scope_digest compiler before_outputs", "owner")
+    require(owner["channel"] == CHANNEL and type(owner["nonce"]) is str and
+            TOKEN.fullmatch(owner["nonce"]) and owner["scope_digest"] == record(canonical_json(source))["sha256"],
+            "wrong owner nonce or source scope")
+    valid_record(owner["compiler"], maximum=MAX_RUBY)
+    previous = owner["before_outputs"]
+    require(type(previous) is dict and previous.keys() == COMPILED_OUTPUTS, "invalid prior output manifest")
+    for meta in previous.values():
+        if meta is not None:
+            valid_record(meta, maximum=MAX_RUBY)
+
+
+def validate_output(owner, output):
+    schema(output, "schema nonce scope_digest counts files", "output")
+    require(output["nonce"] == owner["nonce"] and output["scope_digest"] == owner["scope_digest"] and
+            type(output["counts"]) is list and all(type(x) is int for x in output["counts"]) and
+            tuple(output["counts"]) == COUNTS, "wrong output nonce, scope or compiler counts")
+    files = output["files"]
+    require(type(files) is dict and files.keys() == COMPILED_OUTPUTS, "missing exact compiled output inventory")
+    for path, meta in files.items():
+        valid_record(meta, maximum=MAX_RUBY)
+        require(meta != owner["before_outputs"][path], "compiler output is only its source preimage")
+
+
+@contextmanager
+def directory(path):
+    require(path.is_absolute() and ".." not in path.parts, "compile root must be an absolute owned path")
+    fd = os.open("/", _DIR)
+    try:
+        for part in path.parts[1:]:
+            following = os.open(part, _DIR, dir_fd=fd)
+            os.close(fd)
+            fd = following
+        yield fd
+    finally:
+        os.close(fd)
+
+
+@contextmanager
+def parent(root, relative):
+    parts = asset_path(relative).split("/")
+    here = os.dup(root)
+    try:
+        for part in parts[:-1]:
+            following = os.open(part, _DIR, dir_fd=here)
+            os.close(here)
+            here = following
+        yield here, parts[-1]
+    finally:
+        os.close(here)
+
+
+def observe(root, path, expected, *, keep=False):
+    minimum = expected["size"]
+    with parent(root, path) as (directory_fd, leaf):
+        file_fd = os.open(leaf, _FILE, dir_fd=directory_fd)
+        with os.fdopen(file_fd, "rb") as source:
+            st = os.fstat(source.fileno())
+            require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, "nonregular or linked file: " + path)
+            require(st.st_size == minimum, "attested file size differs: " + path)
+            digest = sha256()
+            size = 0
+            chunks = []
+            while block := source.read(1024 * 1024):
+                size += len(block)
+                require(size <= minimum, "attested file changed while reading: " + path)
+                digest.update(block)
+                if keep:
+                    chunks.append(block)
+            require(size == minimum and digest.hexdigest() == expected["sha256"],
+                    "attested file digest differs: " + path)
+            end = os.fstat(source.fileno())
+            now = os.stat(leaf, dir_fd=directory_fd, follow_symlinks=False)
+            fingerprint = lambda s: (s.st_dev, s.st_ino, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+            require(fingerprint(st) == fingerprint(end) == fingerprint(now),
+                    "attested file was replaced while reading: " + path)
+            return b"".join(chunks) if keep else None
+
+
+def absent(root, path):
+    with parent(root, path) as (fd, leaf):
+        try:
+            os.stat(leaf, dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            return
+    raise ValueError("unexpected or unfinished compile marker: " + path)
+
+
+def physical_inventory(root, ids):
+    with parent(root, INDEX) as (fd, _):
+        found = {n for n in os.listdir(fd) if MAP.fullmatch(n)}
+    require(found == {map_file(i) for i in ids}, "actual map archives differ from the physical inventory")
+
+
+def validate_compiler_archive(archive, owner):
+    verify_early_input(archive)
+    main = [r[2] for r in entries(archive) if r[1] == b"Main"]
+    scope = owner["nonce"] + "," + owner["scope_digest"]
+    guard = f'File.file?("{REQUEST}") && File.binread("{REQUEST}") == "{scope}" && File.basename(Dir.pwd) == "{PREFIX}{owner["nonce"]}"'.encode("ascii")
+    require(len(main) == 1 and b"# MOBILE_MAPID_ISOLATED_COMPILE" in main[0] and main[0].count(guard) == 2,
+            "compiler archive lacks the exact owned Android boundary")
+
+
+def validate_cache(raw, bindings, sources):
+    rows = loads(raw)
+    require(type(rows) is list and 1 <= len(rows) <= 2_000, "compiled plugin cache is empty or malformed")
+    names, matched = set(), set()
+    expected = {(row["plugin"].encode("utf8"), BINDINGS[key].encode("ascii")): key
+                for key, row in bindings.items()}
+    budget = 128_000_000
+    for row in rows:
+        require(type(row) is list and len(row) == 3 and type(row[0]) is bytes and
+                row[0] and row[0] not in names and type(row[2]) is list and len(row[2]) <= 8_000,
+                "malformed or duplicate compiled plugin row")
+        names.add(row[0])
+        scripts = set()
+        for pair in row[2]:
+            require(type(pair) is list and len(pair) == 2 and type(pair[0]) is bytes and
+                    pair[0] and pair[0] not in scripts and type(pair[1]) is bytes and pair[1],
+                    "malformed or duplicate compiled script")
+            scripts.add(pair[0])
+            inflate = zlib.decompressobj()
+            try:
+                script = inflate.decompress(pair[1], MAX_PLUGIN_SOURCE + 1)
+            except zlib.error as exc:
+                raise ValueError("invalid compiled plugin zlib payload") from exc
+            budget -= len(script)
+            require(len(script) <= MAX_PLUGIN_SOURCE and budget >= 0 and inflate.eof and
+                    not inflate.unconsumed_tail and not inflate.unused_data,
+                    "invalid compiled plugin zlib boundary")
+            key = expected.get((row[0], pair[0]))
+            if key is not None:
+                require(script.replace(b"\r\n", b"\n") == sources[key].replace(b"\r\n", b"\n"),
+                        "compiled plugin differs from the attested source: " + key)
+                matched.add(key)
+    require(matched == bindings.keys(), "compiled plugin cache lacks required Android and regional scripts")
+
+
+def verify_compile_receipt(root, expected_source, expected_owner, expected_output):
+    """Verify already attested bytes and structure; never write, launch or promote."""
+    ids = validate_source(expected_source)
+    validate_owner(expected_source, expected_owner)
+    validate_output(expected_owner, expected_output)
+    root = Path(root)
+    nonce = expected_owner["nonce"]
+    scope = expected_owner["scope_digest"]
+    require(root.name == PREFIX + nonce, "selected directory is not the owned Android compiler")
+    with directory(root) as fd:
+        for path, attest in ((SOURCE, expected_source), (OWNER, expected_owner), (OUTPUT, expected_output)):
+            raw = canonical_json(attest)
+            require(len(raw) <= MAX_SOURCE, "receipt exceeds size limit")
+            observe(fd, path, record(raw))
+        absent(fd, ENGINE_REQUEST)
+        absent(fd, ERROR)
+        observe(fd, REQUEST, record((nonce + "," + scope).encode("ascii")))
+        observe(fd, STAGE, record(b"geography"))
+        observe(fd, RECEIPT, record((nonce + "," + scope + "," + ",".join(map(str, COUNTS))).encode("ascii")))
+        physical_inventory(fd, ids)
+
+        files = expected_source["files"]
+        bindings = expected_source["plugin_bindings"]
+        retained = {INDEX, *(record["source"] for record in bindings.values())}
+        mutable = {"Data/" + map_file(mid): OVERLAY + map_file(mid) for mid in KALOS_OPENING}
+        sources = {}
+        for path, meta in files.items():
+            actual = files[mutable[path]] if path in mutable else meta
+            if path in mutable:
+                require(actual != meta, "Kalos overlay must not equal its unmounted terrain")
+            if path in retained:
+                valid_record(actual, maximum=MAX_RUBY if path == INDEX else MAX_PLUGIN_SOURCE)
+            raw = observe(fd, path, actual, keep=path in retained)
+            if raw is not None:
+                sources[path] = raw
+        validate_compiler_archive(observe(fd, ARCHIVE, expected_owner["compiler"], keep=True), expected_owner)
+        out = {path: observe(fd, path, meta, keep=True) for path, meta in expected_output["files"].items()}
+        geometry = verify_compiled_prologue_controls(
+            before_ids=expected_source["baseline_ids"], game_index=sources[INDEX],
+            physical_ids=sorted(ids), metadata_bytes=out[METADATA], connection_bytes=out[CONNECTIONS],
+        )
+        metadata = loads(out[METADATA])
+        require(all(type(mid) is int and mid in ids and isinstance(row, RubyObject) and
+                    row.name == "GameData::MapMetadata" and row.attrs.get("@id") == mid
+                    for mid, row in metadata.items()), "compiled metadata contains an unowned or incompatible entry")
+        validate_cache(out[CACHE], bindings, {key: sources[row["source"]] for key, row in bindings.items()})
+    return {**geometry, "source_scope": scope, "compiler_receipt_structure_valid": True,
+            "verified_compiled_files": sorted(out), "verifies_native_play": False,
+            "verifies_engine_provenance": False, "installable": False}
