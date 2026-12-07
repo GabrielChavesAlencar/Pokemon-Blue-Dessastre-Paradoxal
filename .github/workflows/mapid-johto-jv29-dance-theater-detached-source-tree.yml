@@ -1,0 +1,42 @@
+name: Johto JV29 - compose and verify the detached theater source pack
+on:
+  push:
+    branches: [qa/mapid-johto-jv29-dance-theater-detached-source-tree]
+    paths:
+      - 'qa/mapid_lab/johto_jv29_source_tree.py'
+      - 'qa/mapid_lab/johto_jv29_no_mount_guard.rb'
+      - '.github/workflows/mapid-johto-jv29-dance-theater-detached-source-tree.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv29-dance-theater-detached-source-tree'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+      - name: Verify source composition and refusal to call battle or reward without an installed target
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/jv29-source.XXXXXX")"
+          python3 -m venv "$RUNNER_TEMP/jv29-venv"
+          "$RUNNER_TEMP/jv29-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          dd=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          cd "$tmp"
+          get() { curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 3000000 "$1" -o "$2"; }
+          for png in NPC_HGSS_Gentleman.png NPC_HGSS_Kimono_Girl.png NPC_HGSS_Rocket_Grunt_Man.png; do
+            get "$dd/Graphics/Characters/$png" "$png"
+          done
+          get "$dd/Graphics/Trainers/JOHTOIAN_HGSS_ROCKET_GRUNT_MAN.png" JOHTOIAN_HGSS_ROCKET_GRUNT_MAN.png
+          get 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/6492247e195b9e9df5f8c2c49e60491395bc032d/scripts/regions/JohtoEcruteak.rb' jv23.rb
+          get 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/940d9099538d2efebab68037f18875e336a3a80d/qa/mapid_lab/galar_b05e_kanto_interior_role_observation.json' kanto-interior-receipt.json
+          cd "$GITHUB_WORKSPACE"
+          PYTHONPATH="$PWD" "$RUNNER_TEMP/jv29-venv/bin/python" -B qa/mapid_lab/johto_jv29_source_tree.py "$tmp"
