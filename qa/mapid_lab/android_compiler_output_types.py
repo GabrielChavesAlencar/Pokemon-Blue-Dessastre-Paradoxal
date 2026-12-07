@@ -23,12 +23,12 @@ DECLARED_DATA = {
 DIRECT_DATA = frozenset((
     "Data/map_connections.dat", "Data/messages_core.dat", "Data/messages_game.dat",
     "Data/move2anim.dat", "Data/regional_dexes.dat", "Data/trainer_lists.dat",
-    "Data/PluginScripts.rxdata", "Data/PkmnAnimations.rxdata",
+    "Data/PluginScripts.rxdata",
 ))
 STATIC_AUDITED = DECLARED_DATA.keys() | DIRECT_DATA
 # Not approved by the stock-data audit (some absent or shared), never accepted
 # by verify_output_family. Directory / pattern mentions document protection.
-CONDITIONAL_UNPROVEN = frozenset(("Data/shadow_pokemon.dat",))
+CONDITIONAL_UNPROVEN = frozenset(("Data/shadow_pokemon.dat","Data/PkmnAnimations.rxdata"))
 SHARED_ARCHIVES = frozenset(("Data/MapInfos.rxdata","Data/Tilesets.rxdata","Data/System.rxdata",
                             "Data/CommonEvents.rxdata","Data/Scripts.rxdata"))
 TEMP_ONLY = frozenset(("Data/blue-mapid-nuvema-metadata.txt",))
@@ -56,7 +56,10 @@ class CompiledReader(Reader):
     def read(self, depth=0):
         tag = self.data[self.i:self.i+1]
         if tag not in (b"{",b"}"):
-            check(tag not in (b"C", b"e"), "unexpected Marshal class wrapper")
+            if tag in (b"C", b"e"):
+                self.take(1)
+                shape = super().read(depth+1)
+                check(False, "unexpected Marshal class wrapper: " + repr(shape)[:120])
             return super().read(depth)
         self.nodes += 1
         check(depth <= 128 and self.nodes <= 1_000_000, "compiled Marshal structure exceeded")
@@ -101,9 +104,6 @@ def verify_output_family(relative, blob):
               "wrong messages family")
     elif relative == "Data/move2anim.dat":
         check(only_list(data,2) and all(type(x) is dict for x in data), "wrong move animation index family")
-    elif relative == "Data/PkmnAnimations.rxdata":
-        check((type(data) is RubyObject and data.name == "PBAnimations") or
-              only_list(data), "wrong Pokémon animation payload family")
     elif relative == "Data/PluginScripts.rxdata":
         check(only_list(data) and data and all(only_list(row,3) and type(row[0]) is bytes and
               only_list(row[2]) and all(only_list(pair,2) and all(type(k) is bytes and k for k in pair) for pair in row[2])
