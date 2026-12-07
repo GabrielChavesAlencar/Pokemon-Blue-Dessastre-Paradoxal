@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 
-PINNED_REVISION = "a8a9d3ae47053549c7d8bc82824849c1e083a7e9"
+PINNED_REVISION = "eb57080595ac4ef7ddf78877e4a9756185e4810a"
 ORIGIN = "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal.git"
 ENTRY = "qa.mapid_lab.android_integrated_termux_launcher"
 PROTOCOL = "1"
