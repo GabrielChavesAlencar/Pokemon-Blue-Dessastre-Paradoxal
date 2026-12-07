@@ -1,0 +1,7 @@
+# A08a · Praça e fachada fechada do Treasure Eatery, Medali
+
+A [captura do mapa do jogo](https://archives.bulbagarden.net/w/index.php?title=File:Paldea_Medali_Map.png&oldid=830270), a [vista da cidade no jogo](https://archives.bulbagarden.net/wiki/File:Medali.png) e o [texto oficial sobre Medali e Larry](https://www.pokemon.com/uk/features/reminisce-on-pokemon-scarlet-and-pokemon-violet-with-the-pokemon-tcg) dão contexto. A escala, coordenadas, ruas, estampas de telhado e praça são uma composição própria na paleta Outside de Kanto validada em A07a; nenhuma mídia ou geometria dessas referências foi copiada.
+
+Estudo isolado de 58×40 para a reserva C10/8009, com uma praça de pedestres, fachada inerte do Treasure Eatery, fachada de Centro e duas frentes comerciais sem interiores. A porta do restaurante é apenas um tile de fachada, com um local seco onde o jogador poderia ficar no futuro; não existe porta executável, NPC, prova do pedido, batalha ou recompensa. Os dois pontos de borda ficam fechados, sem coordenadas de ligação. A Província Oeste (Área 3) 8020 e Zero Gate 8050 permanecem referências distintas, sem acesso fornecido pela praça. A etapa de pista/pedido secreto e a luta de Larry precisam de contrato próprio separado da Elite; não se contam como implementadas.
+
+A prova Ubuntu compara passabilidade de ida e volta, guardas de reserva, ausência de acessos, quatro fachadas e round-trip das três camadas em memória, com regressões A07c–h. Nenhum Save/MapInfos, evento, transferência, instalação, publicação, ID ou teste nativo.
