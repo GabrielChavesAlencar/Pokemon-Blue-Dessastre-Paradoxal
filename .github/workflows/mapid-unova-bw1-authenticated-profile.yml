@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/mapid-unova-bw1-authenticated-profile.yml'
       - 'qa/unova_campaign/mapid_bianca_auth_source.py'
+      - 'qa/unova_campaign/mapid_bianca_compile_preflight.py'
 permissions:
   contents: read
 jobs:
@@ -213,6 +214,8 @@ jobs:
           print('MAPID_ANDROID_990_BASELINE_WITH_DECADES_REINDEX_OK maps=990 starter_join_pending=true native=false installer=false')
           sys.path.insert(0,str(Path(os.environ['GITHUB_WORKSPACE']).resolve()/'qa/unova_campaign'))
           from mapid_bianca_auth_source import assemble
-          print('UNOVA_AUTHENTICATED_991_TO_992_PROVIDER_APPLIED_SOURCE_ONLY',
-                json.dumps(assemble(root,tmp,mounted,archive,seven,spec,projected),sort_keys=True))
+          source_facts = assemble(root,tmp,mounted,archive,seven,spec,projected)
+          print('UNOVA_AUTHENTICATED_991_TO_992_PROVIDER_APPLIED_SOURCE_ONLY',json.dumps(source_facts,sort_keys=True))
+          from mapid_bianca_compile_preflight import preflight
+          print('UNOVA_EXACT_992_COMPILER_PREFLIGHT_OK',json.dumps(preflight(mounted,tmp,projected,source_facts),sort_keys=True))
           PY
