@@ -57,7 +57,7 @@ def proven_private_blank(before,image,used):
            and all(a[i]==0 for a in before) and image.crop(picture_box(i)).tobytes()==blank),None)
 
 
-def make_clone(cache,foyer):
+def make_clone(cache,foyer,*,detached_asset_sink=None):
     src=loads(raw.exact(cache,raw.TILES))[3]
     flags,priorities,tags,image=raw.palette(cache)
     before=(flags,priorities,tags)
@@ -119,6 +119,8 @@ def make_clone(cache,foyer):
           "stock tile, terrain, priority or unrelated original palette metadata changed")
     check(src.attrs["@id"]==3 and table_values(src.attrs["@passages"])[1][ORIGINAL_WALL]==15,
           "private clone touched donor")
+    if detached_asset_sink is not None:
+        detached_asset_sink(serialize(candidate),png)
     return tile,before,aft,image.size,extended.size,sha256(png).hexdigest(),reuse
 
 
