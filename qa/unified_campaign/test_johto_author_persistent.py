@@ -64,7 +64,8 @@ class PersistentJohtoSource(unittest.TestCase):
         self.assertEqual(ok.read_bytes(),wrong)
 
     def test_even_exact_legacy_bytes_not_adopted_into_unowned_cache(self):
-        self.expected.parent.mkdir(parents=True,mode=0o700)
+        self.key_parent.mkdir(mode=0o700)
+        self.expected.parent.mkdir(mode=0o700)
         self.expected.write_bytes(self.raw)
         self.expected.chmod(0o600)
         with self.assertRaisesRegex(author.SourceError,"sem recibo"):
