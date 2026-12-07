@@ -53,7 +53,10 @@ def select_globals(profile, metadata)
   $PokemonGlobal = metadata
 end
 
-class NativeProfile; end
+class NativeProfile
+  # Same trivial reader declared on the stock Player::Pokedex.
+  attr_reader :accessible_dexes
+end
 class NativeGlobal
   attr_accessor :pokedexDex, :pokedexIndex
 end
