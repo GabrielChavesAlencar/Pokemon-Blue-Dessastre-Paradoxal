@@ -1,0 +1,44 @@
+name: Johto JV24 - actual preview path and Dance Theater mount boundary
+on:
+  push:
+    branches: [qa/mapid-johto-jv24-ecruteak-actual-stage-applicability]
+    paths:
+      - 'qa/mapid_lab/johto_jv24_ecruteak_actual_stage.py'
+      - '.github/workflows/mapid-johto-jv24-ecruteak-stage.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv24-ecruteak-actual-stage-applicability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            scripts/regions
+            scripts/mapid_windows
+            data/regions
+            server
+      - name: Stage only exact source-authored preview, never compile or launch
+        shell: bash
+        run: |
+          set -euo pipefail
+          home="$(mktemp -d "$RUNNER_TEMP/jv24-XXXXXX")"
+          mkdir "$home/game"
+          git -C "$home/game" init -q
+          git -C "$home/game" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$home/game" config remote.origin.promisor true
+          git -C "$home/game" config remote.origin.partialclonefilter blob:none
+          git -C "$home/game" sparse-checkout set --no-cone '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' '/Graphics/Autotiles/water2.png' '/Graphics/Autotiles/Waterfall2.png' '/Graphics/Autotiles/Tall Grass.png'
+          git -C "$home/game" -c http.version=HTTP/1.1 fetch -q --no-tags --depth=1 --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$home/game" -c http.version=HTTP/1.1 checkout -q --detach FETCH_HEAD
+          [[ "$(git -C "$home/game" rev-parse HEAD)" == ff6091b23603b3298ad72a7584b02a51e1d01c0e ]]
+          source=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal
+          curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 40000 "$source/11f8c81700e617dc778f5730cd1f686ac5196dfb/scripts/regions/JohtoEcruteak.rb" -o "$home/main.rb"
+          curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 40000 "$source/6492247e195b9e9df5f8c2c49e60491395bc032d/scripts/regions/JohtoEcruteak.rb" -o "$home/jv23.rb"
+          command -v 7z openssl
+          PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv24_ecruteak_actual_stage.py "$home" "$home/main.rb" "$home/jv23.rb"
