@@ -11,6 +11,43 @@ module AlolaHomeNative
   EVENT=AlolaStarterEvent
   SPRITE="Object ball"
 
+  # The authenticated Kanto fixture deliberately selects Kanto in its own
+  # SaveData hook. Compose a one-shot QA spawn *after* that hook and *before*
+  # the map factory, rather than changing any installed region policy or faking
+  # new game with setup/moveto. Visitor and cold-load processes never enable it.
+  module IsolatedHomeSpawn
+    def load_new_game_values(*args,**opts,&block)
+      result=super
+      AlolaHomeNative.set_fixture_home_after_native_values
+      result
+    end
+  end
+
+  def self.set_fixture_home_after_native_values
+    return unless @spawn_fixture
+    need($data_system.start_map_id==278 && $PokemonGlobal && $player.party.empty?,
+         "unexpected stock regional selection or initialized player")
+    $data_system.start_map_id=6027
+    $data_system.start_x=4
+    $data_system.start_y=3
+    @spawn_fixture=false
+    @spawn_calls+=1
+  end
+
+  def self.start_isolated_home
+    need(defined?(BlueRegionStart::SaveValues) &&
+      SaveData.singleton_class.ancestors.include?(BlueRegionStart::SaveValues),
+      "expected the pinned regional new-game hook")
+    SaveData.singleton_class.prepend(IsolatedHomeSpawn)
+    @spawn_fixture=true
+    @spawn_calls=0
+    Game.start_new
+    need(@spawn_calls==1 && $data_system.start_map_id==278,
+         "home spawn was not one-shot or changed the stock map configuration")
+  ensure
+    @spawn_fixture=false
+  end
+
   def self.need(ok,line)
     raise line unless ok
   end
@@ -117,10 +154,7 @@ module AlolaHomeNative
   def self.grant_case(saves,nonce,species,slot)
     chosen=AlolaStarterTransaction::STARTERS.index(species)
     # Do not reuse the visitor process or its loaded SaveData values.
-    $data_system.start_map_id=6027
-    $data_system.start_x=4
-    $data_system.start_y=3
-    Game.start_new
+    start_isolated_home
     need(position==[6027,4,3],"starter new game began at #{position.inspect}, expected the Alola house")
     need($player.party.empty? && EVENT.receipt.nil?,"starter new game already has party or receipt")
     need(EVENT.begin_journey(chosen==1 ? "ULTRA_MOON" : "ULTRA_SUN",nonce),
