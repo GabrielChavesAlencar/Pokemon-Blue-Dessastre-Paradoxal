@@ -106,3 +106,9 @@ AL01m aprovada no [Windows #47916642554](https://github.com/GabrielChavesAlencar
 ### AL01n — desafio da escola, regra Ruby independente
 
 Partindo do [contrato histórico da escola](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/faa3d921eb323b6420fa4e9b81ae5df12fb9d13b/qa/mapid_lab/alola_school_usum_contract.py), a nova política exige Hiromi, Joey e Mia antes de Joseph e os quatro antes de Emily. O contragolpe segue o inicial original registrado, não a equipe atual. Testes previstos: elenco original, forma Alola de Grimer, perdas, tentativas repetidas, identidade da luta e reabertura em memória. Não é teste de save no jogo. A escola 6030 é o pátio: o interior, as duas portas e os atores seguem desativados. Este trabalho não depende de abrir a ponte; o roteiro distribuído continua fechado.
+
+AL01n passou no [Actions #47925226100](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47925226100), 3 testes Ruby e 176 verificações, incluindo ordem, as três variantes de Emily, reabertura em memória e rejeição de luta alheia.
+
+### AL01o — primeiro desafio nativo completo em ambiente de ensaio
+
+O teste Windows tenta o recorte inteiro de cinco batalhas nativas com Rowlet, verifica o elenco original dos alunos, o contragolpe Litten da professora, duas ações fora de ordem e uma tentativa duplicada. Os atores de ensaio usam tipo de treinador disponível e sprite transparente; Mia e Emily são exercitadas no mapa neutro 6030, **não** em um interior da escola. As duas portas permanecem fechadas e não há integração, viagem normal, total de três iniciais nem prêmio. A barreira de escala atua somente na dupla identidade ator/luta e na cópia do runner. Não há resultado no motor antes do workflow.

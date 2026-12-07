@@ -1,0 +1,223 @@
+# frozen_string_literal: true
+require_relative "alola_starter_logic_native"
+require_relative "alola_school_progress"
+
+# Closed neutral fixture: these actors are test harness actors, not the pátio
+# roster placement or the original school's interior.
+module AlolaSchoolBattleProbe
+  MAP = 6030
+  STAND = [MAP,17,17].freeze
+  MARK = "ALOLA_AL01O_SCHOOL_NATIVE_ROSTER_ORDER_OK"
+  ORDER = [:hiromi,:joey,:mia,:joseph,:emily].freeze
+  TEST_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
+
+  def self.need(ok, message); raise message unless ok; end
+  def self.active?; @active.equal?(true); end
+  def self.position; [$game_map.map_id,$game_player.x,$game_player.y]; end
+
+  # Only the two pinned scalers in the disposable game use this guard. Their
+  # initializers otherwise clone/balance the trainer and hide the exact roster.
+  def self.keep_school_roster?(layer,battle,args)
+    return false unless active? && position == STAND && @actors[@current] &&
+      pbMapInterpreter.get_self.equal?(@actors[@current]) &&
+      args[4].is_a?(Array) && args[4].length == 1 && args[4][0].equal?(@trainer) &&
+      args[2].is_a?(Array) && args[2].length == 1 && args[2][0].equal?(@foe)
+    need([:campaign,:story].include?(layer) && !@layers.include?(layer) &&
+      (@guard_battle.nil? || @guard_battle.equal?(battle)), "school roster guard repeated or drifted")
+    @guard_battle = battle
+    @layers << layer
+    true
+  end
+
+  module Witness
+    def pbStartBattle(battle)
+      super
+      AlolaSchoolBattleProbe.started(battle)
+    end
+
+    def pbCommandMenu(*); 0; end
+    def pbDisplayConfirmMessage(*); false; end
+    def pbDisplayPausedMessage(text,&animation); pbDisplayMessage(text,true,&animation); end
+
+    def pbFightMenu(index,*)
+      slot = @battle.battlers[index].moves.index { |m| m && m.id == :TACKLE }
+      AlolaSchoolBattleProbe.need(!slot.nil? && (yield slot),"native school move was unavailable")
+      AlolaSchoolBattleProbe.command(@battle)
+    end
+
+    def pbEndBattle(decision)
+      AlolaSchoolBattleProbe.ended(@battle,decision)
+      super
+    end
+  end
+
+  module SceneAdapter
+    def create_battle_scene
+      scene = super
+      AlolaSchoolBattleProbe.active? ? scene.extend(Witness) : scene
+    end
+  end
+
+  def self.started(battle)
+    need(@guard_battle.equal?(battle) && @layers.sort == [:campaign,:story] &&
+      battle.trainerBattle? && Array(battle.opponent) == [@trainer],"not the owned school trainer")
+    party = battle.pbParty(1).compact
+    need(party.length == 1 && party[0].equal?(@foe),"school opponent changed during setup")
+    roster = @current == :emily ? [@foe.species,@foe.level] :
+      [@foe.species,@foe.form,@foe.level,@foe.item_id]
+    battle.moneyGain = false
+    battle.expGain = false
+    need(@rule.start(student:@current,actor:@actors[@current],battle:battle,foe:@foe,roster:roster),
+      "wrong native school roster #{roster.inspect}")
+    @battle = battle
+  end
+
+  def self.command(battle)
+    need(@battle.equal?(battle) && @turns < 24,"invalid school battle input")
+    @turns += 1
+  end
+
+  def self.ended(battle, raw)
+    need(@battle.equal?(battle) && @turns > 0 && raw == battle.decision,
+      "unowned school battle decision")
+    @ending = raw
+  end
+
+  def self.callback(decision, can_lose)
+    return unless active?
+    need(can_lose.equal?(true) && decision == @ending && @callback.nil? && position == STAND,
+      "missing owned native school callback")
+    @callback = decision
+  end
+
+  def self.interact
+    ev = pbMapInterpreter.get_self
+    need(position == STAND && @actors[@current].equal?(ev),"school event not owned")
+    expected = @rule.expected(@current)
+    return @result = :denied if expected.nil?
+    begin
+      species, form, level, item = @current == :emily ? [expected[0],0,expected[1],nil] : expected
+      @foe = Pokemon.new(species,level)
+      @foe.form = form if @foe.form != form
+      @foe.item = item if item
+      @trainer = NPCTrainer.new(@current.to_s,@test_type,0)
+      @trainer.party = [@foe]
+      @trainer.lose_text = "Fim do teste."
+      need(!$DEBUG && $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?,
+        "school battle may be skipped or rules are not empty")
+      setBattleRule("single","canlose","cannotrun","noexp","nomoney","noanims","outcomevar",-1)
+      @layers = []
+      @guard_battle = @battle = @callback = @ending = nil
+      @turns = 0
+      @active = true
+      raw = TrainerBattle.start_core(@trainer)
+      @result = @rule.finish(battle:@battle,foe:@foe,callback:@callback,returned:raw,defeated:@foe.fainted?)
+      need(@result == :recorded && !$game_temp.player_transferring,
+        "native school victory not recorded: #{@result}/#{raw}")
+      @wins += 1
+    ensure
+      @active = false
+      $game_temp.clear_battle_rules
+    end
+  end
+
+  def self.action(id, scene)
+    @current, @result = id, nil
+    from = $game_map
+    ev = @actors.fetch(id)
+    need(from.events.empty? && !ev.starting && position == STAND,"school scratch actor already active")
+    from.events[ev.id] = ev
+    $game_player.turn_generic(8)
+    need($game_player.check_event_trigger_there([0]) && ev.starting,"native school Action did not start")
+    deadline = System.uptime + 100
+    while ev.starting || pbMapInterpreter.running?
+      Graphics.update
+      Input.update
+      scene.update
+      need(System.uptime < deadline,"native school Action timed out")
+    end
+    need(position == STAND && @result && from.events[ev.id].equal?(ev),"school actor or position drifted")
+    @result
+  ensure
+    from.events.delete(ev.id) if from && ev && from.events[ev.id].equal?(ev)
+  end
+
+  def self.prove(saves)
+    AlolaHomeNative.start_isolated_home
+    nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
+    need(AlolaStarterEvent.begin_journey("ULTRA_SUN",nonce),"missing isolated new journey")
+    AlolaHomeNative.visit_route
+    AlolaHomeNative.script_choices([0])
+    AlolaHomeNative.with_action(saves) { |ev| AlolaHomeNative.action(ev,:granted) }
+    starter = AlolaStarterEvent.receipt
+    chosen = $player.party.first
+    need(starter && starter["species"] == "ROWLET" && chosen && chosen.species == :ROWLET &&
+      BlueCampaign.active? && BlueStory.story?, "named native starter or campaign not active")
+    chosen.level = 60
+    chosen.calc_stats
+    chosen.heal
+    chosen.moves = [Pokemon::Move.new(:TACKLE)]
+    $map_factory.setup(MAP)
+    $game_player.moveto(*STAND[1..])
+    @test_type = TEST_TYPES.find { |id| GameData::TrainerType.exists?(id) }
+    need(@test_type && $game_map.events.empty? &&
+      [6000,6028,6029,6031].none? { |id| File.exist?(format("Data/Map%03d.rxdata",id)) },
+      "fixture has unrelated world map or no available QA trainer type")
+    @actors = ORDER.each_with_index.to_h do |id, index|
+      event = RPG::Event.new(17,16)
+      event.id = index + 11
+      event.name = "Alola QA - #{id}"
+      page = event.pages.fetch(0)
+      page.graphic.character_name = "AlolaNeutralQASprite"
+      page.trigger = 0
+      page.list = [RPG::EventCommand.new(355,0,["AlolaSchoolBattleProbe.interact"]),
+        RPG::EventCommand.new(0,0,[])]
+      [id, Game_Event.new(MAP,event,$game_map)]
+    end
+    @rule = AlolaSchoolProgress.new(owner:starter.fetch("owner"),edition:starter.fetch("edition"),
+      starter_receipt:starter,actors:@actors)
+    @wins = 0
+    original_scene = $scene
+    scene = Scene_Map.new
+    $scene = scene
+    $game_system.encounter_disabled = true
+    BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
+    EventHandlers.add(:on_end_battle,:blue_alola_school_qa,proc { |d,lose| callback(d,lose) })
+    scene.send(:createSpritesets)
+    Graphics.transition(0)
+    AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      need(action(:joseph,scene) == :denied && action(:emily,scene) == :denied && @wins == 0,"school order opened early")
+      ORDER.each do |id|
+        chosen.heal
+        need(action(id,scene) == :recorded,"expected native school victory for #{id}")
+      end
+      need(action(:emily,scene) == :denied && @wins == 5 &&
+        @rule.checkpoint.fetch("wins") == ORDER.map(&:to_s),"rematch or invalid chain recorded")
+    end
+    need(Dir.empty?(saves) && $game_map.events.empty? && $player.party.first.equal?(chosen),
+      "school test left a save, actor or replaced starter")
+    File.binwrite("Data/alola-home6027-school_rowlet.txt",[nonce,MARK,5,3].join(","))
+  ensure
+    EventHandlers.remove(:on_end_battle,:blue_alola_school_qa)
+    scene.send(:disposeSpritesets) if scene
+    $scene = original_scene if original_scene
+  end
+end
+
+module AlolaHomeNative
+  class << self
+    alias_method :school_baseline, :run
+  end
+  def self.run
+    return school_baseline if ENV.fetch("BLUE_ALOLA_HOME6027_PHASE") == "baseline"
+    profile = File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
+    saves = File.realpath(File.join(profile,"saves"))
+    need(ENV.fetch("BLUE_ALOLA_HOME6027_PHASE") == "school_rowlet" &&
+      File.dirname(saves).downcase == profile.downcase && Dir.empty?(saves),"not a disposable school profile")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,saves.freeze)
+    SaveData.initialize_bootup_values
+    AlolaIkiSeamSaveBoundary.install!
+    AlolaSchoolBattleProbe.prove(saves)
+  end
+end
