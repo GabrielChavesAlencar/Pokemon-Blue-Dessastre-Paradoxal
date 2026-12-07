@@ -1,0 +1,35 @@
+name: MapID M03 - controles visuais da geometria Lab
+on:
+  push:
+    branches: [qa/mapid-m03-lab-fixture-visual]
+    paths:
+      - .github/workflows/mapid-m03-lab-fixture-visual.yml
+      - qa/mapid_lab/android_m03_fixture_visual.py
+      - qa/mapid_lab/test_android_m03_fixture_visual.py
+permissions:
+  contents: read
+jobs:
+  rendered-synthetic-controls:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-lab-fixture-visual'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Comparar quadros sintéticos com os três arquivos oficiais fixados
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import PIL'; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends python3-pil
+          fi
+          root="$RUNNER_TEMP/m03-lab-visual-assets"
+          mkdir -p "$root/Graphics/Characters" "$root/Graphics/Tilesets"
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics'
+          curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 4096 "$base/Characters/Object_Cut.png" -o "$root/Graphics/Characters/Object_Cut.png"
+          curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 8192 "$base/Characters/trainer_PLAYER_TRAINER_FRLG_Red.png" -o "$root/Graphics/Characters/trainer_PLAYER_TRAINER_FRLG_Red.png"
+          curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 300000 "$base/Tilesets/Custom%20Outside%20tileset.png" -o "$root/Graphics/Tilesets/Custom Outside tileset.png"
+          M03_SYNTHETIC_VISUAL_ASSETS="$root" /usr/bin/python3 -B -m unittest qa.mapid_lab.test_android_m03_fixture_visual -v
+          echo 'M03_GEOMETRY_WITNESS_SYNTHETIC_OK guest_size=640x320 native=false release=false'
