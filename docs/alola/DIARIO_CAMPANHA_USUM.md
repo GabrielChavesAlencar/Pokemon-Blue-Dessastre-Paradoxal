@@ -36,3 +36,8 @@ AL01d passou no [Actions 47819976175](https://github.com/GabrielChavesAlencar/Po
 
 ### AL01e — ensaio Windows iniciado
 Caminhada em ida e volta por quarto, sala, cozinha e porta fechada em uma cópia de QA. O harness recupera a paleta remapeada pelo mapa 278, verifica que os 385 mapas de base e o tileset ficam idênticos, e cerca qualquer tentativa de save. Rota 1, personagem do evento e save real serão provados em lote seguinte, não neste ensaio.
+
+AL01e passou no [Actions 47822710467](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47822710467): Game.exe percorreu 62 passos na casa e verificou três bloqueios; paleta de Kanto remapeada para o slot 29, 385 mapas de base preservados e zero saves.
+
+### AL01f — ida e volta casa ↔ Rota 1
+Prova de duas transferências por toque no intérprete original, em cópia de Windows com dois mapas novos isolados. Reutiliza o terreno AP03b de Rota 1 em revisão fixa e sua aproximação Hau’oli Outskirts, sem abrir o limite norte de Iki ou a borda leste. As portas QA existem só na memória da sessão; escolha do inicial e SaveData permanecem para o lote seguinte. Instalação, publicação e mapa de produção não foram modificados.

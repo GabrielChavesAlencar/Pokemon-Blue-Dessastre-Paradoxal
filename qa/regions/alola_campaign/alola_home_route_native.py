@@ -1,0 +1,124 @@
+"""Exercise exactly the Map6027 <-> Map6010 physical seam in hosted Windows."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+
+from alola_home_native import boot, inject, require, sha, snap, validate_palette
+from alola_home_compile import compile_source
+from alola_home_layout import PATH
+from al00_baseline import LAB, ROOT, check
+from server.ruby_marshal import RubyObject, loads
+from stage import serialize
+
+CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
+BASE="ALOLA_AL01F_STOCK_BASELINE_OK"
+
+
+def prior_route(path):
+    spec=importlib.util.spec_from_file_location("alola_legacy_route01_fixture",path)
+    require(spec is not None and spec.loader is not None,"pinned AP03b not found")
+    mod=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.HERE=path.parent
+    return mod
+
+
+def route_in(game, runner):
+    route=prior_route(ROOT/"alola-route-fixture/qa/mapid_lab/alola_route01_stage.py")
+    doc,kanto=route.layout()
+    layers,blocked,path=route.terrain(doc)
+    route.verify(doc,layers,blocked,path)
+    w,h=doc["size"]
+    floor={(x,y) for x,y in ((31,24),(32,24),(7,1))
+           if 0<x<w-1 and 0<y<h-1 and (x,y) not in blocked}
+    require(doc["anchors"]["home_outskirts_approach"]==[32,24]
+            and doc["anchors"]["starter_grass"]==[11,18]
+            and doc["anchors"]["iki_stairs"]==[7,1]
+            and {(31,24),(32,24),(7,1)}<=floor
+            and {(33,24),(7,0)}<=blocked, "R01 historical landmarks differ")
+    output=runner/"alola-home-route01-detached"
+    route.assemble(game,output,doc,kanto,layers,blocked)
+    return (output/"Data/Map6010.rxdata").read_bytes()
+
+
+def main():
+    require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+            os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
+            os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+            os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-alola-campaign-unified",
+            "runner/branch only; no personal data")
+    read_json=lambda p:json.loads(p.read_text(encoding="utf8"))
+    check(read_json(LAB/"alola_lab_candidate.json"),read_json(LAB/"extended_registry.json"))
+    runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    legacy=(ROOT/"alola-native-harness").resolve(strict=True)
+    source=(legacy/".blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
+    require(legacy.parent==ROOT and source.is_relative_to(legacy),"bad checkout/source")
+    game=runner/"blue-alola-home-r01-runtime"
+    profile=runner/"blue-alola-home-r01-profile"
+    original=legacy/".blue-work/kanto-mapid-reindexed-178"
+    receipt=runner/"blue-alola-home-r01-native.json"
+    require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
+    original_data=original/"Data"
+    original_hash=snap(original_data)
+    protected={n:sha(original_data/n) for n in ("MapInfos.rxdata","Tilesets.rxdata","Scripts.rxdata")}
+    require(len(original_hash)==385 and "map278.rxdata" in original_hash,"baseline mismatch")
+    shutil.copytree(original,game)
+    data=game/"Data"
+    for d in ("appdata","local","home","saves"):
+        (profile/d).mkdir(parents=True)
+    for renderer in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+        src=runner/"blue-alola-home6027-mesa/x64"/renderer
+        if src.is_file():
+            shutil.copy2(src,game/renderer)
+    require((game/"opengl32.dll").is_file(),"no checked Windows renderer")
+    shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
+    shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
+    scripts=data/"Scripts.rxdata"
+    scripts.write_bytes(inject(scripts.read_bytes()))
+    nonce=secrets.token_hex(12)
+    env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET"))}
+    env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
+               BLUE_ALOLA_HOME6027_PROFILE=str(profile),BLUE_ALOLA_HOME6027_NONCE=nonce,
+               GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    boot(game,profile,"baseline",f"{nonce},{BASE},278",env,2)
+    stock=snap(data)
+    infos=data/"MapInfos.rxdata"
+    old=loads(infos.read_bytes())
+    original_palette=sha(data/"Tilesets.rxdata")
+    require(set(stock)==set(original_hash) and len(old)==385 and not ({6010,6027}&set(old)),
+            "an existing owner would be replaced")
+    room_doc=read_json(PATH)
+    require(room_doc["anchor"]["front_door_approach"]==[11,14] and
+            room_doc["grid"][13][11]=="." and room_doc["grid"][15][11]=="#", "home anchor mismatch")
+    payloads={6027:compile_source(source,room_doc,validate_palette(data,source),return_bytes=True),
+              6010:route_in(game,runner)}
+    index=dict(old)
+    issued={}
+    for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
+        result=data/f"Map{mid:03}.rxdata"
+        with result.open("xb") as out:
+            out.write(blob)
+        issued[result.name.casefold()]=sha(result)
+        index[mid]=RubyObject("RPG::MapInfo",{"@name":f"[Alola QA] {mid}".encode("ascii"),
+          "@parent_id":0,"@order":max(v.attrs["@order"] for v in old.values())+offset,
+          "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+    infos.write_bytes(serialize(index))
+    require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
+    boot(game,profile,"seam",f"{nonce},{CASE},6027,6010,2,3",env,1)
+    require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
+            and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
+            "maps, palette or saves changed unexpectedly after native test")
+    require(snap(original_data)==original_hash and
+            all(sha(original_data[k])==v for k,v in protected.items()),"original harness changed")
+    receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"caps":3,"old_maps":len(stock),
+        "preserved":True,"save_files":0,"event_persisted":False,"installed":False,
+        "starter_event_tested":False},sort_keys=True)+"\n",encoding="utf8")
+    print(receipt.read_text(encoding="utf8"))
+    print(CASE)
+
+
+if __name__=="__main__":
+    main()
