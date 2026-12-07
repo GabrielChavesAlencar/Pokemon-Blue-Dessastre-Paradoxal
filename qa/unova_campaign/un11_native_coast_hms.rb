@@ -65,14 +65,21 @@ module BlueUnovaCoastFieldQA
       end
       Q.require!(Q.position==[4059,22,13] && !$game_player.through && $stats.waterfall_count==1,
         "native ascent did not finish beyond the crest")
-      # Native descent begins on moving down into the crest, not a scripted reposition.
+      # A stock downward waterfall entrance is approached from the upper pool on Surf.
+      $game_player.turn_right
+      tap(:SURF,mon)
+      complete_jump(scene)
+      Q.require!(Q.position==[4059,23,13] && $PokemonGlobal.surfing,"native upper pool boarding did not settle")
+      $game_player.turn_down
+      Q.require!($game_player.pbFacingTerrainTag.waterfall_crest,"descending lane has no stock crest")
       $game_player.move_generic(2,true)
       ceiling=System.uptime+16
       while $PokemonGlobal.descending_waterfall || $game_player.moving? || $game_player.jumping?
         Q.require!(System.uptime<ceiling,"native descent stalled")
         tick(scene)
       end
-      Q.require!(Q.position==[4059,22,19] && !$game_player.through,"returned coast shelf not reached after descent")
+      Q.require!(Q.position==[4059,23,19] && !$game_player.through && !$PokemonGlobal.surfing,
+        "native descent at #{Q.position.inspect}; through=#{$game_player.through}, Surf=#{$PokemonGlobal.surfing}")
     end
 
     def prove(profile)
@@ -127,9 +134,9 @@ module BlueUnovaCoastFieldQA
         complete_jump(scene)
         Q.require!(Q.position==[4063,15,22] && !$PokemonGlobal.surfing,"Route 18 return did not land on the west shore")
       end
-      Q.require!($stats.surf_count==2 && $game_map.events.empty? && Dir.empty?(slot),
+      Q.require!($stats.surf_count==(r14 ? 3 : 2) && $game_map.events.empty? && Dir.empty?(slot),
         "field movement changed unrelated map or save data")
-      File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n#{mode}|2|#{r14 ? 1 : 0}|#{r14 ? 4 : 2}|1")
+      File.binwrite(File.join(profile,"proof.txt"),ENV.fetch("BLUE_MAPID_NONCE")+"\n#{mode}|#{r14 ? 3 : 2}|#{r14 ? 1 : 0}|#{r14 ? 4 : 2}|1")
     ensure
       scene.dispose if scene
     end

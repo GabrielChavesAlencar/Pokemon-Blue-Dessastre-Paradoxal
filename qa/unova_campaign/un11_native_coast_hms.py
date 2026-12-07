@@ -87,6 +87,8 @@ def run():
     require((w,h,d,count)==(46,34,3,4692),"unexpected coastal dimensions")
     for yy,ident in ((13,dry),(14,crest),(15,fall),(16,fall),(17,fall),(18,fall)):
         pack_into("<H",cells,20+(yy*w+22)*2,ident)
+        # The neighboring lane begins in real water so native descent starts while surfing.
+        pack_into("<H",cells,20+(yy*w+23)*2,water if yy==13 else ident)
     table.data=bytes(cells)
     for mid,world in worlds.items():
         world.attrs["@tileset_id"]=slot_id
@@ -144,9 +146,9 @@ def run():
                     raise RuntimeError(mode+": "+(status if status.is_file() else profile/"log.txt").read_text(errors="replace")[-5000:])
                 lines=receipt.read_text().splitlines()
                 require(len(lines)==2 and lines[0]==nonce and not any((profile/"saves").iterdir()),mode+" profile/save receipt")
-                expected=mode+("|2|1|4|1" if mode=="R14" else "|2|0|2|1")
+                expected=mode+("|3|1|4|1" if mode=="R14" else "|2|0|2|1")
                 require(lines[1]==expected,mode+" unexpected native movement receipt: "+lines[1])
-                cases[mode]={"native_surf_boards":2,"native_waterfall_ascents":int(mode=="R14"),
+                cases[mode]={"native_surf_boards":3 if mode=="R14" else 2,"native_waterfall_ascents":int(mode=="R14"),
                              "native_landing":True,"no_map_transfer":True}
     finally:
         for p,original in originals.items():
