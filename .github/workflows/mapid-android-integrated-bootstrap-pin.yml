@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Verify the fixed Termux checkout and reuse on repeat
+      - name: Verify the pinned Termux directory fix and reuse on repeat
         shell: bash
         run: |
           set -euo pipefail
@@ -32,6 +32,7 @@ jobs:
               with code['one_session'](root,pin):
                   project,reused=code['checkout_owned'](root,pin,git)
                   assert not reused
+                  assert (project/'qa/mapid_lab/android_integrated_path_anchors.py').is_file()
                   assert 'def _acquire_private' in (project/'qa/unified_campaign/johto_author_source.py').read_text()
                   assert code['checkout_owned'](root,pin,git)==(project,True)
                   entry=code['ENTRY']
