@@ -191,6 +191,9 @@ def _verify(lease,observed,*,physical_names,present_markers):
 def verify_opt_in(expected,observed,*,physical_names,present_markers,option=None):
     need(option==OPT_IN and type(expected) is Expected and expected.source_kind=="authenticated-992",
          "authentic opt-in 992 source receipt required")
+    pins=dict(expected.retained_plugins)
+    need(dg(expected.index)==INDEX_SHA and pins.get(START)==PROVIDER_SHA and pins.get(TRAVEL)==TRAVEL_SHA,
+         "lease is not bound to the authentic source index and provider")
     return _verify(expected,observed,physical_names=physical_names,present_markers=present_markers)
 
 

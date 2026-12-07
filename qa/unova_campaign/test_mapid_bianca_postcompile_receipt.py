@@ -15,7 +15,7 @@ from scripts.regions.stage import serialize
 from server.ruby_marshal import RubyObject, RubyData, integer, loads
 
 AUTH=Path.cwd()
-ROOT_SHA="f3478411d201845aef046e8bb6458221bd2cb8c5b1833587f3b0929713b5427e"
+ROOT_SHA="f3478411d201845aef046e8bb6458221bd2cb8c8b1833587f3b0929713b5427e"
 
 
 def ledger():
@@ -135,6 +135,9 @@ class OptInPostcompileTest(unittest.TestCase):
         for option in (None,r.OPT_IN):
             with self.assertRaises(ValueError):
                 r.verify_opt_in(self.lease,self.output,physical_names=self.names,present_markers=(),option=option)
+        with self.assertRaises(ValueError):
+            r.verify_opt_in(replace(self.lease,source_kind="authenticated-992"),self.output,
+                            physical_names=self.names,present_markers=(),option=r.OPT_IN)
         with self.assertRaises(ValueError):
             r.seal_authenticated_source(baseline=self.lease.baseline,source_index=self.lease.index,source_files={},
                kalos_targets={},reviewed_controls={},retained_plugins={},compiler_archive_sha256="0"*64,
