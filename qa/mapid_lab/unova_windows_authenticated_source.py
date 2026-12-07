@@ -31,7 +31,7 @@ def read(root, path):
     return p.read_bytes()
 
 
-def mounted_preview(tmp, seven, author):
+def mounted_preview(tmp, seven, author, mesa=None):
     import mapid_bianca_source_join as original
     from un02_bianca_mount import static_transfer_targets
     from unova_opening_stage import other_claims
@@ -91,8 +91,12 @@ def mounted_preview(tmp, seven, author):
         "candidate_scripts_changed":False,"copied_to_install":False,"engine_launched":False
     },sort_keys=True),flush=True)
 
+    if mesa is not None:
+        from qa.mapid_lab.unova_windows_native_trial import compile_trial
+        compile_trial(game,tmp,mesa,selected,updated,tuple(sorted(before)),scope.ids,old_start)
 
-def main(tmp,seven):
+
+def main(tmp,seven,mesa=None):
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and os.getenv("GITHUB_REPOSITORY")==REPO and
          os.getenv("GITHUB_REF")==BRANCH and ROOT==Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True) and
@@ -104,7 +108,7 @@ def main(tmp,seven):
                                  text=True,timeout=15).strip()
     need(head==AUTHOR,"author checkout changed")
     sys.path.append(str(author/"qa/unova_campaign"))
-    mounted_preview(tmp,seven,author)
+    mounted_preview(tmp,seven,author,mesa)
 
 
 if __name__=="__main__":

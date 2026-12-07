@@ -1,0 +1,50 @@
+"""Disposable first native compiler test for the exact 992-map Windows recipe."""
+import os
+from pathlib import Path
+
+from scripts.mapid_windows import runtime_prepare as native
+from scripts.mapid_windows.deployment import need, plain
+from scripts.mapid_windows.regional_start_stage import PLUGIN
+from qa.mapid_lab.unova_windows_trial_source import BUNDLE,PALETTE,INDEX,physical_ids
+from qa.mapid_lab.unova_windows_trial_scope import OPTION, plan
+from server.ruby_marshal import loads
+
+
+def compile_trial(game, tmp, mesa, selected, start_candidate, old, current, original_start):
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+         os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
+         os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-windows-consolidated" and
+         os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
+         "native Unova verification is hosted and disposable only")
+    need(game==native.ROOT/".blue-work/kanto-mapid-reindexed-182" and tmp==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+         and mesa==tmp/"unova-verified-mesa" and set(selected)==BUNDLE|{PALETTE},
+         "incorrect approved native test scope")
+    plan(old,current,current,opt_in=OPTION)
+    start=plain(game/PLUGIN/"RegionStart.rb")
+    need(start.read_bytes()==original_start,"provider changed before native test")
+    for rel, blob in selected.items():
+        p=plain(game/rel)
+        need(p.resolve().is_relative_to(game),"candidate path outside disposable game")
+        with p.open("xb" if rel in (PALETTE,"Data/Map4078.rxdata") else "wb") as out:
+            out.write(blob)
+    start.write_bytes(start_candidate)
+    native.isolate_mkxp(game)
+    sentinel=game/"saves"
+    if sentinel.exists():
+        # The only allowed input is the owned staging sentinel; the real engine will
+        # use a different AppData namespace created by run_native regardless.
+        need(sentinel.is_dir(),"unexpected staged save directory")
+    plug=game/"Plugins/ZZZZ MapID Lab Unova"
+    plug.mkdir()
+    (plug/"meta.txt").write_text("Name = Blue MapID Lab Unova\nVersion = 1.0\nEssentials = 21.1\n",encoding="utf-8")
+    (game/"Data/blue-mapid-ur03-story.rb").rename(plug/"Story.rb")
+    with (game/native.SCRIPT).open("xb") as out:
+        out.write((native.ROOT/"scripts/mapid_windows/CompileGeography.rb").read_bytes())
+    (game/"Data/blue-compile-request.txt").write_bytes(b"compile")
+    native.run_native(game,tmp,mesa,physical_ids=old,unova_trial_ids=current)
+    native.verify_compiled_decades(game/"Data",nuvema_metadata=native.NUVEMA_METADATA,
+                                   physical_ids=current,unova_test_baseline=old)
+    index=loads((game/INDEX).read_bytes())
+    names=[p.relative_to(game).as_posix() for p in (game/"Data").iterdir() if p.is_file()]
+    plan(old,index,physical_ids(names),opt_in=OPTION)
+    print("UNOVA_WINDOWS_NATIVE_COMPILER_992_OK gameplay=0 installer=0 publish=0",flush=True)

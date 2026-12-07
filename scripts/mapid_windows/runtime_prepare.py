@@ -97,7 +97,12 @@ def isolate_mkxp(game):
     path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
 
 
-def run_native(game,tmp,mesa,*,physical_ids=None):
+def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None):
+    if unova_trial_ids is not None:
+        need(os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
+             os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-windows-consolidated" and
+             os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+             physical_ids is not None, "the separate Unova compiler must run only on hosted Windows")
     data=game/"Data"
     scripts=plain(data/"Scripts.rxdata")
     prior=scripts.read_bytes()
@@ -135,7 +140,12 @@ def run_native(game,tmp,mesa,*,physical_ids=None):
                 out.write((source / "integrated_gate_b_hoenn.rb").read_bytes())
                 out.write(b"\n")
                 out.write((source / "hoenn_start_native.rb").read_bytes())
-        scripts.write_bytes(inject(prior,nonce,hoenn_qa,physical_ids=physical_ids))
+        built=inject(prior,nonce,hoenn_qa,physical_ids=physical_ids)
+        if unova_trial_ids is not None:
+            from qa.mapid_lab.unova_windows_trial_compile import expand_compiler_archive
+            from qa.mapid_lab.unova_windows_trial_scope import OPTION
+            built=expand_compiler_archive(built,physical_ids,unova_trial_ids,unova_trial_ids,nonce=nonce,opt_in=OPTION)
+        scripts.write_bytes(built)
         for i in range(2):
             log=profile/("engine-"+str(i)+".log")
             with log.open("xb") as stream:

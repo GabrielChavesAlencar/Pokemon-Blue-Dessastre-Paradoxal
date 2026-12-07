@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/mapid-unova-windows-authenticated-source.yml'
       - 'qa/mapid_lab/unova_windows_authenticated_source.py'
+      - 'qa/mapid_lab/unova_windows_native_trial.py'
 permissions:
   contents: read
 jobs:
@@ -25,9 +26,15 @@ jobs:
           path: _unova-author
           sparse-checkout: qa/unova_campaign
           persist-credentials: false
-      - name: Montar a fonte no runner descartavel, sem Game.exe
+      - name: Montar e compilar a cópia no Windows descartável
         run: |
           $ErrorActionPreference = 'Stop'
           $env:Path = "$env:ProgramFiles\7-Zip;$env:Path"
-          python qa/mapid_lab/unova_windows_authenticated_source.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe"
+          $archive = Join-Path $env:RUNNER_TEMP "unova-verified-mesa.7z"
+          $mesa = Join-Path $env:RUNNER_TEMP "unova-verified-mesa"
+          Invoke-WebRequest -UseBasicParsing "https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne "da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388") { throw "Renderer de teste divergente." }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$mesa" x64/opengl32.dll x64/libgallium_wgl.dll x64/libglapi.dll -y -bd
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python qa/mapid_lab/unova_windows_authenticated_source.py "$env:RUNNER_TEMP" "$env:ProgramFiles/7-Zip/7z.exe" "$mesa"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
