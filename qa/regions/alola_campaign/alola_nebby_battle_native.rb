@@ -48,13 +48,21 @@ module AlolaNebbyBattleProbe
 
   def self.started(battle)
     party = battle.pbParty(1).compact
-    need(!@battle && party.size == 1 && party.first.equal?(@foe) &&
-      Array(battle.opponent).empty? && position == APPROACH,"not the one native wild opponent")
+    need(battle.wildBattle? && !battle.trainerBattle?, "probe got a trainer battle")
+    need(!@battle, "native scene reported the same Spearow start twice")
+    need(position == APPROACH, "native battle started outside the scratch Mahalo approach: #{position.inspect}")
+    need(party.size == 1, "native wild opponent count #{party.size}, expected one")
     p = party.first
+    # Some Essentials layers clone the Pokemon for battle. The Pokemon entering
+    # the battle must carry the exact original individual ID and match the USUM
+    # profile below. End-of-battle uses that exact live object, not the seed.
+    need(p.equal?(@foe) || p.personalID == @foe.personalID,
+      "native individual changed: input #{@foe.species}/#{@foe.level}, battle #{p.species}/#{p.level}")
+    @live_foe = p
     profile = [p.species,p.level,p.ability_id,p.moves.map(&:id),p.item_id,p.shiny?]
     gender = {0=>:male,1=>:female}.fetch(p.gender)
     need(@rule.start_spearow(scene:@owner,site:AlolaNebbyRescue::SITE,actor: :SPEAROW,
-      battle:battle,foe:p,profile:profile,gender:gender),"native wild roster deviates from USUM")
+      battle:battle,foe:p,profile:profile,gender:gender),"native wild roster deviates from USUM: #{profile.inspect}, #{gender}")
     @battle = battle
   end
 
@@ -98,8 +106,8 @@ module AlolaNebbyBattleProbe
         setBattleRule("single","canlose","noexp","nomoney","noanims","outcomevar",-1)
         @active = true
         raw = WildBattle.start_core(@foe)
-        need(@rule.battle_result(battle:@battle,foe:@foe,callback:@callback,
-          returned:raw,defeated:@foe.fainted?) && !$game_temp.player_transferring &&
+        need(@rule.battle_result(battle:@battle,foe:@live_foe,callback:@callback,
+          returned:raw,defeated:@live_foe && @live_foe.fainted?) && !$game_temp.player_transferring &&
           position == APPROACH,"native victory was not independently confirmed")
       ensure
         @active = false
