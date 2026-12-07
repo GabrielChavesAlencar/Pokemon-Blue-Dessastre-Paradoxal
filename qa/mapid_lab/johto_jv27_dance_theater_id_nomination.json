@@ -45,7 +45,7 @@
     }
   ],
   "pinned_artifacts": {
-    "geometry_blob": "b87bb51b59a16c9453261ad58aa551dc1cb70",
+    "geometry_blob": "b87bb51b59a16c9453261ad58aa551dc9cf1cb70",
     "geometry_map_sha256": "49a2dee8d19757920bea053e04b552cbaef54f1108af59f34de229f5abd50e25",
     "geometry_run": 47838881590,
     "trainer_fragment_blob": "cc78c8ca36082eb9c3bbecd5dfc373a34f704a97",

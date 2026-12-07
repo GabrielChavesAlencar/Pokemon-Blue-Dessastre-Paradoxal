@@ -75,7 +75,7 @@ def inspect(doc,main,pending,cat):
     need(doc["map_proposal"]=={"key":"johto:blue:ecruteak_dance_theater","title":"Ecruteak Dance Theater","owner":"johto","proposed_slot_post_elm_claim":1075,"source_author_map_id":None,"original_hgss_map_symbol":"MAP_ECRUTEAK_DANCE_THEATER","source_geometry":"JV25_project_authored"},"not the prior author-built theater")
     # Reuse exact bytes of the two older receipts; no new geometry/battle
     # verification, export, registry edit, MapInfos load or guessed facade.
-    need(doc["pinned_artifacts"]=={"geometry_blob":"b87bb51b59a16c9453261ad58aa551dc1cb70","geometry_map_sha256":"49a2dee8d19757920bea053e04b552cbaef54f1108af59f34de229f5abd50e25","geometry_run":47838881590,"trainer_fragment_blob":"cc78c8ca36082eb9c3bbecd5dfc373a34f704a97","trainer_metadata_blob":"7df121e7612b0184f4d27868395abe2ef23f9237","trainer_run":47841785730},
+    need(doc["pinned_artifacts"]=={"geometry_blob":"b87bb51b59a16c9453261ad58aa551dc9cf1cb70","geometry_map_sha256":"49a2dee8d19757920bea053e04b552cbaef54f1108af59f34de229f5abd50e25","geometry_run":47838881590,"trainer_fragment_blob":"cc78c8ca36082eb9c3bbecd5dfc373a34f704a97","trainer_metadata_blob":"7df121e7612b0184f4d27868395abe2ef23f9237","trainer_run":47841785730},
          "exact prior artifact receipts changed")
     e=doc["pinned_artifacts"]
     geom=json.loads(read(Q/"johto_jv25_dance_theater_geometry.json",e["geometry_blob"]))
