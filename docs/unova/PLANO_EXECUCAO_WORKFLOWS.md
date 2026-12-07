@@ -76,3 +76,7 @@ UN07 inicia pelo [gate de referências para White, Opelucid e Liga](UN07_WHITE_O
 
 [As costuras White A1–D](UN07_COMPOSED_QA_PLAN.md) passaram em sessões descartáveis do Windows. [Os recibos](UN07_ROUTE_GATES_QA.md) confirmam Dragonspiral e Relic Castle, Lenora e o voo nativo conservando a origem neutra, Ghetsis/Tubeline, Opelucid/Iris com os oito treinadores, a Master Ball de Juniper, Cheren e Bianca da Rota 10, oito portões e Victory Road até o pátio da Liga. O último retorno repõe no motor apenas os portões já comprovados no estado regional. Sem Elite, Alder, 4040 ou captura. Contagem técnica **8/12**, quatro faltam, nenhum teste manual de Gabriel.
 O [preflight UN08](UN08_WHITE_FIRST_ELITE_PREFLIGHT.md) inicia pelo registro da primeira Elite; não monta 4040 nem concede conclusão da Liga.
+
+## Aceite técnico UN08 e início UN09
+
+[Quatro câmaras em ordem livre e batalhas iniciais](UN08_FIRST_ELITE_QA.md) passaram em perfis descartáveis no Windows. A aprovação registra as quatro vitórias com isolamento por tentativa, sem Alder e sem conclusão da Liga. Contagem técnica **9/12**, três fases faltam; nenhum teste manual de Gabriel. UN09 começou em [referências somente de leitura](UN09_CASTLE_WHITE_PREFLIGHT.md): 4040 segue reserva neste preflight. Mapa, acesso e evento devem ser provados antes de montar captura; segundo dragão só em UN10 após a primeira captura e Elite 4 + Alder.
