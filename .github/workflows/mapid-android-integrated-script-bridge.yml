@@ -1,0 +1,25 @@
+name: "MapID Android integrado - adaptação isolada do arquivo de scripts"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths:
+      - '.github/workflows/mapid-android-integrated-script-bridge.yml'
+      - 'qa/mapid_lab/android_integrated_script_bridge.py'
+      - 'qa/mapid_lab/test_android_integrated_script_bridge.py'
+permissions:
+  contents: read
+jobs:
+  script-bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validar adaptação de scripts sem rodar o jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/Decades-Scripts.rxdata"
+          curl --proto '=https' -fsSL --retry 2 --max-time 45 --max-filesize 6000000 https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata -o "$archive"
+          python3 -B -m qa.mapid_lab.test_android_integrated_script_bridge "$archive"
