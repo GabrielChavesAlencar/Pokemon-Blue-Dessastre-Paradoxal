@@ -1,7 +1,7 @@
 name: "Paldea A13y - Primeira sala isolada da caverna principal"
 on:
   push:
-    branches: [qa/mapid-paldea-a13y-first-cavern-room]
+    branches: [qa/mapid-paldea-a13y-first-crystal-room]
     paths:
       - 'qa/mapid_lab/paldea_a13y_first_cavern_room.py'
       - 'docs/paldea/A13Y_PRIMEIRA_SALA_CAVERNA_PRINCIPAL.md'
