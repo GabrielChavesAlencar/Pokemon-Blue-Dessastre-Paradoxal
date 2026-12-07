@@ -63,8 +63,9 @@ class Bundle(unittest.TestCase):
             code=code.replace(anchor,anchor+"\nsys.path.insert(0,"+repr(str(legacy))+")")
             code+='\nwriter=sys.modules[package + "android_compiler_output_receipt"]'
             code+='\nassert Path(writer.__file__).parent == patch_root'
-            code+='\nassert str(legacy) in sys.path'
+            code+='\nassert '+repr(str(legacy))+' in sys.path'
             code+='\nsource = Path(writer.__file__).read_text()'
             code+='\nassert "JSON.generate" not in source and "JSON.parse" not in source'
-            subprocess.run([sys.executable,"-I","-B","-c",code,str(overlay),str(ROOT),
-                            bundle.PINNED_REVISION],capture_output=True,check=True,timeout=20)
+            result=subprocess.run([sys.executable,"-I","-B","-c",code,str(overlay),str(ROOT),
+                            bundle.PINNED_REVISION],capture_output=True,timeout=20,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
