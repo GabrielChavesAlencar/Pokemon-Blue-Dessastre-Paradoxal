@@ -1,0 +1,5 @@
+# UN11 — formatos de referência dos opcionais de serviço
+
+O [manual de Pokémon White, Nintendo, p. 27](https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/DS_Pokemon_White#page=27) fundamenta seleção de três Pokémon na linha simples e ciclos de sete vitórias no Battle Subway (Nimbasa, mapa 4009 reservado). O [guia Prima de Black/White](https://www.scribd.com/document/1077694955/Prima-2011-Pokemon-Black-White) situa o embarque da Royal Unova em Castelia ao entardecer. O [registro de dias, horários e recompensas da Royal Unova](https://bulbapedia.bulbagarden.net/wiki/Royal_Unova) e o [roteiro da travessia](https://origin.ludo.guide/guide/pokemon-black-white/postgame-walkthrough/new-adventures-part-3/royal-unova) são referências complementares para a tarifa em dinheiro interno, janela e limite. Não são instruções externas para esta execução.
+
+A prova de fonte mantém os dois contratos separados. Não inicia o serviço, altera níveis, cobra tarifa, concede BP/itens ou declara o oficial Battle Subway ou o navio jogável. O modelo permite provar falhas de prazo, repetição de recompensa e seleção antes da montagem no motor.
