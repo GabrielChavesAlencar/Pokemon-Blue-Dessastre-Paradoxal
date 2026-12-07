@@ -1,0 +1,31 @@
+name: Johto JV27 - nonallocating Theater MapID nomination
+on:
+  push:
+    branches: [qa/mapid-johto-jv27-dance-theater-id-nomination]
+    paths:
+      - 'qa/mapid_lab/johto_jv27_dance_theater_id_nomination.py'
+      - 'qa/mapid_lab/johto_jv27_dance_theater_id_nomination.json'
+      - '.github/workflows/mapid-johto-jv27-dance-theater-id-nomination.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv27-dance-theater-id-nomination'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+      - name: Reject slot or entrance conflicts; never allocate or mount
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d "$RUNNER_TEMP/jv27-XXXXXX")"
+          r=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal
+          get() { curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 2000000 "$1" -o "$2"; }
+          get "$r/d5cb634677db1fe102b3b1020b3fe348e646b76f/qa/mapid_lab/extended_registry.json" "$dir/elm_pending.json"
+          get "$r/11f8c81700e617dc778f5730cd1f686ac5196dfb/docs/MAPIDS_REGISTRO_CENTRAL.md" "$dir/central_main.md"
+          get "$r/4259be61ba7efaca4a01e0e9033450122eec4a25/scripts/mapid_windows/physical_prologue_package.py" "$dir/physical_package.py"
+          python3 -B qa/mapid_lab/johto_jv27_dance_theater_id_nomination.py "$dir"

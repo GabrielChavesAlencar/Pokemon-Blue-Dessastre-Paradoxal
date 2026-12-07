@@ -1,0 +1,115 @@
+{
+  "schema": "blue-johto-dance-theater-nomination-v1",
+  "scope": "detached_johto_qa_only",
+  "status": "draft_not_reserved_missing_destination_index",
+  "destination_profile": null,
+  "destination_index_verified": false,
+  "reservation_authorized": false,
+  "opening_authorized": false,
+  "map_id": null,
+  "authority": {
+    "main_commit": "11f8c81700e617dc778f5730cd1f686ac5196dfb",
+    "main_registry_blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "main_central_policy_blob": "ac11c27c9d3a78809742d1df4b1ae3a47022bafa",
+    "lab_catalog_blob": "0190aff1fc0857c4eb5213c0441fedac1a172e16",
+    "elm_open_pr": 500,
+    "elm_head": "d5cb634677db1fe102b3b1020b3fe348e646b76f",
+    "elm_pending_registry_blob": "93f2cf0a423b2e22575d0f39006651b174f7d167",
+    "other_relevant_open_pr_heads": {
+      "37": "617b480621b33ae89c9a9ffd5c7da2c0cd560609",
+      "448": "09509c5579b1e248d7783d05fac1d689205b7154",
+      "473": "0f9d9dbe697c1ad035971ab6866761e6c048d9b2"
+    },
+    "physical_elm_recipe": "4259be61ba7efaca4a01e0e9033450122eec4a25",
+    "elm_id_claim_must_be_resolved_first": true
+  },
+  "map_proposal": {
+    "key": "johto:blue:ecruteak_dance_theater",
+    "title": "Ecruteak Dance Theater",
+    "owner": "johto",
+    "proposed_slot_post_elm_claim": 1075,
+    "source_author_map_id": null,
+    "original_hgss_map_symbol": "MAP_ECRUTEAK_DANCE_THEATER",
+    "source_geometry": "JV25_project_authored"
+  },
+  "protected": [
+    {
+      "key": "johto:author:map_084",
+      "id": 1006,
+      "status": "reserved_city_reference_unchanged"
+    },
+    {
+      "key": "johto:elm_laboratory",
+      "id": 1074,
+      "status": "active_recipe_claim_and_open_registry_pr_unchanged"
+    }
+  ],
+  "pinned_artifacts": {
+    "geometry_blob": "b87bb51b59a16c9453261ad58aa551dc1cb70",
+    "geometry_map_sha256": "49a2dee8d19757920bea053e04b552cbaef54f1108af59f34de229f5abd50e25",
+    "geometry_run": 47838881590,
+    "trainer_fragment_blob": "cc78c8ca36082eb9c3bbecd5dfc373a34f704a97",
+    "trainer_metadata_blob": "7df121e7612b0184f4d27868395abe2ef23f9237",
+    "trainer_run": 47841785730
+  },
+  "entrance": {
+    "activation": false,
+    "exterior_symbol": "JOHTO_ECRUTEAK_CITY",
+    "exterior_facade_coordinate": null,
+    "exterior_return_coordinate": null,
+    "interior_symbol": "JOHTO_ECRUTEAK_DANCE_THEATER",
+    "inner_threshold_closed": [
+      17,
+      25
+    ],
+    "dry_interior_approach_only": [
+      17,
+      24
+    ],
+    "transfer_parameters": null
+  },
+  "actor_stage": {
+    "mode": "geometry_marks_and_existing_asset_references_only",
+    "bindings": [],
+    "rocket_stage_space": [
+      16,
+      7
+    ],
+    "miki_stage_space": [
+      20,
+      7
+    ],
+    "gentleman_audience_space": [
+      19,
+      17
+    ],
+    "potential_postwin_descents": [
+      [
+        9,
+        12
+      ],
+      [
+        25,
+        12
+      ]
+    ],
+    "trainer_compiled": false,
+    "trainer_lookup": [
+      "BLUE_JOHTO_DANCE_ROCKET",
+      "Rocket",
+      0
+    ]
+  },
+  "required_before_reservation": [
+    "named_target_profile_and_exact_recipe_revision",
+    "that_profiles_Data_MapInfos_rxdata_and_Map1006_Map1074_Map1075_file_inventory_and_digests",
+    "that_profiles_ownership_receipts_and_PBS_metadata_connections_and_script_transfer_references",
+    "latest_central_registry_quarantine_and_unmerged_PR_claims",
+    "preserve_Ecruteak_and_Elm"
+  ],
+  "required_before_opening": [
+    "reviewed_Ecruteak_facade_and_return_arrival",
+    "approved_Theater_sprite_and_trainer_mount",
+    "disposable_native_door_actor_and_reward_acceptance"
+  ]
+}
