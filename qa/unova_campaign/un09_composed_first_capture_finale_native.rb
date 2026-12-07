@@ -363,13 +363,16 @@ module BlueUnovaFirstDragonReceiptQA
     QA.require!(F.rows(F.team("Ghetsis",BlueUnovaCastleFinaleBW1::GHETSIS,F::G_TYPE))==BlueUnovaCastleFinaleBW1::GHETSIS,
       "Ghetsis's stock roster differs")
     $blue_finale_battles=[]
+    $blue_finale_stage=progress
     TrainerBattle.singleton_class.prepend(Module.new do
       def start_core(*args)
         t=args.fetch(0)
         chosen=ENV.fetch("BLUE_UNOVA_FIRST_DRAGON").to_sym
         expected=t.name=="N" ? BlueUnovaCastleFinaleBW1.n_party(chosen) : BlueUnovaCastleFinaleBW1::GHETSIS
         raise "wrong first finale roster" unless ["N","Ghetsis"].include?(t.name) && BlueUnovaFinaleBattlesQA.rows(t)==expected
+        File.binwrite($blue_finale_stage,"entered stock #{t.name} battle with #{t.party.first.species}")
         decision=super
+        File.binwrite($blue_finale_stage,"stock #{t.name} returned #{decision.inspect}")
         $blue_finale_battles<<[t.name,decision,t.party.first.species]
         decision
       end
@@ -424,16 +427,21 @@ module BlueUnovaFirstDragonReceiptQA
     $blue_finale_lines=[]
     def BlueUnovaFinaleBattlesQA.pbMessage(line); $blue_finale_lines<<line; end
     $blue_dragon_action=:trainer
-    File.binwrite(progress,"Ghetsis early negative and native N battle")
+    File.binwrite(progress,"Ghetsis early negative before N")
     face_other([58,12],7)
+    File.binwrite(progress,"farewell early negative before N")
     face_other([56,8],8)
     QA.require!($blue_finale_battles.empty? && $blue_finale_lines.empty?,"finale skipped N's battle")
+    File.binwrite(progress,"prepare N defeat control")
     set_party_for_finale(false,expected_slot,captured)
+    File.binwrite(progress,"face N for defeat control")
     face
     QA.require!($blue_finale_battles==[["N",2,rival_dragon]] && !flags["UNOVA"].include?(F::REMEMBER_N),
       "defeat against N advanced the finale")
+    File.binwrite(progress,"face N for rematch")
     set_party_for_finale(true,expected_slot,captured)
     face
+    File.binwrite(progress,"repeat N after rematch")
     face
     QA.require!($blue_finale_battles==[["N",2,rival_dragon],["N",1,rival_dragon]] && flags["UNOVA"].include?(F::REMEMBER_N),
       "N repeated or failed to use the opposite dragon")

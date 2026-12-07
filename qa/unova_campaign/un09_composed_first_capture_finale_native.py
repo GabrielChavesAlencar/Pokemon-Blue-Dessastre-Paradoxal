@@ -155,7 +155,9 @@ def run():
                     except subprocess.TimeoutExpired as err:
                         last=profile/"stage.txt"
                         progress=last.read_text() if last.is_file() else "before valid setup"
-                        raise RuntimeError(dragon+" native finale timed out at "+progress) from err
+                        detail=profile/"error.txt"
+                        out=(detail if detail.is_file() else profile/"log.txt").read_text(errors="replace")[-3500:]
+                        raise RuntimeError(dragon+" native finale timed out at "+progress+"\n"+out) from err
                 receipt=profile/"proof.txt"
                 if rc or not receipt.is_file():
                     report=profile/"error.txt"
