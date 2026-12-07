@@ -1,0 +1,8 @@
+# UN08 — primeira Elite: recibos de fonte e portas
+
+A primeira campanha White não enfrenta o campeão. Quatro câmaras ficam no mesmo MapID 4022, distinto do pátio 4045, e 4040 continua reservado. Nenhuma prova neste documento publica a campanha ou promete Android.
+
+- [Preflight 47724398007](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47724398007) (`bcf9082`): registro central consultado e três referências existentes, sem novos IDs ou montagens.
+- Três gates Ubuntu no `0900324`: [rosters de White](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47724532542), [24 ordens no modelo e reset de derrota](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47724532489), [quatro câmaras e 3.944 células de geometria Kanto](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47724532646). São provas de fonte, não combates.
+- [Windows 47724633093](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47724633093) (`93639da`): entrada guarda a última escada e insígnias da própria região; dez transferências reais, visita Caitlin, Shauntal, Marshal e Grimsley, sem vitórias. Sai sem marcador residual da tentativa, preserva badges e história. Zero saves. Não montou o Castelo ou Victory Road, nem Alder.
+- Em execução a prova de dois percursos de combate. Depois de uma derrota, testará retorno e nova tentativa; somente depois de confirmar as quatro vitórias reais será verificado um marco de história local, sem porta para 4040. Não chamar `complete_league` nessa passagem.
