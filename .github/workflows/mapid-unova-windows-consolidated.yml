@@ -15,3 +15,4 @@ jobs:
       - run: python -B qa/mapid_lab/unova_windows_trial_scope.py
       - run: python -B -m unittest qa.mapid_lab.test_unova_windows_trial_compile -v
       - run: python -B -m unittest qa.mapid_lab.test_unova_windows_trial_provider -v
+      - run: python -B -m unittest qa.mapid_lab.test_unova_windows_trial_source -v
