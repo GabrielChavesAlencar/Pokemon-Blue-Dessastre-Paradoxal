@@ -1,0 +1,38 @@
+name: "Paldea A13p - Clareira seca depois da descida"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13p-area-zero-clearance]
+    paths:
+      - 'qa/mapid_lab/paldea_a13p_area_zero_clearance.py'
+      - 'docs/paldea/A13P_AREA_ZERO_CLAREIRA_SECA.md'
+      - '.github/workflows/paldea-a13p-area-zero-clearance.yml'
+permissions:
+  contents: read
+jobs:
+  clearance:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Validar entorno, recibos e as novas máscaras
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13m_zero_gate_exterior.py
+          python3 -B qa/mapid_lab/test_paldea_a13n_zero_gate_expedition.py
+          python3 -B qa/mapid_lab/test_paldea_a13o_area_zero_landing.py
+          python3 -B qa/mapid_lab/paldea_a13p_area_zero_clearance.py --out "$RUNNER_TEMP/paldea-first-clearance"
+      - name: Guardar mapa isolado e diagrama de colisão
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13p-clareira-qa
+          path: ${{ runner.temp }}/paldea-first-clearance
+          if-no-files-found: error
+          retention-days: 14
