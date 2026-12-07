@@ -3,19 +3,19 @@
 No engine, assets beyond these input blobs, saves, workshop or installation.
 Network reads are exact official source commit plus verified Git object IDs.
 """
-import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha1
-from pathlib import Path
 import re
 import urllib.request
 import zlib
 
 from server.ruby_marshal import RubyObject, loads
+from qa.mapid_lab.android_compiler_output_types import compiled_load, DECLARED_DATA, STATIC_AUDITED, verify_output_family
 
 UPSTREAM = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
 ORIGIN = "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/"
 PINNED = {
+    "PkmnAnimations.rxdata": ("bfba2e4fec955f46ad263816e54bd5deec5f1c5c", 14757130),
     "PluginScripts.rxdata": ("b3d777e59e766b6008cc1944873b39ca82fc5c27", 1260866),
     "Scripts.rxdata": ("0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35", 1081746),
     "abilities.dat": ("9530a79f615f89518861135fe5abec4f4bf9b995", 30422),
@@ -84,7 +84,7 @@ def zrows(blobs):
 
 
 def ruby_shape(raw):
-    o = loads(raw)
+    o = compiled_load(raw)
     if type(o) is dict:
         return "hash values " + str(sorted({x.name if isinstance(x,RubyObject) else type(x).__name__ for x in o.values()})) + " count=" + str(len(o))
     if type(o) is list:
@@ -96,15 +96,46 @@ def ruby_shape(raw):
 
 def census(blobs):
     for name in sorted(blobs):
-        if name.endswith(".dat"):
+        if name.endswith(".dat") or name == "PkmnAnimations.rxdata":
             try:
                 shape = ruby_shape(blobs[name])
             except ValueError as exc:
                 shape = "UNKNOWN: " + str(exc)
             print("PIN_DATA", name, len(blobs[name]), shape)
+    for rel in sorted(STATIC_AUDITED):
+        verify_output_family(rel,blobs[rel.removeprefix("Data/")])
+    print("PIN_OUTPUT_FAMILIES_VERIFIED", len(STATIC_AUDITED))
     rows = list(zrows(blobs))
+    core_sources = {label:src for kind,label,src in rows if kind == "core"}
+    assert "save_data(self::DATA, \"Data/#{self::DATA_FILENAME}\")" in core_sources["440523:GameData"]
+    for rel, cls in DECLARED_DATA.items():
+        section = next(text for tag,text in core_sources.items() if tag.split(":",1)[1] == cls)
+        assert re.search(r"\bDATA_FILENAME\s*=\s*['\"]"+re.escape(rel[5:])+r"['\"]",section), rel
+    for section, filenames in {
+        "941446:PluginManager": ("PluginScripts.rxdata",),
+        "743756:Intl_Messages": ("messages_core.dat", "messages_game.dat"),
+        "404551:Compiler_CompilePBS": ("map_connections.dat", "move2anim.dat", "PkmnAnimations.rxdata",
+                                      "regional_dexes.dat", "trainer_lists.dat"),
+    }.items():
+        for filename in filenames:
+            assert any(('"Data/'+filename+'"') in l and ("save_data" in l or "File.open" in l)
+                       for l in core_sources[section].splitlines() if not l.strip().startswith("#")), filename
+    print("PIN_OUTPUT_PRODUCER_LINKS",len(STATIC_AUDITED))
     print("PINNED_SOURCE_ROWS", sum(k == "core" for k, _, _ in rows), sum(k == "plugin" for k, _, _ in rows))
     for kind, label, source in rows:
+        targets = {
+            "446875:Compiler": ((1009,1118),),
+            "404551:Compiler_CompilePBS": ((574,598),(1290,1317)),
+            "800216:Compiler_MapsAndEvents": ((422,442),(1700,1880)),
+            "342135:Trainer": ((1,35),), "487544:PhoneMessage": ((1,35),),
+        }
+        if label in targets:
+            selected = source.splitlines()
+            for first,last in targets[label]:
+                for n in range(first, min(last,len(selected))+1):
+                    line = selected[n-1].strip()
+                    if line and not line.startswith("#"):
+                        print("PIN_CONTEXT", label, n, line[:250])
         method = ""
         cls = []
         for lineno, line in enumerate(source.splitlines(), 1):

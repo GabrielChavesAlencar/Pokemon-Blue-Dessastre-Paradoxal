@@ -17,4 +17,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify and decode pinned upstream files as inert data
-        run: python3 -m qa.mapid_lab.android_compiler_output_census
+        run: |
+          python3 -m unittest -v qa.mapid_lab.test_android_compiler_output_types
+          python3 -m qa.mapid_lab.android_compiler_output_census
