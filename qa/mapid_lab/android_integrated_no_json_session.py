@@ -8,7 +8,7 @@ from qa.mapid_lab.android_integrated_compile_handoff import (
     private_lock, selected_files, state_read, sync_dir, verify_existing,
 )
 from qa.mapid_lab.android_integrated_compile_receipt import (
-    ARCHIVE, MAX_RUBY, OWNER, PREFIX, REQUEST, SOURCE, canonical_json, observe,
+    ARCHIVE, ERROR, MAX_RUBY, OWNER, PREFIX, RECEIPT, REQUEST, SOURCE, STAGE, canonical_json, observe,
     record, require, validate_owner,
 )
 from qa.mapid_lab.android_integrated_no_json_upgrade import handoff, plan, transaction_steps
@@ -119,7 +119,8 @@ def migrate(private_stage, download_dir, journal_parent, *,
                     # outputs; the normal export path will independently verify receipts.
                     return False
                 if owner==new.owner and current==dict(saved["journal"],inventory=new.inventory_sha256):
-                    if not no_entry(pub,"Data/blue-mapid-android-integrated-compiled.txt"):
+                    if (marker_bytes(pub)==new.replacements[-1].after and
+                            any(not no_entry(pub,p) for p in (RECEIPT,ERROR,STAGE))):
                         return False
                 pristine(pub)
 

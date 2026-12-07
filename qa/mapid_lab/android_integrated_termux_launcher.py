@@ -179,8 +179,27 @@ def required_active_workshop(active, *, resume_prepared):
     return None
 
 
-def main(revision, *, bootstrap_protocol=None, project_cache=None, resume_prepared=False):
+def recover_existing_json(stage, download, session, scratch, source, owner):
+    from qa.mapid_lab.android_integrated_compile_receipt import MAX_RUBY
+    from qa.mapid_lab.android_integrated_no_json_session import migrate
+    state=private_dir(session/"handoff-private")
+    print("Verificando e reaproveitando a cópia pronta. Não é necessário baixar os mapas de novo.",flush=True)
+    migrated=migrate(stage,download,state,source=source,owner=owner,
+                     original=plain(scratch/"original-archive.rxdata",limit=MAX_RUBY),
+                     ordinary=plain(scratch/"ordinary-archive.rxdata",limit=MAX_RUBY))
+    refreshed=read_json(stage/OWNER)
+    validate_owner(source,refreshed)
+    require(refreshed["nonce"]==owner["nonce"] and refreshed["scope_digest"]==owner["scope_digest"],
+            "a recuperação mudou a identidade da compilação")
+    if migrated:
+        print("Correção de JSON aplicada à oficina existente.",flush=True)
+    return refreshed
+
+
+def main(revision, *, bootstrap_protocol=None, project_cache=None, resume_prepared=False, recover_joiplay_json=False):
     require(__debug__ and REV.fullmatch(revision),"use uma revisão fixa do projeto, sem otimização do Python")
+    require(type(recover_joiplay_json) is bool and (not recover_joiplay_json or resume_prepared),
+            "a correção de JSON só funciona na oficina existente")
     home=Path.home().resolve(strict=True)
     require(HOME.fullmatch(str(home)),"execute no Termux, não no JoiPlay")
     require((bootstrap_protocol is None and project_cache is None) or
@@ -231,7 +250,12 @@ def main(revision, *, bootstrap_protocol=None, project_cache=None, resume_prepar
         if not current:
             write_private(active,dict(schema=1,revision=revision,session=session.name))
 
+        if recover_joiplay_json:
+            require(current is not None, "a montagem existente é necessária para recuperar JSON")
+            owner=recover_existing_json(candidates[0],DOWNLOAD,session,scratch,source,owner)
+
         result, target=status(DOWNLOAD,owner)
+        require(not recover_joiplay_json or result!="transfer", "a cópia existente não está pronta para abrir; nenhuma recópia foi iniciada")
         if result=="transfer":
             # Only the explicitly trusted checkout supplies the transport helper.
             from qa.mapid_lab.android_integrated_compile_handoff import build_transport_inventory, order, publish_compiler_workshop
@@ -266,6 +290,7 @@ if __name__=="__main__":
     parser.add_argument("--bootstrap-protocol",type=int)
     parser.add_argument("--project-cache",type=Path)
     parser.add_argument("--resume-4259-workshop",action="store_true")
+    parser.add_argument("--recover-joiplay-json",action="store_true")
     args=parser.parse_args()
     try:
         main(args.revision,bootstrap_protocol=args.bootstrap_protocol,project_cache=args.project_cache,
