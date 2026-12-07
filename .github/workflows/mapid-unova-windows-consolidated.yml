@@ -8,6 +8,8 @@ jobs:
   scope:
     runs-on: windows-2022
     timeout-minutes: 6
+    env:
+      PYTHONPATH: '${{ github.workspace }};${{ github.workspace }}/qa/mapid_lab;${{ github.workspace }}/scripts/regions'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
