@@ -35,12 +35,19 @@ jobs:
           from qa.mapid_lab.android_integrated_compile_handoff import build_transport_inventory, publish_compiler_workshop, HANDOFF
           from qa.mapid_lab.android_integrated_compile_boundary import REQUEST
           from qa.mapid_lab.android_integrated_postcompile_plan import approved_normal
+          from qa.mapid_lab.android_integrated_compile_receipt import ARCHIVE, validate_compiler_archive
+          from qa.mapid_lab.android_compiler_output_receipt import PAIR, STATIC_AUDITED, validate_before
           tmp=Path(sys.argv[1])
           root, normal, source, owner=prepare(tmp,with_audio=True)
           download=tmp/'Download'
           state=tmp/'handoff-private'
           download.mkdir(mode=0o700); state.mkdir(mode=0o700)
           inventory=build_transport_inventory(root,source,owner)
+          assert owner['schema'] == 2 and owner['before_outputs'].keys() == STATIC_AUDITED
+          validate_before(owner['before_outputs'])
+          validate_compiler_archive((root/ARCHIVE).read_bytes(), owner)
+          assert PAIR <= inventory.keys()
+          assert all(rec==inventory[rel] for rel,rec in owner['before_outputs'].items() if rec is not None)
           out=publish_compiler_workshop(root,download,state,expected_source=source,expected_owner=owner,expected_transport=inventory)
           ready=download/root.name
           assert (ready/HANDOFF).is_file() and (ready/'Game.exe').is_file() and (ready/REQUEST).is_file()
