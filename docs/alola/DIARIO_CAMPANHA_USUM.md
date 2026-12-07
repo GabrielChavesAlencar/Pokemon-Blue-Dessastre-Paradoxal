@@ -112,3 +112,9 @@ AL01n passou no [Actions #47925226100](https://github.com/GabrielChavesAlencar/P
 ### AL01o — primeiro desafio nativo completo em ambiente de ensaio
 
 O teste Windows tenta o recorte inteiro de cinco batalhas nativas com Rowlet, verifica o elenco original dos alunos, o contragolpe Litten da professora, duas ações fora de ordem e uma tentativa duplicada. Os atores de ensaio usam tipo de treinador disponível e sprite transparente; Mia e Emily são exercitadas no mapa neutro 6030, **não** em um interior da escola. As duas portas permanecem fechadas e não há integração, viagem normal, total de três iniciais nem prêmio. A barreira de escala atua somente na dupla identidade ator/luta e na cópia do runner. Não há resultado no motor antes do workflow.
+
+AL01o aprovada no [Windows #47931442817](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47931442817): cinco batalhas no Game.exe com Rowlet e o Litten de Emily, dois controles de ordem, um bloqueio de repetição, 207 mapas-base preservados e zero saves. Sem terreno, portas, prêmios ou integração.
+
+### AL01p — Litten, Popplio e derrota/revanche, ensaio Windows
+
+A próxima rodada usa duas sessões independentes, com Litten/Ultra Moon e Popplio/Ultra Sun, em ordem diferente entre os alunos iniciais. Em cada, tenta uma derrota real para Joey, exige zero vitórias e Joseph/Emily bloqueados após a derrota, e só então conclui as cinco lutas. O motor determina o desfecho; o ensaio varia apenas o Pokémon do jogador. Esse lote não implementa o interior real, as portas, a recompensa nem o fluxo da campanha.

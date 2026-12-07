@@ -13,7 +13,7 @@ from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01O_SCHOOL_NATIVE_ROSTER_ORDER_OK"
+CASE="ALOLA_AL01P_SCHOOL_ADDITIONAL_STARTERS_RETRY_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -128,20 +128,23 @@ def main():
           "@expanded":False,"@scroll_x":0,"@scroll_y":0})
     infos.write_bytes(serialize(index))
     require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
-    case=profile/"school_rowlet"
-    for d in ("appdata","local","home","saves"):
-        (case/d).mkdir(parents=True)
-    local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
-               USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case))
-    boot(game,case,"school_rowlet",f"{nonce},{CASE},5,3",local,1)
-    require(not any((case/"saves").iterdir()),"school native case wrote a save")
+    for species in ("LITTEN","POPPLIO"):
+        phase=f"school_{species.lower()}"
+        case=profile/phase
+        for d in ("appdata","local","home","saves"):
+            (case/d).mkdir(parents=True)
+        local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
+                   USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
+                   BLUE_ALOLA_SCHOOL_STARTER=species)
+        boot(game,case,phase,f"{nonce},{CASE},{species},5,1,3",local,1)
+        require(not any((case/"saves").iterdir()),"school native case wrote a save")
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"native_battles":5,"early_controls":2,"duplicate_control":1,
-        "old_maps":len(stock),"preserved":True,"saves":0,"school_reference":6030,"rowlet_only":True,
+    receipt.write_text(json.dumps({"marker":CASE,"native_battles":12,"native_wins":10,"native_losses":2,"early_controls":4,"duplicate_controls":2,
+        "old_maps":len(stock),"preserved":True,"saves":0,"school_reference":6030,"starter_cases":["LITTEN","POPPLIO"],
         "terrain_tested":False,"doors_opened":False,"rewards_granted":False,"installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))

@@ -7,12 +7,17 @@ require_relative "alola_school_progress"
 module AlolaSchoolBattleProbe
   MAP = 6030
   STAND = [MAP,17,17].freeze
-  MARK = "ALOLA_AL01O_SCHOOL_NATIVE_ROSTER_ORDER_OK"
+  MARK = "ALOLA_AL01P_SCHOOL_ADDITIONAL_STARTERS_RETRY_OK"
   ORDER = [:hiromi,:joey,:mia,:joseph,:emily].freeze
+  CASES = {
+    "LITTEN"=>[:mia,:joey,:hiromi,:joseph,:emily].freeze,
+    "POPPLIO"=>[:joey,:hiromi,:mia,:joseph,:emily].freeze
+  }.freeze
   TEST_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
 
   def self.need(ok, message); raise message unless ok; end
   def self.active?; @active.equal?(true); end
+  def self.move; @move; end
   def self.position; [$game_map.map_id,$game_player.x,$game_player.y]; end
 
   # Only the two pinned scalers in the disposable game use this guard. Their
@@ -40,7 +45,7 @@ module AlolaSchoolBattleProbe
     def pbDisplayPausedMessage(text,&animation); pbDisplayMessage(text,true,&animation); end
 
     def pbFightMenu(index,*)
-      slot = @battle.battlers[index].moves.index { |m| m && m.id == :TACKLE }
+      slot = @battle.battlers[index].moves.index { |m| m && m.id == AlolaSchoolBattleProbe.move }
       AlolaSchoolBattleProbe.need(!slot.nil? && (yield slot),"native school move was unavailable")
       AlolaSchoolBattleProbe.command(@battle)
     end
@@ -112,9 +117,15 @@ module AlolaSchoolBattleProbe
       @active = true
       raw = TrainerBattle.start_core(@trainer)
       @result = @rule.finish(battle:@battle,foe:@foe,callback:@callback,returned:raw,defeated:@foe.fainted?)
-      need(@result == :recorded && !$game_temp.player_transferring,
-        "native school victory not recorded: #{@result}/#{raw}")
-      @wins += 1
+      need(!$game_temp.player_transferring && position == STAND,"school battle caused a blackout/transfer")
+      if @losing_trial
+        need(@result == :retry && raw == 2 && !@foe.fainted? && @rule.checkpoint["wins"].empty?,
+          "native loss did not leave the challenge unchanged: #{@result}/#{raw}")
+        @losses += 1
+      else
+        need(@result == :recorded,"native school victory not recorded: #{@result}/#{raw}")
+        @wins += 1
+      end
     ensure
       @active = false
       $game_temp.clear_battle_rules
@@ -145,18 +156,23 @@ module AlolaSchoolBattleProbe
   def self.prove(saves)
     AlolaHomeNative.start_isolated_home
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
-    need(AlolaStarterEvent.begin_journey("ULTRA_SUN",nonce),"missing isolated new journey")
+    species = ENV.fetch("BLUE_ALOLA_SCHOOL_STARTER")
+    order = CASES.fetch(species)
+    pick = AlolaStarterTransaction::STARTERS.index(species)
+    edition = species == "LITTEN" ? "ULTRA_MOON" : "ULTRA_SUN"
+    need(pick && AlolaStarterEvent.begin_journey(edition,nonce),"missing isolated new journey")
     AlolaHomeNative.visit_route
-    AlolaHomeNative.script_choices([0])
+    AlolaHomeNative.script_choices([pick])
     AlolaHomeNative.with_action(saves) { |ev| AlolaHomeNative.action(ev,:granted) }
     starter = AlolaStarterEvent.receipt
     chosen = $player.party.first
-    need(starter && starter["species"] == "ROWLET" && chosen && chosen.species == :ROWLET &&
+    need(starter && starter["species"] == species && chosen && chosen.species == species.to_sym &&
       BlueCampaign.active? && BlueStory.story?, "named native starter or campaign not active")
-    chosen.level = 60
+    @move = :SPLASH
+    chosen.level = 1
     chosen.calc_stats
-    chosen.heal
-    chosen.moves = [Pokemon::Move.new(:TACKLE)]
+    chosen.hp = 1
+    chosen.moves = [Pokemon::Move.new(@move)]
     $map_factory.setup(MAP)
     $game_player.moveto(*STAND[1..])
     @test_type = TEST_TYPES.find { |id| GameData::TrainerType.exists?(id) }
@@ -176,7 +192,7 @@ module AlolaSchoolBattleProbe
     end
     @rule = AlolaSchoolProgress.new(owner:starter.fetch("owner"),edition:starter.fetch("edition"),
       starter_receipt:starter,actors:@actors)
-    @wins = 0
+    @wins = @losses = 0
     original_scene = $scene
     scene = Scene_Map.new
     $scene = scene
@@ -187,16 +203,26 @@ module AlolaSchoolBattleProbe
     Graphics.transition(0)
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
       need(action(:joseph,scene) == :denied && action(:emily,scene) == :denied && @wins == 0,"school order opened early")
-      ORDER.each do |id|
+      @losing_trial = true
+      need(action(:joey,scene) == :retry && @losses == 1 && @rule.expected(:joey) &&
+        @rule.expected(:joseph).nil? && @rule.expected(:emily).nil?,
+        "native defeat advanced the school or prevented retry")
+      @losing_trial = false
+      @move = :TACKLE
+      chosen.level = 60
+      chosen.calc_stats
+      chosen.moves = [Pokemon::Move.new(@move)]
+      order.each do |id|
         chosen.heal
         need(action(id,scene) == :recorded,"expected native school victory for #{id}")
       end
-      need(action(:emily,scene) == :denied && @wins == 5 &&
-        @rule.checkpoint.fetch("wins") == ORDER.map(&:to_s),"rematch or invalid chain recorded")
+      need(action(:emily,scene) == :denied && @wins == 5 && @losses == 1 &&
+        @rule.checkpoint.fetch("wins") == order.map(&:to_s),"rematch or invalid chain recorded")
     end
     need(Dir.empty?(saves) && $game_map.events.empty? && $player.party.first.equal?(chosen),
       "school test left a save, actor or replaced starter")
-    File.binwrite("Data/alola-home6027-school_rowlet.txt",[nonce,MARK,5,3].join(","))
+    phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,species,5,1,3].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_school_qa)
     scene.send(:disposeSpritesets) if scene
@@ -212,7 +238,9 @@ module AlolaHomeNative
     return school_baseline if ENV.fetch("BLUE_ALOLA_HOME6027_PHASE") == "baseline"
     profile = File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
     saves = File.realpath(File.join(profile,"saves"))
-    need(ENV.fetch("BLUE_ALOLA_HOME6027_PHASE") == "school_rowlet" &&
+    species = ENV.fetch("BLUE_ALOLA_SCHOOL_STARTER")
+    need(AlolaSchoolBattleProbe::CASES.key?(species) &&
+      ENV.fetch("BLUE_ALOLA_HOME6027_PHASE") == "school_#{species.downcase}" &&
       File.dirname(saves).downcase == profile.downcase && Dir.empty?(saves),"not a disposable school profile")
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
