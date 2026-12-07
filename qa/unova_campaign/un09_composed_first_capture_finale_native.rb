@@ -253,9 +253,10 @@ module BlueUnovaFirstDragonReceiptQA
       Graphics.update if it.running?
     end
   end
-  def self.set_party_for_finale(good,_original_slot,_adopted)
+  def self.set_party_for_finale(good,opponent=:n)
     hero=Pokemon.new(good ? :MEWTWO : :MAGIKARP,good ? 100 : 2)
-    hero.moves.replace((good ? %i[ICEBEAM AURASPHERE SHADOWBALL DAZZLINGGLEAM] : [:SPLASH]).map { |m| Pokemon::Move.new(m) })
+    lead=opponent==:ghetsis ? :ENERGYBALL : :ICEBEAM
+    hero.moves.replace((good ? [lead,:AURASPHERE,:SHADOWBALL,:DAZZLINGGLEAM] : [:SPLASH]).map { |m| Pokemon::Move.new(m) })
     if good
       # Fully train only the disposable player fixture. Enemy BW1 stats and rules stay stock.
       GameData::Stat.each_main { |stat| hero.iv[stat.id]=31 }
@@ -263,6 +264,7 @@ module BlueUnovaFirstDragonReceiptQA
       hero.ev[:HP]=4
       hero.calc_stats
       hero.heal
+      hero.item=:EXPERTBELT
     else
       hero.hp=1
     end
@@ -316,8 +318,9 @@ module BlueUnovaFirstDragonReceiptQA
           chosen=1 if %i[KLINKLANG VANILLUXE BISHARP CARRACOSTA].include?(foe)
           chosen=2 if %i[COFAGRIGUS CHANDELURE].include?(foe)
           chosen=3 if %i[ZOROARK HYDREIGON].include?(foe)
-          # Neutral Aura Sphere outdamages the ice option in these matchups.
-          chosen=1 if %i[BOUFFALANT SEISMITOAD EELEKTROSS].include?(foe)
+          chosen=1 if foe==:BOUFFALANT
+          # Ghetsis lead slot is Energy Ball: stock Decades Eelektross is Water/Electric.
+          chosen=0 if %i[SEISMITOAD EELEKTROSS].include?(foe)
         end
         remember_turn(chosen)
         raise "could not use the stock move" unless yield(chosen)
@@ -492,13 +495,13 @@ module BlueUnovaFirstDragonReceiptQA
     face_other([56,8],8)
     QA.require!($blue_finale_battles.empty? && $blue_finale_lines.empty?,"finale skipped N's battle")
     File.binwrite(progress,"prepare N defeat control")
-    set_party_for_finale(false,expected_slot,captured)
+    set_party_for_finale(false)
     File.binwrite(progress,"face N for defeat control")
     face
     QA.require!($blue_finale_battles==[["N",2,rival_dragon]] && !flags["UNOVA"].include?(F::REMEMBER_N),
       "defeat against N advanced the finale")
     File.binwrite(progress,"face N for rematch")
-    set_party_for_finale(true,expected_slot,captured)
+    set_party_for_finale(true)
     face
     QA.require!($blue_finale_battles.last==["N",1,rival_dragon] && flags["UNOVA"].include?(F::REMEMBER_N),
       "N rematch native receipts #{$blue_finale_battles.inspect}; missing victory or checkpoint")
@@ -507,12 +510,14 @@ module BlueUnovaFirstDragonReceiptQA
     QA.require!($blue_finale_battles==[["N",2,rival_dragon],["N",1,rival_dragon]] && flags["UNOVA"].include?(F::REMEMBER_N),
       "N native receipts #{$blue_finale_battles.inspect}; expected opposite #{rival_dragon}, stamp=#{flags["UNOVA"].include?(F::REMEMBER_N)}")
     File.binwrite(progress,"native Ghetsis battle and closing cue")
-    set_party_for_finale(false,expected_slot,captured)
+    set_party_for_finale(false,:ghetsis)
     face_other([58,12],7)
     QA.require!($blue_finale_battles.last==["Ghetsis",2,:COFAGRIGUS] && !flags["UNOVA"].include?(F::REMEMBER_G),
       "defeat against Ghetsis advanced the finale")
-    set_party_for_finale(true,expected_slot,captured)
+    set_party_for_finale(true,:ghetsis)
     face_other([58,12],7)
+    QA.require!($blue_finale_battles.last==["Ghetsis",1,:COFAGRIGUS] && flags["UNOVA"].include?(F::REMEMBER_G),
+      "Ghetsis rematch native receipts #{$blue_finale_battles.inspect}; missing victory or checkpoint")
     face_other([58,12],7)
     face_other([56,8],8)
     face_other([56,8],8)
