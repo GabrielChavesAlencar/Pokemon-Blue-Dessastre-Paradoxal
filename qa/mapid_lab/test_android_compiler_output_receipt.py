@@ -72,7 +72,7 @@ class CompilerV2Receipt(unittest.TestCase):
             (self.root/rel).write_bytes(sample(rel,2 if rel in v2.GEOGRAPHY_REQUIRED_CHANGE else 1))
 
     def emit(self, *, success=True):
-        script = "counts = " + repr(list(v2.COUNTS)) + "\n" + v2.render_output_attestation(
+        script = "raise \"unexpected JSON in fixture\" if defined?(JSON)\n" + "counts = " + repr(list(v2.COUNTS)) + "\n" + v2.render_output_attestation(
             NONCE,SCOPE,self.owner["before_outputs"])
         script += "File.open(" + json.dumps(v2.RECEIPT) + ', "wbx") { |io| io.write("' + \
             ",".join([NONCE,SCOPE,*map(str,v2.COUNTS)]) + '") }\n'

@@ -47,6 +47,24 @@ def output_ruby(nonce, digest):
 '''
 
 
+def handoff_ruby(nonce, scope):
+    """Validate only the canonical five-field transport envelope, without Ruby JSON."""
+    if not re.fullmatch(r"[a-f0-9]{32}", nonce) or not re.fullmatch(r"[a-f0-9]{64}", scope):
+        raise ValueError("invalid exact handoff token")
+    return (
+        '    android_mapid_verified_handoff = begin\n'
+        '      path = "Data/blue-mapid-android-integrated-handoff.json"\n'
+        '      raw = File.file?(path) && !File.symlink?(path) ? File.binread(path, 513) : nil\n'
+        '      shape = /\\A\\{"file_count":([1-9][0-9]{3,4}),"nonce":"' + nonce +
+        '","schema":1,"scope_digest":"' + scope + '","transport_sha256":"[0-9a-f]{64}"\\}\\n\\z/n\n'
+        '      matched = raw && raw.bytesize <= 512 ? shape.match(raw) : nil\n'
+        '      !matched.nil? && matched[1].to_i.between?(1019, 65536)\n'
+        '    rescue SystemCallError\n'
+        '      false\n'
+        '    end\n'
+    )
+
+
 def render(archive, ids, scope_digest, nonce, *, before_outputs=None):
     """Return the compiler archive and exact content of the pending request."""
     if not isinstance(nonce,str) or not re.fullmatch(r"[a-f0-9]{32}",nonce):
@@ -67,20 +85,7 @@ def render(archive, ids, scope_digest, nonce, *, before_outputs=None):
     guard=(f'File.file?("{REQUEST}") && File.binread("{REQUEST}") == "{token}" && '
            f'File.basename(Dir.pwd) == "{folder}"')
     guard += ' && android_mapid_verified_handoff'
-    handoff_setup=(
-        '    require "json"\n'
-        '    android_mapid_verified_handoff = begin\n'
-        '      path = "Data/blue-mapid-android-integrated-handoff.json"\n'
-        '      raw = File.file?(path) && !File.symlink?(path) ? File.binread(path, 513) : nil\n'
-        '      h = raw && raw.bytesize <= 512 ? JSON.parse(raw) : nil\n'
-        '      h.is_a?(Hash) && h.keys.sort == %w[file_count nonce schema scope_digest transport_sha256] &&\n'
-        f'        h["schema"] == 1 && h["nonce"] == "{nonce}" && h["scope_digest"] == "{scope_digest}" &&\n'
-        '        h["file_count"].is_a?(Integer) && h["file_count"].between?(1019, 65536) &&\n'
-        '        h["transport_sha256"].is_a?(String) && h["transport_sha256"].match?(/\\A[0-9a-f]{64}\\z/)\n'
-        '    rescue JSON::ParserError, SystemCallError\n'
-        '      false\n'
-        '    end\n'
-    )
+    handoff_setup=handoff_ruby(nonce, scope_digest)
     early="    File.binwrite("+chr(34)+runtime_prepare.STAGE+chr(34)+", "+chr(34)+"plugins"+chr(34)+")"
     hook=(
         '    # MOBILE_MAPID_ISOLATED_COMPILE\n'

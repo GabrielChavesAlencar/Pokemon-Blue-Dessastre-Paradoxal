@@ -88,7 +88,12 @@ def render_output_attestation(nonce, scope, before):
     """Return the small post-geography Ruby writer; no scans or Ruby deserialization."""
     valid_token(nonce, scope)
     former = validate_before(before)
-    rb_before = json.dumps(canonical_json(before).decode("ascii"), ensure_ascii=True)
+    raw_before = canonical_json(before).decode("ascii")
+    rb_before = json.dumps(raw_before, ensure_ascii=True)
+    prior_literal = "{" + ",".join(
+        json.dumps(rel) + "=>" + ("nil" if meta is None else
+            '{"sha256"=>' + json.dumps(meta["sha256"]) + ',"size"=>' + str(meta["size"]) + "}")
+        for rel, meta in sorted(before.items())) + "}"
     fixed_counts = repr(list(COUNTS))
     paths = " ".join(sorted(STATIC_AUDITED))
     pair = " ".join(sorted(PAIR))
@@ -96,10 +101,9 @@ def render_output_attestation(nonce, scope, before):
     # The main guard checks and pins the workshop folder/request before
     # compiler execution. This isolates the only extra write (OUTPUT).
     return f'''      require "digest"
-      require "json"
       raise "invalid geography counts for output receipt" unless counts == {fixed_counts}
-      prior = JSON.parse({rb_before})
-      raise "Android output preimages differ from owned SHA" unless Digest::SHA256.hexdigest(JSON.generate(prior,ascii_only: true)+"\\n") == "{former}"
+      prior = {prior_literal}
+      raise "Android output preimages differ from owned SHA" unless Digest::SHA256.hexdigest({rb_before}) == "{former}"
       paths = %w[{paths}]
       pair = %w[{pair}]
       before_dir = File.lstat("Data")
@@ -132,7 +136,28 @@ def render_output_attestation(nonce, scope, before):
       raise "missing compiled geography changes" unless required_changes.all? {{ |rel| after[rel] != prior[rel] }}
       pair.each {{ |rel| after.delete(rel) }} if pair.all? {{ |rel| after[rel] == prior[rel] }}
       receipt = {{"before_outputs_sha256"=>"{former}","counts"=>counts,"files"=>after,"nonce"=>"{nonce}","schema"=>{V2},"scope_digest"=>"{scope}"}}
-      blob = JSON.generate(receipt,ascii_only: true)+"\\n"
+      # The receipt has only ASCII path/key/token strings, integer counts and
+      # bounded file metadata. Reject anything outside this closed format.
+      encode_receipt = lambda do |value|
+        case value
+        when Hash
+          "{{" + value.keys.sort.map {{ |key| encode_receipt.call(key)+":"+encode_receipt.call(value.fetch(key)) }}.join(",") + "}}"
+        when Array
+          "[" + value.map {{ |entry| encode_receipt.call(entry) }}.join(",") + "]"
+        when Integer
+          value.to_s
+        when String
+          raise "noncanonical receipt string" unless value.match?(/\\A[A-Za-z0-9_.\\/-]+\\z/n)
+          '"' + value + '"'
+        when NilClass
+          "null"
+        else
+          raise "unsupported receipt value"
+        end
+      end
+      prior_blob = encode_receipt.call(prior)+"\\n"
+      raise "compiled prior serialization differs" unless prior_blob == {rb_before}
+      blob = encode_receipt.call(receipt)+"\\n"
       raise "Android canonical output receipt exceeded scope" if blob.bytesize > {MAX_RECEIPT}
       File.open("{OUTPUT}", "wbx") {{ |io| io.write(blob); io.flush; io.fsync }}
 '''

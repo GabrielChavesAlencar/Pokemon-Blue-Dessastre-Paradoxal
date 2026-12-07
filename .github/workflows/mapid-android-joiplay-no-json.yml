@@ -1,0 +1,15 @@
+name: MapID Android JoiPlay no JSON
+on:
+  push:
+    branches: [qa/mapid-android-joiplay-no-json]
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: ruby --version && python3 -B -m unittest -v qa.mapid_lab.test_android_integrated_no_json_handoff qa.mapid_lab.test_android_compiler_output_receipt qa.mapid_lab.test_android_integrated_compiler_attestation qa.mapid_lab.test_android_integrated_compile_receipt
