@@ -6,8 +6,8 @@ import unittest
 import xml.etree.ElementTree as ET
 import zlib
 
-from build_johto_elm_lab_v1 import decode_png
 from k11_decor_preview import ART, DESIGN, OBSERVATION, decode, need, verify
+from scripts.regions.build_johto_elm_lab_v1 import decode_png
 
 TILE = 32
 ART_WIDTH, HEIGHT, ATLAS_WIDTH = 3 * TILE, TILE, 8 * TILE
