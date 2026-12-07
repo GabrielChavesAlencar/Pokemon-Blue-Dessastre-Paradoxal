@@ -1,0 +1,26 @@
+name: Galar B08p - Wyndon west commercial avenue
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08p-wyndon-west-commerce]
+    paths:
+      - 'qa/mapid_lab/galar_b08p_wyndon_west_commerce.py'
+      - '.github/workflows/mapid-galar-b08p-wyndon-west-commerce.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08p-wyndon-west-commerce'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve hotel fork and check ordered dry crossings/detached store fronts
+        run: |
+          python3 -B qa/mapid_lab/galar_b08d_rondelands_riverwalk_fork.py
+          python3 -B qa/mapid_lab/galar_b08p_wyndon_west_commerce.py
