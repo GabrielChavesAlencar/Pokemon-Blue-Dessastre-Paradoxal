@@ -1,0 +1,94 @@
+name: "MapID Unova - casa da Bianca sobre o cenário atual de 991 mapas"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-unova-bianca-overlay-992.yml']
+permissions:
+  contents: read
+jobs:
+  kanto-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Montar a pasta de compilação e conferir sua propriedade
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from pathlib import Path
+          import hashlib,json,os,re,subprocess,sys
+          from qa.mapid_lab.android_integrated_workshop import prepare as workshop
+          from server.ruby_marshal import loads
+          tmp=Path(sys.argv[1])
+          mounted, _, _, _ = workshop(tmp)
+          root=Path.cwd().resolve()
+          donor=tmp/'unova-reference-checkout'
+          donor.mkdir()
+          ref='6f013ba722c3bd3462fd24d1c16b5fb980a0d275'
+          subprocess.run(['git','-C',donor,'init','-q'],check=True,timeout=30)
+          subprocess.run(['git','-C',donor,'fetch','--depth=1','--no-tags',
+                          'https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal.git',ref],check=True,timeout=320)
+          subprocess.run(['git','-C',donor,'checkout','--detach',ref],check=True,timeout=120)
+          assert subprocess.check_output(['git','--no-replace-objects','-C',donor,'rev-parse','HEAD'],text=True).strip()==ref
+          sys.path.insert(0,str(donor/'qa/unova_campaign'))
+          from mapid_bianca_source_join import prepare, manifest_for, enforce_world, INDEX, TILESETS, TOWN, HOME, HOUSE, PALETTE_PATH
+          from un02_bianca_mount import static_transfer_targets
+          from unova_opening_stage import other_claims
+          before=(mounted/INDEX).read_bytes()
+          idx=loads(before)
+          maps={int(p.name[3:-7]):p for p in (mounted/'Data').glob('Map*.rxdata')
+                if re.fullmatch(r'Map[0-9]+\.rxdata',p.name)}
+          assert len(idx)==len(maps)==991 and maps.keys()==idx.keys() and {1074,9077}<=idx.keys()
+          catalog=json.loads((root/'qa/mapid_lab/extended_registry.json').read_bytes())
+          assert all(rec['id']!=HOUSE for rec in catalog['maps'].values())
+          claims=other_claims(root/'game')|other_claims(mounted)|{4047}
+          digests={}
+          for mid,p in maps.items():
+              assert p.is_file() and not p.is_symlink()
+              raw=p.read_bytes()
+              world=loads(raw)
+              targets,_=static_transfer_targets(page for e in world.attrs['@events'].values() for page in e.attrs['@pages'])
+              claims|=targets
+              digests[mid]=hashlib.sha256(raw).hexdigest()
+          frlg=root/'.blue-work/frlg-source/Essentials FRLG'
+          names=[p.relative_to(mounted).as_posix() for p in maps.values()]
+          names += [INDEX,TILESETS]
+          names += [p.relative_to(mounted).as_posix() for p in (mounted/'Graphics/Tilesets').glob('*')]
+          delta,report=prepare(before,(mounted/TILESETS).read_bytes(),(mounted/TOWN).read_bytes(),
+                                files=names,claims=claims,read_frlg=lambda rel:(frlg/rel).read_bytes())
+          policy=manifest_for(idx.keys()|{4078})
+          actual=loads(delta[INDEX])
+          enforce_world(actual,policy)
+          assert len(actual)==992 and all(actual[k]==v for k,v in idx.items())
+          assert set(actual)-set(idx)=={4078} and 4047 not in actual.keys()
+          assert report['unchanged_non_unova']==984 and report['new_scripts']==0
+          assert before==(mounted/INDEX).read_bytes()
+          assert all(hashlib.sha256(maps[id].read_bytes()).hexdigest()==v for id,v in digests.items())
+          overlay=tmp/'unova-bw1-bianca-992'
+          overlay.mkdir()
+          pic=(frlg/report['asset']['source_member']).read_bytes()
+          assert hashlib.sha256(pic).hexdigest()==report['asset']['sha256']
+          assert PALETTE_PATH==report['asset']['target']
+          for rel,raw in {**delta,PALETTE_PATH:pic}.items():
+              target=overlay/rel
+              target.parent.mkdir(parents=True,exist_ok=True)
+              with target.open('xb') as out:
+                  out.write(raw)
+          with (overlay/'unova-bianca-mapid-plan.json').open('x',encoding='utf-8') as out:
+              json.dump(dict(report,world_policy=policy,installer_written=False),out)
+          print('UNOVA_MAPID_ACTUAL_992_SOURCE_OK maps=992 elm1074=true new_bianca4078=true native=false installer=false')
+          PY
