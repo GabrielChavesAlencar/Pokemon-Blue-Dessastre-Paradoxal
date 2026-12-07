@@ -57,6 +57,8 @@ def mounted_preview(tmp, seven, author, mesa=None):
                        for p in parent.iterdir() if p.is_file()))
     ids=physical_ids(names)
     need(ids==before.keys(), "physical index and source maps differ")
+    from qa.mapid_lab.unova_windows_direct_gift_proposal import audit
+    print("UNOVA_WINDOWS_DIRECT_GIFT_PROPOSAL_OK",json.dumps(audit(game,before),sort_keys=True),flush=True)
     from mapid_bianca_profile import event_inventory
     claims=other_claims(ROOT/"game")|other_claims(game)|{4047}
     doors={}
