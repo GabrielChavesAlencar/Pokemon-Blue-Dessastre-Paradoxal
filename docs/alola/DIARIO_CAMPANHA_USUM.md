@@ -124,3 +124,9 @@ AL01p aprovada no [Windows #47934782085](https://github.com/GabrielChavesAlencar
 ### AL01q — Rota 1 e Arredores em um só Map6010
 
 Os esboços AP06 e AL01aa descrevem **o mesmo MapID 6010**. A composição de fonte mantém as coordenadas originais do primeiro trecho, desloca o esboço dos Arredores como bloco e desenha uma passagem interna que só altera duas células de bordas internas. Escola (6030), Iki, antiga saída leste e Centro continuam selados; sem novo ID, porta, ator, pacote de arte ou instalação. O ensaio de fonte valida alcance e bytes serializados em memória. A próxima etapa depende dessa CI e de colisão com a paleta autenticada do Kanto antes de ensaiar a transição exterior da escola.
+
+AL01q aprovada no [Actions #47939551708](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47939551708): composição 38×59, caminho interno com 30 células, duas bordas internas ajustadas, quatro saídas preservadas, 0 eventos e 0 MapIDs novos. A fonte não valida colisão nem caminho no motor.
+
+### AL01r — colisão real Kanto no candidato 6010 e no pátio 6030
+
+Workflow de fonte separado verifica o manifesto FRLG, o PNG Outside e autotile Sea, a tabela de atributos e cada célula dos dois mapas. Registra apenas hashes das duas serializações em memória. Não grava mapa, disponibiliza o arquivo doador, roda o motor ou abre o acesso à escola. Se o download FRLG integral voltar a falhar, não substituir a paleta e não liberar a etapa dependente.

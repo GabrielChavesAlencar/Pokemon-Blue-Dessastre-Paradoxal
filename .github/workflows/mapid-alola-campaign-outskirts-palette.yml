@@ -1,0 +1,53 @@
+name: Alola Route 1 and school authentic Kanto palette
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - 'qa/regions/alola_campaign/alola_outskirts_palette_audit.py'
+      - '.github/workflows/mapid-alola-campaign-outskirts-palette.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alola-campaign-outskirts-palette
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read pinned Alola layout references
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 38771bdf2d8862325fc13e6547b19eb695706ec1
+          path: alola-layout-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_outskirts_school_approach.py
+            qa/mapid_lab/alola_outskirts_school_approach_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_trainers_school_layout.json
+            qa/mapid_lab/registry.py
+      - name: Preparar fonte autenticada de Kanto em workspace descartável
+        run: |
+          set -euo pipefail
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python3 -B scripts/regions/ensure_source.py
+      - name: Validar colisão e serialização sem gravar mapa, jogo ou saves
+        run: |
+          set -euo pipefail
+          reference="$PWD/alola-layout-reference/qa/mapid_lab"
+          PYTHONPATH="$reference:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_outskirts_palette_audit.py --reference "$reference" --frlg '.blue-work/frlg-source/Essentials FRLG'
