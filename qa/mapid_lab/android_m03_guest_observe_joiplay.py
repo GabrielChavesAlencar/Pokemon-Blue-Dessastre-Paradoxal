@@ -4,6 +4,7 @@ Launch only the exported normal launcher. Do not click through storage, network,
 Only the designated disposable guest may confirm the already observed terms if explicitly authorized. The exported
 report contains only scoped UI control labels; never APKs or game files.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -465,6 +466,41 @@ def inspect(adb):
             tap(skip_icon[0])
             remarks.append("skipped the optional catalog icon without selecting files")
             nodes, foreground = snapshot()
+    if remarks and remarks[-1] == "skipped the optional catalog icon without selecting files":
+        card = [a for a in nodes if a.get("package") == APP and
+                a.get("resource-id") == APP + ":id/card_game_container" and
+                a.get("enabled") == a.get("clickable") == "true"]
+        name = [a for a in nodes if a.get("package") == APP and
+                a.get("resource-id") == APP + ":id/card_game_title" and
+                text_of(a) == "Pokemon Decades 3.0.0"]
+        need(APP + "/.activities.MainActivity" in foreground and
+             all(a.get("package") == APP for a in nodes) and
+             len(card) == len(name) == 1, "unique verified preview card missing")
+        tap(card[0])
+        seen = []
+        frames = []
+        # SDL has no accessible title nodes. Observe the resumed activity
+        # independently of the filtered launcher UI; never act on a new prompt.
+        for i in range(15):
+            top = cmd("shell", "dumpsys", "activity", "activities")
+            matches = re.findall(r"(?:topResumedActivity|mResumedActivity)[^\n]*? ([a-zA-Z0-9_.]+/[.$a-zA-Z0-9_]+)", top)
+            value = next((v for v in matches if v.startswith(RPG + "/")), matches[0] if matches else None)
+            if not seen or seen[-1][1] != value:
+                seen.append((i, value))
+            if value and value.startswith(RPG + "/") and len(frames) < 3:
+                frame = subprocess.check_output([str(adb), "-s", SERIAL, "exec-out",
+                                                 "screencap", "-p"], timeout=10)
+                if frame.startswith(b"\x89PNG\r\n\x1a\n") and len(frame) < 8_000_000:
+                    frames.append({"at": i, "bytes": len(frame),
+                                   "sha256": hashlib.sha256(frame).hexdigest()})
+            time.sleep(2)
+        # Neither a resumed component nor a frame digest establishes gameplay/menu.
+        print("M03_JOIPLAY_FIRST_START " + json.dumps({
+            "components": seen, "frames": frames, "menu_verified": False
+        }, ensure_ascii=True), flush=True)
+        if seen and seen[-1][1] and seen[-1][1].startswith(RPG + "/"):
+            return
+        nodes, foreground = snapshot()
     shown = []
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
