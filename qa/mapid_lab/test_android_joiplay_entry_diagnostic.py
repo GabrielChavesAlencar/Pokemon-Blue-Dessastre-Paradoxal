@@ -55,3 +55,28 @@ class TestJoiPlayEntryDiagnostic(TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"relativo=111; oficina=00", result.stderr)
             self.assertEqual(len(list(markers.iterdir())), 2)
+
+
+    def test_actual_markers_must_match_the_regenerated_archive_and_scope(self):
+        from qa.mapid_lab.android_integrated_compile_handoff import HANDOFF
+        from qa.mapid_lab.android_integrated_compile_receipt import ARCHIVE, OWNER, record
+        from qa.mapid_lab.android_integrated_no_json_upgrade import Replacement, UpgradePlan, handoff
+        from qa.mapid_lab.android_joiplay_entry_diagnostic import checked_probe_inputs
+
+        owner = dict(nonce="a"*32, scope_digest="b"*64)
+        archive, request = b"expected regenerated archive", b"a"*32+b","+b"b"*64
+        files = {ARCHIVE:record(archive), REQUEST:record(request)}
+        marker = handoff(owner, files)
+        plan = UpgradePlan(owner, files, "c"*64, (Replacement(ARCHIVE, None, archive),
+                           Replacement(OWNER, None, b"owner"), Replacement(HANDOFF, None, marker)))
+        self.assertEqual(checked_probe_inputs(plan, archive, request, marker),
+                         (owner["nonce"], owner["scope_digest"]))
+        with self.assertRaisesRegex(ValueError, "public compiler differs"):
+            checked_probe_inputs(plan, b"stale archive", request, marker)
+        wrong_owner = dict(owner, scope_digest="d"*64)
+        wrong_request = b"a"*32+b","+b"d"*64
+        wrong_marker = handoff(wrong_owner, dict(files, **{REQUEST:record(wrong_request)}))
+        with self.assertRaisesRegex(ValueError, "public request differs"):
+            checked_probe_inputs(plan, archive, wrong_request, wrong_marker)
+        with self.assertRaisesRegex(ValueError, "public handoff differs"):
+            checked_probe_inputs(plan, archive, request, wrong_marker)

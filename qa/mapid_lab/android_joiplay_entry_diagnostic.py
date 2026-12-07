@@ -45,3 +45,24 @@ def probe_archive(nonce, scope):
     if entries(archive) != [(0, b"Diagnostic", stub), (1, b"Main", code)]:
         raise ValueError("diagnostic archive escaped exact Main-only boundary")
     return archive
+
+
+def checked_probe_inputs(upgrade, archive, request, marker):
+    """Bind observations to the already-authenticated regenerated Main."""
+    from qa.mapid_lab.android_integrated_compile_handoff import HANDOFF
+    from qa.mapid_lab.android_integrated_compile_receipt import ARCHIVE, OWNER, record, require
+    from qa.mapid_lab.android_integrated_no_json_upgrade import handoff
+
+    expected_archive, expected_owner, expected_marker = upgrade.replacements
+    require((expected_archive.path, expected_owner.path, expected_marker.path) == (ARCHIVE, OWNER, HANDOFF),
+            "probe requires an authenticated completed repair")
+    nonce, scope = upgrade.owner["nonce"], upgrade.owner["scope_digest"]
+    if not re.fullmatch(r"[a-f0-9]{32}", nonce) or not re.fullmatch(r"[a-f0-9]{64}", scope):
+        raise ValueError("invalid compile context")
+    require(archive == expected_archive.after and record(archive) == upgrade.files[ARCHIVE],
+            "public compiler differs from regenerated Main")
+    require(request == (nonce + "," + scope).encode("ascii") and record(request) == upgrade.files[REQUEST],
+            "public request differs from regenerated Main")
+    require(marker == expected_marker.after and marker == handoff(upgrade.owner, upgrade.files),
+            "public handoff differs from regenerated Main")
+    return nonce, scope
