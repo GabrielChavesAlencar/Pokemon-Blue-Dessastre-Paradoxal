@@ -61,3 +61,8 @@ AL01g-L passou no [Actions 47866488853](https://github.com/GabrielChavesAlencar/
 
 ### AL01h — primeiro Hau na Rota 1
 A regra Ruby conecta o recibo de inicial ao time USUM do primeiro Hau, não ao Hau do festival. Aproximação AP06 em 6010 (7,5), virado para leste, com ator do evento. Recusa mantém o portão; aceitação exige observar a cura da mesma equipe. Vitória e derrota aceitas exigem a mesma batalha no callback e no retorno, sem blackout; resultados inconclusivos não emitem recibo. O [contrato AP06](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ad7b5a2eb2cccd7641ed04c6a195df306768d265/qa/mapid_lab/alola_hau01_contract.json) fixa times e movimentos. A prova anterior AP06f cobriu Rowlet, mas não liga os três iniciais deste ramo à luta. O próximo lote precisa emitir este recibo via batalha nativa antes de abrir Iki; nenhum mapa ou portal foi ativado por AL01h.
+
+AL01h aprovada no [Actions 47872506351](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47872506351) como regra em fonte, sem batalha.
+
+### AL01i — batalha nativa do primeiro Hau
+O runner cria o inicial por ação do motor em cada caso e usa o próprio recibo para escolher a equipe de Hau. Reaproveita a proteção de escalonamento limitada do AP06 e não desliga as regras de campanha globalmente. Programa seis sessões descartáveis: vitória e derrota em cada inicial, recusa sem cura, no-blackout, retorno e tentativa de repetição. As forças de jogador são fixtures; o rival nunca é ajustado. As batalhas são em mapas de ensaio neutros, sem demonstrar arte, geometria de produção, abertura de Iki ou gravação de save. Só abrir Iki depois do recibo nativo correspondente.
