@@ -48,6 +48,28 @@ module AlolaHomeNative
     File.binwrite("Data/alola-home6027-visitor_#{species.downcase}.txt",[nonce,VISITOR,species].join(","))
   end
 
+  # mkxp-z ships the Digest facade but not a loadable SHA-256 implementation
+  # on this boot path. Compare bytes inside the engine and keep the independent
+  # SHA-256 comparison in the hosted runner, before and after the cold process.
+  def self.cold_case(saves,nonce,species,slot)
+    need(File.file?(slot),"cold process missing scratch File A")
+    original=File.binread(slot)
+    data=SaveData.read_from_file(slot)
+    need(SaveData.valid?(data),"scratch slot invalid before cold load")
+    SaveData.mark_values_as_unloaded
+    previous=$player
+    Game.load(data)
+    need($scene.is_a?(Scene_Map) && !$player.equal?(previous) && position==EVENT::SITE &&
+      $player.party.length==1 && $player.party[0].species==species.to_sym &&
+      EVENT.receipt.is_a?(Hash) && EVENT.receipt["species"]==species,
+      "native cold load lost starter, position or receipt")
+    script_choices([])
+    with_action_after_save(saves) { |ev| action(ev,:already_granted) }
+    need(@prompts==0 && $player.party.length==1 && original==File.binread(slot),
+      "reopening duplicated a starter or rewrote the slot")
+    File.binwrite("Data/alola-home6027-reopen_#{species.downcase}.txt",[nonce,COLD,species].join(","))
+  end
+
   def self.run
     nonce=ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
     profile=File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))

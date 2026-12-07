@@ -118,9 +118,11 @@ def main():
         require(len(savefiles)==1 and savefiles[0].is_file() and not savefiles[0].is_symlink(),
                 "expected exactly one disposable File A")
         original_save=sha(savefiles[0])
+        print(f"ALOLA_AL01G_EVENT_ONLY_GRANT_SAVED {species}",flush=True)
         boot(game,case,reopen,f"{nonce},ALOLA_AL01G_NATIVE_COLD_OK,{species}",local,1)
         require(list((case/"saves").iterdir())==savefiles and sha(savefiles[0])==original_save,
                 "cold reopening rewrote the disposable save")
+        print(f"ALOLA_AL01G_EVENT_ONLY_COLD_UNCHANGED {species}",flush=True)
         checked[species]={"visitor_preserved":True,"grant":True,"cold_reopen":True,"save_unchanged":True}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
