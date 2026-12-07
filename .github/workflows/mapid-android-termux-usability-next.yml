@@ -1,0 +1,23 @@
+name: "Android MapID - verified cache early and copy progress together"
+on:
+  push:
+    branches: [qa/mapid-android-termux-usability-next]
+    paths: ['.github/workflows/mapid-android-termux-usability-next.yml']
+permissions:
+  contents: read
+jobs:
+  usability:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-termux-usability-next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: >-
+          python3 -m unittest -v
+          qa.mapid_lab.test_android_integrated_usability_next
+          qa.unified_campaign.test_johto_author_persistent
+          qa.mapid_lab.test_android_integrated_copy_progress
+          qa.mapid_lab.test_android_integrated_path_anchors
+          qa.mapid_lab.test_android_integrated_candidate_publish

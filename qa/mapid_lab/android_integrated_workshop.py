@@ -18,6 +18,7 @@ def prepare(tmp, *, termux=False, with_audio=False):
 
     root = Path.cwd().resolve()
     tmp = tmp.resolve(strict=True)
+    early_johto = None
     if termux:
         from qa.mapid_lab.android_integrated_termux_context import verified
         revision=verified(root,tmp)
@@ -30,6 +31,9 @@ def prepare(tmp, *, termux=False, with_audio=False):
         (bin_dir/'tar').symlink_to(Path(tar).resolve(strict=True))
         os.environ['PATH']=str(bin_dir)+os.pathsep+os.environ['PATH']
         os.environ.pop('GH_TOKEN',None)
+        from qa.unified_campaign.johto_author_persistent import acquire_verified_termux_johto
+        print('Verificando a fonte original de Johto antes da montagem...', flush=True)
+        early_johto = acquire_verified_termux_johto()
         subprocess.run([sys.executable,root/'scripts/regions/ensure_source.py'],check=True,timeout=900)
     else:
         runner=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
@@ -107,7 +111,7 @@ def prepare(tmp, *, termux=False, with_audio=False):
                     raise
             print(f'MAPID_ANDROID_JOHTO_AUTHOR_RETRY attempt={attempt}', flush=True)
 
-    archive = johto.acquire(cache, fetch=fetch_johto, private=termux)
+    archive = early_johto if termux else johto.acquire(cache, fetch=fetch_johto)
     seven = Path(which('7z') or which('7zz') or '/missing-7z').resolve(strict=True)
     extracted = tmp/'blue-mapid-inert-johto'
     pack = 'Remastered Kanto Johto Map Pack'
