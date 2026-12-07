@@ -1,0 +1,57 @@
+{
+  "schema": "blue-galar-wyndon-public-seam-v1",
+  "scope": "source_only_memory_never_mount",
+  "enabled": false,
+  "named_area_refs": [
+    7010,
+    7036
+  ],
+  "native_ids": null,
+  "x_delta": 8,
+  "role": "P",
+  "ends": [
+    {
+      "section": "east_residential",
+      "edge": "N",
+      "cap": [
+        26,
+        0
+      ],
+      "stance": [
+        26,
+        1
+      ],
+      "span": [
+        23,
+        29
+      ],
+      "inward_row": 1
+    },
+    {
+      "section": "stadium_forecourt",
+      "edge": "S",
+      "cap": [
+        34,
+        48
+      ],
+      "stance": [
+        34,
+        47
+      ],
+      "span": [
+        31,
+        37
+      ],
+      "inward_row": 47
+    }
+  ],
+  "never_open": [
+    "south_plaza",
+    "second_house_facade",
+    "stadium_door",
+    "north_center",
+    "finals_locker",
+    "arena_tunnel"
+  ],
+  "source": "https://cdn.mos.cms.futurecdn.net/VgPXZBnU7tYoAMY8tSm9wQ.png"
+}

@@ -1,0 +1,27 @@
+name: Galar B08r - detached public stadium seam proposal
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08r-wyndon-league-public-seam]
+    paths:
+      - 'qa/mapid_lab/galar_b08r_wyndon_league_public_seam.py'
+      - 'qa/mapid_lab/galar_b08r_wyndon_league_public_seam.json'
+      - '.github/workflows/mapid-galar-b08r-wyndon-league-public-seam.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08r-wyndon-league-public-seam'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Exercise seven directional border lanes without writing a map or connection
+        run: |
+          python3 -B qa/mapid_lab/galar_b08q_wyndon_east_park.py
+          python3 -B qa/mapid_lab/galar_b08r_wyndon_league_public_seam.py
