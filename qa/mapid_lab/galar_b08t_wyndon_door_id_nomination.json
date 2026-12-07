@@ -1,0 +1,113 @@
+{
+  "schema": "blue-galar-wyndon-door-id-nomination-v1",
+  "scope": "detached_symbolic_qa_only",
+  "state": "proposed_unreserved",
+  "allocation_allowed": false,
+  "enabled": false,
+  "destination_profile": null,
+  "snapshots": {
+    "main": "11f8c81700e617dc778f5730cd1f686ac5196dfb",
+    "central_doc_blob": "ac11c27c9d3a78809742d1df4b1ae3a47022bafa",
+    "extended_registry_blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "galar_catalog_blob": "a6c3296fcc600c159f27a3f0a4a2b481180a763c",
+    "relevant_open_prs": {
+      "473": "0f9d9dbe697c1ad035971ab6866761e6c048d9b2",
+      "498": "bc89f1e859d751380f5067187e7917de33d26aaf",
+      "499": "64a704eb0d38c9b36701508f7921c5c77eb18fc4",
+      "500": "d5cb634677db1fe102b3b1020b3fe348e646b76f"
+    },
+    "door_proof_head": "c9a71533500127026a9a03f75550447a8c4ad7e5",
+    "door_proof_run": 47832400174
+  },
+  "named_area_references": [
+    {
+      "key": "galar:swsh:wyndon",
+      "id": 7010,
+      "catalog_state": "reference_only"
+    },
+    {
+      "key": "galar:swsh:wyndon_stadium",
+      "id": 7036,
+      "catalog_state": "reference_only"
+    }
+  ],
+  "candidates": [
+    {
+      "key": "galar:swsh:wyndon_stadium_forecourt",
+      "spare_slot_at_pinned_snapshot": 7098,
+      "state": "proposed_unreserved",
+      "named_area_reference": 7036,
+      "size": [
+        69,
+        49
+      ],
+      "palette_role": "Kanto Outside",
+      "sealed_source_sha256": "088187fc649e8e90d0a07d52c8d6db7670db7a21a5bed458325d8775e87a9826",
+      "donor_original_map_id": null
+    },
+    {
+      "key": "galar:swsh:wyndon_stadium_public_foyer",
+      "spare_slot_at_pinned_snapshot": 7099,
+      "state": "proposed_unreserved",
+      "named_area_reference": 7036,
+      "size": [
+        61,
+        39
+      ],
+      "palette_role": "Kanto Interior",
+      "sealed_source_sha256": "337a1f2052a3c4fc9d73de397a8af9dfa0660f77dcc89555f68b800d48c990a0",
+      "donor_original_map_id": null
+    }
+  ],
+  "public_door": [
+    {
+      "from": "galar:swsh:wyndon_stadium_forecourt",
+      "touch": [
+        36,
+        4
+      ],
+      "to": "galar:swsh:wyndon_stadium_public_foyer",
+      "arrival": [
+        30,
+        37
+      ],
+      "arrival_facing": 8,
+      "mode": "symbolic_player_touch"
+    },
+    {
+      "from": "galar:swsh:wyndon_stadium_public_foyer",
+      "touch": [
+        30,
+        38
+      ],
+      "to": "galar:swsh:wyndon_stadium_forecourt",
+      "arrival": [
+        36,
+        5
+      ],
+      "arrival_facing": 2,
+      "mode": "symbolic_player_touch"
+    }
+  ],
+  "mandatory_separate_before_reservation": [
+    "choose_exact_integration_profile_and_revision",
+    "check_that_profiles_MapInfos_files_PBS_transfers_and_ownership_receipts",
+    "refresh_central_registry_and_concurrent_PR_claims"
+  ],
+  "mandatory_separate_before_activation": [
+    "central_ownership_review",
+    "native_reciprocal_traversal_and_safe_resume"
+  ],
+  "always_excluded": [
+    "east_residential_shard",
+    "pokemon_center",
+    "reception_counter_service",
+    "interior_registration",
+    "semifinals_or_finals",
+    "locker",
+    "pitch",
+    "hop",
+    "windows",
+    "android"
+  ]
+}
