@@ -93,8 +93,10 @@ module BlueUnovaRoamProof
         break
       end
     end
-    Q.require!(draw && WildBattle.start(*draw) && $PokemonGlobal.roamPokemonCaught[index]==true &&
-      $PokemonGlobal.roamPokemon[index]==true && owned==1,"the stock roaming battle did not produce one Thundurus")
+    Q.require!(draw,"stock roaming species hook did not select Thundurus")
+    battle=WildBattle.start(*draw,can_override:true)
+    Q.require!(battle && $PokemonGlobal.roamPokemonCaught[index]==true && $PokemonGlobal.roamPokemon[index]==true &&
+      owned==1,"roaming battle result #{battle.inspect}, caught=#{$PokemonGlobal.roamPokemonCaught[index].inspect}, owned=#{owned}")
     $PokemonGlobal.roamedAlready=false
     20.times do
       pair=[:PIDOVE,5]
