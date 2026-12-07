@@ -1,0 +1,117 @@
+diff --git a/qa/mapid_lab/android_m03_guest_observe_joiplay.py b/qa/mapid_lab/android_m03_guest_observe_joiplay.py
+--- a/qa/mapid_lab/android_m03_guest_observe_joiplay.py
++++ b/qa/mapid_lab/android_m03_guest_observe_joiplay.py
+@@ -27,16 +27,22 @@
+ def need(ok, message):
+     if not ok:
+         raise ValueError(message)
+ 
+-def inspect(adb):
++def inspect(adb, termux_root=None):
+     def cmd(*args, timeout=20):
+         return subprocess.check_output([str(adb), "-s", SERIAL, *args], timeout=timeout,
+                                        stderr=subprocess.STDOUT).decode("utf-8", "replace").strip()
+     need(cmd("shell", "getprop", "ro.kernel.qemu") == "1" and
+          cmd("shell", "getprop", "sys.boot_completed") == "1", "not the verified disposable guest")
+     installed = cmd("shell", "pm", "list", "packages", "-3").splitlines()
+-    need(sorted(installed) == sorted(["package:"+APP, "package:"+RPG]), "guest app scope changed")
++    required = {"package:" + APP, "package:" + RPG}
++    if termux_root is not None:
++        need(re.fullmatch(r"/storage/emulated/0/Download/BlueMapID-Android-Preview-[a-f0-9]{24}", termux_root) and
++             cmd("shell", "getprop", "ro.build.version.sdk") == "35" and
++             os.getenv("M03_DISPOSABLE_TERMUX_JOIPLAY") == "yes", "combined guest handoff not recognized")
++        required.add("package:com.termux")
++    need(len(installed) == len(required) and set(installed) == required, "guest app scope changed")
+     found = cmd("shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN",
+                 "-c", "android.intent.category.LAUNCHER", APP).splitlines()
+     expected = re.compile(re.escape(APP) + r"/[.$A-Za-z0-9_]+")
+     matches = [line.strip() for line in found if expected.fullmatch(line.strip())]
+@@ -344,8 +350,11 @@
+         found = cmd("shell", "find", "/storage/emulated/0/Download", "-mindepth", "1",
+                     "-maxdepth", "1", "-type", "d", "-name", "BlueMapID-Android-Preview-*").splitlines()
+         need(len(found) == 1 and re.fullmatch(r"/storage/emulated/0/Download/BlueMapID-Android-Preview-[a-f0-9]{24}", found[0]),
+              "a unique staged MapID preview must be present before opening the picker")
++        if termux_root is not None:
++            need(found == [termux_root], "picker root differs from exact Termux receipt")
++            print("M03_JOIPLAY_TERMUX_ROOT_BOUND root=" + termux_root.rsplit("/", 1)[-1], flush=True)
+         cmd("shell", "test", "-f", found[0] + "/Game.exe")
+         tap(choose_button[0])
+         remarks.append("opened the JoiPlay executable picker for the staged preview")
+         nodes, foreground = snapshot()
+@@ -488,12 +497,18 @@
+         title_asset_root = os.getenv("M03_HOST_TITLE_ASSETS")
+         title_witness = None
+         if title_asset_root:
+             from android_m03_title_pattern import Title
+-            host_base = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) / "m03-playable-qa-native" / "candidate"
++            runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
++            host_base = runner / "m03-playable-qa-native" / "candidate"
+             actual = Path(title_asset_root)
+-            need(actual.is_dir() and actual.resolve() == actual and actual.parent == host_base and
+-                 re.fullmatch(r"BlueMapID-Android-Preview-[a-f0-9]{24}", actual.name),
++            if termux_root:
++                eligible = (actual == runner / "m03-termux-title-assets" and
++                            {item.name for item in actual.iterdir()} == {"Graphics"})
++            else:
++                eligible = (actual.parent == host_base and
++                            re.fullmatch(r"BlueMapID-Android-Preview-[a-f0-9]{24}", actual.name))
++            need(actual.is_dir() and actual.resolve() == actual and eligible,
+                  "unexpected title pattern asset root")
+             title_witness = Title(actual)
+         # SDL has no accessible title nodes. Observe the resumed activity
+         # independently of the filtered launcher UI; never act on a new prompt.
+@@ -819,9 +834,9 @@
+ 
+ if __name__ == "__main__":
+     need(os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
+          os.getenv("GITHUB_REPOSITORY") == REPO and os.getenv("GITHUB_REF") == BRANCH and
+-         os.getenv("RUNNER_OS") == "Linux" and len(sys.argv) == 2, "disposable runner required")
++         os.getenv("RUNNER_OS") == "Linux" and len(sys.argv) in (2, 3), "disposable runner required")
+     sdk = Path(os.environ.get("ANDROID_SDK_ROOT") or os.environ["ANDROID_HOME"]).resolve(strict=True)
+     adb = Path(sys.argv[1]).resolve(strict=True)
+     need(adb == (sdk/"platform-tools/adb").resolve(strict=True), "official host adb expected")
+-    inspect(adb)
++    inspect(adb, sys.argv[2] if len(sys.argv) == 3 else None)
+diff --git a/qa/mapid_lab/android_m03_termux_guest_bootstrap.sh b/qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
+--- a/qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
++++ b/qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
+@@ -292,12 +292,38 @@
+       log=$("$adb" -s "$serial" logcat -b main -d -s MapIDTermux:I '*:S' 2>/dev/null || true)
+       if grep -F "$token" <<<"$log" >/dev/null; then
+         echo 'M03_TERMUX_OFFICIAL_DEPENDENCIES_OK python=true git=true source_installed=false'
+         stage=termux_source_entry_and_storage
+-        python3 qa/mapid_lab/android_m03_termux_source_transfer.py "$adb"
++        python3 qa/mapid_lab/android_m03_termux_source_transfer.py "$adb" | tee "$working/termux-source-receipt.log"
+         guest_data_after_kib=$("$adb" -s "$serial" shell df -Pk /data | tr -d '\r' | awk 'NR == 2 {print $4}')
+         [[ "$guest_data_after_kib" =~ ^[0-9]+$ ]]
+         printf 'M03_GUEST_DATA_AFTER_INSTALL kib=%s\n' "$guest_data_after_kib"
++        if [[ "${M03_DISPOSABLE_TERMUX_JOIPLAY:-}" == yes ]]; then
++          stage=verified_termux_to_joiplay
++          [[ "$GITHUB_REPOSITORY" == GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal && "$GITHUB_REF" == refs/heads/qa/mapid-m03-source-bootstrap ]]
++          readarray -t installed_root < <(sed -nE 's/^M03_TERMUX_INSTALL_TRACE M03_TERMUX_PREVIEW_SOURCE_INSTALLED ruby_required=false release=false root=(BlueMapID-Android-Preview-[a-f0-9]{24})$/\1/p' "$working/termux-source-receipt.log")
++          [[ "${#installed_root[@]}" == 1 ]]
++          preview="/storage/emulated/0/Download/${installed_root[0]}"
++          [[ "$preview" =~ ^/storage/emulated/0/Download/BlueMapID-Android-Preview-[a-f0-9]{24}$ ]]
++          test "$("$adb" -s "$serial" shell cat "$preview/mapid-preview-owner" | tr -d '\r')" = "${installed_root[0]#BlueMapID-Android-Preview-}"
++          "$adb" -s "$serial" shell "test ! -L '$preview' && test -f '$preview/Game.exe' && test ! -L '$preview/Game.exe' && test -d '$preview/MapID-Preview-Saves' && test ! -L '$preview/MapID-Preview-Saves' && test -z \"\$(ls -A '$preview/MapID-Preview-Saves')\""
++          [[ "$("$adb" -s "$serial" shell sha256sum "$preview/Data/Map10000.rxdata" | awk '{print $1}')" == dd63b48e1dca65d0c571b7f5d1ebbcd3284e40d9bae7781eab96d3019d0e533e ]]
++          [[ "$("$adb" -s "$serial" shell sha256sum "$preview/Data/MapInfos.rxdata" | awk '{print $1}')" == e2d53858282a6177e4d7ac7819a0f29a71aef35e815746eb3abe711927c4a2e6 ]]
++          [[ "$("$adb" -s "$serial" shell pm list packages -3 | tr -d '\r')" == package:com.termux ]]
++          pair="$RUNNER_TEMP/m03-guest-official-copy/output"
++          [[ -f "$pair/joiplay.apk" && ! -L "$pair/joiplay.apk" && -f "$pair/rpgmaker.apk" && ! -L "$pair/rpgmaker.apk" ]]
++          printf '%s  %s\n' \
++            9adcd60012a2369fabd48d16d115791159b605508fe459485fc9d9fa7d16012c "$pair/joiplay.apk" \
++            40a1e4ba5e327278c596da29fa33e5cc3f9a53fa56b58fecb8242394827e4236 "$pair/rpgmaker.apk" | sha256sum --check --status
++          timeout 90 "$adb" -s "$serial" install "$pair/joiplay.apk"
++          timeout 90 "$adb" -s "$serial" install "$pair/rpgmaker.apk"
++          assets="$RUNNER_TEMP/m03-termux-title-assets"
++          /usr/bin/python3 -B qa/mapid_lab/android_m03_title_pattern.py "$assets"
++          M03_HOST_TITLE_ASSETS="$assets" /usr/bin/python3 -B qa/mapid_lab/android_m03_guest_observe_joiplay.py "$adb" "$preview" | tee "$working/joiplay-only-receipt.log"
++          grep -Fx "M03_JOIPLAY_TERMUX_ROOT_BOUND root=${installed_root[0]}" "$working/joiplay-only-receipt.log"
++          grep -Fx "M03_JOIPLAY_PREVIEW_MENU_VERIFIED labels=mapid_lab_preview,new_game scope=disposable" "$working/joiplay-only-receipt.log"
++          echo 'M03_SAME_GUEST_SOURCE_TO_TITLE_OK save_continue_not_tested=true release=false'
++        fi
+         exit 0
+       fi
+       sleep 5
+     done

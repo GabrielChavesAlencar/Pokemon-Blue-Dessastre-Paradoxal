@@ -1,0 +1,33 @@
+name: "Android M03 - sintaxe do acoplamento Termux/JoiPlay"
+on:
+  push:
+    branches: [qa/mapid-m03-combined-handoff-preflight]
+    paths:
+      - 'qa/mapid_lab/android_m03_combined_guest.patch'
+      - '.github/workflows/mapid-m03-combined-patch-syntax.yml'
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /qa/mapid_lab/android_m03_combined_guest.patch
+            /qa/mapid_lab/android_m03_guest_observe_joiplay.py
+            /qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
+          sparse-checkout-cone-mode: false
+      - name: Aplicar somente à cópia do workflow e verificar sintaxe
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object qa/mapid_lab/android_m03_guest_observe_joiplay.py)" = 1e924b439c9589dee91c40c323f17daa54db2187
+          test "$(git hash-object qa/mapid_lab/android_m03_termux_guest_bootstrap.sh)" = 0341588bc663a7a1ac06b1e6731e4ed3258e98a8
+          git apply --check qa/mapid_lab/android_m03_combined_guest.patch
+          git apply qa/mapid_lab/android_m03_combined_guest.patch
+          python3 -m py_compile qa/mapid_lab/android_m03_guest_observe_joiplay.py
+          bash -n qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
+          echo M03_COMBINED_HANDOFF_PATCH_SYNTAX_OK emulator_started=false game_started=false
