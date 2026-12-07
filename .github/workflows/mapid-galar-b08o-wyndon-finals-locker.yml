@@ -1,0 +1,26 @@
+name: Galar B08o - detached Wyndon Finals locker Kanto geometry
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08o-wyndon-finals-locker]
+    paths:
+      - 'qa/mapid_lab/galar_b08o_wyndon_finals_locker.py'
+      - '.github/workflows/mapid-galar-b08o-wyndon-finals-locker.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08o-wyndon-finals-locker'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Check exact pitch preservation and 128 static locker crowd cases
+        run: |
+          python3 -B qa/mapid_lab/galar_b08n_wyndon_pitch.py
+          python3 -B qa/mapid_lab/galar_b08o_wyndon_finals_locker.py
