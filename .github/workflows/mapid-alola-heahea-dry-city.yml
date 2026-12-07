@@ -1,0 +1,36 @@
+name: "Alola - vias secas da cidade de Heahea"
+on:
+  push:
+    branches: [qa/mapid-alola-heahea-dry-city]
+    paths:
+      - 'qa/mapid_lab/alola_heahea_dry_city.py'
+      - '.github/workflows/mapid-alola-heahea-dry-city.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Verificar ruas, fachadas, saídas e regressão da floresta
+        run: |
+          python -B qa/mapid_lab/alola_lush_jungle_outer.py --self-test
+          python -B qa/mapid_lab/alola_heahea_dry_city.py --self-test
+      - name: Auditar as colisões na paleta Outside original de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_heahea_dry_city.py --frlg '.blue-work/frlg-source/Essentials FRLG'
