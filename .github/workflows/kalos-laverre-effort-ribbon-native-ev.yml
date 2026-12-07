@@ -1,0 +1,46 @@
+name: "Kalos Laverre - Fita de Esforço respeita limites nativos"
+on:
+  push:
+    branches: [qa/kalos-laverre-effort-ribbon-native-ev]
+    paths:
+      - 'scripts/regions/KalosLaverreServices.rb'
+      - 'tests/kalos_laverre_effort_qa.rb'
+      - '.github/workflows/kalos-laverre-effort-ribbon-native-ev.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosLaverreServices.rb
+            scripts/regions/kalos_laverre_services.py
+            tests/kalos_laverre_effort_qa.rb
+          sparse-checkout-cone-mode: false
+      - name: Testar os limites do Essentials no evento real do Clube
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/kalos-laverre-ribbon-catalog.json"
+          pkm="$RUNNER_TEMP/kalos-native-pokemon.rb"
+          stats="$RUNNER_TEMP/kalos-native-stat.rb"
+          ribbons="$RUNNER_TEMP/kalos-native-ribbons.txt"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          base='https://raw.githubusercontent.com/Maruno17/pokemon-essentials/ea7b5d56d2436591160983c4e641a2ceee2d875a'
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 "$base/Data/Scripts/014_Pokemon/001_Pokemon.rb" -o "$pkm"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 "$base/Data/Scripts/010_Data/001_Hardcoded%20data/008_Stat.rb" -o "$stats"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 "$base/PBS/ribbons.txt" -o "$ribbons"
+          test "$(git hash-object "$pkm")" = 55e7e42c93cc8c0ae91f8594e7a7b9560eb9c22f
+          test "$(git hash-object "$stats")" = ae8b112b1934171388adaf4b172a850e0e0183fc
+          test "$(git hash-object "$ribbons")" = 260dbb09a6a5b79f434c0542d2116a0a49955c21
+          grep -Fx '[EFFORT]' "$ribbons"
+          grep -F '"LAVERRE_CLUBE": ((3201, (7, 4), "KALOS_LAVERRE_EFFORT", "effort_ribbon")' scripts/regions/kalos_laverre_services.py
+          ruby -c scripts/regions/KalosLaverreServices.rb
+          ruby tests/kalos_laverre_effort_qa.rb "$pin" "$stats" "$pkm"

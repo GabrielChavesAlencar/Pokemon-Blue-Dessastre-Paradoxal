@@ -5,6 +5,7 @@ module BlueKalosLaverreServices
   STOCK = [:POKEBALL, :GREATBALL, :SUPERPOTION, :HYPERPOTION, :REVIVE, :REPEL,
            :PROTEIN, :IRON, :CALCIUM, :ZINC, :CARBOS, :HPUP].freeze
   GHOSTS = [:GASTLY, :HAUNTER, :GENGAR].freeze
+  RIBBON_EVENT = [5075, 3201, "KALOS_LAVERRE_EFFORT", 7, 4].freeze
 
   def self.flags
     return nil unless defined?(BlueKalosLaverreTrail)
@@ -64,24 +65,48 @@ module BlueKalosLaverreServices
     true
   end
 
+  def self.effort_total(lead)
+    return nil unless defined?(Pokemon::EV_LIMIT) && defined?(Pokemon::EV_STAT_LIMIT) &&
+                      lead && lead.ev.is_a?(Hash) && defined?(GameData::Stat)
+    stats = []
+    GameData::Stat.each_main { |stat| stats << stat.id }
+    return nil if stats.empty? || stats.uniq != stats || !(lead.ev.keys - stats).empty?
+    values = stats.map { |id| lead.ev.fetch(id, 0) }
+    return nil unless values.all? { |value| value.is_a?(Integer) && value.between?(0, Pokemon::EV_STAT_LIMIT) }
+    sum = values.sum
+    sum <= Pokemon::EV_LIMIT ? sum : nil
+  end
+
   def self.effort_ribbon
-    return false unless flags && ready? && defined?($player) && $player
-    lead = $player.party.first
-    return false unless lead && !lead.egg? && lead.ev.is_a?(Hash) &&
-                        GameData::Ribbon.try_get(:EFFORT)
+    local, player, map, actor = flags, $player, $game_map, $game_player
+    return false unless local && ready? && player && map && actor && actor.respond_to?(:pbFacingEvent)
+    id, slot, name, x, y = RIBBON_EVENT
+    events = map.events if map.respond_to?(:events)
+    fan = events[slot] if events.is_a?(Hash)
+    return false unless map.map_id == id && fan && fan.id == slot && fan.map_id == id &&
+                        fan.name == name && [fan.x, fan.y] == [x, y] && actor.pbFacingEvent(true).equal?(fan)
+    lead = player.party.first
+    return false unless lead && !lead.egg? && GameData::Ribbon.try_get(:EFFORT)
     if lead.hasRibbon?(:EFFORT)
       pbMessage(_INTL("Seu primeiro Pokémon já tem a Fita de Esforço."))
       return false
     end
-    total = 0
-    GameData::Stat.each_main { |stat| total += lead.ev.fetch(stat.id, 0).to_i }
-    unless total >= Pokemon::EV_LIMIT
+    total = effort_total(lead)
+    if total.nil?
+      pbMessage(_INTL("Não foi possível validar os pontos de esforço do primeiro Pokémon. Nenhuma fita foi concedida."))
+      return false
+    end
+    unless total == Pokemon::EV_LIMIT
       pbMessage(_INTL("O primeiro Pokémon da equipe ainda pode ganhar pontos de esforço."))
       return false
     end
+    return false unless flags.equal?(local) && $player.equal?(player) && $game_map.equal?(map) &&
+                        $game_player.equal?(actor) && player.party.first.equal?(lead)
     lead.giveRibbon(:EFFORT)
     return false unless lead.hasRibbon?(:EFFORT)
     pbMessage(_INTL("{1} ganhou a Fita de Esforço!", lead.name))
     true
   end
+
+  private_class_method :effort_total
 end
