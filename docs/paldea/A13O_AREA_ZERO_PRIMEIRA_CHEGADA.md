@@ -1,0 +1,9 @@
+# Paldea A13o • Primeira chegada à Área Zero
+
+O teste da chegada corrige um risco de integração: não reutilizar os quatro a bordo em A13n como se todos continuassem visíveis durante todo o desembarque. A montaria da edição traz o grupo, recolhe-se à Poké Bola; Arven e Penny notam a ausência temporária de Nemona. Ela volta ao grupo antes de a voz da respectiva edição reconhecer as quatro pessoas e orientar a descida pelas quatro estações. O desembarque roteirizado não autoriza liberar montaria ou voo no caminho a pé, considerar uma estação visitada ou desligar trancas. Não presumir cura, número de passos, coordenadas, poses ou tempo de câmera.
+
+- [Scarlet: captura integral da chegada](https://www.youtube.com/watch?v=lHdoYL3ibAU&t=25388s); [índice da filmagem Scarlet 54](https://lewtwo.neocities.org/Footage/TimestampsSV) separa descida (7:41), sequência já na Área Zero (10:42) e Estação 1 (15:12).
+- [Violet: partida e chegada gravadas](https://www.youtube.com/watch?v=8mWUf2NFCxY) no trecho anterior à Estação 1.
+- Falas do jogo preservadas nas transcrições de [Arven](https://bulbapedia.bulbagarden.net/wiki/Arven/Quotes#Area_Zero), [Penny](https://bulbapedia.bulbagarden.net/wiki/Penny/Quotes#Area_Zero), [Nemona](https://bulbapedia.bulbagarden.net/wiki/Nemona/Quotes#Area_Zero), [Sada](https://bulbapedia.bulbagarden.net/wiki/Professor_Sada/Quotes#Area_Zero) e [Turo](https://bulbapedia.bulbagarden.net/wiki/Professor_Turo/Quotes#Area_Zero); não copiadas no projeto.
+
+A prova exige a sequência anterior A13n fresca a partir da abertura A13l; uma fase preenchida sem os cinco testemunhos não substitui as observações. O resultado documenta o primeiro trecho a pé, não ativa evento, voo, batalha, estação, tranca, viagem, item, ator ou mapa. As duas extremidades de A13m permanecem bloqueadas. A implantação depende de um mapa de desembarque aprovado, um produtor de eventos apropriado e um trajeto no motor de jogo.
