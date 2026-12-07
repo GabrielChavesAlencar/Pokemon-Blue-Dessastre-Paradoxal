@@ -1,0 +1,112 @@
+{
+  "schema": "blue-johto-dance-theater-source-floor-v1",
+  "status": "detached_dry_geometry_not_bound",
+  "mapid": null,
+  "artifacts_published": false,
+  "actors": [],
+  "events": [],
+  "transfers": [],
+  "effects": [],
+  "source": {
+    "opening_stage_blocker_run": 47837670336,
+    "exterior_reference_mapid": 1006,
+    "exterior_author_source_id": 84,
+    "source_interior_original_code": "MAP_ECRUTEAK_DANCE_THEATER",
+    "kanto_palette": "Interior general",
+    "cart_public_code": "T27R0501",
+    "gameplay_capture": "https://www.youtube.com/watch?v=XhsHB4rMhVM&t=167s"
+  },
+  "room": {
+    "width": 35,
+    "height": 26,
+    "rows": [
+      "###################################",
+      "###################################",
+      "###################################",
+      "###################################",
+      "######|||||||||||||||||||||||######",
+      "######=======================######",
+      "######=======================######",
+      "######=======================######",
+      "######=======================######",
+      "######=======================######",
+      "######==sss=============sss==######",
+      "#######|sss|||||||||||||sss|#######",
+      "########sss#############sss########",
+      "#####...sss.............sss...#####",
+      "####|.........................|####",
+      "####|.........................|####",
+      "####|.........................|####",
+      "####|.........................|####",
+      "####|.........................|####",
+      "####|.........................|####",
+      "#####.........................#####",
+      "#####.........................#####",
+      "##############.......##############",
+      "##############.......##############",
+      "##############.......##############",
+      "###################################"
+    ]
+  },
+  "stance": {
+    "sealed_entry": [
+      17,
+      25
+    ],
+    "return_approach": [
+      17,
+      24
+    ],
+    "audience_aisle": [
+      17,
+      18
+    ],
+    "stage_center": [
+      17,
+      8
+    ],
+    "left_descent": [
+      9,
+      12
+    ],
+    "right_descent": [
+      25,
+      12
+    ],
+    "left_reward_speaker_space": [
+      9,
+      13
+    ],
+    "right_reward_speaker_space": [
+      25,
+      13
+    ],
+    "rocket_space": [
+      16,
+      7
+    ],
+    "rocket_facing_space": [
+      16,
+      8
+    ],
+    "miki_space": [
+      20,
+      7
+    ],
+    "miki_facing_space": [
+      20,
+      8
+    ],
+    "gentleman_space": [
+      19,
+      17
+    ]
+  },
+  "receipt_conditions": {
+    "mode": "source_sequence_labels_only_not_game_flags",
+    "rocket": "action_on_stage",
+    "reward": "after_rocket_win_on_either_descent",
+    "successful_item_grant": "before_award_flag",
+    "install": false
+  }
+}

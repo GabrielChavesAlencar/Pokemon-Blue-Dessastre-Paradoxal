@@ -1,0 +1,35 @@
+name: Johto JV25 - exact source and detached Dance Theater floor
+on:
+  push:
+    branches: [qa/mapid-johto-jv25-ecruteak-dance-theater-geometry]
+    paths:
+      - 'qa/mapid_lab/johto_jv25_dance_theater_geometry.py'
+      - 'qa/mapid_lab/johto_jv25_dance_theater_geometry.json'
+      - '.github/workflows/mapid-johto-jv25-dance-theater-geometry.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv25-ecruteak-dance-theater-geometry'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Check original ceremony graph and detached author floor
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d "$RUNNER_TEMP/jv25-XXXXXX")"
+          hg=https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588/files/fielddata
+          for f in 083_T27R0501.json 075_T27.json; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 55000 "$hg/eventdata/zone_event/$f" -o "$dir/$f"
+          done
+          curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 55000 "$hg/script/scr_seq/scr_seq_0928_T27R0501.s" -o "$dir/scr_seq_0928_T27R0501.s"
+          r=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/940d9099538d2efebab68037f18875e336a3a80d/qa/mapid_lab
+          curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 10000 "$r/galar_b05e_kanto_interior_role_observation.json" -o "$dir/kanto-interior-receipt.json"
+          PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv25_dance_theater_geometry.py "$dir"
