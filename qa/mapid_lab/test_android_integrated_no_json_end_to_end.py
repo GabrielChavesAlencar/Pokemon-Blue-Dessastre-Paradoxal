@@ -62,6 +62,7 @@ class EndToEnd(TestCase):
             h.publish_compiler_workshop(src,public,transfer,expected_source=b.source,
                                          expected_owner=owner,expected_transport=inventory)
             target=public/src.name
+            (target/cr.ENGINE_REQUEST).unlink()  # JoiPlay consumed the stock trigger before its error.
             stable=public/pp.STABLE
             stable.mkdir()
             save=stable/"Game.rxdata"
@@ -72,9 +73,17 @@ class EndToEnd(TestCase):
                 if location=="public" and path==cr.ARCHIVE:
                     raise InterruptedError("simulated interruption before handoff")
             args=dict(source=b.source,owner=owner,original=before.original,ordinary=before.ordinary)
+            pb=target/"PBS/trainers.txt"
+            intact=pb.read_bytes()
+            pb.write_bytes(b"unrelated changed source")
+            with self.assertRaises(ValueError):
+                recovery.migrate(src,public,transfer,**args)
+            self.assertFalse((target/cr.ENGINE_REQUEST).exists())
+            pb.write_bytes(intact)
             with self.assertRaises(InterruptedError):
                 recovery.migrate(src,public,transfer,checkpoint=stop,**args)
             self.assertFalse((target/cr.REQUEST).exists())
+            self.assertEqual((target/cr.ENGINE_REQUEST).read_bytes(),b"compile")
             args["owner"]=b.owner
             self.assertTrue(recovery.migrate(src,public,transfer,**args))
             self.assertTrue((target/cr.REQUEST).exists())

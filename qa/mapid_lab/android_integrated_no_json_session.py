@@ -8,7 +8,7 @@ from qa.mapid_lab.android_integrated_compile_handoff import (
     private_lock, selected_files, state_read, sync_dir, verify_existing,
 )
 from qa.mapid_lab.android_integrated_compile_receipt import (
-    ARCHIVE, ERROR, MAX_RUBY, OWNER, PREFIX, RECEIPT, REQUEST, SOURCE, STAGE, canonical_json, observe,
+    ARCHIVE, ENGINE_REQUEST, ERROR, MAX_RUBY, OWNER, PREFIX, RECEIPT, REQUEST, SOURCE, STAGE, canonical_json, observe,
     record, require, validate_owner,
 )
 from qa.mapid_lab.android_integrated_no_json_upgrade import handoff, plan, transaction_steps
@@ -62,6 +62,24 @@ def pristine(pub):
         require(no_entry(pub,rel), "JoiPlay already produced output or wrote a diagnostic: "+rel)
 
 
+def rearm_consumed_request(src,pub,meta):
+    # JoiPlay can consume this stock compile trigger before the patched Main
+    # reaches its own stage marker. Every other original file must already
+    # have matched; never copy unverified bytes or overwrite an existing file.
+    require(no_entry(pub,ENGINE_REQUEST), "compile request appeared during rearm")
+    require(type(meta) is dict and type(meta.get("size")) is int and 0<=meta["size"]<=128,
+            "invalid private compile request length")
+    raw=observe(src,ENGINE_REQUEST,meta,keep=True)
+    with parent(pub,ENGINE_REQUEST) as (here,leaf):
+        fd=os.open(leaf,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=here)
+        with os.fdopen(fd,"wb") as out:
+            out.write(raw)
+            out.flush()
+            os.fsync(out.fileno())
+        sync_dir(here,shared=True)
+    verify_existing(pub,ENGINE_REQUEST,meta)
+
+
 def migrate(private_stage, download_dir, journal_parent, *,
             source, owner, original, ordinary, checkpoint=None):
     """Reconcile the old archive and exact inventory under the original transfer lease.
@@ -106,8 +124,12 @@ def migrate(private_stage, download_dir, journal_parent, *,
             require(owner in (old,new.owner), "launcher read a different compiler owner")
             steps=transaction_steps(new,saved["journal"],(owner["nonce"]+","+owner["scope_digest"]).encode("ascii"))
             if first:
+                missing_trigger=no_entry(pub,ENGINE_REQUEST)
                 for rel,meta in before.items():
-                    verify_existing(pub,rel,meta)
+                    if not (missing_trigger and rel==ENGINE_REQUEST):
+                        verify_existing(pub,rel,meta)
+                if missing_trigger:
+                    rearm_consumed_request(src,pub,before[ENGINE_REQUEST])
                 # Durable before bytes are required for regeneration after any interruption.
                 save_prepared(journal_fd,saved)
             else:
