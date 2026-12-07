@@ -1,5 +1,7 @@
 """Exact Johto Map130 soundtrack candidate; no integration or audio redistribution."""
 from hashlib import sha256
+from errno import ENETUNREACH
+from tempfile import TemporaryDirectory
 import json
 from pathlib import Path
 import shutil
@@ -37,7 +39,7 @@ def exactly_author_download():
             sleep(2 ** i)
 
 
-def read_exact_audio():
+def read_exact_audio(tmp):
     for i in range(3):
         try:
             with author.open_url(ORIGIN) as stream:
@@ -46,6 +48,19 @@ def read_exact_audio():
                 raw = stream.read(SIZE + 1)
             break
         except (TimeoutError, URLError) as exc:
+            if isinstance(exc, URLError) and getattr(exc.reason, "errno", None) == ENETUNREACH:
+                # IPv6 routing can hide an IPv4 timeout in urllib's combined lookup.
+                # Same HTTPS origin, no redirects, no alternate file and exact digest below.
+                with TemporaryDirectory(prefix="enls-", dir=tmp) as scratch:
+                    part = Path(scratch) / "track.ogg"
+                    p = subprocess.run(["curl", "--ipv4", "--proto", "=https", "--fail", "--silent",
+                                        "--show-error", "--connect-timeout", "12", "--max-time", "30",
+                                        "--max-filesize", str(SIZE), "--output", str(part),
+                                        "--write-out", "%{http_code}", ORIGIN],
+                                       check=True, capture_output=True, timeout=35)
+                    need(p.stdout == b"200", "same-origin IPv4 request did not return HTTP 200")
+                    raw = part.read_bytes()
+                break
             if not isinstance(exc, TimeoutError) and not isinstance(exc.reason, TimeoutError):
                 raise
             if i == 2:
@@ -85,7 +100,7 @@ def proof(tmp, headers, sequences):
          text(infos[130].attrs["@name"]) == "Mt. Mortar B2F" and
          infos[130].attrs["@parent_id"] == 127 and text(infos[127].attrs["@name"]) == "Route 42",
          "author's exact map identification or native audio state changed")
-    read_exact_audio()
+    read_exact_audio(tmp)
     old = checked_coverage()
     baseline = old["opening_refs"] + old["additional_cue_refs"]
     need(baseline == 47, "unexpected coverage baseline; do not misreport the delta")
