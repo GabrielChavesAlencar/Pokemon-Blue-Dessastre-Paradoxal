@@ -47,7 +47,8 @@ def inspect(adb):
     path = "/data/local/tmp/mapid-m03-joiplay-first.xml"
     cmd("shell", "test", "!", "-e", path)
 
-    def snapshot():
+    def snapshot(packages=None):
+        packages = packages if packages is not None else ({APP} | ANDROID_UI)
         for _ in range(4):
             time.sleep(2)
             try:
@@ -56,11 +57,11 @@ def inspect(adb):
                 need(len(raw) < 300_000 and raw.startswith("<?xml") and "<!DOCTYPE" not in raw,
                      "unsupported UI dump")
                 ui = ET.fromstring(raw)
-                nodes = [n.attrib for n in ui.iter("node") if n.attrib.get("package") in ({APP} | ANDROID_UI)]
+                nodes = [n.attrib for n in ui.iter("node") if n.attrib.get("package") in packages]
                 top = cmd("shell", "dumpsys", "activity", "activities")
                 foreground = next((line.strip() for line in top.splitlines()
                                    if ("mResumedActivity" in line or "topResumedActivity" in line)
-                                   and any(p + "/" in line for p in ({APP} | ANDROID_UI))), None)
+                                   and any(p + "/" in line for p in packages)), None)
                 if nodes and foreground:
                     return nodes, foreground
             except (subprocess.SubprocessError, ET.ParseError):
@@ -607,7 +608,14 @@ def inspect(adb):
         }, ensure_ascii=True), flush=True)
         if seen and engine_activity(seen[-1][1]):
             return
-        nodes, foreground = snapshot()
+        # PermissionActivity may display its own rationale, not Android's
+        # permission controller. Inspect exact signed package, never click here.
+        if (seen and seen[-1][1] == RPG + "/.PermissionActivity" and
+                "granted the exact approved RPG Maker Plugin photos/videos permission in the disposable guest" in remarks):
+            nodes, foreground = snapshot({RPG} | ANDROID_UI)
+            print("M03_RPG_GUEST_PERMISSION_SCREEN component=PermissionActivity game_launched=false", flush=True)
+        else:
+            nodes, foreground = snapshot()
     shown = []
     for node in nodes:
         label = node.get("text") or node.get("content-desc") or ""
