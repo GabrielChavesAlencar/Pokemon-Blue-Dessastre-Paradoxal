@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import tempfile
-from unittest import TestCase
+from unittest import TestCase,mock
 import zlib
 
 from qa.mapid_lab import android_integrated_compile_handoff as h
@@ -22,6 +22,9 @@ def put(root, rel, data):
 
 
 class EndToEnd(TestCase):
+    def test_native_dbk_merge_retry_preserves_other_properties_in_candidate(self):
+        self._round(anchored=True,controller=True,native_merge=True)
+
     def test_sos_retry_after_real_shape_of_rewritten_pbs(self):
         self._round(anchored=True,controller=True,sos=True)
 
@@ -34,7 +37,7 @@ class EndToEnd(TestCase):
     def test_retained_workshop_and_native_free_candidate_plan(self):
         self._round(anchored=False)
 
-    def _round(self, anchored, controller=False, sos=False):
+    def _round(self, anchored, controller=False, sos=False, native_merge=False):
         native_free=fixture.OwnedCompilerV2()
         self.addCleanup(native_free.doCleanups)
         native_free.setUp()
@@ -66,6 +69,26 @@ class EndToEnd(TestCase):
                 before.transport[rel]=cr.record(raw)
             put(b.root,cr.OUTPUT,cr.canonical_json(b.output))
             put(b.root,cr.RECEIPT,request+b",42,2,2,1,20")
+        if native_merge:
+            from qa.mapid_lab.android_joiplay_sos_native_merge import OBSERVED
+            from qa.mapid_lab.android_joiplay_sos_retry_plan import PARENT
+            exact=b"[SLOWPOKE]\nConditionalSOS = SHELLDER,Water,,SLOWBRO,Land,,SLOWKING,Land,\n"
+            flat=exact.splitlines()[1].replace(b",,",b",").rstrip(b",")+b"\n"
+            source_pbs=b"[SLOWPOKE]\nName = Slowpoke\n"
+            examples={}
+            pairs={}
+            for rel in sorted(OBSERVED):
+                if rel.startswith("PBS/pokemon"):
+                    merged=source_pbs+b"CallRateSOS = 9\n"+flat
+                    reference=PARENT+rel.rsplit("/",1)[1]
+                    put(b.root,reference,exact)
+                    before.transport[reference]=cr.record(exact)
+                else:
+                    merged=source_pbs+b"Flags = ZPower_CriticalHit\n"
+                put(b.root,rel,source_pbs)
+                before.transport[rel]=cr.record(source_pbs)
+                examples[rel]=merged
+                pairs[rel]=(cr.record(source_pbs)["sha256"],cr.record(merged)["sha256"])
         with tempfile.TemporaryDirectory() as tmp:
             scope=Path(tmp).resolve()
             public=scope/"Download"
@@ -207,8 +230,37 @@ class EndToEnd(TestCase):
                 self.assertEqual(map_path.stat().st_ino,inode)
                 self.assertEqual(save.read_bytes(),b"outside disposable save")
                 runner=fourth
+            if native_merge:
+                from qa.mapid_lab import android_joiplay_sos_native_merge_session as merged_session
+                from qa.mapid_lab.test_android_joiplay_sos_retry_plan import LOG as SOS_LOG
+                from qa.mapid_lab.android_joiplay_sos_native_merge_plan import plan as real_plan
+                (target/cr.ENGINE_REQUEST).unlink()
+                put(target,cr.CACHE,b.artifacts[cr.CACHE])
+                put(target,cr.STAGE,b"compiler")
+                put(target,LOG,SOS_LOG)
+                for path,raw in examples.items():
+                    put(target,path,raw)
+                def restart(*args,**kwargs):
+                    with mock.patch.object(merged_session,"plan",lambda *v: real_plan(*v,pairs=pairs)):
+                        return merged_session.migrate(*args,**kwargs)
+                def stop_merge(location,path):
+                    if location=="private" and path=="PBS/pokemon.txt":
+                        raise InterruptedError("interrupt after first private PBS")
+                with self.assertRaises(InterruptedError):
+                    restart(src,public,transfer,checkpoint=stop_merge,**args)
+                self.assertFalse((target/cr.REQUEST).exists())
+                args["owner"]=json.loads((src/cr.OWNER).read_bytes())
+                self.assertTrue(restart(src,public,transfer,**args))
+                self.assertFalse(restart(src,public,transfer,**args))
+                self.assertIn(b"SHELLDER,Water,,SLOWBRO,Land,,SLOWKING,Land,", (target/"PBS/pokemon.txt").read_bytes())
+                self.assertIn(b"CallRateSOS = 9", (target/"PBS/pokemon.txt").read_bytes())
+                self.assertEqual((target/"PBS/moves.txt").read_bytes(),examples["PBS/moves.txt"])
+                self.assertEqual(map_path.stat().st_ino,inode)
+                self.assertEqual(save.read_bytes(),b"outside disposable save")
             upgraded=h.build_transport_inventory(src,b.source,args["owner"])
             expected_changes={cr.ARCHIVE,cr.OWNER}|({PRELOAD_PATH} if controller else set())
+            if native_merge:
+                expected_changes|=set(examples)
             self.assertEqual({p for p in upgraded if upgraded[p]!=inventory.get(p)},expected_changes)
             for rel in (*b.artifacts,cr.STAGE,cr.OUTPUT,cr.RECEIPT):
                 put(target,rel,(b.root/rel).read_bytes())
@@ -216,11 +268,13 @@ class EndToEnd(TestCase):
                 rel="Data/"+cr.map_file(mid)
                 put(target,rel,(b.root/rel).read_bytes())
             (target/cr.ENGINE_REQUEST).unlink()
-            self.assertFalse(runner.migrate(src,public,transfer,**args))
+            self.assertFalse(restart(src,public,transfer,**args) if native_merge else runner.migrate(src,public,transfer,**args))
             plan=pp.plan_postcompile(target,stable,expected_source=b.source,
                   expected_owner=args["owner"],expected_transport=upgraded,expected_output=b.output,
                   hoenn_preimages={},original_archive=before.original,ordinary_archive=candidate_ordinary)
             self.assertEqual(plan["maps_indexed"],991)
             if controller:
                 self.assertEqual(plan["files"][PRELOAD_PATH]["sha256"],cr.record(PRELOAD)["sha256"])
+            if native_merge:
+                self.assertEqual(plan["files"]["PBS/moves.txt"]["sha256"],cr.record(examples["PBS/moves.txt"])["sha256"])
             self.assertFalse(plan["native_gameplay_verified"] or plan["publishable"])
