@@ -70,24 +70,37 @@ def patch(game,payload,previous,scenario):
     png=overlay.read(game,"Graphics/Tilesets/Inside.png")
     require(sha(png)==INSIDE_SHA and not any(v and text(v.attrs["@tileset_name"])==GFX for v in table),
             "native stock sheet changed or new atlas name already occupied")
-    # Reuse original Blue woven bedroom rug; never run the older style helper
-    # that moves the staircase. Zero-behavior decorative plane, below furniture.
-    chips=rug_tiles((88,137,174),(53,92,133))
-    require(len(chips)==9 and sig[0]==(0,0,0),"empty overlay differs from zero-behavior rug")
+    # Preserve the occupied floor behavior, not the native empty overlay's
+    # distinct metadata. Compose each authored rug swatch directly over its
+    # exact original dry floor chip; don't alter empty layers or furniture.
+    native_rug=rug_tiles((88,137,174),(53,92,133))
+    require(len(native_rug)==9,"original authored rug producer changed")
+    i0=Image.open(BytesIO(png)).convert("RGBA")
+    chips=[]
+    for (x,y),offset in POS.items():
+        i=y*W+x
+        t=cells[i]
+        require(offset==len(chips) and t in (1088,1089) and sig[t]==(0,0,0) and cells[i+N]==0,
+                "rug would replace other than the exact original dry floor")
+        row,col=divmod(t-384,8)
+        floor=i0.crop((col*32,row*32,col*32+32,row*32+32))
+        rug=Image.frombytes("RGBA",(32,32),b"".join(native_rug[offset]))
+        merged=Image.alpha_composite(floor,rug).tobytes()
+        chips.append([merged[i:i+128] for i in range(0,len(merged),128)])
     modified_table=deepcopy(table)
-    atlas,start=extend_tileset(modified_table,old_slot,GFX,png,chips,[sig[0]]*9)
+    atlas,start=extend_tileset(modified_table,old_slot,GFX,png,chips,[(0,0,0)]*9)
     new_slot=len(table)
     added=modified_table[new_slot]
     sig2=signatures(added)
     require(modified_table[:new_slot]==table and added.attrs["@id"]==new_slot and
-            sig2[:len(sig)]==sig and start==len(sig) and sig2[start:start+9]==(sig[0],)*9 and
+            sig2[:len(sig)]==sig and start==len(sig) and sig2[start:start+9]==((0,0,0),)*9 and
             added.attrs["@autotile_names"]==original.attrs["@autotile_names"],
             "scratch atlas altered a shared slot or prior native signature")
     after=list(cells)
     for (x,y),offset in POS.items():
         i=y*W+x
         require(cells[i] in (1088,1089) and cells[i+N]==0,"rug covers an original decorative overlay")
-        after[i+N]=start+offset
+        after[i]=start+offset
     changed=deepcopy(base)
     changed.attrs["@tileset_id"]=new_slot
     changed.attrs["@data"].data=struct.pack("<5I",3,*shape,len(after))+struct.pack(f"<{len(after)}H",*after)
@@ -99,12 +112,12 @@ def patch(game,payload,previous,scenario):
     require(mounted_table[:new_slot]==table and actual==shape and
             all(base.attrs[k]==v for k,v in room.attrs.items() if k not in ("@data","@tileset_id")) and
             {i for i,(a,b) in enumerate(zip(cells,new,strict=True)) if a!=b}==
-            {y*W+x+N for x,y in POS} and all(sig[a]==sig2[b] for a,b in zip(cells,new,strict=True)),
+            {y*W+x for x,y in POS} and all(sig[a]==sig2[b] for a,b in zip(cells,new,strict=True)),
             "modified a protected layer, event or original palette data")
     w0,r0=passage_grid(base,table);w1,r1=passage_grid(room,mounted_table)
     require(all(w0(x,y)==w1(x,y) for x in range(W) for y in range(H)) and r0(safe)==r1(safe),
             "bedroom accessibility changed")
-    i0=Image.open(BytesIO(png)).convert("RGBA");i1=Image.open(BytesIO(atlas)).convert("RGBA")
+    i1=Image.open(BytesIO(atlas)).convert("RGBA")
     require(i1.crop((0,0,i0.width,i0.height)).tobytes()==i0.tobytes() and i1.height==i0.height+64,
             "stock shared atlas pixels changed")
     def draw(art,ids):
@@ -131,7 +144,7 @@ def patch(game,payload,previous,scenario):
     summary={"temporary_legacy_qa_slot":mapid,"appended_temporary_palette_slot":new_slot,
              "preserved_existing_palette_rows":new_slot,"rug_dimensions_tiles":[3,3],
              "rug_visible_cells":len(changed_cells),"visible_pixels_changed":pixels,
-             "all_ground_and_furniture_tiles_unchanged":True,"native_behavior":[0,0,0],
+             "all_other_ground_and_furniture_tiles_unchanged":True,"native_behavior":[0,0,0],
              "unchanged_room_events":len(events),"preserved_stair_transfers":len(routes),
              "walkable_before":r0(safe),"walkable_after":r1(safe),
              "protected_anchors":len(safe),"baseline_room_sha256":sha(payload[rel]),
