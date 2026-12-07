@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git hash-object qa/mapid_lab/android_m03_guest_observe_joiplay.py)" = 6a6638561977dd691e62ef8d7d5971434ccfd1d1
+          test "$(git hash-object qa/mapid_lab/android_m03_guest_observe_joiplay.py)" = 72ac1a07dddc3266a3b5636393991e98e82f9c2a
           test "$(git hash-object qa/mapid_lab/android_m03_termux_guest_bootstrap.sh)" = 0341588bc663a7a1ac06b1e6731e4ed3258e98a8
           git apply --check qa/mapid_lab/android_m03_combined_guest.patch
           git apply qa/mapid_lab/android_m03_combined_guest.patch
