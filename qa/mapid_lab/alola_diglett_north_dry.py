@@ -8,6 +8,7 @@ import unittest
 from alola_iki_stage import HERE, need
 from alola_heahea_beach_dry import receipt as beach_receipt
 import alola_verdant_trial_gallery as cave
+from alola_verdant_trial_gallery import distances
 from alola_trainers_school import rectangle
 from registry import parse, validate
 
