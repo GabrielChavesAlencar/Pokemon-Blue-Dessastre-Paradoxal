@@ -1,0 +1,36 @@
+name: "Kalos K11 - montagem reversível de sete mapas em fonte"
+on:
+  push:
+    branches: [qa/kalos-k11-seven-map-source-overlay]
+    paths:
+      - 'qa/kalos_campaign/k11_seven_map_source_overlay.py'
+      - '.github/workflows/kalos-k11-seven-map-source-overlay.yml'
+permissions:
+  contents: read
+jobs:
+  detached:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/kalos_campaign
+            qa/kalos_fossil_windows/windows_sources.json
+            scripts/regions
+            server
+            data/regions
+          sparse-checkout-cone-mode: false
+      - name: Regressão da câmara selada sem dependência externa
+        run: python3 -B qa/kalos_campaign/k11_sealed_roundtrip.py
+      - name: Comprovar os sete mapas em memória usando só membros Kanto pinados
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(mktemp "$RUNNER_TEMP/k11-frlg.XXXXXX.rar")"
+          trap 'rm -f "$archive"' EXIT
+          url='https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t'
+          curl -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 145 --max-filesize 155411292 "$url" -o "$archive"
+          python3 -B qa/kalos_campaign/k11_seven_map_source_overlay.py --archive "$archive"
