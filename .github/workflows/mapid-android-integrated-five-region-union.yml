@@ -1,0 +1,172 @@
+name: "MapID Android integrado - união inicial das cinco regiões"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-android-integrated-five-region-union.yml']
+permissions:
+  contents: read
+jobs:
+  kanto-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Juntar as cinco regiões sem executar Game.exe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from scripts.install_game import BASE_COMMIT, install
+          from kanto_reindexed_build import stage_verified as stage_kanto
+          from kanto_reindexed_k06 import stage_verified as stage_celadon
+          from server.ruby_marshal import loads
+
+          root = Path.cwd().resolve()
+          tmp = Path(sys.argv[1]).resolve(strict=True)
+          runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          assert sys.platform == 'linux' and tmp.parent == runner and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          game = root/'game'
+          assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
+          assert subprocess.check_output(['git','--no-replace-objects','-C',game,'rev-parse','HEAD'],text=True).strip() == BASE_COMMIT
+          work = root/'.blue-work'
+          frlg = work/'frlg-source/Essentials FRLG'
+          first, final = work/'kanto-mapid-reindexed-178', work/'kanto-mapid-reindexed-182'
+          receipt, verified = tmp/'blue-mapid-kr04a-kanto.json', tmp/'blue-mapid-kr04c-kanto.json'
+          original = (game/'Data/MapInfos.rxdata').read_bytes()
+          stage_kanto(game, frlg, first, receipt)
+          stage_celadon(frlg, first, final, receipt, verified)
+          idx = loads((final/'Data/MapInfos.rxdata').read_bytes())
+          base = loads(original)
+          assert len(idx) == 389 and len(base) == 207 and set(base) < set(idx)
+          assert all(idx[k] == row for k, row in base.items())
+          assert (game/'Data/MapInfos.rxdata').read_bytes() == original
+          doc = json.loads(verified.read_text())
+          assert doc['total_candidate_maps'] == 182 and doc['base_maps_preserved'] == 207
+          print('MAPID_ANDROID_KANTO_SOURCE_ASSEMBLY_OK maps=182 stock=207 native=false installer=false')
+          from shutil import which
+          from qa.unified_campaign import johto_author_source as johto
+          from johto_lab_census import main as census
+          from johto_lab_projection import main as projection
+          from johto_lab_compose import main as compose
+          from johto_lab_connections import main as connections
+          from integrated_gate_a import stage_verified as combined
+
+          cache = tmp/'blue-mapid-johto-cache'
+          cache.mkdir()
+          archive = johto.acquire(cache)
+          seven = Path(which('7z')).resolve(strict=True)
+          extracted = tmp/'blue-mapid-inert-johto'
+          pack = 'Remastered Kanto Johto Map Pack'
+          source = extracted/pack
+          members = ['MapInfos', *(f'Map{id:03}' for id in range(79,153))]
+          subprocess.run([str(seven),'x',str(archive),f'-o{extracted}',
+                          *(f'{pack}/Data/{name}.rxdata' for name in members),'-y','-bd'],
+                         check=True,timeout=120,stdout=subprocess.DEVNULL)
+          c, p = tmp/'blue-mapid-jr03.json', tmp/'blue-mapid-jr04.json'
+          j, r = tmp/'blue-mapid-jr05-stage', tmp/'blue-mapid-jr05.json'
+          census(source, archive, c)
+          projection(c, p)
+          compose(seven, archive, source, p, j, r)
+          connections(seven, archive, source, j, r, tmp/'blue-mapid-jr06a-connections.txt',
+                      tmp/'blue-mapid-jr06a.json')
+          combined(tmp)
+          actual = loads((tmp/'blue-mapid-ia01-stage/Data/MapInfos.rxdata').read_bytes())
+          assert set(actual) == set(idx) | set(range(1000,1074))
+          assert len(actual) == 463 and all(actual[k] == row for k, row in base.items())
+          assert original == (game/'Data/MapInfos.rxdata').read_bytes()
+          print('MAPID_ANDROID_KANTO_JOHTO_SOURCE_UNION_OK stock=207 kanto=182 johto=74 reserved_elm=false native=false installer=false')
+          from copy import deepcopy
+          from hoenn_lab_generated_stage import run as stage_hoenn
+          from integrated_gate_b import CONTROL, A_MARKER, HOENN, H_ART, checked, merge, paths, read_map_data, verified, serialize
+          from projection import map_file
+
+          base_pal = loads(read_map_data(game,'Data/Tilesets.rxdata'))
+          a = tmp/'blue-mapid-ia01-stage'
+          prior = json.loads((tmp/'blue-mapid-ia01.json').read_bytes())
+          assert prior['marker']==A_MARKER and prior['maps']==463
+          a_hashes = prior['staged_sha256']
+          infos, palettes = [loads(verified(a, n, a_hashes[n])) for n in sorted(CONTROL)]
+          assert len(infos)==463 and palettes[:len(base_pal)]==base_pal and all(infos[i]==v for i,v in base.items())
+          first_idx, first_pal = deepcopy(infos), deepcopy(palettes)
+          original_casefold={x.relative_to(final).as_posix().casefold() for x in (final/'Data').glob('Map*.rxdata')} | {
+              (f'Graphics/{x}').casefold() for x in paths(final/'Graphics')}
+          jfiles = dict(checked(a,a_hashes))
+          assert not original_casefold & {x.casefold() for x in jfiles}
+          occupied=original_casefold | {x.casefold() for x in jfiles}
+          before_names=set(occupied)
+          hr, h_doc = tmp/'hoenn', tmp/'hoenn-211.json'
+          stage_hoenn(hr,h_doc)
+          h = json.loads(h_doc.read_bytes())
+          author = json.loads((hr/'author-report.json').read_bytes())
+          assert h['marker']=='MAPID_HOENN_HR05B_211_TERRAINS_WITH_SIX_BUILDERS_OK'
+          assert h['author_staged']==author['author_terrains_staged']==205 and len(h['generated_staged'])==6 and not h['events_imported']
+          h_hashes = dict(author['stage_sha256'])
+          h_hashes['Data/MapInfos.rxdata']=h['combined_index_sha256']
+          for v in h['generated_staged'].values():
+              rel='Data/'+map_file(v['map_id'])
+              assert rel not in h_hashes
+              h_hashes[rel]=v['sha256']
+          files={}
+          remap=merge(base,base_pal,infos,palettes,occupied,files,'hoenn',hr/'terrain',h_hashes,HOENN,H_ART)
+          assert len(infos)==674 and set(infos)==set(first_idx)|HOENN
+          assert all(infos[k]==v for k,v in first_idx.items()) and palettes[:len(first_pal)]==first_pal
+          assert not before_names & {k.casefold() for k in files}
+          assert all(read_map_data(game,'Data/'+map_file(i))==read_map_data(final,'Data/'+map_file(i)) for i in base)
+          from android_integrated_sinnoh_source import retry_linux, test_vector
+          from sinnoh_lab_provenance import PACKS, classify_verified_archive
+          from sinnoh_lab_author_stage import compose as sinnoh_original
+          from sinnoh_lab_authored_stage import construct as sinnoh_authored, MARKER as S_MARKER
+          from integrated_gate_b import SINNOH, S_ART
+
+          sw=tmp/'mapid-sinnoh-sr02'
+          sw.mkdir()
+          sp=sw/PACKS['maps'][0]
+          with sp.open('xb') as stream:
+              test_vector()
+              retry_linux(stream)
+          sd=sw/'provenance.json'
+          classify_verified_archive(sp,sd)
+          prov=json.loads(sd.read_bytes())
+          proof=sinnoh_original(sp,prov,sw/'terrain')
+          s=sinnoh_authored(sw,prov,proof)
+          assert s['marker']==S_MARKER and s['original_staged']==128 and len(s['authored_staged'])==16
+          assert not s['campaign_events_imported'] and s['stock_preserved']==207
+          before, bp, bh, seen=deepcopy(infos),deepcopy(palettes),{p:__import__('hashlib').sha256(v).digest() for p,v in files.items()},set(occupied)
+          smap=merge(base,base_pal,infos,palettes,occupied,files,'sinnoh',sw/'terrain',s['file_sha256'],SINNOH,S_ART)
+          assert len(infos)==818 and set(infos)==set(before)|SINNOH
+          assert all(infos[n]==v for n,v in before.items()) and palettes[:len(bp)]==bp
+          assert set(remap.values()).isdisjoint(smap.values())
+          assert all(__import__('hashlib').sha256(files[k]).digest()==v for k,v in bh.items())
+          assert not seen & {k.casefold() for k in set(files)-set(bh)}
+          # Write only detached overlay within this disposable worker; never export it.
+          files['Data/MapInfos.rxdata']=serialize(infos)
+          files['Data/Tilesets.rxdata']=serialize(palettes)
+          assert loads(files['Data/MapInfos.rxdata'])==infos and loads(files['Data/Tilesets.rxdata'])==palettes
+          out=tmp/'android-integrated-818-overlay'
+          out.mkdir()
+          for rel,blob in files.items():
+              dest=out/rel
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              with dest.open('xb') as handle:
+                  handle.write(blob)
+          print(f'MAPID_ANDROID_FIVE_REGION_TERRAIN_UNION_OK maps=818 stock=207 kanto=182 johto=74 hoenn=211 sinnoh=144 new_palettes={len(remap)+len(smap)} native=false installer=false')
+          PY
