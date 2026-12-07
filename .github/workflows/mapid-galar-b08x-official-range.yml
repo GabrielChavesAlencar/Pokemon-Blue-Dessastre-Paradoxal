@@ -1,0 +1,45 @@
+name: "Galar B08x - detached mount with verified official range fetch"
+on:
+  push:
+    branches: [qa/mapid-galar-b08x-official-range]
+    paths:
+      - qa/mapid_lab/galar_b08x_wyndon_detached_public_tree.py
+      - qa/mapid_lab/galar_b08w_wyndon_private_counter.py
+      - .github/workflows/mapid-galar-b08x-official-range.yml
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-b08x-official-range'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Build, read back, tamper-check and remove a detached scratch-only source tree
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/b08x-XXXXXX")"
+          frlg_id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI
+          expected=48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683
+          # Their official endpoint advertises this exact archive to ordinary Range GET.
+          # Fetch once, with no substitute source, and keep the original size/SHA gates.
+          curl --proto '=https' -fsSL --max-time 80 --max-filesize 156000000 \
+            -A 'Mozilla/5.0' -H 'Accept-Encoding: identity' -r 0-155411291 \
+            "https://drive.usercontent.google.com/download?id=$frlg_id&export=download&confirm=t" -o "$tmp/frlg.rar"
+          test "$(stat -c %s "$tmp/frlg.rar")" = "155411292"
+          echo "$expected  $tmp/frlg.rar" | sha256sum -c -
+          for member in Data/Map005.rxdata Data/Map007.rxdata Data/Tilesets.rxdata 'Graphics/Tilesets/Interior general.png' 'Graphics/Tilesets/Outside.png'; do
+            mkdir -p "$tmp/$(dirname "$member")"
+            7z x "$tmp/frlg.rar" -so "Essentials FRLG/$member" > "$tmp/$member"
+          done
+          curl --proto '=https' -fsSL --max-time 30 --max-filesize 3000000 https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata -o "$tmp/Scripts.rxdata"
+          curl --proto '=https' -fsSL --max-time 30 --max-filesize 3000000 https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/NPC_SWSH_LeagueStaff_Man.png -o "$tmp/staff.png"
+          python3 -m venv "$tmp/venv"
+          "$tmp/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$PWD" "$tmp/venv/bin/python" -B qa/mapid_lab/galar_b08x_wyndon_detached_public_tree.py "$tmp"
