@@ -1,0 +1,36 @@
+name: MapID M03 - controles visuais da troca de seleção
+on:
+  push:
+    branches: [qa/mapid-m03-visual-menu-swap]
+    paths:
+      - .github/workflows/mapid-m03-visual-menu-swap.yml
+      - qa/mapid_lab/android_m03_selection_visual.py
+      - qa/mapid_lab/test_android_m03_selection_visual.py
+permissions:
+  contents: read
+jobs:
+  menu-rendered-controls:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-m03-visual-menu-swap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar quadros e rótulos sintéticos 640x320 sem emulador
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import PIL' || ! tesseract --list-langs 2>/dev/null | grep -Fxq eng || ! test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends python3-pil tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
+          fi
+          assets="$RUNNER_TEMP/m03-visual-menu"
+          mkdir -p "$assets/Graphics/UI/Load" "$assets/Fonts"
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          for f in bg.png panels.png; do
+            curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 20000 "$base/Graphics/UI/Load/$f" -o "$assets/Graphics/UI/Load/$f"
+          done
+          curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 30000 "$base/Fonts/power%20green.ttf" -o "$assets/Fonts/power green.ttf"
+          M03_MENU_SYNTHETIC_ASSETS="$assets" /usr/bin/python3 -B -m unittest qa.mapid_lab.test_android_m03_selection_visual -v
+          echo 'M03_MENU_SWAP_CONTROLS_OK guest_size=640x320 emulator_started=false live_label_unverified=true'
