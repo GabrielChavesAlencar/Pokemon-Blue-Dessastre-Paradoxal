@@ -39,3 +39,9 @@ A etapa dos seis agora usa os canais nativos de Surf e Waterfall já provados. A
 ## Próximas provas de encontros opcionais
 
 [Plantas Kanto dos pontos opcionais](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47746051120), job 146388000453, passaram em fonte sem montar encontros. A rodada seguinte usa os níveis da [referência de lendários de Black/White](https://www.pokemon-france.com/en/guides/black-and-white/legendary-mythical/); testa captura nativa, travessias controladas de Surf, dependência de Cobalion e os dois gênios na equipe para Landorus. Tornadus é somente um objeto importado de perfil de teste, não um encontro no White. Thundurus é uma prova de batalha/captura fixa de cenário; a rota de roaming do jogo ainda não está representada por esse workflow. Volcarona é um encontro especial separado. Nenhuma distribuição externa, implantação ou publicação.
+
+## Missão dos seis validada no motor
+
+[Windows 47746812338](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47746812338), `7088b0b`, job 146390376920, marcador `UNOVA_UN11_LOOKER_ALL_SIX_SAGES_WITH_NATIVE_HMS_AND_COLD_SAVE_OK`: a missão negou interação costeira sem navegar, confirmou Surf e Waterfall, entrega única do HM05 na Route 18 e seis recompensas sem repetição, concluiu com Looker uma vez e reabriu o mesmo File A sem mudar hash. Preservou as 12 portas do clone de Nuvema; transferências de cenário QA não são itinerário ou reaprovação do agente integrado.
+
+[Ubuntu 47747712887](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747712887), job 146393224568, confirmou os ganchos de roaming stock. A próxima prova exercita o próprio roamer em Mistralton e Route 7, liga os dois em portas QA distintas e verifica persistência da captura única de Thundurus. Não é a implementação de todo o mapa de tempestades de Unova nem um encontro White de Tornadus.
