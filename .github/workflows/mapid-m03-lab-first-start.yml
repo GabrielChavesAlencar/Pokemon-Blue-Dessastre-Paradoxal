@@ -31,9 +31,10 @@ jobs:
           test "$(git hash-object qa/mapid_lab/android_m03_guarded_lab_start.py)" = c514456b2f35f8e70cc8e3b892c993f166c7cb9c
           test "$(git hash-object qa/mapid_lab/android_m03_selection_visual.py)" = 805606fff4c0bd7ee54427a5b29767edd8b967b5
           test "$(git hash-object qa/mapid_lab/android_m03_fixture_visual.py)" = 5c68de94af1e87429eff83616148bef1942529b2
+          test "$(git hash-object qa/mapid_lab/android_m03_menu_delta.py)" = c5ad68c90fa3ec344c689a1a92d39d6faedf620c
           python3 -B qa/mapid_lab/android_m03_lab_start_attach.py
           python3 -m py_compile qa/mapid_lab/android_m03_termux_source_transfer.py qa/mapid_lab/android_m03_guest_observe_joiplay.py qa/mapid_lab/android_m03_guarded_lab_start.py qa/mapid_lab/android_m03_fixture_visual.py qa/mapid_lab/android_m03_selection_visual.py
-          python3 -m py_compile qa/mapid_lab/android_m03_lab_viewport.py qa/mapid_lab/android_m03_lab_start_attach.py
+          python3 -m py_compile qa/mapid_lab/android_m03_lab_viewport.py qa/mapid_lab/android_m03_lab_start_attach.py qa/mapid_lab/android_m03_lab_source_order.py qa/mapid_lab/android_m03_menu_delta.py qa/mapid_lab/android_m03_lab_paired_entry.py
           bash -n qa/mapid_lab/android_m03_termux_guest_bootstrap.sh
       - name: Conferir origem oficial e assinaturas dos três aplicativos
         shell: bash
@@ -68,13 +69,16 @@ jobs:
             curl --proto '=https' -fsSL --retry 2 --max-time 35 --max-filesize 8192 "$origin/Graphics/Characters/$name" -o "$lab/Graphics/Characters/$name"
           done
           curl --proto '=https' -fsSL --retry 2 --max-time 35 --max-filesize 300000 "$origin/Graphics/Tilesets/Custom%20Outside%20tileset.png" -o "$lab/Graphics/Tilesets/Custom Outside tileset.png"
+          curl --proto '=https' -fsSL --retry 2 --max-time 45 --max-filesize 6000000 "$origin/Data/Scripts.rxdata" -o "$lab/Scripts.stock.rxdata"
           (cd "$lab" && sha256sum --check <<'EOF'
+          45a274306e513d760670d6b01803d9b12d797ce97efb388bbde6f73c18a52bda  Scripts.stock.rxdata
           f2ca5d693564d43f5fc4ad05bbb32991e61627ed541446dc0b4dbefbebdcec3d  Fonts/power green.ttf
           5421832be8e26ff488e9be56d585f278e025f7daf5d77007ab398ceefe32052b  Graphics/Characters/Object_Cut.png
           561f21f151addc1216794b68ac3118afcaf3ef55a694a50c1de6f924393f3262  Graphics/Characters/trainer_PLAYER_TRAINER_FRLG_Red.png
           0581b372a444c59de96c016c95c735f0eb0610635255b1010c0be24f32b9d8e6  Graphics/Tilesets/Custom Outside tileset.png
           EOF
           )
+          python3 -B qa/mapid_lab/android_m03_lab_source_order.py
       - name: Instalar pelo Termux e abrir a mesma cópia via JoiPlay
         shell: bash
         env:

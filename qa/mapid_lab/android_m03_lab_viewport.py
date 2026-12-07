@@ -39,7 +39,7 @@ def score_menu_groups(model, raw, viewport):
     return {"rect":viewport,"profiles":out}
 
 
-def geometry(png, asset_root):
+def geometry(png, asset_root, *, preselection_only=False):
     # The older, independently green full-menu witness seeds the search.
     # No candidate may reach input control without the stronger row witness.
     asset_root = Path(asset_root).resolve(strict=True)
@@ -91,6 +91,16 @@ def geometry(png, asset_root):
                 if score is not None:
                     coarse[rect]=score
     seeds=sorted(coarse,key=lambda v: (quality(coarse[v]),v),reverse=True)[:10]
+    if preselection_only:
+        # Only crop hypotheses for the paired-frame test. Group near-identical
+        # rectangles so ties in flat colors cannot exclude a distinct fit.
+        picked = []
+        for v in sorted(coarse, key=lambda v:(quality(coarse[v]),v), reverse=True):
+            if not any(max(abs(a-b) for a,b in zip(v,w))<=3 for w in picked):
+                picked.append(v)
+            if len(picked)==36:
+                break
+        return tuple(picked)
     fine=dict(coarse)
     for l,t,r,b in seeds:
         for x in range(l-2,l+3):
