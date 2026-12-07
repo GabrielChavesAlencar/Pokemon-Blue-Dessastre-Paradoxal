@@ -17,3 +17,7 @@ Preflight não monta mapa, ativa campeão ou encontro; as provas são separadas.
 - [Planta neutra](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47737125350), job 146359674310: 3.185 células e os 1.140 tiles do pátio de referência preservados. Corredor interno de 11 passos. Sem evento de Alder no mapa de fonte.
 
 A próxima rodada Windows monta **só 4045** de forma descartável para provar bloqueios, caminhada e volta. Estados sintéticos de três e quatro marcas são controles de travessia, não vitórias. Não monta o Castelo nem habilita capturas.
+
+## Anexo no motor, ainda sem Alder
+
+[Windows 47737270200](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47737270200), `9ddfabd`, job 146360125146, marcador `UNOVA_UN10_NEUTRAL_ALDER_ANNEX_ROUNDTRIP_NATIVE_SCRATCH_OK`: zero ou três marcas mantiveram o portão fechado; a quarta marca fictícia liberou o teste de travessia e volta. Duas transferências reais em 4045, nenhum treinador, save ou encontro, e os 207 mapas stock não mudaram. A composição seguinte volta a exigir captura e créditos reais antes de abrir a tentativa, derrota/reabertura, quatro vitórias em ordem livre e Alder no motor. Sem retorno ou possibilidade de capturar o segundo dragão nessa rodada.
