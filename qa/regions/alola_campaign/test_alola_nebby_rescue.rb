@@ -53,6 +53,19 @@ class TestAlolaNebbyRescue < Minitest::Test
     assert_equal :closed, rule(gate, receipt.dup).stage
   end
 
+  def test_denies_another_campaign_even_with_a_real_receipt
+    gate, receipt = first_hau(1)
+    wrong_owner = Rule.new(hau_gate:gate,hau_receipt:receipt,scene:@scene,
+      owner:"visitor",edition:@edition)
+    wrong_edition = Rule.new(hau_gate:gate,hau_receipt:receipt,scene:@scene,
+      owner:@owner,edition:"ULTRA_MOON")
+    [wrong_owner,wrong_edition].each do |r|
+      assert_equal :closed, r.stage
+      refute heal(r)
+      refute ambush(r)
+    end
+  end
+
   def test_owned_rescue_follows_either_hau_result
     [1,2].each do |decision|
       r = rule(*first_hau(decision))

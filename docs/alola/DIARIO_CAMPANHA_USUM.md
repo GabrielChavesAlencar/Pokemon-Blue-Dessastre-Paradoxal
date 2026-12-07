@@ -88,3 +88,5 @@ Regra Ruby e testes de fonte para exigir recibo da primeira luta com Hau, cura p
 ### Métrica da campanha
 
 1 de 10 fases do roadmap fechada neste ramo (AL00, auditoria); faltam 9 (AL01–AL09). AL01, Melemele, está em andamento. Separe regra implementada, validação isolada no motor e integração à campanha distribuída. Não compute percentual de trabalho pela contagem de commits ou mapas de referência.
+
+A primeira [rodada de fonte 47899681795](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47899681795) falhou na inicialização do GitHub Actions, sem criar jobs. O GitHub recusou a reexecução do ID original. A nova rodada mantém a mesma regra e acrescenta controles negativos de outro dono e de outra edição; nenhuma prova no motor foi iniciada.
