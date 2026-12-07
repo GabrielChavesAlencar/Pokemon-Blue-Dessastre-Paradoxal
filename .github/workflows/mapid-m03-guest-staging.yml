@@ -7,6 +7,7 @@ on:
       - 'qa/mapid_lab/android_m03_guest_public_pair.py'
       - 'qa/mapid_lab/android_m03_hosted_kvm_preflight.sh'
       - 'qa/mapid_lab/android_m03_guest_observe_joiplay.py'
+      - 'qa/mapid_lab/android_m03_title_trace.py'
 permissions:
   contents: read
 concurrency:
@@ -25,6 +26,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          token=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+          export M03_DISPOSABLE_TITLE_TRACE_TOKEN="$token"
+          printf 'M03_DISPOSABLE_TITLE_TRACE_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
           work="$RUNNER_TEMP/m03-playable-qa-native"
           mkdir "$work"
           python3 qa/mapid_lab/android_m03_playable_candidate.py --qa-work "$work"

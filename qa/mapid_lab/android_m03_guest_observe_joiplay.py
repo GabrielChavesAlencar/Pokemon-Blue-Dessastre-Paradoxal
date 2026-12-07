@@ -792,6 +792,32 @@ def inspect(adb):
                     # Report only Android's reason codes, not logs or device files.
                     print("M03_RPG_GUEST_EXIT_REASONS " + json.dumps(
                         re.findall(r"\breason=(\d+)(?:\s*\(([A-Za-z _-]+)\))?", exits)[:8]), flush=True)
+        trace_token = os.getenv("M03_DISPOSABLE_TITLE_TRACE_TOKEN")
+        if trace_token and title_confirm:
+            need(re.fullmatch(r"[a-f0-9]{32}", trace_token) and
+                 re.fullmatch(r"BlueMapID-Android-Preview-[a-f0-9]{24}", root_name),
+                 "unexpected title trace identity")
+            stage_names = ("close_entered", "before_bgm_stop", "after_bgm_stop", "fade_returned",
+                           "load_scene_created", "load_panels_created", "menu_panels")
+            milestones = []
+            pids = set()
+            for stage in stage_names:
+                receipt = ("/storage/emulated/0/Download/" + root_name +
+                           "/qa-m03-title-" + trace_token + "-" + stage + ".txt")
+                try:
+                    cmd("shell", "test", "-f", receipt)
+                except subprocess.CalledProcessError:
+                    continue
+                cmd("shell", "test", "!", "-L", receipt)
+                m = re.fullmatch(r"M03_QA_TITLE " + trace_token + r" ([1-9][0-9]{0,8}) " + stage,
+                                 cmd("shell", "cat", receipt))
+                need(m is not None, "invalid diagnostic title receipt")
+                pids.add(m[1])
+                milestones.append(stage)
+            need(len(pids) <= 1 and tuple(milestones) == stage_names[:len(milestones)],
+                 "diagnostic receipts indicate different executions or invalid order")
+            print("M03_QA_TITLE_TRACE_RESULT " + json.dumps({"stages": milestones,
+                  "diagnostic_only": True, "save_not_tested": True}, sort_keys=True), flush=True)
         # Neither a resumed component nor a frame digest establishes gameplay/menu.
         print("M03_JOIPLAY_FIRST_START " + json.dumps({
             "components": seen, "frames": frames, "title_confirm": title_confirm, "menu_verified": menu_verified

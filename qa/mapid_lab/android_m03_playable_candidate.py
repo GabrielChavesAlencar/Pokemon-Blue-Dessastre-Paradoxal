@@ -91,6 +91,16 @@ def prepare(donor, overlay, bundle, *, host_ruby=True):
     stock = script.read_bytes()
     normal = build(stock, guard("/storage/emulated/0/Download/" + name, nonce), host_ruby=host_ruby)
     preview, _ = patch_preview_title(stock, normal, host_ruby=host_ruby)
+    trace_token = os.getenv("M03_DISPOSABLE_TITLE_TRACE_TOKEN")
+    if trace_token:
+        need(host_ruby and os.getenv("GITHUB_ACTIONS") == "true" and
+             os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and
+             os.getenv("GITHUB_REPOSITORY") == "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+             os.getenv("GITHUB_REF") == "refs/heads/qa/mapid-m03-source-bootstrap",
+             "title trace is external to the disposable runner")
+        from android_m03_title_trace import with_title_trace
+        preview = with_title_trace(preview, nonce, trace_token)
+        print("M03_QA_TITLE_TRACE_ARCHIVE_READY diagnostic_only=true no_save=true", flush=True)
     script.write_bytes(preview)
     conf = root / "mkxp.json"
     updated = profiles(conf.read_text(encoding="utf-8"), nonce)
