@@ -67,11 +67,10 @@ def only_cmd(result, name):
          "not the exact existing two-op touch exit")
     return cmd.attrs["@parameters"]
 
-def audit(cache,legacy):
+def load_legacy(legacy):
     import subprocess
     need(subprocess.check_output(["git","-C",str(legacy),"rev-parse","HEAD"],text=True).strip()==LEGACY,
          "legacy source does not match audited commit")
-    from server.ruby_marshal import loads, text
     path=legacy/"scripts/regions"
     original=path/"johto_authored_day_care.py"
     need(git_blob(original.read_bytes())==DAYCARE_BLOB and
@@ -84,6 +83,12 @@ def audit(cache,legacy):
     from build_johto_elm_lab_v1 import table_values
     from johto_national_park import _floor
     need(Path(daycare.__file__).resolve()==original.resolve(),"wrong Day Care module path")
+    return original,daycare,ilex_builder,route_builder,TownLanding,table_values,_floor
+
+def audit(cache,legacy):
+    from server.ruby_marshal import loads
+    source_parts_legacy = load_legacy(legacy)
+    table_values = source_parts_legacy[5]
     exact=source_parts(cache)
     inventory=json.loads((ROOT/"qa/mapid_lab/johto_lab_candidate.json").read_text("utf-8"))
     rows=[r for r in inventory["maps"] if r["source_id"]==113]
@@ -127,6 +132,14 @@ def audit(cache,legacy):
     dry=min(open_points,key=near_center)
     blocked=min(blocked_points,key=near_center)
     restricted=min(restricted_points,key=near_center)
+    result=exercise(cache,source_parts_legacy,route,room,tiles,dry,blocked,restricted)
+    return dict(route_author_id=113,mapid_preview=1001,legacy_fixture_id=634,source_sha256=sha(exact[MAP]),
+                room_size=[w,h],native_plain_control=list(dry),closed_in_bounds_fixture=list(blocked),
+                native_directional_control=list(restricted),native_directional_tuple=list(signatures[restricted[2]]),
+                blocked_tuple=list(signatures[blocked[2]]),**result)
+
+def exercise(cache,legacy_modules,route,room,tiles,dry,blocked,restricted):
+    original,daycare,ilex_builder,route_builder,TownLanding,table_values,_floor=legacy_modules
     # The next fixture uses the actual source builder and exact cave palette.
     # Only the ID reservations/actor group are synthetic; nothing is installed.
     cave=tiles[22]
@@ -169,20 +182,58 @@ def audit(cache,legacy):
     need(stable==guard_stable and orig_bytes==changed_bytes and
          only_cmd(guard_stable,"JH_ROUTE34_DAY_CARE_EXIT")[:5]==
          [0,634,*dry[:2],2],"guard mutates legitimate transfer/room or rejects dry control")
-    return dict(route_author_id=113,mapid_preview=1001,legacy_fixture_id=634,source_sha256=sha(exact[MAP]),
-                room_size=[w,h],native_plain_control=list(dry),closed_in_bounds_fixture=list(blocked),
-                native_directional_control=list(restricted),native_directional_tuple=list(signatures[restricted[2]]),
-                dry_room_rxdata_sha256=sha(orig_bytes),detached_patched_source_sha256=candidate_sha,
-                blocked_tuple=list(signatures[blocked[2]]),old_emits_blocked_201=True,candidate_refuses_blocked_201=True,
-                dry_control_identical=True,entrance_coordinates_selected=False,events_installed=0,
-                maps_registered=0, game_opened=False, legacy_versions_changed=False)
+    return dict(dry_room_rxdata_sha256=sha(orig_bytes),
+                detached_patched_source_sha256=candidate_sha,old_emits_blocked_201=True,
+                old_emits_directional_201=True,candidate_refuses_blocked_201=True,
+                candidate_refuses_directional_201=True,dry_control_identical=True,
+                entrance_coordinates_selected=False,events_installed=0,
+                maps_registered=0,game_opened=False,legacy_versions_changed=False)
+
+def deterministic_patch_smoke(cache,legacy):
+    """Exact application/guard, synthetic geometry only; zero author downloads."""
+    import struct
+    from server.ruby_marshal import RubyData, RubyObject
+    def cube(w,h,cells):
+        return RubyData("Table", struct.pack("<5I",3,w,h,3,len(cells)) +
+                        struct.pack(f"<{len(cells)}H",*cells))
+    def vector(cells):
+        return RubyData("Table", struct.pack("<5I",1,len(cells),1,1,len(cells)) +
+                        struct.pack(f"<{len(cells)}H",*cells))
+    def template(tid,cells):
+        return RubyObject("RPG::Map", { "@width": 9, "@height": 9,
+            "@tileset_id": tid, "@events": {}, "@data": cube(9,9,cells)})
+    p=[0]*400; p[386]=15; p[387]=2
+    priorities=[0]*400; priorities[0]=5; priorities[386]=4
+    tiles=[None]*24
+    for tid in (22,23):
+        tiles[tid]=RubyObject("RPG::Tileset", {"@id":tid,"@passages":vector(p),
+            "@priorities":vector(priorities),"@terrain_tags":vector([0]*400)})
+    floor=[384]*81 + [0]*162
+    route=floor[:]
+    route[4*9+2]=386
+    route[4*9+3+81]=387
+    report=exercise(cache,load_legacy(legacy),template(23,route),template(22,floor),
+                    tiles,(4,4,384),(2,4,386),(3,4,387))
+    return dict(synthetic_geometry=True,native_masks_from_archive=False,blocked_mask=15,
+                directional_mask=2,dry_mask=0,**report)
 
 if __name__=="__main__":
-    cache,legacy=(Path(x).resolve(strict=True) for x in sys.argv[1:])
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("cache",type=Path)
+    parser.add_argument("legacy",type=Path)
+    parser.add_argument("--patch-only",action="store_true")
+    args=parser.parse_args()
+    cache,legacy=(x.resolve(strict=True) for x in (args.cache,args.legacy))
     temp=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     need(os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
          os.getenv("RUNNER_OS")=="Linux" and os.getenv("GITHUB_REPOSITORY")==
           "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
          os.getenv("GITHUB_REF")=="refs/heads/"+BRANCH and cache.is_relative_to(temp) and cache!=temp and
          not any(cache.iterdir()),"requires same-repo disposable GitHub Linux worker")
-    print("JOHTO_JV20_DAYCARE_LANDING_PATCH_EXACT_OK "+json.dumps(audit(cache,legacy),sort_keys=True),flush=True)
+    if args.patch_only:
+        print("JOHTO_JV20_DAYCARE_DETACHED_PATCH_SMOKE_OK "+
+              json.dumps(deterministic_patch_smoke(cache,legacy),sort_keys=True),flush=True)
+    else:
+        print("JOHTO_JV20_DAYCARE_LANDING_PATCH_EXACT_OK "+
+              json.dumps(audit(cache,legacy),sort_keys=True),flush=True)

@@ -1,5 +1,6 @@
 name: "Johto JV20 - retorno bloqueado da Creche, diagnóstico de fonte"
 on:
+  workflow_dispatch:
   push:
     branches: [qa/mapid-johto-jv20-daycare-safe-exit]
     paths:
@@ -31,7 +32,14 @@ jobs:
           sparse-checkout: |
             scripts/regions
           sparse-checkout-cone-mode: false
-      - name: Verificar retorno da Creche com piso nativo, sem modificar a receita
+      - name: Conferir patch exato e máscaras de controle, sem download
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache=$(mktemp -d "$RUNNER_TEMP/jv20-daycare-patch-XXXXXXXX")
+          PYTHONPATH="$GITHUB_WORKSPACE/mapid" /usr/bin/python3 -B mapid/qa/mapid_lab/johto_jv20_daycare_safe_exit.py "$cache" "$GITHUB_WORKSPACE/legacy" --patch-only
+      - name: Verificar também piso nativo se a fonte direta estiver acessível
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
