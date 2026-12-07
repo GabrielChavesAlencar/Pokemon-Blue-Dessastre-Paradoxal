@@ -1,0 +1,21 @@
+name: "Kalos K11 - silhueta original sobre três células seladas"
+on:
+  push:
+    branches: [qa/kalos-k11-decor-silhouette-preview]
+permissions:
+  contents: read
+jobs:
+  decor:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/kalos_campaign
+            scripts/regions
+            server
+          sparse-checkout-cone-mode: false
+      - run: python3 -B qa/kalos_campaign/k11_sealed_roundtrip.py && python3 -B qa/kalos_campaign/k11_decor_preview.py

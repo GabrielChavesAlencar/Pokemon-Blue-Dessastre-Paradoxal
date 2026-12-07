@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="32" viewBox="0 0 96 32" shape-rendering="crispEdges">
+  <title>Relevo ornamental de três placas — prévia de autoria Blue</title>
+  <polygon id="left-plate" points="8,8 29,5 40,21 34,24 16,19" fill="#554a67"/>
+  <polygon id="right-plate" points="88,8 67,5 56,21 62,24 80,19" fill="#605371"/>
+  <polygon id="center-plate" points="40,3 56,3 63,10 58,22 38,22 33,10" fill="#76667e"/>
+  <polygon id="left-inlay" points="13,10 27,8 32,15 18,15" fill="#83758f"/>
+  <polygon id="right-inlay" points="83,10 69,8 64,15 78,15" fill="#8b7b92"/>
+  <polygon id="center-inlay" points="42,6 54,6 57,10 54,16 42,16 39,10" fill="#a795a6"/>
+  <polygon id="pedestal" points="12,22 84,22 91,28 5,28" fill="#332f43"/>
+  <rect id="edge" x="12" y="22" width="72" height="1" fill="#81718b"/>
+  <rect id="plinth" x="5" y="28" width="86" height="2" fill="#241f31"/>
+</svg>
