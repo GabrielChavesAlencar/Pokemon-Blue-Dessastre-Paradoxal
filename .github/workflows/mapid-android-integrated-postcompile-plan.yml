@@ -1,0 +1,20 @@
+name: Android MapID read-only postcompile plan
+on:
+  push:
+    branches:
+      - qa/mapid-android-integrated-postcompile-plan
+    paths:
+      - qa/mapid_lab/*android_integrated_postcompile_plan*
+      - .github/workflows/mapid-android-integrated-postcompile-plan.yml
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify all read-only receipt and export plan fixture boundaries
+        run: python3 -m unittest -v qa.mapid_lab.test_android_integrated_postcompile_plan qa.mapid_lab.test_android_integrated_compile_receipt_doors qa.mapid_lab.test_android_integrated_compile_receipt
