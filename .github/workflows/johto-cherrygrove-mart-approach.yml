@@ -1,0 +1,35 @@
+name: "Johto QA - acesso norte a loja de Cherrygrove"
+on:
+  push:
+    branches: [qa/mapid-johto-cherrygrove-mart-approach]
+    paths:
+      - '.github/workflows/johto-cherrygrove-mart-approach.yml'
+      - 'qa/mapid_lab/johto_cherrygrove_mart_approach.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-cherrygrove-mart-approach'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            scripts/regions
+            server
+            data/regions
+          sparse-checkout-cone-mode: false
+      - name: Validar o menor acesso pela geometria real, sem habilitar portas
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import PIL'; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends python3-pil
+          fi
+          cache=$(mktemp -d "$RUNNER_TEMP/cherry-mart-XXXXXXXX")
+          /usr/bin/python3 -B qa/mapid_lab/johto_cherrygrove_mart_approach.py "$cache"
