@@ -199,12 +199,26 @@ module BlueUnovaTubelineGateQA
     $blue_qa_fly_lines=[]
     status=File.join(profile,"progress.txt")
     File.binwrite(status,"custody earned; calling stock Fly")
-    result=BlueUnovaCustodyFlight.fly_to_visited(dest,true)
-    File.binwrite(status,"stock Fly returned #{result.inspect} at #{QA.position.inspect}, fly_count #{$stats.fly_count}")
-    QA.require!(result && QA.position==dest && $stats.fly_count==start_count+1 &&
+    # This stock fork does not advance its general Fly counter for the field move.
+    # Observe native Scene_Map dispatch instead, without replacing the transfer.
+    $blue_qa_native_fly_trace=[]
+    def scene.transfer_player(*args,&block)
+      if $blue_qa_track_fly
+        $blue_qa_native_fly_trace<<[$game_map.map_id,$game_temp.player_new_map_id,
+          $game_temp.player_new_x,$game_temp.player_new_y]
+      end
+      super(*args,&block)
+    end
+    begin
+      $blue_qa_track_fly=true
+      result=BlueUnovaCustodyFlight.fly_to_visited(dest,true)
+    ensure
+      $blue_qa_track_fly=false
+    end
+    File.binwrite(status,"stock Fly returned #{result.inspect} at #{QA.position.inspect}; native transfer #{$blue_qa_native_fly_trace.inspect}")
+    QA.require!(result && QA.position==dest && $blue_qa_native_fly_trace==[[4035,*dest]] &&
       $game_temp.fly_destination.nil? && $PokemonGlobal.blue_regions.equal?(state),
-      "stock Fly returned #{result.inspect} at #{QA.position.inspect}, counts #{$stats.fly_count}/#{start_count},
-      pending #{$game_temp.fly_destination.inspect}, same state #{$PokemonGlobal.blue_regions.equal?(state)}")
+      "stock Fly did not perform exactly one native Nacrene-to-Icirrus transfer with custody")
     proof=[QA.cross(scene,R8),QA.cross(scene,E[0])]
     closed(E[1])
     $blue_tubeline_lines=[]
