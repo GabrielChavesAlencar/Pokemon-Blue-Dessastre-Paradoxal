@@ -1,0 +1,40 @@
+name: Alola campaign isolated QA
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - 'qa/regions/alola_campaign/**'
+      - '.github/workflows/mapid-alola-campaign-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alola-campaign-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    if: github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate scope and source contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=9ae0543cced8c0602787781c65216470ce6c966f
+          git diff --check "$base"...HEAD
+          paths=$(git diff --name-only "$base"...HEAD)
+          test -n "$paths"
+          if echo "$paths" | grep -Ev '^qa/regions/alola_campaign/|^docs/alola/|^\.github/workflows/mapid-alola-campaign-qa\.yml$'; then
+            echo 'Out-of-scope change: review separately before expanding the allowlist.'
+            exit 1
+          fi
+          python3 -B qa/regions/alola_campaign/al00_baseline.py
+          python3 -B -m unittest discover -s qa/regions/alola_campaign -v
