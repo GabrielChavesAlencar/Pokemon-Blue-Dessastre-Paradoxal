@@ -112,7 +112,7 @@ def main():
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or saves changed unexpectedly after native test")
     require(snap(original_data)==original_hash and
-            all(sha(original_data[k])==v for k,v in protected.items()),"original harness changed")
+            all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"caps":3,"old_maps":len(stock),
         "preserved":True,"save_files":0,"event_persisted":False,"installed":False,
         "starter_event_tested":False},sort_keys=True)+"\n",encoding="utf8")

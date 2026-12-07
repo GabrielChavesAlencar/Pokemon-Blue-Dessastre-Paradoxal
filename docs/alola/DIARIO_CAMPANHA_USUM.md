@@ -41,3 +41,5 @@ AL01e passou no [Actions 47822710467](https://github.com/GabrielChavesAlencar/Po
 
 ### AL01f — ida e volta casa ↔ Rota 1
 Prova de duas transferências por toque no intérprete original, em cópia de Windows com dois mapas novos isolados. Reutiliza o terreno AP03b de Rota 1 em revisão fixa e sua aproximação Hau’oli Outskirts, sem abrir o limite norte de Iki ou a borda leste. As portas QA existem só na memória da sessão; escolha do inicial e SaveData permanecem para o lote seguinte. Instalação, publicação e mapa de produção não foram modificados.
+
+Rodada inicial [47826335510](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47826335510): o teste nativo retornou as duas transferências e chegou à verificação final da base, porém o verificador falhou ao indexar um WindowsPath. Corrigida apenas a leitura de caminhos dos três arquivos protegidos; a comparação de hashes permanece obrigatória. A rodada requer recibo completo em reexecução antes de marcar AL01f como aprovada.
