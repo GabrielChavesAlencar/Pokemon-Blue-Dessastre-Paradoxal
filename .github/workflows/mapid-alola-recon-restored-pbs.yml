@@ -1,0 +1,24 @@
+name: "Alola - PBS restaurado do Furfrou de Seaward"
+on:
+  push:
+    branches: [qa/mapid-alola-recon-restored-pbs]
+    paths:
+      - '.github/workflows/mapid-alola-recon-restored-pbs.yml'
+      - 'qa/mapid_lab/alola_recon_restored_pbs.py'
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hala_story_readiness.py
+            qa/mapid_lab/alola_recon_restored_pbs.py
+            scripts/official_rules
+          sparse-checkout-cone-mode: false
+      - run: python3 -B qa/mapid_lab/alola_recon_restored_pbs.py
