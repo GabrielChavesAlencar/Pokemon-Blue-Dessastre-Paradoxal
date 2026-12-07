@@ -1,0 +1,101 @@
+{
+  "schema": "blue-alola-verdant-interior-source-v1",
+  "key": "alola:usum:verdant_cavern",
+  "reference_id": 6032,
+  "size": [
+    44,
+    32
+  ],
+  "landmarks": {
+    "ilima_forecourt": [
+      22,
+      27
+    ],
+    "den_first": [
+      11,
+      24
+    ],
+    "den_second": [
+      34,
+      22
+    ],
+    "team_skull_space": [
+      25,
+      21
+    ],
+    "den_final": [
+      34,
+      6
+    ]
+  },
+  "faces": {
+    "den_first": [
+      11,
+      23
+    ],
+    "den_second": [
+      34,
+      21
+    ],
+    "den_final": [
+      34,
+      5
+    ]
+  },
+  "caps": {
+    "route_2": {
+      "edge": [
+        22,
+        31
+      ],
+      "approach": [
+        22,
+        30
+      ]
+    },
+    "totem_den": {
+      "edge": [
+        24,
+        0
+      ],
+      "approach": [
+        24,
+        1
+      ]
+    }
+  },
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BWWWWWWWWWWWWWWWWWWWWW....WWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWW....WWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWW....WWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWW....WWW......O..WWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWW....WWW.....D...WWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWW....WWW.........WWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWW....WWW.........WWWWWB",
+    "BWWWWWWWWWWWWWWW............O.........WWWWWB",
+    "BWWWWWWWWWWWWWWW...............O....O.WWWWWB",
+    "BWWWWWWWWWWWWWWW......................WWWWWB",
+    "BWWWWWWWWWWWWWWW......................WWWWWB",
+    "BWWWWWWWWWWWWWWW................WWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWW................WWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWW................WWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWO.....XXX.......WWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWWWWXXXWWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWW.......XXX......WWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWW................WWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWW................WWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWW...............O........WWWWB",
+    "BWWWWWWWWWWWWWW.O.................D....WWWWB",
+    "BWWWWWW..............................O.WWWWB",
+    "BWWWWWW....D...........................WWWWB",
+    "BWWWWWW.......O........................WWWWB",
+    "BWWWWWW................................WWWWB",
+    "BWWWWWW..............O.........WWWWWWWWWWWWB",
+    "BWWWWWW.O........WWW.....WWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWW.....WWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWW.....WWWWWWWWWWWWWWWWWWB",
+    "BWWWWWWWWWWWWWWWWWWW.....WWWWWWWWWWWWWWWWWWB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

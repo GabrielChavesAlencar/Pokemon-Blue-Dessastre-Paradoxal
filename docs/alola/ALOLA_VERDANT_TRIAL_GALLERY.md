@@ -1,0 +1,7 @@
+# Verdant 6032 · galeria seca original (QA)
+
+A [gravação direta Ultra Moon no 3DS](https://www.youtube.com/watch?v=Da9V-pZgH3s&t=777s) distingue a prova de Ilima e a seção de Totem's Den (capítulo a 12:57). O [contrato de fonte da prova](ALOLA_PROVA_VERDANT_AL01AD.md) distingue as três tocas, a interrupção Team Skull e as duas variantes Ultra. Estas referências orientam funções, **não** posições exatas, forma ou escala do ambiente. Nenhuma imagem ou geometria 3DS foi copiada.
+
+O [desenho original](../../qa/mapid_lab/alola_verdant_trial_gallery_layout.json) dá ao interior reservado 6032: recepção de Ilima junto à gola de entrada, três nichos distintos, praça para o encontro Team Skull e uma ponte interna que é a única rota seca para a galeria alta. O acesso da Rota 2 e o da Câmara Totem continuam selados; não criamos um mapa para a câmara, não promovemos a reserva 6032 e não reutilizamos o cap externo da Rota 3. Os papéis de piso, pedra, parede e ponte são conferidos contra arquivo, tabelas de colisão e paleta originais de Kanto (Mt. Moon 1F FRLG, Map036, Caves slot 6).
+
+A geometria não decide ordem, vitórias, reinício da prova, captura, prêmios ou quem possui o futuro evento. Não há arte de personagens, atores/eventos, encontros, transferências, RB ou RXDATA escritos, jogo aberto, integração ou save. Antes de conectar: obter prova específica da entrada externa em 6011 e do encontro de Ilima para fins de montagem, proprietário do estado de campanha, capacidade ponta a ponta no motor e arte autorizada.

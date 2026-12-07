@@ -1,0 +1,36 @@
+name: "Alola - Galeria seca de Verdant (QA)"
+on:
+  push:
+    branches: [qa/mapid-alola-verdant-trial-gallery]
+    paths:
+      - 'qa/mapid_lab/alola_verdant_trial_gallery*'
+      - '.github/workflows/mapid-alola-verdant-trial-gallery.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+          sparse-checkout-cone-mode: false
+      - name: Auditar interior original e manter sequência de Ilima separada
+        run: |
+          python -B qa/mapid_lab/alola_verdant_trial_source_contract_test.py
+          python -B qa/mapid_lab/alola_verdant_trial_gallery.py --self-test
+      - name: Preparar referência autorizada e comparar máscaras de Kanto
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python -B scripts/regions/ensure_source.py
+          python -B qa/mapid_lab/alola_verdant_trial_gallery.py --frlg '.blue-work/frlg-source/Essentials FRLG'
