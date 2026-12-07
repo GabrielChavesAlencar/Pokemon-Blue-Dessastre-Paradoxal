@@ -1,0 +1,37 @@
+name: "Paldea A13s - Interior inerte da Estação 1"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13s-station-one-interior]
+    paths:
+      - 'qa/mapid_lab/paldea_a13s_station_one_interior.py'
+      - 'docs/paldea/A13S_PRIMEIRA_ESTACAO_INTERIOR.md'
+      - '.github/workflows/paldea-a13s-station-one-interior.yml'
+permissions:
+  contents: read
+jobs:
+  station-interior:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Verificar fachada, paleta e interior fechado
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13q_area_zero_west_trail.py
+          python3 -B qa/mapid_lab/paldea_a13r_station_one_exterior.py
+          python3 -B qa/mapid_lab/paldea_a13s_station_one_interior.py --out "$RUNNER_TEMP/paldea-research-1-interior"
+      - name: Guardar mapa, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13s-estacao-1-interior-qa
+          path: ${{ runner.temp }}/paldea-research-1-interior
+          if-no-files-found: error
+          retention-days: 14
