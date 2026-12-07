@@ -1,0 +1,7 @@
+# Alola — planta avulsa do Laboratório Secreto A (Aether B2F)
+
+A [captura do Laboratório A](https://www.serebii.net/pokearth/maps/alola/19-secretlaba.jpg) identifica uma sala diferente [da sala B](https://www.serebii.net/pokearth/maps/alola/19-secretlabb.jpg). O [mapa anotado de Ultra Soleil/Ultra Lune](https://www.pokebip.com/pages/jeuxvideo/pokemon_ultra_soleil_ultra_lune/guide_des_lieux/maps/paradis-aether-2.jpg) a localiza na entrada lateral anterior; o [guia japonês de Ultra](https://pente.koro-pokemon.com/usum/map-eeteru-paradice.shtml) distingue a sala pequena e o ponto na parte direita da frente. Na [descrição da visita em Ultra](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/aether-paradise), o espaço fica à direita do terminal de A.
+
+A geometria autoral usa só Interior General de Kanto: sala menor, entrada única fechada, bancada de trabalho à direita e área livre ao lado. A orientação exata da soleira foi escolhida para a planta 2D, não inferida da câmera do 3DS. A estante não foi posicionada nesta fase sem confirmação espacial própria, e a área livre não contém objeto, item, texto ou evento. Não se transfere mobília, imagem ou sala do original.
+
+Continuam exatos o Laboratório B, seu corredor e a sala atual associada à referência 6090. A fica sem MapID próprio, sem registro, sem ativação do acesso lateral, sem item, serviço, terminal interativo, personagem, combate ou instalação.
