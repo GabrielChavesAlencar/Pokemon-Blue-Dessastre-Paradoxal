@@ -1,4 +1,5 @@
 """Detached preflight for the exact Unova 4078 addition to the MapID 991 world."""
+import ast
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -120,10 +121,16 @@ def prove_existing(source,scratch,provider_source):
     # instantiate/mutate a user profile or call the Android/Windows factory.
     renderer = provider_source.read_bytes()
     require(git_blob(renderer)=="373988ced495af69cf460f0d71333f803e2c4f51", "production provider source pin differs")
-    marker = b'provider = """\nmodule BlueMapIDRegionalPrologue'
-    require(renderer.count(marker)==1, "reviewed provider template missing")
-    start = renderer.split(marker,1)[1].split(b"\nend\nunless",1)[0]
-    start = MODULE.rstrip(b"\n")+start+b"\nend\n"
+    fn, = [n for n in ast.parse(renderer).body if isinstance(n,ast.FunctionDef)
+           and n.name=="append_verified_provider"]
+    template, = [n.value for n in fn.body if isinstance(n,ast.Assign)
+                 and any(isinstance(target,ast.Name) and target.id=="provider" for target in n.targets)]
+    require(isinstance(template,ast.BinOp) and isinstance(template.op,ast.Mod)
+            and isinstance(template.left,ast.Constant) and type(template.left.value) is str,
+            "unreviewed provider template")
+    decoded = template.left.value.encode("utf-8").lstrip(b"\n")
+    require(decoded.startswith(MODULE) and decoded.count(b"\nend\nunless")==1, "reviewed provider block missing")
+    start = decoded.split(b"\nend\nunless",1)[0]+b"\nend\n"
     raw_ids = repr(sorted(old_ids)).encode("ascii")
     spawn_map = b'{"JOHTO"=>[1002,13,34,2].freeze,"HOENN"=>[2004,25,6,2].freeze,"SINNOH"=>[3000,9,8,2].freeze}'
     ready = (b'    return nil unless exact_world?(load_data("Data/MapInfos.rxdata"))\n'
