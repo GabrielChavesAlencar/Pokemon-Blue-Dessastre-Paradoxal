@@ -1,6 +1,7 @@
 """Validate a Johto visual-only map edit without loading game runtime or saves."""
 import argparse
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -18,10 +19,10 @@ def need(ok, message):
     if not ok:
         raise ValueError(message)
 
-def read_map(path):
+def read_blob(path):
     need(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= MAX_BLOB,
          "input must be a bounded regular map file")
-    return loads(path.read_bytes())
+    return path.read_bytes()
 
 def grid(item, width, height):
     need(isinstance(item, RubyData) and item.name == "Table" and len(item.data) >= 20,
@@ -31,7 +32,35 @@ def grid(item, width, height):
          len(item.data) == 20 + count * 2, "grid does not match map shape")
     return tuple(v for (v,) in struct.iter_unpack("<H", item.data[20:]))
 
-def compare(before, after, preserve=()):
+# Authored MapID Windows opening, not the older Blue Story preview.
+JV01 = {
+    1002: ((13, 34), (5, 21), (5, 22), (13, 33), (13, 35), (13, 36)),
+    1074: ((10, 11), (10, 4), (7, 7), (9, 12)),
+}
+VISUAL_STATIC_FIRST = 384
+
+def tile_signatures(palettes, tileset_id):
+    need(type(palettes) is list and type(tileset_id) is int and
+         0 < tileset_id < len(palettes), "missing native tileset slot")
+    palette = palettes[tileset_id]
+    need(isinstance(palette, RubyObject) and palette.name == "RPG::Tileset" and
+         palette.attrs.get("@id") == tileset_id, "native tileset identity differs")
+
+    def vector(value):
+        need(isinstance(value, RubyData) and value.name == "Table" and len(value.data) >= 20,
+             "missing native tile behavior table")
+        dim, x, y, z, count = struct.unpack_from("<5I", value.data)
+        need(dim == 1 and y == z == 1 and x == count and
+             VISUAL_STATIC_FIRST < count <= 65536 and len(value.data) == 20 + count * 2,
+             "invalid one-dimensional tile behavior table")
+        return tuple(v for (v,) in struct.iter_unpack("<H", value.data[20:]))
+
+    directions, priorities, tags = (vector(palette.attrs.get(name)) for name in
+                                    ("@passages", "@priorities", "@terrain_tags"))
+    need(len(directions) == len(priorities) == len(tags), "native tile table lengths differ")
+    return tuple(zip(directions, priorities, tags))
+
+def compare(before, after, preserve=(), *, palettes=None):
     need(all(isinstance(obj, RubyObject) and obj.name == "RPG::Map" for obj in (before, after)),
          "expected two RPG::Map instances")
     old, new = before.attrs, after.attrs
@@ -51,6 +80,7 @@ def compare(before, after, preserve=()):
     need(all(type(x) is int and type(y) is int and 0 <= x < w and 0 <= y < h
              for x,y in protection), "protected tile outside map")
     old_tiles, new_tiles = (grid(attrs.get("@data"), w, h) for attrs in (old, new))
+    signatures = None
     changes = Counter()
     cells = set()
     for index, (a,b) in enumerate(zip(old_tiles, new_tiles)):
@@ -59,24 +89,47 @@ def compare(before, after, preserve=()):
         layer, pos = divmod(index, w*h)
         point = (pos % w, pos // w)
         need(point not in protection, f"visual edit touched protected tile {point}")
+        if signatures is None:
+            signatures = tile_signatures(palettes, old.get("@tileset_id"))
+        need(VISUAL_STATIC_FIRST <= min(a,b) and max(a,b) < len(signatures),
+             f"only mapped regular tile replacements are supported at {point}")
+        need(signatures[a] == signatures[b], f"tile behavior changed at {point}")
         changes[layer] += 1
         cells.add(point)
     return {"width": w, "height": h, "protected_cells": len(protection),
             "changed_cells": len(cells), "changed_tiles_by_layer": [changes[i] for i in range(3)],
+            "native_tile_behavior_unchanged": True,
             "gameplay_tested": False, "visual_quality_approved": False}
 
-def file_contract(before, after, protected):
+def file_contract(before, after, protected, tilesets, before_sha256, tilesets_sha256):
     need(before.name == after.name and MAP_NAME.fullmatch(before.name) is not None,
          "map name or Johto identity differs")
+    map_id = int(MAP_NAME.fullmatch(before.name)[1])
+    need(map_id in JV01, "map is not in the verified JV01 opening")
     need(before.resolve() != after.resolve(), "before and after must be separate files")
-    return {"map_id": int(MAP_NAME.fullmatch(before.name)[1]),
-            **compare(read_map(before), read_map(after), protected)}
+    need(tilesets.name == "Tilesets.rxdata", "expected native Tilesets.rxdata")
+    original = read_blob(before)
+    native_tilesets = read_blob(tilesets)
+    need(sha256(original).hexdigest() == before_sha256 and
+         sha256(native_tilesets).hexdigest() == tilesets_sha256, "baseline or native palette SHA-256 differs")
+    return {"map_id": map_id, "before_sha256": before_sha256, "tilesets_sha256": tilesets_sha256,
+            **compare(loads(original), loads(read_blob(after)), (*protected, *JV01[map_id]),
+                      palettes=loads(native_tilesets))}
 
 class Contract(unittest.TestCase):
-    def example(self, change=None, **metadata):
-        pieces = [0] * 36
+    def palette(self, *, mutation=None):
+        entries = {}
+        for name in ("@passages", "@priorities", "@terrain_tags"):
+            values = [0] * 514
+            if mutation == name:
+                values[513] = 256 if name == "@passages" else 1
+            entries[name] = RubyData("Table", struct.pack("<5I",1,514,1,1,514) + struct.pack("<514H",*values))
+        return [None]*27 + [RubyObject("RPG::Tileset", {"@id":27, **entries})]
+
+    def example(self, change=None, tile=513, **metadata):
+        pieces = [512] * 36
         if change is not None:
-            pieces[change] = 512
+            pieces[change] = tile
         table = RubyData("Table", struct.pack("<5I",3,4,3,3,36) + struct.pack("<36H",*pieces))
         event = RubyObject("RPG::Event", {"@id":1,"@x":1,"@y":2})
         return RubyObject("RPG::Map", {"@width":4, "@height":3, "@tileset_id":27,
@@ -84,10 +137,28 @@ class Contract(unittest.TestCase):
                                        "@data":table, **metadata})
 
     def test_accept_cosmetic_layer_only(self):
-        r = compare(self.example(),self.example(13),[(0,0)])
+        r = compare(self.example(),self.example(13),[(0,0)],palettes=self.palette())
         self.assertEqual((r["protected_cells"],r["changed_cells"],r["changed_tiles_by_layer"]),
                          (2,1,[0,1,0]))
         self.assertFalse(r["gameplay_tested"])
+
+    def test_refuse_direction_special_bits_priority_and_terrain_changes(self):
+        for field in ("@passages","@priorities","@terrain_tags"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError,"tile behavior"):
+                compare(self.example(),self.example(13),palettes=self.palette(mutation=field))
+
+    def test_refuse_autotile_empty_and_unmapped_replacements(self):
+        for tile in (0,48,514):
+            with self.subTest(tile=tile), self.assertRaisesRegex(ValueError,"mapped regular"):
+                compare(self.example(),self.example(13,tile=tile),palettes=self.palette())
+
+    def test_refuse_unproven_palette_on_tile_change(self):
+        with self.assertRaisesRegex(ValueError,"missing native tileset"):
+            compare(self.example(),self.example(13))
+        bad = self.palette()
+        bad[27].attrs["@id"] = 28
+        with self.assertRaisesRegex(ValueError,"identity differs"):
+            compare(self.example(),self.example(13),palettes=bad)
 
     def test_refuse_event_or_entry_changes(self):
         for index, points in ((9,[]),(24,[(0,0)])):
@@ -111,6 +182,9 @@ class Contract(unittest.TestCase):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--tilesets", type=Path)
+    parser.add_argument("--before-sha256")
+    parser.add_argument("--tilesets-sha256")
     parser.add_argument("--protect", nargs=2, type=int, action="append", default=[])
     parser.add_argument("before", type=Path, nargs="?")
     parser.add_argument("after", type=Path, nargs="?")
@@ -118,10 +192,11 @@ if __name__ == "__main__":
     if a.self_test and a.before is None and a.after is None:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(Contract)
         outcome = unittest.TextTestRunner(verbosity=2).run(suite)
-        if not outcome.wasSuccessful() or outcome.testsRun != 5:
+        if not outcome.wasSuccessful() or outcome.testsRun != 8:
             raise SystemExit(1)
-        print("JOHTO_VISUAL_ONLY_CONTRACT_OK cases=5 playable=false files_written=0")
-    elif not a.self_test and a.before is not None and a.after is not None:
-        print(json.dumps(file_contract(a.before,a.after,a.protect), sort_keys=True))
+        print("JOHTO_VISUAL_ONLY_CONTRACT_OK cases=8 playable=false files_written=0")
+    elif not a.self_test and a.before and a.after and a.tilesets and all(
+            re.fullmatch(r"[a-f0-9]{64}", s or "") for s in (a.before_sha256,a.tilesets_sha256)):
+        print(json.dumps(file_contract(a.before,a.after,a.protect,a.tilesets,a.before_sha256,a.tilesets_sha256), sort_keys=True))
     else:
-        parser.error("provide both map paths, or --self-test")
+        parser.error("provide both maps, the native --tilesets and both SHA-256 values, or --self-test")
