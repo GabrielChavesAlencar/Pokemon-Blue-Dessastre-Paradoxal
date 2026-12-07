@@ -16,4 +16,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          sparse-checkout: |
+            qa/kalos_campaign
+            scripts/regions
+            server
+          sparse-checkout-cone-mode: false
       - run: python3 -B qa/kalos_campaign/k11_sealed_roundtrip.py
