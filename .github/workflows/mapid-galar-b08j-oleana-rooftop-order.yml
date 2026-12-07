@@ -1,0 +1,26 @@
+name: Galar B08j - Oleana rooftop source order
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08j-oleana-rooftop-order]
+    paths:
+      - 'qa/mapid_lab/galar_b08j_oleana_rooftop_order.py'
+      - '.github/workflows/mapid-galar-b08j-oleana-rooftop-order.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08j-oleana-rooftop-order'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preserve lift acceptance and check rooftop win-path observations
+        run: |
+          python3 -B qa/mapid_lab/galar_b08i_rose_tower_lift_order.py
+          python3 -B qa/mapid_lab/galar_b08j_oleana_rooftop_order.py
