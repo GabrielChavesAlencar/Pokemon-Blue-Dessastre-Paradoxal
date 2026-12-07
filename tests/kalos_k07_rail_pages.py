@@ -39,6 +39,7 @@ def main():
         result[direction] = {
             "from": ids[origin], "to": ids[target],
             "platform": origin_port["trigger"], "standing": origin_port["standing"],
+            "shape": [len(scenes[origin]["local_tile_slots"][0]), len(scenes[origin]["local_tile_slots"])],
             "commands": commands
         }
     if set(result) != {"hill", "harbor"}:
