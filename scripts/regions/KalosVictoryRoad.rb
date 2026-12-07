@@ -73,16 +73,34 @@ module BlueKalosVictoryRoad
     pbMessage(_INTL("Este é o fim da trilha aberta. A passagem da Liga continua fechada."))
   end
 
-  def self.native_win?(kind, name, version = 0)
+  def self.native_win?(kind, name, version = 0, local_retry: false)
+    temp = $game_temp
     return false unless BlueKalosOpening.has_partner? && defined?(TrainerBattle) &&
                         TrainerBattle.respond_to?(:start_core) && defined?(BattleCreationHelperMethods) &&
-                        BattleCreationHelperMethods.respond_to?(:skip_battle?) && $game_temp &&
-                        $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
-    setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+                        BattleCreationHelperMethods.respond_to?(:skip_battle?) && temp &&
+                        temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
+    if local_retry
+      global = $PokemonGlobal
+      return false unless global && global.respond_to?(:partner)
+      # Native after_battle heals with ANY registered partner, even nopartner.
+      if global.partner
+        pbMessage(_INTL("Robbie: Encerre seu acompanhamento antes da prova da portaria."))
+        return false
+      end
+    end
     begin
-      TrainerBattle.start_core(kind, name, version) == 1
+      if local_retry
+        # Essential's native loss/draw recovery keeps the player at the gate
+        # instead of calling pbStartOver on an old or unavailable checkpoint.
+        setBattleRule("single", "nopartner", "canlose", "cannotrun", "outcome", -1)
+      else
+        setBattleRule("single", "nopartner", "cannotLose", "outcome", -1)
+      end
+      result = TrainerBattle.start_core(kind, name, version)
+      return false if local_retry && (!$PokemonGlobal.equal?(global) || global.partner || !$game_temp.equal?(temp))
+      result == 1
     rescue StandardError
-      $game_temp.clear_battle_rules
+      temp.clear_battle_rules if $game_temp.equal?(temp)
       raise
     end
   end
@@ -114,7 +132,7 @@ module BlueKalosVictoryRoad
       pbMessage(_INTL("Robbie: Reconheço suas oito insígnias. Mostre que está pronto para a trilha."))
       return false unless robbie_contact?(local, map, actor, player) &&
                           local["kalos_victory_robbie_won"] != true
-      return false unless native_win?(:BLUE_KALOS_VICTORY_GATE, "Robbie") &&
+      return false unless native_win?(:BLUE_KALOS_VICTORY_GATE, "Robbie", local_retry: true) &&
                           robbie_contact?(local, map, actor, player) &&
                           local["kalos_victory_robbie_won"] != true
       local["kalos_victory_robbie_won"] = true

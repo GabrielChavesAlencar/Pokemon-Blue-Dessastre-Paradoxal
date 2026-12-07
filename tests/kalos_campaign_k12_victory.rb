@@ -3,7 +3,7 @@ require "json"
 require "tmpdir"
 require "fileutils"
 ROOT=File.expand_path("..",__dir__)
-class PokemonGlobalMetadata; end
+class PokemonGlobalMetadata; attr_accessor :partner; end
 module BlueRegionData
   REGISTRY=JSON.parse(File.read(File.join(ROOT,"site/public/data/regions.json")))
 end

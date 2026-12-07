@@ -1,0 +1,44 @@
+name: "Kalos Estrada da Vitória - derrota local no duelo do Robbie"
+on:
+  push:
+    branches: [qa/kalos-victory-road-robbie-local-loss]
+    paths:
+      - 'scripts/regions/KalosVictoryRoad.rb'
+      - 'tests/kalos_robbie_local_loss_qa.rb'
+      - '.github/workflows/kalos-victory-road-robbie-local-loss.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosVictoryRoad.rb
+            scripts/regions/kalos_victory_road.py
+            tests/kalos_robbie_local_loss_qa.rb
+            tests/kalos_campaign_k12_victory.rb
+          sparse-checkout-cone-mode: false
+      - name: Confirmar a fonte autoral, regra nativa e derrota sem teleporte
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$RUNNER_TEMP/kalos-mapid-robbie.json"
+          native="$RUNNER_TEMP/essentials-native-battle.rb"
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$pin"
+          test "$(git hash-object "$pin")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          curl --proto '=https' -fLsS --max-time 25 --max-filesize 200000 \
+            'https://raw.githubusercontent.com/Maruno17/pokemon-essentials/ea7b5d56d2436591160983c4e641a2ceee2d875a/Data/Scripts/012_Overworld/002_Battle%20triggering/001_Overworld_BattleStarting.rb' -o "$native"
+          test "$(git hash-object "$native")" = 185c26b0869749671dbb28d1653a539e2256d90c
+          grep -F 'if [2, 5].include?(outcome) && can_lose' "$native"
+          grep -F 'if !canLose' "$native"
+          grep -F 'pbStartOver' "$native"
+          grep -F '(5001, (14, 8), "VICTORY_PORTICO_ROBBIE", "robbie")' scripts/regions/kalos_victory_road.py
+          ruby -c scripts/regions/KalosVictoryRoad.rb
+          ruby -c tests/kalos_campaign_k12_victory.rb
+          ruby tests/kalos_robbie_local_loss_qa.rb "$pin"
