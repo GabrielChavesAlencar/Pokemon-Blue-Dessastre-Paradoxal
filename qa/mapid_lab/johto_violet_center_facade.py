@@ -8,7 +8,8 @@ from pathlib import Path
 import shutil
 import sys
 
-from johto_jv01_elm_composed_floor import ROOT, fetch_exact_author_archive
+from johto_jv05_violet_gym_approach_floor import ROOT
+from johto_jv01_elm_composed_floor import fetch_exact_author_archive
 from johto_visual import CHERRYGROVE_BUSINESSES, REGIONAL_DOORS
 from qa.unified_campaign import johto_author_geometry as geometry
 from qa.unified_campaign import johto_author_source as source
