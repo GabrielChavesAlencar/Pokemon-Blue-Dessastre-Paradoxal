@@ -1,0 +1,43 @@
+name: "Paldea A13aj - Margem seca e agua bloqueada"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13aj-lower-shoreline]
+    paths:
+      - 'qa/mapid_lab/paldea_a13aj_lower_shoreline.py'
+      - 'docs/paldea/A13AJ_MARGEM_AGUA_INFERIOR.md'
+      - '.github/workflows/paldea-a13aj-lower-shoreline.yml'
+permissions:
+  contents: read
+jobs:
+  detached-lower-near-bank:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Garantir que somente tres arquivos novos foram incluidos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 88eb782ef9190106886e66c20f8e10f28416632b HEAD)"
+          expected="$(printf 'A\t.github/workflows/paldea-a13aj-lower-shoreline.yml\nA\tdocs/paldea/A13AJ_MARGEM_AGUA_INFERIOR.md\nA\tqa/mapid_lab/paldea_a13aj_lower_shoreline.py')"
+          test "$actual" = "$expected"
+      - name: Verificar margem seca, colisao da agua e limites
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13aj_lower_shoreline.py --out "$RUNNER_TEMP/paldea-lower-near-bank"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Guardar RXDATA, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13aj-margem-inferior-qa
+          path: ${{ runner.temp }}/paldea-lower-near-bank
+          if-no-files-found: error
+          retention-days: 14
