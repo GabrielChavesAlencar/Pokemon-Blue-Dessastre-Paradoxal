@@ -1,0 +1,44 @@
+name: "Paldea A13af - Limiar inativo da Estacao 4"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13af-station-four-door-boundary]
+    paths:
+      - 'qa/mapid_lab/paldea_a13af_station_four_door_boundary.py'
+      - 'qa/mapid_lab/test_paldea_a13af_station_four_door_boundary.py'
+      - 'docs/paldea/A13AF_LIMIAR_ESTACAO_4.md'
+      - '.github/workflows/paldea-a13af-station-four-door-boundary.yml'
+permissions:
+  contents: read
+jobs:
+  detached-station-four-door:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Garantir que somente quatro arquivos novos foram incluidos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status f64e694b3590eb6426dbdbc07dad43911de921ac HEAD)"
+          expected="$(printf 'A\t.github/workflows/paldea-a13af-station-four-door-boundary.yml\nA\tdocs/paldea/A13AF_LIMIAR_ESTACAO_4.md\nA\tqa/mapid_lab/paldea_a13af_station_four_door_boundary.py\nA\tqa/mapid_lab/test_paldea_a13af_station_four_door_boundary.py')"
+          test "$actual" = "$expected"
+      - name: Verificar somente os quatro pares e o retorno virtual
+        run: |
+          python3 -B qa/mapid_lab/test_paldea_a13af_station_four_door_boundary.py --out "$RUNNER_TEMP/paldea-station-four-door"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Guardar somente o recibo separado
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13af-limiar-estacao-4-qa
+          path: ${{ runner.temp }}/paldea-station-four-door
+          if-no-files-found: error
+          retention-days: 14
