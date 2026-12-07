@@ -70,7 +70,7 @@ def run():
     staged[game/"Graphics"/"Tilesets"/(name+".png")]=png
     require(not storage.attrs["@events"],"unexpected Cold Storage event")
     art="BlueUnovaNacreneLenoraCustodyQA"
-    staged[game/"Graphics"/"Characters"/(art+".png")]=walking("Lenora")
+    staged[game/"Graphics"/"Characters"/(art+".png")]=walking("Mom")  # Same approved stand-in as the earlier Nacrene Lenora fixture.
     actor=event_page(script="BlueUnovaLenoraStoneQA.deliver",sprite=art)
     storage.attrs["@events"][1]=ruby("RPG::Event",id=1,name=b"UN07 Lenora at Nacrene museum exterior",
         x=20,y=7,pages=[actor])
