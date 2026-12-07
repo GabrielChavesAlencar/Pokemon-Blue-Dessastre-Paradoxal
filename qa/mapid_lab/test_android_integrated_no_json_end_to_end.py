@@ -22,13 +22,16 @@ def put(root, rel, data):
 
 
 class EndToEnd(TestCase):
+    def test_controller_retry_after_guarded_compiler_exit(self):
+        self._round(anchored=True,controller=True)
+
     def test_anchored_review_after_consumed_native_trigger(self):
         self._round(anchored=True)
 
     def test_retained_workshop_and_native_free_candidate_plan(self):
         self._round(anchored=False)
 
-    def _round(self, anchored):
+    def _round(self, anchored, controller=False):
         native_free=fixture.OwnedCompilerV2()
         self.addCleanup(native_free.doCleanups)
         native_free.setUp()
@@ -124,6 +127,33 @@ class EndToEnd(TestCase):
                 self.assertEqual((target/cr.ENGINE_REQUEST).read_bytes(),b"compile")
                 self.assertEqual(map_path.stat().st_ino,inode)
                 self.assertEqual(save.read_bytes(),b"outside disposable save")
+            runner=second if anchored else recovery
+            candidate_ordinary=before.ordinary
+            if controller:
+                from qa.mapid_lab import android_joiplay_controller_retry_session as third
+                from qa.mapid_lab.android_joiplay_controller_retry_plan import LOG
+                from qa.mapid_lab.android_joiplay_controller_compat import patch_archive
+                from qa.mapid_lab.test_android_joiplay_controller_retry_plan import AXES
+                (target/cr.ENGINE_REQUEST).unlink()
+                put(target,cr.CACHE,b.artifacts[cr.CACHE])
+                put(target,cr.STAGE,b"compiler")
+                put(target,LOG,AXES)
+                def stop_third(location,path):
+                    if location=="public" and path==LOG:
+                        raise InterruptedError("interrupted after retiring diagnostic")
+                with self.assertRaises(InterruptedError):
+                    third.migrate(src,public,transfer,checkpoint=stop_third,**args)
+                self.assertFalse((target/cr.REQUEST).exists())
+                self.assertFalse((target/cr.CACHE).exists())
+                self.assertFalse((target/LOG).exists())
+                args["owner"]=json.loads((src/cr.OWNER).read_bytes())
+                self.assertTrue(third.migrate(src,public,transfer,**args))
+                self.assertFalse(third.migrate(src,public,transfer,**args))
+                self.assertEqual((target/cr.ENGINE_REQUEST).read_bytes(),b"compile")
+                self.assertEqual(map_path.stat().st_ino,inode)
+                self.assertEqual(save.read_bytes(),b"outside disposable save")
+                candidate_ordinary=patch_archive(before.ordinary)
+                runner=third
             upgraded=h.build_transport_inventory(src,b.source,args["owner"])
             self.assertEqual({p for p in upgraded if upgraded[p]!=inventory[p]},{cr.ARCHIVE,cr.OWNER})
             for rel in (*b.artifacts,cr.STAGE,cr.OUTPUT,cr.RECEIPT):
@@ -132,9 +162,9 @@ class EndToEnd(TestCase):
                 rel="Data/"+cr.map_file(mid)
                 put(target,rel,(b.root/rel).read_bytes())
             (target/cr.ENGINE_REQUEST).unlink()
-            self.assertFalse((second if anchored else recovery).migrate(src,public,transfer,**args))
+            self.assertFalse(runner.migrate(src,public,transfer,**args))
             plan=pp.plan_postcompile(target,stable,expected_source=b.source,
                   expected_owner=args["owner"],expected_transport=upgraded,expected_output=b.output,
-                  hoenn_preimages={},original_archive=before.original,ordinary_archive=before.ordinary)
+                  hoenn_preimages={},original_archive=before.original,ordinary_archive=candidate_ordinary)
             self.assertEqual(plan["maps_indexed"],991)
             self.assertFalse(plan["native_gameplay_verified"] or plan["publishable"])
