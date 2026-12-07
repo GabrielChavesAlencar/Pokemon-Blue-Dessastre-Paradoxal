@@ -46,6 +46,11 @@ def run(work, out, *, setup_scratch=None):
     archive = work/PACKS["maps"][0]
     with archive.open("xb") as output:
         retry_download("maps",output)
+    return classify_verified_archive(archive, out)
+
+
+def classify_verified_archive(archive, out):
+    """Parse the exact pin separately from the guarded Windows downloader."""
     require(archive.stat().st_size == 89_235_961,"unexpected original archive size")
     with verified_archive(archive,"maps") as src:
         all_maps, palettes = audit_maps(src)
