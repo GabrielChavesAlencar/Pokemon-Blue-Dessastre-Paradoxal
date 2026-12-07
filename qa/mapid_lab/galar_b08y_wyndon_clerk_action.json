@@ -1,0 +1,76 @@
+{
+  "schema": "blue-galar-wyndon-semifinal-clerk-draft-v1",
+  "status": "inert_source_only",
+  "enabled": false,
+  "symbolic_map": "galar:swsh:wyndon_stadium_public_foyer",
+  "symbolic_clerk": "galar:swsh:wyndon_semifinals_registration_clerk",
+  "map_id": null,
+  "event_id": null,
+  "authorization": null,
+  "native_conditions_bound": false,
+  "source": {
+    "primary_capture": "https://www.youtube.com/watch?v=QY43L3REPxY",
+    "b08u_head": "43295afc8153b709dde56cba0bfa7154ec853310",
+    "b08w_head": "92a1a07ce762b67fed56b49669c1a9543694bae9",
+    "sealed_foyer_sha256": "337a1f2052a3c4fc9d73de397a8af9dfa0660f77dcc89555f68b800d48c990a0"
+  },
+  "geometry": {
+    "player": [
+      30,
+      21
+    ],
+    "facing": 8,
+    "desk": [
+      30,
+      20
+    ],
+    "clerk_reference": [
+      30,
+      19
+    ],
+    "clerk_direction": 2,
+    "private_counter_flags": 143,
+    "stock_wall_flags": 15
+  },
+  "graphic": {
+    "name": "NPC_SWSH_LeagueStaff_Man",
+    "stock_blob": "196dbe6bf2a2d788f6e7f54ea02b9c8c0ed4da0e",
+    "mounted": false
+  },
+  "event": {
+    "trigger": 0,
+    "through": false,
+    "direction_fixed": true,
+    "conditions": [
+      "same_public_foyer",
+      "initial_semifinals",
+      "explicit_action_button",
+      "north_at_reviewed_stance"
+    ],
+    "codes": [
+      0
+    ]
+  },
+  "decline": {
+    "original_menu_or_behavior": "unproven",
+    "qa_decline_policy": "no_candidate_no_effect",
+    "implements_dialogue": false
+  },
+  "repeat": {
+    "original_repeat_behavior": "unproven",
+    "qa_repeat_policy": "stateless_preview",
+    "persistent_receipt": null
+  },
+  "closed": [
+    "semifinal_acceptance",
+    "advancement",
+    "locker",
+    "finals",
+    "hop",
+    "ball_guy",
+    "gates",
+    "save",
+    "battle",
+    "win"
+  ]
+}
