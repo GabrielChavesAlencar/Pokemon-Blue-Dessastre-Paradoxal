@@ -1,0 +1,35 @@
+name: "Kalos - MT56 na recepção da ala sul do Hotel Perdido (QA)"
+on:
+  push:
+    branches: [qa/kalos-r16-fling-issuer]
+    paths:
+      - '.github/workflows/kalos-r16-fling-issuer.yml'
+      - 'qa/mapid_lab/kalos_r16_fling_source.py'
+      - 'tests/kalos_r16_fling_issuer_qa.rb'
+      - 'scripts/regions/KalosLostHotel.rb'
+      - 'scripts/regions/kalos_lost_hotel.py'
+permissions:
+  contents: read
+jobs:
+  contact:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-r16-fling-issuer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar o evento real de fonte, a bolsa nativa e os duelos preservados
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$(mktemp -d "$RUNNER_TEMP/kalos-fling-native-XXXXXX")"
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          fetch() { curl --proto '=https' --tlsv1.2 -fsS --retry 2 --max-time 45 --max-filesize 2500000 "$1" -o "$input/$2"; }
+          fetch "$base/Data/Scripts.rxdata" Scripts.rxdata
+          fetch "$base/PBS/items.txt" items.txt
+          fetch 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' catalog.json
+          ruby -c scripts/regions/KalosLostHotel.rb
+          python3 -B -m qa.mapid_lab.kalos_r16_fling_source "$input" "$input/native.rb"
+          ruby tests/kalos_r16_fling_issuer_qa.rb "$input/native.rb"
+          ruby tests/kalos_hotel_wing_native_battle_qa.rb "$input/catalog.json"

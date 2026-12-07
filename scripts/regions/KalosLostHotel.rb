@@ -157,16 +157,48 @@ module BlueKalosLostHotel
 
   private_class_method :battle_contact?
 
-  def self.fling
-    local = flags
-    return false unless local && south_open? && local["kalos_hotel_tm56_received"] != true
+  FLING_MAP = 5095
+  FLING_EVENT = 3602
+  FLING_NAME = "HOTEL_FLING".freeze
+  FLING_TILE = [16, 4].freeze
+  FLING_RECEIPT = "kalos_hotel_tm56_received".freeze
+
+  def self.fling_contact?(local, map, actor, player, bag, event)
+    return false unless local.is_a?(Hash) && flags.equal?(local) && south_open? &&
+                        map && $game_map.equal?(map) && map.map_id == FLING_MAP &&
+                        actor && $game_player.equal?(actor) && actor.respond_to?(:pbFacingEvent) &&
+                        player && $player.equal?(player) && bag && $bag.equal?(bag) && event
+    rows = map.events
+    return false unless rows.is_a?(Hash) && rows[FLING_EVENT].equal?(event) &&
+                        event.id == FLING_EVENT && event.map_id == FLING_MAP &&
+                        event.name == FLING_NAME && [event.x, event.y] == FLING_TILE &&
+                        actor.pbFacingEvent(true).equal?(event)
+    dx, dy = {2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1]}[actor.direction]
+    dx && [actor.x + dx, actor.y + dy] == FLING_TILE
+  end
+  private_class_method :fling_contact?
+
+  def self.fling(event)
+    return false if @receiving_fling
+    local, map, actor, player, bag = flags, $game_map, $game_player, $player, $bag
+    ctx = [local, map, actor, player, bag, event]
+    return false unless fling_contact?(*ctx) && local[FLING_RECEIPT] != true
     item = GameData::Item.try_get(:TM56)
-    return false unless item && item.respond_to?(:move) && item.move == :FLING
-    unless pbReceiveItem(:TM56)
-      pbMessage(_INTL("Abra espaço na mochila e volte para buscar a MT."))
-      return false
+    return false unless item && item.id == :TM56 && item.is_machine? && item.move == :FLING
+    @receiving_fling = true
+    begin
+      return false unless fling_contact?(*ctx) && local[FLING_RECEIPT] != true
+      # Stock pbReceiveItem opens a modal before adding to the global bag.
+      # Commit the one stock machine to the bound bag/profile first, then notify.
+      unless bag.add(:TM56, 1)
+        pbMessage(_INTL("Abra espaço na mochila e volte para buscar a MT."))
+        return false
+      end
+      local[FLING_RECEIPT] = true
+      pbMessage(_INTL("Você recebeu a MT56: Fling!"))
+      true
+    ensure
+      @receiving_fling = false
     end
-    local["kalos_hotel_tm56_received"] = true
-    true
   end
 end

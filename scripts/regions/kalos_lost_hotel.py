@@ -27,7 +27,7 @@ ACTIONS = {
     ),
     "LOST_HOTEL_SUL": (
         (3601, (8, 9), "HOTEL_PUNK_TEO", "battle(:teo)"),
-        (3602, (16, 4), "HOTEL_FLING", "fling"),
+        (3602, (16, 4), "HOTEL_FLING", "fling(get_self)"),
     ),
 }
 TYPES = {"BLUE_KALOS_HOTEL_PUNK_M": ("Punk", "Male", 32), "BLUE_KALOS_HOTEL_PUNK_F": ("Punk", "Female", 32)}
