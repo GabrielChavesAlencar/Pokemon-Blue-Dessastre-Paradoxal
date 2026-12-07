@@ -1,0 +1,26 @@
+name: "Alola - Malha de contato Recon em Seaward (QA)"
+on:
+  push:
+    branches: [qa/mapid-alola-seaward-recon-placement]
+    paths:
+      - '.github/workflows/mapid-alola-seaward-recon-placement.yml'
+      - 'qa/mapid_lab/alola_seaward_recon_placement.py'
+      - 'docs/alola/ALOLA_SEAWARD_RECON_PLACEMENT.md'
+permissions:
+  contents: read
+jobs:
+  placement:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts
+            server
+      - run: |
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_alola_route03_meadow test_alola_route03_chain_plan
+          python3 -B qa/mapid_lab/alola_seaward_recon_placement.py
