@@ -14,7 +14,7 @@ from qa.mapid_lab.android_integrated_postcompile_plan import reject_unknown
 
 def publish_candidate(recipe_root, workshop, download_dir, private_state, *, expected_source,
                       expected_owner, expected_transport, expected_output, hoenn_preimages,
-                      original_archive, ordinary_archive, _checkpoint=None):
+                      original_archive, ordinary_archive, show_progress=False, _checkpoint=None):
     """Stream from the checked existing workshop; no additional private game copy."""
     workshop, download, state_dir = map(Path, (workshop,download_dir,private_state))
     nonce = expected_owner["nonce"]
@@ -46,6 +46,10 @@ def publish_candidate(recipe_root, workshop, download_dir, private_state, *, exp
             with io.source_stream(src,name,b"") as data:
                 yield data
 
+    if show_progress:
+        from qa.mapid_lab.android_integrated_copy_progress import copy_progress
+        require(_checkpoint is None,"duplicate manual progress observer")
+        _checkpoint=copy_progress("Copiando a versão de teste",files,names)
     written = 0
     with (io.absolute_dir(workshop) as src, io.absolute_dir(download) as shared,
           io.private_lock(state_dir,"candidate-"+nonce) as journal):

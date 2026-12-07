@@ -160,7 +160,7 @@ def export_manual_candidate(project, scratch, session, private_stage, target, so
         expected_transport=inventory,expected_output=output,
         hoenn_preimages={rel:plain(private_stage/rel,limit=MAX_RUBY) for rel in HOENN_SIMPLE_DOORS},
         original_archive=plain(scratch/"original-archive.rxdata",limit=MAX_RUBY),
-        ordinary_archive=plain(scratch/"ordinary-archive.rxdata",limit=MAX_RUBY),
+        ordinary_archive=plain(scratch/"ordinary-archive.rxdata",limit=MAX_RUBY), show_progress=True,
     )
 
 
@@ -214,11 +214,14 @@ def main(revision, *, bootstrap_protocol=None, project_cache=None):
         result, target=status(DOWNLOAD,owner)
         if result=="transfer":
             # Only the explicitly trusted checkout supplies the transport helper.
-            from qa.mapid_lab.android_integrated_compile_handoff import build_transport_inventory, publish_compiler_workshop
+            from qa.mapid_lab.android_integrated_compile_handoff import build_transport_inventory, order, publish_compiler_workshop
+            from qa.mapid_lab.android_integrated_copy_progress import copy_progress
             inventory=build_transport_inventory(candidates[0],source,owner)
             state=private_dir(session/"handoff-private",create=True)
+            print(f"Copiando a oficina para Downloads ({len(inventory)} arquivos)...",flush=True)
+            progress=copy_progress("Copiando a oficina",inventory,order(inventory))
             delivery=publish_compiler_workshop(candidates[0],DOWNLOAD,state,expected_source=source,
-                                              expected_owner=owner,expected_transport=inventory)
+                                              expected_owner=owner,expected_transport=inventory,_checkpoint=progress)
             require(Path(delivery["path"])==target,"o destino temporário mudou")
             result,target=status(DOWNLOAD,owner)
         if result=="compile_error":
