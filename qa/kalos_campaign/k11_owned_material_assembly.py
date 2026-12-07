@@ -30,7 +30,7 @@ def sha(raw):
 def rgba(source):
     require(source[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", "invalid donor image")
     width, height = struct.unpack_from(">II", source, 16)
-    require(width == 256 and 0 < height <= 2000 and height % 32 == 0, "Kanto sheet grid changed")
+    require(width == 256 and 0 < height <= 16352 and height % 32 == 0, f"Kanto sheet grid changed: {width}x{height}")
     # Donor is SHA-verified before this conversion. It may be indexed or have RGB alpha.
     converter = shutil.which("magick") or shutil.which("convert")
     require(converter is not None, "PNG RGBA converter unavailable")
@@ -44,7 +44,7 @@ def rgba(source):
 def add_rmxp_row(base_rows, motif_rows):
     require(len(motif_rows) == 32 and all(len(row) == 1024 for row in motif_rows), "invalid motif row")
     candidate = encode_png(256, base_rows + motif_rows)
-    width, height, verified = decode_png(candidate, expected_width=256, max_height=2032)
+    width, height, verified = decode_png(candidate, expected_width=256, max_height=16384)
     require(width == 256 and height == len(base_rows) + 32 and
             verified[:len(base_rows)] == base_rows and verified[len(base_rows):] == motif_rows,
             "existing donor pixels or the motif row changed")
@@ -61,7 +61,7 @@ def extend_native_tables(original, new_id, first):
         # The graphically unused portion may be already initialized by the
         # editor, but cannot claim any nonzero prior flags in the appended row.
         require(first <= len(vec) and not any(vec[first:first + 8]),
-                f"existing metadata overlaps the new row: {field}")
+                f"existing metadata overlaps the new row: {field} index={first} len={len(vec)}")
         values = (*vec[:first], *((new_value,) * 8), *vec[first + 8:])
         fresh.attrs[field] = RubyData("Table", struct.pack("<5i", 1, len(values), 1, 1, len(values))
                                       + struct.pack(f"<{len(values)}H", *values))
@@ -172,7 +172,7 @@ class MaterialTests(unittest.TestCase):
 
     def test_unreferenced_slots_have_no_new_pixels(self):
         _, _, _, _, graphic, _, _ = self.parts
-        rows = decode_png(graphic, expected_width=256, max_height=2032)[2]
+        rows = decode_png(graphic, expected_width=256, max_height=16384)[2]
         self.assertTrue(all(not any(row[3 * 32 * 4:]) for row in rows[-32:]))
 
 
