@@ -1,0 +1,7 @@
+# A13a · Zapapico: praça, fachada dos Centros e rochas da cidade mineradora
+
+Referências primárias: [mapa de Zapapico dentro de Scarlet/Violet](https://archives.bulbagarden.net/wiki/File:Paldea_Zapapico_Map.png), [captura da praça e fonte no jogo](https://progameguides.com/pokemon-scarlet-violet/pokemon-scarlet-violet-where-to-find-charcadet-how-to-evolve-into-armarouge-ceruledge/#where-to-find-the-npc-to-trade-for-the-charcadet-armor-evolution-item), [gravação em Violet da entrada na cidade mineradora](https://www.youtube.com/watch?v=QF-uVeeSrWE) e [inventário dos dois Centros, cafés, afloramento e quadra](https://bulbapedia.bulbagarden.net/wiki/Zapapico). Não incorporamos capturas, modelos ou mapas estrangeiros.
+
+Maquete autoral 60×38 com tiles de Kanto no slot 1 verificado: centros leste e sudoeste representados por fachadas fechadas, rua central, fonte intransitável, massa rochosa, zona comercial e quadra separada. Motivos de telhado pertencem à paleta nativa disponível, não a cerâmica capturada; não pressupomos decoração ou olaria idêntica à Alfornada. A quadra está vedada e é só geometria. Leste, oeste e norte terminam em barreiras físicas; orientações são referências de desenho, não dados exatos de emparelhamento.
+
+C09/8008 segue referência. P12/8023 (Área Leste Três) e 8039 (Passagem Dalizapa) continuam separados e não conectados. Nenhuma troca de armadura, NPC, serviço, cura, venda, travessia, ID, interior, batalha, evento, música, entrada ativa, teste nativo ou pacote. A12a/c/d não são editados; regressão recalcula seus hashes.
