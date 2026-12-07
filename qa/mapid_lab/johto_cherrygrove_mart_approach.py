@@ -74,14 +74,21 @@ def test(parts):
               for y in range(8,11) for x in range(68,72)]
     print("JOHTO_MART_AUTHORED_FACADE "+json.dumps({"shop_stack":footprint,
           "passable_threshold_before":g.plain(SHOP),"authored_facade_frame":surround},sort_keys=True),flush=True)
-    need(len({t for x,y,stack in surround for t in stack if t>=384})>=3,
-         "no definitive existing upper shop facade/door frame")
+    frame={(x,y):tuple(stack) for x,y,stack in surround}
+    need(footprint==(396,0,0) and frame[(68,10)]==(396,0,1457) and frame[(70,10)]==(396,0,1459)
+         and frame[(69,9)]==(396,0,1450),"no exact known hollow shop threshold and authored side frame")
     prior_reach=terrain.walk(g,ARRIVE,(SHOP,))
     prior_from_town=terrain.walk(g,(52,24),(SHOP,))
     need(OUTSIDE not in prior_reach and OUTSIDE not in prior_from_town and
          all(p in prior_reach for p in (ENTRY,(52,24),(44,0))) and (85,24) not in prior_reach,
          "documented path is not blocked or native safety checks differ")
-    starters={p for p in ((69,22),(70,22)) if p in prior_reach and g.plain(p)}
+    # y22 itself is part of the blocked historical envelope; connection
+    # may instead be to the already accessible eastern lane or its southern
+    # continuation immediately beside it. Never edit those lane tiles.
+    ports={p:sorted(q for q in moved({p})-ENVELOPE
+                    if (q[0]==71 or q[1]==23) and q in prior_reach and q in prior_from_town and g.plain(q))
+           for p in ENVELOPE if p[1]>=18}
+    ports={p:neighbors for p,neighbors in ports.items() if neighbors}
 
     pic=Image.open(BytesIO(parts[ART])).convert("RGBA")
     def cert_tree(t):
@@ -112,12 +119,12 @@ def test(parts):
     eligible={p:clearable(p) for p in ENVELOPE}
     print("JOHTO_MART_APPROACH_BASELINE "+json.dumps({
           "facade":list(SHOP),"original_shop_stack":list(footprint),"required_front":list(OUTSIDE),
-          "walkable_east_lane_endpoints":sorted(starters),
+          "walkable_actual_east_lane_attachments":sorted((p,v) for p,v in ports.items()),
           "corridor_source":[[x,y,list(cell(x,y)),None if eligible[(x,y)] is None
                               else [t for _,t in eligible[(x,y)]]]
                              for x,y in sorted(ENVELOPE)],
           "original_front_reachable_from_route29":False},sort_keys=True),flush=True)
-    need(starters,"no preexisting passable east-lane tile at the authored mouth of the envelope")
+    need(ports,"no preexisting dry eastern lane adjacent to the authored approach envelope")
     def record(columns):
         ordered=[(columns[0],11)]
         for m in range(1,len(columns)):
@@ -126,13 +133,14 @@ def test(parts):
             if x!=columns[m-1]:
                 ordered.append((x,y))
         bad=[p for p in ordered if eligible[p] is None]
-        if bad or ordered[-1] not in starters:
+        if bad or ordered[-1] not in ports:
             return None
         clear=tuple(sorted({pair for p in ordered for pair in eligible[p]}))
         if not clear:
             return None
         return len(clear),len(ordered),tuple(ordered),clear
-    alternatives=sorted({s for cols in product((69,70),repeat=11)
+    alternatives=sorted({s for ymax in sorted({y for x,y in ports})
+                          for cols in product((69,70),repeat=ymax-11)
                           if (s:=record((69,*cols))) is not None})
     need(alternatives,"no one-cell route to the exact shop front using only original forest obstacles")
     chosen=None
@@ -173,7 +181,8 @@ def test(parts):
          "game route/event or transit changed outside exact cells")
     return dict(donor_map=80,existing_qa_reference=1003,existing_shop_facade=list(SHOP),
                 original_entrance_grid_source_sha256=digest(raw),candidate_map_sha256=digest(out),
-                documented_one_cell_approach=[list(p) for p in walk],only_new_walkable_cells=sorted(gained),
+                documented_one_cell_approach=[list(p) for p in walk],
+                preserved_eastern_lane_attachment_candidates=ports[walk[-1]],only_new_walkable_cells=sorted(gained),
                 removed_existing_tree_layers=[{"x":i%n%w,"y":(i%n)//w,"layer":i//n,"old_tile":t}
                                               for i,t in delta],
                 before_route29_arrival_to_shop_front=None,after_route29_arrival_to_shop_front=after[OUTSIDE],
