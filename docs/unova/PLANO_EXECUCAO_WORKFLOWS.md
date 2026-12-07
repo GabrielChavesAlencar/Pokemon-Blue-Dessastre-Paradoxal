@@ -88,3 +88,7 @@ O [preflight UN08](UN08_WHITE_FIRST_ELITE_PREFLIGHT.md) inicia pelo registro da 
 ## Aceite técnico UN10 e início UN11
 
 A [Liga pós-jogo e o segundo dragão](UN10_POSTGAME_ALDER_PREFLIGHT.md) passaram nas duas escolhas no motor Windows: mesma tentativa de Elite 4 + Alder, mesma aventura, mesma âncora do Castelo e reabertura sem duplicação. **11/12 fases aceitas em QA; falta UN11. Zero testes manuais de Gabriel.** Sem integração ou publicação. A [UN11](UN11_WHITE_POSTGAME_PREFLIGHT.md) começa pela conferência de fontes e IDs reservados, sem alterar Nuvema ou instalar mapas/eventos.
+
+## Aceite técnico UN11
+
+[Recibos de Unova White BW1](UN11_WHITE_POSTGAME_QA.md): **12/12 fases validadas no motor Windows em QA**. Os seis sábios, rotas tardias, batalhas/encontros opcionais, visitas e serviços selecionados do pós-jogo e duas revanches extras foram verificados separadamente, com os limites de cada prova descritos nos recibos. Nenhum teste manual de Gabriel é necessário para o aceite desta etapa. Estado do jogo principal: não instalado, não mesclado, não publicado; sem validação Android/JoiPlay ou estética.
