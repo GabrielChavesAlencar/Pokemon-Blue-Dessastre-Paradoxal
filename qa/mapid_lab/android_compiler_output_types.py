@@ -130,7 +130,7 @@ def same_shape(before, observed, raw_outputs, *, expected_paths):
         for meta in (before[rel], observed[rel]):
             check(meta is None or (type(meta) is dict and meta.keys() == {"size","sha256"} and
                   type(meta["size"]) is int and 0 < meta["size"] <= 32_000_000 and type(meta["sha256"]) is str
-                  and HEX.fullmatch(meta["sha256"]), "illegal owner or output file receipt")
+                  and HEX.fullmatch(meta["sha256"])), "illegal owner or output file receipt")
         blob = raw_outputs[rel]
         check(type(blob) is bytes and 0 < len(blob) <= 32_000_000 and
               observed[rel] == {"size":len(blob), "sha256":sha256(blob).hexdigest()}, "output digest mismatch: " + rel)
