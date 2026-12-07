@@ -1,0 +1,19 @@
+name: "MapID Android integrado - retomada do comando de preparação"
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths:
+      - '.github/workflows/mapid-android-integrated-launcher-prepare.yml'
+      - 'qa/mapid_lab/test_android_integrated_termux_launcher.py'
+      - 'qa/mapid_lab/android_integrated_termux_launcher.py'
+permissions:
+  contents: read
+jobs:
+  prepare-command-state:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v qa.mapid_lab.test_android_integrated_termux_launcher
