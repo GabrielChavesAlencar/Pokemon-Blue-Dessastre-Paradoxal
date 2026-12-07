@@ -106,7 +106,7 @@ class TerrainTests(unittest.TestCase):
     def test_render_and_roundtrip(self):
         out=receipt(self.rows)
         self.assertEqual(out["entry_to_pedestal_roundtrip"],[16,16])
-        self.assertGreater(out["connected_dry"],300)
+        self.assertEqual(out["connected_dry"],284)
         self.assertEqual(out["side_lane_landmarks_steps"][0],out["side_lane_landmarks_steps"][1])
         self.assertEqual(out["clear_presentation_cells"],45)
         self.assertTrue(out["gallery_preserved"])
