@@ -157,19 +157,27 @@ module BlueJohtoEcruteak
     true
   end
 
-  # HM03 is a placeholder until the installed item's exact key is audited.
+  SURF_MACHINE = :HM03
+  HM_FIELD_USE = 4 # Pokémon Essentials v21.1 compiled, reusable HM.
+
+  def self.surf_machine_ready?
+    return false unless defined?(GameData::Item) &&
+                        GameData::Item.respond_to?(:try_get)
+    item = GameData::Item.try_get(SURF_MACHINE)
+    item && item.move == :SURF && item.field_use == HM_FIELD_USE
+  end
+
   # The reward is *never* fabricated or repeated in native Decades/Kanto.
   def self.surf_reward
     flags = progress
     return false unless flags && flags["dance_theater_rocket_defeated"]
     return false if flags["ecruteak_surf_rewarded"]
     unless marker?(SURF_REWARD_FILE, SURF_REWARD_VALUE) &&
-           defined?(GameData::Item) && GameData::Item.respond_to?(:exists?) &&
-           GameData::Item.exists?(:HM03) && defined?(pbReceiveItem)
+           surf_machine_ready? && defined?(pbReceiveItem)
       pbMessage(_INTL("A recompensa Surf ainda nao esta instalada no piloto."))
       return false
     end
-    return false unless pbReceiveItem(:HM03) == true
+    return false unless pbReceiveItem(SURF_MACHINE) == true
     flags["ecruteak_surf_rewarded"] = true
     pbMessage(_INTL("Obrigado! Use Surf quando conquistar a insígnia correta de Johto."))
     true

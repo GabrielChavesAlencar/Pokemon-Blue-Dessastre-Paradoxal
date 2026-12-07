@@ -1,0 +1,35 @@
+name: Johto JV23 - Dance Theater exact Surf machine
+on:
+  push:
+    branches: [qa/mapid-johto-jv23-dance-theater-surf-machine]
+    paths:
+      - 'scripts/regions/JohtoEcruteak.rb'
+      - 'tests/johto_ecruteak_runtime.rb'
+      - 'qa/mapid_lab/johto_jv23_dance_theater_surf_source.py'
+      - '.github/workflows/johto-jv23-dance-theater-surf.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv23-dance-theater-surf-machine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            tests
+            server
+      - name: Verify Decades item identity and run Johto Ruby story regression only
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/jv23.XXXXXX")"
+          base=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 2000000 "$base/PBS/items.txt" -o "$tmp/items.txt"
+          curl --proto '=https' -fsSL --retry 2 --max-time 25 --max-filesize 2000000 "$base/Data/Scripts.rxdata" -o "$tmp/Scripts.rxdata"
+          PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv23_dance_theater_surf_source.py "$tmp/items.txt" "$tmp/Scripts.rxdata"
+          ruby tests/johto_ecruteak_runtime.rb "$PWD/scripts/regions/JohtoPilot.rb" "$PWD/scripts/regions/JohtoEcruteak.rb"

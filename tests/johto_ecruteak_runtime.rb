@@ -39,8 +39,13 @@ module TrainerBattle
 end
 module GameData
   module Item
-    def self.exists?(item)
-      item == :HM03
+    Machine = Struct.new(:move, :field_use)
+    class << self
+      attr_accessor :surf
+    end
+    self.surf = Machine.new(:SURF, 4)
+    def self.try_get(item)
+      item == :HM03 ? surf : nil
     end
   end
 end
@@ -157,6 +162,15 @@ Dir.mktmpdir("johto-phase08-test-") do |folder|
     File.write(BlueJohtoEcruteak::SURF_REWARD_FILE, "WRONG")
     check(!BlueJohtoEcruteak.surf_reward, "Unapproved Surf marker accepted")
     File.write(BlueJohtoEcruteak::SURF_REWARD_FILE, "BLUE_JOHTO_ECRUTEAK_SURF_V1_READY\n")
+    stock_surf = GameData::Item.surf
+    [nil, GameData::Item::Machine.new(:WATERFALL, 4),
+     GameData::Item::Machine.new(:SURF, 5)].each do |pretend|
+      GameData::Item.surf = pretend
+      check(!BlueJohtoEcruteak.surf_reward, "Unsafe HM03 accepted")
+      check($items.empty? && !flags["ecruteak_surf_rewarded"], "Refused HM03 changed inventory or flags")
+    end
+    GameData::Item.surf = stock_surf
+    puts "JOHTO_JV23_REFUSES_MISSING_WRONG_MOVE_OR_TR"
     $give_item = false
     check(!BlueJohtoEcruteak.surf_reward, "Failed item delivery advanced state")
     check(!flags["ecruteak_surf_rewarded"], "Failed item delivery changed flags")
