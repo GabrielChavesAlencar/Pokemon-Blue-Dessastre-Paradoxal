@@ -1,0 +1,9 @@
+# A13ae — Contrato de QA do painel da Estação 4
+
+O painel da estação desativa somente a última das quatro travas na rota normal; não abre fisicamente o portão do Zero Lab. O visitante ainda desce até outro local, recebe o aviso e encontra outro painel. A cura por descanso é uma opção à parte, não condição de avanço. O fim da interferência e a confirmação das quatro travas são separados da abertura física. O contrato não fixa o instante da primeira fala entrecortada: a rubrica de transcrição agrupa a cena após a desativação e o percurso comentado descreve o início da interferência antes do painel.
+
+- [Registro do percurso original, seção Research Station #4 e Bottom of Area Zero](https://playerassist.com/pokemon-scarlet-violet-way-home-guide/): ocorrência de escolha afirmativa no painel e visita posterior ao Zero Lab.
+- [Transcrição de Sada](https://bulbapedia.bulbagarden.net/wiki/Professor_Sada/Quotes) e [de Turo](https://bulbapedia.bulbagarden.net/wiki/Professor_Turo/Quotes): confirmação recuperada e aviso de que ainda será preciso abrir o portão.
+- [Percurso Scarlet, capítulo da Estação 4 às 7:32:47](https://www.youtube.com/watch?v=lHdoYL3ibAU&t=27167s) e [Violet às 6:49:37](https://www.youtube.com/watch?v=xtkWW49MMhA&t=24577s). [Apoio quanto ao descanso opcional na estação](https://www.pokeballinsider.com/pokemon-scarlet-violet-walkthrough/the-way-home/). Nenhuma posição de cama é afirmada.
+
+O comparador exige a sequência anterior validada por A13o e compara observações tipadas em ordem. Uma recusa deixa a espera intacta, descanso observado não substitui confirmação e aproximação do painel externo não é abertura do laboratório. A fixture de testes é sintética, não uma captura de jogo. O SHA e o caminho de 17 passos até o painel geométrico A13ad permanecem intactos. Só sai um recibo de QA: não há ação, registro, cura aplicada, controle de evento, ID, atores, save, abertura, permissão local ou instalação.

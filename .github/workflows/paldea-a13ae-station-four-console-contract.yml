@@ -1,0 +1,44 @@
+name: "Paldea A13ae - Contrato inativo do painel da Estacao 4"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13ae-station-four-console-contract]
+    paths:
+      - 'qa/mapid_lab/paldea_a13ae_station_four_console_contract.py'
+      - 'qa/mapid_lab/test_paldea_a13ae_station_four_console_contract.py'
+      - 'docs/paldea/A13AE_PAINEL_ESTACAO_4.md'
+      - '.github/workflows/paldea-a13ae-station-four-console-contract.yml'
+permissions:
+  contents: read
+jobs:
+  detached-station-four-console:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Garantir que somente quatro arquivos novos foram incluidos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status a54a6639da7d077ac87fb8b1f69990294001ec8a HEAD)"
+          expected="$(printf 'A\t.github/workflows/paldea-a13ae-station-four-console-contract.yml\nA\tdocs/paldea/A13AE_PAINEL_ESTACAO_4.md\nA\tqa/mapid_lab/paldea_a13ae_station_four_console_contract.py\nA\tqa/mapid_lab/test_paldea_a13ae_station_four_console_contract.py')"
+          test "$actual" = "$expected"
+      - name: Verificar somente o contrato inativo do painel
+        run: |
+          python3 -B qa/mapid_lab/test_paldea_a13ae_station_four_console_contract.py --out "$RUNNER_TEMP/paldea-station-four-console"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Guardar somente o recibo separado
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13ae-painel-estacao-4-qa
+          path: ${{ runner.temp }}/paldea-station-four-console
+          if-no-files-found: error
+          retention-days: 14
