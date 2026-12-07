@@ -1,0 +1,194 @@
+# frozen_string_literal: true
+require "digest"
+require_relative "alola_seam_iki_diagnose"
+require_relative "alola_starter_event"
+
+module AlolaHomeNative
+  BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
+  GRANT="ALOLA_AL01G_NATIVE_GRANT_OK"
+  COLD="ALOLA_AL01G_NATIVE_COLD_OK"
+  EVENT=AlolaStarterEvent
+  SPRITE="Object ball"
+
+  def self.need(ok,line)
+    raise line unless ok
+  end
+
+  def self.position
+    [$game_map.map_id,$game_player.x,$game_player.y]
+  end
+
+  def self.mount
+    need(position==EVENT::SITE && $game_map.events.empty?,"unexpected starter encounter owner")
+    need(File.file?("Graphics/Characters/#{SPRITE}.png"),"QA placeholder missing")
+    e=RPG::Event.new(*EVENT::OFFER)
+    e.id=3
+    e.name=EVENT::ACTOR
+    page=e.pages.fetch(0)
+    page.graphic.character_name=SPRITE
+    page.direction_fix=true
+    page.trigger=0
+    page.list=[RPG::EventCommand.new(355,0,["AlolaHomeNative.action_result = AlolaStarterEvent.play"]),
+      RPG::EventCommand.new(0,0,[])]
+    live=Game_Event.new(6010,e,$game_map)
+    $game_map.events[3]=live
+    live
+  end
+
+  def self.action_result=(v)
+    @result=v
+  end
+
+  def self.action(ev, expected)
+    need(position==EVENT::SITE && $game_map.events[3].equal?(ev),"event moved before action")
+    @result=nil
+    $game_player.turn_up
+    need($game_player.check_event_trigger_there([0]),"Action did not trigger the physical event")
+    t=System.uptime+10
+    loop do
+      Graphics.update
+      Input.update
+      $scene.update
+      need(System.uptime<t,"starter interpreter failed to settle")
+      break if @result && !pbMapInterpreter.running? && !$game_map.events.values.any?(&:starting)
+    end
+    need(@result==expected && position==EVENT::SITE && !$game_temp.player_transferring,
+      "wrong native starter result: #{@result.inspect}, expected #{expected}")
+  end
+
+  def self.with_action(saves)
+    old=$scene
+    $scene=Scene_Map.new
+    $scene.send(:createSpritesets)
+    Graphics.transition(0)
+    $game_system.encounter_disabled=true
+    AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      ev=mount
+      begin
+        yield ev
+      ensure
+        need($game_map.events[3].equal?(ev),"starter actor ownership drift")
+        $game_map.events.delete(3)
+      end
+    end
+  ensure
+    $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+    $scene=old
+  end
+
+  def self.visit_route
+    $map_factory.setup(6010)
+    $game_player.moveto(*EVENT::SITE[1..])
+    need(position==EVENT::SITE,"scratch starting tile outside the event")
+  end
+
+  # Actual input is dispatched by the engine. Only the dialogue choice is
+  # supplied by the probe (no GUI focus or keyboard dependence on Windows).
+  def self.script_choices(list)
+    @script=list.dup
+    @prompts=0
+    EVENT.define_singleton_method(:ask) do |names|
+      AlolaHomeNative.scripted_choice(names)
+    end
+  end
+
+  def self.scripted_choice(names)
+    expected=AlolaStarterTransaction::STARTERS.map { |s| GameData::Species.get(s.to_sym).name }
+    need(names==expected+[EVENT::CANCEL] && !@script.empty?,"wrong menu or unexpected duplicate offer")
+    @prompts+=1
+    @script.shift
+  end
+
+  def self.grant_case(saves,nonce,species,slot)
+    chosen=AlolaStarterTransaction::STARTERS.index(species)
+    # Travel visitor in the baseline game must not get an Alola journey, menu or gift.
+    before=Pokemon.new(:BULBASAUR,8)
+    $player.party.replace([before])
+    visit_route
+    script_choices([])
+    with_action(saves) { |ev| action(ev,:visitor) }
+    need($player.party==[before] && EVENT.receipt.nil? && @prompts==0,"visitor party or campaign changed")
+
+    $data_system.start_map_id=6027
+    $data_system.start_x=4
+    $data_system.start_y=3
+    Game.start_new
+    need(position==[6027,4,3] && $player.party.empty? &&
+      EVENT.begin_journey(chosen==1 ? "ULTRA_MOON" : "ULTRA_SUN",nonce),
+      "only the scratch home may start this journey")
+    visit_route
+    script_choices([3,chosen])
+    with_action(saves) do |ev|
+      action(ev,:cancelled)
+      need($player.party.empty? && EVENT.receipt.nil?,"cancel consumed the starter")
+      action(ev,:granted)
+      action(ev,:already_granted)
+    end
+    need(@prompts==2 && @script.empty? && $player.party.length==1 &&
+      $player.party[0].species==species.to_sym && $player.party[0].level==5 &&
+      EVENT.receipt["species"]==species && Dir.empty?(saves),"native gift or receipt mismatch")
+    need(Game.save("File A",safe:true) && File.file?(slot),"native File A failed")
+    val=SaveData.read_from_file(slot)
+    need(SaveData.valid?(val) && val.fetch(:player).party.map(&:species)==[species.to_sym],"File A invalid")
+    File.binwrite("Data/alola-home6027-grant_#{species.downcase}.txt",[nonce,GRANT,species].join(","))
+  end
+
+  def self.cold_case(saves,nonce,species,slot)
+    need(File.file?(slot),"cold process missing scratch File A")
+    bytes=Digest::SHA256.file(slot).hexdigest
+    data=SaveData.read_from_file(slot)
+    need(SaveData.valid?(data),"same-sha slot invalid before cold load")
+    SaveData.mark_values_as_unloaded
+    previous=$player
+    Game.load(data)
+    need($scene.is_a?(Scene_Map) && !$player.equal?(previous) && position==EVENT::SITE &&
+      $player.party.length==1 && $player.party[0].species==species.to_sym &&
+      EVENT.receipt["species"]==species,"native cold load lost starter, position or receipt")
+    script_choices([])
+    with_action_after_save(saves) { |ev| action(ev,:already_granted) }
+    need(@prompts==0 && $player.party.length==1 && Digest::SHA256.file(slot).hexdigest==bytes,
+      "reopening duplicated a starter or rewrote the slot")
+    File.binwrite("Data/alola-home6027-reopen_#{species.downcase}.txt",[nonce,COLD,species].join(","))
+  end
+
+  # Use a second empty subdirectory as the native write-denial fence; do
+  # not touch or move the one scratch File A used by the cold-load case.
+  def self.with_action_after_save(saves,&block)
+    empty=File.join(File.dirname(saves),"fence")
+    Dir.mkdir(empty)
+    with_action(empty,&block)
+    need(Dir.empty?(empty),"unexpected secondary save")
+  end
+
+  def self.run
+    nonce=ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
+    profile=File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
+    saves=File.realpath(File.join(profile,"saves"))
+    need(nonce.match?(/\A[0-9a-f]{24}\z/) && File.dirname(saves).downcase==profile.downcase,
+      "not a disposable profile")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,saves.freeze)
+    SaveData.initialize_bootup_values
+    Game.start_new
+    need($game_map.map_id==278,"baseline Kanto missing")
+    phase=ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if phase=="baseline"
+      need(Dir.empty?(saves) && [6027,6010].none? { |id| File.exist?("Data/Map#{id}.rxdata") },"baseline modified")
+      File.binwrite("Data/alola-home6027-baseline.txt",[nonce,BASE,278].join(","))
+      return
+    end
+    AlolaIkiSeamSaveBoundary.install!
+    species=ENV.fetch("BLUE_ALOLA_STARTER")
+    need(AlolaStarterTransaction::STARTERS.include?(species) && GameData::Species.try_get(species.to_sym),
+      "starter species unavailable in the native engine")
+    slot=File.expand_path(SaveData.get_full_path("File A"))
+    need(File.dirname(slot).downcase==saves.downcase,"File A outside runner profile")
+    if phase=="grant_#{species.downcase}" && Dir.empty?(saves)
+      grant_case(saves,nonce,species,slot)
+    elsif phase=="reopen_#{species.downcase}" && Dir.children(saves)==[File.basename(slot)]
+      cold_case(saves,nonce,species,slot)
+    else
+      raise "unexpected phase or scratch layout"
+    end
+  end
+end
