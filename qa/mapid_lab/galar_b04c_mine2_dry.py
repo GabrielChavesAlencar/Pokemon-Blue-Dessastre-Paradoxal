@@ -89,7 +89,7 @@ def compile_model(rows, baseline):
     a = parsed.attrs
     check(parsed.name == "RPG::Map" and (a["@width"], a["@height"]) == SIZE and a["@tileset_id"] == 6 and
           a["@events"] == {} and a["@encounter_list"] == [] and not a["@autoplay_bgm"] and not a["@autoplay_bgs"]
-          and table_values(a["@data"])[1] == tiles, "dry draft did not round trip exactly")
+          and table_values(a["@data"]) == ((3, w, h, 3), tuple(tiles)), "dry draft did not round trip exactly")
     return {"marker":"MAPID_GALAR_B04C_SECOND_MINE_DRY_SOURCE_OK", "reference_map_id":MID,
             "size":list(SIZE), "dry":len(dry), "basin_placeholder_tiles":len(BASINS),
             "water_assets_proven":False, "rail_tiles":len(tracks), "sealed_mouths":len(MOUTHS),
