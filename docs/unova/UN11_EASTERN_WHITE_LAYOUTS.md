@@ -1,0 +1,5 @@
+# UN11 — circuito leste do White BW1
+
+Referência de adjacências: [mapa da edição oficial Prima de Black/White](https://pdfroom.com/books/pokemon-black-white-prima-official-guide-volume-1/KkM5rb0D5E3) e [rota de pós-jogo White, partes 16–18](https://bulbapedia.bulbagarden.net/wiki/Walkthrough%3APok%C3%A9mon_Black_and_White). O ramo White usa White Forest, sem Black City e sem trocar por B2W2. Os mapas do guia não foram copiados: os onze layouts são rascunhos autorais de percurso montados só em memória com a paleta Kanto aprovada.
+
+O circuito de referência passa por Opelucid, Route 11, Village Bridge, Route 12, Lacunosa, Route 13, Undella, Route 14, White Forest, Route 15, Marvelous Bridge, Route 16 e Nimbasa; Undella Bay é um desvio separado. Opelucid e as localizações já exercitadas não são substituídas. Os checks de colisão dos layouts novos não instalam portas e não afirmam campanha, Dive, ferries, NPCs ou recompensas. Abyssal Ruins continua vinculada a Undella Bay e não tomou um MapID de outra área.
