@@ -29,17 +29,30 @@ module BlueUnovaCustodyFlight
       [$game_player.x,$game_player.y]==[43,15] && state &&
       state.fetch("field_events").fetch("UNOVA",[]).include?("ICIRRUS_ARRIVED_FROM_TWIST")
   end
-  def self.fly_to_visited(destination)
-    return false if $DEBUG || !$game_map || !$game_map.metadata&.outdoor_map ||
-      $game_map.map_id!=4035 || !$game_player.can_map_transfer_with_follower? ||
-      destination!=DEST || !$PokemonGlobal.visitedMaps[4024]
+  def self.fly_to_visited(destination,diagnostic=false)
+    reasons=[]
+    reasons<<"debug" if $DEBUG
+    reasons<<"outdoor=#{($game_map && $game_map.metadata&.outdoor_map).inspect}" unless $game_map && $game_map.metadata&.outdoor_map
+    reasons<<"wrong origin" unless $game_map && $game_map.map_id==4035
+    reasons<<"follower" unless $game_player && $game_player.can_map_transfer_with_follower?
+    reasons<<"wrong destination" if destination!=DEST
+    reasons<<"unvisited" unless $PokemonGlobal.visitedMaps[4024]
     state=BlueUnovaFennelCut.regional_state
-    return false unless state && BlueRegions.local_achievements(state,"UNOVA").include?("JET")
-    required=[BlueUnovaLenoraStoneQA::PAID,"ICIRRUS_ARRIVED_FROM_TWIST","FLY_LOCAL"]
-    return false unless required.all? { |m| state.fetch("field_events").fetch("UNOVA",[]).include?(m) }
+    reasons<<"not Unova" unless state
+    if state
+      reasons<<"missing Jet" unless BlueRegions.local_achievements(state,"UNOVA").include?("JET")
+      required=[BlueUnovaLenoraStoneQA::PAID,"ICIRRUS_ARRIVED_FROM_TWIST","FLY_LOCAL"]
+      reasons<<"missing marks #{(required-state.fetch('field_events').fetch('UNOVA',[])).inspect}" unless
+        required.all? { |m| state.fetch("field_events").fetch("UNOVA",[]).include?(m) }
+      access=BlueRegions.field_access(state,"UNOVA","FLY",true)
+      reasons<<"regional field access #{access.inspect}" unless access==:allowed
+    end
     pkmn=$player.get_pokemon_with_move(:FLY)
-    ready=$bag.quantity(:HM02)>0 && pkmn && pkmn.able?
-    return false unless ready && BlueRegions.field_access(state,"UNOVA","FLY",true)==:allowed
+    reasons<<"HM02 quantity=#{$bag.quantity(:HM02)} or active Fly user absent" unless $bag.quantity(:HM02)>0 && pkmn && pkmn.able?
+    unless reasons.empty?
+      raise "qualified Fly unexpectedly refused: #{reasons.join(', ')}" if diagnostic
+      return false
+    end
     $game_temp.fly_destination=destination.dup
     pbFlyToNewLocation(pkmn)
   end
@@ -181,10 +194,11 @@ module BlueUnovaTubelineGateQA
     $PokemonGlobal.visitedMaps[4024]=false
     QA.require!(!BlueUnovaCustodyFlight.fly_to_visited(dest),"proof accepted an unvisited destination")
     $PokemonGlobal.visitedMaps[4024]=true
-    def BlueUnovaCustodyFlight.pbMessage(*); end # only the blocking narration; Fly and transfer remain stock
-    QA.require!(BlueUnovaCustodyFlight.fly_to_visited(dest) && QA.position==dest &&
-      $stats.fly_count==start_count+1 && $game_temp.fly_destination.nil? &&
-      $PokemonGlobal.blue_regions.equal?(state),"native Fly did not bring custody back to Icirrus")
+    result=BlueUnovaCustodyFlight.fly_to_visited(dest,true)
+    QA.require!(result && QA.position==dest && $stats.fly_count==start_count+1 &&
+      $game_temp.fly_destination.nil? && $PokemonGlobal.blue_regions.equal?(state),
+      "stock Fly returned #{result.inspect} at #{QA.position.inspect}, counts #{$stats.fly_count}/#{start_count},
+      pending #{$game_temp.fly_destination.inspect}, same state #{$PokemonGlobal.blue_regions.equal?(state)}")
     proof=[QA.cross(scene,R8),QA.cross(scene,E[0])]
     closed(E[1])
     $blue_tubeline_lines=[]
