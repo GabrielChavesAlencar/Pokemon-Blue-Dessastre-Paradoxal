@@ -84,7 +84,7 @@ def prepare(tmp, *, termux=False, with_audio=False):
     from integrated_gate_a import stage_verified as combined
 
     cache = tmp/'blue-mapid-johto-cache'
-    cache.mkdir()
+    cache.mkdir(mode=0o700)
     from time import sleep
     from urllib.error import HTTPError, URLError
 
@@ -107,7 +107,7 @@ def prepare(tmp, *, termux=False, with_audio=False):
                     raise
             print(f'MAPID_ANDROID_JOHTO_AUTHOR_RETRY attempt={attempt}', flush=True)
 
-    archive = johto.acquire(cache, fetch=fetch_johto)
+    archive = johto.acquire(cache, fetch=fetch_johto, private=termux)
     seven = Path(which('7z') or which('7zz') or '/missing-7z').resolve(strict=True)
     extracted = tmp/'blue-mapid-inert-johto'
     pack = 'Remastered Kanto Johto Map Pack'

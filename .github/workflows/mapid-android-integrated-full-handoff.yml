@@ -27,10 +27,18 @@ jobs:
           mkdir "$tmp/bin"
           ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
           export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          mkdir -m 700 "$tmp/termux-python"
+          cat > "$tmp/termux-python/sitecustomize.py" <<'PY'
+          import os
+          if hasattr(os, "link"):
+              del os.link
+          PY
+          export PYTHONPATH="$tmp/termux-python:$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE"
           python3 scripts/regions/ensure_source.py
-          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          python3 -u - "$tmp" <<'PY'
           from pathlib import Path
-          import sys
+          import os, sys
+          assert not hasattr(os, 'link'), 'Termux Python capability not reproduced'
           from qa.mapid_lab.android_integrated_workshop import prepare
           from qa.mapid_lab.android_integrated_compile_handoff import build_transport_inventory, publish_compiler_workshop, HANDOFF
           from qa.mapid_lab.android_integrated_compile_boundary import REQUEST
