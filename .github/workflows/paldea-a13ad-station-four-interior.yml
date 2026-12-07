@@ -1,0 +1,43 @@
+name: "Paldea A13ad - Interior isolado da Estacao 4"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13ad-station-four-interior]
+    paths:
+      - 'qa/mapid_lab/paldea_a13ad_station_four_interior.py'
+      - 'docs/paldea/A13AD_INTERIOR_ESTACAO_4.md'
+      - '.github/workflows/paldea-a13ad-station-four-interior.yml'
+permissions:
+  contents: read
+jobs:
+  detached-station-four-interior:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Garantir que somente tres arquivos novos foram incluidos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status eb85d8889e23a31d100d870670b26218c49a7ef6 HEAD)"
+          expected="$(printf 'A\t.github/workflows/paldea-a13ad-station-four-interior.yml\nA\tdocs/paldea/A13AD_INTERIOR_ESTACAO_4.md\nA\tqa/mapid_lab/paldea_a13ad_station_four_interior.py')"
+          test "$actual" = "$expected"
+      - name: Verificar a nova sala e a vedacao da porta
+        run: |
+          python3 -B qa/mapid_lab/paldea_a13ad_station_four_interior.py --out "$RUNNER_TEMP/paldea-station-four-interior"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Guardar RXDATA, diagrama e recibo isolados
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Paldea-A13ad-interior-estacao-4-qa
+          path: ${{ runner.temp }}/paldea-station-four-interior
+          if-no-files-found: error
+          retention-days: 14

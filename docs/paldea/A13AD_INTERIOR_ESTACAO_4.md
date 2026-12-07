@@ -1,0 +1,7 @@
+# A13ad — Interior danificado da Estação 4, em QA
+
+A [captura rotulada da sala original da Estação 4](https://archives.bulbagarden.net/wiki/File:SV_Area_Zero_Research_Station_4-2.png) mostra o estrado central facetado, a marca no piso, o console ao fundo, volumes cilíndricos e cristais intrusivos. O [registro independente da passagem pela estação](https://www.pokeballinsider.com/pokemon-scarlet-violet-walkthrough/the-way-home/#zero-gate) corrobora o painel e a área de descanso. O [diário de jogo de Violet](https://note.com/harutsume/n/n69146c4ea315?hl=en) corrobora o estado cristalizado da Estação 4. Fontes usadas para reconhecer elementos, sem importar imagem, textura ou coordenadas. A posição do descanso é uma escolha de composição, não uma medição do original.
+
+Novo mapa de estudo 36×26 na paleta do Museu de Pewter (Kanto, slot 18, comprovada no projeto). A marca do estrado é pisável e inerte. A intrusão obstrui três áreas sem cortar o caminho para o painel. O dano visual é representado por mobiliário e proxies sólidos dos cristais, não por arte copiada ou efeito dinâmico. Há um fecho de quatro células, mas não é ligado ao exterior. A prova confere que a Estação 1 A13s e o exterior A13z são byte a byte os mesmos. A reserva 8055 é só a referência externa neste ensaio; este mapa interior não recebe ID.
+
+Sem pareamento, registro, viagem, teleporte, batalha, descanso funcional, trava, áudio, cursor de interação ou diálogo. RXDATA, SVG e recibo no artefato isolado, não em Data/ nem em instalador.
