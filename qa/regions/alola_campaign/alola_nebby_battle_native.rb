@@ -46,10 +46,22 @@ module AlolaNebbyBattleProbe
   def self.position; AlolaIkiTransitProbe.position; end
   def self.healthy_party; $player.party.map { |p| [p,p.hp,p.totalhp] }; end
 
+  # Called only from the pinned scratch copy of Journey.rb. Keep all regular
+  # campaign wild scaling, except for this one exact narrative combat.
+  def self.keep_fixed_spearow?(battle, args)
+    return false unless active? && @actor && position == APPROACH &&
+      pbMapInterpreter.get_self.equal?(@actor) && $game_map.events[EVENT_ID].equal?(@actor) &&
+      args[4].nil? && args[2].is_a?(Array) && args[2].length == 1 &&
+      args[2].first.equal?(@foe) && $game_temp.battle_rules["canLose"].equal?(true)
+    need(@fixed_battle.nil?, "authored wild exemption was consumed twice")
+    @fixed_battle = battle
+    true
+  end
+
   def self.started(battle)
     party = battle.pbParty(1).compact
     need(battle.wildBattle? && !battle.trainerBattle?, "probe got a trainer battle")
-    need(!@battle, "native scene reported the same Spearow start twice")
+    need(!@battle && @fixed_battle.equal?(battle), "native battle did not consume the exact authored wild guard")
     need(position == APPROACH, "native battle started outside the scratch Mahalo approach: #{position.inspect}")
     need(party.size == 1, "native wild opponent count #{party.size}, expected one")
     p = party.first

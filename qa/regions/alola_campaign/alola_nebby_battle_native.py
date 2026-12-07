@@ -99,6 +99,19 @@ def main():
         require(t.returncode==0 and len(t.stdout)>len(source),
                 "pinned AP06 scaler adapter did not match: "+t.stderr.decode("utf8","replace")[-2000:])
         local.write_bytes(t.stdout)
+    # Change only the verified wild-team initializer in the disposable copy.
+    journey = Path("Plugins/ZZZZ Blue Story and Presentation/Journey.rb")
+    source = (original/journey).read_bytes().replace(b"\r\n", b"\n")
+    local = game/journey
+    require(local.read_bytes().replace(b"\r\n", b"\n") == source,
+            "stock Journey scaler differs")
+    old_guard = (b"  module WildTeams\n    def initialize(*args)\n"
+                 b"      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?)\n")
+    new_guard = (b"  module WildTeams\n    def initialize(*args)\n"
+                 b"      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?) &&\n"
+                 b"          !(defined?(AlolaNebbyBattleProbe) && AlolaNebbyBattleProbe.keep_fixed_spearow?(self,args))\n")
+    require(source.count(old_guard) == 1, "pinned Journey WildTeams anchor changed")
+    local.write_bytes(source.replace(old_guard, new_guard, 1))
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
