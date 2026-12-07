@@ -59,6 +59,8 @@ module BlueUnovaNativeFacilitiesQA
 
   def self.native_battle(t)
     @battling=true
+    $blue_dragon_action=:trainer
+    File.binwrite($blue_finale_stage,"UN11 facility battle #{t.name}")
     $blue_finale_active_trainer=[t.name,t.party.first.species,$player.party.first.species]
     @trace<<[t.name,result=yield]
     result
