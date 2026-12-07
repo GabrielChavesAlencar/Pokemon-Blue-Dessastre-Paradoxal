@@ -1,0 +1,49 @@
+name: "MapID - classify the official FRLG source response without downloading it"
+on:
+  push:
+    branches: [qa/mapid-frlg-author-source-probe]
+    paths: ['.github/workflows/mapid-frlg-author-source-probe.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-frlg-author-source-probe'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Inspect official endpoints for the same pinned author file
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          PYTHONPATH: scripts/regions
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request,urlopen
+          from urllib.error import HTTPError,URLError
+          import re
+          from ensure_source import SOURCE_URL,SOURCE_FALLBACK
+          found=False
+          for name,url in (("author-drive-content",SOURCE_URL),("author-drive",SOURCE_FALLBACK)):
+              req=Request(url,headers={"User-Agent":"Mozilla/5.0","Range":"bytes=0-511","Accept-Encoding":"identity"})
+              try:
+                  with urlopen(req,timeout=25) as r:
+                      start=r.read(512)
+                      length=r.headers.get("Content-Length","")
+                      disposition=r.headers.get("Content-Disposition","").lower()
+                      cr=r.headers.get("Content-Range","")
+                      end=re.fullmatch(r"bytes 0-[0-9]+/([1-9][0-9]*)",cr)
+                      n=int(end.group(1)) if end else int(length) if length.isdigit() else None
+                      kind="rar-prefix" if start.startswith(b"Rar!\x1a\x07") else "nonarchive"
+                      okay=kind=="rar-prefix" and n==155411292
+                      print(f"FRLG_SOURCE_PROBE {name} status={r.status} kind={kind} bytes_expected={n} rar_name={'.rar' in disposition} size_gate={okay}",flush=True)
+                      found |= okay
+              except HTTPError as exc:
+                  print(f"FRLG_SOURCE_PROBE {name} status={exc.code} kind=refused",flush=True)
+              except (URLError,TimeoutError):
+                  print(f"FRLG_SOURCE_PROBE {name} kind=transport_unavailable",flush=True)
+          if not found:
+              raise SystemExit("Official pinned archive not advertised; no full fetch or fallback attempted.")
+          print("FRLG_SOURCE_PROBE_ADVERTISES_EXPECTED_ARCHIVE (digest still unverified)",flush=True)
+          PY
