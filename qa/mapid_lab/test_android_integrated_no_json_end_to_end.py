@@ -22,6 +22,9 @@ def put(root, rel, data):
 
 
 class EndToEnd(TestCase):
+    def test_sos_retry_after_real_shape_of_rewritten_pbs(self):
+        self._round(anchored=True,controller=True,sos=True)
+
     def test_controller_retry_after_guarded_compiler_exit(self):
         self._round(anchored=True,controller=True)
 
@@ -31,12 +34,38 @@ class EndToEnd(TestCase):
     def test_retained_workshop_and_native_free_candidate_plan(self):
         self._round(anchored=False)
 
-    def _round(self, anchored, controller=False):
+    def _round(self, anchored, controller=False, sos=False):
         native_free=fixture.OwnedCompilerV2()
         self.addCleanup(native_free.doCleanups)
         native_free.setUp()
         before=native_free.f
         b=before.base
+        if sos:
+            from qa.mapid_lab.android_integrated_compile_boundary import render
+            from qa.mapid_lab.android_integrated_compile_receipt import validate_source
+            from qa.mapid_lab.android_joiplay_sos_retry_plan import PARENT
+            field=b"SHELLDER,Water,,SLOWBRO,Land,,SLOWKING,Land,"
+            flat=b"SHELLDER,Water,SLOWBRO,Land,SLOWKING,Land"
+            species_path="PBS/pokemon.txt"
+            original_pbs=b"[SLOWPOKE]\r\nConditionalSOS = "+field+b"\r\nName = Slowpoke\r\n"
+            corrupted_pbs=original_pbs.replace(field,flat)
+            for rel in (species_path,PARENT+"pokemon.txt"):
+                put(b.root,rel,original_pbs)
+                before.transport[rel]=cr.record(original_pbs)
+                b.source["files"][rel]=cr.record(original_pbs)
+            source_bytes=cr.canonical_json(b.source)
+            scope=cr.record(source_bytes)["sha256"]
+            compiler,request,folder=render(before.ordinary,sorted(validate_source(b.source)),scope,b.owner["nonce"],
+                                           before_outputs=b.owner["before_outputs"])
+            self.assertEqual(folder,b.root.name)
+            b.owner.update(compiler=cr.record(compiler),scope_digest=scope)
+            b.output["scope_digest"]=scope
+            for rel,raw in ((cr.SOURCE,source_bytes),(cr.OWNER,cr.canonical_json(b.owner)),
+                            (cr.ARCHIVE,compiler),(cr.REQUEST,request)):
+                put(b.root,rel,raw)
+                before.transport[rel]=cr.record(raw)
+            put(b.root,cr.OUTPUT,cr.canonical_json(b.output))
+            put(b.root,cr.RECEIPT,request+b",42,2,2,1,20")
         with tempfile.TemporaryDirectory() as tmp:
             scope=Path(tmp).resolve()
             public=scope/"Download"
@@ -155,6 +184,29 @@ class EndToEnd(TestCase):
                 self.assertEqual((target/PRELOAD_PATH).read_bytes(),PRELOAD)
                 self.assertEqual((src/PRELOAD_PATH).read_bytes(),PRELOAD)
                 runner=third
+            if sos:
+                from qa.mapid_lab import android_joiplay_sos_retry_session as fourth
+                from qa.mapid_lab.test_android_joiplay_sos_retry_plan import LOG as SOS_LOG
+                (target/cr.ENGINE_REQUEST).unlink()
+                put(target,cr.CACHE,b.artifacts[cr.CACHE])
+                put(target,cr.STAGE,b"compiler")
+                put(target,LOG,SOS_LOG)
+                put(target,species_path,corrupted_pbs)
+                def stop_fourth(location,path):
+                    if location=="public" and path==species_path:
+                        raise InterruptedError("interrupted after restoring original PBS")
+                with self.assertRaises(InterruptedError):
+                    fourth.migrate(src,public,transfer,checkpoint=stop_fourth,**args)
+                self.assertFalse((target/cr.REQUEST).exists())
+                self.assertEqual((target/species_path).read_bytes(),original_pbs)
+                args["owner"]=json.loads((src/cr.OWNER).read_bytes())
+                self.assertTrue(fourth.migrate(src,public,transfer,**args))
+                self.assertFalse(fourth.migrate(src,public,transfer,**args))
+                self.assertEqual((target/cr.ENGINE_REQUEST).read_bytes(),b"compile")
+                self.assertEqual((target/PRELOAD_PATH).read_bytes(),PRELOAD)
+                self.assertEqual(map_path.stat().st_ino,inode)
+                self.assertEqual(save.read_bytes(),b"outside disposable save")
+                runner=fourth
             upgraded=h.build_transport_inventory(src,b.source,args["owner"])
             expected_changes={cr.ARCHIVE,cr.OWNER}|({PRELOAD_PATH} if controller else set())
             self.assertEqual({p for p in upgraded if upgraded[p]!=inventory.get(p)},expected_changes)
