@@ -1,0 +1,43 @@
+name: "Paldea A13ar - Passagem para Protocolo do Paraiso"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13ar-zero-lab-paradise-handoff]
+    paths:
+      - '.github/workflows/paldea-a13ar-zero-lab-paradise-handoff.yml'
+      - 'docs/paldea/A13AR_PASSAGEM_PROTOCOLO_ZERO_LAB.md'
+      - 'qa/mapid_lab/paldea_a13ar_zero_lab_paradise_handoff.py'
+      - 'qa/mapid_lab/test_paldea_a13ar_zero_lab_paradise_handoff.py'
+permissions:
+  contents: read
+jobs:
+  detached-protocol-handoff:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/paldea_a13aq_zero_lab_first_ai.py
+            /qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py
+            /qa/mapid_lab/paldea_a13ar_zero_lab_paradise_handoff.py
+            /qa/mapid_lab/test_paldea_a13ar_zero_lab_paradise_handoff.py
+      - name: Restringir o lote a quatro arquivos novos sem integracao
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status e82d071b3cfd3fde4dce846a3fcb33e68612272b HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a13ar-zero-lab-paradise-handoff.yml' 'docs/paldea/A13AR_PASSAGEM_PROTOCOLO_ZERO_LAB.md' 'qa/mapid_lab/paldea_a13ar_zero_lab_paradise_handoff.py' 'qa/mapid_lab/test_paldea_a13ar_zero_lab_paradise_handoff.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar a troca de fase e as regressoes do primeiro combate
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a13ar_zero_lab_paradise_handoff.py
+          python3 -B qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+          python3 -B qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A13AR_PARADISE_HANDOFF_OK editions=2 beats=7 explicit_ride_selection=true geometry=sealed binding=false launch=false'
