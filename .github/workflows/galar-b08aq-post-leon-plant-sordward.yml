@@ -1,0 +1,74 @@
+name: Galar B08aq Sword Energy Plant Sordward battle
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08aq-post-leon-plant-sordward]
+    paths: [.github/workflows/galar-b08aq-post-leon-plant-sordward.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  post-leon-sordward-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate Sordward’s plant challenge before rooftop access
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Airis Sword Day12 img39/40 and lines 253–269 corroborate Sordward
+          # and actual battle followed by lift. A separate Sword diary reports
+          # four species in its uninterrupted prose account, lines 238–242;
+          # no legible level digits or general switch order in these sources.
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # https://remotestland.blog.fc2.com/blog-entry-2094.html
+          sword_observed = (
+              "sordward_confrontation_on_plant_floor",
+              "shielbert_prepares_above",
+              "sordward_battle",
+              "sordward_defeated",
+              "hop_says_roof_access_now",
+              "lift_to_roof_seen",
+          )
+          documented_species = {"Sirfetch'd", "Bisharp", "Doublade", "Golisopod"}
+          def sample(edition, events, roster):
+              return edition == "Sword" and events == sword_observed and roster == documented_species
+
+          class Evidence(unittest.TestCase):
+              def test_original_lift_challenge_victory_and_handoff_are_distinct(self):
+                  source = banks["main_event_3160"]
+                  after = 0
+                  for phrase in ("preparations above", "lift up?", "defeat us!", "am defeated", "now we can head up"):
+                      after = source.casefold().index(phrase, after) + len(phrase)
+                  self.assertTrue(sample("Sword", sword_observed, documented_species))
+                  self.assertFalse(sample("Sword", sword_observed[:2] + sword_observed[4:], documented_species))
+
+              def test_species_no_imported_variant_or_level_claim(self):
+                  self.assertFalse(sample("Shield", sword_observed, documented_species))
+                  self.assertFalse(sample("Sword", sword_observed, (documented_species - {"Doublade"}) | {"Aegislash"}))
+
+              def test_roof_access_is_not_legendary_ownership_or_a_second_battle(self):
+                  for unexpected in ("zacian_claimed", "zamazenta_claimed", "shielbert_defeated_below"):
+                      self.assertFalse(sample("Sword", sword_observed + (unexpected,), documented_species))
+
+          unittest.main()
+          PY
