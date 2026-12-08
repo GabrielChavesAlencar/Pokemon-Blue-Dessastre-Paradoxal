@@ -1,0 +1,201 @@
+# New Blue fusion chamber, geometry only. F (first visit) and R (return via
+# the draft ruins passage) converge on one neutral encounter position X.
+# The active specimen is set by the separate KA20 choice/Hall/capture work,
+# never by this layout. There is no cutscene, trigger export, MapID, asset copy
+# or game injection here. The old HQ deep seal and Geosenge remain unchanged.
+#
+# R also gives an outward path before the late entrance is permitted. A future
+# integration must review actual outward passage/ruins landing and attest the
+# first perimeter mouth, the same owned chamber for both phases, and reciprocal
+# arrivals/Continue. The two external native endpoints deliberately remain null.
+name: Kalos KA20 - authorial shared legendary chamber
+on:
+  push:
+    branches: [qa/kalos-ka20-shared-legendary-chamber-geometry]
+    paths: ['.github/workflows/kalos-ka20-shared-legendary-chamber-geometry.yml']
+permissions:
+  contents: read
+jobs:
+  dry-shared-chamber:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-ka20-shared-legendary-chamber-geometry'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/kalos-ka20-ruins-passage-dry-layout.yml
+            .github/workflows/kalos-ka20-authored-anchors-and-native-tiles.yml
+            scripts/regions/kalos_opening_terrain.py
+            scripts/regions/kalos_flare_hq.py
+            scripts/regions/kalos_flare_egress.py
+            scripts/regions/kalos_geosenge.py
+          sparse-checkout-cone-mode: false
+      - name: Check one encounter and safe dry routes from both landings
+        shell: bash
+        run: |
+          set -euo pipefail
+          check() { test "$(git hash-object "$1")" = "$2"; }
+          check .github/workflows/kalos-ka20-ruins-passage-dry-layout.yml b94650bb0dd1e2e49f3263c37213b5d83e045204
+          check .github/workflows/kalos-ka20-authored-anchors-and-native-tiles.yml f5ea02417da3327c8cabbbe6356b857f2de41b15
+          check scripts/regions/kalos_opening_terrain.py 50830f04159b12a58598610dec85eef1b2c1ba14
+          check scripts/regions/kalos_flare_hq.py c48243801e11a221922faced61116cf2bf1bf6c6
+          check scripts/regions/kalos_flare_egress.py 7c5eaa14e5d7c14b3707eff2580178ec7edc464c
+          check scripts/regions/kalos_geosenge.py abd123301f887e58034251efe8562fba7e341e12
+          PYTHONPATH=scripts/regions python3 -B - <<'PY'
+          from collections import deque
+          from dataclasses import dataclass
+          import re
+          from pathlib import Path
+
+          from kalos_opening_terrain import INDOOR, Terrain
+
+          # Authorial Blue fusion design, not original Pokémon X/Y geography.
+          # Top is north. X is one shared Action-contact (no forced capture on entry).
+          # A is its south standing tile; both arrivals can avoid A altogether to exit.
+          # F is the first-visit portal. R is the late arrival and common outward escape.
+          # These are LOCAL positions in the new arena only.
+          GRID = """
+          #####################
+          #####################
+          ####.............####
+          ###...............###
+          ###......###......###
+          ###..##..#X#..##..###
+          ###..##...A...##..###
+          ###...............###
+          ##.....###.###.....##
+          F..................##
+          ##.....###.###.....##
+          ##..................R
+          ####.............####
+          #####################
+          #####################
+          """.strip().splitlines()
+          WIDTH, HEIGHT = 21, 15
+          DIRECTIONS = ((1,0),(-1,0),(0,1),(0,-1))
+          CHAMBER_ROLE = "HQ_FLARE_ORIGINAL_LEGENDARY_CHAMBER"
+          # "ORIGINAL" here is the first-encounter shared identity from the corridor
+          # contract, not a claim about Game Freak's chamber or a native MapID.
+          EXTERNAL_BINDINGS = {"first_visit": None, "post_league": None}
+
+          def check(ok, why):
+              if not ok:
+                  raise ValueError(why)
+
+          @dataclass(frozen=True)
+          class Portal:
+              trigger: tuple[int,int]
+              landing: tuple[int,int]
+              facing_in: tuple[int,int]
+
+          def validate(rows):
+              check(len(rows)==HEIGHT and all(len(row)==WIDTH for row in rows),"layout dimensions")
+              cells={(x,y):ch for y,row in enumerate(rows) for x,ch in enumerate(row)}
+              check(set(cells.values())==set("#.FRXA"),"unreviewed tile/terrain")
+              for v in "FRXA":
+                  check(list(cells.values()).count(v)==1,"each portal/contact must be unique")
+              marker={v:pos for pos,v in cells.items() if v in "FRXA"}
+              portals={
+                  "first_visit": Portal(marker["F"],(marker["F"][0]+1,marker["F"][1]),(1,0)),
+                  "post_league": Portal(marker["R"],(marker["R"][0]-1,marker["R"][1]),(-1,0)),
+              }
+              first,returning=portals.values()
+              check(first.trigger[0]==0 and returning.trigger[0]==WIDTH-1,"local portal edge moved")
+              check({pos for pos,v in cells.items() if v!="#" and
+                    (pos[0] in (0,WIDTH-1) or pos[1] in (0,HEIGHT-1))}=={first.trigger,returning.trigger},
+                    "unreviewed exterior opening")
+              check(first.landing!=returning.landing and all(cells[p.landing]=="." for p in portals.values()),
+                    "unsafe, on-event or duplicate arrival")
+              check(all(p.landing==(p.trigger[0]+p.facing_in[0],p.trigger[1]+p.facing_in[1])
+                        for p in portals.values()),"arrival faces the boundary")
+              contact,approach=marker["X"],marker["A"]
+              check(approach==(contact[0],contact[1]+1),"expected player faces north toward encounter")
+              adjacent={ (contact[0]+dx,contact[1]+dy) for dx,dy in DIRECTIONS }
+              check({p for p in adjacent if cells[p]!="#"}=={approach},"ambiguous encounter contact")
+              check(all(m is None for m in EXTERNAL_BINDINGS.values()) and len(EXTERNAL_BINDINGS)==2,
+                    "unsupported native binding")
+              prior=Path(".github/workflows/kalos-ka20-ruins-passage-dry-layout.yml").read_text()
+              check(f'CHAMBER_ROLE = "{CHAMBER_ROLE}"' in prior, "ruins candidate would reach a different chamber")
+
+              # A stand pad/actor only annotates floor in this draft; no event/page/warp
+              # output or MapID. The search then checks blocked actor and avoided pad.
+              terrain=Terrain(WIDTH,HEIGHT,indoor=True)
+              for (x,y),v in cells.items():
+                  tile=INDOOR["floor"] if v!="#" else "wall"
+                  terrain.fill(x,y,x,y,tile)
+              layout=terrain.layout()
+              check(layout["sheet_role"]=="Interior general" and layout["kanto_map_role"]=="7" and
+                    not layout["links"] and layout["new_game_spawn"] is None,"draft must stay detached")
+              for (x,y),v in cells.items():
+                  slot=layout["local_tile_slots"][y][x]
+                  check(slot==(INDOOR["floor"] if v!="#" else INDOOR["trim"] if y==0 else INDOOR["wall"]),
+                        "unexpected slot outside established role")
+
+              dry={p for p,v in cells.items() if v!="#"}
+              def distances(origin,avoid=()):
+                  avoid=set(avoid)
+                  if origin in avoid:
+                      return {}
+                  seen={origin:0}
+                  q=deque([origin])
+                  while q:
+                      node=q.popleft()
+                      for dx,dy in DIRECTIONS:
+                          nxt=(node[0]+dx,node[1]+dy)
+                          if nxt in dry and nxt not in seen and nxt not in avoid:
+                              seen[nxt]=seen[node]+1
+                              q.append(nxt)
+                  return seen
+
+              approaches,escapes={},{}
+              for mode,port in portals.items():
+                  # Both arrivals reach the very same action pad without leaving this
+                  # room, without stepping on the actor or either transfer trigger.
+                  closed={contact,first.trigger,returning.trigger}
+                  observed=distances(port.landing,closed)
+                  check(approach in observed,"arrival cannot reach the shared contact")
+                  approaches[mode]=observed[approach]
+                  # Even if the actor occupies X and the player refuses to approach A,
+                  # safety route remains open to the common outbound door.
+                  observed=distances(port.landing,{contact,approach,first.trigger})
+                  check(returning.trigger in observed,"exit is gated by encounter approach")
+                  escapes[mode]=observed[returning.trigger]
+              # No trapped dry alcove, including arrival pads and the interaction pad.
+              for point in dry-{contact}:
+                  check(returning.trigger in distances(point,{contact}),"unsafe alcove")
+              connected=distances(returning.trigger,{contact,approach,first.trigger})
+              for point in dry-{contact,approach,first.trigger}:
+                  check(point in connected,"safe exit requires entering encounter contact")
+              return len(dry),approaches,escapes
+
+          def replace(rows,*changes):
+              out=list(rows)
+              for x,y,v in changes:
+                  out[y]=out[y][:x]+v+out[y][x+1:]
+              return out
+
+          dry,approaches,escapes=validate(GRID)
+          check(dry==148 and tuple(approaches.values())==(12,14) and tuple(escapes.values())==(21,1),
+                "reviewed chamber route changed")
+          # These cases exercise checked invariants (not game runtime decisions).
+          bad=(
+              replace(GRID,(10,7,"X")),                  # duplicate capture point
+              replace(GRID,(1,9,"#")),                   # blocked first arrival
+              replace(GRID,(19,11,"#")),                 # blocked late arrival
+              replace(GRID,(0,4,".")),                   # alternate exterior hole
+              replace(GRID,(9,5,".")),                   # new side contact
+              replace(GRID,(10,7,"#"),(9,6,"#"),(11,6,"#")), # trapped interaction pad
+              replace(GRID,(18,11,"#"),(19,10,"#"),(19,12,"#")), # chamber exit isolated behind its arrival
+          )
+          for mutant in bad:
+              try:
+                  validate(mutant)
+              except ValueError:
+                  continue
+              raise ValueError("invalid chamber accepted")
+          for line in GRID:
+              print(line)
+          print(f"KA20_SHARED_CHAMBER_DRY_CANDIDATE_OK dry={dry} first_to_action={approaches['first_visit']} late_to_action={approaches['post_league']} first_to_exit={escapes['first_visit']} late_to_exit={escapes['post_league']} shared_encounter=1 negative={len(bad)} external_bindings=0 map_ids=0")
+          PY
