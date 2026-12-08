@@ -46,3 +46,54 @@ raise unless Compiler.modify_pbs_file_contents_before_compiling.nil?
 raise unless Compiler.compile_pokemon==:still_compiles
 """,encoding="utf-8")
             subprocess.run(["ruby","test.rb"],cwd=stage,check=True,timeout=10)
+
+
+class DigestRetry(TestCase):
+    def test_replaces_only_exact_old_writer_and_preserves_sos_seal(self):
+        import re
+        from unittest.mock import patch
+        from qa.mapid_lab import android_compiler_output_receipt as emitter
+        from qa.mapid_lab.android_joiplay_digest_retry_plan import upgrade_archive
+
+        current_render = emitter.render_output_attestation
+
+        def historic(*args):
+            body = current_render(*args).removeprefix(emitter.PORTABLE_SHA256_RUBY)
+            body = re.sub(r'make_sha256.call.update\((.*)\)\.hexdigest',
+                          r'Digest::SHA256.hexdigest(\1)', body)
+            return '      require "digest"\n' + body.replace(
+                "sha = make_sha256.call", "sha = Digest::SHA256.new")
+
+        owned = OwnedCompilerV2()
+        self.addCleanup(owned.doCleanups)
+        with patch.object(emitter, "render_output_attestation", historic):
+            owned.setUp()
+        base = owned.f.base
+        old = seal_merged_archive(rebind_exact_archive(
+            (base.root/ARCHIVE).read_bytes(), base.owner["nonce"]), base.owner["nonce"])
+        owner = dict(base.owner, compiler=record(old))
+        new_owner, new = upgrade_archive(base.source, owner, old)
+        self.assertEqual(new_owner, dict(owner, compiler=record(new)))
+        self.assertEqual([a[1] for a,b in zip(entries(old),entries(new)) if a != b],[b"Main"])
+        main = next(row[2] for row in entries(new) if row[1] == b"Main")
+        self.assertIn(b"# BLUE_MAPID_VERIFIED_PRECOMPILE_MERGE_V1", main)
+        self.assertIn(emitter.PORTABLE_SHA256_RUBY.encode(), main)
+        with self.assertRaisesRegex(ValueError, "unowned"):
+            upgrade_archive(base.source, owner, new)
+        with self.assertRaisesRegex(ValueError, "historical receipt block differs"):
+            upgrade_archive(base.source, new_owner, new)
+
+    def test_matches_missing_digest_only_after_geography(self):
+        from qa.mapid_lab.android_joiplay_digest_retry_plan import stopped_after_geography
+        failure = (b"Section404:86:in \x60mainFunctionDebug': uninitialized constant Digest (NameError)\n"
+                   b"\tfrom Section404:20:in \x60mainFunction'\n")
+        stopped_after_geography(b"geography", failure, None, None, None)
+        for stage, error, receipt, output, engine in (
+            (b"compiler", failure, None, None, None),
+            (b"geography", failure.replace(b"Digest",b"JSON"), None, None, None),
+            (b"geography", failure, b"receipt present", None, None),
+            (b"geography", failure, None, b"partial attestation", None),
+            (b"geography", failure, None, None, b"compile"),
+        ):
+            with self.assertRaises(ValueError):
+                stopped_after_geography(stage, error, receipt, output, engine)
