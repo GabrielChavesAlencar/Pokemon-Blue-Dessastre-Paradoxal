@@ -1,0 +1,42 @@
+name: Johto JV31 - isolated Surf contact
+on:
+  push:
+    branches: [qa/mapid-johto-jv31-theater-surf-contact]
+    paths:
+      - 'qa/mapid_lab/johto_jv31_surf_contact.rb'
+      - '.github/workflows/mapid-johto-jv31-theater-surf-contact.yml'
+permissions:
+  contents: read
+jobs:
+  contact:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv31-theater-surf-contact'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Verify original placements and actual Surf handler in a detached room
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/jv31-XXXXXX")"
+          hg=https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588/files/fielddata
+          project=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal
+          decades=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          get() { curl --proto '=https' -fsSL --retry 2 --max-time 30 --max-filesize 3000000 "$1" -o "$tmp/$2"; }
+          for f in 083_T27R0501.json 075_T27.json; do get "$hg/eventdata/zone_event/$f" "$f"; done
+          get "$hg/script/scr_seq/scr_seq_0928_T27R0501.s" scr_seq_0928_T27R0501.s
+          get "$project/940d9099538d2efebab68037f18875e336a3a80d/qa/mapid_lab/galar_b05e_kanto_interior_role_observation.json" kanto-interior-receipt.json
+          get "$project/6492247e195b9e9df5f8c2c49e60491395bc032d/scripts/regions/JohtoEcruteak.rb" jv23.rb
+          get "$decades/PBS/items.txt" items.txt
+          get "$decades/Data/Scripts.rxdata" Scripts.rxdata
+          PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv25_dance_theater_geometry.py "$tmp"
+          PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv23_dance_theater_surf_source.py "$tmp/items.txt" "$tmp/Scripts.rxdata"
+          python3 -B qa/mapid_lab/johto_jv30_theater_descent.py
+          spec=$(PYTHONPATH="$PWD/qa/mapid_lab" python3 -B -c 'import json; from johto_jv30_theater_descent import witness; _, st, _, _, covers, _, _, _ = witness(); print(json.dumps({"edges":sorted(covers),"gentleman":st["gentleman_space"],"speaker_landings":[st["left_reward_speaker_space"],st["right_reward_speaker_space"]]}))')
+          cd "$tmp"
+          ruby --disable-gems "$GITHUB_WORKSPACE/qa/mapid_lab/johto_jv31_surf_contact.rb" "$tmp/jv23.rb" "$GITHUB_WORKSPACE/scripts/regions/JohtoPilot.rb" "$spec"
