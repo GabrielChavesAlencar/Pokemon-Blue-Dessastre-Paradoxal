@@ -132,3 +132,9 @@ AL01q aprovada no [Actions #47939551708](https://github.com/GabrielChavesAlencar
 Workflow de fonte separado verifica o manifesto FRLG, o PNG Outside e autotile Sea, a tabela de atributos e cada célula dos dois mapas. Registra apenas hashes das duas serializações em memória. Não grava mapa, disponibiliza o arquivo doador, roda o motor ou abre o acesso à escola. Se o download FRLG integral voltar a falhar, não substituir a paleta e não liberar a etapa dependente.
 
 A primeira [auditoria #47943935337](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47943935337) baixou e verificou o FRLG autêntico. Parou na célula (24,41), primeira peça do teto do Centro, por uma restrição da prova antiga que aceitava somente prioridade zero. A revisão lê a pilha de tiles e só admite prioridade elevada nas peças exatas da fachada; a máscara de colisão, os hashes e as portas fechadas continuam obrigatórios. A aprovação da colisão ainda depende da nova rodada.
+
+AL01r aprovada no [Actions #47951056880](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47951056880): FRLG autenticado; 2.242 células na rota e 1.044 no pátio verificadas, cinco peças elevadas do teto e quatro saídas fechadas. Os dois candidatos foram serializados em memória. O mesmo head também passou no [controle de fonte #47951057744](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47951057744).
+
+### AL01s — caminhada nativa com a Rota 1 composta
+
+A CI Windows remonta somente o 6010 em uma cópia autenticada e tenta caminhar pelo corredor composto entre o ponto original da casa, a escada selada de Iki, o Centro e a aproximação oeste da escola. Requer quatro colisões reais, retorno pelo mesmo mapa, zero transferências e preservação do baseline de QA. Nenhuma porta, terreno do pátio no motor ou campanha é liberada por esta rodada.
