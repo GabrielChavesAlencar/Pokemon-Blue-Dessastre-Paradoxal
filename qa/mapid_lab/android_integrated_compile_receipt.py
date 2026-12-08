@@ -212,7 +212,11 @@ def parent(root, relative):
         os.close(here)
 
 
-def observe(root, path, expected, *, keep=False):
+def observe(root, path, expected, *, keep=False, android_receipt=False):
+    if android_receipt:
+        require(path == RECEIPT and expected is not None and not keep,
+                "timestamp retry is only for the attested public compiler receipt")
+        valid_record(expected, maximum=4096)
     with parent(root, path) as (directory_fd, leaf):
         file_fd = os.open(leaf, _FILE, dir_fd=directory_fd)
         with os.fdopen(file_fd, "rb") as source:
@@ -237,9 +241,22 @@ def observe(root, path, expected, *, keep=False):
                     "attested file digest differs: " + path)
             end = os.fstat(source.fileno())
             now = os.stat(leaf, dir_fd=directory_fd, follow_symlinks=False)
-            fingerprint = lambda s: (s.st_dev, s.st_ino, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
-            require(fingerprint(st) == fingerprint(end) == fingerprint(now),
-                    "attested file was replaced while reading: " + path)
+            identity = lambda s: (s.st_dev, s.st_ino, s.st_nlink, s.st_size, stat.S_IFMT(s.st_mode))
+            fingerprint = lambda s: (*identity(s), s.st_mtime_ns, s.st_ctime_ns)
+            if fingerprint(st) != fingerprint(end) or fingerprint(end) != fingerprint(now):
+                require(android_receipt and identity(st) == identity(end) == identity(now),
+                        "attested file was replaced while reading: " + path)
+                # FUSE can change timestamps for the same bytes on the same inode.
+                # Check an independent descriptor against the original inode and pin.
+                with os.fdopen(os.open(leaf, _FILE, dir_fd=directory_fd), "rb") as retry:
+                    require(identity(os.fstat(retry.fileno())) == identity(st),
+                            "Android receipt inode changed before retry")
+                    second = retry.read(minimum + 1)
+                    named = os.stat(leaf, dir_fd=directory_fd, follow_symlinks=False)
+                    require(identity(os.fstat(retry.fileno())) == identity(named) == identity(st),
+                            "Android receipt inode changed during retry")
+                    require(len(second) == minimum and sha256(second).hexdigest() == expected["sha256"],
+                            "Android receipt digest changed during retry")
             return b"".join(chunks) if keep else None
 
 
@@ -341,7 +358,13 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
         absent(fd, ERROR)
         observe(fd, REQUEST, record((nonce + "," + scope).encode("ascii")))
         observe(fd, STAGE, record(b"geography"))
-        observe(fd, RECEIPT, record((nonce + "," + scope + "," + ",".join(map(str, COUNTS))).encode("ascii")))
+        public_phone_workshop = (root.parent == Path("/storage/emulated/0/Download") and
+                                 root.resolve(strict=True) == root)
+        expected_receipt = record((nonce + "," + scope + "," + ",".join(map(str, COUNTS))).encode("ascii"))
+        if public_phone_workshop:
+            observe(fd, RECEIPT, expected_receipt, android_receipt=True)
+        else:
+            observe(fd, RECEIPT, expected_receipt)
         physical_inventory(fd, ids)
 
         files = expected_source["files"]

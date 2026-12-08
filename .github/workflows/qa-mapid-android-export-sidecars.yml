@@ -5,6 +5,8 @@ on:
       - qa/mapid-android-export-sidecars
     paths:
       - 'qa/mapid_lab/android_integrated_postcompile_plan.py'
+      - 'qa/mapid_lab/android_integrated_compile_receipt.py'
+      - 'qa/mapid_lab/test_android_scoped_receipt_timestamp.py'
       - 'qa/mapid_lab/test_android_integrated_postcompile_plan.py'
       - '.github/workflows/qa-mapid-android-export-sidecars.yml'
 permissions:
@@ -20,3 +22,5 @@ jobs:
           qa.mapid_lab.test_android_integrated_postcompile_plan
           qa.mapid_lab.test_android_integrated_candidate_plan
           qa.mapid_lab.test_android_integrated_candidate_publish
+          qa.mapid_lab.test_android_scoped_receipt_timestamp
+          qa.mapid_lab.test_android_integrated_compile_receipt
