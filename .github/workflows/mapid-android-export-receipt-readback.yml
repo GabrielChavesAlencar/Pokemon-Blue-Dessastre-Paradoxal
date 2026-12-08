@@ -1,0 +1,156 @@
+name: Android QA - keep scoped receipt read-back through export and resume
+on:
+  push:
+    branches: [qa/mapid-android-export-receipt-readback]
+    paths: ['.github/workflows/mapid-android-export-receipt-readback.yml']
+permissions:
+  contents: read
+jobs:
+  second-receipt-check:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-export-receipt-readback'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Reproduce the second strict read and run owned synthetic export and resume
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          from contextlib import ExitStack
+          import os
+          from pathlib import Path
+          import subprocess
+          from types import ModuleType, SimpleNamespace
+          from unittest import TestCase, main
+          from unittest.mock import patch
+
+          from qa.mapid_lab import android_integrated_candidate_plan as candidate
+          from qa.mapid_lab import android_integrated_compile_receipt as cr
+          from qa.mapid_lab import android_integrated_hoenn_candidate as hc
+          from qa.mapid_lab import android_integrated_postcompile_plan as fixed
+          from qa.mapid_lab import test_android_integrated_candidate_publish as fixtures
+
+          OLD = "0f92212c8ab5ec83d4e7e03f39ef1fbc87f6965b:qa/mapid_lab/android_integrated_postcompile_plan.py"
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          if git("rev-parse", OLD).strip() != b"3df41160f856b56c7aafa0db581d03ea3aa8e082":
+              raise RuntimeError("unexpected unchanged planner blob")
+          old = ModuleType("old_verified_planner")
+          exec(compile(git("show", OLD), "old_verified_planner", "exec"), vars(old))
+          FUSE_PATH = "/storage/emulated/0/Download"
+          REAL_OBSERVE = cr.observe
+          REAL_FSTAT = os.fstat
+          FSTAT_FIELDS = ("st_dev", "st_ino", "st_nlink", "st_size", "st_mode", "st_mtime_ns", "st_ctime_ns")
+
+          class ExportReadback(TestCase):
+              def setUp(self):
+                  self.fixture = f = fixtures.ManualCandidatePublish()
+                  self.addCleanup(f.doCleanups)
+                  f.setUp()
+                  self.receipt_attempts = []
+                  self.fstat_calls = []
+                  self.source_save = f.p.base.root / f.p.base.save
+                  self.original_save = self.source_save.read_bytes()
+
+              def export(self, plan=fixed, *, public=True, fault=None):
+                  f = self.fixture
+                  self.receipt_attempts.clear()
+                  self.fstat_calls.clear()
+                  def path(value):
+                      if value == FUSE_PATH:
+                          return f.shared if public else f.shared.parent / "not-public"
+                      return Path(value)
+
+                  def observed(root, rel, expected, **kwargs):
+                      receipt = rel == cr.RECEIPT
+                      if receipt:
+                          self.receipt_attempts.append(kwargs.get("android_receipt", False))
+                      if not receipt and not (fault == "other" and rel == "Audio/BGM/Fixture.ogg"):
+                          return REAL_OBSERVE(root, rel, expected, **kwargs)
+                      n = len(self.receipt_attempts)
+                      if receipt and ((fault == "other") or (not public and n == 1)):
+                          return REAL_OBSERVE(root, rel, expected, **kwargs)
+                      count = 0
+                      ino = (f.p.base.root / rel).stat().st_ino
+                      def drift(fd):
+                          nonlocal count
+                          value = REAL_FSTAT(fd)
+                          if value.st_ino != ino:
+                              return value
+                          count += 1
+                          if count != 2:
+                              return value
+                          self.fstat_calls.append(rel)
+                          fields = {name: getattr(value, name) for name in FSTAT_FIELDS}
+                          fields["st_mtime_ns"] += 1
+                          if receipt and n == 2 and fault == "inode":
+                              fields["st_ino"] += 1
+                          if receipt and n == 2 and fault == "digest":
+                              (f.p.base.root / rel).write_bytes(b"x" * fields["st_size"])
+                          return SimpleNamespace(**fields)
+                      with patch.object(cr.os, "fstat", side_effect=drift):
+                          return REAL_OBSERVE(root, rel, expected, **kwargs)
+
+                  with ExitStack() as stack:
+                      for module in [cr, plan]:
+                          stack.enter_context(patch.object(module, "Path", side_effect=path))
+                          stack.enter_context(patch.object(module, "observe", side_effect=observed))
+                      stack.enter_context(patch.object(candidate, "plan_postcompile", plan.plan_postcompile))
+                      return f.publish()
+
+              def test_old_second_read_fails_new_exports_and_resumes_without_writes(self):
+                  f = self.fixture
+                  with self.assertRaisesRegex(ValueError, "attested file was replaced"):
+                      self.export(old)
+                  self.assertEqual(self.receipt_attempts, [True, False])
+                  self.assertEqual(self.fstat_calls, [cr.RECEIPT, cr.RECEIPT])
+                  self.assertFalse(f.dest.exists())
+                  result = self.export()
+                  self.assertEqual(self.receipt_attempts, [True, True])
+                  self.assertEqual(self.fstat_calls, [cr.RECEIPT, cr.RECEIPT])
+                  self.assertGreater(result["bytes_appended"], 0)
+                  self.assertTrue((f.dest / hc.READY).is_file())
+                  self.assertFalse((f.dest / cr.RECEIPT).exists())
+                  self.assertFalse((f.dest / f.p.base.save).exists())
+                  self.assertEqual(self.source_save.read_bytes(), self.original_save)
+                  result = self.export()
+                  self.assertEqual(result["bytes_appended"], 0)
+                  self.assertEqual(self.receipt_attempts, [True, True])
+                  self.assertFalse(result["stable_installed"] or result["native_play_verified"])
+
+              def test_second_identity_replacement_fails_before_any_copy(self):
+                  with self.assertRaisesRegex(ValueError, "attested file was replaced"):
+                      self.export(fault="inode")
+                  self.assertEqual(self.receipt_attempts, [True, True])
+                  self.assertEqual(self.fstat_calls, [cr.RECEIPT, cr.RECEIPT])
+                  self.assertFalse(self.fixture.dest.exists())
+
+              def test_second_content_change_fails_before_any_copy(self):
+                  with self.assertRaisesRegex(ValueError, "Android receipt digest changed during retry"):
+                      self.export(fault="digest")
+                  self.assertEqual(self.receipt_attempts, [True, True])
+                  self.assertFalse(self.fixture.dest.exists())
+
+              def test_non_receipt_remains_strict(self):
+                  with self.assertRaisesRegex(ValueError, "was replaced.*Fixture.ogg"):
+                      self.export(fault="other")
+                  self.assertEqual(self.fstat_calls, ["Audio/BGM/Fixture.ogg"])
+                  self.assertFalse(self.fixture.dest.exists())
+
+              def test_non_download_workshop_remains_strict(self):
+                  with self.assertRaisesRegex(ValueError, "attested file was replaced"):
+                      self.export(public=False)
+                  self.assertEqual(self.receipt_attempts, [False, False])
+                  self.assertFalse(self.fixture.dest.exists())
+
+          if __name__ == "__main__":
+              main(module="__main__", argv=["qa-receipt-readback"], verbosity=2)
+          PY
+      - name: Verify the pinned QA verifier imports the updated planner without launching Android
+        run: |
+          python3 -B -m unittest -v qa.mapid_lab.test_android_scoped_receipt_timestamp qa.mapid_lab.test_android_regional_verifier_qa_bundle
