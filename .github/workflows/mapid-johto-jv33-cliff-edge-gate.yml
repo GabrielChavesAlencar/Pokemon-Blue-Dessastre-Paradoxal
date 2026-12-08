@@ -1,0 +1,161 @@
+name: Johto JV33 - Cliff Edge Gate original campaign admission
+on:
+  push:
+    branches: [qa/mapid-johto-jv33-cliff-edge-gate-contract]
+    paths: ['.github/workflows/mapid-johto-jv33-cliff-edge-gate.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv33-cliff-edge-gate-contract'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_lab_candidate.json
+            qa/unified_campaign
+            server/ruby_marshal.py
+          sparse-checkout-cone-mode: false
+      - name: Verify neighbor reciprocity and trace original worker admission, not local event placement
+        shell: bash
+        run: |
+          set -euo pipefail
+          bench="$(mktemp -d "$RUNNER_TEMP/jv33-XXXXXX")"
+          trap 'rm -rf -- "$bench"' EXIT
+          pin=1bb969ba758933a0bc319bbf4017ea0a2ffda588
+          git init -q "$bench/hgss"
+          git -C "$bench/hgss" fetch -q --no-tags --depth=1 https://github.com/pret/pokeheartgold.git "$pin"
+          git -C "$bench/hgss" checkout -q --detach "$pin" --
+          test "$(git -C "$bench/hgss" rev-parse HEAD)" = "$pin"
+          mkdir -m 700 "$bench/author"
+          python3 -B - "$bench" <<'PY'
+          from collections import deque
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import re
+          import shutil
+          import struct
+          import sys
+          from qa.unified_campaign import johto_author_geometry as geom
+          from qa.unified_campaign import johto_author_source as source
+          from server.ruby_marshal import loads, text
+
+          bench = Path(sys.argv[1])
+          original = bench / "hgss"
+          def need(ok, why):
+              if not ok:
+                  raise ValueError(why)
+
+          raw = (original/"src/data/map_headers.h").read_bytes()
+          need(sha256(raw).hexdigest()=="fcdef6a96ffdf6b353377baaafb496a181059bdf88d1d9a6f71c197187edae9b",
+               "not the original exact HGSS map header")
+          headers = dict(re.findall(r"^\s*\[(MAP_[A-Z0-9_]+)\]\s*=\s*\{(.*?)^[ \t]*\},?", raw.decode("ascii"), re.M|re.S))
+          symbols = ("MAP_CLIFF_EDGE_GATE", "MAP_CIANWOOD", "MAP_ROUTE_47")
+          def zone(name):
+              bank = re.findall(r"\.eventsBank\s*=\s*NARC_zone_event_([0-9]+_[A-Z0-9]+)_bin,",headers[name])
+              need(len(bank)==1, f"ambiguous exact event bank: {name}")
+              return json.loads((original/"files/fielddata/eventdata/zone_event"/(bank[0]+".json")).read_bytes())
+
+          gate, cianwood, route47 = (zone(k) for k in symbols)
+          need(len(gate["warps"])==2, "not precisely the original pair of doors")
+          def hop(points, destination, slot, coords, back):
+              node=points[slot]
+              need(node["header"]==destination and (node["x"],node["z"],node["y"])==coords and
+                   node["anchor"]==back, "original reciprocal warp anchor changed")
+          hop(gate["warps"], symbols[1], 0, (40,22,0), 6)
+          hop(gate["warps"], symbols[2], 1, (18,46,0), 0)
+          need((cianwood["warps"][6]["header"], cianwood["warps"][6]["anchor"])==(symbols[0],0) and
+               (route47["warps"][0]["header"], route47["warps"][0]["anchor"])==(symbols[0],1),
+               "unexpected neighbor return owner")
+          def workers(objects):
+              exact=[row for row in objects if row["spriteId"]=="SPRITE_WORKMAN"]
+              need(len(exact)==2 and {x["eventFlag"] for x in exact}=={"FLAG_UNK_249"} and
+                   {(x["x"],x["z"],x["y"]) for x in exact}=={(30,21,0),(30,22,0)},
+                   "workers are not the original adjacent pair with shared hide flag")
+              return exact
+          crew=workers(gate["objects"])
+          flipped=[dict(row,eventFlag="FLAG_NOTHING") if row is crew[0] else row for row in gate["objects"]]
+          for invalid in (flipped, [row for row in gate["objects"] if row is not crew[1]]):
+              try:
+                  workers(invalid)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("partial or ungated corridor accepted")
+
+          def owning_label(lines, i):
+              return next((row[:-1] for row in reversed(lines[:i]) if re.fullmatch(r'[A-Za-z0-9_]+:', row)), None)
+          setters = []
+          for script in (original/"files/fielddata/script/scr_seq").glob("*.s"):
+              lines = script.read_text().splitlines()
+              for i,row in enumerate(lines):
+                  if re.fullmatch(r"\s*(SetFlag|ClearFlag)\s+FLAG_UNK_249\s*", row):
+                      setters.append((script.name, owning_label(lines,i), row.strip().split()[0]))
+          # A flag write alone is not a claim of when the actual campaign calls it.
+          field = re.findall(r"\.(?:day|night)MusicId\s*=\s*([A-Z0-9_]+),",headers[symbols[0]])
+          need(field==["SEQ_GS_R_5_34"]*2, "original field sequence differs")
+          seqs=(original/"include/constants/sndseq.h").read_text()
+          need(re.findall(r"^#define\s+SEQ_GS_R_5_34\s+(\d+)\s*$",seqs,re.M)==["1033"],
+               "wrong original recording variant ID")
+
+          wanted={86:(1008,"Cianwood City"),95:(1017,"Cliff Edge Gate"),141:(1062,"Route 47")}
+          catalog = json.loads(Path("qa/mapid_lab/johto_lab_candidate.json").read_bytes())["maps"]
+          refs = {i:f"Data/Map{i:03}.rxdata" for i in wanted}
+          keys=("Data/MapInfos.rxdata","Data/Tilesets.rxdata",*refs.values())
+          owned=source.acquire(bench/"author")
+          data=geom.checked_stream(geom.sevenzip_reader(Path(shutil.which("7z")).resolve(strict=True), owned,
+                                   [geom.ROOT+"/"+k for k in keys]),
+                                   {k:geom.reviewed()[k] for k in keys})
+          infos=loads(data[keys[0]])
+          pals=loads(data[keys[1]])
+          def table(value):
+              header=value.data
+              dim,w,h,z,n=struct.unpack_from("<5I", header)
+              need(n==w*h*z and len(header)==20+2*n, "unexpected exact author Table payload")
+              return (dim,w,h,z),struct.unpack_from(f"<{n}H",header,20)
+          def dry_measure(m):
+              (dim,w,h,z),grid=table(m["@data"])
+              need(dim==3 and z==3, "unknown authored tile layers")
+              n=w*h
+              pal=pals[m["@tileset_id"]].attrs
+              sig=tuple(zip(*(table(pal[k])[1] for k in ("@passages","@priorities","@terrain_tags")),strict=True))
+              need(max(grid)<len(sig),"tile flag index out of range")
+              cells={i for i in range(n) if grid[i] and all(not q or sig[q]==(0,0,0) for q in grid[i::n])}
+              count=len(cells)
+              sizes=[]
+              while cells:
+                  seed=cells.pop(); size=0; work=deque([seed])
+                  while work:
+                      at=work.popleft(); size+=1
+                      near=[at-w,at+w]
+                      if at%w: near.append(at-1)
+                      if at%w!=w-1: near.append(at+1)
+                      for p in near:
+                          if p in cells: cells.remove(p);work.append(p)
+                  sizes.append(size)
+              return [w,h,count,max(sizes,default=0)]
+          rows={}
+          for i,(lab,title) in wanted.items():
+              selected=[x for x in catalog if x.get("source_id")==i]
+              raw=data[refs[i]]
+              digest=sha256(raw).hexdigest()
+              need(len(selected)==1 and (selected[0]["id"],selected[0]["title"],selected[0]["sha256"])==(lab,title,digest)
+                   and text(infos[i].attrs["@name"])==title, f"authored identity differs at source {i}")
+              m=loads(raw).attrs
+              rows[str(lab)]={"sha256":digest,"source_id":i,"geometry_w_h_dry_largest":dry_measure(m),
+                              "author_events":len(m["@events"])}
+          need(rows["1017"]["sha256"]=="1a0dd95fbb2d099b8fc2255ef8d00eb14cc38ac08fedba6d7d5e8536e169d88e"
+               and rows["1017"]["author_events"]==0 and rows["1017"]["geometry_w_h_dry_largest"][3]>0,
+               "local authored gate was not the sealed source")
+          print("JOHTO_JV33_CLIFF_GATE_AUTHORED_OWNER_CONTRACT_OK",json.dumps({
+              "exact_original_neighbors":list(symbols[1:]),"reciprocal_connections_original":2,
+              "original_worker_count":2,"original_shared_hide_flag":"FLAG_UNK_249",
+              "set_clear_writer_locations_only":sorted(setters),"authored_maps":rows,
+              "original_day_night_sequence":1033,"recording_verified":False,
+              "authored_worker_or_door_placement":None,"maps_written":0,"new_active_transfers":0,
+              "native":False,"published":False},sort_keys=True))
+          PY
