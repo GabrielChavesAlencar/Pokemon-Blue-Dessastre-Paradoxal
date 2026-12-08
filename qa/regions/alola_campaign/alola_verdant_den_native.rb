@@ -69,6 +69,17 @@ module AlolaVerdantDenProbe
       AlolaVerdantDenProbe.played(@battle)
     end
 
+    def pbChooseTarget(index,target_data,visibleSprites = nil)
+      if AlolaVerdantDenProbe.confirm_sos_targets?(@battle,index,target_data)
+        selected = pbFirstTarget(index,target_data)
+        AlolaVerdantDenProbe.need(selected.is_a?(Integer) && selected >= 0,
+          "engine did not offer a target after SOS")
+        AlolaVerdantDenProbe.trace("confirmed engine target after SOS: #{selected}")
+        return selected
+      end
+      super
+    end
+
     def pbSOSJoin(index)
       AlolaVerdantDenProbe.trace("SOS presentation begins")
       value = super
@@ -125,7 +136,12 @@ module AlolaVerdantDenProbe
         "native SOS ally roster differs: #{[p.species,p.form,p.level].inspect}")
       @live_ally = p
     end
-    :SWIFT # hits both foes without forcing a target or faking a battle decision
+    :SWIFT # engine resolves damage against both foes
+  end
+
+  def self.confirm_sos_targets?(battle,index,target_data)
+    @totem_phase && @battle.equal?(battle) && index == 0 &&
+      @commands >= 2 && @live_ally && target_data.id == :AllNearFoes
   end
 
   def self.played(battle)
