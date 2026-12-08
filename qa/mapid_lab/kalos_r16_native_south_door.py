@@ -156,7 +156,7 @@ def start_native(page, field=nil)
   InterpreterProbe.new.tap { |i| i.begin_page(page) }
 end
 def destination
-  $game_temp.values_at(:player_new_map_id,:player_new_x,:player_new_y,:player_new_direction)
+  [:player_new_map_id,:player_new_x,:player_new_y,:player_new_direction].map { |key| $game_temp[key] }
 end
 def transfer_once(p, expected)
   check(p.poll == :frame && $game_temp.player_transferring && destination == expected && $fades == 1,
