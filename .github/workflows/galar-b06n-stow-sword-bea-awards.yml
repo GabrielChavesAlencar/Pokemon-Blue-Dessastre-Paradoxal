@@ -1,0 +1,71 @@
+name: Galar B06n - Sword Bea first victory awards
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b06n-stow-sword-bea-awards']
+    paths: ['.github/workflows/galar-b06n-stow-sword-bea-awards.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify Sword victory awards and separate later location
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Original Sword footage assertions and pinned text; no runtime or Shield claims."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # Reviewed GameSpot Sword Part 6, JW ldrO5KQR, 960x540.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-6-sword-exclusive-fi/2300-6451615/
+          VICTORY = (5240, "arena", "defeated Gym Leader Bea")
+          BADGE = (5315, "arena", "Bea", "Fighting Badge")
+          RECEPTION = (5325, "stadium lobby")
+          TM = (5333, "stadium lobby", "attendant", "TM42", "Revenge")
+          UNIFORM = (5339, "stadium lobby", "attendant", "Fighting Uniform")
+          # The next episode starts outdoors, not a recorded exact transfer.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-7-fairy-gym-walkthro/2300-6451613/
+          NEXT_EPISODE = (9, "stadium exterior", "Sonia and Yamper", "mural")
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Story text size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_bea_win_precedes_fighting_badge_in_the_arena(self):
+                  self.assertEqual(row(10631), "text file : main_event_0990")
+                  self.assertRegex(row(10638), r"take the fighting badge")
+                  self.assertEqual(VICTORY[1], BADGE[1])
+                  self.assertEqual(BADGE[2:], ("Bea", "Fighting Badge"))
+                  self.assertLess(VICTORY[0], BADGE[0])
+
+              def test_attendant_awards_revenge_then_uniform_in_lobby(self):
+                  self.assertRegex(row(10641), r"defeating leader bea.*take this tm")
+                  self.assertRegex(row(10642), r"fighting gym uniforms")
+                  self.assertEqual(TM[1:], ("stadium lobby", "attendant", "TM42", "Revenge"))
+                  self.assertEqual(UNIFORM[1:], ("stadium lobby", "attendant", "Fighting Uniform"))
+                  anchors = [record[0] for record in (BADGE, RECEPTION, TM, UNIFORM)]
+                  self.assertEqual(anchors, sorted(set(anchors)))
+
+              def test_later_outside_mural_conversation_is_not_an_award_or_first_control(self):
+                  self.assertEqual(row(10660), "text file : main_event_1010")
+                  self.assertRegex(row(10663), r"yamper")
+                  self.assertRegex(row(10664), r"mural.*stow-on-side")
+                  self.assertEqual(NEXT_EPISODE[1:], ("stadium exterior", "Sonia and Yamper", "mural"))
+                  self.assertNotEqual(NEXT_EPISODE[1], RECEPTION[1])
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'This is Sword footage and matching source only. No Shield rewards, exact receipt frame, first control, mandatory routing or runtime maps.'
