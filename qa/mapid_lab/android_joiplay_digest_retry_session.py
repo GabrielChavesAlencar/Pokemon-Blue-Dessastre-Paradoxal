@@ -5,15 +5,15 @@ import os
 
 from qa.mapid_lab.android_compiler_output_receipt import MAX_BYTES, MAX_TOTAL
 from qa.mapid_lab.android_integrated_compile_handoff import (
-    DIR, absolute_dir, identity, no_entry, parent, private_lock, scope_bytes,
+    DIR, HANDOFF, absolute_dir, identity, no_entry, parent, private_lock, scope_bytes,
     selected_files, state_read, sync_dir, verify_existing,
 )
 from qa.mapid_lab.android_integrated_compile_receipt import (
-    ARCHIVE, ENGINE_REQUEST, ERROR, OWNER, PREFIX, REQUEST, SOURCE,
+    ARCHIVE, ENGINE_REQUEST, OWNER, PREFIX, REQUEST, SOURCE,
     canonical_json, observe, record, require,
 )
 from qa.mapid_lab.android_integrated_no_json_session import scoped_identity
-from qa.mapid_lab.android_integrated_no_json_upgrade import pending_steps
+from qa.mapid_lab.android_integrated_no_json_upgrade import handoff, pending_steps
 from qa.mapid_lab.android_integrated_no_json_upgrade_io import make, probe_shared, read_equal
 from qa.mapid_lab.android_joiplay_digest_retry_transaction import CONTROLS, RESET, plan
 
@@ -121,8 +121,8 @@ def migrate(private_stage, download_dir, journal_parent, *, source, owner, check
                     if path not in RESET | CONTROLS:
                         verify_existing(pub, path, meta)
 
+            unchanged_inputs()
             if first:
-                unchanged_inputs()
                 durable = canonical_json(payload)
                 require(len(durable) <= MAX_CHECKPOINT, "retry evidence too large")
                 temp = make(jf, durable)
@@ -150,9 +150,9 @@ def migrate(private_stage, download_dir, journal_parent, *, source, owner, check
                     for path, meta in new_files.items():
                         if path != REQUEST:
                             verify_existing(pub, path, meta)
-                    for path in (RESET | CONTROLS) - new_files.keys() - {steps[-3][1].path}:
-                        if path.endswith("handoff.json"):
-                            continue
+                    require(read(pub, HANDOFF) == handoff(new_owner, new_files),
+                            "new public handoff does not match retry ledger")
+                    for path in (RESET | CONTROLS) - new_files.keys() - {HANDOFF}:
                         require(no_entry(pub,path), "unexpected retry output: " + path)
                     require(op.after == scope_bytes(new_owner), "retry request bytes are not owner bound")
                 replace_file(roots[loc], op, shared=loc == "public")
