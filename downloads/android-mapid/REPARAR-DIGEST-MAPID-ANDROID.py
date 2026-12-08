@@ -1,4 +1,4 @@
-"""Repair the known Android ConditionalSOS failure in the already copied workshop."""
+"""Repair the exact JoiPlay Digest error in the already copied MapID workshop."""
 import base64
 from contextlib import contextmanager
 import fcntl
@@ -333,7 +333,7 @@ PATCHES = {
         "RU5HSU5FX1JFUVVFU1RdKSksCiAgICAgICAgKCJwdWJsaWMiLCBSZXBsYWNlbWVudChSRVFVRVNULCBOb25lLCB0b2tlbikp"
         "LAogICAgKQogICAgcmV0dXJuIG5ld19vd25lciwgbmV3X2ZpbGVzLCBzdGVwcwo="
     ),
-    "android_joiplay_digest_retry_plan.py": ("53d36f3b73765d367694bc29ad2dc65409fe9f08",
+    "android_joiplay_digest_retry_plan.py": ("65367dba1d53a424d51133f89d858dfac0acda80",
         "IiIiQmluZCBhIHBvcnRhYmxlIFNIQS0yNTYgcmV0cnkgdG8gdGhlIGV4YWN0IHN0b3BwZWQgSm9pUGxheSBjb21waWxlci4K"
         "ClRoaXMgbW9kdWxlIG9ubHkgcGxhbnMgYXJjaGl2ZSByZXBsYWNlbWVudC4gSXQgbmV2ZXIgd3JpdGVzIHRvIHNoYXJlZCBz"
         "dG9yYWdlCm9yIGNlcnRpZmllcyB0aGUgZWFybGllciBmYWlsZWQgYXR0ZW1wdCBhcyBhIHN1Y2Nlc3NmdWwgY29tcGlsZS4K"
@@ -369,20 +369,21 @@ PATCHES = {
         "ICJwb3J0YWJsZSByZWNlaXB0IGJvdW5kYXJ5IGlzIGFic2VudCIpCiAgICBiZWZvcmUgPSBqc29uLmR1bXBzKGNhbm9uaWNh"
         "bF9qc29uKG93bmVyWyJiZWZvcmVfb3V0cHV0cyJdKS5kZWNvZGUoImFzY2lpIiksIGVuc3VyZV9hc2NpaT1UcnVlKQogICAg"
         "aGlzdG9yaWNhbCA9ICgnICAgICAgcmVxdWlyZSAiZGlnZXN0IlxuJyArIG5ld1tsZW4oUE9SVEFCTEVfU0hBMjU2X1JVQlkp"
-        "Ol0KICAgICAgICAgICAgICAgICAgLnJlcGxhY2UoZiJtYWtlX3NoYTI1Ni5jYWxsLnVwZGF0ZSh7YmVmb3JlfSkuaGV4ZGln"
-        "ZXN0IiwgZiJEaWdlc3Q6OlNIQTI1Ni5oZXhkaWdlc3Qoe2JlZm9yZX0pIikKICAgICAgICAgICAgICAgICAgLnJlcGxhY2Uo"
-        "InNoYSA9IG1ha2Vfc2hhMjU2LmNhbGwiLCAic2hhID0gRGlnZXN0OjpTSEEyNTYubmV3IikpCiAgICBvbGQgPSBoaXN0b3Jp"
-        "Y2FsLmVuY29kZSgidXRmLTgiKQogICAgcmVxdWlyZShtYWluX3Jvd3NbMF0uY291bnQob2xkKSA9PSAxLCAiaGlzdG9yaWNh"
-        "bCByZWNlaXB0IGJsb2NrIGRpZmZlcnMiKQogICAgcmVhZGVyID0gTWFyc2hhbChyYXcpCiAgICByb3dzID0gcmVhZGVyLnJl"
-        "YWQoKQogICAgcmVxdWlyZShyZWFkZXIuaSA9PSBsZW4ocmF3KSwgImV4dHJhIGFyY2hpdmUgYnl0ZXMiKQogICAgbWFpbiA9"
-        "IG5leHQocm93IGZvciByb3cgaW4gcm93cyBpZiByb3dbMV0gPT0gYiJNYWluIikKICAgIG1haW5bMl0gPSBSdWJ5U3RyaW5n"
-        "KHpsaWIuY29tcHJlc3MobWFpbl9yb3dzWzBdLnJlcGxhY2Uob2xkLCBuZXcuZW5jb2RlKCJ1dGYtOCIpLCAxKSkpCiAgICBy"
-        "ZXN1bHQgPSBiIlx4MDRceDA4IiArIGR1bXAocm93cykKICAgIGFmdGVyID0gZW50cmllcyhyZXN1bHQpCiAgICByZXF1aXJl"
-        "KGxlbihyb3dzX2JlZm9yZSkgPT0gbGVuKGFmdGVyKSBhbmQKICAgICAgICAgICAgW2FbMV0gZm9yIGEsIGIgaW4gemlwKHJv"
-        "d3NfYmVmb3JlLCBhZnRlcikgaWYgYSAhPSBiXSA9PSBbYiJNYWluIl0sCiAgICAgICAgICAgICJkaWdlc3QgcmVwYWlyIG1v"
-        "ZGlmaWVkIHVucmVsYXRlZCBSdWJ5IHNjcmlwdHMiKQogICAgbmV3X293bmVyID0gZGljdChvd25lciwgY29tcGlsZXI9cmVj"
-        "b3JkKHJlc3VsdCkpCiAgICB2YWxpZGF0ZV9vd25lcihzb3VyY2UsIG5ld19vd25lcikKICAgIHZhbGlkYXRlX2NvbXBpbGVy"
-        "X2FyY2hpdmUocmVzdWx0LCBuZXdfb3duZXIpCiAgICByZXR1cm4gbmV3X293bmVyLCByZXN1bHQK"
+        "Ol0ucmVtb3ZlcHJlZml4KCJcbiIpCiAgICAgICAgICAgICAgICAgIC5yZXBsYWNlKGYibWFrZV9zaGEyNTYuY2FsbC51cGRh"
+        "dGUoe2JlZm9yZX0pLmhleGRpZ2VzdCIsIGYiRGlnZXN0OjpTSEEyNTYuaGV4ZGlnZXN0KHtiZWZvcmV9KSIpCiAgICAgICAg"
+        "ICAgICAgICAgIC5yZXBsYWNlKCJzaGEgPSBtYWtlX3NoYTI1Ni5jYWxsIiwgInNoYSA9IERpZ2VzdDo6U0hBMjU2Lm5ldyIp"
+        "KQogICAgb2xkID0gaGlzdG9yaWNhbC5lbmNvZGUoInV0Zi04IikKICAgIHJlcXVpcmUobWFpbl9yb3dzWzBdLmNvdW50KG9s"
+        "ZCkgPT0gMSwgImhpc3RvcmljYWwgcmVjZWlwdCBibG9jayBkaWZmZXJzIikKICAgIHJlYWRlciA9IE1hcnNoYWwocmF3KQog"
+        "ICAgcm93cyA9IHJlYWRlci5yZWFkKCkKICAgIHJlcXVpcmUocmVhZGVyLmkgPT0gbGVuKHJhdyksICJleHRyYSBhcmNoaXZl"
+        "IGJ5dGVzIikKICAgIG1haW4gPSBuZXh0KHJvdyBmb3Igcm93IGluIHJvd3MgaWYgcm93WzFdID09IGIiTWFpbiIpCiAgICBt"
+        "YWluWzJdID0gUnVieVN0cmluZyh6bGliLmNvbXByZXNzKG1haW5fcm93c1swXS5yZXBsYWNlKG9sZCwgbmV3LmVuY29kZSgi"
+        "dXRmLTgiKSwgMSkpKQogICAgcmVzdWx0ID0gYiJceDA0XHgwOCIgKyBkdW1wKHJvd3MpCiAgICBhZnRlciA9IGVudHJpZXMo"
+        "cmVzdWx0KQogICAgcmVxdWlyZShsZW4ocm93c19iZWZvcmUpID09IGxlbihhZnRlcikgYW5kCiAgICAgICAgICAgIFthWzFd"
+        "IGZvciBhLCBiIGluIHppcChyb3dzX2JlZm9yZSwgYWZ0ZXIpIGlmIGEgIT0gYl0gPT0gW2IiTWFpbiJdLAogICAgICAgICAg"
+        "ICAiZGlnZXN0IHJlcGFpciBtb2RpZmllZCB1bnJlbGF0ZWQgUnVieSBzY3JpcHRzIikKICAgIG5ld19vd25lciA9IGRpY3Qo"
+        "b3duZXIsIGNvbXBpbGVyPXJlY29yZChyZXN1bHQpKQogICAgdmFsaWRhdGVfb3duZXIoc291cmNlLCBuZXdfb3duZXIpCiAg"
+        "ICB2YWxpZGF0ZV9jb21waWxlcl9hcmNoaXZlKHJlc3VsdCwgbmV3X293bmVyKQogICAgcmV0dXJuIG5ld19vd25lciwgcmVz"
+        "dWx0Cg=="
     ),
     "android_joiplay_sos_removed_dat.py": ("fb44f491e6307d7c88ac3c7caf7a27964a122b54",
         "IiIiRXhhY3QgcHJpdmF0ZSBwcmVpbWFnZXMgb2YgdGhlIDIxIERBVHMgdGhlIGludGVycnVwdGVkIGNvbXBpbGVyIHJlbW92ZWQu"
