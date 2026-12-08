@@ -1,0 +1,111 @@
+name: Galar B08ai First Sword Leon team and champion result
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ai-first-leon-sword-scorbunny]
+    paths: [.github/workflows/galar-b08ai-first-leon-sword-scorbunny.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  wyndon-first-leon-scorbunny-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate the first Sword Scorbunny route only
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Episode #1 identifies Sword and the actual Scorbunny pick (157);
+          # the same author's #11 records the first Wyndon combat (220–307),
+          # victory/new Champion, ending/Hall of Fame (308 onward).
+          # https://game.airis0.com/posts/pokemon-swsh-play1/
+          # https://game.airis0.com/posts/pokemon-swsh-play11/
+          # Independent first-person Sword Scorbunny playthrough (10:58:24):
+          # https://www.youtube.com/watch?v=QE4tC25l8jI&t=39504s
+          # The Japanese diary is firsthand for Scorbunny only. Its compiled
+          # Grookey/Sobble alternatives are not admitted. A separate Sword
+          # diary observes Cinderace/Seismitoad but needs linked starter and
+          # level evidence for a complete Grookey row. Shield remains untested.
+          # https://note.com/tuduku_06650f0e/n/n2eb8b16ad857
+          # Names/levels are first-person record + capture corroboration, not
+          # six HUDs read independently by this workflow. No mid-fight order.
+          TEAM = frozenset({
+              ("Aegislash",62), ("Dragapult",62), ("Haxorus",63),
+              ("Mr. Rime",64), ("Inteleon",64), ("Charizard",65),
+          })
+          ACE = ("Charizard",65,"Gigantamax")
+
+          def audit(edition, starter, context, team, ace, outcome, live=False):
+              if (edition, starter) != ("Sword", "Scorbunny"):
+                  raise ValueError("unsupported edition or starter evidence")
+              if context != "first_wyndon_championship_after_crisis":
+                  raise ValueError("wrong Leon encounter")
+              if len(team) != 6 or frozenset(team) != TEAM or ace != ACE:
+                  raise ValueError("wrong first Championship roster or ace")
+              if outcome != ("leon_defeated", "player_recognized_as_new_champion", "ending_seen") or live:
+                  raise ValueError("no title from a loss, interruption or live mutation")
+              return {"variants_proven":1,"new_champion_witnessed":True,
+                      "hall_of_fame_ending_witnessed":True,"title_applied":False,
+                      "save_verified":False,"postgame_applied":False}
+
+          class FirstLeonSword(unittest.TestCase):
+              def verify(self, edition="Sword", starter="Scorbunny",
+                         context="first_wyndon_championship_after_crisis", team=tuple(TEAM),
+                         ace=ACE, outcome=("leon_defeated", "player_recognized_as_new_champion", "ending_seen"),
+                         live=False):
+                  return audit(edition,starter,context,team,ace,outcome,live)
+
+              def test_exact_first_variant_is_independent_of_midfight_order(self):
+                  self.assertIn("are you ready to face leon", banks["main_event_2030"].lower())
+                  self.assertIn("Look at the monitor", banks["main_event_1790"])
+                  self.assertEqual(self.verify(),self.verify(team=tuple(reversed(tuple(TEAM)))))
+                  for bad in (
+                      (TEAM - {("Mr. Rime",64)}) | {("Rhyperior",64)},
+                      (TEAM - {("Charizard",65)}) | {("Charizard",75)},
+                      tuple(TEAM) + (("Charizard",65),),
+                  ):
+                      with self.subTest(bad=bad), self.assertRaisesRegex(ValueError,"roster"):
+                          self.verify(team=tuple(bad))
+                  with self.assertRaisesRegex(ValueError,"ace"):
+                      self.verify(ace=("Charizard",65,"Dynamax"))
+
+              def test_refuses_unwitnessed_starter_edition_and_other_match_contexts(self):
+                  for edition, starter in (("Sword","Grookey"),("Sword","Sobble"),("Shield","Scorbunny")):
+                      with self.subTest(edition=edition,starter=starter), self.assertRaisesRegex(ValueError,"unsupported"):
+                          self.verify(edition=edition,starter=starter)
+                  for context in ("darkest_day_interrupted_intro","battle_tower","champion_cup_rematch"):
+                      with self.subTest(context=context), self.assertRaisesRegex(ValueError,"wrong Leon"):
+                          self.verify(context=context)
+
+              def test_victory_observation_does_not_apply_title_save_or_postgame(self):
+                  self.assertEqual(self.verify(), {
+                      "variants_proven":1,"new_champion_witnessed":True,
+                      "hall_of_fame_ending_witnessed":True,"title_applied":False,
+                      "save_verified":False,"postgame_applied":False})
+                  with self.assertRaisesRegex(ValueError,"no title"):
+                      self.verify(outcome=("interrupted",))
+                  with self.assertRaisesRegex(ValueError,"no title"):
+                      self.verify(live=True)
+
+          unittest.main(verbosity=2)
+          PY
