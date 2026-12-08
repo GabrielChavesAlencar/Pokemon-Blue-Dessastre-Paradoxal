@@ -1,0 +1,138 @@
+name: Kalos R16 - fail closed mount scope
+on:
+  push:
+    branches: [qa/kalos-r16-south-door-mount-scope]
+    paths:
+      - 'qa/mapid_lab/kalos_r16_south_mount_scope.json'
+      - '.github/workflows/kalos-r16-south-door-mount-scope.yml'
+permissions:
+  contents: read
+jobs:
+  scope:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-r16-south-door-mount-scope'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r16_south_mount_scope.json
+            qa/mapid_lab/kalos_r16_native_strength_roundtrip.py
+            scripts/regions/KalosLostHotel.rb
+          sparse-checkout-cone-mode: false
+      - name: Verify detached scope and demonstrate the exact original allocator refusal
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/kalos-south-mount-scope-XXXXXX")"
+          export TMP_SCOPE="$tmp"
+          project=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal
+          get() { curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 35 --max-filesize 400000 "$1" -o "$tmp/$2"; }
+          get "$project/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" catalog.json
+          get "$project/64d7e2ebd5a30543c1cdb532edbfbf099b583b9f/scripts/regions/kalos_opening_bundle.py" builder.py
+          get "$project/64d7e2ebd5a30543c1cdb532edbfbf099b583b9f/scripts/regions/kalos_lost_hotel.py" hotel.py
+          test "$(git hash-object "$tmp/catalog.json")" = d226d569e872c33b6655b2b41bec30efa45ccd21
+          test "$(git hash-object "$tmp/builder.py")" = 89d2fc3876e7343925d0f502676122ecf57e8ff7
+          test "$(git hash-object "$tmp/hotel.py")" = 6b588664a8fa2f9d876f0fcdf8c4731111087525
+          test "$(git hash-object scripts/regions/KalosLostHotel.rb)" = d4a98fda28b6788e6f001a7ddd19db6b333e6f9c
+          python3 - <<'PY'
+          import ast
+          from copy import deepcopy
+          from hashlib import sha256
+          import json, os
+          from pathlib import Path
+
+          source = Path(os.environ["TMP_SCOPE"])
+          cfg = Path("qa/mapid_lab/kalos_r16_south_mount_scope.json")
+          plan = json.loads(cfg.read_bytes())
+          catalog = {str(x["id"]):x for x in json.loads((source/"catalog.json").read_bytes())["maps"]}
+          allowed = ["Data/Map5095.rxdata","Data/Map5125.rxdata"]
+          roles = {"5095":("LOST_HOTEL_SUL","proposed_add"),"5125":("R16","proposed_add"),
+                   "5124":("R15","required_read_only_authenticated_boundary"),
+                   "5094":("LOST_HOTEL_NORTE","outside_scope_preserve_if_present")}
+
+          def validate(d):
+              if d["status"] != "blocked_plan_only" or d["enabled"] is not False or any(
+                  d[x] is not None for x in ("authorized_reservations","root_identity","licensed_source_receipts","native_marker")
+              ):
+                  raise ValueError("no admission or marker may be presumed")
+              if d["expected_map_delta"] != {"add":[5095,5125],"replace":[],"remove":[]} or d["allowed_future_direct_map_paths"] != allowed:
+                  raise ValueError("unreviewed map change")
+              if set(d["maps"]) != set(roles):
+                  raise ValueError("missing exact map responsibilities")
+              for key,(symbol,op) in roles.items():
+                  v, c = d["maps"][key],catalog[key]
+                  if (v["symbol"],v["operation"],v["role"],v["dimensions"],v["geometry_sha256"]) != (
+                      symbol,op,c["palette_role"],[c["width"],c["height"]],c["geometry_sha256"]
+                  ) or c["symbol"] != symbol:
+                      raise ValueError("changed source map shape or boundary")
+              known = [
+                  (5125,2,[5095,11,15,8],"strict_post_factory_and_native_strength_movement"),
+                  (5095,1,[5125,24,9,2],"none_return"),
+                  (5125,1,[5124,25,25,8],"none_return")
+              ]
+              if [(e["source"],e["event"],e["dest"],e["guard"]) for e in d["author_proven_events"]] != known:
+                  raise ValueError("new, missing or retargeted native link")
+              if d["movement"] != {"map":5125,"event":3601,"stand":[25,11,8],"before":[25,10],
+                                   "after":[25,9],"requires_exact_native_moved_events":True}:
+                  raise ValueError("changed movement provenance")
+
+          validate(plan)
+          for mutate in (
+              lambda d:d.update(enabled=True),
+              lambda d:d.update(authorized_reservations={"fake":True}),
+              lambda d:d.update(root_identity="unattested path"),
+              lambda d:d.update(native_marker="ready"),
+              lambda d:d["expected_map_delta"]["add"].append(5094),
+              lambda d:d["expected_map_delta"]["replace"].append(5124),
+              lambda d:d["maps"]["5124"].update(operation="proposed_add"),
+              lambda d:d["maps"]["5095"].update(role="5"),
+              lambda d:d["author_proven_events"][1].update(dest=[5094,1,1,8]),
+              lambda d:d["movement"].update(requires_exact_native_moved_events=False),
+          ):
+              bad = deepcopy(plan)
+              mutate(bad)
+              try:
+                  validate(bad)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("plan accepted an unsafe edit")
+
+          authored = (source/"builder.py").read_text()
+          selected = [n for n in ast.parse(authored).body if isinstance(n,ast.FunctionDef) and n.name=="reserved_ids"]
+          assert len(selected) == 1
+          ns = {"LABELS":{}, "digest":lambda raw: sha256(raw).hexdigest()}
+          exec(compile(ast.Module(body=selected,type_ignores=[]),"<exact original allocator>","exec"),ns)
+          alloc = ns["reserved_ids"]
+          index = b"detached instrument only"
+          entry = {"schema":1,"region":"KALOS","status":"CENTRAL_REGISTRY_RESERVED",
+                   "base_mapinfos_sha256":sha256(index).hexdigest(),"map_ids":{"R16":5125,"LOST_HOTEL_SUL":5095}}
+          labels = set(entry["map_ids"])
+          try:
+              alloc(entry,index,{},set(),labels)
+          except ValueError as exc:
+              assert "1 a 999" in str(exc)
+          else:
+              raise AssertionError("expected legacy high-ID refusal was not reproduced")
+          legacy = {**entry,"map_ids":{"R16":995,"LOST_HOTEL_SUL":996}}
+          assert alloc(legacy,index,{},set(),labels) == legacy["map_ids"]
+          assert "autumn_routes_mode = autumn_routes_mode or lost_hotel_mode" in authored
+          assert "ball_factory_mode = ball_factory_mode or autumn_routes_mode" in authored
+          hotel = ast.parse((source/"hotel.py").read_text())
+          decl = next(n for n in hotel.body if isinstance(n,ast.Assign) and n.targets[0].id=="EDGES")
+          assert ast.literal_eval(decl.value) == (("R15","LOST_HOTEL_NORTE"),("R16","LOST_HOTEL_SUL"))
+
+          runtime = Path("scripts/regions/KalosLostHotel.rb").read_text()
+          prior = ast.parse(Path("qa/mapid_lab/kalos_r16_native_strength_roundtrip.py").read_text())
+          values = {n.targets[0].id:ast.literal_eval(n.value) for n in prior.body
+                    if isinstance(n,ast.Assign) and n.targets[0].id in ("ORIGINAL","CANDIDATE")}
+          assert runtime.count(values["ORIGINAL"])==1
+          candidate = runtime.replace(values["ORIGINAL"],values["CANDIDATE"])
+          assert sha256(candidate.encode()).hexdigest() == plan["sources"]["runtime_guard"]["detached_candidate_sha256"]
+
+          print("KALOS_R16_FAIL_CLOSED_MOUNT_SCOPE_OK old_allocator_max=999 proposed_maps=5095,5125 "
+                "read_only_boundary=5124 north_unchanged=5094 refused_edits=10 direct_builder_refused=true "
+                "reservations=none mounted=false marker=false game_launched=false")
+          PY
