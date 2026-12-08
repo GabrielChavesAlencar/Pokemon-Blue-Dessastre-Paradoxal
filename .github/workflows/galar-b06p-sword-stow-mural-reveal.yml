@@ -1,0 +1,100 @@
+name: Galar B06p Sword Stow mural incident and reveal evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06p-stow-sword-mural-reveal]
+    paths: [.github/workflows/galar-b06p-sword-stow-mural-reveal.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  sword-mural-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare witnessed Sword sequence to authenticated dialogue
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' \
+            --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original gameplay captured by GameSpot (Sword overlay at 0:30):
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-7-fairy-gym-walkthro/2300-6451613/
+          # https://cdn.jwplayer.com/videos/acOj2Bm6-xYLOcIg0.mp4
+          # Sampled positions in the recording, not frame-exact triggers or coordinates.
+          # Independent Sword recorder: https://www.youtube.com/watch?v=6DZQA07uz_4
+          # Creator chapters at 1:02:45 (battle), 1:08:41 (Rose), 1:10:11 (reveal).
+          # This comparison does not establish alternate inputs, rewards, gate flags,
+          # forced pathing, reverse return, exact movement or Shield parity.
+          # Ballonlea guidance is from the pinned English text, not a travel receipt.
+          watched = (
+              (9, "sonia_yamper_discuss_mural"),
+              (18, "boom_outside_stadium"),
+              (36, "player_up_outside_stairs"),
+              (56, "bede_copperajah_mural"),
+              (98, "player_already_in_bede_battle"),
+              (430, "bede_battle_resolved"),
+              (440, "post_battle_group"),
+              (482, "rose_speaks_to_bede"),
+              (538, "mural_collapsed_dust"),
+              (566, "sword_and_shield_figures_visible"),
+              (580, "sonia_discusses_figures"),
+              (607, "player_shown_sword_or_shield_answers"),
+          )
+
+          class MuralEvidence(unittest.TestCase):
+              def test_outside_clue_before_ground_approach(self):
+                  source = banks["main_event_1010"]
+                  self.assertLess(source.index("my Yamper"), source.index("mural here in Stow-on-Side"))
+                  self.assertLess(source.index("mural here in Stow-on-Side"), source.index("Ka-BOOM"))
+                  self.assertLess(source.index("Ka-BOOM"), source.index("Come along, Yamper"))
+                  self.assertLess(dict((name, t) for t, name in watched)["boom_outside_stadium"], 36)
+
+              def test_copperajah_incident_precedes_actual_bede_battle(self):
+                  prep = banks["main_event_1050"]
+                  clash = banks["main_event_1070"]
+                  aftermath = banks["main_event_1090"]
+                  self.assertIn("Wishing Stars", prep)
+                  self.assertIn("Copperajah", prep)
+                  self.assertIn("stand in my way", clash)
+                  self.assertIn("Challenger Bede", aftermath)
+                  self.assertIn("Chairman Rose’s Copperajah", aftermath)
+                  frames = {name: t for t, name in watched}
+                  self.assertLess(frames["bede_copperajah_mural"], frames["player_already_in_bede_battle"])
+                  self.assertLess(frames["player_already_in_bede_battle"], frames["post_battle_group"])
+
+              def test_rose_resolution_precedes_reveal_and_guidance(self):
+                  discipline = banks["main_event_1090"]
+                  reveal = banks["main_event_1110"]
+                  self.assertLess(discipline.index("destroy the mural"), discipline.index("return to Hammerlocke"))
+                  self.assertIn("disqualifying me", discipline)
+                  self.assertLess(reveal.index("The sword is a Pokémon!"), reveal.index("The shield is a Pokémon!"))
+                  self.assertLess(reveal.index("ruins were brought into the light"), reveal.index("two heroes"))
+                  self.assertLess(reveal.index("two heroes"), reveal.index("headed to Ballonlea next"))
+                  self.assertNotIn("Glimwood", reveal)
+                  self.assertEqual([t for t, _ in watched], sorted({t for t, _ in watched}))
+                  self.assertEqual(
+                      [name for _, name in watched[7:]],
+                      ["rose_speaks_to_bede", "mural_collapsed_dust",
+                       "sword_and_shield_figures_visible", "sonia_discusses_figures",
+                       "player_shown_sword_or_shield_answers"],
+                  )
+          unittest.main(verbosity=2)
+          PY
