@@ -1,0 +1,39 @@
+name: Paldea S06 witnessed Starfall LP order contrast
+on:
+  push:
+    branches: [qa/mapid-paldea-s06-starfall-lp-by-observed-order]
+    paths: ['.github/workflows/paldea-s06-starfall-lp-by-observed-order.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s06_starfall_lp_receipts.py
+            /qa/mapid_lab/test_paldea_s06_starfall_lp_receipts.py
+            /qa/mapid_lab/paldea_s03_segin_supply_handoff.py
+            /qa/mapid_lab/test_paldea_s03_segin_supply_handoff.py
+            /qa/mapid_lab/paldea_s02_giacomo_first_victory.py
+            /qa/mapid_lab/test_paldea_s02_giacomo_first_victory.py
+            /qa/mapid_lab/paldea_s01_segin_first_barrage.py
+            /qa/mapid_lab/test_paldea_s01_segin_first_barrage.py
+            /qa/mapid_lab/paldea_s05_mela_first_victory.py
+            /qa/mapid_lab/test_paldea_s05_mela_first_victory.py
+            /qa/mapid_lab/paldea_s04_schedar_first_barrage.py
+            /qa/mapid_lab/test_paldea_s04_schedar_first_barrage.py
+      - name: Check exact scope and witnessed Starfall rewards by order
+        shell: bash
+        run: |
+          git diff --name-status --no-renames aa9920bfe3743b49a3a4fbc3a00acc2e635b6a11 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s06-starfall-lp-by-observed-order.yml' 'docs/paldea/S06_STARFALL_LEAGUE_POINTS_ORDEM_OBSERVADA.md' 'qa/mapid_lab/paldea_s06_starfall_lp_receipts.py' 'qa/mapid_lab/test_paldea_s06_starfall_lp_receipts.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s06_starfall_lp_receipts test_paldea_s03_segin_supply_handoff test_paldea_s02_giacomo_first_victory test_paldea_s01_segin_first_barrage test_paldea_s05_mela_first_victory test_paldea_s04_schedar_first_barrage
+          test -z "$(git status --porcelain)"
