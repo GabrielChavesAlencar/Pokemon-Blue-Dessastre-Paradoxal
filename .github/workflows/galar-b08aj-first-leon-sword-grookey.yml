@@ -1,0 +1,103 @@
+name: Galar B08aj First Sword Leon Grookey roster evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08aj-first-leon-sword-grookey]
+    paths: [.github/workflows/galar-b08aj-first-leon-sword-grookey.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  wyndon-first-leon-grookey-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate six directly legible levels for the Sword Grookey route
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # First-person Sword diary same author / run: source lines 61–85
+          # select Grookey, then box it for Spiritomb. Lines 430–541 follow
+          # the first Championship and eventual win before any Champion Cup rematch.
+          # https://note.com/tuduku_06650f0e/n/n2eb8b16ad857
+          # Screenshot labels inspected (Japanese game HUD; links only):
+          # Aegislash 62: https://assets.st-note.com/img/1782299734-fAPzL21ZGCUv68Qw3Egstuom.jpg?width=1200
+          # Haxorus 63: https://assets.st-note.com/img/1782299734-QRDSBqj30dJUyZcroIAwtTKv.jpg?width=1200
+          # Seismitoad 64: https://assets.st-note.com/img/1782299734-KTqv85AwabcmM6jYn7OBo3li.jpg?width=1200
+          # Dragapult 62: https://assets.st-note.com/img/1782299927-X4snf2SzPJNDWCZowv8MiYLB.jpg?width=1200
+          # Gigantamax Charizard 65: https://assets.st-note.com/img/1782299966-S4ETlzH9mvucO0jPMoriQsF2.jpg?width=1200
+          # Same player observes enemy Cinderace without a visible digit in the
+          # inspected capture. Second primary Sword run supplies Cinderace 64
+          # (starter #1 + Sword-exclusive Bea #47 + Championship #51):
+          # https://note.com/ichinino/n/ne35eafd2d35d
+          # https://note.com/ichinino/n/n67e52f5c8df8
+          # https://note.com/ichinino/n/nb033c8893cfa
+          # https://assets.st-note.com/production/uploads/images/23290094/picture_pc_26bac681052b41b4544b2c6197714ca9.jpg?width=1200
+          # No media downloaded by CI, no mandatory squad/order or claims
+          # about failed-attempt recovery, Shield or Sobble.
+          GROOKEY_TEAM = frozenset({
+              ("Aegislash",62), ("Dragapult",62), ("Haxorus",63),
+              ("Seismitoad",64), ("Cinderace",64), ("Charizard",65),
+          })
+          EVIDENCE = ("Sword", "Grookey", "first_wyndon_championship_after_crisis",
+                      "grookey_originally_chosen", "gigantamax_charizard")
+
+          def audit(scope, party):
+              if scope != EVIDENCE:
+                  raise ValueError("wrong edition, starter receipt, venue or ace")
+              if len(party) != 6 or frozenset(party) != GROOKEY_TEAM:
+                  raise ValueError("wrong first Championship roster")
+              return {"verified_members": len(party), "fixed_midbattle_order": False,
+                      "native": False, "mounted": False}
+
+          class FirstLeonSwordGrookey(unittest.TestCase):
+              def test_stock_championship_not_the_interrupted_intro(self):
+                  self.assertIn("final match against the Champion", banks["main_event_2030"])
+                  self.assertIn("caught Eternatus", banks["main_event_2030"])
+                  self.assertIn("Look at the monitor", banks["main_event_1790"])
+                  self.assertNotIn("caught Eternatus", banks["main_event_1790"])
+
+              def test_exact_unordered_team_two_slot_difference_from_scorbunny(self):
+                  roster = tuple(GROOKEY_TEAM)
+                  expected = {"verified_members": 6, "fixed_midbattle_order": False,
+                              "native": False, "mounted": False}
+                  self.assertEqual(audit(EVIDENCE, roster), expected)
+                  self.assertEqual(audit(EVIDENCE, tuple(reversed(roster))), expected)
+                  for changed in (
+                      (GROOKEY_TEAM - {("Seismitoad",64),("Cinderace",64)}) |
+                      {("Mr. Rime",64),("Inteleon",64)},
+                      (GROOKEY_TEAM - {("Cinderace",64)}) | {("Cinderace",63)},
+                      (GROOKEY_TEAM - {("Charizard",65)}) | {("Charizard",75)},
+                  ):
+                      with self.subTest(changed=changed), self.assertRaisesRegex(ValueError,"roster"):
+                          audit(EVIDENCE,tuple(changed))
+
+              def test_original_choice_distinct_from_party_same_edition_and_ace(self):
+                  for i, value in ((0,"Shield"), (1,"Sobble"), (2,"champion_cup_rematch"),
+                                   (3,"requires_grookey_in_active_party"),
+                                   (4,"ordinary_dynamax_charizard")):
+                      bad = EVIDENCE[:i] + (value,) + EVIDENCE[i+1:]
+                      with self.subTest(value=value), self.assertRaisesRegex(ValueError,"wrong edition"):
+                          audit(bad,tuple(GROOKEY_TEAM))
+
+          unittest.main(verbosity=2)
+          PY
