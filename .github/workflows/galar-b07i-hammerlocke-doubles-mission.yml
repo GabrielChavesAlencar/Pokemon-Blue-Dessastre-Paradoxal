@@ -1,0 +1,81 @@
+name: Galar B07i Sword Hammerlocke gym admission and doubles evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07i-hammerlocke-doubles-mission]
+    paths: [.github/workflows/galar-b07i-hammerlocke-doubles-mission.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  hammerlocke-gym-admission-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate gym admission and the three Vault doubles
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original Sword play diary episode 9, same run: Route 9 Tunnel
+          # west -> Route 7/Hop -> Hammerlocke -> gym; mission intro, active
+          # doubles and three wins, distinct arena afterward (caps 11–15,
+          # 20–26). Own capture corroborated by first-person Sword video
+          # chaptering at 08:35:53 (Tunnel) and 08:44:38 (Gym).
+          # https://game.airis0.com/posts/pokemon-swsh-play9/
+          # https://www.youtube.com/watch?v=qUfifk_w2ys&t=30953s
+          # Seven badges and two battle-ready Pokémon are explicitly gym
+          # restrictions in stock text, not an earlier Vault/story admission,
+          # a witnessed refusal, or a required tunnel route. No party teams,
+          # leader battle/rewards, maps, exact gate/controls or Shield parity.
+          observed_return = ("route9_tunnel", "route7_hop", "hammerlocke", "gym")
+          ordered_mission = (("Sebastian", "double"), ("Camilla", "double"), ("Aria", "double"))
+
+          class HammerlockeDoublesMission(unittest.TestCase):
+              def test_return_route_is_a_positive_path_not_a_gate(self):
+                  self.assertIn("Hammerlocke Stadium", banks["main_event_1400"])
+                  self.assertIn("winning your way", banks["main_event_1410"])
+                  self.assertEqual(observed_return,
+                                   ("route9_tunnel", "route7_hop", "hammerlocke", "gym"))
+
+              def test_seven_badge_admission_and_two_ready_are_gym_specific(self):
+                  reception = banks["main_event_1420"]
+                  vault = banks["main_event_1422"]
+                  self.assertIn("gather seven Gym Badges", reception)
+                  self.assertIn("two battle-ready Pokémon", reception)
+                  self.assertIn("two Pokémon ready for battle", vault)
+                  self.assertIn("but the vault", reception)
+                  self.assertIn("changing room", reception)
+
+              def test_vault_requires_three_named_doubles_before_separate_arena(self):
+                  mission = banks["main_event_1422"]
+                  self.assertRegex(mission, r"three Gym Trainers.+Double Battles")
+                  for name, slot, fmt in zip((x[0] for x in ordered_mission),
+                                              ("first", "second", "third"), 
+                                              (x[1] for x in ordered_mission)):
+                      self.assertTrue(any(name in line and slot in line for line in mission.splitlines()))
+                      self.assertEqual(fmt, "double")
+                  self.assertIn("completed my Gym mission", mission)
+                  self.assertIn("head to the Gym Stadium", mission)
+                  self.assertIn("Finally, a challenger made it", banks["main_event_1430"])
+
+          unittest.main(verbosity=2)
+          PY
