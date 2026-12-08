@@ -97,8 +97,26 @@ def rendered_start(project):
     return installed.encode("utf8")
 
 
+def restore_pinned_phone(raw, manifest, token, git_blob):
+    """Reverse only the reviewed original 141 destination edits; require the donor blob."""
+    originals = {int(value) for value in manifest["maps"]}
+    need(len(originals) == 207, "unexpected original Decades map inventory")
+
+    def reverse(match):
+        mid = int(match[2]) - 9000
+        need(mid in originals, "installed fast-travel destination has no Decades owner")
+        return match[1] + str(mid).encode("ascii")
+
+    donor, count = token.subn(reverse, raw)
+    need(count == 141 and git_blob(eol(donor)) == manifest["phone"],
+         "installed fast travel cannot be traced to the exact original blob")
+    return donor
+
+
 def rendered_physical_controls(game, project, start, travel):
-    """Replay exact audio/start/provider renderers on scratch sources only."""
+    """Replay Decades travel, Johto audio and the physical providers on scratch only."""
+    from decades_9000 import git_blob
+    from decades_9000_install import PHONE, PHONE_DESTINATION, scoped_references
     from scripts.mapid_windows.johto_verified_bgm import MAPS
     from scripts.mapid_windows.regional_opening_audio import render_johto
     from physical_prologue_native_stage import append_verified_provider
@@ -114,7 +132,23 @@ def rendered_physical_controls(game, project, start, travel):
         elm.write_bytes(direct(project, "scripts/regions/JohtoElmMapIDPrologue.rb"))
         (plug / START).write_bytes(render_johto(start.decode("utf8"),
             {mid: (row[2], 85) for mid, row in MAPS.items()}).encode("utf8"))
+
+        # Dead reckoning from the vanilla track is insufficient: the recipe
+        # first remaps Decades and stages the authenticated five-agent topology.
+        rels = ("Data/MapInfos.rxdata", "Data/Map2000.rxdata", "Data/Map3002.rxdata")
+        for rel in rels:
+            (root / rel).write_bytes(direct(game, rel, limit=8_000_000))
+        for name in ("Adventure.rb", "Campaign.rb"):
+            (plug / name).write_bytes(direct(project, "scripts/battle_polish/" + name))
         (plug / "RegionTravel.rb").write_bytes(travel)
+        manifest = json.loads(direct(project,"qa/mapid_lab/decades_9000_source.json"))
+        installed_phone = direct(game, PHONE)
+        phone = root / PHONE
+        phone.parent.mkdir(parents=True)
+        phone.write_bytes(restore_pinned_phone(installed_phone,manifest,PHONE_DESTINATION,git_blob))
+        staged = scoped_references(project, root, manifest, {int(value) for value in manifest["maps"]})
+        need(staged[PHONE] == installed_phone, "native fast travel forward projection changed")
+        (plug / "RegionTravel.rb").write_bytes(staged[f"Plugins/{PRESENTATION_DIR}/RegionTravel.rb"])
         report = {"regions": {region: {"spawn": list(coords)} for region, coords in
             (("JOHTO",(1002,13,34,2)),("HOENN",(2004,25,6,2)),("SINNOH",(3000,9,8,2)))}}
         append_verified_provider(root, report, tuple(sorted(index)), installed=True)
