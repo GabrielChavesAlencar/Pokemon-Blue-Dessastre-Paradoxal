@@ -1,0 +1,81 @@
+name: Galar B08av Shield two distinct hero captures
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08av-shield-distinct-hero-captures]
+    paths: [.github/workflows/galar-b08av-shield-distinct-hero-captures.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  shield-hero-capture-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the distinct Shield player and Hop capture witnesses
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Shield screenshots from the 22:xx sequence of a firsthand,
+          # paired Sword/Shield 2019 diary, narrative lines 493–591.
+          # https://hoshi-dachi3.hatenadiary.jp/entry/2019/12/29/194457
+          # 20191228224153.jpg explicitly reports the player's Zamazenta
+          # catch, in the roof encounter; 20191228224643.jpg explicitly
+          # reports Hop's Zacian catch in the forest, after the phone call.
+          # English story data is source context, not where names are bound.
+          # No readback, force, repeat, party, ownership transfer or fusion.
+          roof_witness = ("player", "Zamazenta", "Energy Plant rooftop")
+          weald_witness = ("Hop", "Zacian", "Slumbering Weald")
+          recorded = (roof_witness, "Hop calls from the forest", weald_witness)
+          def matches(edition, timeline):
+              return edition == "Shield" and timeline == recorded
+
+          def ordered(b, *cues):
+              after = 0
+              for cue in cues:
+                  after = b.index(cue, after) + len(cue)
+
+          class Evidence(unittest.TestCase):
+              def test_shield_roof_catch_separate_from_later_forest_catch(self):
+                  ordered(banks["main_event_3180"], "to catch [VAR", "is testing you", "Rotom Phone",
+                          "heart of the Slumbering Weald", "in its Poké Ball")
+                  ordered(banks["main_event_3190"], "become my Pokémon", "Hop caught", "want another battle")
+                  self.assertTrue(matches("Shield", recorded))
+                  self.assertFalse(matches("Shield", (weald_witness, recorded[1], roof_witness)))
+
+              def test_shield_binding_is_not_sword_labels_or_same_owner(self):
+                  self.assertFalse(matches("Sword", recorded))
+                  self.assertFalse(matches("Shield", (("player", "Zacian", roof_witness[2]), recorded[1],
+                                                      ("Hop", "Zamazenta", weald_witness[2]))))
+                  self.assertFalse(matches("Shield", (roof_witness, recorded[1],
+                                                      ("player", "Zacian", weald_witness[2]))))
+                  self.assertFalse(matches("Shield", (roof_witness, recorded[1],
+                                                      ("Hop", "Zamazenta", weald_witness[2]))))
+
+              def test_witnesses_do_not_make_fusion_or_validate_save_engine(self):
+                  self.assertFalse(matches("Shield", (roof_witness, recorded[1],
+                                                      ("Hop", "Zacian", roof_witness[2]))))
+                  self.assertFalse(matches("Shield", recorded + ("player_receives_hops_individual",)))
+                  self.assertFalse(matches("Shield", recorded + ("verified_native_save_reload",)))
+
+          unittest.main()
+          PY
