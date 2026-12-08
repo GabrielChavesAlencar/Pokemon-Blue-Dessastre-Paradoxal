@@ -1,6 +1,7 @@
 """Synthetic transport and crash/resume proof for the separate Linux QA copy."""
 from contextlib import redirect_stdout
 from io import StringIO
+import json
 from pathlib import Path
 import unittest
 
@@ -74,3 +75,26 @@ class ManualCandidatePublish(unittest.TestCase):
             self.assertEqual(self.publish(progress=True)["bytes_appended"], 0)
         self.assertIn("arquivos da cópia anterior", log.getvalue())
         self.assertNotIn("Montando a edição", log.getvalue())
+
+    def test_exports_attested_art_and_omits_workshop_sidecars_and_personal_saves(self):
+        sprite = "Graphics/Characters/BW1_boy_save.png"
+        png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" + b"fixture dimensions"
+        self.p.rebind_transport(sprite, png)
+        sidecars = (".nomedia", ".nosearch", "gamepad.json", "keymap.json",
+                    "logs.txt", "Data/blue-android-runtime.txt")
+        for rel in sidecars:
+            self.p.base.put(rel, b"disposable local runtime file")
+        source_save = self.p.base.root / self.p.base.save
+        original = source_save.read_bytes()
+        seen = []
+        result = self.publish(lambda name, size: seen.append(name))
+        self.assertEqual(seen[-2:], ["Game.exe", hc.READY])
+        self.assertEqual((self.dest/sprite).read_bytes(), png)
+        for path in sidecars:
+            self.assertFalse((self.dest/path).exists())
+            self.assertEqual((self.p.base.root/path).read_bytes(), b"disposable local runtime file")
+        self.assertFalse((self.dest/self.p.base.save).exists())
+        self.assertEqual(source_save.read_bytes(), original)
+        cfg = json.loads((self.dest/"mkxp.json").read_bytes())
+        self.assertTrue(cfg["dataPathApp"].startswith("Android Verificacao "))
+        self.assertFalse(result["stable_installed"] or result["native_play_verified"])
