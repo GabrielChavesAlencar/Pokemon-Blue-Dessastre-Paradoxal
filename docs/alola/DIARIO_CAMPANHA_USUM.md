@@ -236,3 +236,9 @@ AL01ag aprovada no [Windows #48031962451](https://github.com/GabrielChavesAlenca
 ### AL01ah — uma transferência nativa condicionada à sequência da escola
 
 O ensaio mantém a sequência aprovada, inclui 6001 neutro e usa a mesma porta de teste três vezes. A porta tem de negar a entrada antes do prêmio da escola e de novo depois do pedido de Hala, mas antes de Tauros ceder. Após a sequência e a caminhada pelo trecho desocupado, o comando nativo de transferência deve chegar ao 6001 na posição e direção previstas, sem alterar o inventário ou gravar save. Não é o portão definitivo no 6010 nem usa a geometria publicada. Sem promover MapIDs, liberar embarque ou conceder Poké Ride.
+
+AL01ah aprovada no [Windows #48036900503](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48036900503): duas recusas na mesma porta, uma transferência nativa para 6001 neutro após Tauros, cinco batalhas, bolsa intacta após o prêmio, zero saves, 207 mapas preservados. Nenhum terreno ou porta da campanha liberado. [Controle #48036900100](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48036900100) aprovado.
+
+### AL01ai — portão de ensaio com chegada na Hau’oli composta
+
+Repete o portão condicionado com o terreno autêntico de Kanto no 6001 de quatro setores, não com um quadro vazio. Prova duas recusas, orientação e coordenada na chegada, borda externa fechada e o primeiro passo real em direção à cidade. Escola, casa e mapa do inicial permanecem cenários neutros para o ensaio; o portão definitivo ainda não está no 6010. Nenhuma mudança na campanha distribuída, alocação de ID, Ride, embarque, persistência ou escrita em saves.
