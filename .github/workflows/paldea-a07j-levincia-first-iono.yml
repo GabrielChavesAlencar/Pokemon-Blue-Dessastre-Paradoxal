@@ -1,0 +1,40 @@
+name: "Paldea A07j - Recepcao e primeira batalha de Iono"
+on:
+  push:
+    branches: [qa/mapid-paldea-a07j-levincia-first-iono]
+    paths:
+      - '.github/workflows/paldea-a07j-levincia-first-iono.yml'
+      - 'docs/paldea/A07J_LEVINCIA_RECEPCAO_E_PRIMEIRA_IONO.md'
+      - 'qa/mapid_lab/paldea_a07j_levincia_first_iono.py'
+      - 'qa/mapid_lab/test_paldea_a07j_levincia_first_iono.py'
+permissions:
+  contents: read
+jobs:
+  detached-levincia-first-iono:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a07j_levincia_first_iono.py
+            /qa/mapid_lab/test_paldea_a07j_levincia_first_iono.py
+            /qa/mapid_lab/paldea_a07i_levincia_walksabout.py
+            /qa/mapid_lab/test_paldea_a07i_levincia_walksabout.py
+      - name: Restringir o lote a quatro arquivos novos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 44202ecde18f2d5805eea39e35a559ab815b4f79 HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a07j-levincia-first-iono.yml' 'docs/paldea/A07J_LEVINCIA_RECEPCAO_E_PRIMEIRA_IONO.md' 'qa/mapid_lab/paldea_a07j_levincia_first_iono.py' 'qa/mapid_lab/test_paldea_a07j_levincia_first_iono.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar primeira Iono e regressao A07i
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a07j_levincia_first_iono.py
+          python3 -B qa/mapid_lab/test_paldea_a07i_levincia_walksabout.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A07J_FIRST_IONO_OK exact_yes_gate=true observed_roster_orders=2 runtime=false'
