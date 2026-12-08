@@ -162,3 +162,9 @@ AL01v aprovada no [Actions #47962858039](https://github.com/GabrielChavesAlencar
 ### AL01w — cinco Great Balls na bolsa real em cópia de ensaio
 
 Usa o mesmo evento temporário de Emily antes e depois das cinco batalhas reais com Rowlet. Testa entrega única pela API da bolsa nativa, com duas Great Balls já existentes e comparação de todos os itens antes/depois. A segunda interação deve ser recusada sem reescrever a bolsa. A cidade, a prova de Ilima, o interior real e os saves continuam fora do recorte.
+
+AL01w aprovada no [Windows #47966632103](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47966632103): cinco batalhas nativas; a bolsa recebeu exatamente cinco Great Balls, preservando os outros itens. O controle antes da vitória e o controle de repetição foram negados; 207 mapas preservados, zero saves e Hau’oli não aberta.
+
+### AL01x — primeiro trajeto na orla de Hau’oli
+
+O candidato histórico [6001](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47473087517) já tinha prova de colisão de fonte com Kanto. O novo Windows verifica a orla, rampa, areia e volta no Game.exe, em cópia, preservando os limites com a Rota 1, parte comercial e mar. Não instala a cidade, não cria MapID, não valida a cena de Tauros, e não abre a ligação da escola. Essa etapa pode avançar sem MapID interno da escola.
