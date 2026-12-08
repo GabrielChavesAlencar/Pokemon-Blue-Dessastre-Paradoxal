@@ -1,0 +1,43 @@
+name: "Paldea A06e - Primeira vitoria de Katy"
+on:
+  push:
+    branches: [qa/mapid-paldea-a06e-cortondo-first-katy-clear]
+    paths:
+      - '.github/workflows/paldea-a06e-cortondo-first-katy-clear.yml'
+      - 'docs/paldea/A06E_CORTONDO_PRIMEIRA_VITORIA_E_RETORNO.md'
+      - 'qa/mapid_lab/paldea_a06e_cortondo_first_katy_clear.py'
+      - 'qa/mapid_lab/test_paldea_a06e_cortondo_first_katy_clear.py'
+permissions:
+  contents: read
+jobs:
+  detached-cortondo-first-katy-clear:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a06e_cortondo_first_katy_clear.py
+            /qa/mapid_lab/test_paldea_a06e_cortondo_first_katy_clear.py
+            /qa/mapid_lab/paldea_a06c_cortondo_olive_test_gate.py
+            /qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py
+            /qa/mapid_lab/paldea_a06d_cortondo_first_katy.py
+            /qa/mapid_lab/test_paldea_a06d_cortondo_first_katy.py
+      - name: Restringir o lote a quatro arquivos novos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status cb133b4c2c5535bca431e42e5caf7b3b09cbc65f HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a06e-cortondo-first-katy-clear.yml' 'docs/paldea/A06E_CORTONDO_PRIMEIRA_VITORIA_E_RETORNO.md' 'qa/mapid_lab/paldea_a06e_cortondo_first_katy_clear.py' 'qa/mapid_lab/test_paldea_a06e_cortondo_first_katy_clear.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar primeira vitoria e regressoes A06c e A06d
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a06e_cortondo_first_katy_clear.py
+          python3 -B qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py
+          python3 -B qa/mapid_lab/test_paldea_a06d_cortondo_first_katy.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A06E_KATY_FIRST_WIN_OK bug_badge_photo_tm021_lobby=true first_control_unknown=true runtime=false'
