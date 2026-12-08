@@ -191,7 +191,15 @@ def instrument(game, mesa):
         if changed:
             src.write_bytes(original)
         for p in reversed(added):
-            p.unlink()
+            deadline=time.monotonic()+5
+            while True:
+                try:
+                    p.unlink()
+                    break
+                except PermissionError:
+                    if time.monotonic()>=deadline:
+                        raise
+                    time.sleep(.10)
         if log.exists():
             d.need(d.all_parents(log).is_file(), "unexpected probe log type")
             log.unlink()
@@ -243,7 +251,8 @@ def run(tmp, mesa, candidate):
            os.getenv("BLUE_MAPID_KANTO_RUNTIME_REVISION")==candidate and candidate!=BASE and
            tmp==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and mesa.is_relative_to(tmp),
            "specifically authorized disposable Windows runner only")
-    deploy = d.all_parents(Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment")
+    deploy = d.all_parents(tmp/"kqa"/"deployment")
+    d.need(deploy.resolve(strict=True)==tmp/"kqa"/"deployment", "disposable deployment path differs")
     state_file = d.all_parents(deploy/"state.json")
     state_bytes = state_file.read_bytes()
     state = d.read_state(deploy)
