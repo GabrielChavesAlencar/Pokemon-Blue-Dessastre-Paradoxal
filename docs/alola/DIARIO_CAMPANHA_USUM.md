@@ -294,3 +294,9 @@ AL01ap aprovada no [Windows #48094188180](https://github.com/GabrielChavesAlenca
 ### AL01aq — duas tocas em ordem, na mesma sessão do motor
 
 Cada toca tem uma identidade de evento diferente na mesma Verdant neutra. Nas duas versões, a segunda toca deve recusar antes da vitória na primeira, cada vitória precisa pertencer a uma batalha nativa separada, e repetir qualquer toca concluída não pode gerar outra batalha. Não prova derrota/revanche no motor, terreno, Team Skull, Totem ou prêmio. A transição entre as duas tocas é troca explícita de atores de ensaio; não é travessia espacial da caverna.
+
+AL01aq aprovada no [Windows #48094713059](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48094713059) e no [controle #48094712934](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48094712934): quatro batalhas nativas, duas por versão; três recusas por versão (segunda toca antecipada e repetição das duas tocas). 207 mapas preservados, zero saves e sem prêmio ou abertura de rota.
+
+### AL01ar — confronto da Team Skull após as duas tocas
+
+Mantém as duas tocas e acrescenta o combate de treinador com Drowzee nível 11 nas duas versões. A classe visual do treinador e o ator são provisórios, não um recruta original. Duas interações antecipadas do recruta devem ser recusadas, antes de qualquer vitória e depois de apenas uma; repetir o confronto vencido não deve abrir outra batalha. O caso não prova a área física, toca final, Totem/aliado, derrota e revanche no motor, Normalium Z, saída ou campanha distribuída.

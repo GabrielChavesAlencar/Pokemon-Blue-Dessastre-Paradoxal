@@ -1,4 +1,4 @@
-"""Observe the first two USUM Verdant dens on a sealed disposable Map6032."""
+"""Observe the first two USUM Verdant dens and grunt on a sealed disposable Map6032."""
 import struct
 import zlib
 import json
@@ -13,7 +13,7 @@ from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01AQ_NATIVE_VERDANT_TWO_DENS_OK"
+CASE="ALOLA_AL01AR_NATIVE_VERDANT_SKULL_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -92,6 +92,27 @@ def main():
                  b"          !(defined?(AlolaVerdantDenProbe) && AlolaVerdantDenProbe.keep_fixed_den?(self,args))\n")
     require(source.count(old_guard) == 1, "pinned Journey WildTeams anchor changed")
     local.write_bytes(source.replace(old_guard, new_guard, 1))
+    def once(source, needle, replacement):
+        require(source.count(needle)==1, "pinned grunt scaler anchor changed")
+        return source.replace(needle, replacement, 1)
+    for layer,file in (("campaign","Campaign.rb"),("story","Story.rb")):
+        path = Path("Plugins/ZZZZ Blue Story and Presentation")/file
+        src = (original/path).read_bytes().replace(b"\r\n", b"\n")
+        local = game/path
+        require(local.read_bytes().replace(b"\r\n", b"\n")==src,"stock grunt scaler differs")
+        first = b"  module Teams\n    def initialize(*args)\n"
+        hook = ("      fixed_alola_verdant=defined?(AlolaVerdantDenProbe) && "
+                "AlolaVerdantDenProbe.keep_fixed_grunt?(:"+layer+",self,args)\n").encode("ascii")
+        src = once(src, first, first+hook)
+        if layer=="campaign":
+            src = once(src,b"      if BlueCampaign.active? && args[4] && !Array(args[4]).empty?\n",
+                       b"      if !fixed_alola_verdant && BlueCampaign.active? && args[4] && !Array(args[4]).empty?\n")
+            src = once(src,b"      BlueTrainerMoves.apply(self) if BlueCampaign.active? && trainerBattle?\n",
+                       b"      BlueTrainerMoves.apply(self) if !fixed_alola_verdant && BlueCampaign.active? && trainerBattle?\n")
+        else:
+            src = once(src,b"        if @blue_story_cap\n",
+                       b"        if @blue_story_cap && !fixed_alola_verdant\n")
+        local.write_bytes(src)
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
@@ -138,16 +159,17 @@ def main():
         opponent=tuple(contract["variants"][edition]["den_first"])
         require(tuple(contract["variants"][edition]["den_second"])==opponent,
                 "source roster differs between the first two dens")
-        proof=",".join(map(str,(nonce,CASE,edition,*opponent,2,3,0)))
+        grunt=tuple(contract["team_skull"])
+        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,3,6,0)))
         boot(game,case,phase,proof,local,1)
         require(not any((case/"saves").iterdir()),"Verdant den wrote a save")
-        cases[edition] = {"verified_opponent":opponent,"battles":2,"denials":3}
+        cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"battles":3,"denials":6}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"native_battles":4,"cases":cases,
+    receipt.write_text(json.dumps({"marker":CASE,"native_battles":6,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
         "terrain_tested":False,"doors_opened":False,"reward_granted":False,"installed":False},
         sort_keys=True)+"\n",encoding="utf8")

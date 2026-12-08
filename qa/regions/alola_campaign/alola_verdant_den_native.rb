@@ -5,9 +5,11 @@ require_relative "alola_starter_logic_native"
 module AlolaVerdantDenProbe
   MAP = 6032
   STAND = [MAP,12,12].freeze
-  DENS = [:first,:second].freeze
+  ORDER = [:first,:second,:grunt].freeze
+  GRUNT = [:DROWZEE,0,11].freeze
+  QA_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
   MOVE = :TACKLE
-  MARK = "ALOLA_AL01AQ_NATIVE_VERDANT_TWO_DENS_OK"
+  MARK = "ALOLA_AL01AR_NATIVE_VERDANT_SKULL_OK"
   CASES = {
     "ULTRA_SUN" => [:ROWLET,:YUNGOOS,0,11].freeze,
     "ULTRA_MOON" => [:LITTEN,:RATTATA,1,11].freeze
@@ -19,12 +21,26 @@ module AlolaVerdantDenProbe
 
   # Preserve ordinary wild scaling except for this actor's one exact battle in QA.
   def self.keep_fixed_den?(battle,args)
-    return false unless active? && position == STAND && @actor &&
+    return false unless active? && @trainer.nil? && position == STAND && @actor &&
       pbMapInterpreter.get_self.equal?(@actor) && $game_map.events[@actor.id].equal?(@actor) &&
       args[4].nil? && args[2].is_a?(Array) && args[2].length == 1 && args[2].first.equal?(@foe) &&
       $game_temp.battle_rules["canLose"].equal?(true)
     need(@fixed.nil?,"den scaler exception used twice")
     @fixed = battle
+    true
+  end
+
+  def self.keep_fixed_grunt?(layer,battle,args)
+    return false unless active? && @trainer && @actor.equal?(@actors[:grunt]) &&
+      position == STAND && pbMapInterpreter.get_self.equal?(@actor) &&
+      $game_map.events[@actor.id].equal?(@actor) &&
+      args[4].is_a?(Array) && args[4].length == 1 && args[4].first.equal?(@trainer) &&
+      args[2].is_a?(Array) && args[2].length == 1 && args[2].first.equal?(@foe) &&
+      $game_temp.battle_rules["canLose"].equal?(true)
+    need([:campaign,:story].include?(layer) && !@layers.include?(layer) &&
+      (@fixed.nil? || @fixed.equal?(battle)),"grunt scaler guard repeated or drifted")
+    @fixed = battle
+    @layers << layer
     true
   end
 
@@ -59,11 +75,17 @@ module AlolaVerdantDenProbe
 
   def self.started(battle)
     party = battle.pbParty(1).compact
-    need(@battle.nil? && @fixed.equal?(battle) && battle.wildBattle? && !battle.trainerBattle? &&
-      position == STAND && party.length == 1,"wrong native den battle")
+    need(@battle.nil? && @fixed.equal?(battle) && position == STAND &&
+      party.length == 1,"wrong native Verdant battle")
     p = party.first
-    need((p.equal?(@foe) || p.personalID == @foe.personalID) &&
-      [p.species,p.form,p.level] == @expected,"native den roster differs: #{[p.species,p.form,p.level].inspect}")
+    if @trainer
+      need(battle.trainerBattle? && !battle.wildBattle? && Array(battle.opponent) == [@trainer] &&
+        @layers.sort == [:campaign,:story] && p.equal?(@foe),"not the owned grunt")
+    else
+      need(battle.wildBattle? && !battle.trainerBattle? &&
+        (p.equal?(@foe) || p.personalID == @foe.personalID),"not the owned den opponent")
+    end
+    need([p.species,p.form,p.level] == @expected,"native roster differs: #{[p.species,p.form,p.level].inspect}")
     @live_foe = p
     @battle = battle
   end
@@ -89,12 +111,15 @@ module AlolaVerdantDenProbe
   def self.interact(den)
     need(@actor && @actors.fetch(den).equal?(@actor) &&
       pbMapInterpreter.get_self.equal?(@actor) && position == STAND,"wrong den actor")
-    unless den == DENS[@wins.length]
+    unless den == ORDER[@wins.length]
       @denied += 1
       return
     end
     @fixed = @battle = @callback = @ended = @live_foe = nil
     @commands = 0
+    @layers = []
+    @trainer = nil
+    @expected = den == :grunt ? GRUNT : @den_expected
     species,form,level = @expected
     @foe = Pokemon.new(species,level)
     @foe.form = form
@@ -102,14 +127,22 @@ module AlolaVerdantDenProbe
     need(!$DEBUG && !BattleCreationHelperMethods.skip_battle? && $game_temp.battle_rules.empty?,
       "unexpected battle skip or lingering rules")
     begin
-      setBattleRule("single","canlose","noexp","nomoney","noanims","outcomevar",-1)
+      if den == :grunt
+        @trainer = NPCTrainer.new("Recruta (QA)",@qa_type,0)
+        @trainer.party = [@foe]
+        @trainer.lose_text = "Fim do teste."
+        setBattleRule("single","canlose","cannotrun","noexp","nomoney","noanims","outcomevar",-1)
+      else
+        setBattleRule("single","canlose","noexp","nomoney","noanims","outcomevar",-1)
+      end
       @active = true
-      result = WildBattle.start_core(@foe)
+      result = @trainer ? TrainerBattle.start_core(@trainer) : WildBattle.start_core(@foe)
       need(result == 1 && @ended == 1 && @callback == 1 && @live_foe.fainted? &&
         !$game_temp.player_transferring && position == STAND,"den victory was not confirmed in Game.exe: #{result.inspect}")
       @wins << den
     ensure
       @active = false
+      @trainer = nil
       $game_temp.clear_battle_rules
     end
   end
@@ -141,7 +174,7 @@ module AlolaVerdantDenProbe
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
     selected = CASES.fetch(edition)
     starter = selected.first
-    @expected = selected.drop(1)
+    @den_expected = selected.drop(1)
     pick = AlolaStarterTransaction::STARTERS.index(starter.to_s)
     need(pick && AlolaStarterEvent.begin_journey(edition,nonce),"missing disposable journey")
     AlolaHomeNative.visit_route
@@ -159,7 +192,9 @@ module AlolaVerdantDenProbe
     map = $game_map
     need(position == STAND && map.events.empty? &&
       [6011,6012].none? { |id| File.exist?(format("Data/Map%03d.rxdata",id)) },"den is not isolated")
-    @actors = DENS.each_with_index.to_h do |den,index|
+    @qa_type = QA_TYPES.find { |id| GameData::TrainerType.exists?(id) }
+    need(@qa_type,"no placeholder grunt trainer class")
+    @actors = ORDER.each_with_index.to_h do |den,index|
       event = RPG::Event.new(12,11)
       event.id = 71 + index
       event.name = "Alola QA - ator neutro #{den}"
@@ -182,23 +217,32 @@ module AlolaVerdantDenProbe
     Graphics.transition(0)
     bag = Marshal.dump($bag)
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      action(scene,:grunt)
+      need(@wins.empty? && @denied == 1 && @battle.nil?,"grunt opened before the dens")
       action(scene,:second)
-      need(@wins.empty? && @denied == 1 && @battle.nil?,"second den opened early")
+      need(@wins.empty? && @denied == 2 && @battle.nil?,"second den opened early")
       action(scene,:first)
       need(@wins == [:first] && @commands > 0,"first den not won")
       first_battle = @battle
       action(scene,:first)
-      need(@denied == 2 && @battle.equal?(first_battle),"first den opened twice")
+      need(@denied == 3 && @battle.equal?(first_battle),"first den opened twice")
+      action(scene,:grunt)
+      need(@denied == 4 && @battle.equal?(first_battle),"grunt opened after only one den")
       action(scene,:second)
-      need(@wins == DENS && @commands > 0 && !@battle.equal?(first_battle),"second den not won independently")
+      need(@wins == ORDER.take(2) && @commands > 0 && !@battle.equal?(first_battle),"second den not won independently")
       second_battle = @battle
       action(scene,:second)
-      need(@denied == 3 && @battle.equal?(second_battle),"second den opened twice")
+      need(@denied == 5 && @battle.equal?(second_battle),"second den opened twice")
+      action(scene,:grunt)
+      need(@wins == ORDER && @commands > 0 && !@battle.equal?(second_battle),"player did not defeat the grunt in a distinct battle")
+      grunt_battle = @battle
+      action(scene,:grunt)
+      need(@denied == 6 && @battle.equal?(grunt_battle),"grunt opened twice")
     end
     need(map.events.empty? && Dir.empty?(saves) && Marshal.dump($bag) == bag && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@expected,@wins.length,@denied,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,@wins.length,@denied,0].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_verdant_qa)
     scene.send(:disposeSpritesets) if scene
