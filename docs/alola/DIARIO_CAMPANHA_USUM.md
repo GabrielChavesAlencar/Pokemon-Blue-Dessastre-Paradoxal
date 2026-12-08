@@ -230,3 +230,9 @@ AL01af aprovada no [Windows #48023517730](https://github.com/GabrielChavesAlenca
 ### AL01ag — fechar a sequência da escola até Tauros no motor, em mapa neutro
 
 O Windows repete a cadeia real de cinco vitórias com Rowlet e a entrega única de cinco Great Balls. No mesmo ensaio, eventos distintos de Ilima, Lillie, Hala e Tauros ligam a regra AL01v ao intérprete do motor. Testa três interações recusadas e exige que Tauros bloqueie o caminho e então se mova, antes de caminhar por onde ele estava. Usa exclusivamente atores de ensaio e o mapa exterior neutro, sem City 6001, interiores, uso de Ride, escrita de save ou porta da campanha. Esta rodada não depende da alocação de MapIDs da escola.
+
+AL01ag aprovada no [Windows #48031962451](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48031962451): cinco vitórias nativas, cinco Great Balls, quatro eventos em ordem, três interações recusadas e dois passos pelo lugar desocupado por Tauros. Sem Hau’oli montada, save, Ride ou terreno da escola. [Controle #48031962363](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48031962363) aprovado.
+
+### AL01ah — uma transferência nativa condicionada à sequência da escola
+
+O ensaio mantém a sequência aprovada, inclui 6001 neutro e usa a mesma porta de teste três vezes. A porta tem de negar a entrada antes do prêmio da escola e de novo depois do pedido de Hala, mas antes de Tauros ceder. Após a sequência e a caminhada pelo trecho desocupado, o comando nativo de transferência deve chegar ao 6001 na posição e direção previstas, sem alterar o inventário ou gravar save. Não é o portão definitivo no 6010 nem usa a geometria publicada. Sem promover MapIDs, liberar embarque ou conceder Poké Ride.
