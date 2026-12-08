@@ -1,0 +1,86 @@
+name: Galar B08ae Wyndon Finals narrative and defer text evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ae-finals-defer-text]
+    paths: [.github/workflows/galar-b08ae-finals-defer-text.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  wyndon-finals-defer-text-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check story evening and three distinct pre-Finals choice boundaries
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # B08j and B08k already cover the positive hotel return and
+          # check-in trace. This new audit verifies original dialogue:
+          # the English stock chapter says next evening, not morning.
+          # First-person Sword diary #10 lines 171-205 confirms following day,
+          # lobby, separate check-in, locker preparation and pitch sequence:
+          # https://game.airis0.com/posts/pokemon-swsh-play10/
+          # No claim a declined escort was played, ticker/date/clock verified,
+          # a mandatory route exists, or branch parity was tested in Shield.
+          def in_order(test, block, *tokens):
+              cursor = 0
+              for token in tokens:
+                  i = block.find(token, cursor)
+                  test.assertGreaterEqual(i, cursor, token)
+                  cursor = i + len(token)
+
+          class WyndonFinalsOriginalOptions(unittest.TestCase):
+              def test_roof_next_match_agreement_then_story_evening_not_real_wait(self):
+                  tower = banks["main_event_1660"]
+                  lobby = banks["main_event_1670"]
+                  self.assertIn("tomorrow’s match is over", tower)
+                  self.assertIn("head back to the hotel", tower)
+                  self.assertTrue(lobby.lstrip("\r\n").startswith("The next evening"))
+                  self.assertNotIn("The next morning", lobby)
+
+              def test_hotel_escort_has_fallback_not_stadium_registration(self):
+                  hotel = banks["main_event_1670"]
+                  venue = banks["main_event_1672"]
+                  in_order(self, hotel, "show you the way to Wyndon Stadium",
+                           "be on our way", "again if you need any help", "Flying Taxis")
+                  self.assertIn("get yourself checked in", venue)
+                  self.assertNotIn("get yourself checked in", hotel)
+
+              def test_finals_desk_can_defer_locker_separately(self):
+                  desk = banks["main_event_1675"]
+                  in_order(self, desk, "won your way through the Semifinals",
+                           "locker room now", "Yes, straightaway", "Not yet",
+                           "let me know when you’re ready")
+                  self.assertNotIn("Flying Taxis", desk)
+
+              def test_preparations_warning_is_a_later_boundary(self):
+                  locker = banks["main_event_1680"]
+                  threshold = banks["main_event_1700"]
+                  in_order(self, locker, "opening ceremony", "I’m ready!", "Not yet")
+                  in_order(self, threshold, "waiting room", "switching your Pokémon",
+                           "head on out to the pitch", "well prepared")
+                  self.assertNotIn("switching your Pokémon", banks["main_event_1675"])
+
+          unittest.main(verbosity=2)
+          PY
