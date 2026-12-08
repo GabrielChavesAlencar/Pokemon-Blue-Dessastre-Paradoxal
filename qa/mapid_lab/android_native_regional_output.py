@@ -102,3 +102,20 @@ def prove(pbs, native, world):
             "compiled Kanto trainer or trainer-type identities do not match PBS")
     return {"metadata":len(total),"connections":len(connections),"decades_encounters":len(es),
             "kanto_encounters":len(ks),"kanto_trainers":len(trainers),"kanto_trainer_types":len(typ)}
+
+
+def verify_owned(workshop, source, owner, transport, observed):
+    """Read precisely the named PBS and attested native tables before export."""
+    from qa.mapid_lab.android_compiler_output_receipt import validate_contract
+    from qa.mapid_lab.android_integrated_compile_handoff import absolute_dir, verify_inventory
+    from qa.mapid_lab.android_integrated_compile_receipt import observe, validate_source
+
+    world = validate_source(source)
+    verify_inventory(source,owner,transport)
+    validate_contract(owner,observed)
+    require(PBS <= transport.keys() and TABLES <= observed["files"].keys(),
+            "regional receipt or source inventory is incomplete")
+    with absolute_dir(workshop) as fd:
+        pbs = {p:observe(fd,p,transport[p],keep=True) for p in sorted(PBS)}
+        data = {p:observe(fd,p,observed["files"][p],keep=True) for p in sorted(TABLES)}
+    return prove(pbs,data,world)
