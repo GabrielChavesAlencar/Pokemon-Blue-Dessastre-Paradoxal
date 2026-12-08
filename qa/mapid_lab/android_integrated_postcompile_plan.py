@@ -240,7 +240,14 @@ def plan_postcompile(workshop, stable_target, *, expected_source, expected_owner
                 require(meta["size"] <= 512_000, "oversized Android launch config")
             if sprite:
                 require(24 <= meta["size"] <= 2_000_000, "invalid character graphic size: " + rel)
-            raw = observe(fd, rel, meta, keep=(config_path or sprite))
+            if (rel == RECEIPT and root.parent == Path("/storage/emulated/0/Download")
+                    and root.resolve(strict=True) == root):
+                # The transport inventory rechecks this compile-only receipt
+                # after verify_compile_receipt. Reuse its scoped, independent
+                # digest read-back rather than reinstating strict timestamps.
+                raw = observe(fd, rel, meta, android_receipt=True)
+            else:
+                raw = observe(fd, rel, meta, keep=(config_path or sprite))
             if sprite:
                 require(raw.startswith(PNG_HEADER) and raw[12:16] == b"IHDR",
                         "attested character graphic is not PNG: " + rel)
