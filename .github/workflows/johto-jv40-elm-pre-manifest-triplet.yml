@@ -1,0 +1,156 @@
+name: Johto JV40 - Elm triplet admission before Windows manifest
+on:
+  push:
+    branches: [qa/mapid-johto-jv40-elm-pre-manifest-triplet]
+    paths: ['.github/workflows/johto-jv40-elm-pre-manifest-triplet.yml']
+permissions:
+  contents: read
+jobs:
+  pre-manifest-triplet:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv40-elm-pre-manifest-triplet'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/mapid_windows/deployment.py
+          sparse-checkout-cone-mode: false
+      - name: Validate triplet acceptance and rollback with inert local fixtures, no game content
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object scripts/mapid_windows/deployment.py)" = 4d6009f4ec4b711da3954f7eee099e1b080c4c65
+          python3 -B - <<'PY'
+          from dataclasses import dataclass, replace
+          from hashlib import sha256
+          from itertools import product
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from types import MappingProxyType
+          import os
+          import shutil
+
+          from scripts.mapid_windows import deployment as d
+
+          TRIO=("Data/Map1074.rxdata","Data/Tilesets.rxdata","Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png")
+          PROTECTED=("Data/MapInfos.rxdata","Data/Map1002.rxdata")
+          A="a"*40
+          B="b"*40
+          def hashb(raw):
+              return sha256(raw).hexdigest()
+          def row(raw):
+              return (len(raw),hashb(raw))
+
+          @dataclass(frozen=True)
+          class FixtureProducerReceipt:
+              revision:str
+              rows:MappingProxyType
+              # A unit fixture only. Not a true producer, generation, signature, or
+              # authority. Production seal must be issued from genuine same-run assets.
+              fixture:bool=True
+
+          def bind_triplet(path, revision, expected):
+              d.need(type(expected) is FixtureProducerReceipt and expected.fixture and
+                     expected.revision==revision and set(expected.rows)==set((*TRIO,*PROTECTED)),
+                     "unsupplied or wrong-provenance Elm fixture receipt")
+              # Reuse actual deployment inventory, path/case checks, hashing, schema,
+              # and byte encoding. Gate the returned candidate manifest before it
+              # becomes an authoritative pin. No writing at this boundary.
+              native=d.manifest_for_runtime(path,revision)
+              files=native["files"]
+              for name in (*TRIO,*PROTECTED):
+                  val=files.get(name)
+                  d.need(val and (val["size"],val["sha256"])==expected.rows[name],
+                         "incomplete Elm producer tuple: "+name)
+              return d.wire(native)
+
+          # Distinct fixed producer inputs, chosen before any staged files exist.
+          # No Pokémon/game asset, compiled map, palette, atlas, save or executable.
+          unchanged={"Game.exe":b"inert label, not executable",PROTECTED[0]:b"index fixture",PROTECTED[1]:b"Map1002 fixture"}
+          old={**unchanged,**dict(zip(TRIO,(b"old map",b"old palette",b"old atlas"),strict=True))}
+          new={**unchanged,**dict(zip(TRIO,(b"new map",b"new palette",b"new atlas"),strict=True))}
+          def issued(rev, objects):
+              return FixtureProducerReceipt(rev,MappingProxyType({k:row(objects[k]) for k in (*TRIO,*PROTECTED)}))
+          receipt_a=issued(A,old)
+          receipt_b=issued(B,new)
+          def populate(path, items):
+              for k,blob in items.items():
+                  file=path/k
+                  file.parent.mkdir(parents=True,exist_ok=True)
+                  with file.open("xb") as f:
+                      f.write(blob)
+          def fails(fn, text):
+              try:
+                  fn()
+              except ValueError as x:
+                  if text not in str(x):
+                      raise
+              else:
+                  raise ValueError("a negative case advanced")
+          def mint_inert(path,rev,items):
+              f=path/"runtime"
+              populate(f,items)
+              return f,d.wire(d.manifest_for_runtime(f,rev))
+          def write_manifest(path,data):
+              with (path/"manifest.json").open("xb") as f:
+                  f.write(data)
+
+          with TemporaryDirectory(prefix="jv40-qa-",dir=os.environ["RUNNER_TEMP"]) as cache:
+              root=d.own(Path(cache)/"BlueMapIDLabDeployment")
+              inc=root/"incoming"
+              versions=root/"versions"
+              apath=inc/A
+              af,araw=mint_inert(apath,A,old)
+              assert bind_triplet(af,A,receipt_a)==araw
+              write_manifest(apath,araw)
+              assert d.publish(root,A,hashb(araw))=="installed"
+              snapshot=(root/"state.json").read_bytes()
+              inventory=d.inventory(versions/A/"runtime")
+
+              # Every mixed tuple is structurally hashable and verifiable if the caller
+              # mints a new pin from those same bytes. Our independently-issued fixture
+              # receipt must fail all six, without moving or writing in the deployment.
+              hybrid_refused=0
+              for selection in product((False,True),repeat=3):
+                  if all(selection) or not any(selection):
+                      continue
+                  case=Path(cache)/("mix-"+"".join(str(int(x)) for x in selection))
+                  objects={**unchanged,**{k:(new if take else old)[k] for k,take in zip(TRIO,selection,strict=True)}}
+                  f,raw=mint_inert(case,B,objects)
+                  write_manifest(case,raw)
+                  d.verify(case,B,hashb(raw))
+                  fails(lambda:bind_triplet(f,B,receipt_b),"incomplete Elm producer tuple")
+                  assert (root/"state.json").read_bytes()==snapshot and not (inc/B).exists() and not (versions/B).exists()
+                  hybrid_refused+=1
+              assert hybrid_refused==6
+
+              # Pair-based type/receipt mismatch isn't a tuple even if files are complete.
+              shadow=Path(cache)/"not-the-revision"
+              sf,_=mint_inert(shadow,B,new)
+              fails(lambda:bind_triplet(sf,B,replace(receipt_b,revision=A)),"wrong-provenance")
+              missing=Path(cache)/"no-atlas"
+              mf,_=mint_inert(missing,B,{k:v for k,v in new.items() if k!=TRIO[-1]})
+              fails(lambda:bind_triplet(mf,B,receipt_b),"incomplete Elm producer tuple")
+              collision=Path(cache)/"case-collision"
+              cf,_=mint_inert(collision,B,new)
+              af=cf/TRIO[-1].replace("BLUE_", "blue_")
+              af.write_bytes(b"second case alias")
+              fails(lambda:bind_triplet(cf,B,receipt_b),"case-insensitive name collision")
+              protected=Path(cache)/"foreign-anchor"
+              pf,_=mint_inert(protected,B,new|{PROTECTED[1]:b"unapproved transfer"})
+              fails(lambda:bind_triplet(pf,B,receipt_b),"incomplete Elm producer tuple")
+              assert (root/"state.json").read_bytes()==snapshot
+
+              # Clean new fixture: use the existing lock, verification, rename and
+              # pointer operations in a new disposable root, never an actual release.
+              bpath=inc/B
+              bf,_=mint_inert(bpath,B,new)
+              braw=bind_triplet(bf,B,receipt_b)
+              write_manifest(bpath,braw)
+              assert d.publish(root,B,hashb(braw))=="updated"
+              assert d.read_state(root)["current"]["revision"]==B and d.inventory(versions/A/"runtime")==inventory
+              assert d.rollback(root)==A and d.read_state(root)["current"]["revision"]==A
+          print("JOHTO_JV40_PRE_MANIFEST_TRIPLET_OK hybrid_freshly_hashable=6 hybrid_guard_rejected=6 extra_rejected=4 previous_unchanged=true rollback=true source991=false native_engine=false release=false")
+          PY
