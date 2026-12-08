@@ -1,0 +1,43 @@
+name: "Paldea A07k - Primeira vitoria e retorno em Levincia"
+on:
+  push:
+    branches: [qa/mapid-paldea-a07k-levincia-first-iono-clear]
+    paths:
+      - '.github/workflows/paldea-a07k-levincia-first-iono-clear.yml'
+      - 'docs/paldea/A07K_LEVINCIA_PRIMEIRA_VITORIA_E_RETORNO.md'
+      - 'qa/mapid_lab/paldea_a07k_levincia_first_iono_clear.py'
+      - 'qa/mapid_lab/test_paldea_a07k_levincia_first_iono_clear.py'
+permissions:
+  contents: read
+jobs:
+  detached-levincia-first-clear:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a07k_levincia_first_iono_clear.py
+            /qa/mapid_lab/test_paldea_a07k_levincia_first_iono_clear.py
+            /qa/mapid_lab/paldea_a07j_levincia_first_iono.py
+            /qa/mapid_lab/test_paldea_a07j_levincia_first_iono.py
+            /qa/mapid_lab/paldea_a07i_levincia_walksabout.py
+            /qa/mapid_lab/test_paldea_a07i_levincia_walksabout.py
+      - name: Restringir o lote a quatro arquivos novos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 2e01685447f95d4ca1371de2a4d3b2c49187be29 HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a07k-levincia-first-iono-clear.yml' 'docs/paldea/A07K_LEVINCIA_PRIMEIRA_VITORIA_E_RETORNO.md' 'qa/mapid_lab/paldea_a07k_levincia_first_iono_clear.py' 'qa/mapid_lab/test_paldea_a07k_levincia_first_iono_clear.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar primeira vitoria e regressoes A07i e A07j
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a07k_levincia_first_iono_clear.py
+          python3 -B qa/mapid_lab/test_paldea_a07j_levincia_first_iono.py
+          python3 -B qa/mapid_lab/test_paldea_a07i_levincia_walksabout.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A07K_FIRST_IONO_CLEAR_OK win_badge_tm048_lobby=true input_frame_unknown=true runtime=false'
