@@ -1,0 +1,82 @@
+name: Galar B08al Sword post-Leon stadium leads
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08al-post-leon-stadium-alerts]
+    paths: [.github/workflows/galar-b08al-post-leon-stadium-alerts.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  post-leon-stadium-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Separate Turffield from the later open stadium leads
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Firsthand Sword Day12, lines 83–124, watched stills img7–img9,
+          # img13–img14 (links on the diary). The reported run takes Hulbury
+          # first; Piers's dialogue permits order choice. Neither pre-clear
+          # physical accessibility nor a Motostoke-first playthrough is claimed.
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          def ordered(b, *needles):
+              after = 0
+              for s in needles:
+                  after = b.index(s, after) + len(s)
+
+          # Story guidance, not implied mounted-map admission or path status.
+          sword_sources = {
+              "weald_handoff": ("Wedgehurst Lab",),
+              "lab_detector": ("Turffield",),
+              "after_turffield_clear": ("Hulbury", "Motostoke"),
+          }
+          def matches_announced_leads(edition, phase, leads):
+              expected = sword_sources.get(phase)
+              return (edition == "Sword" and expected is not None
+                      and len(leads) == len(set(leads))
+                      and set(leads) == set(expected))
+
+          class Evidence(unittest.TestCase):
+              def test_stock_lab_updates_town_map_and_points_to_turffield(self):
+                  ordered(banks["main_event_3030"], "lab in Wedgehurst")
+                  ordered(banks["main_event_3040"], "Power Spot Detector", "Turffield Stadium?", "Town Map")
+                  self.assertTrue(matches_announced_leads("Sword", "weald_handoff", ["Wedgehurst Lab"]))
+                  self.assertTrue(matches_announced_leads("Sword", "lab_detector", ["Turffield"]))
+                  self.assertFalse(matches_announced_leads("Sword", "lab_detector", ["Hulbury", "Motostoke"]))
+
+              def test_distinguish_turffield_preparation_and_resolution_from_alerts(self):
+                  ordered(banks["main_event_3050"], "Hold on a sec", "head to the pitch")
+                  ordered(banks["main_event_3060"], "Milo used a Revive!", "little Tsareena")
+                  ordered(banks["main_event_3070"], "around Turffield had calmed", "Hulbury Stadium and Motostoke Stadium", "decide which stadium")
+
+              def test_second_wave_does_not_force_one_order_or_extend_to_spikemuth(self):
+                  for order in [("Hulbury", "Motostoke"), ("Motostoke", "Hulbury")]:
+                      self.assertTrue(matches_announced_leads("Sword", "after_turffield_clear", order))
+                  for invalid in [("Hulbury",), ("Hulbury", "Hulbury"), ("Hulbury", "Motostoke", "Spikemuth")]:
+                      self.assertFalse(matches_announced_leads("Sword", "after_turffield_clear", invalid))
+                  self.assertFalse(matches_announced_leads("Shield", "after_turffield_clear", ("Hulbury", "Motostoke")))
+                  self.assertFalse(matches_announced_leads("Sword", "artifacts_recovered", ()))
+
+          unittest.main()
+          PY
