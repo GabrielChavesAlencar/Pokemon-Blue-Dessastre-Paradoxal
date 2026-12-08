@@ -1,0 +1,74 @@
+name: Galar B06j - Sword Stow-on-Side cup mission evidence
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b06j-stow-sword-cup-mission']
+    paths: ['.github/workflows/galar-b06j-stow-sword-cup-mission.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify authenticated Sword mission objective and reviewed stage order
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Pinned Sword story plus directly reviewed positive footage, not mechanics execution."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # Sword footage: GameSpot Part 6, JW ldrO5KQR.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-6-sword-exclusive-fi/2300-6451615/
+          # Sample anchors in seconds; local FINISH messages do not clear the mission.
+          CUP_OBJECTIVE = (4138, "attendant explains cups and goal")
+          TRIALS = (
+              (4182, 4198, "first FINISH then Gym Trainer Ian"),
+              (4384, 4400, "second FINISH then separate Gym Trainer"),
+              (4487, 4503, "third FINISH then Gym Trainer Simon"),
+          )
+          LAST_TRAINER_DEFEATED = (4680, "Simon defeated")
+          CLEAR = (4721, "Goal! Gym mission cleared!")
+          PORTAL = (4725, "portal off the stairs visibly open")
+          # Deferred leader challenge is text evidence; not a branch selected in this footage.
+          # No control/failure logic, transfer position, layout, or Shield-parity claim.
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword source size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_sword_mission_objective_is_cup_obstacles_then_goal(self):
+                  self.assertEqual(row(10579), "text file : main_event_0970")
+                  self.assertRegex(row(10584), r"cups.*make your way to the goal.*avoid obstacles")
+                  self.assertRegex(row(10601), r"gym mission start")
+
+              def test_capture_separates_three_segment_finishes_and_trainer_battles(self):
+                  self.assertEqual(len(TRIALS), 3)
+                  times = [CUP_OBJECTIVE[0]] + [t for finish, trainer, _ in TRIALS for t in (finish, trainer)]
+                  self.assertEqual(times, sorted(set(times)))
+                  self.assertLess(times[-1], LAST_TRAINER_DEFEATED[0])
+
+              def test_final_clear_is_later_than_last_trainer_and_before_portal(self):
+                  self.assertEqual(CLEAR[1].casefold(), row(10602))
+                  self.assertLess(LAST_TRAINER_DEFEATED[0], CLEAR[0])
+                  self.assertLess(CLEAR[0], PORTAL[0])
+
+              def test_source_does_not_require_immediate_leader_battle(self):
+                  self.assertRegex(row(10596), r"clearing.*would you like.*challenge the gym leader at once")
+                  self.assertRegex(row(10599), r"then on you go")
+                  self.assertRegex(row(10600), r"report of your progress.*ready yourself")
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Sword mission stages and positive clear only. No runtime, map bindings, player controls, missed chance, or Shield mechanics inferred.'
