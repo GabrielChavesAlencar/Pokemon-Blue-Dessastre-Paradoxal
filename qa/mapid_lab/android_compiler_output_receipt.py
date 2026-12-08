@@ -84,6 +84,84 @@ def validate_contract(owner, after):
     return changed
 
 
+# Local-only SHA-256 for JoiPlay builds without a native Ruby digest extension.
+# State and buffers are private to each instance. Input is always binary.
+PORTABLE_SHA256_RUBY = r'''      make_sha256 = begin
+        begin
+          require "digest/sha2" unless defined?(Digest::SHA256)
+          factory = -> { Digest::SHA256.new }
+          factory.call
+          factory
+        rescue LoadError, NameError
+          klass = Class.new do
+            def initialize
+              @h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]
+              @k = %w[
+                428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5
+                d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174
+                e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da
+                983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967
+                27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85
+                a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070
+                19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3
+                748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2
+              ].map { |value| value.to_i(16) }
+              @pending = "".b
+              @size = 0
+              @finished = false
+            end
+
+            def ror(x, n)
+              ((x >> n) | (x << (32 - n))) & 0xffffffff
+            end
+
+            def block(w)
+              i = 16
+              while i < 64
+                x, y = w[i-15], w[i-2]
+                w[i] = (w[i-16] + (ror(x,7)^ror(x,18)^(x>>3)) +
+                       w[i-7] + (ror(y,17)^ror(y,19)^(y>>10))) & 0xffffffff
+                i += 1
+              end
+              a,b,c,d,e,f,g,h = @h
+              i = 0
+              while i < 64
+                t = (h + (ror(e,6)^ror(e,11)^ror(e,25)) + ((e&f)^((~e)&g)) + @k[i] + w[i]) & 0xffffffff
+                u = ((ror(a,2)^ror(a,13)^ror(a,22)) + ((a&b)^(a&c)^(b&c))) & 0xffffffff
+                a,b,c,d,e,f,g,h = (t+u)&0xffffffff,a,b,c,(d+t)&0xffffffff,e,f,g
+                i += 1
+              end
+              [a,b,c,d,e,f,g,h].each_with_index { |v,j| @h[j] = (@h[j]+v) & 0xffffffff }
+            end
+
+            def update(input)
+              raise "SHA-256 already finalized" if @finished
+              @size += input.bytesize
+              bytes = @pending + input.b
+              i = 0
+              while i + 64 <= bytes.bytesize
+                block(bytes.byteslice(i,64).unpack("N16"))
+                i += 64
+              end
+              @pending = bytes.byteslice(i,bytes.bytesize-i)
+              self
+            end
+
+            def hexdigest
+              unless @finished
+                bits = @size * 8
+                pad = "\x80".b + ("\x00".b * ((55 - @size) % 64)) + [bits >> 32,bits & 0xffffffff].pack("N2")
+                update(pad)
+                @finished = true
+              end
+              @h.pack("N8").unpack1("H*")
+            end
+          end
+          -> { klass.new }
+        end
+      end
+'''
+
 def render_output_attestation(nonce, scope, before):
     """Return the small post-geography Ruby writer; no scans or Ruby deserialization."""
     valid_token(nonce, scope)
@@ -100,10 +178,10 @@ def render_output_attestation(nonce, scope, before):
     must_change = " ".join(sorted(GEOGRAPHY_REQUIRED_CHANGE))
     # The main guard checks and pins the workshop folder/request before
     # compiler execution. This isolates the only extra write (OUTPUT).
-    return f'''      require "digest"
+    return PORTABLE_SHA256_RUBY + f'''
       raise "invalid geography counts for output receipt" unless counts == {fixed_counts}
       prior = {prior_literal}
-      raise "Android output preimages differ from owned SHA" unless Digest::SHA256.hexdigest({rb_before}) == "{former}"
+      raise "Android output preimages differ from owned SHA" unless make_sha256.call.update({rb_before}).hexdigest == "{former}"
       paths = %w[{paths}]
       pair = %w[{pair}]
       before_dir = File.lstat("Data")
@@ -116,7 +194,7 @@ def render_output_attestation(nonce, scope, before):
         raise "Android output is outside size bound: #{{rel}}" unless st.size.between?(2,{MAX_BYTES})
         total += st.size
         raise "Android output total exceeds scope" if total > {MAX_TOTAL}
-        sha = Digest::SHA256.new
+        sha = make_sha256.call
         File.open(rel,File::RDONLY | File::NOFOLLOW | File::NONBLOCK) do |io|
           raise "Android output inode changed: #{{rel}}" unless sig.call(io.stat) == sig.call(st)
           read = 0
