@@ -1,0 +1,107 @@
+name: 'Alola USUM - bifurcacao, Meadow e Seaward no Windows'
+run-name: 'AL01bb: caminhada da bifurcacao e retorno por Meadow e Seaward'
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-alola-campaign-route03-chain-windows.yml'
+      - 'qa/regions/alola_campaign/alola_route03_chain_bridge_native.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: blue-mapid-alola-campaign-route03-chain-native
+  cancel-in-progress: false
+jobs:
+  seaward-action-native:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 771594d1dc936b750564fdfdf579a5f2eea911a2
+          path: pinned-kanto
+          persist-credentials: false
+      - name: Ler prova histórica e terreno fixados de Rota 3, Meadow e Seaward
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d1a35288e2d330c39adffcd3e7ed21cd747c337b
+          path: pinned-route03
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            scripts/official_rules
+            server
+            data/regions
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar alocação explícita de IDs no piloto
+        working-directory: pinned-kanto
+        run: |
+          python -m unittest discover -s qa/mapid_lab -p test_kanto_reindexed_build.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Regressão do alocador.' }
+      - name: Construir Base Decades e piloto Kanto descartáveis
+        working-directory: pinned-kanto
+        run: |
+          $pin = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $pin -ne '771594d1dc936b750564fdfdf579a5f2eea911a2') { throw 'Revisão do construtor de Kanto incorreta.' }
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Diretórios de QA não estão limpos.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'A base fixada de QA não pôde ser preparada.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -ne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'A revisão Decades diferiu do contrato.' }
+          python scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+      - name: Reconstruir os mapas em diretório temporário
+        working-directory: pinned-kanto
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true') { throw 'Runner isolado obrigatório.' }
+          $env:PYTHONPATH = 'qa/mapid_lab'
+          python -c "from pathlib import Path; import sys; from kanto_reindexed_build import stage_verified; q=Path('.blue-work'); stage_verified(Path('game').resolve(),(q/'frlg-source/Essentials FRLG').resolve(),(q/'kanto-mapid-reindexed-178').resolve(),Path(sys.argv[1]))" "$env:RUNNER_TEMP/blue-alola-route03-kanto.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Sem verificação estrutural completa do candidato.' }
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-alola-route03-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-alola-route03-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Verificar ida e volta pelo Action nativo, sem saves
+        run: |
+          if ((git -C pinned-route03 rev-parse HEAD) -cne 'd1a35288e2d330c39adffcd3e7ed21cd747c337b') { throw 'Revisão do terreno histórico mudou.' }
+          ruby -c pinned-route03/qa/mapid_lab/alola_route03_chain_windows.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador Ruby inválido.' }
+          $env:PYTHONPATH = "$pwd/pinned-route03/qa/mapid_lab;$pwd/pinned-route03/scripts/regions;$pwd/pinned-route03"
+          python -B -m unittest discover -s pinned-route03/qa/mapid_lab -p 'test_alola_route03_meadow.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Os guardas portáteis falharam.' }
+          python -B qa/regions/alola_campaign/alola_route03_chain_bridge_native.py
+          if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação da ida e volta e dos bloqueios no Game.exe.' }
+      - name: Anexar só recibo de teste
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alola-al01bb-route03-physical-chain
+          path: ${{ runner.temp }}/blue-alola-route03-native.json
+          if-no-files-found: error
+          retention-days: 5

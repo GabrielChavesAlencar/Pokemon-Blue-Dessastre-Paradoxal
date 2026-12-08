@@ -1,0 +1,147 @@
+"""Hosted-only AL01bb: bridge AL01ba's fork to the pinned corridor and back."""
+from collections import deque
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+import alola_route03_chain_windows as control
+import alola_route03_north as north
+from alola_route03_native_admission import itinerary
+from alola_iki_stage import need
+
+ROOT = Path(__file__).resolve().parents[3]
+PIN = "d1a35288e2d330c39adffcd3e7ed21cd747c337b"
+BRANCH = "refs/heads/qa/mapid-alola-campaign-unified"
+REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
+MARKER = "ALOLA_AL01BB_NATIVE_FORK_MEADOW_SEAWARD_ROUNDTRIP_OK"
+DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
+
+
+def leg(start, finish, dry):
+    frontier = deque([start])
+    parents = {start: (None, None)}
+    while frontier and finish not in parents:
+        x,y = frontier.popleft()
+        for d,dx,dy in DIRS:
+            nxt = (x+dx,y+dy)
+            if nxt in dry and nxt not in parents:
+                parents[nxt] = ((x,y),d)
+                frontier.append(nxt)
+    need(finish in parents, "reviewed landmarks are disconnected")
+    steps = []
+    while finish != start:
+        prior,d = parents[finish]
+        steps.append((d,*finish))
+        finish = prior
+    return steps[::-1]
+
+
+def routes():
+    plan = north.load_plan()
+    _,walls,_ = north.geometry(plan)
+    anchors = plan["anchors"]
+    fork, lane, merge, mouth = (tuple(anchors[k]) for k in
+                               ("split","north_lane","merge","meadow_stop"))
+    need(fork == (9,14) and mouth == (35,2), "AL01ba or Meadow handoff changed")
+    dry = north.ground_paths() - walls
+    dry -= {(x,y) for x in range(12,28) for y in range(21,24)}
+    out = leg(fork,lane,dry)+leg(lane,merge,dry)+leg(merge,mouth,dry)
+    need(45 <= len(out) <= 100 and len({step[1:] for step in out}) == len(out),
+         "wrong length or duplicate route step")
+    reverse = {2:8,4:6,6:4,8:2}
+    before = [fork,*(step[1:] for step in out[:-1])]
+    back = [(reverse[d],*pos) for (d,_,_),pos in reversed(list(zip(out,before)))]
+    return out,back
+
+
+def bytes_for(rows):
+    return "".join(",".join(map(str,row))+"\n" for row in rows).encode("ascii")
+
+
+def main():
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+         os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
+         os.getenv("GITHUB_REPOSITORY")==REPO and os.getenv("GITHUB_REF")==BRANCH,
+         "hosted AL01bb only")
+    scratch = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    pinned = ROOT/"pinned-route03"
+    need(subprocess.check_output(["git","-C",str(pinned),"rev-parse","HEAD"],
+                                 text=True).strip()==PIN,"historic source pin changed")
+    observer = pinned/"qa/mapid_lab/alola_route03_chain_windows.rb"
+    need(Path(control.__file__).resolve()==observer.with_suffix(".py").resolve(),
+         "historic native builder was loaded from another tree")
+    game = ROOT/"pinned-kanto/.blue-work/kanto-mapid-reindexed-178"
+    data = game/"Data"
+    out,back = routes()
+    meadow_steps = len(json.loads(itinerary()))
+    need(2*len(out)+meadow_steps+2<300,"this no-save probe would reach autosave")
+    handoff = scratch/"blue-alola-al01bb"
+    handoff.mkdir()
+    for key,rows in (("out",out),("back",back)):
+        with (data/f"blue-alola-fork-{key}.csv").open("xb") as f:
+            f.write(bytes_for(rows))
+
+    original = observer.read_text(encoding="utf8")
+    def once(source, before, after):
+        need(source.count(before)==1,"historic observer changed at "+before)
+        return source.replace(before,after,1)
+
+    # Adapt only the initial QA spawn and extend the audited native walk around
+    # the unchanged four-action witness. All transfer/event checks stay active.
+    ruby = once(original, "$game_player.moveto(35,2)", "$game_player.moveto(9,14)")
+    ruby = once(ruby, "      settle([6012,35,2])", """      settle([6012,9,14])
+      fork_leg("out")
+      settle([6012,35,2])""")
+    ruby = once(ruby, '          "Route 2 or bridge cap no longer closed")\n      end',
+                '''          "Route 2 or bridge cap no longer closed")
+      end
+      walk(2,[6012,35,2])
+      fork_leg("back")
+      settle([6012,9,14])
+      AlolaRoute03MeadowNative.need(@fork_count==''' +str(2*len(out))+''',"wrong native movement count")
+      File.binwrite("Data/blue-alola-fork-pass.txt",
+        [ENV.fetch("BLUE_ALOLA_ROUTE03_NONCE"),"'''+MARKER+'''",@fork_count,6012,9,14].join(","))''')
+    ruby = once(ruby, "    def between_meadow(x,y)", '''    def fork_leg(label)
+      @fork_count ||= 0
+      File.readlines("Data/blue-alola-fork-#{label}.csv",chomp:true).each do |row|
+        fields=row.split(",").map { |n| Integer(n,10) }
+        dir,x,y=fields
+        dx,dy={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.fetch(dir)
+        mid,cx,cy=position
+        AlolaRoute03MeadowNative.need(fields.length==3 && mid==6012 &&
+          [cx+dx,cy+dy]==[x,y],"fork itinerary is not local")
+        walk(dir,[6012,x,y])
+        @fork_count+=1
+      end
+    end
+
+    def between_meadow(x,y)''')
+    derived = handoff/"alola_route03_chain_windows.rb"
+    derived.write_text(ruby,encoding="utf8")
+    subprocess.run(["ruby","-c",str(derived)],check=True)
+    receipts = scratch/"blue-alola-route03-native.json"
+    need(not receipts.exists(), "stale AL01bb receipt")
+    control.ROOT,control.BRANCH,control.__file__ = ROOT,BRANCH,str(derived.with_suffix(".py"))
+    control.run(game,scratch/"blue-alola-route03-kanto.json",scratch/"blue-alola-route03-mesa",receipts)
+    evidence = json.loads(receipts.read_text(encoding="utf8"))
+    base = (data/"blue-alola-route03-pass.txt").read_text(encoding="ascii").split(",")
+    exact = [base[0],MARKER,str(2*len(out)),"6012","9","14"]
+    actual = (data/"blue-alola-fork-pass.txt").read_text(encoding="ascii").split(",")
+    need(len(base)==7 and actual==exact and evidence["test_action_transfers"]==4 and
+         evidence["save_files"]==0 and evidence["prior_map_files_byte_identical"]==385 and
+         evidence["integrated"] is False and
+         all((data/f"blue-alola-fork-{key}.csv").read_bytes()==bytes_for(rows)
+             for key,rows in (("out",out),("back",back))), "fork return proof incomplete")
+    evidence.update(marker=MARKER,fork=[6012,9,14],fork_steps=len(out)*2,
+                    meadow_move_steps=meadow_steps,prerequisite_battle_replayed=False,
+                    lillie_nebby_event=False,installed=False,source_pin=PIN,
+                    observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
+    receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
+    print(receipts.read_text(encoding="utf8"),flush=True)
+    print(MARKER,flush=True)
+
+
+if __name__=="__main__":
+    main()
