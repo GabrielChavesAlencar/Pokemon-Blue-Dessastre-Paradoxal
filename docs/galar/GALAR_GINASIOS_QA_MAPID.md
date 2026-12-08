@@ -17,7 +17,7 @@
 
 ## Próximas provas
 
-- Verificar os encaixes físicos e o primeiro ponto em que o jogador pode se mover nas duas direções, com dono exato de mapa/evento. Em Mt. Motostoke, a saída de Mine nº 2 para Outskirts ainda não tem a volta comprovada; a prova local de 70 passos não fecha essa ligação.
+- Verificar os encaixes físicos e o primeiro ponto em que o jogador pode se mover nas duas direções, com dono exato de mapa/evento. Nos arredores de Motostoke, a saída de Mine nº 2 para Outskirts ainda não tem a volta comprovada; a prova local de 70 passos não fecha essa ligação.
 - Em uma cópia descartável, preservar o fluxo das edições: escolha de líder e recompensa de Stow-on-Side e Circhester não pode misturar as equipes; provar níveis de Allister e início/níveis de Melony. Não tornar ordem intermediária rígida onde as fontes divergem.
 - Confirmar que a primeira vitória entrega cada prêmio uma vez, preserva os desbloqueios e reabre em posição correta após salvar e fechar. A presença de diálogo opcional não prova o funcionamento de suas alternativas em todos os casos.
 - Continuar pela Rota 10 e Wyndon separadamente. A chegada inicial à Rota 10 após Raihan foi observada. A ordem Marnie → Hop foi vista em ambas as edições; faltam fontes legíveis para os elencos e níveis completos das semifinais.
