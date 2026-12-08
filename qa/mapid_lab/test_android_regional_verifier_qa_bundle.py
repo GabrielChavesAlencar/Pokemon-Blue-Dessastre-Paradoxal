@@ -17,7 +17,7 @@ class AndroidVerifierQABundle(unittest.TestCase):
         raw = bundle.from_repo()
         next_table = bundle.patch_assignment(raw.decode("utf-8"))[1]
         self.assertEqual(bundle.from_repo(), raw)
-        self.assertEqual(set(next_table) - set(orig), {bundle.ADDITIONAL + ".py"})
+        self.assertEqual(set(next_table) - set(orig), {name + ".py" for name in bundle.ADDITIONAL})
         for name, value in orig.items():
             if name not in bundle.PINS:
                 self.assertEqual(next_table[name], value)
