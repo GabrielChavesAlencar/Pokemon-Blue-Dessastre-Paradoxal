@@ -168,3 +168,9 @@ AL01w aprovada no [Windows #47966632103](https://github.com/GabrielChavesAlencar
 ### AL01x — primeiro trajeto na orla de Hau’oli
 
 O candidato histórico [6001](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47473087517) já tinha prova de colisão de fonte com Kanto. O novo Windows verifica a orla, rampa, areia e volta no Game.exe, em cópia, preservando os limites com a Rota 1, parte comercial e mar. Não instala a cidade, não cria MapID, não valida a cena de Tauros, e não abre a ligação da escola. Essa etapa pode avançar sem MapID interno da escola.
+
+AL01x aprovada no [Windows #47971594883](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47971594883): 128 passos pela orla, rampa e areia, três limites fechados, 385 mapas-base preservados e zero saves. Nenhuma abertura pela história.
+
+### AL01y — ida e volta de Rota 1 a Hau’oli, só em ensaio
+
+A rodada usa os candidatos 6010 e 6001, com dois tiles alterados apenas na cópia descartável. A saída provisória de Hau’oli na Rota 1 fica em ponto distinto da porta do pátio. O roteiro tenta duas transferências físicas, mantém pátio e mar bloqueados e não monta a escola, flag de história, atores, Rota 2 ou campanha. A porta definitiva depende de validação do roteiro e do avanço autorizado.

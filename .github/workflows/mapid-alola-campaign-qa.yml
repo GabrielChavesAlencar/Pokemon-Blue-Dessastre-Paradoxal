@@ -32,7 +32,7 @@ jobs:
           git diff --check "$base"...HEAD
           paths=$(git diff --name-only "$base"...HEAD)
           test -n "$paths"
-          if echo "$paths" | grep -Ev '^qa/regions/alola_campaign/|^docs/alola/|^\.github/workflows/mapid-alola-campaign-(qa|kanto-palette|home-windows|home-route-windows|starter-windows|starter-logic-windows|hau-logic-windows|iki-transit-windows|mahalo-transit-windows|nebby-battle-windows|school-battle-windows|outskirts-palette|outskirts-walk-windows|schoolyard-transit-windows|school-interior-palette|hauoli-walk-windows)\.yml$'; then
+          if echo "$paths" | grep -Ev '^qa/regions/alola_campaign/|^docs/alola/|^\.github/workflows/mapid-alola-campaign-(qa|kanto-palette|home-windows|home-route-windows|starter-windows|starter-logic-windows|hau-logic-windows|iki-transit-windows|mahalo-transit-windows|nebby-battle-windows|school-battle-windows|outskirts-palette|outskirts-walk-windows|schoolyard-transit-windows|school-interior-palette|hauoli-walk-windows|hauoli-transit-windows)\.yml$'; then
             echo 'Out-of-scope change: review separately before expanding the allowlist.'
             exit 1
           fi
