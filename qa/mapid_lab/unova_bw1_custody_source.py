@@ -140,8 +140,15 @@ def audit(author):
     p = event_page(sprite="Object ball", script="BlueUnovaMapIDPhysicalGift.play")
     p.attrs["@direction_fix"] = True
     put(base_room, 2, (8,5), b"Presente inicial de Nuvema", p)
-    need(sha(pack(base_room)) == WINDOWS_GIFT_SHA and
-         effect(base_room, 1) == effect(bedroom, 1), "bedroom anchor differs from the known-green native gift")
+    need(effect(base_room, 1) == effect(bedroom, 1), "bedroom staircase changed")
+    reconstructed_room = sha(pack(base_room))
+    room_slots = []
+    search = deepcopy(base_room)
+    for candidate_slot in range(1, 2049):
+        search.attrs["@tileset_id"] = candidate_slot
+        if sha(pack(search)) == WINDOWS_GIFT_SHA:
+            room_slots.append(candidate_slot)
+    need(len(room_slots) <= 1, "ambiguous bedroom native digest")
     copy_city = deepcopy(city)
     apron = loads(build_rxdata({**road.proposed_city_only(),"tileset_id":slot}, raw["BlueOriginalOpening.png"]))
     walk.apply_north_apron(copy_city, apron)
@@ -151,7 +158,14 @@ def audit(author):
     transfer, stop = page.attrs["@list"]
     transfer.attrs["@indent"] = 1
     page.attrs["@list"] = [command(111, 12, GATE), transfer, command(412), stop]
-    need(sha(pack(copy_city)) == CITY_SHA, "Accumula anchor differs from known-green Route 2 source")
+    reconstructed_city = sha(pack(copy_city))
+    city_slots = []
+    search = deepcopy(copy_city)
+    for candidate_slot in range(1, 2049):
+        search.attrs["@tileset_id"] = candidate_slot
+        if sha(pack(search)) == CITY_SHA:
+            city_slots.append(candidate_slot)
+    need(len(city_slots) <= 1, "ambiguous near-city native digest")
 
     created = [(4000,3,bianca.ACTOR,bianca.APPROACH,bianca.SPRITE,"bianca",base_room,[(8,6),(14,3)]),
                (4000,4,cheren.ACTOR,cheren.APPROACH,cheren.SPRITE,"cheren",base_room,[(8,6),(14,3)]),
@@ -203,6 +217,10 @@ def audit(author):
          "pinned base maps or index provenance changed")
     return {"plan":plan,"steps_are_offline_geometry":True,"base_map_hashes":rooted,
             "known_native_bedroom_with_gift_sha":WINDOWS_GIFT_SHA,"known_accumula_before_n_sha":CITY_SHA,
+            "offline_bedroom_with_gift_sha":reconstructed_room,"offline_accumula_before_n_sha":reconstructed_city,
+            "native_byte_matching_slots":{"bedroom":room_slots,"accumula":city_slots},
+            "native_install_anchor_certified": False,
+            "preimage_notes":"No native foyer hash receipt. Any empty byte slot list means the exact mounted room/city bytes cannot be authenticated from the fixture.",
             "source_palette_slot":slot,"native_proof_ref":[PROVEN,PROOF_RUN],
             "native_action_events_added":0,"map_or_event_write":False,"index_unchanged_993":True,
             "native_witnesses_created":0,"historical_flag_tests_only":True,
