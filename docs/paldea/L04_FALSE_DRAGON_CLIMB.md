@@ -1,0 +1,7 @@
+# Paldea L04 — False Dragon e escalada (QA isolado)
+
+No lago Casseroya, é **o Tatsugiri com o chamado do Titã** que o jogador aborda no registro original. Ele é a pista de início, não o primeiro oponente: Dondozo surge para a luta solo inicial e foge. Após o reencontro e a erva, Dondozo fortalecido é enfrentado pela segunda vez com Arven. A vitória sobre ele não encerra a prova: há uma **terceira luta distinta, agora com o próprio Tatsugiri Titã**. Só depois estão documentados a Spicy Herba Mystica, o sanduíche de Arven e o aviso de escalada após compartilhá-lo com a montaria da edição.
+
+Fontes primárias: [Ai, Violet 11, chamado, três lutas, erva, sanduíche e aviso em Miraidon](https://game.airis0.com/posts/pokemon-sv-play11/); [Yukisiro, Scarlet 144, duas espécies envolvidas e aviso em Koraidon](https://www.yukisirodiary.info/entry/2023/10/10/205749); [captura Scarlet da sequência original, 19:18:41](https://www.youtube.com/watch?v=5IKS2meQo00&t=69521s).
+
+Os testes não aceitam um Tatsugiri genérico como evidência do chamado, não afirmam o comportamento de todos os outros Tatsugiri e não fazem da primeira ou segunda luta uma autorização para escalar. Não modelam travessia/condição de Swim, encontro alternativo, captura, ordem entre Titãs, nível, HP ou cura entre lutas. Também não verificam o uso nativo da escalada. Nenhum mapa, 8014, arquivo de jogo, ID, save ou main foi alterado.
