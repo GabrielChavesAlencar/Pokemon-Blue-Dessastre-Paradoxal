@@ -35,7 +35,10 @@ jobs:
           get "$decades/PBS/items.txt" items.txt
           get "$decades/Data/Scripts.rxdata" Scripts.rxdata
           PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv25_dance_theater_geometry.py "$tmp"
-          PYTHONPATH="$PWD" python3 -B qa/mapid_lab/johto_jv23_dance_theater_surf_source.py "$tmp/items.txt" "$tmp/Scripts.rxdata"
+          get "$project/6492247e195b9e9df5f8c2c49e60491395bc032d/qa/mapid_lab/johto_jv23_dance_theater_surf_source.py" jv23-source-proof.py
+          test "$(git hash-object "$tmp/jv23-source-proof.py")" = e7092fe651c1a316f0cdc1d4ccd3b09f1ee93dcd
+          cd "$GITHUB_WORKSPACE"
+          PYTHONPATH="$PWD" python3 -B "$tmp/jv23-source-proof.py" "$tmp/items.txt" "$tmp/Scripts.rxdata"
           python3 -B qa/mapid_lab/johto_jv30_theater_descent.py
           spec=$(PYTHONPATH="$PWD/qa/mapid_lab" python3 -B -c 'import json; from johto_jv30_theater_descent import witness; _, st, _, _, covers, _, _, _ = witness(); print(json.dumps({"edges":sorted(covers),"gentleman":st["gentleman_space"],"speaker_landings":[st["left_reward_speaker_space"],st["right_reward_speaker_space"]]}))')
           cd "$tmp"
