@@ -92,6 +92,7 @@ def main():
     require(len(original_hash)==385 and "map278.rxdata" in original_hash,"baseline mismatch")
     shutil.copytree(original,game)
     data=game/"Data"
+    require(snap(data)==original_hash,"initial scratch copy differs from pinned harness")
     for d in ("appdata","local","home","saves"):
         (profile/d).mkdir(parents=True)
     for renderer in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
@@ -113,8 +114,13 @@ def main():
     infos=data/"MapInfos.rxdata"
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
-    require(stock==original_hash and len(old)==385 and not ({6001,6010,6027}&set(old)),
-            "an existing owner would be replaced")
+    # Game.start_new may normalize maps in the scratch copy before we mount
+    # the city. Inventory must remain identical, then bytes must stay fixed.
+    require(set(stock)==set(original_hash),"stock boot changed the map inventory")
+    require(len(old)==385 and not ({6001,6010,6027}&set(old)),
+            "stock MapInfos changed inventory size or claimed an Alola ID")
+    boot_changed=sorted(name for name in stock if stock[name]!=original_hash[name])
+    print("ALOLA_AL01AA_STOCK_BOOT_MAP_REWRITES",json.dumps(boot_changed))
     require(276 in old and not ({6001,6010,6030,6000,6027,6028}&set(old)),
             "existing IDs would be overwritten or an external exit was found")
     blob,rows=city_and_steps(game,source)
@@ -142,7 +148,8 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"map_id":mid,"native_steps":walked,
         "internal_seam_crossings":2,"sealed_storefronts":5,"blocked_probes":7,"old_maps":len(stock),
-        "save_files":0,"native_warps":0,"installed":False},sort_keys=True)+"\n",encoding="utf8")
+        "save_files":0,"native_warps":0,"stock_boot_map_rewrites":boot_changed,
+        "baseline_preserved_after_mount":True,"installed":False},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
 
