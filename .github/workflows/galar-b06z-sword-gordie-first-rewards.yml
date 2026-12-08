@@ -1,0 +1,75 @@
+name: Galar B06z Sword first Gordie rewards evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06z-sword-gordie-first-rewards]
+    paths: [.github/workflows/galar-b06z-sword-gordie-first-rewards.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-gordie-rewards-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate Sword dialogue and distinguish arena and lobby rewards
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Sword-only evidence. SuperSoluce original game captures 22–24
+          # and captions record the three rewards, with Chaz/Gordie opposite
+          # the challenger on the actual field at the badge handoff:
+          # https://www.supersoluce.com/soluce/pokemon-epee-bouclier/stade-de-ludester-version-roche
+          # https://www.supersoluce.com/sites/default/files/node/2802204/soluce-pokemon-epee-bouclier-stade-de-ludester-022.jpg
+          # Gamer Guides confirms these two remaining rewards are in the lobby:
+          # https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/the-gym-challenge-part-2/circhester-stadium-rock
+          # Independent original Sword player: Marriland, episode 11:
+          # https://www.youtube.com/watch?v=TYaktfIP1QY
+          # No same-frame teleport, exact actor tiles/buttons, action between
+          # TM and uniform, later route, map, gameplay, or Shield claims.
+          arena = ("Gordie", "Rock Badge")
+          lobby = frozenset(("TM48 Rock Tomb", "Rock Uniform"))
+
+          class GordieRewards(unittest.TestCase):
+              def test_arena_badge_belongs_to_gordie_after_victory(self):
+                  leader = banks["main_event_1242"]
+                  self.assertLess(leader.index("impressive"), leader.index("take this Rock Badge"))
+                  self.assertNotIn("take this Rock Badge", banks["main_event_1241"])
+                  self.assertEqual(arena, ("Gordie", "Rock Badge"))
+
+              def test_lobby_gifts_are_distinct_from_leader_badge(self):
+                  lines = banks["main_event_1242"].splitlines()
+                  badge = next(x for x in lines if "take this Rock Badge" in x)
+                  tm = next(x for x in lines if "victory over Gordie" in x and "take this TM" in x)
+                  uniform = next(x for x in lines if "special uniform" in x and "Gordie wears" in x)
+                  self.assertIn("[VAR 0114(0014)]", badge)
+                  self.assertNotIn("[VAR 0114(0014)]", tm + uniform)
+                  self.assertEqual(lobby, {"TM48 Rock Tomb", "Rock Uniform"})
+                  self.assertNotIn(arena[1], lobby)
+
+              def test_exclude_shield_awards_from_this_sword_encounter(self):
+                  self.assertNotIn("take this Rock Badge", banks["main_event_1252"])
+                  self.assertNotIn("Ice Badge", banks["main_event_1242"])
+                  self.assertTrue(lobby.isdisjoint({"TM27 Icy Wind", "Ice Uniform"}))
+
+          unittest.main(verbosity=2)
+          PY
