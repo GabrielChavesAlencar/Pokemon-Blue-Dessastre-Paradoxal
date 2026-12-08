@@ -180,3 +180,9 @@ AL01y aprovada no [Windows #47976644933](https://github.com/GabrielChavesAlencar
 ### AL01z — orla e área comercial formam um único Hau’oli
 
 Composição independente dos interiores da escola e da ponte de Mahalo. Une os dois desenhos de referência no **mesmo 6001**: mantém área comercial na origem e desloca a orla para alinhar as ruas. Só dois tiles internos deixam de ser selados; saídas externas, lojas, dois jardins e mar continuam bloqueados. O workflow compara toda a malha com a colisão autenticada do acervo provisório de Kanto e serializa em memória. Não agrega marina/via cívica, não roda o motor e não substitui o 6001 usado no ensaio AL01y. As coordenadas definitivas da ligação externa precisam ser revalidadas na geometria composta.
+
+AL01z aprovada no [Actions #47979328102](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47979328102): **4.950 células auditadas** com a paleta autenticada de Kanto, 2.248 alcançáveis, cinco fachadas fechadas, 85 células de jardins cercados e duas células de costura interna. Nenhum MapID, porta exterior ou evento novo. [Controle de escopo #47979328054](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47979328054) aprovado.
+
+### AL01aa — caminhada entre a orla e o comércio de Hau’oli
+
+O ensaio nativo remonta o hash de AL01z com a paleta provisória de Kanto e exige a caminhada de ida e volta por ambas as células da ligação interna do 6001. Passa pelas cinco fachadas e na bifurcação comercial, retorna à orla e tenta entrar nas lojas, sair para a Rota 1 e atravessar a mureta do mar (sete controles negativos). Não usa warp, evento, interior, NPC, nova reserva ou save. Não prova a cena de Hala/Tauros, a saída de Hau’oli à Rota 2 ou a cidade completa.
