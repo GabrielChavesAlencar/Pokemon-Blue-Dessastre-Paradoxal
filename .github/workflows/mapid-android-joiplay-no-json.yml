@@ -1,7 +1,7 @@
 name: MapID Android JoiPlay no JSON
 on:
   push:
-    branches: [qa/mapid-android-joiplay-no-json]
+    branches: [qa/mapid-android-joiplay-no-json, qa/mapid-android-joiplay-digest-fallback]
 permissions:
   contents: read
 jobs:
