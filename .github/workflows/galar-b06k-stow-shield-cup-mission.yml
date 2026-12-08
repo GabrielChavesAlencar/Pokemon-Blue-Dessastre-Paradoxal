@@ -1,0 +1,82 @@
+name: Galar B06k - Shield Stow-on-Side cup mission evidence
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b06k-stow-shield-cup-mission']
+    paths: ['.github/workflows/galar-b06k-stow-shield-cup-mission.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check original text and independent Shield recording observations
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Shape of reviewed Shield evidence and a matching bank, not video replay."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # MudkipWithShades, original Shield capture
+          # https://www.youtube.com/watch?v=8gZstMQNyBo&t=110s
+          # Public 160x90 samples, ten-second granularity; not precise input timing.
+          PRIMARY = (
+              (110, 140, "first cup then trainer"),
+              (260, 310, "second cup then a different trainer"),
+              (390, 440, "third cup then a different trainer"),
+          )
+          SECOND_LOCAL_FINISH = (300, "FINISH!")
+          PORTAL_SCENE = (530, "separate purple portal scene after the third battle")
+          TUNNEL = (540, "stadium tunnel beyond the mission")
+          # Only the matching source bank establishes exact global clear wording.
+          # Independent Shield capture, Marriland Part 23:
+          # https://www.youtube.com/watch?v=dfnQQHKtVUY&t=160s
+          CORROBORATION = ((160, 200), (330, 400), (490, 560))
+          SHEETS = (
+              "c9aaaf13c7d1f095a16692d8a75f3c3600f3ffba917f622ea001c09e87a0fdec",
+              "6f7eb0ba01ff473c2932c32672c1b00dbc64ac05dcd19b058bae4aaf63628c22",
+              "0800e70faa283d0e746e5c39c23c4c5ef696b47af643b98b2fa46fb893747c63",
+          )
+          # No asset bytes redistributed, no Shield event-ID binding, no controls.
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Story text size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_independent_shield_samples_have_three_cup_trainer_handoffs(self):
+                  self.assertEqual(len(PRIMARY), 3)
+                  self.assertEqual(len(CORROBORATION), 3)
+                  for stages in ([(cup, trainer) for cup, trainer, _ in PRIMARY], CORROBORATION):
+                      times = [time for pair in stages for time in pair]
+                      self.assertEqual(times, sorted(set(times)))
+                  self.assertEqual(len(set(SHEETS)), 3)
+                  for sheet in SHEETS:
+                      self.assertRegex(sheet, r"^[a-f0-9]{64}$")
+
+              def test_local_finish_is_distinct_from_later_portal(self):
+                  self.assertLess(PRIMARY[1][0], SECOND_LOCAL_FINISH[0])
+                  self.assertLess(SECOND_LOCAL_FINISH[0], PRIMARY[1][1])
+                  self.assertLess(PRIMARY[2][1], PORTAL_SCENE[0])
+                  self.assertLess(PORTAL_SCENE[0], TUNNEL[0])
+
+              def test_text_keeps_objective_global_clear_and_leader_offer_separate(self):
+                  self.assertEqual(row(10605), "text file : main_event_0980")
+                  self.assertRegex(row(10610), r"cups.*make your way to the goal.*avoid obstacles")
+                  self.assertRegex(row(10622), r"clearing.*would you like.*challenge the gym leader at once")
+                  self.assertRegex(row(10628), r"goal.*gym mission cleared")
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Shield clips independently reviewed; text comparison only. No behavior parity, inputs, ghost-hand physics, exact positions, failure, or runtime assembly.'
