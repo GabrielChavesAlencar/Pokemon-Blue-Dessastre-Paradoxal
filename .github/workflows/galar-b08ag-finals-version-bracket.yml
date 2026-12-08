@@ -1,0 +1,131 @@
+name: Galar B08ag Wyndon ranked Finals by version
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ag-finals-version-bracket]
+    paths: [.github/workflows/galar-b08ag-finals-version-bracket.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  wyndon-version-bracket-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Verify version-specific official bracket using the existing Bede prerequisite
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          sys.path.insert(0, str(Path("qa/mapid_lab").resolve()))
+          import galar_b08l_bede_finals_interruption as pre
+
+          # Primary Sword first-person play #10: after Bede returns to
+          # locker, Nessa -> Bea -> Raihan; Raihan win precedes Leon setup.
+          # https://game.airis0.com/posts/pokemon-swsh-play10/ (255--433)
+          # Original Shield first-person episode and separate original footage
+          # of both variant slots: https://www.youtube.com/watch?v=VNYqoeUvZpI
+          # https://www.youtube.com/watch?v=JYD3AlHYVFw (33:30 / 40:34)
+          # The Shield uploader calls the leader round 'Semifinals'; stock
+          # banks 1710/1721 establish it is the official Finals. No video or
+          # trainers data is redistributed. No levels, KO order, or losses.
+          def second_opponent(bank):
+              header = banks[bank].split("If you’re just tuning in", 1)[1]
+              marker = re.search(r"Gym Leader (Bea|Allister)", header)
+              if marker is None:
+                  raise ValueError("missing second-slot variant")
+              return marker.group(1)
+
+          def order_for(edition):
+              if edition not in ("Sword", "Shield"):
+                  raise ValueError("explicit edition required")
+              first = banks["main_event_1710"]
+              last = banks["main_event_1730"]
+              if not ("first battle of the first round" in first and "master of Water types, Nessa" in first
+                      and "last match of the Finals" in last and "tamer of dragons, Raihan" in last
+                      and "one-on-one battles" in last):
+                  raise ValueError("missing official opening/last slot or single format")
+              return ("Nessa", second_opponent("main_event_1720" if edition == "Sword"
+                                              else "main_event_1721"), "Raihan")
+
+          def audit(edition, attempt, prerequisite, interruption, trace):
+              opening = pre.audit(attempt, prerequisite, interruption)
+              if not opening["locker_return_observed"] or opening["cup_advanced"]:
+                  raise ValueError("requires pre-bracket return, not a ranked Bede win")
+              expected = tuple((attempt, i, opponent, "single", "win_seen", False)
+                               for i, opponent in enumerate(order_for(edition), 1))
+              if trace != expected:
+                  raise ValueError("invalid official round, version, format, attempt or mutation")
+              return dict(official_rounds=3, right_to_challenge_leon=True,
+                          leon_fought=False, rank_applied=False, runtime=False)
+
+          class FinalsBracket(unittest.TestCase):
+              def trace(self, opponents, attempt="qa-A"):
+                  return tuple((attempt, i, n, "single", "win_seen", False)
+                               for i, n in enumerate(opponents, 1))
+
+              def run_case(self, edition, trace, prior=None):
+                  return audit(edition, "qa-A", pre.entry.fixtures(),
+                               pre.sample() if prior is None else prior, trace)
+
+              def test_both_editions_reserve_exactly_one_middle_slot(self):
+                  for edition, middle in (("Sword","Bea"), ("Shield","Allister")):
+                      expected = ("Nessa", middle, "Raihan")
+                      self.assertEqual(order_for(edition), expected)
+                      result = self.run_case(edition, self.trace(expected))
+                      self.assertEqual(result, dict(official_rounds=3, right_to_challenge_leon=True,
+                                                   leon_fought=False, rank_applied=False, runtime=False))
+
+              def test_no_bede_in_bracket_and_no_old_receipt(self):
+                  valid = self.trace(("Nessa","Bea","Raihan"))
+                  with self.assertRaisesRegex(ValueError, "pre-round"):
+                      self.run_case("Sword", valid, pre.sample()[:-1])
+                  with self.assertRaisesRegex(ValueError, "invalid official"):
+                      self.run_case("Sword", self.trace(("Bede","Nessa","Bea","Raihan")))
+                  with self.assertRaisesRegex(ValueError, "invalid official"):
+                      self.run_case("Sword", self.trace(("Nessa","Bea","Raihan"), "qa-old"))
+
+              def test_refuse_other_edition_missing_round_or_piers_other_match(self):
+                  self.assertIn("he lost to Raihan", banks["main_event_1725"])
+                  for wrong in (("Nessa","Allister","Raihan"), ("Nessa","Bea","Piers"),
+                                ("Nessa","Raihan"), ("Nessa","Bea","Raihan","Leon")):
+                      with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError,"invalid official"):
+                          self.run_case("Sword",self.trace(wrong))
+                  with self.assertRaisesRegex(ValueError,"explicit edition"):
+                      self.run_case("combined",self.trace(("Nessa","Bea","Raihan")))
+
+              def test_wyndon_raihan_cannot_consume_hammerlocke_doubles_or_live_outcome(self):
+                  a, b, c = self.trace(("Nessa","Bea","Raihan"))
+                  c1 = c[:3] + ("double",) + c[4:]
+                  c2 = c[:-1] + (True,)
+                  for bad in (c1,c2):
+                      with self.assertRaisesRegex(ValueError,"invalid official"):
+                          self.run_case("Sword",(a,b,bad))
+
+          unittest.main(verbosity=2)
+          PY
