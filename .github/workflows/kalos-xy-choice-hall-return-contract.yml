@@ -1,0 +1,182 @@
+name: Kalos KA20 - X/Y choice and same-chamber Hall return contract
+on:
+  push:
+    branches: [qa/kalos-xy-choice-hall-return-contract]
+    paths: ['.github/workflows/kalos-xy-choice-hall-return-contract.yml']
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-xy-choice-hall-return-contract'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosFlareHQ.rb
+            scripts/regions/KalosFlareEgress.rb
+            scripts/regions/KalosLeagueHall.rb
+            scripts/regions/KalosLeagueDiantha.rb
+          sparse-checkout-cone-mode: false
+      - name: Prove the requested X/Y ordering with the exact local Hall reader and no chamber bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          check() { test "$(git hash-object --no-filters "scripts/regions/$1.rb")" = "$2"; }
+          check KalosFlareHQ 9d4ad2bb4ada0294c817b59a57fb44e7b0d0297e
+          check KalosFlareEgress af14a90af421b977070fbafbe4388f4029a5d226
+          check KalosLeagueHall 3ce954c5b624b3c3f84af35c555ceb1b13c71c3b
+          check KalosLeagueDiantha 43a8b69a3dd8ca751a4cb01756a95f4e8326f4f5
+          grep -q 'lacre da área mais profunda continua fechado' scripts/regions/KalosFlareHQ.rb
+          grep -q 'ala mais profunda permanece lacrada' scripts/regions/KalosFlareEgress.rb
+          ruby --disable-gems - <<'RUBY'
+          # The actual archive and true roster validators are read-only here.
+          # Engine species records, profile/visits and party+PC are fixtures.
+          module Settings
+            MAX_PARTY_SIZE = 6
+          end
+          module GameData
+            module Species
+              def self.try_get(id)
+                %w[CHESPIN XERNEAS YVELTAL].include?(id.to_s) ? id : nil
+              end
+            end
+          end
+          require_relative "scripts/regions/KalosLeagueDiantha"
+          require_relative "scripts/regions/KalosLeagueHall"
+
+          module XYDraft
+            PAIR = [:XERNEAS, :YVELTAL].freeze
+            CHAMBER = :unmounted_geosenge_deep_chamber
+            State = Struct.new(:profile,:selection,:first,:second,keyword_init:true)
+            Context = Struct.new(:profile,:site,:visit,:owned_scene,:perimeter,:hall_local,keyword_init:true)
+            Encounter = Struct.new(:species,:form,:uid,keyword_init:true)
+            Offer = Struct.new(:state,:where,:stage,:foe,:already_owned,keyword_init:true)
+
+            def self.boot(profile)
+              State.new(profile:profile).freeze
+            end
+            def self.scene?(state,ctx)
+              ctx.profile.equal?(state.profile) && ctx.site==CHAMBER && !ctx.visit.nil? &&
+                ctx.owned_scene.equal?(true) && ctx.perimeter.equal?(true)
+            end
+            def self.select(state,ctx,species,confirmed)
+              return nil unless scene?(state,ctx) && state.selection.nil? && confirmed.equal?(true) &&
+                                PAIR.include?(species)
+              State.new(profile:state.profile,selection:species).freeze
+            end
+            def self.slot(state,ctx)
+              return nil unless scene?(state,ctx) && PAIR.include?(state.selection) && !state.second
+              return [:primary,state.selection] if state.first.nil?
+              # Local Hall, not national Hall or winning an unrelated League.
+              # No rule that AZ must already be won: the user's gate is League.
+              return nil if ctx.visit.equal?(state.first[:visit]) ||
+                            !BlueKalosLeagueHall.archive(ctx.hall_local)
+              [:secondary,(PAIR-[state.selection]).fetch(0)]
+            end
+            def self.offer(state,ctx,foe,storage)
+              place=slot(state,ctx)
+              return nil unless place && foe.instance_of?(Encounter) && foe.frozen? &&
+                                foe.species==place[1] && foe.form==0 && foe.uid.instance_of?(Integer) && foe.uid>0 &&
+                                storage.is_a?(Array) && storage.all? { |v| v.instance_of?(Encounter) } &&
+                                storage.none? { |v| v.equal?(foe) || v.uid==foe.uid }
+              Offer.new(state:state,where:ctx,stage:place[0],foe:foe,
+                        already_owned:storage.map(&:uid).freeze).freeze
+            end
+            def self.confirm(state,ctx,offer,native_outcome,retained)
+              # Receipt authorization only: no spawning, capturing, adding,
+              # overwriting, retry timers, engine calls or saves in this test.
+              return nil unless offer.instance_of?(Offer) && state.equal?(offer.state) &&
+                                ctx.equal?(offer.where) && native_outcome.instance_of?(Integer) &&
+                                native_outcome==4 && slot(state,ctx)==[offer.stage,offer.foe.species] &&
+                                !offer.already_owned.include?(offer.foe.uid) && retained.is_a?(Array)
+              rows=retained.select { |v| v.instance_of?(Encounter) && v.uid==offer.foe.uid }
+              return nil unless rows.length==1 && rows.first.equal?(offer.foe) &&
+                                (!state.first || state.first[:uid]!=offer.foe.uid)
+              witness={species:offer.foe.species,uid:offer.foe.uid,visit:ctx.visit}.freeze
+              if offer.stage==:primary
+                State.new(profile:state.profile,selection:state.selection,first:witness).freeze
+              else
+                State.new(profile:state.profile,selection:state.selection,first:state.first,second:witness).freeze
+              end
+            end
+          end
+
+          def check(ok,m)
+            raise m unless ok
+          end
+          def context(p,visit,**patch)
+            XYDraft::Context.new(**{profile:p,site:XYDraft::CHAMBER,visit:visit,owned_scene:true,
+                                    perimeter:true,hall_local:{}}.merge(patch)).freeze
+          end
+          def mon(species,uid,form=0)
+            XYDraft::Encounter.new(species:species,uid:uid,form:form).freeze
+          end
+          def hall(overrides={})
+            payload={"schema"=>1,"source"=>BlueKalosLeagueHall::SOURCE,"az_native_win"=>false,
+                     "party"=>[{"species"=>"CHESPIN","form"=>0,"level"=>52}]}.merge(overrides)
+            {BlueKalosLeagueHall::ARCHIVE=>payload}
+          end
+
+          count=0
+          XYDraft::PAIR.each do |chosen|
+            other=(XYDraft::PAIR-[chosen]).fetch(0)
+            p,visit,fresh=Object.new.freeze,Object.new.freeze,Object.new.freeze
+            c=context(p,visit)
+            start=XYDraft.boot(p)
+            check(!XYDraft.select(start,c,chosen,false) && !XYDraft.select(start,c,chosen,1) &&
+                  !XYDraft.select(start,c,:ZYGARDE,true),"cancel/wrong choice committed")
+            [context(p,visit,owned_scene:false),context(p,visit,perimeter:false),
+             context(p,visit,site: :some_other_cave),context(Object.new,visit)].each do |wrong|
+              check(!XYDraft.select(start,wrong,chosen,true),"unowned chamber/foreign profile selected")
+            end
+            pending=XYDraft.select(start,c,chosen,true)
+            check(start.selection.nil? && !XYDraft.select(pending,c,other,true),"choice rewrote the existing route")
+            first=mon(chosen,11)
+            wrong=mon(other,12)
+            check(!XYDraft.offer(pending,c,wrong,[]) && !XYDraft.offer(pending,c,mon(chosen,11,1),[]) &&
+                  !XYDraft.offer(pending,c,first,[mon(chosen,11)]),"wrong variant or preowned copy offered")
+            ticket=XYDraft.offer(pending,c,first,[])
+            check(ticket && ticket.stage==:primary,"chosen first specimen was not offered")
+            [0,1,2,3,5,true,"4"].each do |unconfirmed|
+              check(XYDraft.confirm(pending,c,ticket,unconfirmed,[first]).nil?,"unretained/KO/escape claimed capture")
+            end
+            check(!XYDraft.confirm(pending,c,ticket,4,[]) && !XYDraft.confirm(pending,c,ticket,4,[mon(chosen,11)]) &&
+                  !XYDraft.confirm(pending,c,ticket,4,[first,mon(chosen,11)]) &&
+                  !XYDraft.confirm(pending,context(p,fresh),ticket,4,[first]),"capture label without exact held object passed")
+            recorded=XYDraft.confirm(pending,c,ticket,4,[first])
+            check(recorded && recorded.first[:species]==chosen && !recorded.second &&
+                  !XYDraft.confirm(recorded,c,ticket,4,[first]),"first receipt missing or duplicated")
+            second=mon(other,22)
+            disallowed=[
+              context(p,fresh),context(p,fresh,hall_local:{"generic_champion"=>true}),
+              context(p,fresh,hall_local:hall({"source"=>"another_region"})),
+              context(p,fresh,hall_local:hall({"party"=>[{"species"=>"FORGED","form"=>0,"level"=>52}]})),
+              context(p,visit,hall_local:hall()),context(p,fresh,site: :another_map,hall_local:hall()),
+              context(Object.new,fresh,hall_local:hall()),context(p,fresh,owned_scene:false,hall_local:hall())
+            ]
+            disallowed.each { |ctx| check(!XYDraft.offer(recorded,ctx,second,[first]),"second bypassed same chamber/Hall") }
+            local=hall()
+            leave=context(p,fresh,hall_local:local)
+            second_ticket=XYDraft.offer(recorded,leave,second,[first])
+            check(second_ticket && second_ticket.stage==:secondary &&
+                  !XYDraft.offer(recorded,leave,mon(chosen,99),[first]),"post-Hall offer repeated the first species")
+            local[BlueKalosLeagueHall::ARCHIVE]["party"]=[]
+            check(!XYDraft.confirm(recorded,leave,second_ticket,4,[first,second]),"stale Hall accepted on return")
+            restored=context(p,Object.new.freeze,hall_local:hall())
+            second_ticket=XYDraft.offer(recorded,restored,second,[first])
+            check(!XYDraft.confirm(recorded,restored,second_ticket,4,[first]) &&
+                   !XYDraft.confirm(recorded,restored,second_ticket,3,[first,second]),"second credited early")
+            done=XYDraft.confirm(recorded,restored,second_ticket,4,[first,second])
+            check(done && done.second[:species]==other && [done.first[:uid],done.second[:uid]].uniq.length==2 &&
+                  !XYDraft.offer(done,restored,second,[first,second]) &&
+                  !XYDraft.confirm(done,restored,second_ticket,4,[first,second]),"repeat awarded a third legendary")
+            count+=1
+          end
+          puts "KALOS_KA20_XY_CHOICE_HALL_SAME_CHAMBER_QA_ONLY orders=#{count} first_choice_locked=true " \
+               "post_hall_return=true foreign_hall_rejected=true retained_native_receipt_fixture=true " \
+               "duplicate_guard=true authentic_map_ids=0 actors_written=0 warps_written=0 saves_written=0 " \
+               "game_launched=false real_ko_or_respawn_policy=false"
+          RUBY
