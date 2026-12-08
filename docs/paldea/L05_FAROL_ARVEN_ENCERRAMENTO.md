@@ -1,0 +1,9 @@
+# Paldea L05 — encontro no farol e desfecho de Arven em Violet (QA isolado)
+
+O diário de **uma partida de Pokémon Violet** registra os cinco Titãs. Eles são cinco recibos distintos, sem impor a ordem da lista: Stony Cliff, Open Sky, Lurking Steel, Quaking Earth e False Dragon. O aviso de Climb foi observado no acampamento do False Dragon, mas não se confunde com o conjunto de cinco, nem com a recuperação: Arven dá parte do sanduíche a Mabosstiff, que é visto levantando e andando.
+
+Depois, Turo chama o jogador ao laboratório no farol de Poco Path. O jogador encontra Arven do lado de fora e Arven abre o laboratório na cena original. **Dentro**, Turo pede por vídeo uma ida futura à Área Zero. **Fora**, Arven propõe e realiza seu próprio desafio de preparo. Após a vitória, ele pede mais dois aliados (um de nível Campeão e outro bom com máquinas); há então a cartela de conclusão da **Path of Legends**. Pedido, luta, vitória e cartela são evidências distintas. Não há nesta prova entrada na Área Zero, abertura de Zero Gate, disponibilidade efetiva do próximo arco ou regra de reunião.
+
+Fontes primárias: [índice do diário Violet de Ai, capítulos com os cinco Titãs](https://game.airis0.com/posts/pokemon-sv-play-archive/) e [Violet 11, do acampamento à cartela, especialmente seções Casseroya e Poco Path](https://game.airis0.com/posts/pokemon-sv-play11/). [Yukisiro Scarlet 180](https://www.yukisirodiary.info/entry/2024/01/14/203924) é corroboração do desfecho, não usado para afirmar a mesma sequência completa em Scarlet.
+
+O comparador recusa uma lista incompleta ou duplicada; não alega ter testado uma tentativa de entrar antes dos cinco em jogo. O conjunto normalizado não prova a possibilidade de todas as ordens. Sem efeitos no motor, map ID, save, inventário, cura de party, geometria/controle, aparelho, publicação ou main.
