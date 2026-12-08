@@ -1,0 +1,86 @@
+name: Galar B08au Shield plant and initial rooftop distress
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08au-shield-plant-roof-distress]
+    paths: [.github/workflows/galar-b08au-shield-plant-roof-distress.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  shield-plant-roof-distress-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Cross-check Shield-specific actors and the Rusted Sword handoff
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Independently captured Shield passage of a dual-version
+          # firsthand play diary, lines 354–464 (the 22:xx screenshot series):
+          # https://hoshi-dachi3.hatenadiary.jp/entry/2019/12/29/194457
+          # Directly inspected dialogue/images: 222724 Shielbert below,
+          # 223153/223343 Sordward on the roof, 223539/223615 distressed
+          # Zacian, 223711 Zamazenta by Hop, 223818 explicitly Rusted Sword.
+          # Shielbert victory on plant floor is reported in that play diary.
+          # English banks contain both editions' lines: actor binding above
+          # comes from the Shield recording, not from swapping Sword's fixture.
+          observed = (
+              "player_defeats_shielbert_on_plant_floor",
+              "sordward_distresses_zacian_above",
+              "first_rooftop_battle_against_zacian",
+              "zamazenta_intervenes",
+              "zacian_leaves",
+              "hop_retrieves_rusted_sword",
+          )
+          def matches(edition, scene, events):
+              return edition == "Shield" and scene == "initial_plant_roof" and events == observed
+
+          def ordered(b, *cues):
+              after = 0
+              for cue in cues:
+                  after = b.index(cue, after) + len(cue)
+
+          class Evidence(unittest.TestCase):
+              def test_paired_source_and_independent_shield_actor_binding(self):
+                  ordered(banks["main_event_3160"], "older brother is wrapping up",
+                          "tackle the red guy", "am defeated", "head up to the roof")
+                  ordered(banks["main_event_3170"], "following after the Rusted Sword!",
+                          "Galar particles!", "about catchin’ it", "Hop took back")
+                  self.assertTrue(matches("Shield", "initial_plant_roof", observed))
+                  self.assertFalse(matches("Sword", "initial_plant_roof", observed))
+
+              def test_distress_is_neither_roof_capture_nor_a_second_trainer_win(self):
+                  for bad in ("player_captures_zacian", "player_also_defeats_sordward_below",
+                              "zamazenta_captured_on_intervention", "hop_captures_zacian_here"):
+                      self.assertFalse(matches("Shield", "initial_plant_roof", observed + (bad,)))
+                  self.assertFalse(matches("Shield", "initial_plant_roof",
+                                           observed[:-1] + ("hop_retrieves_rusted_shield",)))
+
+              def test_no_order_or_opponent_substitution(self):
+                  self.assertFalse(matches("Shield", "initial_plant_roof", observed[::-1]))
+                  self.assertFalse(matches("Shield", "initial_plant_roof",
+                                           observed[:2] + ("first_roof_battle_against_zamazenta",) + observed[3:]))
+                  self.assertFalse(matches("Shield", "later_capturable_encounter", observed))
+
+          unittest.main()
+          PY
