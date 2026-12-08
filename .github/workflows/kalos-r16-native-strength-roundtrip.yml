@@ -1,0 +1,37 @@
+name: Kalos R16 - native Strength interpreter witness
+on:
+  push:
+    branches: [qa/kalos-r16-native-strength-roundtrip]
+    paths:
+      - 'qa/mapid_lab/kalos_r16_native_strength_roundtrip.py'
+      - '.github/workflows/kalos-r16-native-strength-roundtrip.yml'
+permissions:
+  contents: read
+jobs:
+  roundtrip:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-r16-native-strength-roundtrip'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+            tests
+      - name: Validate original interpreter, map-movement ledger and isolated patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/kalos-r16-real-move-XXXXXX")"
+          base=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          get() { curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 45 --max-filesize 2500000 "$1" -o "$tmp/$2"; }
+          get "$base/Data/Scripts.rxdata" Scripts.rxdata
+          python3 -B -m qa.mapid_lab.kalos_r16_native_strength_roundtrip "$tmp/Scripts.rxdata"
+          get "$base/PBS/items.txt" items.txt
+          get "https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" catalog.json
+          python3 -B -m qa.mapid_lab.kalos_r16_fling_source "$tmp" "$tmp/native-bag.rb"
+          ruby tests/kalos_r16_fling_issuer_qa.rb "$tmp/native-bag.rb"
+          ruby tests/kalos_hotel_wing_native_battle_qa.rb "$tmp/catalog.json"
