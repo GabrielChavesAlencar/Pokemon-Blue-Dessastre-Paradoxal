@@ -190,3 +190,26 @@ class DigestRetry(TestCase):
         import json
         opts["owner"] = json.loads((private/cr.OWNER).read_bytes())
         self.assertFalse(migrate(private,download,state_parent,**opts))
+
+
+    def test_digest_bundle_loads_exact_offline_overlay_without_dispatching(self):
+        import ast
+        import base64
+        import importlib.util
+        from hashlib import sha1
+        root = Path(__file__).resolve().parents[2]
+        bundle = root/"downloads/android-mapid/REPARAR-DIGEST-MAPID-ANDROID.py"
+        spec = importlib.util.spec_from_file_location("digest_fixture_bundle",bundle)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        ast.parse(module.RUNNER)
+        for name in ("android_joiplay_digest_retry_plan", "android_joiplay_digest_retry_transaction",
+                     "android_joiplay_digest_retry_session", "android_compiler_output_receipt"):
+            filename = name+".py"
+            checksum, encoded = module.PATCHES[filename]
+            raw = base64.b64decode(encoded,validate=True)
+            self.assertEqual(raw,(Path(__file__).parent/filename).read_bytes())
+            self.assertEqual(sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest(),checksum)
+        self.assertIn("resume_prepared=True",module.RUNNER)
+        self.assertIn('retry = sys.modules[package + "android_joiplay_digest_retry_session"]',module.RUNNER)
+        self.assertNotIn("original=launcher.plain", module.RUNNER)
