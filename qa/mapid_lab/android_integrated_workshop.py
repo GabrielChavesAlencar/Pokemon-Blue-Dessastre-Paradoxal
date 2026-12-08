@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 
-def prepare(tmp, *, termux=False, with_audio=False):
+def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
     if not __debug__:
         raise RuntimeError('execute a oficina sem otimização do Python')
     import json
@@ -19,9 +19,13 @@ def prepare(tmp, *, termux=False, with_audio=False):
     root = Path.cwd().resolve()
     tmp = tmp.resolve(strict=True)
     early_johto = None
+    observed_merge = None
     if termux:
         from qa.mapid_lab.android_integrated_termux_context import verified
         revision=verified(root,tmp)
+        if regional_merged_pbs is not None:
+            from qa.mapid_lab.android_fresh_regional_runtime import read_native_merge_snapshot
+            observed_merge = read_native_merge_snapshot(regional_merged_pbs, Path.home().resolve(strict=True))
         from shutil import which
         tar=which('bsdtar')
         if not tar:
@@ -36,6 +40,8 @@ def prepare(tmp, *, termux=False, with_audio=False):
         early_johto = acquire_verified_termux_johto()
         subprocess.run([sys.executable,root/'scripts/regions/ensure_source.py'],check=True,timeout=900)
     else:
+        if regional_merged_pbs is not None:
+            raise ValueError('a captura nativa privada requer uma oficina Termux dedicada')
         runner=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
         assert sys.platform=='linux' and tmp.parent==runner and root==Path(os.environ['GITHUB_WORKSPACE']).resolve()
         revision=os.environ['GITHUB_SHA']
@@ -390,6 +396,24 @@ def prepare(tmp, *, termux=False, with_audio=False):
         require(p.is_file() and not p.is_symlink() and p.resolve(strict=True)==p,
                 'missing or linked private runtime input: '+rel)
         return p.read_bytes()
+    merged = None
+    if observed_merge is not None:
+        from qa.mapid_lab.android_fresh_regional_runtime import FRESH_RUNTIME_PATHS, derive_merged_pbs
+        from qa.mapid_lab.android_joiplay_decades_preload import PATH as PRELOAD, PRELOAD as PRELOAD_BYTES, verify
+        merged, repaired = derive_merged_pbs(checked_read, observed_merge)
+        preload = mounted/PRELOAD
+        if preload.exists() or preload.is_symlink():
+            verify(checked_read(PRELOAD))
+        else:
+            with preload.open('xb') as out:
+                out.write(PRELOAD_BYTES)
+        # Each old/native pair was matched before changing these private inputs.
+        for rel, data in sorted(merged.items()):
+            checked_read(rel)
+            with (mounted/rel).open('wb') as out:
+                out.write(data)
+        scope |= FRESH_RUNTIME_PATHS
+        print('MAPID_ANDROID_FRESH_DERIVED_PBS_OK files=6 sos_repairs='+str(repaired), flush=True)
     normal=checked_read(ARCHIVE)
     source={'schema':RUNTIME_SOURCE_SCHEMA,'channel':CHANNEL,'revision':revision,'baseline_ids':sorted(projected),
             'files':{rel:record(checked_read(rel)) for rel in sorted(scope)},'plugin_bindings':bindings}
@@ -403,6 +427,9 @@ def prepare(tmp, *, termux=False, with_audio=False):
     compiler, request, dirname=render(normal,ids,scope_digest,nonce,before_outputs=before_outputs)
     owner={'schema':2,'channel':CHANNEL,'nonce':nonce,'scope_digest':scope_digest,'compiler':record(compiler),
            'before_outputs':before_outputs}
+    if merged is not None:
+        from qa.mapid_lab.android_fresh_regional_runtime import LEDGER, attach_fresh_compiler
+        owner, compiler = attach_fresh_compiler(source, owner, compiler, merged, LEDGER.read_bytes())
     validate_owner(source,owner)
     normal_out=tmp/'ordinary-archive.rxdata'
     with normal_out.open('xb') as out:
@@ -428,5 +455,7 @@ if __name__ == '__main__':
     parser.add_argument('workshop',type=Path)
     parser.add_argument('--termux',action='store_true')
     parser.add_argument('--audio',action='store_true')
+    parser.add_argument('--regional-merged-pbs', type=Path)
     args=parser.parse_args()
-    prepare(args.workshop,termux=args.termux,with_audio=args.audio or args.termux)
+    prepare(args.workshop,termux=args.termux,with_audio=args.audio or args.termux,
+            regional_merged_pbs=args.regional_merged_pbs)
