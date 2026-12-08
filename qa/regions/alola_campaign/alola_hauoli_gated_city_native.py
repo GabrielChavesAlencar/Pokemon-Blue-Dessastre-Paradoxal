@@ -19,6 +19,7 @@ from stage import serialize
 
 CASE="ALOLA_AL01AI_NATIVE_HAUOLI_CITY_ENTRY_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
+STOCK_COUNT=385
 
 
 def blank_probe_sprite(path):
@@ -85,7 +86,7 @@ def main():
     original_data=original/"Data"
     original_hash=snap(original_data)
     protected={n:sha(original_data/n) for n in ("MapInfos.rxdata","Tilesets.rxdata","Scripts.rxdata")}
-    require(len(original_hash)==385,"Decades/Kanto baseline mismatch")
+    require(len(original_hash)==STOCK_COUNT,"Decades/Kanto baseline mismatch")
     start=loads((original_data/"System.rxdata").read_bytes()).attrs["@start_map_id"]
     start_map=loads((original_data/f"Map{start:03}.rxdata").read_bytes())
     slot=start_map.attrs["@tileset_id"] # valid metadata pointer only; no tiles from it are placed
@@ -139,8 +140,10 @@ def main():
     infos=data/"MapInfos.rxdata"
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
-    require(set(stock)==set(original_hash) and len(old)==207 and
-            not ({6000,6001,6010,6027,6028,6029,6030,6031}&set(old)), "an existing owner would be replaced")
+    require(set(stock)==set(original_hash),"Kanto and Decades inventory changed in the scratch boot")
+    require(len(old)==STOCK_COUNT,f"unexpected stock map index count: {len(old)}")
+    clashes={6000,6001,6010,6027,6028,6029,6030,6031}&set(old)
+    require(not clashes,f"an existing owner would be replaced: {sorted(clashes)}")
     ledger=read_json(LAB/"alola_lab_candidate.json")
     refs={row["id"]:row for row in ledger["maps"]}
     school=read_json(LAB/"alola_trainers_school_layout.json")

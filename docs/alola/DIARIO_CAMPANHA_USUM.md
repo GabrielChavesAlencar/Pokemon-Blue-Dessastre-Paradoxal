@@ -242,3 +242,5 @@ AL01ah aprovada no [Windows #48036900503](https://github.com/GabrielChavesAlenca
 ### AL01ai — portão de ensaio com chegada na Hau’oli composta
 
 Repete o portão condicionado com o terreno autêntico de Kanto no 6001 de quatro setores, não com um quadro vazio. Prova duas recusas, orientação e coordenada na chegada, borda externa fechada e o primeiro passo real em direção à cidade. Escola, casa e mapa do inicial permanecem cenários neutros para o ensaio; o portão definitivo ainda não está no 6010. Nenhuma mudança na campanha distribuída, alocação de ID, Ride, embarque, persistência ou escrita em saves.
+
+O primeiro [Windows #48042459979](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48042459979) parou antes de montar Alola: a guarda do índice ainda esperava os 207 mapas da base neutra anterior, embora o novo ensaio use Decades + Kanto (385 mapas). A revisão usa a mesma contagem esperada na cópia e no índice, mantém os testes de pertencimento e de conflito de MapIDs separados, e não muda geometria ou condições de história. A chegada ao 6001 composto ainda depende da nova prova.
