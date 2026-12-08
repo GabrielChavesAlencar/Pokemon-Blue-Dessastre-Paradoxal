@@ -1,0 +1,29 @@
+name: Paldea S11 Caph Carmen and first Barrage evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s11-caph-carmen-first-barrage]
+    paths: ['.github/workflows/paldea-s11-caph-carmen-first-barrage.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s11_caph_carmen_barrage.py
+            /qa/mapid_lab/test_paldea_s11_caph_carmen_barrage.py
+      - name: Check exact scope and first Caph gate to Barrage evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 0a53e41f9699f56abe0f95c696123f65e5918d08 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s11-caph-carmen-first-barrage.yml' 'docs/paldea/S11_CAPH_CARMEN_E_PRIMEIRO_BARRAGE.md' 'qa/mapid_lab/paldea_s11_caph_carmen_barrage.py' 'qa/mapid_lab/test_paldea_s11_caph_carmen_barrage.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s11_caph_carmen_barrage
+          test -z "$(git status --porcelain)"
