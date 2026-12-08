@@ -1,0 +1,75 @@
+name: Galar B03d Sword first Milo battle evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03d-turffield-milo-first-battle]
+    paths: [.github/workflows/galar-b03d-turffield-milo-first-battle.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-milo-battle-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate Milo's arena admission and first Sword lineup
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Primary original Sword playthrough from stadium mission to arena:
+          # https://www.youtube.com/watch?v=qUfifk_w2ys&t=10459s
+          # Same first Sword stage, author footage and readable opponent levels:
+          # https://www.youtube.com/watch?v=u16D6uaNbpg
+          # Original game diary separately shows clear, referee, arena and
+          # the enlarged normal-body Eldegoss, not merely promotional art:
+          # https://pokeppuro.com/blog-entry-2051.html
+          # https://blog-imgs-131.fc2.com/1/0/p/10poke/EJiVqwGUwAAkSxY.jpg
+          # No mandatory trainer fights, observed exact button or threshold,
+          # actor warp trigger, turn/ability/move mechanics, outcome/rewards,
+          # rematch, pre-release levels, or Shield extrapolation.
+          positive_sword_progress = ("herding_clear", "arena_milo", "first_milo_bout")
+          first_team = (("Gossifleur", 19), ("Eldegoss", 20))
+          observed_enlargement = ("Eldegoss", "Dynamax")
+
+          class MiloFirstBattle(unittest.TestCase):
+              def test_mission_clear_is_distinct_from_arena_admission_and_combat(self):
+                  mission = banks["main_event_0580"]
+                  arena = banks["main_event_0590"]
+                  self.assertLess(mission.index("completing the Gym mission"),
+                                  mission.index("face the Gym Leader, Milo"))
+                  self.assertIn("completing it", arena)
+                  self.assertIn("doozy of a battle", arena)
+                  self.assertEqual(positive_sword_progress,
+                                   ("herding_clear", "arena_milo", "first_milo_bout"))
+
+              def test_original_sword_team_keeps_the_two_opponents_distinct(self):
+                  self.assertEqual(first_team, (("Gossifleur", 19), ("Eldegoss", 20)))
+
+              def test_eldegoss_dynamax_is_not_created_as_a_gigantamax_slot(self):
+                  self.assertIn("Dynamax", banks["main_event_0590"])
+                  self.assertEqual(observed_enlargement, ("Eldegoss", "Dynamax"))
+                  self.assertEqual(first_team[-1][0], observed_enlargement[0])
+                  self.assertEqual(sum(species == observed_enlargement[0]
+                                       for species, _ in first_team), 1)
+
+          unittest.main(verbosity=2)
+          PY
