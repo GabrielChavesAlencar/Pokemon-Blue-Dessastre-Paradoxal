@@ -61,7 +61,7 @@ def mounted_preview(tmp, seven, author, mesa=None):
     gift_report,gift_map=audit(game,before,with_bytes=True)
     print("UNOVA_WINDOWS_DIRECT_GIFT_PROPOSAL_OK",json.dumps(gift_report,sort_keys=True),flush=True)
     from mapid_bianca_profile import event_inventory
-    claims=other_claims(ROOT/"game")|other_claims(game)|{4047}
+    real_claims=other_claims(ROOT/"game")|other_claims(game)
     doors={}
     for i in sorted(ids):
         raw=read(game,f"Data/Map{i:03d}.rxdata")
@@ -71,7 +71,8 @@ def mounted_preview(tmp, seven, author, mesa=None):
         if i in original.OPENING:
             doors[i]=event_inventory(world)
         targets,_=static_transfer_targets(page for ev in world.attrs["@events"].values() for page in ev.attrs["@pages"])
-        claims.update(targets)
+        real_claims.update(targets)
+    claims=real_claims|{4047}
     need(sum(map(len,doors.values()))==12 and BIANCA not in claims,"preexisting Unova doors or claims changed")
     frlg=(ROOT/".blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
     src_idx=read(game,INDEX)
@@ -80,6 +81,9 @@ def mounted_preview(tmp, seven, author, mesa=None):
     selected,scope=seal_source_delta(src_idx,delta,record,read(frlg,record["asset"]["source_member"]),
                                      names,opt_in=OPTION)
     need(record["unchanged_non_unova"]==984 and len(record["new_passages"])==2,"unexpected montage scope")
+    from qa.mapid_lab.unova_windows_route2_proposal import audit as audit_route2
+    candidate_route2=audit_route2(game,author,selected[INDEX],selected[TILESETS],real_claims)
+    print("UNOVA_WINDOWS_ROUTE2_AUTHENTIC_993_PROPOSAL_OK",json.dumps(candidate_route2,sort_keys=True),flush=True)
     start=(PLUGIN/"RegionStart.rb").as_posix()
     travel=(PLUGIN/"RegionTravel.rb").as_posix()
     old_start=read(game,start)
