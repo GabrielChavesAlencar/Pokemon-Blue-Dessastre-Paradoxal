@@ -157,6 +157,11 @@ class PostcompilePlan(unittest.TestCase):
             self.plan()
         p.unlink()
         self.rebind_transport("logs.txt", b"not a deliverable")
+        with self.assertRaisesRegex(ValueError, "protected asset path"):
+            self.plan()
+        self.transport.pop("logs.txt")
+        p.unlink()
+        self.rebind_transport("Data/blue-android-runtime.txt", b"not a deliverable")
         with self.assertRaisesRegex(ValueError, "cannot enter the export"):
             self.plan()
 
