@@ -141,3 +141,26 @@ end
         bad = dict(public,**{"Data/encounters.dat":b"not the native data"})
         with self.assertRaisesRegex(ValueError,"does not match its receipt"):
             plan(b.source,owner,files,journal,inputs,bad,observed=probe)
+
+
+    def test_offline_bundle_uses_exact_regional_code(self):
+        import ast
+        import base64
+        import importlib.util
+        from hashlib import sha1
+        root = Path(__file__).resolve().parents[2]
+        bundle = root/"downloads/android-mapid/REPARAR-PBS-REGIONAL-MAPID-ANDROID.py"
+        spec = importlib.util.spec_from_file_location("test_regional_bundle",bundle)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        ast.parse(module.RUNNER)
+        for name in ("android_native_regional_pbs", "android_native_regional_pbs_archive",
+                     "android_native_regional_retry_plan", "android_native_regional_retry_session",
+                     "android_joiplay_digest_retry_session"):
+            filename = name+".py"
+            checksum, encoded = module.PATCHES[filename]
+            raw = base64.b64decode(encoded,validate=True)
+            self.assertEqual(raw,(Path(__file__).parent/filename).read_bytes())
+            self.assertEqual(sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest(),checksum)
+        self.assertIn("resume_prepared=True",module.RUNNER)
+        self.assertIn('retry = sys.modules[package + "android_native_regional_retry_session"]',module.RUNNER)
