@@ -1,4 +1,4 @@
-"""B08k observational contract: post-Oleana hotel morning versus Finals desk.
+"""B08k observational contract: post-Oleana hotel evening versus Finals desk.
 
 First-hand gameplay captures before and after the episode boundary:
 https://www.youtube.com/watch?v=mF0TQeVN8wo
@@ -7,9 +7,11 @@ https://www.youtube.com/watch?v=PNWyhs0sedE
 Corroborating source summaries:
 https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_17
 https://www.thonky.com/pokemon-sword-shield/champion-cup-finals
-Hotel morning/staff greeting are not the actual check-in. Hop at the
+Hotel evening/staff greeting are not the actual check-in. Hop at the
 stairs, approach/staff interaction at the stadium desk, and locker room
-arrival are separate observations. Evidence does not authorize an
+arrival are separate observations. Original English event 1670 opens at the
+next story evening (B08ae source-text audit), not the device clock. Evidence
+does not authorize an
 automatic route, real-time wait, assumed escort choice, save policy,
 challenge result, or activation of the Finals. All data below is synthetic.
 """
@@ -27,7 +29,7 @@ from galar_postwick_pilot import check
 from galar_route05 import read
 
 EXPECTED = (
-    ("rondelands_story_hotel","next_story_morning","hotel"),
+    ("rondelands_story_hotel","next_story_evening","hotel"),
     ("rondelands_story_hotel","league_staff_greeting_with_hop","league_staff"),
     ("wyndon_stadium_forecourt","hop_at_stairs_seen","hop"),
     ("wyndon_stadium_public_desk","finals_checkin_observed","stadium_reception"),
@@ -59,7 +61,7 @@ def audit(attempt, first_floor, ascent, rooftop, sequence):
         check((obs.place,obs.event,obs.participant)==wanted,
               "wrong location, actor, order or later gate; hotel is not stadium check-in")
     return {"marker":"MAPID_GALAR_B08K_WYNDON_RETURN_AND_FINALS_DESK_SOURCE_OK",
-            "observations":len(EXPECTED),"post_oleana_same_attempt":True,"morning_is_story_relative":True,
+            "observations":len(EXPECTED),"post_oleana_same_attempt":True,"story_evening_is_narrative_only":True,
             "separate_hotel_and_stadium_stages":True,"manual_desk_observation_required":True,
             "locker_arrival_observed":True,"automatic_route_verified":False,"escort_choice_verified":False,
             "registration_applied":False,"locker_opened":False,"cup_advanced":False,"battles_started":0,
@@ -108,7 +110,12 @@ class Contract(unittest.TestCase):
         self.wrong(3,"hotel is not stadium check-in",place="rondelands_story_hotel",participant="league_staff")
 
     def test_not_a_realtime_or_generic_day_transition(self):
-        self.wrong(0,"wrong location",event="device_clock_next_day")
+        for event in ("next_story_morning","device_clock_next_day","elapsed_24_hours"):
+            with self.subTest(event=event):
+                self.wrong(0,"wrong location",event=event)
+        self.seq=fixtures()[-1]
+        self.assertTrue(self.run_case()["story_evening_is_narrative_only"])
+        self.assertNotIn("morning_is_story_relative",self.run_case())
 
     def test_preregistration_locker_shortcut_fails(self):
         a=list(self.seq)
