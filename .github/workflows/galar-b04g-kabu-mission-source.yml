@@ -1,0 +1,69 @@
+name: Galar B04g - Kabu mission source-only
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b04g-kabu-mission-source']
+    paths: ['.github/workflows/galar-b04g-kabu-mission-source.yml']
+permissions:
+  contents: read
+jobs:
+  source-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify original Sword text against bounded mission contract
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Galar B04g: source-only for Sword 1.3.0. No gameplay, source assets or bindings."""
+          from hashlib import sha256
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword source size/hash mismatch")
+          lines = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return lines[n - 1].casefold()
+
+          class SourceProof(unittest.TestCase):
+              def test_gate_and_scoring(self):
+                  self.assertEqual(row(10268), "text file : main_event_0780")
+                  self.assertRegex(row(10271), r"earn five points.*one point for defeating.*tall grass.*two points for catching.*other trainers.*battles")
+                  self.assertRegex(row(10278), r"five points.*defeating.*one point.*catching.*two")
+                  self.assertRegex(row(10301), r"four points.*one more")
+                  self.assertRegex(row(10304), r"target.*wild pokémon.*other trainers")
+
+              def test_exact_target_from_authentic_awards(self):
+                  words = {"one": 1, "two": 2, "five": 5}
+                  rules = re.search(r"earn (five) points.*(one) point for defeating.*(two) points for catching", row(10271))
+                  self.assertIsNotNone(rules)
+                  target, defeated, caught = map(words.__getitem__, rules.groups())
+                  self.assertEqual(caught + caught, target - 1)
+                  self.assertEqual(caught + caught + defeated, target)
+
+              def test_reminder_and_withdraw_are_distinct(self):
+                  self.assertRegex(row(10275), r"what.*mission")
+                  self.assertRegex(row(10276), r"withdraw")
+                  self.assertRegex(row(10279), r"withdraw.*start over.*sure")
+                  self.assertRegex(row(10280), r"next attempt")
+
+              def test_clear_then_battle_then_badge_and_next_direction(self):
+                  self.assertRegex(row(10281), r"clear.*gym mission")
+                  self.assertRegex(row(10282), r"next.*facing kabu.*fire gym")
+                  self.assertEqual(row(10311), "text file : main_event_0790")
+                  self.assertRegex(row(10317), r"fire badge.*proof.*defeated")
+                  self.assertEqual(row(10323), "text file : main_event_0800")
+                  self.assertRegex(row(10326), r"gym badges.*grass, water, and fire")
+                  self.assertRegex(row(10328), r"wild area.*hammerlocke")
+
+          unittest.main(verbosity=2)
+          PY
+      - name: State intentionally narrow coverage
+        run: echo 'Sword text only. Shield parity, overflow, KO credit by competitors, UI flags, and runtime not tested.'
