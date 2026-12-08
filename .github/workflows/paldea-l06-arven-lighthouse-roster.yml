@@ -1,0 +1,39 @@
+name: Paldea L06 Lighthouse Arven roster evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-l06-arven-lighthouse-roster]
+    paths: ['.github/workflows/paldea-l06-arven-lighthouse-roster.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_l06_arven_lighthouse_roster.py
+            /qa/mapid_lab/test_paldea_l06_arven_lighthouse_roster.py
+            /qa/mapid_lab/paldea_l05_lighthouse_arven_closure.py
+            /qa/mapid_lab/test_paldea_l05_lighthouse_arven_closure.py
+            /qa/mapid_lab/paldea_l04_false_dragon_climb.py
+            /qa/mapid_lab/test_paldea_l04_false_dragon_climb.py
+            /qa/mapid_lab/paldea_l03_quaking_earth_glide.py
+            /qa/mapid_lab/test_paldea_l03_quaking_earth_glide.py
+            /qa/mapid_lab/paldea_l02_witnessed_titan_abilities.py
+            /qa/mapid_lab/test_paldea_l02_witnessed_titan_abilities.py
+            /qa/mapid_lab/paldea_l01_klawf_first_titan.py
+            /qa/mapid_lab/test_paldea_l01_klawf_first_titan.py
+      - name: Check exact changed scope and test primary comparisons
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 68c05b7286d30b1ecffad05db6e43405fb5470fc HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-l06-arven-lighthouse-roster.yml' 'docs/paldea/L06_TIME_ARVEN_FAROL.md' 'qa/mapid_lab/paldea_l06_arven_lighthouse_roster.py' 'qa/mapid_lab/test_paldea_l06_arven_lighthouse_roster.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_l01_klawf_first_titan test_paldea_l02_witnessed_titan_abilities test_paldea_l03_quaking_earth_glide test_paldea_l04_false_dragon_climb test_paldea_l05_lighthouse_arven_closure test_paldea_l06_arven_lighthouse_roster
+          test -z "$(git status --porcelain)"
