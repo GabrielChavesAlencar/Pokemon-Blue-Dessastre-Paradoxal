@@ -1,0 +1,35 @@
+name: Paldea A14d first Elite Larry evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-a14d-league-larry-handoff]
+    paths: ['.github/workflows/paldea-a14d-league-larry-handoff.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a14d_league_larry_handoff.py
+            /qa/mapid_lab/test_paldea_a14d_league_larry_handoff.py
+            /qa/mapid_lab/paldea_a14a_league_assessment.py
+            /qa/mapid_lab/test_paldea_a14a_league_assessment.py
+            /qa/mapid_lab/paldea_a14b_first_rika_battle.py
+            /qa/mapid_lab/test_paldea_a14b_first_rika_battle.py
+            /qa/mapid_lab/paldea_a14c_league_poppy_handoff.py
+            /qa/mapid_lab/test_paldea_a14c_league_poppy_handoff.py
+      - name: Check scope and regress Paldea League evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 136dfbec90dbaae9edfdbc1be345c19c18470148 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-a14d-league-larry-handoff.yml' 'docs/paldea/A14D_LIGA_PASSAGEM_POPPY_LARRY.md' 'qa/mapid_lab/paldea_a14d_league_larry_handoff.py' 'qa/mapid_lab/test_paldea_a14d_league_larry_handoff.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_a14a_league_assessment test_paldea_a14b_first_rika_battle test_paldea_a14c_league_poppy_handoff test_paldea_a14d_league_larry_handoff
+          test -z "$(git status --porcelain)"
