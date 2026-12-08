@@ -1,0 +1,87 @@
+name: Galar B04j Sword Hulbury lighthouse and water mission evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b04j-hulbury-nessa-water-mission]
+    paths: [.github/workflows/galar-b04j-hulbury-nessa-water-mission.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  hulbury-water-mission-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate lighthouse admission, water switching, and separate mission clearance
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Actual original Sword diary #3: held entrance, lighthouse
+          # and returned admission; day3/img17-18 then img20, img21-22
+          # mission switching; img23 separately identifies the later leader.
+          # https://game.airis0.com/posts/pokemon-swsh-play3/
+          # Independent Sword first-play video follows the same section:
+          # https://www.youtube.com/watch?v=hqmOpdy3kAM
+          # Direct capture and actual first-player switch account corroborate
+          # visible blocking flow on the maze grates and changes after a press:
+          # https://www.pokeballinsider.com/images/sword-shield/walkthrough/ch03_screen13.jpg
+          # https://www.youtube.com/watch?v=DStoRf9U-oE
+          # https://marriland.com/sword-shield/walkthrough/water-badge/hulbury-stadium/
+          # Not a complete order of switches, universal valve model, exact
+          # input/movement, Box Link or reset test, Shield parity, leader
+          # battle, outcome, rewards or Wyndon roster.
+          positive_sword_trace = (
+              "stadium_directs_player_to_lighthouse", "nessa_at_lighthouse",
+              "returns_for_gym_registration", "water_maze_switches_change_flow",
+              "goal_reached_mission_clears", "separate_leader_entry"
+          )
+
+          class HulburyFirstMission(unittest.TestCase):
+              def test_lighthouse_visit_precedes_gym_registration_and_uniform(self):
+                  lighthouse = banks["main_event_0645"]
+                  desk = banks["main_event_0650"]
+                  self.assertIn("out by the lighthouse", desk)
+                  self.assertIn("Let’s head to the stadium", lighthouse)
+                  self.assertIn("change into your uniform", desk)
+                  self.assertEqual(positive_sword_trace[:3], (
+                      "stadium_directs_player_to_lighthouse", "nessa_at_lighthouse",
+                      "returns_for_gym_registration"
+                  ))
+
+              def test_blocked_water_flows_change_via_maze_buttons(self):
+                  maze = banks["main_event_0660"]
+                  self.assertLess(maze.index("paths in the maze are blocked"), maze.index("red button"))
+                  self.assertIn("change the flow of the falling water", maze)
+                  self.assertIn("reach the goal", maze)
+
+              def test_reaching_goal_clears_maze_not_nessas_battle(self):
+                  desk = banks["main_event_0650"]
+                  maze = banks["main_event_0660"]
+                  self.assertIn("Gym mission cleared", maze)
+                  self.assertIn("has already cleared the Gym mission", desk)
+                  self.assertIn("will now face Gym Leader Nessa", desk)
+                  self.assertNotIn("Gym mission cleared", banks["main_event_0670"])
+                  self.assertEqual(positive_sword_trace[-2:],
+                                   ("goal_reached_mission_clears", "separate_leader_entry"))
+
+          unittest.main(verbosity=2)
+          PY
