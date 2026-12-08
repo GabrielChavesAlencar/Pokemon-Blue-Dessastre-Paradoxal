@@ -67,3 +67,53 @@ class TestStableNativeOutput(unittest.TestCase):
             r=subprocess.run(["ruby","-e",driver+REPLACEMENT,str(pointer)],capture_output=True,timeout=20)
             self.assertNotEqual(r.returncode,0)
             self.assertIn(b"not a direct regular file",r.stderr)
+
+
+    def test_specific_stopped_output_never_counts_as_receipt(self):
+        from qa.mapid_lab.android_compiler_output_types import STATIC_AUDITED
+        from qa.mapid_lab.android_integrated_compile_receipt import ENGINE_REQUEST,ERROR,OUTPUT,RECEIPT,STAGE,record
+        from qa.mapid_lab.android_native_stable_retry import EXPECTED,require_known_stopped_output
+        from qa.mapid_lab.test_android_compiler_output_receipt import sample
+        p={rel:sample(rel,2) for rel in STATIC_AUDITED}
+        e=(b"Section404:317:in \x60block (2 levels) in mainFunctionDebug': Android output changed: Data/messages_game.dat (RuntimeError)\n"
+           b"\tfrom Section404:309:in \x60open'\n")
+        p.update({STAGE:b"geography",ENGINE_REQUEST:None,ERROR:e,OUTPUT:None,RECEIPT:None})
+        known={k:record(p[k]) for k in EXPECTED}
+        require_known_stopped_output({},p,known)
+        with self.assertRaisesRegex(ValueError,"differs from the observed"):
+            require_known_stopped_output({},p)
+        for key,value,reason in (
+            (RECEIPT,b"not a receipt","before writing a receipt"),
+            (ERROR,e.replace(b"messages_game",b"messages_core"),"specific Android messages"),
+            ("Data/map_metadata.dat",sample("Data/map_metadata.dat",3),"differs from the observed"),
+        ):
+            with self.assertRaisesRegex(ValueError,reason):
+                require_known_stopped_output({},dict(p,**{key:value}),known)
+
+    def test_patch_changes_only_reader_in_existing_regional_compiler(self):
+        from qa.mapid_lab.android_integrated_compile_receipt import ARCHIVE,record
+        from qa.mapid_lab.android_integrated_script_bridge import entries
+        from qa.mapid_lab.android_joiplay_anchored_directory import rebind_exact_archive
+        from qa.mapid_lab.android_joiplay_sos_native_merge_archive import seal_merged_archive
+        from qa.mapid_lab.android_native_regional_pbs import PATHS
+        from qa.mapid_lab.android_native_regional_pbs_archive import patch_regional_archive
+        from qa.mapid_lab.android_native_stable_output import MARKER,OLD,patch_stable_output
+        from qa.mapid_lab.test_android_integrated_postcompile_v2 import OwnedCompilerV2
+        f=OwnedCompilerV2()
+        self.addCleanup(f.doCleanups)
+        f.setUp()
+        b=f.f.base
+        n=b.owner["nonce"]
+        stock=seal_merged_archive(rebind_exact_archive((b.root/ARCHIVE).read_bytes(),n),n)
+        bo=dict(b.owner,compiler=record(stock))
+        owner,old=patch_regional_archive(b.source,bo,stock,{k:record(k.encode()) for k in PATHS})
+        next_owner,new=patch_stable_output(b.source,owner,old)
+        self.assertEqual(next_owner,dict(owner,compiler=record(new)))
+        self.assertEqual([r[1] for r,s in zip(entries(old),entries(new)) if r!=s],[b"Main"])
+        main=next(r[2] for r in entries(new) if r[1]==b"Main")
+        self.assertIn(MARKER,main)
+        self.assertNotIn(OLD.encode(),main)
+        self.assertIn(b"BLUE_MAPID_ANDROID_EXACT_REGIONAL_PBS",main)
+        syntax=subprocess.run(["ruby","-c"],input=b"def mainFunctionDebug\n"+main+b"\nend\n",
+                              capture_output=True,timeout=15)
+        self.assertEqual((syntax.returncode,syntax.stdout),(0,b"Syntax OK\n"))
