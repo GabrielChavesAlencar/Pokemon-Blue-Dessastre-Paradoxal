@@ -1,0 +1,92 @@
+name: Galar B04l Sword first Nessa victory and Hulbury handoff evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b04l-nessa-first-victory-handoff]
+    paths: [.github/workflows/galar-b04l-nessa-first-victory-handoff.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  hulbury-nessa-first-victory-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Separate the pitch badge, reception rewards and later story gifts
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Evidence from original final-release Sword gameplay:
+          # https://www.youtube.com/watch?v=bJdkE7y6Kjk
+          # https://www.youtube.com/watch?v=AMEYudLW6x0&t=998s (TM36 capture)
+          # https://marriland.com/sword-shield/walkthrough/water-badge/hulbury-stadium/
+          # Sword play diary, award and story screenshots (img27, img29, img36):
+          # https://game.airis0.com/posts/pokemon-swsh-play3/
+          # Text banks authenticate distinct speakers/scenes. Pop-up names and
+          # documented locations come from captures/play logs, not these banks.
+          # The later story is one observed route, not an obligatory gate.
+          gym = (("pitch", "Nessa", "Water Badge"),
+                 ("reception", "attendant", "TM36 Whirlpool"),
+                 ("reception", "attendant", "Water Uniform"))
+          story_handoff = (("stadium exterior", "Oleana", "Rose League Card"),
+                           ("Captain's Table", "Sonia", "TM79 Retaliate"))
+
+          class NessaFirstVictory(unittest.TestCase):
+              def test_badge_is_after_defeat_not_maze_clear_or_lobby(self):
+                  venue = banks["main_event_0670"]
+                  mission = banks["main_event_0660"]
+                  loss = next(line for line in venue.splitlines() if "How can this be" in line)
+                  badge = next(line for line in venue.splitlines() if "this Gym Badge" in line)
+                  for line in (loss, badge):
+                      self.assertIn("[VAR 0114(000F)]", line)
+                  self.assertLess(venue.index(loss), venue.index(badge))
+                  self.assertNotIn("this Gym Badge", mission)
+                  self.assertEqual(gym[0], ("pitch", "Nessa", "Water Badge"))
+
+              def test_reception_awards_not_pitch_or_sonia(self):
+                  venue = banks["main_event_0670"]
+                  for token in ("commemorative TM", "replica of Nessa’s uniform"):
+                      line = next(line for line in venue.splitlines() if token in line)
+                      self.assertNotIn("[VAR 0114(000F)]", line)
+                      self.assertGreater(venue.index(line), venue.index("this Gym Badge"))
+                  self.assertEqual(gym[1:], (("reception", "attendant", "TM36 Whirlpool"),
+                                             ("reception", "attendant", "Water Uniform")))
+
+              def test_oleana_and_sonia_handoffs_belong_to_separate_story_scenes(self):
+                  venue = banks["main_event_0670"]
+                  invitation = banks["main_event_0680"]
+                  meal = banks["main_event_0690"]
+                  oleana = next(line for line in invitation.splitlines()
+                                if "one of his League Cards" in line)
+                  sonia = next(line for line in meal.splitlines() if "TM as a reward" in line)
+                  self.assertIn("Captain’s Table", oleana)
+                  self.assertIn("[VAR 0114(0007)]", oleana)
+                  self.assertIn("[VAR 0114(000B)]", sonia)
+                  self.assertNotIn("one of his League Cards", venue)
+                  self.assertNotIn("TM as a reward", venue)
+                  self.assertEqual(story_handoff, (
+                      ("stadium exterior", "Oleana", "Rose League Card"),
+                      ("Captain's Table", "Sonia", "TM79 Retaliate")))
+                  self.assertTrue(set(x[2] for x in gym).isdisjoint(x[2] for x in story_handoff))
+
+          unittest.main(verbosity=2)
+          PY
