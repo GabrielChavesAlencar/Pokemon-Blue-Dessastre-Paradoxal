@@ -117,3 +117,25 @@ class TestStableNativeOutput(unittest.TestCase):
         syntax=subprocess.run(["ruby","-c"],input=b"def mainFunctionDebug\n"+main+b"\nend\n",
                               capture_output=True,timeout=15)
         self.assertEqual((syntax.returncode,syntax.stdout),(0,b"Syntax OK\n"))
+
+
+    def test_exact_offline_bundle(self):
+        import ast
+        import base64
+        import importlib.util
+        from hashlib import sha1
+        root=Path(__file__).resolve().parents[2]
+        target=root/"downloads/android-mapid/REPARAR-LEITURA-MAPID-ANDROID.py"
+        spec=importlib.util.spec_from_file_location("stable_native_fixture",target)
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        ast.parse(module.RUNNER)
+        for name in ("android_native_regional_retry_plan","android_native_stable_output","android_native_stable_retry"):
+            file=name+".py"
+            checksum, encoded=module.PATCHES[file]
+            raw=base64.b64decode(encoded,validate=True)
+            self.assertEqual(raw,(Path(__file__).parent/file).read_bytes())
+            self.assertEqual(sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest(),checksum)
+        self.assertIn('retry = sys.modules[package + "android_native_stable_retry"]',module.RUNNER)
+        self.assertIn("resume_prepared=True",module.RUNNER)
+        self.assertNotIn("RECEIPT.write",module.RUNNER)
