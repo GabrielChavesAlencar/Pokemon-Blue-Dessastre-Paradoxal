@@ -1,0 +1,86 @@
+name: Galar B06m - Shield Allister arena and observed roster
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b06m-stow-shield-allister-battle']
+    paths: ['.github/workflows/galar-b06m-stow-shield-allister-battle.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify reviewed Shield appearances and original introduction
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Shield sample review; no video replay, exact levels or engine assertions."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # MudkipWithShades original Switch Shield capture:
+          # https://www.youtube.com/watch?v=8gZstMQNyBo&t=530s
+          # Marriland's separate Shield Part 23:
+          # https://www.youtube.com/watch?v=dfnQQHKtVUY&t=670s
+          # https://swordshield.pokemon.com/en-us/gameplay/version-exclusives/
+          # Times are 10-second source sample anchors, not exact route coordinates.
+          MUDKIP_SCENES = (530, 540, 550, 570)  # portal, tunnel, arena, first send-out
+          MARRILAND_SCENES = (670, 680, 690, 710)  # portal, tunnel, arena, battle card
+          # Visual species and form only: HUD digits are not readable with confidence.
+          MUDKIP_APPEARANCES = (
+              ("Galarian Yamask", 570), ("Cursola", 630),
+              ("Mimikyu", 650), ("Gengar", 750),
+          )
+          MARRILAND_APPEARANCES = (
+              ("Galarian Yamask", 770), ("Mimikyu", 830),
+              ("Cursola", 900), ("Gengar", 1010),
+          )
+          DISTINCT_GENGAR_FORM = (800, 1040)
+          # Middle order differs in these two captures; no explanation inferred.
+          # No Shield reward or a parity assumption from Sword.
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Story text size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_authentic_leader_introduction_is_allister(self):
+                  self.assertEqual(row(10646), "text file : main_event_1000")
+                  self.assertIn("allister", row(10648))
+                  self.assertNotIn("bea", row(10648))
+
+              def test_portal_and_tunnel_precede_reaching_arena_and_battle(self):
+                  for anchors in (MUDKIP_SCENES, MARRILAND_SCENES):
+                      self.assertEqual(anchors, tuple(sorted(set(anchors))))
+                  self.assertEqual(MUDKIP_SCENES[-1], MUDKIP_APPEARANCES[0][1])
+                  self.assertLess(MARRILAND_SCENES[-1], MARRILAND_APPEARANCES[0][1])
+
+              def test_species_are_not_a_fixed_middle_sendout_order(self):
+                  expected = {"Galarian Yamask", "Mimikyu", "Cursola", "Gengar"}
+                  for roster in (MUDKIP_APPEARANCES, MARRILAND_APPEARANCES):
+                      species = [name for name, _ in roster]
+                      self.assertEqual(set(species), expected)
+                      self.assertEqual((species[0], species[-1]), ("Galarian Yamask", "Gengar"))
+                      times = [anchor for _, anchor in roster]
+                      self.assertEqual(times, sorted(set(times)))
+                  self.assertNotEqual(MUDKIP_APPEARANCES[1][0], MARRILAND_APPEARANCES[1][0])
+
+              def test_normal_gengar_precedes_gigantamax_visual_in_each_recording(self):
+                  for roster, gmax in zip((MUDKIP_APPEARANCES, MARRILAND_APPEARANCES),
+                                          DISTINCT_GENGAR_FORM, strict=True):
+                      self.assertEqual(roster[-1][0], "Gengar")
+                      self.assertLess(roster[-1][1], gmax)
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Separate original Shield recordings, sampled cues only. Opponent HUD levels, ability, AI behavior, controls, reward, exact positioning, and runtime not asserted.'
