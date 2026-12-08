@@ -273,10 +273,13 @@ def run(tmp, mesa, candidate):
     fence()
     a,b = (r/"runtime" for r in roots)
     try:
+        cache_receipt = readiness.verify(b,PROJECT,physical=True)
+        print(d.wire(cache_receipt).decode("utf8").strip(),flush=True)
+        mechanics=one(b,mesa,proof/"mechanics","mechanics","mechanics",candidate)
+        print(d.wire({"marker":"MAPID_KANTO_NATIVE_MECHANICS_OBSERVED","result":mechanics}).decode("utf8").strip(),
+              flush=True)
         sig=route_signature(a)
         d.need(route_signature(b)==sig,"A/B map, connection, assets, or engine differ")
-        cache_receipt = readiness.verify(b,PROJECT)
-        mechanics=one(b,mesa,proof/"mechanics","mechanics","mechanics",candidate)
         timing=[one(game,mesa,proof/label,"route",label,rev,sig) for label,game,rev in
                 (("before",a,BASE),("candidate",b,candidate),("after",a,BASE))]
         report={"mechanics":mechanics,"cache":cache_receipt,"routing":compare(*timing),"release":False}

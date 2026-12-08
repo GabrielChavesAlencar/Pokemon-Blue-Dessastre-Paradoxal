@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import zlib
+from tempfile import TemporaryDirectory
 
 from scripts.mapid_windows.deployment import all_parents, need
 from scripts.mapid_windows.kanto_flash_machine import verify_compiled
@@ -96,7 +97,31 @@ def rendered_start(project):
     return installed.encode("utf8")
 
 
-def verify(game, project, *, pocket=9):
+def rendered_physical_controls(game, project, start, travel):
+    """Replay exact audio/start/provider renderers on scratch sources only."""
+    from scripts.mapid_windows.johto_verified_bgm import MAPS
+    from scripts.mapid_windows.regional_opening_audio import render_johto
+    from physical_prologue_native_stage import append_verified_provider
+    index = loads(direct(game, "Data/MapInfos.rxdata"))
+    need(type(index) is dict and len(index) == 991 and 1074 in index and
+         all(type(mid) is int and mid > 0 for mid in index), "not the owned 991-map physical world")
+    with TemporaryDirectory(prefix="kanto-proof-") as scratch:
+        root = Path(scratch)
+        plug = root / "Plugins" / PRESENTATION_DIR
+        plug.mkdir(parents=True)
+        elm = root / "Data" / "blue-mapid-johto-elm-prologue.rb"
+        elm.parent.mkdir()
+        elm.write_bytes(direct(project, "scripts/regions/JohtoElmMapIDPrologue.rb"))
+        (plug / START).write_bytes(render_johto(start.decode("utf8"),
+            {mid: (row[2], 85) for mid, row in MAPS.items()}).encode("utf8"))
+        (plug / "RegionTravel.rb").write_bytes(travel)
+        report = {"regions": {region: {"spawn": list(coords)} for region, coords in
+            (("JOHTO",(1002,13,34,2)),("HOENN",(2004,25,6,2)),("SINNOH",(3000,9,8,2)))}}
+        append_verified_provider(root, report, tuple(sorted(index)), installed=True)
+        return {name: (plug / name).read_bytes() for name in (START,"RegionTravel.rb")}
+
+
+def verify(game, project, *, pocket=9, physical=False):
     game = all_parents(Path(game).absolute())
     project = all_parents(Path(project).absolute())
     expected = {}
@@ -106,10 +131,12 @@ def verify(game, project, *, pocket=9):
         need(eol(raw) == eol(wanted), "wrong staged Kanto plugin: " + filename)
         expected[owner.encode("ascii"), filename.encode("ascii")] = raw
 
-    for name in PRESENTATION_FILES:
-        attest(PRESENTATION, PRESENTATION_DIR, name,
-               direct(project, "scripts/battle_polish/" + name))
-    attest(PRESENTATION, PRESENTATION_DIR, START, rendered_start(project))
+    controls = {name: direct(project, "scripts/battle_polish/" + name) for name in PRESENTATION_FILES}
+    controls[START] = rendered_start(project)
+    if physical:
+        controls.update(rendered_physical_controls(game, project, controls[START], controls["RegionTravel.rb"]))
+    for name, wanted in controls.items():
+        attest(PRESENTATION, PRESENTATION_DIR, name, wanted)
     attest(MUSIC, MUSIC_DIR, "BlueMusic.rb", direct(project, "scripts/music/BlueMusic.rb"))
     pilot = direct(game, f"Plugins/{PILOT_DIR}/KantoPilot.rb")
     base = eol(direct(project, "scripts/regions/KantoPilot.rb"))

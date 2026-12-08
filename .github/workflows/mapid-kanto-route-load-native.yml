@@ -44,6 +44,12 @@ jobs:
           $lab = Join-Path $tmp 'kqa'
           if (Test-Path -LiteralPath $lab) { throw 'Área da prova já existe.' }
           New-Item -ItemType Directory -Path $lab | Out-Null
+          $cache = Join-Path $lab 'BlueMapIDLabSetupCache'
+          New-Item -ItemType Directory -Path $cache | Out-Null
+          $owner = Join-Path $cache '.blue-mapid-setup-owner'
+          $marker = [Text.Encoding]::ASCII.GetBytes('blue-mapid-lab-setup-cache-v1')
+          $lease = [IO.File]::Open($owner, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+          try { $lease.Write($marker, 0, $marker.Length) } finally { $lease.Dispose() }
           if ((git -C $workspace rev-parse HEAD) -cne $candidate) { throw 'Receita B diferente.' }
           git -C $workspace config core.longpaths true
           if ($LASTEXITCODE) { throw 'Git não suporta os caminhos isolados.' }
@@ -84,7 +90,7 @@ jobs:
           $builder = Join-Path $workspace 'qa/mapid_lab/kanto_playtest_windows_stage.py'
           foreach ($kind in @('a','b')) {
             $rev = if ($kind -ceq 'a') { $base } else { $candidate }
-            $area = Join-Path $lab "recipe-$kind"
+            $area = Join-Path $cache "recipe-$kind"
             $project = Join-Path $area 'project'
             $scratch = Join-Path $area 'scratch'
             New-Item -ItemType Directory -Path $scratch | Out-Null

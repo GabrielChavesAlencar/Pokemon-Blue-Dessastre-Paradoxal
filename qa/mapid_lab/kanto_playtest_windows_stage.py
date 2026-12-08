@@ -25,7 +25,8 @@ def build(project, tmp, git, mesa, revision):
     package=root/"kqa"
     candidate=os.environ["GITHUB_SHA"]
     require(revision in (BASE,candidate) and candidate!=BASE, "unexpected A/B revision")
-    area=package/("recipe-a" if revision==BASE else "recipe-b")
+    cache=package/"BlueMapIDLabSetupCache"
+    area=cache/("recipe-a" if revision==BASE else "recipe-b")
     require(Path.cwd().resolve(strict=True)==project==area/"project" and tmp==area/"scratch" and
             mesa==package/"mesa" and git==package/"tools/git/cmd/git.exe" and git.is_file(),
             "unexpected workspace, renderer or tools")
@@ -46,7 +47,10 @@ def build(project, tmp, git, mesa, revision):
     seven=d.all_parents(area/"x64/7za.exe")
     archived=d.all_parents(package/"mesa.7z")
     require(d.digest(archived)==MESA_SHA,"official Mesa archive pin changed")
-    archive_cache=d.all_parents(package/"official-archives")
+    owner=d.all_parents(cache/".blue-mapid-setup-owner")
+    require(owner.is_file() and owner.read_bytes()==b"blue-mapid-lab-setup-cache-v1",
+            "missing exact portable setup cache ownership marker")
+    archive_cache=d.all_parents(cache/"source-archives")
     archive_cache.mkdir(exist_ok=True)
     deploy=d.all_parents(package/"deployment")
     require((revision==BASE)==(not os.path.lexists(deploy)), "baseline must precede the candidate")
@@ -55,6 +59,9 @@ def build(project, tmp, git, mesa, revision):
         require(state["current"]["revision"]==BASE and state["previous"] is None,
                 "baseline was not the first sealed runtime")
         d.verify(deploy/"versions"/BASE,BASE,state["current"]["manifest_sha256"])
+    from scripts.mapid_windows.johto_verified_bgm import preflight as preflight_johto_audio
+    preflight_johto_audio(tmp)
+    print("MAPID_KANTO_DISPOSABLE_SETUP_OWNERSHIP_OK",revision,flush=True)
     inputs=acquire_inputs(tmp,seven,git,archive_cache=archive_cache)
     stage_recipe(tmp,seven,portable=True,johto_archive=inputs)
     runtime=prepare(tmp,seven,inputs,mesa=mesa)
