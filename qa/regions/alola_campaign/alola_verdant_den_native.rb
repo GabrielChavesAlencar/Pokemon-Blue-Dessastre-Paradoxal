@@ -8,9 +8,10 @@ module AlolaVerdantDenProbe
   ORDER = [:first,:second,:grunt,:final,:totem].freeze
   AURA = [:DEFENSE,1].freeze
   GRUNT = [:DROWZEE,0,11].freeze
+  PRIZE = :NORMALIUMZ
   QA_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
   MOVE = :TACKLE
-  MARK = "ALOLA_AL01AT_NATIVE_VERDANT_TOTEM_SOS_OK"
+  MARK = "ALOLA_AL01AU_NATIVE_VERDANT_NORMALIUM_OK"
   CASES = {
     "ULTRA_SUN" => [:ROWLET,[:YUNGOOS,0,11].freeze,[:GUMSHOOS,0,11].freeze,
       [:GUMSHOOS,0,12].freeze,[:YUNGOOS,0,10].freeze].freeze,
@@ -174,6 +175,7 @@ module AlolaVerdantDenProbe
   def self.interact(den)
     need(@actor && @actors.fetch(den).equal?(@actor) &&
       pbMapInterpreter.get_self.equal?(@actor) && position == STAND,"wrong den actor")
+    return claim_prize if den == :ilima_reward
     unless den == ORDER[@wins.length]
       @denied += 1
       return
@@ -230,6 +232,26 @@ module AlolaVerdantDenProbe
     end
   end
 
+  def self.inventory
+    memo = {}
+    GameData::Item.each do |item|
+      quantity = $bag.quantity(item.id)
+      memo[item.id] = quantity if quantity > 0
+    end
+    memo
+  end
+
+  def self.claim_prize
+    if @wins != ORDER || @sos_victories != 1 || @prize
+      @prize_denied += 1
+      return
+    end
+    before = $bag.quantity(PRIZE)
+    need(before == 0 && $bag.add(PRIZE,1) && $bag.quantity(PRIZE) == before + 1,
+      "compiled Normalium Z was not added to the bag exactly once")
+    @prize = true
+  end
+
   def self.action(scene,den)
     trace("event Action #{den}; wins #{@wins.length}")
     @actor = @actors.fetch(den)
@@ -276,7 +298,9 @@ module AlolaVerdantDenProbe
       [6011,6012].none? { |id| File.exist?(format("Data/Map%03d.rxdata",id)) },"den is not isolated")
     @qa_type = QA_TYPES.find { |id| GameData::TrainerType.exists?(id) }
     need(@qa_type,"no placeholder grunt trainer class")
-    @actors = ORDER.each_with_index.to_h do |den,index|
+    item = GameData::Item.try_get(PRIZE)
+    need(item && item.is_key_item? && item.has_flag?("ZCrystal"),"compiled Normalium Z is unavailable or incorrect")
+    @actors = (ORDER + [:ilima_reward]).each_with_index.to_h do |den,index|
       event = RPG::Event.new(12,11)
       event.id = 71 + index
       event.name = "Alola QA - ator neutro #{den}"
@@ -291,14 +315,18 @@ module AlolaVerdantDenProbe
     scene = Scene_Map.new
     $scene = scene
     $game_system.encounter_disabled = true
-    @commands = @denied = @sos_victories = 0
+    @commands = @denied = @sos_victories = @prize_denied = 0
+    @prize = false
     @wins = []
     BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
     EventHandlers.add(:on_end_battle,:blue_alola_verdant_qa,proc { |d,lose| callback(d,lose) })
     scene.send(:createSpritesets)
     Graphics.transition(0)
     bag = Marshal.dump($bag)
+    contents = inventory
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      action(scene,:ilima_reward)
+      need(@prize_denied == 1 && Marshal.dump($bag) == bag,"early Ilima changed the bag")
       action(scene,:totem)
       need(@wins.empty? && @denied == 1 && @battle.nil?,"Totem opened before the trial")
       action(scene,:final)
@@ -326,6 +354,8 @@ module AlolaVerdantDenProbe
       grunt_battle = @battle
       action(scene,:grunt)
       need(@denied == 9 && @battle.equal?(grunt_battle),"grunt opened twice")
+      action(scene,:ilima_reward)
+      need(@prize_denied == 2 && Marshal.dump($bag) == bag,"grunt unlocked the prize")
       action(scene,:totem)
       need(@denied == 10 && @battle.equal?(grunt_battle),"Totem opened before the final den")
       action(scene,:final)
@@ -340,11 +370,18 @@ module AlolaVerdantDenProbe
       totem_battle = @battle
       action(scene,:totem)
       need(@denied == 12 && @sos_victories == 1 && @battle.equal?(totem_battle),"Totem opened twice")
+      need(Marshal.dump($bag) == bag,"Totem victory itself changed the bag")
+      action(scene,:ilima_reward)
+      need(@prize && @prize_denied == 2 && $bag.quantity(PRIZE) == 1,"Ilima did not give the compiled crystal")
+      granted = Marshal.dump($bag)
+      action(scene,:ilima_reward)
+      need(@prize_denied == 3 && Marshal.dump($bag) == granted,"duplicate Ilima changed the bag")
+      need(inventory == contents.merge(PRIZE => 1),"Ilima changed something else in the bag")
     end
-    need(map.events.empty? && Dir.empty?(saves) && Marshal.dump($bag) == bag && $player.party.first.equal?(chosen),
+    need(map.events.empty? && Dir.empty?(saves) && $bag.quantity(PRIZE) == 1 && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,$bag.quantity(PRIZE),@prize_denied,0].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_verdant_qa)
     scene.send(:disposeSpritesets) if scene

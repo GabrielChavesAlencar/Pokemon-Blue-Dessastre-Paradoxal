@@ -1,4 +1,4 @@
-"""Observe the Verdant USUM trial through the native Totem SOS battle on a sealed disposable Map6032."""
+"""Observe the Verdant USUM trial through the native Totem SOS battle and compiled crystal on a sealed disposable Map6032."""
 import struct
 import zlib
 import json
@@ -13,7 +13,7 @@ from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01AT_NATIVE_VERDANT_TOTEM_SOS_OK"
+CASE="ALOLA_AL01AU_NATIVE_VERDANT_NORMALIUM_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -163,7 +163,7 @@ def main():
         final=tuple(contract["variants"][edition]["den_final"])
         totem=tuple(contract["variants"][edition]["totem"])
         ally=tuple(contract["variants"][edition]["ally"])
-        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,12,1,0)))
+        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,12,1,1,3,0)))
         try:
             boot(game,case,phase,proof,local,1)
         except RuntimeError:
@@ -176,9 +176,11 @@ def main():
                     print(diagnostic.read_text(encoding="utf8",errors="replace")[-10000:], flush=True)
             raise
         require(not any((case/"saves").iterdir()),"Verdant den wrote a save")
+        print(f"{CASE} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
-                          "battles":5,"denials":12,"native_sos_victories":1}
+                          "battles":5,"denials":12,"native_sos_victories":1,
+                          "native_normalium_granted":1,"prize_denials":3}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
@@ -186,7 +188,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
-        "terrain_tested":False,"doors_opened":False,"reward_granted":False,"installed":False},
+        "terrain_tested":False,"doors_opened":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
