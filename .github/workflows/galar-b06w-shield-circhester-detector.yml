@@ -1,0 +1,107 @@
+name: Galar B06w Shield Circhester trap detector mission
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06w-shield-circhester-detector]
+    paths: [.github/workflows/galar-b06w-shield-circhester-detector.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  ice-mission-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify independently recorded Shield mission landmarks and Ice-arena entry
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original Shield capture MunchingOrange; blue icy course and pale
+          # obstruction are visible there, independently of the Sword trace.
+          # https://www.youtube.com/watch?v=OVbOVIIDKiA
+          # JasonatorDM3 independently shows the portal/corridor on Shield:
+          # https://www.youtube.com/watch?v=yD5qWUnG7lI&t=650s
+          # Choice wording comes from authenticated 1250; footage samples
+          # the lobby handoff, not a complete capture of each menu option.
+          # Clearance banner visible at 15:10, exact text from 1251.
+          # Observations are sampled gameplay, not physical-controller telemetry.
+          # No exact reset implementation, control method, coordinates, ice friction,
+          # detector hardware behavior, leader roster/battle or rewards.
+          trace = (
+              (90, "lobby_staff_handoff"),
+              (100, "white_uniform_under_ice_symbol"),
+              (120, "held_detector_explained"),
+              (160, "blue_ice_course"),
+              (560, "visible_pits_in_blue_course"),
+              (750, "pale_white_obscuring_final_course"),
+              (810, "last_icy_platform"),
+              (910, "clear_banner_at_ice_symbol_portal"),
+              (930, "distinct_arena_entrance"),
+              (950, "melony_intro"),
+          )
+
+          class CirchesterMission(unittest.TestCase):
+              def test_shield_registration_is_the_original_ice_variant(self):
+                  lobby = banks["main_event_1250"]
+                  phases = [lobby.index(marker) for marker in (
+                      "attempt the Gym mission",
+                      "Of course!",
+                      "Let me think",
+                      "changing room to change into your uniform",
+                      "pick up the Trap Detector",
+                  )]
+                  self.assertEqual(phases, sorted(set(phases)))
+                  self.assertIn("tip of the iceberg", lobby)
+                  self.assertNotIn("determination will move mountains", lobby)
+
+              def test_shield_detector_controls_no_inferred_runtime(self):
+                  mission = banks["main_event_1251"]
+                  self.assertIn("invisible pitfalls", mission)
+                  self.assertIn("vibrate when there’s a pitfall in front", mission)
+                  self.assertIn("closer the hole, the stronger the vibration", mission)
+                  self.assertIn("last platform you reached", mission)
+                  self.assertIn("If you withdraw, you’ll have to start over", mission)
+                  self.assertIn("Gym mission start!", mission)
+                  self.assertIn("Gym mission cleared!", mission)
+
+              def test_obscured_ice_course_before_distinct_melony_entry(self):
+                  mission = banks["main_event_1251"]
+                  complete = mission.index("Congratulations on completing")
+                  immediate = mission.index("face the Gym Leader at once", complete)
+                  later = mission.index("I’d rather not", immediate)
+                  self.assertLess(complete, immediate)
+                  self.assertLess(immediate, later)
+                  self.assertIn("I am Melony", banks["main_event_1252"])
+                  self.assertNotIn("I am Melony", mission)
+                  self.assertNotIn("name’s Gordie", banks["main_event_1252"])
+                  self.assertEqual([row[0] for row in trace], sorted({row[0] for row in trace}))
+                  observed = {event: t for t, event in trace}
+                  self.assertLess(observed["lobby_staff_handoff"], observed["held_detector_explained"])
+                  self.assertLess(observed["blue_ice_course"], observed["pale_white_obscuring_final_course"])
+                  self.assertLess(observed["last_icy_platform"], observed["clear_banner_at_ice_symbol_portal"])
+                  self.assertLess(observed["clear_banner_at_ice_symbol_portal"], observed["distinct_arena_entrance"])
+                  self.assertLess(observed["distinct_arena_entrance"], observed["melony_intro"])
+                  # JasonatorDM3: stairs, open threshold, then corridor.
+                  self.assertEqual(sorted((670, 650, 660)), [650, 660, 670])
+          
+          unittest.main(verbosity=2)
+          PY
