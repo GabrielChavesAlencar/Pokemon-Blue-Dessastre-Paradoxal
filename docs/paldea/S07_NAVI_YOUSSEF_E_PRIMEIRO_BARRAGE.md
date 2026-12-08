@@ -1,0 +1,9 @@
+# Paldea S07: Youssef e o primeiro Barrage de Navi
+
+Em Tagtree Thicket, há um Grunt no portão, mas **não é ele quem batalha contra o jogador**: Youssef, estudante que não integra a Team Star e quer ver Atticus, oferece-se para enfrentar o jogador. Após a derrota dele, Clive se oferece para ouvi-lo. Só depois vêm o telefonema de Cassiopeia sobre a base Navi de tipo Poison e a confirmação de entrada no portão. O Star Barrage usa os três primeiros da equipe em auto-batalha Let's Go, com 30 alvos em 10 minutos, e foi visto terminando com tempo restante. Nenhuma outra base ou posição ordinal é condição do comparador.
+
+- [Ai, partida de Violet 7](https://game.airis0.com/posts/pokemon-sv-play7/), imagens e seções entre Tagtree Thicket e começo da luta de Atticus: diálogo com Grunt, duelo de Youssef, Clive depois da vitória, ligação, confirmação, Barrage e conclusão.
+- [Hoshi-dachi, partidas próprias Scarlet/Violet](https://hoshi-dachi3.hatenadiary.jp/entry/2023/01/08/101836), seção de Navi/portão: nega filiação de Youssef, registra sua iniciativa em lugar do Grunt e o diálogo posterior com Clive. [Violet, gravação com capítulos](https://www.youtube.com/watch?v=-E9mKTDgcqs&t=2329s) distingue Youssef do combate posterior de Atticus.
+- [Falas de Youssef](https://bulbapedia.bulbagarden.net/wiki/Youssef#Quotes) e [de Cassiopeia](https://bulbapedia.bulbagarden.net/wiki/Penny/Quotes#Pok%C3%A9mon_Scarlet_and_Violet) corroboram o papel dos atores e a instrução do sino. Não se fixa input exato. O comparador completo está escopado à sequência registrada em Violet, não a uma exclusividade do jogo.
+
+Sem fixar espécie/nível do time do portão por leitura incompleta, escolhas obrigatórias, derrota/repetição no jogo original, condição na marca de 10:00, comportamento de cura, início da luta de Atticus ou recompensas. É QA de evidência, sem montar mapas, alterar IDs/gameplay/saves ou publicar.
