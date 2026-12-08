@@ -1,0 +1,153 @@
+name: Alola story gate from composed Route 1 into Hauoli in Game.exe
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-alola-campaign-hauoli-gated-route-windows.yml'
+      - 'qa/regions/alola_campaign/alola_hauoli_gated_route_native.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alola-hauoli-gated-route-native-windows
+  cancel-in-progress: false
+
+jobs:
+  home:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 37
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cbe50b6fb7349c25b40682d1bdad4625f8a361a9
+          path: alola-native-harness
+          persist-credentials: false
+      - name: Read pinned Alola layout references
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fedb68b539ef824ccaf76798b5108d66a66e56aa
+          path: alola-beach-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hauoli_beachfront.py
+            qa/mapid_lab/alola_hauoli_beachfront_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/registry.py
+      - name: Read pinned shopping layout reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7dce91a0335582d05fb1cd5534d81a58cc91d7b9
+          path: alola-shopping-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hauoli_shopping.py
+            qa/mapid_lab/alola_hauoli_shopping_layout.json
+      - name: Read pinned civic layout reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6d7c9300e703be667095e97da5651072dc2f68b1
+          path: alola-civic-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hauoli_civic.py
+            qa/mapid_lab/alola_hauoli_civic_layout.json
+      - name: Read pinned marina layout reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 69bb298cb89cde856ad78fa963ccf5ff30138b42
+          path: alola-marina-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hauoli_marina.py
+            qa/mapid_lab/alola_hauoli_marina_layout.json
+      - name: Read pinned Route 1 composition references
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 38771bdf2d8862325fc13e6547b19eb695706ec1
+          path: alola-route-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_outskirts_school_approach.py
+            qa/mapid_lab/alola_outskirts_school_approach_layout.json
+            qa/mapid_lab/alola_trainers_school_layout.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir as quatro referências antes de baixar a base
+        run: |
+          $refs = @{
+            beach = 'beachfront'
+            shopping = 'shopping'
+            civic = 'civic'
+            marina = 'marina'
+          }
+          foreach ($part in $refs.Keys) {
+            $base = "alola-${part}-reference/qa/mapid_lab/alola_hauoli_$($refs[$part])"
+            if (!(Test-Path "${base}.py" -PathType Leaf) -or !(Test-Path "${base}_layout.json" -PathType Leaf)) {
+              throw "Referência fixa ausente: $part"
+            }
+          }
+          if (!(Test-Path "alola-route-reference/qa/mapid_lab/alola_route01_stage.py" -PathType Leaf)) { throw "Referência fixa da Rota 1 ausente." }
+      - name: Recriar base Kanto descartável no harness anterior de Alola
+        working-directory: alola-native-harness
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or (Test-Path game) -or (Test-Path .blue-work)) { throw 'Uso exclusivo em runner limpo do GitHub.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'Base QA indisponível.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -cne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'Revisão Decades incorreta.' }
+          python -B scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+          $env:PYTHONPATH = "$pwd;$pwd/qa/mapid_lab;$pwd/scripts/regions"
+          python -B -c "from pathlib import Path; from kanto_reindexed_build import stage_verified; stage_verified(Path('game').resolve(), Path('.blue-work/frlg-source/Essentials FRLG').resolve(), Path('.blue-work/kanto-mapid-reindexed-178').resolve(), Path(r'$env:RUNNER_TEMP/blue-home6027-kanto.json'))"
+          if ($LASTEXITCODE -ne 0) { throw '178 mapas de Kanto não verificados na cópia.' }
+      - name: Preparar o renderer verificado para o runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-alola-home6027-mesa.7z'
+          $dst = Join-Path $env:RUNNER_TEMP 'blue-alola-home6027-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dst)) { throw 'Renderer QA já presente.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Testar a porta condicionada entre os mapas compostos
+        run: |
+          $env:PYTHONPATH = "$pwd/alola-route-reference/qa/mapid_lab;$pwd/alola-shopping-reference/qa/mapid_lab;$pwd/alola-beach-reference/qa/mapid_lab;$pwd/alola-civic-reference/qa/mapid_lab;$pwd/alola-marina-reference/qa/mapid_lab;$pwd;$pwd/scripts/regions"
+          ruby -c qa/regions/alola_campaign/alola_hauoli_gated_route_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
+          python -B qa/regions/alola_campaign/alola_hauoli_gated_route_native.py
+          if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa das recusas e da entrada condicionada.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alola-al01aj-hauoli-gated-route-receipt
+          path: ${{ runner.temp }}/blue-alola-hauoli-gated-route.json
+          if-no-files-found: error
+          retention-days: 5
