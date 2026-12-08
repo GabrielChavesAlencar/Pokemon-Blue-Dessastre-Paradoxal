@@ -1,0 +1,24 @@
+name: Kanto Gen9 proof - binary Git only
+on:
+  push:
+    branches: [qa/mapid-kanto-gen9-binary-helper]
+permissions:
+  contents: read
+jobs:
+  binary-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prove exact Git bytes despite CRLF checkout, without downloading Gen9
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("qa/mapid_lab/gen9_original_source_probe.py")
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          p.write_bytes(raw.replace(b"\n",b"\r\n"))
+          assert p.read_bytes()!=raw
+          PY
+          python -B -m unittest -v qa.mapid_lab.test_kanto_playtest_gen9_input

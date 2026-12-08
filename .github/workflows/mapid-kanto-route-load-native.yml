@@ -68,9 +68,6 @@ jobs:
               throw 'O hash de uma ferramenta oficial da prova divergiu.'
             }
           }
-          # Re-materialize only this adopted exact blob after disabling autocrlf.
-          git -C $workspace checkout-index --force -- qa/mapid_lab/gen9_original_source_probe.py
-          if ($LASTEXITCODE) { throw 'Não foi possível materializar os bytes fixos do verificador Gen 9.' }
           Push-Location -LiteralPath $workspace
           try {
             python -B -m unittest qa.mapid_lab.test_kanto_playtest_gen9_input

@@ -5,12 +5,16 @@ import importlib.util
 import os
 from pathlib import Path
 import stat
+import subprocess
 import sys
 
 GEN9_SHA = "1a12e96a48f790ac082b06e119c3422b00e7a12e59d5de218a02d67331881e85"
 GEN9_BYTES = 56_750_233
 HELPER_COMMIT = "5628faf863739176cd5dc64218fc81d6bcfefc09"
 HELPER_BLOB = "75a4079c023026b084b4ef3b6b40c2a31fe486b5"
+HELPER_SHA256 = "bec62f83ea4781f6e6c969f09688b459184a81f825cca726e3a4e865fea515ab"
+HELPER_BYTES = 5831
+HELPER_PATH = "qa/mapid_lab/gen9_original_source_probe.py"
 FILENAME = "gen9-v3.3.3-" + GEN9_SHA + ".rar"
 RESTORE_CALL = "scripts/official_rules/restore.py"
 FORMAT = (b"Rar!\x1a\x07\x00", b"Rar!\x1a\x07\x01\x00")
@@ -113,16 +117,40 @@ def hosted_restore_input(install, project, scratch, root):
         yield
 
 
+def read_helper_blob(workspace, candidate):
+    """Read the committed binary object; never read code from the checkout file."""
+    def git(*args):
+        return subprocess.run(["git","--no-replace-objects","-C",str(workspace),*args],
+                              check=True, capture_output=True, timeout=20).stdout
+
+    need(len(candidate) == 40 and all(x in "0123456789abcdef" for x in candidate) and
+         git("rev-parse","--verify","HEAD").strip() == candidate.encode("ascii"),
+         "checkout revision differs from the exact hosted candidate")
+    entry = git("ls-tree","--full-tree",candidate,"--",HELPER_PATH).strip()
+    expect = f"100644 blob {HELPER_BLOB}\t{HELPER_PATH}".encode("ascii")
+    need(entry == expect, "candidate does not own the expected original Gen 9 helper blob")
+    need(git("cat-file","-s",HELPER_BLOB).strip() == str(HELPER_BYTES).encode("ascii"),
+         "verified Gen 9 helper Git size differs")
+    raw = git("cat-file","blob",HELPER_BLOB)
+    git_header = b"blob " + str(len(raw)).encode("ascii") + bytes((0,))
+    need(len(raw) == HELPER_BYTES and sha256(raw).hexdigest() == HELPER_SHA256 and
+         sha1(git_header + raw).hexdigest() == HELPER_BLOB,
+         "reviewed Gen 9 fetch helper differs from the original Git bytes")
+    return raw
+
+
 def fetch_once(root):
     """Use pinned source acquisition once, without publishing or persisting cache."""
     from scripts.mapid_windows.deployment import all_parents
     target = owned(root)
     target.parent.mkdir(exist_ok=True)
     need(not os.path.lexists(target), "Gen 9 pristine shared archive path is already occupied")
-    helper = all_parents(Path(__file__).resolve().with_name("gen9_original_source_probe.py"))
-    raw = helper.read_bytes()
-    need(sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest() == HELPER_BLOB,
-         "reviewed Gen 9 fetch helper differs from its original Git blob")
+    workspace = all_parents(Path(os.environ["GITHUB_WORKSPACE"])).resolve(strict=True)
+    need(workspace == Path(__file__).resolve().parents[2] == Path.cwd().resolve(strict=True),
+         "Gen 9 source proof is not in its exact checked-out workspace")
+    raw = read_helper_blob(workspace, os.environ["GITHUB_SHA"])
+    helper = "git:" + HELPER_BLOB + ":" + HELPER_PATH
+    print("MAPID_KANTO_GEN9_HELPER_BLOB_OK", "git="+HELPER_BLOB, "sha256="+HELPER_SHA256, flush=True)
     # Compile the authenticated bytes, not a second filesystem import or .pyc.
     namespace = {"__name__": "kanto_pinned_gen9_source", "__file__": str(helper)}
     exec(compile(raw, str(helper), "exec"), namespace)

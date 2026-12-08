@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import io
 import os
 import stat
+import subprocess
 import sys
 import unittest
 from unittest.mock import Mock, patch
@@ -108,3 +109,21 @@ class InputAdapter(unittest.TestCase):
                                 (FakeArchive(baseline[:-1] + b"!"),"SHA-256")):
                 with self.subTest(message=message), self.assertRaisesRegex(ValueError,message):
                     source.authenticate(bad)
+
+    def test_real_binary_git_helper_matches_the_documented_source(self):
+        workspace=Path(__file__).resolve().parents[2]
+        sha=subprocess.check_output(["git","-C",str(workspace),"rev-parse","HEAD"],
+                                    timeout=20).strip().decode("ascii")
+        raw=source.read_helper_blob(workspace,sha)
+        self.assertFalse(b"\r\n" in raw)
+        self.assertEqual(sha256(raw).hexdigest(),source.HELPER_SHA256)
+        compile(raw,"authenticated-helper","exec")
+        fake_stream=raw.replace(b"\n",b"\r\n")
+        official_run=subprocess.run
+        def simulate(args, **kwargs):
+            if args[4:6]==["cat-file","blob"]:
+                return SimpleNamespace(stdout=fake_stream)
+            return official_run(args,**kwargs)
+        with patch.object(source.subprocess,"run",side_effect=simulate):
+            with self.assertRaisesRegex(ValueError,"original Git bytes"):
+                source.read_helper_blob(workspace,sha)
