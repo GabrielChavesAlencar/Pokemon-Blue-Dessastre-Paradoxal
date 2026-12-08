@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "downloads/android-mapid/VERIFICAR-PBS-REGIONAL-MAPID-ANDROID.py"
 BASE_HASH = "c47ebf5b31d6298e6f6ac282b564c004cfe6c5bae5f13ee0361efb20ad32a073"
 PINS = {
-    "android_integrated_postcompile_plan.py": "3df41160f856b56c7aafa0db581d03ea3aa8e082",
+    "android_integrated_postcompile_plan.py": "c5ee29256e60f206e96c34a3dd1e998b6d2b5eb0",
     "android_integrated_compile_receipt.py": "5700ae3ff12cec5ac658476fa80b7ee7ddf255b1",
     "android_integrated_candidate_publish.py": "024f5c1b313606cc88eb42389b36c1371f8259bf",
     "android_joiplay_controller_retry_launcher.py": "58e619238f6051b67d7ef1766120bbf767d6efe7",
