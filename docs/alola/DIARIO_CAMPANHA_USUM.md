@@ -300,3 +300,9 @@ AL01aq aprovada no [Windows #48094713059](https://github.com/GabrielChavesAlenca
 ### AL01ar — confronto da Team Skull após as duas tocas
 
 Mantém as duas tocas e acrescenta o combate de treinador com Drowzee nível 11 nas duas versões. A classe visual do treinador e o ator são provisórios, não um recruta original. Duas interações antecipadas do recruta devem ser recusadas, antes de qualquer vitória e depois de apenas uma; repetir o confronto vencido não deve abrir outra batalha. O caso não prova a área física, toca final, Totem/aliado, derrota e revanche no motor, Normalium Z, saída ou campanha distribuída.
+
+AL01ar aprovada no [Windows #48100536249](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48100536249) e no [controle #48100536296](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48100536296): seis batalhas nativas (duas tocas e batalha de treinador por versão), Drowzee nível 11 nas duas versões, doze recusas, 207 mapas preservados, zero saves, sem prêmio. A classe e o ator do recruta são provisórios.
+
+### AL01as — toca final de Verdant depois da Team Skull
+
+Acrescenta Gumshoos (Ultra Sun) ou Raticate de Alola (Ultra Moon), ambos nível 11, como uma batalha selvagem nativa distinta do recruta. Exige recusa antes da prova e após as duas tocas enquanto falta derrotar o recruta. Repetir a toca final vencida não deve iniciar nova luta. Sem Totem, aliado, Normalium Z, abertura de rota, prova de terreno, save ou publicação.

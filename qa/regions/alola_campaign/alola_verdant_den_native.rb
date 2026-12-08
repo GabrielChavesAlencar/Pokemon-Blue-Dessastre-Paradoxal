@@ -5,14 +5,14 @@ require_relative "alola_starter_logic_native"
 module AlolaVerdantDenProbe
   MAP = 6032
   STAND = [MAP,12,12].freeze
-  ORDER = [:first,:second,:grunt].freeze
+  ORDER = [:first,:second,:grunt,:final].freeze
   GRUNT = [:DROWZEE,0,11].freeze
   QA_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
   MOVE = :TACKLE
-  MARK = "ALOLA_AL01AR_NATIVE_VERDANT_SKULL_OK"
+  MARK = "ALOLA_AL01AS_NATIVE_VERDANT_FINAL_DEN_OK"
   CASES = {
-    "ULTRA_SUN" => [:ROWLET,:YUNGOOS,0,11].freeze,
-    "ULTRA_MOON" => [:LITTEN,:RATTATA,1,11].freeze
+    "ULTRA_SUN" => [:ROWLET,[:YUNGOOS,0,11].freeze,[:GUMSHOOS,0,11].freeze].freeze,
+    "ULTRA_MOON" => [:LITTEN,[:RATTATA,1,11].freeze,[:RATICATE,1,11].freeze].freeze
   }.freeze
 
   def self.need(ok,message); raise message unless ok; end
@@ -119,7 +119,11 @@ module AlolaVerdantDenProbe
     @commands = 0
     @layers = []
     @trainer = nil
-    @expected = den == :grunt ? GRUNT : @den_expected
+    @expected = case den
+                when :grunt then GRUNT
+                when :final then @final_expected
+                else @den_expected
+                end
     species,form,level = @expected
     @foe = Pokemon.new(species,level)
     @foe.form = form
@@ -172,9 +176,7 @@ module AlolaVerdantDenProbe
   def self.prove(saves,edition)
     AlolaHomeNative.start_isolated_home
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
-    selected = CASES.fetch(edition)
-    starter = selected.first
-    @den_expected = selected.drop(1)
+    starter,@den_expected,@final_expected = CASES.fetch(edition)
     pick = AlolaStarterTransaction::STARTERS.index(starter.to_s)
     need(pick && AlolaStarterEvent.begin_journey(edition,nonce),"missing disposable journey")
     AlolaHomeNative.visit_route
@@ -217,32 +219,42 @@ module AlolaVerdantDenProbe
     Graphics.transition(0)
     bag = Marshal.dump($bag)
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      action(scene,:final)
+      need(@wins.empty? && @denied == 1 && @battle.nil?,"final den opened before the trial")
       action(scene,:grunt)
-      need(@wins.empty? && @denied == 1 && @battle.nil?,"grunt opened before the dens")
+      need(@wins.empty? && @denied == 2 && @battle.nil?,"grunt opened before the dens")
       action(scene,:second)
-      need(@wins.empty? && @denied == 2 && @battle.nil?,"second den opened early")
+      need(@wins.empty? && @denied == 3 && @battle.nil?,"second den opened early")
       action(scene,:first)
       need(@wins == [:first] && @commands > 0,"first den not won")
       first_battle = @battle
       action(scene,:first)
-      need(@denied == 3 && @battle.equal?(first_battle),"first den opened twice")
+      need(@denied == 4 && @battle.equal?(first_battle),"first den opened twice")
       action(scene,:grunt)
-      need(@denied == 4 && @battle.equal?(first_battle),"grunt opened after only one den")
+      need(@denied == 5 && @battle.equal?(first_battle),"grunt opened after only one den")
       action(scene,:second)
       need(@wins == ORDER.take(2) && @commands > 0 && !@battle.equal?(first_battle),"second den not won independently")
       second_battle = @battle
       action(scene,:second)
-      need(@denied == 5 && @battle.equal?(second_battle),"second den opened twice")
+      need(@denied == 6 && @battle.equal?(second_battle),"second den opened twice")
+      action(scene,:final)
+      need(@denied == 7 && @battle.equal?(second_battle),"final den opened before the grunt")
       action(scene,:grunt)
-      need(@wins == ORDER && @commands > 0 && !@battle.equal?(second_battle),"player did not defeat the grunt in a distinct battle")
+      need(@wins == ORDER.take(3) && @commands > 0 && !@battle.equal?(second_battle),"player did not defeat the grunt in a distinct battle")
       grunt_battle = @battle
       action(scene,:grunt)
-      need(@denied == 6 && @battle.equal?(grunt_battle),"grunt opened twice")
+      need(@denied == 8 && @battle.equal?(grunt_battle),"grunt opened twice")
+      action(scene,:final)
+      need(@wins == ORDER && @commands > 0 && !@battle.equal?(grunt_battle),
+        "ending the Skull battle did not unlock an independent final den")
+      final_battle = @battle
+      action(scene,:final)
+      need(@denied == 9 && @battle.equal?(final_battle),"final den opened twice")
     end
     need(map.events.empty? && Dir.empty?(saves) && Marshal.dump($bag) == bag && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,@wins.length,@denied,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,@wins.length,@denied,0].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_verdant_qa)
     scene.send(:disposeSpritesets) if scene
