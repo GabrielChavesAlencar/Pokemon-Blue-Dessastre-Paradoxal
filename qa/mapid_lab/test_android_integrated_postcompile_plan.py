@@ -14,7 +14,7 @@ from scripts.regions.stage import serialize
 
 
 class PostcompilePlan(unittest.TestCase):
-    def setUp(self):
+    def setUp(self, *, runtime=False):
         base = fixture.CompileReceipt()
         self.addCleanup(base.doCleanups)
         base.setUp()
@@ -29,6 +29,8 @@ class PostcompilePlan(unittest.TestCase):
         cfg = cr.canonical_json({"dataPathOrg": "Blue MapID", "dataPathApp": "Android Integrado"})
         base.source["files"]["mkxp.json"] = cr.record(cfg)
         base.put("mkxp.json", cfg)
+        if runtime:
+            self.add_synthetic_kanto_runtime()
         scope = cr.record(cr.canonical_json(base.source))["sha256"]
         self.startup = b"    PluginManager.runPlugins\n    Compiler.main\n    Game.set_up_system\n"
         self.original = self.make_archive(False)
@@ -54,6 +56,30 @@ class PostcompilePlan(unittest.TestCase):
         base.put(pp.HANDOFF, cr.canonical_json({"schema":1,"nonce":fixture.NONCE,"scope_digest":scope,
                  "transport_sha256":cr.record(cr.canonical_json(self.transport))["sha256"],
                  "file_count":len(self.transport)}))
+
+    def add_synthetic_kanto_runtime(self):
+        # Tests transport/custody; no authored graphics, locale or native game.
+        base = self.base
+        base.source["schema"] = cr.RUNTIME_SOURCE_SCHEMA
+        maps = {str(mid): mid for mid in fixture.ALL_IDS if 1 <= mid <= 999}
+        registry = ", ".join(f'"{k}"=>{v}' for k, v in maps.items())
+        region = ('    return nil unless raw.match?(/"mapid_runtime": "BlueMapIDLabWindows-v1"/)\n'
+                  '    return nil unless pairs.to_h.transform_values(&:to_i) == {' + registry + '}\n').encode()
+        rows = {rel: ("synthetic runtime artifact " + rel).encode() for rel in cr.KANTO_RUNTIME}
+        rows.update({cr.KANTO_INSTALL: cr.canonical_json(
+            dict(schema=1, source="Essentials FRLG 21.1", lab_only=True,
+                 content_stage="K06_CELADON_SERVICES_CI", mapid_runtime="BlueMapIDLabWindows-v1", maps=maps)),
+            cr.KANTO_START: b"BLUE_KANTO_START_V1,KANTO,7,25,7\n",
+            cr.KANTO_READY: b"BLUE_KANTO_READY_V1,182,7\n",
+            base.source["plugin_bindings"]["region_start"]["source"]: region})
+        for rel, raw in rows.items():
+            base.put(rel, raw)
+            base.source["files"][rel] = cr.record(raw)
+        for _, _, scripts in base.cache:
+            for pair in scripts:
+                if pair[0] == b"RegionStart.rb":
+                    pair[1] = zlib.compress(region)
+        base.artifacts[cr.CACHE] = serialize(base.cache)
 
     def make_archive(self, patch, main=None):
         body = ("# exact private Input source\n").encode()
