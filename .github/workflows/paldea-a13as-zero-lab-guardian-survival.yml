@@ -1,0 +1,46 @@
+name: "Paldea A13as - Primeiro beat de sobrevivencia do duelo"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13as-zero-lab-guardian-survival]
+    paths:
+      - '.github/workflows/paldea-a13as-zero-lab-guardian-survival.yml'
+      - 'docs/paldea/A13AS_ABERTURA_DUELO_ZERO_LAB.md'
+      - 'qa/mapid_lab/paldea_a13as_zero_lab_guardian_survival.py'
+      - 'qa/mapid_lab/test_paldea_a13as_zero_lab_guardian_survival.py'
+permissions:
+  contents: read
+jobs:
+  detached-guardian-survival:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/paldea_a13aq_zero_lab_first_ai.py
+            /qa/mapid_lab/paldea_a13ar_zero_lab_paradise_handoff.py
+            /qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py
+            /qa/mapid_lab/test_paldea_a13ar_zero_lab_paradise_handoff.py
+            /qa/mapid_lab/paldea_a13as_zero_lab_guardian_survival.py
+            /qa/mapid_lab/test_paldea_a13as_zero_lab_guardian_survival.py
+      - name: Restringir o lote a quatro arquivos novos sem integracao
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status b9f47c12c3ddf0c7f4b203c0a6bb1e6a548570d6 HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a13as-zero-lab-guardian-survival.yml' 'docs/paldea/A13AS_ABERTURA_DUELO_ZERO_LAB.md' 'qa/mapid_lab/paldea_a13as_zero_lab_guardian_survival.py' 'qa/mapid_lab/test_paldea_a13as_zero_lab_guardian_survival.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar abertura do duelo e regressoes anteriores
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a13as_zero_lab_guardian_survival.py
+          python3 -B qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+          python3 -B qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py
+          python3 -B qa/mapid_lab/test_paldea_a13ar_zero_lab_paradise_handoff.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A13AS_GUARDIAN_SURVIVAL_OK editions=2 survival_beats=6 optional_player_recovery=true thresholds=false launch=false'
