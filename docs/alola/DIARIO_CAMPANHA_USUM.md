@@ -250,3 +250,9 @@ AL01ai aprovada no [Windows #48046573899](https://github.com/GabrielChavesAlenca
 ### AL01aj — porta condicionada entre Rota 1 e Hau’oli com terreno nos dois lados
 
 Repete a escolha, escola e Tauros do ensaio, agora com a Rota 1 composta e a porta de teste no limiar (0,52) do 6010. Caminha da aproximação da escola ao limiar em cada tentativa, nega antes do prêmio e depois do pedido de Hala, e só aceita a transferência para o terreno de Hau’oli após Tauros sair da passagem. Não abre o tile de borda da Rota 1, não ativa a saída escolar, nem monta o interior. A ida entre escola neutra e Rota 1 é posicionamento explícito de QA, não prova de conexão entre elas. Continua sem saves, campanha publicada ou alocação de IDs.
+
+AL01aj aprovada no [Windows #48051506909](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48051506909): escolha de Rowlet com a Rota 1 composta, cinco vitórias, quatro atos da saída escolar, duas recusas na porta da Rota 1 e chegada ao setor leste de Hau’oli depois da sequência. 385 mapas-base preservados e zero saves. A ida da escola neutra à Rota 1 ainda foi posicionamento de QA. [Controle #48051506836](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48051506836) aprovado.
+
+### AL01ak — saída física do pátio, Rota 1 e entrada em Hau’oli na mesma sessão
+
+Usa os terrenos de Kanto verificados em 6030, 6010 e 6001. Os treinadores, Ilima e Tauros ainda são atores de ensaio colocados no pátio, não os eventos do interior final. As duas recusas continuam a usar posição de QA. Na prova positiva o protagonista, depois de Tauros, caminha até a porta fechada do prédio e ao limite sul do pátio, usa a transferência nativa pátio→Rota 1, caminha até o portão e atravessa para Hau’oli. As plantas internas sem IDs, saída inversa da escola, Ride, saves e campanha permanecem fechados ou fora do ensaio.
