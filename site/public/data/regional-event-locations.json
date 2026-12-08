@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "regions": {
+    "alola": [
+      {
+        "id": "rota-1",
+        "name": "Rota 1",
+        "gifts": [
+          "ROWLET",
+          "LITTEN",
+          "POPPLIO"
+        ],
+        "evidence": [
+          {
+            "label": "Plano do presente inicial",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c2394292e22833856a464e2688948c0ea6f00b8d/docs/ALOLA_AD02_INVENTARIO_E_PROGRESSAO.md#L128"
+          }
+        ]
+      }
+    ],
+    "galar": [
+      {
+        "id": "postwick",
+        "name": "Postwick",
+        "gifts": [
+          "GROOKEY",
+          "SCORBUNNY",
+          "SOBBLE"
+        ],
+        "evidence": [
+          {
+            "label": "Plano do presente inicial",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c2394292e22833856a464e2688948c0ea6f00b8d/docs/GALAR_GD02_INVENTARIO_E_PROGRESSAO.md#L113"
+          }
+        ]
+      },
+      {
+        "id": "energy-plant",
+        "name": "Energy Plant · Hammerlocke",
+        "events": [
+          {
+            "species": "ETERNATUS",
+            "label": "Captura da história planejada · não instalada",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c2394292e22833856a464e2688948c0ea6f00b8d/docs/GALAR_GD02_INVENTARIO_E_PROGRESSAO.md#L118"
+          }
+        ]
+      }
+    ],
+    "paldea": [
+      {
+        "id": "cabo-poco",
+        "name": "Cabo Poco",
+        "gifts": [
+          "SPRIGATITO",
+          "FUECOCO",
+          "QUAXLY"
+        ],
+        "evidence": [
+          {
+            "label": "Plano do presente inicial",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c2394292e22833856a464e2688948c0ea6f00b8d/docs/PALDEA_PD03_DESENHO_E_PRIMEIRO_RECORTE.md"
+          }
+        ]
+      }
+    ],
+    "unova": [
+      {
+        "id": "unova-n-castle",
+        "name": "Castelo de N",
+        "events": [
+          {
+            "species": "RESHIRAM",
+            "label": "Encontro da história ou retorno pós-Liga, conforme a escolha · QA, não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/82f0c7029596c3f5f99f3c8337d341d18478a70f/docs/unova/UN10_POSTGAME_ALDER_PREFLIGHT.md"
+          },
+          {
+            "species": "ZEKROM",
+            "label": "Encontro da história ou retorno pós-Liga, conforme a escolha · QA, não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/82f0c7029596c3f5f99f3c8337d341d18478a70f/docs/unova/UN10_POSTGAME_ALDER_PREFLIGHT.md"
+          }
+        ]
+      },
+      {
+        "id": "unova-mistralton-cave",
+        "name": "Mistralton Cave",
+        "events": [
+          {
+            "species": "COBALION",
+            "label": "Encontro especial testado em cópia QA · Nv. 42 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747570303"
+          }
+        ]
+      },
+      {
+        "id": "unova-victory-road",
+        "name": "Victory Road",
+        "events": [
+          {
+            "species": "TERRAKION",
+            "label": "Encontro especial testado em cópia QA · Nv. 42 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747570303"
+          }
+        ]
+      },
+      {
+        "id": "unova-pinwheel-forest",
+        "name": "Pinwheel Forest",
+        "events": [
+          {
+            "species": "VIRIZION",
+            "label": "Encontro especial testado em cópia QA · Nv. 42 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747570303"
+          }
+        ]
+      },
+      {
+        "id": "unova-giant-chasm",
+        "name": "Giant Chasm",
+        "events": [
+          {
+            "species": "KYUREM",
+            "label": "Encontro especial testado em cópia QA · Nv. 75 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747570303"
+          }
+        ]
+      },
+      {
+        "id": "unova-abundant-shrine",
+        "name": "Abundant Shrine",
+        "events": [
+          {
+            "species": "LANDORUS",
+            "label": "Encontro especial testado em cópia QA · Nv. 70 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747570303"
+          }
+        ]
+      },
+      {
+        "id": "unova-relic-castle",
+        "name": "Relic Castle",
+        "events": [
+          {
+            "species": "VOLCARONA",
+            "label": "Encontro especial testado em cópia QA · Nv. 70 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747570303"
+          }
+        ]
+      },
+      {
+        "id": "unova-route-07",
+        "name": "Rota 7",
+        "events": [
+          {
+            "species": "THUNDURUS",
+            "label": "Itinerante em dois mapas no teste de QA · Nv. 40 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47748882763"
+          }
+        ]
+      },
+      {
+        "id": "unova-mistralton-city",
+        "name": "Mistralton City",
+        "events": [
+          {
+            "species": "THUNDURUS",
+            "label": "Itinerante em dois mapas no teste de QA · Nv. 40 · não publicado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47748882763"
+          }
+        ]
+      }
+    ],
+    "kalos": [
+      {
+        "id": "camara-lendaria-geosenge",
+        "name": "Geosenge · Câmara dos lendários",
+        "events": [
+          {
+            "species": "XERNEAS",
+            "label": "Escolha ou retorno após a Liga · câmara testada isoladamente, acesso não ligado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48087023052"
+          },
+          {
+            "species": "YVELTAL",
+            "label": "Escolha ou retorno após a Liga · câmara testada isoladamente, acesso não ligado",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48087023052"
+          }
+        ]
+      }
+    ]
+  }
+}

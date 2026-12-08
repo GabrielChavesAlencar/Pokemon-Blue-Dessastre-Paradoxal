@@ -1,7 +1,7 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 
-const names = {kanto:'Kanto', johto:'Johto', hoenn:'Hoenn', sinnoh:'Sinnoh', unova:'Unova', kalos:'Kalos'};
+const names = {kanto:'Kanto', johto:'Johto', hoenn:'Hoenn', sinnoh:'Sinnoh', unova:'Unova', kalos:'Kalos', alola:'Alola', galar:'Galar', paldea:'Paldea'};
 const key = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   .replace(/\broute\b|\brota\b/g,'rota').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const methodLabels = {Land:'Grama',LandDay:'Grama de dia',LandNight:'Grama à noite',LandMorning:'Grama de manhã',
@@ -12,7 +12,7 @@ const pilotRows = data => data.locations.map(a => row(key(a.name), a.name, 'pilo
   methods:Object.entries(a.encounters??{}).map(([label,slots])=>({label,slots}))
 }));
 
-export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos}) {
+export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events={schema:1,regions:{}}}) {
   const johtoRows = pilotRows(johto);
   const knownJohto = new Set(johtoRows.map(r=>key(r.name)));
   const gifts = unovaGift.events?.find(evt=>evt.event_key==='UNOVA_U07_STARTER_GIFT'||evt.key==='UNOVA_U07_STARTER_GIFT'||evt.id==='UNOVA_U07_STARTER_GIFT');
@@ -33,6 +33,24 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
       methods:a.methods, diagram:a.diagram, sources:a.sources
     }))
   };
+  if(events.schema!==1||!events.regions)throw new Error('Invalid regional events catalog');
+  const allowedLink=url=>typeof url==='string'&&/^https:\/\/github\.com\/GabrielChavesAlencar\/Pokemon-Blue-Dessastre-Paradoxal\/(?:blob\/[a-f0-9]{40}\/|actions\/runs\/\d+)/.test(url);
+  for(const [region,entries] of Object.entries(events.regions)){
+    if(!Object.hasOwn(names,region)||!Array.isArray(entries))throw new Error('Invalid regional events group');
+    const areas=groups[region]??(groups[region]=[]);
+    for(const entry of entries){
+      const gifts=entry.gifts??[], list=entry.events??[], evidence=entry.evidence??[];
+      if(!entry.id||!entry.name||
+        !gifts.every(s=>/^[A-Z0-9_]+$/.test(s))||
+        !list.every(x=>/^[A-Z0-9_]+$/.test(x.species)&&x.label&&allowedLink(x.url))||
+        !evidence.every(x=>x.label&&allowedLink(x.url)))throw new Error('Invalid regional event location');
+      let area=areas.find(a=>key(a.id)===key(entry.id)||key(a.name)===key(entry.name));
+      if(!area){area=row(entry.id,entry.name,'planned');areas.push(area);}
+      area.gifts=[...new Set([...(area.gifts??[]),...gifts])];
+      area.events=[...(area.events??[]),...list];
+      area.evidence=[...(area.evidence??[]),...evidence];
+    }
+  }
   const output = {};
   for (const [region,areas] of Object.entries(groups)) {
     const ids = new Set();
@@ -57,11 +75,12 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
 
 export async function buildRegionalLocations(siteRoot,dist,sinnoh,unova) {
   const read=async name=>JSON.parse(await readFile(resolve(siteRoot,'public/data',name+'.json'),'utf8'));
-  const [kanto,johto,johtoPreview,hoenn,kalos,unovaGift]=await Promise.all([
+  const [kanto,johto,johtoPreview,hoenn,kalos,unovaGift,events]=await Promise.all([
     read('kanto'), read('johto-pilot'), read('johto-preview'), read('hoenn-pilot'), read('kalos-locations-preview'),
-    readFile(resolve(siteRoot,'../data/regions/unova-u07-nuvema-events.json'),'utf8').then(JSON.parse)
+    readFile(resolve(siteRoot,'../data/regions/unova-u07-nuvema-events.json'),'utf8').then(JSON.parse),
+    read('regional-event-locations')
   ]);
-  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos});
+  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events});
   await writeFile(resolve(dist,'data/regional-locations.json'),JSON.stringify(data));
   return Object.fromEntries(Object.entries(data.regions).map(([id,r])=>[id,r.areas.length]));
 }

@@ -83,3 +83,15 @@ test('regional image dimensions, real pixel crops and cautious fallback',async()
   assert.notDeepEqual(atlasPosition('kalos',{name:'Rota 12 · oeste'}),atlasPosition('kalos',{name:'Rota 12 · leste'}));
   assert.equal(atlasPosition('johto',{name:'HGSS Suicune, Kanto Route 25; unavailable'}),null);
 });
+
+test('novas regiões exibem documentação sem fingir mapa ou encontro selvagem',async()=>{
+  const src=JSON.parse(await readFile(new URL('../public/data/regional-event-locations.json',import.meta.url),'utf8'));
+  for(const region of ['alola','galar','paldea']){
+    assert.ok(src.regions[region].some(x=>x.gifts?.length===3));
+    assert.ok(src.regions[region].every(x=>x.methods===undefined));
+    assert.equal(atlasMap(region,src.regions[region][0]).file,null);
+  }
+  assert.match(regionalLocationPage(data,'kanto',model,new URLSearchParams()),/regiao=paldea/);
+  assert.ok(src.regions.unova.some(a=>a.events?.some(e=>e.species==='COBALION')));
+  assert.ok(src.regions.unova.every(a=>!a.events?.some(e=>e.species==='TORNADUS')));
+});

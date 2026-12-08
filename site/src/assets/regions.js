@@ -35,7 +35,7 @@ export function regionsPage(registry){
 
 export function regionPicker(page,region){
   const choices=[['decades','Decades','/'+page],['kanto','Kanto','/'+page+'?regiao=kanto'],['johto','Johto','/'+page+'?regiao=johto'],['hoenn','Hoenn','/'+page+'?regiao=hoenn'],['sinnoh','Sinnoh','/'+page+'?regiao=sinnoh']];
-  if(page==='localizacoes')choices.push(['unova','Unova','/localizacoes?regiao=unova'],['kalos','Kalos','/localizacoes?regiao=kalos']);
+  if(page==='localizacoes')choices.push(['unova','Unova','/localizacoes?regiao=unova'],['kalos','Kalos','/localizacoes?regiao=kalos'],['alola','Alola','/localizacoes?regiao=alola'],['galar','Galar','/localizacoes?regiao=galar'],['paldea','Paldea','/localizacoes?regiao=paldea']);
   return '<nav class="region-picker" aria-label="Selecionar região">'+choices.map(([id,name,href])=>
     '<a class="filter-chip'+(id===region?' active':'')+'" href="'+href+'"'+
     (id===region?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
