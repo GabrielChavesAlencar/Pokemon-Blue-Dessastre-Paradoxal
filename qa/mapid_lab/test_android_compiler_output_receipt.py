@@ -71,8 +71,8 @@ class CompilerV2Receipt(unittest.TestCase):
         for rel in STATIC_AUDITED:
             (self.root/rel).write_bytes(sample(rel,2 if rel in v2.GEOGRAPHY_REQUIRED_CHANGE else 1))
 
-    def emit(self, *, success=True):
-        script = "raise \"unexpected JSON in fixture\" if defined?(JSON)\n" + "counts = " + repr(list(v2.COUNTS)) + "\n" + v2.render_output_attestation(
+    def emit(self, *, success=True, ruby_prefix=""):
+        script = ruby_prefix + "raise \"unexpected JSON in fixture\" if defined?(JSON)\n" + "counts = " + repr(list(v2.COUNTS)) + "\n" + v2.render_output_attestation(
             NONCE,SCOPE,self.owner["before_outputs"])
         script += "File.open(" + json.dumps(v2.RECEIPT) + ', "wbx") { |io| io.write("' + \
             ",".join([NONCE,SCOPE,*map(str,v2.COUNTS)]) + '") }\n'
@@ -101,6 +101,42 @@ class CompilerV2Receipt(unittest.TestCase):
         self.assertEqual(set(observed["changed_against_private_before"]),v2.GEOGRAPHY_REQUIRED_CHANGE)
         self.assertFalse(observed["verifies_native_play"] or observed["verifies_engine_provenance"] or observed["installable"])
         self.assertEqual(self.protected,{p:(self.root/p).read_bytes() for p in self.protected})
+
+    def test_joiplay_digest_require_without_constant_preserves_full_receipt(self):
+        no_digest = '''module Kernel
+  alias_method :original_require, :require
+  def require(name)
+    return false if name == "digest" || name == "digest/sha2"
+    original_require(name)
+  end
+end
+raise "Digest must be absent" if defined?(Digest)
+'''
+        doc = self.emit(ruby_prefix=no_digest)
+        self.assertEqual(self.verify(doc)["changed_against_private_before"],
+                         sorted(v2.GEOGRAPHY_REQUIRED_CHANGE))
+
+    def test_portable_digest_padding_and_streaming_match_python(self):
+        from hashlib import sha256
+        ruby = shutil.which("ruby")
+        self.assertTrue(ruby)
+        script = '''module Kernel
+  def require(name)
+    raise LoadError, name
+  end
+end
+''' + v2.PORTABLE_SHA256_RUBY + '''
+[0,1,55,56,63,64,65,119,120,127,128,129,1025].each do |size|
+  h = make_sha256.call
+  (0...size).map { |i| i % 256 }.each_slice(11) { |part| h.update(part.pack("C*")) }
+  puts h.hexdigest
+  raise "digest changed after finalizing" unless h.hexdigest == h.hexdigest
+end
+'''
+        sizes = (0,1,55,56,63,64,65,119,120,127,128,129,1025)
+        result = subprocess.run([ruby,"-e",script],capture_output=True,check=True,timeout=15)
+        self.assertEqual(result.stdout.decode().splitlines(),
+                         [sha256(bytes(i % 256 for i in range(n))).hexdigest() for n in sizes])
 
     def test_single_animation_byte_change_attests_both_files(self):
         changed = "Data/move2anim.dat"
