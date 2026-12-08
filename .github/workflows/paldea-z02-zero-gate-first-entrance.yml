@@ -1,0 +1,31 @@
+name: Paldea Z02 Zero Gate first entrance evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-z02-zero-gate-first-entrance]
+    paths: ['.github/workflows/paldea-z02-zero-gate-first-entrance.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/test_paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/paldea_z01_zero_gate_invitation.py
+            /qa/mapid_lab/test_paldea_z01_zero_gate_invitation.py
+      - name: Check exact scope and Zero Gate first entrance
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 2e9eea53a954a934d35d4f64ad27c3e12858b19d HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-z02-zero-gate-first-entrance.yml' 'docs/paldea/Z02_PRIMEIRA_ENTRADA_ZERO_GATE.md' 'qa/mapid_lab/paldea_z02_zero_gate_first_entrance.py' 'qa/mapid_lab/test_paldea_z02_zero_gate_first_entrance.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_z02_zero_gate_first_entrance test_paldea_z01_zero_gate_invitation
+          test -z "$(git status --porcelain)"
