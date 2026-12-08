@@ -1,0 +1,78 @@
+name: Galar B05h - Route 6 Team Yell barrier evidence
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b05h-route06-yell-barrier']
+    paths: ['.github/workflows/galar-b05h-route06-yell-barrier.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify source refusal and reviewed battle order
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Original Sword text plus independently reviewed capture anchors; no gameplay in CI."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # GameSpot Part 6 Sword capture, JW ldrO5KQR, 960x540 original source.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-6-sword-exclusive-fi/2300-6451615/
+          REFUSAL = (1143, "refusal to the player and Hop")
+          CHOICE = (1153, "battle and delay on screen; capture takes battle")
+          BATTLES = (
+              (1165, "first", "one Team Yell opponent", "player solo"),
+              (1323, "second", "different Team Yell opponent", "player solo"),
+          )
+          YELL_LEAVES = (1434, "both leave the spot after the second battle")
+          HOP_AFTER = (1440, "Hop speaks after the retreat")
+          OPAL_AFTER = (1482, "Opal appears on Route 6 after Hop")
+          # No exact movement, repeat interaction, or failed/lost fight witnessed.
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword source size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_story_refuses_the_challenger_not_all_travelers(self):
+                  self.assertEqual(row(10494), "text file : main_event_0910")
+                  self.assertRegex(row(10498), r"team yell.*silicobra.*peaceful sleep")
+                  self.assertRegex(row(10499), r"promise not to wake.*let me through")
+                  self.assertRegex(row(10500), r"of course")
+                  self.assertRegex(row(10503), r"can.t be lettin.*through.*challenge band")
+
+              def test_delay_is_not_an_admission_and_hop_leaves_battle_to_player(self):
+                  self.assertRegex(row(10506), r"don.t get past.*won.t.*continue.*stow-on-side")
+                  self.assertRegex(row(10507), r"battle them")
+                  self.assertRegex(row(10508), r"let me think")
+                  self.assertRegex(row(10510), r"thinking.*change much")
+                  self.assertRegex(row(10513), r"leave this to you")
+
+              def test_capture_contains_two_separate_solo_starts_then_retreat(self):
+                  self.assertEqual([battle[1] for battle in BATTLES], ["first", "second"])
+                  self.assertEqual({battle[3] for battle in BATTLES}, {"player solo"})
+                  stages = (REFUSAL, CHOICE, *BATTLES, YELL_LEAVES, HOP_AFTER, OPAL_AFTER)
+                  times = [stage[0] for stage in stages]
+                  self.assertEqual(times, sorted(set(times)))
+                  self.assertRegex(row(10515), r"no point.*stickin.*get out of here")
+
+              def test_later_opal_is_not_part_of_team_yell(self):
+                  self.assertEqual(row(10526), "text file : main_event_0930")
+                  self.assertRegex(row(10529), r"my name.s opal.*league card")
+                  self.assertLess(YELL_LEAVES[0], OPAL_AFTER[0])
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Route 6 story playback and text only. No reentry/lose branch, explicit skip attempt, town arrival, map binding, or Shield parity asserted.'
