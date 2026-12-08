@@ -17,7 +17,7 @@ BASE="ALOLA_AL01AW_STOCK_BASELINE_OK"
 SOURCE_SHA="a97117d682894e5bb4ee85050fff72f69a4c485fa67181ee0ce41c873d043219"
 
 
-def cavern_and_steps(game, source):
+def cavern_and_steps(game, source, *, segmented=False):
     reference = ROOT/"alola-verdant-geometry/qa/mapid_lab"
     report,cells,dry,sequence,join,source_map = compose(reference,source,native_payload=True)
     require(report["sha256"]==SOURCE_SHA and report["size"]==[44,58] and
@@ -52,6 +52,8 @@ def cavern_and_steps(game, source):
         row.extend(path(origin,destination,dry))
     require(sum(r[0] for r in row)==168 and len(row)==171 and
             sequence[0]==sequence[-1]==(22,56),"native itinerary differs from source")
+    if segmented:
+        return blob, sequence, [path(a,b,dry) for a,b in zip(sequence,sequence[1:])]
     return blob,row
 
 

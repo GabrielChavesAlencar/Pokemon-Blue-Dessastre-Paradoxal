@@ -1,4 +1,4 @@
-name: Alola USUM Verdant Normalium Z reward in Game.exe
+name: Alola USUM Verdant physical trial and Normalium Z in Game.exe
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -39,10 +39,22 @@ jobs:
           ref: cbe50b6fb7349c25b40682d1bdad4625f8a361a9
           path: alola-native-harness
           persist-credentials: false
+      - name: Read pinned Verdant gallery and arena source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3699122096aa0fa8a5de7a973b4eb30c5681ed83
+          path: alola-verdant-geometry
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Preparar somente o motor Decades autenticado em pasta descartável
+      - name: Recriar base Kanto descartável no harness anterior de Alola
         working-directory: alola-native-harness
         run: |
           $ErrorActionPreference = 'Stop'
@@ -51,6 +63,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Base QA indisponível.' }
           $sha = git -C game rev-parse HEAD
           if ($LASTEXITCODE -ne 0 -or $sha -cne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'Revisão Decades incorreta.' }
+          python -B scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+          $env:PYTHONPATH = "$pwd;$pwd/qa/mapid_lab;$pwd/scripts/regions"
+          python -B -c "from pathlib import Path; from kanto_reindexed_build import stage_verified; stage_verified(Path('game').resolve(), Path('.blue-work/frlg-source/Essentials FRLG').resolve(), Path('.blue-work/kanto-mapid-reindexed-178').resolve(), Path(r'$env:RUNNER_TEMP/blue-home6027-kanto.json'))"
+          if ($LASTEXITCODE -ne 0) { throw '178 mapas de Kanto não verificados na cópia.' }
       - name: Preparar o renderer verificado para o runner
         run: |
           $ErrorActionPreference = 'Stop'
@@ -62,7 +79,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Provar a entrega de Normalium Z nas duas versões Ultra
+      - name: Percorrer as cinco batalhas e o prêmio no Verdant composto
         run: |
           $env:PYTHONPATH = "$pwd;$pwd/qa/mapid_lab;$pwd/scripts/regions"
           python -B -m unittest discover -s qa/regions/alola_campaign -p test_alola_verdant_trial.py
@@ -73,7 +90,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa do cristal Normalium Z.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01au-verdant-den-receipt
+          name: alola-al01ax-verdant-den-receipt
           path: ${{ runner.temp }}/blue-alola-verdant-den.json
           if-no-files-found: error
           retention-days: 5

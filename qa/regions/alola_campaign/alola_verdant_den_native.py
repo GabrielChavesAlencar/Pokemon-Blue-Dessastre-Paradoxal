@@ -1,4 +1,4 @@
-"""Observe the Verdant USUM trial through the native Totem SOS battle and compiled crystal on a sealed disposable Map6032."""
+"""Observe the Verdant USUM trial through the native Totem SOS battle and compiled crystal while walking the composed, sealed Map6032."""
 import struct
 import zlib
 import json
@@ -8,12 +8,13 @@ import secrets
 import shutil
 
 from alola_home_native import boot, inject, require, sha, snap
+from alola_verdant_walk_native import cavern_and_steps
 from alola_trainers_school import map_bytes
 from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01AU_NATIVE_VERDANT_NORMALIUM_OK"
+CASE="ALOLA_AL01AX_NATIVE_VERDANT_TRIAL_ON_TERRAIN_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -47,13 +48,15 @@ def main():
     require(legacy.parent==ROOT,"bad checkout")
     game=runner/"blue-alola-verdant-den-runtime"
     profile=runner/"blue-alola-verdant-den-profile"
-    original=legacy/"game"
+    original=legacy/".blue-work/kanto-mapid-reindexed-178"
+    frlg=(legacy/".blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
+    require(frlg.is_relative_to(legacy),"unexpected FRLG path")
     receipt=runner/"blue-alola-verdant-den.json"
     require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
     original_data=original/"Data"
     original_hash=snap(original_data)
     protected={n:sha(original_data/n) for n in ("MapInfos.rxdata","Tilesets.rxdata","Scripts.rxdata")}
-    require(len(original_hash)==207,"Decades-only baseline mismatch")
+    require(len(original_hash)==385,"Kanto-staged baseline mismatch")
     start=loads((original_data/"System.rxdata").read_bytes()).attrs["@start_map_id"]
     start_map=loads((original_data/f"Map{start:03}.rxdata").read_bytes())
     slot=start_map.attrs["@tileset_id"] # valid metadata pointer only; no tiles from it are placed
@@ -61,6 +64,7 @@ def main():
             "Decades start map is not indexed")
     shutil.copytree(original,game)
     data=game/"Data"
+    require(snap(data)==original_hash,"initial staged copy differs")
     for d in ("appdata","local","home","saves"):
         (profile/d).mkdir(parents=True)
     for renderer in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
@@ -125,15 +129,22 @@ def main():
     infos=data/"MapInfos.rxdata"
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
-    require(set(stock)==set(original_hash) and len(old)==207 and
+    require(set(stock)==set(original_hash) and len(old)==385 and
             not ({6000,6001,6010,6011,6012,6027,6030,6032}&set(old)),
             "an existing map owner would be replaced")
     ledger=read_json(LAB/"alola_lab_candidate.json")
     refs={row["id"]:row for row in ledger["maps"]}
     require(refs[6032]["key"]=="alola:usum:verdant_cavern" and
             refs[6032]["state"]=="reference_only","Verdant reference changed")
-    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),
-              6032:blank_map([26,20],slot)}
+    cave, anchors, legs = cavern_and_steps(game,frlg,segmented=True)
+    roles = ("ilima_reward","first","second","grunt","final","totem","exit")
+    require(len(legs)==len(roles) and len(anchors)==len(roles)+1,"broken landmarks")
+    plan = []
+    for role,anchor,steps in zip(roles,anchors[1:],legs):
+        plan.append(",".join(map(str,("end",role,*anchor))))
+        plan.extend(",".join(map(str,("step",direction,x,y))) for _,direction,x,y in steps)
+    (data/"alola-verdant-physical.txt").write_text("\n".join(plan)+"\n",encoding="ascii")
+    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6032:cave}
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -163,7 +174,7 @@ def main():
         final=tuple(contract["variants"][edition]["den_final"])
         totem=tuple(contract["variants"][edition]["totem"])
         ally=tuple(contract["variants"][edition]["ally"])
-        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,12,1,1,3,0)))
+        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,5,1,1,2,174,0)))
         try:
             boot(game,case,phase,proof,local,1)
         except RuntimeError:
@@ -179,8 +190,8 @@ def main():
         print(f"{CASE} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
-                          "battles":5,"denials":12,"native_sos_victories":1,
-                          "native_normalium_granted":1,"prize_denials":3}
+                          "battles":5,"denials":5,"native_steps":174,"native_sos_victories":1,
+                          "native_normalium_granted":1,"prize_denials":2}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
@@ -188,7 +199,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
-        "terrain_tested":False,"doors_opened":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
+        "terrain_tested":True,"doors_opened":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
