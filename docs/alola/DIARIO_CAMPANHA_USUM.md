@@ -208,3 +208,9 @@ AL01ac aprovada no [Windows #48001162885](https://github.com/GabrielChavesAlenca
 ### AL01ad — integrar o exterior da marina ao 6001, sem embarque
 
 Parte do mesmo trecho cívico aprovado e compõe o pátio do terminal e o cais no mesmo MapID. Um pequeno corredor provisório de Kanto liga os dois limites previamente selados. O teste mantém o terminal inacessível, as bordas fechadas, o mar isolado e a rampa como único acesso ao cais. Não monta barcos, interiores ou serviço entre ilhas, não aloca ID, não salva, não usa evento, não publica campanha nem substitui o teste no motor.
+
+AL01ad aprovada no [Actions #48008796391](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48008796391): **10.324 células auditadas**, 4.252 alcançáveis, dez tiles no corredor, seis na rampa e 190 células de água isoladas. Nenhum embarque, mapa novo, evento ou instalação. O [Windows #48008796234](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48008796234) confirmou o recibo cívico corrigido: 186 passos e quatro bloqueios. [Controle de escopo #48008796709](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48008796709) aprovado.
+
+### AL01ae — caminhar da via cívica ao cais e voltar no motor
+
+Reconstrói o hash aprovado de 6001, atravessa o corredor, visita a fachada do terminal, passa pela rampa até o cais e volta pelo mesmo caminho. O ensaio exige bloqueios na fachada, na descida fora da rampa e na mureta do mar, além de preservar os mapas e a cópia de referência. Não ativa porta, barco, evento, transferência nem save. O teste desta rodada não reabre o acesso à Rota 1 no mapa composto nem valida os eventos de entrada em Hau’oli.
