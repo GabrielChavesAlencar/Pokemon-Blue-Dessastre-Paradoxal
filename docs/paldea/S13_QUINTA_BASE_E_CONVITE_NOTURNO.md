@@ -1,0 +1,9 @@
+# Paldea S13: quinta base e convite à Academia
+
+Duas ordens de Violet documentadas: **Segin → Schedar → Navi → Ruchbah → Caph** e **Schedar → Navi → Ruchbah → Caph → Segin**. Após as cinco vitórias distintas, fora da quinta base, Cassiopeia liga, confirma o progresso e envia **20.000 LP**; o relato também registra novas receitas fabricáveis, sem fixar microordem entre a notificação de receitas e o crédito. **Clive** entrega materiais em pessoa, não Penny como nas primeiras cenas. Só então Cassiopeia revela no telefone ser a Big Boss e chama jogador e Clive para o pátio da Academia à noite.
+
+- [Ai, Violet 12 e cadeia de capítulos anteriores](https://game.airis0.com/posts/pokemon-sv-play12/): Caph por último; fotos, telefone, 20.000 LP, Clive como equipe de suprimentos e convite noturno.
+- [Hoshi-dachi, duas partidas próprias, recorte Violet](https://hoshi-dachi3.hatenadiary.jp/entry/2023/01/08/101836): registra ordem alternativa com Segin por último e a seção após a quinta vitória relata tanto o crédito quanto receitas novas, Clive e o convite. [Captura Violet de Marriland com Segin por último](https://www.youtube.com/watch?v=gEkTqSNV7HI) corrobora que Caph não é obrigada a ser a quinta.
+- [Diálogo original de Cassiopeia](https://bulbapedia.bulbagarden.net/wiki/Penny/Quotes#Pok%C3%A9mon_Scarlet_and_Violet) corrobora confirmação dos cinco, entrega em pessoa pelo interlocutor Clive e convite após escurecer.
+
+O teste reconhece essas duas ordens, não decreta que outras sejam proibidas. Não associa os 20.000 LP ao chefe Caph por si só, não inventa lista de receitas/pacote, botão, horário exato, troca forçada de mapa, travamento diurno nem paridade Scarlet. A revelação telefônica, o convite, a luta posterior e a indicação de conclusão de Starfall Street são estados distintos. QA sem mapas/IDs/runtime/saves/instaladores/publicação.
