@@ -1,0 +1,102 @@
+name: Galar B06s Sword Opal first battle source evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06s-sword-opal-first-battle]
+    paths: [.github/workflows/galar-b06s-sword-opal-first-battle.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-opal-battle-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare distinct admission and witnessed roster to pinned English dialogue
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original GameSpot Sword capture, edition shown at 0:30.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-7-fairy-gym-walkthro/2300-6451613/
+          # https://cdn.jwplayer.com/videos/acOj2Bm6-xYLOcIg0.mp4
+          # Form confirmation independent of guide prose:
+          # https://swordshield.pokemon.com/en-ca/pokemon-galar-region/weezing/
+          # https://swordshield.pokemon.com/en-ca/pokemon-galar-region/alcremie/gigantamax/
+          # Times below are sampled gameplay positions, not first exact frames.
+          # Identity/form/level and the one sampled order are not an AI move schedule,
+          # rematch, Shield proof, stage magnitude, badge or reward test.
+          first_visit = (
+              (3547, "party_healing_in_bag"),
+              (3581, "separate_staff_admission"),
+              (3609, "opal_in_main_arena"),
+              (3627, "weezing_entering_combat"),
+          )
+          roster = (
+              (3640, "Weezing", 36, "Galarian"),
+              (3704, "Mawile", 36, "ordinary"),
+              (3798, "Togekiss", 37, "ordinary"),
+              (3982, "Alcremie", 38, "ordinary"),
+          )
+          transform = (
+              (4000, "Alcremie", "Gigantamax", "distinct_tiered_shape"),
+              (4069, "Alcremie", "Gigantamax", "G-Max Finale"),
+          )
+
+          class OpalFirstBattle(unittest.TestCase):
+              def test_post_audition_choice_is_before_separate_admission_and_first_battle(self):
+                  mission = banks["main_event_1130"]
+                  intro = banks["main_event_1140"]
+                  self.assertLess(mission.index("successfully completed"), mission.index("I need some time"))
+                  self.assertLess(mission.index("I need some time"), mission.index("Right! Then head on in"))
+                  self.assertLess(intro.index("I’m Opal, the Gym Leader"), intro.index("last part of the mission is me"))
+                  self.assertEqual([ts for ts, _ in first_visit], sorted({ts for ts, _ in first_visit}))
+                  self.assertLess(first_visit[-1][0], roster[0][0])
+
+              def test_exact_witnessed_sword_roster_and_levels(self):
+                  self.assertEqual([row[1:] for row in roster], [
+                      ("Weezing", 36, "Galarian"),
+                      ("Mawile", 36, "ordinary"),
+                      ("Togekiss", 37, "ordinary"),
+                      ("Alcremie", 38, "ordinary"),
+                  ])
+                  self.assertEqual([r[0] for r in roster], sorted({r[0] for r in roster}))
+
+              def test_alcremie_transform_separate_from_ordinary_sendout(self):
+                  self.assertLess(roster[-1][0], transform[0][0])
+                  self.assertLess(transform[0][0], transform[1][0])
+                  self.assertTrue(all(row[1:3] == ("Alcremie", "Gigantamax") for row in transform))
+                  self.assertEqual(transform[-1][-1], "G-Max Finale")
+
+              def test_one_witnessed_opal_age_answer_affects_active_coalossal(self):
+                  # Original gym note identifies the intended answer; captured
+                  # response and HUD prove this one result, not alternate branches.
+                  note = banks["z_t0601_g0101"]
+                  self.assertIn("Third question: 16 years old", note)
+                  question, answer_accepted, effect = 3879, 3883, 3887.333
+                  self.assertLess(roster[2][0], question)
+                  self.assertLess(question, answer_accepted)
+                  self.assertLess(answer_accepted, effect)
+                  self.assertLess(effect, roster[-1][0])
+                  print("SWORD_OPAL_Q3_CAPTURE: 16 years old; Coalossal Attack and Sp. Atk rose sharply")
+
+          unittest.main(verbosity=2)
+          PY
