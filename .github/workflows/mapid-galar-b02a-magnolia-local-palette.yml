@@ -1,0 +1,198 @@
+name: "MapID Galar | B02a Magnolia local palette collision"
+on:
+  push:
+    branches: [qa/mapid-galar-b02a-magnolia-local-palette]
+    paths: ['.github/workflows/mapid-galar-b02a-magnolia-local-palette.yml']
+permissions:
+  contents: read
+jobs:
+  local-palette:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercise stock Decades player collision on a detached projection
+        env:
+          PYTHONPATH: qa/mapid_lab
+        run: |
+          set -euo pipefail
+          scratch="$RUNNER_TEMP/galar-magnolia-collision"
+          mkdir "$scratch"
+          curl -fLsS --retry 2 --connect-timeout 12 --max-time 40 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' -o "$scratch/scripts.rxdata"
+          test "$(git hash-object "$scratch/scripts.rxdata")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          python3 -B - "$scratch/projection.json" <<'PY'
+          import json
+          from hashlib import sha256
+          import sys
+
+          import galar_magnolia_house as m
+
+          layout = json.loads((m.p.HERE/"galar_magnolia_house_layout.json").read_bytes())
+          roles = json.loads((m.p.HERE/"galar_sonia_lab_source_roles.json").read_bytes())["roles"]
+          raw_grid, dry, solid = m.shape(layout)
+          w,h = m.SIZE
+          grid = [[raw_grid[i+z*w*h] for z in range(3)] for i in range(w*h)]
+          assert roles["1663"] == [0,0,0] and roles["521"] == [15,0,0]
+          assert {(i%w,i//w) for i,v in enumerate(grid) if 1663 in v} == {(9,6),(11,6),(13,6)}
+          assert all(roles[str(t)][2] == 0 for v in grid for t in v if t)
+          raw = m.p.map_bytes(w,h,raw_grid,3)
+          assert sha256(raw).hexdigest() == "c7ce3ebe42a23e0c1b5f89a09e38a5cc107ee836003871b83809976bba9b332b"
+          attrs = m.p.loads(raw).attrs
+          assert attrs["@events"] == {} and attrs["@encounter_list"] == []
+          with open(sys.argv[1],"w",encoding="utf-8") as f:
+              json.dump([w,h,grid,roles,sorted(dry),sorted(solid)],f)
+          PY
+          ruby - "$scratch/scripts.rxdata" "$scratch/projection.json" <<'RB'
+          require "json"
+          require "zlib"
+          srcs = Marshal.load(File.binread(ARGV.fetch(0))).map { |entry| Zlib.inflate(entry.fetch(2)) }
+          srcs = srcs.select { |s| s.include?("class Game_Map") && s.include?("def playerPassable?") }
+          raise "unexpected Game_Map section count" unless srcs.length == 1
+          method_source = srcs.first[/^  def playerPassable\?\([^\n]*\).*?^  end\s*$/m]
+          raise "player method unavailable" if method_source.nil?
+          raise "unexpected stock layer order" unless method_source.include?("[2, 1, 0].each") && method_source.include?("@priorities[tile_id] == 0")
+
+          # No terrain modifiers, events, world or renderer: the authentic method
+          # decides collision solely from the tagged normal indoor tile stacks.
+          module GameData
+            module TerrainTag
+              Normal = Struct.new(:bridge, :can_surf, :waterfall, :must_walk, :must_walk_or_run, :ignore_passability)
+              NONE = Normal.new(false,false,false,false,false,false).freeze
+              def self.try_get(id)
+                raise "unsupported terrain #{id.inspect}" unless id == 0
+                NONE
+              end
+            end
+          end
+          $PokemonGlobal = Struct.new(:bridge,:surfing,:bicycle).new(0,false,false)
+          SceneData = Struct.new(:w,:grid) do
+            def [](x,y,z); grid.fetch(x+y*w).fetch(z); end
+          end
+          class RoomCollision
+            attr_reader :data
+            def initialize(w,grid,roles)
+              @data = SceneData.new(w,grid)
+              @passages,@priorities,@terrain_tags = 3.times.map do |i|
+                roles.to_h { |tile,r| [Integer(tile),r.fetch(i)] }
+              end
+            end
+          end
+          RoomCollision.class_eval(method_source, "Decades(Game_Map)", 1)
+
+          w,h,grid,roles,dry,solid = JSON.parse(File.binread(ARGV.fetch(1)))
+          chair_north = [[9,6],[11,6],[13,6]]
+          chair_south = [[10,10],[12,10],[14,10]]
+          table = (7..9).flat_map { |y| (9..14).map { |x| [x,y] } }
+          table_classes = %w[1936 1938 1945]
+          targets = {"1663" => chair_north, "1675" => chair_south}
+          table_classes.each_with_index { |tile,i| targets[tile] = table.select { |x,y| (x+y) % 3 == i } }
+          targets.each_value(&:freeze)
+          targets.freeze
+          [grid,roles,dry,solid].each(&:freeze)
+
+          def make_local_clone(owner,source,grid,w,targets,label)
+            raise ArgumentError, "owner or label" unless owner == 7025 && label == "qa-magnolia-7025-local"
+            targets.each do |tile, positions|
+              raise ArgumentError, "role preimage" unless source[tile] == [0,0,0]
+              occurrences = grid.each_index.select { |i| grid[i].include?(Integer(tile)) }
+              raise ArgumentError, "tile use outside intended furniture" unless
+                occurrences.map { |i| [i%w,i/w] } == positions
+              raise ArgumentError, "unexpected layer stack" unless
+                occurrences.all? { |i| grid[i] == [521,Integer(tile),0] }
+            end
+            raise ArgumentError, "solid base preimage" unless source["521"] == [15,0,0]
+            clone = source.to_h { |k,v| [k,v.dup] }
+            targets.each_key { |tile| clone.fetch(tile)[0] |= 15 }
+            [owner,label,clone]
+          end
+
+          def verify_local_clone(candidate,source,targets)
+            unless candidate.is_a?(Array) && candidate.length == 3 &&
+                candidate[0..1] == [7025,"qa-magnolia-7025-local"]
+              raise ArgumentError, "foreign or mislabeled clone"
+            end
+            copy = candidate.fetch(2)
+            unless copy.is_a?(Hash) && copy.keys.sort == source.keys.sort
+              raise ArgumentError, "role keys"
+            end
+            if copy.equal?(source) || source.any? { |k,v| v.equal?(copy[k]) }
+              raise ArgumentError, "aliased role data"
+            end
+            source.each do |k,v|
+              required = targets.key?(k) ? [v[0] | 15,v[1],v[2]] : v
+              raise ArgumentError, "role delta outside mask" unless copy[k] == required
+            end
+            copy
+          end
+
+          def refuse(label)
+            yield
+            raise "refusal unexpectedly accepted: #{label}"
+          rescue ArgumentError
+            true
+          end
+
+          label = "qa-magnolia-7025-local"
+          base_snapshot = JSON.generate(roles)
+          grid_snapshot = JSON.generate(grid)
+          candidate = make_local_clone(7025,roles,grid,w,targets,label)
+          copy = verify_local_clone(candidate,roles,targets)
+          refuse("foreign map") { make_local_clone(7024,roles,grid,w,targets,label) }
+          refuse("shared Kanto label") { make_local_clone(7025,roles,grid,w,targets,"Kanto Interior") }
+          refuse("same table") { verify_local_clone([7025,label,roles],roles,targets) }
+          alias_rows = copy.dup
+          alias_rows["521"] = roles.fetch("521")
+          refuse("shared row") { verify_local_clone([7025,label,alias_rows],roles,targets) }
+          bad = copy.transform_values(&:dup)
+          bad["521"][0] = 0
+          refuse("widened delta") { verify_local_clone([7025,label,bad],roles,targets) }
+          bad = copy.transform_values(&:dup)
+          bad["1663"][1] = 1
+          refuse("altered visual priority") { verify_local_clone([7025,label,bad],roles,targets) }
+          moved = grid.map(&:dup)
+          moving = 9+6*w
+          outside = 11+13*w
+          moved[moving],moved[outside] = moved[outside],moved[moving]
+          refuse("same tile class on non-target floor, counts unchanged") {
+            make_local_clone(7025,roles,moved,w,targets,label)
+          }
+          stale = roles.transform_values(&:dup)
+          stale["1936"][0] = 15
+          refuse("stale preimage") { make_local_clone(7025,stale,grid,w,targets,label) }
+
+          old = RoomCollision.new(w,grid,roles)
+          new = RoomCollision.new(w,grid,copy)
+          directions = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+          changed = []
+          dry_states = []
+          h.times do |y|
+            w.times do |x|
+              a = directions.keys.map { |d| old.playerPassable?(x,y,d) }
+              b = directions.keys.map { |d| new.playerPassable?(x,y,d) }
+              changed << [x,y] if a != b
+              dry_states << [x,y] if b.all?
+              raise "unexpected partial tile mask" unless b.all? || b.none?
+            end
+          end
+          expected = targets.values.flatten(1).sort
+          raise "wrong furniture cells" unless expected.length == 24 && changed.sort == expected
+          raise "passable cells or existing closed perimeter changed" unless dry_states.sort == dry
+          raise "solid cell still passable" unless solid.none? { |x,y| directions.keys.any? { |d| new.playerPassable?(x,y,d) } }
+          contacts = 0
+          expected.each do |x,y|
+            raise "unexpected directional behavior" unless directions.keys.all? { |d| old.playerPassable?(x,y,d) && !new.playerPassable?(x,y,d) }
+            directions.each do |d,(dx,dy)|
+              a = [x-dx,y-dy]
+              next unless dry.include?(a)
+              raise "original should admit dry-to-furniture contact" unless old.playerPassable?(*a,d) && old.playerPassable?(x,y,10-d)
+              raise "expected floor untouched and furniture blocked" unless new.playerPassable?(*a,d) && !new.playerPassable?(x,y,10-d)
+              contacts += 1
+            end
+          end
+          raise "source grid or Kanto role rows mutated" unless JSON.generate(roles) == base_snapshot && JSON.generate(grid) == grid_snapshot
+          raise "not all four new classes covered" unless %w[1675 1936 1938 1945].sum { |tile| targets.fetch(tile).length } == 21
+          puts "MAPID_GALAR_B02A_MAGNOLIA_LOCAL_PALETTE_OK added=21 total_fixed=24 clones=1 roles=5 dry=299 solid=133 dry_contacts=#{contacts} unchanged=408 negatives=8 tile_pixels_changed=0 gamedata_written=0 native=0 installed=0"
+          RB
