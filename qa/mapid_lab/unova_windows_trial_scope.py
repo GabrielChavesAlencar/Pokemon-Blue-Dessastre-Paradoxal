@@ -14,6 +14,7 @@ ELM = 1074
 BIANCA = 4078
 NPC = 9077
 OPTION = "WINDOWS_MAPID_UNOVA_ISOLATED_TRIAL_V1"
+ROUTE2_OPTION = "WINDOWS_MAPID_UNOVA_ISOLATED_ROUTE2_V1"
 
 
 def require(condition, reason):
@@ -46,6 +47,18 @@ def plan(before, indexed, physical, *, opt_in):
     return Scope(tuple(sorted(i)))
 
 
+def plan_route2(before, indexed, physical, *, opt_in):
+    require(opt_in==ROUTE2_OPTION, "Route 2 native test requires its own explicit opt-in")
+    for ids in (indexed,physical):
+        require(all(type(mid) is int and 1<=mid<=10000 for mid in ids) and len(ids)==len(set(ids)),
+                "noncanonical Route 2 inventory")
+    i,p=map(set,(indexed,physical))
+    require(i==p and RESERVED_ROUTE_2 in i and len(i)==993, "Route 2 index and physical maps differ")
+    prior=i-{RESERVED_ROUTE_2}
+    plan(before,prior,prior,opt_in=OPTION)
+    return Scope(tuple(sorted(i)))
+
+
 def baseline(root):
     k = json.loads((root/"qa/mapid_lab/kanto_remap_candidate.json").read_bytes())
     d = json.loads((root/"qa/mapid_lab/decades_9000_source.json").read_bytes())
@@ -69,7 +82,18 @@ def proof(root):
         raise ValueError("negative control admitted a foreign or implicit profile")
     require(len(selected.ids)==992 and selected.native_compilation_required and not selected.campaign_available
             and not selected.publishable,"preflight overstates delivery")
+    route=good|{RESERVED_ROUTE_2}
+    require(len(plan_route2(b,route,route,opt_in=ROUTE2_OPTION).ids)==993,"wrong Route 2 test count")
+    for idx,physical,permit in ((good,good,ROUTE2_OPTION),(route,good,ROUTE2_OPTION),
+                                (route-{NPC}|{8990},route-{NPC}|{8990},ROUTE2_OPTION),
+                                (route,route,OPTION)):
+        try:
+            plan_route2(b,idx,physical,opt_in=permit)
+        except ValueError:
+            continue
+        raise ValueError("Route 2 scope admitted an unverified or incomplete candidate")
     print("UNOVA_WINDOWS_FIRST_SCOPE_OK baseline=991 candidate=992 rejected=6 native=false campaign=false")
+    print("UNOVA_WINDOWS_ROUTE2_SCOPE_OK baseline=992 candidate=993 rejected=4 native=false campaign=false")
 
 
 if __name__=="__main__":

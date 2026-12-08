@@ -254,7 +254,8 @@ def stage_decades(checkout, game, scratch):
           "legacy_missing_transfers=2", json.dumps(counts, sort_keys=True), flush=True)
 
 
-def verify_compiled_decades(data, *, nuvema_metadata=False, physical_ids=None, unova_test_baseline=None):
+def verify_compiled_decades(data, *, nuvema_metadata=False, physical_ids=None, unova_test_baseline=None, unova_test_option=None):
+    need(unova_test_option is None or unova_test_baseline is not None,"Unova test switch without baseline")
     manifest = json.loads(PINS.read_text(encoding="utf-8"))
     old = {int(n) for n in manifest["maps"]}
     current = {9000 + mid for mid in old}
@@ -269,11 +270,13 @@ def verify_compiled_decades(data, *, nuvema_metadata=False, physical_ids=None, u
     expected_metadata = (371 if nuvema_metadata else 370) + int(physical)
     expected_count = 991 if physical else 990
     if unova_test_baseline is not None:
-        from qa.mapid_lab.unova_windows_trial_scope import OPTION, plan
+        from qa.mapid_lab.unova_windows_trial_scope import OPTION, ROUTE2_OPTION, plan, plan_route2
         need(os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
              os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-windows-consolidated" and physical,
              "expanded Decades verification is only for the isolated Unova trial")
-        expected_count=len(plan(unova_test_baseline,physical_ids,world,opt_in=OPTION).ids)
+        opt=OPTION if unova_test_option is None else unova_test_option
+        verifier=plan_route2 if opt==ROUTE2_OPTION else plan
+        expected_count=len(verifier(unova_test_baseline,physical_ids,world,opt_in=opt).ids)
     expected_connections = 110 if physical else 107
     need(len(metadata) == expected_metadata and (4002 in metadata) == nuvema_metadata,
          f"unexpected native metadata inventory: total={len(metadata)}, Nuvema={4002 in metadata}")

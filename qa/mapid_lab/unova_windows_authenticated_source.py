@@ -82,7 +82,8 @@ def mounted_preview(tmp, seven, author, mesa=None):
                                      names,opt_in=OPTION)
     need(record["unchanged_non_unova"]==984 and len(record["new_passages"])==2,"unexpected montage scope")
     from qa.mapid_lab.unova_windows_route2_proposal import audit as audit_route2
-    candidate_route2=audit_route2(game,author,selected[INDEX],selected[TILESETS],real_claims)
+    route2=audit_route2(game,author,selected[INDEX],selected[TILESETS],real_claims,with_bytes=True)
+    candidate_route2=route2[0]
     print("UNOVA_WINDOWS_ROUTE2_AUTHENTIC_993_PROPOSAL_OK",json.dumps(candidate_route2,sort_keys=True),flush=True)
     start=(PLUGIN/"RegionStart.rb").as_posix()
     travel=(PLUGIN/"RegionTravel.rb").as_posix()
@@ -100,7 +101,8 @@ def mounted_preview(tmp, seven, author, mesa=None):
 
     if mesa is not None:
         from qa.mapid_lab.unova_windows_native_trial import compile_trial
-        compile_trial(game,tmp,mesa,selected,updated,tuple(sorted(before)),scope.ids,old_start,record["new_passages"],overrides,gift_map)
+        compile_trial(game,tmp,mesa,selected,updated,tuple(sorted(before)),scope.ids,old_start,record["new_passages"],overrides,gift_map,
+                      route2=route2,author=author)
 
 
 def main(tmp,seven,mesa=None):

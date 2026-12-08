@@ -2,7 +2,7 @@
 import re
 import zlib
 
-from qa.mapid_lab.unova_windows_trial_scope import BIANCA, plan, require
+from qa.mapid_lab.unova_windows_trial_scope import BIANCA, ROUTE2_OPTION, plan, plan_route2, require
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 
 
@@ -19,7 +19,7 @@ def guard(ids):
 
 
 def expand_compiler_archive(compiled_991, before, indexed, physical, *, nonce, opt_in):
-    scope=plan(before,indexed,physical,opt_in=opt_in)
+    scope=(plan_route2 if opt_in==ROUTE2_OPTION else plan)(before,indexed,physical,opt_in=opt_in)
     require(type(nonce) is str and re.fullmatch(r"[0-9a-f]{32}",nonce) is not None,
             "wrong native Windows build nonce")
     prefix=rows(compiled_991)

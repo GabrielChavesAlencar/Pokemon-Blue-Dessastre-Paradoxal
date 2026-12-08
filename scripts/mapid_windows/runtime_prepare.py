@@ -97,7 +97,8 @@ def isolate_mkxp(game):
     path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
 
 
-def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None):
+def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None,unova_trial_option=None):
+    need(unova_trial_option is None or unova_trial_ids is not None,"native Unova test switch without scope")
     if unova_trial_ids is not None:
         need(os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
              os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-unova-windows-consolidated" and
@@ -144,7 +145,7 @@ def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None):
         if unova_trial_ids is not None:
             from qa.mapid_lab.unova_windows_trial_compile import expand_compiler_archive
             from qa.mapid_lab.unova_windows_trial_scope import OPTION
-            built=expand_compiler_archive(built,physical_ids,unova_trial_ids,unova_trial_ids,nonce=nonce,opt_in=OPTION)
+            built=expand_compiler_archive(built,physical_ids,unova_trial_ids,unova_trial_ids,nonce=nonce,opt_in=OPTION if unova_trial_option is None else unova_trial_option)
         scripts.write_bytes(built)
         for i in range(2):
             log=profile/("engine-"+str(i)+".log")

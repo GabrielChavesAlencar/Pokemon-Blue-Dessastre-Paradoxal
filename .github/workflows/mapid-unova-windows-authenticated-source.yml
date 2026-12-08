@@ -14,6 +14,7 @@ on:
       - 'qa/mapid_lab/unova_windows_native_prologue.py'
       - 'qa/mapid_lab/unova_windows_gift_trial.rb'
       - 'qa/mapid_lab/unova_windows_route2_proposal.py'
+      - 'qa/mapid_lab/unova_windows_route2_native.py'
       - 'qa/mapid_lab/unova_windows_physical_gift.rb'
 permissions:
   contents: read

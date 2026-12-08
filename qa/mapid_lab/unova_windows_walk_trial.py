@@ -43,7 +43,7 @@ end
     return b"\x04\x08"+dump(rows)
 
 
-def prove_walk(game,tmp,mesa,edges):
+def prove_walk(game,tmp,mesa,edges,*,route2=None,author=None):
     need({(e[0],e[3]) for e in edges}=={(4002,4078),(4078,4002)} and len(edges)==2,
          "unexpected real door projection")
     nonce=secrets.token_hex(16)
@@ -58,7 +58,15 @@ def prove_walk(game,tmp,mesa,edges):
     marker=b"\nbegin\n  $DEBUG=false\n"
     need(base.count(marker)==1, "native helper entry changed")
     source=base.split(marker,1)[0]+b"\n"+(root/"unova_windows_agent_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_starts_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_gift_trial.rb").read_bytes()+b"\n"+(root/"unova_windows_walk_trial.rb").read_bytes()
-    for path,raw in ((game/"Data/blue-unova-walk-trial.rb",source),(profile/"doors.dat",serialize(config))):
+    outputs=[(profile/"doors.dat",serialize(config))]
+    if route2 is not None:
+        from qa.mapid_lab.unova_windows_route2_native import adapt_walk
+        # Define the authored Route 2 runner before the standard boot code calls it.
+        source=adapt_walk(author)+b"\n"+source
+        route_config={b"edges":[{k.encode("ascii"):v for k,v in edge.items()} for edge in route2["edges"]]}
+        outputs.append((profile/"route2.dat",serialize(route_config)))
+    outputs.append((game/"Data/blue-unova-walk-trial.rb",source))
+    for path,raw in outputs:
         with path.open("xb") as f:
             f.write(raw)
     script=plain(game/"Data/Scripts.rxdata")
@@ -78,8 +86,9 @@ def prove_walk(game,tmp,mesa,edges):
                 installed.append(dest)
         need(any(x.name=="opengl32.dll" for x in installed),"verified Windows QA renderer absent")
         script.write_bytes(runtime_archive(before,nonce))
-        for mode in ("start_decades","start_kanto","start_johto","start_hoenn","start_sinnoh","start_unova",
-                     "agent","walk","cold","continue"):
+        modes=("start_decades","start_kanto","start_johto","start_hoenn","start_sinnoh","start_unova",
+               "agent",*(("route2",) if route2 is not None else ()),"walk","cold","continue")
+        for mode in modes:
             env["BLUE_UNOVA_WALK_MODE"]=mode
             path=profile/(mode+".log")
             try:
@@ -87,7 +96,7 @@ def prove_walk(game,tmp,mesa,edges):
                     proc=subprocess.Popen([str(game/"Game.exe")],cwd=game,env=env,stdin=subprocess.DEVNULL,
                                           stdout=out,stderr=subprocess.STDOUT)
                     try:
-                        result=proc.wait(timeout=85)
+                        result=proc.wait(timeout=240 if mode=="route2" else 85)
                     except subprocess.TimeoutExpired:
                         try:
                             from windows_owned_job import windows_for
@@ -111,6 +120,18 @@ def prove_walk(game,tmp,mesa,edges):
             receipt=(profile/(mode+".txt")).read_text(encoding="ascii").splitlines()
             need(receipt and receipt[0]==nonce and receipt[1]==mode,"missing native walk or cold-reload receipt")
             files=list((profile/"saves").iterdir())
+            if mode=="route2":
+                rows=(profile/"route2-native.txt").read_text(encoding="ascii").splitlines()
+                need(len(rows)==4 and rows[0]==nonce and rows[1].startswith("N:2,1|"),
+                     "native Route 2 victory or loss receipt missing")
+                blocked,blocked_again,corridor,save_count=map(int,rows[1].split("|",1)[1].split(","))
+                go,back=(tuple(map(int,row.split(","))) for row in rows[2:])
+                need(min(blocked,blocked_again,go[4],back[4])>0 and corridor==37 and save_count==0 and not files and
+                     go[:4]==(4005,4047,18,32) and back[:4]==(4047,4005,15,1),
+                     "native Route 2 landings, walking steps or save isolation changed")
+                print("UNOVA_WINDOWS_NATIVE_ROUTE2_OK map=4047 N_results=2,1 blocked_attempts=2 "
+                      f"north_closed=1 steps={corridor} reciprocal=1 saves=0",flush=True)
+                continue
             if mode=="agent" or mode.startswith("start_"):
                 need(not files,"regional start or agent travel unexpectedly wrote a save")
                 continue
@@ -119,8 +140,9 @@ def prove_walk(game,tmp,mesa,edges):
                 expected=files[0].read_bytes()
             else:
                 need(files[0].read_bytes()==expected,"cold boot or Continue rewrote the trial save")
-        print("UNOVA_WINDOWS_SIX_DIRECT_STARTS_OK maps=992 starts=6 writes=0 profile_input=fixture",flush=True)
-        print("UNOVA_WINDOWS_NATIVE_BIANCA_ROUNDTRIP_COLD_LOAD_OK maps=992 doors=2 saves=1 agent=0",flush=True)
+        map_count=993 if route2 is not None else 992
+        print(f"UNOVA_WINDOWS_SIX_DIRECT_STARTS_OK maps={map_count} starts=6 writes=0 profile_input=fixture",flush=True)
+        print(f"UNOVA_WINDOWS_NATIVE_BIANCA_ROUNDTRIP_COLD_LOAD_OK maps={map_count} doors=2 saves=1 agent=0",flush=True)
         print("UNOVA_WINDOWS_NATIVE_CONTINUE_MENU_OK slot=File_A replay=0 agent=0",flush=True)
         print("UNOVA_WINDOWS_NATIVE_AGENT_ROUNDTRIP_OK cherryhill=9077 nuvema=4002 party=1 writes=0",flush=True)
     finally:

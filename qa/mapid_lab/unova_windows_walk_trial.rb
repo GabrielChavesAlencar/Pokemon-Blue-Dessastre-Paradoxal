@@ -42,14 +42,18 @@ module BlueUnova992Walk
     mark("initialize")
     Q.require!(BlueMapIDHoennPhysicalRelease.ready?,"verified Hoenn provider did not bind at native startup")
     idx=load_data("Data/MapInfos.rxdata")
-    Q.require!(idx.keys.sort.size==992 && idx[4078]&.parent_id==4002 && idx.key?(1074) &&
-      idx.key?(9077) && !idx.key?(4047) && BlueMapIDRegionalPrologue.exact_world?(idx),"wrong consolidated world")
+    route2=File.file?(File.join(profile,"route2.dat"))
+    Q.require!(idx.size==(route2 ? 993 : 992) && idx[4078]&.parent_id==4002 && idx.key?(1074) &&
+      idx.key?(9077) && (route2 ? idx[4047]&.parent_id==4005 : !idx.key?(4047)) &&
+      BlueMapIDRegionalPrologue.exact_world?(idx),"wrong consolidated world")
     mode=ENV.fetch("BLUE_UNOVA_WALK_MODE")
     slot=SaveData.get_full_path("File A")
     Q.require!(File.dirname(File.expand_path(slot))==saves,"unexpected save path")
     if mode.start_with?("start_")
       mark(mode)
       BlueUnova992Starts.run(mode.delete_prefix("start_"),saves)
+    elsif mode=="route2" && route2
+      BlueMapIDComposedQA.run_route2
     elsif mode=="agent"
       BlueUnova992Agent.run(saves)
     elsif mode=="walk"

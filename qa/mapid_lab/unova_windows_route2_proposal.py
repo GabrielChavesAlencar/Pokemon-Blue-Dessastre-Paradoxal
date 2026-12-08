@@ -19,7 +19,7 @@ def checked_module(author,module):
          "unexpected authored source module")
 
 
-def audit(game,author,index_bytes,tile_bytes,real_claims):
+def audit(game,author,index_bytes,tile_bytes,real_claims,*,with_bytes=False):
     import un02_route2_draft as design
     import un02_route2_passability as walk
     import un02_bianca_mount as doors
@@ -63,7 +63,8 @@ def audit(game,author,index_bytes,tile_bytes,real_claims):
     idx[ROUTE]=ruby("RPG::MapInfo",name=b"[Unova QA] Rota 2",parent_id=CITY,
                    order=max(row.attrs["@order"] for row in idx.values())+1,
                    expanded=False,scroll_x=0,scroll_y=0)
-    p_index=loads(serialize(idx))
+    index=serialize(idx)
+    p_index=loads(index)
     need(len(p_index)==993 and {k:v for k,v in p_index.items() if k!=ROUTE}==expected,
          "route proposal changed a previously verified map identity")
     c=serialize(city,EVENT_CLASSES)
@@ -79,8 +80,9 @@ def audit(game,author,index_bytes,tile_bytes,real_claims):
          a[0].attrs["@parameters"]==[12,GATE] and a[1].attrs["@parameters"]==[0,ROUTE,*return_tile,8,0] and
          [k.attrs["@code"] for k in b]==[201,0] and b[0].attrs["@parameters"]==[0,CITY,*landing,2,0],
          "proposed arms do not preserve the authored event gate")
-    return {"ids_in_memory":993,"new_id":ROUTE,"old_ids_untouched":len(expected),
+    report={"ids_in_memory":993,"new_id":ROUTE,"old_ids_untouched":len(expected),
             "corridor_steps_each_way":steps,"city_cells_changed":delta,
             "city_event":first,"route_event":second,
             "city_sha256":sha256(c).hexdigest(),"route_sha256":sha256(r).hexdigest(),
             "native_route_mounted":False,"title_or_install_changed":False}
+    return (report,index,c,r) if with_bytes else report
