@@ -1,0 +1,212 @@
+# Only the first-visit mouth in the existing authored perimeter is proposed.
+# No scenario or coordinate is inferred for post-Lysandre Geosenge. The paired
+# Chamber F landing is also a detached layout. Keep the original text event,
+# deep seal, side actors, service route and all trigger positions unchanged.
+name: Kalos KA20 - detached authored first mouth at the Flare perimeter
+on:
+  push:
+    branches: [qa/kalos-ka20-authored-perimeter-first-mouth]
+    paths: ['.github/workflows/kalos-ka20-authored-perimeter-first-mouth.yml']
+permissions:
+  contents: read
+jobs:
+  detached-perimeter-mouth:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-ka20-authored-perimeter-first-mouth'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/kalos-ka20-shared-legendary-chamber-geometry.yml
+            scripts/regions/kalos_opening_terrain.py
+            scripts/regions/kalos_flare_hq.py
+            scripts/regions/kalos_flare_egress.py
+            scripts/regions/kalos_geosenge.py
+          sparse-checkout-cone-mode: false
+      - name: Validate an authored wall contact without generating a warp or a map
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/ka20-first-mouth-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          export KA20_FIXTURE="$tmp/catalog.json"
+          pin() { test "$(git hash-object "$1")" = "$2"; }
+          pin scripts/regions/kalos_opening_terrain.py 50830f04159b12a58598610dec85eef1b2c1ba14
+          pin scripts/regions/kalos_flare_hq.py c48243801e11a221922faced61116cf2bf1bf6c6
+          pin scripts/regions/kalos_flare_egress.py 7c5eaa14e5d7c14b3707eff2580178ec7edc464c
+          pin scripts/regions/kalos_geosenge.py abd123301f887e58034251efe8562fba7e341e12
+          pin .github/workflows/kalos-ka20-shared-legendary-chamber-geometry.yml 61fd279544dc6f1bc18a81024873f2c7f45b2762
+          curl --proto '=https' --tlsv1.2 -fsS --max-time 30 --max-filesize 200000 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json' -o "$KA20_FIXTURE"
+          pin "$KA20_FIXTURE" d226d569e872c33b6655b2b41bec30efa45ccd21
+          python3 -B - <<'PY'
+          from collections import deque
+          from copy import deepcopy
+          from dataclasses import dataclass, replace
+          import ast, hashlib, json, os, re
+          from pathlib import Path
+
+          def need(ok,why):
+              if not ok:
+                  raise ValueError(why)
+
+          source=Path("scripts/regions")
+          env={}
+          exec((source/"kalos_opening_terrain.py").read_text(),env)
+          def pinned(path, funcs):
+              raw=(source/path).read_text()
+              tree=ast.parse(raw,path)
+              tree.body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in funcs]
+              need(len(tree.body)==len(funcs),"unexpected source layout functions")
+              scope=env.copy()
+              exec(compile(tree,path,"exec"),scope)
+              return scope["layouts"]
+          r10=env["Terrain"](25,25)
+          r10.port("CYLLAGE",1,2,1,3)
+          # Only the two owned candidates below are attested. R10/B2 are minimal source
+          # dependencies for layout composition, and not asserted to be real maps here.
+          layouts={"R10":r10.layout(),"LYSANDRE_B2":env["Terrain"](25,17,indoor=True).layout()}
+          for p,f in (("kalos_geosenge.py",{"layouts"}),("kalos_flare_hq.py",{"layouts","room"}),
+                      ("kalos_flare_egress.py",{"layouts"})):
+              layouts.update(pinned(p,f)(layouts))
+          doc=json.loads(Path(os.environ["KA20_FIXTURE"]).read_bytes())
+          need(doc["source"]=="20205a1ef79766b783b72add9989741ad46c3888","not the known authored catalogue")
+          catalog={m["symbol"]:m for m in doc["maps"]}
+          def accept_layout(key,layout,idn,width,height,role):
+              r=catalog[key]
+              a=layout["local_tile_slots"]
+              found=hashlib.sha256(json.dumps(a,separators=(",",":")).encode()).hexdigest()
+              need((r["id"],r["width"],r["height"],r["palette_role"],r["geometry_sha256"])==
+                   (idn,len(a[0]),len(a),layout["kanto_map_role"],found) and
+                   (len(a[0]),len(a),layout["kanto_map_role"])==(width,height,role), "authored geometry changed")
+          per=layouts["HQ_FLARE_PERIMETRO"]
+          geo=layouts["GEOSENGE"]
+          accept_layout("HQ_FLARE_PERIMETRO",per,5062,25,18,"7")
+          accept_layout("GEOSENGE",geo,5055,33,23,"5")
+          geo_before=deepcopy(geo)
+          per_before=deepcopy(per)
+          need(geo["links"]["HQ_FLARE_ENTRADA"]=={"trigger":[3,3],"standing":[3,4],"event":4} and
+               geo["links"]["HQ_FLARE_SAIDA_SERVICO"]=={"trigger":[6,3],"standing":[6,4],"event":5},
+               "Geosenge existing staircase changed")
+
+          def authored_actors(path,scope):
+              tree=ast.parse((source/path).read_text(),path)
+              value,=[n.value for n in tree.body if isinstance(n,ast.Assign)
+                       and [x.id for x in n.targets if isinstance(x,ast.Name)]==["ACTIONS"]]
+              return ast.literal_eval(value)[scope]
+          actors=authored_actors("kalos_flare_hq.py","HQ_FLARE_PERIMETRO")+authored_actors("kalos_flare_egress.py","HQ_FLARE_PERIMETRO")
+          need({(i,xy,name,fn) for i,xy,name,fn in actors if i==4303}==
+               {(4303,(12,4),"HQ_DEEP_SEAL","deep_seal")} and
+               per["landmarks"]["fronteira_interna_selada"]==(12,3),"legacy text/seal moved")
+
+          raw=Path(".github/workflows/kalos-ka20-shared-legendary-chamber-geometry.yml").read_text()
+          section=raw.split("GRID = \"\"\"\n",1)[1].split("\n          \"\"\".",1)[0]
+          chamber=[r.strip() for r in section.splitlines()]
+          need(len(chamber)==15 and all(len(r)==21 for r in chamber) and
+               'CHAMBER_ROLE = "HQ_FLARE_ORIGINAL_LEGENDARY_CHAMBER"' in raw, "chamber role changed")
+          entry_f,=[(x,y) for y,row in enumerate(chamber) for x,c in enumerate(row) if c=="F"]
+          entry_r,=[(x,y) for y,row in enumerate(chamber) for x,c in enumerate(row) if c=="R"]
+          contact,=[(x,y) for y,row in enumerate(chamber) for x,c in enumerate(row) if c=="X"]
+          DIR=((1,0),(-1,0),(0,1),(0,-1))
+
+          @dataclass(frozen=True)
+          class ReviewFootprint:
+              # Newly drawn Blue layout annotation (not a stock door). Interaction from
+              # a walkable square; wall retained so touching it cannot force a battle.
+              wall:tuple
+              standing:tuple
+              destination_marker:tuple
+              outward_standing:tuple
+              role:str = "HQ_FLARE_ORIGINAL_LEGENDARY_CHAMBER"
+              trigger_kind:str = "ACTION_ONLY"
+              # No ids, no sprite changes, no RPG event or runtime binding.
+              native_binding:None = None
+              art:None = None
+
+          proposal=ReviewFootprint((15,6),(14,6),entry_f,(1,9))
+          def cardinal(points,start):
+              found={start:0}
+              q=deque([start])
+              while q:
+                  (x,y)=c=q.popleft()
+                  for dx,dy in DIR:
+                      p=x+dx,y+dy
+                      if p in points and p not in found:
+                          found[p]=found[c]+1
+                          q.append(p)
+              return found
+
+          def geometry(spec,layout):
+              a=layout["local_tile_slots"]
+              width,height=len(a[0]),len(a)
+              ports=layout["links"]
+              old_actions={xy for _,xy,_,_ in actors}
+              old_port_cells={tuple(p[k]) for p in ports.values() for k in ("trigger","standing")}
+              protected=old_actions|old_port_cells|set(layout["landmarks"].values())|{(11,4),(13,4),(12,5)}
+              need(spec.native_binding is spec.art is None and spec.trigger_kind=="ACTION_ONLY","draft became executable/sprite bound")
+              need(all(0<x<width-1 and 0<y<height-1 for x,y in (spec.wall,spec.standing)) and
+                   not protected&{spec.wall,spec.standing},"footprint outside or at protected position")
+              wx,wy=spec.wall; sx,sy=spec.standing
+              need((wx-sx,wy-sy)==(1,0),"wall contact must face east from its own return tile")
+              need(a[wy][wx]==env["INDOOR"]["wall"] and a[sy][sx]==env["INDOOR"]["floor"],
+                   "facing tile is not one retained solid wall and one ordinary dry square")
+              need(layout["sheet_role"]=="Interior general" and layout["kanto_map_role"]=="7",
+                   "wall/passage palette identity changed")
+              need(a[3][12]==env["INDOOR"]["wall"] and a[4][12]==env["INDOOR"]["floor"],"existing seal lost")
+              need(ports=={"HQ_FLARE_ENTRADA":{"trigger":[12,17],"standing":[12,16],"event":1},
+                           "HQ_FLARE_SAIDA_SERVICO":{"trigger":[21,13],"standing":[20,13],"event":2}},
+                   "old native route map changed")
+              dry={(x,y) for y,row in enumerate(a) for x,t in enumerate(row) if t==env["INDOOR"]["floor"]}
+              # Conservative: treat all authored actors as solid, and do not walk
+              # across either of the existing touch exits during approach testing.
+              usable=dry-old_actions-{tuple(p["trigger"]) for p in ports.values()}
+              lobby=(12,16); service=(20,13)
+              via=cardinal(usable,lobby)
+              back=cardinal(usable,spec.standing)
+              need(spec.standing in via and lobby in back and service in back,"unsafe one-way access")
+              bypass=cardinal(usable-{spec.standing},lobby)
+              need(bypass.get(service)==via[service]==11 and spec.wall not in via,"old route depends on new approach")
+              safe=[(sx+dx,sy+dy) for dx,dy in DIR if (sx+dx,sy+dy) in usable]
+              need(len(safe)==3 and all(service in cardinal(usable-{spec.standing},p) for p in safe),
+                   "unavoidable trapped position around the return square")
+              need(spec.role=="HQ_FLARE_ORIGINAL_LEGENDARY_CHAMBER" and spec.destination_marker==entry_f and
+                   spec.destination_marker!=entry_r and spec.outward_standing==(1,9),
+                   "initial slot redirected to wrong chamber mouth")
+              cx,cy=spec.outward_standing
+              need(chamber[cy][cx]=="." and (cx-1,cy)==entry_f,"unsafe authored chamber return/arrival")
+              inside={(x,y) for y,row in enumerate(chamber) for x,ch in enumerate(row) if ch in ".A"}-{contact}
+              reach=cardinal(inside,spec.outward_standing)
+              fx,fy=entry_r
+              need((fx-1,fy) in reach and any(chamber[y][x]=="A" for x,y in reach),
+                   "first arrival stranded in chamber")
+              return dict(lobby_steps=via[spec.standing],escape_steps=back[service],original_lobby_to_service=via[service],
+                          free_return_sides=len(safe),reachable_dry=len(via))
+
+          stats=geometry(proposal,per)
+          need(stats==dict(lobby_steps=14,escape_steps=13,original_lobby_to_service=11,free_return_sides=3,reachable_dry=131),
+               "reviewed route measurement changed")
+          mutations=(
+              (replace(proposal,wall=(12,3),standing=(12,4)),per),
+              (replace(proposal,wall=(21,13),standing=(20,13)),per),
+              (replace(proposal,destination_marker=entry_r),per),
+              (replace(proposal,outward_standing=contact),per),
+              (replace(proposal,trigger_kind="PLAYER_TOUCH"),per),
+              (replace(proposal,art="unreviewed_sprite"),per),
+          )
+          painted=deepcopy(per);painted["local_tile_slots"][6][15]=env["INDOOR"]["floor"]
+          occupied=deepcopy(per);occupied["local_tile_slots"][6][14]=env["INDOOR"]["wall"]
+          for p,m in (*mutations,(proposal,painted),(proposal,occupied)):
+              try:
+                  geometry(p,m)
+              except ValueError:
+                  continue
+              raise ValueError("inequivalent layout was admitted")
+          need(geo==geo_before and per==per_before and not proposal.native_binding, "authored map changed")
+          print("KA20_FIRST_PERIMETER_MOUTH_QA_OK",json.dumps({
+              **stats,"authored_scope":"local Blue proposal, not original X/Y coordinates",
+              "existing_reference":5062,"author_tile_sha256":catalog["HQ_FLARE_PERIMETRO"]["geometry_sha256"],
+              "wall_contact":proposal.wall,"standing":proposal.standing,"new_id":None,
+              "geosenge_existing_paths_4_5_unchanged":True,"post_lysandre_geosenge_anchor":None,"negative_cases":8,
+              "native_bindings":0,"changed_game_files":0},sort_keys=True))
+          PY
