@@ -1,0 +1,7 @@
+[XTRANSCEIVER]
+Name = Xtransceiver
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Consumable = false
+Description = A high-tech transceiver with a camera function. It allows up to four-way calls.

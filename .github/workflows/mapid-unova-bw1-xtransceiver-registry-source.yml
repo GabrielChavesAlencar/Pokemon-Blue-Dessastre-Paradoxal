@@ -1,0 +1,31 @@
+name: Unova - símbolo e PBS isolado do Xtransceiver
+on:
+  push:
+    branches: [qa/mapid-unova-route2-bw1-source]
+    paths:
+      - '.github/workflows/mapid-unova-bw1-xtransceiver-registry-source.yml'
+      - 'qa/mapid_lab/unova_bw1_xtransceiver_registry.py'
+      - 'qa/mapid_lab/unova_bw1_xtransceiver.pbs-candidate.txt'
+permissions:
+  contents: read
+jobs:
+  audit-symbolic-pbs:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Comparar o candidato inerte com o registro e o compilador fixados
+        run: |
+          dir="$RUNNER_TEMP/blue-unova-xtr-registry.git"
+          test ! -e "$dir"
+          git init --bare --quiet "$dir"
+          git -C "$dir" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$dir" fetch --quiet --depth=1 --no-tags --filter=blob:none origin ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          python qa/mapid_lab/unova_bw1_xtransceiver_registry.py "$dir"
+          git diff --exit-code
