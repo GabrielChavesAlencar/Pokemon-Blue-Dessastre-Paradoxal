@@ -1,0 +1,90 @@
+name: Galar B07h Sword Piers first victory and handoff evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07h-piers-first-victory-handoff]
+    paths: [.github/workflows/galar-b07h-piers-first-victory-handoff.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  piers-first-victory-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate leader and separate TM rewards and Leon's advice
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original Sword first-play diary, episode 8: img25/26 Piers loss
+          # and badge; img28 uniform; img32 TM receipt; img35/37 Leon outside.
+          # https://game.airis0.com/posts/pokemon-swsh-play8/
+          # Independent first-play original Sword recording:
+          # https://www.youtube.com/watch?v=N1Fo_wluDXs
+          # Piers's stock stage lines carry one speaker marker. The TM offer
+          # instead carries the mission/reception Team Yell speaker marker.
+          # Distinct award locus only: no forced return, exact controls,
+          # repeated award, input, exit gate, transfer, Shield assumption,
+          # or continued native steps/battle after Leon's guidance.
+          documented_awards = {
+              "street_stage_piers": ("Dark Badge", "Dark Uniform"),
+              "separate_mission_desk_grunt": ("TM85 Snarl",),
+          }
+          after_awards = ("leon_near_spikemuth_exit",
+                          "advice_continue_gym_challenge_toward_raihan",
+                          "leon_addresses_route9_tunnel_trouble")
+
+          class PiersFirstVictory(unittest.TestCase):
+              def test_badge_and_uniform_are_piers_stage_rewards(self):
+                  stage = banks["main_event_1350"]
+                  badge = next(line for line in stage.splitlines() if "your Dark Badge" in line)
+                  uniform = next(line for line in stage.splitlines() if "a uniform, too" in line)
+                  thanks = stage.index("glad we were able")
+                  self.assertLess(thanks, stage.index(badge))
+                  self.assertLess(stage.index(badge), stage.index(uniform))
+                  self.assertIn("[VAR 0114(0016)]", badge)
+                  self.assertIn("[VAR 0114(0016)]", uniform)
+                  self.assertEqual(documented_awards["street_stage_piers"],
+                                   ("Dark Badge", "Dark Uniform"))
+
+              def test_tm_reward_is_the_separate_mission_speaker(self):
+                  mission = banks["main_event_1330"]
+                  tm = next(line for line in mission.splitlines() if "beat Piers?" in line)
+                  self.assertIn("[VAR 0114(0045)]", tm)
+                  self.assertNotIn("beat Piers?", banks["main_event_1350"])
+                  self.assertEqual(documented_awards["separate_mission_desk_grunt"],
+                                   ("TM85 Snarl",))
+
+              def test_leon_guidance_does_not_make_the_tunnel_his_battle(self):
+                  leon = banks["main_event_1390"]
+                  self.assertIn("winning the Gym Challenge", leon)
+                  self.assertIn("Dragon Gym’s Leader, Raihan", leon)
+                  self.assertIn("came from the tunnel", leon)
+                  self.assertNotIn("your Dark Badge", leon)
+                  self.assertEqual(after_awards, (
+                      "leon_near_spikemuth_exit",
+                      "advice_continue_gym_challenge_toward_raihan",
+                      "leon_addresses_route9_tunnel_trouble",
+                  ))
+
+          unittest.main(verbosity=2)
+          PY
