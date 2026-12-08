@@ -68,7 +68,50 @@ def stage(game,author,projection,old,current,selected,start):
          "prior plaza milestone changed")
     # Scope this stage to authored N. The independent plaza progression is fixture input only.
     n_source=n_source.replace(seam,b'  PREVIOUS = "UNOVA_U07_PLASMA_SPEECH".freeze\n')
-    plugin=author_source(author,"un02_bianca_scene.rb")+b"\n"+n_source+b"""
+
+    core=b"    TrainerBattle.start_core(build_foe)\n"
+    need(n_source.count(core)==1,"authored N battle call changed")
+    n_source=n_source.replace(core,b"    with_canonical_foe(build_foe) { |foe| TrainerBattle.start_core(foe) }\n")
+    guards=b"""
+module BlueUnovaFirstN
+  def self.with_canonical_foe(foe)
+    raise "invalid scoped N" if @canonical_foe || foe.name!="N" || foe.trainer_type!=TYPE ||
+      foe.party.map { |p| [p.species,p.level,p.moves.map(&:id),p.gender] }!=[[SPECIES,LEVEL,MOVES,0]]
+    @canonical_foe=foe
+    begin
+      yield(foe)
+    ensure
+      @canonical_foe=nil
+    end
+  end
+
+  def self.canonical_foe?(opponents)
+    @canonical_foe && Array(opponents).size==1 && Array(opponents).first.equal?(@canonical_foe)
+  end
+
+  module StoryRoster
+    def regional_first_boss?(opponents)
+      !!BlueUnovaFirstN.canonical_foe?(opponents) || super
+    end
+  end
+end
+BlueStory.singleton_class.prepend(BlueUnovaFirstN::StoryRoster)
+"""
+    campaign=plain(game/"Plugins/Blue Battle Presentation and Story/Campaign.rb")
+    old=campaign.read_bytes()
+    base=(native.ROOT/"scripts/battle_polish/Campaign.rb").read_bytes()
+    need(old.replace(b"\r\n",b"\n")==base.replace(b"\r\n",b"\n"),"campaign runtime differs from the audited checkout")
+    eol=b"\r\n" if b"\r\n" in old else b"\n"
+    prefix=(b"    def initialize(*args)"+eol+
+            b"      if BlueCampaign.active? && args[4] && !Array(args[4]).empty?")
+    replacement=(b"    def initialize(*args)"+eol+
+                 b"      authored_n = defined?(BlueUnovaFirstN) && BlueUnovaFirstN.canonical_foe?(args[4])"+eol+
+                 b"      if BlueCampaign.active? && args[4] && !Array(args[4]).empty? && !authored_n")
+    need(old.count(prefix)==1,"campaign adapter seam differs")
+    patched=old.replace(prefix,replacement,1)
+    need(patched.replace(replacement,prefix,1)==old,"campaign protection changed unrelated source")
+    campaign.write_bytes(patched)
+    plugin=author_source(author,"un02_bianca_scene.rb")+b"\n"+n_source+b"\n"+guards+b"""
 module BlueUnovaRoute2Passage
   def self.unlocked?
     return false unless $game_map && $game_map.map_id==4005 &&
