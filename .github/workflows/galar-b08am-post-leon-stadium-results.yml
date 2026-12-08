@@ -1,0 +1,76 @@
+name: Galar B08am Sword post-Leon two-stadium resolutions
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08am-post-leon-stadium-results]
+    paths: [.github/workflows/galar-b08am-post-leon-stadium-results.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  post-leon-stadium-results-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Distinguish two subdued Pokémon from the subsequent lab call
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Firsthand Sword Day12, lines 124–164, img15,16,18,19,20:
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # Verified capture order only: Hulbury then Motostoke; the call is in
+          # the Motostoke lobby. The stock call text doesn't read native flags.
+          observed = (
+              ("Hulbury", "Gyarados", "Nessa", "subdued_and_kept_for_recovery"),
+              ("Motostoke", "Torkoal", "Kabu", "subdued_and_kept_for_recovery"),
+              ("Rotom Phone", "Sonia", "brothers_at_lab", "Wishing Stars demanded"),
+          )
+          def checks_recording(edition, records):
+              return edition == "Sword" and records == observed
+
+          class Evidence(unittest.TestCase):
+              def test_distinct_stadium_care_lines(self):
+                  n = banks["main_event_3080"]
+                  k = banks["main_event_3090"]
+                  self.assertIn("at Hulbury Stadium until", n)
+                  self.assertNotIn("at Motostoke Stadium until", n)
+                  self.assertIn("at Motostoke Stadium until", k)
+                  self.assertNotIn("at Hulbury Stadium until", k)
+
+              def test_call_names_destination_and_demand_not_recovery(self):
+                  call = banks["main_event_3092"]
+                  order = [call.index(s) for s in (
+                      "Rotom Phone ringing", "showed up at the Pokémon Lab",
+                      "hand over Wishing Stars", "hurry to the Pokémon Lab")]
+                  self.assertEqual(order, sorted(set(order)))
+                  self.assertTrue(checks_recording("Sword", observed))
+                  self.assertFalse(checks_recording("Sword", observed[1:]))
+                  self.assertFalse(checks_recording("Sword", (observed[0], observed[2])))
+
+              def test_no_unfilmed_order_capture_repeat_or_shield_assumption(self):
+                  self.assertFalse(checks_recording("Sword", (observed[1], observed[0], observed[2])))
+                  self.assertFalse(checks_recording("Sword", (observed[0], observed[0], observed[2])))
+                  self.assertFalse(checks_recording("Sword", (observed[0], observed[1][:-1] + ("caught",), observed[2])))
+                  self.assertFalse(checks_recording("Shield", observed))
+
+          unittest.main()
+          PY
