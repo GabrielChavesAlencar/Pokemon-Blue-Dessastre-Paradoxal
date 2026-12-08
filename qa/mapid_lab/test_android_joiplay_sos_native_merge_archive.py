@@ -58,7 +58,7 @@ class DigestRetry(TestCase):
         current_render = emitter.render_output_attestation
 
         def historic(*args):
-            body = current_render(*args).removeprefix(emitter.PORTABLE_SHA256_RUBY)
+            body = current_render(*args).removeprefix(emitter.PORTABLE_SHA256_RUBY).removeprefix("\n")
             body = re.sub(r'make_sha256.call.update\((.*)\)\.hexdigest',
                           r'Digest::SHA256.hexdigest(\1)', body)
             return '      require "digest"\n' + body.replace(
@@ -71,6 +71,8 @@ class DigestRetry(TestCase):
         base = owned.f.base
         old = seal_merged_archive(rebind_exact_archive(
             (base.root/ARCHIVE).read_bytes(), base.owner["nonce"]), base.owner["nonce"])
+        self.assertIn(b'      require "digest"\n      raise "invalid geography counts',
+                      next(row[2] for row in entries(old) if row[1] == b"Main"))
         owner = dict(base.owner, compiler=record(old))
         new_owner, new = upgrade_archive(base.source, owner, old)
         self.assertEqual(new_owner, dict(owner, compiler=record(new)))
@@ -116,7 +118,7 @@ class DigestRetry(TestCase):
         render = emitter.render_output_attestation
 
         def historic(*args):
-            body = render(*args).removeprefix(emitter.PORTABLE_SHA256_RUBY)
+            body = render(*args).removeprefix(emitter.PORTABLE_SHA256_RUBY).removeprefix("\n")
             return '      require "digest"\n' + re.sub(
                 r'make_sha256.call.update\((.*)\)\.hexdigest', r'Digest::SHA256.hexdigest(\1)', body
             ).replace("sha = make_sha256.call", "sha = Digest::SHA256.new")
