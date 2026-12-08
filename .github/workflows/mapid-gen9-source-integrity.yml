@@ -1,0 +1,22 @@
+name: MapID Gen9 original source integrity
+on:
+  push:
+    branches: [qa/mapid-gen9-source-availability]
+    paths:
+      - '.github/workflows/mapid-gen9-source-integrity.yml'
+      - 'qa/mapid_lab/gen9_original_source_probe.py'
+      - 'qa/mapid_lab/test_gen9_original_source_probe.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test both response shapes without a network
+        run: python3 -B -m unittest qa.mapid_lab.test_gen9_original_source_probe -v
+      - name: Hash the original archive in disposable scratch and remove it
+        run: python3 -B -m qa.mapid_lab.gen9_original_source_probe
