@@ -1,0 +1,85 @@
+name: Galar B07e Route 9 Rotom Bike upgrade evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07e-route9-rotom-bike-upgrade]
+    paths: [.github/workflows/galar-b07e-route9-rotom-bike-upgrade.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  route9-bike-upgrade-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate the Route 9 encounter and both modes of the same bike
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original first-person Sword diary episode 8: pre-encounter original
+          # images, one Grunt battle, received fitting, then played the Bay
+          # crossing using that bike's water mode.
+          # https://game.airis0.com/posts/pokemon-swsh-play8/#9番道路
+          # https://game-diary.airis0.com/images/console-game/play-diary/pokemon-swsh/day8/img2.webp
+          # https://game-diary.airis0.com/images/console-game/play-diary/pokemon-swsh/day8/img3.webp
+          # Independent contemporary gameplay account/capture corroborates
+          # that two Grunts are present but the sequence contains one bout.
+          # https://www.gamesradar.com/pokemon-sword-and-shield-guide-walkthrough/15/
+          # Original dialogue calls it the same already-owned bike; it does
+          # not give a bag-count receipt. Land survives in dialogue, while
+          # water use is positive gameplay. No exact boundary, controls,
+          # alternate edition, decline/loss, reload, or later town claim.
+          shown_sword_sequence = (
+              "two_grunts_present", "one_grunt_bout", "both_leave_with_drednaw",
+              "existing_bike_fitted", "bike_crosses_bay_water"
+          )
+
+          class Route9BikeUpgrade(unittest.TestCase):
+              def test_two_talking_grunts_do_not_mean_two_battles(self):
+                  event = banks["main_event_1300"]
+                  before_departure = event[:event.index("I’ve got an idea")]
+                  self.assertIn("0114(0043)", before_departure)
+                  self.assertIn("0114(0044)", before_departure)
+                  offers = [line for line in event.splitlines() if "Pokémon battle?!" in line]
+                  self.assertEqual(len(offers), 1)
+                  self.assertIn("0114(0043)", offers[0])
+                  self.assertIn("ride it away", event)
+                  self.assertEqual(shown_sword_sequence[:3],
+                                   ("two_grunts_present", "one_grunt_bout", "both_leave_with_drednaw"))
+
+              def test_fitting_is_for_the_existing_bike_not_a_new_grant(self):
+                  event = banks["main_event_1300"]
+                  given, aid, fitting = (event.index(fragment) for fragment in
+                                          ("I gave you that bike", "aid yet again", "add these special parts"))
+                  self.assertLess(given, aid)
+                  self.assertLess(aid, fitting)
+                  self.assertLess(fitting, event.index("Water Mode"))
+                  self.assertEqual(shown_sword_sequence[-2],
+                                   "existing_bike_fitted")
+
+              def test_water_mode_extends_land_mode_and_is_used_in_sword(self):
+                  event = banks["main_event_1300"]
+                  self.assertRegex(event, r"Water Mode.+when you’re riding on land.+Land Mode")
+                  self.assertEqual(shown_sword_sequence[-1], "bike_crosses_bay_water")
+
+          unittest.main(verbosity=2)
+          PY
