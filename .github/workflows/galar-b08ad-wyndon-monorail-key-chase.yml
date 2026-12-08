@@ -1,0 +1,87 @@
+name: Galar B08ad Sword Wyndon monorail key chase evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ad-wyndon-monorail-key-chase]
+    paths: [.github/workflows/galar-b08ad-wyndon-monorail-key-chase.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  wyndon-monorail-key-chase-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Separate the plaza chase, station key confirmation and tower arrival
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # First-person original Sword diary #10: three battles against
+          # the sunglasses-wearing staff member, then station, then tower.
+          # https://game.airis0.com/posts/pokemon-swsh-play10/ (118--149)
+          # Separate original Switch gameplay and author's description:
+          # https://www.youtube.com/watch?v=O2Jj_CVGWFo
+          # Exact localized text ordering only. No screenshots in CI; no
+          # turn/roster, hiding coordinates, button, or exact key-grab frame.
+          def ordered(test, block, anchors):
+              cursor = 0
+              for text in anchors:
+                  found = block.find(text, cursor)
+                  test.assertNotEqual(found, -1, text)
+                  cursor = found + len(text)
+
+          class WyndonMonorailKey(unittest.TestCase):
+              def test_dinner_delay_tower_tip_and_one_selected_keyholder(self):
+                  semifinal = banks["main_event_1540"]
+                  dinner = banks["main_event_1550"]
+                  wait = banks["main_event_1570"]
+                  assignment = banks["main_event_1580"]
+                  self.assertIn("victor of the Semifinals", semifinal)
+                  self.assertIn("dinner together", dinner)
+                  self.assertIn("Several hours later", wait)
+                  tip = next(line for line in wait.splitlines() if "headin’ to Rose Tower" in line)
+                  self.assertIn("[VAR 0114(0016)]", tip)
+                  ordered(self, assignment, ("proper key", "a member of the League staff"))
+                  self.assertNotIn("We got the key", assignment)
+
+              def test_same_keyholder_retreats_after_three_separate_confrontations(self):
+                  chase = banks["main_event_1585"]
+                  ordered(self, chase, ("some awful shades", "time for a Pokémon battle",
+                                        "I’ll defeat you this time", "I’ll win this time",
+                                        "Good luck catching me on the monorail"))
+                  # The earlier "already have the key" dialogue option is a
+                  # bluff, not the later station confirmation. Do not treat
+                  # the three outdoor encounters as the separate lift bouts.
+                  self.assertIn("We already have the key, you know", chase)
+                  self.assertEqual(chase.count("We got the key, Piers"), 1)
+
+              def test_station_performance_and_key_report_precede_tower_arrival(self):
+                  chase = banks["main_event_1585"]
+                  ordered(self, chase, ("at the station together", "station performance",
+                                        "We got the key, Piers", "Now’s your chance"))
+                  tower = banks["main_event_1590"]
+                  self.assertIn("So this is Rose Tower", tower)
+                  self.assertNotIn("We got the key", tower)
+                  self.assertNotIn("So this is Rose Tower", chase)
+
+          unittest.main(verbosity=2)
+          PY
