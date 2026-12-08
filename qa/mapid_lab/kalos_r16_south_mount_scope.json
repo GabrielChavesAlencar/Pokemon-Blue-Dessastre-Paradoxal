@@ -1,0 +1,164 @@
+{
+  "schema": "blue-kalos-r16-south-mount-scope-v1",
+  "status": "blocked_plan_only",
+  "enabled": false,
+  "authorized_reservations": null,
+  "root_identity": null,
+  "licensed_source_receipts": null,
+  "native_marker": null,
+  "expected_map_delta": {
+    "add": [
+      5095,
+      5125
+    ],
+    "replace": [],
+    "remove": []
+  },
+  "sources": {
+    "catalog": {
+      "ref": "424a6226e14617e2dd89a07e9b03bf44ef75b9bf",
+      "git_blob": "d226d569e872c33b6655b2b41bec30efa45ccd21"
+    },
+    "author": {
+      "ref": "64d7e2ebd5a30543c1cdb532edbfbf099b583b9f",
+      "builder_git_blob": "89d2fc3876e7343925d0f502676122ecf57e8ff7"
+    },
+    "headless_geometry_and_events": {
+      "ref": "087a6c6d0f8cf8f332212bf5aba7b68c29d3c515",
+      "run": 47975709260
+    },
+    "runtime_guard": {
+      "stock_git_blob": "d4a98fda28b6788e6f001a7ddd19db6b333e6f9c",
+      "detached_candidate_sha256": "ae5a25f455d28ec37033d8e4ab418025a20350b27beaac1c414d3e0632fb2e59",
+      "run": 47971844956
+    }
+  },
+  "maps": {
+    "5094": {
+      "symbol": "LOST_HOTEL_NORTE",
+      "role": "7",
+      "dimensions": [
+        25,
+        19
+      ],
+      "operation": "outside_scope_preserve_if_present",
+      "geometry_sha256": "cbdd65744d185c60c9c38f45516de29f09cb48a356a5526e0ab4217ef6a45a76"
+    },
+    "5095": {
+      "symbol": "LOST_HOTEL_SUL",
+      "role": "7",
+      "dimensions": [
+        23,
+        17
+      ],
+      "operation": "proposed_add",
+      "geometry_sha256": "48c2e18426b67ec4dd8820839bc763f35ff61c53c1edac6a73b2e4fa04a3b311"
+    },
+    "5124": {
+      "symbol": "R15",
+      "role": "5",
+      "dimensions": [
+        37,
+        27
+      ],
+      "operation": "required_read_only_authenticated_boundary",
+      "geometry_sha256": "33137b6a08f4f70fd4b1320f4c519bde234dbb5168e84ed287b3d99d04617c04"
+    },
+    "5125": {
+      "symbol": "R16",
+      "role": "5",
+      "dimensions": [
+        29,
+        23
+      ],
+      "operation": "proposed_add",
+      "geometry_sha256": "14a6e61fcadbfcfbb5ea3126b2597572b021c1bd264ddc10cfcd68d43765c77f"
+    }
+  },
+  "author_proven_events": [
+    {
+      "source": 5125,
+      "event": 2,
+      "tile": [
+        24,
+        8
+      ],
+      "touch": true,
+      "dest": [
+        5095,
+        11,
+        15,
+        8
+      ],
+      "guard": "strict_post_factory_and_native_strength_movement"
+    },
+    {
+      "source": 5095,
+      "event": 1,
+      "tile": [
+        11,
+        16
+      ],
+      "touch": true,
+      "dest": [
+        5125,
+        24,
+        9,
+        2
+      ],
+      "guard": "none_return"
+    },
+    {
+      "source": 5125,
+      "event": 1,
+      "touch": true,
+      "dest": [
+        5124,
+        25,
+        25,
+        8
+      ],
+      "guard": "none_return"
+    }
+  ],
+  "movement": {
+    "map": 5125,
+    "event": 3601,
+    "stand": [
+      25,
+      11,
+      8
+    ],
+    "before": [
+      25,
+      10
+    ],
+    "after": [
+      25,
+      9
+    ],
+    "requires_exact_native_moved_events": true
+  },
+  "allowed_future_direct_map_paths": [
+    "Data/Map5095.rxdata",
+    "Data/Map5125.rxdata"
+  ],
+  "forbidden_before_admission": [
+    "Data/blue-kalos-lost-hotel-ready.txt",
+    "Game.exe_launch",
+    "save_read_or_write",
+    "existing_map_byte_replacement",
+    "generic_placeholder_boulder",
+    "native_title_enable",
+    "global_legacy_allocator_change"
+  ],
+  "decision_steps": [
+    "Do not run the original campaign builder: its native reservations forbid IDs above 999, and Lost Hotel mode brings preceding campaign and both wings.",
+    "Use a separate, explicitly reviewed extended-MapID adapter. Catalog IDs are candidates only; require central/scratch-specific reservation tied to the exact MapInfos and the physical Map file inventory. Missing, duplicated, differently owned or already occupied IDs refuse admission.",
+    "Require an authenticated disposable Windows MapID baseline, matching sources and no saves. R15 must already exist with an authenticated authored arrival at (25,25) and remain byte-identical. If absent or ambiguous, stop; do not invent a R15 placeholder or a different return.",
+    "Read existing Data/Tilesets.rxdata and Data/blue-kanto-install.json only. Prove roles 5 and 7 against actual donor maps, exact local tile/collision requirements and authenticated graphics; use the approved boulder graphic or fail.",
+    "Project only the two known layouts and reciprocal route contacts; do not substitute the all-campaign builder, invent a North/South connection or open other edges. Validate MapInfos new keys only, preserving every prior entry and payload.",
+    "Pin the reviewed boulder runtime candidate. A future separate mount must authenticate compile inputs, confirm owned metadata and unchanged unrelated entries, then obtain approval before enabling any isolated readiness marker. Preserve all original inputs and no changes outside scratch.",
+    "Future engine checks: closed before Factory or before real push; cancel/blocked push cannot open; existing FieldMove and exact movement record unlock once; R16->South at 11,15 facing north and both returns stay open after clearing readiness in disposable state. Headless CI is not a playable release."
+  ]
+}
