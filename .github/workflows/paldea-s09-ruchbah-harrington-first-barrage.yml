@@ -1,0 +1,29 @@
+name: Paldea S09 Ruchbah Harrington and first Barrage evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s09-ruchbah-harrington-first-barrage]
+    paths: ['.github/workflows/paldea-s09-ruchbah-harrington-first-barrage.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s09_ruchbah_harrington_barrage.py
+            /qa/mapid_lab/test_paldea_s09_ruchbah_harrington_barrage.py
+      - name: Check exact scope and first Ruchbah gate to Barrage evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 941b33b5f551359eee6c5d2dcd5d99137cad9ab9 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s09-ruchbah-harrington-first-barrage.yml' 'docs/paldea/S09_RUCHBAH_HARRINGTON_E_PRIMEIRO_BARRAGE.md' 'qa/mapid_lab/paldea_s09_ruchbah_harrington_barrage.py' 'qa/mapid_lab/test_paldea_s09_ruchbah_harrington_barrage.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s09_ruchbah_harrington_barrage
+          test -z "$(git status --porcelain)"
