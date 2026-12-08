@@ -1,0 +1,122 @@
+name: "MapID Galar | B02a Magnolia chair collision"
+on:
+  push:
+    branches: [qa/mapid-galar-b02a-magnolia-chair-collision]
+    paths: ['.github/workflows/mapid-galar-b02a-magnolia-chair-collision.yml']
+permissions:
+  contents: read
+jobs:
+  chair-precedence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercise stock Decades player collision on a detached projection
+        env:
+          PYTHONPATH: qa/mapid_lab
+        run: |
+          set -euo pipefail
+          scratch="$RUNNER_TEMP/galar-magnolia-collision"
+          mkdir "$scratch"
+          curl -fLsS --retry 2 --connect-timeout 12 --max-time 40 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' -o "$scratch/scripts.rxdata"
+          test "$(git hash-object "$scratch/scripts.rxdata")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          python3 -B - "$scratch/projection.json" <<'PY'
+          import json
+          from hashlib import sha256
+          import sys
+
+          import galar_magnolia_house as m
+
+          layout = json.loads((m.p.HERE/"galar_magnolia_house_layout.json").read_bytes())
+          roles = json.loads((m.p.HERE/"galar_sonia_lab_source_roles.json").read_bytes())["roles"]
+          raw_grid, dry, solid = m.shape(layout)
+          w,h = m.SIZE
+          grid = [[raw_grid[i+z*w*h] for z in range(3)] for i in range(w*h)]
+          assert roles["1663"] == [0,0,0] and roles["521"] == [15,0,0]
+          assert {(i%w,i//w) for i,v in enumerate(grid) if 1663 in v} == {(9,6),(11,6),(13,6)}
+          assert all(roles[str(t)][2] == 0 for v in grid for t in v if t)
+          raw = m.p.map_bytes(w,h,raw_grid,3)
+          assert sha256(raw).hexdigest() == "c7ce3ebe42a23e0c1b5f89a09e38a5cc107ee836003871b83809976bba9b332b"
+          attrs = m.p.loads(raw).attrs
+          assert attrs["@events"] == {} and attrs["@encounter_list"] == []
+          with open(sys.argv[1],"w",encoding="utf-8") as f:
+              json.dump([w,h,grid,roles,sorted(dry),sorted(solid)],f)
+          PY
+          ruby - "$scratch/scripts.rxdata" "$scratch/projection.json" <<'RB'
+          require "json"
+          require "zlib"
+          srcs = Marshal.load(File.binread(ARGV.fetch(0))).map { |entry| Zlib.inflate(entry.fetch(2)) }
+          srcs = srcs.select { |s| s.include?("class Game_Map") && s.include?("def playerPassable?") }
+          raise "unexpected Game_Map section count" unless srcs.length == 1
+          method_source = srcs.first[/^  def playerPassable\?\([^\n]*\).*?^  end\s*$/m]
+          raise "player method unavailable" if method_source.nil?
+          raise "unexpected stock layer order" unless method_source.include?("[2, 1, 0].each") && method_source.include?("@priorities[tile_id] == 0")
+
+          # No terrain modifiers, events, world or renderer: the authentic method
+          # decides collision solely from the tagged normal indoor tile stacks.
+          module GameData
+            module TerrainTag
+              Normal = Struct.new(:bridge, :can_surf, :waterfall, :must_walk, :must_walk_or_run, :ignore_passability)
+              NONE = Normal.new(false,false,false,false,false,false).freeze
+              def self.try_get(id)
+                raise "unsupported terrain #{id.inspect}" unless id == 0
+                NONE
+              end
+            end
+          end
+          $PokemonGlobal = Struct.new(:bridge,:surfing,:bicycle).new(0,false,false)
+          SceneData = Struct.new(:w,:grid) do
+            def [](x,y,z); grid.fetch(x+y*w).fetch(z); end
+          end
+          class RoomCollision
+            attr_reader :data
+            def initialize(w,grid,roles)
+              @data = SceneData.new(w,grid)
+              @passages,@priorities,@terrain_tags = 3.times.map do |i|
+                roles.to_h { |tile,r| [Integer(tile),r.fetch(i)] }
+              end
+            end
+          end
+          RoomCollision.class_eval(method_source, "Decades(Game_Map)", 1)
+
+          w,h,grid,roles,dry,solid = JSON.parse(File.binread(ARGV.fetch(1)))
+          [grid,roles,dry,solid].each(&:freeze)
+          original = RoomCollision.new(w,grid,roles)
+          # Scratch palette projection only. Identical artwork IDs/regions/bytes;
+          # this changes the lower passage bits on one reviewed top tile (1663).
+          projected = roles.transform_values(&:dup)
+          projected.fetch("1663")[0] |= 15
+          raise "palette scope widened" unless projected.keys.select { |k| projected[k] != roles[k] } == ["1663"]
+          candidate = RoomCollision.new(w,grid,projected)
+          directions = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+          chairs = [[9,6],[11,6],[13,6]]
+          results = {}
+          h.times do |y|
+            w.times do |x|
+              old = directions.keys.map { |d| original.playerPassable?(x,y,d) }
+              new = directions.keys.map { |d| candidate.playerPassable?(x,y,d) }
+              results[[x,y]] = [old,new] unless old == new
+            end
+          end
+          raise "unexpected changed cells: #{results.keys}" unless results.keys == chairs
+          raise "chair did not change in all four directions" unless results.values.all? { |o,n| o.all? && n.none? }
+          contacts = 0
+          chairs.each do |x,y|
+            directions.each do |d,(dx,dy)|
+              a = [x-dx,y-dy]
+              next unless dry.include?(a)
+              raise "expected direct stock movement before scratch repair" unless original.playerPassable?(*a,d) && original.playerPassable?(x,y,10-d)
+              raise "candidate must not alter adjoining floor" unless candidate.playerPassable?(*a,d)
+              raise "candidate must refuse entry into chair" if candidate.playerPassable?(x,y,10-d)
+              contacts += 1
+            end
+          end
+          raise "contacts mismatch" unless contacts == 9
+          raise "door changed" if directions.keys.any? { |d| original.playerPassable?(11,17,d) || candidate.playerPassable?(11,17,d) }
+          raise "original projection mutated" unless roles.fetch("1663") == [0,0,0]
+          mismatched = solid.count { |x,y| directions.keys.any? { |d| candidate.playerPassable?(x,y,d) } }
+          puts "MAPID_GALAR_B02A_MAGNOLIA_CHAIR_PRECEDENCE_OK before=3 patched=3 dry_contacts=9 unchanged=429 still_walkable_solid=#{mismatched} native=0 installed=0"
+          RB
