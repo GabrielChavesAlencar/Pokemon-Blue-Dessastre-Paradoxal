@@ -1,0 +1,25 @@
+name: Unova 993 - recibo físico do inicial BW1
+on:
+  push:
+    branches: [qa/mapid-unova-route2-bw1-source]
+    paths:
+      - '.github/workflows/mapid-unova-bw1-receipt-source.yml'
+      - 'qa/mapid_lab/unova_bw1_physical_starter_bridge_qa.rb'
+      - 'qa/mapid_lab/test_unova_bw1_physical_starter_bridge_qa.rb'
+permissions:
+  contents: read
+jobs:
+  bridge-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar autenticidade e preservação das chaves legadas sem iniciar jogo
+        run: |
+          ruby -c qa/mapid_lab/unova_bw1_physical_starter_bridge_qa.rb
+          ruby -e 'require_relative "qa/mapid_lab/unova_bw1_physical_starter_bridge_qa"'
+          ruby qa/mapid_lab/test_unova_bw1_physical_starter_bridge_qa.rb
+          git diff --exit-code
