@@ -1,0 +1,81 @@
+name: Galar B08ap Sword stadium wrap and Energy Plant access
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ap-post-leon-plant-access]
+    paths: [.github/workflows/galar-b08ap-post-leon-plant-access.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  post-leon-energy-plant-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Distinguish waiting dialogue, completion call and access via Yamper
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Firsthand Sword play diary #10, lines 227–232 witnesses talking
+          # to Sonia before finishing the local crisis, the call while already
+          # at Hammerlocke and Yamper opening the elevator access.
+          # https://remotestland.blog.fc2.com/blog-entry-2094.html
+          # Sword Day12 lines 233–250 independently documents the final venue
+          # and descent, not an early interaction test.
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          sequence = (
+              "inside_hammerlocke_before_local_resolution",
+              "sonia_reports_electric_lock_and_requests_stadium_help",
+              "last_stadium_crisis_resolved",
+              "sonia_phone_reports_brothers_at_plant",
+              "sonia_and_yamper_open_access",
+              "elevator_descends_to_plant",
+          )
+          def describes_recording(edition, events):
+              return edition == "Sword" and events == sequence
+
+          def ordered(b, *needles):
+              after = 0
+              for s in needles:
+                  after = b.index(s, after) + len(s)
+
+          class Evidence(unittest.TestCase):
+              def test_stock_three_two_one_and_completion_followups(self):
+                  ordered(banks["main_event_3140"], "three more stadiums", "two Pokémon Stadiums",
+                          "only one Pokémon Stadium", "All that’s left", "Rotom Phone", "Energy Plant")
+                  self.assertIn("We’re already at Hammerlocke Stadium", banks["main_event_3140"])
+                  self.assertTrue(describes_recording("Sword", sequence))
+
+              def test_stock_wait_help_open_events_distinct(self):
+                  ordered(banks["main_event_3150"], "electric lock", "what’s going on in the stadiums",
+                          "it opened?!", "Yamper!")
+                  self.assertFalse(describes_recording("Sword", sequence[:-2] + ("elevator_descends_to_plant",)))
+                  self.assertFalse(describes_recording("Sword", sequence[:2] + sequence[3:]))
+
+              def test_diagnostic_does_not_claim_early_access_or_possession(self):
+                  for event in ("player_captures_legendary", "wishing_stars_recovered",
+                                "opens_on_elapsed_time_alone", "early_door_input_test"):
+                      self.assertFalse(describes_recording("Sword", sequence + (event,)))
+                  self.assertFalse(describes_recording("Shield", sequence))
+
+          unittest.main()
+          PY
