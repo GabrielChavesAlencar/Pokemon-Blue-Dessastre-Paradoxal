@@ -1,0 +1,31 @@
+name: Galar B04f - Source-only rail refusal and dry Outskirts signs
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b04f-hulbury-rail-wayfinding]
+    paths:
+      - 'qa/mapid_lab/galar_b04f_hulbury_rail_wayfinding.py'
+      - '.github/workflows/mapid-galar-b04f-hulbury-rail-wayfinding.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b04f-hulbury-rail-wayfinding'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Compare pinned original dialogue and sign with the closed authored paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          story="$(mktemp "$RUNNER_TEMP/b04f-story-XXXXXX")"
+          trap 'rm -f "$story"' EXIT
+          curl --proto '=https' -fsSL --retry 2 --max-time 45 --max-filesize 1000000 \
+            'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$story"
+          python3 -B qa/mapid_lab/galar_b04f_hulbury_rail_wayfinding.py "$story"
