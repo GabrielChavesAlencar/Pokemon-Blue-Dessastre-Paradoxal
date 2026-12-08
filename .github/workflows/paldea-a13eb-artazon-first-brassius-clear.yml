@@ -1,0 +1,36 @@
+name: "Paldea A13eb - Artazon first Brassius victory source"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13eb-artazon-first-brassius-clear]
+    paths:
+      - '.github/workflows/paldea-a13eb-artazon-first-brassius-clear.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Restrict to four new QA files
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          diff -u <(printf 'A\t%s\n' 'qa/mapid_lab/paldea_a13eb_artazon_first_brassius_clear.py' 'qa/mapid_lab/test_paldea_a13eb_artazon_first_brassius_clear.py' 'docs/paldea/A13EB_ARTAZON_PRIMEIRA_VITORIA_BRASSIUS.md' '.github/workflows/paldea-a13eb-artazon-first-brassius-clear.yml' | sort) <(git diff --name-status --no-renames 6f0d0ad6ab3e79140977731c5da36a10c17a7fc8 HEAD | sort)
+      - name: Regress approvals, battle entry and compare first victory
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a13e_artazon_sunflora.py
+          python3 -B qa/mapid_lab/test_paldea_a13ea_artazon_first_brassius.py
+          python3 -B qa/mapid_lab/test_paldea_a13eb_artazon_first_brassius_clear.py
+          test -z "$(git status --porcelain)"
