@@ -1,0 +1,90 @@
+name: Galar B06t Sword first Opal win rewards
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06t-sword-opal-awards]
+    paths: [.github/workflows/galar-b06t-sword-opal-awards.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  opal-reward-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Keep the first win, three receipts and later offer distinct
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # GameSpot's original Sword gameplay:
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-7-fairy-gym-walkthro/2300-6451613/
+          # https://cdn.jwplayer.com/videos/acOj2Bm6-xYLOcIg0.mp4
+          # The pinned script establishes dialogue order only. Numeric TM and exact
+          # reward/scene locations come from sampled footage. No transfer rule,
+          # mandatory acceptance, repeated reward, loss behavior or Shield claim.
+          receipts = (
+              (4152, "main_arena", "Alcremie defeated"),
+              (4168, "main_arena", "first victory marked"),
+              (4231, "main_arena", "Fairy Badge"),
+              (4252, "main_arena", "TM87 Draining Kiss"),
+              (4258, "main_arena", "Fairy Uniform"),
+              (4272, "lobby", "attendant acknowledges Opal gave TM"),
+          )
+
+          class OpalFirstWin(unittest.TestCase):
+              def test_reward_order_in_authenticated_original_dialogue(self):
+                  event = banks["main_event_1140"]
+                  marks = [event.index(fragment) for fragment in (
+                      "Not bad, not bad at all",
+                      "Fairy Badge",
+                      "Take this TM",
+                      "add a little more pink",
+                  )]
+                  self.assertEqual(marks, sorted(set(marks)))
+
+              def test_only_witnessed_receipts_and_locations(self):
+                  self.assertEqual([r[0] for r in receipts], sorted({r[0] for r in receipts}))
+                  self.assertEqual([r[1:] for r in receipts[2:5]], [
+                      ("main_arena", "Fairy Badge"),
+                      ("main_arena", "TM87 Draining Kiss"),
+                      ("main_arena", "Fairy Uniform"),
+                  ])
+                  self.assertEqual(receipts[-1][1:], ("lobby", "attendant acknowledges Opal gave TM"))
+                  lobby = banks["main_event_1120"]
+                  self.assertIn("received a TM from Leader Opal", lobby)
+                  self.assertIn("next Gym waits for you in Circhester", lobby)
+
+              def test_hammerlocke_offer_is_not_the_reward_script(self):
+                  award = banks["main_event_1140"]
+                  followup = banks["main_event_1150"]
+                  self.assertNotIn("Care to join me", award)
+                  self.assertLess(followup.index("errands to run in Hammerlocke"),
+                                  followup.index("With pleasure!"))
+                  self.assertLess(followup.index("With pleasure!"),
+                                  followup.index("I’ll find my own way"))
+                  self.assertIn("to get to Circhester", followup)
+                  # The separate offer's choices are source-text evidence only:
+                  # the GameSpot episode ends after the lobby reminder.
+                  self.assertFalse(any(row[1] == "Hammerlocke" for row in receipts))
+
+          unittest.main(verbosity=2)
+          PY
