@@ -1,0 +1,128 @@
+name: Johto JV32 - Ecruteak reciprocal reference and local crosswalk
+on:
+  push:
+    branches: [qa/mapid-johto-jv32-theater-reciprocal-crosswalk]
+    paths: ['.github/workflows/mapid-johto-jv32-theater-crosswalk.yml']
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv32-theater-reciprocal-crosswalk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            server
+      - name: Read exact original warps and compare authored topology without a transfer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$(mktemp -d "$RUNNER_TEMP/jv32-XXXXXX")"
+          trap 'rm -rf -- "$cache"' EXIT
+          python3 -m venv "$cache/venv"
+          "$cache/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          base=https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588/files/fielddata/eventdata/zone_event
+          for f in 075_T27.json 083_T27R0501.json; do
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 25 --max-filesize 60000 "$base/$f" -o "$cache/$f"
+          done
+          "$cache/venv/bin/python" -B - "$cache" <<'PY'
+          from collections import defaultdict
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import shutil
+          import sys
+
+          from qa.mapid_lab import johto_jv28_ecruteak_frontage_audit as prior
+          from qa.unified_campaign import johto_author_geometry as geom
+          from qa.unified_campaign import johto_author_source as source
+          from server.ruby_marshal import loads
+
+          cache = Path(sys.argv[1])
+          prior.controls()
+          prior.original_roles(cache)  # exact original input Git blobs and orientation
+          prior_doc = json.loads((cache / "075_T27.json").read_bytes())
+          inside_doc = json.loads((cache / "083_T27R0501.json").read_bytes())
+          roles = ("DANCE_THEATER", "POKECENTER_1F", "POKEMART", "GYM")
+          outer = prior_doc["warps"]
+          inn = inside_doc["warps"]
+          entries = {role: [(i, r) for i, r in enumerate(outer) if r["header"] == "MAP_ECRUTEAK_" + role]
+                     for role in roles}
+          prior.need(all(len(v) == 1 for v in entries.values()) and len(inn) == 1,
+                     "ambiguous authoritative map anchors")
+          theater_index, theater = entries["DANCE_THEATER"][0]
+          def point(w):
+              return (w["x"], w["z"], w["y"])
+          prior.need((theater_index, theater["anchor"], inn[0]["anchor"]) == (4, 0, 4) and
+                     inn[0]["header"] == "MAP_ECRUTEAK" and
+                     point(theater) == (397, 173, 0) and point(inn[0]) == (7, 17, 0),
+                     "different reciprocal HGSS point")
+          tx, tz, _ = point(theater)
+          offsets = {key: (row[0][1]["x"]-tx, row[0][1]["z"]-tz) for key, row in entries.items()}
+          prior.need(offsets == dict(zip(roles, ((0,0), (0,10), (9,0), (-21,10)), strict=True)) and
+                     all(row[0][1]["y"] == 0 for row in entries.values()), "reference landmark delta drift")
+
+          def compare(facades):
+              # Count *only* candidates. No nearest or unique match assigns a role.
+              xy = sorted(facades)
+              rows, cols = defaultdict(list), defaultdict(list)
+              for x, y in xy:
+                  rows[y].append(x)
+                  cols[x].append(y)
+              strict = set()
+              relative = set()
+              for x, y in xy:
+                  if all((x+dx, y+dy) in facades for dx, dy in offsets.values()):
+                      strict.add((x,y))
+                  if any(nx>x for nx in rows[y]) and any(
+                      cy>y and any(wx<x for wx in rows[cy]) for cy in cols[x]):
+                      relative.add((x,y))
+              return len(strict), len(relative)
+
+          seed = {(44,12), (44,22), (53,12), (23,22)}
+          prior.need(compare(seed) == (1,1) and compare({(5+x,3+y) for x,y in seed}) == (1,1)
+                     and compare({(x,2*y) for x,y in seed}) == (0,1)
+                     and compare(seed - {(53,12)}) == (0,0) and
+                     compare({(100-x,y) for x,y in seed}) == (0,0), "crosswalk comparator controls failed")
+
+          archive = source.acquire(cache)
+          bin7z = Path(shutil.which("7z")).resolve(strict=True)
+          chunks = geom.sevenzip_reader(bin7z, archive, [geom.ROOT+"/"+k for k in prior.SELECT])
+          report = geom.checked_stream(chunks, {k:geom.reviewed()[k] for k in prior.SELECT})
+          snapshot = {k:sha256(v).hexdigest() for k,v in report.items()}
+          evidence = prior.audit(report)  # same authored byte-level JV28 identity and palette
+          m = loads(report[prior.SELECT[2]]).attrs
+          a = loads(report[prior.SELECT[1]])[23].attrs
+          sig = tuple(zip(*(prior.unpack(a[k],1)[1] for k in ("@passages","@priorities","@terrain_tags")),
+                          strict=True))
+          (w,h,z), v = prior.unpack(m["@data"],3)
+          n = w*h
+          stack = {(i%w,i//w):tuple(v[i+j*n] for j in range(z) if v[i+j*n]) for i in range(n)}
+          dry = {p for p, s in stack.items() if prior.static_dry(v[p[0]+w*p[1]], s, sig)}
+          fronts = {p for p,s in stack.items() if s and s[-1] >= 384 and p not in dry and
+                    1 <= p[0] < w-1 and 1 <= p[1] < h-2 and
+                    (p[0],p[1]+1) in dry and (p[0],p[1]+2) in dry}
+          prior.need(len(fronts)==evidence["regular_south_front_edges_with_two_plain_dry_tiles"]==80 and
+                     evidence["source_event_count"]==0 and evidence["confirmed_named_theater_facades"]==0 and
+                     not evidence["aperture_like_south_edges_with_two_plain_dry_tiles"] and
+                     snapshot=={k:sha256(v).hexdigest() for k,v in report.items()} and archive==source.cached(archive),
+                     "authored control census changed; no role may be inferred")
+          direct, qualitative = compare(fronts)
+          print("JOHTO_JV32_REFERENCE_RECIPROCAL_LOCAL_UNBOUND", json.dumps({
+              "source_hgss_warp_points_xzy": {"city": point(theater), "theater": point(inn[0])},
+              "source_reciprocal_indices": {"city": theater_index, "theater": 0},
+              "source_facing_or_post_animation_arrival_claimed": False,
+              "source_ref_deltas_xz": offsets,
+              "johto_author_city_id": 1006, "author_map_hash": snapshot[prior.SELECT[2]],
+              "authored_regular_fronts": len(fronts), "visual_door_candidates": 0,
+              "unit_translation_constellations_not_identified": direct,
+              "relative_order_constellations_not_identified": qualitative,
+              "local_exact_door_or_player_spawn": None, "map_id_assigned": None, "new_transfers": 0,
+              "required_anchor": "author-reviewed local named Theater facade and dry return footprint on exact Map1006",
+              "maps_written": 0, "media_uploaded": False}, sort_keys=True))
+          PY
