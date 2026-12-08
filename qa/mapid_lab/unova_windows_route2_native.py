@@ -100,8 +100,15 @@ BlueStory.singleton_class.prepend(BlueUnovaFirstN::StoryRoster)
 """
     campaign=plain(game/PLUGIN/"Campaign.rb")
     old=campaign.read_bytes()
-    base=(native.ROOT/"scripts/battle_polish/Campaign.rb").read_bytes()
-    need(old.replace(b"\r\n",b"\n")==base.replace(b"\r\n",b"\n"),"campaign runtime differs from the audited checkout")
+    norm=old.replace(b"\r\n",b"\n")
+    # Regional staging can add its own policies outside this method. Validate
+    # this exact dynamic-team seam and do not rewrite any existing policy.
+    needs=(b"module BlueCampaign\n",b"  module Teams\n",b"        level=BlueCampaign.trainer_level(Array(args[4]).first)",
+           b"        args[4]=BlueCampaign.expand_master_teams(trainers,level)",
+           b"      BlueTrainerMoves.apply(self) if BlueCampaign.active? && trainerBattle?")
+    need(all(norm.count(witness)==1 for witness in needs),
+         "the staged Campaign scaling block differs: "+
+         ",".join(witness.decode().strip() for witness in needs if norm.count(witness)!=1))
     eol=b"\r\n" if b"\r\n" in old else b"\n"
     prefix=(b"    def initialize(*args)"+eol+
             b"      if BlueCampaign.active? && args[4] && !Array(args[4]).empty?")
