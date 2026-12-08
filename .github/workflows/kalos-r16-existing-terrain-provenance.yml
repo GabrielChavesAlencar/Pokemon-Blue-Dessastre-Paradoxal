@@ -1,0 +1,81 @@
+name: Kalos R16 - read-only existing terrain provenance
+on:
+  push:
+    branches: [qa/kalos-r16-existing-terrain-provenance]
+    paths:
+      - 'qa/mapid_lab/kalos_r16_existing_terrain_provenance.json'
+      - '.github/workflows/kalos-r16-existing-terrain-provenance.yml'
+permissions:
+  contents: read
+jobs:
+  guard:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-r16-existing-terrain-provenance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r16_existing_terrain_provenance.json
+          sparse-checkout-cone-mode: false
+      - name: Verify exact public source lineage, not joined preimages or private assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export AUDIT_TMP="$(mktemp -d "$RUNNER_TEMP/kalos-r16-source-lineage-XXXXXX")"
+          base=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal
+          stock=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          pin() {
+            curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 35 --max-filesize 600000 "$1" -o "$AUDIT_TMP/$2"
+            test "$(git hash-object "$AUDIT_TMP/$2")" = "$3"
+          }
+          source=e3fa70479170882505b0291ce56771c4293085cc
+          pin "$base/$source/qa/mapid_lab/kalos_lab_windows_terrains.py" generator.py bdc3e53b9b8f0252a2ab143128fb57359aa70f8c
+          pin "$base/$source/qa/mapid_lab/integrated_gate_b.py" merge.py 32e5fdd28667c2acb002d054eb8ec5f7558e862b
+          pin "$base/$source/qa/mapid_lab/integrated_gate_b_regions.py" regions.py f9a7449d318ebbdb82d42cd461e4be1c311756b5
+          pin "$base/$source/qa/mapid_lab/integrated_kalos_opening_preflight.py" opening.py 0a3f467671e38335f32fc9a6bb14e34b6c27808b
+          pin "$base/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" catalog.json d226d569e872c33b6655b2b41bec30efa45ccd21
+          pin "$base/20205a1ef79766b783b72add9989741ad46c3888/qa/kalos_fossil_windows/windows_sources.json" frlg-pins.json f07dcf5409bdc9af4840ef615d9138f61e5b99fb
+          pin "$stock/Data/Tilesets.rxdata" stock-tilesets.rxdata 15ecd8990c28b95835d3dbb9a0e62eb25a0dd8cc
+          pin "$stock/Data/MapInfos.rxdata" stock-mapinfos.rxdata 6901f5fa54bcb3ee7d4fe98d40b2912185501b30
+          pin "$stock/Graphics/Characters/Object%20boulder.png" boulder.png 276b12cb23c02f4e64ab9dbc5eb84702adfc8842
+          python3 - <<'PY'
+          import ast, hashlib, json, os, struct
+          from pathlib import Path
+          cache = Path(os.environ["AUDIT_TMP"])
+          q=json.loads(Path("qa/mapid_lab/kalos_r16_existing_terrain_provenance.json").read_bytes())
+          assert q["state"]=="reconstructed_source_only_no_authenticated_joined_preimages"
+          assert not q["decision"]["admit_now"] and q["checks"]["real_joined_receipt_sha256"] is None
+          assert all(q["checks"][k] is False for k in ("actual_live_game_read","native_executed","replacement_authorized","r15_reciprocal_event_mounted"))
+          assert q["checks"]["protect_actual_bytes_until_preimage_authenticated"] == [5094,5124]
+          catalog={str(v["id"]):v for v in json.loads((cache/"catalog.json").read_bytes())["maps"]}
+          frlg=json.loads((cache/"frlg-pins.json").read_bytes())
+          assert frlg["frlg_archive"]["sha256"] == q["sources"]["author_frlg_archive_sha256"]
+          assert len(frlg["author_files"]) == q["sources"]["author_frlg_members_verified"] == 19
+          rows=q["measurements"]["maps"]
+          assert set(rows)=={"5094","5095","5124","5125"}
+          art={"5":"Outside","7":"Interior general"}
+          for k,row in rows.items():
+              assert (row["symbol"],row["role"],row["geometry_sha256"]) == (
+                  catalog[k]["symbol"],catalog[k]["palette_role"],catalog[k]["geometry_sha256"])
+              assert row["art_sha256"] == frlg["author_files"]["Graphics/Tilesets/"+art[row["role"]]+".png"][1]
+              assert row["events"]==row["encounters"]==0
+          assert [rows[k]["dry"] for k in ("5094","5095","5124","5125")]==[173,130,350,284]
+          assert rows["5124"]["arrival_r15_25_25_dry"] is True
+          for key, file in (("stock_tilesets_sha256","stock-tilesets.rxdata"),("stock_mapinfos_sha256","stock-mapinfos.rxdata")):
+              assert hashlib.sha256((cache/file).read_bytes()).hexdigest()==q["sources"][key]
+          boulder=(cache/"boulder.png").read_bytes()
+          b=q["sources"]["stock_boulder"]
+          assert len(boulder)==b["size"] and hashlib.sha256(boulder).hexdigest()==b["sha256"]
+          assert struct.unpack(">II",boulder[16:24])==(b["width"],b["height"])
+          generated=(cache/"generator.py").read_text()
+          merged=(cache/"merge.py").read_text()
+          mounted=(cache/"regions.py").read_text()
+          assert 'not obj.attrs["@events"] and not obj.attrs["@encounter_list"]' in generated
+          assert 'need(not attrs["@events"], region + ": unreviewed executable events' in merged
+          assert 'attrs["@tileset_id"] = new' in merged and 'index.attrs["@order"] = order' in merged
+          assert '"kalos_terrain_only":True' in mounted
+          print("KALOS_R16_EXISTING_TERRAIN_LINEAGE_GUARDED maps=4 roles=5,7 seed_events=0 "
+                "exact_stock_boulder=true joined_bytes_authenticated=false admission=false")
+          PY
