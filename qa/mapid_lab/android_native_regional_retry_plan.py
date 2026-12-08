@@ -46,6 +46,12 @@ def approved_partial(owner, public, observed=OBSERVED_PARTIAL):
 
 
 def plan(source, owner, files, journal, private, public, *, observed=OBSERVED_PARTIAL):
+    return _plan(source,owner,files,journal,private,public,
+                 check=lambda o,p:approved_partial(o,p,observed),
+                 patch=lambda s,o,a,f:patch_regional_archive(s,o,a,{p:f[p] for p in PATHS}))
+
+
+def _plan(source, owner, files, journal, private, public, *, check, patch):
     verify_inventory(source,owner,files)
     require(type(journal) is dict and journal.keys() ==
             {"schema","inventory","download","source","workshop","next","current"} and
@@ -61,7 +67,7 @@ def plan(source, owner, files, journal, private, public, *, observed=OBSERVED_PA
     require(public[OWNER]==owner_blob and public[ARCHIVE]==private[ARCHIVE] and public[REQUEST]==token and
             public[HANDOFF]==handoff(owner,files) and record(private[ENGINE_REQUEST])==files[ENGINE_REQUEST],
             "public receipt is not owned by the leased compiler")
-    approved_partial(owner,public,observed)
+    check(owner,public)
 
     reset = []
     total = 0
@@ -81,16 +87,15 @@ def plan(source, owner, files, journal, private, public, *, observed=OBSERVED_PA
         if current != old:
             reset.append(("public",Replacement(path,current,old)))
 
-    new_owner,archive = patch_regional_archive(source,owner,private[ARCHIVE],{p:files[p] for p in PATHS})
+    new_owner,archive = patch(source,owner,private[ARCHIVE],files)
     after_owner = canonical_json(new_owner)
     after_files = dict(files,**{ARCHIVE:record(archive),OWNER:record(after_owner)})
     verify_inventory(source,new_owner,after_files)
     after_state = dict(journal,inventory=record(canonical_json(after_files))["sha256"])
     steps = (
         ("public",Replacement(REQUEST,token,None)),
-        ("public",Replacement(RECEIPT,public[RECEIPT],None)),
-        ("public",Replacement(OUTPUT,public[OUTPUT],None)),
-        ("public",Replacement(STAGE,public[STAGE],None)),
+        *(("public",Replacement(p,public[p],None))
+          for p in (RECEIPT,OUTPUT,ERROR,STAGE) if public[p] is not None),
         ("private",Replacement(ARCHIVE,private[ARCHIVE],archive)),
         ("private",Replacement(OWNER,owner_blob,after_owner)),
         ("public",Replacement(ARCHIVE,public[ARCHIVE],archive)),
