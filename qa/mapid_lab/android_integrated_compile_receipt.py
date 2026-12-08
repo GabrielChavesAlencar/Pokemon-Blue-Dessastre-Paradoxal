@@ -47,6 +47,23 @@ PRIMARY = frozenset((
     "Data/blue-mapid-ib04-hoenn-metadata.txt", "Data/blue-mapid-hoenn-start-metadata.txt",
     "Data/blue-mapid-ib04-unova-encounters.txt", OVERLAY + "config.dat",
 ))
+# These already-produced files survive handoff only when explicitly pinned.
+# Keep the old source grammar readable for diagnostics, not bootable exports.
+RUNTIME_SOURCE_SCHEMA = 2
+KANTO_START = "Data/blue-kanto-start.txt"
+KANTO_READY = "Data/blue-kanto-ready.txt"
+KANTO_INSTALL = "Data/blue-kanto-install.json"
+KANTO_PILOT = "Plugins/ZZZZZ Blue Kanto Pilot/KantoPilot.rb"
+KANTO_RUNTIME = frozenset((
+    KANTO_START, KANTO_READY, KANTO_INSTALL, KANTO_PILOT,
+    "Data/blue-kanto-locale.dat", "Data/blue-kanto-npc-dialogues.dat",
+    "Data/blue-kanto-pewter-route3-gate.txt", "Data/blue-kanto-pewter-mom-sprite.txt",
+    "Data/blue-kanto-viridian-route2-line.txt", "Data/blue-kanto-silph-floors.txt",
+    "PBS/encounters_kanto.txt", "PBS/trainers_kanto.txt", "PBS/trainer_types_kanto.txt",
+    "PBS/map_metadata_kanto.txt", "PBS/map_connections_kanto.txt",
+))
+KANTO_MARKERS = frozenset((KANTO_START, KANTO_READY, KANTO_INSTALL))
+
 BINDINGS = {"mobile": "Mobile.rb", "region_start": "RegionStart.rb",
             "region_travel": "RegionTravel.rb", "title": "TitleKanto.rb"}
 RESERVED = COMPILED_OUTPUTS | {
@@ -110,7 +127,8 @@ def map_file(mid):
 
 
 def validate_source(source):
-    schema(source, "schema channel revision baseline_ids files plugin_bindings", "source")
+    schema(source, "schema channel revision baseline_ids files plugin_bindings", "source",
+           versions=(1, RUNTIME_SOURCE_SCHEMA))
     require(source["channel"] == CHANNEL and type(source["revision"]) is str and
             REV.fullmatch(source["revision"]), "unexpected compile source edition")
     baseline = source["baseline_ids"]
@@ -122,6 +140,8 @@ def validate_source(source):
             "unexpected regional map ID ownership")
     files = source["files"]
     require(type(files) is dict and len(files) <= 65_536, "invalid source asset inventory")
+    if source["schema"] == RUNTIME_SOURCE_SCHEMA:
+        require(KANTO_RUNTIME <= files.keys(), "source inventory lacks Kanto runtime proofs")
     folds = set()
     from qa.mapid_lab.android_compiler_output_types import STATIC_AUDITED
     reserved = {path.casefold() for path in RESERVED | STATIC_AUDITED}
@@ -153,6 +173,47 @@ def validate_source(source):
                 rel in files and (name, BINDINGS[key]) not in found, "invalid required plugin source")
         found.add((name, BINDINGS[key]))
     return ids
+
+
+def verify_kanto_runtime(source, sources):
+    """Bind original generated readiness data to the exact rendered 182 registry."""
+    if source["schema"] != RUNTIME_SOURCE_SCHEMA:
+        return
+    region = sources[source["plugin_bindings"]["region_start"]["source"]]
+    rendered = re.findall(rb"^ +return nil unless pairs\.to_h\.transform_values\(&:to_i\) == (\{[^\r\n]+\})\r?$",
+                          region, flags=re.M)
+    require(len(rendered) == 1 and b'"BlueMapIDLabWindows-v1"/)' in region,
+            "missing rendered reindexed Kanto runtime guard")
+
+    def unique(pairs):
+        out = dict(pairs)
+        require(len(out) == len(pairs), "duplicated Kanto runtime manifest key")
+        return out
+
+    def decode(raw):
+        try:
+            return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise ValueError("invalid Kanto runtime manifest encoding") from exc
+
+    marker = decode(sources[KANTO_INSTALL])
+    ids = {n for n in source["baseline_ids"] if 1 <= n <= 999}
+    maps = marker.get("maps") if type(marker) is dict else None
+    require(type(maps) is dict and len(maps) == 182 and
+            all(re.fullmatch(r"[1-9][0-9]{0,3}", key) and type(value) is int for key, value in maps.items()) and
+            set(maps.values()) == ids and "7" in maps and "5" in maps and
+            type(marker.get("schema")) is int and marker["schema"] == 1 and
+            marker.get("source") == "Essentials FRLG 21.1" and marker.get("lab_only") is True and
+            marker.get("mapid_runtime") == "BlueMapIDLabWindows-v1" and
+            marker.get("content_stage") == "K06_CELADON_SERVICES_CI" and
+            decode(rendered[0].replace(b"=>", b":")) == maps,
+            "Kanto runtime marker does not match the rendered owned registry")
+    start = re.fullmatch(rb"BLUE_KANTO_START_V1,KANTO,([0-9]{1,3}),([0-9]{1,5}),([0-9]{1,5})\r?\n?",
+                         sources[KANTO_START])
+    ready = re.fullmatch(rb"BLUE_KANTO_READY_V1,182,([0-9]{1,3})\r?\n?", sources[KANTO_READY])
+    require(start and ready and int(start[1]) == int(ready[1]) == maps["7"] and
+            (int(start[2]), int(start[3])) == (25, 7),
+            "Kanto runtime start or ready marker does not match the canonical spawn")
 
 
 def output_paths(owner):
@@ -370,6 +431,8 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
         files = expected_source["files"]
         bindings = expected_source["plugin_bindings"]
         retained = {INDEX, *(record["source"] for record in bindings.values())}
+        if expected_source["schema"] == RUNTIME_SOURCE_SCHEMA:
+            retained.update(KANTO_MARKERS)
         mutable = {"Data/" + map_file(mid): OVERLAY + map_file(mid) for mid in KALOS_OPENING}
         sources = {}
         for path, meta in files.items():
@@ -377,7 +440,8 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
             if path in mutable:
                 require(actual != meta, "Kalos overlay must not equal its unmounted terrain")
             if path in retained:
-                valid_record(actual, maximum=MAX_RUBY if path == INDEX else MAX_PLUGIN_SOURCE)
+                limit = 128 if path in (KANTO_START, KANTO_READY) else MAX_PLUGIN_SOURCE
+                valid_record(actual, maximum=MAX_RUBY if path == INDEX else limit)
             if path in hoenn_preimages:
                 mounted = observe(fd, path, None, keep=True)
                 if mounted != hoenn_preimages[path]:
@@ -387,6 +451,7 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
             raw = observe(fd, path, actual, keep=path in retained)
             if raw is not None:
                 sources[path] = raw
+        verify_kanto_runtime(expected_source, sources)
         validate_compiler_archive(observe(fd, ARCHIVE, expected_owner["compiler"], keep=True), expected_owner)
         out = {}
         for path, meta in expected_output["files"].items():
