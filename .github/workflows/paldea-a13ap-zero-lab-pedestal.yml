@@ -1,0 +1,37 @@
+name: "Paldea A13ap - Livro da edicao e primeiro encontro IA"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13ap-zero-lab-pedestal-evidence]
+    paths:
+      - 'qa/mapid_lab/paldea_a13ap_zero_lab_pedestal.py'
+      - 'qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py'
+      - 'docs/paldea/A13AP_PEDESTAL_ZERO_LAB.md'
+      - '.github/workflows/paldea-a13ap-zero-lab-pedestal.yml'
+permissions:
+  contents: read
+jobs:
+  detached-pedestal-comparison:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+      - name: Restringir o lote a quatro arquivos novos sem integracao
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 00b99ebd8666cae2668196d0972e5b90c0b566fe HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a13ap-zero-lab-pedestal.yml' 'docs/paldea/A13AP_PEDESTAL_ZERO_LAB.md' 'qa/mapid_lab/paldea_a13ap_zero_lab_pedestal.py' 'qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Comparar as duas edicoes em seis testes isolados
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A13AP_PEDESTAL_BOUNDARY_OK editions=2 tests=6 geometry=sealed binding=false launch=false'
