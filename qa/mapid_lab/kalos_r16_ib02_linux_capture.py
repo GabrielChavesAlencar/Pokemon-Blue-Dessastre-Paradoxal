@@ -17,9 +17,13 @@ import sys
 from time import sleep
 from urllib.error import HTTPError, URLError
 
+from kalos_r16_ib02_gen9_cache import (
+    RESTORE_BLOB, bsd_tar_for_frozen_restore, stage_cache,
+)
+
 
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
-BRANCH = "refs/heads/qa/kalos-r16-ib02-linux-capture"
+BRANCH = "refs/heads/qa/kalos-r16-ib02-linux-preverified-cache"
 RECIPE = "e3fa70479170882505b0291ce56771c4293085cc"
 STOCK = "ff6091b23603b3298ad72a7584b02a51e1d01c0e"
 KALOS = "20205a1ef79766b783b72add9989741ad46c3888"
@@ -27,6 +31,7 @@ JOHTO = "0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2"
 PORTABLE_TRANSPORT = "8a58df982ed2b241237c0cd7519d7ff5b202c731"
 PORTABLE_CLASSIFIER = "d011bdd6a020509df6ca463063c67656673ec478"
 CHECKED = {
+    "scripts/official_rules/restore.py": RESTORE_BLOB,
     "scripts/install_game.py": "d811923e0283debfd0d0f1a9721a879dc5af37d4",
     "scripts/regions/ensure_source.py": "865283b23a2db618c457015768cf3573168e7bb1",
     "scripts/regions/sinnoh_source_download.py": "269cb2d2c038ff3b7d4092f53b8ab74d7d8b6be5",
@@ -140,7 +145,9 @@ def main(tmp, transport_path, classifier_path):
 
     # Original Kanto and Decades acquisitions in the frozen source checkout.
     stock=recipe/"game"
-    install(recipe,stock,skip_kanto=True,install_windows_editor=False,isolated_region="kanto")
+    stage_cache(recipe,tmp)
+    with bsd_tar_for_frozen_restore(tmp):
+        install(recipe,stock,skip_kanto=True,install_windows_editor=False,isolated_region="kanto")
     git_identity(stock,STOCK)
     sh([sys.executable,recipe/"scripts/regions/ensure_source.py"],timeout=900)
     work=recipe/".blue-work"
