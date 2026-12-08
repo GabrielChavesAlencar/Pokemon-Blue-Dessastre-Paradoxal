@@ -214,3 +214,5 @@ AL01ad aprovada no [Actions #48008796391](https://github.com/GabrielChavesAlenca
 ### AL01ae — caminhar da via cívica ao cais e voltar no motor
 
 Reconstrói o hash aprovado de 6001, atravessa o corredor, visita a fachada do terminal, passa pela rampa até o cais e volta pelo mesmo caminho. O ensaio exige bloqueios na fachada, na descida fora da rampa e na mureta do mar, além de preservar os mapas e a cópia de referência. Não ativa porta, barco, evento, transferência nem save. O teste desta rodada não reabre o acesso à Rota 1 no mapa composto nem valida os eventos de entrada em Hau’oli.
+
+O primeiro [Windows #48013447361](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48013447361) não chegou à caminhada: o checkout da referência cívica pedia por engano os arquivos da marina. Corrigidos os dois nomes no bloco cívico, mantendo o SHA histórico, e adicionada uma conferência das quatro referências antes de preparar a base. Geometria, critérios, revisão autenticada de Kanto e bloqueios não mudaram. Aguardando somente a prova nativa refeita.
