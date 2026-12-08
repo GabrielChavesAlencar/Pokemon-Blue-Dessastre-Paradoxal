@@ -86,7 +86,10 @@ def build(project, tmp, git, mesa, revision):
     from scripts.mapid_windows.johto_verified_bgm import preflight as preflight_johto_audio
     preflight_johto_audio(tmp)
     print("MAPID_KANTO_DISPOSABLE_SETUP_OWNERSHIP_OK",revision,flush=True)
-    inputs=acquire_inputs(tmp,seven,git,archive_cache=archive_cache)
+    from scripts import install_game as install_recipe
+    from kanto_playtest_gen9_input import hosted_restore_input
+    with hosted_restore_input(install_recipe,project,tmp,root):
+        inputs=acquire_inputs(tmp,seven,git,archive_cache=archive_cache)
     stage_recipe(tmp,seven,portable=True,johto_archive=inputs)
     runtime=prepare(tmp,seven,inputs,mesa=mesa)
     require(runtime == project/".blue-work/kanto-mapid-reindexed-182" and

@@ -6,6 +6,9 @@ on:
       - '.github/workflows/mapid-kanto-route-load-native.yml'
       - 'qa/mapid_lab/kanto_playtest_windows_stage.py'
       - 'qa/mapid_lab/kanto_playtest_native.*'
+      - 'qa/mapid_lab/kanto_playtest_gen9_input.py'
+      - 'qa/mapid_lab/gen9_original_source_probe.py'
+      - 'qa/mapid_lab/test_kanto_playtest_gen9_input.py'
       - 'qa/mapid_lab/kanto_route_load_probe.rb'
       - 'qa/mapid_lab/kanto_playtest_runtime_inventory.py'
 concurrency:
@@ -37,6 +40,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
+          Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
           $base = '424a6226e14617e2dd89a07e9b03bf44ef75b9bf'
           $candidate = $env:GITHUB_SHA
           $tmp = (Resolve-Path -LiteralPath $env:RUNNER_TEMP).Path
@@ -64,6 +68,16 @@ jobs:
               throw 'O hash de uma ferramenta oficial da prova divergiu.'
             }
           }
+          # Re-materialize only this adopted exact blob after disabling autocrlf.
+          git -C $workspace checkout-index --force -- qa/mapid_lab/gen9_original_source_probe.py
+          if ($LASTEXITCODE) { throw 'Não foi possível materializar os bytes fixos do verificador Gen 9.' }
+          Push-Location -LiteralPath $workspace
+          try {
+            python -B -m unittest qa.mapid_lab.test_kanto_playtest_gen9_input
+            if ($LASTEXITCODE) { throw 'Regressão do adaptador Gen 9 falhou.' }
+            python -B -m qa.mapid_lab.kanto_playtest_gen9_input "$tmp"
+            if ($LASTEXITCODE) { throw 'A origem oficial Gen 9 não passou no SHA-256.' }
+          } finally { Pop-Location }
           $mesa = Join-Path $lab 'mesa'
           $mesaZip = Join-Path $lab 'mesa.7z'
           $sevenBoot = Join-Path $lab '7zr.exe'
