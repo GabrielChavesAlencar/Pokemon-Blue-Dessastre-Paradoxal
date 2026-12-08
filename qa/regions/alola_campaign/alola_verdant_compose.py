@@ -8,7 +8,7 @@ import sys
 from al00_baseline import LAB, check, require
 
 
-def compose(reference, frlg):
+def compose(reference, frlg, *, native_payload=False):
     sys.path.insert(0, str(reference.resolve(strict=True)))
     import alola_verdant_trial_gallery as gallery
     import alola_verdant_totem_den as arena
@@ -79,11 +79,14 @@ def compose(reference, frlg):
             a["@tileset_id"] == 6 and gallery.table_values(a["@data"])[1] == tuple(cells) and
             not a["@events"] and not a["@encounter_list"] and
             not a["@autoplay_bgm"] and not a["@autoplay_bgs"], "serialization introduced side effects")
-    return {"reference_id":6032,"size":[width,height],"palette_cells":width*height,
+    report = {"reference_id":6032,"size":[width,height],"palette_cells":width*height,
             "dry_cells":len(dry),"internal_seam_cells":len(join),
             "leg_lengths":legs,"itinerary_steps":sum(legs),"closed_external_ports":True,
             "sha256":sha256(raw).hexdigest(),"events":0,"map_ids_allocated":0,
             "files_written":0,"native":False,"installed":False}
+    if native_payload:
+        return report, cells, dry, sequence, join, gallery
+    return report
 
 
 if __name__ == "__main__":

@@ -1,0 +1,94 @@
+name: Alola composed Verdant walk in Game.exe
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - '.github/workflows/mapid-alola-campaign-verdant-walk-windows.yml'
+      - 'qa/regions/alola_campaign/alola_verdant_walk_native.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alola-verdant-walk-native-windows
+  cancel-in-progress: false
+
+jobs:
+  home:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 37
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cbe50b6fb7349c25b40682d1bdad4625f8a361a9
+          path: alola-native-harness
+          persist-credentials: false
+      - name: Read pinned Verdant gallery and arena source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3699122096aa0fa8a5de7a973b4eb30c5681ed83
+          path: alola-verdant-geometry
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recriar base Kanto descartável no harness anterior de Alola
+        working-directory: alola-native-harness
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or (Test-Path game) -or (Test-Path .blue-work)) { throw 'Uso exclusivo em runner limpo do GitHub.' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT, Path('game'), skip_kanto=True, install_windows_editor=False, isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'Base QA indisponível.' }
+          $sha = git -C game rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -cne 'ff6091b23603b3298ad72a7584b02a51e1d01c0e') { throw 'Revisão Decades incorreta.' }
+          python -B scripts/regions/ensure_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Fonte autenticada de Kanto indisponível.' }
+          $env:PYTHONPATH = "$pwd;$pwd/qa/mapid_lab;$pwd/scripts/regions"
+          python -B -c "from pathlib import Path; from kanto_reindexed_build import stage_verified; stage_verified(Path('game').resolve(), Path('.blue-work/frlg-source/Essentials FRLG').resolve(), Path('.blue-work/kanto-mapid-reindexed-178').resolve(), Path(r'$env:RUNNER_TEMP/blue-home6027-kanto.json'))"
+          if ($LASTEXITCODE -ne 0) { throw '178 mapas de Kanto não verificados na cópia.' }
+      - name: Preparar o renderer verificado para o runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-alola-home6027-mesa.7z'
+          $dst = Join-Path $env:RUNNER_TEMP 'blue-alola-home6027-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dst)) { throw 'Renderer QA já presente.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Percorrer a galeria e a arena de Verdant no motor
+        run: |
+          $env:PYTHONPATH = "$pwd;$pwd/scripts/regions"
+          ruby -c qa/regions/alola_campaign/alola_verdant_walk_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
+          python -B qa/regions/alola_campaign/alola_verdant_walk_native.py
+          if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação da caminhada e dos três bloqueios.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alola-al01aw-verdant-walk-receipt
+          path: ${{ runner.temp }}/blue-alola-verdant-walk-native.json
+          if-no-files-found: error
+          retention-days: 5
