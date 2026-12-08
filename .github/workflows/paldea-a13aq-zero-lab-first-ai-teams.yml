@@ -1,0 +1,40 @@
+name: "Paldea A13aq - Primeiras equipes IA do Zero Lab"
+on:
+  push:
+    branches: [qa/mapid-paldea-a13aq-zero-lab-first-ai-teams]
+    paths:
+      - '.github/workflows/paldea-a13aq-zero-lab-first-ai-teams.yml'
+      - 'docs/paldea/A13AQ_PRIMEIRAS_EQUIPES_ZERO_LAB.md'
+      - 'qa/mapid_lab/paldea_a13aq_zero_lab_first_ai.py'
+      - 'qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py'
+permissions:
+  contents: read
+jobs:
+  detached-first-ai-team-comparison:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/paldea_a13aq_zero_lab_first_ai.py
+            /qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py
+      - name: Restringir o lote a quatro arquivos novos sem integracao
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 6972d1e716e14b85b2d16fe4270b7a20c07876c2 HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a13aq-zero-lab-first-ai-teams.yml' 'docs/paldea/A13AQ_PRIMEIRAS_EQUIPES_ZERO_LAB.md' 'qa/mapid_lab/paldea_a13aq_zero_lab_first_ai.py' 'qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar a equipe das duas edicoes e a regressao do pedestal
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py
+          python3 -B qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A13AQ_FIRST_AI_TEAMS_OK editions=2 roster=12 observed_traces=4 fixed_middle=false prototype_only=true'
