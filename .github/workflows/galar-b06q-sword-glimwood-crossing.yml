@@ -1,0 +1,104 @@
+name: Galar B06q Sword witnessed Glimwood crossing
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06q-sword-glimwood-crossing]
+    paths: [.github/workflows/galar-b06q-sword-glimwood-crossing.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  forward-travel-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare sampled Sword landmarks against pinned route target
+        shell: bash
+        run: |
+          set -eu
+          common="$(mktemp)"
+          story="$(mktemp)"
+          trap 'rm -f "$common" "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' \
+            --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 1447751 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/common/en.txt -o "$common"
+          curl --fail --silent --show-error --location --proto '=https' \
+            --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$common" "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          story_raw = Path(sys.argv.pop()).read_bytes()
+          assert len(story_raw) == 986725
+          assert hashlib.sha256(story_raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          story = re.split(r"(?m)^Text File : (\S+)\s*$", story_raw.decode("utf-8"))
+          banks = dict(zip(story[1::2], story[2::2]))
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 1447751
+          assert hashlib.sha256(raw).hexdigest() == "bf05d3ed16def772ec757483d794f36627ce72f0ec54845104aa5c76f9667f0c"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          target = dict(zip(parts[1::2], parts[2::2]))["townmap_target"]
+
+          # Single original GameSpot Sword recording, sampled only; media not included.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-7-fairy-gym-walkthro/2300-6451613/
+          # https://cdn.jwplayer.com/videos/acOj2Bm6-xYLOcIg0.mp4
+          # Corroborating Sword creator's chapter markers, not merged frame evidence:
+          # https://www.youtube.com/watch?v=6DZQA07uz_4&t=4348s (Glimwood)
+          # https://www.youtube.com/watch?v=6DZQA07uz_4&t=4982s (Ballonlea)
+          # B05c 65b5eb8588fbd9ca432199d0c6bb2004797abf8e is sealed authored
+          # geometry. The observed passage does not establish its drafted forks,
+          # light control, coordinate or transfer correspondence.
+          # Between the tree opening and town title a region map is displayed;
+          # no exact input, seam, first frame of agency, or reverse traverse is inferred.
+          def observation(seconds, area, marker, travel):
+              return (seconds, area, marker, travel)
+
+          timeline = (
+              observation(756, "Stow-on-Side", "path beside stadium", "walk_seen"),
+              observation(760, "Stow-on-Side", "mushroom advice at the signpost area", "dialogue_only"),
+              observation(768, "Stow-on-Side", "rock-walled path toward the forest", "walk_seen"),
+              observation(774, "Glimwood Tangle", "first forest title and illuminated fungi", "arrival_seen"),
+              observation(790, "Glimwood Tangle", "encounter on the recorded route", "battle_capture_only"),
+              observation(844, "Glimwood Tangle", "mushroom-lined forest path", "walk_seen"),
+              observation(1900, "Glimwood Tangle", "same forward objective in menu", "ui_only"),
+              observation(1952, "Glimwood Tangle", "approach under the dark tree opening", "walk_seen"),
+              observation(1954, "Glimwood Tangle", "brief town map display between scenes", "ui_only"),
+              observation(1956, "Ballonlea", "first town panorama title", "arrival_seen"),
+              observation(1968, "Ballonlea", "walkable town approach", "walk_seen"),
+          )
+
+          class GlimwoodForwardEvidence(unittest.TestCase):
+              def test_original_route_target_sits_between_mural_and_next_gym(self):
+                  before = target.index("find out what has happened at the mural")
+                  forest = target.index("through Glimwood Tangle to reach Ballonlea")
+                  after = target.index("Challenge the next Gym at Ballonlea Stadium")
+                  self.assertLess(before, forest)
+                  self.assertLess(forest, after)
+
+              def test_mushroom_advice_is_kept_separate_from_destination_target(self):
+                  self.assertIn("through Glimwood Tangle", banks["z_t0501"])
+                  self.assertIn("touch the mushrooms", banks["z_t0501"])
+                  self.assertIn("easier", banks["sub_event_025"])
+                  self.assertIn("light them up", banks["sub_event_025"])
+                  route_target = next(line for line in target.splitlines()
+                                      if "through Glimwood Tangle" in line)
+                  self.assertNotIn("mushroom", route_target)
+
+              def test_forward_landmark_order_is_distinct_from_battle_evidence(self):
+                  self.assertEqual([r[0] for r in timeline], sorted({r[0] for r in timeline}))
+                  area_path = tuple(dict.fromkeys(r[1] for r in timeline))
+                  self.assertEqual(area_path, ("Stow-on-Side", "Glimwood Tangle", "Ballonlea"))
+                  self.assertEqual(timeline[0][2], "path beside stadium")
+                  self.assertEqual(timeline[-1][2], "walkable town approach")
+                  self.assertIn("mushroom-lined forest path", [r[2] for r in timeline])
+                  self.assertTrue(any(r[3] == "battle_capture_only" for r in timeline))
+                  self.assertTrue(all(r[1] == "Glimwood Tangle" for r in timeline if r[3] == "battle_capture_only"))
+                  self.assertNotIn("mandatory", [r[3] for r in timeline])
+
+          unittest.main(verbosity=2)
+          PY
