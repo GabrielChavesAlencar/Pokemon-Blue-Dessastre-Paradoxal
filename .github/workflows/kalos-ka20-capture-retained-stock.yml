@@ -1,0 +1,304 @@
+name: Kalos KA20 - exact Decades capture retention methods
+on:
+  push:
+    branches: [qa/kalos-ka20-capture-retained-stock]
+    paths: ['.github/workflows/kalos-ka20-capture-retained-stock.yml']
+permissions:
+  contents: read
+jobs:
+  capture-retained-stock:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-ka20-capture-retained-stock'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check retained identity through exact storage and battle methods, headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/ka20-capture-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          raw='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data'
+          curl --proto '=https' --tlsv1.2 -fsS --retry 1 --max-time 40 --max-filesize 1500000 "$raw/Scripts.rxdata" -o "$tmp/Scripts.rxdata"
+          curl --proto '=https' --tlsv1.2 -fsS --retry 1 --max-time 40 --max-filesize 1500000 "$raw/PluginScripts.rxdata" -o "$tmp/PluginScripts.rxdata"
+          test "$(git hash-object "$tmp/Scripts.rxdata")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          test "$(git hash-object "$tmp/PluginScripts.rxdata")" = b3d777e59e766b6008cc1944873b39ca82fc5c27
+          ruby --disable-gems - "$tmp/Scripts.rxdata" "$tmp/PluginScripts.rxdata" <<'RUBY'
+          require "zlib"
+
+          def check(condition, why)
+            raise why unless condition
+          end
+
+          def _INTL(s, *args)
+            s.gsub(/\{(\d+)\}/) { args[Regexp.last_match(1).to_i - 1].to_s }
+          end
+
+          def pbDisplayPaused(message) = $ui << message
+
+          def load_script(klass, name, source)
+            klass.class_eval(source, name, 1)
+          end
+
+          core = Marshal.load(File.binread(ARGV.fetch(0))).to_h { |_, name, z| [name, Zlib.inflate(z)] }
+          plugins = Marshal.load(File.binread(ARGV.fetch(1))).to_h do |name, _, files|
+            [name, files.to_h { |path, z| [path, Zlib.inflate(z)] }]
+          end
+
+          def excerpt(source, start, finish)
+            source.lines[(start - 1)...finish].join
+          end
+
+          # Exact storage classes, party capacity, and battle methods; this does not boot
+          # RGSS. UI, Pokémon combat behavior, opponent, and unrelated hooks are doubles.
+          module Settings
+            MAX_PARTY_SIZE = 6
+            NUM_STORAGE_BOXES = 2 # Only box count/size are kept small in this fixture.
+            HEAL_STORED_POKEMON = true
+            GAIN_EXP_FOR_CAPTURE = false
+          end
+          module PBDebug
+            def self.log(*) = nil
+            def self.log_header(*) = nil
+          end
+          module MultipleForms
+            def self.hasFunction?(*) = false
+            def self.call(*) = nil
+          end
+          module GameData
+            module Item
+              def self.get(*) = self
+              def self.name = "Poke Ball"
+              def self.is_poke_ball? = true
+              def self.is_snag_ball? = false
+            end
+          end
+          class String
+            def starts_with_vowel? = !!match(/\A[aeiou]/i)
+          end
+          module ItemHandlers
+            module CanUseInBattle
+              def self.addIf(key, predicate, handler)
+                check(key == :poke_balls && predicate.call(:POKEBALL), "wrong preflight rule")
+                @rule = handler
+              end
+              def self.call(*args) = @rule.call(*args)
+            end
+          end
+          class Pokemon
+            attr_accessor :poke_ball, :item, :immunities, :name, :hp, :ready_to_evolve
+            attr_reader :species, :personalID
+            def initialize(species, pid)
+              @species, @personalID = species, pid
+              @name, @hp, @ready_to_evolve = species.to_s, 10, false
+            end
+            def totalhp = 10
+            def item_id = item
+            def shadowPokemon? = false
+            def mega? = false
+            def ultra? = false
+            def dynamax? = false
+            def tera? = false
+            def hp_level = 0
+            def nicknamed? = false
+            def makeUnmega = nil
+            def makeUnprimal = nil
+            def record_first_moves = nil
+            def heal = self.hp = totalhp
+          end
+          class FixtureDex
+            def initialize = @owned = []
+            def owned?(species) = @owned.include?(species)
+            def set_owned(species) = @owned << species
+          end
+          class FixturePlayer
+            attr_reader :party, :pokedex
+            def initialize(party)
+              @party, @pokedex = party, FixtureDex.new
+            end
+            def name = "fixture"
+            def owned?(species) = pokedex.owned?(species)
+            def has_pokedex = false
+          end
+          class FixtureBattler
+            attr_reader :pokemon
+            def initialize(pokemon) = @pokemon = pokemon
+            def index = 0
+            def pokemonIndex = 0
+            def fainted? = false
+            def semiInvulnerable? = false
+            def abilityActive? = false
+          end
+          class Scene
+            def pbThrow(*) = $ui << :throw
+            def pbThrowSuccess = $ui << :jingle
+            def pbHideCaptureBall(*) = nil
+            def pbWildBattleSuccess = $ui << :wild_success
+            def pbEndBattle(outcome) = $ui << outcome
+            def pbDisplay(message) = $ui << message
+          end
+          class Battle
+            module PokeBallEffects
+              def self.onCatch(*) = nil
+              def self.onFailCatch(*) = nil
+            end
+            attr_reader :caughtPokemon
+            def initialize(mon, decision:, tutorial: false, raid: false, shakes: 4)
+              @battlers, @scene, @peer = [FixtureBattler.new(mon)], Scene.new, Peer.new
+              @caughtPokemon, @tutorialCapture, @raidStyleCapture = [], tutorial, raid
+              @decision, @sendToBoxes, @shakes, @internalBattle = decision, 1, shakes, false
+              @initialItems, @usedInBattle = [Array.new(7)], [Array.new(7)]
+            end
+            def pbPlayer = $player
+            def wildBattle? = true
+            def trainerBattle? = false
+            def opposes?(*) = true
+            def pbCaptureCalc(*) = @shakes   # Deterministic decision input only.
+            def pbRemoveFromParty(*) = nil
+            def pbAllFainted?(*) = true
+            def pbDisplay(text) = $ui << text
+            def pbDisplayBrief(text) = $ui << text
+            def pbDisplayPaused(text) = $ui << text
+            def pbSetCaught(*) = nil
+            def pbSetSeen(*) = nil
+            def pbGainMoney = nil
+            def pbCancelChoice(*) = nil
+            def pbParty(*) = $player.party
+            def disablePokeBalls = false
+            def pbOpposingBattlerCount = 1
+          end
+          class FixtureBattler
+            def pbReset = nil
+          end
+
+          load_script(FixturePlayer, "stock/Trainer:64,80", excerpt(core.fetch("Trainer"),64,66) + excerpt(core.fetch("Trainer"),80,82))
+          load_script(Object, "stock/PokemonStorage", core.fetch("PokemonStorage"))
+          load_script(Object, "stock/Battle_Peers", core.fetch("Battle_Peers"))
+          load_script(Object, "stock/Battle_CatchAndStoreMixin", core.fetch("Battle_CatchAndStoreMixin"))
+          load_script(Battle, "stock/Battle_StartAndEnd:405", excerpt(core.fetch("Battle_StartAndEnd"),405,513))
+          load_script(Object, "stock/Item_BattleEffects:28", excerpt(core.fetch("Item_BattleEffects"),28,64))
+          load_script(Battle::CatchAndStoreMixin, "stock/v21.1-Hotfixes", excerpt(plugins.fetch("v21.1 Hotfixes").fetch("Battle bug fixes.rb"),159,239))
+          load_script(Battle::CatchAndStoreMixin, "stock/DBK-rules", excerpt(plugins.fetch("Deluxe Battle Kit").fetch("[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb"),206,240))
+
+          # Audit additional hooks from exact source. DBK's mid-battle AfterCapture uses
+          # the queue/personalID before storage, and is deliberately not our receipt.
+          dbk_mid = excerpt(plugins.fetch("Deluxe Battle Kit").fetch("[002] Midbattle Scripting/[001] Midbattle Overwrites.rb"),470,488)
+          check(dbk_mid.index("dx_pbThrowPokeBall(*args)") < dbk_mid.index("@caughtPokemon.each") &&
+                dbk_mid.include?('trigger = (captured) ? "AfterCapture" : "FailedCapture"'), "DBK trigger ordering drift")
+          check(core.fetch("Overworld_BattleStarting").include?("return outcome != 2 && outcome != 5"), "WildBattle.start no longer treats flee as true")
+          check(core.fetch("Overworld_BattleStarting").include?("return outcome\n") ||
+                core.fetch("Overworld_BattleStarting").include?("return outcome\r\n"), "numeric start_core outcome needs re-audit")
+
+          # Candidate proof boundary for an ordinary one-foe battle, synchronous and
+          # same-process. A map/profile caller is still required to establish custody.
+          def places(player, pc, mon)
+            rows = player.party.each_index.filter_map { |i| [:party, i] if player.party[i].equal?(mon) }
+            pc.maxBoxes.times do |box|
+              pc.maxPokemon(box).times { |i| rows << [:pc, box, i] if pc[box, i].equal?(mon) }
+            end
+            rows
+          end
+
+          def retained(target, expected, player, pc)
+            return nil unless target.species == expected && places(player, pc, target).empty?
+            outcome = yield
+            return nil unless outcome.instance_of?(Integer) && outcome == 4 && $player.equal?(player) && $PokemonStorage.equal?(pc)
+            rows = places(player, pc, target)
+            rows.first if rows.length == 1
+          end
+
+          def setup(party, filled_boxes)
+            $ui = []
+            $player = FixturePlayer.new(Array.new(party) { |i| Pokemon.new(:PIKACHU, i) })
+            $PokemonStorage = PokemonStorage.new(2,2)
+            filled_boxes.times { |i| $PokemonStorage[i / 2,i % 2] = Pokemon.new(:EEVEE, i+10) }
+            $PokemonSystem = Struct.new(:givenicknames).new(1)
+          end
+
+          def admit?(battle, target)
+            ItemHandlers::CanUseInBattle.call(:POKEBALL, target, FixtureBattler.new(target), nil, true, battle, Scene.new, true)
+          end
+
+          [[:XERNEAS, 5, 4, [:party, 5]], [:YVELTAL, 6, 2, [:pc, 1, 0]]].each do |species, party, pc, expected|
+            setup(party, pc)
+            target = Pokemon.new(species, 88)
+            battle = Battle.new(target, decision: 0)
+            check(admit?(battle, target), "space exists either in party or box")
+            receipt = retained(target, species, $player, $PokemonStorage) do
+              battle.pbThrowPokeBall(0, :POKEBALL)
+              check($ui.include?(:jingle) && battle.caughtPokemon.first.equal?(target) &&
+                    places($player, $PokemonStorage, target).empty?, "jingle/queue is not retained custody")
+              battle.pbEndOfBattle
+            end
+            check(receipt == expected && battle.caughtPokemon.empty?, "wrong placement")
+            check(!retained(target,species,$player,$PokemonStorage) { raise "reused pre-owned specimen" }, "duplicate receipt")
+          end
+
+          setup(6, 4)
+          target = Pokemon.new(:XERNEAS, 88)
+          battle = Battle.new(target, decision: 0)
+          check(!admit?(battle, target) && $ui.any? { |s| s.to_s.include?("no room") }, "normal full-capacity preflight didn't stop throw")
+          # Force the underlying queue path ONLY inside this fault fixture, demonstrating
+          # why identical integer/positive text/dex ownership must not imply retention.
+          receipt = retained(target, :XERNEAS, $player, $PokemonStorage) do
+            battle.pbThrowPokeBall(0, :POKEBALL)
+            outcome = battle.pbEndOfBattle
+            check(outcome == 4 && $player.owned?(:XERNEAS) && battle.caughtPokemon.empty?, "expected false-positive history")
+            check($ui.any? { |s| s.to_s.include?("has been sent to Box") }, "box success message negative control")
+            outcome
+          end
+          check(!receipt, "full PC false-positive received a receipt")
+
+          setup(5, 0)
+          target = Pokemon.new(:YVELTAL, 88)
+          battle = Battle.new(target, decision: 0, tutorial: true)
+          check(!retained(target, :YVELTAL, $player, $PokemonStorage) {
+            battle.pbThrowPokeBall(0, :POKEBALL)
+            result = battle.pbEndOfBattle
+            check(result == 4 && $ui.include?(:jingle) && battle.caughtPokemon.first.equal?(target), "DBK tutorial negative control")
+            result
+          }, "tutorial capture was retained")
+
+          setup(5, 4)
+          target = Pokemon.new(:YVELTAL, 88)
+          battle = Battle.new(target, decision: 0, raid: true)
+          check(admit?(battle,target), "ordinary preflight sees free party slot")
+          check(!retained(target, :YVELTAL, $player, $PokemonStorage) {
+            battle.pbThrowPokeBall(0, :POKEBALL)
+            outcome = battle.pbEndOfBattle
+            check(outcome == 4 && $ui.any? { |s| s.to_s.include?('has been sent to Box ""') }, "DBK forced box negative control")
+            outcome
+          }, "DBK forced box was falsely retained")
+
+          # Run actual end dispatch for KO-win, loss, escape, draw and failed throw
+          # (force one shake, then flee). None can confirm campaign progress.
+          [[1,false],[2,false],[3,false],[5,false],[3,true]].each do |decision, throw|
+            setup(5,0)
+            target = Pokemon.new(:YVELTAL, 88)
+            battle = Battle.new(target, decision: decision, shakes: 1)
+            check(!retained(target,:YVELTAL,$player,$PokemonStorage) {
+              battle.pbThrowPokeBall(0,:POKEBALL) if throw
+              result = battle.pbEndOfBattle
+              check(result == decision && !$ui.include?(:jingle), "wrong outcome fixture")
+              result
+            }, "noncapture battle granted receipt")
+          end
+
+          setup(5,0)
+          target = Pokemon.new(:YVELTAL, 88)
+          check(!retained(target,:YVELTAL,$player,$PokemonStorage) {
+            $player.party << Pokemon.new(:YVELTAL, 88)
+            4
+          }, "copy with same personalID is not the captured object")
+          setup(4,0)
+          check(!retained(target,:YVELTAL,$player,$PokemonStorage) {
+            $player.party << target
+            $PokemonStorage[0,0] = target
+            4
+          }, "ambiguous two-slot object was accepted")
+          setup(5,0)
+          check(!retained(target,:YVELTAL,$player,$PokemonStorage) {
+            $player.party << target
+            true
+          }, "boolean story outcome is not numeric capture decision")
+          puts "KALOS_KA20_CAPTURE_RETENTION_OK party=1 pc=1 full_denied=1 misleading_capture=3 noncapture=5 false_identity=3 repeat=2 headless=true"
+          RUBY
