@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "reference_id": 6032,
+  "candidate_only": true,
+  "staged": false,
+  "active": false,
+  "trace": [
+    "den_first",
+    "den_second",
+    "team_skull",
+    "den_final",
+    "totem"
+  ],
+  "team_skull": [
+    "DROWZEE",
+    0,
+    11
+  ],
+  "variants": {
+    "ULTRA_SUN": {
+      "den_first": [
+        "YUNGOOS",
+        0,
+        11
+      ],
+      "den_second": [
+        "YUNGOOS",
+        0,
+        11
+      ],
+      "den_final": [
+        "GUMSHOOS",
+        0,
+        11
+      ],
+      "totem": [
+        "GUMSHOOS",
+        0,
+        12
+      ],
+      "ally": [
+        "YUNGOOS",
+        0,
+        10
+      ]
+    },
+    "ULTRA_MOON": {
+      "den_first": [
+        "RATTATA",
+        1,
+        11
+      ],
+      "den_second": [
+        "RATTATA",
+        1,
+        11
+      ],
+      "den_final": [
+        "RATICATE",
+        1,
+        11
+      ],
+      "totem": [
+        "RATICATE",
+        1,
+        12
+      ],
+      "ally": [
+        "RATTATA",
+        1,
+        10
+      ]
+    }
+  },
+  "reward_after_win": "NORMALIUMZ",
+  "patch_scope": "reference_only"
+}
