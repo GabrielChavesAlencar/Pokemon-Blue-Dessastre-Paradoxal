@@ -1,0 +1,29 @@
+name: Paldea S01 first Segin Barrage evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s01-segin-first-barrage]
+    paths: ['.github/workflows/paldea-s01-segin-first-barrage.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s01_segin_first_barrage.py
+            /qa/mapid_lab/test_paldea_s01_segin_first_barrage.py
+      - name: Check exact changed scope and Segin first-barrage proof
+        shell: bash
+        run: |
+          git diff --name-status --no-renames cf136dc6f0765e208007bc82e8de302587fea992 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s01-segin-first-barrage.yml' 'docs/paldea/S01_SEGIN_PORTAO_E_PRIMEIRO_BARRAGE.md' 'qa/mapid_lab/paldea_s01_segin_first_barrage.py' 'qa/mapid_lab/test_paldea_s01_segin_first_barrage.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s01_segin_first_barrage
+          test -z "$(git status --porcelain)"
