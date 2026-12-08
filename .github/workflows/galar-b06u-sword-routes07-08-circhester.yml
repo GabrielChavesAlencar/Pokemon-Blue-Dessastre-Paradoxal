@@ -1,0 +1,107 @@
+name: Galar B06u Sword Route 7 and Route 8 arrival evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06u-sword-routes07-08-circhester]
+    paths: [.github/workflows/galar-b06u-sword-routes07-08-circhester.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  witnessed-sword-travel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare the two offer choices and the observed onward route
+        shell: bash
+        run: |
+          set -eu
+          common="$(mktemp)"
+          story="$(mktemp)"
+          trap 'rm -f "$common" "$story"' EXIT
+          base=https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 1447751 "$base/common/en.txt" -o "$common"
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 "$base/story/en.txt" -o "$story"
+          python3 - "$common" "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          def banks(path, size, digest):
+              raw = Path(path).read_bytes()
+              assert len(raw) == size and hashlib.sha256(raw).hexdigest() == digest
+              parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+              return dict(zip(parts[1::2], parts[2::2]))
+
+          common = banks(sys.argv.pop(1), 1447751, "bf05d3ed16def772ec757483d794f36627ce72f0ec54845104aa5c76f9667f0c")
+          story = banks(sys.argv.pop(1), 986725, "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322")
+
+          # Independent Sword original recordings, sampled public storyboard frames,
+          # not uncut input traces. No playback assets included or fetched in CI.
+          # https://www.youtube.com/watch?v=qUfifk_w2ys (Break Time Gaming)
+          # https://www.youtube.com/watch?v=2TOJdLenyWY (iCABALi)
+          # Official geographic corroboration (not a campaign lock):
+          # https://assets.pokemon.com/assets/cms2/pdf/video-game/sword-shield/Galar_Tour_Brochure_US.pdf#page=17
+          # Existing Route 7/8 authored geometry remains sealed and not comparable
+          # point-for-point. No coordinates, reverse path, mandatory story event,
+          # exact transition frame, native behavior or Rock/Ice gym assertions.
+          long_capture = (
+              (24340, "Hammerlocke", "Opal present beside the Pokemon Center"),
+              (24550, "Hammerlocke", "separate Sonia scene"),
+              (24660, "Hammerlocke", "Hop invitation to Route 7"),
+              (24680, "Route 7", "Hop on the open road"),
+              (24700, "Route 7", "Hop battle starts"),
+              (25450, "Route 8", "player on orange ruin path"),
+              (26360, "Route 8", "arched threshold after ruins"),
+              (26440, "Route 8", "field movement in snow"),
+              (26590, "Circhester", "player approaches brick town from snowy road"),
+              (26620, "Circhester", "field movement in town"),
+          )
+          route_capture = (
+              (820, "Hammerlocke", "brick road and gates"),
+              (840, "Route 7", "grass and external brick arch"),
+              (1260, "Route 8", "08 sign and area title in orange ruins"),
+              (3120, "Route 8", "Steamdrift Way subtitle on snowy path"),
+              (3340, "Circhester", "brick town approach and Pokemon Center in snow"),
+              (3360, "Circhester", "field movement outside Pokemon Center"),
+          )
+
+          class CirchesterArrival(unittest.TestCase):
+              def test_optional_offer_and_travel_objective_are_not_same_flag(self):
+                  offer = story["main_event_1150"]
+                  self.assertLess(offer.index("errands to run in Hammerlocke"), offer.index("With pleasure!"))
+                  self.assertLess(offer.index("With pleasure!"), offer.index("I’ll find my own way"))
+                  self.assertIn("Hammerlocke either way", offer)
+                  objective = common["townmap_target"]
+                  self.assertLess(objective.index("Return to Hammerlocke"),
+                                  objective.index("Try to reach Circhester next"))
+                  self.assertNotIn("With pleasure", objective)
+                  # In the longer capture at 24320s Opal begins talking in
+                  # Ballonlea; by 24340s she is visible in Hammerlocke.
+                  # The storyboard does not prove the selected option or seam.
+                  self.assertLess(24320, long_capture[0][0])
+
+              def test_distinct_route7_hop_encounter_must_not_be_bound_to_town_offer(self):
+                  town = story["main_event_1180"]
+                  route = story["main_event_1190"]
+                  self.assertIn("Come with me to Route 7", town)
+                  self.assertIn("Let me try out my latest in a battle", route)
+                  self.assertNotIn("Let me try out my latest in a battle", town)
+                  self.assertLess(town.index("Head to Circhester"), town.index("Come with me to Route 7"))
+
+              def test_original_travel_samples_keep_route8_snow_distinct_from_ruins(self):
+                  areas = ("Hammerlocke", "Route 7", "Route 8", "Circhester")
+                  for capture in (long_capture, route_capture):
+                      self.assertEqual(tuple(dict.fromkeys(r[1] for r in capture)), areas)
+                      self.assertEqual([r[0] for r in capture], sorted({r[0] for r in capture}))
+                  self.assertEqual([row[2] for row in route_capture if row[1] == "Route 8"],
+                                   ["08 sign and area title in orange ruins",
+                                    "Steamdrift Way subtitle on snowy path"])
+
+          unittest.main(verbosity=2)
+          PY
