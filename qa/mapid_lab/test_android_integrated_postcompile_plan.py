@@ -111,6 +111,55 @@ class PostcompilePlan(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "attested file"):
             self.plan()
 
+    def rebind_transport(self, path, raw):
+        self.base.put(path, raw)
+        self.transport[path] = cr.record(raw)
+        self.base.put(pp.HANDOFF, cr.canonical_json({
+            "schema": 1, "nonce": fixture.NONCE, "scope_digest": self.base.owner["scope_digest"],
+            "transport_sha256": cr.record(cr.canonical_json(self.transport))["sha256"],
+            "file_count": len(self.transport),
+        }))
+
+    def test_exact_character_png_remains_attested_not_save_data(self):
+        sprite = "Graphics/Characters/BW1_boy_save.png"
+        png = pp.PNG_HEADER + b"\x00\x00\x00\x0dIHDR" + b"fixture dimensions"
+        self.rebind_transport(sprite, png)
+        self.assertEqual(self.plan()["files"][sprite]["sha256"], cr.record(png)["sha256"])
+        self.rebind_transport(sprite, b"x"*len(png))
+        with self.assertRaisesRegex(ValueError, "character graphic is not PNG"):
+            self.plan()
+        self.assertTrue(pp.skip_save_name("BW1_boy_save.png"))
+        for p in ("Graphics/Characters/Other_save.png", "Data/Game.rxdata",
+                  "Graphics/Saves/BW1_boy_save.png", "Graphics/Characters/bw1_boy_save.png"):
+            with self.subTest(file=p), self.assertRaisesRegex(ValueError, "protected"):
+                pp.safe_plan_path(p)
+
+    def test_joi_play_sidecars_stay_out_of_the_candidate_and_saves_unchanged(self):
+        original = self.snapshot()
+        names = (".nomedia", ".nosearch", "gamepad.json", "keymap.json",
+                 "logs.txt", "Data/blue-android-runtime.txt")
+        expected = self.plan()["files"]
+        for p in names:
+            self.base.put(p, b"workshop-local")
+        self.assertEqual(self.plan()["files"], expected)
+        for p in names:
+            self.assertEqual((self.base.root / p).read_bytes(), b"workshop-local")
+        self.assertEqual(self.snapshot(), original)
+
+    def test_misplaced_linked_or_transported_sidecars_fail_closed(self):
+        self.base.put("Data/logs.txt", b"not a recognized path")
+        with self.assertRaisesRegex(ValueError, "unknown files"):
+            self.plan()
+        (self.base.root / "Data/logs.txt").unlink()
+        p = self.base.root / "logs.txt"
+        p.symlink_to(self.stable_save)
+        with self.assertRaisesRegex(ValueError, "not a small direct file"):
+            self.plan()
+        p.unlink()
+        self.rebind_transport("logs.txt", b"not a deliverable")
+        with self.assertRaisesRegex(ValueError, "cannot enter the export"):
+            self.plan()
+
     def test_untrusted_or_unfinished_marker_does_not_give_plan(self):
         marker = self.base.root / pp.HANDOFF
         saved = marker.read_bytes()

@@ -1,0 +1,22 @@
+name: MapID Android export sidecars QA
+on:
+  push:
+    branches:
+      - qa/mapid-android-export-sidecars
+    paths:
+      - 'qa/mapid_lab/android_integrated_postcompile_plan.py'
+      - 'qa/mapid_lab/test_android_integrated_postcompile_plan.py'
+      - '.github/workflows/qa-mapid-android-export-sidecars.yml'
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: >-
+          python3 -m unittest -v
+          qa.mapid_lab.test_android_integrated_postcompile_plan
+          qa.mapid_lab.test_android_integrated_candidate_plan
+          qa.mapid_lab.test_android_integrated_candidate_publish

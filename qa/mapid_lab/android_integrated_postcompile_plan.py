@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import zlib
 
 from qa.mapid_lab.android_integrated_compile_boundary import ERROR, PREFIX, RECEIPT, REQUEST, STAGE
@@ -52,6 +53,21 @@ SAVE_DATA = re.compile(r"(?:game|save|autosave|quicksave|savedata)(?:[ _-]*(?:sl
 WORKSHOP_PUBLIC_ONLY = {HANDOFF, OUTPUT, STAGE, RECEIPT}
 NEVER_PUBLIC = {ENGINE_REQUEST, ERROR} | HOENN_PROVIDER
 FILE_LIMIT = 65_536
+# Exact game sprites observed in the anchored donor transport, not save payloads.
+SAVE_SPRITES = frozenset(
+    ["Graphics/Characters/" + actor + "_save.png" for actor in (
+        "BW1_boy", "BW1_girl", "BW2_boy", "BW2_girl", "HGSS_boy", "HGSS_girl",
+        "GSC_girl", "PL_boy", "PL_girl",
+    )] + ["Graphics/UI/VPM/menu_save.png"]
+)
+# Direct, local JoiPlay sidecars. Never export them or adopt unknown additions.
+JOIPLAY_SIDECARS = {
+    "": frozenset((".nomedia", ".nosearch", "gamepad.json", "keymap.json", "logs.txt")),
+    "Data": frozenset(("blue-android-runtime.txt",)),
+}
+SIDECAR_LIMIT = 16_000_000
+PNG_HEADER = b"\x89PNG\r\n\x1a\n"
+
 
 
 def skip_save_name(name):
@@ -62,7 +78,8 @@ def skip_save_name(name):
 
 
 def safe_plan_path(rel):
-    require(asset_path(rel) == rel and not any(skip_save_name(p) for p in rel.split("/")),
+    require(asset_path(rel) == rel and
+            (rel in SAVE_SPRITES or not any(skip_save_name(p) for p in rel.split("/"))),
             "protected file is not an owned runtime input: " + rel)
 
 
@@ -169,13 +186,20 @@ def inventory_dirs(expected):
     return dirs
 
 
-def reject_unknown(root, expected):
+def reject_unknown(root, expected, *, compiler_workshop=False):
     dirs = inventory_dirs(expected)
     def visit(fd, head):
         allowed = dirs[head]
         names = set(os.listdir(fd))
-        # Check the known/expected leaves, but never inspect excluded saves.
-        unknown = {name for name in names - allowed.keys() if not skip_save_name(name)}
+        # Check known/expected leaves, but never inspect excluded saves.
+        sidecars = JOIPLAY_SIDECARS.get(head, frozenset()) if compiler_workshop else frozenset()
+        require(not sidecars.intersection(allowed), "JoiPlay sidecar cannot enter the export inventory")
+        for name in sorted(names & sidecars):
+            st = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and st.st_size <= SIDECAR_LIMIT,
+                    "JoiPlay sidecar is not a small direct file: " + (head + "/" if head else "") + name)
+        unknown = {name for name in names - allowed.keys() - sidecars
+                   if not skip_save_name(name)}
         require(not unknown, "unknown files from compiler: " + ", ".join(sorted(head+"/"+n for n in unknown)[:8]))
         require(allowed.keys() <= names, "compiled workshop lost expected files: " + head)
         for leaf, is_dir in allowed.items():
@@ -208,13 +232,19 @@ def plan_postcompile(workshop, stable_target, *, expected_source, expected_owner
     with directory(root) as fd:
         for rel in NEVER_PUBLIC:
             absent(fd, rel)
-        reject_unknown(fd, expected)
+        reject_unknown(fd, expected, compiler_workshop=True)
         for rel, meta in sorted(expected.items()):
-            keep = rel == "mkxp.json"
-            if keep:
+            config_path = rel == "mkxp.json"
+            sprite = rel in SAVE_SPRITES
+            if config_path:
                 require(meta["size"] <= 512_000, "oversized Android launch config")
-            raw = observe(fd, rel, meta, keep=keep)
-            if keep:
+            if sprite:
+                require(24 <= meta["size"] <= 2_000_000, "invalid character graphic size: " + rel)
+            raw = observe(fd, rel, meta, keep=(config_path or sprite))
+            if sprite:
+                require(raw.startswith(PNG_HEADER) and raw[12:16] == b"IHDR",
+                        "attested character graphic is not PNG: " + rel)
+            if config_path:
                 config = json.loads(raw)
                 require(type(config) is dict and config.get("dataPathOrg") == "Blue MapID" and
                         config.get("dataPathApp") == "Android Integrado" and
