@@ -64,6 +64,48 @@ puts "MAPID_ANDROID_AUTHORED_TRANSFER_GUARD_OK"
 """
         subprocess.run([ruby], input=script, check=True)
 
+        # Real editor section inside a guarded disposable compiler fixture.
+        import zlib
+        from qa.mapid_lab.android_integrated_compile_receipt import ARCHIVE
+        from qa.mapid_lab.android_joiplay_anchored_directory import rebind_exact_archive
+        from qa.mapid_lab.android_joiplay_sos_native_merge_archive import seal_merged_archive
+        from qa.mapid_lab.android_native_regional_pbs import PATHS
+        from qa.mapid_lab.android_native_regional_pbs_archive import patch_regional_archive
+        from qa.mapid_lab.android_native_keep_transfers_archive import patch_archive
+        from qa.mapid_lab.test_android_integrated_postcompile_v2 import OwnedCompilerV2
+        from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+        fixture = OwnedCompilerV2()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        base = fixture.f.base
+        n = base.owner["nonce"]
+        stock = seal_merged_archive(rebind_exact_archive((base.root / ARCHIVE).read_bytes(), n), n)
+        rows = Marshal(stock).read()
+        self.assertFalse(any(row[1] == SECTION for row in rows))
+        rows.insert(-1,[890123, RubyString(SECTION), RubyString(zlib.compress(raw))])
+        augmented = b"\x04\x08" + dump(rows)
+        owner, regional = patch_regional_archive(
+            base.source, dict(base.owner,compiler=record(augmented)),
+            augmented, {p:record(p.encode()) for p in PATHS})
+        sealed, guarded = patch_archive(base.source, owner, regional, OBS)
+        self.assertEqual(sealed,dict(owner, compiler=record(guarded)))
+        self.assertEqual({a[1] for a,b in zip(entries(regional),entries(guarded)) if a!=b},
+                         {SECTION,b"Main"})
+        self.assertEqual(next(row[2] for row in entries(guarded) if row[1]==SECTION),patched)
+
+    def test_exact_measured_resets_return_authenticated_preimages(self):
+        from qa.mapid_lab.android_native_keep_transfers_retry import merited_resets
+        old, new = b"authored source", b"observed native postimage"
+        p = "Data/Map074.rxdata"
+        observed = {p:dict(before=record(old), after=record(new))}
+        result = merited_resets(observed, {p:record(old)}, {p:old}, {p:new})
+        loc, op = result[0]
+        self.assertEqual((loc,op.path,op.before,op.after),("public",p,new,old))
+        with self.assertRaisesRegex(ValueError,"unknown authored"):
+            merited_resets(observed, {p:record(old)}, {p:old}, {p:new+b"!"})
+        with self.assertRaisesRegex(ValueError,"collide"):
+            merited_resets(observed, {}, {p:old}, {p:new})
+
 
 if __name__ == "__main__":
     unittest.main()
