@@ -224,3 +224,28 @@ end
             dataset["Data/trainers.dat"][0] = row(id=["YOUNGSTER_KANTO",b"A, Jr.",0],pbs_file_suffix=b"")
             with self.assertRaisesRegex(ValueError,"trainer or trainer-type"):
                 guard.prove(pbs,tables,world)
+
+
+    def test_offline_regional_verifier_gates_export(self):
+        import ast
+        import base64
+        import importlib.util
+        from hashlib import sha1
+        root = Path(__file__).resolve().parents[2]
+        f = root/"downloads/android-mapid/VERIFICAR-PBS-REGIONAL-MAPID-ANDROID.py"
+        spec = importlib.util.spec_from_file_location("test_regional_verify_bundle",f)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        parsed = ast.parse(module.RUNNER)
+        name = "android_native_regional_output.py"
+        checksum, encoded = module.PATCHES[name]
+        raw = base64.b64decode(encoded,validate=True)
+        self.assertEqual(raw,(Path(__file__).parent/name).read_bytes())
+        self.assertEqual(sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest(),checksum)
+        callback = [x for x in parsed.body if isinstance(x,ast.FunctionDef) and x.name=="verified_regional_candidate"]
+        self.assertEqual(len(callback),1)
+        tree = ast.unparse(callback[0])
+        self.assertLess(tree.index("checked = verify_owned("),tree.index("return export.candidate("))
+        self.assertIn("launcher.export_manual_candidate=verified_regional_candidate",module.RUNNER)
+        self.assertIn("# BLUE_MAPID_ANDROID_EXACT_REGIONAL_PBS",module.RUNNER)
+        self.assertNotIn("retry.migrate(",module.RUNNER)
