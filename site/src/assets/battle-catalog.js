@@ -92,16 +92,17 @@ function previewHref(path,mode,playerLevel){
   const q=new URLSearchParams({modo:mode});const v=level(playerLevel);if(v!==null)q.set('nivel',v);
   return path+'?'+q.toString();
 }
+const qaEvidence=(url)=>url?'<p class="data-note"><a class="text-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Evidência de QA do projeto ↗</a> · não comprova disponibilidade no jogo publicado.</p>':'';
 function card(row,playerLevel,regionNames,model,position){
   const title=row.href?'<a href="'+esc(row.href)+'">'+esc(row.name)+'</a>':esc(row.name);
   const terms=[regionNames.get(row.region)??row.region,row.roleLabel||roles[row.role],row.area].filter(Boolean);
   if(row.planning){
     return '<article class="panel battle-catalog-card battle-card-planned"><div class="battle-card-title"><h3>'+title+
       '</h3><span class="battle-not-implemented">Não implementado</span></div><p>'+esc(terms.join(' · '))+'</p>'+
-      (row.variants.length?row.variants.map((v,index)=>team(v,index,null,model,row,position)).join(''):
+      (row.variants.length?row.variants.map((v,index)=>team(v,index,null,model,row,position)+qaEvidence(v.qa)).join(''):
        '<p class="data-note">Equipe ainda não verificada na fonte. '+esc(row.sourceGame)+'</p>'+
        (row.note?'<p class="data-note">'+esc(row.note)+'</p>':'')+
-       '<a class="text-link" href="'+esc(row.source)+'" target="_blank" rel="noopener noreferrer">Conferir fonte ↗</a>')+
+       '<a class="text-link" href="'+esc(row.source)+'" target="_blank" rel="noopener noreferrer">Conferir fonte ↗</a>'+qaEvidence(row.qa))+
       '</article>';
   }
   const scales=row.variants.some(v=>applicableDifficulties(v).length);

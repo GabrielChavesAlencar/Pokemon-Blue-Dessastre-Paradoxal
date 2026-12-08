@@ -14,7 +14,7 @@ import {changesPage} from './changes.js';
 import {loadRegions,regionsPage,regionPicker} from './regions.js';
 import {loadUnovaGithubProgress,unovaGithubProgressPage} from './unova-progress.js';
 import {loadUnovaGuide,unovaGuidePage} from './unova-guide.js';
-import {loadRegionalLocations,regionalLocationIds,regionalLocationPage} from './regional-locations.js';
+import {loadRegionalLocations,regionalLocationIds,regionalEventLocationIds,regionalLocationPage} from './regional-locations.js';
 import {loadKanto,kantoIndex,kantoLocation,kantoTrainer} from './kanto.js';
 import {loadPilotCatalog,pilotIndex} from './regional-pilot.js';
 import {presentationPage} from './presentation.js';
@@ -76,9 +76,10 @@ async function render(scroll=false){
     else if(route==='pokemon'){
       const base=model.byId.get(decodeURIComponent(parts[1]).toUpperCase());if(!base)throw new Error('not-found');
       main.innerHTML='<div class="loading"><span class="loader"></span> Consultando a ficha…</div>';
-      detailData=await loadDetails();if(id!==renderId)return;
+      const [detailsForPokemon,regional]=await Promise.all([loadDetails(),loadRegionalLocations().then(data=>({data})).catch(()=>({unavailable:true}))]);
+      detailData=detailsForPokemon;if(id!==renderId)return;
       currentBase=base;const form=state.form?detailData.species[`${base.id},${state.form}`]:null;currentEffective=effectiveDetail(base,form,detailData);
-      main.innerHTML=pokemonDetail(model,base,detailData,state,favorites);setPage(base.name);
+      main.innerHTML=pokemonDetail(model,base,detailData,state,favorites,regional);setPage(base.name);
     }else if(route==='status-implementacao'&&!parts[1]){
       const status=await loadImplementationStatus();if(id!==renderId)return;
       main.innerHTML=implementationStatusPage(status,url.searchParams.get('visao'));setPage('Status de implementação');
@@ -128,7 +129,7 @@ async function render(scroll=false){
       }
       }
     }
-    else if(route==='localizacoes'&&!parts[1]&&regionalLocationIds.includes(url.searchParams.get('regiao'))){
+    else if(route==='localizacoes'&&!parts[1]&&[...regionalLocationIds,...regionalEventLocationIds].includes(url.searchParams.get('regiao'))){
       const region=url.searchParams.get('regiao');
       const data=await loadRegionalLocations();if(id!==renderId)return;
       main.innerHTML=regionalLocationPage(data,region,model,url.searchParams);

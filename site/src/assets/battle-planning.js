@@ -13,7 +13,8 @@ export function decodeBattlePlanning(data,region){
     if(!Array.isArray(r)||typeof r[0]!=='string'||!r[0]||typeof r[1]!=='string'||!roles.has(r[2])||
        !Number.isInteger(r[3])||!sources[r[3]]||!Array.isArray(r[4]))
       throw Error('battle-reference-row-invalid');
-    const [name,area,role,sourceId,slots,variant,roleLabel,note,match,proof]=r;
+    const [name,area,role,sourceId,slots,variant,roleLabel,note,match,proof,qa]=r;
+    const qaUrl=typeof qa==='string'&&/^https:\/\/github\.com\/GabrielChavesAlencar\/Pokemon-Blue-Dessastre-Paradoxal\/actions\/runs\/\d+$/.test(qa)?qa:null;
     const [sourceGame,source]=sources[sourceId];
     const team=slots.map(p=>{
       if(!Array.isArray(p)||typeof p[0]!=='string'||!p[0]||
@@ -22,8 +23,8 @@ export function decodeBattlePlanning(data,region){
     });
     return {id:'future-'+region.toLowerCase()+'-'+i,region,name,area,role,
       roleLabel:roleLabel||'',origin:'official-game-reference',planning:true,source,sourceGame,
-      note:note||'',match:match||'',variants:team.length?[{label:variant||'Equipe da edição de referência',
-      levelPolicy:'historical-reference',team,sourceGame,source,area,note:note||'',match:match||'',proof:isLink(proof)?proof:null}]:[]};
+      note:note||'',match:match||'',qa:qaUrl,variants:team.length?[{label:variant||'Equipe da edição de referência',
+      levelPolicy:'historical-reference',team,sourceGame,source,area,note:note||'',match:match||'',proof:isLink(proof)?proof:null,qa:qaUrl}]:[]};
   });
   return {records,error:false};
 }
@@ -73,6 +74,7 @@ export function plannedRowsFor(native,planning,kind,region){
     if(!existing){groups.set(id,{...row,variants:[...row.variants]});continue;}
     if(row.area!==existing.area)existing.area='';
     existing.variants.push(...row.variants);
+    existing.qa??=row.qa;
   }
-  return [...groups.values()];
+  return [...groups.values()].sort((a,b)=>Number(Boolean(b.qa))-Number(Boolean(a.qa)));
 }
