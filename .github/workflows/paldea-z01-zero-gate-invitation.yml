@@ -1,0 +1,36 @@
+name: Paldea Z01 Zero Gate invitation evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-z01-zero-gate-invitation]
+    paths: ['.github/workflows/paldea-z01-zero-gate-invitation.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_z01_zero_gate_invitation.py
+            /qa/mapid_lab/test_paldea_z01_zero_gate_invitation.py
+            /qa/mapid_lab/paldea_s16_starfall_street_clear.py
+            /qa/mapid_lab/test_paldea_s16_starfall_street_clear.py
+            /qa/mapid_lab/paldea_s15_penny_schoolyard_first_battle.py
+            /qa/mapid_lab/test_paldea_s15_penny_schoolyard_first_battle.py
+            /qa/mapid_lab/paldea_s14_clavell_first_academy_battle.py
+            /qa/mapid_lab/test_paldea_s14_clavell_first_academy_battle.py
+            /qa/mapid_lab/paldea_s13_fifth_base_night_invitation.py
+      - name: Check exact scope and Zero Gate invitation cases
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 5b79f18e8424b7230ce454b82f404b95a807022b HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-z01-zero-gate-invitation.yml' 'docs/paldea/Z01_CONVITE_ZERO_GATE.md' 'qa/mapid_lab/paldea_z01_zero_gate_invitation.py' 'qa/mapid_lab/test_paldea_z01_zero_gate_invitation.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_z01_zero_gate_invitation test_paldea_s16_starfall_street_clear
+          test -z "$(git status --porcelain)"
