@@ -216,3 +216,9 @@ AL01ad aprovada no [Actions #48008796391](https://github.com/GabrielChavesAlenca
 Reconstrói o hash aprovado de 6001, atravessa o corredor, visita a fachada do terminal, passa pela rampa até o cais e volta pelo mesmo caminho. O ensaio exige bloqueios na fachada, na descida fora da rampa e na mureta do mar, além de preservar os mapas e a cópia de referência. Não ativa porta, barco, evento, transferência nem save. O teste desta rodada não reabre o acesso à Rota 1 no mapa composto nem valida os eventos de entrada em Hau’oli.
 
 O primeiro [Windows #48013447361](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48013447361) não chegou à caminhada: o checkout da referência cívica pedia por engano os arquivos da marina. Corrigidos os dois nomes no bloco cívico, mantendo o SHA histórico, e adicionada uma conferência das quatro referências antes de preparar a base. Geometria, critérios, revisão autenticada de Kanto e bloqueios não mudaram. Aguardando somente a prova nativa refeita.
+
+AL01ae aprovada no [Windows #48014544709](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48014544709): **110 passos**, ida e volta pelo corredor e pela rampa, três colisões (terminal, margem da rampa e mureta), zero transfers e saves, 385 mapas preservados. Nenhuma porta, embarque ou progressão liberada.
+
+### AL01af — revalidar Rota 1 com a composição maior de Hau’oli
+
+A rodada remonta o 6001 selado aprovado, agora com orla, comércio, via cívica e marina. Em cópia, troca apenas os dois tiles de borda do par 6010–6001 para demonstrar as transferências reais nos novos pontos, com caminhada até o comércio e volta à origem. Testa escola e mureta fechadas; mantém terminal e margem da marina selados na geometria. A condição de história continua ausente: isso não prova Ilima, Hala, Tauros ou acesso jogável no lançamento.
