@@ -1,0 +1,138 @@
+name: Johto JV35 - Cliff Gate symbolic campaign trace
+on:
+  push:
+    branches: [qa/mapid-johto-jv35-cliff-gate-atomic-trace]
+    paths: ['.github/workflows/mapid-johto-jv35-cliff-gate-trace.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv35-cliff-gate-atomic-trace'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/mapid-johto-jv33-cliff-edge-gate.yml
+            qa/mapid_lab/johto_jv34_cliff_gate_detached.py
+          sparse-checkout-cone-mode: false
+      - name: Apply synthetic receipt prefixes to the exact sealed draft graph, never to game data
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence=.github/workflows/mapid-johto-jv33-cliff-edge-gate.yml
+          layout=qa/mapid_lab/johto_jv34_cliff_gate_detached.py
+          test "$(git hash-object --no-filters "$evidence")" = 91128ab4923ad3ad53d5ffb0b53443dc54878783
+          test "$(git hash-object --no-filters "$layout")" = 5d07bff9ab114f53871c44a2484e0dddc1ff6037
+          python3 -I -B - "$layout" <<'PY'
+          import ast
+          from collections import deque
+          from dataclasses import dataclass, replace
+          from itertools import permutations
+          import json
+          from pathlib import Path
+          import sys
+
+          # Only copy the hash-pinned JV34 graph, not its source acquisition,
+          # graphic, Marshal, IO or engine-facing code. No donors fetched here.
+          fn={"need","rect","floorplan","walk","structural"}
+          names={"W","H","EAST","SOUTH","WORKERS","DIR4"}
+          def bindings(node):
+              return {n.id for t in node.targets for n in ast.walk(t) if isinstance(n,ast.Name)}
+          tree=ast.parse(Path(sys.argv[1]).read_bytes())
+          selected=[node for node in tree.body if
+                    (isinstance(node,ast.FunctionDef) and node.name in fn) or
+                    (isinstance(node,ast.Assign) and bindings(node) and bindings(node)<=names)]
+          bound=set().union(*(bindings(n) for n in selected if isinstance(n,ast.Assign)))
+          assert bound==names and {n.name for n in selected if isinstance(n,ast.FunctionDef)}==fn
+          draft={"deque":deque}
+          exec(compile(ast.Module(body=selected,type_ignores=[]),"<pinned JV34 pure topology>","exec"),draft)
+          walk=draft["walk"]
+          east,south=draft["EAST"],draft["SOUTH"]
+          dry=frozenset(draft["floorplan"]())
+          workers=frozenset(draft["WORKERS"])
+          assert draft["structural"](dry)==(298,90,206,43)
+          assert south in walk(dry-{next(iter(workers))},east), "partial actor loss should demonstrate the hazard"
+
+          @dataclass(frozen=True)
+          class Receipt:
+              owner: str
+              action: str
+              scene_before: int
+              scene_after: int
+              verified: bool = True
+
+          # JV33 source-proven effects. These are inert synthetic attestations:
+          # the Baoba row signifies reaching the original PhoneCall instruction,
+          # not dialogue, delay, save/resume timing or callback behavior.
+          medicine=Receipt("scr_seq_0066_D27R0107.s:_00B5","accepted_SecretPotion_Ampharos",1,2)
+          baoba=Receipt("scr_seq_0911_T26.s:scr_seq_T26_003","PhoneCall_Baoba",2,2)
+          latch=Receipt("scr_seq_0911_T26.s:scr_seq_T26_003","FLAG_UNK_249_and_wrapped_scene_3",2,3)
+          want=(medicine,baoba,latch)
+
+          def project(log):
+              pos=0
+              ignored=0
+              for got in log:
+                  match=pos<len(want) and type(got) is Receipt and (got.verified is True) and (
+                        type(got.scene_before) is int and type(got.scene_after) is int and got==want[pos])
+                  if match: pos+=1
+                  else: ignored+=1
+              # The proposed QA handoff is stricter than observable cartridge
+              # timing: neither virtual blocker drops until the whole proof.
+              closed=workers if pos<len(want) else frozenset()
+              cells=dry-closed
+              return {"phase":pos,"ignored":ignored,"baoba_calls":min(1,max(0,pos-1)),
+                      "blocked_members":len(closed),"east_to_south":walk(cells,east).get(south),
+                      "south_to_east":walk(cells,south).get(east)}
+
+          def split(m, open_=False):
+              if open_:
+                  assert m["blocked_members"]==0 and m["east_to_south"]==m["south_to_east"]==43
+              else:
+                  assert m["blocked_members"]==2 and m["east_to_south"] is None and m["south_to_east"] is None
+          for n in range(4):
+              state=project(want[:n])
+              split(state,n==3)
+              assert state["phase"]==n and state["baoba_calls"]==int(n>=2)
+
+          count_paths=0
+          for log in permutations(want):
+              state=project(log)
+              opens=log==want
+              split(state,opens)
+              count_paths+=int(opens)
+          assert count_paths==1
+
+          invalid=((0,replace(medicine,verified=False)),(0,replace(medicine,scene_before=True)),
+                   (0,replace(medicine,action="owns_but_did_not_give_SecretPotion")),
+                   (0,replace(medicine,action="player_declined_the_potion")),
+                   (1,replace(baoba,owner="badge_branch:scr_seq_T26_002")),
+                   (1,replace(baoba,action="phone_not_executed")),
+                   (2,replace(latch,action="erase_only_one_worker")),
+                   (2,replace(latch,scene_after=2)),(2,replace(latch,verified=1)))
+          for idx,bad in invalid:
+              test=list(want); test[idx]=bad
+              split(project(test))
+          for n in range(3):
+              test=want[:n]+want[n+1:]
+              split(project(test))
+              retry=project(want[:n]+(replace(want[n],verified=False),)+want[n:])
+              split(retry,True)
+              assert retry["ignored"]==1 and retry["baoba_calls"]==1
+          replay=project(want+want+(latch,baoba,latch))
+          split(replay,True)
+          assert replay["ignored"]==6 and replay["baoba_calls"]==1
+
+          print("JOHTO_JV35_TWO_BLOCKERS_ATOMIC_SYMBOLIC_TRACE_OK",json.dumps({
+              "source_progression_run":47990060004,"authored_draft_run":48003110564,
+              "authored_draft_sha256":"c024a411e702d0ba79fbe5d50fd6815e1b4cc12374a006dcf118ebe8196a4ef1",
+              "states_checked":4,"orderings_checked":6,"orderings_opening":count_paths,
+              "wrong_receipts_rejected":len(invalid),"missing_steps_checked":3,"retry_points_checked":3,
+              "duplicate_receipts_ignored":replay["ignored"],"unique_baoba_attempts":replay["baoba_calls"],
+              "open_dry_steps_each_way":replay["east_to_south"],"synthetic_only":True,"current_game_ready":False,
+              "observable_native_timing_claimed":False,"saves_written":0,"maps_written":0,"transfers_added":0,
+              "actors_written":0,"map_id_allocated":None},sort_keys=True))
+          PY
