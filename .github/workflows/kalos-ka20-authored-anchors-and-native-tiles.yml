@@ -1,0 +1,176 @@
+name: Kalos KA20 - exact old anchors and authentic Kanto tile collision
+on:
+  push:
+    branches: [qa/kalos-ka20-authored-anchors-and-native-tiles]
+    paths: ['.github/workflows/kalos-ka20-authored-anchors-and-native-tiles.yml']
+permissions:
+  contents: read
+jobs:
+  authored-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-ka20-authored-anchors-and-native-tiles'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/kalos-ka20-ruins-passage-dry-layout.yml
+            scripts/regions/kalos_opening_terrain.py
+            scripts/regions/kalos_geosenge.py
+            scripts/regions/kalos_flare_hq.py
+            scripts/regions/kalos_flare_egress.py
+            server/ruby_marshal.py
+          sparse-checkout-cone-mode: false
+      - name: Reconstruct only known role geometry, then inspect original Kanto passability in private scratch
+        shell: bash
+        run: |
+          set -euo pipefail
+          export KA20_TMP="$(mktemp -d "$RUNNER_TEMP/ka20-native-tiles-XXXXXX")"
+          trap 'rm -rf -- "$KA20_TMP"' EXIT
+          src=scripts/regions
+          pinned='https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+          check() { test "$(git hash-object "$1")" = "$2"; }
+          check "$src/kalos_opening_terrain.py" 50830f04159b12a58598610dec85eef1b2c1ba14
+          check "$src/kalos_geosenge.py" abd123301f887e58034251efe8562fba7e341e12
+          check "$src/kalos_flare_hq.py" c48243801e11a221922faced61116cf2bf1bf6c6
+          check "$src/kalos_flare_egress.py" 7c5eaa14e5d7c14b3707eff2580178ec7edc464c
+          check server/ruby_marshal.py c514864b4fc2831fed1d0ec037d137ca7e45a976
+          check .github/workflows/kalos-ka20-ruins-passage-dry-layout.yml b94650bb0dd1e2e49f3263c37213b5d83e045204
+          curl --proto '=https' --tlsv1.2 -fsS --max-time 30 --max-filesize 200000 "$pinned/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" -o "$KA20_TMP/catalog.json"
+          check "$KA20_TMP/catalog.json" d226d569e872c33b6655b2b41bec30efa45ccd21
+          python3 -B - <<'PY'
+          import ast, hashlib, json, os, re
+          from pathlib import Path
+
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+
+          tmp=Path(os.environ["KA20_TMP"])
+          src=Path("scripts/regions")
+          plan={}
+          env={}
+          exec((src / "kalos_opening_terrain.py").read_text(),env)
+          def layouts(name, required):
+              tree=ast.parse((src / name).read_text(),name)
+              tree.body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in required]
+              require(len(tree.body)==len(required), "Unexpected authored stage")
+              local=env.copy()
+              exec(compile(tree,name,"exec"),local)
+              return local["layouts"]
+          r10=env["Terrain"](25,25)
+          r10.port("CYLLAGE",1,2,1,3)
+          # Dependency placeholders only: R10 and B2 are never certified by this audit.
+          plan={"R10":r10.layout(),"LYSANDRE_B2":env["Terrain"](25,17,indoor=True).layout()}
+          for f, defs in (("kalos_geosenge.py",{"layouts"}),("kalos_flare_hq.py",{"layouts","room"}),("kalos_flare_egress.py",{"layouts"})):
+              plan.update(layouts(f,defs)(plan))
+          doc=json.loads((tmp/"catalog.json").read_bytes())
+          require(doc["source"]=="20205a1ef79766b783b72add9989741ad46c3888","unexpected terrain recipe source")
+          rows={row["symbol"]:row for row in doc["maps"]}
+          require(len(rows)==165 and not any(re.search(r"legendar|xerneas|yveltal|hq.*ru.n|ru.n.*hq|flare.*c.mara|c.mara.*flare", name, re.I) for name in rows), "KA20 definitive area exists; reassess ownership")
+          roles={"GEOSENGE":5055,"HQ_FLARE_ENTRADA":5061,"HQ_FLARE_PERIMETRO":5062,"HQ_FLARE_SAIDA_SERVICO":5063}
+          for name, map_id in roles.items():
+              row, layout=rows[name],plan[name]
+              grid=layout["local_tile_slots"]
+              digest=hashlib.sha256(json.dumps(grid,separators=(",",":")).encode()).hexdigest()
+              require((row["id"],row["width"],row["height"],row["palette_role"],row["geometry_sha256"]) ==
+                      (map_id,len(grid[0]),len(grid),layout["kanto_map_role"],digest), "source catalogue mismatch: "+name)
+
+          existing=(
+              ("GEOSENGE","HQ_FLARE_ENTRADA",[3,3],[3,4],4),
+              ("HQ_FLARE_ENTRADA","GEOSENGE",[13,19],[13,18],1),
+              ("HQ_FLARE_ENTRADA","HQ_FLARE_PERIMETRO",[13,3],[13,4],2),
+              ("HQ_FLARE_PERIMETRO","HQ_FLARE_ENTRADA",[12,17],[12,16],1),
+              ("GEOSENGE","HQ_FLARE_SAIDA_SERVICO",[6,3],[6,4],5),
+              ("HQ_FLARE_SAIDA_SERVICO","GEOSENGE",[15,1],[15,2],2),
+              ("HQ_FLARE_PERIMETRO","HQ_FLARE_SAIDA_SERVICO",[21,13],[20,13],2),
+              ("HQ_FLARE_SAIDA_SERVICO","HQ_FLARE_PERIMETRO",[6,14],[6,13],1),
+          )
+          expected={k:set() for k in roles}
+          for by,to,trigger,landing,event in existing:
+              expected[by].add(to)
+              require(plan[by]["links"][to] == {"trigger":trigger,"standing":landing,"event":event}, "known authored endpoint changed")
+              floor=env["OUTDOOR"]["path"] if by=="GEOSENGE" else env["INDOOR"]["floor"]
+              require(all(plan[by]["local_tile_slots"][y][x]==floor for x,y in (trigger,landing)), "authored tile expectation changed")
+          for key in roles:
+              others={"R10","R11","CENTRO_GEOSENGE"} if key=="GEOSENGE" else set()
+              require(set(plan[key]["links"])==expected[key] | others,"extra Geosenge/Flare connection")
+          seal=plan["HQ_FLARE_PERIMETRO"]
+          require(seal["landmarks"]["fronteira_interna_selada"]==(12,3), "wrong sealed threshold")
+          require(seal["local_tile_slots"][3][12]==env["INDOOR"]["wall"],"authored deep threshold no longer a wall")
+          require(seal["local_tile_slots"][4][12]==env["INDOOR"]["floor"] and
+                  all([12,4] != p["trigger"] for p in seal["links"].values()),"sealed approach unexpectedly a transfer")
+          source=(src/"kalos_flare_hq.py").read_text()
+          require('(4303, (12, 4), "HQ_DEEP_SEAL", "deep_seal")' in source,"sealed actor changed")
+          print("KA20_AUTHORED_OLD_FLARE_ENDPOINTS_OK maps=4 directional_endpoints=8 ruined_exterior_anchors=0 legendary_chamber_owners=0 source_only=true")
+          PY
+          curl --proto '=https' --tlsv1.2 -fsS --max-time 30 --max-filesize 30000 "$pinned/20205a1ef79766b783b72add9989741ad46c3888/qa/kalos_fossil_windows/windows_sources.json" -o "$KA20_TMP/frlg.json"
+          check "$KA20_TMP/frlg.json" f07dcf5409bdc9af4840ef615d9138f61e5b99fb
+          seven="$(command -v 7z || command -v 7zz)"
+          url="$(jq -er '.frlg_archive.url' "$KA20_TMP/frlg.json")"
+          test "$url" = 'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t'
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --retry 1 --max-time 95 --max-filesize 155411292 "$url" -o "$KA20_TMP/author.rar"
+          python3 -B - "$seven" <<'PY'
+          import hashlib, json, os, re, struct, subprocess, sys
+          from pathlib import Path
+
+          from server.ruby_marshal import loads, RubyData
+
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+
+          tmp=Path(os.environ["KA20_TMP"])
+          manifest=json.loads((tmp/"frlg.json").read_bytes())
+          archive=tmp/"author.rar"
+          def checksum(path):
+              h=hashlib.sha256()
+              with path.open("rb") as f:
+                  while block:=f.read(1<<20):
+                      h.update(block)
+              return h.hexdigest()
+          require(archive.stat().st_size==155411292 and checksum(archive)==
+                  "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+                  "Archive is not the pinned FRLG original")
+          seven=sys.argv[1]
+          member_names=("Data/Map007.rxdata","Data/Tilesets.rxdata","Graphics/Tilesets/Interior general.png")
+          contents={}
+          for name in member_names:
+              data=subprocess.check_output([seven,"x","-so","-y",str(archive),"Essentials FRLG/"+name],timeout=45)
+              require(manifest["author_files"][name]==[len(data),hashlib.sha256(data).hexdigest()], "Wrong author member: "+name)
+              contents[name]=data
+          donor=loads(contents[member_names[0]])
+          sets=loads(contents[member_names[1]])
+          require(donor.name=="RPG::Map","wrong role 7 source class")
+          sheet_id=donor.attrs["@tileset_id"]
+          sheet=sets[sheet_id]
+          require(sheet.name=="RPG::Tileset" and sheet.attrs["@tileset_name"]==b"Interior general","wrong role 7 tileset")
+          png=contents[member_names[2]]
+          width,height=struct.unpack_from(">II",png,16)
+          require(png.startswith(b"\x89PNG\r\n\x1a\n") and png[12:16]==b"IHDR" and width==256 and
+                  height>0 and height%32==0, "invalid art bounds")
+          last=384+8*(height//32)
+          def table(blob):
+              require(isinstance(blob,RubyData) and blob.name=="Table","missing RMXP Table")
+              dims,w,h,d,count=struct.unpack_from("<5I",blob.data)
+              require(count==w*h*d and len(blob.data)==20+count*2 and dims in (1,2,3),"unrecognized RMXP Table schema")
+              return tuple(int.from_bytes(blob.data[i:i+2],"little") for i in range(20,len(blob.data),2))
+          palette=sheet.attrs
+          used=set(table(donor.attrs["@data"]))
+          passage,tags,priorities=(table(palette[k]) for k in ("@passages","@terrain_tags","@priorities"))
+          tiles={760:0,542:15,416:15}
+          for tid, mask in tiles.items():
+              require(tid in used and 384<=tid<min(last,len(passage),len(tags),len(priorities)),f"tile {tid} not native to this donor")
+              require(passage[tid]&15==mask,f"authentic directional mask differs for {tid}: {passage[tid]}")
+          require(tags[760]==0 and priorities[760]==0, "dry floor has unexpected tag or layer priority")
+          draft=Path(".github/workflows/kalos-ka20-ruins-passage-dry-layout.yml").read_text()
+          matches=re.findall(r'^\s{10}([#.RCG]{17})$',draft,re.M)
+          require(len(matches)==13 and sum(v in "RCG." for line in matches for v in line)==41,"prototype draft mismatch")
+          for y,line in enumerate(matches):
+              for symbol in line:
+                  tid=(416 if y==0 else 542) if symbol=="#" else 760
+                  require((passage[tid]&15==0)==(symbol in "RCG."),"collision mismatch in authored draft")
+          proof=" ".join(f"{i}:mask={passage[i]&15},tag={tags[i]},priority={priorities[i]}" for i in (760,542,416))
+          print(f"KA20_REAL_FRLG_TILEMAP_OK Kanto_reference_role=7 source_tileset={sheet_id} size={width}x{height} {proof} verified_tiles=3 game_mounted=false")
+          PY
