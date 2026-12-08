@@ -1,0 +1,93 @@
+name: Johto - Dance Theater field music source proof
+on:
+  push:
+    branches: [qa/mapid-johto-dance-theater-bgm-source]
+    paths: ['.github/workflows/mapid-johto-dance-theater-bgm-source.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-dance-theater-bgm-source'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verify exact HGSS header, distinct field cue, and recording bytes without publishing audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d "$RUNNER_TEMP/johto-theater-cue-XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          origin='https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588'
+          enls='https://www.enls.eu/prelooped'
+          track='HGSS%20161%20Ecruteak%20Dance%20Theater.ogg'
+          get() { curl --proto '=https' -fSs --retry 2 --max-time 40 --max-filesize "$1" "$2" -o "$3"; }
+          get 950000 "$origin/src/data/map_headers.h" "$scratch/map_headers.h"
+          get 150000 "$origin/include/constants/sndseq.h" "$scratch/sndseq.h"
+          get 750000 "$enls/album/?game=HGSS" "$scratch/catalog.html"
+          get 4000000 "$enls/downloads/HGSS/$track" "$scratch/track.ogg"
+          command -v ffprobe >/dev/null
+          command -v ffmpeg >/dev/null
+          ffprobe -v error -show_streams -show_format -of json "$scratch/track.ogg" > "$scratch/audio.json"
+          ffmpeg -nostdin -v error -xerror -i "$scratch/track.ogg" -map 0:a:0 -f null -
+          python3 -I -B - "$scratch" <<'PY'
+          from hashlib import sha256
+          from html import unescape
+          import json
+          from pathlib import Path
+          import re
+          import sys
+          from urllib.parse import unquote
+
+          root = Path(sys.argv[1])
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+
+          raw = (root / "map_headers.h").read_bytes()
+          snd = (root / "sndseq.h").read_bytes()
+          require(sha256(raw).hexdigest() == "fcdef6a96ffdf6b353377baaafb496a181059bdf88d1d9a6f71c197187edae9b" and
+                  sha256(snd).hexdigest() == "8d6b246a5eca81b8711a410aa260cf5d87f4c33286955f6d0d0155ef3f28dca1",
+                  "HGSS reference identity drift")
+          headers = dict(re.findall(r"^\s*\[(MAP_[A-Z0-9_]+)\]\s*=\s*\{(.*?)^[ \t]*\},?", raw.decode("ascii"), re.M | re.S))
+          theater = headers["MAP_ECRUTEAK_DANCE_THEATER"]
+          def cues(body):
+              return re.findall(r"^\s*\.(?:day|night)MusicId\s*=\s*([A-Z0-9_]+),", body, re.M)
+          require(cues(theater) == ["SEQ_GS_KABURENJOU"] * 2 and
+                  cues(headers["MAP_ECRUTEAK"]) == ["SEQ_GS_C_ENJU"] * 2,
+                  "the authored day/night pair differs or is conflated with city music")
+          require(re.search(r"^\s*\.mapType\s*=\s*MAP_TYPE_INTERIOR,", theater, re.M) and
+                  "scr_seq_0928_T27R0501_bin" in theater, "the theater interior owner differs")
+          require(re.findall(r"^#define\s+SEQ_GS_KABURENJOU\s+(\d+)\s*$", snd.decode("ascii"), re.M) == ["1068"],
+                  "the canonical sequence ID differs")
+
+          title = "HGSS 161 Ecruteak Dance Theater"
+          html = unquote(unescape((root / "catalog.html").read_text(errors="strict")))
+          require(title in html and (title + ".ogg") in html and
+                  "HGSS 185 The Dance of Ecruteak" in html, "publisher catalog title changed")
+          media = (root / "track.ogg").read_bytes()
+          require(100_000 <= len(media) <= 4_000_000 and media.startswith(b"OggS"),
+                  "provider returned no bounded Ogg asset")
+          probe = json.loads((root / "audio.json").read_bytes())
+          require(probe["format"]["format_name"] == "ogg" and len(probe["streams"]) == 1,
+                  "unexpected recording container/stream count")
+          audio = probe["streams"][0]
+          require((audio["codec_type"], audio["codec_name"]) == ("audio", "vorbis") and
+                  int(audio["sample_rate"]) in {22050, 32000, 44100, 48000} and
+                  1 <= audio["channels"] <= 2 and float(probe["format"]["duration"]) >= 10,
+                  "unexpected audio characteristics")
+          tags = {key.upper(): value for key, value in audio.get("tags", {}).items()}
+          loop = {key: int(tags[key]) for key in ("LOOPSTART", "LOOPLENGTH", "LOOPEND") if key in tags}
+          require(all(value >= 0 for value in loop.values()) and
+                  ("LOOPLENGTH" not in loop or loop["LOOPLENGTH"] > 0),
+                  "invalid loop metadata")
+          if "LOOPSTART" in loop and ("LOOPEND" in loop or "LOOPLENGTH" in loop):
+              end = loop.get("LOOPEND", loop["LOOPSTART"] + loop.get("LOOPLENGTH", 0))
+              require(loop["LOOPSTART"] < end <= int(audio["duration_ts"]) + 1,
+                      "loop metadata outside actual decoded duration")
+          print("MAPID_JOHTO_DANCE_THEATER_1068_BGM_SOURCE_OK", json.dumps(
+              {"day_sequence": 1068, "night_sequence": 1068, "track": title,
+               "ogg_sha256": sha256(media).hexdigest(), "bytes": len(media),
+               "sample_rate": int(audio["sample_rate"]), "loop_tags": loop,
+               "published": False, "copyright_license_verified": False,
+               "map_id": None, "bound_map": False, "installer_changed": False}, sort_keys=True))
+          PY
