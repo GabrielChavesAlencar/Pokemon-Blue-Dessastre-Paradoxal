@@ -1,0 +1,27 @@
+name: MapID - reserva Johto laboratório Elm
+on:
+  push:
+    branches: [qa/mapid-johto-elm-registry-1074]
+  pull_request:
+    paths:
+      - qa/mapid_lab/extended_registry.json
+      - qa/mapid_lab/registry.py
+      - qa/mapid_lab/test_elm_registry.py
+      - .github/workflows/mapid-johto-elm-mapid-registry.yml
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/extended_registry.json
+            qa/mapid_lab/registry.py
+            qa/mapid_lab/test_elm_registry.py
+          sparse-checkout-cone-mode: false
+      - name: Validate the existing Elm reservation
+        run: python qa/mapid_lab/test_elm_registry.py
