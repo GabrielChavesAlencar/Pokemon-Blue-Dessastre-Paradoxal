@@ -1,0 +1,114 @@
+name: Galar B08ah Darkest Day and Championship reentry
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ah-darkest-day-leon-reentry]
+    paths: [.github/workflows/galar-b08ah-darkest-day-leon-reentry.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  wyndon-leon-post-crisis-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Differentiate the interrupted championship from the first real Leon battle
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original Sword diary #10 lines 418-455 (no battle with Leon at
+          # interruption); #11 lines 188-230 (capture, hotel, fresh admission):
+          # https://game.airis0.com/posts/pokemon-swsh-play10/
+          # https://game.airis0.com/posts/pokemon-swsh-play11/
+          # Shield first-person episodes corroborate the same major order:
+          # https://www.youtube.com/watch?v=VNYqoeUvZpI
+          # https://www.youtube.com/watch?v=1SWPDP5_Kes
+          # A QA evidence trace, not native battle/flags, items or transitions.
+          # "Three days" is the scene caption, not a device-clock gate.
+          from dataclasses import dataclass, replace
+
+          @dataclass(frozen=True)
+          class Scene:
+              stage: str
+              observed: str
+              action: str
+              attempt: str = "qa-A"
+              live: bool = False
+
+          STOCK = (
+              Scene("wyndon_finals", "raihan_win", "championship_right_only"),
+              Scene("wyndon_pitch", "leon_intro_interrupted", "no_battle"),
+              Scene("hammerlocke_roof", "eternatus_capture", "crisis_resolved"),
+              Scene("wyndon_hotel", "story_three_days_later", "hop_points_to_stadium"),
+              Scene("wyndon_reception", "championship_admission", "separate_desk"),
+              Scene("wyndon_locker", "ready_for_leon", "player_confirmed"),
+              Scene("wyndon_pitch", "first_leon_combat", "battle_observed"),
+          )
+
+          def audit(case):
+              if not isinstance(case, tuple) or len(case) != len(STOCK):
+                  raise ValueError("incomplete championship evidence")
+              for have, want in zip(case, STOCK):
+                  if type(have) is not Scene or have != want or have.live is not False:
+                      raise ValueError("wrong stage, attempt, action or live mutation")
+              return {"leon_fights_seen": 1, "before_crisis_fights_seen": 0,
+                      "champion_title_applied": False, "clock_gate": False,
+                      "native_battles_started": 0}
+
+          class ChampionshipBoundary(unittest.TestCase):
+              def alter(self, at, **kwargs):
+                  bad = STOCK[:at] + (replace(STOCK[at], **kwargs),) + STOCK[at+1:]
+                  with self.assertRaisesRegex(ValueError, "wrong stage"):
+                      audit(bad)
+
+              def test_primary_banks_distinguish_interruption_capture_and_fresh_admission(self):
+                  self.assertIn("last match of the Finals", banks["main_event_1730"])
+                  self.assertIn("Look at the monitor", banks["main_event_1790"])
+                  self.assertIn("The tournament is off", banks["main_event_1820"])
+                  self.assertIn("Three days later", banks["main_event_2020"])
+                  self.assertIn("go to the locker room", banks["main_event_2025"])
+                  finale = banks["main_event_2030"]
+                  self.assertIn("I still need to get ready", finale)
+                  self.assertIn("you’re the one who caught Eternatus", finale)
+                  self.assertIn("even added Eternatus to your party", finale)
+
+              def test_stadium_intro_cannot_be_mislabeled_as_leon_fight_or_victory(self):
+                  self.assertEqual(audit(STOCK), {"leon_fights_seen": 1,
+                                   "before_crisis_fights_seen": 0, "champion_title_applied": False,
+                                   "clock_gate": False, "native_battles_started": 0})
+                  self.alter(1, observed="first_leon_combat", action="battle_observed")
+                  self.alter(6, action="league_victory_assumed")
+
+              def test_no_crisis_or_championship_skip_and_no_forced_party_or_time(self):
+                  for i in (2, 3, 4, 5):
+                      with self.subTest(i=i), self.assertRaisesRegex(ValueError, "incomplete"):
+                          audit(STOCK[:i] + STOCK[i+1:])
+                  self.alter(2, observed="rose_defeated_only")
+                  self.alter(2, observed="eternatus_first_phase_won")
+                  self.alter(3, observed="device_clock_72_hours")
+                  self.alter(4, action="eternatus_required_in_party")
+                  self.alter(5, action="automatic_start")
+                  self.alter(6, attempt="stale-rehearsal")
+                  self.alter(6, live=True)
+
+          unittest.main(verbosity=2)
+          PY
