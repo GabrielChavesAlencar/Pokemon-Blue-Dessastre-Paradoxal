@@ -1,0 +1,79 @@
+name: Galar B05g - Hammerlocke Vault and Route 6 evidence
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b05g-hammerlocke-vault-route06']
+    paths: ['.github/workflows/galar-b05g-hammerlocke-vault-route06.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare authenticated Vault route dialogue and Sword footage anchors
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Original Sword story/dialogue and sampled video, not a runtime gate."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # Reviewed 960x540 Sword capture: GameSpot Part 6, JW ldrO5KQR.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-6-sword-exclusive-fi/2300-6451615/
+          RAIHAN_DOOR = (886, "Raihan outside Vault")
+          LEAGUE_CARD_INSIDE = (918, "Raihan League Card in Vault")
+          SONIA_TAPESTRY = (966, "Sonia in tapestry room")
+          RAIHAN_RETURN = (1030, "Raihan back in Vault foyer")
+          CITY_BRIDGE = (1096, "bridge outside city walls in view")
+          ROUTE_6_OBSERVED = (1120, "Route 06 sign and Team Yell beside Silicobra")
+          # No observed skip attempt or gameplay flags, so this is positive story order only.
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword source size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_stadium_and_leon_send_player_towards_vault(self):
+                  self.assertEqual(row(10433), "text file : main_event_0870")
+                  self.assertRegex(row(10443), r"vault next.*toward route 6 from the stadium")
+                  self.assertEqual(row(10445), "text file : main_event_0880")
+                  self.assertRegex(row(10455), r"raihan.*around the vault.*way to route 6")
+
+              def test_vault_admission_not_gym_admission(self):
+                  self.assertEqual(row(10457), "text file : main_event_0890")
+                  self.assertRegex(row(10461), r"challenge.*raihan.*seven gym badges")
+                  self.assertRegex(row(10463), r"visit the vault")
+                  self.assertRegex(row(10466), r"league cards")
+                  self.assertRegex(row(10467), r"vault.*up those stairs")
+
+              def test_sonia_story_routes_into_shared_onward_guidance(self):
+                  self.assertEqual(row(10471), "text file : main_event_0900")
+                  self.assertRegex(row(10474), r"tapestries.*galar.s history")
+                  self.assertRegex(row(10481), r"two heroes\?")
+                  self.assertRegex(row(10482), r"the darkest day\?")
+                  self.assertRegex(row(10483), r"clearly.*two youths")
+                  self.assertRegex(row(10484), r"that.s what the darkest day is")
+                  self.assertEqual(row(10489), "text file : main_event_0905")
+                  self.assertRegex(row(10492), r"route 6.*stow-on-side")
+                  self.assertEqual(row(10494), "text file : main_event_0910")
+
+              def test_capture_witnesses_route_beyond_advice(self):
+                  stages = (RAIHAN_DOOR, LEAGUE_CARD_INSIDE, SONIA_TAPESTRY,
+                            RAIHAN_RETURN, CITY_BRIDGE, ROUTE_6_OBSERVED)
+                  seconds = [stage[0] for stage in stages]
+                  self.assertEqual(seconds, sorted(set(seconds)))
+                  self.assertEqual(ROUTE_6_OBSERVED[1], "Route 06 sign and Team Yell beside Silicobra")
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Observed Vault dialogue and later Route 6 presence. No claim of exactly where the transfer occurs, a hard unlock without a witnessed skip attempt, gym access, or Shield parity.'
