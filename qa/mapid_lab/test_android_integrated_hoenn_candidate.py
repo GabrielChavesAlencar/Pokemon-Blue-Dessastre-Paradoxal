@@ -41,3 +41,34 @@ class CandidateProvider(unittest.TestCase):
         self.assertEqual(old[0],new[0]);self.assertIn(b"bind_android_candidate!",new[1][2])
         with self.assertRaises(ValueError):
             with_manual_boot(result)
+
+    def test_real_directory_identity_with_aliased_reported_cwd(self):
+        stamp=trusted_stamp("a"*32,"b"*64,"c"*64,{f:"d"*64 for f in FIXED})
+        ruby=render_manual_candidate(Path.cwd(),stamp,sha256(stamp).hexdigest())
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            actual=root/(PREFIX+"a"*32)
+            shadow=root/"other"/(PREFIX+"a"*32)
+            ready="Data/blue-mapid-android-manual-candidate-ready.json"
+            lease="Data/blue-mapid-hoenn-android-candidate.json"
+            for scope in (actual,shadow):
+                (scope/"Data").mkdir(parents=True)
+                (scope/ready).write_bytes(b"same")
+                (scope/lease).write_bytes(b"same")
+            script=ruby.replace(b'"/storage/emulated/0/Download"',json.dumps(str(root)).encode())
+            script+=b"""
+def Dir.pwd
+  "/different/runtime/reported/working-directory"
+end
+abort 'wrong real identity state' unless BlueMapIDHoennPhysicalRelease.owned_directory? == (ENV["EXPECTED"]=="1")
+"""
+            import os
+            for scope,expected in ((actual,"1"),(shadow,"0")):
+                reply=subprocess.run(["ruby","-"],input=script,cwd=scope,capture_output=True,
+                                     env=dict(os.environ,EXPECTED=expected),timeout=20)
+                self.assertEqual(reply.returncode,0,reply.stderr)
+            (actual/ready).unlink()
+            (actual/ready).symlink_to(shadow/ready)
+            reply=subprocess.run(["ruby","-"],input=script,cwd=actual,capture_output=True,
+                                 env=dict(os.environ,EXPECTED="0"),timeout=20)
+            self.assertEqual(reply.returncode,0,reply.stderr)
