@@ -17,11 +17,12 @@ BASELINE = ROOT / "downloads/android-mapid/VERIFICAR-PBS-REGIONAL-MAPID-ANDROID.
 BASE_HASH = "c47ebf5b31d6298e6f6ac282b564c004cfe6c5bae5f13ee0361efb20ad32a073"
 PINS = {
     "android_integrated_postcompile_plan.py": "c5ee29256e60f206e96c34a3dd1e998b6d2b5eb0",
-    "android_integrated_compile_receipt.py": "5700ae3ff12cec5ac658476fa80b7ee7ddf255b1",
+    "android_integrated_compile_receipt.py": "be47886926ffe197098db78f23fd6cdcc015f021",
+    "android_integrated_candidate_plan.py": "ad9ebd1e29a62c152b73294be1c811910428072c",
     "android_integrated_candidate_publish.py": "024f5c1b313606cc88eb42389b36c1371f8259bf",
     "android_joiplay_controller_retry_launcher.py": "58e619238f6051b67d7ef1766120bbf767d6efe7",
 }
-ADDITIONAL = "android_integrated_candidate_publish"
+ADDITIONAL = ("android_integrated_candidate_plan", "android_integrated_candidate_publish")
 
 
 def require(ok, reason):
@@ -68,9 +69,10 @@ def compose(baseline, modules):
     source = ("".join(old[:assignment.lineno-1]) + "\n".join(lines) + "\n" +
               "".join(old[assignment.end_lineno:]))
     anchor = '    "android_integrated_postcompile_plan",\n'
-    require(source.count(anchor) == 1 and f'    "{ADDITIONAL}",\n' not in source,
+    extensions = [f'    "{name}",\n' for name in ADDITIONAL]
+    require(source.count(anchor) == 1 and not any(row in source for row in extensions),
             "native verifier loader anchor changed")
-    source = source.replace(anchor, anchor + f'    "{ADDITIONAL}",\n', 1)
+    source = source.replace(anchor, anchor + "".join(extensions), 1)
     compile(source, "qa-regional-verifier", "exec")
     return source.encode("utf-8")
 
