@@ -1,0 +1,169 @@
+name: Johto - atomic optional cave BGM families after first six
+on:
+  push:
+    branches: [qa/mapid-johto-audiomap-two-families-atomic]
+    paths: ['.github/workflows/mapid-johto-two-cave-bgm-families.yml']
+permissions:
+  contents: read
+jobs:
+  pure-policy:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-audiomap-two-families-atomic'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_cue_coverage_plan.json
+            qa/mapid_lab/johto_mortar_b2f_cue.py
+          sparse-checkout-cone-mode: false
+      - name: Prove no optional partial family on stale or missing metadata, with zero media IO
+        shell: bash
+        run: |
+          set -euo pipefail
+          bench="$(mktemp -d "$RUNNER_TEMP/johto-families-XXXXXX")"
+          trap 'rm -rf -- "$bench"' EXIT
+          base='https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+          win=e3fa70479170882505b0291ce56771c4293085cc
+          mob=4259be61ba7efaca4a01e0e9033450122eec4a25
+          get() { curl --proto '=https' -fsS --retry 2 --max-time 45 --max-filesize 100000 "$base/$1/$2" -o "$bench/$3"; }
+          get "$win" scripts/mapid_windows/johto_verified_bgm.py win.py
+          get "$mob" scripts/mapid_windows/johto_verified_bgm.py android.py
+          get "$win" qa/mapid_lab/johto_lab_candidate.json owners.json
+          python3 -I -B - "$bench" <<'PY'
+          import ast,json,sys
+          from hashlib import sha1,sha256
+          from pathlib import Path
+
+          bench=Path(sys.argv[1])
+          qa=Path("qa/mapid_lab")
+          def need(ok,error):
+              if not ok: raise ValueError(error)
+          def read(p,h):
+              raw=p.read_bytes()
+              need(sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()==h,"exact source drift: "+p.name)
+              return raw
+          def values(tree,*names):
+              chosen=[n for n in tree.body if isinstance(n,ast.Assign) and len(n.targets)==1 and
+                      isinstance(n.targets[0],ast.Name) and n.targets[0].id in names]
+              need(len(chosen)==len(names),"ambiguous frozen constant")
+              scope={"__builtins__":{}}
+              exec(compile(ast.Module(body=chosen,type_ignores=[]),"<exact literals>","exec"),scope)
+              return scope
+
+          win=read(bench/"win.py","a384316547190962430806ab98d091c3e4b4a974")
+          andr=read(bench/"android.py","3ba447f6b0574ae8383b5b17896e602146d1ab7c")
+          base=None
+          for data,fn,remote in ((win,"stage","remote = preflight(scratch)"),
+                                 (andr,"stage_verified_audio","remote = acquire_originals()")):
+              tree=ast.parse(data)
+              cfg=values(tree,"ROUTE38","MAPS","TRACKS")
+              scope={i:(row[2],85) for i,row in cfg["MAPS"].items()}
+              need(set(scope)=={1002,1003,1026,1039,1040,1074} and
+                   len(cfg["TRACKS"])==5 and len([1 for row in cfg["TRACKS"].values() if row[2]])==4 and
+                   (base is None or scope==base),"opening transaction no longer expects all six/five")
+              base=scope
+              body=ast.get_source_segment(data.decode(),next(n for n in tree.body
+                                           if isinstance(n,ast.FunctionDef) and n.name==fn))
+              order=("need(planned.keys() == MAPS.keys()",remote,"if set(remote) !=",
+                     "need(not credit_file.exists()","need(ok,","for path, raw in pending.items()",
+                     'with credit_file.open("xb")',"return {mid: (name, 85)")
+              pos=[body.index(t) for t in order]
+              need(pos==sorted(set(pos)),"mandatory first-six preflight/credit ordering drifted")
+          first=tuple(sorted(base.items()))
+          plan=json.loads(read(qa/"johto_cue_coverage_plan.json","9ef5e2a07c78549e597fc70c01b68b31242c998a"))
+          own={r["id"]:r for r in json.loads(read(bench/"owners.json",
+                  "0190aff1fc0857c4eb5213c0441fedac1a172e16"))["maps"]}
+          old_mortar=ast.parse(read(qa/"johto_mortar_b2f_cue.py","3ed0e162ebf60a236446e6954840e8b896a359ab"))
+          mt=values(old_mortar,"TARGET","SOURCE_MAP","MAP_SHA","NAME","SIZE","SHA")
+          union="HGSS 128 Union Cave"
+          ice="HGSS 179 Ice Path"
+          music={union:{},ice:{}}
+          for s,r in plan["maps"].items():
+              mid=int(s)
+              if r.get("track") not in music:
+                  continue
+              need(r["status"]=="verified_next" and r["basis"] in
+                   {"original_header","original_header_overrides_prior_blue_wrong_track"} and
+                   r["sequence"]==("SEQ_GS_D_CHIKATSUURO" if r["track"]==union else "SEQ_GS_D_KOORINONUKE") and
+                   (r["title"],r["source_id"])==(own[mid]["title"],own[mid]["source_id"]),
+                   "wrong original cue or owner in the qualified 40-row set")
+              music[r["track"]][mid]=own[mid]
+          need((mt["TARGET"],mt["NAME"],mt["SOURCE_MAP"],mt["MAP_SHA"])==
+               ("1051",union,"Data/Map130.rxdata",own[1051]["sha256"]) and
+               (mt["SIZE"],mt["SHA"])==(plan["tracks"][union]["size"],plan["tracks"][union]["sha256"]),
+               "previous exact Mortar record has drifted")
+          music[union][1051]=own[1051]
+          fac={k:set(v) for k,v in music.items()}
+          need(fac[union]=={1011,1012,1013,1014,1022,1032,1033,1034,1044,1045,1046,1049,1050,1051} and
+               fac[ice]=={1029,1055,1056,1057,1058,1060} and not fac[union]&fac[ice] and
+               not (fac[union]|fac[ice])&(set(base)|{1025}),"two families or their scope changed")
+          pins={n:(n+".ogg",plan["tracks"][n]["size"],plan["tracks"][n]["sha256"]) for n in fac}
+          need(sum(p[1] for p in pins.values())==7279737,"two-source size changed")
+
+          # Pure synthetic snapshots. Staged digest sentinels are explicitly
+          # NOT real mount receipts, rollout permission, or media byte readback.
+          maps={i:(row["key"],row["title"],row["source_id"],row["sha256"],False,"",
+                   sha256(f"pure family QA snapshot:{i}".encode()).hexdigest())
+                for rows in music.values() for i,row in rows.items()}
+          joins={i:v[-1] for i,v in maps.items()}
+          def eligible(family,base_complete,current,observed,independent,media):
+              if (base_complete is not True or tuple(sorted({i:v for i,v in current.items() if i in base}.items()))!=first
+                  or any(i in current for i in fac[family]) or media.get(family)!=pins[family]):
+                  return None
+              if not all(observed.get(i)==maps[i] and independent.get(i)==joins[i]
+                         and observed[i][4] is False for i in fac[family]):
+                  return None
+              return (family,tuple((i,observed[i]) for i in sorted(fac[family])),media[family])
+          def offer(complete,current,observed,independent,media):
+              return tuple(x for k in sorted(fac) if (x:=eligible(k,complete,current,observed,independent,media)))
+          def confirm(draft,complete,current,observed,independent,media):
+              # The only mutation is to a fresh detached dictionary; every cell
+              # of a changed family is omitted, not partly appended or rolled back.
+              new=dict(current)
+              for f in draft:
+                  if f==eligible(f[0],complete,current,observed,independent,media):
+                      new.update({i:(f[0],85) for i in sorted(fac[f[0]])})
+              return new
+          both=offer(True,base,maps,joins,pins)
+          merged=confirm(both,True,base,maps,joins,pins)
+          need(len(both)==2 and len(merged)==26 and all(merged[i]==v for i,v in first) and
+               merged[1032]==merged[1033]==(union,85) and merged[1029]==merged[1060]==(ice,85) and
+               1025 not in merged and len(base)==6,"exact two-family addition differs")
+
+          cases=0
+          for family,members in fac.items():
+              other=next(k for k in fac if k!=family)
+              for i in members:
+                  for geometry,seals in (({k:v for k,v in maps.items() if k!=i},joins),
+                                         (maps,{k:v for k,v in joins.items() if k!=i}),
+                                         ({**maps,i:maps[i][:-1]+("0"*64,)},joins)):
+                      started=offer(True,base,geometry,seals,pins)
+                      need(set(confirm(started,True,base,maps,joins,pins))-set(base)==fac[other] and
+                           set(confirm(both,True,base,geometry,seals,pins))-set(base)==fac[other],
+                           "geometry lost before/after planning leaked a partial family")
+                      cases+=1
+              for media in ({k:v for k,v in pins.items() if k!=family},{**pins,family:pins[family][:-1]+("0"*64,)}):
+                  need(len(offer(True,base,maps,joins,media))==1 and
+                       set(confirm(both,True,base,maps,joins,media))-set(base)==fac[other],
+                       "missing optional media interrupted both families or opened a partial family")
+                  cases+=1
+          collision={**base,1033:("Existing cue",100)}
+          need(confirm(both,True,collision,maps,joins,pins)[1033]==collision[1033] and
+               set(confirm(both,True,collision,maps,joins,pins))-set(collision)==fac[ice],
+               "optional affected family replaced existing cue")
+          incomplete={i:v for i,v in base.items() if i!=1074}
+          need(offer(False,base,maps,joins,pins)==() and
+               confirm(both,True,incomplete,maps,joins,pins)==incomplete and
+               confirm(both,True,base,{}, {}, {})==base,"later stage ran without its first-six or live readback")
+          print("JOHTO_TWO_CAVE_AUDIO_FAMILIES_ATOMIC_QA_ONLY",json.dumps({
+                "bulk_predecessor_run":48054775183,"original_six_unchanged":list(base),
+                "candidate_counts":{n:len(s) for n,s in fac.items()},
+                "total_two_source_bytes_if_not_already_present":sum(v[1] for v in pins.values()),
+                "synthetic_admission_both":20,"synthetic_union_only":14,"synthetic_ice_only":6,
+                "per_family_faults_checked_before_and_at_application":cases,
+                "guard":"first-six unchanged, each family complete same-run staged preimages and own pinned recording",
+                "actual_admitted":0,"actual_mount_or_rights_evidence":False,
+                "no_media_acquired_or_uploaded":True,"no_game_data_written":True},sort_keys=True))
+          PY
