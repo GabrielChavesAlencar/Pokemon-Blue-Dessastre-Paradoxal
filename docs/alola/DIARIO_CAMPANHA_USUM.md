@@ -174,3 +174,9 @@ AL01x aprovada no [Windows #47971594883](https://github.com/GabrielChavesAlencar
 ### AL01y — ida e volta de Rota 1 a Hau’oli, só em ensaio
 
 A rodada usa os candidatos 6010 e 6001, com dois tiles alterados apenas na cópia descartável. A saída provisória de Hau’oli na Rota 1 fica em ponto distinto da porta do pátio. O roteiro tenta duas transferências físicas, mantém pátio e mar bloqueados e não monta a escola, flag de história, atores, Rota 2 ou campanha. A porta definitiva depende de validação do roteiro e do avanço autorizado.
+
+AL01y aprovada no [Windows #47976644933](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47976644933): **190 passos, duas transferências físicas** e retorno ao mesmo ponto. Pátio da escola e limite do mar permaneceram fechados. 385 mapas preservados; nenhum save, abertura de campanha ou condição de Hala/Tauros validada. [Controle de escopo #47976644694](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47976644694) aprovado no mesmo head.
+
+### AL01z — orla e área comercial formam um único Hau’oli
+
+Composição independente dos interiores da escola e da ponte de Mahalo. Une os dois desenhos de referência no **mesmo 6001**: mantém área comercial na origem e desloca a orla para alinhar as ruas. Só dois tiles internos deixam de ser selados; saídas externas, lojas, dois jardins e mar continuam bloqueados. O workflow compara toda a malha com a colisão autenticada do acervo provisório de Kanto e serializa em memória. Não agrega marina/via cívica, não roda o motor e não substitui o 6001 usado no ensaio AL01y. As coordenadas definitivas da ligação externa precisam ser revalidadas na geometria composta.
