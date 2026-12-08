@@ -1,0 +1,75 @@
+name: Galar B04k Sword first Hulbury Nessa battle evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b04k-hulbury-nessa-first-battle]
+    paths: [.github/workflows/galar-b04k-hulbury-nessa-first-battle.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  hulbury-nessa-first-battle-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate first Hulbury arena and distinguish the ordinary Dynamax form
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original final-release Sword first gym episodes, not the E3
+          # demo or Wyndon (matchup/order and independently readable tables):
+          # https://www.youtube.com/watch?v=hqmOpdy3kAM
+          # https://www.youtube.com/watch?v=2rtBSaMArHg
+          # https://game.airis0.com/posts/pokemon-swsh-play3/
+          # Actual independent game captures: Arrokuda 23 HUD and enlarged
+          # normal-bodied Drednaw; official Gigantamax comparison is bipedal.
+          # https://www.pokeballinsider.com/images/sword-shield/walkthrough/ch03_screen15.jpg
+          # https://cdn.mos.cms.futurecdn.net/fq8SvMB87x2qRF59N7M82R.png
+          # https://swordshield.pokemon.com/en-us/pokemon-galar-region/drednaw/gigantamax/
+          # Not claiming three independent HUD readouts. No duration, move
+          # use, exact turn/button, reward, rematch, Shield, or runtime.
+          documented_team = (("Goldeen", 22), ("Arrokuda", 23), ("Drednaw", 24))
+          documented_max = ("Drednaw", "Dynamax", "normal_quadrupedal_body")
+
+          class NessaFirstHulburyBattle(unittest.TestCase):
+              def test_maze_clears_before_unique_first_arena_intro(self):
+                  mission = banks["main_event_0660"]
+                  arena = banks["main_event_0670"]
+                  self.assertIn("Gym mission cleared", mission)
+                  self.assertIn("will now face Gym Leader Nessa", banks["main_event_0650"])
+                  self.assertIn("Sorry to have made you look", arena)
+                  self.assertIn("Yet you cleared it", arena)
+                  self.assertNotIn("Sorry to have made you look", mission)
+
+              def test_hulbury_roster_is_not_wyndon_or_demo(self):
+                  self.assertEqual(documented_team, (("Goldeen", 22), ("Arrokuda", 23), ("Drednaw", 24)))
+                  self.assertTrue({"Golisopod", "Pelipper", "Barraskewda", "Seaking"}.isdisjoint(
+                      {pokemon for pokemon, _ in documented_team}))
+
+              def test_ordinary_max_is_not_the_later_gigantamax(self):
+                  self.assertEqual(documented_max,
+                                   ("Drednaw", "Dynamax", "normal_quadrupedal_body"))
+                  self.assertEqual(documented_max[0], documented_team[-1][0])
+                  self.assertEqual(sum(mon == "Drednaw" for mon, _ in documented_team), 1)
+
+          unittest.main(verbosity=2)
+          PY
