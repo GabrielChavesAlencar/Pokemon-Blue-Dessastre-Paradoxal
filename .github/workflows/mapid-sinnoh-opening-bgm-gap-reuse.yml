@@ -1,0 +1,179 @@
+name: Sinnoh - recipe BGM gap and exact first-lot reuse
+on:
+  push:
+    branches: [qa/mapid-sinnoh-opening-bgm-gap-reuse]
+    paths: ['.github/workflows/mapid-sinnoh-opening-bgm-gap-reuse.yml']
+permissions:
+  contents: read
+jobs:
+  metadata:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-sinnoh-opening-bgm-gap-reuse'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/mapid_windows/sinnoh_followup_bgm.receipt.json
+          sparse-checkout-cone-mode: false
+      - name: Verify real recipe calls and no-copy day/night admission only in metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/sinnoh-bgm-gap-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          base='https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+          win=e3fa70479170882505b0291ce56771c4293085cc
+          and=4259be61ba7efaca4a01e0e9033450122eec4a25
+          get() { curl --proto '=https' -fsS --retry 2 --max-time 45 --max-filesize 150000 "$base/$1/$2" -o "$tmp/$3"; }
+          get "$win" scripts/mapid_windows/assemble_sources.py setup.py
+          get "$win" scripts/mapid_windows/physical_prologue_release.py physical.py
+          get "$win" scripts/mapid_windows/regional_opening_audio.py bridge.py
+          get "$and" scripts/mapid_windows/regional_opening_audio.py and_bridge.py
+          get "$win" scripts/mapid_windows/sinnoh_opening_bgm.py opening.py
+          get "$and" scripts/mapid_windows/sinnoh_opening_bgm.py and_opening.py
+          get "$win" qa/mapid_lab/sinnoh_lab_candidate.json maps.json
+          get "$and" qa/mapid_lab/android_integrated_workshop.py android.py
+          python3 -I -B - "$tmp" <<'PY'
+          import ast,json,re,sys
+          from collections import Counter,defaultdict
+          from hashlib import sha1,sha256
+          from pathlib import Path,PurePosixPath
+
+          tmp=Path(sys.argv[1])
+          def require(ok,msg):
+              if not ok: raise ValueError(msg)
+          def blob(p,h):
+              raw=p.read_bytes()
+              require(sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()==h,"identity drift: "+p.name)
+              return raw
+          pins={"setup.py":"f44e71525772e5779c4d3f040f19186d3302f12a",
+                "physical.py":"53af96f97ff533c7146c82478e1b4940b56db72a",
+                "bridge.py":"1fa9d1472e2ccfb0b10e24b62ddc8113ac4100d3",
+                "and_bridge.py":"1fa9d1472e2ccfb0b10e24b62ddc8113ac4100d3",
+                "opening.py":"217c4616519995694d1a52f2f3395e090ec2ecac",
+                "and_opening.py":"217c4616519995694d1a52f2f3395e090ec2ecac",
+                "android.py":"6d63df5fcd279a7b2fbffc8de5b68b879719da8a"}
+          trees={p:ast.parse(blob(tmp/p,h)) for p,h in pins.items()}
+          def calls(tree,name):
+              return any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id==name
+                         for n in ast.walk(tree))
+          def uses(tree,module,name,alias=None):
+              return any(isinstance(n,ast.ImportFrom) and n.module==module and
+                         any((a.name,a.asname)==(name,alias) for a in n.names) for n in ast.walk(tree))
+          setup,win,andr=(trees[p] for p in ("setup.py","physical.py","android.py"))
+          require(uses(setup,"scripts.mapid_windows.physical_prologue_release","prepare") and calls(setup,"prepare")
+                  and all(uses(t,"scripts.mapid_windows.regional_opening_audio","stage_sinnoh")
+                          and calls(t,"stage_sinnoh") for t in (win,andr))
+                  and any(isinstance(n,ast.If) and isinstance(n.test,ast.Name) and n.test.id=="with_audio"
+                          and calls(n,"stage_sinnoh") for n in ast.walk(andr))
+                  and all(uses(trees[p],"scripts.mapid_windows.sinnoh_opening_bgm","proposal","propose_sinnoh")
+                          and calls(trees[p],"propose_sinnoh") for p in ("bridge.py","and_bridge.py"))
+                  and not any(isinstance(n,ast.ImportFrom) and "sinnoh_followup_bgm" in (n.module or "")
+                              for t in trees.values() for n in ast.walk(t)), "recipe paths moved")
+          cfg={n.targets[0].id:ast.literal_eval(n.value) for n in trees["opening.py"].body
+               if isinstance(n,ast.Assign) and len(n.targets)==1 and isinstance(n.targets[0],ast.Name)
+               and n.targets[0].id in {"PREFIX","ZIP_SHA256","TRACKS","MAPS"}}
+          opening=cfg["MAPS"]
+          stems=cfg["TRACKS"]
+          opaths={stem+sfx+".ogg":f"Audio/BGM/{cfg['PREFIX']}{key}{sfx}.ogg"
+                  for key,(stem,night) in stems.items() for sfx in (("","_n") if night else ("",))}
+          opening_night={i for i,(_,key) in opening.items() if stems[key][1] is True}
+          require(set(opening)==set(range(3000,3010)) and len(stems)==4 and len(opaths)==7
+                  and set(opening)-opening_night=={3005},"opening coverage drift")
+
+          receipt=blob(Path("scripts/mapid_windows/sinnoh_followup_bgm.receipt.json"),
+                       "3921e7b380d80c6e21a3c33e2d2adc52baa72d58")
+          d=json.loads(receipt)
+          cat=json.loads(blob(tmp/"maps.json","e7056b5397e8f8522bd1a205c3f9a2b831c28ac6"))
+          maps={r["mapid"]:r for r in cat["maps"]}
+          more={r["mapid"]:r for r in d["eligible"]}
+          held={r["mapid"]:r for r in d["protected_or_unresolved"]}
+          groups=Counter(r["reason"] for r in held.values())
+          nights={i for i,r in more.items() if r["night"] is not None}
+          require(d["source_archive_sha256"]==cfg["ZIP_SHA256"] and d["opening_maps_unchanged"]==list(opening)
+                  and len(maps)==len(cat["maps"])==144 and set(maps)==set(range(3000,3144))
+                  and set(maps)==set(opening)|more.keys()|held.keys() and len(more)==106 and len(held)==28 and len(nights)==69
+                  and all(maps[i]["symbol"]==r["symbol"] for i,r in (more|held).items())
+                  and groups=={"bound_missing":4,"blank_inherit":10,"explicit_empty_autoplay":1,
+                               "disabled_named":1,"authored_no_source_binding":12}
+                  and held[3063]["reason"]=="explicit_empty_autoplay" and held[3091]["reason"]=="disabled_named"
+                  and held[3115]["reason"]=="blank_inherit","reviewed source accounting changed")
+          assets=d["tracks"]
+          reuse={n for n,a in assets.items() if opaths.get(n)==a["destination_path"]}
+          selected={i:r for i,r in more.items() if ({r["day"],r["night"]}-{None})<=reuse}
+          require(len(assets)==53 and reuse=={"DPPT 008 Route 201.ogg","DPPT 008 Route 201_n.ogg","DPPT 009 Lake.ogg"}
+                  and set(selected)=={3041,3069,3087} and set(selected)&nights=={3041} and
+                  {(i,r["source_mapid"],r["label"],r["source_map_sha256"]) for i,r in selected.items()}=={
+                      (3041,198,"Route 219","df085702136c6f4d8bddff5efb723b119b4829d2fdae30cc0ed5966928308013"),
+                      (3069,161,"Lake Acuity","52a99d22be85cc5783433eab28ec5e051025654727c585fcd739183a2b217e72"),
+                      (3087,215,"Lake Valor","c5189c0c594f163ef92d60d730eb4e08c9537067c1454ca19827f2851e2c8267")}
+                  and all(r["autoplay_bgm"] is True and (r["volume"],r["pitch"])==(100,100)
+                          and r["donor_event_bgm_opcode_counts"]=={} for r in selected.values())
+                  and all(re.fullmatch("[a-f0-9]{64}",assets[n]["sha256"]) and
+                          type(assets[n]["bytes"]) is int and assets[n]["bytes"]>24 and
+                          assets[n]["ffmpeg_full_decode"] is True for n in reuse),"reuse evidence drift")
+
+          # Observations are QA fixtures, never read from a game or audio file.
+          sealed={i:sha256(f"synthetic Sinnoh staged snapshot {i}".encode()).hexdigest() for i in selected}
+          mounted={i:(maps[i]["key"],r["label"],r["source_mapid"],r["source_map_sha256"],False,"",sealed[i])
+                   for i,r in selected.items()}
+          available={assets[n]["destination_path"]:(assets[n]["bytes"],assets[n]["sha256"]) for n in reuse}
+          paths=tuple(available)
+          protected=set(opening)|held.keys()
+          def plan(m,proof,local_audio,known_paths,occupied):
+              index=defaultdict(list)
+              for path in known_paths:
+                  index[PurePosixPath(path).stem.casefold()].append(path)
+              def exact(n):
+                  a=assets[n]
+                  path=a["destination_path"]
+                  return (index[PurePosixPath(path).stem.casefold()]==[path] and
+                          local_audio.get(path)==(a["bytes"],a["sha256"]))
+              good={}
+              for i,r in selected.items():
+                  ob=m.get(i)
+                  if (i in occupied or type(ob) is not tuple or ob!=mounted[i] or ob[4] is not False or
+                      not proof.get(i) or ob[6]!=proof[i] or not exact(r["day"])):
+                      continue
+                  day=assets[r["day"]]["destination_path"]
+                  if r["night"]:
+                      if not exact(r["night"]): continue
+                      night=assets[r["night"]]["destination_path"]
+                  else:
+                      if index[(PurePosixPath(day).stem+"_n").casefold()]: continue
+                      night=None
+                  good[i]=(day,night,r["volume"],r["pitch"])
+              return good
+          ans=plan(mounted,sealed,available,paths,protected)
+          day,night,*_=ans[3041]
+          lake=ans[3069][0]
+          require(set(ans)==set(selected) and set(ans).isdisjoint(protected)
+                  and (day,night)==("Audio/BGM/BlueLab_Sinnoh_Route201.ogg","Audio/BGM/BlueLab_Sinnoh_Route201_n.ogg")
+                  and ans[3069]==ans[3087]==("Audio/BGM/BlueLab_Sinnoh_Lake.ogg",None,100,100),
+                  "wrong Route 219 night or Lake day-only plan")
+          guards=[
+            ((mounted,sealed,{p:v for p,v in available.items() if p!=night},paths,protected),{3069,3087}),
+            ((mounted,sealed,{**available,night:(available[night][0],"0"*64)},paths,protected),{3069,3087}),
+            ((mounted,sealed,available,paths+(night[:-4]+".MP3",),protected),{3069,3087}),
+            ((mounted,sealed,available,paths+(lake[:-4]+"_N.OGG",),protected),{3041}),
+            ((mounted,sealed,available,paths+(lake.upper(),),protected),{3041}),
+            ((mounted,sealed,available,paths,protected|{3069}),{3041,3087}),
+            (({**mounted,3087:mounted[3069]},sealed,available,paths,protected),{3041,3069}),
+            ((mounted,{**sealed,3069:"0"*64},available,paths,protected),{3041,3087}),
+            ((mounted,{},{},(),protected),set()),
+          ]
+          require(all(set(plan(*a))==expected for a,expected in guards),"invalid media, map or shadow accepted")
+          print("SINNOH_OPENING_BGM_GAP_REUSE_QA_ONLY",json.dumps({
+              "catalogued":144,"configured_by_frozen_win_and_android_audio_path":sorted(opening),
+              "android_with_audio_only":True,"opening_day_recordings":4,"opening_night_recordings":3,
+              "opening_maps_with_night":len(opening_night),"verified_source_followup_missing":106,
+              "followup_with_exact_night":69,"source_only_possible_total":116,
+              "protected_or_unresolved_groups":dict(groups),"explicit_empty_autoplay_preserved":[3063],
+              "day_night_candidate_metadata_only":ans,"guard_cases":len(guards),"actual_admitted":0,
+              "additional_rows_requiring_other_recordings":len(more)-len(ans),
+              "exact_mounted_preimages_and_real_approved_audio_readback_required":True,
+              "native_clock_or_playback_claimed":False,"audio_bytes_downloaded_or_uploaded":0,
+              "map_bytes_downloaded":0,"installed_files_changed":0},sort_keys=True))
+          PY
