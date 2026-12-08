@@ -1,0 +1,32 @@
+name: Unova 993 - encaixe autoral selado de Striaton
+on:
+  push:
+    branches: [qa/mapid-unova-route2-bw1-source]
+    paths:
+      - '.github/workflows/mapid-unova-route2-striaton-boundary-source.yml'
+      - 'qa/mapid_lab/unova_route2_striaton_boundary_source.py'
+permissions:
+  contents: read
+jobs:
+  geometry-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2bc0738373347c90df48e13481d2ef05a7dc2d12
+          path: _unova-author
+          persist-credentials: false
+      - name: Verificar a geometria nos dois sentidos sem montar os portais
+        run: |
+          python qa/mapid_lab/unova_route2_striaton_boundary_source.py
+          ruby _unova-author/qa/unova_campaign/test_un03_striaton_access_gate.rb
+          git diff --exit-code
+          git -C _unova-author diff --exit-code
