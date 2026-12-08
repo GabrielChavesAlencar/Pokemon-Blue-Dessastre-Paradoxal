@@ -3,6 +3,7 @@ import base64
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -39,7 +40,11 @@ def main():
             "return get_character(0)" in interpreter and "@list = list" in interpreter,
             "stock event custody differs")
     commands = get("class Interpreter", "def command_355", "execute_script(script)")
-    messages = get("def pbMapInterpreter\n", ".map_interpreter")
+    ui_sources = [src for _,src in scripts if
+                  re.search(r"(?m)^[ \t]*def[ \t]+pbMapInterpreter(?:[ \t]*\([ \t]*\))?[ \t]*(?:\r?$|#|;)", src)
+                  and "map_interpreter" in src]
+    require(len(ui_sources)==1, "stock main map interpreter accessor absent or ambiguous")
+    messages = ui_sources[0]
     def authored(name, sha):
         raw = (author/"qa/unova_campaign"/name).read_bytes()
         require(blob(raw)==sha,"authored source pin changed")
