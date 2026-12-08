@@ -1,0 +1,108 @@
+name: Android QA - fresh schema 2 command and cold compiler chain
+on:
+  push:
+    branches: [qa/mapid-android-schema2-fresh-runtime]
+    paths:
+      - '.github/workflows/mapid-android-schema2-fresh-runtime.yml'
+      - 'qa/mapid_lab/prepare_android_schema2_qa.py'
+      - 'qa/mapid_lab/test_prepare_android_schema2_qa.py'
+      - 'qa/mapid_lab/android_fresh_regional_runtime.py'
+      - 'qa/mapid_lab/test_android_fresh_regional_runtime.py'
+      - 'qa/mapid_lab/android_integrated_termux_launcher.py'
+      - 'qa/mapid_lab/android_integrated_workshop.py'
+      - 'qa/mapid_lab/android_integrated_hoenn_candidate.py'
+permissions:
+  contents: read
+jobs:
+  fresh-android-command:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-schema2-fresh-runtime'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test standalone command ownership and current scoped Android replay
+        run: |
+          python3 -B -m unittest -v \
+            qa.mapid_lab.test_prepare_android_schema2_qa \
+            qa.mapid_lab.test_android_fresh_regional_runtime \
+            qa.mapid_lab.test_android_integrated_termux_finalize \
+            qa.mapid_lab.test_android_integrated_hoenn_candidate \
+            qa.mapid_lab.test_android_native_keep_transfers_recovery \
+            qa.mapid_lab.test_android_integrated_candidate_plan \
+            qa.mapid_lab.test_android_integrated_candidate_publish \
+            qa.mapid_lab.test_android_scoped_receipt_timestamp
+      - name: Compose the exact stock compiler archive without booting the game
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/mapid-android-cold-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          mkdir "$tmp/Data"
+          curl --proto '=https' --tlsv1.2 -fsS --max-time 35 --retry 1 --max-filesize 1500000 \
+            'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' \
+            -o "$tmp/Data/Scripts.rxdata"
+          test "$(git hash-object "$tmp/Data/Scripts.rxdata")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          python3 -B - "$tmp" <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          from qa.mapid_lab import android_fresh_regional_runtime as fresh
+          from qa.mapid_lab import android_integrated_compile_receipt as cr
+          from qa.mapid_lab.android_compiler_output_receipt import PAIR, STATIC_AUDITED
+          from qa.mapid_lab.android_integrated_compile_boundary import PREFIX, render
+          from qa.mapid_lab.android_integrated_postcompile_plan import approved_normal
+          from qa.mapid_lab.android_integrated_script_bridge import entries
+          from qa.mapid_lab.android_joiplay_decades_preload import RECORD as PRELOAD_RECORD
+          from scripts.android.early_input import install
+
+          root = Path(sys.argv[1])
+          archive = root / "Data/Scripts.rxdata"
+          original = archive.read_bytes()
+          assert install(root)
+          ordinary = archive.read_bytes()
+          assert approved_normal(original, ordinary) == cr.record(ordinary)
+          ledger = fresh.LEDGER.read_bytes()
+          measured = fresh.checked_ledger(ledger)
+          assert len(measured) == 164
+          # Identity records only; no map files, actual DBK PBS, native boot, or saves.
+          physical = {int(Path(rel).stem[3:]) for rel in measured}
+          physical |= {1002, 1074, 2000, 2004, 3000, 3002, 3004, 3009, 4002, 9001, 9032, *cr.KALOS_OPENING}
+          for lo, hi, count in cr.SLOTS:
+              current = sum(lo <= i <= hi for i in physical)
+              assert current <= count
+              physical.update([i for i in range(lo, hi + 1) if i not in physical][:count-current])
+          assert len(physical) == 991
+          fixture = cr.record(b"declared synthetic QA record")
+          files = {rel:fixture for rel in cr.PRIMARY | cr.KANTO_RUNTIME | fresh.FRESH_RUNTIME_PATHS}
+          files.update({"Data/" + cr.map_file(i):fixture for i in physical})
+          files.update({cr.OVERLAY + cr.map_file(i):fixture for i in cr.KALOS_OPENING})
+          files.update({rel:pair["before"] for rel,pair in measured.items()})
+          files[fresh.PRELOAD] = PRELOAD_RECORD
+          synthetic_pbs = {p:("synthetic sealed PBS " + p).encode() for p in fresh.OBSERVED}
+          files.update({rel:cr.record(raw) for rel,raw in synthetic_pbs.items()})
+          bindings = {key:{"plugin":"Named Fixture","source":"Plugins/QA/" + script}
+                      for key,script in cr.BINDINGS.items()}
+          files.update({row["source"]:fixture for row in bindings.values()})
+          source = dict(schema=cr.RUNTIME_SOURCE_SCHEMA, channel=cr.CHANNEL, revision="8eb983649f851ee605af04a71bb5726955ed9a1c",
+                        files=files, baseline_ids=sorted(physical - {1074}), plugin_bindings=bindings)
+          assert cr.validate_source(source) == physical
+          scope = cr.record(cr.canonical_json(source))["sha256"]
+          nonce = "7" * 32
+          before = {rel:(fixture if rel in PAIR else None) for rel in STATIC_AUDITED}
+          prepared, request, dirname = render(ordinary, sorted(physical), scope, nonce, before_outputs=before)
+          assert request == (nonce + "," + scope).encode() and dirname == PREFIX + nonce
+          owner = dict(schema=2, channel=cr.CHANNEL, nonce=nonce, scope_digest=scope,
+                       compiler=cr.record(prepared), before_outputs=before)
+          sealed_owner, sealed = fresh.attach_fresh_compiler(source, owner, prepared, synthetic_pbs, ledger)
+          fresh.validate_fresh_compiler(source, sealed_owner, sealed)
+          old, new = entries(prepared), entries(sealed)
+          assert len(old) == len(new)
+          assert {a[1] for a,b in zip(old,new) if a != b} == {b"Main", fresh.SECTION}
+          for _, name, body in new:
+              if name in (b"Main", fresh.SECTION):
+                  subprocess.run(["ruby", "-c"], input=body, check=True, timeout=20)
+          print("MAPID_ANDROID_FRESH_ARCHIVE_COLD_OK real_stock_archive=true syntax=2 ledger=164 game_boot=false")
+          PY
