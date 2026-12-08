@@ -1,0 +1,13 @@
+# Paldea A14a • Liga: avaliação de Rika antes da Elite
+
+**Oito insígnias de ginásio são requisito da aprovação oficial, mas não provam que a porta fica sempre fechada com menos.** Nas partidas observadas com as oito, o jogador fala com o representante, senta na sala de entrevista com Rika, tem o conjunto conferido e responde à avaliação oficial. Após declarar a aprovação, Rika indica a sala seguinte para a prova prática; a primeira luta não faz parte deste trecho.
+
+Ordem sem copiar as falas: transporte → academia → motivo da visita → objetivo como campeão → ginásio mais difícil → nome do líder → tipo do ginásio → categoria do inicial → repetir o objetivo → se gosta de Pokémon. A academia segue a edição, líder e tipo correspondem ao ginásio escolhido, e o objetivo repetido corresponde ao primeiro. Os identificadores são observações normalizadas, não textos/índices nativos. Uma resposta incompatível resulta em **rastro não confirmado** neste comparador, não numa alegação de onde o jogo corta, volta ou reinicia.
+
+Há registro separado de **Violet com seis insígnias**: o jogador entra e responde a cinco tópicos distintos (transporte, tipo do inicial, motivo para querer ser campeão, popularidade na escola, comentário sobre a Liga/ginásios); Rika encerra a conversa e o representante nega prosseguimento. Essa referência não é prova de todas as contagens inferiores a oito, respostas do ensaio, requisito de outras rotas, ou efeitos de uma versão diferente.
+
+- [Scarlet, partida e capturas de Yukisiro 181](https://www.yukisirodiary.info/entry/2024/01/17/224906): sala, entrevista, academia correta e aprovação. [Violet, partida e capturas de Ai 13](https://game.airis0.com/posts/pokemon-sv-play13/): entrada, dez tópicos numerados, confirmação da aprovação e anúncio da segunda prova. A frase introdutória do diário menciona “oito perguntas”, mas a lista enumera dez e a transcrição do jogo confirma a sequência.
+- [Violet, gravação e relato do jogador com seis insígnias](https://www.reddit.com/r/PokemonScarletViolet/comments/1uafj5h/you_can_take_the_champion_assessment_without_all/): ensaio e recusa posterior.
+- [Transcrição das falas originais da cena de Rika](https://bulbapedia.bulbagarden.net/wiki/Rika/Quotes#Pok%C3%A9mon_Scarlet_and_Violet): distingue as duas entrevistas e corrobora o vínculo academia/edição, líder/tipo, inicial e consistência do objetivo.
+
+Não há arena, entrada física, posição de retomada, combate, alteração de inventário, cruzamento com saves, IDs, motor, mapas, assets ou instaladores. A prova sintética não implementa retentativa automática, rejeição física, resposta secreta universal ou regras de todos os totais inferiores.
