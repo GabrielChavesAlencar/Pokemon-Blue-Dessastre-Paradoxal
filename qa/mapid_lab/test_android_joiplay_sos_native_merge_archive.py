@@ -213,3 +213,36 @@ class DigestRetry(TestCase):
         self.assertIn("resume_prepared=True",module.RUNNER)
         self.assertIn('retry = sys.modules[package + "android_joiplay_digest_retry_session"]',module.RUNNER)
         self.assertNotIn("original=launcher.plain", module.RUNNER)
+
+
+    def test_digest_verify_dispatch_never_replays_sos_retry(self):
+        import ast
+        import importlib.util
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        root = Path(__file__).resolve().parents[2]
+        spec = importlib.util.spec_from_file_location("digest_verify_fixture",
+            root/"downloads/android-mapid/VERIFICAR-DIGEST-MAPID-ANDROID.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        parsed = ast.parse(module.RUNNER)
+        func = [node for node in parsed.body if isinstance(node,ast.FunctionDef) and node.name=="repair"]
+        self.assertEqual(len(func),1)
+        base = Path("/synthetic")/"compile"
+        data = b"test"
+        owner = {"compiler":record(data)}
+        receipt = SimpleNamespace(ARCHIVE="Data/Scripts.rxdata",MAX_RUBY=1234,record=record,
+                                  validate_owner=Mock(),validate_compiler_archive=Mock())
+        launcher = SimpleNamespace(plain=Mock(return_value=data),require=module.require,status=Mock())
+        env = dict(receipt=receipt,launcher=launcher)
+        exec(compile(ast.Module(body=func,type_ignores=[]),"<digest-verify-fixture>","exec"),env)
+        from unittest.mock import patch
+        stage_main = b"make_sha256.call.update( # BLUE_MAPID_VERIFIED_PRECOMPILE_MERGE_V1"
+        with patch("qa.mapid_lab.android_integrated_script_bridge.entries",return_value=[(1,b"Main",stage_main)]):
+            for status in ("open_joiplay","transfer","compile_error"):
+                launcher.status.return_value=(status,base)
+                with self.assertRaisesRegex(ValueError,"conclua a compilação"):
+                    env["repair"](base,base,base,base,{},owner)
+            launcher.status.return_value=("compile_output_unverified",base)
+            self.assertIs(env["repair"](base,base,base,base,{},owner),owner)
+        self.assertNotIn("retry.migrate(",module.RUNNER)
