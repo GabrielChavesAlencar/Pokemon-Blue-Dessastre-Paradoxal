@@ -1,0 +1,185 @@
+# KA20: new Blue fusion design, for review only. Preserve present Geosenge,
+# ruined exterior after the finale, and defeated Lysandre. The old service
+# corridor is not this passage. No copied art/assets or authentic XYZ claims.
+#
+# Before any binding: reviewed post-Lysandre ruins mouth and safe Geosenge
+# exterior landing; exact first-encounter chamber ownership, both local and
+# external transfer/landing identities, tileset art/passages/terrain at mount;
+# same-profile defeated-Lysandre + local Hall + first retained specimen gate;
+# safe transfers/return and Continue tested on both sides. No original exterior
+# map mutation or chamber placement is part of this proposal.
+name: Kalos KA20 - detached dry passage through ruins
+on:
+  push:
+    branches: [qa/kalos-ka20-ruins-passage-dry-layout]
+    paths: ['.github/workflows/kalos-ka20-ruins-passage-dry-layout.yml']
+permissions:
+  contents: read
+jobs:
+  passage-geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-ka20-ruins-passage-dry-layout'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/kalos_opening_terrain.py
+            scripts/regions/kalos_flare_hq.py
+            scripts/regions/kalos_flare_egress.py
+            scripts/regions/KalosFlareHQ.rb
+            scripts/regions/KalosFlareEgress.rb
+          sparse-checkout-cone-mode: false
+      - name: Validate dry reciprocal geometry, denial and safe outward escape without mounting maps
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=scripts/regions
+          test "$(git hash-object "$src/kalos_opening_terrain.py")" = 50830f04159b12a58598610dec85eef1b2c1ba14
+          test "$(git hash-object "$src/kalos_flare_hq.py")" = c48243801e11a221922faced61116cf2bf1bf6c6
+          test "$(git hash-object "$src/kalos_flare_egress.py")" = 7c5eaa14e5d7c14b3707eff2580178ec7edc464c
+          test "$(git hash-object "$src/KalosFlareHQ.rb")" = 9d4ad2bb4ada0294c817b59a57fb44e7b0d0297e
+          test "$(git hash-object "$src/KalosFlareEgress.rb")" = af14a90af421b977070fbafbe4388f4029a5d226
+          PYTHONPATH="$src" python3 -B - <<'PY'
+          from collections import deque
+          from dataclasses import dataclass
+
+          from kalos_opening_terrain import INDOOR, Terrain
+
+          # This is new design for Blue, not Game Freak geography and not a map file.
+          # Local north: C = handoff to the same quest chamber (not a chamber replica).
+          # Local south: R = handoff to safe Geosenge ruins exit (not a town coordinate).
+          # G = checkpoint, # = masonry/boundary, . = dry Kanto general-interior floor.
+          GRID = """
+          ############C####
+          ##########.....##
+          ##########.###.##
+          ##########.....##
+          ############.####
+          #####........####
+          #####.###########
+          #####....########
+          ########G########
+          ######.....######
+          ######.###.######
+          ######.....######
+          ########R########
+          """.strip().splitlines()
+          WIDTH, HEIGHT = 17, 13
+          CARDINAL = ((0, -1), (0, 1), (-1, 0), (1, 0))
+          DIAGONAL = ((-1, -1), (1, -1), (-1, 1), (1, 1))
+          EXPECTED_TOKENS = set("#.RCG")
+          RUINS_ROLE = "GEOSENGE_POST_LYSANDRE_RUINS"
+          CHAMBER_ROLE = "HQ_FLARE_ORIGINAL_LEGENDARY_CHAMBER"
+          # These are symbolic destinations only. No external coordinates/IDs, warps,
+          # ownership claims, readiness markers, or inferred links to the service exit.
+          EXTERNAL_ANCHORS = dict.fromkeys((RUINS_ROLE, CHAMBER_ROLE))
+
+          def check(condition, message):
+              if not condition:
+                  raise ValueError(message)
+
+          @dataclass(frozen=True)
+          class Port:
+              trigger: tuple[int, int]
+              landing: tuple[int, int]
+              target_role: str
+
+          def certify(rows):
+              check(len(rows) == HEIGHT and all(len(r) == WIDTH for r in rows), "shape")
+              cells = {(x, y): ch for y, line in enumerate(rows) for x, ch in enumerate(line)}
+              check(set(cells.values()) == EXPECTED_TOKENS, "unreviewed tile")
+              for t in "RCG":
+                  check(list(cells.values()).count(t) == 1, "unique checkpoint/port")
+              rev = {v: p for p, v in cells.items() if v in "RCG"}
+              exit_x, exit_y = rev["R"]
+              room_x, room_y = rev["C"]
+              gate_x, gate_y = rev["G"]
+              ports = {
+                  "ruins": Port(rev["R"], (exit_x, exit_y-1), RUINS_ROLE),
+                  "chamber": Port(rev["C"], (room_x, room_y+1), CHAMBER_ROLE),
+              }
+              border = {p for p, v in cells.items() if v != "#" and
+                        (p[0] in (0, WIDTH-1) or p[1] in (0, HEIGHT-1))}
+              check(border == {rev["R"], rev["C"]} and exit_y == HEIGHT-1 and room_y == 0, "extra border route")
+              check(2 <= gate_y <= HEIGHT - 3, "separate checkpoint and handoff")
+              check(set(EXTERNAL_ANCHORS) == {p.target_role for p in ports.values()} and
+                    all(v is None for v in EXTERNAL_ANCHORS.values()), "unverified live anchor")
+              check(all(cells[p.landing] == "." for p in ports.values()), "safe dry landing, never on another trigger")
+              for p in ports.values():
+                  check(sum(abs(b-a) for a, b in zip(p.trigger,p.landing)) == 1, "port entry not adjacent")
+              check(INDOOR == {"floor": (760, 0), "wall": (542, 0), "trim": (416, 0)}, "palette drift")
+              terrain = Terrain(WIDTH, HEIGHT, indoor=True)
+              for (x,y), ch in cells.items():
+                  if ch == "#":
+                      terrain.fill(x,y,x,y,"wall")
+                  else:
+                      terrain.fill(x,y,x,y,INDOOR["floor"])
+              # Port coordinates are checked but not written into Terrain.links: no
+              # runtime/transfer payload should be generated from these symbolic roles.
+              layout = terrain.layout()
+              check(layout["sheet_role"] == "Interior general" and layout["kanto_map_role"] == "7" and
+                    not layout["links"] and layout["new_game_spawn"] is None, "draft accidentally made active")
+              for (x,y), ch in cells.items():
+                  expected = (INDOOR["trim"] if y == 0 else INDOOR["wall"]) if ch == "#" else INDOOR["floor"]
+                  check(layout["local_tile_slots"][y][x] == expected, "unexpected water, decor or a directional tile")
+              dry = {p for p,v in cells.items() if v!="#"}
+
+              def distances(start, *, ingress, diagonal=False):
+                  graph = dict.fromkeys(dry)
+                  graph[start] = 0
+                  queue = deque([start])
+                  while queue:
+                      x,y = node = queue.popleft()
+                      for dx,dy in CARDINAL + (DIAGONAL if diagonal else ()):
+                          nxt = x+dx,y+dy
+                          if nxt not in graph or graph[nxt] is not None:
+                              continue
+                          # Gate seals entry (south -> north); exit-only egress remains
+                          # possible for a player already inside, never a return bypass.
+                          # The chamber handoff separately refuses stale admission.
+                          if not ingress and dy < 0 and (node == rev["G"] or nxt == rev["G"]):
+                              continue
+                          graph[nxt] = graph[node]+1
+                          queue.append(nxt)
+                  return graph
+
+              exterior, chamber = (ports[k] for k in ("ruins","chamber"))
+              for diag in (False, True):
+                  stale = distances(exterior.landing, ingress=False, diagonal=diag)
+                  check(stale[chamber.landing] is None and stale[chamber.trigger] is None, "sealed bypass")
+                  check(stale[exterior.trigger] == 1, "refused admission strands visitor")
+                  for tile in dry:  # Any interior save position can get to the safe outer portal.
+                      check(distances(tile, ingress=False, diagonal=diag)[exterior.trigger] is not None, "egress trap")
+                  from_town = distances(exterior.landing, ingress=True, diagonal=diag)
+                  from_chamber = distances(chamber.landing, ingress=True, diagonal=diag)
+                  check(all(d is not None for d in from_town.values()), "unreachable dry ornament/alcove")
+                  check(from_town[chamber.trigger] == from_chamber[exterior.trigger], "non-reciprocal dry route")
+              return len(dry), distances(exterior.landing, ingress=True)[chamber.trigger]
+
+          def replaced(x,y,t):
+              changed = list(GRID)
+              changed[y] = changed[y][:x] + t + changed[y][x+1:]
+              return changed
+
+          dry, steps = certify(GRID)
+          check((dry, steps) == (41, 29), "reviewed design cardinal dry count or travel changed")
+          negative = (
+              replaced(7,8,"."),  # lateral bypass even if game enables diagonal movement
+              replaced(8,11,"#"), # choked outer handoff
+              replaced(12,1,"#"), # choked chamber handoff
+              replaced(6,9,"G"),  # duplicate gate
+              replaced(9,5,"~"),  # unknown (non-Kanto dry) tile
+              replaced(7,12,"."), # second boundary hole
+          )
+          for case in negative:
+              try:
+                  certify(case)
+              except ValueError:
+                  continue
+              raise ValueError("accepted bad geometry")
+          for line in GRID:
+              print(line)
+          print(f"KA20_RUINS_GEOMETRY_QA_OK local=17x13 dry={dry} steps_out={steps} steps_back={steps} mutation_rejected={len(negative)} hypothetical_handoffs=2 real_anchors=0 map_ids=0")
+          PY
