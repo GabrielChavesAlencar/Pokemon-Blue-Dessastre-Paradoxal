@@ -69,6 +69,11 @@ def unpack(path, encoded):
 
 
 def migrate(private_stage, download_dir, journal_parent, *, source, owner, checkpoint=None):
+    return _migrate(private_stage, download_dir, journal_parent, source=source, owner=owner,
+                    checkpoint=checkpoint, lease=LEASE, planner=plan)
+
+
+def _migrate(private_stage, download_dir, journal_parent, *, source, owner, checkpoint, lease, planner):
     """Retain exact failure bytes; re-arm only after source readback and journal sync."""
     nonce = owner["nonce"]
     require(private_stage.name == PREFIX + nonce and download_dir.name == "Download",
@@ -82,7 +87,7 @@ def migrate(private_stage, download_dir, journal_parent, *, source, owner, check
             source_rec = record(canonical_json(source))
             observe(src, SOURCE, source_rec)
             descriptor = dict(schema=1, source=source_rec, scope=ids)
-            durable = read_equal(jf, LEASE, MAX_CHECKPOINT)[0]
+            durable = read_equal(jf, lease, MAX_CHECKPOINT)[0]
             first = durable is None
             if first:
                 ledger = selected_files(src, source, owner)
@@ -108,7 +113,7 @@ def migrate(private_stage, download_dir, journal_parent, *, source, owner, check
             private = {p:(observe(src,p,ledger[p],keep=True) if p in ledger else None)
                        for p in RESET | {ENGINE_REQUEST}}
             private[ARCHIVE] = public[ARCHIVE]
-            new_owner, new_files, steps = plan(source, original, ledger, journal, private, public)
+            new_owner, new_files, steps = planner(source, original, ledger, journal, private, public)
             require(owner in (original, new_owner), "unrecognized private compiler owner")
 
             def stable_path():
@@ -127,8 +132,8 @@ def migrate(private_stage, download_dir, journal_parent, *, source, owner, check
                 require(len(durable) <= MAX_CHECKPOINT, "retry evidence too large")
                 temp = make(jf, durable)
                 try:
-                    require(no_entry(jf, LEASE), "Digest retry already journalled")
-                    os.replace(temp, LEASE, src_dir_fd=jf, dst_dir_fd=jf)
+                    require(no_entry(jf, lease), "Digest retry already journalled")
+                    os.replace(temp, lease, src_dir_fd=jf, dst_dir_fd=jf)
                     sync_dir(jf)
                 finally:
                     try:
@@ -145,7 +150,7 @@ def migrate(private_stage, download_dir, journal_parent, *, source, owner, check
                 probe_shared(here)
             for loc, op in todo:
                 if loc == "public" and op.path == REQUEST and op.before is None:
-                    unchanged_inputs()
+                    stable_path()
                     require(selected_files(src, source, new_owner) == new_files, "repaired private ledger differs")
                     for path, meta in new_files.items():
                         if path != REQUEST:
