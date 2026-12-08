@@ -1,0 +1,161 @@
+name: Kalos Mountain - exact stock forms and append guard
+on:
+  push:
+    branches: [qa/kalos-mountain-dex-actual-forms-guard]
+    paths: ['.github/workflows/kalos-mountain-dex-actual-forms-guard.yml']
+permissions:
+  contents: read
+jobs:
+  forms-headless:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-mountain-dex-actual-forms-guard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_mountain_dex_append.py
+            qa/mapid_lab/kalos_mountain_dex_append_headless.rb
+            qa/mapid_lab/kalos_mountain_dex_order.py
+            server/ruby_marshal.py
+          sparse-checkout-cone-mode: false
+      - name: Verify stock form identity with exact read-only Ruby method bodies, never open the game
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d "$RUNNER_TEMP/kalos-mountain-form-XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          input="$scratch/source"
+          mkdir -m 700 "$input"
+          poke='https://raw.githubusercontent.com/PokeAPI/pokeapi/4fb0c595bc97d029b8b72c486bc2dd7311474360/data/v2/csv'
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          fetch() { curl --proto '=https' --tlsv1.2 -fsS --retry 2 --max-time 45 --max-filesize 2500000 "$1" -o "$input/$2"; }
+          for f in pokedexes.csv pokemon_dex_numbers.csv pokemon_species.csv; do fetch "$poke/$f" "$f"; done
+          for f in pokemon.txt pokemon_base_Gen_9_Pack.txt regional_dexes.txt; do fetch "$base/PBS/$f" "$f"; done
+          for f in regional_dexes.dat Scripts.rxdata species.dat; do fetch "$base/Data/$f" "$f"; done
+          python3 -B -m qa.mapid_lab.kalos_mountain_dex_append "$input" "$scratch/prepared"
+          python3 -B - "$input" "$scratch/prepared" <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.kalos_mountain_dex_append import blob, extract
+          from qa.mapid_lab.kalos_mountain_dex_order import ArrayAndSymbols, certify, check, load_inputs
+
+          source, prep=map(Path,sys.argv[1:])
+          raw=load_inputs(source)
+          stock=ArrayAndSymbols(raw["regional_dexes.dat"]).decode()
+          exp=tuple(p["base_symbol"] for p in certify(raw)["facts"])
+          prepared=ArrayAndSymbols((prep/"regional_dexes.QA-only.dat").read_bytes()).decode()
+          def check_append(before, after, catalog):
+              check(before==stock and len(before)==35 and len(after)==36 and
+                    after[:35]==before and len(catalog)==len(set(catalog))==151 and
+                    catalog==exp and tuple(after[35])==exp, "only an unchanged stock plus one complete Mountain slot allowed")
+          check_append(stock, prepared, exp)
+          negatives=[
+              (stock+[("DIGLETT",)],prepared,exp), # an occupied current slot cannot be replaced
+              (stock,[prepared[1]]+prepared[1:],exp), # earlier slot rewrite
+              (stock,prepared+[("DIGLETT",)],exp), # extra index
+              (stock,stock+[exp[:-1]],exp), # incomplete 150
+              (stock,stock+[exp[:-1]+(exp[-2],)],exp), # duplicate
+              (stock,stock+[exp[:-1]+("VENUSAUR_1",)],exp), # former base replaced by form identifier
+          ]
+          for args in negatives:
+              try: check_append(*args)
+              except ValueError: continue
+              raise AssertionError("an invalid append was accepted")
+          print("KALOS_MOUNTAIN_APPEND_COLLISION_GUARDS_OK negatives=6 stock_slots=35 candidate_zero_based=35")
+          methods=extract(blob(source,"Scripts.rxdata"))
+          (prep/"lookup.rb").write_text("\n".join(methods[k] for k in ("pbLoadRegionalDexes","pbGetRegionalNumber","pbAllRegionalSpecies"))+"\n")
+          (prep/"expected.txt").write_text("\n".join(exp)+"\n")
+          PY
+          ruby --disable-gems - "$input/species.dat" "$scratch/prepared" <<'RUBY'
+          require "digest"
+
+          def check(ok, why)
+            raise why unless ok
+          end
+
+          # Native class name and symbol index for already-authenticated stock
+          # records. Do not run game callbacks, save loaders, or plugin code.
+          module GameData
+            class Species
+              attr_reader :id, :species, :form
+              class << self
+                attr_accessor :entries
+                def get(symbol)
+                  return symbol if symbol.is_a?(self)
+                  @entries.fetch(symbol)
+                end
+                def try_get(symbol)
+                  return symbol if symbol.is_a?(self)
+                  @entries[symbol]
+                end
+                def exists?(symbol)
+                  @entries.key?(symbol)
+                end
+                def each_species(&fn)
+                  @entries.each_value.select { |d| d.form == 0 }.each(&fn)
+                end
+              end
+            end
+          end
+
+          class Game_Temp
+            attr_accessor :regional_dexes_data
+          end
+
+          module Settings
+            USE_CURRENT_REGION_DEX = false
+          end
+
+          $game_temp = Game_Temp.new
+          exact_species_path, prepared=ARGV
+          raw=File.binread(exact_species_path)
+          pin=Digest::SHA1.hexdigest("blob #{raw.bytesize}\0"+raw)
+          check(pin=="ee2e2fe4380a1d07ae63d44aa03e4d40ea1c5f2d", "exact stock species data SHA failure")
+          # Marshal is limited to the exact stock blob verified above.
+          all=Marshal.load(raw)
+          check(all.is_a?(Hash) && all.values.all? { |v| v.is_a?(GameData::Species) },
+                "unexpected shape/class in exact compiled registry")
+          registry=all.select { |id,_| id.is_a?(Symbol) }
+          check(registry.size>1025 && registry.all? { |id,v|
+            v.id==id && v.species.is_a?(Symbol) && v.form.is_a?(Integer) && v.form>=0
+          } && registry.values.all? { |row| registry[row.species]&.form==0 },
+                "exact compiled base/form table no longer matches native species symbols")
+          GameData::Species.entries=registry.freeze
+          candidate=File.binread("#{prepared}/regional_dexes.QA-only.dat")
+          $captured=Marshal.load(candidate)
+          check($captured.is_a?(Array)&&$captured.length==36,"wrong captured compiler count")
+          def load_data(path)
+            check(path=="Data/regional_dexes.dat","headless loader requested unexpected files")
+            $captured
+          end
+          load "#{prepared}/lookup.rb"
+          index=35
+          expected=File.readlines("#{prepared}/expected.txt",chomp: true).map(&:to_sym)
+          check(pbAllRegionalSpecies(index)==expected && expected.length==151 && expected.uniq.length==151,
+                "exact stock list reader does not return only the 151 base symbols")
+          positions=expected.each_with_index.to_h { |sym,n| [sym,n+1] }
+          expected.each do |sym|
+            row=registry.fetch(sym)
+            check(row.form==0 && row.id==row.species && pbGetRegionalNumber(index,sym)==positions[sym],
+                  "base symbol #{sym} differs in original reader")
+          end
+          inside, outside=registry.values.select { |row| row.form>0 }.partition { |row| positions.key?(row.species) }
+          check(!inside.empty? && !outside.empty?, "no registered forms actually exercised")
+          inside.each do |row|
+            check(pbGetRegionalNumber(index,row.id)==positions.fetch(row.species),
+                  "registered form #{row.id} does not resolve to its own base position")
+          end
+          outside.each do |row|
+            check(pbGetRegionalNumber(index,row.id)==0, "registration leaked into Mountain: #{row.id}")
+          end
+          check(raw==File.binread(exact_species_path) && candidate==File.binread("#{prepared}/regional_dexes.QA-only.dat"),
+                "verification wrote to source or candidate")
+          puts "KALOS_MOUNTAIN_REAL_SPECIES_FORM_READER_OK existing_regional_slots=35 candidate_regional_slot=35 " \
+               "candidate_human_ordinal=36 national_storage_index_after_migration=36 base_rows=#{expected.length} " \
+               "member_forms_resolving_to_existing_number=#{inside.length} excluded_nonmember_forms=#{outside.length} " \
+               "candidate_sha256=#{Digest::SHA256.hexdigest(candidate)} native=false active=false save_read=false " \
+               "installer_changed=false assets_uploaded=false"
+          RUBY
