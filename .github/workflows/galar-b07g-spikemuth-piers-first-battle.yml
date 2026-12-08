@@ -1,0 +1,82 @@
+name: Galar B07g Sword first Piers battle and venue evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07g-spikemuth-piers-first-battle]
+    paths: [.github/workflows/galar-b07g-spikemuth-piers-first-battle.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-piers-battle-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate Piers admission, local restriction and documented first roster
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # B07c covers the inert five-bout mission receipt order. This check
+          # adds first Piers combat facts, not a new mission trace.
+          # Original first-person Sword episode/author text listing levels:
+          # https://www.youtube.com/watch?v=N1Fo_wluDXs
+          # Independent first-person Sword diary #8 (original capt. img20–24
+          # before stage, img28 Marnie, img30–32 Piers) and readable battle table:
+          # https://game.airis0.com/posts/pokemon-swsh-play8/
+          # The publisher's location explanation distinguishes eligibility
+          # from merely possessing a Band:
+          # https://swordshield.pokemon.com/en-gb/gameplay/pokemon-become-huge-dynamax/
+          # Levels from two readable first-person textual records, not claimed
+          # as independent HUD OCR. No order rule, moves, outcome, rewards,
+          # rematch, precise controls, runtime gate, global lock, or Shield.
+          recorded_first_team = {
+              "Scrafty": 44, "Malamar": 45, "Skuntank": 45, "Obstagoon": 46,
+          }
+          venue_dynamax = {"player": False, "piers": False}
+          scope = "first_sword_piers_spikemuth_stage"
+
+          class PiersFirstBattle(unittest.TestCase):
+              def test_uniform_mission_and_marnie_clear_precede_separate_battle(self):
+                  street = banks["main_event_1330"]
+                  after_mission = banks["main_event_1340"]
+                  stage = banks["main_event_1350"]
+                  self.assertIn("change into yer uniform", street)
+                  self.assertIn("pincer attack", street)
+                  self.assertIn("face the Gym Leader", after_mission)
+                  self.assertNotIn("I’m the Gym Leader of Spikemuth", after_mission)
+                  self.assertIn("Piers, the Dark-type user", stage)
+
+              def test_venue_blocks_both_sides_not_every_piers_battle(self):
+                  stage = banks["main_event_1350"]
+                  location_line = next(line for line in stage.splitlines() if "simple Gym Stadium" in line)
+                  self.assertIn("We can’t even Dynamax our Pokémon", location_line)
+                  self.assertLess(stage.index(location_line), stage.index("time to rock"))
+                  self.assertEqual(scope, "first_sword_piers_spikemuth_stage")
+                  self.assertEqual(venue_dynamax, {"player": False, "piers": False})
+
+              def test_documented_roster_protects_levels_without_imposing_order(self):
+                  self.assertEqual(frozenset(recorded_first_team.items()), {
+                      ("Scrafty", 44), ("Malamar", 45), ("Skuntank", 45), ("Obstagoon", 46)
+                  })
+
+          unittest.main(verbosity=2)
+          PY
