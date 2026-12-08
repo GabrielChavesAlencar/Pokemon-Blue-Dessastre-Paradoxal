@@ -1,0 +1,185 @@
+name: Johto JV38 - exact Elm research desk detail
+on:
+  push:
+    branches: [qa/mapid-johto-jv38-elm-research-desk-detail]
+    paths: ['.github/workflows/johto-jv38-elm-research-desk-detail.yml']
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv38-elm-research-desk-detail'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions
+            server
+            data/regions
+            qa/mapid_lab
+            qa/unified_campaign
+          sparse-checkout-cone-mode: false
+      - name: Compare a visible clipboard detail in the exact upstream room without installing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object scripts/regions/johto_elm_mapid_export.py)" = 8e806f53247b22d8282f29992ee55e41ba1ea35a
+          test "$(git hash-object qa/mapid_lab/johto_jv10_elm_workstation.py)" = b427981e5334c4eec4298a58a675519dd0df1d28
+          command -v 7z >/dev/null
+          command -v openssl >/dev/null
+          sandbox="$(mktemp -d "$RUNNER_TEMP/jv38-XXXXXXXX")"
+          trap 'rm -rf -- "$sandbox"' EXIT
+          mkdir "$sandbox/.blue-work" "$sandbox/game"
+          python3 -m venv "$sandbox/venv"
+          "$sandbox/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          pinned=ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$sandbox/game" init -q
+          git -C "$sandbox/game" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$sandbox/game" config remote.origin.promisor true
+          git -C "$sandbox/game" config remote.origin.partialclonefilter blob:none
+          printf '%s\n' '/Data/Map*.rxdata' '/Data/Tilesets.rxdata' \
+            '/Graphics/Tilesets/Inside.png' '/Graphics/Characters/Object_Ball.png' \
+            '/Graphics/Characters/NPC_HGSS_Professor_Elm.png' \
+            '/Graphics/Autotiles/water2.png' '/Graphics/Autotiles/Waterfall2.png' \
+            '/Graphics/Autotiles/Tall Grass.png' | \
+            git -C "$sandbox/game" sparse-checkout set --no-cone --stdin
+          git -C "$sandbox/game" fetch --quiet --depth=1 --filter=blob:none --no-tags origin "$pinned"
+          git -C "$sandbox/game" checkout --quiet --detach "$pinned"
+          test "$(git -C "$sandbox/game" rev-parse HEAD)" = "$pinned"
+          PYTHONPATH="$PWD/qa/mapid_lab:$PWD" "$sandbox/venv/bin/python" -B - "$sandbox" <<'PY'
+          from copy import deepcopy
+          from io import BytesIO
+          import json
+          from pathlib import Path
+          import shutil
+          import struct
+          import sys
+
+          from PIL import Image
+          import johto_jv10_elm_workstation as e
+
+          X,Y,Z=3,9,2
+
+          def clipboard(sw):
+              old=sw.convert("RGBA")
+              bounds=(8,2,23,10)
+              e.need(old.crop(bounds).getcolors(2)==[(120,(133,95,88,255))],"the exact empty tabletop needs re-review")
+              new=old.copy()
+              # 12×7 clipboard with shaded bottom and one ink line on the center
+              # existing cupboard tile. All artwork remains inside its opaque wood.
+              outline=(78,62,55,255)
+              sheet=(215,205,174,255)
+              ink=(103,116,111,255)
+              clip=(122,176,167,255)
+              for y in range(3,10):
+                  for x in range(10,22):
+                      color=outline if x in (10,21) or y in (3,9) else sheet
+                      if y==4 and 14<=x<=17: color=clip
+                      if y==6 and 13<=x<=18: color=ink
+                      new.putpixel((x,y),color)
+              e.need(old.getchannel("A").tobytes()==new.getchannel("A").tobytes(),"art alpha changed")
+              e.need(sum(a!=b for a,b in zip(old.getdata(),new.getdata(),strict=True))==84,
+                     "clipboard not fully distinguishable")
+              return new
+
+          def probe(raw,palette_blob,art,stock_art):
+              e.need(e.digest(raw)==e.ROOM_PRE_REBASE_SHA and e.digest(art)==e.INPUT_SHA and e.exact_lab_art(art,stock_art),
+                     "not the exact upstream ready-to-export Elm preimage/palette")
+              room=e.loads(raw); palettes=e.loads(palette_blob)
+              tid=room.attrs["@tileset_id"]; palette=palettes[tid]
+              e.need(e.text(palette.attrs["@tileset_name"])=="BLUE_JOHTO_ELM_INSIDE","wrong isolated palette")
+              sig=e.signatures(palette)
+              shape,cells=e.table_values(room.attrs["@data"].data,3)
+              check,description=e.blueprint(tuple(r[0] for r in sig))
+              _,blueprint=e.table_values(check,3)
+              bench=[r for r in description["furniture"] if r["name"]=="desk_console"]
+              e.need(shape==(20,16,3) and len(bench)==1 and
+                     tuple(bench[0][k] for k in ("x","y","width","height","layer"))==(2,9,3,2,2),
+                     "source furniture no longer the plain authored desk")
+              protected=set((*e.APPROACH,*e.BALLS,e.ELM,e.DOOR,e.FROM_TOWN))
+              protected.update((ev.attrs["@x"],ev.attrs["@y"]) for ev in room.attrs["@events"].values())
+              e.need(len(room.attrs["@events"])==5 and (X,Y) not in protected and (X,Y) not in e.PLANNED,
+                     "overlapping event, player approach or previous workstation")
+              i=X+20*(Y+16*Z)
+              old=e.tile(264,1)
+              e.need(cells[i]==blueprint[i]==old,"authored top-layer desk tile differs")
+              source=Image.open(BytesIO(art)).convert("RGBA")
+              def crop(atlas,n):
+                  row,col=divmod(n-384,8)
+                  return atlas.crop((col*32,row*32,(col+1)*32,(row+1)*32))
+              new_art_cell=clipboard(crop(source,old))
+              candidate_palette=deepcopy(palettes)
+              chip=new_art_cell.tobytes()
+              atlas,first=e.extend_tileset(candidate_palette,tid,"QA_Detached_Elm_Research_Desk",art,
+                    [[chip[j:j+128] for j in range(0,len(chip),128)]],[sig[old]])
+              candidate_palette[tid]=candidate_palette.pop()
+              candidate_palette[tid].attrs["@id"]=tid
+              checked=e.loads(e.serialize(candidate_palette))
+              sig2=e.signatures(checked[tid])
+              e.need(len(checked)==len(palettes) and
+                     all(a==b for j,(a,b) in enumerate(zip(checked,palettes,strict=True)) if j!=tid) and
+                     sig2[:len(sig)]==sig and sig2[first]==sig[old],"changed tile semantics or shared palette")
+              updated=deepcopy(room)
+              changed=list(cells);changed[i]=first
+              updated.attrs["@data"].data=struct.pack("<5I",3,*shape,len(changed))+struct.pack(f"<{len(changed)}H",*changed)
+              blob=e.serialize(updated,e.EVENT_CLASSES)
+              reread=e.loads(blob)
+              s2,c2=e.table_values(reread.attrs["@data"].data,3)
+              e.need(s2==shape and {j for j,(a,b) in enumerate(zip(cells,c2,strict=True)) if a!=b}=={i}
+                     and all(sig[a]==sig2[b] for a,b in zip(cells,c2,strict=True))
+                     and all(v==reread.attrs[k] for k,v in room.attrs.items() if k!="@data"),
+                     "changed another cell, movement, event, door or state")
+              art2=Image.open(BytesIO(atlas)).convert("RGBA")
+              e.need(art2.crop((0,0,source.width,source.height)).tobytes()==source.tobytes(),"original atlas pixels changed")
+              def render(art,grid):
+                  out=Image.new("RGBA",(6*32,4*32))
+                  for yy in range(8,12):
+                      for xx in range(1,7):
+                          for z in range(3):
+                              n=grid[xx+20*(yy+16*z)]
+                              if n:
+                                  e.need(n>=384,"unexpected autotile in rendered diagnostic crop")
+                                  out.alpha_composite(crop(art,n),((xx-1)*32,(yy-8)*32))
+                  return out
+              a,b=render(source,cells),render(art2,c2)
+              changed_pixels={j for j,(u,v) in enumerate(zip(a.getdata(),b.getdata(),strict=True)) if u!=v}
+              e.need(len(changed_pixels)==84 and all((j%a.width//32+1,j//a.width//32+8)==(X,Y) for j in changed_pixels)
+                     and a.getchannel("A").tobytes()==b.getchannel("A").tobytes(),"clipboard is obscured or spilled outside desk")
+              pair=Image.new("RGBA",(a.width*2,a.height));pair.paste(a);pair.paste(b,(a.width,0))
+              png=BytesIO();pair.save(png,format="PNG")
+              print("JOHTO_JV38_ELM_RESEARCH_DESK_VISIBLE_OK "+json.dumps({
+                  "reference_target":1074,"exact_source_pre_rebase":e.digest(raw),
+                  "candidate_room_sha256":e.digest(blob),"changes":[[X,Y,Z]],"pixels_changed":len(changed_pixels),
+                  "before_after_dimensions":list(pair.size),"before_after_sha256":e.digest(png.getvalue()),
+                  "events_preserved":5,"protected_actor_and_door_cells":len(protected),
+                  "collision_priority_terrain_preserved":True,"shared_palette_changes":0,
+                  "live_room_bytes_verified":False,"game_files_exported":0},sort_keys=True),flush=True)
+
+          root=Path(sys.argv[1]).resolve(strict=True)
+          seven=Path(shutil.which("7z")).resolve(strict=True)
+          read=lambda archive,names:e.geometry.sevenzip_reader(seven,archive,names)
+          game=root/"game"
+          e.opening.check_base(game)
+          art_paths=("Graphics/Tilesets/Inside.png","Graphics/Characters/Object_Ball.png")
+          stock_art=tuple((game/p).read_bytes() for p in art_paths)
+          e.geometry.prepare(root/".blue-work",read=read,fetch=e.fetch_exact_author_archive)
+          e.preview.prepare_preview(root,project=e.PROJECT,compact_paths=True)
+          stage,receipt=e.opening.prepare(root,project=e.PROJECT,read=read,compact_paths=True)
+          e.need(receipt["can_install"] is False,"not an isolated author opening stage")
+          manifest=json.loads((stage/"johto-stage.json").read_bytes())
+          ids={r["symbol"]:r["destination_id"] for r in manifest["maps"]}
+          lab,town=(ids[k] for k in ("JOHTO_NEW_BARK_ELM_LAB","JOHTO_NEW_BARK_TOWN"))
+          readmap=lambda i:(stage/"Data"/f"Map{i:03d}.rxdata").read_bytes()
+          art=(stage/e.LAB_GRAPHIC).read_bytes()
+          raw=e.compose(lab=readmap(lab),town=readmap(town),art=art,old_lab=lab,old_town=town,
+                        warps=json.loads((e.PROJECT/"data/regions/johto-stage07-warps.json").read_bytes()),
+                        story=json.loads((e.PROJECT/"data/regions/johto-stage08-story.json").read_bytes()),
+                        preserved_author_maps=74,atlas_sources=stock_art)["qa_room_only_bytes"]
+          tid=e.loads(raw).attrs["@tileset_id"]
+          e.need([i for i in ids.values() if e.loads(readmap(i)).attrs["@tileset_id"]==tid]==[lab],
+                 "dedicated Elm palette also used by another source map")
+          probe(raw,(stage/"Data/Tilesets.rxdata").read_bytes(),art,stock_art)
+          e.opening.check_base(game)
+          PY
