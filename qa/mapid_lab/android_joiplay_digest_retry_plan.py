@@ -3,6 +3,7 @@
 This module only plans archive replacement. It never writes to shared storage
 or certifies the earlier failed attempt as a successful compile.
 """
+import json
 import re
 import zlib
 
@@ -10,7 +11,7 @@ from qa.mapid_lab.android_compiler_output_receipt import (
     PORTABLE_SHA256_RUBY, render_output_attestation,
 )
 from qa.mapid_lab.android_integrated_compile_receipt import (
-    MAX_RUBY, record, require, validate_compiler_archive, validate_owner,
+    MAX_RUBY, canonical_json, record, require, validate_compiler_archive, validate_owner,
 )
 from qa.mapid_lab.android_integrated_script_bridge import entries
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
@@ -45,8 +46,9 @@ def upgrade_archive(source, owner, raw):
             "prior DBK merge must already be sealed")
     new = render_output_attestation(owner["nonce"], owner["scope_digest"], owner["before_outputs"])
     require(new.startswith(PORTABLE_SHA256_RUBY), "portable receipt boundary is absent")
+    before = json.dumps(canonical_json(owner["before_outputs"]).decode("ascii"), ensure_ascii=True)
     historical = ('      require "digest"\n' + new[len(PORTABLE_SHA256_RUBY):]
-                  .replace("make_sha256.call.update(", "Digest::SHA256.hexdigest(")
+                  .replace(f"make_sha256.call.update({before}).hexdigest", f"Digest::SHA256.hexdigest({before})")
                   .replace("sha = make_sha256.call", "sha = Digest::SHA256.new"))
     old = historical.encode("utf-8")
     require(main_rows[0].count(old) == 1, "historical receipt block differs")
