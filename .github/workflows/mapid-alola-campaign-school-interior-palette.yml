@@ -1,0 +1,36 @@
+name: Alola sealed school interior Kanto floor plans
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - 'qa/regions/alola_campaign/alola_school_interior_plan.py'
+      - '.github/workflows/mapid-alola-campaign-school-interior-palette.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alola-campaign-school-interior-palette
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Preparar fonte autenticada de Kanto em workspace descartável
+        run: |
+          set -euo pipefail
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python3 -B scripts/regions/ensure_source.py
+      - name: Validar colisão e serialização sem gravar mapa, jogo ou saves
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/qa/mapid_lab:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_school_interior_plan.py --frlg '.blue-work/frlg-source/Essentials FRLG'

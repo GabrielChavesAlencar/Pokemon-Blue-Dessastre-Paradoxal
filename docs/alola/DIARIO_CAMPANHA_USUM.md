@@ -144,3 +144,9 @@ AL01s aprovada no [Windows #47951761912](https://github.com/GabrielChavesAlencar
 ### AL01t — trajeto exterior entre Rota 1 e pátio em QA
 
 Próxima prova Windows altera só dois tiles de borda na cópia de teste (6010 e 6030), audita novamente a colisão de Kanto e tenta duas transferências reais com ação de toque, retorno pelo mesmo trajeto, e bloqueios da antiga saída e do prédio da escola. O pátio não equivale a um interior e a rodada não valida o portão da história, o acesso publicado, lutas nesse terreno ou prêmio. Sem ID novo, sem arquivo doador publicado e sem save.
+
+AL01t aprovada no [Windows #47954136951](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47954136951): 146 passos, duas transferências nativas 6010 ↔ 6030, dois bloqueios, 385 mapas-base preservados, zero saves. O interior e a condição de história continuam fechados; o ensaio não integrou a escola à campanha.
+
+### AL01u — plantas internas da escola, ainda sem MapID
+
+Dois recortes autorais: 1F com acesso lateral e acesso principal distintos, sala oeste de Mia e escada sem atalho; 2F com patamar, aproximação de Emily e sala. A identidade dos espaços segue o [contrato USUM histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/faa3d921eb323b6420fa4e9b81ae5df12fb9d13b/qa/mapid_lab/alola_school_usum_contract.py), não replica pixel a pixel o jogo original. Os pisos e bloqueadores provisórios vêm apenas da paleta Interior general de Kanto, autenticada. As duas plantas são bytes temporários, sem registro numérico para interiores, instalação, portas, NPCs ou prêmio. Testar alcance, bloqueio e serialização no Actions antes de considerar uma prova no motor.
