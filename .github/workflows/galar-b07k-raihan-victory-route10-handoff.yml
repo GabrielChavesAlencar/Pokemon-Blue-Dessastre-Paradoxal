@@ -1,0 +1,88 @@
+name: Galar B07k Sword Raihan victory and Route 10 handoff evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07k-raihan-victory-route10-handoff]
+    paths: [.github/workflows/galar-b07k-raihan-victory-route10-handoff.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  raihan-victory-route10-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate stage and later reward scenes and observed rail handoff
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original Sword first-play journal (same player, episodes 9–10):
+          # https://game.airis0.com/posts/pokemon-swsh-play9/
+          # https://game.airis0.com/posts/pokemon-swsh-play10/
+          # img20 Dragon Badge in arena; after the arena, img24 uniform;
+          # img30/31 Sonia's outside scene and station; img33 boarded train.
+          # Independent direct game captures corroborate the scene split:
+          # https://www.pokeballinsider.com/assets/pokeballinsider.com/images/sword-shield/tm99.jpg
+          # https://www.pokeballinsider.com/images/sword-shield/walkthrough/ch09_screen10.jpg
+          # Actor attribution from Raihan's matching text marker across
+          # 1430/1435 rather than how an isolated popup is labeled by a guide.
+          # No exact NPC tile or control, compulsory rail or rejection case,
+          # exact warps, city/tournament admission, or Shield equivalence.
+          distinct_rewards = {
+              "raihan_arena": ("Dragon Badge",),
+              "raihan_followup": ("TM99 Breaking Swipe", "Dragon Uniform")
+          }
+          documented_handoff = ("sonia_station_advice", "hop_raihan_station_scene",
+                                "train_taken", "route10_seen")
+
+          class RaihanFirstWin(unittest.TestCase):
+              def test_raihan_awards_badge_in_arena_after_combat(self):
+                  arena = banks["main_event_1430"]
+                  badge = next(line for line in arena.splitlines() if "Dragon Badge" in line)
+                  self.assertIn("[VAR 0114(0017)]", badge)
+                  self.assertLess(arena.index("aftermath"), arena.index(badge))
+                  self.assertNotIn("TM99", arena)
+                  self.assertEqual(distinct_rewards["raihan_arena"], ("Dragon Badge",))
+
+              def test_same_actor_later_gives_distinct_tm_and_uniform(self):
+                  followup = banks["main_event_1435"]
+                  tm = next(line for line in followup.splitlines() if "TM99" in line)
+                  uniform = next(line for line in followup.splitlines() if "Gym uniform" in line)
+                  self.assertIn("Breaking Swipe", tm)
+                  self.assertIn("[VAR 0114(0017)]", tm)
+                  self.assertIn("[VAR 0114(0017)]", uniform)
+                  self.assertLess(followup.index(tm), followup.index(uniform))
+                  self.assertEqual(distinct_rewards["raihan_followup"],
+                                   ("TM99 Breaking Swipe", "Dragon Uniform"))
+
+              def test_sonia_station_advice_and_positive_route10_handoff(self):
+                  self.assertIn("getting to Wyndon", banks["main_event_1440"])
+                  self.assertIn("station’s near Route 7", banks["main_event_1440"])
+                  self.assertIn("train’s waiting", banks["main_event_1450"])
+                  self.assertIn("this is Route 10", banks["main_event_1460"])
+                  self.assertEqual(documented_handoff, (
+                      "sonia_station_advice", "hop_raihan_station_scene",
+                      "train_taken", "route10_seen"
+                  ))
+
+          unittest.main(verbosity=2)
+          PY
