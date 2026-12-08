@@ -1,0 +1,198 @@
+name: Johto - installed recipe cue gap and Mt Mortar admission guard
+on:
+  push:
+    branches: [qa/mapid-johto-audiomap-1051-gap-guard]
+    paths: ['.github/workflows/mapid-johto-audiomap-gap-1051.yml']
+permissions:
+  contents: read
+jobs:
+  metadata-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-audiomap-1051-gap-guard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_lab_candidate.json
+            qa/mapid_lab/johto_cue_coverage_plan.json
+            qa/mapid_lab/johto_mortar_b2f_cue.py
+          sparse-checkout-cone-mode: false
+      - name: Pin audited recipe code and check one missing binding entirely in memory
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d "$RUNNER_TEMP/johto-audio-gap-XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          url='https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+          win=e3fa70479170882505b0291ce56771c4293085cc
+          mobile=4259be61ba7efaca4a01e0e9033450122eec4a25
+          fetch() { curl --proto '=https' -fsS --retry 2 --max-time 45 --max-filesize 120000 "$url/$1/$2" -o "$scratch/$3"; }
+          fetch "$win" scripts/mapid_windows/assemble_sources.py win_setup.py
+          fetch "$win" scripts/mapid_windows/physical_prologue_release.py win_physical.py
+          fetch "$win" scripts/mapid_windows/johto_verified_bgm.py win_first.py
+          fetch "$win" scripts/mapid_windows/regional_opening_audio.py bridge.py
+          fetch "$mobile" qa/mapid_lab/android_integrated_workshop.py android_workshop.py
+          fetch "$mobile" scripts/mapid_windows/johto_verified_bgm.py android_first.py
+          python3 -I -B - "$scratch" <<'PY'
+          import ast
+          from hashlib import sha1
+          import json
+          from pathlib import Path
+          import re
+          import sys
+
+          bench=Path(sys.argv[1])
+          here=Path("qa/mapid_lab")
+          def need(ok, why):
+              if not ok:
+                  raise ValueError(why)
+          def exact(file, pin):
+              data=file.read_bytes()
+              need(sha1(f"blob {len(data)}\0".encode()+data).hexdigest()==pin,
+                   "frozen source drift: "+file.name)
+              return data
+          pins={
+              "win_setup.py": "f44e71525772e5779c4d3f040f19186d3302f12a",
+              "win_physical.py": "53af96f97ff533c7146c82478e1b4940b56db72a",
+              "win_first.py": "a384316547190962430806ab98d091c3e4b4a974",
+              "bridge.py": "1fa9d1472e2ccfb0b10e24b62ddc8113ac4100d3",
+              "android_workshop.py": "6d63df5fcd279a7b2fbffc8de5b68b879719da8a",
+              "android_first.py": "3ba447f6b0574ae8383b5b17896e602146d1ab7c",
+          }
+          ts={name:ast.parse(exact(bench/name,digest)) for name,digest in pins.items()}
+          def assignments(tree,*names):
+              return [n for n in tree.body if isinstance(n,ast.Assign) and len(n.targets)==1 and
+                      isinstance(n.targets[0],ast.Name) and n.targets[0].id in names]
+          def assigned(tree,*names):
+              nodes=assignments(tree,*names)
+              need(len(nodes)==len(names),"unexpected frozen data declaration")
+              scope={"__builtins__":{}}
+              exec(compile(ast.Module(body=nodes,type_ignores=[]),"<pinned literals>","exec"),scope)
+              return scope
+          def has_call(tree, name):
+              return any(isinstance(n,ast.Call) and (
+                  (isinstance(n.func,ast.Name) and n.func.id==name) or
+                  (isinstance(n.func,ast.Attribute) and n.func.attr==name)) for n in ast.walk(tree))
+          def has_import(tree, module, name, alias):
+              return any(isinstance(n,ast.ImportFrom) and n.module==module and
+                         any(s.name==name and s.asname==alias for s in n.names) for n in ast.walk(tree))
+          need(has_import(ts["win_setup.py"],"scripts.mapid_windows.physical_prologue_release","prepare",None)
+               and has_call(ts["win_setup.py"],"prepare")
+               and has_import(ts["win_physical.py"],"scripts.mapid_windows.regional_opening_audio","inject_johto",None)
+               and has_call(ts["win_physical.py"],"inject_johto")
+               and has_import(ts["bridge.py"],"scripts.mapid_windows.johto_verified_bgm","stage","stage_johto")
+               and has_call(ts["bridge.py"],"stage_johto") and has_call(ts["bridge.py"],"render_johto")
+               and has_import(ts["android_workshop.py"],"scripts.mapid_windows","johto_verified_bgm","jb")
+               and has_call(ts["android_workshop.py"],"stage_verified_audio")
+               and has_call(ts["android_workshop.py"],"render_johto"),
+               "platforms no longer consume the audited first stage")
+          import_names=[(n.module, a.name) for tree in ts.values() for n in ast.walk(tree)
+                        if isinstance(n,ast.ImportFrom) for a in n.names]
+          need(not any("johto_verified_bgm_next" in (module or "")+"."+name for module,name in import_names),
+               "detached second lot already being consumed; reassess the gap")
+          first=assigned(ts["win_first.py"],"ROUTE38","MAPS")["MAPS"]
+          mobile_first=assigned(ts["android_first.py"],"ROUTE38","MAPS")["MAPS"]
+          need(first==mobile_first and set(first)=={1002,1003,1026,1039,1040,1074},
+               "opening map sets differ between platforms")
+
+          catalog=json.loads(exact(here/"johto_lab_candidate.json","0190aff1fc0857c4eb5213c0441fedac1a172e16"))
+          plan=json.loads(exact(here/"johto_cue_coverage_plan.json","9ef5e2a07c78549e597fc70c01b68b31242c998a"))
+          rows={int(k):v for k,v in plan["maps"].items()}
+          by_id={r["id"]:r for r in catalog["maps"]}
+          need(len(by_id)==len(catalog["maps"])==74 and set(by_id)==set(range(1000,1074))
+               and len({r["source_id"] for r in by_id.values()})==74
+               and all((r["source_id"],r["title"])==(rows[mid]["source_id"],rows[mid]["title"]) for mid,r in by_id.items())
+               and set(rows)==set(range(1000,1075)), "wrong authored Johto map owner/catalog projection")
+          detached={mid for mid,row in rows.items() if row["status"]=="verified_next"}
+          held={mid for mid,row in rows.items() if row["status"]=="intentional_silence"}
+          need({mid for mid,row in rows.items() if row["status"]=="first_lot"}==set(first) and
+               len(detached)==41 and len(plan["tracks"])==15 and held=={1025} and
+               rows[1025]["sequence"]=="SEQ_SILENCE_FIELD" and rows[1025].get("track") is None,
+               "reviewed track coverage or deliberate silence differs")
+          need(all((rows[mid]["source_id"],rows[mid]["title"])==r[:2] for mid,r in first.items()),
+               "first lot is not the reviewed authored owner")
+          mortar=ast.parse(exact(here/"johto_mortar_b2f_cue.py","3ed0e162ebf60a236446e6954840e8b896a359ab"))
+          prior=assigned(mortar,"TARGET","NAME","SIZE","SHA","SOURCE_MAP","MAP_SHA")
+          mid=int(prior["TARGET"])
+          row=by_id[mid]
+          track=prior["NAME"]
+          need(mid==1051 and mid not in first and mid not in detached and mid not in held
+               and rows[1051]["status"]=="pending_identity"
+               and (row["source_id"],row["title"],row["sha256"])==(130,"Mt. Mortar B2F",prior["MAP_SHA"])
+               and prior["SOURCE_MAP"]=="Data/Map130.rxdata"
+               and plan["tracks"][track]=={"size":prior["SIZE"],"sha256":prior["SHA"]},
+               "prior exact 1051 source proof no longer supports activation candidate")
+          coverage=set(first)|detached|{mid}
+          missing=coverage-set(first)
+          need(len(coverage)==48 and len(missing)==42 and len(set(rows)-coverage-held)==26,
+               "published coverage would be misleading")
+
+          hook=assigned(ts["bridge.py"],"JOHTO_ANCHOR")["JOHTO_ANCHOR"]
+          render=next(n for n in ts["bridge.py"].body if isinstance(n,ast.FunctionDef) and n.name=="render_johto")
+          native={"JOHTO_ANCHOR":hook,"JOHTO_MAPS":first,"need":need}
+          exec(compile(ast.Module(body=[render],type_ignores=[]),"<rooted opening renderer>","exec"),native)
+          stage0=("RPG::MapInfo","BlueLab_johto_Mt. Mortar B2F","RPG::Map",False,"")
+          media0=(track,prior["SIZE"],prior["SHA"])
+          # The inputs below are explicit metadata fixtures, not a real installed
+          # game's MapInfos or an assertion the audio is currently on disk.
+          def draft_binding(mapid, source_owner, world, media, source, already):
+              need(type(mapid) is int and mapid==mid and source_owner==row and
+                   world==stage0 and world[3] is False and media==media0 and
+                   mapid not in already and re.search(r"\b1051\s*=>",source) is None and
+                   source.count(hook)==1,"1051 ownership, cue, collision or local media attestation missing")
+              return {mid:(track,85)}
+
+          untouched=hook+"\n                 }.freeze\n"
+          before=native["render_johto"](untouched,{m:(v[2],85) for m,v in first.items()})
+          candidate=draft_binding(mid,row,stage0,media0,before,first)
+          denied=[
+              (1025,row,stage0,media0,before,first),
+              (mid,dict(row,sha256="0"*64),stage0,media0,before,first),
+              (mid,row,("RPG::MapInfo","BlueLab_johto_Mt. Mortar","RPG::Map",False,""),media0,before,first),
+              (mid,row,stage0[:-2]+(True,""),media0,before,first),
+              (mid,row,stage0[:-1]+("already has a song",),media0,before,first),
+              (mid,row,stage0,None,before,first),
+              (mid,row,stage0,(track,prior["SIZE"],"0"*64),before,first),
+              (mid,row,stage0,media0,before,{**first,mid:True}),
+              (mid,row,stage0,media0,before.replace(hook,"lost"),first),
+          ]
+          for args in denied:
+              try:
+                  draft_binding(*args)
+              except ValueError:
+                  continue
+              raise AssertionError("an invalid proposed cue was accepted")
+          try:
+              native["render_johto"](before,candidate)
+          except ValueError as error:
+              need(str(error)=="Johto BGM: unexpected regional map binding","unexpected legacy refusal")
+          else:
+              raise AssertionError("frozen mapper was already wired for 1051")
+
+          # Reuse the exact source renderer in a disposable symbol namespace;
+          # only the one pre-authorized entry may be proposed by this QA.
+          native["JOHTO_MAPS"]={**first, mid:(row["source_id"],row["title"],track)}
+          after=native["render_johto"](before,candidate)
+          line=f'                 {mid}=>["{track}",85].freeze,\n'
+          need(after.count(line)==1 and after.replace(line,"")==before and
+               re.search(r"\b1025\s*=>",after) is None, "draft touched the explicit silence or baseline cues")
+          try:
+              draft_binding(mid,row,stage0,media0,after,first)
+          except ValueError:
+              pass
+          else:
+              raise AssertionError("draft insertion was not safe to replay")
+
+          print("JOHTO_AUDIOMAP_RECIPE_GAP_1051_DRAFT_OK",json.dumps({
+              "catalogued_maps":75,"windows_recipe":"e3fa70479170882505b0291ce56771c4293085cc",
+              "android_recipe":"4259be61ba7efaca4a01e0e9033450122eec4a25",
+              "configured_in_both_recipes":sorted(first),"audible_verified_source_candidates":len(coverage),
+              "verified_but_missing_from_recipe":sorted(missing),"intended_silence":sorted(held),
+              "unresolved_not_silence":26,"map1051_prior_proof":47750495145,"one_metadata_candidate":candidate,
+              "audited_source_map_sha":row["sha256"],"verified_recording_pin":media0,
+              "malformed_cases_refused":len(denied),"duplicate_refused":True,
+              "live_recipe_changed":False,"native_playback":False,"metadata_fixtures_only":True,
+              "game_files_touched":0,"audio_bytes_downloaded":0,"audio_bytes_uploaded":0},sort_keys=True))
+          PY
