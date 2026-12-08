@@ -1,0 +1,38 @@
+name: Paldea A03u original Decades Adventure Guide bag
+on:
+  push:
+    branches: [qa/mapid-paldea-a03u-native-guide-bag]
+    paths: ['.github/workflows/paldea-a03u-native-guide-bag.yml']
+permissions:
+  contents: read
+jobs:
+  bag-objects-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a03u_guide_bag.rb
+            /qa/mapid_lab/test_paldea_a03u_guide_bag.rb
+      - name: Verify exact add-only QA scope
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 78b63ba4c3599e96d40bff2cad94d64e3a736da5 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-a03u-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-a03u-native-guide-bag.yml' 'docs/paldea/A03U_BOLSA_ORIGINAL_GUIA.md' 'qa/mapid_lab/paldea_a03u_guide_bag.rb' 'qa/mapid_lab/test_paldea_a03u_guide_bag.rb' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-a03u-expected"
+          diff -u "$RUNNER_TEMP/paldea-a03u-expected" "$RUNNER_TEMP/paldea-a03u-actual"
+      - name: Exercise pinned Ruby classes and compiled catalog in memory
+        shell: bash
+        run: |
+          dir="$(mktemp -d)"
+          trap 'rm -rf -- "$dir"' EXIT
+          src='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data'
+          curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1081746 "$src/Scripts.rxdata" --output "$dir/Scripts.rxdata"
+          curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 284663 "$src/items.dat" --output "$dir/items.dat"
+          cd "$dir"
+          ruby "$GITHUB_WORKSPACE/qa/mapid_lab/test_paldea_a03u_guide_bag.rb" "$dir/Scripts.rxdata" "$dir/items.dat"
+          test "$(find . -type f -printf '%P\n' | LC_ALL=C sort)" = "$(printf '%s\n' Scripts.rxdata items.dat)"
+          test -z "$(git -C "$GITHUB_WORKSPACE" status --porcelain --untracked-files=all)"
