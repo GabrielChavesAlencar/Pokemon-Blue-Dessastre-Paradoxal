@@ -164,3 +164,63 @@ end
             self.assertEqual(sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest(),checksum)
         self.assertIn("resume_prepared=True",module.RUNNER)
         self.assertIn('retry = sys.modules[package + "android_native_regional_retry_session"]',module.RUNNER)
+
+
+    def test_regional_gate_rejects_equal_counts_with_legacy_ids(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from qa.mapid_lab import android_native_regional_output as guard
+
+        def row(**fields):
+            return SimpleNamespace(attrs={"@"+key:value for key,value in fields.items()})
+
+        def headers(items):
+            return ("\n".join("["+",".join(map(str,i if type(i) is tuple else (i,)))+"]" for i in items)
+                    +"\n").encode()
+
+        kanto = set(range(1,183))
+        decades = set(range(9001,9185))
+        world = kanto|decades|set(range(1000,1620))|{2000,2002,2003,2004,4002}
+        self.assertEqual(len(world),991)
+        encounters = {(9001+v%184,v//184) for v in range(749)}
+        kanto_wild = {(v,0) for v in range(1,40)}
+        pbs = {
+            "PBS/map_metadata.txt":headers(sorted(decades)),
+            "PBS/map_metadata_kanto.txt":headers(sorted(kanto)),
+            "PBS/encounters.txt":headers(sorted(encounters)),
+            "PBS/encounters_kanto.txt":headers(sorted(kanto_wild)),
+            "PBS/trainer_types_kanto.txt":b"[YOUNGSTER_KANTO]\n",
+            "PBS/trainers_kanto.txt":b'[YOUNGSTER_KANTO,"A, Jr.",0]\n',
+        }
+        tables = {p:p.encode() for p in guard.TABLES}
+        dataset = {
+            "Data/map_metadata.dat":{i:row(id=i) for i in kanto|decades|guard.NEW_METADATA},
+            "Data/map_connections.dat":[[1,b"E",5,2,b"W",1]]*110,
+            "Data/metadata.dat":{0:row(id=0,home=[9032,12,16,2])},
+            "Data/town_map.dat":{0:row(point=[[1,2,b"name",b"desc",v] for v in range(9001,9102)])},
+            "Data/encounters.dat":{
+                (mid,v):row(map=mid,version=v,pbs_file_suffix=suffix)
+                for source,suffix in ((encounters,b""),(kanto_wild,b"kanto"),({(4002,0)},b"unova"))
+                for mid,v in source
+            },
+            "Data/trainer_types.dat":{0:row(id="YOUNGSTER_KANTO",pbs_file_suffix=b"kanto")},
+            "Data/trainers.dat":{0:row(id=["YOUNGSTER_KANTO",b"A, Jr.",0],pbs_file_suffix=b"kanto")},
+        }
+        with patch.object(guard,"verify_output_family"), patch.object(
+            guard,"compiled_load",side_effect=lambda b:dataset[b.decode()]
+        ):
+            self.assertEqual(guard.prove(pbs,tables,world)["kanto_trainers"],1)
+            info = dataset["Data/map_metadata.dat"]
+            del info[9001]
+            info[7999] = row(id=7999)
+            with self.assertRaisesRegex(ValueError,"metadata identities"):
+                guard.prove(pbs,tables,world)
+            del info[7999]
+            info[9001] = row(id=9001)
+            dataset["Data/metadata.dat"][0] = row(id=0,home=[32,12,16,2])
+            with self.assertRaisesRegex(ValueError,"Home is not projected"):
+                guard.prove(pbs,tables,world)
+            dataset["Data/metadata.dat"][0] = row(id=0,home=[9032,12,16,2])
+            dataset["Data/trainers.dat"][0] = row(id=["YOUNGSTER_KANTO",b"A, Jr.",0],pbs_file_suffix=b"")
+            with self.assertRaisesRegex(ValueError,"trainer or trainer-type"):
+                guard.prove(pbs,tables,world)
