@@ -8,13 +8,14 @@ module AlolaVerdantDenProbe
   ROUTE_START = [6011,13,34].freeze
   UPPER = [6011,22,1].freeze
   ROUTE_LIP = [6011,36,3].freeze
+  ROUTE3_ARRIVAL = [6012,1,14].freeze
   ORDER = [:first,:second,:grunt,:final,:totem].freeze
   AURA = [:DEFENSE,1].freeze
   GRUNT = [:DROWZEE,0,11].freeze
   PRIZE = :NORMALIUMZ
   QA_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
   MOVE = :TACKLE
-  MARK = "ALOLA_AL01AZ_NATIVE_ROUTE02_TRIAL_RETURN_OK"
+  MARK = "ALOLA_AL01BA_NATIVE_GATED_ROUTE03_OK"
   CASES = {
     "ULTRA_SUN" => [:ROWLET,[:YUNGOOS,0,11].freeze,[:GUMSHOOS,0,11].freeze,
       [:GUMSHOOS,0,12].freeze,[:YUNGOOS,0,10].freeze].freeze,
@@ -253,6 +254,7 @@ module AlolaVerdantDenProbe
     need(before == 0 && $bag.add(PRIZE,1) && $bag.quantity(PRIZE) == before + 1,
       "compiled Normalium Z was not added to the bag exactly once")
     @prize = true
+    @route_receipt = Object.new.freeze
   end
 
   def self.action(scene,den)
@@ -403,7 +405,8 @@ module AlolaVerdantDenProbe
       blocks += 1 if allow==0
       out[blocks>=2 && allow==1 ? 1 : 0] << fields
     end
-    need(blocks==2 && out.flatten(1).count { |fields| fields.first==1 }==116,
+    allowed = out.flatten(1).count { |fields| fields.first==1 }
+    need(blocks==2 && allowed>0 && allowed<116,
       "Route 2 replay differs from its verified plan")
     out
   end
@@ -422,8 +425,23 @@ module AlolaVerdantDenProbe
         @door_blocks+=1
         need((@door_blocks==1 && position==UPPER) || (@door_blocks==2 && position==ROUTE_LIP),
           "wrong closed external threshold")
+        if position==UPPER
+          need(!try_route3(Object.new,scene) && position==UPPER,"Route 3 opened before the trial")
+        end
       end
     end
+  end
+
+  def self.try_route3(receipt,scene)
+    return false unless position==UPPER
+    unless @route_receipt && @route_receipt.equal?(receipt) && !@route3_used &&
+        @wins==ORDER && @sos_victories==1 && @prize && $bag.quantity(PRIZE)==1
+      @route3_refusals += 1
+      return false
+    end
+    cross(UPPER,[22,0],8,ROUTE3_ARRIVAL,6,scene)
+    @route3_used = true
+    true
   end
 
   def self.prove(saves,edition)
@@ -444,8 +462,9 @@ module AlolaVerdantDenProbe
     chosen.moves = [MOVE,:SPLASH,:SWIFT].map { |id| Pokemon::Move.new(id) }
     $map_factory.setup(ROUTE_START[0])
     $game_player.moveto(*ROUTE_START[1..])
-    need(position==ROUTE_START && $game_map.events.empty? && !File.exist?("Data/Map6012.rxdata"),
-      "wrong Route 2 start or Route 3 is present")
+    need(position==ROUTE_START && $game_map.events.empty?,"wrong Route 2 start")
+    route3 = load_data("Data/Map6012.rxdata")
+    need([route3.width,route3.height]==[43,29] && route3.events.empty?,"wrong sealed Route 3 map")
     terrain = load_data("Data/Map6032.rxdata")
     need([terrain.width,terrain.height]==[44,58] && terrain.events.empty?,"Verdant is not the sealed candidate")
     @qa_type = QA_TYPES.find { |id| GameData::TrainerType.exists?(id) }
@@ -460,6 +479,9 @@ module AlolaVerdantDenProbe
     $game_system.encounter_disabled = true
     @commands = @denied = @sos_victories = @prize_denied = 0
     @prize = false
+    @route_receipt = nil
+    @route3_used = false
+    @route3_refusals = @route3_steps = 0
     @wins = []
     BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
     EventHandlers.add(:on_end_battle,:blue_alola_verdant_qa,proc { |d,lose| callback(d,lose) })
@@ -534,13 +556,23 @@ module AlolaVerdantDenProbe
       cross(START,[22,57],2,ROUTE_LIP,2,scene)
       @warps += 1
       walk_route(scene,backward)
-      need(position==ROUTE_START && @route_steps==116 && @warps==2 && @door_blocks==3 &&
+      need(position==UPPER && @warps==2 && @door_blocks==3 && @route3_refusals==1 &&
         $game_map.events.empty? && $bag.quantity(PRIZE)==1,"crystal or guarded roundtrip did not survive the return")
+      need(!try_route3(Object.new,scene) && position==UPPER && @route3_refusals==2,
+        "the bag item alone permitted a forged passage")
+      need(try_route3(@route_receipt,scene) && position==ROUTE3_ARRIVAL,"owned trial did not allow Route 3")
+      @warps+=1
+      (2..9).each do |x|
+        door_step(6,[6012,x,14],scene)
+        @route3_steps+=1
+      end
+      need($bag.quantity(PRIZE)==1 && @route_steps+@walked+@route3_steps<300 &&
+        !File.exist?("Data/Map6036.rxdata"),"Route 3 arrival changed the bag or unsealed Meadow")
     end
     need(map.events.empty? && Dir.empty?(saves) && $bag.quantity(PRIZE) == 1 && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,$bag.quantity(PRIZE),@prize_denied,@walked,@route_steps,@warps,@door_blocks,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,$bag.quantity(PRIZE),@prize_denied,@walked,@route_steps,@warps,@door_blocks,@route3_refusals,@route3_steps,0].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_verdant_qa)
     scene.send(:disposeSpritesets) if scene

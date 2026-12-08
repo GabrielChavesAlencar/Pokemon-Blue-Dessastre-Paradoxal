@@ -15,7 +15,7 @@ from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01AZ_NATIVE_ROUTE02_TRIAL_RETURN_OK"
+CASE="ALOLA_AL01BA_NATIVE_GATED_ROUTE03_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -142,6 +142,30 @@ def main():
             "Route 2 itinerary differs from its native receipt")
     (data/"alola-route02-verdant.txt").write_text(
         "".join(",".join(map(str,row))+"\n" for row in route_rows),encoding="ascii")
+    from alola_route02_route03_boundary import ENDS, r3
+    require(ENDS[6012]["approach"]==[1,14] and ENDS[6011]["approach"]==[22,1],
+            "reviewed Route 3 seam differs")
+    plan3=r3.load_plan()
+    layers3,walls3,_=r3.geometry(plan3)
+    r3.exact(frlg,plan3,layers3,walls3)
+    outside=loads((data/"Map276.rxdata").read_bytes()).attrs["@tileset_id"]
+    r3.audit_palette(game,loads((data/"Tilesets.rxdata").read_bytes()),outside,plan3,layers3,walls3)
+    route3=r3.map_bytes(plan3,layers3,outside)
+    require(set((x,14) for x in range(1,10)).isdisjoint(walls3) and (0,14) in walls3,
+            "Route 3 entry path or western cap changed")
+    # Keep the proved south-to-cave leg; from the cave return to the distinct
+    # northern checkpoint (not back to the southern start).
+    negatives=[i for i,row in enumerate(route_rows) if row[0]==0]
+    a,b=negatives
+    forward=route_rows[:b+1]
+    between=route_rows[a+1:b]
+    coords=[(22,1),*((row[2],row[3]) for row in between)]
+    back=[(1,10-row[1],*coords[i]) for i,row in reversed(list(enumerate(between)))]
+    through=forward+back
+    route_steps=sum(row[0] for row in through)
+    require(0<route_steps<116 and route_steps+174+8<300,"blocked route itinerary changed")
+    (data/"alola-route02-verdant.txt").write_text(
+        "".join(",".join(map(str,row))+"\n" for row in through),encoding="ascii")
     cave, anchors, legs = cavern_and_steps(game,frlg,segmented=True)
     roles = ("ilima_reward","first","second","grunt","final","totem","exit")
     require(len(legs)==len(roles) and len(anchors)==len(roles)+1,"broken landmarks")
@@ -150,7 +174,7 @@ def main():
         plan.append(",".join(map(str,("end",role,*anchor))))
         plan.extend(",".join(map(str,("step",direction,x,y))) for _,direction,x,y in steps)
     (data/"alola-verdant-physical.txt").write_text("\n".join(plan)+"\n",encoding="ascii")
-    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6011:route,6032:cave}
+    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6011:route,6012:route3,6032:cave}
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -180,7 +204,7 @@ def main():
         final=tuple(contract["variants"][edition]["den_final"])
         totem=tuple(contract["variants"][edition]["totem"])
         ally=tuple(contract["variants"][edition]["ally"])
-        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,5,1,1,2,174,116,2,3,0)))
+        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,5,1,1,2,174,route_steps,3,3,2,8,0)))
         try:
             boot(game,case,phase,proof,local,1)
         except RuntimeError:
@@ -196,7 +220,8 @@ def main():
         print(f"{CASE} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
-                          "battles":5,"denials":5,"native_cave_steps":174,"native_route_steps":116,"native_warps":2,"blocked_probes":3,"native_sos_victories":1,
+                          "battles":5,"denials":5,"native_cave_steps":174,"native_route_steps":route_steps,"native_warps":3,"blocked_probes":3,
+                          "route3_refusals":2,"native_route3_steps":8,"native_sos_victories":1,
                           "native_normalium_granted":1,"prize_denials":2}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
@@ -205,7 +230,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
-        "terrain_tested":True,"native_qa_doors":2,"route_3_opened":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
+        "terrain_tested":True,"native_qa_doors":3,"route_3_opened_in_qa":True,"route_3_live_access":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)

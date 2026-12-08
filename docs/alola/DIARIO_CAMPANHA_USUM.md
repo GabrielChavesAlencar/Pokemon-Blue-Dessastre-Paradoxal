@@ -358,3 +358,9 @@ AL01ay aprovada no [Windows #48152632176](https://github.com/GabrielChavesAlenca
 ### AL01az — concluir a prova e voltar à Rota 2 com o cristal
 
 Junta os recortes já provados. Nas duas versões Ultra, caminha pela Rota 2, testa seu limite fechado para a Rota 3, entra em Verdant por evento temporário, percorre os cinco encontros no terreno composto, recebe um Normalium Z na bolsa e volta fisicamente à Rota 2 com o cristal. Não cria slots ou MapIDs, não monta Rota 3, não promete uma campanha distribuída e não substitui a validação posterior de derrota e persistência.
+
+AL01az aprovada no [Windows #48162065383](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48162065383) e no [controle #48162065597](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48162065597): por versão, 116 passos na Rota 2 e 174 em Verdant, duas transferências nativas, cinco batalhas e um Normalium Z mantido no retorno. 385 mapas-base preservados, zero saves, Rota 3 fechada.
+
+### AL01ba — acesso de QA à Rota 3 condicionado à vitória de Verdant
+
+Usa o limite norte distinto da entrada de Verdant. A passagem deve recusar antes da prova mesmo com a Rota 3 montada em QA e recusar um recibo estranho mesmo após o jogador receber o cristal. Só a mesma sessão que venceu a prova, recebeu o prêmio e voltou fisicamente ao posto pode criar a ação temporária para a Rota 3. Verifica a chegada e os oito primeiros passos até a bifurcação. O ensaio não instala o acesso na campanha, não abre Meadow, não inicia Hala, não faz retorno da Rota 3 nem grava save.
