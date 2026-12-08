@@ -1,0 +1,37 @@
+name: "Paldea A06c - Prova do Olivao de Cortondo"
+on:
+  push:
+    branches: [qa/mapid-paldea-a06c-cortondo-olive-test-gate]
+    paths:
+      - '.github/workflows/paldea-a06c-cortondo-olive-test-gate.yml'
+      - 'docs/paldea/A06C_CORTONDO_OLIVAO_GATE.md'
+      - 'qa/mapid_lab/paldea_a06c_cortondo_olive_test_gate.py'
+      - 'qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py'
+permissions:
+  contents: read
+jobs:
+  detached-cortondo-olive-test:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a06c_cortondo_olive_test_gate.py
+            /qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py
+      - name: Restringir o lote a quatro arquivos novos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 08f0128ab5bd06b2a276b06195468ebc81556a6f HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a06c-cortondo-olive-test-gate.yml' 'docs/paldea/A06C_CORTONDO_OLIVAO_GATE.md' 'qa/mapid_lab/paldea_a06c_cortondo_olive_test_gate.py' 'qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar gol, atalhos opcionais e recepcao
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A06C_OLIVE_GATE_OK olive_object_goal=true trainer_shortcuts_optional=true runtime=false'
