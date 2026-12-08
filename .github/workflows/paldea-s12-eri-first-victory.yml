@@ -1,0 +1,31 @@
+name: Paldea S12 first Eri victory source evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s12-eri-first-victory]
+    paths: ['.github/workflows/paldea-s12-eri-first-victory.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s12_eri_first_victory.py
+            /qa/mapid_lab/test_paldea_s12_eri_first_victory.py
+            /qa/mapid_lab/paldea_s11_caph_carmen_barrage.py
+            /qa/mapid_lab/test_paldea_s11_caph_carmen_barrage.py
+      - name: Check exact scope and first Eri roster and awards
+        shell: bash
+        run: |
+          git diff --name-status --no-renames c1eded23c3b0e95d4f90109a191dccae4c482091 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s12-eri-first-victory.yml' 'docs/paldea/S12_CAPH_ERI_PRIMEIRA_VITORIA.md' 'qa/mapid_lab/paldea_s12_eri_first_victory.py' 'qa/mapid_lab/test_paldea_s12_eri_first_victory.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s12_eri_first_victory test_paldea_s11_caph_carmen_barrage
+          test -z "$(git status --porcelain)"
