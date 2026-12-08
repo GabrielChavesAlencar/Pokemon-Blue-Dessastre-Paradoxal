@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "89284b7e423e50fda1c01667f655ea9f7b0f8fa5",
+      "date": "2026-12-08T16:32:44-03:00",
+      "title": "fix(unova): sincronizar duas dependências no BAT standalone (#502)",
+      "category": "Novidades"
+    },
+    {
       "sha": "7ca3e3419438c86a76ac7233bf4239cc270e5a11",
       "date": "2026-12-06T09:41:32-03:00",
       "title": "test(galar): add the sealed Route 5 geometry source (#497)",
