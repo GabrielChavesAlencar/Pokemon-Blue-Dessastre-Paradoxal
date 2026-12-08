@@ -1,7 +1,7 @@
 name: Kalos R16 - original IB02 Linux hash-only capture
 on:
   push:
-    branches: [qa/kalos-r16-ib02-linux-capture]
+    branches: [qa/kalos-r16-ib02-linux-preverified-cache]
     paths:
       - 'qa/mapid_lab/kalos_r16_ib02_linux_capture.py'
       - 'qa/mapid_lab/kalos_r16_ib02_readonly_attestation.py'
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source-only:
-    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-r16-ib02-linux-capture'
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-r16-ib02-linux-preverified-cache'
     runs-on: ubuntu-24.04
     timeout-minutes: 37
     steps:
@@ -22,6 +22,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             qa/mapid_lab/kalos_r16_ib02_linux_capture.py
+            qa/mapid_lab/kalos_r16_ib02_gen9_cache.py
             qa/mapid_lab/kalos_r16_ib02_readonly_attestation.py
             qa/mapid_lab/kalos_r16_existing_terrain_provenance.json
             scripts/regions/stage.py
@@ -41,11 +42,25 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
           scratch="$(mktemp -d "$RUNNER_TEMP/kalos-ib02-source-XXXXXX")"
-          mkdir "$scratch/adapter-bin" "$scratch/adapters"
-          ln -s "$(command -v bsdtar)" "$scratch/adapter-bin/tar"
-          export PATH="$scratch/adapter-bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          trap 'rm -rf -- "$scratch"' EXIT
+          mkdir -m 700 "$scratch/adapters" "$scratch/verified-inputs"
+          export PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
           portable=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/4259be61ba7efaca4a01e0e9033450122eec4a25/qa/mapid_lab
           get() { curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 30 --max-filesize 100000 "$1" -o "$2"; }
           get "$portable/android_integrated_sinnoh_source.py" "$scratch/adapters/linux_transport.py"
           get "$portable/sinnoh_lab_provenance.py" "$scratch/adapters/portable_classifier.py"
+          get 'https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/5628faf863739176cd5dc64218fc81d6bcfefc09/qa/mapid_lab/gen9_original_source_probe.py' "$scratch/adapters/gen9_source_probe.py"
+          test "$(git hash-object --no-filters "$scratch/adapters/gen9_source_probe.py")" = 75a4079c023026b084b4ef3b6b40c2a31fe486b5
+          env -u GH_TOKEN python3 -B -I - "$GITHUB_WORKSPACE/frozen-ib02-recipe" "$scratch" <<'PY'
+          from pathlib import Path
+          import runpy
+          import sys
+          recipe, scratch = map(Path, sys.argv[1:])
+          sys.path.insert(0, str(recipe.resolve(strict=True)))
+          probe = runpy.run_path(str(scratch / "adapters/gen9_source_probe.py"))
+          mode, origin, size = probe["fetch_original"](scratch / "verified-inputs/gen9-v3.3.3.rar")
+          if size != 56_750_233 or probe["GEN9_SHA256"] != "1a12e96a48f790ac082b06e119c3422b00e7a12e59d5de218a02d67331881e85":
+              raise ValueError("independent official Gen9 pin changed")
+          print(f"KALOS_IB02_OFFICIAL_GEN9_INPUT_VERIFIED mode={mode} origin={origin} bytes={size} sha256={probe['GEN9_SHA256']}", flush=True)
+          PY
           python3 -Bu qa/mapid_lab/kalos_r16_ib02_linux_capture.py "$scratch" "$scratch/adapters/linux_transport.py" "$scratch/adapters/portable_classifier.py"
