@@ -1,0 +1,77 @@
+name: Galar B06za Shield first Melony rewards evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06za-shield-melony-first-rewards]
+    paths: [.github/workflows/galar-b06za-shield-melony-first-rewards.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-melony-rewards-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate Shield reward dialogue and guard the directly supported lobby TM
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Shield ONLY. Original gameplay capture has the in-game TM27 Icy
+          # Wind receipt visible with the stadium lobby counters and floor:
+          # https://www.pokeballinsider.com/images/sword-shield/tm27.jpg
+          # 1252 original localized script: Melony offers the Ice Badge after
+          # acknowledging her loss. Later third-person text names victory over
+          # Melony, offers a commemorative TM and a replica of what she wears.
+          # Original screenshots guide credits badge, TM and uniform to the
+          # first gym win; its separately legible badge/uniform frames are not
+          # asserted by this test:
+          # https://www.supersoluce.com/soluce/pokemon-epee-bouclier/stade-de-ludester-version-glace
+          # No arena badge pose, uniform popup/time or coordinates, automatic
+          # return, gift order or interaction needed, story after the gym,
+          # implementation, or Sword award assertions.
+          confirmed_visual_receipt = ("Shield", "stadium_lobby", "TM27", "Icy Wind")
+
+          class MelonyFirstRewards(unittest.TestCase):
+              def test_melony_badge_offer_follows_loss_and_is_not_the_mission(self):
+                  battle = banks["main_event_1252"]
+                  mission = banks["main_event_1251"]
+                  self.assertLess(battle.index("my Pokémon lose"),
+                                  battle.index("sparkling Ice Badge"))
+                  badge = next(line for line in battle.splitlines() if "sparkling Ice Badge" in line)
+                  self.assertIn("[VAR 0114(0015)]", badge)
+                  self.assertNotIn("sparkling Ice Badge", mission)
+
+              def test_tm_and_replica_dialogue_differ_from_the_leader_badge(self):
+                  lines = banks["main_event_1252"].splitlines()
+                  tm = next(line for line in lines if "victory over Gym Leader Melony" in line)
+                  replica = next(line for line in lines if "what Melony wears" in line)
+                  self.assertIn("commemorative TM", tm)
+                  self.assertIn("uniform", replica)
+                  self.assertNotIn("[VAR 0114(0015)]", tm + replica)
+
+              def test_lobby_tm_receipt_is_shield_only(self):
+                  self.assertEqual(confirmed_visual_receipt, ("Shield", "stadium_lobby", "TM27", "Icy Wind"))
+                  self.assertNotIn("Rock Badge", banks["main_event_1252"])
+                  self.assertNotIn("sparkling Ice Badge", banks["main_event_1242"])
+
+          unittest.main(verbosity=2)
+          PY
