@@ -1,0 +1,124 @@
+name: "MapID Galar | B02a Magnolia sealed access"
+on:
+  push:
+    branches: [qa/mapid-galar-b02a-magnolia-sealed-access]
+    paths: ['.github/workflows/mapid-galar-b02a-magnolia-sealed-access.yml']
+permissions:
+  contents: read
+jobs:
+  approaches:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provar aproximações secas nos dois terrenos sem abrir a porta
+        env:
+          PYTHONPATH: qa/mapid_lab
+        run: |
+          python3 -B - <<'PY'
+          """Cross-map threshold proof, not a warp or original landing coordinates.
+
+          Original in-game stills: exterior route and kitchen scenes are separate,
+          https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=10
+          No manual door traversal, exact original coordinates, or return proved.
+          """
+          from collections import deque
+          from hashlib import sha256
+          import json
+          import unittest
+
+          import galar_magnolia_house as m
+          import galar_route02 as r
+
+          def read(name):
+              return json.loads((r.HERE / name).read_bytes())
+
+          def distance(a, b, walk):
+              if a not in walk or b not in walk:
+                  return None
+              q = deque([(a, 0)])
+              seen = {a}
+              while q:
+                  (x,y), n = q.popleft()
+                  if (x,y) == b:
+                      return n
+                  for p in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+                      if p in walk and p not in seen:
+                          seen.add(p)
+                          q.append((p,n+1))
+              return None
+
+          def layers(cells, size, at):
+              w,h = size
+              x,y = at
+              i = y*w+x
+              return tuple(cells[i+j*w*h] for j in range(3))
+
+          def threshold(approach, cap, direction, dry, hard):
+              return (approach in dry and cap in hard and cap not in dry and
+                      (approach[0]+direction[0], approach[1]+direction[1]) == cap)
+
+          OUT = ((42,12), (42,11), (0,-1))
+          IN = ((11,16), (11,17), (0,1))
+
+          def freeze(size, cells, slot, pin):
+              raw = r.map_bytes(*size, cells, slot)
+              data = r.loads(raw).attrs
+              assert sha256(raw).hexdigest() == pin, "mounted slot or authored bytes drifted"
+              assert data["@events"] == {} and data["@encounter_list"] == []
+
+          class MagnoliaThreshold(unittest.TestCase):
+              @classmethod
+              def setUpClass(cls):
+                  rd = read("galar_route02_layout.json")
+                  mr = read("galar_magnolia_house_layout.json")
+                  r.validate_ids(read("extended_registry.json"), read("galar_lab_candidate.json"))
+                  cols = read("galar_route02_source_roles.json")["roles"]
+                  ps, _, tags = ([0]*(max(map(int, cols))+1) for i in range(3))
+                  for t, (p, _, tag) in cols.items():
+                      ps[int(t)], tags[int(t)] = p, tag
+                  cls.rc, cls.by = r.geometry(rd)
+                  cls.land = r.actual_passage(cls.rc, cls.by, ps, tags)
+                  cols = read("galar_sonia_lab_source_roles.json")["roles"]
+                  fs = [0]*(max(map(int,cols))+1)
+                  for t, v in cols.items():
+                      fs[int(t)] = v[0]
+                  cls.mc, cls.indoor, cls.walls = m.passage(mr, fs)
+
+              def test_both_caps_in_correct_facing_and_actual_layers(self):
+                  self.assertEqual((OUT[0], OUT[1]), (tuple(r.MARKS["magnolia_approach"]), tuple(r.SEALED["magnolia_door"])))
+                  self.assertEqual((IN[0], IN[1]), (tuple(m.MARKS["entrance"]), tuple(m.SEALED["route_2_door"])))
+                  self.assertTrue(threshold(*OUT, self.land, self.by["M"]))
+                  self.assertTrue(threshold(*IN, self.indoor, self.walls))
+                  self.assertEqual(layers(self.rc, r.SIZE, OUT[1]), (808,1953,0))
+                  self.assertEqual(layers(self.mc, m.SIZE, IN[1]), (542,0,0))
+                  self.assertEqual(layers(self.mc, m.SIZE, IN[0]), (1246,0,0))
+                  for (a,b,d),dry,hard in ((OUT,self.land,self.by["M"]),(IN,self.indoor,self.walls)):
+                      with self.subTest(a=a):
+                          self.assertFalse(threshold(a,b,(d[0],-d[1]),dry,hard))
+                          self.assertFalse(threshold(a,b,d,dry | {b},hard))
+                  self.assertFalse(threshold(*IN, self.land, self.by["M"]))
+
+              def test_local_roundtrips_do_not_step_over_caps(self):
+                  trail = self.by["P"] | self.by["H"] | self.by["Q"]
+                  self.assertLessEqual(trail, self.land)
+                  for a,b,dry,n in (((42,21),OUT[0],trail,9), ((8,40),OUT[0],trail,62),
+                                   (IN[0],(11,13),self.indoor,3)):
+                      with self.subTest(a=a,b=b):
+                          self.assertEqual((distance(a,b,dry),distance(b,a,dry)),(n,n))
+                  self.assertIsNone(distance((8,40),OUT[0],trail - self.by["H"]))
+                  self.assertIsNone(distance(OUT[0],OUT[1],self.land))
+                  self.assertIsNone(distance(IN[0],IN[1],self.indoor))
+
+              def test_both_original_serializations_empty(self):
+                  freeze(r.SIZE,self.rc,1,"61cc131c41f13ec85267b3395e7bebee53d287f94a9f076fb8a29900e46c6459")
+                  freeze(m.SIZE,self.mc,3,"c7ce3ebe42a23e0c1b5f89a09e38a5cc107ee836003871b83809976bba9b332b")
+
+          suite = unittest.defaultTestLoader.loadTestsFromTestCase(MagnoliaThreshold)
+          if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
+              raise SystemExit(1)
+          print("MAPID_GALAR_B02A_MAGNOLIA_SEALED_ACCESS_OK exterior=9/62 interior=3 directions=local caps_open=0 events=0 native=0")
+          PY
