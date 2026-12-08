@@ -35,7 +35,11 @@ class TestMeasuredTransferRecovery(unittest.TestCase):
         b = fixture.f.base
         nonce = b.owner["nonce"]
         old = seal_merged_archive(rebind_exact_archive((b.root/cr.ARCHIVE).read_bytes(),nonce),nonce)
-        imports = {p:cr.record(p.encode()) for p in PATHS}
+        for p in PATHS:
+            if p not in fixture.f.transport:
+                b.put(p, ("fixture regional " + p).encode())
+                fixture.f.transport[p] = cr.record((b.root/p).read_bytes())
+        imports = {p:fixture.f.transport[p] for p in PATHS}
         initial, archive = patch_regional_archive(b.source,dict(b.owner,compiler=cr.record(old)),old,imports)
         token = hand.scope_bytes(initial)
         owner_blob = cr.canonical_json(initial)
@@ -144,6 +148,7 @@ class TestMeasuredTransferRecovery(unittest.TestCase):
             self.assertEqual(raw,(Path(__file__).parent/n).read_bytes())
         self.assertIn("resume_prepared=True",bundle.RUNNER)
         self.assertIn('retry = sys.modules[package + "android_native_keep_transfers_retry"]',bundle.RUNNER)
+        self.assertIn("launcher.export_manual_candidate=refuse_unverified_export",bundle.RUNNER)
         self.assertNotIn("RECEIPT.write",bundle.RUNNER)
         with tempfile.TemporaryDirectory() as t:
             bundle.materialize_patch(Path(t))

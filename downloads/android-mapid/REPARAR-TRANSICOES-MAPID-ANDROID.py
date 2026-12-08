@@ -4519,7 +4519,6 @@ module_names = (
     "android_joiplay_controller_retry_io",
     "android_joiplay_controller_retry_plan",
     "android_joiplay_controller_retry_session",
-    "android_joiplay_controller_retry_launcher",
     "android_integrated_termux_launcher",
     "android_integrated_compile_boundary",
     "android_compiler_output_receipt",
@@ -4548,7 +4547,6 @@ for fullname, expected in expected_files.items():
     if Path(module.__file__).resolve() != expected:
         raise SystemExit("A versão antiga de um módulo foi recusada: " + fullname)
 launcher = sys.modules[package + "android_integrated_termux_launcher"]
-export = sys.modules[package + "android_joiplay_controller_retry_launcher"]
 retry = sys.modules[package + "android_native_keep_transfers_retry"]
 receipt = sys.modules[package + "android_integrated_compile_receipt"]
 
@@ -4566,7 +4564,9 @@ def repair(stage, download, session, scratch, source, owner):
     return latest
 
 launcher.recover_existing_json=repair
-launcher.export_manual_candidate=export.candidate
+def refuse_unverified_export(*args):
+    raise ValueError("Compile concluído. Use o verificador regional separado para criar a edição de teste.")
+launcher.export_manual_candidate=refuse_unverified_export
 launcher.main(rev, bootstrap_protocol=1, project_cache=Path(project),
               resume_prepared=True, recover_joiplay_json=True)
 '''
