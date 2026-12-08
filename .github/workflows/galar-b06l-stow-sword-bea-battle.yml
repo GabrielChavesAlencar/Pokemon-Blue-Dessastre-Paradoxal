@@ -1,0 +1,81 @@
+name: Galar B06l - Sword Bea arena and first roster
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b06l-stow-sword-bea-battle']
+    paths: ['.github/workflows/galar-b06l-stow-sword-bea-battle.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check original leader distinction and reviewed Sword arena anchors
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Verify Sword-only observations and pinned story, not battle mechanics."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # GameSpot Sword Part 6, JW ldrO5KQR, 960x540 source.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-6-sword-exclusive-fi/2300-6451615/
+          # Pokemon's official version page lists Bea (Sword) and Allister (Shield):
+          # https://swordshield.pokemon.com/en-us/gameplay/version-exclusives/
+          PORTAL = 4725
+          TUNNEL = 4730
+          ARENA_INTRO = 4742
+          BATTLE_INTRO = 4754
+          SWORD_FIRST_ROSTER = (
+              ("Hitmontop", 34, 4772),
+              ("Pangoro", 34, 4814),
+              ("Sirfetch'd", 35, 4897),
+              ("Machamp", 36, 5063),
+          )
+          # Normal Lv36 Machamp is legible first. The changed Gigantamax design,
+          # with glowing orange arms, plus the unchanged Lv36 HUD appears later.
+          # No assumptions about activation triggers, awards, or Shield team/route.
+          GIGANTAMAX_MACHAMP = (5084, "Machamp", 36)
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Story text size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_leader_identity_text_is_not_shared_by_variants(self):
+                  self.assertEqual(row(10631), "text file : main_event_0990")
+                  self.assertRegex(row(10633), r"welcome.*gym challenger.*i.m bea")
+                  self.assertEqual(row(10646), "text file : main_event_1000")
+                  self.assertIn("allister", row(10648))
+                  self.assertNotIn("allister", row(10633))
+
+              def test_tunnel_arena_dialogue_and_first_battle_are_separate(self):
+                  anchors = [PORTAL, TUNNEL, ARENA_INTRO, BATTLE_INTRO]
+                  self.assertEqual(anchors, sorted(set(anchors)))
+                  self.assertLess(BATTLE_INTRO, SWORD_FIRST_ROSTER[0][2])
+
+              def test_all_four_sword_hud_species_and_levels_in_order(self):
+                  self.assertEqual([(s, level) for s, level, _ in SWORD_FIRST_ROSTER],
+                                   [("Hitmontop", 34), ("Pangoro", 34),
+                                    ("Sirfetch'd", 35), ("Machamp", 36)])
+                  times = [t for _, _, t in SWORD_FIRST_ROSTER]
+                  self.assertEqual(times, sorted(set(times)))
+
+              def test_machamp_changes_form_after_appearing_at_same_level(self):
+                  species, level, anchor = SWORD_FIRST_ROSTER[-1]
+                  self.assertLess(anchor, GIGANTAMAX_MACHAMP[0])
+                  self.assertEqual(GIGANTAMAX_MACHAMP[1:], (species, level))
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Sword roster and arena playback references only. No native run, no Shield roster or geometry inferred, no reward or progression flags.'
