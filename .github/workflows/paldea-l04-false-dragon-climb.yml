@@ -1,0 +1,35 @@
+name: Paldea L04 False Dragon Climb evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-l04-false-dragon-climb]
+    paths: ['.github/workflows/paldea-l04-false-dragon-climb.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_l04_false_dragon_climb.py
+            /qa/mapid_lab/test_paldea_l04_false_dragon_climb.py
+            /qa/mapid_lab/paldea_l03_quaking_earth_glide.py
+            /qa/mapid_lab/test_paldea_l03_quaking_earth_glide.py
+            /qa/mapid_lab/paldea_l02_witnessed_titan_abilities.py
+            /qa/mapid_lab/test_paldea_l02_witnessed_titan_abilities.py
+            /qa/mapid_lab/paldea_l01_klawf_first_titan.py
+            /qa/mapid_lab/test_paldea_l01_klawf_first_titan.py
+      - name: Check exact changed scope and test primary comparisons
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 500d548158df2467f115c89486077f0d1f358f75 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-l04-false-dragon-climb.yml' 'docs/paldea/L04_FALSE_DRAGON_CLIMB.md' 'qa/mapid_lab/paldea_l04_false_dragon_climb.py' 'qa/mapid_lab/test_paldea_l04_false_dragon_climb.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_l01_klawf_first_titan test_paldea_l02_witnessed_titan_abilities test_paldea_l03_quaking_earth_glide test_paldea_l04_false_dragon_climb
+          test -z "$(git status --porcelain)"
