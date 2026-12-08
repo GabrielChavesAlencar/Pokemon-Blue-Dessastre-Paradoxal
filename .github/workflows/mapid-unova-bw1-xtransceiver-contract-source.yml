@@ -1,0 +1,24 @@
+name: Unova - contrato isolado do Xtransceiver BW1
+on:
+  push:
+    branches: [qa/mapid-unova-route2-bw1-source]
+    paths:
+      - '.github/workflows/mapid-unova-bw1-xtransceiver-contract-source.yml'
+      - 'qa/mapid_lab/unova_bw1_xtransceiver_contract.py'
+permissions:
+  contents: read
+jobs:
+  evidence-and-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar uma entrega declarativa sem outorgar progresso ou instalar
+        run: |
+          python qa/mapid_lab/unova_bw1_xtransceiver_contract.py
+          git diff --exit-code
