@@ -262,3 +262,9 @@ AL01ak aprovada no [Windows #48057650099](https://github.com/GabrielChavesAlenca
 ### AL01al — amarrar o 1F, pátio e 2F da Escola sem reservar IDs
 
 A regra de espaço usa o [contrato USUM já conferido](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/faa3d921eb323b6420fa4e9b81ae5df12fb9d13b/qa/mapid_lab/alola_school_usum_contract.py) e o progresso de batalhas já testado. Entrada lateral dá acesso a Mia no 1F; Joseph fica bloqueado no pátio até as três vitórias; somente o anúncio após os quatro alunos permite entrada frontal e escada ao 2F. Emily usa o contra-inicial correto das três opções. O retorno pelas escadas e frente, derrota/revanche, autoria de evento e porta duplicada são verificados em fonte. Não fixa lado cardeal do original, não monta os interiores nem cria MapIDs. Para ligar os andares ao jogo ainda é preciso resolver sua alocação e verificar portas físicas. A evolução de Nebby/Ilima que não depende dos andares continua elegível.
+
+AL01al aprovada no [Actions #48067910861](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48067910861): **177 verificações** do contrato espacial dos três iniciais, incluindo acesso lateral, Mia no 1F, Joseph no pátio, anúncio, escada e Emily no 2F. Nenhuma montagem, reserva ou abertura no motor. Os MapIDs dos andares continuam sem aprovação; o trabalho independente segue em Mahalo.
+
+### AL01am — coreografia do resgate de Nebby após batalha nativa em Mahalo neutra
+
+Reusa Hau e o Spearow nível 4 do ramo. Depois da vitória, o ensaio tenta três ações de chacoalhar a tela pelo intérprete, o passo de proteção do jogador e os movimentos de posição dos atores neutros de Nebby e Tapu Koko. Exige identidade do evento, sequência, nega resgate antecipado ou repetido e verifica que a bolsa ficou intacta. Não é a animação final da ponte, não monta Plank Bridge, não entrega a pedra e não liga o relato de Iki nem salva.
