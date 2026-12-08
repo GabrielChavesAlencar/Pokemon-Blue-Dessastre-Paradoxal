@@ -1,0 +1,32 @@
+name: Galar B08z - Distinguish the original Wyndon clerk text banks
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08z-wyndon-qualified-text]
+    paths:
+      - 'qa/mapid_lab/galar_b08z_wyndon_qualified_text.py'
+      - 'qa/mapid_lab/galar_b08y_wyndon_clerk_action.json'
+      - '.github/workflows/mapid-galar-b08z-wyndon-qualified-text.yml'
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08z-wyndon-qualified-text'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/galar_b08z_wyndon_qualified_text.py
+            qa/mapid_lab/galar_b08y_wyndon_clerk_action.json
+          sparse-checkout-cone-mode: false
+      - name: Compare exact text group provenance without staging game data
+        shell: bash
+        run: |
+          set -euo pipefail
+          path="$(mktemp "$RUNNER_TEMP/wyndon-text-XXXXXX")"
+          trap 'rm -f "$path"' EXIT
+          curl --proto '=https' -fsSL --retry 2 --max-time 45 --max-filesize 1000000 \
+            'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$path"
+          python -B qa/mapid_lab/galar_b08z_wyndon_qualified_text.py "$path"
