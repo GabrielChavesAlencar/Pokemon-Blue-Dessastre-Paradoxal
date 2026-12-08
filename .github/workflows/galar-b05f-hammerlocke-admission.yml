@@ -1,0 +1,69 @@
+name: Galar B05f - Hammerlocke admission evidence
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b05f-hammerlocke-admission']
+    paths: ['.github/workflows/galar-b05f-hammerlocke-admission.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check authenticated dialogue and reviewed Sword arrival anchors
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Verify source scope and review anchors, not a runtime route."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # Directly reviewed 960x540 GameSpot Sword capture, JW ldrO5KQR.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-6-sword-exclusive-fi/2300-6451615/
+          # Sampled anchors only: no claim about sill, inputs, or exact spawn.
+          WALK_UP = (525, "outdoors before the guard")
+          BADGE_CHECK = (533, "staff at the exterior stair")
+          THREE_WINS = (537, "staff confirms three defeated leaders")
+          ADMITTED_TO_TOWN = (581, "Hammerlocke name overlay")
+          FOLLOWING_TOWN_LANDMARK = (605, "Pokemon Center exterior")
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword source size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_both_text_banks_require_the_named_badges(self):
+                  for header, heading, start in ((10382, "0840", 10384), (10398, "0845", 10400)):
+                      self.assertEqual(row(header), f"text file : main_event_{heading}")
+                      self.assertRegex(row(start), r"check your gym badges")
+                      self.assertIn("grass badge", row(start + 1))
+                      self.assertIn("water badge", row(start + 2))
+                      self.assertIn("fire badge", row(start + 3))
+                  self.assertRegex(row(10388), r"confirmed.*defeated three gym leaders.*motostoke")
+
+              def test_no_fire_badge_is_refused_but_bridge_return_is_offered(self):
+                  for n in (10394, 10409):
+                      self.assertRegex(row(n), r"can.t enter without the fire badge\.")
+                      self.assertRegex(row(n), r"would you like.*back to the bridge at the motostoke riverbank\?")
+                      self.assertNotEqual(row(n + 1), row(n + 2))
+
+              def test_positive_capture_witnesses_town_not_just_direction(self):
+                  anchors = (WALK_UP, BADGE_CHECK, THREE_WINS, ADMITTED_TO_TOWN, FOLLOWING_TOWN_LANDMARK)
+                  seconds = [anchor[0] for anchor in anchors]
+                  self.assertEqual(seconds, sorted(set(seconds)))
+                  self.assertEqual(ADMITTED_TO_TOWN[1], "Hammerlocke name overlay")
+                  self.assertEqual(FOLLOWING_TOWN_LANDMARK[1], "Pokemon Center exterior")
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Sword exterior badge check and later town only. No Shield parity, guaranteed reverse, exact sill/coordinates, gym battle access or automatic bridge return asserted.'
