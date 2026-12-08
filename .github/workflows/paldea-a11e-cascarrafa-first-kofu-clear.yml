@@ -1,0 +1,36 @@
+name: "Paldea A11e - Cascarrafa first Kofu victory source"
+on:
+  push:
+    branches: [qa/mapid-paldea-a11e-cascarrafa-first-kofu-clear]
+    paths:
+      - '.github/workflows/paldea-a11e-cascarrafa-first-kofu-clear.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Restrict to four new QA files
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          diff -u <(printf 'A\t%s\n' 'qa/mapid_lab/paldea_a11e_cascarrafa_first_kofu_clear.py' 'qa/mapid_lab/test_paldea_a11e_cascarrafa_first_kofu_clear.py' 'docs/paldea/A11E_CASCARRAFA_PRIMEIRA_VITORIA_KOFU.md' '.github/workflows/paldea-a11e-cascarrafa-first-kofu-clear.yml' | sort) <(git diff --name-status --no-renames 70847c2f1b2d0327bbc8a1cb0292eaaee84a8718 HEAD | sort)
+      - name: Regress Kofu entry and compare the first victory sequence
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a11c_kofu_tutorial.py
+          python3 -B qa/mapid_lab/test_paldea_a11d_cascarrafa_first_kofu.py
+          python3 -B qa/mapid_lab/test_paldea_a11e_cascarrafa_first_kofu_clear.py
+          test -z "$(git status --porcelain)"
