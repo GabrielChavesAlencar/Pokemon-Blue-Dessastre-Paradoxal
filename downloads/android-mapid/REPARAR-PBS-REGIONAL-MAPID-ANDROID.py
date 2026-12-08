@@ -342,7 +342,7 @@ PATCHES = {
         "b21waWxlciBkaWQgbm90IGZpbmlzaCIgdW5sZXNzIHJlZ2lvbmFsX3Byb3ZlbgogICAgcmVnaW9uYWxfY29tcGlsZV9hY3Rp"
         "dmUgPSBmYWxzZQonJycKICAgIHJldHVybiBwcmUsIHBvc3QK"
     ),
-    "android_joiplay_digest_retry_session.py": ("c32c8bd7dac1d5c2f3d23dd87e2d0aecfe12a268",
+    "android_joiplay_digest_retry_session.py": ("09943cc1f001ebcbc21f04358c08b30b482318b7",
         "IiIiQXBwbHkgdGhlIHN0YW5kYWxvbmUgRGlnZXN0IHRyYW5zYWN0aW9uIGluIG9ubHkgaXRzIGxlYXNlZCBjb21waWxlIGNv"
         "cHkuIiIiCmltcG9ydCBiYXNlNjQKaW1wb3J0IGpzb24KaW1wb3J0IG9zCgpmcm9tIHFhLm1hcGlkX2xhYi5hbmRyb2lkX2Nv"
         "bXBpbGVyX291dHB1dF9yZWNlaXB0IGltcG9ydCBNQVhfQllURVMsIE1BWF9UT1RBTApmcm9tIHFhLm1hcGlkX2xhYi5hbmRy"
@@ -440,7 +440,7 @@ PATCHES = {
         "ZD1qZiwgZHN0X2Rpcl9mZD1qZikKICAgICAgICAgICAgICAgICAgICBzeW5jX2RpcihqZikKICAgICAgICAgICAgICAgIGZp"
         "bmFsbHk6CiAgICAgICAgICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgICAgICAgICBvcy51bmxpbmsodGVtcCwg"
         "ZGlyX2ZkPWpmKQogICAgICAgICAgICAgICAgICAgIGV4Y2VwdCBGaWxlTm90Rm91bmRFcnJvcjoKICAgICAgICAgICAgICAg"
-        "ICAgICAgICAgcGFzcwogICAgICAgICAgICByZXF1aXJlKHJlYWRfZXF1YWwoamYsIExFQVNFLCBNQVhfQ0hFQ0tQT0lOVClb"
+        "ICAgICAgICAgcGFzcwogICAgICAgICAgICByZXF1aXJlKHJlYWRfZXF1YWwoamYsIGxlYXNlLCBNQVhfQ0hFQ0tQT0lOVClb"
         "MF0gPT0gZHVyYWJsZSwgInJldHJ5IGV2aWRlbmNlIHJlYWRiYWNrIGRpZmZlcnMiKQogICAgICAgICAgICByb290cyA9IGRp"
         "Y3QocHJpdmF0ZT1zcmMsIHB1YmxpYz1wdWIsIGpvdXJuYWw9amYpCiAgICAgICAgICAgIG9ic2VydmVkID0geyhsb2Msb3Au"
         "cGF0aCk6cmVhZChyb290c1tsb2NdLG9wLnBhdGgpIGZvciBsb2Msb3AgaW4gc3RlcHN9CiAgICAgICAgICAgIHRvZG8gPSBw"
