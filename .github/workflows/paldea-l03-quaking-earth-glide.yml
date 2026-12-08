@@ -1,0 +1,33 @@
+name: Paldea L03 Quaking Earth Glide evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-l03-quaking-earth-glide]
+    paths: ['.github/workflows/paldea-l03-quaking-earth-glide.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_l03_quaking_earth_glide.py
+            /qa/mapid_lab/test_paldea_l03_quaking_earth_glide.py
+            /qa/mapid_lab/paldea_l02_witnessed_titan_abilities.py
+            /qa/mapid_lab/test_paldea_l02_witnessed_titan_abilities.py
+            /qa/mapid_lab/paldea_l01_klawf_first_titan.py
+            /qa/mapid_lab/test_paldea_l01_klawf_first_titan.py
+      - name: Check exact changed scope and test primary comparisons
+        shell: bash
+        run: |
+          git diff --name-status --no-renames ec8a1f8814a06287774f98d0b14af99f22b013c3 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-l03-quaking-earth-glide.yml' 'docs/paldea/L03_TITA_ASADO_GLIDE_DUAS_EDICOES.md' 'qa/mapid_lab/paldea_l03_quaking_earth_glide.py' 'qa/mapid_lab/test_paldea_l03_quaking_earth_glide.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_l01_klawf_first_titan test_paldea_l02_witnessed_titan_abilities test_paldea_l03_quaking_earth_glide
+          test -z "$(git status --porcelain)"
