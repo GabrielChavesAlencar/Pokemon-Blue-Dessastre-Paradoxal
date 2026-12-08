@@ -97,3 +97,96 @@ class DigestRetry(TestCase):
         ):
             with self.assertRaises(ValueError):
                 stopped_after_geography(stage, error, receipt, output, engine)
+
+
+    def test_disk_retry_survives_interruption_without_touching_saves(self):
+        import os
+        import re
+        import shutil
+        from unittest.mock import patch
+        from qa.mapid_lab import android_compiler_output_receipt as emitter
+        from qa.mapid_lab import android_integrated_compile_handoff as hand
+        from qa.mapid_lab import android_integrated_compile_receipt as cr
+        from qa.mapid_lab.android_integrated_no_json_upgrade import handoff
+        from qa.mapid_lab.android_integrated_no_json_session import scoped_identity
+        from qa.mapid_lab.android_joiplay_digest_retry_transaction import MAPS
+        from qa.mapid_lab.android_joiplay_digest_retry_session import migrate
+        from qa.mapid_lab.test_android_compiler_output_receipt import sample
+
+        render = emitter.render_output_attestation
+
+        def historic(*args):
+            body = render(*args).removeprefix(emitter.PORTABLE_SHA256_RUBY)
+            return '      require "digest"\n' + re.sub(
+                r'make_sha256.call.update\((.*)\)\.hexdigest', r'Digest::SHA256.hexdigest(\1)', body
+            ).replace("sha = make_sha256.call", "sha = Digest::SHA256.new")
+
+        fixture = OwnedCompilerV2()
+        self.addCleanup(fixture.doCleanups)
+        with patch.object(emitter,"render_output_attestation",historic):
+            fixture.setUp()
+        b = fixture.f.base
+        nonce = b.owner["nonce"]
+        old = seal_merged_archive(rebind_exact_archive((b.root/ARCHIVE).read_bytes(),nonce),nonce)
+        initial = dict(b.owner,compiler=record(old))
+        token = hand.scope_bytes(initial)
+        cr_blob = cr.canonical_json(initial)
+        b.put(ARCHIVE,old)
+        b.put(cr.OWNER,cr_blob)
+        ledger = dict(fixture.f.transport, **{ARCHIVE:record(old),cr.OWNER:record(cr_blob)})
+        b.put(HANDOFF,handoff(initial,ledger))
+        for rel in (cr.RECEIPT,cr.OUTPUT):
+            (b.root/rel).unlink()
+        b.put(cr.STAGE,b"geography")
+        b.put(cr.ERROR, b"Section404:86:in \x60mainFunctionDebug': uninitialized constant Digest (NameError)\n"
+                        b"\tfrom Section404:20:in \x60mainFunction'\n")
+        for p in emitter.PAIR:
+            b.put(p,sample(p))
+        (b.root/cr.ENGINE_REQUEST).unlink(missing_ok=True)
+
+        download = b.space/"Download"
+        download.mkdir()
+        public = download/b.root.name
+        shutil.move(b.root,public)
+        private = b.space/"private"/public.name
+        private.mkdir(parents=True)
+        for p,meta in ledger.items():
+            if p == cr.ENGINE_REQUEST:
+                raw = b"compile"
+            elif p in MAPS:
+                raw = b.files[p]
+            elif p == "Data/types.dat":
+                raw = sample(p)
+            else:
+                raw = (public/p).read_bytes()
+            self.assertEqual(record(raw),meta,p)
+            (private/p).parent.mkdir(parents=True,exist_ok=True)
+            (private/p).write_bytes(raw)
+
+        state_parent = b.space/"state"
+        state_parent.mkdir(mode=0o700)
+        with hand.absolute_dir(private) as src, hand.absolute_dir(download) as root, \
+                hand.absolute_dir(public) as pub, hand.private_lock(state_parent,nonce) as jf:
+            state = dict(schema=1,inventory=record(cr.canonical_json(ledger))["sha256"],
+                         next=len(hand.order(ledger)),current=None,**scoped_identity(src,root,pub))
+            hand.state_write(jf,state)
+        protected = public/b.save
+        snapshot = protected.read_bytes()
+
+        def interrupt(location,path):
+            if location == "private" and path == ARCHIVE:
+                raise InterruptedError("fixture power loss")
+        opts = dict(source=b.source,owner=initial)
+        with self.assertRaises(InterruptedError):
+            migrate(private,download,state_parent,checkpoint=interrupt,**opts)
+        self.assertFalse((public/REQUEST).exists())
+        self.assertTrue(migrate(private,download,state_parent,**opts))
+        self.assertEqual((public/REQUEST).read_bytes(),token)
+        self.assertEqual((public/cr.ENGINE_REQUEST).read_bytes(),b"compile")
+        self.assertFalse((public/cr.ERROR).exists())
+        self.assertEqual(protected.read_bytes(),snapshot)
+        for p in MAPS:
+            self.assertEqual((public/p).read_bytes(),b.files[p])
+        import json
+        opts["owner"] = json.loads((private/cr.OWNER).read_bytes())
+        self.assertFalse(migrate(private,download,state_parent,**opts))
