@@ -268,3 +268,9 @@ AL01al aprovada no [Actions #48067910861](https://github.com/GabrielChavesAlenca
 ### AL01am — coreografia do resgate de Nebby após batalha nativa em Mahalo neutra
 
 Reusa Hau e o Spearow nível 4 do ramo. Depois da vitória, o ensaio tenta três ações de chacoalhar a tela pelo intérprete, o passo de proteção do jogador e os movimentos de posição dos atores neutros de Nebby e Tapu Koko. Exige identidade do evento, sequência, nega resgate antecipado ou repetido e verifica que a bolsa ficou intacta. Não é a animação final da ponte, não monta Plank Bridge, não entrega a pedra e não liga o relato de Iki nem salva.
+
+AL01am aprovada no [Windows #48070797195](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48070797195): duas batalhas nativas (Hau e Spearow Lv. 4), seis ações da coreografia, três comandos de tremor e quatro travessias de ensaio. Sem pedra, ponte, save ou animação final. [Controle #48070797211](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48070797211) aprovado.
+
+### AL01an — comprovar entrega única e relato a Hala em terreno neutro
+
+Após as seis ações, Lillie tenta a entrega da Sparkling Stone pela bolsa do motor; a segunda interação é recusada. O teste atravessa de volta de Mahalo a Iki e exige um novo evento de Lillie diante de um ator Hala distinto. O relato repetido não conta. Se a pedra não existir na base compilada, a definição temporária é só em memória da cópia e registrada no recibo; nenhum PBS, catálogo publicado, ícone ou save é alterado. O trecho não monta a ponte, não prova a topologia final de Iki e não inicia o festival ou a Grande Prova.
