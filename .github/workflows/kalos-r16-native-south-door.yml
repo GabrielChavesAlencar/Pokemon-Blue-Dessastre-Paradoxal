@@ -1,0 +1,34 @@
+name: Kalos R16 - authentic authored South Hotel native commands
+on:
+  push:
+    branches: [qa/kalos-r16-native-south-door]
+    paths:
+      - 'qa/mapid_lab/kalos_r16_native_south_door.py'
+      - 'qa/mapid_lab/kalos_r16_native_strength_roundtrip.py'
+      - '.github/workflows/kalos-r16-native-south-door.yml'
+permissions:
+  contents: read
+jobs:
+  native-command-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/kalos-r16-native-south-door'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Verify authored event pages and native post-Strength transfer
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/kalos-south-native-XXXXXX")"
+          project=https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal
+          decades=https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          get() { curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 45 --max-filesize 2500000 "$1" -o "$tmp/$2"; }
+          get "$decades/Data/Scripts.rxdata" Scripts.rxdata
+          get "$project/3862e9c9ef47eb53723481095e2d80daf78d56ab/qa/mapid_lab/kalos_r16_south_dry_transit.py" authored-qa.py
+          python3 -B -m qa.mapid_lab.kalos_r16_native_south_door "$tmp/Scripts.rxdata" "$tmp/authored-qa.py"
