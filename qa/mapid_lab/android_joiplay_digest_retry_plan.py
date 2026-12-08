@@ -47,7 +47,7 @@ def upgrade_archive(source, owner, raw):
     new = render_output_attestation(owner["nonce"], owner["scope_digest"], owner["before_outputs"])
     require(new.startswith(PORTABLE_SHA256_RUBY), "portable receipt boundary is absent")
     before = json.dumps(canonical_json(owner["before_outputs"]).decode("ascii"), ensure_ascii=True)
-    historical = ('      require "digest"\n' + new[len(PORTABLE_SHA256_RUBY):]
+    historical = ('      require "digest"\n' + new[len(PORTABLE_SHA256_RUBY):].removeprefix("\n")
                   .replace(f"make_sha256.call.update({before}).hexdigest", f"Digest::SHA256.hexdigest({before})")
                   .replace("sha = make_sha256.call", "sha = Digest::SHA256.new"))
     old = historical.encode("utf-8")
