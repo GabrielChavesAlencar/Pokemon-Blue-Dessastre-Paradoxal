@@ -1,7 +1,9 @@
-"""Hosted-only AL01bc: prove live Recon contact on the certified AL01bb corridor."""
+"""Hosted-only AL01bd: play the sealed Recon duel and retry in both variants."""
 from collections import deque
 import hashlib
 import json
+import re
+from urllib.request import urlopen
 import os
 from pathlib import Path
 import subprocess
@@ -20,6 +22,7 @@ BRANCH = "refs/heads/qa/mapid-alola-campaign-unified"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 MARKER = "ALOLA_AL01BB_NATIVE_FORK_MEADOW_SEAWARD_ROUNDTRIP_OK"
 CONTACT_MARKER = "ALOLA_AL01BC_NATIVE_RECON_CONTACT_OK"
+BATTLE_MARKER = "ALOLA_AL01BD_NATIVE_RECON_FURFROU_RETRY_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -89,6 +92,41 @@ def neutral_sprite(p):
         f.write(chunk(b"IEND",b""))
 
 
+def sha256_file(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def stage_recon_moves(game):
+    # Exact four reviewed Essentials records; retain all other stock records.
+    url = "https://raw.githubusercontent.com/Maruno17/pokemon-essentials/v21.1/PBS/moves.txt"
+    with urlopen(url,timeout=30) as response:
+        canonical = response.read(3_000_001)
+    digest = hashlib.sha1(f"blob {len(canonical)}\0".encode()+canonical).hexdigest()
+    need(len(canonical)<=3_000_000 and digest=="0ee30413bb020096662ba68feeb1a06f1b942b2a",
+         "official move data failed its recorded pin")
+    canonical = canonical.decode("utf-8-sig").replace("\r\n","\n")
+    path = game/"PBS/moves.txt"
+    raw = path.read_bytes()
+    text = raw.decode("utf-8-sig").replace("\r\n","\n")
+    if not text.endswith("\n"):
+        text+="\n"
+    for move,fn in (("GROWL","LowerTargetAttack1"),("SANDATTACK","LowerTargetAccuracy1"),
+                    ("BABYDOLLEYES","LowerTargetAttack1"),("HEADBUTT","FlinchTarget")):
+        pattern = re.compile(r"(?ms)^\["+move+r"\][ \t]*(?:#[^\n]*)?\n.*?(?=^\[|\Z)")
+        match=pattern.findall(canonical)
+        need(len(match)==1 and f"FunctionCode = {fn}" in match[0],"unexpected reference move")
+        if move=="SANDATTACK":
+            need("Category = Status" in match[0] and "Power =" not in match[0],"wrong Sand Attack source")
+        text, count=pattern.subn(lambda _: match[0],text)
+        need(count==1,"move absent or duplicated in disposable PBS")
+    path.write_bytes((b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"")+text.encode("utf8"))
+    compile_request=game/"Data/blue-compile-request.txt"
+    if not compile_request.exists():
+        with compile_request.open("xb") as f:
+            f.write(b"AL01bd disposable PBS refresh\n")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main():
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -117,6 +155,10 @@ def main():
     with (data/witness.name).open("xb") as f:
         f.write(witness.read_bytes())
     neutral_sprite(game/"Graphics/Characters/AlolaNeutralReconQA.png")
+    battle = Path(__file__).with_name("alola_seaward_recon_battle_native.rb")
+    with (data/battle.name).open("xb") as f:
+        f.write(battle.read_bytes())
+    moves_sha = stage_recon_moves(game)
 
     original = observer.read_text(encoding="utf8")
     def once(source, before, after):
@@ -154,7 +196,7 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\n',encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
@@ -172,15 +214,20 @@ def main():
     contact = (data/"blue-alola-recon-contact-pass.txt").read_text(encoding="ascii").split(",")
     need(contact==[base[0],CONTACT_MARKER,"Dulse","Zossie","Soliera","Phyco","58","4","2","0"],
          "wrong native contact receipt")
-    evidence.update(marker=CONTACT_MARKER,prior_fork_marker=MARKER,recon_walk_steps=58,
+    duel=(data/"blue-alola-recon-battle-pass.txt").read_text(encoding="ascii").split(",")
+    need(duel==[base[0],BATTLE_MARKER,"Dulse","2","1","Soliera","2","1","2","0"],
+         "wrong native Recon duel receipt")
+    need(sha256_file(game/"PBS/moves.txt")==moves_sha,"disposable PBS changed during runtime")
+    evidence.update(marker=BATTLE_MARKER,prior_contact_marker=CONTACT_MARKER,
+                    prior_fork_marker=MARKER,recon_walk_steps=58,
                     recon_native_actor_actions=4,recon_facing_controls=2,
-                    recon_battles=0,recon_story_receipts=0,recon_slot=6037,fork=[6012,9,14],fork_steps=len(out)*2,
+                    recon_battles=4,recon_wins=2,recon_losses=2,duplicate_challenges_refused=2,recon_story_receipts=0,recon_slot=6037,fork=[6012,9,14],fork_steps=len(out)*2,
                     meadow_move_steps=meadow_steps,prerequisite_battle_replayed=False,
                     lillie_nebby_event=False,installed=False,source_pin=PIN,
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(CONTACT_MARKER,flush=True)
+    print(BATTLE_MARKER,flush=True)
 
 
 if __name__=="__main__":

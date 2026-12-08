@@ -376,3 +376,9 @@ AL01bb aprovada no [Windows #48174263307](https://github.com/GabrielChavesAlenca
 ### AL01bc — contato Recon no interior de Seaward
 
 Mantém o percurso AL01bb e acrescenta a caminhada física da entrada de Seaward até o ponto Recon e de volta. Prova a ação nativa em dois papéis em cada variante atribuída pelo material histórico ([posicionamento #47745503581](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47745503581)): Dulse/Zossie e Soliera/Phyco. São atores neutros temporários; o ensaio não troca a edição real do jogo entre as duas sondagens na mesma cópia, não inicia a batalha, não emite recibo de história, não usa prêmio e não ativa reencontro/retorno a Hala. Próximo: duelo nativo Furfrou (inclusive derrota/repetição) e só depois o reencontro condicionado em Meadow.
+
+AL01bc aprovada no [Windows #48175052135](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48175052135) e [controle #48175052064](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48175052064): 58 passos internos, quatro ações Recon nativas, duas recusas de direção, quatro transferências e zero saves; 385 mapas-base preservados.
+
+### AL01bd — Furfrou dos Recon em batalha real, derrota e revanche
+
+O candidato acrescenta batalha de treinador nativa em Seaward. Com os contatos de AL01bc, exige Furfrou nível 13, Fur Coat, quatro movimentos de fonte verificada e gênero correspondente a cada dupla. A sonda exige derrota primeiro, vitória na revanche e recusa uma repetição após a vitória. O tipo Gentleman é substituto e o tratamento mantém os dois recortes na mesma cópia descartável; não ativa treinadores na campanha distribuída, não libera Lillie/Nebby, não dá prêmios e não grava saves. A prova depende dos marcadores do Windows para ser contada como aprovada.
