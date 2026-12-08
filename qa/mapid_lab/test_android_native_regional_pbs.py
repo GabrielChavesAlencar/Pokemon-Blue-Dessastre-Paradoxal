@@ -76,7 +76,7 @@ end
 
 
     def test_exact_partial_receipt_and_archive_retry_preserves_public_gate(self):
-        import copy
+        from unittest.mock import patch
         from qa.mapid_lab import android_integrated_compile_receipt as cr
         from qa.mapid_lab import android_integrated_compile_handoff as hand
         from qa.mapid_lab.android_compiler_output_receipt import PAIR
@@ -89,10 +89,17 @@ end
         from qa.mapid_lab.android_native_regional_retry_plan import OBSERVED_PARTIAL, plan
         from qa.mapid_lab.test_android_compiler_output_receipt import sample
         from qa.mapid_lab.test_android_integrated_postcompile_v2 import OwnedCompilerV2
+        from qa.mapid_lab.test_android_integrated_postcompile_plan import PostcompilePlan
+
+        original = PostcompilePlan.make_archive
+        def physical_crlf(self, active, main=None):
+            main = (self.startup if main is None else main).replace(b"    Compiler.main\n",b"    Compiler.main\r\n")
+            return original(self,active,main)
 
         fixture = OwnedCompilerV2()
         self.addCleanup(fixture.doCleanups)
-        fixture.setUp()
+        with patch.object(PostcompilePlan,"make_archive",physical_crlf):
+            fixture.setUp()
         b = fixture.f.base
         nonce = b.owner["nonce"]
         old = seal_merged_archive(rebind_exact_archive((b.root/cr.ARCHIVE).read_bytes(),nonce),nonce)
@@ -135,6 +142,7 @@ end
         self.assertLess(main.index(MARKER),main.index(b"    Compiler.main"))
         self.assertIn(b'# BLUE_MAPID_VERIFIED_PRECOMPILE_MERGE_V1',main)
         self.assertIn(b"make_sha256.call.update(",main)
+        self.assertEqual(main.count(b"    Compiler.main\r\n"),1)
         syntax = subprocess.run(["ruby","-c"],input=b"def mainFunctionDebug\n"+main+b"\nend\n",
                                 capture_output=True,timeout=15)
         self.assertEqual((syntax.returncode,syntax.stdout),(0,b"Syntax OK\n"))
