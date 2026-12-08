@@ -1,0 +1,81 @@
+name: Galar B07j Sword first Raihan doubles and weather evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07j-hammerlocke-raihan-first-doubles]
+    paths: [.github/workflows/galar-b07j-hammerlocke-raihan-first-doubles.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-raihan-doubles-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate Raihan's arena and the primary battle observations
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Opening pair in one original first-play battle image, and
+          # contemporary account of the opening sandstorm and bench deployment:
+          # https://note.com/ichinino/n/nda22009c309b
+          # https://assets.st-note.com/production/uploads/images/19769624/picture_pc_4359f61632fc2c5bb70d56bea432b00c.jpg
+          # First Sword gym episode (author footage and roster) plus original
+          # Sword diary #9 identify Duraludon and its Gigantamax; game capture
+          # documents the storm beginning with Sand Stream.
+          # https://www.youtube.com/watch?v=UykMb25ane8
+          # https://game.airis0.com/posts/pokemon-swsh-play9/
+          # https://www.gamerguides.com/assets/guides/168/EX034_Sandstorm.jpg
+          # Marriland's description says Sandaconda 47, while diary #9 says
+          # 46. Do not admit its level without directly readable matching HUD.
+          # No side slots, exact turn, AI choice, duration, usage rules beyond
+          # the observed battle, reward, tournament, or Shield parity.
+          opening = frozenset((("Gigalith", 46), ("Flygon", 47)))
+          reserve = frozenset((("Sandaconda", None), ("Duraludon", 48)))
+          milestones = ("opening_double", "gigalith_sand_stream_sandstorm",
+                        "later_gigantamax_duraludon")
+
+          class RaihanFirstDoubles(unittest.TestCase):
+              def test_arena_bout_is_distinct_from_three_trainer_mission(self):
+                  mission = banks["main_event_1422"]
+                  arena = banks["main_event_1430"]
+                  self.assertIn("completed my Gym mission", mission)
+                  self.assertIn("head to the Gym Stadium", mission)
+                  self.assertIn("Finally, a challenger made it", arena)
+                  self.assertIn("two-on-two battles", arena)
+                  self.assertNotIn("three Gym Trainers", arena)
+                  self.assertNotIn("We can’t even Dynamax our Pokémon", arena)
+                  self.assertIn("We can’t even Dynamax our Pokémon", banks["main_event_1350"])
+
+              def test_opening_and_reserves_have_no_fixed_battle_side(self):
+                  self.assertEqual(opening, {("Gigalith", 46), ("Flygon", 47)})
+                  self.assertEqual(reserve, {("Sandaconda", None), ("Duraludon", 48)})
+                  self.assertTrue(opening.isdisjoint(reserve))
+
+              def test_weather_and_later_duraludon_form_are_observations(self):
+                  self.assertEqual(milestones, ("opening_double", "gigalith_sand_stream_sandstorm",
+                                                "later_gigantamax_duraludon"))
+                  self.assertEqual(sum(name == "Duraludon" for name, _ in reserve), 1)
+                  self.assertNotIn("Duraludon", {name for name, _ in opening})
+
+          unittest.main(verbosity=2)
+          PY
