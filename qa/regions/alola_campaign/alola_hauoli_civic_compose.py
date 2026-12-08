@@ -96,9 +96,9 @@ def main():
     registry=ROOT/"qa/mapid_lab"
     beach.verify_owner(parse((registry/"extended_registry.json").read_bytes()),
                        read(registry/"alola_lab_candidate.json"))
-    layers,walls,report=combine(read(opt.beach),read(opt.shopping),read(opt.civic),
-                                opt.frlg.resolve(strict=True))
-    report.update(beach.source_proof(opt.frlg,{"size":[WIDTH,HEIGHT]},layers,walls))
+    frlg=opt.frlg.resolve(strict=True)
+    layers,walls,report=combine(read(opt.beach),read(opt.shopping),read(opt.civic),frlg)
+    report.update(beach.source_proof(frlg,{"size":[WIDTH,HEIGHT]},layers,walls))
     print(MARKER,json.dumps(report,sort_keys=True))
 
 
