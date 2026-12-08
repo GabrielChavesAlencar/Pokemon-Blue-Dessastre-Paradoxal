@@ -34,8 +34,12 @@ class AlolaSchoolExit
 
   # This validates an observed successful delivery by Emily, not an invitation
   # to generate items. A full bag or failed write leaves the stage unchanged.
+  def prize_available?(actor:, scene:)
+    @stage == :prize && scene == :school_upstairs && actor.equal?(@actors[:emily])
+  end
+
   def accept_prize(actor:, scene:, before:, after:)
-    return false unless @stage == :prize && scene == :school_upstairs && actor.equal?(@actors[:emily]) &&
+    return false unless prize_available?(actor:actor,scene:scene) &&
       [before,after].all? { |x| x.instance_of?(Hash) && x.all? { |id,n| id.is_a?(Symbol) && n.is_a?(Integer) && n.positive? } } &&
       after == before.merge(PRIZE => before.fetch(PRIZE,0)+QUANTITY)
     @stage = :ilima_intro

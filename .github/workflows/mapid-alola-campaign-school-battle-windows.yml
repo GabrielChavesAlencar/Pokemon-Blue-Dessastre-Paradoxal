@@ -1,4 +1,4 @@
-name: Alola USUM school battle order in Game.exe
+name: Alola USUM Emily's bag reward in Game.exe
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -62,10 +62,10 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Provar a ordem das cinco lutas da escola em ensaio isolado
+      - name: Provar a entrega única de cinco Great Balls no motor
         run: |
           $env:PYTHONPATH = "$pwd;$pwd/qa/mapid_lab;$pwd/scripts/regions"
-          ruby qa/regions/alola_campaign/test_alola_school_progress.rb
+          ruby qa/regions/alola_campaign/test_alola_school_exit.rb
           if ($LASTEXITCODE -ne 0) { throw 'A ordem da escola precisa passar antes do motor.' }
           ruby -c qa/regions/alola_campaign/alola_school_battle_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
@@ -73,7 +73,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa da ordem da escola.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01o-school-battle-receipt
+          name: alola-al01w-school-battle-receipt
           path: ${{ runner.temp }}/blue-alola-school-battle.json
           if-no-files-found: error
           retention-days: 5

@@ -13,7 +13,7 @@ from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01P_SCHOOL_ADDITIONAL_STARTERS_RETRY_OK"
+CASE="ALOLA_AL01W_EMILY_NATIVE_BAG_REWARD_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -72,7 +72,7 @@ def main():
     shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
     blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
     for name in ("alola_starter_native.rb","alola_starter_logic_native.rb","alola_starter_delivery.rb",
-                 "alola_starter_transaction.rb","alola_starter_event.rb","alola_school_progress.rb"):
+                 "alola_starter_transaction.rb","alola_starter_event.rb","alola_school_progress.rb","alola_school_exit.rb"):
         shutil.copy2(Path(__file__).with_name(name),data/name)
     def once(source, needle, replacement):
         require(source.count(needle)==1, "pinned school scaler anchor changed")
@@ -128,7 +128,7 @@ def main():
           "@expanded":False,"@scroll_x":0,"@scroll_y":0})
     infos.write_bytes(serialize(index))
     require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
-    for species in ("LITTEN","POPPLIO"):
+    for species in ("ROWLET",):
         phase=f"school_{species.lower()}"
         case=profile/phase
         for d in ("appdata","local","home","saves"):
@@ -136,16 +136,16 @@ def main():
         local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
                    USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
                    BLUE_ALOLA_SCHOOL_STARTER=species)
-        boot(game,case,phase,f"{nonce},{CASE},{species},5,1,3",local,1)
+        boot(game,case,phase,f"{nonce},{CASE},{species},5,5,2",local,1)
         require(not any((case/"saves").iterdir()),"school native case wrote a save")
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"native_battles":12,"native_wins":10,"native_losses":2,"early_controls":4,"duplicate_controls":2,
-        "old_maps":len(stock),"preserved":True,"saves":0,"school_reference":6030,"starter_cases":["LITTEN","POPPLIO"],
-        "terrain_tested":False,"doors_opened":False,"rewards_granted":False,"installed":False},
+    receipt.write_text(json.dumps({"marker":CASE,"native_battles":5,"native_great_balls_added":5,"gift_controls":2,"hauoli_opened":False,
+        "old_maps":len(stock),"preserved":True,"saves":0,"school_reference":6030,"starter_cases":["ROWLET"],
+        "terrain_tested":False,"doors_opened":False,"scratch_reward_granted":True,"installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)

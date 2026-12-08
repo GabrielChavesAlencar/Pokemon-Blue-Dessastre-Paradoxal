@@ -156,3 +156,9 @@ AL01u aprovada no [Actions #47958171268](https://github.com/GabrielChavesAlencar
 ### AL01v — saída da escola e chegada à cidade, regra de fonte
 
 A regra usa a vitória sobre a própria Emily e verifica o recebimento único de cinco Great Balls, a apresentação de Ilima, a saída com Lillie e a passagem liberada quando Hala e Tauros concluem a sequência. Base: [roteiro USUM, escola e Tauros](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/trainers-school). Não inicia a prova de Verdant nem fornece Poké Ride. Os sinais e o inventário ainda são modelos sem ligação com o motor; nenhum portal ou save é gravado. Esta fatia não depende de aprovar ou alocar MapIDs internos.
+
+AL01v aprovada no [Actions #47962858039](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47962858039): três testes Ruby, 55 verificações, ordem da apresentação/saída e recibo reaberto em memória. Não valida a bolsa do jogo nem a movimentação de Hala e Tauros.
+
+### AL01w — cinco Great Balls na bolsa real em cópia de ensaio
+
+Usa o mesmo evento temporário de Emily antes e depois das cinco batalhas reais com Rowlet. Testa entrega única pela API da bolsa nativa, com duas Great Balls já existentes e comparação de todos os itens antes/depois. A segunda interação deve ser recusada sem reescrever a bolsa. A cidade, a prova de Ilima, o interior real e os saves continuam fora do recorte.

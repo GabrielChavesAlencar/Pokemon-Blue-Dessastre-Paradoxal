@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 require_relative "alola_starter_logic_native"
 require_relative "alola_school_progress"
+require_relative "alola_school_exit"
 
 # Closed neutral fixture: these actors are test harness actors, not the pátio
 # roster placement or the original school's interior.
 module AlolaSchoolBattleProbe
   MAP = 6030
   STAND = [MAP,17,17].freeze
-  MARK = "ALOLA_AL01P_SCHOOL_ADDITIONAL_STARTERS_RETRY_OK"
+  MARK = "ALOLA_AL01W_EMILY_NATIVE_BAG_REWARD_OK"
   ORDER = [:hiromi,:joey,:mia,:joseph,:emily].freeze
   CASES = {
-    "LITTEN"=>[:mia,:joey,:hiromi,:joseph,:emily].freeze,
-    "POPPLIO"=>[:joey,:hiromi,:mia,:joseph,:emily].freeze
+    "ROWLET"=>[:hiromi,:joey,:mia,:joseph,:emily].freeze
   }.freeze
   TEST_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
 
@@ -95,9 +95,34 @@ module AlolaSchoolBattleProbe
     @callback = decision
   end
 
+  def self.inventory
+    snapshot={}
+    GameData::Item.each do |item|
+      n=$bag.quantity(item.id)
+      snapshot[item.id]=n if n>0
+    end
+    snapshot
+  end
+
+  def self.scratch_prize(actor)
+    before=inventory
+    proof=Marshal.dump($bag)
+    scene=:school_upstairs # logical stage only; QA does not mount the actual 2F.
+    unless @exit_rule.prize_available?(actor:actor,scene:scene)
+      need(Marshal.dump($bag)==proof,"denied gift touched the native bag")
+      return :denied
+    end
+    need($bag.add(AlolaSchoolExit::PRIZE,AlolaSchoolExit::QUANTITY),"native bag refused the known empty slot")
+    need(@exit_rule.accept_prize(actor:actor,scene:scene,before:before,after:inventory),
+      "native bag did not add exactly five Great Balls")
+    need(!@exit_rule.enter_hauoli?,"receiving a gift opened Hau'oli early")
+    :gifted
+  end
+
   def self.interact
     ev = pbMapInterpreter.get_self
     need(position == STAND && @actors[@current].equal?(ev),"school event not owned")
+    return @result = scratch_prize(ev) if @gift_check
     expected = @rule.expected(@current)
     return @result = :denied if expected.nil?
     begin
@@ -168,10 +193,10 @@ module AlolaSchoolBattleProbe
     chosen = $player.party.first
     need(starter && starter["species"] == species && chosen && chosen.species == species.to_sym &&
       BlueCampaign.active? && BlueStory.story?, "named native starter or campaign not active")
-    @move = :SPLASH
-    chosen.level = 1
+    @move = :TACKLE
+    chosen.level = 60
     chosen.calc_stats
-    chosen.hp = 1
+    chosen.heal
     chosen.moves = [Pokemon::Move.new(@move)]
     $map_factory.setup(MAP)
     $game_player.moveto(*STAND[1..])
@@ -192,7 +217,8 @@ module AlolaSchoolBattleProbe
     end
     @rule = AlolaSchoolProgress.new(owner:starter.fetch("owner"),edition:starter.fetch("edition"),
       starter_receipt:starter,actors:@actors)
-    @wins = @losses = 0
+    @wins = 0
+    actors = AlolaSchoolExit::ACTORS.to_h { |id| [id, id==:emily ? @actors.fetch(:emily) : Object.new] }
     original_scene = $scene
     scene = Scene_Map.new
     $scene = scene
@@ -203,26 +229,34 @@ module AlolaSchoolBattleProbe
     Graphics.transition(0)
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
       need(action(:joseph,scene) == :denied && action(:emily,scene) == :denied && @wins == 0,"school order opened early")
-      @losing_trial = true
-      need(action(:joey,scene) == :retry && @losses == 1 && @rule.expected(:joey) &&
-        @rule.expected(:joseph).nil? && @rule.expected(:emily).nil?,
-        "native defeat advanced the school or prevented retry")
-      @losing_trial = false
-      @move = :TACKLE
-      chosen.level = 60
-      chosen.calc_stats
-      chosen.moves = [Pokemon::Move.new(@move)]
+      need($bag.add(:GREATBALL,2) && $bag.add(:POTION,1),"could not seed disposable bag")
+      seeded=inventory
+      @exit_rule=AlolaSchoolExit.new(school:@rule,owner:starter.fetch("owner"),
+        edition:starter.fetch("edition"),actors:actors)
+      @gift_check=true
+      need(action(:emily,scene)==:denied && inventory==seeded,"Emily gave a prize before a victory")
+      @gift_check=false
       order.each do |id|
         chosen.heal
-        need(action(id,scene) == :recorded,"expected native school victory for #{id}")
+        need(action(id,scene)==:recorded,"expected native school victory for #{id}")
       end
-      need(action(:emily,scene) == :denied && @wins == 5 && @losses == 1 &&
-        @rule.checkpoint.fetch("wins") == order.map(&:to_s),"rematch or invalid chain recorded")
+      need(@wins==5 && @rule.checkpoint.fetch("wins")==order.map(&:to_s),"actual school chain not recorded")
+      @exit_rule=AlolaSchoolExit.new(school:@rule,owner:starter.fetch("owner"),
+        edition:starter.fetch("edition"),actors:actors)
+      @gift_check=true
+      before=inventory
+      need(action(:emily,scene)==:gifted &&
+        inventory==before.merge(:GREATBALL=>before.fetch(:GREATBALL)+5),"native prize not exact")
+      paid=Marshal.dump($bag)
+      need(action(:emily,scene)==:denied && Marshal.dump($bag)==paid &&
+        @exit_rule.stage==:ilima_intro && !@exit_rule.enter_hauoli?,
+        "duplicate prize changed the bag or advanced the town gate")
+      @gift_check=false
     end
     need(Dir.empty?(saves) && $game_map.events.empty? && $player.party.first.equal?(chosen),
       "school test left a save, actor or replaced starter")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,species,5,1,3].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,species,5,5,2].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_school_qa)
     scene.send(:disposeSpritesets) if scene
