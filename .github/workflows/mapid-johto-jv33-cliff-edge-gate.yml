@@ -95,7 +95,35 @@ jobs:
               for i,row in enumerate(lines):
                   if re.fullmatch(r"\s*(SetFlag|ClearFlag)\s+FLAG_UNK_249\s*", row):
                       setters.append((script.name, owning_label(lines,i), row.strip().split()[0]))
-          # A flag write alone is not a claim of when the actual campaign calls it.
+          need(setters==[("scr_seq_0911_T26.s","scr_seq_T26_003","SetFlag")],
+               "original admission flag is no longer written only by Olivine scene")
+          scripts=original/"files/fielddata/script/scr_seq"
+          need(".scriptsBank = scr_seq_0911_T26_bin," in headers["MAP_OLIVINE"] and
+               ".scriptHeaderBank = scr_seq_0684_T26_hdr_bin," in headers["MAP_OLIVINE"],
+               "not the original Olivine on-frame script")
+          frame=(scripts/"scr_seq_0684_T26_hdr.s").read_text()
+          need("InitScriptEntry_OnFrameTable scr_seq_T26_map_scripts_2" in frame and
+               "InitScriptGoToIfEqual VAR_MIDGAME_BADGES, 4, _EV_scr_seq_T26_002 + 1" in frame and
+               "InitScriptGoToIfEqual VAR_SCENE_LIGHTHOUSE_JASMINE, 2, _EV_scr_seq_T26_003 + 1" in frame and
+               frame.count("_EV_scr_seq_T26_003 + 1")==1, "original admission dispatch differs")
+          master=(scripts/setters[0][0]).read_text()
+          actor_scene=re.search(r"(?m)^scr_seq_T26_003:\n((?:[ \t]+\S[^\n]*\n)+)",master)
+          need(actor_scene and actor_scene[1].split()==[
+              "SetFlag","FLAG_UNK_0F5","SetVar","VAR_UNK_4057,","1","PhoneCall","PHONE_CONTACT_BAOBA,","2,","0",
+              "SetFlag","FLAG_UNK_249","SetVar","VAR_SCENE_LIGHTHOUSE_JASMINE,","3","End"],
+              "original Baoba call/admission order differs")
+          prepare_locations=[]
+          for sc in sorted(scripts.glob("*.s")):
+              lines=sc.read_text().splitlines()
+              for i,row in enumerate(lines):
+                  if re.fullmatch(r"\s*SetVar\s+VAR_SCENE_LIGHTHOUSE_JASMINE,\s*2\s*",row):
+                      prepare_locations.append((sc.name,owning_label(lines,i)))
+
+          def proposed_trigger(scene):
+              # Read-only contract for the scoped writer, not for on-frame dispatch priority.
+              return ("baoba_call", "hide_two_workers", "jasmine_scene_3") if type(scene) is int and scene==2 else ()
+          need(len(proposed_trigger(2))==3 and all(not proposed_trigger(x) for x in (None,True,"2",0,1,3,4)),
+              "scene guard allowed re-entry or wrong state type")
           field = re.findall(r"\.(?:day|night)MusicId\s*=\s*([A-Z0-9_]+),",headers[symbols[0]])
           need(field==["SEQ_GS_R_5_34"]*2, "original field sequence differs")
           seqs=(original/"include/constants/sndseq.h").read_text()
@@ -155,6 +183,9 @@ jobs:
               "exact_original_neighbors":list(symbols[1:]),"reciprocal_connections_original":2,
               "original_worker_count":2,"original_shared_hide_flag":"FLAG_UNK_249",
               "set_clear_writer_locations_only":sorted(setters),"authored_maps":rows,
+              "original_scene_2_writers":prepare_locations,"olivine_frame_trigger_lighthouse_scene":2,
+              "olivine_writer_scene_after":3,"baoba_call_precedes_worker_flag":True,
+              "badge_branch_is_separate":True,
               "original_day_night_sequence":1033,"recording_verified":False,
               "authored_worker_or_door_placement":None,"maps_written":0,"new_active_transfers":0,
               "native":False,"published":False},sort_keys=True))
