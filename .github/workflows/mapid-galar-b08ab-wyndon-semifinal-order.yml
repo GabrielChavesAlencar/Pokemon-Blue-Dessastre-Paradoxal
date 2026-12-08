@@ -1,0 +1,32 @@
+name: Galar B08ab - Original Sword semifinal order only
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ab-wyndon-semifinal-order]
+    paths:
+      - 'qa/mapid_lab/galar_b08ab_wyndon_semifinal_order.py'
+      - '.github/workflows/mapid-galar-b08ab-wyndon-semifinal-order.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08ab-wyndon-semifinal-order'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/galar_b08ab_wyndon_semifinal_order.py
+            qa/mapid_lab/galar_b08z_wyndon_qualified_text.py
+            qa/mapid_lab/galar_b08y_wyndon_clerk_action.json
+          sparse-checkout-cone-mode: false
+      - name: Verify exact original order without building or opening the game
+        shell: bash
+        run: |
+          set -euo pipefail
+          story="$(mktemp "$RUNNER_TEMP/sword-wyndon-order-XXXXXX")"
+          trap 'rm -f "$story"' EXIT
+          curl --proto '=https' -fsSL --retry 2 --max-time 45 --max-filesize 1000000 \
+            'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$story"
+          python -B qa/mapid_lab/galar_b08ab_wyndon_semifinal_order.py "$story"
