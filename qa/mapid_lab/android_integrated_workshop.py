@@ -344,7 +344,8 @@ def prepare(tmp, *, termux=False, with_audio=False):
     from qa.mapid_lab.android_integrated_compile_boundary import render, REQUEST, RECEIPT
     from qa.mapid_lab.android_integrated_compile_receipt import (
         ARCHIVE, CHANNEL, OWNER, SOURCE, PRIMARY, KALOS_OPENING, OVERLAY,
-        INDEX, canonical_json, map_file, record, validate_owner, validate_source,
+        KANTO_MARKERS, KANTO_RUNTIME, RUNTIME_SOURCE_SCHEMA, canonical_json, map_file,
+        record, require, validate_owner, validate_source, verify_kanto_runtime,
     )
     from scripts.android.early_input import install as mobile_input
     from secrets import token_hex
@@ -383,15 +384,18 @@ def prepare(tmp, *, termux=False, with_audio=False):
         'region_travel': {'plugin':'Blue Battle Presentation and Story','source':str(PLUGIN/'RegionTravel.rb')},
         'title': {'plugin':'Blue Battle Presentation and Story','source':str(PLUGIN/'TitleKanto.rb')},
     }
-    scope=PRIMARY|{'Data/'+map_file(i) for i in ids}|{OVERLAY+map_file(i) for i in KALOS_OPENING}|{row['source'] for row in bindings.values()}
+    scope=PRIMARY|KANTO_RUNTIME|{'Data/'+map_file(i) for i in ids}|{OVERLAY+map_file(i) for i in KALOS_OPENING}|{row['source'] for row in bindings.values()}
     def checked_read(rel):
         p=mounted/rel
-        assert p.resolve(strict=True)==p and p.is_file() and not p.is_symlink()
+        require(p.is_file() and not p.is_symlink() and p.resolve(strict=True)==p,
+                'missing or linked private runtime input: '+rel)
         return p.read_bytes()
     normal=checked_read(ARCHIVE)
-    source={'schema':1,'channel':CHANNEL,'revision':revision,'baseline_ids':sorted(projected),
+    source={'schema':RUNTIME_SOURCE_SCHEMA,'channel':CHANNEL,'revision':revision,'baseline_ids':sorted(projected),
             'files':{rel:record(checked_read(rel)) for rel in sorted(scope)},'plugin_bindings':bindings}
-    assert validate_source(source)==set(ids)
+    require(validate_source(source)==set(ids),'unexpected owned Android source IDs')
+    verify_kanto_runtime(source,{rel:checked_read(rel) for rel in
+                                 KANTO_MARKERS|{bindings['region_start']['source']}})
     scope_digest=sha256(canonical_json(source)).hexdigest()
     nonce=token_hex(16)
     from qa.mapid_lab.android_compiler_output_receipt import collect_private_before
