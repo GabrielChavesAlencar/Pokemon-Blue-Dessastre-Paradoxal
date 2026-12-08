@@ -150,3 +150,9 @@ AL01t aprovada no [Windows #47954136951](https://github.com/GabrielChavesAlencar
 ### AL01u — plantas internas da escola, ainda sem MapID
 
 Dois recortes autorais: 1F com acesso lateral e acesso principal distintos, sala oeste de Mia e escada sem atalho; 2F com patamar, aproximação de Emily e sala. A identidade dos espaços segue o [contrato USUM histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/faa3d921eb323b6420fa4e9b81ae5df12fb9d13b/qa/mapid_lab/alola_school_usum_contract.py), não replica pixel a pixel o jogo original. Os pisos e bloqueadores provisórios vêm apenas da paleta Interior general de Kanto, autenticada. As duas plantas são bytes temporários, sem registro numérico para interiores, instalação, portas, NPCs ou prêmio. Testar alcance, bloqueio e serialização no Actions antes de considerar uma prova no motor.
+
+AL01u aprovada no [Actions #47958171268](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47958171268): paleta Kanto autenticada, 197 células caminháveis no 1F e 117 no 2F; 35 posições de móveis provisórios, nenhum MapID interno, nenhum evento. É planta de fonte, não renderização nem motor.
+
+### AL01v — saída da escola e chegada à cidade, regra de fonte
+
+A regra usa a vitória sobre a própria Emily e verifica o recebimento único de cinco Great Balls, a apresentação de Ilima, a saída com Lillie e a passagem liberada quando Hala e Tauros concluem a sequência. Base: [roteiro USUM, escola e Tauros](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/trainers-school). Não inicia a prova de Verdant nem fornece Poké Ride. Os sinais e o inventário ainda são modelos sem ligação com o motor; nenhum portal ou save é gravado. Esta fatia não depende de aprovar ou alocar MapIDs internos.

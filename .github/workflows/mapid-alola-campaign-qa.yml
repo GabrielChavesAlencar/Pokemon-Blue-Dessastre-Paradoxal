@@ -44,6 +44,7 @@ jobs:
           ruby qa/regions/alola_campaign/test_alola_first_hau_gate.rb
           ruby qa/regions/alola_campaign/test_alola_nebby_rescue.rb
           ruby qa/regions/alola_campaign/test_alola_school_progress.rb
+          ruby qa/regions/alola_campaign/test_alola_school_exit.rb
       - name: Read pinned Alola layout references
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

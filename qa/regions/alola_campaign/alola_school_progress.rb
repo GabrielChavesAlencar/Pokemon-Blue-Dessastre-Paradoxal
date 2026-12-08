@@ -66,6 +66,10 @@ class AlolaSchoolProgress
     :recorded
   end
 
+  def completed_by?(emily)
+    @valid && @wins.include?(:emily) && @actors[:emily].equal?(emily)
+  end
+
   def checkpoint
     return nil unless @valid
     {"key"=>KEY,"owner"=>@owner,"edition"=>@edition,"starter"=>@starter,
