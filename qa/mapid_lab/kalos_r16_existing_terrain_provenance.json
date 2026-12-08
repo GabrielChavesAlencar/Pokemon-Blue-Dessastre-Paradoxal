@@ -1,0 +1,140 @@
+{
+  "schema": "blue-kalos-r16-linux-terrain-provenance-v1",
+  "state": "reconstructed_source_only_no_authenticated_joined_preimages",
+  "sources": {
+    "author_rev": "20205a1ef79766b783b72add9989741ad46c3888",
+    "integrated_rev": "e3fa70479170882505b0291ce56771c4293085cc",
+    "integrated_terrain_generator_git_blob": "bdc3e53b9b8f0252a2ab143128fb57359aa70f8c",
+    "integrated_merge_git_blob": "32e5fdd28667c2acb002d054eb8ec5f7558e862b",
+    "integrated_region_gate_git_blob": "f9a7449d318ebbdb82d42cd461e4be1c311756b5",
+    "opening_overlay_gate_git_blob": "0a3f467671e38335f32fc9a6bb14e34b6c27808b",
+    "stock_rev": "ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+    "stock_mapinfos_sha256": "cfc4878d93b9ad81d3c4ba574de51d433a09757e36685e1c26cf125439380343",
+    "stock_tilesets_sha256": "a5f590c673f011be5854db206b4d54dfd08d541ee2cebed064bacd9537be7be8",
+    "stock_boulder": {
+      "path": "Graphics/Characters/Object boulder.png",
+      "git_blob": "276b12cb23c02f4e64ab9dbc5eb84702adfc8842",
+      "sha256": "d4fa3e710bf8147bf0e57e9d3974606087cf528e43841da6ab66560006f66fdf",
+      "size": 939,
+      "width": 128,
+      "height": 128
+    },
+    "author_frlg_members_manifest_git_blob": "f07dcf5409bdc9af4840ef615d9138f61e5b99fb",
+    "author_frlg_archive_sha256": "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683",
+    "author_frlg_members_verified": 19
+  },
+  "normalizations": {
+    "map": "Serialize original RPG::Map using the exact stage.py Marshal serializer; set only @tileset_id to the canonical catalogue role integer for normalized comparison.",
+    "map_info": "Serialize RPG::MapInfo direct source entry; normalize only @order back to its canonical ID to compare an integrated row.",
+    "palette": "Serialize the exact cloned RPG::Tileset after alias generation, changing only @id to catalogue role integer for normalized comparison.",
+    "standalone_slot": "Numeric standalone clone index before Kanto/Johto/Hoenn/Sinnoh/Unova additions. This is not the integrated numeric index."
+  },
+  "measurements": {
+    "maps": {
+      "5094": {
+        "arrival_r15_25_25_dry": null,
+        "art_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+        "collision_sha256": "0295d5c3d2f4600dd39084eff57eb3a2bc260e901a254479437a171486d3f1bd",
+        "dry": 173,
+        "encounters": 0,
+        "events": 0,
+        "geometry_sha256": "cbdd65744d185c60c9c38f45516de29f09cb48a356a5526e0ab4217ef6a45a76",
+        "map_normalized_role_sha256": "4ca70f80d9afeefc7a12778673cec6bd2cd1f370e429c90f2ec1c80dfa703e92",
+        "map_normalized_role_size": 3127,
+        "mapinfo_normalized_order_sha256": "38a44233402f65269cd5c58ab48b30c777525b6401503c1c532e93195c903d0e",
+        "palette_normalized_role_sha256": "fdf510c976dd5eab164af3c6a9c5da2531abe9a13bb7109a119833addd3614d9",
+        "role": "7",
+        "size": 3127,
+        "standalone_sha256": "9909e02e6726ef6c260f376d181d43c039734b92c323b9c31a17d83e8ac39f32",
+        "standalone_slot": 29,
+        "symbol": "LOST_HOTEL_NORTE",
+        "terrain_tags_sha256": "9240ffca69591dbe3602d230def12a320fdf28bf1bf93734fa84b1ebf69961c9"
+      },
+      "5095": {
+        "arrival_r15_25_25_dry": null,
+        "art_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+        "collision_sha256": "0295d5c3d2f4600dd39084eff57eb3a2bc260e901a254479437a171486d3f1bd",
+        "dry": 130,
+        "encounters": 0,
+        "events": 0,
+        "geometry_sha256": "48c2e18426b67ec4dd8820839bc763f35ff61c53c1edac6a73b2e4fa04a3b311",
+        "map_normalized_role_sha256": "96fd975f60f891b94cd639627574e5008b54a0f9647301243ec9ffb8bfbcef05",
+        "map_normalized_role_size": 2623,
+        "mapinfo_normalized_order_sha256": "15c10309c04fdca03f725280dbb74dff0839fab5b089fa1125aa395c660d7ea0",
+        "palette_normalized_role_sha256": "fdf510c976dd5eab164af3c6a9c5da2531abe9a13bb7109a119833addd3614d9",
+        "role": "7",
+        "size": 2623,
+        "standalone_sha256": "1a5066aab42d427ddcdc2b0400fc0f03f196b4107d0b843482520bef9f0e3df3",
+        "standalone_slot": 29,
+        "symbol": "LOST_HOTEL_SUL",
+        "terrain_tags_sha256": "9240ffca69591dbe3602d230def12a320fdf28bf1bf93734fa84b1ebf69961c9"
+      },
+      "5124": {
+        "arrival_r15_25_25_dry": true,
+        "art_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "collision_sha256": "fba350b07b115503e7a5854d01a91e465d8a64bea88e2a5a8863ca63db1da12c",
+        "dry": 350,
+        "encounters": 0,
+        "events": 0,
+        "geometry_sha256": "33137b6a08f4f70fd4b1320f4c519bde234dbb5168e84ed287b3d99d04617c04",
+        "map_normalized_role_sha256": "ee49829f2100ea484afe7f68d525c75ac692b30fe41bcfbcb38d332492ddae54",
+        "map_normalized_role_size": 6271,
+        "mapinfo_normalized_order_sha256": "b11b77d97d04808871cb7ac2f289439296a59404cdeb3b23d813c7fa289071a4",
+        "palette_normalized_role_sha256": "4e9d4cacf1bf7d0023982c2204f326cbf501e1b40161bacc04c6b27550238c28",
+        "role": "5",
+        "size": 6271,
+        "standalone_sha256": "a12a104ca08e195a4ed5b30e45f30c6ba153451f9a4df79e2166652496de8217",
+        "standalone_slot": 28,
+        "symbol": "R15",
+        "terrain_tags_sha256": "a4bccaa361437546042ada2f95e4ada614c50c60f024f558b5155dd3ba1727e9"
+      },
+      "5125": {
+        "arrival_r15_25_25_dry": null,
+        "art_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "collision_sha256": "fba350b07b115503e7a5854d01a91e465d8a64bea88e2a5a8863ca63db1da12c",
+        "dry": 284,
+        "encounters": 0,
+        "events": 0,
+        "geometry_sha256": "14a6e61fcadbfcfbb5ea3126b2597572b021c1bd264ddc10cfcd68d43765c77f",
+        "map_normalized_role_sha256": "bce9c7add562431c69552e740011228d4573946ff7d6c5f03eca0a23ce3dfb5b",
+        "map_normalized_role_size": 4279,
+        "mapinfo_normalized_order_sha256": "da33bc45a07250c80fba9f13c93a2069e539f62b95863d81194861b79cb496ba",
+        "palette_normalized_role_sha256": "4e9d4cacf1bf7d0023982c2204f326cbf501e1b40161bacc04c6b27550238c28",
+        "role": "5",
+        "size": 4279,
+        "standalone_sha256": "c27afa30759f5214739337ff89e0a600921151362e3f437de1949151ef59070c",
+        "standalone_slot": 28,
+        "symbol": "R16",
+        "terrain_tags_sha256": "a4bccaa361437546042ada2f95e4ada614c50c60f024f558b5155dd3ba1727e9"
+      }
+    },
+    "stock_tileset_slots": 28
+  },
+  "checks": {
+    "author_geometries_matched": 4,
+    "map_events_total": 0,
+    "map_encounters_total": 0,
+    "opening_witness_overlay_range": [
+      5000,
+      5010
+    ],
+    "r15_return_dry": [
+      25,
+      25
+    ],
+    "r15_reciprocal_event_mounted": false,
+    "protect_actual_bytes_until_preimage_authenticated": [
+      5094,
+      5124
+    ],
+    "real_joined_receipt_sha256": null,
+    "actual_live_game_read": false,
+    "native_executed": false,
+    "replacement_authorized": false
+  },
+  "decision": {
+    "dry_same_id_addition_of_events_geometry_compatible": true,
+    "admit_now": false,
+    "next": "Read only the exact IB02-stage receipt (blue-mapid-ib02.json), joined Data/MapInfos.rxdata + Tilesets.rxdata, and four RPG::Map files in an authenticated disposable scratch root; require matching sealed raw SHA-256s and reserved owners. Verify actual joined slot identities and require unchanged sibling contents. If any pre-image is foreign or absent, refuse. The existing R15 terrain has no reciprocal event and must remain a terminal QA arrival unless independently authorized; do not advertise a full playable loop. Do not inspect or write any saves."
+  }
+}
