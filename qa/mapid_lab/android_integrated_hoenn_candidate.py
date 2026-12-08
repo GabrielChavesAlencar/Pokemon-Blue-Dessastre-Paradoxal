@@ -80,6 +80,8 @@ _RUBY=r'''
 module BlueMapIDHoennPhysicalRelease
   ANDROID_CANDIDATE_ONLY = true
   FOLDER = "__FOLDER__".freeze
+  DOWNLOAD = "/storage/emulated/0/Download".freeze
+  READY = "Data/blue-mapid-android-manual-candidate-ready.json".freeze
   STAMP = "Data/blue-mapid-hoenn-android-candidate.json".freeze
   STAMP_SHA256 = "__DIGEST__".freeze
   FILES = {
@@ -97,10 +99,23 @@ __FILES__
       BlueMapIDHoennReleaseDigests.sha256(File.binread(path))==sha
   end
 
+  def self.owned_directory?
+    return false unless FOLDER.match?(/\ABlueMapID-Android-Verify-[0-9a-f]{32}\z/)
+    candidate=File.join(DOWNLOAD,FOLDER)
+    return false if File.symlink?(candidate) || !File.lstat(candidate).directory?
+    ["Data", READY, STAMP].all? do |relative|
+      absolute=File.join(candidate,relative)
+      !File.symlink?(relative) && !File.symlink?(absolute) &&
+        File.realpath(relative)==File.realpath(absolute) && File.identical?(relative,absolute)
+    end
+  rescue SystemCallError, ArgumentError
+    false
+  end
+
   def self.bind_android_candidate!
     return true if ready?
     return false unless RUBY_PLATFORM.match?(/(?:^|-)linux-android(?:-|$)/) &&
-      File.basename(Dir.pwd)==FOLDER &&
+      owned_directory? &&
       !File.exist?("Data/blue-compile-request.txt") &&
       !File.exist?("Data/blue-mapid-android-integrated-build-request.txt") &&
       !File.exist?("Hoenn pilot.json") &&
@@ -110,7 +125,7 @@ __FILES__
       BlueRegionTravel.respond_to?(:installed?) && BlueRegionTravel.installed?
     return false unless defined?(Pilot) && defined?(BlueMapIDHoennBirchPhysical) &&
       defined?(BlueMapIDHoennReleaseDigests) && BlueMapIDHoennReleaseDigests.self_test!
-    return false unless checked_file?("Data/blue-mapid-android-manual-candidate-ready.json","__READY_DIGEST__") &&
+    return false unless checked_file?(READY,"__READY_DIGEST__") &&
       checked_file?(STAMP,STAMP_SHA256) && FILES.all? { |path,digest| checked_file?(path,digest) }
     support=BlueMapIDHoennBirchPhysical
     return false if support.frozen? || Pilot.singleton_class.frozen?
