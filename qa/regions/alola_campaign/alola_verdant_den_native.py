@@ -144,7 +144,7 @@ def main():
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
-            all(sha(original_data[k])==v for k,v in protected.items()),"original harness changed")
+            all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_battles":2,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
         "terrain_tested":False,"doors_opened":False,"reward_granted":False,"installed":False},
