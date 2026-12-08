@@ -113,6 +113,19 @@ STDOUT.write(Marshal.dump(rows))
         with self.assertRaisesRegex(ValueError,"wrong staged Kanto plugin"):
             gate.verify(self.game,ROOT)
 
+    def test_missing_final_regional_start_append_is_refused(self):
+        script = self.plugin[gate.PRESENTATION][gate.START]
+        # The final recipe appends the full regional starter runtime after
+        # the rendered 182-map gate. Removing only its activation may also
+        # leave a syntactically sound but wrong older copy.
+        self.assertIn(b"BlueMapIDLabRegionalStart.enable!", script)
+        older = script.rsplit(b"BlueMapIDLabRegionalStart.enable!",1)[0]
+        self.assertNotEqual(older,script)
+        self.install(gate.PRESENTATION,gate.PRESENTATION_DIR,gate.START,older)
+        self.cache()
+        with self.assertRaisesRegex(ValueError,"wrong staged Kanto plugin: RegionStart"):
+            gate.verify(self.game,ROOT)
+
     def test_compiled_flash_must_not_steal_waterfall_and_remains_reusable(self):
         for key,attr,value in (("HMFLASH","consumable",True),("HMFLASH","pocket",1),
                                 ("HM05","move","FLASH")):

@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-kanto-playtest-runtime-readiness]
     paths:
+      - 'qa/mapid_lab/kanto_playtest_native.*'
+      - 'qa/mapid_lab/test_kanto_playtest_native.py'
       - 'qa/mapid_lab/kanto_playtest_runtime_inventory.py'
       - 'qa/mapid_lab/test_kanto_playtest_runtime_inventory.py'
       - '.github/workflows/mapid-kanto-playtest-runtime-readiness.yml'
@@ -21,7 +23,8 @@ jobs:
         env:
           PYTHONPATH: qa/mapid_lab:scripts/regions:.
         run: |
-          python3 -B -m unittest qa.mapid_lab.test_kanto_playtest_runtime_inventory -v
+          python3 -B -m unittest qa.mapid_lab.test_kanto_playtest_runtime_inventory qa.mapid_lab.test_kanto_playtest_native -v
           python3 -B -m unittest discover -s qa/mapid_lab -p test_kanto_route_load_metrics.py -v
           python3 -B -m unittest discover -s tests -p test_mapid_kanto_flash_machine.py -v
           ruby -c qa/mapid_lab/kanto_route_load_probe.rb
+          ruby -c qa/mapid_lab/kanto_playtest_native.rb

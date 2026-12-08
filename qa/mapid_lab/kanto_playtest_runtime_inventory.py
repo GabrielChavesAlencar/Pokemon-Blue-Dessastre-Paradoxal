@@ -87,7 +87,13 @@ def rendered_start(project):
     out, labels = render_gate(eol(raw).decode("utf-8-sig"), maps, qa=False)
     need(not labels and "BlueMapIDLabWindows-v1" in out and "BLUE_MAPID_KR04D_NONCE" not in out,
          "runtime source contains a QA gate")
-    return out.encode("utf8")
+    from scripts.mapid_windows.regional_start_stage import combined_sources
+    title = eol(direct(project, "scripts/battle_polish/TitleKanto.rb")).decode("utf-8-sig")
+    adapter = eol(direct(project, "scripts/mapid_windows/RegionalStartRuntime.rb")).decode("utf-8-sig")
+    _, installed = combined_sources(title, out, adapter)
+    need(installed.count("BlueMapIDLabRegionalStart.enable!") == 1,
+         "runtime starter adapter was not appended exactly once")
+    return installed.encode("utf8")
 
 
 def verify(game, project, *, pocket=9):
