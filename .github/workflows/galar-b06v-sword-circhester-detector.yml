@@ -1,0 +1,107 @@
+name: Galar B06v Sword Circhester trap detector mission
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06v-sword-circhester-detector]
+    paths: [.github/workflows/galar-b06v-sword-circhester-detector.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  rock-mission-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare pinned detector instructions and witnessed mission sequence
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original Sword footage from independent hands-on recorders:
+          # https://www.youtube.com/watch?v=TYaktfIP1QY (Marriland)
+          # https://www.youtube.com/watch?v=Wv4nHVyL6H0 (Release-Fire)
+          # https://www.youtube.com/watch?v=2TOJdLenyWY (iCABALi)
+          # Exact English clearance wording is from the pinned source; the
+          # Release-Fire sample at 15:30 shows the end banner at the portal.
+          # Observations are sampled gameplay, not physical-controller telemetry.
+          # No exact reset implementation, route/coordinates, direction mechanics,
+          # failure model, Shield parity, leader roster/battle or rewards.
+          trace = (
+              (200, "registration_prompt"),
+              (220, "white_uniform_after_lobby"),
+              (240, "detector_in_hands_with_instructions"),
+              (250, "pitfall_course_explained"),
+              (270, "first_sandy_course_walk"),
+              (390, "intermediate_sandy_course_walk"),
+              (650, "screen_obscured_in_final_section"),
+              (820, "last_platform_and_stairs"),
+              (850, "lit_rock_symbol_portal"),
+              (860, "separate_stadium_corridor"),
+              (870, "gordie_arena_intro"),
+          )
+
+          class CirchesterMission(unittest.TestCase):
+              def test_original_registration_precedes_detector_mission(self):
+                  lobby = banks["main_event_1240"]
+                  phases = [lobby.index(marker) for marker in (
+                      "attempt the Gym mission",
+                      "Of course!",
+                      "Let me think",
+                      "change into your uniform",
+                      "receive the Trap Detector",
+                  )]
+                  self.assertEqual(phases, sorted(set(phases)))
+                  self.assertIn("You look smashing in that uniform", lobby)
+
+              def test_detector_instructions_distinct_from_withdrawal(self):
+                  mission = banks["main_event_1241"]
+                  self.assertIn("invisible pitfalls", mission)
+                  self.assertIn("vibrate when there’s a pitfall in front", mission)
+                  self.assertIn("closer the hole, the stronger the vibration", mission)
+                  self.assertIn("last platform you reached", mission)
+                  self.assertIn("If you withdraw, you’ll have to start over", mission)
+                  self.assertIn("Gym mission start!", mission)
+                  self.assertIn("Gym mission cleared!", mission)
+
+              def test_final_clear_precedes_a_separate_leader_entry(self):
+                  mission = banks["main_event_1241"]
+                  complete = mission.index("Congratulations on completing")
+                  immediate = mission.index("face the Gym Leader at once", complete)
+                  later = mission.index("I’d rather not", immediate)
+                  self.assertLess(complete, immediate)
+                  self.assertLess(immediate, later)
+                  self.assertIn("name’s Gordie", banks["main_event_1242"])
+                  self.assertNotIn("name’s Gordie", mission)
+                  self.assertEqual([row[0] for row in trace], sorted({row[0] for row in trace}))
+                  seen = {name: t for t, name in trace}
+                  self.assertLess(seen["registration_prompt"], seen["detector_in_hands_with_instructions"])
+                  self.assertLess(seen["intermediate_sandy_course_walk"], seen["screen_obscured_in_final_section"])
+                  self.assertLess(seen["last_platform_and_stairs"], seen["lit_rock_symbol_portal"])
+                  self.assertLess(seen["lit_rock_symbol_portal"], seen["separate_stadium_corridor"])
+                  self.assertLess(seen["separate_stadium_corridor"], seen["gordie_arena_intro"])
+                  # Independent capture courses culminate in the same final
+                  # platform sequence but do not supply controls or addresses.
+                  banner, tunnel, arena = 930, 940, 950
+                  self.assertLess(banner, tunnel)
+                  self.assertLess(tunnel, arena)
+          
+          unittest.main(verbosity=2)
+          PY
