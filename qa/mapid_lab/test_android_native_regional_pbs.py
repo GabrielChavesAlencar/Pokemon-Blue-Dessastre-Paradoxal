@@ -73,3 +73,71 @@ end
         records.pop("PBS/trainers_kanto.txt")
         with self.assertRaisesRegex(ValueError,"exactly"):
             render_regional_inputs(records)
+
+
+    def test_exact_partial_receipt_and_archive_retry_preserves_public_gate(self):
+        import copy
+        from qa.mapid_lab import android_integrated_compile_receipt as cr
+        from qa.mapid_lab import android_integrated_compile_handoff as hand
+        from qa.mapid_lab.android_compiler_output_receipt import PAIR
+        from qa.mapid_lab.android_integrated_no_json_upgrade import handoff
+        from qa.mapid_lab.android_integrated_script_bridge import entries
+        from qa.mapid_lab.android_joiplay_anchored_directory import rebind_exact_archive
+        from qa.mapid_lab.android_joiplay_digest_retry_transaction import MAPS, RESET
+        from qa.mapid_lab.android_joiplay_sos_native_merge_archive import seal_merged_archive
+        from qa.mapid_lab.android_native_regional_pbs_archive import MARKER
+        from qa.mapid_lab.android_native_regional_retry_plan import OBSERVED_PARTIAL, plan
+        from qa.mapid_lab.test_android_compiler_output_receipt import sample
+        from qa.mapid_lab.test_android_integrated_postcompile_v2 import OwnedCompilerV2
+
+        fixture = OwnedCompilerV2()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        b = fixture.f.base
+        nonce = b.owner["nonce"]
+        old = seal_merged_archive(rebind_exact_archive((b.root/cr.ARCHIVE).read_bytes(),nonce),nonce)
+        owner = dict(b.owner,compiler=record(old))
+        blobs = {p:("source "+p).encode("ascii") for p in PATHS}
+        files = dict(fixture.f.transport,**{p:record(v) for p,v in blobs.items()})
+        archive_owner = cr.canonical_json(owner)
+        files.update({cr.ARCHIVE:record(old),cr.OWNER:record(archive_owner)})
+        inputs = {p:(b.files[p] if p in MAPS else sample(p) if p in files else None) for p in RESET}
+        inputs.update({cr.ARCHIVE:old,cr.ENGINE_REQUEST:b"compile"})
+        public = {}
+        for p in RESET:
+            if p in PAIR:
+                public[p] = sample(p)
+            elif p in MAPS:
+                public[p] = b.files[MAPS[p]]
+            else:
+                public[p] = b.artifacts[p]
+        token = hand.scope_bytes(owner)
+        public.update({cr.ARCHIVE:old,cr.OWNER:archive_owner,cr.REQUEST:token,cr.ENGINE_REQUEST:None,
+                       cr.ERROR:None,cr.STAGE:b"geography",hand.HANDOFF:handoff(owner,files),
+                       cr.RECEIPT:token+b",42,2,2,1,20",cr.OUTPUT:cr.canonical_json(b.output)})
+        journal = dict(schema=1,next=len(hand.order(files)),current=None,download=[1,11],
+                       source=[1,22],workshop=[1,33],inventory=record(cr.canonical_json(files))["sha256"])
+        probe = {p:record(public[p]) for p in OBSERVED_PARTIAL}
+        with self.assertRaisesRegex(ValueError,"not the observed partial"):
+            plan(b.source,owner,files,journal,inputs,public)
+        revised, proposed, steps = plan(b.source,owner,files,journal,inputs,public,observed=probe)
+        self.assertEqual(steps[0][1].path,cr.REQUEST)
+        self.assertIsNone(steps[0][1].after)
+        self.assertEqual([op.path for _,op in steps[1:4]],[cr.RECEIPT,cr.OUTPUT,cr.STAGE])
+        self.assertEqual(steps[-1][1].after,token)
+        new = next(op.after for loc,op in steps if loc=="private" and op.path==cr.ARCHIVE)
+        self.assertEqual(record(new),revised["compiler"])
+        self.assertEqual(proposed[cr.RECEIPT] if cr.RECEIPT in proposed else None,None)
+        prior, after = entries(old),entries(new)
+        self.assertEqual([a[1] for a,z in zip(prior,after) if a!=z],[b"Main"])
+        main = next(row[2] for row in after if row[1]==b"Main")
+        self.assertEqual(main.count(MARKER),1)
+        self.assertLess(main.index(MARKER),main.index(b"    Compiler.main"))
+        self.assertIn(b'# BLUE_MAPID_VERIFIED_PRECOMPILE_MERGE_V1',main)
+        self.assertIn(b"make_sha256.call.update(",main)
+        syntax = subprocess.run(["ruby","-c"],input=b"def mainFunctionDebug\n"+main+b"\nend\n",
+                                capture_output=True,timeout=15)
+        self.assertEqual((syntax.returncode,syntax.stdout),(0,b"Syntax OK\n"))
+        bad = dict(public,**{"Data/encounters.dat":b"not the native data"})
+        with self.assertRaisesRegex(ValueError,"does not match its receipt"):
+            plan(b.source,owner,files,journal,inputs,bad,observed=probe)
