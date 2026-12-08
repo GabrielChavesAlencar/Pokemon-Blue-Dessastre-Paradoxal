@@ -1,0 +1,35 @@
+name: Johto JV34 - detached Cliff Gate cave draft
+on:
+  push:
+    branches: [qa/mapid-johto-jv34-cliff-edge-detached-draft]
+    paths:
+      - '.github/workflows/mapid-johto-jv34-cliff-gate-draft.yml'
+      - 'qa/mapid_lab/johto_jv34_cliff_gate_detached.py'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv34-cliff-edge-detached-draft'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_jv34_cliff_gate_detached.py
+            qa/mapid_lab/johto_lab_candidate.json
+            qa/unified_campaign
+            scripts/regions
+            server/ruby_marshal.py
+          sparse-checkout-cone-mode: false
+      - name: Test a sealed in-memory room with original Johto cave palette, no maps or graphics delivered
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d "$RUNNER_TEMP/jv34-XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          mkdir -m 700 "$scratch/author"
+          python3 -m venv "$scratch/venv"
+          "$scratch/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          "$scratch/venv/bin/python" -B -m qa.mapid_lab.johto_jv34_cliff_gate_detached "$scratch/author"
