@@ -1,0 +1,85 @@
+{
+  "schema": "blue-mapid-galar-b01c-owned-seam-v1",
+  "scope": "detached_scratch_only",
+  "route": "postwick_route_1",
+  "ids": [
+    7000,
+    7011
+  ],
+  "connection": [
+    7000,
+    "N",
+    25,
+    7011,
+    "S",
+    14
+  ],
+  "enabled_in_product": false,
+  "endpoints": [
+    {
+      "id": 7000,
+      "side": "N",
+      "walk": [
+        25,
+        1
+      ],
+      "cap": [
+        25,
+        0
+      ],
+      "expected_block": 809,
+      "open_tile": 490
+    },
+    {
+      "id": 7011,
+      "side": "S",
+      "walk": [
+        14,
+        24
+      ],
+      "cap": [
+        14,
+        25
+      ],
+      "expected_block": 808,
+      "open_tile": 490
+    }
+  ],
+  "keep_closed": [
+    [
+      7000,
+      0,
+      18
+    ],
+    [
+      7011,
+      17,
+      0
+    ],
+    [
+      7001,
+      16,
+      29
+    ],
+    [
+      7001,
+      19,
+      0
+    ],
+    [
+      7001,
+      11,
+      11
+    ],
+    [
+      7023,
+      13,
+      17
+    ],
+    [
+      7023,
+      14,
+      3
+    ]
+  ]
+}
