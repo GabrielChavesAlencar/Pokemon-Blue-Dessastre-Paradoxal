@@ -1,0 +1,32 @@
+name: "Paldea A14a - League Champion Assessment source"
+on:
+  push:
+    branches: [qa/mapid-paldea-a14a-league-assessment]
+    paths:
+      - '.github/workflows/paldea-a14a-league-assessment.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a14a_league_assessment.py
+            /qa/mapid_lab/test_paldea_a14a_league_assessment.py
+      - name: Restrict to four new QA files
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          diff -u <(printf 'A\t%s\n' 'qa/mapid_lab/paldea_a14a_league_assessment.py' 'qa/mapid_lab/test_paldea_a14a_league_assessment.py' 'docs/paldea/A14A_LIGA_PALDEA_ENTREVISTA_RIKA.md' '.github/workflows/paldea-a14a-league-assessment.yml' | sort) <(git diff --name-status --no-renames fdc2b12879feb05ad79891bd0f76636cb1f858ae HEAD | sort)
+      - name: Compare the formal and witnessed mock League interviews
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a14a_league_assessment.py
+          test -z "$(git status --porcelain)"
