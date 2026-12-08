@@ -1,0 +1,29 @@
+name: Paldea S07 Navi Youssef and first Barrage evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s07-navi-youssef-first-barrage]
+    paths: ['.github/workflows/paldea-s07-navi-youssef-first-barrage.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s07_navi_youssef_first_barrage.py
+            /qa/mapid_lab/test_paldea_s07_navi_youssef_first_barrage.py
+      - name: Check exact scope and first Navi gate to Barrage evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 5357f1eee3d2d955a59e40bba6e2da82bb502bc3 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s07-navi-youssef-first-barrage.yml' 'docs/paldea/S07_NAVI_YOUSSEF_E_PRIMEIRO_BARRAGE.md' 'qa/mapid_lab/paldea_s07_navi_youssef_first_barrage.py' 'qa/mapid_lab/test_paldea_s07_navi_youssef_first_barrage.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s07_navi_youssef_first_barrage
+          test -z "$(git status --porcelain)"
