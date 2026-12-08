@@ -10,7 +10,7 @@ from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 
 MARKER = b"# BLUE_MAPID_ANDROID_EXACT_REGIONAL_PBS"
 STAGE_LINE = f'    File.binwrite("{STAGE}", "compiler")\n'.encode("ascii")
-ANCHOR = b"    Compiler.main\n"
+ANCHORS = (b"    Compiler.main\n", b"    Compiler.main\r\n")
 SOS_SEAL = b"# BLUE_MAPID_VERIFIED_PRECOMPILE_MERGE_V1"
 
 
@@ -21,20 +21,23 @@ def patch_regional_archive(source, owner, raw, regional_inputs):
     validate_compiler_archive(raw,owner)
     original = entries(raw)
     main = next(row[2] for row in original if row[1] == b"Main")
-    require(MARKER not in main and main.count(ANCHOR) == 1 and
+    matches = [call for call in ANCHORS for _ in range(main.count(call))]
+    require(len(matches) == 1, "native Compiler.main call is missing or ambiguous")
+    anchor = matches[0]
+    require(MARKER not in main and
             main.count(STAGE_LINE) == 1 and main.count(SOS_SEAL) == 1 and
-            main.index(STAGE_LINE) < main.index(SOS_SEAL) < main.index(ANCHOR) and
+            main.index(STAGE_LINE) < main.index(SOS_SEAL) < main.index(anchor) and
             b"make_sha256.call.update(" in main,
             "expected corrected SOS and Digest compiler boundary is absent")
     prefix, suffix = render_regional_inputs(regional_inputs)
-    changes = (b"    begin\n" + prefix.encode("utf-8") + ANCHOR +
+    changes = (b"    begin\n" + prefix.encode("utf-8") + anchor +
                suffix.encode("utf-8") +
                f'    rescue Exception => e\n      File.binwrite("{ERROR}",e.full_message)\n      exit! 1\n    end\n'.encode("ascii"))
     read = Marshal(raw)
     rows = read.read()
     require(read.i == len(raw), "trailing archive bytes")
     main_row = next(row for row in rows if row[1] == b"Main")
-    main_row[2] = RubyString(zlib.compress(main.replace(ANCHOR,changes,1)))
+    main_row[2] = RubyString(zlib.compress(main.replace(anchor,changes,1)))
     patched = b"\x04\x08" + dump(rows)
     out = entries(patched)
     require(len(original) == len(out) and [a[1] for a,b in zip(original,out) if a!=b] == [b"Main"],
