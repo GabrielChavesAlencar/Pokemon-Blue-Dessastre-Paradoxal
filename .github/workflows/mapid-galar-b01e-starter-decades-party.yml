@@ -1,0 +1,168 @@
+name: "MapID Galar | B01e Decades party acceptance"
+on:
+  push:
+    branches: [qa/mapid-galar-b01e-starter-decades-party]
+    paths: ['.github/workflows/mapid-galar-b01e-starter-decades-party.yml']
+permissions:
+  contents: read
+jobs:
+  stock-party-api:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test Grookey and Sobble with pinned Decades party code
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/galar-starter-scripts.rxdata"
+          curl -fLsS --retry 2 --connect-timeout 12 --max-time 40 'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' -o "$archive"
+          test "$(git hash-object "$archive")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          ruby - "$archive" <<'RB'
+          require "minitest/autorun"
+          require "zlib"
+          archive = Marshal.load(File.binread(ARGV.shift)).map { |e| Zlib.inflate(e.fetch(2)) }
+          def get_engine(archive, name, indent)
+            spaces = ' ' * indent
+            head = /^#{spaces}def #{Regexp.escape(name)}(?=[( \t\r\n])/
+            found = archive.select { |src| src.match?(head) }
+            raise "stock section #{name} is not unique" unless found.length == 1
+            code = found.first
+            match = code[Regexp.new(head.source + ".*?^#{spaces}end[ \\t\\r]*$", Regexp::MULTILINE)]
+            raise "stock method #{name} unavailable" if match.nil?
+            match
+          end
+
+          # Track native API side effects in memory. The player, menu and maps are
+          # QA fixtures; this does not replay the game's real physical controls.
+          module GameData
+            Move = Struct.new(:id) do
+              def self.try_get(id)
+                new(id) if %i[SCRATCH POUND TACKLE GROWL].include?(id)
+              end
+              def self.get(id)
+                try_get(id) || raise("unavailable move: #{id}")
+              end
+            end
+            Species = Struct.new(:name) do
+              def self.get(id)
+                raise "unavailable species" unless %i[GROOKEY SCORBUNNY SOBBLE].include?(id)
+                new(id.to_s)
+              end
+            end
+          end
+          class Pokemon
+            Move = Struct.new(:id)
+            MAX_MOVES = 4
+            attr_reader :species, :level, :owner, :moves, :first_moves
+            def initialize(species, level, owner, with_moves)
+              raise "stock default moves unexpectedly requested" unless with_moves == false
+              @species,@level,@owner,@moves,@first_moves = species,level,owner,[],[:INVALID_SENTINEL]
+            end
+          end
+          %w[numMoves learn_move forget_all_moves record_first_moves clear_first_moves].each do |name|
+            Pokemon.class_eval(get_engine(archive,name,2), "Decades(Pokemon/#{name})", 1)
+          end
+          eval(get_engine(archive,"pbAddToPartySilent",0), TOPLEVEL_BINDING, "Decades(pbAddToPartySilent)", 1)
+          raise "wrong gift source" unless method(:pbAddToPartySilent).source_location.first.start_with?("Decades(")
+          [:learn_move,:record_first_moves].each do |name|
+            raise "move helper source replaced" unless Pokemon.instance_method(name).source_location.first.start_with?("Decades(")
+          end
+
+          module BlueMapIDGalarLeonMeetingActor
+            def self.contact
+              BlueMapIDGalarStarterScratch::MEETING
+            end
+          end
+          def _INTL(s,*); s; end
+          def pbMessage(_prompt,_options,_cancel); $choice; end
+          def pbConfirmMessage(_prompt)
+            $during_confirmation&.call
+            $confirm
+          end
+          def pbStorePokemon(*); raise "must not store a prologue gift"; end
+          $PokemonStorage = Object.new
+          def $PokemonStorage.pbStoreCaught(*); raise "must not store a prologue gift"; end
+          require File.expand_path("qa/mapid_lab/galar_b01e_starter_scratch.rb")
+
+          class PartyAcceptance < Minitest::Test
+            S = BlueMapIDGalarStarterScratch
+            Dex = Struct.new(:registered,:owned) do
+              def register(p); registered << p; end
+              def set_owned(species); owned << species; end
+            end
+            Trainer = Struct.new(:party,:pokedex) do
+              def party_full?; party.length >= 6; end
+            end
+            MapView = Struct.new(:map_id)
+            Avatar = Struct.new(:x,:y)
+            def loc(a)
+              $game_map = MapView.new(a[0])
+              $game_player = Avatar.new(a[1],a[2])
+            end
+            def setup
+              @preserved = Object.new
+              @dex = Dex.new([], [])
+              $player = Trainer.new([@preserved], @dex)
+              $map_factory = Object.new
+              $choice,$confirm,$during_confirmation = 0,true,nil
+              @session = S::Session.new($player,$map_factory)
+              S::CROSSINGS.each_with_index do |(a,b),i|
+                loc(b)
+                assert @session.observe_native_crossing(a,b)
+                if i == 1
+                  loc(S::MEETING_APPROACH)
+                  assert @session.meet_native_actor
+                end
+              end
+              loc(S::COURT)
+            end
+            def claim(index, species, expected_moves)
+              $choice = index
+              assert_equal :granted, @session.offer
+              mon = $player.party.fetch(1)
+              assert_same @preserved,$player.party.first
+              assert_same $player,mon.owner
+              assert_same mon,@dex.registered.fetch(0)
+              assert_equal [species],@dex.owned
+              assert_equal [species,5,expected_moves,expected_moves],
+                           [mon.species,mon.level,mon.moves.map(&:id),mon.first_moves]
+              assert_equal({slot:S::SLOT,species:species,level:5,index:1}, @session.receipt)
+              assert_equal :already_granted,@session.offer
+              assert_equal [@preserved, mon], $player.party
+              assert_equal [mon], @dex.registered
+              assert_equal [species], @dex.owned
+            end
+            def test_grookey_through_real_stock_code
+              claim(0,:GROOKEY,%i[SCRATCH GROWL])
+            end
+            def test_sobble_through_real_stock_code
+              claim(2,:SOBBLE,%i[POUND GROWL])
+            end
+            def test_refusal_and_full_on_confirmation_do_not_touch_dex_or_store
+              $confirm = false
+              assert_equal :declined,@session.offer
+              assert_nil @session.receipt
+              assert_empty @dex.registered
+              assert_empty @dex.owned
+              assert_equal [@preserved],$player.party
+              $confirm = true
+              padding = Array.new(5) { Object.new }
+              $during_confirmation = -> { $player.party.concat(padding) }
+              assert_equal :party_full,@session.offer
+              assert_nil @session.receipt
+              assert_empty @dex.registered
+              assert_empty @dex.owned
+              assert_equal [@preserved,*padding],$player.party
+              # Exercise the genuine API's no-storage full guard explicitly too.
+              assert_equal false,pbAddToPartySilent(Pokemon.new(:SOBBLE,5,$player,false))
+              assert_empty @dex.registered
+              assert_empty @dex.owned
+              $player.party.slice!(1,5)
+              $during_confirmation = nil
+              claim(2,:SOBBLE,%i[POUND GROWL])
+            end
+          end
+          RB
