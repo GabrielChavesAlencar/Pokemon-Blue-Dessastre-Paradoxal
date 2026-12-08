@@ -1,0 +1,9 @@
+# Paldea S11: Carmen no portão e primeiro Barrage de Caph
+
+No portão de Caph em North Province (Area Two), o jogador chega ao encontro de **Eri com Clive**, mas Eri não batalha contra o jogador ali. **Carmen**, integrante da Team Star e amiga de Eri, pede que ela volte à base; Eri recua e Carmen enfrenta o jogador em duelo solo com **Croagunk Nv.54 e Primeape Nv.55**. Depois da vitória contra Carmen vem a conversa de Cassiopeia sobre Caph e a retirada de Eri, com a instrução do sino. Confirmação no portão, início do Barrage e sucesso com tempo restante são passos distintos: 30 alvos em 10 minutos com os três primeiros da equipe via Let's Go.
+
+- [Finn, partida Violet 49](https://blog-finn0219.com/entry/2023/03/09/000000), §§③–⑤: Eri no portão, substituição por Carmen e dois Pokémon/níveis legíveis.
+- [Hoshi-dachi, diário das partidas próprias Scarlet/Violet](https://hoshi-dachi3.hatenadiary.jp/entry/2023/01/08/101836), seção de Caph: Eri estava com Clive; Carmen insiste que ela volte, então luta só contra o jogador apesar de se dirigir aos dois.
+- [Ai, partida Violet 12](https://game.airis0.com/posts/pokemon-sv-play12/), seção de Caph e imagens 9–14: conversa, batalha de Carmen, telefonema posterior, confirmação e Barrage concluído. [Diálogo original de Carmen](https://bulbapedia.bulbagarden.net/wiki/Carmen#Quotes) e [de Cassiopeia](https://bulbapedia.bulbagarden.net/wiki/Penny/Quotes#Pok%C3%A9mon_Scarlet_and_Violet) corroboram a substituição e a instrução do sino.
+
+Não se exige que Caph seja a quinta base, nem repete o diálogo de aproximação de uma ordem particular. O comparador fica no recorte observado Violet; não prova exclusividade, input exato, batalha formal Eri vs Clive, regras de cura, fronteira 10:00, falha ou repetição nativas. A luta de Eri contra o jogador, itens e final de Starfall Street ficam fora. Nenhuma alteração de mapas, IDs, jogo, saves ou distribuição.
