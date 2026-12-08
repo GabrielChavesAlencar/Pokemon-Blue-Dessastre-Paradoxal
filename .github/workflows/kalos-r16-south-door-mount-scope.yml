@@ -32,6 +32,8 @@ jobs:
           get "$project/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/qa/mapid_lab/kalos_lab_candidate.json" catalog.json
           get "$project/64d7e2ebd5a30543c1cdb532edbfbf099b583b9f/scripts/regions/kalos_opening_bundle.py" builder.py
           get "$project/64d7e2ebd5a30543c1cdb532edbfbf099b583b9f/scripts/regions/kalos_lost_hotel.py" hotel.py
+          get "$project/e3fa70479170882505b0291ce56771c4293085cc/qa/mapid_lab/integrated_gate_a_native.py" windows-integrated-seed.py
+          test "$(git hash-object "$tmp/windows-integrated-seed.py")" = a398fdc19912e20ab3196dc5d771c92f1522f688
           test "$(git hash-object "$tmp/catalog.json")" = d226d569e872c33b6655b2b41bec30efa45ccd21
           test "$(git hash-object "$tmp/builder.py")" = 89d2fc3876e7343925d0f502676122ecf57e8ff7
           test "$(git hash-object "$tmp/hotel.py")" = 6b588664a8fa2f9d876f0fcdf8c4731111087525
@@ -79,6 +81,11 @@ jobs:
                   raise ValueError("changed movement provenance")
 
           validate(plan)
+          assert plan["current_windows_seed"] == {
+              "state":"rejected_for_additive_path","indexed_target_ids":[5095,5125],
+              "native_map_contents_authenticated_for_promotion":False,"allowed_target_replacements":[],
+              "required_next_evidence":plan["current_windows_seed"]["required_next_evidence"],
+          }
           for mutate in (
               lambda d:d.update(enabled=True),
               lambda d:d.update(authorized_reservations={"fake":True}),
@@ -124,6 +131,25 @@ jobs:
           decl = next(n for n in hotel.body if isinstance(n,ast.Assign) and n.targets[0].id=="EDGES")
           assert ast.literal_eval(decl.value) == (("R15","LOST_HOTEL_NORTE"),("R16","LOST_HOTEL_SUL"))
 
+          windows = ast.parse((source/"windows-integrated-seed.py").read_text())
+          stage = next(n for n in windows.body if isinstance(n,ast.FunctionDef) and n.name=="extend")
+          seeded = next(n.value for n in stage.body if isinstance(n,ast.Assign) and
+                        isinstance(n.targets[0],ast.Name) and n.targets[0].id=="new_ids")
+          assert set(type(n) for n in ast.walk(seeded)) <= {ast.BinOp,ast.BitOr,ast.Call,ast.Name,ast.Constant,ast.Load}
+          assert {n.id for n in ast.walk(seeded) if isinstance(n,ast.Name)} == {"range","set"}
+          seeded_ids = eval(compile(ast.Expression(seeded),"<exact Windows seed index>","eval"),
+                            {"__builtins__":{},"range":range,"set":set})
+          kalos = {i for i in seeded_ids if 5000<=i<6000}
+          assert kalos == set(range(5000,5165)) and {5094,5095,5124,5125} <= kalos
+          witness = next(n for n in windows.body if isinstance(n,ast.FunctionDef) and n.name=="stage_kalos_witness")
+          windows_ranges = [tuple(ast.literal_eval(a) for a in n.args) for n in ast.walk(witness)
+                            if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=="range"]
+          assert windows_ranges == [(5000,5011)]
+          seed_source = plan["sources"]["windows_seed_existing_ids"]
+          assert seed_source["index_range"] == [min(kalos),max(kalos)]
+          assert seed_source["opening_witness_overlay"] == [windows_ranges[0][0],windows_ranges[0][1]-1]
+          assert set(plan["expected_map_delta"]["add"]) & kalos == {5095,5125}
+
           runtime = Path("scripts/regions/KalosLostHotel.rb").read_text()
           prior = ast.parse(Path("qa/mapid_lab/kalos_r16_native_strength_roundtrip.py").read_text())
           values = {n.targets[0].id:ast.literal_eval(n.value) for n in prior.body
@@ -134,5 +160,6 @@ jobs:
 
           print("KALOS_R16_FAIL_CLOSED_MOUNT_SCOPE_OK old_allocator_max=999 proposed_maps=5095,5125 "
                 "read_only_boundary=5124 north_unchanged=5094 refused_edits=10 direct_builder_refused=true "
+                "windows_seed_collision=5095,5125 explicit_content_promotion_required=true "
                 "reservations=none mounted=false marker=false game_launched=false")
           PY
