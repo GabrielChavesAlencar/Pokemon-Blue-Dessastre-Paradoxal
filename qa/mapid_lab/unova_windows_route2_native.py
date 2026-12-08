@@ -95,11 +95,14 @@ def adapt_walk(author):
         (b'cfg=load_data("Data/blue-mapid-un02-native-config.dat")',b'cfg=Marshal.load(File.binread(File.join(profile,"route2.dat")))'),
         (b"infos.size==216",b"infos.size==993 && BlueMapIDRegionalPrologue.exact_world?(infos)"),
         (b'edges.size==16 && edges.key?([4005,4006]) && edges.key?([4005,4004])',b'edges.keys.sort==[[4005,4047],[4047,4005]]'),
-        (b"    route=path_to",b"    route=path_to"),
+        (b'raise "wrong BW1 team for N" unless roster==',
+         b'raise "wrong BW1 team for N: #{roster.inspect}; campaign=#{BlueCampaign.active?.inspect}; story=#{BlueStory.enabled?.inspect}" unless roster=='),
+        (b'        decision=super\n',
+         b'        party=args[0].party.map { |m| [m.species,m.level,m.moves.map(&:id),m.gender] }\n'
+         b'        raise "incorrect authored N before engine: #{party.inspect}" unless party==[[:PURRLOIN,7,[:SCRATCH,:GROWL],0]]\n'
+         b'        decision=super\n'),
     )
     for old,new in edits:
-        if old==new:
-            continue
         need(body.count(old)==1,"authored native Route 2 proof shape changed")
         body=body.replace(old,new,1)
     return body
