@@ -9,7 +9,9 @@ from qa.mapid_lab.android_native_regional_pbs import render_regional_inputs
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 
 MARKER = b"# BLUE_MAPID_ANDROID_EXACT_REGIONAL_PBS"
-ANCHOR = f'    File.binwrite("{STAGE}", "compiler")\n    Compiler.main\n'.encode("ascii")
+STAGE_LINE = f'    File.binwrite("{STAGE}", "compiler")\n'.encode("ascii")
+ANCHOR = b"    Compiler.main\n"
+SOS_SEAL = b"# BLUE_MAPID_VERIFIED_PRECOMPILE_MERGE_V1"
 
 
 def patch_regional_archive(source, owner, raw, regional_inputs):
@@ -20,12 +22,12 @@ def patch_regional_archive(source, owner, raw, regional_inputs):
     original = entries(raw)
     main = next(row[2] for row in original if row[1] == b"Main")
     require(MARKER not in main and main.count(ANCHOR) == 1 and
-            main.count(b"# BLUE_MAPID_VERIFIED_PRECOMPILE_MERGE_V1") == 1 and
+            main.count(STAGE_LINE) == 1 and main.count(SOS_SEAL) == 1 and
+            main.index(STAGE_LINE) < main.index(SOS_SEAL) < main.index(ANCHOR) and
             b"make_sha256.call.update(" in main,
             "expected corrected SOS and Digest compiler boundary is absent")
-    stage, compiler_call = ANCHOR.splitlines(keepends=True)
     prefix, suffix = render_regional_inputs(regional_inputs)
-    changes = (stage + b"    begin\n" + prefix.encode("utf-8") + compiler_call +
+    changes = (b"    begin\n" + prefix.encode("utf-8") + ANCHOR +
                suffix.encode("utf-8") +
                f'    rescue Exception => e\n      File.binwrite("{ERROR}",e.full_message)\n      exit! 1\n    end\n'.encode("ascii"))
     read = Marshal(raw)
