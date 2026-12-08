@@ -130,6 +130,12 @@ module AlolaHomeNative
       $scene.send(:createSpritesets)
       Graphics.transition(0)
       AlolaIkiSeamSaveBoundary.install!
+      # This isolated itinerary is longer than the native 300-step timer.
+      # Suspend only that named callback; unexpected writes still hit the fence.
+      scratch_auto_save=EventHandlers.remove(:on_player_step_taken,:auto_save)
+      need(scratch_auto_save.instance_of?(Proc) &&
+           File.basename(scratch_auto_save.source_location.fetch(0)).include?("Auto Multi Save.rb"),
+           "expected native step autosave callback not found")
       walked=0
       from_city=[6001,176,35]
       from_route=[6010,1,52]
@@ -149,6 +155,7 @@ module AlolaHomeNative
       File.binwrite("Data/alola-home6027-hauoli_composed_transit.txt",[nonce,CASE,6010,6001,walked,2,2].join(","))
       puts CASE
     ensure
+      EventHandlers.add(:on_player_step_taken,:auto_save,scratch_auto_save) if scratch_auto_save
       $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
       $scene=old
     end

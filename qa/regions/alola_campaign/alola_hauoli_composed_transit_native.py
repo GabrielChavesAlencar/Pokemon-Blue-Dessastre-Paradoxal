@@ -171,7 +171,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_steps":walked,"caps_walked":2,"old_maps":len(stock),
         "preserved":True,"save_files":0,"event_persisted":False,"installed":False,
-        "full_city_sectors":4,"walking_reaches_commercial_quarter":True,"school_yard_opened":False,"town_story_gate_tested":False,"native_warps":2},sort_keys=True)+"\n",encoding="utf8")
+        "full_city_sectors":4,"walking_reaches_commercial_quarter":True,"scratch_step_autosave_suspended":True,"school_yard_opened":False,"town_story_gate_tested":False,"native_warps":2},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
 
