@@ -1,0 +1,15 @@
+name: MapID Android stable native output
+on:
+  push:
+    branches: [qa/mapid-android-stable-native-output]
+permissions:
+  contents: read
+jobs:
+  native-reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: ruby --version && python3 -B -m unittest -v qa.mapid_lab.test_android_native_stable_output qa.mapid_lab.test_android_native_regional_pbs qa.mapid_lab.test_android_compiler_output_receipt
